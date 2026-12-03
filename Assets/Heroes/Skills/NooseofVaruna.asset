@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b243f4a04eb0954792021302b288c1e, type: 3}
+  m_Name: NooseofVaruna
+  m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
+  displayName: Noose of Varuna
+  description: '20% chance each round: binds the enemy with the highest attack so it can''t attack for 1 round.'
+  icon: {fileID: 0}
+  color: {r: 0.24705882, g: 0.6627451, b: 0.9607843, a: 1}
+  category: 0
+  type: 0
+  trigger:
+    rid: 6069777049141117334
+  cooldownRounds: 0
+  maxUsesPerBattle: 0
+  resetsEachCycle: 1
+  targeting:
+    side: 0
+    count: 0
+    number: 2
+    pick: 5
+    includeSelf: 1
+    excludeAttackTarget: 0
+    includeSummons: 0
+    row: 0
+    maxHealthPercent: 0
+  delivery: 2
+  vfx:
+    style: 0
+    color: {r: 0, g: 0, b: 0, a: 0}
+    size: 1
+    cameraShake: 1
+    impactPrefab: {fileID: 0}
+    impactPrefabSize: 0.4
+  actions:
+  - rid: 6069777049141117335
+  passiveEffect: {fileID: 0}
+  references:
+    version: 2
+    RefIds:
+    - rid: 6069777049141117334
+      type: {class: ChanceTrigger, ns: , asm: Assembly-CSharp}
+      data:
+        chancePercent: 20
+        replacesAttack: 0
+    - rid: 6069777049141117335
+      type: {class: ApplyEffectAction, ns: , asm: Assembly-CSharp}
+      data:
+        effect: {fileID: 11400000, guid: f7211fc37dbe23b418c04f249aa0f92f, type: 2}
+        durationRounds: 1
+        chancePercent: 100
+        onlyIfDamageLanded: 0

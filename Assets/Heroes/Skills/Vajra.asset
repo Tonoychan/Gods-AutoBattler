@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b243f4a04eb0954792021302b288c1e, type: 3}
+  m_Name: Vajra
+  m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
+  displayName: Vajra
+  description: '20% chance on each attack: lightning chains to 3 enemies for 130% magical damage each, 10% chance to strike a second time.'
+  icon: {fileID: 0}
+  color: {r: 0.47843137, g: 0.84313726, b: 1, a: 1}
+  category: 0
+  type: 0
+  trigger:
+    rid: 6069777049141117285
+  cooldownRounds: 0
+  maxUsesPerBattle: 0
+  resetsEachCycle: 1
+  targeting:
+    side: 0
+    count: 1
+    number: 3
+    pick: 1
+    includeSelf: 1
+    excludeAttackTarget: 0
+    includeSummons: 0
+    row: 0
+    maxHealthPercent: 0
+  delivery: 2
+  vfx:
+    style: 0
+    color: {r: 0, g: 0, b: 0, a: 0}
+    size: 1
+    cameraShake: 1
+    impactPrefab: {fileID: 1141330259687333427, guid: 6718dc24203da53468af9ada8fef7d6d, type: 3}
+    impactPrefabSize: 0.45
+  actions:
+  - rid: 6069777049141117286
+  passiveEffect: {fileID: 0}
+  references:
+    version: 2
+    RefIds:
+    - rid: 6069777049141117285
+      type: {class: AttackTrigger, ns: , asm: Assembly-CSharp}
+      data:
+        chancePercent: 20
+        everyNthAttack: 1
+        replacesAttack: 0
+    - rid: 6069777049141117286
+      type: {class: DamageAction, ns: , asm: Assembly-CSharp}
+      data:
+        damageType: 1
+        amount:
+          source: 0
+          stat: 4
+          multiplier: 1.3
+          flat: 0
+        canDodge: 1
+        canCrit: 1
+        bonusIfTargetBelowPercent: 0
+        bonusPercent: 50
+        armourPenetrationPercent: 0
+        strikeAgainChancePercent: 10

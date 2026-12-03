@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b243f4a04eb0954792021302b288c1e, type: 3}
+  m_Name: TreasureVault
+  m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
+  displayName: Treasure Vault
+  description: '40% chance each round: shield of 6% of his max HP; half of those times (20% overall) a random ally also gets a 3% shield. Each shield stacks up to 2 times.'
+  icon: {fileID: 0}
+  color: {r: 1, g: 0.827451, b: 0.2901961, a: 1}
+  category: 0
+  type: 0
+  trigger:
+    rid: 6069777049141117307
+  cooldownRounds: 0
+  maxUsesPerBattle: 0
+  resetsEachCycle: 1
+  targeting:
+    side: 2
+    count: 0
+    number: 2
+    pick: 0
+    includeSelf: 1
+    excludeAttackTarget: 0
+    includeSummons: 0
+    row: 0
+    maxHealthPercent: 0
+  delivery: 2
+  vfx:
+    style: 0
+    color: {r: 0, g: 0, b: 0, a: 0}
+    size: 1
+    cameraShake: 0
+    impactPrefab: {fileID: 1429954232896169633, guid: 83036083a4ebcd34f98131bd3cf6f4d2, type: 3}
+    impactPrefabSize: 0.3
+  actions:
+  - rid: 6069777049141117308
+  - rid: 6069777049141117309
+  passiveEffect: {fileID: 0}
+  references:
+    version: 2
+    RefIds:
+    - rid: 6069777049141117307
+      type: {class: ChanceTrigger, ns: , asm: Assembly-CSharp}
+      data:
+        chancePercent: 40
+        replacesAttack: 0
+    - rid: 6069777049141117308
+      type: {class: ShieldAction, ns: , asm: Assembly-CSharp}
+      data:
+        amount:
+          source: 1
+          stat: 4
+          multiplier: 6
+          flat: 0
+        chancePercent: 100
+        maxStacks: 2
+        randomAllyInstead: 0
+    - rid: 6069777049141117309
+      type: {class: ShieldAction, ns: , asm: Assembly-CSharp}
+      data:
+        amount:
+          source: 1
+          stat: 4
+          multiplier: 3
+          flat: 0
+        chancePercent: 50
+        maxStacks: 2
+        randomAllyInstead: 1

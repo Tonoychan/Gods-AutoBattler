@@ -68,6 +68,10 @@ public class SkillState
     public int LastUsedRound = int.MinValue / 2;
     /// <summary>Heroes a condition trigger already fired for (re-armed when they recover).</summary>
     public readonly HashSet<HeroCombatant> FiredFor = new HashSet<HeroCombatant>();
+    /// <summary>Free-form memory for triggers and actions; cleared with the cycle (e.g. "full moon already healed").</summary>
+    public readonly HashSet<string> Flags = new HashSet<string>();
+    /// <summary>Like Flags, but kept for the whole match (e.g. "the 75% HP threshold already fired").</summary>
+    public readonly HashSet<string> MatchFlags = new HashSet<string>();
 
     public bool IsReady(int round) =>
         (Definition.maxUsesPerBattle == 0 || Uses < Definition.maxUsesPerBattle) &&
@@ -79,6 +83,7 @@ public class SkillState
         if (!Definition.resetsEachCycle) return;     // e.g. "once per match"
         Uses = 0;
         FiredFor.Clear();
+        Flags.Clear();
         Definition.trigger?.OnCycleStart(this);
     }
 }

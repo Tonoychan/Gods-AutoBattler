@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b48a17f840b4fca4fa280e1ab2de076d, type: 3}
+  m_Name: SacredFlame
+  m_EditorClassIdentifier: Assembly-CSharp::StatusEffectDefinition
+  displayName: Sacred Flame
+  description: Burns for 10% of Agni's ATK as magical damage each round. Stacks up to 3.
+  kind: 1
+  icon: {fileID: 0}
+  shortLabel: SFL
+  color: {r: 1, g: 0.3529412, b: 0.101960786, a: 1}
+  defaultDuration: 3
+  lastsWholeFight: 0
+  maxStacks: 3
+  isControl: 0
+  countsTurns: 0
+  removable: 1
+  endsWhenCasterFalls: 0
+  applyVfx: {fileID: 2504214343621411470, guid: 3ed0d324122d7b24eaec75c55c74aafc, type: 3}
+  applyVfxSize: 0.3
+  components:
+  - rid: 6069777049141117328
+  references:
+    version: 2
+    RefIds:
+    - rid: 6069777049141117328
+      type: {class: DamageOverTimeComponent, ns: , asm: Assembly-CSharp}
+      data:
+        amount:
+          source: 0
+          stat: 0
+          multiplier: 0.1
+          flat: 0
+        damageType: 1

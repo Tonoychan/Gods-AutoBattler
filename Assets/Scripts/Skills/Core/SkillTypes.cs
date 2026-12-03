@@ -85,6 +85,8 @@ public class SkillContext
     public HeroCombatant TriggerSource;
     /// <summary>For skills that fire on an attack: the enemy the hero just attacked, or null.</summary>
     public HeroCombatant AttackTarget;
+    /// <summary>The skill's per-battle state (memory for once-only actions). Can be null in tools.</summary>
+    public SkillState State;
     public System.Random Rng;
 
     /// <summary>Damage the last DamageAction dealt to each target (0 when dodged); lets later actions react.</summary>

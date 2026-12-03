@@ -37,6 +37,8 @@ public class StatusEffectDefinition : ScriptableObject
     public bool countsTurns;
     [Tooltip("Off = cleanse, dispel and purge can't remove it (passive skills).")]
     public bool removable = true;
+    [Tooltip("Auras: the effect ends on everyone when the hero who applied it is defeated.")]
+    public bool endsWhenCasterFalls;
 
     [Header("Look")]
     [Tooltip("Optional particle prefab that bursts on the hero when the effect is applied.")]

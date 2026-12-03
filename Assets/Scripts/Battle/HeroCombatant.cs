@@ -33,6 +33,9 @@ public class HeroCombatant : MonoBehaviour
     public Hero Hero { get; private set; }
     public HeroHealth Health { get; private set; }
     public FormationRow Row { get => row; set => row = value; }
+    /// <summary>Spot on the 4x4 formation grid (x = column, 0 = front line; y = lane). (-1,-1) = not on a grid.</summary>
+    public Vector2Int GridCell { get; set; } = new Vector2Int(-1, -1);
+    public bool OnGrid => GridCell.x >= 0;
     /// <summary>Spawned by a skill (e.g. Hamsa): takes no turns and doesn't count for winning.</summary>
     public bool IsSummon { get; set; }
     /// <summary>The hero that summoned this unit (null for heroes).</summary>

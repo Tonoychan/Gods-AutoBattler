@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b243f4a04eb0954792021302b288c1e, type: 3}
+  m_Name: PurifyingFlow
+  m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
+  displayName: Purifying Flow
+  description: '25% chance each round: heals all allies for 8% max HP; healing above full HP becomes a shield.'
+  icon: {fileID: 0}
+  color: {r: 0.37254903, g: 0.827451, b: 1, a: 1}
+  category: 0
+  type: 0
+  trigger:
+    rid: 6069777049141117311
+  cooldownRounds: 0
+  maxUsesPerBattle: 0
+  resetsEachCycle: 1
+  targeting:
+    side: 1
+    count: 2
+    number: 2
+    pick: 1
+    includeSelf: 1
+    excludeAttackTarget: 0
+    includeSummons: 0
+    row: 0
+    maxHealthPercent: 0
+  delivery: 2
+  vfx:
+    style: 0
+    color: {r: 0, g: 0, b: 0, a: 0}
+    size: 1
+    cameraShake: 0
+    impactPrefab: {fileID: 8205706795460263314, guid: 326e86d5729c54e479798cacab220bb2, type: 3}
+    impactPrefabSize: 0.35
+  actions:
+  - rid: 6069777049141117312
+  passiveEffect: {fileID: 0}
+  references:
+    version: 2
+    RefIds:
+    - rid: 6069777049141117311
+      type: {class: ChanceTrigger, ns: , asm: Assembly-CSharp}
+      data:
+        chancePercent: 25
+        replacesAttack: 0
+    - rid: 6069777049141117312
+      type: {class: HealAction, ns: , asm: Assembly-CSharp}
+      data:
+        amount:
+          source: 1
+          stat: 4
+          multiplier: 8
+          flat: 0
+        overflowToShield: 1

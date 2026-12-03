@@ -96,6 +96,7 @@ public static class SkillAssetGUI
         Section("What", "applied to each target, top to bottom");
         SkillEditorGUI.ManagedReferenceList(so.FindProperty("actions"), typeof(SkillAction), "Add Action",
                                             o => ((SkillAction)o).Describe());
+        Field(so, "passiveEffect", "Passive Effect (self)", "Optional always-on effect on the hero itself, besides the trigger (applied at the start of the battle and of every cycle).");
 
         so.ApplyModifiedProperties();
 
@@ -155,6 +156,7 @@ public static class SkillAssetGUI
         Field(so, "isControl", "Control Effect");
         Field(so, "countsTurns", "Counts Turns");
         Field(so, "removable", "Removable");
+        Field(so, "endsWhenCasterFalls", "Ends When Caster Falls", "Auras: removed from everyone when the hero who applied it is defeated.");
         Field(so, "applyVfx", "Apply VFX");
         if (effect.applyVfx != null) Field(so, "applyVfxSize", "Apply VFX Size");
         SkillEditorGUI.ManagedReferenceList(so.FindProperty("components"), typeof(StatusEffectComponent), "Add Behaviour",

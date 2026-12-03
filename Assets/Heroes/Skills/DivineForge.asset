@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b243f4a04eb0954792021302b288c1e, type: 3}
+  m_Name: DivineForge
+  m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
+  displayName: Divine Forge
+  description: 'At the start of the battle, and when his HP first drops below 75% and below 20%: all allies gain +15% armour and +10% physical damage (stacks up to 3).'
+  icon: {fileID: 0}
+  color: {r: 0.8509804, g: 0.6431373, b: 0.25490198, a: 1}
+  category: 0
+  type: 0
+  trigger:
+    rid: 6069777049141117291
+  cooldownRounds: 0
+  maxUsesPerBattle: 0
+  resetsEachCycle: 1
+  targeting:
+    side: 1
+    count: 2
+    number: 2
+    pick: 1
+    includeSelf: 1
+    excludeAttackTarget: 0
+    includeSummons: 0
+    row: 0
+    maxHealthPercent: 0
+  delivery: 2
+  vfx:
+    style: 1
+    color: {r: 0.8509804, g: 0.6431373, b: 0.25490198, a: 1}
+    size: 1
+    cameraShake: 1
+    impactPrefab: {fileID: 3432958286849152088, guid: 87ee7299dd44ed747af24dbb91bcd33b, type: 3}
+    impactPrefabSize: 0.45
+  actions:
+  - rid: 6069777049141117292
+  passiveEffect: {fileID: 0}
+  references:
+    version: 2
+    RefIds:
+    - rid: 6069777049141117291
+      type: {class: StartAndHealthTrigger, ns: , asm: Assembly-CSharp}
+      data:
+        healthPercents:
+        - 75
+        - 20
+    - rid: 6069777049141117292
+      type: {class: ApplyEffectAction, ns: , asm: Assembly-CSharp}
+      data:
+        effect: {fileID: 11400000, guid: 2095ce5b85198504e8a8df3faea97352, type: 2}
+        durationRounds: 0
+        chancePercent: 100
+        onlyIfDamageLanded: 0

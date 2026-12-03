@@ -130,6 +130,31 @@ public class HeroHealth : MonoBehaviour
         return current - before;
     }
 
+    /// <summary>Max HP changed (a max-HP buff ended): keeps health at or below it and redraws the bar.</summary>
+    public void ClampToMax()
+    {
+        if (current > Max) current = Max;
+        HealthChanged?.Invoke(current, Max);
+    }
+
+    /// <summary>Heals; whatever would go above max HP becomes shield instead. Returns (healed, shield gained).</summary>
+    public (int healed, int shield) HealOverflowToShield(int amount)
+    {
+        if (IsDead || amount <= 0) return (0, 0);
+        if (HealingModifier != null) amount = Mathf.RoundToInt(amount * HealingModifier());
+        int room = Max - current;
+        int healed = Mathf.Clamp(amount, 0, room);
+        int extra = amount - healed;
+        if (healed > 0)
+        {
+            current += healed;
+            Healed?.Invoke(healed);
+        }
+        if (extra > 0) shield += extra;
+        if (healed > 0 || extra > 0) HealthChanged?.Invoke(current, Max);
+        return (healed, extra);
+    }
+
     /// <summary>Sets health directly (e.g. a summon starting at a fraction of its max).</summary>
     public void SetCurrent(int value)
     {

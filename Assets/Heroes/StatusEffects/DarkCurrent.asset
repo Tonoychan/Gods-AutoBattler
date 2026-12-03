@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b48a17f840b4fca4fa280e1ab2de076d, type: 3}
+  m_Name: DarkCurrent
+  m_EditorClassIdentifier: Assembly-CSharp::StatusEffectDefinition
+  displayName: Dark Current
+  description: -50% healing received.
+  kind: 1
+  icon: {fileID: 0}
+  shortLabel: DRK
+  color: {r: 0.22745098, g: 0.24705882, b: 0.56078434, a: 1}
+  defaultDuration: 2
+  lastsWholeFight: 0
+  maxStacks: 1
+  isControl: 0
+  countsTurns: 0
+  removable: 1
+  endsWhenCasterFalls: 0
+  applyVfx: {fileID: 8205706795460263314, guid: 326e86d5729c54e479798cacab220bb2, type: 3}
+  applyVfxSize: 0.3
+  components:
+  - rid: 6069777049141117304
+  references:
+    version: 2
+    RefIds:
+    - rid: 6069777049141117304
+      type: {class: HealingReceivedComponent, ns: , asm: Assembly-CSharp}
+      data:
+        percent: -50

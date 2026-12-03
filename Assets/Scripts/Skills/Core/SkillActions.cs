@@ -146,12 +146,22 @@ public class DamageAction : SkillAction
 public class HealAction : SkillAction
 {
     public SkillAmount amount = new SkillAmount(ValueSource.CasterStat, HeroStatType.Intelligence, 2f);
+    [Tooltip("Healing above max HP becomes shield instead of being lost.")]
+    public bool overflowToShield;
 
-    public override string Describe() => $"Heal {amount.Describe()}";
+    public override string Describe() => $"Heal {amount.Describe()}{(overflowToShield ? "; healing above full HP becomes shield" : "")}";
 
     public override void Execute(SkillContext ctx, HeroCombatant target)
     {
         if (target.Health.IsDead) return;
+        if (overflowToShield)
+        {
+            var (h, s) = target.Health.HealOverflowToShield(Mathf.RoundToInt(amount.Evaluate(ctx.Caster, target)));
+            ctx.Log($"    {ctx.Name(target)} heals <color=#66ff77><b>{h}</b></color>" +
+                    (s > 0 ? $" and gains a <color=#9fd8ff><b>{s}</b> shield</color> from the overflow" : "") +
+                    $" <color=#9aa4b5>({target.Health.Current}/{target.Health.Max} HP)</color>");
+            return;
+        }
         int healed = target.Health.Heal(Mathf.RoundToInt(amount.Evaluate(ctx.Caster, target)));
         float mult = target.Effects != null ? target.Effects.HealingMultiplier : 1f;
         string reduced = mult < 0.999f ? $" <color=#ff8080>(healing {(mult - 1f) * 100f:0.#}%)</color>" : "";
@@ -246,15 +256,33 @@ public class RemoveEffectsAction : SkillAction
 public class ShieldAction : SkillAction
 {
     public SkillAmount amount = new SkillAmount(ValueSource.TargetMaxHealth, HeroStatType.Intelligence, 20f);
+    [Range(0, 100)] public float chancePercent = 100f;
+    [Tooltip("The shield can't grow past this many times one shield's value (0 = no limit). 2 = 'stacks up to 2 times'.")]
+    [Min(0)] public int maxStacks;
+    [Tooltip("Shield a random ally of the caster (not the caster) instead of the skill's target.")]
+    public bool randomAllyInstead;
 
-    public override string Describe() => $"Shield for {amount.Describe()}";
+    public override string Describe() =>
+        (chancePercent < 100f ? $"{chancePercent:0.#}% chance: " : "") +
+        $"Shield {(randomAllyInstead ? "a random ally " : "")}for {amount.Describe()}" +
+        (maxStacks > 0 ? $" (stacks up to {maxStacks}x)" : "");
 
     public override void Execute(SkillContext ctx, HeroCombatant target)
     {
+        if (randomAllyInstead)
+        {
+            var mates = ctx.Battle.TeamOf(ctx.Caster).Where(h => h != null && h != ctx.Caster && !h.IsSummon && !h.Health.IsDead).ToList();
+            if (mates.Count == 0) return;
+            target = mates[ctx.Rng != null ? ctx.Rng.Next(mates.Count) : UnityEngine.Random.Range(0, mates.Count)];
+        }
         if (target.Health.IsDead) return;
+        float roll = ctx.Rng != null ? (float)ctx.Rng.NextDouble() : UnityEngine.Random.value;
+        if (roll * 100f >= chancePercent) return;
         int value = Mathf.RoundToInt(amount.Evaluate(ctx.Caster, target));
+        if (maxStacks > 0) value = Mathf.Min(value, Mathf.Max(0, value * maxStacks - target.Health.Shield));
+        if (value <= 0) { ctx.Log($"    {ctx.Name(target)}'s shield is already full"); return; }
         target.Health.AddShield(value);
-        ctx.Log($"    {ctx.Name(target)} gains a <color=#9fd8ff><b>{value}</b> shield</color>");
+        ctx.Log($"    {ctx.Name(target)} gains a <color=#9fd8ff><b>{value}</b> shield</color> <color=#9aa4b5>({target.Health.Shield} total)</color>");
     }
 }
 
@@ -351,5 +379,68 @@ public class ExtraAttackAction : SkillAction
         ctx.Battle.GrantExtraAttack(target);
         SkillVfxPlayer.Flash(target, ctx.Skill != null ? ctx.Skill.color : Color.white);
         ctx.Log($"    {ctx.Name(target)} gets an <color=#ffd27a>extra attack</color>");
+    }
+}
+
+[Serializable, SkillPart("Execute", "Instantly defeats the target if it is at or below a % of max HP (shields don't save it). " +
+                                    "With an On Attack trigger it checks the attacked enemy; the skill doesn't fire otherwise.")]
+public class ExecuteAction : SkillAction
+{
+    [Range(1, 100)] public float healthPercent = 15f;
+
+    public override bool DealsDamage => true;
+    public override string Describe() => $"Instantly defeat the target if it is at or below {healthPercent:0.#}% HP";
+
+    static bool Low(HeroCombatant h, float pct) => h != null && !h.Health.IsDead && h.Health.Normalized * 100f <= pct + 0.001f;
+
+    public override bool CanExecute(SkillContext ctx)
+    {
+        if (ctx.AttackTarget != null) return Low(ctx.AttackTarget, healthPercent);
+        return ctx.Battle.EnemiesOf(ctx.Caster).Any(h => Low(h, healthPercent));
+    }
+
+    public override void Execute(SkillContext ctx, HeroCombatant target)
+    {
+        if (!Low(target, healthPercent)) return;
+        int shield = target.Health.RemoveShield(target.Health.Shield);
+        target.LastAttacker = ctx.Caster;
+        var r = target.Health.TakeDamage(new DamageResult { type = DamageType.True, amount = target.Health.Current });
+        ctx.LastDamage[target] = r;
+        if (target.Health.IsDead)
+        {
+            target.ShowCallout("Executed!", ctx.Skill != null ? ctx.Skill.color : Color.red);
+            ctx.Log($"    {ctx.Name(target)} is <color=#ff5050><b>executed</b></color>" +
+                    (shield > 0 ? $" <color=#9aa4b5>(its {shield} shield didn't help)</color>" : ""));
+        }
+        else ctx.Log($"    {ctx.Name(target)} survives the execution at {target.Health.Current} HP!");
+    }
+}
+
+[Serializable, SkillPart("Heal Team At Stacks", "When the caster has at least N stacks of an effect: heal every ally (and itself) " +
+                                                "for a % of their max HP. Once per cycle (Waxing Moon's full moon).")]
+public class HealTeamAtStacksAction : SkillAction
+{
+    public StatusEffectDefinition effect;
+    [Min(1)] public int stacks = 8;
+    public float healPercent = 20f;
+
+    public override string Describe() =>
+        $"At {stacks} stacks of {(effect != null ? effect.DisplayName : "(no effect)")}: heal all allies {healPercent:0.#}% max HP (once per cycle)";
+
+    public override void Execute(SkillContext ctx, HeroCombatant target)
+    {
+        if (effect == null || ctx.Caster.Effects == null) return;
+        var inst = ctx.Caster.Effects.Get(effect);
+        if (inst == null || inst.Stacks < stacks) return;
+        const string key = "healedAtStacks";
+        if (ctx.State != null && !ctx.State.Flags.Add(key)) return;
+        ctx.Log($"    <color=#{ColorUtility.ToHtmlStringRGB(ctx.Skill != null ? ctx.Skill.color : Color.white)}>{stacks} stacks reached!</color>");
+        ctx.Caster.ShowCallout("Full Moon!", ctx.Skill != null ? ctx.Skill.color : Color.white);
+        foreach (var ally in ctx.Battle.TeamOf(ctx.Caster).Where(h => h != null && !h.IsSummon && !h.Health.IsDead).ToList())
+        {
+            int healed = ally.Health.Heal(Mathf.RoundToInt(ally.Health.Max * healPercent / 100f));
+            SkillVfxPlayer.Flash(ally, ctx.Skill != null ? ctx.Skill.color : Color.white);
+            ctx.Log($"    {ctx.Name(ally)} heals <color=#66ff77><b>{healed}</b></color> <color=#9aa4b5>({ally.Health.Current}/{ally.Health.Max} HP)</color>");
+        }
     }
 }

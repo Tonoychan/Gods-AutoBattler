@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b48a17f840b4fca4fa280e1ab2de076d, type: 3}
+  m_Name: EarthsEmbrace
+  m_EditorClassIdentifier: Assembly-CSharp::StatusEffectDefinition
+  displayName: Earth's Embrace
+  description: -5% physical damage taken while Bhudevi is alive.
+  kind: 0
+  icon: {fileID: 0}
+  shortLabel: EMB
+  color: {r: 0.65882355, g: 0.5254902, b: 0.3529412, a: 1}
+  defaultDuration: 1
+  lastsWholeFight: 1
+  maxStacks: 1
+  isControl: 0
+  countsTurns: 0
+  removable: 0
+  endsWhenCasterFalls: 1
+  applyVfx: {fileID: 0}
+  applyVfxSize: 0.35
+  components:
+  - rid: 6069777049141117313
+  references:
+    version: 2
+    RefIds:
+    - rid: 6069777049141117313
+      type: {class: DamageTakenModifierComponent, ns: , asm: Assembly-CSharp}
+      data:
+        appliesTo: 1
+        percent: -5

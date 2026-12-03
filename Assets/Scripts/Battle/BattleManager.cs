@@ -27,6 +27,8 @@ public class BattleManager : MonoBehaviour, IBattle
         [Tooltip("Any living enemy, at random.")] Random,
         [Tooltip("The living enemy with the least HP (finish them off).")] LowestHealth,
         [Tooltip("The living enemy closest to the attacker.")] Nearest,
+        [Tooltip("Formation grid: a random enemy in the front-most column that still has someone alive. " +
+                 "Without a grid: the front row first.")] FrontLine,
     }
 
     [Header("Teams")]
@@ -87,6 +89,12 @@ public class BattleManager : MonoBehaviour, IBattle
     public bool DecideByHealth { get => decideByHealth; set => decideByHealth = value; }
     public bool VerboseLog { get => verboseLog; set => verboseLog = value; }
     public BattleLog BattleLog => log;
+    public TargetRule Targeting { get => targetRule; set => targetRule = value; }
+    public AttackMode Attacks { get => attackMode; set => attackMode = value; }
+
+    public enum Outcome { None, LeftWon, RightWon, Draw, Stopped }
+    /// <summary>How the last fight ended (read it in FightEnded).</summary>
+    public Outcome LastOutcome { get; private set; }
 
     /// <summary>Raised when a fight starts / ends (the test scene locks its setup panel meanwhile).</summary>
     public event System.Action FightStarted, FightEnded;
@@ -226,6 +234,7 @@ public class BattleManager : MonoBehaviour, IBattle
             CombatFormulas.SortByTurnOrder(order);
             Log($"<b>Round {Round}</b>" + (Round > cycleLength || maxRounds > cycleLength
                 ? $" <color=#9aa4b5>· cycle {Cycle}, round {CycleRound}/{cycleLength}</color>" : ""));
+            UpdateFormationRows();
             RoundStarted?.Invoke(Round);
 
             // command skills and passives go off before anyone acts
@@ -269,6 +278,10 @@ public class BattleManager : MonoBehaviour, IBattle
             }
             if (leftWon != null || stopRequested) break;
 
+            // end of round skills (Endless Feast...) go before effects tick
+            yield return RoundEndSkills(order);
+            if ((leftWon = Winner()) != null) break;
+
             // end of round: every buff/debuff ticks (burn, poison, regen...) and counts down; summons age
             bool anyEffects = Everyone.Any(c => c.Effects != null && c.Effects.Active.Count > 0) || summons.Count > 0;
             if (anyEffects)
@@ -285,9 +298,11 @@ public class BattleManager : MonoBehaviour, IBattle
             }
         }
         int round = Round;
+        LastOutcome = Outcome.Draw;
         if (leftWon != null)
         {
             bool l = leftWon.Value;
+            LastOutcome = l ? Outcome.LeftWon : Outcome.RightWon;
             if (l) leftWins++; else rightWins++;
             var survivors = (l ? Left : Right).Where(c => !c.Health.IsDead && !c.IsSummon)
                 .Select(c => $"{Name(c)} {c.Health.Current}/{c.Health.Max}");
@@ -299,6 +314,7 @@ public class BattleManager : MonoBehaviour, IBattle
         }
         else if (stopRequested)
         {
+            LastOutcome = Outcome.Stopped;
             Log($"<b>Stopped</b> after {round} round{(round == 1 ? "" : "s")}. " +
                 string.Join(" · ", Everyone.Where(c => !c.IsSummon).Select(c => $"{Name(c)} {c.Health.Current}/{c.Health.Max}")));
             SetStatus("Stopped");
@@ -313,6 +329,7 @@ public class BattleManager : MonoBehaviour, IBattle
             if (decideByHealth && leftHp != rightHp)
             {
                 bool l = leftHp > rightHp;
+                LastOutcome = l ? Outcome.LeftWon : Outcome.RightWon;
                 if (l) leftWins++; else rightWins++;
                 Log($"<b>{TeamName(l)} wins on HP</b>");
                 SetStatus($"<color=#{Hex(l)}><b>{ShortName(l)}</b></color> wins on HP!");
@@ -378,6 +395,7 @@ public class BattleManager : MonoBehaviour, IBattle
         {
             var c = hero.GetComponent<HeroCombatant>();
             if (c == null || c.Health.IsDead || c.Skills == null || c.IsDummy) continue;
+            if (CycleRound == 1) ApplyPassiveEffects(c);
             foreach (var state in c.Skills.States.ToList())
             {
                 if (Winner() != null || c.Health.IsDead) yield break;
@@ -401,6 +419,50 @@ public class BattleManager : MonoBehaviour, IBattle
                 yield return RunExtraAttacks();
                 yield return ResolveReactions();
             }
+        }
+    }
+
+    /// <summary>End of a round: every hero's Round End skills, in turn order (before effects tick).</summary>
+    IEnumerator RoundEndSkills(List<Hero> order)
+    {
+        foreach (var hero in order)
+        {
+            var c = hero.GetComponent<HeroCombatant>();
+            if (c == null || c.Health.IsDead || c.Skills == null || c.IsDummy) continue;
+            foreach (var state in c.Skills.States.ToList())
+            {
+                if (Winner() != null || c.Health.IsDead) yield break;
+                var trigger = state.Definition.trigger;
+                if (trigger == null || !state.IsReady(Round) || !trigger.CheckRoundEnd(state, this, out var source)) continue;
+                if (IsSilenced(c)) { Log($"  {Name(c)} is silenced: {SkillName(state.Definition)} can't go off"); continue; }
+                bool used = false;
+                yield return TryUseSkill(c, state, source, null, ok => used = ok);
+                if (!used) { Verbose($"  · {SkillName(state.Definition)} ({Name(c)}): no valid target this time"); continue; }
+                AnnounceDeaths();
+                yield return ResolveReactions();
+            }
+        }
+    }
+
+    /// <summary>A hero fell: auras it gave (Ends When Caster Falls) end on everyone.</summary>
+    void RemoveAuras(HeroCombatant fallen)
+    {
+        foreach (var c in Everyone)
+            if (c != null && c != fallen && c.Effects != null && c.Effects.RemoveAurasFrom(fallen) > 0)
+                Log($"  {Name(c)} loses {Name(fallen)}'s aura");
+    }
+
+    /// <summary>Start of the battle / a cycle: skills' extra always-on self effects (Skill.passiveEffect).</summary>
+    void ApplyPassiveEffects(HeroCombatant c)
+    {
+        foreach (var state in c.Skills.States)
+        {
+            var fx = state.Definition.passiveEffect;
+            if (fx == null || c.Effects == null) continue;
+            c.Effects.Apply(fx, fx.defaultDuration, c);
+            SkillVfxPlayer.EffectApplied(c, fx);
+            string from = fx.DisplayName == state.Definition.DisplayName ? "" : $" <color=#9aa4b5>({SkillName(state.Definition)})</color>";
+            Log($"  {Name(c)}'s passive {fx.ColoredName}{from} is active");
         }
     }
 
@@ -514,6 +576,7 @@ public class BattleManager : MonoBehaviour, IBattle
                 if (state.Definition.delivery != SkillDelivery.Mirror || trigger == null || !state.IsReady(Round)) continue;
                 if (!trigger.CheckAfterAttack(state, this, null, defender, out var source)) continue;
                 var ctx = NewContext(attacker, state.Definition, source, defender);
+                ctx.State = state;
                 var targets = state.Definition.targeting.Resolve(ctx);
                 if (targets.Count == 0 || state.Definition.actions.Any(a => a != null && !a.CanExecute(ctx))) continue;
                 mirrors.Add(new MirrorStrike { State = state, Ctx = ctx, Targets = targets });
@@ -629,6 +692,7 @@ public class BattleManager : MonoBehaviour, IBattle
     IEnumerator TryUseSkill(HeroCombatant caster, SkillState state, HeroCombatant source, HeroCombatant attackTarget, System.Action<bool> done)
     {
         var ctx = NewContext(caster, state.Definition, source, attackTarget);
+        ctx.State = state;
         var targets = state.Definition.targeting.Resolve(ctx);
         if (targets.Count == 0 || state.Definition.actions.Any(a => a != null && !a.CanExecute(ctx)))
         {
@@ -795,6 +859,8 @@ public class BattleManager : MonoBehaviour, IBattle
                 var killer = c.LastAttacker;
                 Log($"  <b>{Name(c)} is defeated!</b>" + (killer != null && killer != c ? $" <color=#9aa4b5>(by {Name(killer)})</color>" : ""));
                 QueueFallTriggers(c, killer);
+                RemoveAuras(c);
+                UpdateFormationRows();
             }
         }
     }
@@ -961,8 +1027,45 @@ public class BattleManager : MonoBehaviour, IBattle
             case TargetRule.Nearest:
                 float x = attacker.transform.position.x;
                 return alive.OrderBy(c => Mathf.Abs(c.transform.position.x - x)).First();
+            case TargetRule.FrontLine:
+                return FrontLineOf(alive, attacker);
             default:
                 return alive[Random.Range(0, alive.Count)];
+        }
+    }
+
+    /// <summary>A random candidate in the front-most living column (grid), or in the front row.</summary>
+    static HeroCombatant FrontLineOf(List<HeroCombatant> alive, HeroCombatant attacker)
+    {
+        List<HeroCombatant> front;
+        var onGrid = alive.Where(c => c.OnGrid).ToList();
+        if (onGrid.Count > 0)
+        {
+            int col = onGrid.Min(c => c.GridCell.x);
+            front = onGrid.Where(c => c.GridCell.x == col).ToList();
+            front.AddRange(alive.Where(c => !c.OnGrid));          // summons stand in front of the line
+        }
+        else
+        {
+            front = alive.Where(c => c.Row == FormationRow.Front).ToList();
+            if (front.Count == 0) front = alive;
+        }
+        return front[Random.Range(0, front.Count)];
+    }
+
+    /// <summary>
+    /// Grid teams: the front-most living column is the Front row, everyone behind it the Back row
+    /// (front / back row skills use this). Re-checked at the start of each round and after every fall.
+    /// </summary>
+    void UpdateFormationRows()
+    {
+        foreach (var team in new[] { leftTeam, rightTeam })
+        {
+            var grid = team.Where(c => c != null && c.OnGrid).ToList();
+            var alive = grid.Where(c => !c.Health.IsDead).ToList();
+            if (alive.Count == 0) continue;
+            int front = alive.Min(c => c.GridCell.x);
+            foreach (var c in grid) c.Row = c.GridCell.x == front ? FormationRow.Front : FormationRow.Back;
         }
     }
 
@@ -1007,6 +1110,7 @@ public class BattleManager : MonoBehaviour, IBattle
         {
             case TargetRule.LowestHealth: return "lowest HP enemy";
             case TargetRule.Nearest: return "nearest enemy";
+            case TargetRule.FrontLine: return "front line first";
             default: return "random enemy";
         }
     }

@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b48a17f840b4fca4fa280e1ab2de076d, type: 3}
+  m_Name: FireTested
+  m_EditorClassIdentifier: Assembly-CSharp::StatusEffectDefinition
+  displayName: Fire-Tested
+  description: Reflects 20% of magical damage taken to the attacker.
+  kind: 0
+  icon: {fileID: 0}
+  shortLabel: PUR
+  color: {r: 1, g: 0.8235294, b: 0.47843137, a: 1}
+  defaultDuration: 1
+  lastsWholeFight: 1
+  maxStacks: 1
+  isControl: 0
+  countsTurns: 0
+  removable: 0
+  endsWhenCasterFalls: 0
+  applyVfx: {fileID: 0}
+  applyVfxSize: 0.35
+  components:
+  - rid: 6069777049141117300
+  references:
+    version: 2
+    RefIds:
+    - rid: 6069777049141117300
+      type: {class: ReflectDamageComponent, ns: , asm: Assembly-CSharp}
+      data:
+        appliesTo: 2
+        percent: 20
+        toAllEnemies: 0

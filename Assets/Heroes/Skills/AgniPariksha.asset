@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b243f4a04eb0954792021302b288c1e, type: 3}
+  m_Name: AgniPariksha
+  m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
+  displayName: Agni Pariksha
+  description: '30% chance each round: immune to debuffs until her next turn. Passive: always reflects 20% of magical damage taken.'
+  icon: {fileID: 0}
+  color: {r: 1, g: 0.7019608, b: 0.2784314, a: 1}
+  category: 0
+  type: 0
+  trigger:
+    rid: 6069777049141117321
+  cooldownRounds: 0
+  maxUsesPerBattle: 0
+  resetsEachCycle: 1
+  targeting:
+    side: 2
+    count: 0
+    number: 2
+    pick: 0
+    includeSelf: 1
+    excludeAttackTarget: 0
+    includeSummons: 0
+    row: 0
+    maxHealthPercent: 0
+  delivery: 2
+  vfx:
+    style: 0
+    color: {r: 0, g: 0, b: 0, a: 0}
+    size: 1
+    cameraShake: 0
+    impactPrefab: {fileID: 2504214343621411470, guid: 3ed0d324122d7b24eaec75c55c74aafc, type: 3}
+    impactPrefabSize: 0.45
+  actions:
+  - rid: 6069777049141117322
+  passiveEffect: {fileID: 11400000, guid: 713c7841e686cd6428178f86c01f228f, type: 2}
+  references:
+    version: 2
+    RefIds:
+    - rid: 6069777049141117321
+      type: {class: ChanceTrigger, ns: , asm: Assembly-CSharp}
+      data:
+        chancePercent: 30
+        replacesAttack: 0
+    - rid: 6069777049141117322
+      type: {class: ApplyEffectAction, ns: , asm: Assembly-CSharp}
+      data:
+        effect: {fileID: 11400000, guid: cbfc1d3ded215c941888650a44d41960, type: 2}
+        durationRounds: 1
+        chancePercent: 100
+        onlyIfDamageLanded: 0

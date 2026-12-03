@@ -29,7 +29,17 @@ public class Hero : MonoBehaviour
     public HeroDefinition Definition => definition;
     public string DisplayName =>
         !string.IsNullOrEmpty(nameOverride) ? nameOverride : definition != null ? definition.displayName : name;
-    public int MaxHealth => useCustomStats || definition == null ? customMaxHealth : Mathf.Max(1, definition.maxHealth);
+    /// <summary>Max health before buffs (definition or custom value).</summary>
+    public int BaseMaxHealth => useCustomStats || definition == null ? customMaxHealth : Mathf.Max(1, definition.maxHealth);
+    /// <summary>Max health including max-HP buffs (e.g. Royal Blessing).</summary>
+    public int MaxHealth
+    {
+        get
+        {
+            float bonus = modifier is HeroStatusEffects fx ? fx.MaxHealthPercent : 0f;
+            return bonus == 0f ? BaseMaxHealth : Mathf.Max(1, Mathf.RoundToInt(BaseMaxHealth * (1f + bonus / 100f)));
+        }
+    }
     public bool UsesCustomStats => useCustomStats;
     public Transform Visual => visual;
 

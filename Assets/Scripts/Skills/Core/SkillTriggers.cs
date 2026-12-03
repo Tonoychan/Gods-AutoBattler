@@ -58,6 +58,13 @@ public abstract class SkillTrigger
         return false;
     }
 
+    /// <summary>At the end of each round, after everyone acted and before effects tick.</summary>
+    public virtual bool CheckRoundEnd(SkillState state, IBattle battle, out HeroCombatant source)
+    {
+        source = null;
+        return false;
+    }
+
     /// <summary>Passive skills apply quietly (no pause) and show as "passive" in the log.</summary>
     public virtual bool IsPassive => false;
 
@@ -308,5 +315,58 @@ public class HeroFallsTrigger : SkillTrigger
             case FallWatch.EnemyFalls: return !ally;
             default: return !ally && killer == owner;
         }
+    }
+}
+
+/// <summary>Fires at the end of every round (after everyone acted, before effects tick).</summary>
+[Serializable, SkillPart("Round End", "Fires at the end of every round, after everyone acted and before buffs and debuffs tick.")]
+public class RoundEndTrigger : SkillTrigger
+{
+    [Range(0, 100)] public float chancePercent = 100f;
+
+    public override string Describe() => chancePercent >= 100f ? "At the end of every round" : $"{Pct(chancePercent)} chance at the end of every round";
+
+    public override bool CheckRoundEnd(SkillState state, IBattle battle, out HeroCombatant source)
+    {
+        source = null;
+        return Roll(chancePercent, null);
+    }
+}
+
+/// <summary>Start of the battle (and of every cycle), plus once each time the hero's own HP first drops below a threshold.</summary>
+[Serializable, SkillPart("Battle Start + HP Thresholds", "Fires at the start of the battle and of every new cycle, and once per match " +
+                                                       "the first time the hero's own HP drops to or below each listed %.")]
+public class StartAndHealthTrigger : SkillTrigger
+{
+    [Tooltip("Own HP % thresholds; each fires once per match.")]
+    public List<float> healthPercents = new List<float> { 75f, 20f };
+
+    public override string Describe()
+    {
+        var list = healthPercents == null || healthPercents.Count == 0 ? "" :
+            " and when its HP first drops below " + string.Join(" and ", healthPercents.OrderByDescending(p => p).Select(p => $"{p:0.#}%"));
+        return "At the start of the battle (and each cycle)" + list;
+    }
+
+    public override bool CheckRoundStart(SkillState state, IBattle battle, out HeroCombatant source)
+    {
+        source = null;
+        return battle.CycleRound == 1;
+    }
+
+    public override bool CheckReaction(SkillState state, IBattle battle, out HeroCombatant source)
+    {
+        source = null;
+        var h = state.Owner;
+        if (h == null || h.Health.IsDead || healthPercents == null) return false;
+        foreach (var p in healthPercents.OrderBy(x => x))
+        {
+            string key = "hp<=" + p;
+            if (state.MatchFlags.Contains(key) || h.Health.Normalized * 100f > p + 0.001f) continue;
+            // mark every threshold already passed (a big hit can cross two at once: fire once)
+            foreach (var q in healthPercents) if (h.Health.Normalized * 100f <= q + 0.001f) state.MatchFlags.Add("hp<=" + q);
+            return true;
+        }
+        return false;
     }
 }

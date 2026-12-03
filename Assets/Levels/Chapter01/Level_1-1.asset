@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_1-1
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 1
+  number: 1
+  title: The Forest Path
+  maxRounds: 50
+  notes: 
+  enemies:
+  - hero: {fileID: 11400000, guid: 6b8c4f55f3c2a87479f14d41611325be, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 0}
+    - {fileID: 0}
+    customStats: 1
+    maxHealth: 80
+    stats:
+      attack: 7
+      defense: 4
+      speed: 8
+      armour: 4
+      intelligence: 7
+      luck: 4
+  - hero: {fileID: 11400000, guid: 2d77856792315a541a4a0bf7fc893ea3, type: 2}
+    cell: {x: 0, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 0}
+    - {fileID: 0}
+    customStats: 1
+    maxHealth: 80
+    stats:
+      attack: 7
+      defense: 4
+      speed: 8
+      armour: 4
+      intelligence: 7
+      luck: 4
+  - hero: {fileID: 11400000, guid: 459a81ae306f81f4fa64ed40f72032e3, type: 2}
+    cell: {x: 2, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 0}
+    - {fileID: 0}
+    customStats: 1
+    maxHealth: 60
+    stats:
+      attack: 6
+      defense: 4
+      speed: 8
+      armour: 4
+      intelligence: 6
+      luck: 4

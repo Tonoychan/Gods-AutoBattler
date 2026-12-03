@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b243f4a04eb0954792021302b288c1e, type: 3}
+  m_Name: DeathsDecree
+  m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
+  displayName: Death's Decree
+  description: 'When he attacks an enemy below 15% HP: instantly defeats it.'
+  icon: {fileID: 0}
+  color: {r: 0.54509807, g: 0, b: 0, a: 1}
+  category: 0
+  type: 0
+  trigger:
+    rid: 6069777049141117283
+  cooldownRounds: 0
+  maxUsesPerBattle: 0
+  resetsEachCycle: 1
+  targeting:
+    side: 0
+    count: 0
+    number: 2
+    pick: 9
+    includeSelf: 1
+    excludeAttackTarget: 0
+    includeSummons: 0
+    row: 0
+    maxHealthPercent: 0
+  delivery: 2
+  vfx:
+    style: 0
+    color: {r: 0, g: 0, b: 0, a: 0}
+    size: 1
+    cameraShake: 1
+    impactPrefab: {fileID: 5985634496115995773, guid: 463cf9f7af4680240898f6aeba3fe3e6, type: 3}
+    impactPrefabSize: 0.45
+  actions:
+  - rid: 6069777049141117284
+  passiveEffect: {fileID: 0}
+  references:
+    version: 2
+    RefIds:
+    - rid: 6069777049141117283
+      type: {class: AttackTrigger, ns: , asm: Assembly-CSharp}
+      data:
+        chancePercent: 100
+        everyNthAttack: 1
+        replacesAttack: 0
+    - rid: 6069777049141117284
+      type: {class: ExecuteAction, ns: , asm: Assembly-CSharp}
+      data:
+        healthPercent: 15

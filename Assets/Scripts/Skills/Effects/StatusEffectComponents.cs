@@ -73,6 +73,8 @@ public abstract class StatusEffectComponent
     public virtual float ControlResistPercent(StatusEffectInstance effect) => 0f;
     /// <summary>True = the other effect can't be put on this hero.</summary>
     public virtual bool GrantsImmunity(StatusEffectInstance effect, StatusEffectDefinition other) => false;
+    /// <summary>+/- % of the hero's base max HP.</summary>
+    public virtual float MaxHealthPercent(StatusEffectInstance effect) => 0f;
 
     protected static bool Matches(DamageFilter filter, DamageType type) =>
         filter == DamageFilter.All ||
@@ -394,12 +396,45 @@ public class ControlResistComponent : StatusEffectComponent
     public override float ControlResistPercent(StatusEffectInstance effect) => chancePercent;
 }
 
-[Serializable, SkillPart("Immunity", "The chosen effect can't be put on the hero while this is active.")]
+[Serializable, SkillPart("Immunity", "The chosen effect (or every debuff) can't be put on the hero while this is active.")]
 public class ImmunityComponent : StatusEffectComponent
 {
     public StatusEffectDefinition effect;
-    public override string Describe() => $"Immune to {(effect != null ? effect.DisplayName : "(nothing)")}";
-    public override bool GrantsImmunity(StatusEffectInstance self, StatusEffectDefinition other) => effect != null && other == effect;
+    [Tooltip("Immune to every debuff, not just the chosen effect.")]
+    public bool allDebuffs;
+    public override string Describe() => allDebuffs ? "Immune to all debuffs" : $"Immune to {(effect != null ? effect.DisplayName : "(nothing)")}";
+    public override bool GrantsImmunity(StatusEffectInstance self, StatusEffectDefinition other) =>
+        other != null && ((allDebuffs && other.kind == EffectKind.Debuff) || (effect != null && other == effect));
+}
+
+[Serializable, SkillPart("Max Health Modifier", "+/- % max HP while active (per stack). Gaining it can heal by the same amount; " +
+                                                 "losing it never leaves the hero above its max.")]
+public class MaxHealthModifierComponent : StatusEffectComponent
+{
+    [Tooltip("% of the hero's base max HP, per stack.")]
+    public float percent = 10f;
+    [Tooltip("Heal by the max HP gained each time a stack is added.")]
+    public bool healByGain = true;
+
+    public override string Describe() => $"{Signed(percent)} max HP (per stack){(healByGain ? ", heals by the amount gained" : "")}";
+    public override float MaxHealthPercent(StatusEffectInstance effect) => percent * effect.Stacks;
+
+    public override void OnApplied(StatusEffectInstance effect, bool refreshed)
+    {
+        var health = effect.Target != null ? effect.Target.Health : null;
+        if (health == null || health.IsDead) return;
+        int gainedStacks = effect.Stacks - effect.StacksSeen;
+        effect.StacksSeen = effect.Stacks;
+        health.ClampToMax();
+        if (healByGain && gainedStacks > 0)
+            health.Heal(Mathf.RoundToInt(effect.Target.Hero.BaseMaxHealth * percent * gainedStacks / 100f));
+    }
+
+    public override void OnRemoved(StatusEffectInstance effect)
+    {
+        effect.StacksSeen = 0;
+        if (effect.Target != null) effect.Target.Health.ClampToMax();
+    }
 }
 
 [Serializable, SkillPart("Timed Shield", "Gives shield points when applied; whatever is left of them disappears when the effect ends.")]

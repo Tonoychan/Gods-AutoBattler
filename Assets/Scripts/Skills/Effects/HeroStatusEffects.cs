@@ -51,6 +51,8 @@ public class StatusEffectInstance
     public DamageResult LastTick;
     /// <summary>Shield points this effect gave (timed shields take back what is left).</summary>
     public int ShieldGranted;
+    /// <summary>Stacks a component has already reacted to (max HP gains heal only for new stacks).</summary>
+    public int StacksSeen;
 
     public bool Permanent => Definition.lastsWholeFight;
 
@@ -206,6 +208,8 @@ public class HeroStatusEffects : MonoBehaviour, IHeroStatModifier
     public float HealingMultiplier => Mathf.Max(0f, 1f + Sum(c => c.HealingReceivedPercent) / 100f);
     public float LifestealPercent => Sum(c => c.LifestealPercent);
     public float ShareDamagePercent => Max(c => c.ShareDamagePercent);
+    /// <summary>+/- % of base max HP from every active effect.</summary>
+    public float MaxHealthPercent => Sum(c => c.MaxHealthPercent);
     public float ConfuseChance => Mathf.Clamp01(Max(c => c.ConfuseChancePercent) / 100f);
 
     /// <summary>Best counterattack on the hero: chance (0..1) and power, or chance 0.</summary>
@@ -251,9 +255,26 @@ public class HeroStatusEffects : MonoBehaviour, IHeroStatModifier
     public void ClearForCycle()
     {
         if (active.Count == 0) return;
-        foreach (var e in active.ToArray()) Removed(e);
-        active.Clear();
+        var all = active.ToArray();
+        active.Clear();                      // gone before OnRemoved runs (max HP clamps to the new max)
+        foreach (var e in all) Removed(e);
         Changed?.Invoke();
+    }
+
+    /// <summary>Removes every aura (Ends When Caster Falls) that this fallen hero applied. Returns how many.</summary>
+    public int RemoveAurasFrom(HeroCombatant caster)
+    {
+        int removed = 0;
+        for (int i = active.Count - 1; i >= 0; i--)
+        {
+            var e = active[i];
+            if (!e.Definition.endsWhenCasterFalls || e.Caster != caster) continue;
+            active.RemoveAt(i);
+            Removed(e);
+            removed++;
+        }
+        if (removed > 0) Changed?.Invoke();
+        return removed;
     }
 
     public bool Has(StatusEffectDefinition def) => active.Exists(e => e.Definition == def);
