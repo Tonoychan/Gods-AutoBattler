@@ -1,0 +1,124 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc9151f3e301dc54a8b22db54431804c, type: 3}
+  m_Name: Vishnu
+  m_EditorClassIdentifier: Assembly-CSharp::HeroDefinition
+  displayName: Vishnu
+  maxHealth: 100
+  baseStats:
+    attack: 10
+    defense: 5
+    speed: 10
+    armour: 5
+    intelligence: 10
+    luck: 5
+  skills:
+    unique: {fileID: 11400000, guid: 894755b2590de5c47b08aa6a7a33a718, type: 2}
+    equipped:
+    - {fileID: 0}
+    - {fileID: 0}
+  animations:
+  - animation: 0
+    fps: 8
+    frames:
+    - sprite: {fileID: 597365041, guid: de9ffedfc1bf98a4696de4b8a50c658c, type: 3}
+      hold: 1
+    - sprite: {fileID: 451395901, guid: de9ffedfc1bf98a4696de4b8a50c658c, type: 3}
+      hold: 1
+    - sprite: {fileID: 1170207929, guid: de9ffedfc1bf98a4696de4b8a50c658c, type: 3}
+      hold: 1
+    - sprite: {fileID: 481716178, guid: de9ffedfc1bf98a4696de4b8a50c658c, type: 3}
+      hold: 1
+    - sprite: {fileID: 537050352, guid: de9ffedfc1bf98a4696de4b8a50c658c, type: 3}
+      hold: 1
+    - sprite: {fileID: -1235771107, guid: de9ffedfc1bf98a4696de4b8a50c658c, type: 3}
+      hold: 2
+    events: []
+  - animation: 1
+    fps: 14
+    frames:
+    - sprite: {fileID: 439767206, guid: de9ffedfc1bf98a4696de4b8a50c658c, type: 3}
+      hold: 1
+    - sprite: {fileID: -922508755, guid: de9ffedfc1bf98a4696de4b8a50c658c, type: 3}
+      hold: 1
+    - sprite: {fileID: 178074608, guid: de9ffedfc1bf98a4696de4b8a50c658c, type: 3}
+      hold: 1
+    - sprite: {fileID: -701652551, guid: de9ffedfc1bf98a4696de4b8a50c658c, type: 3}
+      hold: 1
+    - sprite: {fileID: 1744337218, guid: de9ffedfc1bf98a4696de4b8a50c658c, type: 3}
+      hold: 1
+    - sprite: {fileID: 1476043645, guid: de9ffedfc1bf98a4696de4b8a50c658c, type: 3}
+      hold: 2
+    events:
+    - name: Strike
+      frame: 3
+  - animation: 2
+    fps: 10
+    frames:
+    - sprite: {fileID: 706520101, guid: de9ffedfc1bf98a4696de4b8a50c658c, type: 3}
+      hold: 1
+    - sprite: {fileID: -629658301, guid: de9ffedfc1bf98a4696de4b8a50c658c, type: 3}
+      hold: 1
+    - sprite: {fileID: -1451025913, guid: de9ffedfc1bf98a4696de4b8a50c658c, type: 3}
+      hold: 2
+    events: []
+  - animation: 3
+    fps: 10
+    frames:
+    - sprite: {fileID: 706520101, guid: de9ffedfc1bf98a4696de4b8a50c658c, type: 3}
+      hold: 1
+    - sprite: {fileID: 780183714, guid: de9ffedfc1bf98a4696de4b8a50c658c, type: 3}
+      hold: 1
+    - sprite: {fileID: -1249390660, guid: de9ffedfc1bf98a4696de4b8a50c658c, type: 3}
+      hold: 1
+    - sprite: {fileID: -856501036, guid: de9ffedfc1bf98a4696de4b8a50c658c, type: 3}
+      hold: 1
+    - sprite: {fileID: 1077020326, guid: de9ffedfc1bf98a4696de4b8a50c658c, type: 3}
+      hold: 1
+    - sprite: {fileID: -688299561, guid: de9ffedfc1bf98a4696de4b8a50c658c, type: 3}
+      hold: 1
+    - sprite: {fileID: 713918917, guid: de9ffedfc1bf98a4696de4b8a50c658c, type: 3}
+      hold: 1
+    - sprite: {fileID: 795519484, guid: de9ffedfc1bf98a4696de4b8a50c658c, type: 3}
+      hold: 1
+    - sprite: {fileID: -1029124282, guid: de9ffedfc1bf98a4696de4b8a50c658c, type: 3}
+      hold: 1
+    - sprite: {fileID: -61847245, guid: de9ffedfc1bf98a4696de4b8a50c658c, type: 3}
+      hold: 1
+    - sprite: {fileID: -153044050, guid: de9ffedfc1bf98a4696de4b8a50c658c, type: 3}
+      hold: 2
+    events: []
+  - animation: 4
+    fps: 10
+    frames:
+    - sprite: {fileID: -1436856707, guid: de9ffedfc1bf98a4696de4b8a50c658c, type: 3}
+      hold: 1
+    - sprite: {fileID: -760701179, guid: de9ffedfc1bf98a4696de4b8a50c658c, type: 3}
+      hold: 1
+    - sprite: {fileID: -1777036272, guid: de9ffedfc1bf98a4696de4b8a50c658c, type: 3}
+      hold: 3
+    - sprite: {fileID: -1131576589, guid: de9ffedfc1bf98a4696de4b8a50c658c, type: 3}
+      hold: 1
+    - sprite: {fileID: -1047279713, guid: de9ffedfc1bf98a4696de4b8a50c658c, type: 3}
+      hold: 4
+    - sprite: {fileID: -1077135977, guid: de9ffedfc1bf98a4696de4b8a50c658c, type: 3}
+      hold: 2
+    events:
+    - name: ChargeStart
+      frame: 1
+    - name: Fire
+      frame: 3
+    - name: EndBeam
+      frame: 5
+  visualScale: 2
+  hudOffsetX: 0.05
+  firePoint: {x: 0.6, y: 0.74}

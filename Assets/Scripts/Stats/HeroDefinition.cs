@@ -1,0 +1,127 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// Everything that makes one hero different from another: name, health, stats and its animations
+/// (any number of frames, its own FPS, per-frame holds and the frames its events fire on).
+/// All heroes share one prefab and one Animator Controller.
+/// Create and edit these with Tools > Heroes > Hero Creator.
+/// </summary>
+[CreateAssetMenu(fileName = "NewHero", menuName = "Heroes/Hero Definition")]
+public class HeroDefinition : ScriptableObject
+{
+    [Header("Identity")]
+    public string displayName = "Hero";
+
+    [Header("Stats")]
+    [Min(1)] public int maxHealth = 100;
+    public HeroStats baseStats = new HeroStats(10, 5, 10, 5, 10, 5);
+
+    [Header("Skills")]
+    [Tooltip("Default skills: 1 unique + 2 equip slots. A Hero in the scene can override them (HeroSkills component).")]
+    public SkillLoadout skills = new SkillLoadout();
+
+    [Header("Animations")]
+    public List<HeroAnimationFrames> animations = new List<HeroAnimationFrames>();
+
+    [Header("Presentation")]
+    [Min(0.01f)] public float visualScale = 2f;
+    [Tooltip("Sideways shift of the overhead HUD when facing right, for art not centered on its pivot.")]
+    public float hudOffsetX = 0f;
+    [Tooltip("Where the ranged beam starts, in the sprite's local space (facing right).")]
+    public Vector2 firePoint = new Vector2(0.6f, 0.74f);
+
+    public HeroAnimationFrames GetAnimation(HeroAnimation animation)
+    {
+        for (int i = 0; i < animations.Count; i++)
+            if (animations[i] != null && animations[i].animation == animation) return animations[i];
+        return null;
+    }
+
+    /// <summary>First idle sprite (or any sprite) for thumbnails and edit-mode display.</summary>
+    public Sprite PreviewSprite
+    {
+        get
+        {
+            var idle = GetAnimation(HeroAnimation.Idle);
+            if (idle != null) foreach (var f in idle.frames) if (f.sprite != null) return f.sprite;
+            foreach (var a in animations) if (a != null) foreach (var f in a.frames) if (f.sprite != null) return f.sprite;
+            return null;
+        }
+    }
+}
+
+/// <summary>One frame of a hero animation: a sprite and how many ticks (1 / FPS) it stays on screen.</summary>
+[Serializable]
+public struct HeroFrame
+{
+    public Sprite sprite;
+    [Min(1)] public int hold;
+
+    public HeroFrame(Sprite sprite, int hold = 1)
+    {
+        this.sprite = sprite;
+        this.hold = Mathf.Max(1, hold);
+    }
+}
+
+/// <summary>A named event (e.g. "Fire") and the frame it fires on. Sent with SendMessage to the sprite's GameObject.</summary>
+[Serializable]
+public class HeroAnimationEvent
+{
+    public string name;
+    [Min(0)] public int frame;
+}
+
+/// <summary>A hero's version of one animation.</summary>
+[Serializable]
+public class HeroAnimationFrames
+{
+    public HeroAnimation animation;
+    [Min(0.1f)] public float fps = 10f;
+    public List<HeroFrame> frames = new List<HeroFrame>();
+    public List<HeroAnimationEvent> events = new List<HeroAnimationEvent>();
+
+    /// <summary>Length in ticks: the sum of every frame's hold.</summary>
+    public int TotalTicks
+    {
+        get
+        {
+            int t = 0;
+            for (int i = 0; i < frames.Count; i++) t += Mathf.Max(1, frames[i].hold);
+            return t;
+        }
+    }
+
+    /// <summary>Length in seconds.</summary>
+    public float Duration => fps > 0f ? TotalTicks / fps : 0f;
+
+    /// <summary>Frame index shown at a tick (0-based).</summary>
+    public int FrameAtTick(int tick)
+    {
+        for (int i = 0; i < frames.Count; i++)
+        {
+            tick -= Mathf.Max(1, frames[i].hold);
+            if (tick < 0) return i;
+        }
+        return frames.Count - 1;
+    }
+
+    /// <summary>Frame index at a point of the animation (0 = start, 1 = end). -1 when there are no frames.</summary>
+    public int FrameAtProgress(float progress)
+    {
+        int ticks = TotalTicks;
+        if (ticks == 0) return -1;
+        int tick = Mathf.Clamp(Mathf.FloorToInt(progress * ticks), 0, ticks - 1);
+        return FrameAtTick(tick);
+    }
+
+    /// <summary>Time (seconds) at which a frame starts.</summary>
+    public float FrameStartTime(int frame)
+    {
+        int tick = 0;
+        for (int i = 0; i < frame && i < frames.Count; i++) tick += Mathf.Max(1, frames[i].hold);
+        return fps > 0f ? tick / fps : 0f;
+    }
+}

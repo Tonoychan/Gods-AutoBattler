@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 827b83a10918d2e4b807b066eda6c3e9, type: 3}
+  m_Name: BattleFxLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::BattleFxLibrary
+  physicalHit: {fileID: 4021103657954561961, guid: 5c755f9bc5253ea418e919994537dcc7, type: 3}
+  magicalHit: {fileID: 2708598583397607911, guid: 6398d43fe79ea0140913dc5530c646af, type: 3}
+  criticalHit: {fileID: 85941164691198867, guid: bad3cf055489f0e4e9cd51bd9cdb7008, type: 3}
+  criticalWords:
+  - {fileID: 119183615461286708, guid: 141e1779869c79845bd243610f187f47, type: 3}
+  - {fileID: 6889676053574524597, guid: 1244a9e4f6193654989497ad418a287b, type: 3}
+  - {fileID: 5339739117810204693, guid: 26e1cb216e3635e4a820f58a1118d6b9, type: 3}
+  - {fileID: 2883797502249945402, guid: 1e54877675f6e4a46ad7ca7c4d7a5bf6, type: 3}
+  criticalWordChance: 0.6
+  dodge: {fileID: 141433446842962269, guid: 9fe8f8b3288e45a44af36ff8aa04486e, type: 3}
+  shieldHit: {fileID: 1429954232896169633, guid: 83036083a4ebcd34f98131bd3cf6f4d2, type: 3}
+  effectTick: {fileID: 4425129568585013132, guid: bbeeb0ddc21369746aaaae5c5c1c09cf, type: 3}
+  hitSize: 0.3
+  magicalScale: 0.75
+  criticalSize: 0.4
+  wordSize: 0.18
+  shockwaveSlam: {fileID: 3432958286849152088, guid: 87ee7299dd44ed747af24dbb91bcd33b, type: 3}
+  slamSize: 0.5
+  heal: {fileID: 0}
+  healSize: 0.3
+  death: {fileID: 5642766282230003982, guid: b5c8ca7ed10b61e499cce8ec3b6e2e4c, type: 3}
+  deathSize: 0.4
+  summonVanish: {fileID: 9157105887711914197, guid: c4f829cb7dd4b864caf8832ec5b1ee55, type: 3}
+  vanishSize: 0.35
+  victoryConfetti: {fileID: 4938095755617958529, guid: 2e79f16be10fbd14f8d5ef191f8db4aa, type: 3}
+  confettiSize: 0.14
+  victoryFirework: {fileID: 8791802859087666345, guid: ae07f2a45f14a82428409cfe410e6002, type: 3}
+  fireworkSize: 0.5
+  fireworkCount: 3
+  volume: 0.6
+  meleeSwing: {fileID: 8300000, guid: 902e2656865686d4f8f8fb0903adc94c, type: 3}
+  beamCharge: {fileID: 8300000, guid: 3f8feb85c7ab6924694cdacde17e5cf7, type: 3}
+  beamFire: {fileID: 8300000, guid: bbf87cf3ae9d2344e8a0979c48676424, type: 3}
+  physicalHits:
+  - {fileID: 8300000, guid: f05cf356e17f80a43a6298315c3a34cf, type: 3}
+  - {fileID: 8300000, guid: bd6e64f2ae718bd449417e6aeca63ba9, type: 3}
+  magicalHitSound: {fileID: 8300000, guid: f860c8f0ff9c7304ead017a828c0fe0c, type: 3}
+  criticalHitSound: {fileID: 8300000, guid: 9cb3dde42e3f17341a7e2f1139c9d56e, type: 3}
+  dodgeSound: {fileID: 8300000, guid: 974a84b73f495904c9de16084e2c60c4, type: 3}
+  shieldBreakSound: {fileID: 8300000, guid: 1e033d09112925048a215caefeca4128, type: 3}
+  healSound: {fileID: 8300000, guid: 7e57c436d7571184a897eb1d65f3ff0f, type: 3}
+  buffSound: {fileID: 8300000, guid: 7b887711b3e728648909f7c5cea92e00, type: 3}
+  debuffSound: {fileID: 8300000, guid: 12026bc9a21b1094585436da1e8c480a, type: 3}
+  skillCastSound: {fileID: 8300000, guid: 2e7e5ee54614c8c4ea215ae12d48e169, type: 3}
+  shockwaveSound: {fileID: 8300000, guid: 0fc17236f67ee6b4b93e09eee791ee4e, type: 3}
+  deathSound: {fileID: 8300000, guid: 157ff8e0e13ed18458ded61b11586a22, type: 3}
+  victorySound: {fileID: 8300000, guid: 77ec5dd4b6c22d24f92d6d7f39b520d1, type: 3}
+  uiVolume: 0.5
+  uiClick: {fileID: 8300000, guid: e25a74df780365a4b9f55b99d83cfb5d, type: 3}
+  uiHover: {fileID: 8300000, guid: b0f430c1fd46319499a10af2b0496b67, type: 3}

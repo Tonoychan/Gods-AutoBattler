@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b243f4a04eb0954792021302b288c1e, type: 3}
+  m_Name: PreserversGrace
+  m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
+  displayName: Preserver's Grace
+  description: 'An ally would die (once per battle): the ally survives, heals 20% of their max HP and gains a shield of 20% of their max HP.'
+  icon: {fileID: 0}
+  color: {r: 0.45, g: 0.7, b: 1, a: 1}
+  category: 0
+  trigger:
+    rid: 6069777031527661725
+  cooldownRounds: 0
+  maxUsesPerBattle: 1
+  targeting:
+    side: 1
+    count: 0
+    number: 2
+    pick: 7
+    includeSelf: 0
+    excludeAttackTarget: 0
+    includeSummons: 0
+  delivery: 2
+  actions:
+  - rid: 6069777031527661726
+  - rid: 6069777031527661727
+  references:
+    version: 2
+    RefIds:
+    - rid: 6069777031527661725
+      type: {class: WouldDieTrigger, ns: , asm: Assembly-CSharp}
+      data:
+        watch: 1
+    - rid: 6069777031527661726
+      type: {class: HealAction, ns: , asm: Assembly-CSharp}
+      data:
+        amount:
+          source: 1
+          stat: 4
+          multiplier: 20
+          flat: 0
+    - rid: 6069777031527661727
+      type: {class: ShieldAction, ns: , asm: Assembly-CSharp}
+      data:
+        amount:
+          source: 1
+          stat: 4
+          multiplier: 20
+          flat: 0

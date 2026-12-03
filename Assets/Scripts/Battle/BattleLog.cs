@@ -1,0 +1,47 @@
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>
+/// Scrollable battle log. Follows new lines while you're at the bottom; if you scroll up to read,
+/// it stays where you are.
+/// </summary>
+public class BattleLog : MonoBehaviour
+{
+    [SerializeField] TMP_Text text;
+    [SerializeField] ScrollRect scrollRect;
+    [SerializeField, Min(10)] int maxLines = 500;
+
+    readonly List<string> lines = new List<string>();
+
+    public void Add(string line)
+    {
+        bool follow = IsAtBottom();
+        lines.Add(line);
+        if (lines.Count > maxLines) lines.RemoveRange(0, lines.Count - maxLines);
+        Rebuild(follow);
+    }
+
+    public void Clear()
+    {
+        lines.Clear();
+        Rebuild(true);
+    }
+
+    bool IsAtBottom()
+    {
+        if (scrollRect == null || scrollRect.content == null) return true;
+        var content = scrollRect.content.rect.height;
+        var view = scrollRect.viewport != null ? scrollRect.viewport.rect.height : content;
+        return content <= view + 1f || scrollRect.verticalNormalizedPosition <= 0.02f;
+    }
+
+    void Rebuild(bool scrollToBottom)
+    {
+        if (text != null) text.text = string.Join("\n", lines);
+        if (scrollRect == null) return;
+        LayoutRebuilder.ForceRebuildLayoutImmediate(scrollRect.content);
+        if (scrollToBottom) scrollRect.verticalNormalizedPosition = 0f;
+    }
+}

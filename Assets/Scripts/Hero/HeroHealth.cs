@@ -1,0 +1,151 @@
+using System;
+using UnityEngine;
+
+/// <summary>
+/// Hit points for a hero. Takes damage, plays the Hit / Death animations and raises events
+/// the HUD listens to (health bar, damage numbers).
+/// </summary>
+[RequireComponent(typeof(Hero))]
+public class HeroHealth : MonoBehaviour
+{
+    [Tooltip("Animator that plays Hit / Death. Found in children when empty.")]
+    [SerializeField] Animator animator;
+    [SerializeField] string hitTrigger = "Hit";
+    [SerializeField] string deathTrigger = "Death";
+
+    Hero hero;
+    int current;
+    int shield;
+
+    /// <summary>
+    /// Asked before a hit would kill the hero. Return an action to save it (the hero is left at 1 HP and the
+    /// action runs right after, e.g. a heal), or null to let it die. Set by the battle (death-preventing skills).
+    /// </summary>
+    public Func<DamageResult, Action> LethalDamageInterceptor;
+
+    /// <summary>Multiplier on healing received (heal breakers...). Set by HeroStatusEffects.</summary>
+    public Func<float> HealingModifier;
+
+    /// <summary>(current, max)</summary>
+    public event Action<int, int> HealthChanged;
+    /// <summary>Raised for every incoming attack, including dodges (amount 0).</summary>
+    public event Action<DamageResult> Damaged;
+    public event Action<int> Healed;
+    public event Action Died;
+
+    /// <summary>From the Hero: its definition, or its custom value when stats are overridden.</summary>
+    public int Max => (hero != null || (hero = GetComponent<Hero>()) != null) ? hero.MaxHealth : 100;
+    public int Current => current;
+    /// <summary>Shield points: soak damage before health does.</summary>
+    public int Shield => shield;
+    public float Normalized => (float)current / Max;
+    public bool IsDead => current <= 0;
+
+    void Awake()
+    {
+        if (hero == null) hero = GetComponent<Hero>();
+        if (animator == null) animator = GetComponentInChildren<Animator>();
+        current = Max;
+    }
+
+    /// <summary>Applies a resolved attack (see CombatFormulas.ResolveAttack). Returns it with 'absorbed' (shield) filled in.</summary>
+    public DamageResult TakeDamage(DamageResult result)
+    {
+        if (IsDead) return result;
+
+        Action saved = null;
+        if (!result.dodged)
+        {
+            int toHealth = result.amount;
+            if (shield > 0)
+            {
+                result.absorbed = Mathf.Min(shield, toHealth);
+                shield -= result.absorbed;
+                toHealth -= result.absorbed;
+            }
+            if (current - toHealth <= 0 && LethalDamageInterceptor != null) saved = LethalDamageInterceptor(result);
+            current = saved != null ? 1 : Mathf.Max(0, current - toHealth);
+        }
+        Damaged?.Invoke(result);
+        if (result.dodged) return result;
+
+        HealthChanged?.Invoke(current, Max);
+
+        if (IsDead)
+        {
+            SetTrigger(deathTrigger);
+            Died?.Invoke();
+        }
+        else
+        {
+            SetTrigger(hitTrigger);
+        }
+        saved?.Invoke();
+        return result;
+    }
+
+    /// <summary>Adds shield points (they soak damage before health).</summary>
+    public void AddShield(int amount)
+    {
+        if (IsDead || amount <= 0) return;
+        shield += amount;
+        HealthChanged?.Invoke(current, Max);
+    }
+
+    /// <summary>Plain damage with no type / crit info.</summary>
+    public DamageResult TakeDamage(int amount) =>
+        TakeDamage(new DamageResult { type = DamageType.Physical, amount = Mathf.Max(0, amount) });
+
+    /// <summary>Removes a % of the shield (shield shatter). Returns the points removed.</summary>
+    public int BreakShield(float percent)
+    {
+        if (IsDead || shield <= 0) return 0;
+        int removed = Mathf.Clamp(Mathf.CeilToInt(shield * percent / 100f), 0, shield);
+        shield -= removed;
+        HealthChanged?.Invoke(current, Max);
+        return removed;
+    }
+
+    /// <summary>Heals (scaled by healing modifiers). Returns the health actually restored.</summary>
+    public int Heal(int amount)
+    {
+        if (IsDead || amount <= 0) return 0;
+        if (HealingModifier != null) amount = Mathf.RoundToInt(amount * HealingModifier());
+        if (amount <= 0) return 0;
+        int before = current;
+        current = Mathf.Min(Max, current + amount);
+        if (current == before) return 0;
+        Healed?.Invoke(current - before);
+        HealthChanged?.Invoke(current, Max);
+        return current - before;
+    }
+
+    /// <summary>Sets health directly (e.g. a summon starting at a fraction of its max).</summary>
+    public void SetCurrent(int value)
+    {
+        current = Mathf.Clamp(value, 0, Max);
+        HealthChanged?.Invoke(current, Max);
+    }
+
+    /// <summary>Back to full health, no shield (does not replay animations).</summary>
+    public void ResetHealth()
+    {
+        current = Max;
+        shield = 0;
+        HealthChanged?.Invoke(current, Max);
+    }
+
+    void SetTrigger(string trigger)
+    {
+        if (animator != null && animator.runtimeAnimatorController != null && !string.IsNullOrEmpty(trigger))
+            animator.SetTrigger(trigger);
+    }
+
+    // ---- Quick tests: right-click the component header in Play Mode ----
+    [ContextMenu("Test/Take 15 Damage")]   void TestHit()   => TakeDamage(15);
+    [ContextMenu("Test/Take 30 Crit")]     void TestCrit()  => TakeDamage(new DamageResult { type = DamageType.Physical, amount = 30, critical = true });
+    [ContextMenu("Test/Take 12 Magical")]  void TestMagic() => TakeDamage(new DamageResult { type = DamageType.Magical, amount = 12 });
+    [ContextMenu("Test/Dodge")]            void TestDodge() => TakeDamage(new DamageResult { dodged = true });
+    [ContextMenu("Test/Heal 25")]          void TestHeal()  { Heal(25); }
+    [ContextMenu("Test/Shield 20")]        void TestShield() => AddShield(20);
+}
