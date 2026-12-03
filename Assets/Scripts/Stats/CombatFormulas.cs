@@ -24,6 +24,8 @@ public struct DamageResult
     public int absorbed;
     /// <summary>The status effect that dealt it (burn, poison...), or null for attacks and skills.</summary>
     public StatusEffectDefinition sourceEffect;
+    /// <summary>The skill that dealt it plays its own impact burst, so the general hit burst is skipped.</summary>
+    public bool ownImpact;
 
     public override string ToString() =>
         dodged ? $"{type}: DODGED" : $"{type}: {amount}{(critical ? " (CRIT)" : "")}";

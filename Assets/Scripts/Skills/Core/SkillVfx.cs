@@ -6,6 +6,14 @@ public enum SkillVfxStyle
     [Tooltip("No extra effect.")] None,
     [Tooltip("Energy gathers on the caster, a shockwave rolls out across the battlefield and bursts on every target " +
              "(best for Instant skills that hit several enemies).")] Shockwave,
+    [Tooltip("A lightning bolt jumps from the caster to the first target, then on to the next, and the next " +
+             "(each target is hit as the bolt reaches it; best for Instant skills that hit several enemies).")] ChainLightning,
+    [Tooltip("A spinning chakra flies from the caster to the first target, then bounces on to the next, and the next " +
+             "(each target is hit as it arrives; best for Instant skills that hit several enemies).")] Chakra,
+    [Tooltip("Ranged skills: the hero's ranged attack shoots a real arrow instead of the beam " +
+             "(the hit lands when the arrow arrives).")] Arrow,
+    [Tooltip("A big strike on every target at once: ground stomp, ring of fire, third-eye light pillars or a cosmic " +
+             "burst (the look is AreaStrike.Current; best for Instant skills that hit all enemies).")] AreaStrike,
 }
 
 /// <summary>Optional visual effect of a skill, built in code (no prefab needed). Played by SkillVfxPlayer.</summary>

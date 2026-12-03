@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 3
   title: Gate of Fire
   maxRounds: 50
-  notes: 
+  notes: Fire damage; a back-line caster.
   enemies:
   - hero: {fileID: 11400000, guid: 5fdbe07a086cf154094e8db4c3ade6d7, type: 2}
     cell: {x: 0, y: 0}
@@ -25,14 +25,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: bd2dcc151d9149e43b6a83b1307bb6bc, type: 2}
     - {fileID: 0}
     customStats: 1
-    maxHealth: 110
+    maxHealth: 90
     stats:
-      attack: 9
+      attack: 8
       defense: 4
-      speed: 8
+      speed: 9
       armour: 4
-      intelligence: 9
-      luck: 4
+      intelligence: 8
+      luck: 5
   - hero: {fileID: 11400000, guid: 434d568ec77a7f04c8a2fbfeb53e376c, type: 2}
     cell: {x: 0, y: 3}
     useUnique: 1
@@ -40,14 +40,14 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     customStats: 1
-    maxHealth: 110
+    maxHealth: 90
     stats:
-      attack: 9
+      attack: 8
       defense: 4
-      speed: 8
+      speed: 9
       armour: 4
-      intelligence: 9
-      luck: 4
+      intelligence: 8
+      luck: 5
   - hero: {fileID: 11400000, guid: d2076ea60b4dc9a4885615e515be1332, type: 2}
     cell: {x: 1, y: 1}
     useUnique: 1
@@ -55,41 +55,26 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 3e3614c35cf216441af480f9aa350804, type: 2}
     - {fileID: 0}
     customStats: 1
-    maxHealth: 100
+    maxHealth: 90
     stats:
-      attack: 10
+      attack: 8
       defense: 4
-      speed: 8
+      speed: 9
       armour: 4
-      intelligence: 10
-      luck: 4
+      intelligence: 8
+      luck: 5
   - hero: {fileID: 11400000, guid: 3084cb2481e413a49985bc63b46bb363, type: 2}
     cell: {x: 1, y: 2}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 5d3b76d29d30a4242a412d261f8e3790, type: 2}
+    - {fileID: 0}
     - {fileID: 0}
     customStats: 1
-    maxHealth: 100
+    maxHealth: 90
     stats:
-      attack: 9
+      attack: 8
       defense: 4
-      speed: 8
+      speed: 9
       armour: 4
-      intelligence: 9
-      luck: 4
-  - hero: {fileID: 11400000, guid: 7ff8d7aa33642dd45935baa8822213fc, type: 2}
-    cell: {x: 3, y: 1}
-    useUnique: 1
-    equipped:
-    - {fileID: 0}
-    - {fileID: 11400000, guid: 23c3a0a83ef8a4641b4ec47a3edb1eb9, type: 2}
-    customStats: 1
-    maxHealth: 100
-    stats:
-      attack: 10
-      defense: 4
-      speed: 8
-      armour: 4
-      intelligence: 10
-      luck: 4
+      intelligence: 8
+      luck: 5

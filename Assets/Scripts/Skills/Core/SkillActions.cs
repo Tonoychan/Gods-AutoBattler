@@ -119,7 +119,7 @@ public class DamageAction : SkillAction
         Strike(ctx, target);
         if (strikeAgainChancePercent <= 0f || target.Health.IsDead) return;
         float roll = ctx.Rng != null ? (float)ctx.Rng.NextDouble() : UnityEngine.Random.value;
-        if (roll * 100f >= strikeAgainChancePercent) return;
+        if (!SkillDebug.ForceChances && roll * 100f >= strikeAgainChancePercent) return;
         ctx.Log($"    <color=#ffd27a>…and strikes again!</color>");
         ctx.Caster.ShowCallout("Again!", ctx.Skill != null ? ctx.Skill.color : Color.white);
         if (ctx.Skill != null && ctx.Skill.vfx != null && ctx.Skill.vfx.Enabled)
@@ -136,6 +136,7 @@ public class DamageAction : SkillAction
         {
             type = damageType, canDodge = canDodge, canCrit = canCrit, rng = ctx.Rng,
             armourPenetration = armourPenetrationPercent / 100f,
+            ownImpact = ctx.Skill != null && ctx.Skill.vfx != null && ctx.Skill.vfx.impactPrefab != null,
             onApplied = r => { ctx.LastDamage[target] = r; Combat.LogDamage(ctx.Battle, target, r); },
         };
         Combat.Hit(ctx.Battle, ctx.Caster, target, raw, spec);
@@ -195,7 +196,7 @@ public class ApplyEffectAction : SkillAction
         if (effect == null || target.Health.IsDead || target.Effects == null) return;
         if (onlyIfDamageLanded && (!ctx.LastDamage.TryGetValue(target, out var hit) || hit.dodged)) return;
         float roll = ctx.Rng != null ? (float)ctx.Rng.NextDouble() : UnityEngine.Random.value;
-        if (roll * 100f >= chancePercent) { ctx.Log($"    {effect.ColoredName} didn't take on {ctx.Name(target)}"); return; }
+        if (!SkillDebug.ForceChances && roll * 100f >= chancePercent) { ctx.Log($"    {effect.ColoredName} didn't take on {ctx.Name(target)}"); return; }
 
         int rounds = durationRounds > 0 ? durationRounds : effect.defaultDuration;
         var outcome = target.Effects.TryApply(effect, rounds, ctx.Caster, ctx.Rng);
@@ -277,7 +278,7 @@ public class ShieldAction : SkillAction
         }
         if (target.Health.IsDead) return;
         float roll = ctx.Rng != null ? (float)ctx.Rng.NextDouble() : UnityEngine.Random.value;
-        if (roll * 100f >= chancePercent) return;
+        if (!SkillDebug.ForceChances && roll * 100f >= chancePercent) return;
         int value = Mathf.RoundToInt(amount.Evaluate(ctx.Caster, target));
         if (maxStacks > 0) value = Mathf.Min(value, Mathf.Max(0, value * maxStacks - target.Health.Shield));
         if (value <= 0) { ctx.Log($"    {ctx.Name(target)}'s shield is already full"); return; }

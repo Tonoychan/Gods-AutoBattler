@@ -12,6 +12,8 @@ public struct HitSpec
     public float armourPenetration;
     /// <summary>Thorns, counters, shared damage...: these don't set off more reactions.</summary>
     public bool isReaction;
+    /// <summary>The skill plays its own impact burst: no general hit burst on top (see DamageResult.ownImpact).</summary>
+    public bool ownImpact;
     public System.Random rng;
     /// <summary>Runs right after the damage lands, before lifesteal / thorns / counters (write the hit's log line here).</summary>
     public System.Action<DamageResult> onApplied;
@@ -55,6 +57,7 @@ public static class Combat
         if (!r.dodged && !spec.isReaction) r.amount -= ShareDamage(battle, target, r.amount);
 
         if (attacker != null) target.LastAttacker = attacker;
+        r.ownImpact = spec.ownImpact;
         r = target.Health.TakeDamage(r);
         spec.onApplied?.Invoke(r);
         if (r.dodged || attacker == null) return r;

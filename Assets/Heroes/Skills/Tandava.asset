@@ -17,10 +17,12 @@ MonoBehaviour:
   icon: {fileID: 0}
   color: {r: 0.6, g: 0.75, b: 1, a: 1}
   category: 0
+  type: 0
   trigger:
     rid: 6069777031527661730
   cooldownRounds: 0
   maxUsesPerBattle: 0
+  resetsEachCycle: 1
   targeting:
     side: 0
     count: 2
@@ -29,14 +31,19 @@ MonoBehaviour:
     includeSelf: 1
     excludeAttackTarget: 0
     includeSummons: 0
+    row: 0
+    maxHealthPercent: 0
   delivery: 2
   vfx:
-    style: 1
+    style: 5
     color: {r: 0, g: 0, b: 0, a: 0}
     size: 1
     cameraShake: 1
+    impactPrefab: {fileID: 8771972552311404799, guid: bbf9e36a48d6c5648a13889afab076fd, type: 3}
+    impactPrefabSize: 0.3
   actions:
   - rid: 6069777031527661731
+  passiveEffect: {fileID: 0}
   references:
     version: 2
     RefIds:
@@ -59,3 +66,5 @@ MonoBehaviour:
         canCrit: 1
         bonusIfTargetBelowPercent: 30
         bonusPercent: 50
+        armourPenetrationPercent: 0
+        strikeAgainChancePercent: 0

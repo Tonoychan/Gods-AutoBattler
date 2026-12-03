@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_1-7
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 1
+  number: 7
+  title: Ayodhya Vanguard
+  maxRounds: 50
+  notes: Balanced team with sustain.
+  enemies:
+  - hero: {fileID: 11400000, guid: e0de5282932044f4fb568a508db6c7e2, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 8500efac6b4278c47a479edfe7dd860e, type: 2}
+    - {fileID: 0}
+    customStats: 1
+    maxHealth: 105
+    stats:
+      attack: 9
+      defense: 4
+      speed: 11
+      armour: 4
+      intelligence: 9
+      luck: 6
+  - hero: {fileID: 11400000, guid: 6b8c4f55f3c2a87479f14d41611325be, type: 2}
+    cell: {x: 0, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 23c3a0a83ef8a4641b4ec47a3edb1eb9, type: 2}
+    - {fileID: 0}
+    customStats: 1
+    maxHealth: 105
+    stats:
+      attack: 9
+      defense: 4
+      speed: 11
+      armour: 4
+      intelligence: 9
+      luck: 6
+  - hero: {fileID: 11400000, guid: 8b87e7c13b77e7544b8913b3dbd1d624, type: 2}
+    cell: {x: 1, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 04d727c319c8ff445af6ab3956c0241a, type: 2}
+    - {fileID: 0}
+    customStats: 1
+    maxHealth: 105
+    stats:
+      attack: 9
+      defense: 4
+      speed: 11
+      armour: 4
+      intelligence: 9
+      luck: 6
+  - hero: {fileID: 11400000, guid: 4744da322e1c09644ab17aa52f5689f0, type: 2}
+    cell: {x: 2, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: fdf5f17ed0b15454384ae66a7227040c, type: 2}
+    - {fileID: 0}
+    customStats: 1
+    maxHealth: 105
+    stats:
+      attack: 9
+      defense: 4
+      speed: 11
+      armour: 4
+      intelligence: 9
+      luck: 6
+  - hero: {fileID: 11400000, guid: f65f6b4e72f066747b8f421c393ea809, type: 2}
+    cell: {x: 3, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 32fbafda0b502ad4db4cbfe14dc3c45a, type: 2}
+    - {fileID: 0}
+    customStats: 1
+    maxHealth: 105
+    stats:
+      attack: 9
+      defense: 4
+      speed: 11
+      armour: 4
+      intelligence: 9
+      luck: 6

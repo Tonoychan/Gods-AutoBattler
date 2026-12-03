@@ -70,7 +70,7 @@ public abstract class SkillTrigger
 
     protected static bool Roll(float percent, System.Random rng)
     {
-        if (percent >= 100f) return true;
+        if (percent >= 100f || (SkillDebug.ForceChances && percent > 0f)) return true;
         float r = rng != null ? (float)rng.NextDouble() : UnityEngine.Random.value;
         return r * 100f < percent;
     }

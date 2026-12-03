@@ -206,6 +206,7 @@ public class BattleManager : MonoBehaviour, IBattle
             var hero = c;
             c.Health.LethalDamageInterceptor = r => TrySaveFromDeath(hero);
         }
+        BattleVisuals.Reset();
         turnsTaken.Clear();
         extraAttacks.Clear();
         pendingSkills.Clear();
@@ -240,6 +241,8 @@ public class BattleManager : MonoBehaviour, IBattle
             // command skills and passives go off before anyone acts
             yield return RoundStartSkills(order);
             if ((leftWon = Winner()) != null) break;
+            // let every buff / debuff they put on (outlines, bursts, callouts) finish before the first turn
+            yield return BattleVisuals.WaitUntilDone();
 
             foreach (var hero in order)
             {
@@ -296,6 +299,8 @@ public class BattleManager : MonoBehaviour, IBattle
                 yield return ResolveReactions();
                 leftWon = Winner();
             }
+            // the round's last effects (ticks, end-of-round heals) finish before the next round starts
+            if (leftWon == null) yield return BattleVisuals.WaitUntilDone();
         }
         int round = Round;
         LastOutcome = Outcome.Draw;
@@ -617,9 +622,12 @@ public class BattleManager : MonoBehaviour, IBattle
     IEnumerator BasicAttack(HeroCombatant attacker, HeroCombatant defender, List<MirrorStrike> mirrors)
     {
         bool beam = UsesBeam(attacker, defender);
-        var type = beam ? DamageType.Magical : DamageType.Physical;
+        // an archer's ranged attack shoots an arrow: physical damage like a melee swing
+        bool arrow = beam && attacker.Hero.Definition != null && attacker.Hero.Definition.rangedShot == RangedShot.Arrow;
+        bool magic = beam && !arrow;
+        var type = magic ? DamageType.Magical : DamageType.Physical;
         var fx = attacker.Effects;
-        float raw = CombatFormulas.RawDamage(attacker.Hero.Stats, type) * (beam ? beamPower : meleePower);
+        float raw = CombatFormulas.RawDamage(attacker.Hero.Stats, type) * (magic ? beamPower : meleePower);
         bool sureCrit = fx != null && fx.HasGuaranteedCrit;
         if (fx != null) fx.ConsumeOnAttack(this);
 
@@ -641,7 +649,7 @@ public class BattleManager : MonoBehaviour, IBattle
         {
             var spec = HitSpec.Normal(type);
             spec.forceCrit = sureCrit;
-            spec.onApplied = r => LogHit(attacker, defender, beam, r);
+            spec.onApplied = r => LogHit(attacker, defender, beam, r, arrow);
             Combat.Hit(this, attacker, defender, raw, spec);
         }
         if (defender == attacker)
@@ -666,11 +674,18 @@ public class BattleManager : MonoBehaviour, IBattle
                     foreach (var action in skill.actions)
                         action?.Execute(m.Ctx, t);
             }
-        });
+        }, null, arrow ? BasicArrow(attacker) : null);
         foreach (var img in images) if (img != null) img.Dismiss();
     }
 
     static readonly SkillVfx DefaultMirrorVfx = new SkillVfx { style = SkillVfxStyle.Shockwave, cameraShake = false, size = 0.8f };
+
+    /// <summary>An archer's normal shot: a plain arrow, smaller than a skill's, with a faint pale streak.</summary>
+    static System.Action<Vector3, Vector3, System.Action> BasicArrow(HeroCombatant archer)
+    {
+        float length = SkillVfxPlayer.BoundsOf(archer).size.y * 0.38f;
+        return (from, to, arrive) => ArrowShot.Fire(from, to, new Color(1f, 0.92f, 0.7f, 0.6f), length, arrive);
+    }
 
     /// <summary>One mirror image per target other than the one the hero itself goes for.</summary>
     List<MirrorImage> SpawnMirrors(HeroCombatant caster, HeroCombatant heroTarget, List<HeroCombatant> targets, Color color)
@@ -748,12 +763,20 @@ public class BattleManager : MonoBehaviour, IBattle
         {
             var images = skill.delivery == SkillDelivery.Mirror ? SpawnMirrors(caster, primary, targets, skill.color) : null;
             if (images != null && images.Count > 0) SkillVfxPlayer.Flash(caster, skill.color);
+            // a ranged skill with the Arrow style shoots a real arrow instead of the beam
+            System.Action<Vector3, Vector3, System.Action> arrow = null;
+            if (hasVfx && vfx.style == SkillVfxStyle.Arrow && skill.delivery == SkillDelivery.Ranged)
+            {
+                var arrowColor = vfx.ColorFor(skill);
+                float arrowLength = SkillVfxPlayer.BoundsOf(caster).size.y * 0.55f * vfx.size;
+                arrow = (from, to, arrive) => ArrowShot.Fire(from, to, arrowColor, arrowLength, arrive);
+            }
             yield return caster.Attack(primary, skill.delivery == SkillDelivery.Ranged, () =>
             {
                 if (hasVfx) SkillVfxPlayer.PlayImpacts(vfx, vfx.ColorFor(skill), targets, caster);
                 else if (images != null) SkillVfxPlayer.PlayImpacts(DefaultMirrorVfx, skill.color, targets, caster);
                 Apply();
-            }, Callout);
+            }, Callout, arrow);
             if (images != null) foreach (var img in images) if (img != null) img.Dismiss();
         }
         else
@@ -761,6 +784,21 @@ public class BattleManager : MonoBehaviour, IBattle
             Callout();
             // with a VFX the damage lands when its wave reaches the targets
             float hitAt = hasVfx ? Mathf.Max(instantSkillDelay, SkillVfxPlayer.LeadTime(vfx)) : instantSkillDelay;
+            if (hasVfx && SkillVfxPlayer.Travels(vfx.style))
+            {
+                // the bolt / chakra goes target to target: each one is hit as it arrives
+                var chain = SkillVfxPlayer.ChainOrder(caster, targets);
+                float hop = SkillVfxPlayer.HopTime(vfx.style);
+                SkillVfxPlayer.Play(vfx, vfx.ColorFor(skill), caster, chain, 0f);
+                foreach (var t in chain)
+                {
+                    yield return new WaitForSeconds(hop);
+                    foreach (var action in skill.actions) action?.Execute(ctx, t);
+                }
+                if (caster.Effects != null && skill.actions.Any(a => a != null && a.DealsDamage)) caster.Effects.ConsumeOnAttack(this);
+                yield return new WaitForSeconds(instantSkillDelay);
+                yield break;
+            }
             if (hasVfx) SkillVfxPlayer.Play(vfx, vfx.ColorFor(skill), caster, targets, hitAt);
             yield return new WaitForSeconds(hitAt);
             Apply();
@@ -1074,6 +1112,9 @@ public class BattleManager : MonoBehaviour, IBattle
     {
         turnsTaken.TryGetValue(attacker, out int n);
         turnsTaken[attacker] = n + 1;
+        var def = attacker.Hero != null ? attacker.Hero.Definition : null;
+        if (def != null && def.attackStyle == HeroAttackStyle.RangedOnly) return true;    // e.g. an archer
+        if (def != null && def.attackStyle == HeroAttackStyle.MeleeOnly) return false;
         switch (attackMode)
         {
             case AttackMode.Ranged: return true;
@@ -1117,9 +1158,9 @@ public class BattleManager : MonoBehaviour, IBattle
 
     // ---------------- log ----------------
 
-    void LogHit(HeroCombatant attacker, HeroCombatant defender, bool beam, DamageResult r)
+    void LogHit(HeroCombatant attacker, HeroCombatant defender, bool beam, DamageResult r, bool arrow = false)
     {
-        string move = beam ? "fires the beam at" : "strikes";
+        string move = arrow ? "shoots an arrow at" : beam ? "fires the beam at" : "strikes";
         if (r.missed)
         {
             Log($"  {Name(attacker)} {move} {Name(defender)}… <color=#b0b0b0>misses! (blind)</color>");

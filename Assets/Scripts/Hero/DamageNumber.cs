@@ -30,6 +30,7 @@ public class DamageNumber : MonoBehaviour
 
     public void Play(Vector3 worldPosition, string label, Color color, float size, Action<DamageNumber> onFinished)
     {
+        BattleVisuals.BusyFor(lifetime);
         Text.text = label;
         baseColor = color;
         Text.color = color;

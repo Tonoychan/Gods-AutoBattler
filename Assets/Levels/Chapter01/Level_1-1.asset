@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 1
   title: The Forest Path
   maxRounds: 50
-  notes: 
+  notes: 'Tutorial: 3 weak enemies, no equip skills.'
   enemies:
   - hero: {fileID: 11400000, guid: 6b8c4f55f3c2a87479f14d41611325be, type: 2}
     cell: {x: 0, y: 1}
@@ -25,13 +25,13 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     customStats: 1
-    maxHealth: 80
+    maxHealth: 70
     stats:
-      attack: 7
-      defense: 4
+      attack: 6
+      defense: 3
       speed: 8
-      armour: 4
-      intelligence: 7
+      armour: 3
+      intelligence: 6
       luck: 4
   - hero: {fileID: 11400000, guid: 2d77856792315a541a4a0bf7fc893ea3, type: 2}
     cell: {x: 0, y: 2}
@@ -40,13 +40,13 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     customStats: 1
-    maxHealth: 80
+    maxHealth: 70
     stats:
-      attack: 7
-      defense: 4
+      attack: 6
+      defense: 3
       speed: 8
-      armour: 4
-      intelligence: 7
+      armour: 3
+      intelligence: 6
       luck: 4
   - hero: {fileID: 11400000, guid: 459a81ae306f81f4fa64ed40f72032e3, type: 2}
     cell: {x: 2, y: 1}
@@ -55,11 +55,11 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     customStats: 1
-    maxHealth: 60
+    maxHealth: 70
     stats:
       attack: 6
-      defense: 4
+      defense: 3
       speed: 8
-      armour: 4
+      armour: 3
       intelligence: 6
       luck: 4

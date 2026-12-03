@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 2
   title: River Crossing
   maxRounds: 50
-  notes: 
+  notes: First equip skill on the enemy side.
   enemies:
   - hero: {fileID: 11400000, guid: 0e2871ba2d0f99f428f35984ba471f89, type: 2}
     cell: {x: 0, y: 1}
@@ -25,13 +25,13 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 013d18d5debb84b46bed1230abdac9a7, type: 2}
     - {fileID: 0}
     customStats: 1
-    maxHealth: 90
+    maxHealth: 80
     stats:
-      attack: 8
+      attack: 7
       defense: 4
-      speed: 8
+      speed: 9
       armour: 4
-      intelligence: 8
+      intelligence: 7
       luck: 4
   - hero: {fileID: 11400000, guid: ec1deb92e8b73c048bbcc07c605394dc, type: 2}
     cell: {x: 0, y: 2}
@@ -40,13 +40,13 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     customStats: 1
-    maxHealth: 90
+    maxHealth: 80
     stats:
-      attack: 8
+      attack: 7
       defense: 4
-      speed: 8
+      speed: 9
       armour: 4
-      intelligence: 8
+      intelligence: 7
       luck: 4
   - hero: {fileID: 11400000, guid: b76111cb90242c34a8fdec9a81eb0e8f, type: 2}
     cell: {x: 1, y: 0}
@@ -57,24 +57,24 @@ MonoBehaviour:
     customStats: 1
     maxHealth: 80
     stats:
-      attack: 8
+      attack: 7
       defense: 4
-      speed: 8
+      speed: 9
       armour: 4
-      intelligence: 8
+      intelligence: 7
       luck: 4
   - hero: {fileID: 11400000, guid: 2570b1961127a5442bcd498d6d175b4a, type: 2}
     cell: {x: 2, y: 2}
     useUnique: 1
     equipped:
     - {fileID: 0}
-    - {fileID: 11400000, guid: 17d30ed5457971440a4fda7617d408a2, type: 2}
+    - {fileID: 0}
     customStats: 1
-    maxHealth: 70
+    maxHealth: 80
     stats:
-      attack: 8
+      attack: 7
       defense: 4
-      speed: 8
+      speed: 9
       armour: 4
-      intelligence: 8
+      intelligence: 7
       luck: 4

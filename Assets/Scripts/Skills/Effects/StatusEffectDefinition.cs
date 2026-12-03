@@ -44,6 +44,19 @@ public class StatusEffectDefinition : ScriptableObject
     [Tooltip("Optional particle prefab that bursts on the hero when the effect is applied.")]
     public GameObject applyVfx;
     [Min(0.05f)] public float applyVfxSize = 0.35f;
+    [Tooltip("On = no burst when it is applied (no apply VFX, no curse / blessing); its ongoing look shows instead (e.g. stun stars).")]
+    public bool quietApply;
+    [Tooltip("Optional: small effects scattered over the body each time the effect deals damage, and when it is applied " +
+             "(replaces the apply burst and the curse/blessing for this effect). E.g. little flames for a burn.")]
+    public GameObject tickVfx;
+    [Range(1, 5)] public int tickVfxCount = 3;
+    [Min(0.02f)] public float tickVfxSize = 0.1f;
+    [Tooltip("Optional looping effect at the hero's feet for as long as the effect lasts (e.g. a small fire).")]
+    public GameObject idleVfx;
+    [Min(0.02f)] public float idleVfxSize = 0.12f;
+    [Tooltip("Optional: cartoon marks around the head for as long as the effect lasts (e.g. '#' for charm). " +
+             "Turn-blocking effects show the stun stars and swirl instead.")]
+    public StunMarks.Style headMark = StunMarks.Style.None;
     [SerializeReference] public List<StatusEffectComponent> components = new List<StatusEffectComponent>();
 
     public string DisplayName => string.IsNullOrEmpty(displayName) ? name : displayName;

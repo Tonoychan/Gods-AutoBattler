@@ -38,6 +38,11 @@ public class BattleFxLibrary : ScriptableObject
     [Header("Death & summons")]
     public GameObject death;
     [Min(0.05f)] public float deathSize = 0.4f;
+    [Tooltip("Knock-down options (BattleFx.DeathStyle): a quick dust puff, a magic poof and a star flash.")]
+    public GameObject koDust;
+    public GameObject koMagicPoof;
+    public GameObject koStarFlash;
+    [Min(0.05f)] public float koSize = 0.35f;
     public GameObject summonVanish;
     [Min(0.05f)] public float vanishSize = 0.35f;
 

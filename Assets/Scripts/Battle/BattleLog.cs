@@ -23,6 +23,9 @@ public class BattleLog : MonoBehaviour
         Rebuild(follow);
     }
 
+    // the panel may be hidden while the fight runs: when it opens, lay it out and jump to the latest lines
+    void OnEnable() => Rebuild(true);
+
     public void Clear()
     {
         lines.Clear();

@@ -32,8 +32,6 @@ public class LineupController : MonoBehaviour
     HeroDefinition held;              // picked in the roster, waiting for a cell
     Vector2Int? selected;             // a placed hero
     EnemyUnit inspectedEnemy;         // an enemy shown in the details panel
-    int pickingSlot = -1;
-    SkillType filter = SkillType.None;
 
     class CellView { public Image bg, portrait; public TMP_Text name; }
     readonly Dictionary<Vector2Int, CellView> cells = new Dictionary<Vector2Int, CellView>();
@@ -45,10 +43,8 @@ public class LineupController : MonoBehaviour
     Button battleButton, removeButton;
     readonly Button[] slotButtons = new Button[SkillLoadout.EquipSlotCount];
     readonly TMP_Text[] slotLabels = new TMP_Text[SkillLoadout.EquipSlotCount];
-    GameObject slotsRow, picker;
-    TMP_Text pickerTitle;
-    RectTransform pickerContent;
-    readonly List<(SkillType type, Image img)> tabs = new List<(SkillType, Image)>();
+    GameObject slotsRow;
+    SkillPicker picker;
     float toastUntil;
 
     void Start()
@@ -66,7 +62,7 @@ public class LineupController : MonoBehaviour
         BuildDetails();
         BuildEnemyGrid();
         BuildRoster();
-        BuildPicker();
+        picker = new SkillPicker(ui, canvasRoot, cat.equipSkills);
         Refresh();
     }
 
@@ -224,9 +220,9 @@ public class LineupController : MonoBehaviour
             b.targetGraphic = bg;
             b.onClick.AddListener(() => OnRosterClicked(def));
             var pr = UiKit.Make("Portrait", card);
-            UiKit.Stretch(pr, 8, 22, 8, 34);
+            UiKit.Stretch(pr, 10, 10, 10, 36);
             var img = pr.gameObject.AddComponent<Image>();
-            img.sprite = def.PreviewSprite;
+            img.sprite = def.FaceSprite;
             img.preserveAspect = true;
             img.raycastTarget = false;
             var name = ui.Text(card, def.displayName, 17, Color.white, TextAlignmentOptions.Bottom);
@@ -235,39 +231,6 @@ public class LineupController : MonoBehaviour
             UiKit.Stretch(tag.rectTransform, 4, 4, 8, 4);
             rosterCards[def] = (bg, tag);
         }
-    }
-
-    void BuildPicker()
-    {
-        var win = ui.Popup(canvasRoot, "SkillPicker", new Vector2(1240, 900), ClosePicker, out picker);
-        var col = UiKit.Column(win, 12);
-        UiKit.Stretch(col, 34, 30, 34, 30);
-        var top = UiKit.Row(col, 56);
-        pickerTitle = ui.Text(top, "", 34, UiKit.Gold, TextAlignmentOptions.Left, true);
-        UiKit.Flex(pickerTitle.gameObject);
-        UiKit.Width(ui.Btn(top, "None", ui.Violet, () => Choose(null), 56, 22).gameObject, 130);
-        UiKit.Width(ui.Btn(top, "X", ui.Orange, ClosePicker, 56, 26).gameObject, 70);
-
-        var tabRow = UiKit.Row(col, 52);
-        foreach (var t in new[] { SkillType.None, SkillType.Assault, SkillType.Active, SkillType.Passive, SkillType.Command })
-        {
-            var type = t;
-            int n = t == SkillType.None ? cat.equipSkills.Count : cat.equipSkills.Count(s => s != null && s.type == t);
-            var b = ui.Btn(tabRow, (t == SkillType.None ? "ALL" : t.ToString().ToUpper()) + $" <size=70%>({n})</size>", ui.Violet,
-                           () => { filter = type; Populate(); }, 52, 20);
-            UiKit.Flex(b.gameObject);
-            tabs.Add((type, b.GetComponent<Image>()));
-        }
-        var area = UiKit.Make("Area", col);
-        UiKit.Layout(area.gameObject).flexibleHeight = 1;
-        pickerContent = UiKit.ScrollArea(area, false, out _);
-        var grid = pickerContent.gameObject.AddComponent<GridLayoutGroup>();
-        grid.cellSize = new Vector2(576, 104);
-        grid.spacing = new Vector2(12, 10);
-        grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-        grid.constraintCount = 2;
-        pickerContent.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-        picker.SetActive(false);
     }
 
     // ================================================================ interaction
@@ -380,50 +343,17 @@ public class LineupController : MonoBehaviour
 
     void OpenPicker(int slot)
     {
-        if (Selected == null) return;
-        pickingSlot = slot;
-        pickerTitle.text = $"{HeroName(Selected)} · equip slot {slot + 1}";
-        picker.SetActive(true);
-        picker.transform.SetAsLastSibling();
-        Populate();
-    }
-
-    void ClosePicker()
-    {
-        pickingSlot = -1;
-        if (picker != null) picker.SetActive(false);
-    }
-
-    void Choose(SkillDefinition s)
-    {
-        if (pickingSlot >= 0) SetSkill(pickingSlot, s);
-        ClosePicker();
-    }
-
-    void Populate()
-    {
-        foreach (var (type, img) in tabs) img.color = type == filter ? Color.white : new Color(0.62f, 0.6f, 0.75f);
-        for (int i = pickerContent.childCount - 1; i >= 0; i--) Destroy(pickerContent.GetChild(i).gameObject);
         var me = Selected;
-        foreach (var s in cat.equipSkills.Where(s => s != null && (filter == SkillType.None || s.type == filter)))
-        {
-            var skill = s;
-            var owner = lineup.WithSkill(s.name);
-            bool here = me != null && me.GetEquipped(pickingSlot) == s.name;
-            string tag = here ? "  <size=70%><color=#8dff9a>EQUIPPED</color></size>"
-                       : owner == me && owner != null ? "  <size=70%><color=#ffe27a>OTHER SLOT</color></size>"
-                       : owner != null ? $"  <size=70%><color=#ffb347>USED BY {HeroName(owner).ToUpper()}</color></size>" : "";
-            string label = $"<color=#{UiKit.Hex(s.color)}><b>{s.DisplayName}</b></color>  <size=65%><color=#{UiKit.Hex(FightTestController.TypeColor(s.type))}>{s.type.ToString().ToUpper()}</color></size>{tag}\n" +
-                           $"<size=72%><color=#e6dcff>{s.description}</color></size>";
-            var b = ui.Btn(pickerContent, label, here ? ui.Green : ui.Violet, () => Choose(skill), 104, 22);
-            var t = b.GetComponentInChildren<TMP_Text>();
-            t.alignment = TextAlignmentOptions.MidlineLeft;
-            t.margin = new Vector4(22, 6, 18, 8);
-            t.textWrappingMode = TextWrappingModes.Normal;
-            t.lineSpacing = -8;
-        }
-        var sr = pickerContent.GetComponentInParent<ScrollRect>();
-        if (sr != null) sr.verticalNormalizedPosition = 1f;
+        if (me == null) return;
+        picker.Open($"Equip slot {slot + 1}", $"{HeroName(me)} · each equip skill can be used by one hero in your team",
+            cat.Skill(me.GetEquipped(slot)),
+            s =>
+            {
+                var owner = lineup.WithSkill(s.name);
+                if (owner == null) return "";
+                return owner == me ? "<color=#ffe27a>OTHER SLOT</color>" : $"<color=#ffb347>USED BY {HeroName(owner).ToUpper()}</color>";
+            },
+            s => SetSkill(slot, s));
     }
 
     // ================================================================ refresh
@@ -512,7 +442,7 @@ public class LineupController : MonoBehaviour
             var sk = cat.Skill(s.GetEquipped(i));
             slotLabels[i].text = sk == null
                 ? $"<color=#d8d2f0>Slot {i + 1}: empty</color>  <size=70%>(tap to equip)</size>"
-                : $"<size=70%><color=#{UiKit.Hex(FightTestController.TypeColor(sk.type))}>{sk.type.ToString().ToUpper()}</color></size>\n<color=#{UiKit.Hex(sk.color)}><b>{sk.DisplayName}</b></color>";
+                : $"<size=70%><color=#{UiKit.Hex(FightTestController.TypeColor(sk.type))}>{sk.type.ToString().ToUpper()}</color></size>\n<b>{sk.DisplayName}</b>";
             var slotImg = slotButtons[i].GetComponent<Image>();
             slotImg.sprite = ui.Violet;
             slotImg.color = sk == null ? new Color(0.62f, 0.6f, 0.75f) : Color.white;

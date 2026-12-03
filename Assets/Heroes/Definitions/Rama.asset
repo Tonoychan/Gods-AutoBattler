@@ -26,6 +26,8 @@ MonoBehaviour:
     equipped:
     - {fileID: 0}
     - {fileID: 0}
+  attackStyle: 1
+  rangedShot: 1
   animations:
   - animation: 0
     fps: 8
@@ -122,3 +124,9 @@ MonoBehaviour:
   visualScale: 2
   hudOffsetX: 0.1
   firePoint: {x: 0.6, y: 0.74}
+  faceRect:
+    serializedVersion: 2
+    x: 94
+    y: 2614
+    width: 55
+    height: 55

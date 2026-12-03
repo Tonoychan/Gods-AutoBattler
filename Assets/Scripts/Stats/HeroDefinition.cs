@@ -22,6 +22,12 @@ public class HeroDefinition : ScriptableObject
     [Tooltip("Default skills: 1 unique + 2 equip slots. A Hero in the scene can override them (HeroSkills component).")]
     public SkillLoadout skills = new SkillLoadout();
 
+    [Header("Attack")]
+    [Tooltip("How the normal attack is made. Battle Default = the battle's attack mode decides (melee / beam / alternate).")]
+    public HeroAttackStyle attackStyle = HeroAttackStyle.BattleDefault;
+    [Tooltip("What its ranged attack shoots: the magic beam (magical damage) or arrows (physical damage, like a melee swing).")]
+    public RangedShot rangedShot = RangedShot.Beam;
+
     [Header("Animations")]
     public List<HeroAnimationFrames> animations = new List<HeroAnimationFrames>();
 
@@ -40,6 +46,30 @@ public class HeroDefinition : ScriptableObject
     }
 
     /// <summary>First idle sprite (or any sprite) for thumbnails and edit-mode display.</summary>
+    [Tooltip("Pixel rect of the face inside the preview (idle) sprite's texture, for portraits. " +
+             "Filled by Tools > Heroes > Generate Face Portraits; zero = use the whole preview sprite.")]
+    public Rect faceRect;
+
+    [System.NonSerialized] Sprite faceSprite;
+    [System.NonSerialized] Rect faceSpriteRect;
+
+    /// <summary>Head-and-shoulders crop of the preview sprite (falls back to the whole sprite).</summary>
+    public Sprite FaceSprite
+    {
+        get
+        {
+            var preview = PreviewSprite;
+            if (preview == null || faceRect.width < 4 || faceRect.height < 4) return preview;
+            if (faceSprite == null || faceSpriteRect != faceRect)
+            {
+                faceSprite = Sprite.Create(preview.texture, faceRect, new Vector2(0.5f, 0.5f), preview.pixelsPerUnit);
+                faceSprite.name = name + "_Face";
+                faceSpriteRect = faceRect;
+            }
+            return faceSprite;
+        }
+    }
+
     public Sprite PreviewSprite
     {
         get
@@ -124,4 +154,19 @@ public class HeroAnimationFrames
         for (int i = 0; i < frame && i < frames.Count; i++) tick += Mathf.Max(1, frames[i].hold);
         return fps > 0f ? tick / fps : 0f;
     }
+}
+
+/// <summary>How a hero makes its normal attack.</summary>
+public enum HeroAttackStyle
+{
+    [Tooltip("The battle's attack mode decides.")] BattleDefault,
+    [Tooltip("Always from range (e.g. an archer).")] RangedOnly,
+    [Tooltip("Always melee.")] MeleeOnly,
+}
+
+/// <summary>What a hero's ranged attack shoots.</summary>
+public enum RangedShot
+{
+    [Tooltip("The magic beam (magical damage).")] Beam,
+    [Tooltip("An arrow (physical damage).")] Arrow,
 }

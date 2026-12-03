@@ -29,6 +29,11 @@ public static class BattleFx
             BattleSfx.Play(lib.dodgeSound, 0.8f);
             return;
         }
+        if (r.sourceEffect != null && r.sourceEffect.tickVfx != null)
+        {
+            EffectTick(hero, r.sourceEffect);
+            return;
+        }
         if (r.sourceEffect != null)
         {
             Spawn(lib.effectTick, center, h * lib.hitSize * 0.8f, tint: r.sourceEffect.color);
@@ -44,7 +49,8 @@ public static class BattleFx
         }
 
         bool magic = r.type == DamageType.Magical;
-        Spawn(magic ? lib.magicalHit : lib.physicalHit, at, h * lib.hitSize * (magic ? lib.magicalScale : 1f));
+        if (!r.ownImpact)   // a skill with its own burst (e.g. Vajra's lightning) doesn't get the general one too
+            Spawn(magic ? lib.magicalHit : lib.physicalHit, at, h * lib.hitSize * (magic ? lib.magicalScale : 1f));
         if (magic) BattleSfx.Play(lib.magicalHitSound);
         else BattleSfx.PlayAny(lib.physicalHits);
 
@@ -58,13 +64,60 @@ public static class BattleFx
         }
     }
 
+    /// <summary>How a hero that falls is shown (heroes are knocked down, not killed).</summary>
+    public enum DeathStyle
+    {
+        DustPuff,        // A: quick dust puff at the feet + a white flash on the body
+        MagicPoof,       // B: a cartoon "poof" cloud over the body
+        StarFlash,       // C: a burst of star sparkles
+        KnockoutStars,   // D: a dust puff + stars circling over the fallen hero ("seeing stars")
+        Ring,            // E (chosen): just a quick expanding ring, no dust, cloud or stars
+        SoulsEscape,     // the old one (rising souls), kept for comparison
+    }
+
+    public static DeathStyle Style = DeathStyle.Ring;
+
     public static void Death(HeroCombatant hero)
     {
         var lib = BattleFxLibrary.Instance;
         if (lib == null || hero == null) return;
         SkillVfxPlayer.Body(hero, out var feet, out var center, out float h);
-        Spawn(lib.death, center, h * lib.deathSize);
+        float s = h * lib.koSize;
+        switch (Style)
+        {
+            case DeathStyle.DustPuff:
+                Spawn(lib.koDust, feet + Vector3.up * h * 0.2f, s * 1.3f);
+                SpriteGlow.Play(hero, Color.white, 0.35f);
+                break;
+            case DeathStyle.MagicPoof:
+                Faster(Spawn(lib.koMagicPoof, center, s), 1.6f);
+                break;
+            case DeathStyle.StarFlash:
+                Spawn(lib.koStarFlash, center, s * 0.8f);
+                break;
+            case DeathStyle.Ring:
+            {
+                // just the expanding ring of the dust effect, with its smoke cloud hidden
+                var ring = Spawn(lib.koDust, feet + Vector3.up * h * 0.3f, s * 1.2f);
+                if (ring != null && ring.TryGetComponent<ParticleSystemRenderer>(out var smoke)) smoke.enabled = false;
+                break;
+            }
+            case DeathStyle.KnockoutStars:
+                Spawn(lib.koDust, feet + Vector3.up * h * 0.15f, s);
+                KnockoutStars.Play(feet + Vector3.up * h * 0.45f, h);
+                break;
+            default:
+                Spawn(lib.death, center, h * lib.deathSize);
+                break;
+        }
         BattleSfx.Play(lib.deathSound);
+    }
+
+    /// <summary>Plays a spawned effect faster (shorter), e.g. so a knock-down doesn't hold up the fight.</summary>
+    static void Faster(GameObject go, float speed)
+    {
+        if (go == null) return;
+        foreach (var ps in go.GetComponentsInChildren<ParticleSystem>(true)) { var m = ps.main; m.simulationSpeed *= speed; }
     }
 
     public static void Vanish(HeroCombatant unit)
@@ -79,9 +132,156 @@ public static class BattleFx
     /// <summary>A status effect's own burst (e.g. poison cloud) on the hero it was put on.</summary>
     public static void EffectApplied(HeroCombatant hero, StatusEffectDefinition effect)
     {
-        if (hero == null || effect == null || effect.applyVfx == null || !hero.isActiveAndEnabled) return;
+        if (hero == null || effect == null || !hero.isActiveAndEnabled) return;
+        if (effect.tickVfx != null) { EffectTick(hero, effect); return; }   // e.g. a burn shows its flames, no apply burst
+        if (effect.applyVfx == null) return;
         SkillVfxPlayer.Body(hero, out var feet, out var center, out float h);
-        Spawn(effect.applyVfx, center, h * effect.applyVfxSize);
+        var go = Spawn(effect.applyVfx, center, h * effect.applyVfxSize);
+        if (go == null) return;
+        if (!effectVfx.TryGetValue(hero, out var list)) effectVfx[hero] = list = new List<(StatusEffectDefinition, GameObject)>();
+        list.Add((effect, go));
+    }
+
+    // the visuals each status effect spawned on each hero, so they can go when the effect goes
+    static readonly Dictionary<HeroCombatant, List<(StatusEffectDefinition def, GameObject go)>> effectVfx =
+        new Dictionary<HeroCombatant, List<(StatusEffectDefinition, GameObject)>>();
+
+    /// <summary>
+    /// Fades out the visuals of effects this hero no longer has (cleansed, expired, cleared at the cycle),
+    /// so a removed poison doesn't keep its cloud. Called whenever the hero's effects change.
+    /// </summary>
+    public static void ClearRemovedEffectVfx(HeroCombatant hero, HeroStatusEffects effects)
+    {
+        if (hero == null || !effectVfx.TryGetValue(hero, out var list)) return;
+        for (int i = list.Count - 1; i >= 0; i--)
+        {
+            var (def, go) = list[i];
+            if (go == null) { list.RemoveAt(i); continue; }
+            if (effects != null && effects.Has(def) && !hero.Health.IsDead) continue;
+            ParticleFadeOut.Start(go);
+            list.RemoveAt(i);
+        }
+        if (list.Count == 0) effectVfx.Remove(hero);
+    }
+
+    /// <summary>
+    /// An effect's tick look: a few small copies of its tickVfx at random spots over the body (e.g. little flames),
+    /// staggered a little, each burning briefly and then dying down.
+    /// </summary>
+    public static void EffectTick(HeroCombatant hero, StatusEffectDefinition effect)
+    {
+        if (hero == null || effect == null || effect.tickVfx == null) return;
+        SkillVfxPlayer.Body(hero, out var feet, out var center, out float h);
+        int n = Mathf.Max(1, effect.tickVfxCount);
+        for (int i = 0; i < n; i++)
+        {
+            // spread over the body: left to right across the width, bottom to top across the height
+            float x = (n == 1 ? 0f : (i / (float)(n - 1) - 0.5f) * 0.36f + Random.Range(-0.05f, 0.05f)) * h;
+            float y = Random.Range(0.2f, 0.7f) * h;
+            var at = feet + new Vector3(x, y, 0f);
+            float size = h * effect.tickVfxSize * Random.Range(0.85f, 1.15f);
+            Host.Run(i * 0.07f, () =>
+            {
+                var go = Spawn(effect.tickVfx, at, size);
+                Quiet(go);
+                OnHero(go, hero);
+                Host.Run(0.45f, () => ParticleFadeOut.Start(go));
+            });
+        }
+    }
+
+    // looping visuals shown at a hero's feet while an effect lasts (e.g. a small fire for a burn)
+    static readonly Dictionary<(HeroCombatant, StatusEffectDefinition), GameObject> idleVfx =
+        new Dictionary<(HeroCombatant, StatusEffectDefinition), GameObject>();
+
+    /// <summary>Starts the idle look of every effect the hero has, and fades out the ones it no longer has.</summary>
+    public static void SyncIdleVfx(HeroCombatant hero, HeroStatusEffects effects)
+    {
+        if (hero == null) return;
+        bool dead = hero.Health != null && hero.Health.IsDead;
+        foreach (var key in new List<(HeroCombatant, StatusEffectDefinition)>(idleVfx.Keys))
+        {
+            if (key.Item1 != hero) continue;
+            var go = idleVfx[key];
+            if (go != null && !dead && effects != null && effects.Has(key.Item2)) continue;
+            if (go != null) ParticleFadeOut.Start(go);
+            idleVfx.Remove(key);
+        }
+        if (dead || effects == null || !hero.isActiveAndEnabled) return;
+        foreach (var e in effects.Active)
+        {
+            var def = e.Definition;
+            if (def.idleVfx == null || idleVfx.ContainsKey((hero, def))) continue;
+            SkillVfxPlayer.Body(hero, out var feet, out var center, out float h);
+            float scale = h * def.idleVfxSize;
+            var go = Spawn(def.idleVfx, feet, scale);
+            if (go == null) continue;
+            Quiet(go);
+            OnHero(go, hero);
+            var body = hero.Visual != null ? hero.Visual.GetComponent<SpriteRenderer>() : null;
+            Widen(go, scale, (body != null ? Mathf.Min(body.bounds.size.x, h * 0.6f) : h * 0.45f) * 0.8f);
+            go.AddComponent<FollowFeet>().hero = hero;
+            idleVfx[(hero, def)] = go;
+        }
+    }
+
+    /// <summary>Hides the smoke of a fire effect: in the middle of a fight it only clouds the heroes.</summary>
+    static void Quiet(GameObject go)
+    {
+        if (go == null) return;
+        foreach (var ps in go.GetComponentsInChildren<ParticleSystem>(true))
+            if (ps.name.Contains("Smoke")) ps.gameObject.SetActive(false);
+    }
+
+    /// <summary>
+    /// Draws an effect right over its hero's own sprite and under any hero standing in front of it
+    /// (heroes are 2 sorting orders apart by depth, so +1 sits between them).
+    /// </summary>
+    internal static void OnHero(GameObject go, HeroCombatant hero)
+    {
+        if (go == null || hero == null || hero.Visual == null) return;
+        var body = hero.Visual.GetComponent<SpriteRenderer>();
+        if (body == null) return;
+        foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+        {
+            r.sortingLayerID = body.sortingLayerID;
+            r.sortingOrder = body.sortingOrder + 1;
+        }
+    }
+
+    /// <summary>Spreads a fire's emission across the given world width (more flames, same flame size).</summary>
+    static void Widen(GameObject go, float scale, float worldWidth)
+    {
+        if (go == null || scale <= 0f) return;
+        float radius = worldWidth * 0.5f / scale;
+        // a little fire covers ~0.3 of its scale; more flames as the line gets wider (capped)
+        float more = Mathf.Clamp(worldWidth / (scale * 0.3f), 1f, 3f);
+        foreach (var ps in go.GetComponentsInChildren<ParticleSystem>())
+        {
+            var shape = ps.shape;
+            if (!shape.enabled || shape.radius >= radius) continue;
+            shape.radius = radius;
+            shape.radiusThickness = 1f;                        // fill the whole line, not just its two ends
+            // flatten the emitter into a line along the ground: a cone facing the screen spans x and y,
+            // a cone turned to face up (x = 270) already spans x and depth only
+            bool facesScreen = Mathf.Abs(Mathf.DeltaAngle(ps.transform.localEulerAngles.x, 0f)) < 1f;
+            if (facesScreen) shape.scale = new Vector3(1f, 0.04f, 1f);
+            var em = ps.emission;
+            em.rateOverTimeMultiplier *= more;
+        }
+    }
+
+    /// <summary>Keeps an effect at a hero's feet while it moves (dashes, knock-backs), and in its draw order.</summary>
+    class FollowFeet : MonoBehaviour
+    {
+        public HeroCombatant hero;
+        void LateUpdate()
+        {
+            if (hero == null || !hero.isActiveAndEnabled) { if (GetComponent<ParticleFadeOut>() == null) ParticleFadeOut.Start(gameObject); return; }
+            SkillVfxPlayer.Body(hero, out var feet, out var center, out float h);
+            transform.position = new Vector3(feet.x, feet.y, 0f);
+            OnHero(gameObject, hero);   // follows the hero's order (it is raised while it dashes in to attack)
+        }
     }
 
     public static void Heal(HeroCombatant hero)
@@ -89,7 +289,7 @@ public static class BattleFx
         var lib = BattleFxLibrary.Instance;
         if (lib == null || hero == null) return;
         SkillVfxPlayer.Body(hero, out var feet, out var center, out float h);
-        Spawn(lib.heal, feet + Vector3.up * h * 0.05f, h * lib.healSize);
+        OnHero(Spawn(lib.heal, feet + Vector3.up * h * 0.05f, h * lib.healSize), hero);   // over this hero, behind heroes in front
     }
 
     /// <summary>Ground slam under a shockwave as it launches.</summary>
@@ -154,10 +354,20 @@ public static class BattleFx
             if (!main.loop && l > life) life = l;
         }
         foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.sortingOrder += order;
+        if (life > 0f) BattleVisuals.BusyFor(life);   // one-shot bursts count as playing (loops, e.g. a burning fire, don't)
 
         // Cartoon FX clean themselves up; anything else is removed once its particles are done
         if (go.GetComponent<CFXR_Effect>() == null) Object.Destroy(go, life > 0f ? life + 0.1f : 3f);
         return go;
+    }
+
+    /// <summary>If the effect loops, stops it after the given seconds (its particles fade out).</summary>
+    public static void EndLoopsAfter(GameObject go, float seconds)
+    {
+        if (go == null) return;
+        bool loops = false;
+        foreach (var ps in go.GetComponentsInChildren<ParticleSystem>(true)) loops |= ps.main.loop;
+        if (loops) Host.Run(seconds, () => ParticleFadeOut.Start(go));
     }
 
     static void Configure()

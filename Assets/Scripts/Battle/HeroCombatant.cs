@@ -148,21 +148,24 @@ public class HeroCombatant : MonoBehaviour
 
     /// <summary>Plays one attack on the target; onHit runs once, when it connects.</summary>
     /// <param name="onArrive">Optional: runs when the attack starts (after the dash for melee), e.g. to show the skill name.</param>
-    public IEnumerator Attack(HeroCombatant target, bool ranged, Action onHit, Action onArrive = null)
+    /// <param name="projectile">Optional, ranged only: shoots this instead of the beam (from, to, arrive), e.g. an arrow.</param>
+    public IEnumerator Attack(HeroCombatant target, bool ranged, Action onHit, Action onArrive = null,
+                              Action<Vector3, Vector3, Action> projectile = null)
     {
         pendingHit = onHit;
         Face(target.transform);
-        // draw the attacker over everyone else while it acts (it may dash past allies)
-        if (spriteRenderer != null) spriteRenderer.sortingOrder = homeSortingOrder + AttackSortingBoost;
-
         if (ranged && beam != null)
         {
             beam.target = target.Visual;
             beam.OverrideImpact = LandHit;
+            beam.ProjectileOverride = projectile;
             onArrive?.Invoke();
             animator.SetTrigger(rangedTrigger);
             yield return WaitForState(rangedState);
+            // a projectile may still be in the air when the animation ends: let it land (briefly)
+            for (float t = 0f; projectile != null && pendingHit != null && t < 1f; t += Time.deltaTime) yield return null;
             beam.OverrideImpact = null;
+            beam.ProjectileOverride = null;
         }
         else
         {
@@ -170,6 +173,10 @@ public class HeroCombatant : MonoBehaviour
             float dir = Mathf.Sign(target.transform.position.x - start.x);
             // stand beside the target on its row (formations put heroes at different depths)
             Vector3 spot = new Vector3(target.transform.position.x - dir * meleeDistance, target.transform.position.y, start.z);
+
+            // a melee attacker dashes past allies: draw it over everyone while it is away from home.
+            // (ranged attackers stay in place and keep their depth order, so heroes in front still cover them)
+            if (spriteRenderer != null) spriteRenderer.sortingOrder = homeSortingOrder + AttackSortingBoost;
 
             SetHudLifted(true);               // stack our HUD above the target's while we stand next to it
             yield return Move(start, spot);
@@ -180,11 +187,11 @@ public class HeroCombatant : MonoBehaviour
             LandHit();                        // in case the swing had no Strike event
             yield return Move(spot, start);
             SetHudLifted(false);
-            Face(target.transform);
         }
 
         LandHit();                            // never leave a hit unapplied (e.g. interrupted beam)
-        if (spriteRenderer != null) spriteRenderer.sortingOrder = homeSortingOrder;
+        // back to facing the other team (a charmed or confused hero turned to hit an ally)
+        if (spriteRenderer != null) { spriteRenderer.sortingOrder = homeSortingOrder; spriteRenderer.flipX = homeFacesLeft; }
     }
 
     void SetHudLifted(bool lifted)

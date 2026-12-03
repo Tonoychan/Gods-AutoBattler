@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_1-6
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 1
+  number: 6
+  title: The Divine Court
+  maxRounds: 50
+  notes: Shields and buffs; Krishna safe at the back.
+  enemies:
+  - hero: {fileID: 11400000, guid: d2076ea60b4dc9a4885615e515be1332, type: 2}
+    cell: {x: 0, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 16be575155be402468748f7a9a334f72, type: 2}
+    - {fileID: 0}
+    customStats: 1
+    maxHealth: 100
+    stats:
+      attack: 9
+      defense: 4
+      speed: 11
+      armour: 4
+      intelligence: 9
+      luck: 6
+  - hero: {fileID: 11400000, guid: 74d8fb63b9b82f346aee25e32e887bc6, type: 2}
+    cell: {x: 0, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 952bf8a565561584b82d4981a3c5d806, type: 2}
+    - {fileID: 0}
+    customStats: 1
+    maxHealth: 100
+    stats:
+      attack: 9
+      defense: 4
+      speed: 11
+      armour: 4
+      intelligence: 9
+      luck: 6
+  - hero: {fileID: 11400000, guid: 1c267e866e7b04947b4f76ae34e5b863, type: 2}
+    cell: {x: 1, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 0}
+    - {fileID: 0}
+    customStats: 1
+    maxHealth: 100
+    stats:
+      attack: 9
+      defense: 4
+      speed: 11
+      armour: 4
+      intelligence: 9
+      luck: 6
+  - hero: {fileID: 11400000, guid: 0ab1066fb2b7a3047b126005fd9144fd, type: 2}
+    cell: {x: 1, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 3cb09e8292cc0634396106ead47320a1, type: 2}
+    - {fileID: 0}
+    customStats: 1
+    maxHealth: 100
+    stats:
+      attack: 9
+      defense: 4
+      speed: 11
+      armour: 4
+      intelligence: 9
+      luck: 6
+  - hero: {fileID: 11400000, guid: 175d67369c7bb4b4a9a1cff3a828981c, type: 2}
+    cell: {x: 3, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 01344780f2e6a9545b9a456e76220a4a, type: 2}
+    - {fileID: 0}
+    customStats: 1
+    maxHealth: 100
+    stats:
+      attack: 9
+      defense: 4
+      speed: 11
+      armour: 4
+      intelligence: 9
+      luck: 6

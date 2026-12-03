@@ -105,6 +105,7 @@ public class UiKit
         h.childForceExpandWidth = false;
         h.childForceExpandHeight = true;
         Height(rt, height);
+        Layout(rt.gameObject).flexibleHeight = 0;     // a row never grows taller than asked
         return rt;
     }
 

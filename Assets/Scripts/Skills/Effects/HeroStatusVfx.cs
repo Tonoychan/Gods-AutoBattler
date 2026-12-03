@@ -23,11 +23,14 @@ public class HeroStatusVfx : MonoBehaviour
     float shadowAlpha = 1f;
     static Material shadowMat;
     readonly SpriteRenderer[] stars = new SpriteRenderer[StarCount];
+    StunMarks marks;
 
     int lastShield;
     float popTime = -1f;
     bool stunned;
     Color stunColor = new Color(1f, 0.85f, 0.2f);
+    StunMarks.Style headMark;
+    Color headMarkColor = Color.white;
 
     void Awake()
     {
@@ -44,9 +47,13 @@ public class HeroStatusVfx : MonoBehaviour
         bubbleGlow = SkillVfxPlayer.MakeSprite(root, SkillVfxPlayer.GlowSprite, SkillVfxPlayer.GlowMat, SkillVfxPlayer.ShieldColor, SkillVfxPlayer.Order - 2);
         bubble = SkillVfxPlayer.MakeSprite(root, SkillVfxPlayer.RingSprite, SkillVfxPlayer.RingMat, SkillVfxPlayer.ShieldColor, SkillVfxPlayer.Order - 1);
         bubbleRing = SkillVfxPlayer.MakeSprite(root, SkillVfxPlayer.RingSprite, SkillVfxPlayer.RingMat, Color.white, SkillVfxPlayer.Order);
+        // the shield is a capsule around the whole hero
+        bubble.sprite = bubbleRing.sprite = CapsuleSprite(false);
+        bubbleGlow.sprite = CapsuleSprite(true);
         for (int i = 0; i < StarCount; i++)
             stars[i] = SkillVfxPlayer.MakeSprite(root, SkillVfxPlayer.StarSprite, SkillVfxPlayer.StarMat, stunColor, SkillVfxPlayer.Order);
         shadow = SkillVfxPlayer.MakeSprite(root, SkillVfxPlayer.GlowSprite, ShadowMaterial(), Color.black, ShadowOrder);
+        marks = new StunMarks(root);
 
         if (health != null)
         {
@@ -97,14 +104,23 @@ public class HeroStatusVfx : MonoBehaviour
 
     void OnEffectsChanged()
     {
+        BattleFx.ClearRemovedEffectVfx(hero, effects);   // a removed effect takes its visual with it
+        BattleFx.SyncIdleVfx(hero, effects);         // and an active one keeps its looping visual (e.g. fire at the feet)
         stunned = false;
+        headMark = StunMarks.Style.None;
         if (effects == null) return;
         foreach (var e in effects.Active)
         {
-            if (!e.BlocksTurn) continue;
-            stunned = true;
-            stunColor = e.Definition.color;
-            break;
+            if (e.BlocksTurn && !stunned)
+            {
+                stunned = true;
+                stunColor = e.Definition.color;
+            }
+            else if (headMark == StunMarks.Style.None && e.Definition.headMark != StunMarks.Style.None)
+            {
+                headMark = e.Definition.headMark;    // e.g. '#' while charmed
+                headMarkColor = e.Definition.color;
+            }
         }
     }
 
@@ -122,6 +138,54 @@ public class HeroStatusVfx : MonoBehaviour
         shadowMat = new Material(shader) { name = "HeroShadow" };
         return shadowMat;
     }
+
+    // ---------------------------------------------------------------- shield capsule
+
+    /// <summary>Capsule width as a share of its height (the body plus a little room, weapons mostly inside).</summary>
+    const float CapsuleAspect = 0.72f;
+    static Sprite capsuleEdge, capsuleGlow;
+
+    /// <summary>
+    /// A capsule 1 world unit tall (white, tinted by the renderer). Edge: a bright rim with a faint glassy fill
+    /// that grows toward the rim. Glow: a soft halo just outside the rim (the sprite is padded for it).
+    /// </summary>
+    static Sprite CapsuleSprite(bool glow)
+    {
+        if (!glow && capsuleEdge != null) return capsuleEdge;
+        if (glow && capsuleGlow != null) return capsuleGlow;
+
+        const int H = 256;
+        const float pad = 0.08f;                                     // room around the capsule, in units of its height
+        int texH = Mathf.RoundToInt(H * (1f + 2f * pad));
+        int texW = Mathf.RoundToInt(H * (CapsuleAspect + 2f * pad));
+        float r = CapsuleAspect * 0.5f;                              // radius of the round ends
+        float half = 0.5f - r;                                       // half length of the straight middle
+        var px = new Color[texW * texH];
+        for (int y = 0; y < texH; y++)
+            for (int x = 0; x < texW; x++)
+            {
+                // position in units of the capsule height, centered
+                float u = (x + 0.5f) / H - (CapsuleAspect * 0.5f + pad);
+                float v = (y + 0.5f) / H - (0.5f + pad);
+                float dy = Mathf.Max(0f, Mathf.Abs(v) - half);
+                float d = Mathf.Sqrt(u * u + dy * dy) - r;           // < 0 inside, 0 on the rim
+                float a;
+                if (glow) a = (d > 0f ? Mathf.Exp(-d / 0.025f) * 0.8f : Mathf.Exp(d / 0.05f) * 0.5f) * Mathf.Pow(Mathf.Clamp01(1f - d / (pad * 0.9f)), 2f);   // fades to nothing before the sprite edge
+                else
+                {
+                    float band = (d + 0.012f) / 0.009f;              // the rim, just inside the edge
+                    a = Mathf.Exp(-band * band) + (d < 0f ? 0.22f * Mathf.Exp(d / 0.07f) : 0f);
+                }
+                px[y * texW + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(a));
+            }
+        var tex = new Texture2D(texW, texH, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = glow ? "ShieldCapsuleGlow" : "ShieldCapsule" };
+        tex.SetPixels(px);
+        tex.Apply();
+        var s = Sprite.Create(tex, new Rect(0, 0, texW, texH), new Vector2(0.5f, 0.5f), H);
+        if (glow) capsuleGlow = s; else capsuleEdge = s;
+        return s;
+    }
+
 
     void LateUpdate()
     {
@@ -143,18 +207,28 @@ public class HeroStatusVfx : MonoBehaviour
         bubbleRing.enabled = shielded && popTime >= 0f;
         if (shielded)
         {
-            float pop = 1f;
+            // just over this hero and under any hero standing in front (heroes are 2 orders apart by depth;
+            // the bubble is additive, so its three layers can share one order)
+            foreach (var r in new[] { bubble, bubbleGlow, bubbleRing })
+            {
+                if (heroSprite != null) r.sortingLayerID = heroSprite.sortingLayerID;
+                r.sortingOrder = heroOrder + 1;
+            }
+            float pop = 1f, popK = 0f;
             if (popTime >= 0f)
             {
                 popTime += Time.deltaTime;
                 float k = Mathf.Clamp01(popTime / 0.35f);
+                popK = k;
                 pop = 1f + 0.25f * Mathf.Sin(k * Mathf.PI) * (1f - k) - 0.6f * (1f - Mathf.Clamp01(popTime / 0.12f));
-                SkillVfxPlayer.Place(bubbleRing, center, h * (1.0f + 0.6f * k), Color.white, 1f - k);
                 if (k >= 1f) popTime = -1f;
             }
             float breathe = 1f + 0.025f * Mathf.Sin(Time.time * 3f);
-            SkillVfxPlayer.Place(bubble, center, h * 1.05f * pop * breathe, SkillVfxPlayer.ShieldColor, 0.8f);
-            SkillVfxPlayer.Place(bubbleGlow, center, h * 1.15f * pop * breathe, SkillVfxPlayer.ShieldColor, 0.22f);
+            // a capsule (1 unit tall) a little taller than the body, so the hero sits fully inside
+            float tall = h * 1.18f;
+            SkillVfxPlayer.Place(bubble, center, tall * pop * breathe, SkillVfxPlayer.ShieldColor, 0.85f);
+            SkillVfxPlayer.Place(bubbleGlow, center, tall * pop * breathe, SkillVfxPlayer.ShieldColor, 0.35f);
+            if (popTime >= 0f) SkillVfxPlayer.Place(bubbleRing, center, tall * (1f + 0.3f * popK), Color.white, 1f - popK);
         }
 
         // stun stars: orbit on a flat ellipse over the head, drawn behind the hero on the far side
@@ -173,5 +247,11 @@ public class HeroStatusVfx : MonoBehaviour
             SkillVfxPlayer.SetColor(s, Color.Lerp(stunColor, Color.white, 0.35f), depth > 0f ? 0.6f : 1f);
             s.sortingOrder = depth > 0f ? heroOrder - 1 : SkillVfxPlayer.Order;
         }
+
+        // dazed marks (#, swirl or shock lines) with the stars
+        // (a stun's look wins; otherwise an effect's own head mark, e.g. '#' while charmed)
+        int layer = heroSprite != null ? heroSprite.sortingLayerID : 0;
+        if (showStars) marks?.Update(true, StunMarks.Current, head, h, stunColor, layer, heroOrder + 1);
+        else marks?.Update(alive && headMark != StunMarks.Style.None, headMark, head, h, headMarkColor, layer, heroOrder + 1);
     }
 }

@@ -30,18 +30,82 @@ public class SkillVfxPlayer : MonoBehaviour
 
     // ================= public API =================
 
+    /// <summary>Seconds a chain-lightning bolt takes to jump to each next target.</summary>
+    public const float ChainHop = 0.16f;
+
+    /// <summary>Shakes the camera (used by effects outside this class).</summary>
+    internal static void ShakeCamera(float duration, float magnitude) => Host().StartCoroutine(Host().Shake(duration, magnitude));
+
+    /// <summary>Styles where something travels target to target (each target is hit as it arrives).</summary>
+    public static bool Travels(SkillVfxStyle style) => style == SkillVfxStyle.ChainLightning || style == SkillVfxStyle.Chakra;
+
+    /// <summary>Seconds between hits for a travelling style.</summary>
+    public static float HopTime(SkillVfxStyle style) => style == SkillVfxStyle.Chakra ? ChakraThrow.Hop : ChainHop;
+
+    /// <summary>Chain order: from the caster to the nearest target, then on to the nearest one not hit yet.</summary>
+    public static List<HeroCombatant> ChainOrder(HeroCombatant caster, IReadOnlyList<HeroCombatant> targets)
+    {
+        var left = new List<HeroCombatant>();
+        foreach (var t in targets) if (t != null && !left.Contains(t)) left.Add(t);
+        var order = new List<HeroCombatant>();
+        Vector3 from = caster != null ? caster.transform.position : Vector3.zero;
+        while (left.Count > 0)
+        {
+            var next = left[0];
+            foreach (var t in left)
+                if ((t.transform.position - from).sqrMagnitude < (next.transform.position - from).sqrMagnitude) next = t;
+            order.Add(next);
+            left.Remove(next);
+            from = next.transform.position;
+        }
+        return order;
+    }
+
+    /// <summary>A skill's own impact burst (if it has one) on a target, now.</summary>
+    internal static GameObject ImpactOn(SkillVfx vfx, HeroCombatant target)
+    {
+        if (target == null) return null;
+        var go = ImpactPrefab(vfx, BoundsOf(target));
+        BattleFx.OnHero(go, target);   // over the target, under any hero standing in front of it
+        return go;
+    }
+
+    /// <summary>A lightning strike on a target: the skill's burst without its round glow (just arcs and sparks).</summary>
+    internal static void ChainImpact(SkillVfx vfx, HeroCombatant target)
+    {
+        var burst = ImpactOn(vfx, target);
+        if (burst != null && burst.TryGetComponent<ParticleSystemRenderer>(out var roundGlow)) roundGlow.enabled = false;
+    }
+
     /// <summary>Seconds from Play until the hit should land (the battle waits this long before applying the skill).</summary>
     public static float LeadTime(SkillVfx vfx) =>
-        vfx != null && vfx.style == SkillVfxStyle.Shockwave ? ChargeTime + WaveTime : 0f;
+        vfx == null ? 0f :
+        vfx.style == SkillVfxStyle.Shockwave ? ChargeTime + WaveTime :
+        vfx.style == SkillVfxStyle.AreaStrike ? AreaStrike.LeadTime : 0f;
 
     /// <summary>Starts the skill's own effect (Shockwave). Targets burst at hitAt seconds, when the battle applies the damage.</summary>
     public static void Play(SkillVfx vfx, Color color, HeroCombatant caster, IReadOnlyList<HeroCombatant> targets, float hitAt)
     {
         if (vfx == null || !vfx.Enabled || caster == null) return;
+        if (vfx.style == SkillVfxStyle.ChainLightning)
+        {
+            ChainLightning.Play(caster, targets, color, ChainHop, vfx);
+            return;
+        }
+        if (vfx.style == SkillVfxStyle.Chakra)
+        {
+            ChakraThrow.Play(caster, targets, color, vfx);
+            return;
+        }
+        if (vfx.style == SkillVfxStyle.AreaStrike)
+        {
+            AreaStrike.Play(caster, targets, color, vfx, hitAt);
+            return;
+        }
         if (vfx.style == SkillVfxStyle.None)
         {
             // prefab only: burst on the targets right away
-            foreach (var t in targets) if (t != null) ImpactPrefab(vfx, BoundsOf(t));
+            foreach (var t in targets) if (t != null) ImpactOn(vfx, t);
             return;
         }
         var h = Host();
@@ -58,17 +122,21 @@ public class SkillVfxPlayer : MonoBehaviour
         float s = (caster != null ? BoundsOf(caster).size.y : 2f) * vfx.size;
         foreach (var t in targets)
         {
+            if (vfx.style == SkillVfxStyle.ChainLightning) { ChainImpact(vfx, t); continue; }   // e.g. a second strike
+            if (vfx.style == SkillVfxStyle.Chakra || vfx.style == SkillVfxStyle.Arrow || vfx.style == SkillVfxStyle.AreaStrike) { ImpactOn(vfx, t); continue; }
             if (vfx.style != SkillVfxStyle.None) Impact(t, color, s);
-            if (t != null) ImpactPrefab(vfx, BoundsOf(t));
+            if (t != null) ImpactOn(vfx, t);
         }
         if (vfx.cameraShake) Host().StartCoroutine(Host().Shake(0.2f, 0.05f * s));
     }
 
     /// <summary>The skill's own particle prefab (if it has one) on a target.</summary>
-    static void ImpactPrefab(SkillVfx vfx, Bounds target)
+    static GameObject ImpactPrefab(SkillVfx vfx, Bounds target)
     {
-        if (vfx == null || vfx.impactPrefab == null) return;
-        BattleFx.Spawn(vfx.impactPrefab, target.center, target.size.y * vfx.impactPrefabSize, BattleFx.BaseOrder + 2);
+        if (vfx == null || vfx.impactPrefab == null) return null;
+        var go = BattleFx.Spawn(vfx.impactPrefab, target.center, target.size.y * vfx.impactPrefabSize, BattleFx.BaseOrder + 2);
+        BattleFx.EndLoopsAfter(go, 0.8f);   // a looping effect is cut short: a skill burst should be brief
+        return go;
     }
 
     public static void Impact(HeroCombatant target, Color color, float size = 0f)
@@ -82,14 +150,25 @@ public class SkillVfxPlayer : MonoBehaviour
     public static void EffectApplied(HeroCombatant target, StatusEffectDefinition effect)
     {
         if (target == null || effect == null) return;
+        if (effect.quietApply) return;             // its ongoing look (e.g. stun stars) is enough
         BattleFx.EffectApplied(target, effect);
+        if (effect.tickVfx != null) return;        // effects with their own tick look (e.g. burn) show just that
         if (effect.kind == EffectKind.Buff) Blessing(target, effect.color);
         else Curse(target, effect.color);
     }
 
+    /// <summary>The same hue at full brightness, so a dark effect color (e.g. earth brown) still reads as a glow.</summary>
+    internal static Color Bright(Color c)
+    {
+        Color.RGBToHSV(c, out float h, out float s, out float v);
+        var b = Color.HSVToRGB(h, s * 0.8f, Mathf.Max(v, 1f));
+        b.a = c.a;
+        return b;
+    }
+
     public static void Blessing(HeroCombatant target, Color color)
     {
-        Run(target, h => Host().BlessingRoutine(h, color));
+        if (target != null && target.isActiveAndEnabled) SpriteGlow.Play(target, Bright(color), 1.2f);   // the hero glows in the buff's color
         BattleSfx.Play(Lib?.buffSound);
     }
 
@@ -127,7 +206,7 @@ public class SkillVfxPlayer : MonoBehaviour
     static void Run(HeroCombatant target, System.Func<HeroCombatant, IEnumerator> routine)
     {
         if (target == null || !target.isActiveAndEnabled) return;
-        Host().StartCoroutine(routine(target));
+        Host().StartCoroutine(BattleVisuals.Track(routine(target)));
     }
 
     // ================= body metrics =================
@@ -357,35 +436,9 @@ public class SkillVfxPlayer : MonoBehaviour
 
     IEnumerator CleanseRoutine(HeroCombatant hero)
     {
-        Body(hero, out var feet, out var center, out float h);
-        Color color = CleanseColor, core = Color.white;
-        var root = new GameObject("SkillVFX_Cleanse").transform;
-        var pillar = MakeSprite(root, GlowSprite, GlowMat, color, Order);
-        var floorRing = MakeSprite(root, RingSprite, RingMat, core, Order + 1);
-        var bodyRing = MakeSprite(root, RingSprite, RingMat, color, Order + 2);
-        var rise = MakeParticles(root, "Rise", Order + 3, StarMat);
-        Burst(rise, feet + Vector3.up * h * 0.2f, 30, core, color, 0.07f * h, 0.15f * h, 0.45f, 0.8f,
-              a => new Vector3(Mathf.Cos(a) * 0.35f, Random.Range(1.2f, 2.6f), 0f) * h, h * 0.35f);
-
-        const float dur = 0.7f;
-        for (float t = 0f; t < dur; t += Time.deltaTime)
-        {
-            float k = t / dur;
-            float a = Mathf.Clamp01(t / 0.1f) * (1f - k);
-            // the pillar rises off the hero, carrying the debuffs away
-            pillar.transform.position = center + Vector3.up * h * 0.5f * EaseOut(k);
-            pillar.transform.localScale = new Vector3(h * 0.5f * (1f - 0.4f * k), h * 1.6f, 1f);
-            SetColor(pillar, color, 0.7f * a);
-            floorRing.transform.position = feet;
-            float rw = h * (0.2f + 1.2f * EaseOut(k));
-            floorRing.transform.localScale = new Vector3(rw, rw * 0.25f, 1f);
-            SetColor(floorRing, core, 1f - k);
-            Place(bodyRing, center + Vector3.up * h * 0.6f * k, h * (0.5f + 0.4f * k), color, 0.8f * (1f - k));
-            yield return null;
-        }
-        pillar.enabled = floorRing.enabled = bodyRing.enabled = false;
-        yield return new WaitForSeconds(0.6f);
-        Destroy(root.gameObject);
+        // the hero lights up: a glowing outline hugs the body and a flash of light washes over it
+        SpriteGlow.Play(hero, CleanseColor, 1.1f);
+        yield break;
     }
 
     IEnumerator HealRoutine(HeroCombatant hero)
@@ -401,6 +454,7 @@ public class SkillVfxPlayer : MonoBehaviour
         var motes = MakeParticles(root, "Motes", Order + 2, GlowMat);
         Burst(motes, feet + Vector3.up * h * 0.2f, 26, core, color, 0.04f * h, 0.09f * h, 0.5f, 0.9f,
               a => new Vector3(Mathf.Cos(a) * 0.2f, Random.Range(0.8f, 1.8f), 0f) * h, h * 0.4f);
+        BattleFx.OnHero(root.gameObject, hero);   // over this hero, behind heroes in front
 
         const float dur = 0.6f;
         for (float t = 0f; t < dur; t += Time.deltaTime)

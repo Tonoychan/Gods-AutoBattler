@@ -24,7 +24,7 @@ public class LevelBattleController : MonoBehaviour
     [SerializeField] float frontX = 2.7f;
     [SerializeField] float columnSpacing = 1.95f;
     [Tooltip("Height of the top lane's feet; the other lanes go down from here.")]
-    [SerializeField] float topLaneY = 0.4f;
+    [SerializeField] float topLaneY = -0.5f;
     [SerializeField] float laneSpacing = 1.0f;
     [Tooltip("Upper lanes sit a bit further out, for depth.")]
     [SerializeField] float laneSkew = 0.25f;
@@ -36,11 +36,15 @@ public class LevelBattleController : MonoBehaviour
     int levelIndex;
     UiKit ui;
     GameObject resultPanel;
+    GameObject logPanel;
 
     void Start()
     {
         if (battle == null) { Debug.LogError("LevelBattleController: assign the BattleManager."); return; }
         foreach (var go in hideOnStart) if (go != null) go.SetActive(false);
+        // the battle log stays hidden during the fight (it still records); the end screen can open it
+        logPanel = battle.BattleLog != null ? battle.BattleLog.gameObject : null;
+        if (logPanel != null) logPanel.SetActive(false);
         Application.runInBackground = true;
 
         var db = LevelDatabase.Instance;
@@ -163,8 +167,8 @@ public class LevelBattleController : MonoBehaviour
         var panel = UiKit.Make("ResultPanel", canvasRoot);
         panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0f);
         panel.pivot = new Vector2(0.5f, 0f);
-        panel.anchoredPosition = new Vector2(0, 300);
-        panel.sizeDelta = new Vector2(760, won && !hasNext ? 220 : 190);
+        panel.anchoredPosition = new Vector2(0, 40);                       // at the bottom; moves above the log when it is open
+        panel.sizeDelta = new Vector2(760, (won && !hasNext ? 220 : 190) + 66);
         UiKit.Img(panel, ui.Panel, Color.white);
         resultPanel = panel.gameObject;
 
@@ -187,6 +191,22 @@ public class LevelBattleController : MonoBehaviour
         {
             var end = ui.Text(col, "<color=#9aa4b5>That was the last level so far.</color>", 20, Color.white, TextAlignmentOptions.Center);
             UiKit.Height(end.rectTransform, 24);
+        }
+
+        if (logPanel != null)
+        {
+            var logRow = UiKit.Row(col, 56, 14);
+            var logBtn = ui.Btn(logRow, "", ui.Violet, null, 56, 22);
+            UiKit.Width(logBtn.gameObject, 320);
+            var logLabel = logBtn.GetComponentInChildren<TMP_Text>();
+            void SetLabel() => logLabel.text = logPanel.activeSelf ? "HIDE BATTLE LOG" : "VIEW BATTLE LOG";
+            logBtn.onClick.AddListener(() =>
+            {
+                logPanel.SetActive(!logPanel.activeSelf);
+                panel.anchoredPosition = new Vector2(0, logPanel.activeSelf ? 300 : 40);
+                SetLabel();
+            });
+            SetLabel();
         }
     }
 }

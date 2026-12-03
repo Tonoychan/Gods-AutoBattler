@@ -41,6 +41,11 @@ public class RangedBeamAttack : MonoBehaviour
 
     /// <summary>When set, the next beam impact calls this instead of dealing damage itself (cleared after use).</summary>
     [System.NonSerialized] public System.Action OverrideImpact;
+    /// <summary>
+    /// Set for one shot: instead of the beam, this is called at Fire with (from, to, arrive); the projectile
+    /// calls arrive when it hits (that runs OverrideImpact). Cleared once used.
+    /// </summary>
+    [System.NonSerialized] public System.Action<Vector3, Vector3, System.Action> ProjectileOverride;
 
     Animator animator;
     SpriteRenderer bodyRenderer;
@@ -80,6 +85,7 @@ public class RangedBeamAttack : MonoBehaviour
         impacted = false;
         beamLength = 0f;
         SetVisible(false);
+        if (ProjectileOverride != null) return;   // an arrow: no magic charge at the hand
         orbGlow.enabled = orbCore.enabled = true;
         chargeParticles.Play();
         var lib = BattleFxLibrary.Instance;
@@ -90,6 +96,24 @@ public class RangedBeamAttack : MonoBehaviour
     {
         if (phase == Phase.None) ChargeStart();   // allow Fire without a charge
         FaceTarget();
+        if (ProjectileOverride != null)
+        {
+            // a skill shoots its own projectile (e.g. an arrow): no beam; the hit lands when the projectile arrives
+            var shoot = ProjectileOverride;
+            ProjectileOverride = null;
+            chargeParticles.Stop();
+            phase = Phase.None;
+            SetVisible(false);
+            impacted = true;   // nothing for EndBeam to land
+            Vector3 start = FirePosition();
+            shoot(start, ComputeHitPoint(start), () =>
+            {
+                var callback = OverrideImpact;
+                OverrideImpact = null;
+                callback?.Invoke();
+            });
+            return;
+        }
         phase = Phase.Firing;
         phaseTime = 0f;
         chargeParticles.Stop();
@@ -201,8 +225,9 @@ public class RangedBeamAttack : MonoBehaviour
             if (r != null)
             {
                 Bounds b = r.bounds;
-                // keep the beam horizontal, stop at the front of the target's body
-                float y = Mathf.Clamp(from.y, b.min.y + b.size.y * 0.2f, b.max.y - b.size.y * 0.2f);
+                // aim at the target's chest (the beam tilts a little when the target is on another lane),
+                // so the impact lands on the target and not on a hero standing next to it in the formation
+                float y = b.min.y + b.size.y * 0.55f;
                 float x = b.center.x - Mathf.Sign(b.center.x - from.x) * b.extents.x * 0.25f;
                 return new Vector3(x, y, from.z);
             }
