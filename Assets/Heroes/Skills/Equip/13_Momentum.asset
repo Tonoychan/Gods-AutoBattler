@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b243f4a04eb0954792021302b288c1e, type: 3}
+  m_Name: 13_Momentum
+  m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
+  displayName: Momentum
+  description: '40% chance after a normal attack: +3% ATK for the rest of the cycle, up to 10 stacks.'
+  icon: {fileID: 0}
+  color: {r: 1, g: 0.7019608, b: 0.2784314, a: 1}
+  category: 1
+  type: 1
+  trigger:
+    rid: 6069777049141117238
+  cooldownRounds: 0
+  maxUsesPerBattle: 0
+  resetsEachCycle: 1
+  targeting:
+    side: 2
+    count: 0
+    number: 2
+    pick: 0
+    includeSelf: 1
+    excludeAttackTarget: 0
+    includeSummons: 0
+    row: 0
+    maxHealthPercent: 0
+  delivery: 2
+  vfx:
+    style: 0
+    color: {r: 0, g: 0, b: 0, a: 0}
+    size: 1
+    cameraShake: 1
+    impactPrefab: {fileID: 0}
+    impactPrefabSize: 0.4
+  actions:
+  - rid: 6069777049141117239
+  references:
+    version: 2
+    RefIds:
+    - rid: 6069777049141117238
+      type: {class: AttackTrigger, ns: , asm: Assembly-CSharp}
+      data:
+        chancePercent: 40
+        everyNthAttack: 1
+        replacesAttack: 0
+    - rid: 6069777049141117239
+      type: {class: ApplyEffectAction, ns: , asm: Assembly-CSharp}
+      data:
+        effect: {fileID: 11400000, guid: df093f4237503534d97ecd42eed555bc, type: 2}
+        durationRounds: 0
+        chancePercent: 100
+        onlyIfDamageLanded: 0

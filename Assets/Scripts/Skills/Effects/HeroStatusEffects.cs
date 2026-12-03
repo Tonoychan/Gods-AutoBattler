@@ -49,6 +49,8 @@ public class StatusEffectInstance
     public int TurnsSeenThisRound;
     /// <summary>The last damage-over-time tick (for the log).</summary>
     public DamageResult LastTick;
+    /// <summary>Shield points this effect gave (timed shields take back what is left).</summary>
+    public int ShieldGranted;
 
     public bool Permanent => Definition.lastsWholeFight;
 
@@ -123,6 +125,7 @@ public class HeroStatusEffects : MonoBehaviour, IHeroStatModifier
         inst.RoundsLeft = rounds;
         inst.TurnsSeenThisRound = 0;
         if (existing == null) active.Add(inst);
+        foreach (var c in def.components) c?.OnApplied(inst, existing != null);
 
         Changed?.Invoke();
         return existing != null;
@@ -220,8 +223,17 @@ public class HeroStatusEffects : MonoBehaviour, IHeroStatModifier
         return chance;
     }
 
+    static void Removed(StatusEffectInstance e)
+    {
+        foreach (var c in e.Definition.components) c?.OnRemoved(e);
+    }
+
+    public bool ReflectsToAllEnemies => active.Exists(e => Any(e, c => c.ReflectsToAllEnemies(e)));
+    public bool ConfuseHitsOwnSide => active.Exists(e => Any(e, c => c.ConfuseHitsOwnSide(e)));
+
     public bool IsDisarmed => active.Exists(e => Any(e, c => c.BlocksAttack(e)));
     public bool IsSilenced => active.Exists(e => Any(e, c => c.BlocksSkills(e)));
+    public bool IsBound => active.Exists(e => Any(e, c => c.BlocksTurnActions(e)));
     /// <summary>The first active effect that matches (for log lines like "silenced by Hush Blow").</summary>
     public StatusEffectDefinition Find(Func<StatusEffectComponent, StatusEffectInstance, bool> test)
     {
@@ -239,6 +251,7 @@ public class HeroStatusEffects : MonoBehaviour, IHeroStatModifier
     public void ClearForCycle()
     {
         if (active.Count == 0) return;
+        foreach (var e in active.ToArray()) Removed(e);
         active.Clear();
         Changed?.Invoke();
     }
@@ -285,7 +298,9 @@ public class HeroStatusEffects : MonoBehaviour, IHeroStatModifier
         for (int i = active.Count - 1; i >= 0; i--)
         {
             if (active[i].Definition.kind != kind || !active[i].Definition.removable) continue;
+            var gone = active[i];
             active.RemoveAt(i);
+            Removed(gone);
             removed++;
             if (count > 0 && removed >= count) break;
         }
@@ -343,6 +358,7 @@ public class HeroStatusEffects : MonoBehaviour, IHeroStatModifier
             if (e.RoundsLeft <= 0)
             {
                 active.RemoveAt(i);
+                Removed(e);
                 battle?.Log($"  {battle.NameOf(self)}'s {e.Definition.ColoredName} wears off");
             }
         }

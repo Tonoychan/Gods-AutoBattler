@@ -49,6 +49,7 @@ public static class SkillAssetGUI
         Section("Identity");
         Field(so, "displayName", "Name");
         Field(so, "category", "Slot", "Unique = the hero's signature slot (slot 1). Equipable = slots 2 and 3.");
+        Field(so, "type", "Type", "Assault / Active / Passive / Command (equipable skills).");
         Field(so, "description");
         Field(so, "icon");
         Field(so, "color", "Color", "Skill name popup and log color.");
@@ -56,7 +57,8 @@ public static class SkillAssetGUI
         Section("When", "trigger + limits");
         SkillEditorGUI.ManagedReferenceField(so.FindProperty("trigger"), typeof(SkillTrigger), "Trigger");
         Field(so, "cooldownRounds", "Cooldown (rounds)");
-        Field(so, "maxUsesPerBattle", "Max Uses / Battle", "0 = unlimited");
+        Field(so, "maxUsesPerBattle", "Max Uses", "0 = unlimited. Per cycle, or per match when Resets Each Cycle is off.");
+        Field(so, "resetsEachCycle", "Resets Each Cycle");
 
         Section("Who", "targets (living heroes only)");
         var t = so.FindProperty("targeting");
@@ -69,6 +71,9 @@ public static class SkillAssetGUI
             if (count.enumValueIndex == (int)TargetCount.Several) EditorGUILayout.PropertyField(t.FindPropertyRelative("number"));
             if (count.enumValueIndex != (int)TargetCount.All) EditorGUILayout.PropertyField(t.FindPropertyRelative("pick"));
             if (side.enumValueIndex == (int)TargetSide.Allies) EditorGUILayout.PropertyField(t.FindPropertyRelative("includeSelf"));
+            EditorGUILayout.PropertyField(t.FindPropertyRelative("excludeAttackTarget"));
+            EditorGUILayout.PropertyField(t.FindPropertyRelative("row"));
+            EditorGUILayout.PropertyField(t.FindPropertyRelative("maxHealthPercent"), new GUIContent("Max Health %", "Only heroes at or below this % HP (0 = no limit)."));
         }
 
         Section("How", "animation");
@@ -84,6 +89,9 @@ public static class SkillAssetGUI
             EditorGUILayout.PropertyField(vfx.FindPropertyRelative("cameraShake"));
             EditorGUI.indentLevel--;
         }
+        EditorGUILayout.PropertyField(vfx.FindPropertyRelative("impactPrefab"), new GUIContent("Impact Prefab"));
+        if (vfx.FindPropertyRelative("impactPrefab").objectReferenceValue != null)
+            EditorGUILayout.PropertyField(vfx.FindPropertyRelative("impactPrefabSize"), new GUIContent("Impact Size"));
 
         Section("What", "applied to each target, top to bottom");
         SkillEditorGUI.ManagedReferenceList(so.FindProperty("actions"), typeof(SkillAction), "Add Action",
@@ -142,6 +150,13 @@ public static class SkillAssetGUI
 
         Section("Behaviour", "ticks at the end of every round · re-applying refreshes the duration");
         Field(so, "defaultDuration", "Default Duration (rounds)");
+        Field(so, "lastsWholeFight", "Lasts Whole Fight");
+        Field(so, "maxStacks", "Max Stacks");
+        Field(so, "isControl", "Control Effect");
+        Field(so, "countsTurns", "Counts Turns");
+        Field(so, "removable", "Removable");
+        Field(so, "applyVfx", "Apply VFX");
+        if (effect.applyVfx != null) Field(so, "applyVfxSize", "Apply VFX Size");
         SkillEditorGUI.ManagedReferenceList(so.FindProperty("components"), typeof(StatusEffectComponent), "Add Behaviour",
                                             o => ((StatusEffectComponent)o).Describe());
 

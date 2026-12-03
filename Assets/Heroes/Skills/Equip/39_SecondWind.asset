@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b243f4a04eb0954792021302b288c1e, type: 3}
+  m_Name: 39_SecondWind
+  m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
+  displayName: Second Wind
+  description: 'The first time below 30% HP: heal self for 60% of max HP. Once per match.'
+  icon: {fileID: 0}
+  color: {r: 0.4, g: 1, b: 0.53333336, a: 1}
+  category: 1
+  type: 3
+  trigger:
+    rid: 6069777049141117194
+  cooldownRounds: 0
+  maxUsesPerBattle: 1
+  resetsEachCycle: 0
+  targeting:
+    side: 2
+    count: 0
+    number: 2
+    pick: 0
+    includeSelf: 1
+    excludeAttackTarget: 0
+    includeSummons: 0
+    row: 0
+    maxHealthPercent: 0
+  delivery: 2
+  vfx:
+    style: 0
+    color: {r: 0, g: 0, b: 0, a: 0}
+    size: 1
+    cameraShake: 0
+    impactPrefab: {fileID: 8771972552311404799, guid: bbf9e36a48d6c5648a13889afab076fd, type: 3}
+    impactPrefabSize: 0.45
+  actions:
+  - rid: 6069777049141117195
+  references:
+    version: 2
+    RefIds:
+    - rid: 6069777049141117194
+      type: {class: HealthThresholdTrigger, ns: , asm: Assembly-CSharp}
+      data:
+        watch: 0
+        healthPercent: 30
+        timing: 0
+        oncePerHero: 1
+    - rid: 6069777049141117195
+      type: {class: HealAction, ns: , asm: Assembly-CSharp}
+      data:
+        amount:
+          source: 1
+          stat: 4
+          multiplier: 60
+          flat: 0

@@ -31,6 +31,7 @@ public static class Combat
     public static DamageResult Hit(IBattle battle, HeroCombatant attacker, HeroCombatant target, float raw, HitSpec spec)
     {
         if (target == null || target.Health.IsDead) return new DamageResult { type = spec.type };
+        if (attacker == target) spec.isReaction = true;     // a confused hero hitting itself sets nothing else off
         var aFx = attacker != null ? attacker.Effects : null;
         var tFx = target.Effects;
 
@@ -59,7 +60,7 @@ public static class Combat
         if (r.dodged || attacker == null) return r;
 
         // ---- after the hit ----
-        if (aFx != null && !attacker.Health.IsDead)
+        if (aFx != null && attacker != target && !attacker.Health.IsDead)
         {
             float steal = aFx.LifestealPercent;
             if (steal > 0f)
@@ -75,10 +76,16 @@ public static class Combat
         if (reflect > 0f && r.amount > 0)
         {
             int back = Mathf.Max(1, Mathf.RoundToInt(r.amount * reflect / 100f));
-            var thorns = attacker.Health.TakeDamage(new DamageResult { type = DamageType.True, amount = back });
-            attacker.LastAttacker = target;
-            battle?.Log($"    {Name(battle, target)}'s thorns reflect <b>{thorns.amount}</b> to {Name(battle, attacker)} " +
-                        $"<color=#9aa4b5>({attacker.Health.Current}/{attacker.Health.Max} HP)</color>");
+            var victims = tFx.ReflectsToAllEnemies && battle != null
+                ? battle.EnemiesOf(target).Where(e => e != null && !e.Health.IsDead).ToList()
+                : new System.Collections.Generic.List<HeroCombatant> { attacker };
+            foreach (var v in victims)
+            {
+                var thorns = v.Health.TakeDamage(new DamageResult { type = DamageType.True, amount = back });
+                v.LastAttacker = target;
+                battle?.Log($"    {Name(battle, target)}'s thorns reflect <b>{thorns.amount}</b> to {Name(battle, v)} " +
+                            $"<color=#9aa4b5>({v.Health.Current}/{v.Health.Max} HP)</color>");
+            }
         }
 
         float counter = tFx.CounterChance(out float power);

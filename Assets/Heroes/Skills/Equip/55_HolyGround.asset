@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b243f4a04eb0954792021302b288c1e, type: 3}
+  m_Name: 55_HolyGround
+  m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
+  displayName: Holy Ground
+  description: '25% chance at the start of every round: remove all debuffs from 2 allies (debuffed allies first, otherwise random).'
+  icon: {fileID: 0}
+  color: {r: 1, g: 0.9490196, b: 0.65882355, a: 1}
+  category: 1
+  type: 4
+  trigger:
+    rid: 6069777049141117234
+  cooldownRounds: 0
+  maxUsesPerBattle: 0
+  resetsEachCycle: 1
+  targeting:
+    side: 1
+    count: 1
+    number: 2
+    pick: 10
+    includeSelf: 1
+    excludeAttackTarget: 0
+    includeSummons: 0
+    row: 0
+    maxHealthPercent: 0
+  delivery: 2
+  vfx:
+    style: 0
+    color: {r: 0, g: 0, b: 0, a: 0}
+    size: 1
+    cameraShake: 1
+    impactPrefab: {fileID: 0}
+    impactPrefabSize: 0.4
+  actions:
+  - rid: 6069777049141117235
+  references:
+    version: 2
+    RefIds:
+    - rid: 6069777049141117234
+      type: {class: RoundStartTrigger, ns: , asm: Assembly-CSharp}
+      data:
+        rounds: 
+        chancePercent: 25
+    - rid: 6069777049141117235
+      type: {class: RemoveEffectsAction, ns: , asm: Assembly-CSharp}
+      data:
+        kind: 1
+        count: 0
+        onlyIfSomethingToRemove: 0

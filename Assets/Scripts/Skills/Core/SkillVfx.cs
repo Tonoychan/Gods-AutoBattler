@@ -25,6 +25,6 @@ public class SkillVfx
     [Tooltip("Size of the impact prefab, as a multiple of the target's height.")]
     [Min(0.05f)] public float impactPrefabSize = 0.4f;
 
-    public bool Enabled => style != SkillVfxStyle.None;
+    public bool Enabled => style != SkillVfxStyle.None || impactPrefab != null;
     public Color ColorFor(SkillDefinition skill) => color.a > 0f ? color : (skill != null ? skill.color : Color.white);
 }

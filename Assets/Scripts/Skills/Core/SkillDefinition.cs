@@ -31,6 +31,8 @@ public class SkillDefinition : ScriptableObject
     [Min(0)] public int cooldownRounds;
     [Tooltip("Times it can be used per battle (0 = unlimited).")]
     [Min(0)] public int maxUsesPerBattle;
+    [Tooltip("On = uses and 'once' conditions reset at every new 10-round cycle (once per cycle). Off = once per match.")]
+    public bool resetsEachCycle = true;
 
     [Header("Who")]
     public SkillTargeting targeting = new SkillTargeting();

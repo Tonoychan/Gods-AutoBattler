@@ -240,19 +240,23 @@ public class RoundStartTrigger : SkillTrigger
 {
     [Tooltip("Rounds of the 10-round cycle (1-10). Empty = every round.")]
     public List<int> rounds = new List<int> { 1 };
+    [Tooltip("Chance to fire on each of those rounds (100 = always).")]
+    [Range(0, 100)] public float chancePercent = 100f;
 
     public override string Describe()
     {
-        if (rounds == null || rounds.Count == 0) return "At the start of every round";
+        string chance = chancePercent >= 100f ? "" : $"{Pct(chancePercent)} chance ";
+        if (rounds == null || rounds.Count == 0) return chancePercent >= 100f ? "At the start of every round" : $"{chance}at the start of every round";
         var r = rounds.OrderBy(x => x).ToList();
         string list = r.Count == 1 ? $"round {r[0]}" : "rounds " + string.Join(r.Count == 2 ? " and " : ", ", r);
-        return $"At the start of {list} of each cycle";
+        return $"{(chance.Length > 0 ? char.ToUpper(chance[0]) + chance.Substring(1) + "at" : "At")} the start of {list} of each cycle";
     }
 
     public override bool CheckRoundStart(SkillState state, IBattle battle, out HeroCombatant source)
     {
         source = null;
-        return rounds == null || rounds.Count == 0 || rounds.Contains(battle.CycleRound);
+        bool round = rounds == null || rounds.Count == 0 || rounds.Contains(battle.CycleRound);
+        return round && Roll(chancePercent, null);
     }
 }
 

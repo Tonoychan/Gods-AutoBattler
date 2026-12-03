@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b48a17f840b4fca4fa280e1ab2de076d, type: 3}
+  m_Name: Charm
+  m_EditorClassIdentifier: Assembly-CSharp::StatusEffectDefinition
+  displayName: Charm
+  description: Attacks its own ally (itself if it has none).
+  kind: 1
+  icon: {fileID: 0}
+  shortLabel: CHM
+  color: {r: 1, g: 0.43529412, b: 0.70980394, a: 1}
+  defaultDuration: 1
+  lastsWholeFight: 0
+  maxStacks: 1
+  isControl: 1
+  countsTurns: 1
+  removable: 1
+  applyVfx: {fileID: 5824670795371433373, guid: f6fd568b816c64943a44efc3add3a881, type: 3}
+  applyVfxSize: 0.3
+  components:
+  - rid: 6069777049141117244
+  references:
+    version: 2
+    RefIds:
+    - rid: 6069777049141117244
+      type: {class: CharmComponent, ns: , asm: Assembly-CSharp}
+      data: 

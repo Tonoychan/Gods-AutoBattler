@@ -176,7 +176,8 @@ public class ApplyEffectAction : SkillAction
         string name = effect != null ? effect.DisplayName : "(no effect)";
         int d = durationRounds > 0 ? durationRounds : effect != null ? effect.defaultDuration : 0;
         string chance = chancePercent < 100f ? $"{chancePercent:0.#}% chance to apply" : "Apply";
-        return $"{chance} {name} for {d} round{(d == 1 ? "" : "s")}{(onlyIfDamageLanded ? " if the hit lands" : "")}";
+        string len = effect != null && effect.lastsWholeFight ? "for the rest of the cycle" : $"for {d} round{(d == 1 ? "" : "s")}";
+        return $"{chance} {name} {len}{(onlyIfDamageLanded ? " if the hit lands" : "")}";
     }
 
     public override void Execute(SkillContext ctx, HeroCombatant target)
@@ -296,31 +297,48 @@ public class SummonAction : SkillAction
             unit.Effects.Apply(applyEffect, lifetimeRounds > 0 ? lifetimeRounds : applyEffect.defaultDuration, ctx.Caster);
     }
 }
-[Serializable, SkillPart("Shatter Shield", "Destroys a % of the target's shield points.")]
+[Serializable, SkillPart("Shatter Shield", "Destroys a % of the target's shield. Optionally deals a magical hit instead when the target has no shield.")]
 public class ShatterShieldAction : SkillAction
 {
     [Range(1, 100)] public float percent = 50f;
-    [Tooltip("Don't use the skill when no target has a shield.")]
+    [Tooltip("Don't use the skill when no enemy has a shield (ignored when there is a fallback hit).")]
     public bool onlyIfShielded = true;
+    [Tooltip("No shield on the target: deal this x INT as magical damage instead (0 = do nothing).")]
+    [Min(0)] public float fallbackMagicalPower;
 
-    public override string Describe() => $"Destroy {percent:0.#}% of the target's shield";
+    public override bool DealsDamage => fallbackMagicalPower > 0f;
+
+    public override string Describe() =>
+        $"Destroy {percent:0.#}% of the target's shield" +
+        (fallbackMagicalPower > 0f ? $"; no shield: deal {fallbackMagicalPower * 100f:0.#}% INT magical damage instead" : "");
 
     public override bool CanExecute(SkillContext ctx)
     {
-        if (!onlyIfShielded || ctx.Skill == null) return true;
-        if (ctx.AttackTarget != null) return ctx.AttackTarget.Health.Shield > 0;
+        if (!onlyIfShielded || fallbackMagicalPower > 0f || ctx.Skill == null) return true;
         return ctx.Battle.EnemiesOf(ctx.Caster).Any(h => h != null && !h.Health.IsDead && h.Health.Shield > 0);
     }
 
     public override void Execute(SkillContext ctx, HeroCombatant target)
     {
         if (target.Health.IsDead) return;
-        int removed = target.Health.BreakShield(percent);
-        if (removed <= 0) { ctx.Log($"    {ctx.Name(target)} has no shield to shatter"); return; }
-        SkillVfxPlayer.ShieldBreak(target);
-        ctx.Log($"    {ctx.Name(target)}'s shield shatters: <color=#9fd8ff>-{removed}</color> <color=#9aa4b5>({target.Health.Shield} left)</color>");
+        if (target.Health.Shield > 0)
+        {
+            int removed = target.Health.BreakShield(percent);
+            SkillVfxPlayer.ShieldBreak(target);
+            ctx.Log($"    {ctx.Name(target)}'s shield shatters: <color=#9fd8ff>-{removed}</color> <color=#9aa4b5>({target.Health.Shield} left)</color>");
+            return;
+        }
+        if (fallbackMagicalPower <= 0f) { ctx.Log($"    {ctx.Name(target)} has no shield to shatter"); return; }
+        ctx.Log($"    {ctx.Name(target)} has no shield: a magical blast instead");
+        var spec = new HitSpec
+        {
+            type = DamageType.Magical, canDodge = true, canCrit = true, rng = ctx.Rng,
+            onApplied = r => { ctx.LastDamage[target] = r; Combat.LogDamage(ctx.Battle, target, r); },
+        };
+        Combat.Hit(ctx.Battle, ctx.Caster, target, ctx.Caster.Hero.Stats.intelligence * fallbackMagicalPower, spec);
     }
 }
+
 
 [Serializable, SkillPart("Extra Attack", "The target makes one extra normal attack right after this turn (Rally).")]
 public class ExtraAttackAction : SkillAction

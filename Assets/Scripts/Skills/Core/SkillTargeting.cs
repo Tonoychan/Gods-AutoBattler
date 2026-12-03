@@ -36,6 +36,8 @@ public enum TargetPick
     [Tooltip("The hero that set the trigger off (e.g. the ally whose health dropped). Falls back to Lowest HP %.")] TriggerSource,
     [Tooltip("A random hero in the back row; anyone if the back row is empty.")] BackRow,
     [Tooltip("The enemy the hero just attacked (On Attack skills). Falls back to the battle's rule.")] AttackTarget,
+    [Tooltip("Heroes with the most removable debuffs first; random when nobody has one (cleanses).")] MostDebuffs,
+    [Tooltip("Units with a shield first (biggest first, summons included); else the attacked enemy, else the battle's rule.")] Shielded,
 }
 
 /// <summary>Who a skill affects. Only living heroes are ever picked.</summary>
@@ -84,6 +86,8 @@ public class SkillTargeting
         TargetPick.TriggerSource => "the one that triggered it",
         TargetPick.BackRow => "back row",
         TargetPick.AttackTarget => "the attacked enemy",
+        TargetPick.MostDebuffs => "debuffed first",
+        TargetPick.Shielded => "shielded first",
         _ => "random",
     };
 
@@ -182,6 +186,14 @@ public class SkillTargeting
                 var back = pool.Where(h => h.Row == FormationRow.Back).ToList();
                 var from = back.Count > 0 ? back : pool;
                 return from[Mathf.Min(from.Count - 1, (int)(Rand() * from.Count))];
+            case TargetPick.MostDebuffs:
+                return pool.OrderByDescending(h => h.Effects != null ? h.Effects.Active.Count(e => e.Definition.kind == EffectKind.Debuff && e.Definition.removable) : 0)
+                           .ThenBy(_ => Rand()).First();
+            case TargetPick.Shielded:
+                var shielded = pool.Where(h => h.Health.Shield > 0).OrderByDescending(h => h.Health.Shield).FirstOrDefault();
+                if (shielded != null) return shielded;
+                if (ctx.AttackTarget != null && pool.Contains(ctx.AttackTarget)) return ctx.AttackTarget;
+                return ctx.Battle.PickDefaultTarget(caster, pool) ?? pool[0];
             case TargetPick.AttackTarget:
                 return ctx.Battle.PickDefaultTarget(caster, pool) ?? pool[0];
             default:

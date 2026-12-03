@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b243f4a04eb0954792021302b288c1e, type: 3}
+  m_Name: 02_Cleave
+  m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
+  displayName: Cleave
+  description: '30% chance after a normal attack: hit up to 2 enemies next to the target for 60% physical damage each.'
+  icon: {fileID: 0}
+  color: {r: 1, g: 0.5411765, b: 0.2901961, a: 1}
+  category: 1
+  type: 1
+  trigger:
+    rid: 6069777049141116945
+  cooldownRounds: 0
+  maxUsesPerBattle: 0
+  targeting:
+    side: 0
+    count: 1
+    number: 2
+    pick: 6
+    includeSelf: 1
+    excludeAttackTarget: 1
+    includeSummons: 0
+    row: 0
+    maxHealthPercent: 0
+  delivery: 3
+  vfx:
+    style: 0
+    color: {r: 0, g: 0, b: 0, a: 0}
+    size: 1
+    cameraShake: 0
+    impactPrefab: {fileID: 8525990746615576120, guid: b85d21f3b8fed714bacf0c4fd50fa512, type: 3}
+    impactPrefabSize: 0.35
+  actions:
+  - rid: 6069777049141116946
+  references:
+    version: 2
+    RefIds:
+    - rid: 6069777049141116945
+      type: {class: AttackTrigger, ns: , asm: Assembly-CSharp}
+      data:
+        chancePercent: 30
+        everyNthAttack: 1
+        replacesAttack: 0
+    - rid: 6069777049141116946
+      type: {class: DamageAction, ns: , asm: Assembly-CSharp}
+      data:
+        damageType: 0
+        amount:
+          source: 0
+          stat: 0
+          multiplier: 0.6
+          flat: 0
+        canDodge: 1
+        canCrit: 1
+        bonusIfTargetBelowPercent: 0
+        bonusPercent: 50
+        armourPenetrationPercent: 0
+        strikeAgainChancePercent: 0

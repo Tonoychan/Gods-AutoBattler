@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b243f4a04eb0954792021302b288c1e, type: 3}
+  m_Name: 12_ShieldShatter
+  m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
+  displayName: Shield Shatter
+  description: '30% chance after a normal attack: destroy 50% of a shielded enemy''s shield (Hamsa or any hero with a shield first). If no enemy has a shield: 50% INT magical damage to the attacked target.'
+  icon: {fileID: 0}
+  color: {r: 0.62352943, g: 0.84705883, b: 1, a: 1}
+  category: 1
+  type: 1
+  trigger:
+    rid: 6069777049141117218
+  cooldownRounds: 0
+  maxUsesPerBattle: 0
+  resetsEachCycle: 1
+  targeting:
+    side: 0
+    count: 0
+    number: 2
+    pick: 11
+    includeSelf: 1
+    excludeAttackTarget: 0
+    includeSummons: 1
+    row: 0
+    maxHealthPercent: 0
+  delivery: 2
+  vfx:
+    style: 0
+    color: {r: 0, g: 0, b: 0, a: 0}
+    size: 1
+    cameraShake: 0
+    impactPrefab: {fileID: 1141330259687333427, guid: 6718dc24203da53468af9ada8fef7d6d, type: 3}
+    impactPrefabSize: 0.3
+  actions:
+  - rid: 6069777049141117219
+  references:
+    version: 2
+    RefIds:
+    - rid: 6069777049141117218
+      type: {class: AttackTrigger, ns: , asm: Assembly-CSharp}
+      data:
+        chancePercent: 30
+        everyNthAttack: 1
+        replacesAttack: 0
+    - rid: 6069777049141117219
+      type: {class: ShatterShieldAction, ns: , asm: Assembly-CSharp}
+      data:
+        percent: 50
+        onlyIfShielded: 0
+        fallbackMagicalPower: 0.5

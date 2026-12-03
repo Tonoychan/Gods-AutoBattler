@@ -38,6 +38,12 @@ public class SkillVfxPlayer : MonoBehaviour
     public static void Play(SkillVfx vfx, Color color, HeroCombatant caster, IReadOnlyList<HeroCombatant> targets, float hitAt)
     {
         if (vfx == null || !vfx.Enabled || caster == null) return;
+        if (vfx.style == SkillVfxStyle.None)
+        {
+            // prefab only: burst on the targets right away
+            foreach (var t in targets) if (t != null) ImpactPrefab(vfx, BoundsOf(t));
+            return;
+        }
         var h = Host();
         var spots = new List<Bounds>();
         foreach (var t in targets) if (t != null && t != caster) spots.Add(BoundsOf(t));
@@ -52,7 +58,7 @@ public class SkillVfxPlayer : MonoBehaviour
         float s = (caster != null ? BoundsOf(caster).size.y : 2f) * vfx.size;
         foreach (var t in targets)
         {
-            Impact(t, color, s);
+            if (vfx.style != SkillVfxStyle.None) Impact(t, color, s);
             if (t != null) ImpactPrefab(vfx, BoundsOf(t));
         }
         if (vfx.cameraShake) Host().StartCoroutine(Host().Shake(0.2f, 0.05f * s));

@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b243f4a04eb0954792021302b288c1e, type: 3}
+  m_Name: 25_SmokeScreen
+  m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
+  displayName: Smoke Screen
+  description: '30% chance on turn: Blind 2 random enemies (they miss everything) for 1 round.'
+  icon: {fileID: 0}
+  color: {r: 0.5411765, g: 0.5411765, b: 0.6039216, a: 1}
+  category: 1
+  type: 2
+  trigger:
+    rid: 6069777049141117180
+  cooldownRounds: 0
+  maxUsesPerBattle: 0
+  resetsEachCycle: 1
+  targeting:
+    side: 0
+    count: 1
+    number: 2
+    pick: 1
+    includeSelf: 1
+    excludeAttackTarget: 0
+    includeSummons: 0
+    row: 0
+    maxHealthPercent: 0
+  delivery: 2
+  vfx:
+    style: 0
+    color: {r: 0, g: 0, b: 0, a: 0}
+    size: 1
+    cameraShake: 1
+    impactPrefab: {fileID: 0}
+    impactPrefabSize: 0.4
+  actions:
+  - rid: 6069777049141117181
+  references:
+    version: 2
+    RefIds:
+    - rid: 6069777049141117180
+      type: {class: ChanceTrigger, ns: , asm: Assembly-CSharp}
+      data:
+        chancePercent: 30
+        replacesAttack: 0
+    - rid: 6069777049141117181
+      type: {class: ApplyEffectAction, ns: , asm: Assembly-CSharp}
+      data:
+        effect: {fileID: 11400000, guid: 30c42df2a3f24d94da954134696cc4a5, type: 2}
+        durationRounds: 1
+        chancePercent: 100
+        onlyIfDamageLanded: 0

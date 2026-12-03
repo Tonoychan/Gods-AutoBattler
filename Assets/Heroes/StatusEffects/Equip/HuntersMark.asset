@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b48a17f840b4fca4fa280e1ab2de076d, type: 3}
+  m_Name: HuntersMark
+  m_EditorClassIdentifier: Assembly-CSharp::StatusEffectDefinition
+  displayName: Hunter's Mark
+  description: Takes +15% damage from all sources.
+  kind: 1
+  icon: {fileID: 0}
+  shortLabel: MRK
+  color: {r: 1, g: 0.32156864, b: 0.32156864, a: 1}
+  defaultDuration: 2
+  lastsWholeFight: 0
+  maxStacks: 1
+  isControl: 0
+  countsTurns: 0
+  removable: 1
+  applyVfx: {fileID: 7177991128484655659, guid: 59a35ab9f68edff40b6e5332bed330f5, type: 3}
+  applyVfxSize: 0.3
+  components:
+  - rid: 6069777049141117059
+  references:
+    version: 2
+    RefIds:
+    - rid: 6069777049141117059
+      type: {class: DamageTakenModifierComponent, ns: , asm: Assembly-CSharp}
+      data:
+        appliesTo: 0
+        percent: 15

@@ -96,6 +96,16 @@ public class HeroHealth : MonoBehaviour
     public DamageResult TakeDamage(int amount) =>
         TakeDamage(new DamageResult { type = DamageType.Physical, amount = Mathf.Max(0, amount) });
 
+    /// <summary>Takes away shield points (a timed shield running out). Returns the points removed.</summary>
+    public int RemoveShield(int amount)
+    {
+        amount = Mathf.Clamp(amount, 0, shield);
+        if (amount == 0) return 0;
+        shield -= amount;
+        HealthChanged?.Invoke(current, Max);
+        return amount;
+    }
+
     /// <summary>Removes a % of the shield (shield shatter). Returns the points removed.</summary>
     public int BreakShield(float percent)
     {

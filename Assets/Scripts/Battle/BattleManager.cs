@@ -47,6 +47,8 @@ public class BattleManager : MonoBehaviour, IBattle
     [Tooltip("Skill multiplier of the beam (magical, from Intelligence).")]
     [SerializeField] float beamPower = 1f;
     [SerializeField, Min(1)] int maxRounds = 50;
+    [Tooltip("At the round limit, the team with more total HP wins (off = draw).")]
+    [SerializeField] bool decideByHealth = true;
     [Tooltip("Rounds per cycle. When a cycle ends with both teams standing, every buff, debuff and stack clears " +
              "and once-per-cycle skills reset (HP carries over). Command skills count rounds within the cycle.")]
     [SerializeField, Min(1)] int cycleLength = 10;
@@ -82,6 +84,7 @@ public class BattleManager : MonoBehaviour, IBattle
 
     public bool IsFighting => battle != null;
     public int MaxRounds { get => maxRounds; set => maxRounds = Mathf.Max(1, value); }
+    public bool DecideByHealth { get => decideByHealth; set => decideByHealth = value; }
     public bool VerboseLog { get => verboseLog; set => verboseLog = value; }
     public BattleLog BattleLog => log;
 
@@ -201,6 +204,8 @@ public class BattleManager : MonoBehaviour, IBattle
 
         Log("");
         Log($"<b>══════ Fight #{fights} · {Left.Count()}v{Right.Count()} ══════</b>");
+        EnforceUniqueEquips(true);
+        EnforceUniqueEquips(false);
         Log(TeamName(true));
         foreach (var c in Left) Log("  " + Describe(c));
         Log(TeamName(false));
@@ -300,11 +305,28 @@ public class BattleManager : MonoBehaviour, IBattle
         }
         else
         {
-            draws++;
-            Log($"<b>Draw</b>: no team fell in {maxRounds} rounds. " +
-                string.Join(" · ", Everyone.Where(c => !c.IsSummon).Select(c => $"{Name(c)} {c.Health.Current}/{c.Health.Max}")));
-            SetStatus("Draw");
-            if (banner != null) banner.Show("DRAW", $"Nobody fell in {maxRounds} rounds", null);
+            // round limit: the team with more HP left wins (summons and shields don't count)
+            int leftHp = TeamHealth(true), rightHp = TeamHealth(false);
+            string hpText = $"{ShortName(true)} {leftHp} HP vs {ShortName(false)} {rightHp} HP";
+            Log($"<b>Time's up</b> after {maxRounds} rounds: both teams still standing. Total HP: {hpText}");
+            Log("  " + string.Join(" · ", Everyone.Where(c => !c.IsSummon).Select(c => $"{Name(c)} {c.Health.Current}/{c.Health.Max}")));
+            if (decideByHealth && leftHp != rightHp)
+            {
+                bool l = leftHp > rightHp;
+                if (l) leftWins++; else rightWins++;
+                Log($"<b>{TeamName(l)} wins on HP</b>");
+                SetStatus($"<color=#{Hex(l)}><b>{ShortName(l)}</b></color> wins on HP!");
+                BattleFx.Victory((l ? Left : Right).Where(c => !c.IsSummon && !c.Health.IsDead));
+                if (banner != null)
+                    banner.Show("VICTORY!", $"<color=#{Hex(l)}>{ShortName(l)}</color> wins on HP after {maxRounds} rounds\n<size=70%>{hpText}</size>", l ? leftColor : rightColor);
+            }
+            else
+            {
+                draws++;
+                Log($"<b>Draw</b>: {(decideByHealth ? "both teams have the same HP" : "no team fell")}");
+                SetStatus("Draw");
+                if (banner != null) banner.Show("DRAW", $"Nobody fell in {maxRounds} rounds\n<size=70%>{hpText}</size>", null);
+            }
         }
 
         UpdateTally();
@@ -313,6 +335,28 @@ public class BattleManager : MonoBehaviour, IBattle
         battle = null;
         stopRequested = false;
         FightEnded?.Invoke();
+    }
+
+    int TeamHealth(bool left) => (left ? Left : Right).Where(c => !c.IsSummon && !c.Health.IsDead).Sum(c => c.Health.Current);
+
+    /// <summary>Lineup rule: each equip skill can be on only one hero per team. Later heroes lose the duplicate.</summary>
+    void EnforceUniqueEquips(bool left)
+    {
+        var taken = new Dictionary<SkillDefinition, HeroCombatant>();
+        foreach (var c in (left ? Left : Right).Where(c => !c.IsSummon && c.Skills != null).ToList())
+            for (int i = 0; i < SkillLoadout.EquipSlotCount; i++)
+            {
+                var s = c.Skills.Loadout != null ? c.Skills.Loadout.GetEquipped(i) : null;
+                if (s == null) continue;
+                if (taken.TryGetValue(s, out var owner))
+                {
+                    c.Skills.Equip(i, null);
+                    c.Skills.ResetForBattle();
+                    Log($"<color=#ffb347>  {Name(c)} can't also equip {SkillName(s)}: {Name(owner)} already has it (1 hero per lineup)</color>");
+                    Debug.LogWarning($"[Battle] {s.DisplayName} is equipped on {c.name} and {owner.name}; removed from {c.name}.");
+                }
+                else taken[s] = c;
+            }
     }
 
     /// <summary>A new 10-round cycle: buffs, debuffs and stacks clear; once-per-cycle skills reset. HP carries over.</summary>
@@ -339,7 +383,12 @@ public class BattleManager : MonoBehaviour, IBattle
                 if (Winner() != null || c.Health.IsDead) yield break;
                 var trigger = state.Definition.trigger;
                 if (trigger == null || !state.IsReady(Round)) continue;
-                if (!trigger.CheckRoundStart(state, this, out var source)) continue;
+                if (!trigger.CheckRoundStart(state, this, out var source))
+                {
+                    if (trigger is RoundStartTrigger rs && rs.chancePercent < 100f && (rs.rounds == null || rs.rounds.Count == 0 || rs.rounds.Contains(CycleRound)))
+                        Verbose($"  · {SkillName(state.Definition)} ({Name(c)}) didn't trigger <color=#6f7891>({trigger.Describe()})</color>");
+                    continue;
+                }
                 if (!trigger.IsPassive && IsSilenced(c))
                 {
                     Log($"  {Name(c)} is silenced: {SkillName(state.Definition)} can't go off");
@@ -387,6 +436,14 @@ public class BattleManager : MonoBehaviour, IBattle
     /// </summary>
     IEnumerator TakeTurn(HeroCombatant attacker)
     {
+        if (attacker.Effects != null && attacker.Effects.IsBound)
+        {
+            var b = attacker.Effects.Find((c, e) => c.BlocksTurnActions(e));
+            Log($"  {Name(attacker)} is bound <color=#9aa4b5>(</color>{(b != null ? b.ColoredName : "Bind")}<color=#9aa4b5>)</color>: can't attack this turn");
+            attacker.ShowCallout("Bound", b != null ? b.color : Color.gray);
+            yield return new WaitForSeconds(pauseBetweenTurns);
+            yield break;
+        }
         var skills = attacker.Skills;
         bool silenced = IsSilenced(attacker);
         if (silenced && skills != null && skills.States.Count > 0)
@@ -404,7 +461,7 @@ public class BattleManager : MonoBehaviour, IBattle
                 if (trigger == null || !state.IsReady(Round)) continue;
                 if (!trigger.CheckOnTurn(state, this, null, out var source))
                 {
-                    if (trigger is ChanceTrigger || (trigger is AttackTrigger && trigger.ReplacesAttack))
+                    if (trigger is ChanceTrigger || (trigger is AttackTrigger rt && rt.replacesAttack && rt.chancePercent < 100f))
                         Verbose($"  · {SkillName(state.Definition)} didn't trigger <color=#6f7891>({trigger.Describe()})</color>");
                     continue;
                 }
@@ -444,7 +501,8 @@ public class BattleManager : MonoBehaviour, IBattle
         bool silenced = IsSilenced(attacker);
         var defender = PickTarget(attacker);
         if (defender == null) yield break;
-        if (skills == null) { yield return BasicAttack(attacker, defender, null); yield break; }
+        // a confused hit on its own side carries no skills
+        if (skills == null || !EnemiesOf(attacker).Contains(defender)) { if (skills != null) skills.AttacksMade++; yield return BasicAttack(attacker, defender, null); yield break; }
 
         // Mirror skills that fire on this attack roll now, so their mirror images strike together with it
         skills.AttacksMade++;
@@ -474,7 +532,7 @@ public class BattleManager : MonoBehaviour, IBattle
             if (trigger == null || !state.IsReady(Round)) continue;
             if (!trigger.CheckAfterAttack(state, this, null, defender, out var source))
             {
-                if (trigger is AttackTrigger && !trigger.ReplacesAttack)
+                if (trigger is AttackTrigger at && !at.replacesAttack && at.chancePercent < 100f)
                     Verbose($"  · {SkillName(state.Definition)} didn't trigger <color=#6f7891>({trigger.Describe()})</color>");
                 continue;
             }
@@ -516,12 +574,24 @@ public class BattleManager : MonoBehaviour, IBattle
             BattleSfx.Play(BattleFxLibrary.Instance != null ? BattleFxLibrary.Instance.skillCastSound : null);
         }
 
-        yield return attacker.Attack(defender, beam, () =>
+        void Land()
         {
             var spec = HitSpec.Normal(type);
             spec.forceCrit = sureCrit;
             spec.onApplied = r => LogHit(attacker, defender, beam, r);
             Combat.Hit(this, attacker, defender, raw, spec);
+        }
+        if (defender == attacker)
+        {
+            // confused with nobody else on its side: it hurts itself (no dash)
+            yield return new WaitForSeconds(instantSkillDelay);
+            Land();
+            yield return new WaitForSeconds(instantSkillDelay);
+            yield break;
+        }
+        yield return attacker.Attack(defender, beam, () =>
+        {
+            Land();
             if (mirrors == null) return;
             foreach (var m in mirrors)
             {
@@ -842,16 +912,23 @@ public class BattleManager : MonoBehaviour, IBattle
             var conf = attacker.Effects.Find((c, e) => c.ConfuseChancePercent(e) > 0f);
             if (Random.value < confuse)
             {
-                var anyone = Everyone.Where(c => c != attacker && !c.Health.IsDead && !c.IsSummon).ToList();
+                bool ownSide = attacker.Effects.ConfuseHitsOwnSide;
+                var anyone = (ownSide ? TeamOf(attacker) : Everyone).Where(c => c != attacker && !c.Health.IsDead && !c.IsSummon).ToList();
+                if (ownSide && anyone.Count == 0)
+                {
+                    Log($"  {Name(attacker)} is under {ConfName(conf)} and, with no ally to hit, strikes itself!");
+                    attacker.ShowCallout((conf != null ? conf.DisplayName : "Confused") + "!", conf != null ? conf.color : new Color(0.85f, 0.55f, 1f));
+                    return attacker;
+                }
                 if (anyone.Count > 0)
                 {
                     var t = anyone[Random.Range(0, anyone.Count)];
-                    Log($"  {Name(attacker)} is <color=#d98cff>confused</color> and attacks {Name(t)}!");
-                    attacker.ShowCallout("Confused!", conf != null ? conf.color : new Color(0.85f, 0.55f, 1f));
+                    Log($"  {Name(attacker)} is under {ConfName(conf)} and attacks {(ownSide ? "its own ally " : "")}{Name(t)}!");
+                    attacker.ShowCallout((conf != null ? conf.DisplayName : "Confused") + "!", conf != null ? conf.color : new Color(0.85f, 0.55f, 1f));
                     return t;
                 }
             }
-            else Verbose($"  · {Name(attacker)} shakes off the confusion this time");
+            else Verbose($"  · {Name(attacker)} shakes off {ConfName(conf)} this time");
         }
 
         // summons are only attacked when they taunt, or when they guard the hero that was picked
@@ -861,6 +938,8 @@ public class BattleManager : MonoBehaviour, IBattle
         if (guard != pick) Log($"  {Name(guard)} steps in front of {Name(pick)}");
         return guard;
     }
+
+    static string ConfName(StatusEffectDefinition e) => e != null ? e.ColoredName : "<color=#d98cff>Confuse</color>";
 
     public HeroCombatant GuardOf(HeroCombatant target)
     {

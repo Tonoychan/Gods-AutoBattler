@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b48a17f840b4fca4fa280e1ab2de076d, type: 3}
+  m_Name: Poison
+  m_EditorClassIdentifier: Assembly-CSharp::StatusEffectDefinition
+  displayName: Poison
+  description: Takes 5% ATK magical damage each round. Stacks up to 3.
+  kind: 1
+  icon: {fileID: 0}
+  shortLabel: PSN
+  color: {r: 0.48235294, g: 0.81960785, b: 0.22745098, a: 1}
+  defaultDuration: 3
+  lastsWholeFight: 0
+  maxStacks: 3
+  isControl: 0
+  countsTurns: 0
+  removable: 1
+  applyVfx: {fileID: 4425129568585013132, guid: bbeeb0ddc21369746aaaae5c5c1c09cf, type: 3}
+  applyVfxSize: 0.25
+  components:
+  - rid: 6069777049141117067
+  references:
+    version: 2
+    RefIds:
+    - rid: 6069777049141117067
+      type: {class: DamageOverTimeComponent, ns: , asm: Assembly-CSharp}
+      data:
+        amount:
+          source: 0
+          stat: 0
+          multiplier: 0.05
+          flat: 0
+        damageType: 1

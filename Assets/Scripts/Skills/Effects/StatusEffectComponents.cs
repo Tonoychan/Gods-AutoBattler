@@ -57,8 +57,18 @@ public abstract class StatusEffectComponent
     public virtual bool BlocksAttack(StatusEffectInstance effect) => false;
     /// <summary>The hero's skills can't trigger (silence). Already-active effects keep working.</summary>
     public virtual bool BlocksSkills(StatusEffectInstance effect) => false;
+    /// <summary>Bind: the hero can't attack on its turn (no normal attack, no on-turn skills). Passives and reactions still work.</summary>
+    public virtual bool BlocksTurnActions(StatusEffectInstance effect) => false;
     /// <summary>Chance the hero's attack goes to a random unit instead (confuse).</summary>
     public virtual float ConfuseChancePercent(StatusEffectInstance effect) => 0f;
+    /// <summary>Confused attacks go to the hero's own side (itself if alone) instead of a random unit.</summary>
+    public virtual bool ConfuseHitsOwnSide(StatusEffectInstance effect) => false;
+    /// <summary>Reflected damage hits every enemy, not just the attacker.</summary>
+    public virtual bool ReflectsToAllEnemies(StatusEffectInstance effect) => false;
+    /// <summary>Runs when the effect is put on (refreshed = it was already active).</summary>
+    public virtual void OnApplied(StatusEffectInstance effect, bool refreshed) { }
+    /// <summary>Runs when the effect ends or is removed (not on death).</summary>
+    public virtual void OnRemoved(StatusEffectInstance effect) { }
     /// <summary>Chance to shrug off control effects (stun, silence, disarm...).</summary>
     public virtual float ControlResistPercent(StatusEffectInstance effect) => 0f;
     /// <summary>True = the other effect can't be put on this hero.</summary>
@@ -283,7 +293,8 @@ public class DodgeModifierComponent : StatusEffectComponent
     {
         var parts = new System.Collections.Generic.List<string>();
         if (dodgeChance != 0f) parts.Add($"{Signed(dodgeChance)} dodge chance");
-        if (ignoreTargetDodge > 0f) parts.Add($"ignores {ignoreTargetDodge:0.#}% of the target's dodge");
+        if (ignoreTargetDodge >= 100f) parts.Add("its attacks can't be dodged");
+        else if (ignoreTargetDodge > 0f) parts.Add($"ignores {ignoreTargetDodge:0.#}% of the target's dodge");
         return parts.Count == 0 ? "No dodge change" : string.Join(", ", parts);
     }
     public override float DodgePercent(StatusEffectInstance effect) => dodgeChance * effect.Stacks;
@@ -319,7 +330,10 @@ public class ReflectDamageComponent : StatusEffectComponent
 {
     public DamageFilter appliesTo = DamageFilter.Physical;
     public float percent = 10f;
-    public override string Describe() => $"Reflects {percent:0.#}% of {FilterText(appliesTo)}damage taken";
+    [Tooltip("Every living enemy takes the reflected damage, not just the attacker.")]
+    public bool toAllEnemies;
+    public override string Describe() => $"Reflects {percent:0.#}% of {FilterText(appliesTo)}damage taken {(toAllEnemies ? "to every enemy" : "to the attacker")}";
+    public override bool ReflectsToAllEnemies(StatusEffectInstance effect) => toAllEnemies;
     public override float ReflectPercent(StatusEffectInstance effect, DamageType type) => Matches(appliesTo, type) ? percent * effect.Stacks : 0f;
 }
 
@@ -356,12 +370,20 @@ public class SilenceComponent : StatusEffectComponent
     public override bool BlocksSkills(StatusEffectInstance effect) => true;
 }
 
-[Serializable, SkillPart("Confuse", "A chance that the hero's normal attack goes to a random unit (allies included).")]
+public enum ConfuseTarget { OwnAlly, RandomUnit }
+
+[Serializable, SkillPart("Confuse", "A chance that the hero's normal attack hits its own ally (or itself), or a random unit.")]
 public class ConfuseComponent : StatusEffectComponent
 {
     [Range(0, 100)] public float chancePercent = 50f;
-    public override string Describe() => $"{chancePercent:0.#}% chance to attack a random unit";
+    [Tooltip("Own Ally: hits one of its own allies (itself if it has none). Random Unit: anyone but itself.")]
+    public ConfuseTarget target = ConfuseTarget.OwnAlly;
+
+    public override string Describe() => target == ConfuseTarget.OwnAlly
+        ? $"{chancePercent:0.#}% chance to attack its own ally (itself if none)"
+        : $"{chancePercent:0.#}% chance to attack a random unit";
     public override float ConfuseChancePercent(StatusEffectInstance effect) => chancePercent;
+    public override bool ConfuseHitsOwnSide(StatusEffectInstance effect) => target == ConfuseTarget.OwnAlly;
 }
 
 [Serializable, SkillPart("Control Resist", "A chance to resist control effects (stun, silence, disarm, confuse...).")]
@@ -378,4 +400,46 @@ public class ImmunityComponent : StatusEffectComponent
     public StatusEffectDefinition effect;
     public override string Describe() => $"Immune to {(effect != null ? effect.DisplayName : "(nothing)")}";
     public override bool GrantsImmunity(StatusEffectInstance self, StatusEffectDefinition other) => effect != null && other == effect;
+}
+
+[Serializable, SkillPart("Timed Shield", "Gives shield points when applied; whatever is left of them disappears when the effect ends.")]
+public class TimedShieldComponent : StatusEffectComponent
+{
+    public SkillAmount amount = new SkillAmount(ValueSource.TargetMaxHealth, HeroStatType.Intelligence, 8f);
+
+    public override string Describe() => $"Shield of {amount.Describe()} while active";
+
+    public override void OnApplied(StatusEffectInstance effect, bool refreshed)
+    {
+        var health = effect.Target != null ? effect.Target.Health : null;
+        if (health == null || health.IsDead) return;
+        if (refreshed) health.RemoveShield(Mathf.Min(effect.ShieldGranted, health.Shield));   // top back up, don't stack
+        int value = Mathf.RoundToInt(amount.Evaluate(effect.CasterStats, effect.CasterMaxHealth, health.Max));
+        health.AddShield(value);
+        effect.ShieldGranted = value;
+    }
+
+    public override void OnRemoved(StatusEffectInstance effect)
+    {
+        var health = effect.Target != null ? effect.Target.Health : null;
+        if (health == null || health.IsDead) return;
+        health.RemoveShield(Mathf.Min(effect.ShieldGranted, health.Shield));
+        effect.ShieldGranted = 0;
+    }
+}
+
+[Serializable, SkillPart("Bind", "The hero can't attack on its turn: no normal attack and no on-turn skills. Passives, reactions and commands still work.")]
+public class BindComponent : StatusEffectComponent
+{
+    public override string Describe() => "Can't attack (no normal attack or on-turn skills); passives still work";
+    public override bool BlocksAttack(StatusEffectInstance effect) => true;
+    public override bool BlocksTurnActions(StatusEffectInstance effect) => true;
+}
+
+[Serializable, SkillPart("Charm", "The hero's normal attacks always hit its own ally (itself if it has none).")]
+public class CharmComponent : StatusEffectComponent
+{
+    public override string Describe() => "Attacks its own ally (itself if none)";
+    public override float ConfuseChancePercent(StatusEffectInstance effect) => 100f;
+    public override bool ConfuseHitsOwnSide(StatusEffectInstance effect) => true;
 }

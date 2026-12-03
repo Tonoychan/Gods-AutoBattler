@@ -76,6 +76,7 @@ public class SkillState
     /// <summary>New 10-round cycle: uses and "once" memory reset (e.g. Second Wind can fire again).</summary>
     public void ResetForCycle()
     {
+        if (!Definition.resetsEachCycle) return;     // e.g. "once per match"
         Uses = 0;
         FiredFor.Clear();
         Definition.trigger?.OnCycleStart(this);
