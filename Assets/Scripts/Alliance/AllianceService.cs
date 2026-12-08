@@ -89,7 +89,18 @@ public interface IAllianceService
     IReadOnlyList<AllianceGift> Gifts { get; }
     string OpenGift(string giftId, out string reward);
 
-    // (wars are added below by a later phase)
+    // ---- async PvP: defence team, wars, temples, rankings
+    IReadOnlyList<DefenceUnit> Defence { get; }
+    /// <summary>Saves the current Lineup as the defence other alliances fight.</summary>
+    string SaveDefence();
+    int WarAttacksLeft { get; }
+    string StartWarAttack(string defenderId);
+    IReadOnlyList<Temple> Temples { get; }
+    bool TempleFoughtToday { get; }
+    string StartTempleChallenge(string templeId);
+    /// <summary>Percent bonus from temples the player's alliance holds (HP, ATK, or All = Coin Mine).</summary>
+    float TempleBonus(ResearchStat stat);
+    IEnumerable<AllianceInfo> AllAlliances();
 
     /// <summary>Called every frame by the Town: runs time-based work (bots, accepted applications).</summary>
     void Tick();

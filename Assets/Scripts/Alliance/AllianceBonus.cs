@@ -16,7 +16,7 @@ public static class AllianceBonus
         float p = 0f;
         foreach (var r in Alliance.Researches)
             if (r.stat == stat && r.id != "swift" && r.id != "veins") p += r.perLevel * a.ResearchLevel(r.id);
-        p += TemplePercent(stat);
+        if (stat != ResearchStat.All) p += Alliance.Service.TempleBonus(stat);
         return Mathf.RoundToInt(p);
     }
 
@@ -36,10 +36,7 @@ public static class AllianceBonus
         get
         {
             var a = Mine;
-            return a == null ? 1f : 1f + 0.04f * a.ResearchLevel("veins") + TempleMine() / 100f;
+            return a == null ? 1f : 1f + 0.04f * a.ResearchLevel("veins") + Alliance.Service.TempleBonus(ResearchStat.All) / 100f;
         }
     }
-
-    static float TemplePercent(ResearchStat stat) => 0f;
-    static float TempleMine() => 0f;
 }
