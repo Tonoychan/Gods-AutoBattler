@@ -22,12 +22,21 @@ public static class FacePortraitGenerator
             .Where(d => d != null && d.PreviewSprite != null).ToList();
         int done = 0;
         foreach (var def in defs)
+            if (Generate(def, size, drop)) done++;
+        AssetDatabase.SaveAssets();
+        return $"Face portraits: {done}/{defs.Count} heroes.";
+    }
+
+    /// <summary>One hero only (e.g. after importing its new art). Returns false when it has no readable idle sprite.</summary>
+    public static bool Generate(HeroDefinition def, float size = 0.27f, float drop = 0.125f)
+    {
         {
             var sp = def.PreviewSprite;
+            if (sp == null) return false;
             var r = sp.textureRect;
             var px = ReadPixels(sp.texture, r);
             int w = (int)r.width, h = (int)r.height;
-            if (px == null) continue;
+            if (px == null) return false;
 
             // opaque count per row (row 0 = bottom)
             var rowCount = new int[h];
@@ -35,7 +44,7 @@ public static class FacePortraitGenerator
             for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++)
                 if (px[y * w + x].a > 0.4f) { rowCount[y]++; if (y < minY) minY = y; if (y > maxY) maxY = y; }
-            if (maxY < 0) continue;
+            if (maxY < 0) return false;
 
             // top of the figure: first row from the top that is wider than a weapon tip
             int thick = Mathf.Max(6, Mathf.RoundToInt(w * 0.09f));
@@ -63,10 +72,8 @@ public static class FacePortraitGenerator
             Undo.RecordObject(def, "Face portrait");
             def.faceRect = rect;
             EditorUtility.SetDirty(def);
-            done++;
         }
-        AssetDatabase.SaveAssets();
-        return $"Face portraits: {done}/{defs.Count} heroes.";
+        return true;
     }
 
     static Color[] ReadPixels(Texture2D tex, Rect r)

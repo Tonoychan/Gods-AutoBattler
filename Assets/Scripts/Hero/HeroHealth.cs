@@ -12,6 +12,7 @@ public class HeroHealth : MonoBehaviour
     [SerializeField] Animator animator;
     [SerializeField] string hitTrigger = "Hit";
     [SerializeField] string deathTrigger = "Death";
+    [SerializeField] string dodgeTrigger = "Dodge";
 
     Hero hero;
     int current;
@@ -67,7 +68,16 @@ public class HeroHealth : MonoBehaviour
             current = saved != null ? 1 : Mathf.Max(0, current - toHealth);
         }
         Damaged?.Invoke(result);
-        if (result.dodged) return result;
+        if (result.dodged)
+        {
+            // sidestep (heroes without Dodge art just show the MISS number)
+            if (hero == null) hero = GetComponent<Hero>();
+            // only from a standing pose: a trigger set mid-swing or mid-flinch would wait and play later, out of place
+            if (hero != null && hero.Definition != null && hero.Definition.Has(HeroAnimation.Dodge) && animator != null &&
+                (animator.GetCurrentAnimatorStateInfo(0).IsName("Idle") || animator.GetCurrentAnimatorStateInfo(0).IsName("Stunned")))
+                SetTrigger(dodgeTrigger);
+            return result;
+        }
 
         HealthChanged?.Invoke(current, Max);
 

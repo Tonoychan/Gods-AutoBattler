@@ -31,7 +31,7 @@ public class TownWalkers : MonoBehaviour
         public HeroDefinition hero;
         public Transform root, body;
         public SpriteRenderer sprite, shadow;
-        public HeroAnimationFrames idle;
+        public HeroAnimationFrames idle, walk;
         public int from, to;
         public float pauseUntil, animTime, hopPhase, speed;
     }
@@ -76,7 +76,7 @@ public class TownWalkers : MonoBehaviour
 
     Walker Spawn(HeroDefinition hero)
     {
-        var w = new Walker { hero = hero, idle = hero.GetAnimation(HeroAnimation.Idle) };
+        var w = new Walker { hero = hero, idle = hero.GetAnimation(HeroAnimation.Idle), walk = hero.Has(HeroAnimation.Walk) ? hero.GetAnimation(HeroAnimation.Walk) : null };
         w.root = new GameObject("Walker_" + hero.name).transform;
         w.root.SetParent(transform, false);
 
@@ -98,7 +98,8 @@ public class TownWalkers : MonoBehaviour
         var b = hero.PreviewSprite.bounds;
         float s = heroHeight / Mathf.Max(0.01f, b.size.y);
         w.body.localScale = Vector3.one * s;
-        w.body.localPosition = new Vector3(-b.center.x * s, -b.min.y * s, 0f);
+        // production art has its pivot between the feet already; older sheets are centered on their bounds
+        w.body.localPosition = new Vector3(w.walk != null ? 0f : -b.center.x * s, -b.min.y * s, 0f);
 
         // start at a random point, heading somewhere next to it
         var linked = Enumerable.Range(0, points.Count).Where(i => next[i].Count > 0).ToList();
@@ -144,21 +145,25 @@ public class TownWalkers : MonoBehaviour
                 }
             }
 
-            // idle animation frames
-            if (w.idle != null && w.idle.frames.Count > 0)
+            // walk cycle while moving (heroes with the art), idle frames otherwise
+            bool walking = moving && w.walk != null;
+            var anim = walking ? w.walk : w.idle;
+            if (anim != null && anim.frames.Count > 0)
             {
-                int ticks = Mathf.FloorToInt(w.animTime * w.idle.fps), total = 0;
-                foreach (var f in w.idle.frames) total += Mathf.Max(1, f.hold);
+                // the walk cycle's pace follows the walker's speed, so the feet don't slide
+                float rate = walking ? anim.fps * w.speed / Mathf.Max(0.01f, walkSpeed) : anim.fps;
+                int ticks = Mathf.FloorToInt(w.animTime * rate), total = 0;
+                foreach (var f in anim.frames) total += Mathf.Max(1, f.hold);
                 int tick = total > 0 ? ticks % total : 0;
-                foreach (var f in w.idle.frames)
+                foreach (var f in anim.frames)
                 {
                     tick -= Mathf.Max(1, f.hold);
                     if (tick < 0) { if (f.sprite != null) w.sprite.sprite = f.sprite; break; }
                 }
             }
 
-            // a little hop while walking
-            float hop = moving ? Mathf.Abs(Mathf.Sin(t * 9f + w.hopPhase)) * heroHeight * 0.07f : 0f;
+            // a little hop while walking (only for heroes without a walk cycle)
+            float hop = moving && !walking ? Mathf.Abs(Mathf.Sin(t * 9f + w.hopPhase)) * heroHeight * 0.07f : 0f;
             var bp = w.body.localPosition;
             w.body.localPosition = new Vector3(bp.x, BodyBase(w) + hop, 0f);
             w.shadow.transform.localScale = new Vector3(heroHeight * 0.6f, heroHeight * 0.18f, 1f) * (1f - hop / heroHeight);

@@ -812,6 +812,8 @@ public class BattleManager : MonoBehaviour, IBattle
         else
         {
             Callout();
+            // the caster strikes its spell pose first; the spell goes off at the pose's peak
+            yield return caster.CastPose();
             // with a VFX the damage lands when its wave reaches the targets
             float hitAt = hasVfx ? Mathf.Max(instantSkillDelay, SkillVfxPlayer.LeadTime(vfx)) : instantSkillDelay;
             if (hasVfx && SkillVfxPlayer.Travels(vfx.style))

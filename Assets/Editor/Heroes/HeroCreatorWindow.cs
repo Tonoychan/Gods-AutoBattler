@@ -673,7 +673,11 @@ public class HeroCreatorWindow : EditorWindow
         {
             if (entry == null) continue;
             var data = def.GetAnimation(entry.animation);
-            if (data == null || data.frames.Count == 0) { list.Add($"{entry.animation}: no frames"); continue; }
+            if (data == null || data.frames.Count == 0)
+            {
+                if (!entry.optional) list.Add($"{entry.animation}: no frames");
+                continue;
+            }
             int empty = data.frames.Count(f => f.sprite == null);
             if (empty > 0) list.Add($"{entry.animation}: {empty} frame(s) without a sprite");
         }

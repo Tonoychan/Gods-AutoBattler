@@ -45,6 +45,13 @@ public class HeroDefinition : ScriptableObject
         return null;
     }
 
+    /// <summary>True when the hero has art for this animation (the new poses are optional).</summary>
+    public bool Has(HeroAnimation animation)
+    {
+        var a = GetAnimation(animation);
+        return a != null && a.HasFrames;
+    }
+
     /// <summary>First idle sprite (or any sprite) for thumbnails and edit-mode display.</summary>
     [Tooltip("Pixel rect of the face inside the preview (idle) sprite's texture, for portraits. " +
              "Filled by Tools > Heroes > Generate Face Portraits; zero = use the whole preview sprite.")]
@@ -112,6 +119,25 @@ public class HeroAnimationFrames
     [Min(0.1f)] public float fps = 10f;
     public List<HeroFrame> frames = new List<HeroFrame>();
     public List<HeroAnimationEvent> events = new List<HeroAnimationEvent>();
+    [Tooltip("Looping animations only: after the first pass, loop from this frame (0 = loop everything). " +
+             "E.g. Victory: frames before it are the intro.")]
+    [Min(0)] public int loopFrom;
+
+    public bool HasFrames => frames != null && frames.Count > 0;
+
+    /// <summary>Frame index for a looping animation after 'cycles' passes (normalized time, may be past 1).</summary>
+    public int FrameAtLoopTime(float normalizedTime)
+    {
+        int ticks = TotalTicks;
+        if (ticks == 0) return -1;
+        int tick = Mathf.FloorToInt(normalizedTime * ticks);
+        if (tick < ticks) return FrameAtTick(Mathf.Max(0, tick));
+        int from = Mathf.Clamp(loopFrom, 0, frames.Count - 1);
+        int startTick = 0;
+        for (int i = 0; i < from; i++) startTick += Mathf.Max(1, frames[i].hold);
+        int loopTicks = ticks - startTick;
+        return FrameAtTick(startTick + (tick - ticks) % Mathf.Max(1, loopTicks));
+    }
 
     /// <summary>Length in ticks: the sum of every frame's hold.</summary>
     public int TotalTicks

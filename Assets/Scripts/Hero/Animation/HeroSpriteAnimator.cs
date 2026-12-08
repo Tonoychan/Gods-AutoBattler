@@ -87,13 +87,35 @@ public class HeroSpriteAnimator : MonoBehaviour
         if (def == null) return false;
 
         data = def.GetAnimation(CurrentAnimation);
-        if (data == null || data.frames.Count == 0) return false;
-
-        frame = data.FrameAtProgress(progress);
-        var sprite = data.frames[frame].sprite;
         if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
+        if (data == null || !data.HasFrames)
+        {
+            // a pose this hero has no art for (older heroes: Run, Stunned, Victory...): keep breathing in Idle
+            data = null;
+            var idle = def.GetAnimation(HeroAnimation.Idle);
+            if (idle == null || !idle.HasFrames || idle.Duration <= 0f) return false;
+            float t = (Application.isPlaying ? Time.time : 0f) / idle.Duration;
+            var idleSprite = idle.frames[idle.FrameAtProgress(t - Mathf.Floor(t))].sprite;
+            if (idleSprite != null && spriteRenderer.sprite != idleSprite) spriteRenderer.sprite = idleSprite;
+            return false;
+        }
+
+        frame = data.loopFrom > 0 && Application.isPlaying && TryStateTime(out float normalized)
+            ? data.FrameAtLoopTime(normalized)      // e.g. Victory: the intro once, then loop its last frames
+            : data.FrameAtProgress(progress);
+        var sprite = data.frames[frame].sprite;
         // missing art: keep the last sprite rather than flashing empty
         if (sprite != null && spriteRenderer.sprite != sprite) spriteRenderer.sprite = sprite;
+        return true;
+    }
+
+    /// <summary>Normalized time of the current Animator state (keeps counting past 1 while a state loops).</summary>
+    bool TryStateTime(out float normalized)
+    {
+        normalized = 0f;
+        if (animator == null) animator = GetComponent<Animator>();
+        if (animator == null || !animator.isInitialized || animator.IsInTransition(0)) return false;
+        normalized = animator.GetCurrentAnimatorStateInfo(0).normalizedTime;
         return true;
     }
 

@@ -29,6 +29,8 @@ public class HeroCombatant : MonoBehaviour
     [Tooltip("How far from the target the hero stops to swing (world units).")]
     [SerializeField] float meleeDistance = 2f;
     [SerializeField] float dashTime = 0.22f;
+    [Tooltip("Dash time for heroes with a Run animation: a little longer, so the run cycle reads.")]
+    [SerializeField] float runDashTime = 0.34f;
     [Tooltip("How far the attacker's name/health bar moves up while it stands next to its target, so the two don't overlap.")]
     [SerializeField] float meleeHudLift = 0.6f;
 
@@ -83,17 +85,56 @@ public class HeroCombatant : MonoBehaviour
         homeFacesLeft = spriteRenderer != null && spriteRenderer.flipX;
         homeSortingOrder = spriteRenderer != null ? spriteRenderer.sortingOrder : 0;
         if (spriteAnimator != null) spriteAnimator.EventFired += OnAnimationEvent;
+        Health.Damaged += OnDamaged;
+        visualHome = Visual.localPosition;
         if (GetComponent<HeroStatusVfx>() == null) gameObject.AddComponent<HeroStatusVfx>();   // stun stars, shield bubble, heal glow
     }
 
     void OnDestroy()
     {
         if (spriteAnimator != null) spriteAnimator.EventFired -= OnAnimationEvent;
+        if (Health != null) Health.Damaged -= OnDamaged;
+    }
+
+    // ---------------- dodge: a quick hop back, made in code so every hero has one ----------------
+
+    [Header("Dodge")]
+    [Tooltip("How far the hero hops back when an attack misses (world units).")]
+    [SerializeField] float dodgeDistance = 0.55f;
+    [SerializeField] float dodgeHeight = 0.18f;
+    [SerializeField] float dodgeTime = 0.42f;
+    Coroutine dodgeHop;
+    Vector3 visualHome;
+
+    void OnDamaged(DamageResult result)
+    {
+        if (!result.dodged || Health.IsDead || Visual == transform) return;
+        if (dodgeHop != null) StopCoroutine(dodgeHop);
+        dodgeHop = StartCoroutine(DodgeHop());
+    }
+
+    IEnumerator DodgeHop()
+    {
+        var visual = Visual;
+        // away from the enemy: the art faces right, so a hero facing right hops left
+        float back = spriteRenderer != null && spriteRenderer.flipX ? 1f : -1f;
+        for (float t = 0f; t < dodgeTime; t += Time.deltaTime)
+        {
+            float k = t / dodgeTime;
+            // out fast (first 30%), a short hang, then glide back home
+            float x = k < 0.3f ? Mathf.SmoothStep(0f, 1f, k / 0.3f) : 1f - Mathf.SmoothStep(0f, 1f, (k - 0.3f) / 0.7f);
+            float y = k < 0.3f ? Mathf.Sin(k / 0.3f * Mathf.PI) * dodgeHeight : 0f;
+            visual.localPosition = visualHome + new Vector3(back * dodgeDistance * x, y, 0f);
+            yield return null;
+        }
+        visual.localPosition = visualHome;
+        dodgeHop = null;
     }
 
     void OnAnimationEvent(string eventName)
     {
         if (eventName == strikeEvent) LandHit();
+        else if (eventName == CastEvent) castPeaked = true;
     }
 
     void LandHit()
@@ -126,6 +167,8 @@ public class HeroCombatant : MonoBehaviour
     public void ResetForBattle()
     {
         StopAllCoroutines();
+        dodgeHop = null;
+        if (Visual != transform) Visual.localPosition = visualHome;
         pendingHit = null;
         if (beam != null) { beam.OverrideImpact = null; beam.ResetLook(); beam.ExtraTargets = null; }
         LastAttacker = null;
@@ -198,7 +241,11 @@ public class HeroCombatant : MonoBehaviour
             animator.SetTrigger(meleeTrigger);
             yield return WaitForState(meleeState);
             LandHit();                        // in case the swing had no Strike event
+            // run back facing home (a hero with a run cycle turns around; others step back as before)
+            bool turn = HasAnim(HeroAnimation.Run) && spriteRenderer != null;
+            if (turn) spriteRenderer.flipX = !spriteRenderer.flipX;
             yield return Move(spot, start);
+            if (turn) spriteRenderer.flipX = !spriteRenderer.flipX;
             SetHudLifted(false);
         }
 
@@ -219,13 +266,54 @@ public class HeroCombatant : MonoBehaviour
 
     IEnumerator Move(Vector3 from, Vector3 to)
     {
-        for (float t = 0f; t < dashTime; t += Time.deltaTime)
+        bool run = HasAnim(HeroAnimation.Run);
+        float time = run ? runDashTime : dashTime;
+        if (run) animator.SetBool(RunningBool, true);
+        for (float t = 0f; t < time; t += Time.deltaTime)
         {
-            float k = Mathf.SmoothStep(0f, 1f, t / dashTime);
+            // a running hero moves at a steady pace (easing would make the legs slide); a dash eases in and out
+            float k = run ? Mathf.Lerp(t / time, Mathf.SmoothStep(0f, 1f, t / time), 0.35f) : Mathf.SmoothStep(0f, 1f, t / time);
             transform.position = Vector3.Lerp(from, to, k);
             yield return null;
         }
         transform.position = to;
+        if (run) animator.SetBool(RunningBool, false);
+    }
+
+    // ---------------- optional poses (heroes without the art skip them) ----------------
+
+    const string RunningBool = "Running", StunnedBool = "Stunned", CastTrigger = "Cast", VictoryTrigger = "Victory";
+    const string CastEvent = "Cast";
+
+    bool HasAnim(HeroAnimation a) => Hero != null && Hero.Definition != null && Hero.Definition.Has(a);
+
+    bool castPeaked;
+
+    /// <summary>Plays the Cast pose (skills that aren't attacks) and waits for its peak, where the spell should go off.</summary>
+    public IEnumerator CastPose()
+    {
+        if (animator == null || Health.IsDead || !HasAnim(HeroAnimation.Cast)) yield break;
+        // cast from a standing pose: let a flinch finish (a trigger set mid-flinch would play later, out of place)
+        for (float t = 0f; t < 0.5f && !InState("Idle"); t += Time.deltaTime) yield return null;
+        if (!InState("Idle")) yield break;
+        castPeaked = false;
+        animator.SetTrigger(CastTrigger);
+        for (float t = 0f; t < 1.2f && !castPeaked; t += Time.deltaTime) yield return null;
+    }
+
+    /// <summary>The team won: cheer (loops until the next battle resets the hero).</summary>
+    public void Celebrate()
+    {
+        if (animator == null || Health.IsDead || !HasAnim(HeroAnimation.Victory)) return;
+        animator.SetBool(StunnedBool, false);
+        animator.SetTrigger(VictoryTrigger);
+    }
+
+    /// <summary>Dazed while a stun (or another turn-blocking effect) holds the hero.</summary>
+    public void SetStunned(bool stunned)
+    {
+        if (animator == null || !HasAnim(HeroAnimation.Stunned)) return;
+        animator.SetBool(StunnedBool, stunned && !Health.IsDead);
     }
 
     IEnumerator WaitForState(string state)

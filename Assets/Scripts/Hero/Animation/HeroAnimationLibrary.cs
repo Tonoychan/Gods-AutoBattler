@@ -22,6 +22,8 @@ public class HeroAnimationLibrary : ScriptableObject
         [Tooltip("Generic 1 s clip: animationId (constant) and progress (0 to 1).")]
         public AnimationClip clip;
         [Min(0.1f)] public float defaultFps = 10f;
+        [Tooltip("Heroes may leave it empty (they show Idle or skip the pose instead).")]
+        public bool optional;
         [Tooltip("Events this animation sends (method names called on the sprite's GameObject), " +
                  "with where they fall by default (0 = start, 1 = end) for a new hero.")]
         public List<EventInfo> events = new List<EventInfo>();

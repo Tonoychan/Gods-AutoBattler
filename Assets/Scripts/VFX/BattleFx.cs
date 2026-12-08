@@ -318,6 +318,7 @@ public static class BattleFx
         foreach (var w in winners)
         {
             if (w == null || w.Health.IsDead) continue;
+            w.Celebrate();   // victory pose (heroes with the art)
             SkillVfxPlayer.Body(w, out var feet, out var center, out h);
             spots.Add(center);
             Spawn(lib.victoryConfetti, feet + Vector3.up * h * 0.2f, h * lib.confettiSize);

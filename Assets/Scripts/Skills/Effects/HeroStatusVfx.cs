@@ -119,7 +119,7 @@ public class HeroStatusVfx : MonoBehaviour
         headMark = StunMarks.Style.None;
         bindMark = VineBind.Style.None;
         wounded = false;
-        if (effects == null) return;
+        if (effects == null) { if (hero != null) hero.SetStunned(false); return; }
         foreach (var e in effects.Active)
         {
             if (bindMark == VineBind.Style.None) bindMark = e.Definition.bindMark;   // e.g. vines while bound
@@ -135,6 +135,7 @@ public class HeroStatusVfx : MonoBehaviour
                 headMarkColor = e.Definition.color;
             }
         }
+        if (hero != null) hero.SetStunned(stunned);   // dazed pose (heroes with the art)
     }
 
     // ---------------- drawing ----------------

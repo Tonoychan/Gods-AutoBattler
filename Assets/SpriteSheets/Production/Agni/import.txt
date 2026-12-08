@@ -1,0 +1,20 @@
+# Agni pilot fixes.
+# "frames" = frame numbers in the image; events, holds and loopFrom = positions in the finished clip.
+
+Attack.frames = 1-4,6-8         # frame 5's blade is cut off at the cell edge
+Attack.Strike = 4
+Attack.holds = 4:2,7:2
+Death.scale = 1.0               # frame 1 leans back, so auto-matching made him too big
+
+# Dodge: Gemini keeps putting the sword in the back hand in frames 1-2. The game's dodge hop does the motion;
+# the art only crouches (image frame 3) and recovers (frame 4).
+Dodge.frames = 3,4
+Dodge.holds = 1:3,2:2
+
+# RangedAttack: Gemini keeps swapping hands in the wind-up, so it is built from the Cast art instead:
+# he raises the sword, power gathers at the tip, the beam fires from the raised blade.
+RangedAttack.source = Cast
+RangedAttack.ChargeStart = 3
+RangedAttack.Fire = 5
+RangedAttack.EndBeam = 7
+RangedAttack.holds = 4:2,5:4,6:2

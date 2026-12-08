@@ -17,11 +17,13 @@ MonoBehaviour:
   - animation: 0
     clip: {fileID: 7400000, guid: 1a7d6c449cb211841affb34dc5aaec50, type: 2}
     defaultFps: 8
+    optional: 0
     events: []
     notes: Breathing loop, standing still. Loops, so the last frame should flow back into the first.
   - animation: 1
     clip: {fileID: 7400000, guid: d54c6b88dc317c6429a15212f6c5ea85, type: 2}
     defaultFps: 14
+    optional: 0
     events:
     - name: Strike
       defaultPosition: 0.43
@@ -30,16 +32,19 @@ MonoBehaviour:
   - animation: 2
     clip: {fileID: 7400000, guid: 8cf4c85ff94d7804d8c685b0774b294f, type: 2}
     defaultFps: 10
+    optional: 0
     events: []
     notes: Flinch when taking damage. Short; returns to Idle.
   - animation: 3
     clip: {fileID: 7400000, guid: 12b0b00702fe37043a23629434ccc1bc, type: 2}
     defaultFps: 10
+    optional: 0
     events: []
     notes: Collapse. Holds the last frame (body on the ground).
   - animation: 4
     clip: {fileID: 7400000, guid: aa49a7807679df447beadb4cc876726f, type: 2}
     defaultFps: 10
+    optional: 0
     events:
     - name: ChargeStart
       defaultPosition: 0.08341666
@@ -51,3 +56,42 @@ MonoBehaviour:
       defaultPosition: 0.83341664
       description: beam fades out
     notes: 'Energy beam: ChargeStart = orb gathers at the Fire Point, Fire = beam shoots (weapon thrust forward), EndBeam = fades.'
+  - animation: 5
+    clip: {fileID: 7400000, guid: 85d8368c4814ff6409cb1b31dd12d92e, type: 2}
+    defaultFps: 10
+    optional: 1
+    events: []
+    notes: Calm walk cycle in place (town). Loops.
+  - animation: 6
+    clip: {fileID: 7400000, guid: 6d344b78606e1bb4f9565d8f1ade10e1, type: 2}
+    defaultFps: 14
+    optional: 1
+    events: []
+    notes: Sprint in place, leaning forward (the melee dash). Loops.
+  - animation: 7
+    clip: {fileID: 7400000, guid: 070778065dfd38b45951852199c19c44, type: 2}
+    defaultFps: 12
+    optional: 1
+    events:
+    - name: Cast
+      defaultPosition: 0.5
+      description: The spell goes off (its effect plays).
+    notes: Spell pose for skills that aren't attacks; the peak frame carries the Cast event.
+  - animation: 8
+    clip: {fileID: 7400000, guid: 3b1eeca5d7d2bb04e848e31d39bb4c76, type: 2}
+    defaultFps: 12
+    optional: 1
+    events: []
+    notes: Quick sidestep / hop back when an attack misses. Returns to Idle.
+  - animation: 9
+    clip: {fileID: 7400000, guid: 8b2edcba90285cb45a7ba1485ac8e7c0, type: 2}
+    defaultFps: 8
+    optional: 1
+    events: []
+    notes: Dazed sway while stunned (the game draws the stars). Loops.
+  - animation: 10
+    clip: {fileID: 7400000, guid: abf60971b6c0933428d5521d8f6fced5, type: 2}
+    defaultFps: 10
+    optional: 1
+    events: []
+    notes: 'Cheer when the team wins: an intro, then loops from Loop From.'
