@@ -129,6 +129,9 @@ public class HeroHUD : MonoBehaviour
     {
         if (health == null) return;
         float target = health.Normalized;
+        // at rest (bars caught up, nothing changed): touch nothing, so this hero's HUD canvas doesn't rebuild every frame
+        if (!dirty && shown == target && trailValue == target) return;
+        dirty = false;
 
         shown = Mathf.MoveTowards(shown, target, fillSpeed * Time.deltaTime);
 
@@ -142,10 +145,14 @@ public class HeroHUD : MonoBehaviour
         Apply(shown);
     }
 
+    bool dirty = true;   // health or shield changed since the bars were last drawn
+
     void LateUpdate()
     {
         var p = transform.localPosition;
-        p.x = OffsetX * Facing;
+        float x = OffsetX * Facing;
+        if (p.x == x) return;
+        p.x = x;
         transform.localPosition = p;
     }
 
@@ -156,6 +163,7 @@ public class HeroHUD : MonoBehaviour
     void OnHealthChanged(int current, int max)
     {
         trailWait = trailDelay;
+        dirty = true;
         UpdateValueText();
         if (current <= 0 && hideOnDeath) Invoke(nameof(Hide), trailDelay + 1f / Mathf.Max(0.01f, trailSpeed));
     }

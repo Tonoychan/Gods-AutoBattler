@@ -54,6 +54,7 @@ public class TownBuilding : MonoBehaviour, IPointerClickHandler, IPointerEnterHa
 
     public void OnPointerClick(PointerEventData e)
     {
+        if (TownCamera.Dragged) return;   // the press panned the map: not a tap
         bounceAt = Time.unscaledTime;
         var lib = BattleFxLibrary.Instance;
         BattleSfx.Play(lib != null ? lib.uiClick : null);

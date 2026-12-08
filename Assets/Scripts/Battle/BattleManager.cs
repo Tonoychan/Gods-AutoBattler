@@ -1248,6 +1248,9 @@ public class BattleManager : MonoBehaviour, IBattle
 
     static string SkillName(SkillDefinition s) => $"<color=#{ColorUtility.ToHtmlStringRGB(s.color)}><b>{s.DisplayName}</b></color>";
 
+    /// <summary>Clears the status line (the level battles start on their own: no "Press FIGHT" hint).</summary>
+    public void ClearStatus() => SetStatus("");
+
     void SetStatus(string s)
     {
         if (statusText != null) statusText.text = s;

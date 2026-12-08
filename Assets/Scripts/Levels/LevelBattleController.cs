@@ -129,6 +129,7 @@ public class LevelBattleController : MonoBehaviour
 
         ui = new UiKit(UiTheme.Instance);
         BuildHeader();
+        if (canvasRoot != null) SafeAreaLayout.Apply((RectTransform)canvasRoot.GetComponentInParent<Canvas>().rootCanvas.transform);   // header and battle HUD clear of notches
         StartCoroutine(StartFight());
     }
 
@@ -162,6 +163,8 @@ public class LevelBattleController : MonoBehaviour
 
     IEnumerator StartFight()
     {
+        yield return null;          // after BattleManager.Start, which shows the FIGHT-button hint of the test scenes
+        battle.ClearStatus();
         yield return new WaitForSeconds(startDelay);
         battle.Fight();
     }

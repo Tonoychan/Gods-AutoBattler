@@ -72,6 +72,7 @@ public class SkillsScreen
         g.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
         g.constraintCount = 4;
         g.padding = new RectOffset(12, 12, 12, 12);   // room for the hover grow + gold frame
+        g.childAlignment = TextAnchor.UpperCenter;      // leftover width splits evenly on both sides
         grid.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
         // ---------------------------------------------------------------- detail (right)
@@ -222,6 +223,9 @@ public class SkillsScreen
 
     void Populate()
     {
+        // as many columns as fit the panel: wide phones get 5, 16:9 gets 4
+        float w = grid.rect.width;
+        if (w > 0f) grid.GetComponent<GridLayoutGroup>().constraintCount = Mathf.Max(1, Mathf.FloorToInt((w - 24f + 18f) / (CardW + 18f)));
         // every equip skill in the game: the ones you have first, then the rest (dimmed, "not yet summoned")
         var cat = GameCatalog.Instance;
         var inv = PlayerInventory.Current;

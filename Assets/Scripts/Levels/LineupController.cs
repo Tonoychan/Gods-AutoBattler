@@ -57,6 +57,7 @@ public class LineupController : MonoBehaviour
         // the Lineup screen only sets your team: FIGHT in the Town starts the battle (no level picker or enemy preview here)
         BuildRoster();
         picker = new SkillPicker(ui, canvasRoot, PlayerInventory.Current.OwnedSkills(cat));   // only skills you own (Gacha)
+        SafeAreaLayout.Apply(canvasRoot);   // panels pinned to the edges stay clear of notches
         Refresh();
     }
 
@@ -76,7 +77,7 @@ public class LineupController : MonoBehaviour
     void BuildTopBar()
     {
         var bar = UiKit.Make("TopBar", canvasRoot);
-        UiKit.Place(bar, 30, 18, 1860, 96);
+        UiKit.PlaceWide(bar, 30, 18, 30, 96);
         UiKit.Img(bar, ui.Panel, Color.white);
         var row = UiKit.Row(bar, 96, 14);
         UiKit.Stretch(row, 26, 12, 22, 12);
@@ -130,7 +131,7 @@ public class LineupController : MonoBehaviour
     void BuildDetails()
     {
         var panel = UiKit.Make("Details", canvasRoot);
-        UiKit.Place(panel, 750, 130, 1140, 720);
+        UiKit.PlaceWide(panel, 750, 130, 30, 720);
         UiKit.Img(panel, ui.Panel, Color.white);
         var col = UiKit.Column(panel, 10);
         UiKit.Stretch(col, 30, 24, 30, 24);
@@ -169,7 +170,7 @@ public class LineupController : MonoBehaviour
     void BuildRoster()
     {
         var panel = UiKit.Make("Roster", canvasRoot);
-        UiKit.Place(panel, 30, 866, 1860, 200);
+        UiKit.PlaceWide(panel, 30, 866, 30, 200);
         UiKit.Img(panel, ui.Panel, Color.white);
         var area = UiKit.Make("Area", panel);
         UiKit.Stretch(area, 20, 16, 20, 14);

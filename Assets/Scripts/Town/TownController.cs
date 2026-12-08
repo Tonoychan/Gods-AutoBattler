@@ -42,6 +42,15 @@ public class TownController : MonoBehaviour
         if (canvasRoot == null) canvasRoot = (RectTransform)FindFirstObjectByType<Canvas>().transform;
         ui = new UiKit(UiTheme.Instance);
 
+        // the camera fills any screen shape with the town art (no side bars on wide phones) and drags to pan
+        var bg = GameObject.Find("Background");
+        var cam = Camera.main;
+        if (bg != null && cam != null && bg.TryGetComponent<SpriteRenderer>(out var bgArt))
+        {
+            if (!cam.TryGetComponent<TownCamera>(out var townCam)) townCam = cam.gameObject.AddComponent<TownCamera>();
+            townCam.Init(bgArt);
+        }
+
         BuildHud();
         if (debugTools) BuildDebugMenu();
 
@@ -84,6 +93,8 @@ public class TownController : MonoBehaviour
         profileScreen = new ProfileScreen(ui, canvasRoot, () => namePrompt.OpenRename(TownHud.PlayerName));
         namePrompt = new PlayerNamePrompt(ui, canvasRoot, _ => { hud?.Refresh(); profileScreen.Refresh(); });
         if (!PlayerNamePrompt.HasName) namePrompt.Open();
+
+        SafeAreaLayout.Apply(canvasRoot);   // every screen built above stays clear of notches
     }
 
     void OnDestroy()
@@ -121,7 +132,27 @@ public class TownController : MonoBehaviour
         var researched = PlayerResearch.Current.Tick();   // the research slot finishes (also while away)
         if (researched != null) Toast($"{researched.name} reached level {PlayerResearch.Current.Level(researched.id)}!");
         if (toast != null && toast.text.Length > 0 && Time.unscaledTime > toastUntil) toast.text = "";
-        PlaceNameTags();
+
+        // a full-screen screen hides the town completely: stop drawing the world under it (GPU and battery on phones)
+        bool covered = backpack.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen || (gacha != null && gacha.IsOpen)
+                       || researchScreen.IsOpen || allianceScreen.IsOpen;
+        SetWorldVisible(!covered);
+        if (!covered) PlaceNameTags();
+    }
+
+    Camera worldCam;
+    int worldMask = -1;
+    bool worldHidden;
+
+    /// <summary>Keeps the camera on (it clears the screen under the overlay UI) but draws nothing while hidden.</summary>
+    void SetWorldVisible(bool visible)
+    {
+        if (visible != worldHidden) return;
+        if (worldCam == null) worldCam = Camera.main;
+        if (worldCam == null) return;
+        if (!visible) { worldMask = worldCam.cullingMask; worldCam.cullingMask = 0; }
+        else worldCam.cullingMask = worldMask;
+        worldHidden = !visible;
     }
 
     // ================================================================ name tags
@@ -131,7 +162,14 @@ public class TownController : MonoBehaviour
         public TownBuilding building;
         public RectTransform tag, plaque, arrow, timer, timerFill;
         public TMP_Text label, level, timerText;
+        public Collider2D col;                   // cached: looked up once, not every frame
+        public int shownLevel = -1;
+        public float nextTimerText;
     }
+
+    Canvas rootCanvas;
+    Collider2D coinMineCol;
+    float nextBubbleText;
 
     /// <summary>
     /// Where each building's wooden level plaque hangs, as a point in its outline (0-1 from the bottom-left of the
@@ -294,20 +332,22 @@ public class TownController : MonoBehaviour
     {
         var cam = Camera.main;
         if (cam == null || nameTags.Count == 0) return;
-        float scale = canvasRoot.GetComponentInParent<Canvas>().scaleFactor;
+        if (rootCanvas == null) rootCanvas = canvasRoot.GetComponentInParent<Canvas>();
+        float scale = rootCanvas.scaleFactor;
         var pb = PlayerBuildings.Current;
         foreach (var t in nameTags)
         {
             // at the front edge of the building (its collider follows the painted outline, not the image border)
             var b = t.building;
-            var col = b.GetComponent<Collider2D>();
+            if (t.col == null) t.col = b.GetComponent<Collider2D>();
+            var col = t.col;
             var world = new Vector3(b.transform.position.x, col != null ? col.bounds.min.y : b.transform.position.y, 0f);
             Vector2 screen = cam.WorldToScreenPoint(world);
             t.tag.anchorMin = t.tag.anchorMax = Vector2.zero;
             t.tag.anchoredPosition = screen / scale + new Vector2(0f, 6f);
 
             int level = pb.Level(b.id);
-            t.level.text = Buildings.Roman(level);
+            if (level != t.shownLevel) { t.level.text = Buildings.Roman(level); t.shownLevel = level; }
             if (col != null)
             {
                 var spot = PlaqueSpot(b.id);
@@ -321,7 +361,11 @@ public class TownController : MonoBehaviour
             if (building)
             {
                 t.timerFill.anchorMax = new Vector2(Mathf.Max(0.06f, pb.BuildProgress(b.id)), 1f);
-                t.timerText.text = $"Lv {Buildings.Roman(level + 1)}  ·  {Buildings.Duration(pb.BuildSecondsLeft(b.id))}";
+                if (Time.unscaledTime >= t.nextTimerText)   // the countdown shows whole seconds: 4 updates a second is plenty
+                {
+                    t.nextTimerText = Time.unscaledTime + 0.25f;
+                    t.timerText.text = $"Lv {Buildings.Roman(level + 1)}  ·  {Buildings.Duration(pb.BuildSecondsLeft(b.id))}";
+                }
             }
         }
 
@@ -332,13 +376,17 @@ public class TownController : MonoBehaviour
             if (ready)
             {
                 // over the mine itself (its top is close to the Summon Shrine's name tag)
-                var col = coinMine.GetComponent<Collider2D>();
-                var c = col != null ? col.bounds.center : coinMine.transform.position;
+                if (coinMineCol == null) coinMineCol = coinMine.GetComponent<Collider2D>();
+                var c = coinMineCol != null ? coinMineCol.bounds.center : coinMine.transform.position;
                 Vector2 s = cam.WorldToScreenPoint(new Vector3(c.x, c.y, 0f));
                 float bob = Mathf.Sin(Time.unscaledTime * 3f) * 6f;
                 coinBubble.anchoredPosition = s / scale + new Vector2(0f, 10f + bob);
-                coinBubbleText.text = pb.MineFull ? "FULL" : pb.MineStored.ToString("N0");
-                coinBubbleText.color = pb.MineFull ? new Color(1f, 0.6f, 0.5f) : Color.white;
+                if (Time.unscaledTime >= nextBubbleText)   // a string a frame adds up: refresh the count 4 times a second
+                {
+                    nextBubbleText = Time.unscaledTime + 0.25f;
+                    coinBubbleText.text = pb.MineFull ? "FULL" : pb.MineStored.ToString("N0");
+                    coinBubbleText.color = pb.MineFull ? new Color(1f, 0.6f, 0.5f) : Color.white;
+                }
             }
         }
     }

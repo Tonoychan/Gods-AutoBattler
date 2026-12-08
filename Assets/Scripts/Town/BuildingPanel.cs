@@ -225,8 +225,12 @@ public class BuildingPanel
         glow.color = new Color(1f, 0.84f, 0.47f, 0.45f + 0.25f * Mathf.Sin(t * 2.2f));
         glow.rectTransform.localScale = Vector3.one * (1f + 0.04f * Mathf.Sin(t * 2.2f));
         artRt.anchoredPosition = new Vector2(0f, 10f + 7f * Mathf.Sin(t * 2f));
+        if (t < nextRefresh) return;   // the animation runs every frame, the texts 5 times a second
+        nextRefresh = t + 0.2f;
         Refresh();
     }
+
+    float nextRefresh;
 
     void Refresh()
     {

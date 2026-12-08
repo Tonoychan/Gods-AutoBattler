@@ -91,7 +91,9 @@ public class ResearchScreen
         slotText.fontSizeMax = 22;
 
         // ---------------------------------------------------------------- the tree
-        var tree = At(UiKit.Make("Tree", r), TopLeft, new Vector2(36f, -150f), new Vector2(TreeW, TreeH));
+        // tree + details sit centred as one group, so wide phones get even margins instead of an empty strip
+        var body = At(UiKit.Make("Body", r), new Vector2(0.5f, 1f), new Vector2(0f, -150f), new Vector2(TreeW + 24f + DetailW, TreeH));
+        var tree = At(UiKit.Make("Tree", body), TopLeft, Vector2.zero, new Vector2(TreeW, TreeH));
         Rounded(tree, new Color(0f, 0f, 0f, 0.22f), 30f);
         Frame(tree, new Color(1f, 0.82f, 0.48f, 0.25f), 30f);
         var area = UiKit.Make("Area", tree);
@@ -132,7 +134,7 @@ public class ResearchScreen
         foreach (var n in Research.All) views.Add(MakeNode(n));
 
         // ---------------------------------------------------------------- details
-        var det = At(UiKit.Make("Details", r), TopLeft, new Vector2(36f + TreeW + 24f, -150f), new Vector2(DetailW, TreeH));
+        var det = At(UiKit.Make("Details", body), TopRight, Vector2.zero, new Vector2(DetailW, TreeH));
         Rounded(det, Panel, 30f);
         Frame(det, new Color(1f, 0.82f, 0.48f, 0.55f), 30f);
         const float P = 34f, IW = DetailW - P * 2f;

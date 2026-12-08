@@ -1,7 +1,7 @@
 using System.Linq;
 
 /// <summary>
-/// Game features the Town Hall unlocks as it levels up. Missions, quests, alliances and PvP aren't built yet: they
+/// Game features the Town Hall unlocks as it levels up. Missions, quests and PvP aren't built yet: they
 /// show in the Town Hall's list as "coming soon" once their level is reached.
 /// </summary>
 public static class TownFeatures
@@ -20,8 +20,8 @@ public static class TownFeatures
     {
         new Feature { id = Missions, name = "Missions", townHall = 2, description = "Goals that pay out coins, shards and more." },
         new Feature { id = DailyQuests, name = "Daily Quests", townHall = 2, description = "Fresh tasks every day with rewards." },
-        new Feature { id = Research, name = "Research", townHall = 2, description = "Academy research that raises your heroes' stats." },
-        new Feature { id = Alliances, name = "Alliances", townHall = 3, description = "Join other players, help each other build faster." },
+        new Feature { id = Research, name = "Research", townHall = 2, built = true, description = "Academy research that raises your heroes' stats." },
+        new Feature { id = Alliances, name = "Alliances", townHall = 3, built = true, description = "Join other players, help each other build faster." },
         new Feature { id = UnrankedPvp, name = "Unranked PvP", townHall = 4, description = "Battle other players' teams for practice." },
         new Feature { id = RankedPvp, name = "Ranked PvP", townHall = 5, description = "Climb the ranks against other players." },
     };

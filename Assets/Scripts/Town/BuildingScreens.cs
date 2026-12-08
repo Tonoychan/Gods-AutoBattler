@@ -57,7 +57,15 @@ public abstract class BuildingScreen
 
     public void Close() => overlay.SetActive(false);
 
-    public void Tick() { if (IsOpen) Refresh(); }
+    float nextRefresh;
+
+    /// <summary>Refreshes 5 times a second while open (timers show whole seconds; every frame only made garbage).</summary>
+    public void Tick()
+    {
+        if (!IsOpen || Time.unscaledTime < nextRefresh) return;
+        nextRefresh = Time.unscaledTime + 0.2f;
+        Refresh();
+    }
 
     protected abstract void Refresh();
 }
@@ -117,7 +125,7 @@ public class TownHallScreen : BuildingScreen
         foreach (var r in rows)
         {
             bool open = th >= r.feature.townHall;
-            bool live = r.feature.built;   // none of these features is built yet
+            bool live = r.feature.built;   // built features say UNLOCKED; the rest add "coming soon"
             r.bg.color = open ? new Color(0.29f, 0.88f, 0.42f, 0.10f) : new Color(1f, 1f, 1f, 0.05f);
             r.badgeBg.color = open ? GreenDark : new Color(0.25f, 0.18f, 0.4f);
             r.icon.sprite = open ? HudIcons.Check : HudIcons.Lock;

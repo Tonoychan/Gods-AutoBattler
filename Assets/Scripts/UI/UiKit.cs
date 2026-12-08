@@ -54,6 +54,16 @@ public class UiKit
         rt.sizeDelta = new Vector2(w, h);
     }
 
+    /// <summary>Like Place, but stretches to <paramref name="right"/> from the right edge, so it grows on wide screens.</summary>
+    public static void PlaceWide(RectTransform rt, float x, float y, float right, float h)
+    {
+        rt.anchorMin = new Vector2(0, 1);
+        rt.anchorMax = new Vector2(1, 1);
+        rt.pivot = new Vector2(0, 1);
+        rt.offsetMin = new Vector2(x, -y - h);
+        rt.offsetMax = new Vector2(-right, -y);
+    }
+
     public static Image Img(RectTransform rt, Sprite sprite, Color color)
     {
         var img = rt.gameObject.AddComponent<Image>();
@@ -89,13 +99,14 @@ public class UiKit
         var b = rt.gameObject.AddComponent<Button>();
         b.targetGraphic = img;
         var colors = b.colors;
-        colors.disabledColor = new Color(0.6f, 0.6f, 0.6f, 0.7f);
+        colors.disabledColor = new Color(0.45f, 0.45f, 0.5f, 0.75f);   // clearly greyed out, not just a shade darker
         b.colors = colors;
         if (onClick != null) b.onClick.AddListener(onClick);
-        rt.gameObject.AddComponent<UiButtonFx>();
+        var fx = rt.gameObject.AddComponent<UiButtonFx>();
         Height(rt, height);
         var t = Text(rt, label, fontSize, Color.white, TextAlignmentOptions.Center);
         Stretch(t.rectTransform, 12, 4, 12, 8);
+        fx.DimLabelWhenDisabled(t);
         return b;
     }
 

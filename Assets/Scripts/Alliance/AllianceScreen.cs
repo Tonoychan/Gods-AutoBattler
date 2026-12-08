@@ -117,9 +117,9 @@ public partial class AllianceScreen
         (Sprite icon, string title, string text)[] perks =
         {
             (HudIcons.Up, "Faster upgrades", "Allies tap your help requests to cut build and research time."),
-            (HudIcons.Skills, "Shard donations", "Ask for shards of the hero you're collecting; allies send spares. (coming soon)"),
-            (HudIcons.Swords, "Alliance boss", "Hit a giant boss with your Lineup every day for rewards. (coming soon)"),
-            (HudIcons.Store, "Alliance shop", "Spend alliance coins on hero and skill shards. (coming soon)"),
+            (HudIcons.Skills, "Shard donations", "Ask for shards of the hero you're collecting; allies send spares."),
+            (HudIcons.Swords, "Alliance boss", "Hit a giant boss with your Lineup every day for rewards."),
+            (HudIcons.Store, "Alliance shop", "Spend alliance coins on hero and skill shards."),
             (HudIcons.Heroes, "Chat", "Plan, share tips and meet other gods."),
         };
         for (int i = 0; i < perks.Length; i++)
@@ -758,7 +758,7 @@ public partial class AllianceScreen
         di.sprite = icon != null ? icon : SummonArt.Circle;
         di.color = icon != null ? iconColor : new Color(0.18f, 0.6f, 0.36f);
         di.raycastTarget = false;
-        if (icon == null) SummonArt.Deco(dot, "Icon", HudIcons.Heroes, Color.white, new Vector2(26f, 26f), Vector2.zero);
+        if (icon == null) SummonArt.Deco(dot, "Icon", HudIcons.Shield, Color.white, new Vector2(26f, 26f), Vector2.zero);
         var t = ui.Text(p, "", 28, Color.white, TextAlignmentOptions.Right, true);
         At(t.rectTransform, new Vector2(1f, 0.5f), new Vector2(-22f, 0f), new Vector2(170f, 40f));
         return t;
@@ -825,7 +825,7 @@ public partial class AllianceScreen
         var tt = ui.Text(t, title, 34, live ? Color.white : new Color(0.85f, 0.8f, 0.92f), TextAlignmentOptions.Left, true);
         At(tt.rectTransform, BottomLeft, new Vector2(28f, h > 200f ? 74f : 56f), new Vector2(380f, 44f));
         sub = ui.Text(t, "", 20, ink, TextAlignmentOptions.Left, true);
-        At(sub.rectTransform, BottomLeft, new Vector2(28f, h > 200f ? 34f : 20f), new Vector2(390f, 30f));
+        At(sub.rectTransform, BottomLeft, new Vector2(28f, h > 200f ? 34f : 20f), new Vector2(376f, 30f));   // 28 px clear of both edges
         sub.enableAutoSizing = true;
         sub.fontSizeMin = 14;
         sub.fontSizeMax = 20;
