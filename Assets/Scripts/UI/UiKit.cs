@@ -96,17 +96,20 @@ public class UiKit
     {
         var rt = Make("Button", parent);
         var img = Img(rt, sprite, Color.white);
-        var b = rt.gameObject.AddComponent<Button>();
+        var b = rt.gameObject.AddComponent<UiButton>();
         b.targetGraphic = img;
         var colors = b.colors;
         colors.disabledColor = new Color(0.45f, 0.45f, 0.5f, 0.75f);   // clearly greyed out, not just a shade darker
+        // instant state colours: screens that rebuild their lists every second would otherwise show each new button
+        // fading from the normal colour to its real state (disabled / highlighted), a constant two-colour flicker
+        colors.fadeDuration = 0f;
         b.colors = colors;
         if (onClick != null) b.onClick.AddListener(onClick);
-        var fx = rt.gameObject.AddComponent<UiButtonFx>();
+        rt.gameObject.AddComponent<UiButtonFx>();
         Height(rt, height);
         var t = Text(rt, label, fontSize, Color.white, TextAlignmentOptions.Center);
         Stretch(t.rectTransform, 12, 4, 12, 8);
-        fx.DimLabelWhenDisabled(t);
+        b.SetLabel(t);
         return b;
     }
 

@@ -1,4 +1,3 @@
-using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -26,27 +25,20 @@ public class UiButtonFx : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     Vector3 baseScale = Vector3.one;
     bool hover, pressed;
     float scale = 1f;
-    TMP_Text label;
-    Color labelColor;
-    bool? wasInteractable;
 
     bool Interactable => selectable == null || selectable.IsInteractable();
 
     /// <summary>How much it grows on hover (e.g. 1.03 for cards in a scrolling grid, so they stay inside it).</summary>
     public float HoverScale { get => hoverScale; set => hoverScale = value; }
 
-    /// <summary>Fades the button's own label while it can't be pressed, so a disabled button reads as disabled.</summary>
-    public void DimLabelWhenDisabled(TMP_Text text)
-    {
-        label = text;
-        wasInteractable = null;
-    }
-
     void Awake()
     {
         selectable = GetComponent<Selectable>();
         baseScale = transform.localScale;
+        bornAt = Time.unscaledTime;
     }
+
+    float bornAt;
 
     void OnDisable()
     {
@@ -58,16 +50,6 @@ public class UiButtonFx : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     void Update()
     {
         bool on = Interactable;
-        if (label != null && wasInteractable != on)
-        {
-            if (!on)
-            {
-                labelColor = label.color;
-                label.color = new Color(labelColor.r, labelColor.g, labelColor.b, labelColor.a * 0.45f);
-            }
-            else if (wasInteractable == false) label.color = labelColor;
-            wasInteractable = on;
-        }
 
         float target = 1f;
         if (on)
@@ -89,6 +71,13 @@ public class UiButtonFx : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     {
         // touch screens send enter with every tap: no hover sound there, the click sound follows anyway
         hover = true;
+        if (Time.unscaledTime - bornAt < 0.2f)
+        {
+            // just rebuilt under a resting pointer (lists that refresh every second): be hovered already, with no
+            // grow animation and no sound, or the button would pulse and tick once a second
+            if (Interactable) { scale = hoverScale; transform.localScale = baseScale * scale; }
+            return;
+        }
         if (sounds && Interactable && !Application.isMobilePlatform) BattleSfx.PlayUi(Lib != null ? Lib.uiHover : null);
     }
 

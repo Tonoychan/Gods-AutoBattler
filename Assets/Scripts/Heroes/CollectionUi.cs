@@ -58,6 +58,9 @@ public static class CollectionUi
         var img = rt.GetComponent<Image>();
         var b = rt.gameObject.AddComponent<Button>();
         b.targetGraphic = img;
+        var colors = b.colors;
+        colors.fadeDuration = 0f;   // instant: lists rebuilt every second would otherwise flicker as each card fades in
+        b.colors = colors;
         b.onClick.AddListener(onClick);
         rt.gameObject.AddComponent<UiButtonFx>().HoverScale = hover;
         return b;
