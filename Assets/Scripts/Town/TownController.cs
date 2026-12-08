@@ -73,6 +73,12 @@ public class TownController : MonoBehaviour
             campaign.OpenArea(CampaignScreen.ReopenArea);
             CampaignScreen.ReopenArea = -1;
         }
+        // back from an alliance battle (boss, expedition, war, temple): reopen the alliance
+        if (CustomBattle.ReturnToAlliance)
+        {
+            CustomBattle.ReturnToAlliance = false;
+            allianceScreen.Open();
+        }
 
         // first launch: ask for the player's name (on top of everything)
         profileScreen = new ProfileScreen(ui, canvasRoot, () => namePrompt.OpenRename(TownHud.PlayerName));
@@ -461,6 +467,13 @@ public class TownController : MonoBehaviour
             (Alliance.Service as LocalAllianceService)?.FastForward(60);
             Alliance.Service.Tick();
             return "The bots had an hour: helps, requests and chat";
+        });
+        debugMenu.Add("ALLIANCE: +1 LEVEL", ui.Orange, () =>
+        {
+            var a = Alliance.Service.Mine;
+            if (a == null) return "Join or create an alliance first";
+            (Alliance.Service as LocalAllianceService)?.DebugLevelUp();
+            return $"The alliance is now level {a.level}";
         });
         debugMenu.Add("RESET ALLIANCE", ui.Violet, () =>
         {

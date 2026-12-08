@@ -73,7 +73,12 @@ public interface IAllianceService
     LoanOffer TakeBorrowed();
     LoanOffer Borrowed { get; }
 
-    // (boss, quests and wars are added below by later phases)
+    // ---- alliance boss
+    int BossAttacksLeft { get; }
+    /// <summary>Sets up the boss battle in <see cref="CustomBattle"/>; the caller loads the battle scene.</summary>
+    string StartBossAttack();
+
+    // (quests and wars are added below by later phases)
 
     /// <summary>Called every frame by the Town: runs time-based work (bots, accepted applications).</summary>
     void Tick();
@@ -170,7 +175,7 @@ public static class Alliance
     public static readonly string[] BossLooks = { "Yama", "Kali", "Vishvakarma", "Hanuman", "Indra" };
     public static long BossHp(int tier) => (long)(60000 * Math.Pow(1.6, tier - 1));
     public static int BossLevelFor(int tier) => Math.Min(60, 10 + tier * 6);
-    public static int BossCoins(long damage) => (int)Math.Min(300, damage / 100);
+    public static int BossCoins(long damage) => (int)Math.Min(300, 20 + damage / 10);
     public const int BossDefeatCoins = 500;
 
     // ---- quests

@@ -123,6 +123,7 @@ public class LevelBattleController : MonoBehaviour
         battle.SetTeamNames("Your team", custom != null ? custom.enemyName : level.DisplayName);
         battle.MaxRounds = custom != null ? custom.maxRounds : level.maxRounds;
         battle.DecideByHealth = true;
+        if (custom != null && custom.damageMode) battle.ShowBanner = false;
         battle.Targeting = BattleManager.TargetRule.FrontLine;
         battle.FightEnded += OnFightEnded;
 

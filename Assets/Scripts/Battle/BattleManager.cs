@@ -72,6 +72,8 @@ public class BattleManager : MonoBehaviour, IBattle
     [SerializeField] BattleLog log;
     [Tooltip("Optional card that pops up when the fight ends.")]
     [SerializeField] VictoryBanner banner;
+    /// <summary>Off for fights that end in a score rather than a winner (the alliance boss).</summary>
+    public bool ShowBanner { get; set; } = true;
 
     static readonly float[] Speeds = { 1f, 2f, 4f, 8f };
     int speedIndex;
@@ -339,7 +341,7 @@ public class BattleManager : MonoBehaviour, IBattle
                 Log($"<b>{TeamName(l)} wins on HP</b>");
                 SetStatus($"<color=#{Hex(l)}><b>{ShortName(l)}</b></color> wins on HP!");
                 BattleFx.Victory((l ? Left : Right).Where(c => !c.IsSummon && !c.Health.IsDead));
-                if (banner != null)
+                if (banner != null && ShowBanner)
                     banner.Show("VICTORY!", $"<color=#{Hex(l)}>{ShortName(l)}</color> wins on HP after {maxRounds} rounds\n<size=70%>{hpText}</size>", l ? leftColor : rightColor);
             }
             else
