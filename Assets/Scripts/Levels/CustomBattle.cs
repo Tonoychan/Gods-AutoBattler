@@ -1,0 +1,81 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// A battle that is not a campaign level: the alliance boss, an expedition stage, a war attack or a temple
+/// challenge. The caller fills <see cref="Pending"/> and loads the Battle scene; <see cref="LevelBattleController"/>
+/// fights the player's Lineup against these enemies, then calls <see cref="Request.onDone"/> with the result and
+/// offers a way back to the Town (which reopens the alliance screen).
+/// </summary>
+public static class CustomBattle
+{
+    /// <summary>One enemy: a hero at a level and rarity, optionally renamed, resized or with a fixed HP.</summary>
+    [Serializable]
+    public class Unit
+    {
+        public string hero;
+        public Vector2Int cell;
+        public int level = 1;
+        public int rarity;
+        public int skillLevel = 1;
+        public string[] skills = new string[0];
+        public bool useUnique = true;
+        public string displayName;
+        /// <summary>A fixed HP (the alliance boss carries the shared HP bar); 0 = from level and rarity.</summary>
+        public int hp;
+        /// <summary>Multiplies the hero's attack-side stats (a boss hits harder).</summary>
+        public float power = 1f;
+        public float scale = 1f;
+        public Color tint = Color.white;
+    }
+
+    public class Request
+    {
+        public string kind;                 // "boss", "expedition", "war", "temple"
+        public string title;
+        public string enemyName;
+        public List<Unit> enemies = new List<Unit>();
+        public int maxRounds = 30;
+        /// <summary>Campaign level whose area painting is the backdrop.</summary>
+        public int backdropLevel;
+        /// <summary>The boss battle: show damage instead of stars.</summary>
+        public bool damageMode;
+        public Action<Result> onDone;
+    }
+
+    public class Result
+    {
+        public bool won;
+        public int stars;
+        public long damage;
+        public int survivors, teamSize;
+        /// <summary>Lines for the result panel (rewards and so on), filled by onDone.</summary>
+        public List<string> lines = new List<string>();
+    }
+
+    /// <summary>The battle to fight next; the battle scene takes it (and clears it).</summary>
+    public static Request Pending;
+
+    /// <summary>Set when a custom battle ends; the Town reopens the alliance screen and clears it.</summary>
+    public static bool ReturnToAlliance;
+
+    /// <summary>Stars for a fight: 1 for a win, +1 if at least half the team survived, +1 if everyone did.</summary>
+    public static int Stars(bool won, int survivors, int teamSize)
+    {
+        if (!won) return 0;
+        int s = 1;
+        if (survivors * 2 >= teamSize) s++;
+        if (survivors >= teamSize) s++;
+        return s;
+    }
+
+    /// <summary>Turns a saved defence (or a generated bot team) into enemy units.</summary>
+    public static List<Unit> FromDefence(IEnumerable<DefenceUnit> team)
+    {
+        var list = new List<Unit>();
+        foreach (var d in team)
+            list.Add(new Unit { hero = d.hero, cell = d.cell, level = d.level, rarity = d.rarity, skillLevel = d.skillLevel, skills = d.skills ?? new string[0] });
+        return list;
+    }
+}

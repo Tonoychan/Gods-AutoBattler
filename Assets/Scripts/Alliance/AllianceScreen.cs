@@ -13,7 +13,7 @@ using static CollectionUi;
 /// and a strip with who is online, the latest chat and CHAT / CHECK-IN. Help, Members and Chat open as panels.
 /// It only talks to <see cref="Alliance.Service"/>.
 /// </summary>
-public class AllianceScreen
+public partial class AllianceScreen
 {
     static readonly Color Muted = new Color(0.8f, 0.72f, 0.94f);
     static readonly Color Green = new Color(0.49f, 0.88f, 0.56f);
@@ -248,13 +248,15 @@ public class AllianceScreen
         helpBadgeText = ui.Text(hb, "", 26, Color.white, TextAlignmentOptions.Center, true);
         UiKit.Stretch(helpBadgeText.rectTransform, 0, 0, 0, 2);
         helpBadge = hb.gameObject;
-        Tile(h, Tx(1), -346f, 280f, HudIcons.Swords, "Alliance Boss", new Color(0.36f, 0.12f, 0.17f), new Color(1f, 0.6f, 0.5f), false, Soon("The alliance boss"), out _, "Coming in a later update");
-        Tile(h, Tx(2), -346f, 280f, HudIcons.Skills, "Donations", new Color(0.27f, 0.18f, 0.11f), Gold, false, Soon("Shard donations"), out _, "Coming in a later update");
-        Tile(h, Tx(3), -346f, 280f, HudIcons.Store, "Shop", new Color(0.27f, 0.18f, 0.11f), Gold, false, Soon("The alliance shop"), out _, "Spend alliance coins (coming soon)");
+        Tile(h, Tx(1), -346f, 280f, HudIcons.Swords, "Alliance Boss", new Color(0.36f, 0.12f, 0.17f), new Color(1f, 0.6f, 0.5f), true, Feature("boss"), out var bossSub, "");
+        Tile(h, Tx(2), -346f, 280f, HudIcons.Skills, "Donations", new Color(0.27f, 0.18f, 0.11f), Gold, true, Feature("donations"), out var donationsSub, "");
+        Tile(h, Tx(3), -346f, 280f, HudIcons.Store, "Shop", new Color(0.27f, 0.18f, 0.11f), Gold, true, Feature("shop"), out var shopSub, "");
         Tile(h, Tx(0), -650f, 210f, HudIcons.Heroes, "Members", new Color(0.2f, 0.12f, 0.36f), Gold, true, () => OpenPanel(membersPanel), out membersSub);
-        Tile(h, Tx(1), -650f, 210f, HudIcons.Check, "Quests", new Color(0.2f, 0.12f, 0.36f), Gold, false, Soon("Alliance quests"), out _, "Coming in a later update");
-        Tile(h, Tx(2), -650f, 210f, HudIcons.Eye, "Research", new Color(0.12f, 0.08f, 0.2f), LockedInk, false, Soon("Alliance research"), out _, "Coming in a later update");
-        Tile(h, Tx(3), -650f, 210f, HudIcons.Shield, "Wars", new Color(0.12f, 0.08f, 0.2f), LockedInk, false, Soon("Alliance wars"), out _, "Coming with PvP");
+        Tile(h, Tx(1), -650f, 210f, HudIcons.Check, "Quests", new Color(0.2f, 0.12f, 0.36f), Gold, true, Feature("quests"), out var questsSub, "");
+        Tile(h, Tx(2), -650f, 210f, HudIcons.Eye, "Research", new Color(0.14f, 0.2f, 0.36f), new Color(0.6f, 0.78f, 1f), true, Feature("research"), out var researchSub, "");
+        Tile(h, Tx(3), -650f, 210f, HudIcons.Shield, "Wars", new Color(0.3f, 0.1f, 0.14f), new Color(1f, 0.55f, 0.55f), true, Feature("wars"), out var warsSub, "");
+        tileSubs["boss"] = bossSub; tileSubs["donations"] = donationsSub; tileSubs["shop"] = shopSub;
+        tileSubs["quests"] = questsSub; tileSubs["research"] = researchSub; tileSubs["wars"] = warsSub;
 
         var strip = At(UiKit.Make("Strip", h), Bottom, new Vector2(0f, 30f), new Vector2(1800f, 112f));
         Rounded(strip, new Color(0.08f, 0.04f, 0.12f, 0.92f), 56f);
@@ -309,6 +311,11 @@ public class AllianceScreen
         var send = ActionButton(ui, cw, "SEND", true, DoSend, 24f);
         At((RectTransform)send.transform, TopRight, new Vector2(-40f, -742f), new Vector2(150f, 72f));
 
+        BuildPhase2(r);
+        BuildPhase3(r);
+        BuildPhase4(r);
+        BuildPhase5(r);
+
         Subscribe();
         root.SetActive(false);
     }
@@ -348,14 +355,14 @@ public class AllianceScreen
 
     public void Close()
     {
-        foreach (var p in new[] { helpPanel, membersPanel, chatPanel }) p.overlay.SetActive(false);
+        foreach (var p in panels) p.overlay.SetActive(false);
         root.SetActive(false);
     }
 
     /// <summary>Esc: closes an open panel first, then the screen.</summary>
     public void Back()
     {
-        foreach (var p in new[] { helpPanel, membersPanel, chatPanel })
+        foreach (var p in panels)
             if (p.overlay.activeSelf) { p.overlay.SetActive(false); return; }
         Close();
     }
@@ -399,7 +406,7 @@ public class AllianceScreen
         inside.SetActive(a != null);
         if (a == null)
         {
-            foreach (var p in new[] { helpPanel, membersPanel, chatPanel }) p.overlay.SetActive(false);
+            foreach (var p in panels) p.overlay.SetActive(false);
             double cd = S.JoinCooldown;
             subtitle.text = cd > 0 ? $"You left an alliance: join again in {Buildings.Duration(cd)}"
                 : S.PendingApplication != null ? "Application sent: waiting for approval"
@@ -412,6 +419,11 @@ public class AllianceScreen
         if (helpPanel.overlay.activeSelf) RefreshHelp(a);
         if (membersPanel.overlay.activeSelf) RefreshMembers(a);
         if (chatPanel.overlay.activeSelf) RefreshChat(a);
+        RefreshTiles(a);
+        RefreshPhase2(a);
+        RefreshPhase3(a);
+        RefreshPhase4(a);
+        RefreshPhase5(a);
     }
 
     void RefreshJoin()
@@ -565,7 +577,7 @@ public class AllianceScreen
         }
         int openCount = allies.Count(r => !r.helpers.Contains(S.PlayerId));
         helpAllBtn.interactable = openCount > 0 && S.HelpsLeftToday > 0;
-        helpFooter.text = $"Helps left today: {S.HelpsLeftToday} / {Alliance.MaxHelpsPerDay}  ·  each help earns you {Alliance.CoinsPerHelp} alliance coins  ·  allies' helps cut {Buildings.HelpMinutes(tower)} min off yours (Alliance Tower {Buildings.Roman(tower)})";
+        helpFooter.text = $"Helps left today: {S.HelpsLeftToday} / {Alliance.HelpsPerDay(a.level)}  ·  each help earns you {Alliance.CoinsPerHelp} alliance coins  ·  allies' helps cut {Buildings.HelpMinutes(tower)} min off yours (Alliance Tower {Buildings.Roman(tower)})";
     }
 
     bool AnyRunningWithoutRequest(AllianceInfo a)
@@ -618,6 +630,7 @@ public class AllianceScreen
             var row = UiKit.Make(m.name, memberList);
             UiKit.Height(row, 80f);
             Rounded(row, m.isPlayer ? new Color(1f, 0.82f, 0.48f, 0.14f) : Row, 18f);
+            if (!m.isPlayer) { var id = m.id; Clickable(row, () => OpenMember(id), 1.01f); }
             var n = ui.Text(row, (i + 1).ToString(), 20, Muted, TextAlignmentOptions.Right, true);
             At(n.rectTransform, new Vector2(0f, 0.5f), new Vector2(10f, 0f), new Vector2(36f, 30f));
             var f = AllianceArt.Face(row, new Vector2(0f, 0.5f), new Vector2(60f, 0f), 60f, Online(m) ? Green : new Color(0.44f, 0.37f, 0.59f), out _);
@@ -821,10 +834,11 @@ public class AllianceScreen
         return t;
     }
 
-    Panel MakePanel(RectTransform parent, string title, out RectTransform win)
+    Panel MakePanel(RectTransform parent, string title, out RectTransform win, Vector2? size = null)
     {
-        win = ui.Popup(parent, title + "Panel", new Vector2(1300f, 860f), null, out var overlay);
+        win = ui.Popup(parent, title + "Panel", size ?? new Vector2(1300f, 860f), null, out var overlay);
         var p = new Panel { overlay = overlay, win = win };
+        panels.Add(p);
         overlay.GetComponent<Button>().onClick.AddListener(() => overlay.SetActive(false));
         var t = ui.Text(win, title, 46, TitleGold, TextAlignmentOptions.Left, true);
         At(t.rectTransform, TopLeft, new Vector2(40f, -26f), new Vector2(600f, 60f));

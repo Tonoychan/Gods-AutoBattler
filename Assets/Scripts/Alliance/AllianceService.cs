@@ -25,6 +25,17 @@ public interface IAllianceService
     string Create(string name, string tag, int emblem, int color, string notice, bool approval, int minPower);
     string Leave();
 
+    // ---- leader and officer tools
+    AllianceRank MyRank { get; }
+    /// <summary>Officers may change the notice only; the leader everything.</summary>
+    string UpdateSettings(string notice, int emblem, int color, bool approval, int minPower);
+    string Accept(string applicantId);
+    string Reject(string applicantId);
+    string Promote(string memberId);
+    string Demote(string memberId);
+    string Kick(string memberId);
+
+    // ---- help
     /// <summary>Asks the alliance to help with every running build and research that has no request yet.
     /// Returns how many requests were posted.</summary>
     int AskForHelp();
@@ -34,16 +45,78 @@ public interface IAllianceService
 
     void SendChat(string text);
 
-    /// <summary>The player's alliance coins (spent in the alliance shop, later).</summary>
+    /// <summary>The player's alliance coins (spent in the alliance shop).</summary>
     int Coins { get; }
     bool CheckedInToday { get; }
     string CheckIn();
+
+    // ---- shard requests and donations
+    /// <summary>Seconds until the player may post another shard request (0 = now).</summary>
+    double ShardRequestCooldown { get; }
+    string RequestShards(string item, bool skill);
+    string Donate(string requestId);
+    int DonationsLeftToday { get; }
+
+    // ---- alliance shop
+    IReadOnlyList<AllianceShopItem> Shop();
+    string Buy(string itemId);
+
+    // ---- lend and borrow heroes
+    string LentHero { get; }
+    int LentUsesToday { get; }
+    string Lend(string hero);
+    /// <summary>Heroes allies offer to lend: (member, hero, level, rarity).</summary>
+    IReadOnlyList<LoanOffer> LoanOffers();
+    string Borrow(string memberId);
+    int BorrowsLeftToday { get; }
+    /// <summary>The hero borrowed for the next campaign battle (null if none); taking it uses it up.</summary>
+    LoanOffer TakeBorrowed();
+    LoanOffer Borrowed { get; }
+
+    // (boss, quests and wars are added below by later phases)
 
     /// <summary>Called every frame by the Town: runs time-based work (bots, accepted applications).</summary>
     void Tick();
 }
 
-/// <summary>The one alliance service the game uses.</summary>
+/// <summary>An item in the alliance shop today.</summary>
+[Serializable]
+public class AllianceShopItem
+{
+    public string id;
+    public string name, note;
+    public string kind;             // "heroShards", "skillShards", "coins"
+    public string item;             // a hero or skill name for a chosen item, "" for random
+    public int amount, price, stock, bought, unlockLevel;
+}
+
+/// <summary>A hero an ally offers to lend for one battle.</summary>
+[Serializable]
+public class LoanOffer
+{
+    public string memberId, memberName, hero;
+    public int level, rarity;
+}
+
+/// <summary>A gift chest to open: from an ally's big moment, or an alliance reward.</summary>
+[Serializable]
+public class AllianceGift
+{
+    public string id, from, reason;
+    public long time;
+}
+
+/// <summary>A temple on the alliance map: held by one alliance, it gives that alliance a bonus.</summary>
+[Serializable]
+public class Temple
+{
+    public string id, name, bonus;
+    public string holderId, holderName;
+    public List<Defender> defenders = new List<Defender>();
+    public long heldSince;
+}
+
+/// <summary>The one alliance service the game uses, and the alliance rules.</summary>
 public static class Alliance
 {
     static IAllianceService service;
@@ -57,13 +130,74 @@ public static class Alliance
     }
 
     public const int CreateCost = 1000;
-    public const int MaxHelpsPerDay = 20;
     public const int CoinsPerHelp = 10, PointsPerHelp = 10;
     public const int CheckInCoins = 50, CheckInPoints = 50;
     public const double LeaveCooldownHours = 1;
+
+    // ---- levels and perks
+    public const int BossLevel = 2, ExpeditionLevel = 3, ResearchLevel = 4, WarLevel = 5, TempleLevel = 6;
+    public static int MaxMembers(int level) => Math.Min(30, 18 + level * 2);
+    public static int HelpsPerDay(int level) => 20 + 2 * Math.Max(0, level - 6);
+    public static int ShopSlots(int level) => level >= TempleLevel ? 8 : level >= ExpeditionLevel ? 6 : 4;
+    /// <summary>What each alliance level brings, for the settings screen.</summary>
+    public static readonly (int level, string text)[] Perks =
+    {
+        (1, "20 members, help requests, shop (4 items)"),
+        (BossLevel, "Alliance boss"),
+        (ExpeditionLevel, "Expedition, shop (6 items)"),
+        (ResearchLevel, "Alliance research"),
+        (WarLevel, "Alliance wars"),
+        (TempleLevel, "Temples, shop (8 items)"),
+        (7, "Every level: +2 members, +2 helps a day"),
+    };
 
     /// <summary>How many helps a request can take: 4 + the Alliance Tower level (5 at I, 15 at XI).</summary>
     public static int MaxHelps(int towerLevel) => 4 + towerLevel;
     /// <summary>Seconds each help cuts: the Alliance Tower's minutes per ally.</summary>
     public static int HelpSeconds(int towerLevel) => 60 * Buildings.HelpMinutes(towerLevel);
+
+    // ---- shards
+    public const double ShardRequestHours = 8;
+    public const int ShardRequestSize = 10, DonationsPerDay = 10, CoinsPerDonation = 15, PointsPerDonation = 20;
+
+    // ---- lending
+    public const int LendCoins = 10, LendUsesPerDay = 5, BorrowsPerDay = 2;
+
+    // ---- boss
+    public const int BossAttacksPerDay = 3, BossRounds = 12;
+    public static readonly string[] BossNames = { "Mahishasura", "Ravana", "Hiranyakashipu", "Kumbhakarna", "Tarakasura" };
+    /// <summary>The hero art each boss borrows until bosses get their own.</summary>
+    public static readonly string[] BossLooks = { "Yama", "Kali", "Vishvakarma", "Hanuman", "Indra" };
+    public static long BossHp(int tier) => (long)(60000 * Math.Pow(1.6, tier - 1));
+    public static int BossLevelFor(int tier) => Math.Min(60, 10 + tier * 6);
+    public static int BossCoins(long damage) => (int)Math.Min(300, damage / 100);
+    public const int BossDefeatCoins = 500;
+
+    // ---- quests
+    public const int QuestCoins = 200, QuestPoints = 100;
+
+    // ---- expedition
+    public const int ExpeditionStages = 10, ExpeditionWinsPerStage = 10;
+
+    // ---- research
+    public static readonly (string id, string name, string text, ResearchStat stat, float perLevel, int maxLevel)[] Researches =
+    {
+        ("might", "United Might", "ATK of every hero", ResearchStat.Attack, 1f, 5),
+        ("vitality", "United Vitality", "HP of every hero", ResearchStat.HP, 1f, 5),
+        ("guard", "United Guard", "DEF of every hero", ResearchStat.Defense, 1f, 5),
+        ("swift", "Swift Hands", "building time (less)", ResearchStat.All, 3f, 5),
+        ("veins", "Golden Veins", "Coin Mine output", ResearchStat.All, 4f, 5),
+    };
+    public static int ResearchCost(int toLevel) => 2000 * toLevel;
+
+    // ---- wars and temples
+    public const int WarAttacks = 2;
+    public const double WarPrepHours = 20, WarBattleHours = 24;
+    public const int WarWinCoins = 600, WarLossCoins = 150;
+    public static readonly (string id, string name, string bonus, ResearchStat stat, float percent)[] TempleList =
+    {
+        ("kailash", "Kailash", "+5% HP for every hero", ResearchStat.HP, 5f),
+        ("vaikuntha", "Vaikuntha", "+5% ATK for every hero", ResearchStat.Attack, 5f),
+        ("kashi", "Kashi", "+10% Coin Mine output", ResearchStat.All, 10f),
+    };
 }

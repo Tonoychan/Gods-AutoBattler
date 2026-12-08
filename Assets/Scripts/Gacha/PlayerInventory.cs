@@ -74,6 +74,14 @@ public class PlayerInventory
         return true;
     }
 
+    public bool SpendSkillShards(string id, int n)
+    {
+        if (n < 0 || SkillShards(id) < n) return false;
+        Add(skillShards, id, -n);
+        Save();
+        return true;
+    }
+
     /// <summary>A whole hero: owned now, or (already owned) 10 of its shards. Returns true if it was new.</summary>
     public bool GrantHero(string id, bool save = true)
     {

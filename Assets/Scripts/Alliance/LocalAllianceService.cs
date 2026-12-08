@@ -9,7 +9,7 @@ using Random = UnityEngine.Random;
 /// post their own, chat and come online, simulated minute by minute (also for the time the game was closed, up to
 /// 12 hours). Replace with a Unity Gaming Services implementation of <see cref="IAllianceService"/> later.
 /// </summary>
-public class LocalAllianceService : IAllianceService
+public partial class LocalAllianceService : IAllianceService
 {
     const string Key = "player.alliance";
     const string PlayerMemberId = "player";
@@ -17,7 +17,7 @@ public class LocalAllianceService : IAllianceService
     const float ApplicationSeconds = 45f;
 
     [Serializable]
-    class State
+    partial class State
     {
         public bool inAlliance;
         public AllianceInfo mine = new AllianceInfo();
@@ -81,7 +81,7 @@ public class LocalAllianceService : IAllianceService
     public string PendingApplication => string.IsNullOrEmpty(s.pending) ? null : s.pending;
     public int Coins => s.coins;
     public bool CheckedInToday => s.checkInDay == Today;
-    public int HelpsLeftToday => s.helpDay == Today ? Math.Max(0, Alliance.MaxHelpsPerDay - s.helpsToday) : Alliance.MaxHelpsPerDay;
+    public int HelpsLeftToday => Math.Max(0, Alliance.HelpsPerDay(s.inAlliance ? s.mine.level : 1) - (s.helpDay == Today ? s.helpsToday : 0));
 
     static int TowerLevel => PlayerBuildings.Current.Level(Buildings.AllianceTower);
 
@@ -240,6 +240,7 @@ public class LocalAllianceService : IAllianceService
         if (s.helpDay != Today) { s.helpDay = Today; s.helpsToday = 0; }
         s.helpsToday++;
         s.coins += Alliance.CoinsPerHelp;
+        QuestProgress("helps", 1);
         var me = s.mine.Member(PlayerMemberId);
         if (me != null) me.weeklyPoints += Alliance.PointsPerHelp;
         AddHelp(r, PlayerMemberId);
@@ -294,6 +295,7 @@ public class LocalAllianceService : IAllianceService
         if (CheckedInToday) return "Already checked in today";
         s.checkInDay = Today;
         s.coins += Alliance.CheckInCoins;
+        QuestProgress("checkins", 1);
         var me = s.mine.Member(PlayerMemberId);
         if (me != null) me.weeklyPoints += Alliance.CheckInPoints;
         AddXp(20);
@@ -341,6 +343,8 @@ public class LocalAllianceService : IAllianceService
             changed |= s.mine.requests.Count != before;
         }
 
+        if (s.inAlliance) { Upkeep2(ref changed); Upkeep3(ref changed); Upkeep4(ref changed); Upkeep5(ref changed); }
+
         // the bots, one simulated minute at a time
         long minute = TimeSpan.TicksPerMinute;
         int steps = (int)Math.Min(MaxCatchUpMinutes, (Now.Ticks - s.lastSim) / minute);
@@ -362,10 +366,18 @@ public class LocalAllianceService : IAllianceService
         // a created alliance fills up with new bots
         if (a.members.Count < Math.Min(s.growTo, a.MaxMembers) && Random.value < 0.25f)
         {
-            var bot = MakeBot(a.members.Select(m => m.name), PlayerPower.Total());
-            a.members.Add(bot);
-            a.chat.Add(new ChatMessage { memberId = "", text = $"{bot.name} joined the alliance", time = t.Ticks });
-            bots.Add(bot);
+            var bot = MakeBot(a.members.Concat(a.applicants).Select(m => m.name), PlayerPower.Total());
+            if (a.approval)
+            {
+                // an approval-only alliance: the bot applies, and the leader or an officer decides
+                if (a.applicants.Count < 4 && a.members.Count + a.applicants.Count < Math.Min(s.growTo, a.MaxMembers)) a.applicants.Add(bot);
+            }
+            else
+            {
+                a.members.Add(bot);
+                a.chat.Add(new ChatMessage { memberId = "", text = $"{bot.name} joined the alliance", time = t.Ticks });
+                bots.Add(bot);
+            }
         }
         if (bots.Count == 0) return;
 
@@ -408,7 +420,25 @@ public class LocalAllianceService : IAllianceService
             if (a.chat.Count > 60) a.chat.RemoveAt(0);
             b.lastSeen = t.Ticks;
         }
+
+        SimulatePhase2(t, a, bots);
+        SimulatePhase3(t, a, bots);
+        SimulatePhase4(t, a, bots);
+        SimulatePhase5(t, a, bots);
     }
+
+    // each phase adds its own bot behaviour, upkeep and quest hooks in its own file
+    partial void SimulatePhase2(DateTime t, AllianceInfo a, List<AllianceMember> bots);
+    partial void SimulatePhase3(DateTime t, AllianceInfo a, List<AllianceMember> bots);
+    partial void SimulatePhase4(DateTime t, AllianceInfo a, List<AllianceMember> bots);
+    partial void SimulatePhase5(DateTime t, AllianceInfo a, List<AllianceMember> bots);
+    /// <summary>Daily and weekly resets of the later phases (runs every Tick).</summary>
+    partial void Upkeep2(ref bool changed);
+    partial void Upkeep3(ref bool changed);
+    partial void Upkeep4(ref bool changed);
+    partial void Upkeep5(ref bool changed);
+    /// <summary>Counts toward the weekly alliance quests.</summary>
+    partial void QuestProgress(string kind, int amount);
 
     static AllianceMember Weighted(List<AllianceMember> bots)
     {

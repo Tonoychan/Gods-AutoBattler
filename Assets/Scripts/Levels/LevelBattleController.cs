@@ -38,6 +38,9 @@ public class LevelBattleController : MonoBehaviour
     LevelRewards.Result rewards;
     LevelDefinition level;
     int levelIndex;
+    CustomBattle.Request custom;
+    readonly List<int> enemyStartHp = new List<int>();
+    string borrowedNote;
     UiKit ui;
     GameObject resultPanel;
     GameObject logPanel;
@@ -58,7 +61,9 @@ public class LevelBattleController : MonoBehaviour
             Debug.LogError("LevelBattleController: no levels or no game catalog. Open Tools > Levels > Level Editor to create them.");
             return;
         }
-        levelIndex = Mathf.Clamp(PlayerProgress.SelectedLevel, 0, db.Count - 1);
+        custom = CustomBattle.Pending;
+        CustomBattle.Pending = null;
+        levelIndex = Mathf.Clamp(custom != null ? custom.backdropLevel : PlayerProgress.SelectedLevel, 0, db.Count - 1);
         level = db.Get(levelIndex);
         ApplyBackdrop();
 
@@ -77,18 +82,46 @@ public class LevelBattleController : MonoBehaviour
             left.Add(c);
             teamHeroes.Add(def);
         }
-        foreach (var u in level.enemies.Where(u => u != null && u.hero != null).Take(FormationGrid.MaxUnits))
+        if (custom == null) SpawnBorrowed(lineup);
+
+        if (custom != null)
         {
-            var c = Spawn(u.hero, u.cell, false);
-            if (u.customStats) c.Hero.Initialize(u.hero, u.stats, u.maxHealth);
-            c.Skills.SetUnique(u.useUnique ? u.hero.skills.unique : null);
-            for (int i = 0; i < SkillLoadout.EquipSlotCount; i++) c.Skills.Equip(i, SkillScaler.Scaled(u.GetEquipped(i), u.skillLevel));
-            right.Add(c);
+            foreach (var u in custom.enemies)
+            {
+                var def = cat.Hero(u.hero);
+                if (def == null) continue;
+                var c = Spawn(def, u.cell, false);
+                var stats = Progression.Stats(def.baseStats, u.level, (Rarity)u.rarity);
+                if (u.power != 1f)
+                {
+                    stats.attack = Mathf.RoundToInt(stats.attack * u.power);
+                    stats.intelligence = Mathf.RoundToInt(stats.intelligence * u.power);
+                }
+                int hp = u.hp > 0 ? u.hp : Progression.MaxHealth(def.maxHealth, u.level, (Rarity)u.rarity);
+                c.Hero.Initialize(def, stats, hp, string.IsNullOrEmpty(u.displayName) ? null : u.displayName);
+                c.Skills.SetUnique(u.useUnique ? def.skills.unique : null);
+                for (int i = 0; i < SkillLoadout.EquipSlotCount && u.skills != null && i < u.skills.Length; i++)
+                    c.Skills.Equip(i, SkillScaler.Scaled(cat.Skill(u.skills[i]), u.skillLevel));
+                if (u.scale != 1f) c.transform.localScale *= u.scale;
+                var sr = c.Hero.Visual != null ? c.Hero.Visual.GetComponent<SpriteRenderer>() : null;
+                if (sr != null && u.tint != Color.white) sr.color = u.tint;
+                right.Add(c);
+                enemyStartHp.Add(hp);
+            }
         }
+        else
+            foreach (var u in level.enemies.Where(u => u != null && u.hero != null).Take(FormationGrid.MaxUnits))
+            {
+                var c = Spawn(u.hero, u.cell, false);
+                if (u.customStats) c.Hero.Initialize(u.hero, u.stats, u.maxHealth);
+                c.Skills.SetUnique(u.useUnique ? u.hero.skills.unique : null);
+                for (int i = 0; i < SkillLoadout.EquipSlotCount; i++) c.Skills.Equip(i, SkillScaler.Scaled(u.GetEquipped(i), u.skillLevel));
+                right.Add(c);
+            }
 
         battle.SetTeams(left, right);
-        battle.SetTeamNames("Your team", level.DisplayName);
-        battle.MaxRounds = level.maxRounds;
+        battle.SetTeamNames("Your team", custom != null ? custom.enemyName : level.DisplayName);
+        battle.MaxRounds = custom != null ? custom.maxRounds : level.maxRounds;
         battle.DecideByHealth = true;
         battle.Targeting = BattleManager.TargetRule.FrontLine;
         battle.FightEnded += OnFightEnded;
@@ -172,20 +205,82 @@ public class LevelBattleController : MonoBehaviour
         UiKit.Place(bar, 24, 20, 470, 70);
         var row = UiKit.Row(bar, 70);
         UiKit.Stretch(row);
-        var back = ui.Btn(row, "< TOWN", ui.Violet, () => SceneManager.LoadScene(GameScenes.Town), 60, 22);
+        var back = ui.Btn(row, "< TOWN", ui.Violet, () => { if (custom != null) CustomBattle.ReturnToAlliance = true; SceneManager.LoadScene(GameScenes.Town); }, 60, 22);
         UiKit.Width(back.gameObject, 150);
-        var title = ui.Text(row, $"<color=#ffd84a>{level.DisplayName}</color>", 32, Color.white, TextAlignmentOptions.Left, true);
+        var title = ui.Text(row, $"<color=#ffd84a>{(custom != null ? custom.title : level.DisplayName)}</color>", 32, Color.white, TextAlignmentOptions.Left, true);
         UiKit.Flex(title.gameObject);
+    }
+
+    /// <summary>A hero borrowed from an ally joins this campaign battle in the first free cell (no XP for it).</summary>
+    void SpawnBorrowed(PlayerLineup lineup)
+    {
+        var loan = Alliance.Service.TakeBorrowed();
+        if (loan == null) return;
+        var def = GameCatalog.Instance.Hero(loan.hero);
+        if (def == null || left.Count >= FormationGrid.MaxUnits + 1) return;
+        Vector2Int? free = null;
+        for (int x = 0; x < FormationGrid.Columns && free == null; x++)
+            for (int y = 0; y < FormationGrid.Rows && free == null; y++)
+            {
+                var cell = new Vector2Int(x, y);
+                if (lineup.At(cell) == null) free = cell;
+            }
+        if (free == null) return;
+        var c = Spawn(def, free.Value, true);
+        c.Hero.Initialize(def, Progression.Stats(def.baseStats, loan.level, (Rarity)loan.rarity),
+            Progression.MaxHealth(def.maxHealth, loan.level, (Rarity)loan.rarity), $"{def.displayName} ({loan.memberName})");
+        c.Skills.SetUnique(def.skills.unique);
+        left.Add(c);
+        borrowedNote = $"{def.displayName} Lv {loan.level}, lent by {loan.memberName}, fought with you.";
     }
 
     void OnFightEnded()
     {
         var outcome = battle.LastOutcome;
         bool won = outcome == BattleManager.Outcome.LeftWon;
+        if (custom != null)
+        {
+            var res = new CustomBattle.Result { won = won, teamSize = left.Count, survivors = left.Count(c => !c.Health.IsDead) };
+            res.stars = CustomBattle.Stars(won, res.survivors, res.teamSize);
+            for (int i = 0; i < right.Count && i < enemyStartHp.Count; i++)
+                res.damage += Mathf.Max(0, enemyStartHp[i] - Mathf.Max(0, right[i].Health.Current));
+            try { custom.onDone?.Invoke(res); }
+            catch (System.Exception e) { Debug.LogException(e); }
+            StartCoroutine(ShowCustomResult(res));
+            return;
+        }
         bool replay = levelIndex <= PlayerProgress.HighestCleared;     // checked before this clear is recorded
         rewards = LevelRewards.Grant(levelIndex, won, replay, teamHeroes);
         if (won) PlayerProgress.MarkCleared(levelIndex);
         StartCoroutine(ShowResult(outcome));
+    }
+
+    IEnumerator ShowCustomResult(CustomBattle.Result res)
+    {
+        yield return new WaitForSecondsRealtime(1.2f);
+        if (canvasRoot == null) yield break;
+        var panel = UiKit.Make("ResultPanel", canvasRoot);
+        panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0f);
+        panel.pivot = new Vector2(0.5f, 0f);
+        panel.anchoredPosition = new Vector2(0, 40);
+        panel.sizeDelta = new Vector2(760, 190 + res.lines.Count * 34);
+        UiKit.Img(panel, ui.Panel, Color.white);
+        resultPanel = panel.gameObject;
+        var col = UiKit.Column(panel, 10);
+        UiKit.Stretch(col, 26, 18, 26, 20);
+        string head = custom.damageMode
+            ? $"<color=#ffb37a>{res.damage:N0} DAMAGE</color>"
+            : res.won ? $"<color=#8dff9a>VICTORY</color>  <color=#ffd84a>{new string('★', res.stars)}{new string('☆', 3 - res.stars)}</color>"
+            : "<color=#ff7a7a>DEFEAT</color>";
+        var t = ui.Text(col, $"{head}  <size=70%><color=#d8d2f0>{custom.title}</color></size>", 40, Color.white, TextAlignmentOptions.Center, true);
+        UiKit.Height(t.rectTransform, 56);
+        foreach (var line in res.lines)
+        {
+            var l = ui.Text(col, line, 22, new Color(0.9f, 0.88f, 1f), TextAlignmentOptions.Center, true);
+            UiKit.Height(l.rectTransform, 30);
+        }
+        var row = UiKit.Row(col, 76, 14);
+        UiKit.Flex(ui.Btn(row, "BACK TO ALLIANCE", ui.Orange, () => { CustomBattle.ReturnToAlliance = true; SceneManager.LoadScene(GameScenes.Town); }, 76, 26).gameObject);
     }
 
     IEnumerator ShowResult(BattleManager.Outcome outcome)
@@ -224,6 +319,7 @@ public class LevelBattleController : MonoBehaviour
             var line1 = ui.Text(col, coins + "    " + xp, 24, Color.white, TextAlignmentOptions.Center, true);
             UiKit.Height(line1.rectTransform, 32);
             var ups = new System.Text.StringBuilder();
+            if (borrowedNote != null) ups.Append(borrowedNote + "   ");
             foreach (var g in rewards.heroes)
             {
                 if (ups.Length > 0) ups.Append("   ");
