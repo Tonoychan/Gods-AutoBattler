@@ -253,6 +253,7 @@ public class LevelBattleController : MonoBehaviour
         bool replay = levelIndex <= PlayerProgress.HighestCleared;     // checked before this clear is recorded
         rewards = LevelRewards.Grant(levelIndex, won, replay, teamHeroes);
         if (won) PlayerProgress.MarkCleared(levelIndex);
+        if (won) Alliance.Service.ReportCampaignWin();
         StartCoroutine(ShowResult(outcome));
     }
 
@@ -271,7 +272,7 @@ public class LevelBattleController : MonoBehaviour
         UiKit.Stretch(col, 26, 18, 26, 20);
         string head = custom.damageMode
             ? $"<color=#ffb37a>{res.damage:N0} DAMAGE</color>"
-            : res.won ? $"<color=#8dff9a>VICTORY</color>  <color=#ffd84a>{new string('★', res.stars)}{new string('☆', 3 - res.stars)}</color>"
+            : res.won ? $"<color=#8dff9a>VICTORY</color>{(custom.kind == "war" || custom.kind == "temple" ? $"  <color=#ffd84a>{res.stars}/3 STARS</color>" : "")}"
             : "<color=#ff7a7a>DEFEAT</color>";
         var t = ui.Text(col, $"{head}  <size=70%><color=#d8d2f0>{custom.title}</color></size>", 40, Color.white, TextAlignmentOptions.Center, true);
         UiKit.Height(t.rectTransform, 56);

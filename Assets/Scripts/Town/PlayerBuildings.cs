@@ -26,7 +26,7 @@ public static class Buildings
     }
 
     /// <summary>Build time to reach <paramref name="toLevel"/>: 1 min for II, doubling each level (about 8.5 h for XI).</summary>
-    public static int UpgradeSeconds(int toLevel) => 60 * (1 << Mathf.Clamp(toLevel - 2, 0, 9));
+    public static int UpgradeSeconds(int toLevel) => Mathf.RoundToInt(60 * (1 << Mathf.Clamp(toLevel - 2, 0, 9)) * AllianceBonus.BuildTimeFactor);
 
     // ---------------------------------------------------------------- what each building does
 
@@ -34,7 +34,7 @@ public static class Buildings
     public static int SummonCost(int level) => Mathf.RoundToInt(200f * (1f - 0.03f * (Mathf.Clamp(level, 1, MaxLevel) - 1)));
 
     /// <summary>Coin Mine output: 120 coins/h at I up to 1200/h at XI.</summary>
-    public static int MineRate(int level) => 120 + 108 * (Mathf.Clamp(level, 1, MaxLevel) - 1);
+    public static int MineRate(int level) => Mathf.RoundToInt((120 + 108 * (Mathf.Clamp(level, 1, MaxLevel) - 1)) * AllianceBonus.MineFactor);
     public const float MineStoreHours = 12f;
     public static int MineCapacity(int level) => Mathf.RoundToInt(MineRate(level) * MineStoreHours);
     /// <summary>The coin bubble shows once 10 minutes' worth is waiting.</summary>

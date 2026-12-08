@@ -78,7 +78,18 @@ public interface IAllianceService
     /// <summary>Sets up the boss battle in <see cref="CustomBattle"/>; the caller loads the battle scene.</summary>
     string StartBossAttack();
 
-    // (quests and wars are added below by later phases)
+    // ---- quests, expedition, research, gifts
+    /// <summary>The player won a campaign battle (counts toward the alliance quests).</summary>
+    void ReportCampaignWin();
+    string ClaimQuest(int index);
+    bool QuestClaimed(int index);
+    bool ExpeditionFoughtToday { get; }
+    string StartExpedition();
+    string FundResearch(string id, int coins);
+    IReadOnlyList<AllianceGift> Gifts { get; }
+    string OpenGift(string giftId, out string reward);
+
+    // (wars are added below by a later phase)
 
     /// <summary>Called every frame by the Town: runs time-based work (bots, accepted applications).</summary>
     void Tick();
@@ -193,7 +204,7 @@ public static class Alliance
         ("swift", "Swift Hands", "building time (less)", ResearchStat.All, 3f, 5),
         ("veins", "Golden Veins", "Coin Mine output", ResearchStat.All, 4f, 5),
     };
-    public static int ResearchCost(int toLevel) => 2000 * toLevel;
+    public static int ResearchCost(int toLevel) => 1000 * toLevel;
 
     // ---- wars and temples
     public const int WarAttacks = 2;

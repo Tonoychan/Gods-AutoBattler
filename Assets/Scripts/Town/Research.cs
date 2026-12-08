@@ -194,7 +194,7 @@ public class PlayerResearch
         foreach (var n in Research.All)
             if (n.stat == stat || (n.stat == ResearchStat.All && stat != ResearchStat.All))
                 total += Level(n.id) * n.percentPerLevel;
-        return total;
+        return total + AllianceBonus.StatPercent(stat);
     }
 
     /// <summary>Base stats x the level/rarity factor x (1 + research %), rounded once so small bonuses still count.</summary>

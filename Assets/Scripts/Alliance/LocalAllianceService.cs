@@ -240,7 +240,6 @@ public partial class LocalAllianceService : IAllianceService
         if (s.helpDay != Today) { s.helpDay = Today; s.helpsToday = 0; }
         s.helpsToday++;
         s.coins += Alliance.CoinsPerHelp;
-        QuestProgress("helps", 1);
         var me = s.mine.Member(PlayerMemberId);
         if (me != null) me.weeklyPoints += Alliance.PointsPerHelp;
         AddHelp(r, PlayerMemberId);
@@ -251,6 +250,7 @@ public partial class LocalAllianceService : IAllianceService
     void AddHelp(HelpRequest r, string helper)
     {
         r.helps++;
+        QuestProgress("helps", 1);
         r.helpers.Add(helper);
         AddXp(5);
         if (r.memberId == PlayerMemberId)
@@ -398,7 +398,8 @@ public partial class LocalAllianceService : IAllianceService
                 AddHelp(r, b.id);
             }
         }
-        a.requests.RemoveAll(r => r.memberId != PlayerMemberId && (t - new DateTime(r.created)).TotalHours > 6);
+        a.requests.RemoveAll(r => r.memberId != PlayerMemberId && (t - new DateTime(r.created)).TotalHours > 6
+            || (r.memberId != PlayerMemberId && r.helpers.Contains(PlayerMemberId) && bots.All(b => b.id == r.memberId || r.helpers.Contains(b.id))));   // everyone has helped
 
         // bots ask for help
         if (a.requests.Count(r => r.memberId != PlayerMemberId) < 8 && Random.value < 0.04f)

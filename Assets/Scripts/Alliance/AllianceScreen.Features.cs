@@ -69,6 +69,9 @@ public partial class AllianceScreen
     Button Btn(RectTransform parent, string text, bool main, UnityAction onClick, Vector2 anchor, Vector2 pos, Vector2 size, float font = 22f)
     {
         var b = ActionButton(ui, parent, text, main, onClick, font);
+        var c = b.colors;
+        c.disabledColor = new Color(0.42f, 0.4f, 0.5f, 0.55f);    // clearly greyed out when it can't be pressed
+        b.colors = c;
         At((RectTransform)b.transform, anchor, pos, size);
         return b;
     }

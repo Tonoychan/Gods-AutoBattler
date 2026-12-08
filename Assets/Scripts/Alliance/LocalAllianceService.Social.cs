@@ -184,6 +184,7 @@ public partial class LocalAllianceService
                 if (Random.value >= 0.012f * b.activity) continue;
                 mine.got++;
                 mine.donors.Add(b.id);
+                QuestProgress("donations", 1);
                 b.weeklyPoints += Alliance.PointsPerDonation;
                 b.lastSeen = t.Ticks;
                 if (mine.skill) PlayerInventory.Current.AddSkillShards(mine.item, 1);
@@ -203,7 +204,7 @@ public partial class LocalAllianceService
                 a.shardRequests.Add(new ShardRequest { id = "s" + s.nextId++, memberId = b.id, item = item, skill = skill, max = Alliance.ShardRequestSize, got = Random.Range(0, 4), created = t.Ticks });
         }
         foreach (var r in a.shardRequests)
-            if (r.memberId != PlayerMemberId && r.got < r.max && Random.value < 0.01f) r.got++;
+            if (r.memberId != PlayerMemberId && r.got < r.max && Random.value < 0.01f) { r.got++; QuestProgress("donations", 1); }
 
         // someone uses the hero the player lends
         if (!string.IsNullOrEmpty(s.lent))
