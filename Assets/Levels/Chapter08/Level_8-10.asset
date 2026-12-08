@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_8-10
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 8
+  number: 10
+  title: The Golden King
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Areas 2-10): enemy stats x4.14, skill level 9. Area 8 boss.'
+  enemies:
+  - hero: {fileID: 11400000, guid: 74d8fb63b9b82f346aee25e32e887bc6, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: b579ce3d0b8edda45929bf918e127405, type: 2}
+    - {fileID: 11400000, guid: 5d3b76d29d30a4242a412d261f8e3790, type: 2}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 414
+    stats:
+      attack: 41
+      defense: 21
+      speed: 41
+      armour: 21
+      intelligence: 41
+      luck: 21
+  - hero: {fileID: 11400000, guid: 4744da322e1c09644ab17aa52f5689f0, type: 2}
+    cell: {x: 0, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 3f6508a6b475d8740aea13e5f1618000, type: 2}
+    - {fileID: 11400000, guid: 6e5264a056cca17469274e0257579d34, type: 2}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 414
+    stats:
+      attack: 41
+      defense: 21
+      speed: 41
+      armour: 21
+      intelligence: 41
+      luck: 21
+  - hero: {fileID: 11400000, guid: 560617804d3535d47b03e93585a9ac10, type: 2}
+    cell: {x: 1, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: fe10424688f04ae449b2285a222be3f0, type: 2}
+    - {fileID: 11400000, guid: d3c7a502a3c71c4478e2160ccd0e04ff, type: 2}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 414
+    stats:
+      attack: 41
+      defense: 21
+      speed: 41
+      armour: 21
+      intelligence: 41
+      luck: 21
+  - hero: {fileID: 11400000, guid: d2076ea60b4dc9a4885615e515be1332, type: 2}
+    cell: {x: 2, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: aabaf805d82a7dc488d37e02163871cd, type: 2}
+    - {fileID: 11400000, guid: 57b13f896b8a3c14dae6a2cd11eb331f, type: 2}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 414
+    stats:
+      attack: 41
+      defense: 21
+      speed: 41
+      armour: 21
+      intelligence: 41
+      luck: 21
+  - hero: {fileID: 11400000, guid: 175d67369c7bb4b4a9a1cff3a828981c, type: 2}
+    cell: {x: 2, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 56ad70b8344a3a74e8ecfc44ecf80925, type: 2}
+    - {fileID: 11400000, guid: 41c48287bb6d76f478924ba8abf9829b, type: 2}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 414
+    stats:
+      attack: 41
+      defense: 21
+      speed: 41
+      armour: 21
+      intelligence: 41
+      luck: 21

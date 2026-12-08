@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_7-1
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 7
+  number: 1
+  title: Coral Gate
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Areas 2-10): enemy stats x2.46, skill level 7.'
+  enemies:
+  - hero: {fileID: 11400000, guid: f65f6b4e72f066747b8f421c393ea809, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 184d77d925dea184fbc0480080785bd0, type: 2}
+    - {fileID: 11400000, guid: fdf5f17ed0b15454384ae66a7227040c, type: 2}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 246
+    stats:
+      attack: 25
+      defense: 12
+      speed: 25
+      armour: 12
+      intelligence: 25
+      luck: 12
+  - hero: {fileID: 11400000, guid: b76111cb90242c34a8fdec9a81eb0e8f, type: 2}
+    cell: {x: 0, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: b579ce3d0b8edda45929bf918e127405, type: 2}
+    - {fileID: 11400000, guid: 65ca8bd22c085104993e8b3752b4235b, type: 2}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 246
+    stats:
+      attack: 25
+      defense: 12
+      speed: 25
+      armour: 12
+      intelligence: 25
+      luck: 12
+  - hero: {fileID: 11400000, guid: ec1deb92e8b73c048bbcc07c605394dc, type: 2}
+    cell: {x: 1, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 9a31f1a58dd56e24db45d6aa0a91cd56, type: 2}
+    - {fileID: 11400000, guid: 5d3b76d29d30a4242a412d261f8e3790, type: 2}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 246
+    stats:
+      attack: 25
+      defense: 12
+      speed: 25
+      armour: 12
+      intelligence: 25
+      luck: 12
+  - hero: {fileID: 11400000, guid: 4744da322e1c09644ab17aa52f5689f0, type: 2}
+    cell: {x: 1, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 32fbafda0b502ad4db4cbfe14dc3c45a, type: 2}
+    - {fileID: 0}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 246
+    stats:
+      attack: 25
+      defense: 12
+      speed: 25
+      armour: 12
+      intelligence: 25
+      luck: 12
+  - hero: {fileID: 11400000, guid: 2570b1961127a5442bcd498d6d175b4a, type: 2}
+    cell: {x: 2, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: f89052d710443cb4892a628b287b1d8f, type: 2}
+    - {fileID: 0}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 246
+    stats:
+      attack: 25
+      defense: 12
+      speed: 25
+      armour: 12
+      intelligence: 25
+      luck: 12

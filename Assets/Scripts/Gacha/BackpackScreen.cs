@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// The Backpack: a full screen of what the player has collected from the gacha, with tabs along the top.
-///   RESOURCES    - Gacha tokens.
+///   RESOURCES    - coins.
 ///   HERO SHARDS  - shard stacks per hero (x/10). COMBINE turns 10 shards into the hero.
 ///   SKILL SHARDS - shard stacks per equip skill, the same way.
 /// Whole heroes and skills are not shown here (they get their own screen). A hero or skill already unlocked
@@ -89,12 +89,12 @@ public class BackpackScreen
         tImg.sprite = SummonArt.Pill;
         tImg.type = Image.Type.Sliced;
         tImg.raycastTarget = false;
-        var icon = SummonArt.Deco(tokens, "Icon", GachaCards.TokenSprite, Color.white, new Vector2(54f, 54f), Vector2.zero);
+        var icon = SummonArt.Deco(tokens, "Icon", HudIcons.Coin, Color.white, new Vector2(54f, 54f), Vector2.zero);
         icon.rectTransform.anchorMin = icon.rectTransform.anchorMax = new Vector2(0f, 0.5f);
         icon.rectTransform.anchoredPosition = new Vector2(37f, 0f);
         tokensLabel = ui.Text(tokens, "0", 34, Color.white, TextAlignmentOptions.Left, true);
         UiKit.Stretch(tokensLabel.rectTransform, 76, 4, 0, 8);
-        var tokenName = ui.Text(tokens, PlayerInventory.TokenName + "s", 20, Lilac, TextAlignmentOptions.Right);
+        var tokenName = ui.Text(tokens, "coins", 20, Lilac, TextAlignmentOptions.Right);
         UiKit.Stretch(tokenName.rectTransform, 0, 4, 26, 6);
 
         // ---------------------------------------------------------------- content panel
@@ -260,12 +260,12 @@ public class BackpackScreen
         if (w > 0f) content.GetComponent<GridLayoutGroup>().constraintCount = Mathf.Max(1, Mathf.FloorToInt((w - 8f + 18f) / (CardW + 18f)));
         var inv = PlayerInventory.Current;
         var cat = GameCatalog.Instance;
-        tokensLabel.text = inv.tokens.ToString();
+        tokensLabel.text = inv.coins.ToString("N0");
         StyleTabsAndFilters(inv, cat);
 
         if (tab == Tab.Resources)
         {
-            caption.text = "Coins from the Coin Mine will appear here later";
+            caption.text = "Earn coins from battles and the Coin Mine  ·  spend them on summons and upgrades";
             TokenCard(inv);
             return;
         }
@@ -308,11 +308,11 @@ public class BackpackScreen
     void TokenCard(PlayerInventory inv)
     {
         var c = Card(CollectFill, CollectEdge);
-        GachaCards.ShowToken(c);
+        GachaCards.ShowCoins(c);
         Lay(c, 38f);   // same layout as the shard cards: name, sub line, then the count
-        c.name.text = PlayerInventory.TokenName;
-        Sub(c, "For the Summon Shrine", 38f);
-        Sub(c, $"<color=#ffe27a><size=150%><b>x{inv.tokens}</b></size></color>", 4f);
+        c.name.text = "Coins";
+        Sub(c, "Summons and upgrades", 38f);
+        Sub(c, $"<color=#ffe27a><size=150%><b>{inv.coins:N0}</b></size></color>", 4f);
     }
 
     void ShardCard(Entry e, PlayerInventory inv)

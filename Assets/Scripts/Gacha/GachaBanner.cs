@@ -35,9 +35,7 @@ public class GachaBanner : ScriptableObject
     [Tooltip("The portal effect over the altar: Lotus (lotus bloom) or Vortex (the violet swirl).")]
     public PortalStyle portal = PortalStyle.Lotus;
 
-    [Header("Cost (Gacha Tokens)")]
-    [Min(0)] public int costSingle = 1;
-    [Min(0)] public int costTen = 10;
+    // cost: coins, set by the Summon Shrine's level (Buildings.SummonCost)
 
     [Header("Odds (weights, shown as % of their total)")]
     [Min(0)] public float heroWeight = 1f;
@@ -68,10 +66,11 @@ public class GachaBanner : ScriptableObject
         return 100f * w / total;
     }
 
-    public int Cost(int pulls) => pulls == 10 ? costTen : costSingle * pulls;
+    /// <summary>Coins for a summon of <paramref name="pulls"/>: the Summon Shrine's price per pull (cheaper as it levels up).</summary>
+    public int Cost(int pulls) => Buildings.SummonCost(PlayerBuildings.Current.Level(Buildings.SummonShrine)) * pulls;
 
     /// <summary>
-    /// Spends the tokens and pulls; the rewards are added to the inventory (and saved). Returns null when the player
+    /// Spends the coins and pulls; the rewards are added to the inventory (and saved). Returns null when the player
     /// can't afford it or there is nothing to summon.
     /// </summary>
     public List<GachaReward> Summon(int pulls, PlayerInventory inv, GameCatalog cat)
@@ -79,7 +78,7 @@ public class GachaBanner : ScriptableObject
         var heroes = cat.heroes.Where(h => h != null).ToList();
         var skills = cat.equipSkills.Where(s => s != null).ToList();
         if (heroes.Count == 0 && skills.Count == 0) return null;
-        if (!inv.SpendTokens(Cost(pulls))) return null;
+        if (!inv.SpendCoins(Cost(pulls))) return null;
 
         var results = new List<GachaReward>();
         for (int i = 0; i < pulls; i++)

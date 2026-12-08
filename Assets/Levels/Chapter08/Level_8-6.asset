@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_8-6
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 8
+  number: 6
+  title: The Golden Bazaar
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Areas 2-10): enemy stats x3.36, skill level 9.'
+  enemies:
+  - hero: {fileID: 11400000, guid: 175d67369c7bb4b4a9a1cff3a828981c, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 013d18d5debb84b46bed1230abdac9a7, type: 2}
+    - {fileID: 11400000, guid: b579ce3d0b8edda45929bf918e127405, type: 2}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 336
+    stats:
+      attack: 34
+      defense: 17
+      speed: 34
+      armour: 17
+      intelligence: 34
+      luck: 17
+  - hero: {fileID: 11400000, guid: 74d8fb63b9b82f346aee25e32e887bc6, type: 2}
+    cell: {x: 0, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 56ad70b8344a3a74e8ecfc44ecf80925, type: 2}
+    - {fileID: 11400000, guid: d3c7a502a3c71c4478e2160ccd0e04ff, type: 2}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 336
+    stats:
+      attack: 34
+      defense: 17
+      speed: 34
+      armour: 17
+      intelligence: 34
+      luck: 17
+  - hero: {fileID: 11400000, guid: d2076ea60b4dc9a4885615e515be1332, type: 2}
+    cell: {x: 1, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 32fbafda0b502ad4db4cbfe14dc3c45a, type: 2}
+    - {fileID: 11400000, guid: 3cb09e8292cc0634396106ead47320a1, type: 2}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 336
+    stats:
+      attack: 34
+      defense: 17
+      speed: 34
+      armour: 17
+      intelligence: 34
+      luck: 17
+  - hero: {fileID: 11400000, guid: e0de5282932044f4fb568a508db6c7e2, type: 2}
+    cell: {x: 2, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 6e5264a056cca17469274e0257579d34, type: 2}
+    - {fileID: 11400000, guid: 16be575155be402468748f7a9a334f72, type: 2}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 336
+    stats:
+      attack: 34
+      defense: 17
+      speed: 34
+      armour: 17
+      intelligence: 34
+      luck: 17
+  - hero: {fileID: 11400000, guid: 560617804d3535d47b03e93585a9ac10, type: 2}
+    cell: {x: 2, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 4aa74f3f7ebb3174390874ad650d0224, type: 2}
+    - {fileID: 0}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 336
+    stats:
+      attack: 34
+      defense: 17
+      speed: 34
+      armour: 17
+      intelligence: 34
+      luck: 17

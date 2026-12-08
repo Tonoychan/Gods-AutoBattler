@@ -13,6 +13,17 @@ public class UiKit
     public readonly UiTheme theme;
     public UiKit(UiTheme theme) { this.theme = theme; }
 
+    /// <summary>True while a text field has the keyboard (keyboard shortcuts should stand down).</summary>
+    public static bool Typing
+    {
+        get
+        {
+            var es = UnityEngine.EventSystems.EventSystem.current;
+            var go = es != null ? es.currentSelectedGameObject : null;
+            return go != null && go.TryGetComponent<TMP_InputField>(out var f) && f.isFocused;
+        }
+    }
+
     public Sprite Panel => theme != null ? theme.panelSprite : null;
     public Sprite Violet => theme != null ? theme.violetSprite : null;
     public Sprite Orange => theme != null ? theme.orangeSprite : null;

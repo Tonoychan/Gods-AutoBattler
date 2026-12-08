@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_3-6
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 3
+  number: 6
+  title: Forge of the Gods
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Areas 2-10): enemy stats x1.57, skill level 3.'
+  enemies:
+  - hero: {fileID: 11400000, guid: 5fdbe07a086cf154094e8db4c3ade6d7, type: 2}
+    cell: {x: 0, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 4aa74f3f7ebb3174390874ad650d0224, type: 2}
+    - {fileID: 11400000, guid: 8500efac6b4278c47a479edfe7dd860e, type: 2}
+    skillLevel: 3
+    customStats: 1
+    maxHealth: 157
+    stats:
+      attack: 16
+      defense: 8
+      speed: 16
+      armour: 8
+      intelligence: 16
+      luck: 8
+  - hero: {fileID: 11400000, guid: 37a2a4be73162b54b9daacabc856f657, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 172bdf35501d674458d069ddb7bdba7e, type: 2}
+    - {fileID: 11400000, guid: fd9e0ea5abe92bd49a5a5e26deed0426, type: 2}
+    skillLevel: 3
+    customStats: 1
+    maxHealth: 157
+    stats:
+      attack: 16
+      defense: 8
+      speed: 16
+      armour: 8
+      intelligence: 16
+      luck: 8
+  - hero: {fileID: 11400000, guid: 8d1e74a198a9c9c4c9b3321ad475d308, type: 2}
+    cell: {x: 1, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: d3c7a502a3c71c4478e2160ccd0e04ff, type: 2}
+    - {fileID: 0}
+    skillLevel: 3
+    customStats: 1
+    maxHealth: 157
+    stats:
+      attack: 16
+      defense: 8
+      speed: 16
+      armour: 8
+      intelligence: 16
+      luck: 8
+  - hero: {fileID: 11400000, guid: d2076ea60b4dc9a4885615e515be1332, type: 2}
+    cell: {x: 1, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: fe10424688f04ae449b2285a222be3f0, type: 2}
+    - {fileID: 0}
+    skillLevel: 3
+    customStats: 1
+    maxHealth: 157
+    stats:
+      attack: 16
+      defense: 8
+      speed: 16
+      armour: 8
+      intelligence: 16
+      luck: 8
+  - hero: {fileID: 11400000, guid: 560617804d3535d47b03e93585a9ac10, type: 2}
+    cell: {x: 2, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: f19d6d61dfcd08045b82ce6ec18d4f4f, type: 2}
+    - {fileID: 0}
+    skillLevel: 3
+    customStats: 1
+    maxHealth: 157
+    stats:
+      attack: 16
+      defense: 8
+      speed: 16
+      armour: 8
+      intelligence: 16
+      luck: 8

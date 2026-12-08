@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_10-1
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 10
+  number: 1
+  title: Gates of Svarga
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Areas 2-10): enemy stats x3.88, skill level 11.'
+  enemies:
+  - hero: {fileID: 11400000, guid: 175d67369c7bb4b4a9a1cff3a828981c, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 975abac6db372024fb4dadc077b1ec96, type: 2}
+    - {fileID: 11400000, guid: 23c3a0a83ef8a4641b4ec47a3edb1eb9, type: 2}
+    skillLevel: 11
+    customStats: 1
+    maxHealth: 388
+    stats:
+      attack: 39
+      defense: 19
+      speed: 39
+      armour: 19
+      intelligence: 39
+      luck: 19
+  - hero: {fileID: 11400000, guid: 459a81ae306f81f4fa64ed40f72032e3, type: 2}
+    cell: {x: 0, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: fe10424688f04ae449b2285a222be3f0, type: 2}
+    - {fileID: 11400000, guid: 184d77d925dea184fbc0480080785bd0, type: 2}
+    skillLevel: 11
+    customStats: 1
+    maxHealth: 388
+    stats:
+      attack: 39
+      defense: 19
+      speed: 39
+      armour: 19
+      intelligence: 39
+      luck: 19
+  - hero: {fileID: 11400000, guid: 7ff8d7aa33642dd45935baa8822213fc, type: 2}
+    cell: {x: 1, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 04d727c319c8ff445af6ab3956c0241a, type: 2}
+    - {fileID: 11400000, guid: fd7801cc231a77f40830a9aca557daa3, type: 2}
+    skillLevel: 11
+    customStats: 1
+    maxHealth: 388
+    stats:
+      attack: 39
+      defense: 19
+      speed: 39
+      armour: 19
+      intelligence: 39
+      luck: 19
+  - hero: {fileID: 11400000, guid: f65f6b4e72f066747b8f421c393ea809, type: 2}
+    cell: {x: 2, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 5d3b76d29d30a4242a412d261f8e3790, type: 2}
+    - {fileID: 11400000, guid: a3a749d56560cae4ba1ab456bace2c16, type: 2}
+    skillLevel: 11
+    customStats: 1
+    maxHealth: 388
+    stats:
+      attack: 39
+      defense: 19
+      speed: 39
+      armour: 19
+      intelligence: 39
+      luck: 19
+  - hero: {fileID: 11400000, guid: 35ba5a64bc5a89c4d83fdbcc765c2436, type: 2}
+    cell: {x: 2, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 172bdf35501d674458d069ddb7bdba7e, type: 2}
+    - {fileID: 0}
+    skillLevel: 11
+    customStats: 1
+    maxHealth: 388
+    stats:
+      attack: 39
+      defense: 19
+      speed: 39
+      armour: 19
+      intelligence: 39
+      luck: 19

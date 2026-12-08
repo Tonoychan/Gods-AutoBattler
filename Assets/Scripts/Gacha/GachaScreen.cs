@@ -9,7 +9,7 @@ using Object = UnityEngine.Object;
 
 /// <summary>
 /// The full-screen summon screen (opened from the Town's Summon Shrine):
-/// - top: a back button (to the Town), the Log button and the Gacha Token count;
+/// - top: a back button (to the Town), the Log button and the coin count;
 /// - middle: the summon portal over the banner's background;
 /// - bottom: the banner's name with an info button (odds of every hero and skill), SUMMON x1 / x10.
 /// Summoning switches to the results view, which reveals the cards one at a time (tap to skip), then offers
@@ -85,16 +85,16 @@ public class GachaScreen
         icon.anchoredPosition = new Vector2(10f, 0f);
         icon.sizeDelta = new Vector2(54f, 54f);
         var iconImg = icon.gameObject.AddComponent<Image>();
-        iconImg.sprite = GachaCards.TokenSprite;
+        iconImg.sprite = HudIcons.Coin;
         iconImg.raycastTarget = false;
         tokensLabel = ui.Text(tokens, "0", 34, Color.white, TextAlignmentOptions.Left, true);
         UiKit.Stretch(tokensLabel.rectTransform, 76, 4, 0, 8);
-        var tokenName = ui.Text(tokens, PlayerInventory.TokenName + "s", 20, Lilac, TextAlignmentOptions.Right);
+        var tokenName = ui.Text(tokens, "coins", 20, Lilac, TextAlignmentOptions.Right);
         UiKit.Stretch(tokenName.rectTransform, 0, 4, debug ? 84 : 26, 6);
         if (debug)
         {
-            // debug only: tokens can't be earned yet
-            var plus = RoundButton(tokens, "AddTokens", new Color(0.22f, 0.76f, 0.42f), 50f, () => PlayerInventory.Current.AddTokens(100));
+            // debug only: a quick +1000 coins
+            var plus = RoundButton(tokens, "AddTokens", new Color(0.22f, 0.76f, 0.42f), 50f, () => PlayerInventory.Current.AddCoins(1000));
             plus.anchorMin = plus.anchorMax = new Vector2(1f, 0.5f);
             plus.anchoredPosition = new Vector2(-38f, 0f);
             var p = ui.Text(plus, "+", 40, Color.white, TextAlignmentOptions.Center, true);
@@ -218,6 +218,8 @@ public class GachaScreen
     {
         root.gameObject.SetActive(true);
         root.SetAsLastSibling();
+        SetPullLabel(pullOne, 1);     // the price follows the Summon Shrine's level
+        SetPullLabel(pullTen, 10);
         ShowMain();
         Refresh();
     }
@@ -260,23 +262,23 @@ public class GachaScreen
     void Refresh()
     {
         if (root == null) return;
-        int t = PlayerInventory.Current.tokens;
-        tokensLabel.text = t.ToString();
+        int t = PlayerInventory.Current.coins;
+        tokensLabel.text = t.ToString("N0");
         int ten = banner.Cost(10), one = banner.Cost(1);
-        hint.text = t <= 0 || t < one ? $"You're out of {PlayerInventory.TokenName}s"
-                  : t >= ten && ten > 0 ? $"You have {t} tokens  ·  enough for {t / ten} x10 summon{(t / ten == 1 ? "" : "s")}"
-                  : $"You have {t} token{(t == 1 ? "" : "s")}  ·  enough for {(one > 0 ? t / one : t)} x1 summon{(one > 0 && t / one == 1 ? "" : "s")}";
+        hint.text = t < one ? $"Not enough coins  ·  a summon costs {one:N0}"
+                  : t >= ten && ten > 0 ? $"You have {t:N0} coins  ·  enough for {t / ten} x10 summon{(t / ten == 1 ? "" : "s")}"
+                  : $"You have {t:N0} coins  ·  enough for {(one > 0 ? t / one : t)} x1 summon{(one > 0 && t / one == 1 ? "" : "s")}";
         bool busy = reveal != null;
         doneBtn.interactable = againBtn.interactable = !busy;
         int againCost = banner.Cost(lastPulls);
-        againLabel.text = $"SUMMON x{lastPulls} AGAIN\n<size=62%><color=#4a2200>{againCost} token{(againCost == 1 ? "" : "s")}  ·  {t} left</color></size>";
+        againLabel.text = $"SUMMON x{lastPulls} AGAIN\n<size=62%><color=#4a2200>{againCost:N0} coins  ·  {t:N0} left</color></size>";
     }
 
     void SetPullLabel(Button b, int pulls)
     {
         int cost = banner.Cost(pulls);
         b.GetComponentInChildren<TMP_Text>().text =
-            $"SUMMON x{pulls}\n<size=60%><color=#{(pulls == 10 ? "4a2200" : "ffe7a8")}>{cost} token{(cost == 1 ? "" : "s")}</color></size>";
+            $"SUMMON x{pulls}\n<size=60%><color=#{(pulls == 10 ? "4a2200" : "ffe7a8")}>{cost:N0} coins</color></size>";
     }
 
     // ================================================================ summoning
@@ -286,9 +288,9 @@ public class GachaScreen
         if (reveal != null) return;
         var inv = PlayerInventory.Current;
         int cost = banner.Cost(pulls);
-        if (inv.tokens < cost)
+        if (inv.coins < cost)
         {
-            Say($"Not enough {PlayerInventory.TokenName}s: x{pulls} needs {cost}, you have {inv.tokens}.");
+            Say($"Not enough coins: x{pulls} needs {cost:N0}, you have {inv.coins:N0}.");
             if (resultsView.gameObject.activeSelf) ShowMain();
             return;
         }
@@ -612,7 +614,7 @@ public class GachaScreen
         int pulls = entries.Sum(e => e.pulls), spent = entries.Sum(e => e.cost);
         int heroes = entries.Sum(e => e.items.Count(i => i.kind == GachaRewardKind.Hero));
         int skills = entries.Sum(e => e.items.Count(i => i.kind == GachaRewardKind.Skill));
-        logTotals.text = $"{pulls} pull{(pulls == 1 ? "" : "s")}  ·  {spent} token{(spent == 1 ? "" : "s")} spent  ·  " +
+        logTotals.text = $"{pulls} pull{(pulls == 1 ? "" : "s")}  ·  {spent:N0} coins spent  ·  " +
                          $"{heroes} hero{(heroes == 1 ? "" : "es")}  ·  {skills} skill{(skills == 1 ? "" : "s")}";
 
         if (entries.Count == 0)
@@ -641,7 +643,7 @@ public class GachaScreen
             UiKit.Width(kind.gameObject, 200);
             var when = ui.Text(top, When(e.When), 20, Lilac, TextAlignmentOptions.Left);
             UiKit.Flex(when.gameObject);
-            var cost = ui.Text(top, $"{e.cost} token{(e.cost == 1 ? "" : "s")}", 20, new Color(0.9f, 0.86f, 1f), TextAlignmentOptions.Right);
+            var cost = ui.Text(top, $"{e.cost:N0} coins", 20, new Color(0.9f, 0.86f, 1f), TextAlignmentOptions.Right);
             UiKit.Width(cost.gameObject, 160);
 
             var items = ui.Text(box, string.Join("   ", e.items.Select(it => LogItem(it, cat))), 21, Color.white, TextAlignmentOptions.TopLeft);

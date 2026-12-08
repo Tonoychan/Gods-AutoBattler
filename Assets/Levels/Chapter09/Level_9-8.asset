@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_9-8
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 9
+  number: 8
+  title: Peak of Penance
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Areas 2-10): enemy stats x4.15, skill level 10.'
+  enemies:
+  - hero: {fileID: 11400000, guid: ad51500457b783343b6829af2f4e9a26, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 01344780f2e6a9545b9a456e76220a4a, type: 2}
+    - {fileID: 11400000, guid: 172bdf35501d674458d069ddb7bdba7e, type: 2}
+    skillLevel: 10
+    customStats: 1
+    maxHealth: 415
+    stats:
+      attack: 41
+      defense: 21
+      speed: 41
+      armour: 21
+      intelligence: 41
+      luck: 21
+  - hero: {fileID: 11400000, guid: 7ff8d7aa33642dd45935baa8822213fc, type: 2}
+    cell: {x: 0, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 16be575155be402468748f7a9a334f72, type: 2}
+    - {fileID: 11400000, guid: 65ca8bd22c085104993e8b3752b4235b, type: 2}
+    skillLevel: 10
+    customStats: 1
+    maxHealth: 415
+    stats:
+      attack: 41
+      defense: 21
+      speed: 41
+      armour: 21
+      intelligence: 41
+      luck: 21
+  - hero: {fileID: 11400000, guid: 2d77856792315a541a4a0bf7fc893ea3, type: 2}
+    cell: {x: 1, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: d3c7a502a3c71c4478e2160ccd0e04ff, type: 2}
+    - {fileID: 11400000, guid: bd2dcc151d9149e43b6a83b1307bb6bc, type: 2}
+    skillLevel: 10
+    customStats: 1
+    maxHealth: 415
+    stats:
+      attack: 41
+      defense: 21
+      speed: 41
+      armour: 21
+      intelligence: 41
+      luck: 21
+  - hero: {fileID: 11400000, guid: 8d1e74a198a9c9c4c9b3321ad475d308, type: 2}
+    cell: {x: 2, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 869bca64fca3ec845bfed2ffdbdcb190, type: 2}
+    - {fileID: 11400000, guid: 3ccc115295b4c0a4e9f74f09798a5de0, type: 2}
+    skillLevel: 10
+    customStats: 1
+    maxHealth: 415
+    stats:
+      attack: 41
+      defense: 21
+      speed: 41
+      armour: 21
+      intelligence: 41
+      luck: 21
+  - hero: {fileID: 11400000, guid: 6b8c4f55f3c2a87479f14d41611325be, type: 2}
+    cell: {x: 2, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 4b9b88a61ce0e904390eb05c0ff48883, type: 2}
+    - {fileID: 11400000, guid: fdf5f17ed0b15454384ae66a7227040c, type: 2}
+    skillLevel: 10
+    customStats: 1
+    maxHealth: 415
+    stats:
+      attack: 41
+      defense: 21
+      speed: 41
+      armour: 21
+      intelligence: 41
+      luck: 21

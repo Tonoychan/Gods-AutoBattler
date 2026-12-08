@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_7-3
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 7
+  number: 3
+  title: Tidal Throne
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Areas 2-10): enemy stats x2.63, skill level 7.'
+  enemies:
+  - hero: {fileID: 11400000, guid: ec1deb92e8b73c048bbcc07c605394dc, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: aabaf805d82a7dc488d37e02163871cd, type: 2}
+    - {fileID: 11400000, guid: fdf5f17ed0b15454384ae66a7227040c, type: 2}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 263
+    stats:
+      attack: 26
+      defense: 13
+      speed: 26
+      armour: 13
+      intelligence: 26
+      luck: 13
+  - hero: {fileID: 11400000, guid: 0e2871ba2d0f99f428f35984ba471f89, type: 2}
+    cell: {x: 0, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 17d30ed5457971440a4fda7617d408a2, type: 2}
+    - {fileID: 11400000, guid: 6e5264a056cca17469274e0257579d34, type: 2}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 263
+    stats:
+      attack: 26
+      defense: 13
+      speed: 26
+      armour: 13
+      intelligence: 26
+      luck: 13
+  - hero: {fileID: 11400000, guid: 2570b1961127a5442bcd498d6d175b4a, type: 2}
+    cell: {x: 1, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 7850f13fb22084d46813d88855a91b6b, type: 2}
+    - {fileID: 11400000, guid: f89052d710443cb4892a628b287b1d8f, type: 2}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 263
+    stats:
+      attack: 26
+      defense: 13
+      speed: 26
+      armour: 13
+      intelligence: 26
+      luck: 13
+  - hero: {fileID: 11400000, guid: f65f6b4e72f066747b8f421c393ea809, type: 2}
+    cell: {x: 2, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 3ccc115295b4c0a4e9f74f09798a5de0, type: 2}
+    - {fileID: 0}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 263
+    stats:
+      attack: 26
+      defense: 13
+      speed: 26
+      armour: 13
+      intelligence: 26
+      luck: 13
+  - hero: {fileID: 11400000, guid: 74d8fb63b9b82f346aee25e32e887bc6, type: 2}
+    cell: {x: 2, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: cefb42327e66f46469a1a780fe67fb23, type: 2}
+    - {fileID: 0}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 263
+    stats:
+      attack: 26
+      defense: 13
+      speed: 26
+      armour: 13
+      intelligence: 26
+      luck: 13

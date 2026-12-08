@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_8-1
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 8
+  number: 1
+  title: Gilded Gate
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Areas 2-10): enemy stats x2.86, skill level 9.'
+  enemies:
+  - hero: {fileID: 11400000, guid: d2076ea60b4dc9a4885615e515be1332, type: 2}
+    cell: {x: 0, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: affd55dcb3b7cb4479ebbe07b1b55337, type: 2}
+    - {fileID: 11400000, guid: 869bca64fca3ec845bfed2ffdbdcb190, type: 2}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 286
+    stats:
+      attack: 29
+      defense: 14
+      speed: 29
+      armour: 14
+      intelligence: 29
+      luck: 14
+  - hero: {fileID: 11400000, guid: 560617804d3535d47b03e93585a9ac10, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 3f6508a6b475d8740aea13e5f1618000, type: 2}
+    - {fileID: 11400000, guid: 4aa74f3f7ebb3174390874ad650d0224, type: 2}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 286
+    stats:
+      attack: 29
+      defense: 14
+      speed: 29
+      armour: 14
+      intelligence: 29
+      luck: 14
+  - hero: {fileID: 11400000, guid: ad51500457b783343b6829af2f4e9a26, type: 2}
+    cell: {x: 1, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: f2c8c235cc03d734b9db081dae193cb7, type: 2}
+    - {fileID: 11400000, guid: 2d1c64c104240b34db2a039e11520e43, type: 2}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 286
+    stats:
+      attack: 29
+      defense: 14
+      speed: 29
+      armour: 14
+      intelligence: 29
+      luck: 14
+  - hero: {fileID: 11400000, guid: 4744da322e1c09644ab17aa52f5689f0, type: 2}
+    cell: {x: 1, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 08f518e834f81a7419b652d9a14cda57, type: 2}
+    - {fileID: 0}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 286
+    stats:
+      attack: 29
+      defense: 14
+      speed: 29
+      armour: 14
+      intelligence: 29
+      luck: 14
+  - hero: {fileID: 11400000, guid: e0de5282932044f4fb568a508db6c7e2, type: 2}
+    cell: {x: 2, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 56289450280a9bf4b80470a786ce4e34, type: 2}
+    - {fileID: 0}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 286
+    stats:
+      attack: 29
+      defense: 14
+      speed: 29
+      armour: 14
+      intelligence: 29
+      luck: 14

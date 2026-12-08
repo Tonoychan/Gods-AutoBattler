@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_7-2
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 7
+  number: 2
+  title: Pearl Halls
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Areas 2-10): enemy stats x2.54, skill level 7.'
+  enemies:
+  - hero: {fileID: 11400000, guid: 4744da322e1c09644ab17aa52f5689f0, type: 2}
+    cell: {x: 0, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: df6ee64505cdeed4e8eada502a82660d, type: 2}
+    - {fileID: 11400000, guid: 975abac6db372024fb4dadc077b1ec96, type: 2}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 254
+    stats:
+      attack: 25
+      defense: 13
+      speed: 25
+      armour: 13
+      intelligence: 25
+      luck: 13
+  - hero: {fileID: 11400000, guid: 0e2871ba2d0f99f428f35984ba471f89, type: 2}
+    cell: {x: 0, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 60285b33d3fbdfe4a8e0bed8017bab50, type: 2}
+    - {fileID: 11400000, guid: fd7801cc231a77f40830a9aca557daa3, type: 2}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 254
+    stats:
+      attack: 25
+      defense: 13
+      speed: 25
+      armour: 13
+      intelligence: 25
+      luck: 13
+  - hero: {fileID: 11400000, guid: 74d8fb63b9b82f346aee25e32e887bc6, type: 2}
+    cell: {x: 1, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 4b9b88a61ce0e904390eb05c0ff48883, type: 2}
+    - {fileID: 11400000, guid: 44e656cae3abfbb44bbfb220a1bb04d2, type: 2}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 254
+    stats:
+      attack: 25
+      defense: 13
+      speed: 25
+      armour: 13
+      intelligence: 25
+      luck: 13
+  - hero: {fileID: 11400000, guid: 1c267e866e7b04947b4f76ae34e5b863, type: 2}
+    cell: {x: 1, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: f2c8c235cc03d734b9db081dae193cb7, type: 2}
+    - {fileID: 0}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 254
+    stats:
+      attack: 25
+      defense: 13
+      speed: 25
+      armour: 13
+      intelligence: 25
+      luck: 13
+  - hero: {fileID: 11400000, guid: f65f6b4e72f066747b8f421c393ea809, type: 2}
+    cell: {x: 3, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: a3a749d56560cae4ba1ab456bace2c16, type: 2}
+    - {fileID: 0}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 254
+    stats:
+      attack: 25
+      defense: 13
+      speed: 25
+      armour: 13
+      intelligence: 25
+      luck: 13

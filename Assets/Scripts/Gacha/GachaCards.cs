@@ -76,11 +76,11 @@ public static class GachaCards
         c.name.text = s.DisplayName;
     }
 
-    public static void ShowToken(Card c)
+    public static void ShowCoins(Card c)
     {
-        c.picture.sprite = Token();
+        c.picture.sprite = HudIcons.Coin;
         c.picture.color = Color.white;
-        c.name.text = PlayerInventory.TokenName;
+        c.name.text = "Coins";
     }
 
     /// <summary>Shard rewards get a small crystal in the corner so they don't read as a whole hero / skill.</summary>

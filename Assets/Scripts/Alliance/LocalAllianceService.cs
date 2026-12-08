@@ -1,0 +1,498 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using Random = UnityEngine.Random;
+
+/// <summary>
+/// The offline alliance prototype: alliances full of bot members, saved on the device. Bots help your requests,
+/// post their own, chat and come online, simulated minute by minute (also for the time the game was closed, up to
+/// 12 hours). Replace with a Unity Gaming Services implementation of <see cref="IAllianceService"/> later.
+/// </summary>
+public class LocalAllianceService : IAllianceService
+{
+    const string Key = "player.alliance";
+    const string PlayerMemberId = "player";
+    const int MaxCatchUpMinutes = 12 * 60;
+    const float ApplicationSeconds = 45f;
+
+    [Serializable]
+    class State
+    {
+        public bool inAlliance;
+        public AllianceInfo mine = new AllianceInfo();
+        public List<AllianceInfo> browse = new List<AllianceInfo>();
+        public int coins;
+        public long leftAt;
+        public string checkInDay = "", helpDay = "", week = "";
+        public int helpsToday;
+        public string pending = "";
+        public long pendingAt;
+        public long lastSim;
+        public int nextId = 1;
+        public int growTo;              // an alliance the player created grows to this many members
+    }
+
+    State s;
+    float nextUpkeep;
+
+    public event Action Changed;
+
+    static DateTime Now => DateTime.UtcNow;
+    static string Today => Now.ToString("yyyy-MM-dd");
+    static string Week => $"{Now.Year}-{System.Globalization.CultureInfo.InvariantCulture.Calendar.GetWeekOfYear(Now, System.Globalization.CalendarWeekRule.FirstFourDayWeek, DayOfWeek.Monday)}";
+
+    public LocalAllianceService()
+    {
+        var json = PlayerPrefs.GetString(Key, "");
+        if (!string.IsNullOrEmpty(json))
+        {
+            try { s = JsonUtility.FromJson<State>(json); } catch { s = null; }
+        }
+        if (s == null) s = new State();
+        if (s.browse.Count == 0) s.browse = MakeBrowseList();
+        if (s.lastSim == 0) s.lastSim = Now.Ticks;
+        if (string.IsNullOrEmpty(s.week)) s.week = Week;
+    }
+
+    void Save(bool notify = true)
+    {
+        PlayerPrefs.SetString(Key, JsonUtility.ToJson(s));
+        PlayerPrefs.Save();
+        if (notify) Changed?.Invoke();
+    }
+
+    /// <summary>Debug: lets the bots catch up on the given minutes at the next Tick.</summary>
+    public void FastForward(int minutes) => s.lastSim -= minutes * TimeSpan.TicksPerMinute;
+
+    /// <summary>Debug: forget everything about alliances.</summary>
+    public static void ResetAll()
+    {
+        PlayerPrefs.DeleteKey(Key);
+        PlayerPrefs.Save();
+    }
+
+    // ================================================================ reading
+
+    public AllianceInfo Mine => s.inAlliance ? s.mine : null;
+    public string PlayerId => PlayerMemberId;
+    public IReadOnlyList<AllianceInfo> Browse() => s.browse;
+    public double JoinCooldown => Math.Max(0, (new DateTime(s.leftAt).AddHours(Alliance.LeaveCooldownHours) - Now).TotalSeconds);
+    public string PendingApplication => string.IsNullOrEmpty(s.pending) ? null : s.pending;
+    public int Coins => s.coins;
+    public bool CheckedInToday => s.checkInDay == Today;
+    public int HelpsLeftToday => s.helpDay == Today ? Math.Max(0, Alliance.MaxHelpsPerDay - s.helpsToday) : Alliance.MaxHelpsPerDay;
+
+    static int TowerLevel => PlayerBuildings.Current.Level(Buildings.AllianceTower);
+
+    // ================================================================ joining
+
+    string CanJoin()
+    {
+        if (!TownFeatures.IsUnlocked(TownFeatures.Alliances)) return $"Alliances open at Town Hall {Buildings.Roman(TownFeatures.RequiredTownHall(TownFeatures.Alliances))}";
+        if (s.inAlliance) return "You are already in an alliance";
+        if (JoinCooldown > 0) return $"You left an alliance recently: join again in {Buildings.Duration(JoinCooldown)}";
+        return null;
+    }
+
+    public string Join(string allianceId)
+    {
+        var err = CanJoin();
+        if (err != null) return err;
+        var a = s.browse.Find(x => x.id == allianceId);
+        if (a == null) return "That alliance no longer exists";
+        if (a.members.Count >= a.MaxMembers) return "That alliance is full";
+        int power = PlayerPower.Total();
+        if (power < a.minPower) return $"Needs {a.minPower:N0} power (you have {power:N0})";
+        if (a.approval)
+        {
+            if (s.pending == a.id) return "Already applied";
+            s.pending = a.id;
+            s.pendingAt = Now.Ticks;
+            Save();
+            return null;
+        }
+        Enter(a);
+        return null;
+    }
+
+    void Enter(AllianceInfo a)
+    {
+        s.browse.Remove(a);
+        s.mine = a;
+        s.inAlliance = true;
+        s.pending = "";
+        a.members.RemoveAll(m => m.isPlayer);
+        a.members.Add(MakePlayer(AllianceRank.Member));
+        Post("", $"{TownHud.PlayerName} joined the alliance");
+        Post(a.members.Where(m => !m.isPlayer).OrderByDescending(m => m.activity).First().id, Pick(Welcomes));
+        Save();
+    }
+
+    public string Create(string name, string tag, int emblem, int color, string notice, bool approval, int minPower)
+    {
+        var err = CanJoin();
+        if (err != null) return err;
+        name = (name ?? "").Trim();
+        tag = (tag ?? "").Trim().ToUpperInvariant();
+        if (name.Length < 3 || name.Length > 20) return "The name needs 3 to 20 letters";
+        if (tag.Length != 3 || !tag.All(char.IsLetterOrDigit)) return "The tag needs exactly 3 letters or digits";
+        if (s.browse.Any(a => a.name.Equals(name, StringComparison.OrdinalIgnoreCase))) return "That name is taken";
+        if (!PlayerInventory.Current.SpendCoins(Alliance.CreateCost)) return $"Not enough coins: needs {Alliance.CreateCost:N0}";
+        var mine = new AllianceInfo
+        {
+            id = "a" + s.nextId++, name = name, tag = tag, emblem = emblem, color = color,
+            notice = string.IsNullOrWhiteSpace(notice) ? "Welcome! Help each other and have fun." : notice.Trim(),
+            motto = "A new alliance", approval = approval, minPower = Mathf.Max(0, minPower), level = 1,
+        };
+        mine.members.Add(MakePlayer(AllianceRank.Leader));
+        s.mine = mine;
+        s.inAlliance = true;
+        s.pending = "";
+        s.growTo = Random.Range(9, 13);
+        Post("", $"{TownHud.PlayerName} founded {name}");
+        Save();
+        return null;
+    }
+
+    public string Leave()
+    {
+        if (!s.inAlliance) return "You are not in an alliance";
+        var a = s.mine;
+        a.members.RemoveAll(m => m.isPlayer);
+        a.requests.RemoveAll(r => r.memberId == PlayerMemberId);
+        if (a.members.Count > 0)
+        {
+            if (a.members.All(m => m.rank != AllianceRank.Leader))
+                a.members.OrderByDescending(m => m.power).First().rank = AllianceRank.Leader;
+            s.browse.Add(a);
+        }
+        s.mine = new AllianceInfo();
+        s.inAlliance = false;
+        s.leftAt = Now.Ticks;
+        Save();
+        return null;
+    }
+
+    AllianceMember MakePlayer(AllianceRank rank) => new AllianceMember
+    {
+        id = PlayerMemberId, isPlayer = true, rank = rank, name = TownHud.PlayerName,
+        hero = PlayerAvatar.Current()?.name ?? "", power = PlayerPower.Total(), lastSeen = Now.Ticks, activity = 1f,
+    };
+
+    // ================================================================ help
+
+    public int AskForHelp()
+    {
+        if (!s.inAlliance) return 0;
+        var a = s.mine;
+        int posted = 0, max = Alliance.MaxHelps(TowerLevel);
+        var pb = PlayerBuildings.Current;
+        foreach (var id in Buildings.All)
+        {
+            if (!pb.IsBuilding(id) || HasRequest("build", id)) continue;
+            a.requests.Add(NewRequest(PlayerMemberId, "build", id, $"{Buildings.Name(id)} {Buildings.Roman(pb.Level(id) + 1)}", max));
+            posted++;
+        }
+        var pr = PlayerResearch.Current;
+        if (pr.IsBusy && !HasRequest("research", pr.busy))
+        {
+            a.requests.Add(NewRequest(PlayerMemberId, "research", pr.busy, $"Research: {Research.Get(pr.busy)?.name}", max));
+            posted++;
+        }
+        if (posted > 0) Save();
+        return posted;
+    }
+
+    bool HasRequest(string kind, string target) =>
+        s.mine.requests.Any(r => r.memberId == PlayerMemberId && r.kind == kind && r.target == target);
+
+    HelpRequest NewRequest(string member, string kind, string target, string label, int max) => new HelpRequest
+    {
+        id = "r" + s.nextId++, memberId = member, kind = kind, target = target, label = label, maxHelps = max, created = Now.Ticks,
+    };
+
+    public string Help(string requestId)
+    {
+        var err = HelpOne(requestId);
+        if (err == null) Save();
+        return err;
+    }
+
+    public int HelpAll()
+    {
+        if (!s.inAlliance) return 0;
+        int n = 0;
+        foreach (var r in s.mine.requests.ToList())
+            if (r.memberId != PlayerMemberId && !r.helpers.Contains(PlayerMemberId) && HelpOne(r.id) == null) n++;
+        if (n > 0) Save();
+        return n;
+    }
+
+    string HelpOne(string requestId)
+    {
+        if (!s.inAlliance) return "You are not in an alliance";
+        var r = s.mine.requests.Find(x => x.id == requestId);
+        if (r == null) return "That request is gone";
+        if (r.memberId == PlayerMemberId) return "You can't help yourself";
+        if (r.helpers.Contains(PlayerMemberId)) return "Already helped";
+        if (HelpsLeftToday <= 0) return "No helps left today";
+        if (s.helpDay != Today) { s.helpDay = Today; s.helpsToday = 0; }
+        s.helpsToday++;
+        s.coins += Alliance.CoinsPerHelp;
+        var me = s.mine.Member(PlayerMemberId);
+        if (me != null) me.weeklyPoints += Alliance.PointsPerHelp;
+        AddHelp(r, PlayerMemberId);
+        return null;
+    }
+
+    /// <summary>Counts one help; on the player's own request it also cuts the build or research timer.</summary>
+    void AddHelp(HelpRequest r, string helper)
+    {
+        r.helps++;
+        r.helpers.Add(helper);
+        AddXp(5);
+        if (r.memberId == PlayerMemberId)
+        {
+            int secs = Alliance.HelpSeconds(TowerLevel);
+            bool running = r.kind == "build" ? PlayerBuildings.Current.SpeedUp(r.target, secs) : PlayerResearch.Current.SpeedUp(r.target, secs);
+            if (!running) r.helps = r.maxHelps;      // finished meanwhile: close the request
+        }
+        if (r.helps >= r.maxHelps) s.mine.requests.Remove(r);
+    }
+
+    void AddXp(int xp)
+    {
+        var a = s.mine;
+        a.xp += xp;
+        while (a.xp >= a.XpToNext)
+        {
+            a.xp -= a.XpToNext;
+            a.level++;
+            Post("", $"The alliance reached level {a.level}!");
+        }
+    }
+
+    // ================================================================ chat, check-in
+
+    public void SendChat(string text)
+    {
+        if (!s.inAlliance || string.IsNullOrWhiteSpace(text)) return;
+        Post(PlayerMemberId, text.Trim());
+        Save();
+    }
+
+    void Post(string member, string text)
+    {
+        s.mine.chat.Add(new ChatMessage { memberId = member, text = text, time = Now.Ticks });
+        if (s.mine.chat.Count > 60) s.mine.chat.RemoveRange(0, s.mine.chat.Count - 60);
+    }
+
+    public string CheckIn()
+    {
+        if (!s.inAlliance) return "You are not in an alliance";
+        if (CheckedInToday) return "Already checked in today";
+        s.checkInDay = Today;
+        s.coins += Alliance.CheckInCoins;
+        var me = s.mine.Member(PlayerMemberId);
+        if (me != null) me.weeklyPoints += Alliance.CheckInPoints;
+        AddXp(20);
+        Save();
+        return null;
+    }
+
+    // ================================================================ time: bots
+
+    public void Tick()
+    {
+        bool changed = false;
+
+        // an application is accepted after a short wait
+        if (!string.IsNullOrEmpty(s.pending) && (Now - new DateTime(s.pendingAt)).TotalSeconds >= ApplicationSeconds)
+        {
+            var a = s.browse.Find(x => x.id == s.pending);
+            if (a != null && !s.inAlliance && a.members.Count < a.MaxMembers) Enter(a);
+            else { s.pending = ""; Save(); }
+            changed = true;
+        }
+
+        if (s.week != Week)
+        {
+            s.week = Week;
+            foreach (var m in s.mine.members) m.weeklyPoints = 0;
+            changed = true;
+        }
+
+        // keep the player's own entry current, and drop requests whose build or research is over
+        if (s.inAlliance && Time.unscaledTime >= nextUpkeep)
+        {
+            nextUpkeep = Time.unscaledTime + 2f;
+            var me = s.mine.Member(PlayerMemberId);
+            if (me != null)
+            {
+                me.name = TownHud.PlayerName;
+                me.hero = PlayerAvatar.Current()?.name ?? me.hero;
+                me.power = PlayerPower.Total();
+                me.lastSeen = Now.Ticks;
+            }
+            int before = s.mine.requests.Count;
+            s.mine.requests.RemoveAll(r => r.memberId == PlayerMemberId &&
+                (r.kind == "build" ? !PlayerBuildings.Current.IsBuilding(r.target) : PlayerResearch.Current.busy != r.target));
+            changed |= s.mine.requests.Count != before;
+        }
+
+        // the bots, one simulated minute at a time
+        long minute = TimeSpan.TicksPerMinute;
+        int steps = (int)Math.Min(MaxCatchUpMinutes, (Now.Ticks - s.lastSim) / minute);
+        if (steps > 0)
+        {
+            s.lastSim = Math.Max(s.lastSim + steps * minute, Now.Ticks - MaxCatchUpMinutes * minute);
+            if (s.inAlliance) for (int i = 0; i < steps; i++) SimulateMinute(new DateTime(s.lastSim - (steps - 1 - i) * minute));
+            changed = true;
+        }
+
+        if (changed) Save();
+    }
+
+    void SimulateMinute(DateTime t)
+    {
+        var a = s.mine;
+        var bots = a.members.Where(m => !m.isPlayer).ToList();
+
+        // a created alliance fills up with new bots
+        if (a.members.Count < Math.Min(s.growTo, a.MaxMembers) && Random.value < 0.25f)
+        {
+            var bot = MakeBot(a.members.Select(m => m.name), PlayerPower.Total());
+            a.members.Add(bot);
+            a.chat.Add(new ChatMessage { memberId = "", text = $"{bot.name} joined the alliance", time = t.Ticks });
+            bots.Add(bot);
+        }
+        if (bots.Count == 0) return;
+
+        foreach (var b in bots)
+            if (Random.value < b.activity * 0.05f) b.lastSeen = t.Ticks;
+
+        // bots help: the player's requests first, then each other's
+        foreach (var r in a.requests.ToList())
+        {
+            foreach (var b in bots)
+            {
+                if (r.helps >= r.maxHelps || !a.requests.Contains(r)) break;
+                if (b.id == r.memberId || r.helpers.Contains(b.id)) continue;
+                float chance = (r.memberId == PlayerMemberId ? 0.06f : 0.02f) * b.activity;
+                if (Random.value >= chance) continue;
+                b.weeklyPoints += Alliance.PointsPerHelp;
+                b.lastSeen = t.Ticks;
+                AddHelp(r, b.id);
+            }
+        }
+        a.requests.RemoveAll(r => r.memberId != PlayerMemberId && (t - new DateTime(r.created)).TotalHours > 6);
+
+        // bots ask for help
+        if (a.requests.Count(r => r.memberId != PlayerMemberId) < 8 && Random.value < 0.04f)
+        {
+            var b = Weighted(bots);
+            var req = NewRequest(b.id, "bot", "", Pick(BotRequests), Random.Range(6, 13));
+            req.created = t.Ticks;
+            req.helps = Random.Range(0, 3);
+            for (int i = 0; i < req.helps; i++) req.helpers.Add("x" + i);
+            a.requests.Add(req);
+            b.lastSeen = t.Ticks;
+        }
+
+        // bots chat
+        if (Random.value < 0.05f)
+        {
+            var b = Weighted(bots);
+            a.chat.Add(new ChatMessage { memberId = b.id, text = Pick(BotLines), time = t.Ticks });
+            if (a.chat.Count > 60) a.chat.RemoveAt(0);
+            b.lastSeen = t.Ticks;
+        }
+    }
+
+    static AllianceMember Weighted(List<AllianceMember> bots)
+    {
+        float total = bots.Sum(b => b.activity), roll = Random.value * total;
+        foreach (var b in bots) { roll -= b.activity; if (roll <= 0f) return b; }
+        return bots[bots.Count - 1];
+    }
+
+    static string Pick(string[] list) => list[Random.Range(0, list.Length)];
+
+    // ================================================================ generated alliances and bots
+
+    static readonly string[] BotNames =
+    {
+        "Garuda-Raj", "Kalika", "LotusQueen", "AgniFang", "VeenaVani", "Bajrang99", "Murli", "Ekadanta", "Nataraja", "Suryaputra",
+        "Rudra_X", "Ambika", "Pavan", "Indra77", "Varuna", "Chandni", "Kartik", "Nandi", "Shakti", "Bhima", "Arjun_V", "Devika",
+        "Mayura", "Tara", "Yaksha", "Ravi", "Uma", "Vritra", "Shesha", "Bodhi", "Kamadeva", "Rohini", "Aruna", "Dhruva", "Gauri",
+        "Hari", "Jaya", "Kumbha", "Lila", "Meghnad", "Vayu", "Soma", "Agastya", "Bhairav", "Chitra", "Daksha", "Ganga", "Hamsa",
+    };
+
+    static readonly string[] Welcomes = { "Welcome! Ask for help any time.", "Hey, welcome to the family!", "Welcome aboard. Hit the help button often!", "Glad to have you!" };
+
+    static readonly string[] BotRequests =
+    {
+        "Town Hall IV", "Town Hall V", "Town Hall VI", "Summon Shrine IV", "Coin Mine V", "Academy III", "Academy V", "Alliance Tower IV",
+        "Research: Might I", "Research: Vitality II", "Research: Guard I", "Research: Wisdom II", "Research: Blessing I", "Coin Mine VII",
+    };
+
+    static readonly string[] BotLines =
+    {
+        "Thanks for the helps!", "Anyone have spare Durga shards?", "Area 4 boss is tough, any tips?", "Max Guard I early, trust me",
+        "Finally got Shiva from the shrine!", "Who wants to push Area 6 together?", "Remember to check in every day", "gg everyone",
+        "Coin Mine upgrades pay off, do them early", "Front row needs high HP heroes", "Skill levels matter more than you think",
+        "Good morning gods", "Just finished my Academy upgrade", "Help please, my Town Hall takes forever", "Saving coins for x10 summons",
+    };
+
+    static readonly (string name, string tag, string motto, int level, int members, int emblem, int color, bool approval, int minPower, float activity)[] Seeds =
+    {
+        ("Order of Garuda", "GRD", "Daily help, chill chat, everyone welcome", 7, 28, 4, 1, false, 3000, 0.8f),
+        ("Sons of Surya", "SUN", "Top alliance. No inactives.", 9, 30, 0, 5, true, 12000, 0.9f),
+        ("Lotus Throne", "LTS", "New players welcome! We teach the game.", 4, 12, 1, 4, false, 0, 0.6f),
+        ("Nagas of Patala", "NAG", "Shard donations every day. Evenings.", 6, 22, 3, 2, true, 5000, 0.7f),
+        ("Vajra Legion", "VJR", "Grinding the campaign. Help answered fast.", 5, 17, 6, 1, false, 1500, 0.4f),
+        ("Trishul Guard", "TRI", "Small and friendly. Everyone gets a role.", 3, 8, 2, 3, false, 0, 0.6f),
+    };
+
+    List<AllianceInfo> MakeBrowseList()
+    {
+        var list = new List<AllianceInfo>();
+        var used = new HashSet<string>();
+        foreach (var seed in Seeds)
+        {
+            var a = new AllianceInfo
+            {
+                id = "a" + s.nextId++, name = seed.name, tag = seed.tag, motto = seed.motto, notice = seed.motto,
+                level = seed.level, xp = Random.Range(0, 1000 * seed.level), emblem = seed.emblem, color = seed.color,
+                approval = seed.approval, minPower = seed.minPower,
+            };
+            int avg = Mathf.Max(1500, seed.minPower * 3 / 2 + seed.level * 600);
+            for (int i = 0; i < seed.members; i++)
+            {
+                var bot = MakeBot(used, avg);
+                bot.activity = Mathf.Clamp01(seed.activity + Random.Range(-0.35f, 0.25f));
+                bot.rank = i == 0 ? AllianceRank.Leader : i < 3 ? AllianceRank.Officer : AllianceRank.Member;
+                bot.weeklyPoints = Mathf.RoundToInt(bot.activity * Random.Range(200, 2200));
+                a.members.Add(bot);
+                used.Add(bot.name);
+            }
+            list.Add(a);
+        }
+        return list;
+    }
+
+    AllianceMember MakeBot(IEnumerable<string> taken, int avgPower)
+    {
+        var takenSet = new HashSet<string>(taken);
+        var free = BotNames.Where(n => !takenSet.Contains(n)).ToList();
+        string name = free.Count > 0 ? free[Random.Range(0, free.Count)] : "Deva" + Random.Range(100, 999);
+        var heroes = GameCatalog.Instance != null ? GameCatalog.Instance.heroes.Where(h => h != null).ToList() : new List<HeroDefinition>();
+        return new AllianceMember
+        {
+            id = "b" + s.nextId++, name = name, hero = heroes.Count > 0 ? heroes[Random.Range(0, heroes.Count)].name : "",
+            rank = AllianceRank.Member, power = Mathf.Max(300, Mathf.RoundToInt(avgPower * Random.Range(0.6f, 1.4f))),
+            activity = Random.Range(0.25f, 1f), lastSeen = Now.AddMinutes(-Random.Range(0, 3000)).Ticks,
+        };
+    }
+}

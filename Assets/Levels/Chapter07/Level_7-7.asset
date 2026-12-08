@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_7-7
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 7
+  number: 7
+  title: Leviathan's Rest
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Areas 2-10): enemy stats x2.97, skill level 8.'
+  enemies:
+  - hero: {fileID: 11400000, guid: 0e2871ba2d0f99f428f35984ba471f89, type: 2}
+    cell: {x: 0, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 04d727c319c8ff445af6ab3956c0241a, type: 2}
+    - {fileID: 11400000, guid: 41c48287bb6d76f478924ba8abf9829b, type: 2}
+    skillLevel: 8
+    customStats: 1
+    maxHealth: 297
+    stats:
+      attack: 30
+      defense: 15
+      speed: 30
+      armour: 15
+      intelligence: 30
+      luck: 15
+  - hero: {fileID: 11400000, guid: ec1deb92e8b73c048bbcc07c605394dc, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 6e5264a056cca17469274e0257579d34, type: 2}
+    - {fileID: 11400000, guid: 3ccc115295b4c0a4e9f74f09798a5de0, type: 2}
+    skillLevel: 8
+    customStats: 1
+    maxHealth: 297
+    stats:
+      attack: 30
+      defense: 15
+      speed: 30
+      armour: 15
+      intelligence: 30
+      luck: 15
+  - hero: {fileID: 11400000, guid: 74d8fb63b9b82f346aee25e32e887bc6, type: 2}
+    cell: {x: 1, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 12c61572ef1789041b13a7f8be19866a, type: 2}
+    - {fileID: 11400000, guid: 01344780f2e6a9545b9a456e76220a4a, type: 2}
+    skillLevel: 8
+    customStats: 1
+    maxHealth: 297
+    stats:
+      attack: 30
+      defense: 15
+      speed: 30
+      armour: 15
+      intelligence: 30
+      luck: 15
+  - hero: {fileID: 11400000, guid: 4744da322e1c09644ab17aa52f5689f0, type: 2}
+    cell: {x: 1, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: c2b555800d31fee4a8a685d485597019, type: 2}
+    - {fileID: 11400000, guid: 60285b33d3fbdfe4a8e0bed8017bab50, type: 2}
+    skillLevel: 8
+    customStats: 1
+    maxHealth: 297
+    stats:
+      attack: 30
+      defense: 15
+      speed: 30
+      armour: 15
+      intelligence: 30
+      luck: 15
+  - hero: {fileID: 11400000, guid: 1c267e866e7b04947b4f76ae34e5b863, type: 2}
+    cell: {x: 2, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: fdf5f17ed0b15454384ae66a7227040c, type: 2}
+    - {fileID: 0}
+    skillLevel: 8
+    customStats: 1
+    maxHealth: 297
+    stats:
+      attack: 30
+      defense: 15
+      speed: 30
+      armour: 15
+      intelligence: 30
+      luck: 15

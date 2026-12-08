@@ -12,7 +12,7 @@ public class ItemCount
 }
 
 /// <summary>
-/// What the player has collected, saved on the device: Gacha tokens, owned heroes and equip skills, and shards.
+/// What the player has collected, saved on the device: coins, owned heroes and equip skills, and shards.
 /// 10 shards of a hero / skill can be combined into it (in the Backpack). Shards are kept after that (and a duplicate
 /// pull turns into 10 shards), for the star-up system that comes later.
 /// Heroes and skills are stored by asset name, looked up in the GameCatalog.
@@ -22,9 +22,7 @@ public class PlayerInventory
 {
     const string Key = "player.inventory";
     public const int ShardsPerUnit = 10;
-    public const string TokenName = "Gacha Token";
 
-    public int tokens;
     /// <summary>The in-game currency (the Coin Mine will produce it; debug menu for now).</summary>
     public int coins;
     public List<string> heroes = new List<string>();
@@ -32,7 +30,7 @@ public class PlayerInventory
     public List<ItemCount> heroShards = new List<ItemCount>();
     public List<ItemCount> skillShards = new List<ItemCount>();
 
-    /// <summary>Raised after any change (tokens, shards, owned items).</summary>
+    /// <summary>Raised after any change (coins, shards, owned items).</summary>
     public static event Action Changed;
 
     static PlayerInventory current;
@@ -52,14 +50,6 @@ public class PlayerInventory
     public IEnumerable<SkillDefinition> OwnedSkills(GameCatalog cat) => cat.equipSkills.Where(s => s != null && OwnsSkill(s.name));
 
     // ================================================================ changes
-
-    public bool SpendTokens(int amount)
-    {
-        if (amount < 0 || tokens < amount) return false;
-        tokens -= amount;
-        Save();
-        return true;
-    }
 
     public void AddCoins(int amount)
     {
@@ -82,12 +72,6 @@ public class PlayerInventory
         Add(heroShards, id, -n);
         Save();
         return true;
-    }
-
-    public void AddTokens(int amount)
-    {
-        tokens = Mathf.Max(0, tokens + amount);
-        Save();
     }
 
     /// <summary>A whole hero: owned now, or (already owned) 10 of its shards. Returns true if it was new.</summary>
@@ -170,10 +154,9 @@ public class PlayerInventory
         skills = skills.Where(s => !string.IsNullOrEmpty(s) && (cat == null || cat.Skill(s) != null)).Distinct().ToList();
         heroShards = heroShards.Where(s => s != null && s.count > 0 && (cat == null || cat.Hero(s.id) != null)).ToList();
         skillShards = skillShards.Where(s => s != null && s.count > 0 && (cat == null || cat.Skill(s.id) != null)).ToList();
-        tokens = Mathf.Max(0, tokens);
     }
 
-    /// <summary>Wipes the collection (debug): no tokens, heroes, skills or shards.</summary>
+    /// <summary>Wipes the collection (debug): no coins, heroes, skills or shards.</summary>
     public static void ResetAll()
     {
         PlayerPrefs.DeleteKey(Key);

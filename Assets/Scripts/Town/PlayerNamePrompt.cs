@@ -11,12 +11,17 @@ public class PlayerNamePrompt
 {
     public const string Key = "player.name";
     public const int MinLength = 2, MaxLength = 16;
+    /// <summary>Coins a name change costs; the first name is free.</summary>
+    public const int RenameCost = 500;
 
     public static bool HasName => !string.IsNullOrWhiteSpace(PlayerPrefs.GetString(Key, ""));
 
     readonly GameObject overlay;
     readonly TMP_InputField field;
-    readonly TMP_Text error;
+    readonly TMP_Text error, titleText, subText, okLabel;
+    readonly GameObject cancelBtn;
+    readonly RectTransform okRect;
+    int cost;
     readonly Action<string> done;
 
     public bool IsOpen => overlay != null && overlay.activeSelf;
@@ -34,9 +39,9 @@ public class PlayerNamePrompt
         win.sizeDelta = new Vector2(760f, 430f);
         UiKit.Img(win, ui.Panel, Color.white);
 
-        var title = ui.Text(win, "WELCOME, TRAVELLER", 40, new Color(1f, 0.84f, 0.5f), TextAlignmentOptions.Center, true);
+        var title = titleText = ui.Text(win, "WELCOME, TRAVELLER", 40, new Color(1f, 0.84f, 0.5f), TextAlignmentOptions.Center, true);
         Place(title.rectTransform, new Vector2(0f, -40f), new Vector2(680f, 54f));
-        var sub = ui.Text(win, "What should the gods call you?", 24, new Color(0.85f, 0.8f, 0.95f), TextAlignmentOptions.Center);
+        var sub = subText = ui.Text(win, "What should the gods call you?", 24, new Color(0.85f, 0.8f, 0.95f), TextAlignmentOptions.Center);
         Place(sub.rectTransform, new Vector2(0f, -100f), new Vector2(680f, 34f));
 
         // the text field
@@ -77,6 +82,19 @@ public class PlayerNamePrompt
         okRt.sizeDelta = new Vector2(300f, 76f);
         var le = ok.GetComponent<LayoutElement>();
         if (le != null) le.ignoreLayout = true;
+        okLabel = ok.GetComponentInChildren<TMP_Text>();
+
+        // only when renaming: back out without paying
+        var cancel = ui.Btn(win, "CANCEL", ui.Violet, () => overlay.SetActive(false), 72, 26);
+        var cRt = (RectTransform)cancel.transform;
+        cRt.anchorMin = cRt.anchorMax = new Vector2(0.5f, 0f);
+        cRt.pivot = new Vector2(0.5f, 0f);
+        cRt.anchoredPosition = new Vector2(-170f, 36f);
+        cRt.sizeDelta = new Vector2(300f, 76f);
+        var cle = cancel.GetComponent<LayoutElement>();
+        if (cle != null) cle.ignoreLayout = true;
+        cancelBtn = cancel.gameObject;
+        okRect = okRt;
 
         overlay.SetActive(false);
     }
@@ -89,8 +107,25 @@ public class PlayerNamePrompt
         rt.sizeDelta = size;
     }
 
-    public void Open(string current = "")
+    /// <summary>First launch: pick a name, free, can't be skipped.</summary>
+    public void Open() => Show("WELCOME, TRAVELLER", "What should the gods call you?", "", 0);
+
+    /// <summary>Change the name for <see cref="RenameCost"/> coins (free if no name was ever set).</summary>
+    public void OpenRename(string current)
     {
+        int c = HasName ? RenameCost : 0;
+        Show("CHANGE NAME", c > 0 ? $"A new name costs {c:N0} coins  ·  you have {PlayerInventory.Current.coins:N0}" : "Choose your name", current, c);
+    }
+
+    void Show(string title, string sub, string current, int price)
+    {
+        cost = price;
+        titleText.text = title;
+        subText.text = sub;
+        okLabel.text = price > 0 ? $"CHANGE  ·  {price:N0}" : "BEGIN";
+        bool rename = HasName;
+        cancelBtn.SetActive(rename);
+        okRect.anchoredPosition = new Vector2(rename ? 170f : 0f, 36f);
         overlay.SetActive(true);
         overlay.transform.SetAsLastSibling();
         field.text = current ?? "";
@@ -104,6 +139,8 @@ public class PlayerNamePrompt
         var name = (field.text ?? "").Trim();
         while (name.Contains("  ")) name = name.Replace("  ", " ");
         if (name.Length < MinLength) { error.text = $"At least {MinLength} characters"; field.ActivateInputField(); return; }
+        if (HasName && name == PlayerPrefs.GetString(Key, "")) { overlay.SetActive(false); return; }   // unchanged: no charge
+        if (cost > 0 && !PlayerInventory.Current.SpendCoins(cost)) { error.text = $"Not enough coins: a new name costs {cost:N0}"; field.ActivateInputField(); return; }
         PlayerPrefs.SetString(Key, name);
         PlayerPrefs.Save();
         overlay.SetActive(false);

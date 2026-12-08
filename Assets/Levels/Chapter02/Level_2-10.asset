@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_2-10
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 2
+  number: 10
+  title: Mother of Rivers
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Areas 2-10): enemy stats x1.66, skill level 2. Area 2 boss.'
+  enemies:
+  - hero: {fileID: 11400000, guid: 0e2871ba2d0f99f428f35984ba471f89, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: f89052d710443cb4892a628b287b1d8f, type: 2}
+    - {fileID: 11400000, guid: 172bdf35501d674458d069ddb7bdba7e, type: 2}
+    skillLevel: 2
+    customStats: 1
+    maxHealth: 166
+    stats:
+      attack: 17
+      defense: 8
+      speed: 17
+      armour: 8
+      intelligence: 17
+      luck: 8
+  - hero: {fileID: 11400000, guid: b76111cb90242c34a8fdec9a81eb0e8f, type: 2}
+    cell: {x: 1, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: fd9e0ea5abe92bd49a5a5e26deed0426, type: 2}
+    - {fileID: 11400000, guid: f19d6d61dfcd08045b82ce6ec18d4f4f, type: 2}
+    skillLevel: 2
+    customStats: 1
+    maxHealth: 166
+    stats:
+      attack: 17
+      defense: 8
+      speed: 17
+      armour: 8
+      intelligence: 17
+      luck: 8
+  - hero: {fileID: 11400000, guid: ec1deb92e8b73c048bbcc07c605394dc, type: 2}
+    cell: {x: 1, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 16be575155be402468748f7a9a334f72, type: 2}
+    - {fileID: 11400000, guid: aabaf805d82a7dc488d37e02163871cd, type: 2}
+    skillLevel: 2
+    customStats: 1
+    maxHealth: 166
+    stats:
+      attack: 17
+      defense: 8
+      speed: 17
+      armour: 8
+      intelligence: 17
+      luck: 8
+  - hero: {fileID: 11400000, guid: 459a81ae306f81f4fa64ed40f72032e3, type: 2}
+    cell: {x: 2, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: df6ee64505cdeed4e8eada502a82660d, type: 2}
+    - {fileID: 0}
+    skillLevel: 2
+    customStats: 1
+    maxHealth: 166
+    stats:
+      attack: 17
+      defense: 8
+      speed: 17
+      armour: 8
+      intelligence: 17
+      luck: 8
+  - hero: {fileID: 11400000, guid: 175d67369c7bb4b4a9a1cff3a828981c, type: 2}
+    cell: {x: 3, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: affd55dcb3b7cb4479ebbe07b1b55337, type: 2}
+    - {fileID: 0}
+    skillLevel: 2
+    customStats: 1
+    maxHealth: 166
+    stats:
+      attack: 17
+      defense: 8
+      speed: 17
+      armour: 8
+      intelligence: 17
+      luck: 8

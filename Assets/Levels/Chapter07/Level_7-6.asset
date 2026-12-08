@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_7-6
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 7
+  number: 6
+  title: Hall of Waves
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Areas 2-10): enemy stats x2.89, skill level 8.'
+  enemies:
+  - hero: {fileID: 11400000, guid: 2570b1961127a5442bcd498d6d175b4a, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 184d77d925dea184fbc0480080785bd0, type: 2}
+    - {fileID: 11400000, guid: bc2c04dcbaf2f004f8c7cedbfe5873b1, type: 2}
+    skillLevel: 8
+    customStats: 1
+    maxHealth: 289
+    stats:
+      attack: 29
+      defense: 14
+      speed: 29
+      armour: 14
+      intelligence: 29
+      luck: 14
+  - hero: {fileID: 11400000, guid: 1c267e866e7b04947b4f76ae34e5b863, type: 2}
+    cell: {x: 1, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 4aa74f3f7ebb3174390874ad650d0224, type: 2}
+    - {fileID: 11400000, guid: 975abac6db372024fb4dadc077b1ec96, type: 2}
+    skillLevel: 8
+    customStats: 1
+    maxHealth: 289
+    stats:
+      attack: 29
+      defense: 14
+      speed: 29
+      armour: 14
+      intelligence: 29
+      luck: 14
+  - hero: {fileID: 11400000, guid: b76111cb90242c34a8fdec9a81eb0e8f, type: 2}
+    cell: {x: 1, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: b29fa7748ba0fa64bb9f18c168951d46, type: 2}
+    - {fileID: 11400000, guid: 4b9b88a61ce0e904390eb05c0ff48883, type: 2}
+    skillLevel: 8
+    customStats: 1
+    maxHealth: 289
+    stats:
+      attack: 29
+      defense: 14
+      speed: 29
+      armour: 14
+      intelligence: 29
+      luck: 14
+  - hero: {fileID: 11400000, guid: f65f6b4e72f066747b8f421c393ea809, type: 2}
+    cell: {x: 2, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: fdf5f17ed0b15454384ae66a7227040c, type: 2}
+    - {fileID: 11400000, guid: 44e656cae3abfbb44bbfb220a1bb04d2, type: 2}
+    skillLevel: 8
+    customStats: 1
+    maxHealth: 289
+    stats:
+      attack: 29
+      defense: 14
+      speed: 29
+      armour: 14
+      intelligence: 29
+      luck: 14
+  - hero: {fileID: 11400000, guid: ec1deb92e8b73c048bbcc07c605394dc, type: 2}
+    cell: {x: 3, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 23c3a0a83ef8a4641b4ec47a3edb1eb9, type: 2}
+    - {fileID: 0}
+    skillLevel: 8
+    customStats: 1
+    maxHealth: 289
+    stats:
+      attack: 29
+      defense: 14
+      speed: 29
+      armour: 14
+      intelligence: 29
+      luck: 14

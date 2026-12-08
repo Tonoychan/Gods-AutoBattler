@@ -546,9 +546,7 @@ public class CampaignScreen : IDisposable
 
     static HeroDefinition MarkerHero()
     {
-        var cat = GameCatalog.Instance;
-        return PlayerLineup.Load().entries.Select(e => cat.Hero(e.hero)).FirstOrDefault(h => h != null)
-               ?? PlayerInventory.Current.OwnedHeroes(cat).FirstOrDefault();
+        return PlayerAvatar.Current();   // the face the player picked in their profile
     }
 
     // ================================================================ the level panel

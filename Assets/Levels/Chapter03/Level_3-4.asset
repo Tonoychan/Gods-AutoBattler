@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_3-4
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 3
+  number: 4
+  title: Smoke and Ash
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Areas 2-10): enemy stats x1.48, skill level 3.'
+  enemies:
+  - hero: {fileID: 11400000, guid: 5fdbe07a086cf154094e8db4c3ade6d7, type: 2}
+    cell: {x: 0, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 41c48287bb6d76f478924ba8abf9829b, type: 2}
+    - {fileID: 11400000, guid: 12c61572ef1789041b13a7f8be19866a, type: 2}
+    skillLevel: 3
+    customStats: 1
+    maxHealth: 148
+    stats:
+      attack: 15
+      defense: 7
+      speed: 15
+      armour: 7
+      intelligence: 15
+      luck: 7
+  - hero: {fileID: 11400000, guid: 434d568ec77a7f04c8a2fbfeb53e376c, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 2d1c64c104240b34db2a039e11520e43, type: 2}
+    - {fileID: 0}
+    skillLevel: 3
+    customStats: 1
+    maxHealth: 148
+    stats:
+      attack: 15
+      defense: 7
+      speed: 15
+      armour: 7
+      intelligence: 15
+      luck: 7
+  - hero: {fileID: 11400000, guid: 8d1e74a198a9c9c4c9b3321ad475d308, type: 2}
+    cell: {x: 0, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 672a9e20823b40948832bd790a27263d, type: 2}
+    - {fileID: 0}
+    skillLevel: 3
+    customStats: 1
+    maxHealth: 148
+    stats:
+      attack: 15
+      defense: 7
+      speed: 15
+      armour: 7
+      intelligence: 15
+      luck: 7
+  - hero: {fileID: 11400000, guid: 560617804d3535d47b03e93585a9ac10, type: 2}
+    cell: {x: 2, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: c2b555800d31fee4a8a685d485597019, type: 2}
+    - {fileID: 0}
+    skillLevel: 3
+    customStats: 1
+    maxHealth: 148
+    stats:
+      attack: 15
+      defense: 7
+      speed: 15
+      armour: 7
+      intelligence: 15
+      luck: 7
+  - hero: {fileID: 11400000, guid: 7ff8d7aa33642dd45935baa8822213fc, type: 2}
+    cell: {x: 3, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 7850f13fb22084d46813d88855a91b6b, type: 2}
+    - {fileID: 0}
+    skillLevel: 3
+    customStats: 1
+    maxHealth: 148
+    stats:
+      attack: 15
+      defense: 7
+      speed: 15
+      armour: 7
+      intelligence: 15
+      luck: 7

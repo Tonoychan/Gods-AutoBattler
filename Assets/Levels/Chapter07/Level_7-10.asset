@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_7-10
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 7
+  number: 10
+  title: Lord of the Deep
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Areas 2-10): enemy stats x3.55, skill level 8. Area 7 boss.'
+  enemies:
+  - hero: {fileID: 11400000, guid: ec1deb92e8b73c048bbcc07c605394dc, type: 2}
+    cell: {x: 0, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 65ca8bd22c085104993e8b3752b4235b, type: 2}
+    - {fileID: 11400000, guid: 5d110c5c793653f49ad102b427f68318, type: 2}
+    skillLevel: 8
+    customStats: 1
+    maxHealth: 355
+    stats:
+      attack: 36
+      defense: 18
+      speed: 36
+      armour: 18
+      intelligence: 36
+      luck: 18
+  - hero: {fileID: 11400000, guid: f65f6b4e72f066747b8f421c393ea809, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 3cb09e8292cc0634396106ead47320a1, type: 2}
+    - {fileID: 11400000, guid: 172bdf35501d674458d069ddb7bdba7e, type: 2}
+    skillLevel: 8
+    customStats: 1
+    maxHealth: 355
+    stats:
+      attack: 36
+      defense: 18
+      speed: 36
+      armour: 18
+      intelligence: 36
+      luck: 18
+  - hero: {fileID: 11400000, guid: 4744da322e1c09644ab17aa52f5689f0, type: 2}
+    cell: {x: 1, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 04d727c319c8ff445af6ab3956c0241a, type: 2}
+    - {fileID: 11400000, guid: 551d7f785fd1f2147b4ee474046b373f, type: 2}
+    skillLevel: 8
+    customStats: 1
+    maxHealth: 355
+    stats:
+      attack: 36
+      defense: 18
+      speed: 36
+      armour: 18
+      intelligence: 36
+      luck: 18
+  - hero: {fileID: 11400000, guid: 0e2871ba2d0f99f428f35984ba471f89, type: 2}
+    cell: {x: 1, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: bd2dcc151d9149e43b6a83b1307bb6bc, type: 2}
+    - {fileID: 11400000, guid: 672a9e20823b40948832bd790a27263d, type: 2}
+    skillLevel: 8
+    customStats: 1
+    maxHealth: 355
+    stats:
+      attack: 36
+      defense: 18
+      speed: 36
+      armour: 18
+      intelligence: 36
+      luck: 18
+  - hero: {fileID: 11400000, guid: 74d8fb63b9b82f346aee25e32e887bc6, type: 2}
+    cell: {x: 2, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: bc2c04dcbaf2f004f8c7cedbfe5873b1, type: 2}
+    - {fileID: 11400000, guid: dee2e542c92096341a315602d39c2c63, type: 2}
+    skillLevel: 8
+    customStats: 1
+    maxHealth: 355
+    stats:
+      attack: 36
+      defense: 18
+      speed: 36
+      armour: 18
+      intelligence: 36
+      luck: 18

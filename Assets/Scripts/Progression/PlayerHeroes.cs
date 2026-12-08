@@ -56,17 +56,19 @@ public class PlayerHeroes
     public Rarity RarityOf(string id) => Hero(id).rarity;
     public bool AtCap(string id) { var e = Hero(id); return e.level >= Progression.LevelCap(e.rarity); }
 
-    /// <summary>Stats of a hero at its level and rarity.</summary>
-    public HeroStats StatsOf(HeroDefinition def)
+    /// <summary>Stats of a hero at its level and rarity, plus the Academy's research bonuses (unless research is false).</summary>
+    public HeroStats StatsOf(HeroDefinition def, bool research = true)
     {
         var e = Hero(def.name);
-        return Progression.Stats(def.baseStats, e.level, e.rarity);
+        if (!research) return Progression.Stats(def.baseStats, e.level, e.rarity);
+        return PlayerResearch.Current.Stats(def.baseStats, Progression.StatFactor(e.level, e.rarity));
     }
 
-    public int MaxHealthOf(HeroDefinition def)
+    public int MaxHealthOf(HeroDefinition def, bool research = true)
     {
         var e = Hero(def.name);
-        return Progression.MaxHealth(def.maxHealth, e.level, e.rarity);
+        if (!research) return Progression.MaxHealth(def.maxHealth, e.level, e.rarity);
+        return PlayerResearch.Current.Hp(def.maxHealth, Progression.StatFactor(e.level, e.rarity));
     }
 
     /// <summary>Adds XP; levels up as far as the rarity cap allows (XP past the cap is kept, up to one level's worth).

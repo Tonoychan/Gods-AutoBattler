@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_5-7
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 5
+  number: 7
+  title: Tomb of Stars
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Areas 2-10): enemy stats x2.19, skill level 5.'
+  enemies:
+  - hero: {fileID: 11400000, guid: 1c267e866e7b04947b4f76ae34e5b863, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: c2b555800d31fee4a8a685d485597019, type: 2}
+    - {fileID: 11400000, guid: aabaf805d82a7dc488d37e02163871cd, type: 2}
+    skillLevel: 5
+    customStats: 1
+    maxHealth: 219
+    stats:
+      attack: 22
+      defense: 11
+      speed: 22
+      armour: 11
+      intelligence: 22
+      luck: 11
+  - hero: {fileID: 11400000, guid: b5497ee2386aa0740bb24db465c418d0, type: 2}
+    cell: {x: 0, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: b29fa7748ba0fa64bb9f18c168951d46, type: 2}
+    - {fileID: 11400000, guid: a3a749d56560cae4ba1ab456bace2c16, type: 2}
+    skillLevel: 5
+    customStats: 1
+    maxHealth: 219
+    stats:
+      attack: 22
+      defense: 11
+      speed: 22
+      armour: 11
+      intelligence: 22
+      luck: 11
+  - hero: {fileID: 11400000, guid: 0ab1066fb2b7a3047b126005fd9144fd, type: 2}
+    cell: {x: 1, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 869bca64fca3ec845bfed2ffdbdcb190, type: 2}
+    - {fileID: 11400000, guid: aa3f797b30b5a4640986d0911074617e, type: 2}
+    skillLevel: 5
+    customStats: 1
+    maxHealth: 219
+    stats:
+      attack: 22
+      defense: 11
+      speed: 22
+      armour: 11
+      intelligence: 22
+      luck: 11
+  - hero: {fileID: 11400000, guid: 35ba5a64bc5a89c4d83fdbcc765c2436, type: 2}
+    cell: {x: 2, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 9a31f1a58dd56e24db45d6aa0a91cd56, type: 2}
+    - {fileID: 0}
+    skillLevel: 5
+    customStats: 1
+    maxHealth: 219
+    stats:
+      attack: 22
+      defense: 11
+      speed: 22
+      armour: 11
+      intelligence: 22
+      luck: 11
+  - hero: {fileID: 11400000, guid: 2570b1961127a5442bcd498d6d175b4a, type: 2}
+    cell: {x: 2, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: f1136f37f0950894eaf5ad8877052a50, type: 2}
+    - {fileID: 0}
+    skillLevel: 5
+    customStats: 1
+    maxHealth: 219
+    stats:
+      attack: 22
+      defense: 11
+      speed: 22
+      armour: 11
+      intelligence: 22
+      luck: 11

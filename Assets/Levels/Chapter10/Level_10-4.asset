@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_10-4
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 10
+  number: 4
+  title: Garden of Nandana
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Areas 2-10): enemy stats x4.28, skill level 11.'
+  enemies:
+  - hero: {fileID: 11400000, guid: b5497ee2386aa0740bb24db465c418d0, type: 2}
+    cell: {x: 0, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: b579ce3d0b8edda45929bf918e127405, type: 2}
+    - {fileID: 11400000, guid: 172bdf35501d674458d069ddb7bdba7e, type: 2}
+    skillLevel: 11
+    customStats: 1
+    maxHealth: 428
+    stats:
+      attack: 43
+      defense: 21
+      speed: 43
+      armour: 21
+      intelligence: 43
+      luck: 21
+  - hero: {fileID: 11400000, guid: 61b773c30e8b30f47afbed8264cefc4e, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 5d110c5c793653f49ad102b427f68318, type: 2}
+    - {fileID: 11400000, guid: fd7801cc231a77f40830a9aca557daa3, type: 2}
+    skillLevel: 11
+    customStats: 1
+    maxHealth: 428
+    stats:
+      attack: 43
+      defense: 21
+      speed: 43
+      armour: 21
+      intelligence: 43
+      luck: 21
+  - hero: {fileID: 11400000, guid: f65f6b4e72f066747b8f421c393ea809, type: 2}
+    cell: {x: 0, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 7850f13fb22084d46813d88855a91b6b, type: 2}
+    - {fileID: 11400000, guid: aabaf805d82a7dc488d37e02163871cd, type: 2}
+    skillLevel: 11
+    customStats: 1
+    maxHealth: 428
+    stats:
+      attack: 43
+      defense: 21
+      speed: 43
+      armour: 21
+      intelligence: 43
+      luck: 21
+  - hero: {fileID: 11400000, guid: 175d67369c7bb4b4a9a1cff3a828981c, type: 2}
+    cell: {x: 2, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: f19d6d61dfcd08045b82ce6ec18d4f4f, type: 2}
+    - {fileID: 11400000, guid: 4b9b88a61ce0e904390eb05c0ff48883, type: 2}
+    skillLevel: 11
+    customStats: 1
+    maxHealth: 428
+    stats:
+      attack: 43
+      defense: 21
+      speed: 43
+      armour: 21
+      intelligence: 43
+      luck: 21
+  - hero: {fileID: 11400000, guid: d2076ea60b4dc9a4885615e515be1332, type: 2}
+    cell: {x: 3, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 3e3614c35cf216441af480f9aa350804, type: 2}
+    - {fileID: 0}
+    skillLevel: 11
+    customStats: 1
+    maxHealth: 428
+    stats:
+      attack: 43
+      defense: 21
+      speed: 43
+      armour: 21
+      intelligence: 43
+      luck: 21

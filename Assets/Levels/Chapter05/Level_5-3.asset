@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_5-3
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 5
+  number: 3
+  title: Night Garden
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Areas 2-10): enemy stats x1.94, skill level 5.'
+  enemies:
+  - hero: {fileID: 11400000, guid: 35ba5a64bc5a89c4d83fdbcc765c2436, type: 2}
+    cell: {x: 0, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 7850f13fb22084d46813d88855a91b6b, type: 2}
+    - {fileID: 11400000, guid: 44e656cae3abfbb44bbfb220a1bb04d2, type: 2}
+    skillLevel: 5
+    customStats: 1
+    maxHealth: 194
+    stats:
+      attack: 19
+      defense: 10
+      speed: 19
+      armour: 10
+      intelligence: 19
+      luck: 10
+  - hero: {fileID: 11400000, guid: b5497ee2386aa0740bb24db465c418d0, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: f19d6d61dfcd08045b82ce6ec18d4f4f, type: 2}
+    - {fileID: 11400000, guid: f1136f37f0950894eaf5ad8877052a50, type: 2}
+    skillLevel: 5
+    customStats: 1
+    maxHealth: 194
+    stats:
+      attack: 19
+      defense: 10
+      speed: 19
+      armour: 10
+      intelligence: 19
+      luck: 10
+  - hero: {fileID: 11400000, guid: 2570b1961127a5442bcd498d6d175b4a, type: 2}
+    cell: {x: 1, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: bc2c04dcbaf2f004f8c7cedbfe5873b1, type: 2}
+    - {fileID: 0}
+    skillLevel: 5
+    customStats: 1
+    maxHealth: 194
+    stats:
+      attack: 19
+      defense: 10
+      speed: 19
+      armour: 10
+      intelligence: 19
+      luck: 10
+  - hero: {fileID: 11400000, guid: 0ab1066fb2b7a3047b126005fd9144fd, type: 2}
+    cell: {x: 1, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 8500efac6b4278c47a479edfe7dd860e, type: 2}
+    - {fileID: 0}
+    skillLevel: 5
+    customStats: 1
+    maxHealth: 194
+    stats:
+      attack: 19
+      defense: 10
+      speed: 19
+      armour: 10
+      intelligence: 19
+      luck: 10
+  - hero: {fileID: 11400000, guid: 1c267e866e7b04947b4f76ae34e5b863, type: 2}
+    cell: {x: 2, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 41c48287bb6d76f478924ba8abf9829b, type: 2}
+    - {fileID: 0}
+    skillLevel: 5
+    customStats: 1
+    maxHealth: 194
+    stats:
+      attack: 19
+      defense: 10
+      speed: 19
+      armour: 10
+      intelligence: 19
+      luck: 10

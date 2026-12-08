@@ -82,7 +82,7 @@ public class LevelBattleController : MonoBehaviour
             var c = Spawn(u.hero, u.cell, false);
             if (u.customStats) c.Hero.Initialize(u.hero, u.stats, u.maxHealth);
             c.Skills.SetUnique(u.useUnique ? u.hero.skills.unique : null);
-            for (int i = 0; i < SkillLoadout.EquipSlotCount; i++) c.Skills.Equip(i, u.GetEquipped(i));
+            for (int i = 0; i < SkillLoadout.EquipSlotCount; i++) c.Skills.Equip(i, SkillScaler.Scaled(u.GetEquipped(i), u.skillLevel));
             right.Add(c);
         }
 

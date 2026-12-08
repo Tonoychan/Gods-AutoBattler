@@ -26,7 +26,7 @@ public class DebugMenu
     public DebugMenu(UiKit ui, RectTransform canvasRoot)
     {
         this.ui = ui;
-        var win = ui.Popup(canvasRoot, "DebugMenu", new Vector2(760, 940), Close, out overlay);
+        var win = ui.Popup(canvasRoot, "DebugMenu", new Vector2(1100, 900), Close, out overlay);
         var col = UiKit.Column(win, 14);
         UiKit.Stretch(col, 40, 30, 40, 30);
 
@@ -40,11 +40,11 @@ public class DebugMenu
 
         list = UiKit.Make("Buttons", col);
         UiKit.Layout(list.gameObject).flexibleHeight = 1;
-        var v = list.gameObject.AddComponent<VerticalLayoutGroup>();
-        v.spacing = 12;
-        v.childControlWidth = v.childControlHeight = true;
-        v.childForceExpandWidth = true;
-        v.childForceExpandHeight = false;
+        var g = list.gameObject.AddComponent<GridLayoutGroup>();    // two columns of buttons
+        g.cellSize = new Vector2(504, 64);
+        g.spacing = new Vector2(12, 12);
+        g.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        g.constraintCount = 2;
 
         status = ui.Text(col, "", 20, new Color(0.55f, 1f, 0.6f), TextAlignmentOptions.Center);
         UiKit.Height(status.rectTransform, 56);
@@ -61,7 +61,6 @@ public class DebugMenu
             var msg = action();
             if (!string.IsNullOrEmpty(msg)) { status.text = msg; statusUntil = Time.unscaledTime + 4f; }
         }, 64, 24);
-        UiKit.Height((RectTransform)b.transform, 64);
     }
 
     public void Open()
@@ -81,6 +80,7 @@ public class DebugMenu
         // Space is also the UI "submit" key: a button left selected after a click would be pressed again by the
         // taps that open this menu (e.g. RESET). Nothing in the game uses keyboard UI navigation, so drop the selection.
         var es = UnityEngine.EventSystems.EventSystem.current;
+        if (UiKit.Typing) return;   // typing in a text field: leave it focused, Space is just a space
         if (es != null && es.currentSelectedGameObject != null) es.SetSelectedGameObject(null);
 
         var kb = Keyboard.current;

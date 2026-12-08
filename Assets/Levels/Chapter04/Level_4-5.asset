@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_4-5
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 4
+  number: 5
+  title: Bones of Kings
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Areas 2-10): enemy stats x1.78, skill level 4.'
+  enemies:
+  - hero: {fileID: 11400000, guid: 3084cb2481e413a49985bc63b46bb363, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 3e3614c35cf216441af480f9aa350804, type: 2}
+    - {fileID: 11400000, guid: f19d6d61dfcd08045b82ce6ec18d4f4f, type: 2}
+    skillLevel: 4
+    customStats: 1
+    maxHealth: 178
+    stats:
+      attack: 18
+      defense: 9
+      speed: 18
+      armour: 9
+      intelligence: 18
+      luck: 9
+  - hero: {fileID: 11400000, guid: fe57e649fb1302a4189fa2a1d8bf36b1, type: 2}
+    cell: {x: 0, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 2d1c64c104240b34db2a039e11520e43, type: 2}
+    - {fileID: 11400000, guid: cefb42327e66f46469a1a780fe67fb23, type: 2}
+    skillLevel: 4
+    customStats: 1
+    maxHealth: 178
+    stats:
+      attack: 18
+      defense: 9
+      speed: 18
+      armour: 9
+      intelligence: 18
+      luck: 9
+  - hero: {fileID: 11400000, guid: e0de5282932044f4fb568a508db6c7e2, type: 2}
+    cell: {x: 1, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: b29fa7748ba0fa64bb9f18c168951d46, type: 2}
+    - {fileID: 0}
+    skillLevel: 4
+    customStats: 1
+    maxHealth: 178
+    stats:
+      attack: 18
+      defense: 9
+      speed: 18
+      armour: 9
+      intelligence: 18
+      luck: 9
+  - hero: {fileID: 11400000, guid: 47f9fcf43fefe6a41a26b603f8434269, type: 2}
+    cell: {x: 2, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: affd55dcb3b7cb4479ebbe07b1b55337, type: 2}
+    - {fileID: 0}
+    skillLevel: 4
+    customStats: 1
+    maxHealth: 178
+    stats:
+      attack: 18
+      defense: 9
+      speed: 18
+      armour: 9
+      intelligence: 18
+      luck: 9
+  - hero: {fileID: 11400000, guid: 74d8fb63b9b82f346aee25e32e887bc6, type: 2}
+    cell: {x: 2, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: e2a546c3dfadc974fbf9849651000467, type: 2}
+    - {fileID: 0}
+    skillLevel: 4
+    customStats: 1
+    maxHealth: 178
+    stats:
+      attack: 18
+      defense: 9
+      speed: 18
+      armour: 9
+      intelligence: 18
+      luck: 9

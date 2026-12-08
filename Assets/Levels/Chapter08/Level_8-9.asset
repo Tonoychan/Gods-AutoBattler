@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_8-9
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 8
+  number: 9
+  title: Celestial Vault
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Areas 2-10): enemy stats x3.66, skill level 9.'
+  enemies:
+  - hero: {fileID: 11400000, guid: d2076ea60b4dc9a4885615e515be1332, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 2d1c64c104240b34db2a039e11520e43, type: 2}
+    - {fileID: 11400000, guid: 04d727c319c8ff445af6ab3956c0241a, type: 2}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 366
+    stats:
+      attack: 37
+      defense: 18
+      speed: 37
+      armour: 18
+      intelligence: 37
+      luck: 18
+  - hero: {fileID: 11400000, guid: e0de5282932044f4fb568a508db6c7e2, type: 2}
+    cell: {x: 1, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: f2b1e7491981ae34abe8e34736f7460a, type: 2}
+    - {fileID: 11400000, guid: d3c7a502a3c71c4478e2160ccd0e04ff, type: 2}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 366
+    stats:
+      attack: 37
+      defense: 18
+      speed: 37
+      armour: 18
+      intelligence: 37
+      luck: 18
+  - hero: {fileID: 11400000, guid: 175d67369c7bb4b4a9a1cff3a828981c, type: 2}
+    cell: {x: 1, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 3ccc115295b4c0a4e9f74f09798a5de0, type: 2}
+    - {fileID: 11400000, guid: affd55dcb3b7cb4479ebbe07b1b55337, type: 2}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 366
+    stats:
+      attack: 37
+      defense: 18
+      speed: 37
+      armour: 18
+      intelligence: 37
+      luck: 18
+  - hero: {fileID: 11400000, guid: ad51500457b783343b6829af2f4e9a26, type: 2}
+    cell: {x: 2, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 44e656cae3abfbb44bbfb220a1bb04d2, type: 2}
+    - {fileID: 11400000, guid: 17d30ed5457971440a4fda7617d408a2, type: 2}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 366
+    stats:
+      attack: 37
+      defense: 18
+      speed: 37
+      armour: 18
+      intelligence: 37
+      luck: 18
+  - hero: {fileID: 11400000, guid: 8b87e7c13b77e7544b8913b3dbd1d624, type: 2}
+    cell: {x: 3, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 869bca64fca3ec845bfed2ffdbdcb190, type: 2}
+    - {fileID: 11400000, guid: 4b9b88a61ce0e904390eb05c0ff48883, type: 2}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 366
+    stats:
+      attack: 37
+      defense: 18
+      speed: 37
+      armour: 18
+      intelligence: 37
+      luck: 18

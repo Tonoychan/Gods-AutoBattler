@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_9-9
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 9
+  number: 9
+  title: Dance of Tandava
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Areas 2-10): enemy stats x4.26, skill level 11.'
+  enemies:
+  - hero: {fileID: 11400000, guid: 6b8c4f55f3c2a87479f14d41611325be, type: 2}
+    cell: {x: 0, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 3f6508a6b475d8740aea13e5f1618000, type: 2}
+    - {fileID: 11400000, guid: fd9e0ea5abe92bd49a5a5e26deed0426, type: 2}
+    skillLevel: 11
+    customStats: 1
+    maxHealth: 426
+    stats:
+      attack: 43
+      defense: 21
+      speed: 43
+      armour: 21
+      intelligence: 43
+      luck: 21
+  - hero: {fileID: 11400000, guid: b5497ee2386aa0740bb24db465c418d0, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: fd7801cc231a77f40830a9aca557daa3, type: 2}
+    - {fileID: 11400000, guid: 184d77d925dea184fbc0480080785bd0, type: 2}
+    skillLevel: 11
+    customStats: 1
+    maxHealth: 426
+    stats:
+      attack: 43
+      defense: 21
+      speed: 43
+      armour: 21
+      intelligence: 43
+      luck: 21
+  - hero: {fileID: 11400000, guid: 35ba5a64bc5a89c4d83fdbcc765c2436, type: 2}
+    cell: {x: 0, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: f2b1e7491981ae34abe8e34736f7460a, type: 2}
+    - {fileID: 11400000, guid: aabaf805d82a7dc488d37e02163871cd, type: 2}
+    skillLevel: 11
+    customStats: 1
+    maxHealth: 426
+    stats:
+      attack: 43
+      defense: 21
+      speed: 43
+      armour: 21
+      intelligence: 43
+      luck: 21
+  - hero: {fileID: 11400000, guid: ad51500457b783343b6829af2f4e9a26, type: 2}
+    cell: {x: 2, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: aa3f797b30b5a4640986d0911074617e, type: 2}
+    - {fileID: 11400000, guid: 32fbafda0b502ad4db4cbfe14dc3c45a, type: 2}
+    skillLevel: 11
+    customStats: 1
+    maxHealth: 426
+    stats:
+      attack: 43
+      defense: 21
+      speed: 43
+      armour: 21
+      intelligence: 43
+      luck: 21
+  - hero: {fileID: 11400000, guid: 8d1e74a198a9c9c4c9b3321ad475d308, type: 2}
+    cell: {x: 3, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 8500efac6b4278c47a479edfe7dd860e, type: 2}
+    - {fileID: 11400000, guid: 013d18d5debb84b46bed1230abdac9a7, type: 2}
+    skillLevel: 11
+    customStats: 1
+    maxHealth: 426
+    stats:
+      attack: 43
+      defense: 21
+      speed: 43
+      armour: 21
+      intelligence: 43
+      luck: 21

@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_10-6
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 10
+  number: 6
+  title: Ocean of Milk
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Areas 2-10): enemy stats x4.55, skill level 11.'
+  enemies:
+  - hero: {fileID: 11400000, guid: 61b773c30e8b30f47afbed8264cefc4e, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 551d7f785fd1f2147b4ee474046b373f, type: 2}
+    - {fileID: 11400000, guid: 4b9b88a61ce0e904390eb05c0ff48883, type: 2}
+    skillLevel: 11
+    customStats: 1
+    maxHealth: 455
+    stats:
+      attack: 46
+      defense: 23
+      speed: 46
+      armour: 23
+      intelligence: 46
+      luck: 23
+  - hero: {fileID: 11400000, guid: d2076ea60b4dc9a4885615e515be1332, type: 2}
+    cell: {x: 0, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: b579ce3d0b8edda45929bf918e127405, type: 2}
+    - {fileID: 11400000, guid: 952bf8a565561584b82d4981a3c5d806, type: 2}
+    skillLevel: 11
+    customStats: 1
+    maxHealth: 455
+    stats:
+      attack: 46
+      defense: 23
+      speed: 46
+      armour: 23
+      intelligence: 46
+      luck: 23
+  - hero: {fileID: 11400000, guid: 459a81ae306f81f4fa64ed40f72032e3, type: 2}
+    cell: {x: 1, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 9a31f1a58dd56e24db45d6aa0a91cd56, type: 2}
+    - {fileID: 11400000, guid: a3a749d56560cae4ba1ab456bace2c16, type: 2}
+    skillLevel: 11
+    customStats: 1
+    maxHealth: 455
+    stats:
+      attack: 46
+      defense: 23
+      speed: 46
+      armour: 23
+      intelligence: 46
+      luck: 23
+  - hero: {fileID: 11400000, guid: 37a2a4be73162b54b9daacabc856f657, type: 2}
+    cell: {x: 1, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: bc2c04dcbaf2f004f8c7cedbfe5873b1, type: 2}
+    - {fileID: 11400000, guid: 08f518e834f81a7419b652d9a14cda57, type: 2}
+    skillLevel: 11
+    customStats: 1
+    maxHealth: 455
+    stats:
+      attack: 46
+      defense: 23
+      speed: 46
+      armour: 23
+      intelligence: 46
+      luck: 23
+  - hero: {fileID: 11400000, guid: f65f6b4e72f066747b8f421c393ea809, type: 2}
+    cell: {x: 2, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 17d30ed5457971440a4fda7617d408a2, type: 2}
+    - {fileID: 11400000, guid: 44e656cae3abfbb44bbfb220a1bb04d2, type: 2}
+    skillLevel: 11
+    customStats: 1
+    maxHealth: 455
+    stats:
+      attack: 46
+      defense: 23
+      speed: 46
+      armour: 23
+      intelligence: 46
+      luck: 23

@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_9-7
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 9
+  number: 7
+  title: Ganas' Revel
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Areas 2-10): enemy stats x4.03, skill level 10.'
+  enemies:
+  - hero: {fileID: 11400000, guid: 8d1e74a198a9c9c4c9b3321ad475d308, type: 2}
+    cell: {x: 0, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: f1136f37f0950894eaf5ad8877052a50, type: 2}
+    - {fileID: 11400000, guid: 65ca8bd22c085104993e8b3752b4235b, type: 2}
+    skillLevel: 10
+    customStats: 1
+    maxHealth: 403
+    stats:
+      attack: 40
+      defense: 20
+      speed: 40
+      armour: 20
+      intelligence: 40
+      luck: 20
+  - hero: {fileID: 11400000, guid: 6b8c4f55f3c2a87479f14d41611325be, type: 2}
+    cell: {x: 0, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 56289450280a9bf4b80470a786ce4e34, type: 2}
+    - {fileID: 11400000, guid: 975abac6db372024fb4dadc077b1ec96, type: 2}
+    skillLevel: 10
+    customStats: 1
+    maxHealth: 403
+    stats:
+      attack: 40
+      defense: 20
+      speed: 40
+      armour: 20
+      intelligence: 40
+      luck: 20
+  - hero: {fileID: 11400000, guid: 35ba5a64bc5a89c4d83fdbcc765c2436, type: 2}
+    cell: {x: 1, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 60285b33d3fbdfe4a8e0bed8017bab50, type: 2}
+    - {fileID: 11400000, guid: c2b555800d31fee4a8a685d485597019, type: 2}
+    skillLevel: 10
+    customStats: 1
+    maxHealth: 403
+    stats:
+      attack: 40
+      defense: 20
+      speed: 40
+      armour: 20
+      intelligence: 40
+      luck: 20
+  - hero: {fileID: 11400000, guid: ad51500457b783343b6829af2f4e9a26, type: 2}
+    cell: {x: 1, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 5d110c5c793653f49ad102b427f68318, type: 2}
+    - {fileID: 11400000, guid: 172bdf35501d674458d069ddb7bdba7e, type: 2}
+    skillLevel: 10
+    customStats: 1
+    maxHealth: 403
+    stats:
+      attack: 40
+      defense: 20
+      speed: 40
+      armour: 20
+      intelligence: 40
+      luck: 20
+  - hero: {fileID: 11400000, guid: 2d77856792315a541a4a0bf7fc893ea3, type: 2}
+    cell: {x: 3, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: fd7801cc231a77f40830a9aca557daa3, type: 2}
+    - {fileID: 11400000, guid: 3cb09e8292cc0634396106ead47320a1, type: 2}
+    skillLevel: 10
+    customStats: 1
+    maxHealth: 403
+    stats:
+      attack: 40
+      defense: 20
+      speed: 40
+      armour: 20
+      intelligence: 40
+      luck: 20

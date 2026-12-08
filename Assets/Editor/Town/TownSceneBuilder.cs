@@ -273,7 +273,6 @@ public static class TownSceneBuilder
         b.description = "Summon heroes, equip skills and their shards. 10 shards make a hero or skill.";
         b.heroWeight = 1f; b.skillWeight = 4f; b.heroShardWeight = 45f; b.skillShardWeight = 50f;
         b.shardsMin = 1; b.shardsMax = 3;
-        b.costSingle = 1; b.costTen = 10;
         AssetDatabase.CreateAsset(b, BannerPath);
         AssetDatabase.SaveAssets();
     }

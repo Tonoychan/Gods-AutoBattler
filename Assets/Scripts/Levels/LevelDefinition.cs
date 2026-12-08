@@ -29,6 +29,8 @@ public class EnemyUnit
     public bool useUnique = true;
     [Tooltip("Up to two equip skills (each skill once per team).")]
     public SkillDefinition[] equipped = new SkillDefinition[SkillLoadout.EquipSlotCount];
+    [Tooltip("Level (1-11) of the equip skills above, scaled like the player's skill levels.")]
+    [Range(1, 11)] public int skillLevel = 1;
 
     [Tooltip("Off = the hero's own stats. On = the stats below (later replaced by an enemy level).")]
     public bool customStats;
@@ -39,7 +41,7 @@ public class EnemyUnit
 
     public EnemyUnit Clone() => new EnemyUnit
     {
-        hero = hero, cell = cell, useUnique = useUnique, customStats = customStats, maxHealth = maxHealth, stats = stats,
+        hero = hero, cell = cell, useUnique = useUnique, skillLevel = skillLevel, customStats = customStats, maxHealth = maxHealth, stats = stats,
         equipped = equipped != null ? (SkillDefinition[])equipped.Clone() : new SkillDefinition[SkillLoadout.EquipSlotCount],
     };
 }

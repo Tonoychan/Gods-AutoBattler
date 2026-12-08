@@ -23,6 +23,16 @@ public static class HudIcons
     public static Sprite Lineup => Get("lineup");
     public static Sprite Lock => Get("lock");
     public static Sprite Check => Get("check");
+    public static Sprite Clock => Get("clock");
+    public static Sprite Arrow => Get("arrow");
+    public static Sprite Enter => Get("enter");
+    public static Sprite Up => Get("up");
+    public static Sprite Heart => Get("heart");
+    public static Sprite Shield => Get("shield");
+    public static Sprite Helmet => Get("helmet");
+    public static Sprite Eye => Get("eye");
+    public static Sprite Clover => Get("clover");
+    public static Sprite Sun => Get("sun");
 
     static Sprite coin;
     /// <summary>A gold coin (shaded disc with a darker rim).</summary>
@@ -129,6 +139,58 @@ public static class HudIcons
                 break;
             case "check":
                 l.Add(P(5, 12, 10, 17, 19, 7));
+                break;
+            case "clock":      // a clock face with two hands
+                l.Add(Circle(12, 12, 9));
+                l.Add(P(12, 12, 12, 6.5f));
+                l.Add(P(12, 12, 15.5f, 14));
+                break;
+            case "arrow":      // pointing right
+                l.Add(P(4, 12, 19, 12));
+                l.Add(P(13, 6, 19, 12, 13, 18));
+                break;
+            case "enter":      // an arrow going into a doorway
+                l.Add(P(14, 3, 20, 3, 20, 21, 14, 21));
+                l.Add(P(3, 12, 14, 12));
+                l.Add(P(10, 8, 14, 12, 10, 16));
+                break;
+            case "up":         // arrow pointing up
+                l.Add(P(12, 20, 12, 5));
+                l.Add(P(6, 11, 12, 5, 18, 11));
+                break;
+            case "heart":
+                var heart = new Vector2[41];
+                for (int i = 0; i <= 40; i++)
+                {
+                    float t = i / 40f * Mathf.PI * 2f, s3 = Mathf.Sin(t);
+                    heart[i] = new Vector2(12f + 0.55f * 16f * s3 * s3 * s3,
+                        11f - 0.55f * (13f * Mathf.Cos(t) - 5f * Mathf.Cos(2f * t) - 2f * Mathf.Cos(3f * t) - Mathf.Cos(4f * t)));
+                }
+                l.Add(heart);
+                break;
+            case "shield":
+                l.Add(P(12, 3, 20, 6, 20, 12, 16.5f, 18, 12, 21, 7.5f, 18, 4, 12, 4, 6, 12, 3));
+                break;
+            case "helmet":
+                l.Add(Arc(12, 14, 8, 180, 360, 0, 0));
+                l.Add(P(4, 14, 4, 18, 20, 18, 20, 14));
+                l.Add(P(12, 6, 12, 14));
+                break;
+            case "eye":
+                l.Add(P(2, 12, 6, 8, 12, 6.5f, 18, 8, 22, 12, 18, 16, 12, 17.5f, 6, 16, 2, 12));
+                l.Add(Circle(12, 12, 2.8f));
+                break;
+            case "clover":
+                l.Add(Circle(12, 7.5f, 3.2f)); l.Add(Circle(16.5f, 12, 3.2f)); l.Add(Circle(12, 16.5f, 3.2f)); l.Add(Circle(7.5f, 12, 3.2f));
+                l.Add(P(13.5f, 19.5f, 15, 22.5f));
+                break;
+            case "sun":
+                l.Add(Circle(12, 12, 4));
+                for (int i = 0; i < 8; i++)
+                {
+                    float a = i * 45f * Mathf.Deg2Rad;
+                    l.Add(P(12 + Mathf.Cos(a) * 6.5f, 12 + Mathf.Sin(a) * 6.5f, 12 + Mathf.Cos(a) * 9.5f, 12 + Mathf.Sin(a) * 9.5f));
+                }
                 break;
             case "lineup":     // 2x2 grid
                 Rect(l, 3, 3, 7, 7); Rect(l, 14, 3, 7, 7); Rect(l, 3, 14, 7, 7); Rect(l, 14, 14, 7, 7);

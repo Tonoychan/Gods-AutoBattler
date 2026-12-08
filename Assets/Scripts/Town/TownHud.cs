@@ -7,7 +7,7 @@ using static CollectionUi;
 
 /// <summary>
 /// The Town's HUD, "Glass Dock" style: dark see-through pills over the painted town.
-/// Top: profile (avatar + team power), coins, settings. Right: Store. Bottom-left: FIGHT. Bottom-right: a dock with
+/// Top: profile (avatar + player power), coins, settings. Right: Store. Bottom-left: FIGHT. Bottom-right: a dock with
 /// Heroes, Skills, Backpack (green dot when something can be combined) and Lineup.
 /// </summary>
 public class TownHud
@@ -138,6 +138,8 @@ public class TownHud
         PlayerInventory.Changed += Refresh;
         PlayerHeroes.Changed += Refresh;
         PlayerLoadouts.Changed += Refresh;
+        PlayerBuildings.Changed += Refresh;
+        PlayerAvatar.Changed += Refresh;
         Refresh();
     }
 
@@ -146,6 +148,8 @@ public class TownHud
         PlayerInventory.Changed -= Refresh;
         PlayerHeroes.Changed -= Refresh;
         PlayerLoadouts.Changed -= Refresh;
+        PlayerBuildings.Changed -= Refresh;
+        PlayerAvatar.Changed -= Refresh;
     }
 
     // ================================================================ pieces
@@ -211,17 +215,15 @@ public class TownHud
     {
         var cat = GameCatalog.Instance;
         var inv = PlayerInventory.Current;
-        var team = PlayerLineup.Load();
 
-        // avatar: the first hero in the team, else any hero you own
-        var hero = team.entries.Select(e => cat.Hero(e.hero)).FirstOrDefault(h => h != null)
-                   ?? inv.OwnedHeroes(cat).FirstOrDefault();
+        // avatar: the face picked in the profile (falls back to the first hero in the team, then any you own)
+        var hero = PlayerAvatar.Current();
         avatar.enabled = hero != null;
         if (hero != null) avatar.sprite = hero.FaceSprite;
         avatarInitial.gameObject.SetActive(hero == null);
 
         powerLabel.text = PlayerName;
-        power.text = TeamPower(team, cat).ToString("N0");
+        power.text = PlayerPower.Total().ToString("N0");
         coins.text = inv.coins.ToString("N0");
 
         var db = LevelDatabase.Instance;
@@ -230,23 +232,5 @@ public class TownHud
 
         backpackDot.SetActive(cat.heroes.Any(h => h != null && inv.CanCombineHero(h.name)) ||
                               cat.equipSkills.Any(s => s != null && inv.CanCombineSkill(s.name)));
-    }
-
-    /// <summary>
-    /// A rough strength number for the team in the Lineup (placeholder formula), using each hero's level and rarity stats:
-    /// each hero's HP plus 4x the sum of its other stats, plus 50 per equipped skill.
-    /// </summary>
-    public static int TeamPower(PlayerLineup team, GameCatalog cat)
-    {
-        int total = 0;
-        foreach (var e in team.entries)
-        {
-            var h = cat.Hero(e.hero);
-            if (h == null) continue;
-            var s = PlayerHeroes.Current.StatsOf(h);    // level + rarity
-            total += PlayerHeroes.Current.MaxHealthOf(h) + 4 * (s.attack + s.defense + s.speed + s.armour + s.intelligence + s.luck);
-            for (int i = 0; i < SkillLoadout.EquipSlotCount; i++) if (!string.IsNullOrEmpty(e.GetEquipped(i))) total += 50;
-        }
-        return total;
     }
 }
