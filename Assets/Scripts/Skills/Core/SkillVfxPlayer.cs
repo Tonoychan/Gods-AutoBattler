@@ -81,7 +81,9 @@ public class SkillVfxPlayer : MonoBehaviour
     public static float LeadTime(SkillVfx vfx) =>
         vfx == null ? 0f :
         vfx.style == SkillVfxStyle.Shockwave ? ChargeTime + WaveTime :
-        vfx.style == SkillVfxStyle.AreaStrike ? AreaStrike.LeadTime : 0f;
+        vfx.style == SkillVfxStyle.AreaStrike ? AreaStrike.LeadTime :
+        vfx.style == SkillVfxStyle.EarthShatter ? EarthShatter.Rumble :
+        vfx.style == SkillVfxStyle.Meteor ? MeteorFall.Fall : 0f;
 
     /// <summary>Starts the skill's own effect (Shockwave). Targets burst at hitAt seconds, when the battle applies the damage.</summary>
     public static void Play(SkillVfx vfx, Color color, HeroCombatant caster, IReadOnlyList<HeroCombatant> targets, float hitAt)
@@ -102,6 +104,46 @@ public class SkillVfxPlayer : MonoBehaviour
             AreaStrike.Play(caster, targets, color, vfx, hitAt);
             return;
         }
+        if (vfx.style == SkillVfxStyle.Zap)
+        {
+            foreach (var t in targets) { ZapHit.Play(t, Bright(color)); ImpactOn(vfx, t); }
+            return;
+        }
+        if (vfx.style == SkillVfxStyle.Thrust)
+        {
+            foreach (var t in targets) { ThrustPierce.Play(t, caster, Bright(color)); ImpactOn(vfx, t); }
+            return;
+        }
+        if (vfx.style == SkillVfxStyle.Meteor)
+        {
+            MeteorFall.Play(caster, targets, vfx, hitAt);   // lands (and bursts the impact prefab) at hitAt
+            return;
+        }
+        if (vfx.style == SkillVfxStyle.EarthShatter)
+        {
+            EarthShatter.Play(caster, targets, vfx, hitAt);   // bursts the impact prefab on each target as the ground breaks
+            return;
+        }
+        if (vfx.style == SkillVfxStyle.Slash)
+        {
+            foreach (var t in targets) { SlashSwipe.Play(t, Bright(color)); ImpactOn(vfx, t); }
+            return;
+        }
+        if (vfx.style == SkillVfxStyle.ArmourBreak)
+        {
+            foreach (var t in targets) { ArmourBreak.Play(t); ImpactOn(vfx, t); }
+            return;
+        }
+        if (vfx.style == SkillVfxStyle.FireTrial)
+        {
+            foreach (var t in targets) FireTrial.Play(t, vfx, color);
+            return;
+        }
+        if (vfx.style == SkillVfxStyle.OutlineGlow)
+        {
+            foreach (var t in targets) { Glow(t, color); ImpactOn(vfx, t); }
+            return;
+        }
         if (vfx.style == SkillVfxStyle.None)
         {
             // prefab only: burst on the targets right away
@@ -120,9 +162,17 @@ public class SkillVfxPlayer : MonoBehaviour
     {
         if (vfx == null || !vfx.Enabled) return;
         float s = (caster != null ? BoundsOf(caster).size.y : 2f) * vfx.size;
+        if (vfx.style == SkillVfxStyle.EarthShatter) { EarthShatter.Play(caster, targets, vfx, 0.02f); return; }   // breaks at once
         foreach (var t in targets)
         {
             if (vfx.style == SkillVfxStyle.ChainLightning) { ChainImpact(vfx, t); continue; }   // e.g. a second strike
+            if (vfx.style == SkillVfxStyle.FireTrial) { FireTrial.Play(t, vfx, color); continue; }
+            if (vfx.style == SkillVfxStyle.ArmourBreak) { ArmourBreak.Play(t); ImpactOn(vfx, t); continue; }
+            if (vfx.style == SkillVfxStyle.Slash) { SlashSwipe.Play(t, Bright(color)); ImpactOn(vfx, t); continue; }
+            if (vfx.style == SkillVfxStyle.Zap) { ZapHit.Play(t, Bright(color)); ImpactOn(vfx, t); continue; }
+            if (vfx.style == SkillVfxStyle.OutlineGlow) { Glow(t, color); ImpactOn(vfx, t); continue; }
+            if (vfx.style == SkillVfxStyle.Meteor) { ImpactOn(vfx, t); continue; }   // already landed: just the burst
+            if (vfx.style == SkillVfxStyle.Thrust) { ThrustPierce.Play(t, caster, Bright(color)); ImpactOn(vfx, t); continue; }
             if (vfx.style == SkillVfxStyle.Chakra || vfx.style == SkillVfxStyle.Arrow || vfx.style == SkillVfxStyle.AreaStrike) { ImpactOn(vfx, t); continue; }
             if (vfx.style != SkillVfxStyle.None) Impact(t, color, s);
             if (t != null) ImpactOn(vfx, t);
@@ -166,16 +216,50 @@ public class SkillVfxPlayer : MonoBehaviour
         return b;
     }
 
+    /// <summary>The hero's outline glows in the color and fades (OutlineGlow style; the buff look, without the sound).</summary>
+    public static void Glow(HeroCombatant target, Color color)
+    {
+        if (target != null && target.isActiveAndEnabled) SpriteGlow.Play(target, Bright(color), 1.2f);
+    }
+
     public static void Blessing(HeroCombatant target, Color color)
     {
         if (target != null && target.isActiveAndEnabled) SpriteGlow.Play(target, Bright(color), 1.2f);   // the hero glows in the buff's color
         BattleSfx.Play(Lib?.buffSound);
     }
 
+    /// <summary>How a debuff shows when it lands: the closing ring, or the hero lighting up red.</summary>
+    public enum DebuffLook { Ring, RedOutline, RedOutlineTint, RedTint }
+    public static DebuffLook DebuffApply = DebuffLook.RedTint;   // the chosen look (C)
+    public static readonly Color DebuffRed = new Color(1f, 0.16f, 0.12f);
+
     public static void Curse(HeroCombatant target, Color color)
     {
-        Run(target, h => Host().CurseRoutine(h, color));
         BattleSfx.Play(Lib?.debuffSound, 0.8f);
+        if (DebuffApply == DebuffLook.Ring) { Run(target, h => Host().CurseRoutine(h, color)); return; }
+        if (target == null || !target.isActiveAndEnabled) return;
+        if (DebuffApply != DebuffLook.RedTint) SpriteGlow.Play(target, DebuffRed, 0.9f);
+        if (DebuffApply != DebuffLook.RedOutline) Run(target, h => Host().RedTintRoutine(h));
+    }
+
+    static readonly HashSet<HeroCombatant> tinting = new HashSet<HeroCombatant>();
+
+    // the hero's body flushes red and fades back
+    IEnumerator RedTintRoutine(HeroCombatant hero)
+    {
+        var body = hero.Visual != null ? hero.Visual.GetComponent<SpriteRenderer>() : null;
+        if (body == null || !tinting.Add(hero)) yield break;
+        var tint = new Color(1f, 0.35f, 0.32f, 1f);
+        const float dur = 0.7f;
+        for (float t = 0f; t < dur && body != null; t += Time.deltaTime)
+        {
+            float k = t / dur;
+            float w = k < 0.15f ? k / 0.15f : 1f - (k - 0.15f) / 0.85f;
+            var c = Color.Lerp(Color.white, tint, w); c.a = body.color.a; body.color = c;
+            yield return null;
+        }
+        if (body != null) { var c = Color.white; c.a = body.color.a; body.color = c; }
+        tinting.Remove(hero);
     }
 
     public static void Cleanse(HeroCombatant target)
@@ -376,6 +460,7 @@ public class SkillVfxPlayer : MonoBehaviour
             sparkles.Play();
         }
 
+        BattleFx.OnHero(root.gameObject, hero);   // over this hero, behind heroes in front
         const float dur = 0.9f;
         for (float t = 0f; t < dur; t += Time.deltaTime)
         {
@@ -421,6 +506,7 @@ public class SkillVfxPlayer : MonoBehaviour
         Burst(motes, center, 24, color, dark, 0.05f * h, 0.11f * h, 0.4f, 0.7f,
               a => new Vector3(Mathf.Cos(a) * 0.5f, -Random.Range(0.4f, 1.2f), 0f) * h);
 
+        BattleFx.OnHero(root.gameObject, hero);   // over this hero, behind heroes in front
         const float dur = 0.5f;
         for (float t = 0f; t < dur; t += Time.deltaTime)
         {

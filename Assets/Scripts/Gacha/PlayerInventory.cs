@@ -1,0 +1,187 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+/// <summary>A counted item in the save, by asset name (JsonUtility can't store dictionaries).</summary>
+[Serializable]
+public class ItemCount
+{
+    public string id;
+    public int count;
+}
+
+/// <summary>
+/// What the player has collected, saved on the device: Gacha tokens, owned heroes and equip skills, and shards.
+/// 10 shards of a hero / skill can be combined into it (in the Backpack). Shards are kept after that (and a duplicate
+/// pull turns into 10 shards), for the star-up system that comes later.
+/// Heroes and skills are stored by asset name, looked up in the GameCatalog.
+/// </summary>
+[Serializable]
+public class PlayerInventory
+{
+    const string Key = "player.inventory";
+    public const int ShardsPerUnit = 10;
+    public const string TokenName = "Gacha Token";
+
+    public int tokens;
+    /// <summary>The in-game currency (the Coin Mine will produce it; debug menu for now).</summary>
+    public int coins;
+    public List<string> heroes = new List<string>();
+    public List<string> skills = new List<string>();
+    public List<ItemCount> heroShards = new List<ItemCount>();
+    public List<ItemCount> skillShards = new List<ItemCount>();
+
+    /// <summary>Raised after any change (tokens, shards, owned items).</summary>
+    public static event Action Changed;
+
+    static PlayerInventory current;
+    public static PlayerInventory Current => current ??= Load();
+
+    // ================================================================ queries
+
+    public bool OwnsHero(string id) => heroes.Contains(id);
+    public bool OwnsSkill(string id) => skills.Contains(id);
+    public int HeroShards(string id) => heroShards.FirstOrDefault(s => s.id == id)?.count ?? 0;
+    public int SkillShards(string id) => skillShards.FirstOrDefault(s => s.id == id)?.count ?? 0;
+    public bool CanCombineHero(string id) => !OwnsHero(id) && HeroShards(id) >= ShardsPerUnit;
+    public bool CanCombineSkill(string id) => !OwnsSkill(id) && SkillShards(id) >= ShardsPerUnit;
+
+    /// <summary>The owned heroes, in catalog order.</summary>
+    public IEnumerable<HeroDefinition> OwnedHeroes(GameCatalog cat) => cat.heroes.Where(h => h != null && OwnsHero(h.name));
+    public IEnumerable<SkillDefinition> OwnedSkills(GameCatalog cat) => cat.equipSkills.Where(s => s != null && OwnsSkill(s.name));
+
+    // ================================================================ changes
+
+    public bool SpendTokens(int amount)
+    {
+        if (amount < 0 || tokens < amount) return false;
+        tokens -= amount;
+        Save();
+        return true;
+    }
+
+    public void AddCoins(int amount)
+    {
+        coins = Mathf.Max(0, coins + amount);
+        Save();
+    }
+
+    public bool SpendCoins(int amount)
+    {
+        if (amount < 0 || coins < amount) return false;
+        coins -= amount;
+        Save();
+        return true;
+    }
+
+    /// <summary>Uses spare shards of a hero you own (star-up).</summary>
+    public bool SpendHeroShards(string id, int n)
+    {
+        if (n < 0 || HeroShards(id) < n) return false;
+        Add(heroShards, id, -n);
+        Save();
+        return true;
+    }
+
+    public void AddTokens(int amount)
+    {
+        tokens = Mathf.Max(0, tokens + amount);
+        Save();
+    }
+
+    /// <summary>A whole hero: owned now, or (already owned) 10 of its shards. Returns true if it was new.</summary>
+    public bool GrantHero(string id, bool save = true)
+    {
+        bool isNew = !OwnsHero(id);
+        if (isNew) heroes.Add(id);
+        else Add(heroShards, id, ShardsPerUnit);
+        if (save) Save();
+        return isNew;
+    }
+
+    public bool GrantSkill(string id, bool save = true)
+    {
+        bool isNew = !OwnsSkill(id);
+        if (isNew) skills.Add(id);
+        else Add(skillShards, id, ShardsPerUnit);
+        if (save) Save();
+        return isNew;
+    }
+
+    public void AddHeroShards(string id, int n, bool save = true) { Add(heroShards, id, n); if (save) Save(); }
+    public void AddSkillShards(string id, int n, bool save = true) { Add(skillShards, id, n); if (save) Save(); }
+
+    /// <summary>Turns 10 shards into the hero. False if it is owned already or there are not enough shards.</summary>
+    public bool CombineHero(string id)
+    {
+        if (!CanCombineHero(id)) return false;
+        Add(heroShards, id, -ShardsPerUnit);
+        heroes.Add(id);
+        Save();
+        return true;
+    }
+
+    public bool CombineSkill(string id)
+    {
+        if (!CanCombineSkill(id)) return false;
+        Add(skillShards, id, -ShardsPerUnit);
+        skills.Add(id);
+        Save();
+        return true;
+    }
+
+    static void Add(List<ItemCount> list, string id, int n)
+    {
+        var e = list.FirstOrDefault(s => s.id == id);
+        if (e == null) list.Add(e = new ItemCount { id = id });
+        e.count = Mathf.Max(0, e.count + n);
+        if (e.count == 0) list.Remove(e);
+    }
+
+    // ================================================================ save
+
+    static PlayerInventory Load()
+    {
+        var json = PlayerPrefs.GetString(Key, "");
+        PlayerInventory inv = null;
+        if (!string.IsNullOrEmpty(json))
+        {
+            try { inv = JsonUtility.FromJson<PlayerInventory>(json); }
+            catch (Exception e) { Debug.LogWarning("Saved inventory could not be read: " + e.Message); }
+        }
+        inv ??= new PlayerInventory();
+        inv.Sanitize();
+        return inv;
+    }
+
+    public void Save()
+    {
+        PlayerPrefs.SetString(Key, JsonUtility.ToJson(this));
+        PlayerPrefs.Save();
+        Changed?.Invoke();
+    }
+
+    /// <summary>Drops heroes / skills that no longer exist and duplicate entries.</summary>
+    void Sanitize()
+    {
+        var cat = GameCatalog.Instance;
+        heroes = heroes.Where(h => !string.IsNullOrEmpty(h) && (cat == null || cat.Hero(h) != null)).Distinct().ToList();
+        skills = skills.Where(s => !string.IsNullOrEmpty(s) && (cat == null || cat.Skill(s) != null)).Distinct().ToList();
+        heroShards = heroShards.Where(s => s != null && s.count > 0 && (cat == null || cat.Hero(s.id) != null)).ToList();
+        skillShards = skillShards.Where(s => s != null && s.count > 0 && (cat == null || cat.Skill(s.id) != null)).ToList();
+        tokens = Mathf.Max(0, tokens);
+    }
+
+    /// <summary>Wipes the collection (debug): no tokens, heroes, skills or shards.</summary>
+    public static void ResetAll()
+    {
+        PlayerPrefs.DeleteKey(Key);
+        PlayerPrefs.Save();
+        current = new PlayerInventory();
+        SummonLog.ResetAll();
+        PlayerLoadouts.ResetAll();
+        PlayerHeroes.ResetAll();
+        Changed?.Invoke();
+    }
+}

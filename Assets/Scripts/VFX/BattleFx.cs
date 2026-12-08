@@ -29,6 +29,12 @@ public static class BattleFx
             BattleSfx.Play(lib.dodgeSound, 0.8f);
             return;
         }
+        if (r.sourceEffect != null && r.sourceEffect.woundMark)
+        {
+            var vfx = hero.GetComponent<HeroStatusVfx>();   // the bleed runs from its cut, no burst
+            if (vfx != null) vfx.Bleed();
+            return;
+        }
         if (r.sourceEffect != null && r.sourceEffect.tickVfx != null)
         {
             EffectTick(hero, r.sourceEffect);
@@ -138,6 +144,7 @@ public static class BattleFx
         SkillVfxPlayer.Body(hero, out var feet, out var center, out float h);
         var go = Spawn(effect.applyVfx, center, h * effect.applyVfxSize);
         if (go == null) return;
+        OnHero(go, hero);   // over this hero, behind heroes in front
         if (!effectVfx.TryGetValue(hero, out var list)) effectVfx[hero] = list = new List<(StatusEffectDefinition, GameObject)>();
         list.Add((effect, go));
     }

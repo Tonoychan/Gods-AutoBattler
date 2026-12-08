@@ -1,5 +1,7 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 /// <summary>
@@ -109,12 +111,23 @@ public class HeroCombatant : MonoBehaviour
         homeSortingOrder = spriteRenderer != null ? spriteRenderer.sortingOrder : 0;
     }
 
+    /// <summary>The next ranged shots use this beam color and size (1 = normal) until ResetBeamLook.</summary>
+    public void SetBeamLook(Color color, float size) { if (beam != null) beam.SetLook(color, size); }
+    public void ResetBeamLook() { if (beam != null) beam.ResetLook(); }
+
+    /// <summary>The next beam also splits off to these heroes (null = a single beam again).</summary>
+    public void SetBeamSplit(IEnumerable<HeroCombatant> extraTargets)
+    {
+        if (beam == null) return;
+        beam.ExtraTargets = extraTargets?.Where(t => t != null && t != this).Select(t => t.Visual).ToList();
+    }
+
     /// <summary>Back to the start spot, full health, idle, fresh stats from the definition.</summary>
     public void ResetForBattle()
     {
         StopAllCoroutines();
         pendingHit = null;
-        if (beam != null) beam.OverrideImpact = null;
+        if (beam != null) { beam.OverrideImpact = null; beam.ResetLook(); beam.ExtraTargets = null; }
         LastAttacker = null;
 
         transform.position = home;

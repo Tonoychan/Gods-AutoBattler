@@ -19,6 +19,8 @@ public enum SkillDelivery
     [Tooltip("No movement: the skill name pops up and it takes effect at once (buffs, heals, auras).")] Instant,
     [Tooltip("The hero splits into mirror images and strikes every target at once (one image per extra target). " +
              "On Attack skills strike together with the normal attack.")] Mirror,
+    [Tooltip("On Attack skills: lands on the same hit as the normal attack, no mirror images (e.g. Cleave cutting the enemies next to the target). " +
+             "Fired any other way it dashes and swings like Melee.")] WithAttack,
 }
 
 public enum EffectKind { Buff, Debuff }

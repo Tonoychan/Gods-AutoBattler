@@ -1,0 +1,79 @@
+using UnityEngine;
+
+/// <summary>Hero rarity ladder: each star-up moves a hero one step up.</summary>
+public enum Rarity { Common, Uncommon, Rare, Epic, Legendary, Mythic }
+
+/// <summary>
+/// The progression rules in one place (placeholder numbers, tune here):
+/// hero levels / XP / rarity star-ups and their stat growth, level rewards, and equip skill levels.
+/// </summary>
+public static class Progression
+{
+    // ---------------------------------------------------------------- heroes
+
+    public const int MaxLevel = 60;
+    public const int LevelsPerRarity = 10;
+    public static readonly Rarity TopRarity = Rarity.Mythic;
+
+    /// <summary>Highest level a hero of this rarity can reach: Common 10, Uncommon 20 ... Mythic 60.</summary>
+    public static int LevelCap(Rarity r) => Mathf.Min(MaxLevel, ((int)r + 1) * LevelsPerRarity);
+
+    /// <summary>XP needed to go from this level to the next.</summary>
+    public static int XpToNext(int level) => 50 + 25 * (Mathf.Max(1, level) - 1);
+
+    /// <summary>Spare shards a star-up from this rarity costs: 10, 20, 30, 40, 50.</summary>
+    public static int StarUpCost(Rarity from) => 10 * ((int)from + 1);
+
+    /// <summary>Stat growth: each level +4%, each rarity step +15% (a star-up is worth about four levels).</summary>
+    public const float PerLevel = 0.04f, PerRarity = 0.15f;
+
+    public static float StatFactor(int level, Rarity r) => (1f + PerLevel * (Mathf.Max(1, level) - 1)) * (1f + PerRarity * (int)r);
+
+    public static HeroStats Stats(HeroStats b, int level, Rarity r)
+    {
+        float f = StatFactor(level, r);
+        int S(int v) => Mathf.RoundToInt(v * f);
+        return new HeroStats(S(b.attack), S(b.defense), S(b.speed), S(b.armour), S(b.intelligence), S(b.luck));
+    }
+
+    public static int MaxHealth(int baseHp, int level, Rarity r) => Mathf.RoundToInt(baseHp * StatFactor(level, r));
+
+    public static string RarityName(Rarity r) => r.ToString();
+
+    public static Color RarityColor(Rarity r) => r switch
+    {
+        Rarity.Common => new Color(0.78f, 0.78f, 0.82f),
+        Rarity.Uncommon => new Color(0.45f, 0.9f, 0.5f),
+        Rarity.Rare => new Color(0.4f, 0.7f, 1f),
+        Rarity.Epic => new Color(0.78f, 0.5f, 1f),
+        Rarity.Legendary => new Color(1f, 0.78f, 0.3f),
+        _ => new Color(1f, 0.42f, 0.42f),
+    };
+
+    // ---------------------------------------------------------------- level rewards
+
+    /// <summary>Coins for the first clear of a level (level index 0 = 1-1).</summary>
+    public static int FirstClearCoins(int levelIndex) => 100 + 25 * levelIndex;
+
+    /// <summary>Replays of a cleared level give half.</summary>
+    public const float ReplayCoinFactor = 0.5f;
+
+    /// <summary>XP each hero in the team gets for winning the level.</summary>
+    public static int LevelXp(int levelIndex) => 40 + 15 * levelIndex;
+
+    /// <summary>A lost battle still gives a quarter of the XP (no coins).</summary>
+    public const float LossXpFactor = 0.25f;
+
+    // ---------------------------------------------------------------- equip skills
+
+    public const int MaxSkillLevel = 11;
+
+    /// <summary>Coins to go from this skill level to the next (100, 200 ... 1000).</summary>
+    public static int SkillUpgradeCost(int level) => 100 * Mathf.Max(1, level);
+
+    /// <summary>Chances scale by +4% per level (relative: 30% at level 1 is 42% at level 11).</summary>
+    public static float SkillChanceFactor(int level) => 1f + 0.04f * (Mathf.Clamp(level, 1, MaxSkillLevel) - 1);
+
+    /// <summary>Effect values (damage, heals, buff and debuff sizes) scale by +6% per level.</summary>
+    public static float SkillPowerFactor(int level) => 1f + 0.06f * (Mathf.Clamp(level, 1, MaxSkillLevel) - 1);
+}

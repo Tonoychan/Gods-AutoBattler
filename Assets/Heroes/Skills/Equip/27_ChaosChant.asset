@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: 27_ChaosChant
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Chaos Chant
-  description: '20% chance on turn: Confuse one enemy for 1 round (50% chance it attacks its own ally, or itself if it has none).'
+  description: '20% chance when an enemy attacks this hero: Confuse that attacker for 1 round (50% chance it attacks its own ally, or itself if it has none).'
   icon: {fileID: 0}
   color: {r: 0.8509804, g: 0.54901963, b: 1, a: 1}
   category: 1
   type: 2
   trigger:
-    rid: 6069777049141117184
+    rid: 6069777070378451517
   cooldownRounds: 0
   maxUsesPerBattle: 0
   resetsEachCycle: 1
@@ -27,7 +27,7 @@ MonoBehaviour:
     side: 0
     count: 0
     number: 2
-    pick: 0
+    pick: 7
     includeSelf: 1
     excludeAttackTarget: 0
     includeSummons: 0
@@ -43,14 +43,10 @@ MonoBehaviour:
     impactPrefabSize: 0.4
   actions:
   - rid: 6069777049141117185
+  passiveEffect: {fileID: 0}
   references:
     version: 2
     RefIds:
-    - rid: 6069777049141117184
-      type: {class: ChanceTrigger, ns: , asm: Assembly-CSharp}
-      data:
-        chancePercent: 20
-        replacesAttack: 0
     - rid: 6069777049141117185
       type: {class: ApplyEffectAction, ns: , asm: Assembly-CSharp}
       data:
@@ -58,3 +54,7 @@ MonoBehaviour:
         durationRounds: 1
         chancePercent: 100
         onlyIfDamageLanded: 0
+    - rid: 6069777070378451517
+      type: {class: AttackedTrigger, ns: , asm: Assembly-CSharp}
+      data:
+        chancePercent: 20

@@ -95,7 +95,7 @@ public static class Combat
         if (counter > 0f && !attacker.Health.IsDead && Roll(spec.rng) < counter)
         {
             target.ShowCallout("Counter!", new Color(1f, 0.55f, 0.3f));
-            SkillVfxPlayer.Flash(target, new Color(1f, 0.55f, 0.3f));
+            SkillVfxPlayer.Glow(target, new Color(1f, 0.55f, 0.3f));   // the buff look: an outline glow
             battle?.Log($"    {Name(battle, target)} <color=#ff9a50><b>counterattacks</b></color>!");
             var c = Hit(battle, target, attacker, target.Hero.Stats.attack * power,
                         new HitSpec { type = DamageType.Physical, canDodge = true, canCrit = true, isReaction = true, rng = spec.rng,

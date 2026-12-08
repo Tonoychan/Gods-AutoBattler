@@ -33,7 +33,7 @@ MonoBehaviour:
     includeSummons: 1
     row: 0
     maxHealthPercent: 0
-  delivery: 2
+  delivery: 4
   vfx:
     style: 0
     color: {r: 0, g: 0, b: 0, a: 0}
@@ -43,6 +43,7 @@ MonoBehaviour:
     impactPrefabSize: 0.3
   actions:
   - rid: 6069777049141117219
+  passiveEffect: {fileID: 0}
   references:
     version: 2
     RefIds:

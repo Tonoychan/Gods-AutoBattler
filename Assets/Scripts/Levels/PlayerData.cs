@@ -45,6 +45,26 @@ public class PlayerLineup
             catch (Exception e) { Debug.LogWarning("Saved lineup could not be read: " + e.Message); }
         }
         lineup ??= new PlayerLineup();
+
+        // equip skills belong to the hero (PlayerLoadouts), shared with the Heroes / Skills screens:
+        // a hero that has a loadout takes it; an older save's skills move into the loadouts once
+        var loadouts = PlayerLoadouts.Current;
+        bool migrated = false;
+        foreach (var e in lineup.entries.Where(e => e != null))
+        {
+            if (loadouts.Has(e.hero))
+                for (int i = 0; i < SkillLoadout.EquipSlotCount; i++) e.SetEquipped(i, loadouts.Get(e.hero, i));
+            else
+                for (int i = 0; i < SkillLoadout.EquipSlotCount; i++)
+                {
+                    var s = e.GetEquipped(i);
+                    // only carry over what the sanitizer will keep (an owned hero and skill), or this would save on every load
+                    if (!string.IsNullOrEmpty(s) && loadouts.OwnerOf(s) == null && PlayerInventory.Current.OwnsHero(e.hero) && PlayerInventory.Current.OwnsSkill(s))
+                    { loadouts.Set(e.hero, i, s, false); migrated = true; }
+                }
+        }
+        if (migrated) { loadouts.Sanitize(); loadouts.Save(); }
+
         lineup.Sanitize();
         return lineup;
     }
@@ -53,35 +73,47 @@ public class PlayerLineup
     {
         PlayerPrefs.SetString(Key, JsonUtility.ToJson(this));
         PlayerPrefs.Save();
+
+        // write the team's skills back to the heroes' loadouts (a skill equipped here leaves any other hero)
+        var loadouts = PlayerLoadouts.Current;
+        foreach (var e in entries)
+            for (int i = 0; i < SkillLoadout.EquipSlotCount; i++) loadouts.Set(e.hero, i, e.GetEquipped(i), false);
+        loadouts.Save();
     }
 
-    /// <summary>Drops heroes / skills that no longer exist, duplicates and overflow.</summary>
+    /// <summary>Drops heroes / skills that no longer exist or the player doesn't own (Gacha), duplicates and overflow.</summary>
     public void Sanitize()
     {
         var cat = GameCatalog.Instance;
+        var inv = PlayerInventory.Current;
         var usedCells = new HashSet<Vector2Int>();
         var usedHeroes = new HashSet<string>();
         var usedSkills = new HashSet<string>();
-        entries = entries.Where(e => e != null && (cat == null || cat.Hero(e.hero) != null) && FormationGrid.InBounds(e.cell)
-                                     && usedCells.Add(e.cell) && usedHeroes.Add(e.hero))
+        entries = entries.Where(e => e != null && (cat == null || cat.Hero(e.hero) != null) && inv.OwnsHero(e.hero)
+                                     && FormationGrid.InBounds(e.cell) && usedCells.Add(e.cell) && usedHeroes.Add(e.hero))
                          .Take(FormationGrid.MaxUnits).ToList();
         foreach (var e in entries)
             for (int i = 0; i < SkillLoadout.EquipSlotCount; i++)
             {
                 var s = e.GetEquipped(i);
                 if (string.IsNullOrEmpty(s)) continue;
-                if ((cat != null && cat.Skill(s) == null) || !usedSkills.Add(s)) e.SetEquipped(i, null);
+                if ((cat != null && cat.Skill(s) == null) || !inv.OwnsSkill(s) || !usedSkills.Add(s)) e.SetEquipped(i, null);
             }
     }
 
-    /// <summary>A starter lineup so the Battle scene also works when opened directly.</summary>
+    /// <summary>
+    /// A starter lineup so the Battle scene also works when opened directly: the player's own heroes, or (owning
+    /// none, e.g. the Level Editor's Test button on a fresh save) the first heroes in the catalog.
+    /// </summary>
     public static PlayerLineup Default()
     {
         var lineup = new PlayerLineup();
         var cat = GameCatalog.Instance;
         if (cat == null) return lineup;
         var cells = new[] { new Vector2Int(0, 1), new Vector2Int(0, 2), new Vector2Int(1, 0), new Vector2Int(1, 3), new Vector2Int(2, 1) };
-        foreach (var (h, i) in cat.heroes.Where(h => h != null).Take(FormationGrid.MaxUnits).Select((h, i) => (h, i)))
+        var owned = PlayerInventory.Current.OwnedHeroes(cat).ToList();
+        var pool = owned.Count > 0 ? owned : cat.heroes.Where(h => h != null).ToList();
+        foreach (var (h, i) in pool.Take(FormationGrid.MaxUnits).Select((h, i) => (h, i)))
             lineup.entries.Add(new LineupEntry { hero = h.name, cell = cells[i] });
         return lineup;
     }
@@ -128,6 +160,7 @@ public static class PlayerProgress
 /// <summary>Scene names used by the game flow.</summary>
 public static class GameScenes
 {
+    public const string Town = "Town";
     public const string Lineup = "Lineup";
     public const string Battle = "Battle";
 }

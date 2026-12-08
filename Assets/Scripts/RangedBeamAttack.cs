@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -46,6 +47,49 @@ public class RangedBeamAttack : MonoBehaviour
     /// calls arrive when it hits (that runs OverrideImpact). Cleared once used.
     /// </summary>
     [System.NonSerialized] public System.Action<Vector3, Vector3, System.Action> ProjectileOverride;
+    /// <summary>
+    /// Set for one shot: the beam also splits off to these targets (one extra beam each, reaching them as the main
+    /// beam reaches its target). Cleared once used.
+    /// </summary>
+    [System.NonSerialized] public List<Transform> ExtraTargets;
+
+    // a skill's own beam look (SetLook), undone by ResetLook
+    Color homeCore, homeGlow;
+    float homeWidth, homeOrb, lookSize = 1f;
+    bool lookSet;
+
+    /// <summary>For one skill shot: the beam takes this color and size (1 = normal). Undo with ResetLook.</summary>
+    public void SetLook(Color color, float size)
+    {
+        if (!lookSet) { homeCore = coreColor; homeGlow = glowColor; homeWidth = beamWidth; homeOrb = orbSize; lookSet = true; }
+        glowColor = color;
+        coreColor = Color.Lerp(color, Color.white, 0.55f);
+        lookSize = size;
+        beamWidth = homeWidth * size;
+        orbSize = homeOrb * size;
+        RefreshParticles();
+    }
+
+    public void ResetLook()
+    {
+        if (!lookSet) return;
+        coreColor = homeCore; glowColor = homeGlow; beamWidth = homeWidth; orbSize = homeOrb; lookSize = 1f;
+        lookSet = false;
+        RefreshParticles();
+    }
+
+    void RefreshParticles()
+    {
+        if (chargeParticles == null || impactParticles == null) return;
+        float s = Scale * lookSize;
+        var cm = chargeParticles.main;
+        cm.startColor = new ParticleSystem.MinMaxGradient(coreColor, glowColor);
+        cm.startSize = new ParticleSystem.MinMaxCurve(0.06f * s, 0.16f * s);
+        var im = impactParticles.main;
+        im.startColor = new ParticleSystem.MinMaxGradient(coreColor, glowColor);
+        im.startSize = new ParticleSystem.MinMaxCurve(0.1f * s, 0.3f * s);
+        im.startSpeed = new ParticleSystem.MinMaxCurve(3f * s, 8f * s);
+    }
 
     Animator animator;
     SpriteRenderer bodyRenderer;
@@ -126,6 +170,7 @@ public class RangedBeamAttack : MonoBehaviour
 
         beamGlow.enabled = beamCore.enabled = headGlow.enabled = headCore.enabled = true;
         orbGlow.enabled = orbCore.enabled = true;
+        StartExtras(beamStart);
         var lib = BattleFxLibrary.Instance;
         if (lib != null) BattleSfx.Play(lib.beamFire);
     }
@@ -173,6 +218,7 @@ public class RangedBeamAttack : MonoBehaviour
                 beamLength = Mathf.MoveTowards(beamLength, targetLength, beamSpeed * s * Time.deltaTime);
                 if (!impacted && beamLength >= targetLength - 0.001f) Impact();
                 DrawBeam(1f, pulse);
+                DrawExtras(fp, 1f, pulse);
                 PlaceOrb(fp, orbSize * 1.1f * s * pulse);
                 EmitSparks();
                 break;
@@ -183,6 +229,7 @@ public class RangedBeamAttack : MonoBehaviour
                 beamStart = fp;
                 beamLength = fadeStartLength;
                 DrawBeam(1f - t, pulse);
+                DrawExtras(fp, 1f - t, pulse);
                 PlaceOrb(fp, orbSize * s * (1f - t));
                 if (t >= 1f) { phase = Phase.None; SetVisible(false); }
                 break;
@@ -216,7 +263,9 @@ public class RangedBeamAttack : MonoBehaviour
         return transform.TransformPoint(local);
     }
 
-    Vector3 ComputeHitPoint(Vector3 from)
+    Vector3 ComputeHitPoint(Vector3 from) => ComputeHitPoint(from, target);
+
+    Vector3 ComputeHitPoint(Vector3 from, Transform target)
     {
         Vector3 dir = new Vector3(Facing, 0f, 0f);
         if (target != null)
@@ -244,33 +293,103 @@ public class RangedBeamAttack : MonoBehaviour
         orbCore.transform.localScale = Vector3.one * size;
     }
 
-    void DrawBeam(float alpha, float pulse)
+    void DrawBeam(float alpha, float pulse) =>
+        DrawRay(beamGlow, beamCore, headGlow, headCore, beamStart, beamEnd, beamLength, alpha, pulse);
+
+    // ---------------- Extra beams (one per extra target, e.g. a skill that hits 2 enemies) ----------------
+
+    class ExtraRay
+    {
+        public Transform target;
+        public SpriteRenderer glow, core, headGlow, headCore;
+        public Vector3 end;
+        public float length;
+        public bool hit;
+    }
+
+    readonly List<ExtraRay> extras = new List<ExtraRay>();
+    int extraCount;
+
+    void StartExtras(Vector3 from)
+    {
+        extraCount = 0;
+        var list = ExtraTargets;
+        ExtraTargets = null;
+        if (list == null) return;
+        foreach (var t in list)
+        {
+            if (t == null) continue;
+            if (extraCount == extras.Count)
+                extras.Add(new ExtraRay
+                {
+                    glow = MakeRenderer("ExtraBeamGlow", beamSprite, glowColor, sortingOrder),
+                    core = MakeRenderer("ExtraBeamCore", beamSprite, coreColor, sortingOrder + 1),
+                    headGlow = MakeRenderer("ExtraHeadGlow", radialSprite, glowColor, sortingOrder + 2),
+                    headCore = MakeRenderer("ExtraHeadCore", radialSprite, coreColor, sortingOrder + 3),
+                });
+            var e = extras[extraCount++];
+            e.target = t;
+            e.end = ComputeHitPoint(from, t);
+            e.length = 0f;
+            e.hit = false;
+            e.glow.enabled = e.core.enabled = e.headGlow.enabled = e.headCore.enabled = true;
+        }
+    }
+
+    // each extra beam keeps pace with the main one, so all targets are reached in the same moment
+    void DrawExtras(Vector3 from, float alpha, float pulse)
+    {
+        float progress = targetLength > 0.001f ? Mathf.Clamp01(beamLength / targetLength) : 1f;
+        for (int i = 0; i < extraCount; i++)
+        {
+            var e = extras[i];
+            float full = Vector2.Distance(from, e.end);
+            if (phase == Phase.Firing) e.length = full * progress;
+            DrawRay(e.glow, e.core, e.headGlow, e.headCore, from, e.end, e.length, alpha, pulse);
+        }
+    }
+
+    void HitExtras()
+    {
+        for (int i = 0; i < extraCount; i++)
+        {
+            var e = extras[i];
+            if (e.hit) continue;
+            e.hit = true;
+            e.length = Vector2.Distance(beamStart, e.end);
+            impactParticles.transform.position = e.end;   // world-space particles: a second burst at this spot
+            impactParticles.Emit(40);
+        }
+    }
+
+    void DrawRay(SpriteRenderer glowR, SpriteRenderer coreR, SpriteRenderer headGlowR, SpriteRenderer headCoreR,
+                 Vector3 start, Vector3 end, float length, float alpha, float pulse)
     {
         float s = Scale;
-        Vector3 dir = (beamEnd - beamStart).normalized;
+        Vector3 dir = (end - start).normalized;
         if (dir == Vector3.zero) dir = Vector3.right * Facing;
         float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
         Quaternion rot = Quaternion.Euler(0, 0, angle);
-        float len = Mathf.Max(0.001f, beamLength);
+        float len = Mathf.Max(0.001f, length);
         float w = beamWidth * s * alpha * pulse;
 
         // beam sprite is 1x1 unit with a left-center pivot
-        beamGlow.transform.SetPositionAndRotation(beamStart, rot);
-        beamGlow.transform.localScale = new Vector3(len, w * 2.2f, 1f);
-        beamCore.transform.SetPositionAndRotation(beamStart, rot);
-        beamCore.transform.localScale = new Vector3(len, w * 0.8f, 1f);
+        glowR.transform.SetPositionAndRotation(start, rot);
+        glowR.transform.localScale = new Vector3(len, w * 2.2f, 1f);
+        coreR.transform.SetPositionAndRotation(start, rot);
+        coreR.transform.localScale = new Vector3(len, w * 0.8f, 1f);
 
-        Vector3 head = beamStart + dir * len;
+        Vector3 head = start + dir * len;
         float hs = beamWidth * s * 1.6f * Mathf.Max(alpha, 0.01f) * pulse;
-        headGlow.transform.position = head;
-        headGlow.transform.localScale = Vector3.one * hs * 1.8f;
-        headCore.transform.position = head;
-        headCore.transform.localScale = Vector3.one * hs * 0.8f;
+        headGlowR.transform.position = head;
+        headGlowR.transform.localScale = Vector3.one * hs * 1.8f;
+        headCoreR.transform.position = head;
+        headCoreR.transform.localScale = Vector3.one * hs * 0.8f;
 
-        SetAlpha(beamGlow, glowColor, alpha);
-        SetAlpha(beamCore, coreColor, alpha);
-        SetAlpha(headGlow, glowColor, alpha);
-        SetAlpha(headCore, coreColor, alpha);
+        SetAlpha(glowR, glowColor, alpha);
+        SetAlpha(coreR, coreColor, alpha);
+        SetAlpha(headGlowR, glowColor, alpha);
+        SetAlpha(headCoreR, coreColor, alpha);
     }
 
     static void SetAlpha(SpriteRenderer r, Color c, float a) { c.a *= a; r.color = c; }
@@ -287,7 +406,7 @@ public class RangedBeamAttack : MonoBehaviour
             Vector3 perp = new Vector3(-dir.y, dir.x, 0f);
             ep.position = beamStart + dir * along + perp * Random.Range(-0.5f, 0.5f) * beamWidth * s;
             ep.velocity = dir * Random.Range(2f, 6f) * s + perp * Random.Range(-1.5f, 1.5f) * s;
-            ep.startSize = Random.Range(0.05f, 0.14f) * s;
+            ep.startSize = Random.Range(0.05f, 0.14f) * s * lookSize;
             ep.startLifetime = Random.Range(0.15f, 0.35f);
             ep.startColor = Random.value < 0.5f ? coreColor : glowColor;
             sparkParticles.Emit(ep, 1);
@@ -300,6 +419,7 @@ public class RangedBeamAttack : MonoBehaviour
         Vector3 head = beamStart + (beamEnd - beamStart).normalized * beamLength;
         impactParticles.transform.position = head;
         impactParticles.Play();
+        HitExtras();
 
         // A battle system can take over what the hit does (it already resolved the damage).
         if (OverrideImpact != null)
@@ -337,6 +457,11 @@ public class RangedBeamAttack : MonoBehaviour
         orbGlow.enabled = orbCore.enabled = v;
         headGlow.enabled = headCore.enabled = v;
         beamGlow.enabled = beamCore.enabled = v;
+        if (!v)
+        {
+            foreach (var e in extras) e.glow.enabled = e.core.enabled = e.headGlow.enabled = e.headCore.enabled = false;
+            extraCount = 0;
+        }
     }
 
     void BuildSprites()

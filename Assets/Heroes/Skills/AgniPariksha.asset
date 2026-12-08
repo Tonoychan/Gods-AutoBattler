@@ -35,12 +35,12 @@ MonoBehaviour:
     maxHealthPercent: 0
   delivery: 2
   vfx:
-    style: 0
+    style: 6
     color: {r: 0, g: 0, b: 0, a: 0}
     size: 1
     cameraShake: 0
-    impactPrefab: {fileID: 2504214343621411470, guid: 3ed0d324122d7b24eaec75c55c74aafc, type: 3}
-    impactPrefabSize: 0.45
+    impactPrefab: {fileID: 0}
+    impactPrefabSize: 0.13
   actions:
   - rid: 6069777049141117322
   passiveEffect: {fileID: 11400000, guid: 713c7841e686cd6428178f86c01f228f, type: 2}

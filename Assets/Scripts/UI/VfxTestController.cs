@@ -144,6 +144,27 @@ public class VfxTestController : MonoBehaviour
             t.activeTeammates = new[] { "Hanuman" };
             t.setupNote += (t.setupNote.Length > 0 ? " " : "") + "Hanuman's Gada Leap (stun) is on too, to compare the two looks.";
         }
+        // buff removers need enemies with buffs: the opponent raises Battle Banner (buffs its whole team) at the start
+        var banner = cat.equipSkills.FirstOrDefault(s => s.name.EndsWith("_BattleBanner"));
+        foreach (var t in list.Where(t => t.skill != null && !t.unique && banner != null &&
+                                          t.skill.targeting.side == TargetSide.Enemies &&
+                                          t.skill.actions.OfType<RemoveEffectsAction>().Any(a => a.kind == EffectKind.Buff)))
+        {
+            t.opponent = H("Agni");
+            t.opponentEquips = new[] { banner };
+            t.setupNote += (t.setupNote.Length > 0 ? " " : "") + "Agni raises Battle Banner at the start, so the enemies have buffs to remove.";
+        }
+        // debuff removers need allies with debuffs: the opponent poisons on every hit and curses
+        var debuffers = new[] { "_VenomEdge", "_WeakeningCurse" }
+            .Select(n => cat.equipSkills.FirstOrDefault(s => s.name.EndsWith(n))).Where(s => s != null).ToArray();
+        foreach (var t in list.Where(t => t.skill != null && !t.unique && debuffers.Length > 0 && t.opponentEquips == null &&
+                                          t.skill.targeting.side != TargetSide.Enemies &&
+                                          t.skill.actions.OfType<RemoveEffectsAction>().Any(a => a.kind == EffectKind.Debuff)))
+        {
+            t.opponent = H("Agni");
+            t.opponentEquips = debuffers;
+            t.setupNote += (t.setupNote.Length > 0 ? " " : "") + "Agni has Venom Edge and Weakening Curse, so your heroes get debuffs to remove.";
+        }
         // test-only tweaks: make slow-building effects show up within a short fight
         foreach (var t in list.Where(t => t.skill != null))
             foreach (var a in t.skill.actions.OfType<HealTeamAtStacksAction>())
@@ -279,12 +300,14 @@ public class VfxTestController : MonoBehaviour
         txt.textWrappingMode = TextWrappingModes.Normal;
         UiKit.Layout(txt.gameObject).flexibleHeight = 1;
 
-        if (t.title.StartsWith("Death")) BuildDeathPicker(panel);
+        if (t.title == "Death and victory") BuildDeathPicker(panel);   // only the general test (not e.g. Death's Decree)
         else if (t.skill != null && t.skill.name == "SudarshanaChakra") BuildChakraPicker(panel, t.skill);
         else if (t.skill != null && t.skill.name == "Tandava") BuildAreaPicker(panel, t.skill);
         else if (t.skill != null && t.skill.vfx != null && ImpactOptionsFor(t.skill) != null) BuildImpactPicker(panel, t.skill);
         else if (t.skill != null && t.skill.actions.OfType<ApplyEffectAction>().Any(a => a.effect != null && a.effect.components.Any(c => c is SkipTurnComponent)))
             BuildStunPicker(panel);
+        else if (t.skill != null && t.skill.actions.OfType<ApplyEffectAction>().Any(a => a.effect != null && a.effect.kind == EffectKind.Debuff))
+            BuildDebuffPicker(panel);
     }
 
     // knock-down style picker (death test): each button switches the style and replays the fight
@@ -312,15 +335,81 @@ public class VfxTestController : MonoBehaviour
         ("Old", "Light burst (current)", "Assets/JMO Assets/Cartoon FX Remaster/CFXR Prefabs/Light/CFXR3 Hit Light B (Air).prefab", 0.4f),
     };
 
+    const string CfxFire = "Assets/JMO Assets/Cartoon FX Remaster/CFXR Prefabs/Fire/";
+    static readonly (string label, string name, string path, float size)[] FireTrialOptions =
+    {
+        ("A", "Fire shield dome", CfxFire + "CFXR Fire.prefab", 0.13f),
+        ("B", "Golden dome, no flames", "", 0.13f),
+        ("C", "Fire lotus", "", 0.13f),
+        ("D", "Fire lotus, then the dome", CfxFire + "CFXR Fire.prefab", 0.13f),
+        ("Old", "current", "", 0.45f),
+    };
+
+    const string Cfxr2 = "Assets/JMO Assets/Cartoon FX Remaster/CFXR Prefabs/";
+    // Dark Current: the splash on the target (played as the skill's own burst; the debuff's small splash is muted)
+    const string Liquids = "Assets/JMO Assets/Cartoon FX Remaster/CFXR Prefabs/";
+    static readonly (string label, string name, string path, float size)[] DarkCurrentOptions =
+    {
+        ("A", "Bigger water splash", Liquids + "Liquids/CFXR Water Splash (Smaller).prefab", 0.75f),
+        ("B", "Water blast", Lana + "Water/Water_blast_blue.prefab", 0.1f),
+        ("C", "Dark bubbles", Liquids + "Magic Misc/CFXR4 Bouncing Glows Bubble (Blue Purple).prefab", 0.5f),
+        ("D", "Water ripples", Liquids + "Liquids/CFXR Water Ripples.prefab", 0.6f),
+        ("Old", "current", "", 0.4f),
+    };
+
+    // Noose of Varuna: what holds the bound enemy for as long as the bind lasts (no burst when it lands)
+    static readonly (string label, string name, string path, float size)[] BindOptions =
+    {
+        ("A", "Green leafy vines", "", 0.4f),
+        ("B", "Water coils (Varuna)", "", 0.4f),
+        ("C", "Thorny vines", "", 0.4f),
+        ("D", "Golden rope noose", "", 0.4f),
+        ("Old", "current", "", 0.4f),
+    };
+    static readonly Dictionary<string, VineBind.Style> BindLooks = new Dictionary<string, VineBind.Style>
+    {
+        { "A", VineBind.Style.Leafy }, { "B", VineBind.Style.Water }, { "C", VineBind.Style.Thorny }, { "D", VineBind.Style.Rope },
+    };
+
+    static readonly (string label, string name, string path, float size)[] BlindOptions =
+    {
+        ("A", "Sun flare", Cfxr2 + "Fire/CFXR4 Sun.prefab", 0.6f),
+        ("B", "Golden shine rays", Lana + "Shine/Shine_ellow.prefab", 0.07f),
+        ("C", "Yellow flash", Lana + "Flash/Flash_ellow.prefab", 0.09f),
+        ("D", "Light burst", Cfxr2 + "Light/CFXR3 Hit Light B (Air).prefab", 0.4f),
+        ("E", "Sparkles circling the head (like stun), no hit burst", "", 0.09f),
+        ("Old", "current", "", 0.4f),
+    };
+
+
+    // Hush Blow: what floats over the silenced enemy for as long as the silence lasts (no burst when it lands)
+    static readonly (string label, string name, string path, float size)[] SilenceOptions =
+    {
+        ("A", "Speech bubble crossed out", "", 0.4f),
+        ("B", "Gold padlock (skills locked)", "", 0.4f),
+        ("C", "\"...\" dots rising (speechless)", "", 0.4f),
+        ("Old", "current", "", 0.4f),
+    };
+    static readonly Dictionary<string, StunMarks.Style> SilenceLooks = new Dictionary<string, StunMarks.Style>
+    {
+        { "A", StunMarks.Style.Muted }, { "B", StunMarks.Style.Locked }, { "C", StunMarks.Style.Speechless },
+    };
     /// <summary>The choices offered for a skill's impact effect, or null for none.</summary>
     static (string label, string name, string path, float size)[] ImpactOptionsFor(SkillDefinition skill) =>
-        skill.actions.Any(a => a is HealAction) ? HealImpactOptions : null;
+        skill.actions.Any(a => a is HealAction) ? HealImpactOptions
+        : skill.name == "AgniPariksha" ? FireTrialOptions
+        : skill.name == "BlazingDawn" ? BlindOptions
+        : skill.name == "NooseofVaruna" ? BindOptions
+        : skill.name == "DarkCurrent" ? DarkCurrentOptions
+        : skill.name == "11_HushBlow" ? SilenceOptions : null;
 
     static readonly Dictionary<SkillDefinition, int> impactChoice = new Dictionary<SkillDefinition, int>();
     System.Action undoTweak;
     SkillDefinition swappedSkill;
     GameObject originalImpact;
     float originalImpactSize;
+    readonly List<(StatusEffectDefinition effect, GameObject vfx, StunMarks.Style mark, bool quiet, VineBind.Style bind)> mutedEffects =
+        new List<(StatusEffectDefinition, GameObject, StunMarks.Style, bool, VineBind.Style)>();
 
     void BuildImpactPicker(RectTransform panel, SkillDefinition skill)
     {
@@ -346,6 +435,25 @@ public class VfxTestController : MonoBehaviour
         skill.vfx.impactPrefab = cur.path.Length > 0 ? UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(cur.path) : null;
 #endif
         skill.vfx.impactPrefabSize = cur.size;
+        // A-D: the fire trial look (dome / lotus / both); the prefab is the small flames around the dome
+        bool trial = skill.name == "AgniPariksha" && cur.label != "Old";
+        skill.vfx.style = trial ? SkillVfxStyle.FireTrial : originalStyle;
+        if (trial) FireTrial.Current = cur.name.Contains("then") ? FireTrial.Look.Both : cur.name.Contains("lotus") ? FireTrial.Look.Lotus : FireTrial.Look.Dome;
+        // Blazing Dawn's new looks replace the blind's smoke puff too (Old keeps it); E also marks the head like a stun
+        mutedEffects.Clear();
+        bool vineTest = skill.name == "NooseofVaruna";
+        bool silenceTest = skill.name == "11_HushBlow";
+        if ((skill.name == "BlazingDawn" || skill.name == "DarkCurrent" || vineTest || silenceTest) && cur.label != "Old")
+            foreach (var a in skill.actions)
+                if (a is ApplyEffectAction ae && ae.effect != null)
+                {
+                    var e = ae.effect;
+                    mutedEffects.Add((e, e.applyVfx, e.headMark, e.quietApply, e.bindMark));
+                    e.applyVfx = null;
+                    if (silenceTest) e.headMark = SilenceLooks[cur.label];   // the mark stays over the head while silenced
+                    else if (!vineTest && cur.label == "E") { e.headMark = StunMarks.Style.Dazzle; e.quietApply = true; }
+                    if (vineTest) { e.quietApply = true; e.bindMark = BindLooks[cur.label]; }   // the vines are the whole look
+                }
 
         var box = UiKit.Make("ImpactPicker", panel.parent);
         UiKit.Place(box, 24, 280, 470, 110);
@@ -373,6 +481,8 @@ public class VfxTestController : MonoBehaviour
         swappedSkill.vfx.impactPrefab = originalImpact;
         swappedSkill.vfx.impactPrefabSize = originalImpactSize;
         swappedSkill.vfx.style = originalStyle;
+        foreach (var m in mutedEffects) { m.effect.applyVfx = m.vfx; m.effect.headMark = m.mark; m.effect.quietApply = m.quiet; m.effect.bindMark = m.bind; }
+        mutedEffects.Clear();
         swappedSkill = null;
     }
 
@@ -528,6 +638,38 @@ public class VfxTestController : MonoBehaviour
             {
                 BattleFx.Style = opt.style;
                 UnityEngine.SceneManagement.SceneManager.LoadScene(gameObject.scene.name);   // replay with the new style
+            }, 48, 22);
+            UiKit.Flex(b.gameObject);
+        }
+    }
+
+    // how every debuff shows when it lands (shown on tests whose skill puts a debuff on)
+    static readonly (SkillVfxPlayer.DebuffLook look, string label, string name)[] DebuffOptions =
+    {
+        (SkillVfxPlayer.DebuffLook.RedOutline, "A", "Red outline glow"),
+        (SkillVfxPlayer.DebuffLook.RedOutlineTint, "B", "Red outline + body flushes red"),
+        (SkillVfxPlayer.DebuffLook.RedTint, "C", "Body flushes red only (chosen)"),
+        (SkillVfxPlayer.DebuffLook.Ring, "Old", "Closing ring (before)"),
+    };
+
+    void BuildDebuffPicker(RectTransform panel)
+    {
+        var box = UiKit.Make("DebuffPicker", panel.parent);
+        UiKit.Place(box, 24, 280, 470, 110);
+        UiKit.Img(box, ui.Panel, Color.white);
+        var col = UiKit.Column(box, 6);
+        UiKit.Stretch(col, 18, 12, 18, 12);
+        var cur = DebuffOptions.First(o => o.look == SkillVfxPlayer.DebuffApply);
+        var label = ui.Text(col, $"Debuff look (all debuffs): <color=#ffe27a>{cur.label}</color>  {cur.name}", 18, Color.white, TextAlignmentOptions.Left);
+        UiKit.Height(label.rectTransform, 26);
+        var row = UiKit.Row(col, 48, 8);
+        foreach (var o in DebuffOptions)
+        {
+            var opt = o;
+            var b = ui.Btn(row, opt.label, opt.look == SkillVfxPlayer.DebuffApply ? ui.Orange : ui.Violet, () =>
+            {
+                SkillVfxPlayer.DebuffApply = opt.look;
+                UnityEngine.SceneManagement.SceneManager.LoadScene(gameObject.scene.name);   // replay with the new look
             }, 48, 22);
             UiKit.Flex(b.gameObject);
         }

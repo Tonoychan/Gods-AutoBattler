@@ -136,7 +136,7 @@ public class DamageAction : SkillAction
         {
             type = damageType, canDodge = canDodge, canCrit = canCrit, rng = ctx.Rng,
             armourPenetration = armourPenetrationPercent / 100f,
-            ownImpact = ctx.Skill != null && ctx.Skill.vfx != null && ctx.Skill.vfx.impactPrefab != null,
+            ownImpact = ctx.Skill != null && ctx.Skill.vfx != null && (ctx.Skill.vfx.impactPrefab != null || ctx.Skill.vfx.style == SkillVfxStyle.Slash || ctx.Skill.vfx.style == SkillVfxStyle.Zap),
             onApplied = r => { ctx.LastDamage[target] = r; Combat.LogDamage(ctx.Battle, target, r); },
         };
         Combat.Hit(ctx.Battle, ctx.Caster, target, raw, spec);
@@ -378,7 +378,7 @@ public class ExtraAttackAction : SkillAction
     {
         if (target.Health.IsDead) return;
         ctx.Battle.GrantExtraAttack(target);
-        SkillVfxPlayer.Flash(target, ctx.Skill != null ? ctx.Skill.color : Color.white);
+        SkillVfxPlayer.Glow(target, ctx.Skill != null ? ctx.Skill.color : Color.white);   // the buff look: an outline glow
         ctx.Log($"    {ctx.Name(target)} gets an <color=#ffd27a>extra attack</color>");
     }
 }

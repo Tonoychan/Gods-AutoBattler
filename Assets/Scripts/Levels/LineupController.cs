@@ -7,8 +7,8 @@ using UnityEngine.UI;
 
 /// <summary>
 /// The Lineup scene: place up to 5 heroes on your 4x4 grid (front column nearest the enemy, on the right),
-/// give each up to two equip skills (each skill once per team), pick an unlocked level, see the enemy
-/// formation, and start the battle. The lineup is saved on the device.
+/// and give each up to two equip skills (each skill once per team). The lineup is saved on the device; FIGHT in the
+/// Town starts the battle with it.
 ///
 /// Tap a hero in the roster, then a cell to place it. Tap a placed hero to see / change its skills;
 /// then tap an empty cell to move it there. Tapping a hero already in a cell (with one held from the roster) replaces it.
@@ -17,7 +17,7 @@ public class LineupController : MonoBehaviour
 {
     [SerializeField] RectTransform canvasRoot;
 
-    const float Cell = 148, Gap = 10, EnemyCell = 98, EnemyGap = 8;
+    const float Cell = 148, Gap = 10;
     static readonly Color CellEmpty = new Color(0.32f, 0.24f, 0.55f, 0.85f);
     static readonly Color CellTarget = new Color(0.35f, 0.75f, 0.45f, 0.9f);
     static readonly Color CellSelected = new Color(1f, 0.82f, 0.3f, 1f);
@@ -25,22 +25,18 @@ public class LineupController : MonoBehaviour
 
     UiKit ui;
     GameCatalog cat;
-    LevelDatabase db;
     PlayerLineup lineup;
-    int levelIndex;
 
     HeroDefinition held;              // picked in the roster, waiting for a cell
     Vector2Int? selected;             // a placed hero
-    EnemyUnit inspectedEnemy;         // an enemy shown in the details panel
 
     class CellView { public Image bg, portrait; public TMP_Text name; }
     readonly Dictionary<Vector2Int, CellView> cells = new Dictionary<Vector2Int, CellView>();
-    readonly Dictionary<Vector2Int, CellView> enemyCells = new Dictionary<Vector2Int, CellView>();
     readonly Dictionary<HeroDefinition, (Image bg, TMP_Text tag)> rosterCards = new Dictionary<HeroDefinition, (Image, TMP_Text)>();
 
-    TMP_Text levelLabel, countLabel, toast, enemyHeader, detailsTitle, detailsBody;
+    TMP_Text countLabel, toast, detailsTitle, detailsBody;
     Image detailsPortrait;
-    Button battleButton, removeButton;
+    Button removeButton;
     readonly Button[] slotButtons = new Button[SkillLoadout.EquipSlotCount];
     readonly TMP_Text[] slotLabels = new TMP_Text[SkillLoadout.EquipSlotCount];
     GameObject slotsRow;
@@ -50,19 +46,17 @@ public class LineupController : MonoBehaviour
     void Start()
     {
         cat = GameCatalog.Instance;
-        db = LevelDatabase.Instance;
-        if (cat == null || db == null || db.Count == 0) { Debug.LogError("LineupController: no game catalog or levels (Tools > Levels > Level Editor)."); return; }
+        if (cat == null) { Debug.LogError("LineupController: no GameCatalog in Resources."); return; }
         if (canvasRoot == null) canvasRoot = (RectTransform)FindFirstObjectByType<Canvas>().transform;
         ui = new UiKit(UiTheme.Instance);
         lineup = PlayerLineup.Load();
-        levelIndex = Mathf.Clamp(PlayerProgress.SelectedLevel, 0, Mathf.Min(PlayerProgress.HighestUnlocked, db.Count - 1));
 
         BuildTopBar();
         BuildPlayerGrid();
         BuildDetails();
-        BuildEnemyGrid();
+        // the Lineup screen only sets your team: FIGHT in the Town starts the battle (no level picker or enemy preview here)
         BuildRoster();
-        picker = new SkillPicker(ui, canvasRoot, cat.equipSkills);
+        picker = new SkillPicker(ui, canvasRoot, PlayerInventory.Current.OwnedSkills(cat));   // only skills you own (Gacha)
         Refresh();
     }
 
@@ -87,18 +81,13 @@ public class LineupController : MonoBehaviour
         var row = UiKit.Row(bar, 96, 14);
         UiKit.Stretch(row, 26, 12, 22, 12);
 
+        UiKit.Width(ui.Btn(row, "< TOWN", ui.Violet, () => SceneManager.LoadScene(GameScenes.Town), 64, 22).gameObject, 150);
         var title = ui.Text(row, "LINEUP", 44, UiKit.Gold, TextAlignmentOptions.Left, true);
-        UiKit.Width(title.gameObject, 220);
-        UiKit.Width(ui.Btn(row, "<", ui.Violet, () => ChangeLevel(-1), 64, 28).gameObject, 64);
-        levelLabel = ui.Text(row, "", 28, Color.white, TextAlignmentOptions.Center, true);
-        UiKit.Width(levelLabel.gameObject, 520);
-        UiKit.Width(ui.Btn(row, ">", ui.Violet, () => ChangeLevel(1), 64, 28).gameObject, 64);
+        UiKit.Width(title.gameObject, 200);
         toast = ui.Text(row, "", 20, new Color(1f, 0.8f, 0.5f), TextAlignmentOptions.Center);
         UiKit.Flex(toast.gameObject);
         countLabel = ui.Text(row, "", 26, Color.white, TextAlignmentOptions.Right);
         UiKit.Width(countLabel.gameObject, 150);
-        battleButton = ui.Btn(row, "BATTLE!", ui.Orange, StartBattle, 70, 30);
-        UiKit.Width(battleButton.gameObject, 230);
     }
 
     void BuildPlayerGrid()
@@ -116,25 +105,6 @@ public class LineupController : MonoBehaviour
                 int shown = FormationGrid.Columns - 1 - col;          // the front column is on the right, facing the enemy
                 cells[cell] = MakeCell(panel, 35 + shown * (Cell + Gap), 66 + lane * (Cell + Gap), Cell, cell, () => OnCellClicked(cell), 18);
             }
-    }
-
-    void BuildEnemyGrid()
-    {
-        var panel = UiKit.Make("EnemyGrid", canvasRoot);
-        UiKit.Place(panel, 1400, 130, 490, 720);
-        UiKit.Img(panel, ui.Panel, Color.white);
-        enemyHeader = ui.Text(panel, "", 22, UiKit.HeaderColor, TextAlignmentOptions.Left);
-        UiKit.Place(enemyHeader.rectTransform, 30, 20, 440, 34);
-
-        for (int lane = 0; lane < FormationGrid.Rows; lane++)
-            for (int col = 0; col < FormationGrid.Columns; col++)
-            {
-                var cell = new Vector2Int(col, lane);
-                enemyCells[cell] = MakeCell(panel, 30 + col * (EnemyCell + EnemyGap), 66 + lane * (EnemyCell + EnemyGap), EnemyCell, cell,
-                                            () => OnEnemyClicked(cell), 14);
-            }
-        var hint = ui.Text(panel, "<color=#9aa4b5>← their front line\nTap an enemy to see it.</color>", 18, Color.white, TextAlignmentOptions.TopLeft);
-        UiKit.Place(hint.rectTransform, 30, 500, 440, 60);
     }
 
     CellView MakeCell(RectTransform parent, float x, float y, float size, Vector2Int cell, UnityEngine.Events.UnityAction onClick, float font)
@@ -160,7 +130,7 @@ public class LineupController : MonoBehaviour
     void BuildDetails()
     {
         var panel = UiKit.Make("Details", canvasRoot);
-        UiKit.Place(panel, 750, 130, 630, 720);
+        UiKit.Place(panel, 750, 130, 1140, 720);
         UiKit.Img(panel, ui.Panel, Color.white);
         var col = UiKit.Column(panel, 10);
         UiKit.Stretch(col, 30, 24, 30, 24);
@@ -210,7 +180,15 @@ public class LineupController : MonoBehaviour
         h.childForceExpandWidth = false;
         content.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-        foreach (var hero in cat.heroes.Where(x => x != null))
+        // only heroes you own (summoned at the Town's shrine)
+        var owned = PlayerInventory.Current.OwnedHeroes(cat).ToList();
+        if (owned.Count == 0)
+        {
+            var none = ui.Text(panel, "No heroes yet.  Go back to the <color=#ffd27a>Town</color> and summon some at the shrine.",
+                               26, UiKit.Muted, TextAlignmentOptions.Center);
+            UiKit.Stretch(none.rectTransform);
+        }
+        foreach (var hero in owned)
         {
             var def = hero;
             var card = UiKit.Make("Card " + def.name, content);
@@ -235,27 +213,10 @@ public class LineupController : MonoBehaviour
 
     // ================================================================ interaction
 
-    LevelDefinition Level => db.Get(levelIndex);
     LineupEntry Selected => selected.HasValue ? lineup.At(selected.Value) : null;
-
-    void ChangeLevel(int step)
-    {
-        int max = Mathf.Min(PlayerProgress.HighestUnlocked, db.Count - 1);
-        int next = levelIndex + step;
-        if (next < 0 || next > max)
-        {
-            if (next > max && next < db.Count) Toast($"Clear {Level.Id} to unlock the next level");
-            return;
-        }
-        levelIndex = next;
-        PlayerProgress.SelectedLevel = levelIndex;
-        inspectedEnemy = null;
-        Refresh();
-    }
 
     void OnRosterClicked(HeroDefinition def)
     {
-        inspectedEnemy = null;
         var placed = lineup.Of(def.name);
         if (placed != null) { held = null; selected = placed.cell; Refresh(); return; }
         held = held == def ? null : def;
@@ -266,7 +227,6 @@ public class LineupController : MonoBehaviour
 
     void OnCellClicked(Vector2Int cell)
     {
-        inspectedEnemy = null;
         var occupant = lineup.At(cell);
         if (held != null)
         {
@@ -286,16 +246,6 @@ public class LineupController : MonoBehaviour
             return;
         }
         selected = occupant != null && selected != cell ? cell : (Vector2Int?)null;
-        Refresh();
-    }
-
-    void OnEnemyClicked(Vector2Int cell)
-    {
-        var e = Level.At(cell);
-        if (e == null || e.hero == null) return;
-        inspectedEnemy = inspectedEnemy == e ? null : e;
-        selected = null;
-        held = null;
         Refresh();
     }
 
@@ -331,14 +281,6 @@ public class LineupController : MonoBehaviour
         Refresh();
     }
 
-    void StartBattle()
-    {
-        if (lineup.entries.Count == 0) { Toast("Place at least one hero"); return; }
-        lineup.Save();
-        PlayerProgress.SelectedLevel = levelIndex;
-        SceneManager.LoadScene(GameScenes.Battle);
-    }
-
     // ================================================================ skill picker
 
     void OpenPicker(int slot)
@@ -362,11 +304,7 @@ public class LineupController : MonoBehaviour
 
     void Refresh()
     {
-        var level = Level;
-        bool cleared = levelIndex <= PlayerProgress.HighestCleared;
-        levelLabel.text = $"{level.DisplayName}" + (cleared ? "  <size=70%><color=#8dff9a>CLEARED</color></size>" : "");
         countLabel.text = $"Heroes <color=#ffe27a>{lineup.entries.Count}/{FormationGrid.MaxUnits}</color>";
-        battleButton.interactable = lineup.entries.Count > 0;
 
         foreach (var kv in cells)
         {
@@ -381,20 +319,6 @@ public class LineupController : MonoBehaviour
                        : def != null ? CellFilled : CellEmpty;
         }
 
-        int enemies = level.enemies.Count(u => u != null && u.hero != null);
-        enemyHeader.text = $"ENEMY  <size=75%><color=#9aa4b5>{enemies} hero{(enemies == 1 ? "" : "es")}</color></size>";
-        foreach (var kv in enemyCells)
-        {
-            var u = level.At(kv.Key);
-            var v = kv.Value;
-            bool has = u != null && u.hero != null;
-            v.portrait.sprite = has ? u.hero.PreviewSprite : null;
-            v.portrait.enabled = has;
-            if (v.portrait.enabled) v.portrait.rectTransform.localScale = new Vector3(-1, 1, 1);   // enemies face left
-            v.name.text = has ? u.hero.displayName : "";
-            v.bg.color = has && inspectedEnemy == u ? CellSelected : has ? new Color(0.7f, 0.35f, 0.4f, 1f) : CellEmpty;
-        }
-
         foreach (var kv in rosterCards)
         {
             var placed = lineup.Of(kv.Key.name);
@@ -407,17 +331,6 @@ public class LineupController : MonoBehaviour
     void RefreshDetails()
     {
         var s = Selected;
-        if (inspectedEnemy != null)
-        {
-            var u = inspectedEnemy;
-            var st = u.customStats ? u.stats : u.hero.baseStats;
-            int hp = u.customStats ? u.maxHealth : u.hero.maxHealth;
-            ShowHero(u.hero, $"<color=#ff9a9a>ENEMY</color>  {u.hero.displayName}", hp, st,
-                     u.useUnique ? u.hero.skills.unique : null, new[] { u.GetEquipped(0), u.GetEquipped(1) }, FormationGrid.CellName(u.cell));
-            slotsRow.SetActive(false);
-            removeButton.gameObject.SetActive(false);
-            return;
-        }
         if (s == null)
         {
             var who = held != null ? held : null;

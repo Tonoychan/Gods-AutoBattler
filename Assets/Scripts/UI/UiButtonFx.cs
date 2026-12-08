@@ -26,6 +26,9 @@ public class UiButtonFx : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
 
     bool Interactable => selectable == null || selectable.IsInteractable();
 
+    /// <summary>How much it grows on hover (e.g. 1.03 for cards in a scrolling grid, so they stay inside it).</summary>
+    public float HoverScale { get => hoverScale; set => hoverScale = value; }
+
     void Awake()
     {
         selectable = GetComponent<Selectable>();
@@ -63,7 +66,7 @@ public class UiButtonFx : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
 
     public void OnPointerUp(PointerEventData e)
     {
-        if (pressed) scale = hoverScale + 0.05f;   // little overshoot on release
+        if (pressed) scale = hoverScale + (hoverScale - 1f) * 0.8f;   // little overshoot on release
         pressed = false;
     }
 

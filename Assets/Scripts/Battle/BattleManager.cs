@@ -578,7 +578,7 @@ public class BattleManager : MonoBehaviour, IBattle
             foreach (var state in skills.States)
             {
                 var trigger = state.Definition.trigger;
-                if (state.Definition.delivery != SkillDelivery.Mirror || trigger == null || !state.IsReady(Round)) continue;
+                if ((state.Definition.delivery != SkillDelivery.Mirror && state.Definition.delivery != SkillDelivery.WithAttack) || trigger == null || !state.IsReady(Round)) continue;
                 if (!trigger.CheckAfterAttack(state, this, null, defender, out var source)) continue;
                 var ctx = NewContext(attacker, state.Definition, source, defender);
                 ctx.State = state;
@@ -590,6 +590,7 @@ public class BattleManager : MonoBehaviour, IBattle
         yield return BasicAttack(attacker, defender, mirrors);
         AnnounceDeaths();
         if (mirrors.Count > 0) yield return ResolveReactions();
+        yield return AnswerAttack(defender, attacker);
         if (silenced) yield break;
 
         foreach (var state in skills.States.ToList())
@@ -606,6 +607,23 @@ public class BattleManager : MonoBehaviour, IBattle
             }
             bool used = false;
             yield return TryUseSkill(attacker, state, source, defender, ok => used = ok);
+            if (!used) Verbose($"  · {SkillName(state.Definition)} rolled, but had nothing to do (no valid target)");
+            AnnounceDeaths();
+        }
+    }
+
+    /// <summary>The attacked hero's "When Attacked" skills answer the attacker at once (e.g. confuse it).</summary>
+    IEnumerator AnswerAttack(HeroCombatant defender, HeroCombatant attacker)
+    {
+        if (defender == null || defender.Skills == null || defender.Health.IsDead || IsSilenced(defender)) yield break;
+        foreach (var state in defender.Skills.States.ToList())
+        {
+            if (defender.Health.IsDead || attacker.Health.IsDead || Winner() != null) yield break;
+            var trigger = state.Definition.trigger;
+            if (trigger == null || !state.IsReady(Round)) continue;
+            if (!trigger.CheckAttacked(state, this, null, attacker, out var source)) continue;
+            bool used = false;
+            yield return TryUseSkill(defender, state, source, attacker, ok => used = ok);
             if (!used) Verbose($"  · {SkillName(state.Definition)} rolled, but had nothing to do (no valid target)");
             AnnounceDeaths();
         }
@@ -637,11 +655,12 @@ public class BattleManager : MonoBehaviour, IBattle
             foreach (var m in mirrors)
             {
                 attacker.Skills.MarkUsed(m.State, Round, m.Ctx.TriggerSource);
-                images.AddRange(SpawnMirrors(attacker, defender, m.Targets, m.State.Definition.color));
+                if (m.State.Definition.delivery == SkillDelivery.Mirror)
+                    images.AddRange(SpawnMirrors(attacker, defender, m.Targets, m.State.Definition.color));
             }
             var first = mirrors[0].State.Definition;
             attacker.ShowCallout(first.DisplayName, first.color);
-            SkillVfxPlayer.Flash(attacker, first.color);
+            if (images.Count > 0) SkillVfxPlayer.Flash(attacker, first.color);   // the images appear in a flash
             BattleSfx.Play(BattleFxLibrary.Instance != null ? BattleFxLibrary.Instance.skillCastSound : null);
         }
 
@@ -668,8 +687,10 @@ public class BattleManager : MonoBehaviour, IBattle
             {
                 var skill = m.State.Definition;
                 Log($"  {Name(attacker)} uses <color=#{ColorUtility.ToHtmlStringRGB(skill.color)}><b>{skill.DisplayName}</b></color>");
-                SkillVfxPlayer.PlayImpacts(skill.vfx != null && skill.vfx.Enabled ? skill.vfx : DefaultMirrorVfx,
-                                           skill.vfx != null && skill.vfx.Enabled ? skill.vfx.ColorFor(skill) : skill.color, m.Targets, attacker);
+                if (skill.vfx != null && skill.vfx.Enabled)
+                    SkillVfxPlayer.PlayImpacts(skill.vfx, skill.vfx.ColorFor(skill), m.Targets, attacker);
+                else if (skill.delivery == SkillDelivery.Mirror)   // With Attack skills without their own vfx show nothing extra
+                    SkillVfxPlayer.PlayImpacts(DefaultMirrorVfx, skill.color, m.Targets, attacker);
                 foreach (var t in m.Targets)
                     foreach (var action in skill.actions)
                         action?.Execute(m.Ctx, t);
@@ -754,7 +775,7 @@ public class BattleManager : MonoBehaviour, IBattle
         }
 
         var primary = targets[0];
-        bool dashes = skill.delivery == SkillDelivery.Melee || skill.delivery == SkillDelivery.Mirror;
+        bool dashes = skill.delivery == SkillDelivery.Melee || skill.delivery == SkillDelivery.Mirror || skill.delivery == SkillDelivery.WithAttack;
         bool moves = skill.delivery != SkillDelivery.Instant && primary != caster &&
                      !(dashes && !EnemiesOf(caster).Contains(primary));   // no dashing at allies
         var vfx = skill.vfx;
@@ -771,12 +792,19 @@ public class BattleManager : MonoBehaviour, IBattle
                 float arrowLength = SkillVfxPlayer.BoundsOf(caster).size.y * 0.55f * vfx.size;
                 arrow = (from, to, arrive) => ArrowShot.Fire(from, to, arrowColor, arrowLength, arrive);
             }
+            // a ranged skill may tint / resize the hero's beam (e.g. a small red beam)
+            bool beamLook = arrow == null && skill.delivery == SkillDelivery.Ranged && vfx != null && vfx.HasBeamLook;
+            if (beamLook) caster.SetBeamLook(vfx.beamColor.a > 0f ? vfx.beamColor : skill.color, vfx.beamSize);
+            bool split = arrow == null && skill.delivery == SkillDelivery.Ranged && vfx != null && vfx.beamEveryTarget && targets.Count > 1;
+            if (split) caster.SetBeamSplit(targets.Where(t => t != primary));
             yield return caster.Attack(primary, skill.delivery == SkillDelivery.Ranged, () =>
             {
                 if (hasVfx) SkillVfxPlayer.PlayImpacts(vfx, vfx.ColorFor(skill), targets, caster);
                 else if (images != null) SkillVfxPlayer.PlayImpacts(DefaultMirrorVfx, skill.color, targets, caster);
                 Apply();
             }, Callout, arrow);
+            if (beamLook) caster.ResetBeamLook();
+            if (split) caster.SetBeamSplit(null);
             if (images != null) foreach (var img in images) if (img != null) img.Dismiss();
         }
         else

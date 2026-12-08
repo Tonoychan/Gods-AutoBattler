@@ -22,6 +22,7 @@ MonoBehaviour:
     rid: 6069777049141116945
   cooldownRounds: 0
   maxUsesPerBattle: 0
+  resetsEachCycle: 1
   targeting:
     side: 0
     count: 1
@@ -32,16 +33,17 @@ MonoBehaviour:
     includeSummons: 0
     row: 0
     maxHealthPercent: 0
-  delivery: 3
+  delivery: 4
   vfx:
-    style: 0
+    style: 8
     color: {r: 0, g: 0, b: 0, a: 0}
     size: 1
     cameraShake: 0
-    impactPrefab: {fileID: 8525990746615576120, guid: b85d21f3b8fed714bacf0c4fd50fa512, type: 3}
-    impactPrefabSize: 0.35
+    impactPrefab: {fileID: 0}
+    impactPrefabSize: 0.3
   actions:
   - rid: 6069777049141116946
+  passiveEffect: {fileID: 0}
   references:
     version: 2
     RefIds:

@@ -157,6 +157,20 @@ public class SkillPicker
         overlay.SetActive(false);
     }
 
+    /// <summary>Replaces the skills on offer (e.g. after the player unlocked more) and refreshes the tab counts.</summary>
+    public void SetSkills(IEnumerable<SkillDefinition> list)
+    {
+        skills.Clear();
+        skills.AddRange(list.Where(s => s != null));
+        foreach (var (t, _, label) in tabs)
+        {
+            int n = t == SkillType.None ? skills.Count : skills.Count(s => s.type == t);
+            string name = t == SkillType.None ? "ALL" : t.ToString().ToUpper();
+            label.text = t == SkillType.None ? $"{name} <size=75%>({n})</size>"
+                                             : $"<color=#{UiKit.Hex(FightTestController.TypeColor(t))}>●</color> {name} <size=75%>({n})</size>";
+        }
+    }
+
     /// <param name="currentSkill">What is in the slot now (highlighted first; Unequip clears it).</param>
     /// <param name="owner">For each skill: "" if free, otherwise a short note on who has it.</param>
     public void Open(string heading, string sub, SkillDefinition currentSkill, OwnerOf owner, Action<SkillDefinition> choose)

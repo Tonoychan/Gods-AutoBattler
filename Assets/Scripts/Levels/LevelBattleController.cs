@@ -32,6 +32,8 @@ public class LevelBattleController : MonoBehaviour
 
     readonly List<HeroCombatant> left = new List<HeroCombatant>();
     readonly List<HeroCombatant> right = new List<HeroCombatant>();
+    readonly List<HeroDefinition> teamHeroes = new List<HeroDefinition>();
+    LevelRewards.Result rewards;
     LevelDefinition level;
     int levelIndex;
     UiKit ui;
@@ -60,14 +62,17 @@ public class LevelBattleController : MonoBehaviour
         var lineup = PlayerLineup.Load();
         if (lineup.entries.Count == 0) lineup = PlayerLineup.Default();
 
+        var progress = PlayerHeroes.Current;
         foreach (var e in lineup.entries)
         {
             var def = cat.Hero(e.hero);
             if (def == null) continue;
             var c = Spawn(def, e.cell, true);
+            c.Hero.Initialize(def, progress.StatsOf(def), progress.MaxHealthOf(def));     // level + rarity stats
             c.Skills.SetUnique(def.skills.unique);
-            for (int i = 0; i < SkillLoadout.EquipSlotCount; i++) c.Skills.Equip(i, cat.Skill(e.GetEquipped(i)));
+            for (int i = 0; i < SkillLoadout.EquipSlotCount; i++) c.Skills.Equip(i, SkillScaler.ForPlayer(cat.Skill(e.GetEquipped(i))));   // skill levels
             left.Add(c);
+            teamHeroes.Add(def);
         }
         foreach (var u in level.enemies.Where(u => u != null && u.hero != null).Take(FormationGrid.MaxUnits))
         {
@@ -141,7 +146,7 @@ public class LevelBattleController : MonoBehaviour
         UiKit.Place(bar, 24, 20, 470, 70);
         var row = UiKit.Row(bar, 70);
         UiKit.Stretch(row);
-        var back = ui.Btn(row, "LINEUP", ui.Violet, () => SceneManager.LoadScene(GameScenes.Lineup), 60, 22);
+        var back = ui.Btn(row, "< TOWN", ui.Violet, () => SceneManager.LoadScene(GameScenes.Town), 60, 22);
         UiKit.Width(back.gameObject, 150);
         var title = ui.Text(row, $"<color=#ffd84a>{level.DisplayName}</color>", 32, Color.white, TextAlignmentOptions.Left, true);
         UiKit.Flex(title.gameObject);
@@ -150,7 +155,10 @@ public class LevelBattleController : MonoBehaviour
     void OnFightEnded()
     {
         var outcome = battle.LastOutcome;
-        if (outcome == BattleManager.Outcome.LeftWon) PlayerProgress.MarkCleared(levelIndex);
+        bool won = outcome == BattleManager.Outcome.LeftWon;
+        bool replay = levelIndex <= PlayerProgress.HighestCleared;     // checked before this clear is recorded
+        rewards = LevelRewards.Grant(levelIndex, won, replay, teamHeroes);
+        if (won) PlayerProgress.MarkCleared(levelIndex);
         StartCoroutine(ShowResult(outcome));
     }
 
@@ -168,7 +176,7 @@ public class LevelBattleController : MonoBehaviour
         panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0f);
         panel.pivot = new Vector2(0.5f, 0f);
         panel.anchoredPosition = new Vector2(0, 40);                       // at the bottom; moves above the log when it is open
-        panel.sizeDelta = new Vector2(760, (won && !hasNext ? 220 : 190) + 66);
+        panel.sizeDelta = new Vector2(760, (won && !hasNext ? 220 : 190) + 66 + 80);
         UiKit.Img(panel, ui.Panel, Color.white);
         resultPanel = panel.gameObject;
 
@@ -178,14 +186,40 @@ public class LevelBattleController : MonoBehaviour
         var t = ui.Text(col, $"{head}  <size=70%><color=#d8d2f0>{level.DisplayName}</color></size>", 40, Color.white, TextAlignmentOptions.Center, true);
         UiKit.Height(t.rectTransform, 56);
 
+        // rewards: coins and each hero's XP / level-ups
+        if (rewards != null)
+        {
+            string coins = rewards.coins > 0
+                ? $"<color=#ffd27a>+{rewards.coins} coins</color>{(rewards.replay ? " <size=80%><color=#9aa4b5>(replay: 50%)</color></size>" : " <size=80%><color=#9aa4b5>(first clear)</color></size>")}"
+                : "<color=#9aa4b5>No coins</color>";
+            string xp = rewards.heroes.Count > 0
+                ? $"<color=#8dff9a>+{rewards.xp} XP</color> each{(rewards.won ? "" : " <size=80%><color=#9aa4b5>(25% on a loss)</color></size>")}"
+                : "<color=#9aa4b5>No XP (no heroes you own in the team)</color>";
+            var line1 = ui.Text(col, coins + "    " + xp, 24, Color.white, TextAlignmentOptions.Center, true);
+            UiKit.Height(line1.rectTransform, 32);
+            var ups = new System.Text.StringBuilder();
+            foreach (var g in rewards.heroes)
+            {
+                if (ups.Length > 0) ups.Append("   ");
+                ups.Append(g.levelsGained > 0
+                    ? $"<color=#ffe27a>{g.hero.displayName} Lv {g.level}!</color>"
+                    : $"{g.hero.displayName} Lv {g.level}{(g.atCap ? " <color=#ff9a9a>(max: star up)</color>" : "")}");
+            }
+            var line2 = ui.Text(col, ups.ToString(), 18, new Color(0.85f, 0.82f, 0.95f), TextAlignmentOptions.Center);
+            line2.enableAutoSizing = true;
+            line2.fontSizeMin = 12;
+            line2.fontSizeMax = 18;
+            UiKit.Height(line2.rectTransform, 40);
+        }
+
         var row = UiKit.Row(col, 76, 14);
         if (hasNext)
             UiKit.Flex(ui.Btn(row, "NEXT LEVEL", ui.Orange, () => { PlayerProgress.SelectedLevel = levelIndex + 1; SceneManager.LoadScene(GameScenes.Battle); }, 76, 26).gameObject);
         UiKit.Flex(ui.Btn(row, "RETRY", ui.Green, () => SceneManager.LoadScene(GameScenes.Battle), 76, 26).gameObject);
-        UiKit.Flex(ui.Btn(row, "LINEUP", ui.Violet, () =>
+        UiKit.Flex(ui.Btn(row, "TOWN", ui.Violet, () =>
         {
-            if (hasNext) PlayerProgress.SelectedLevel = levelIndex + 1;    // the lineup screen opens on the next level
-            SceneManager.LoadScene(GameScenes.Lineup);
+            if (hasNext && won) PlayerProgress.SelectedLevel = levelIndex + 1;    // FIGHT in the Town goes on to the next level
+            SceneManager.LoadScene(GameScenes.Town);
         }, 76, 26).gameObject);
         if (won && !hasNext)
         {

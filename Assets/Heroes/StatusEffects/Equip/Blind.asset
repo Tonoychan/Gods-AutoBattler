@@ -24,8 +24,16 @@ MonoBehaviour:
   isControl: 0
   countsTurns: 1
   removable: 1
-  applyVfx: {fileID: 141433446842962269, guid: 9fe8f8b3288e45a44af36ff8aa04486e, type: 3}
+  endsWhenCasterFalls: 0
+  applyVfx: {fileID: 0}
   applyVfxSize: 0.35
+  quietApply: 1
+  tickVfx: {fileID: 0}
+  tickVfxCount: 3
+  tickVfxSize: 0.1
+  idleVfx: {fileID: 0}
+  idleVfxSize: 0.12
+  headMark: 4
   components:
   - rid: 6069777049141117189
   references:

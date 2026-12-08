@@ -7,6 +7,7 @@ using UnityEngine;
 /// Decides when a skill fires. Hooks (override the ones the trigger needs):
 ///   CheckOnTurn        - on the owner's turn, before its normal attack. ReplacesAttack = the attack is skipped.
 ///   CheckAfterAttack   - right after the owner's normal attack (the attacked enemy is passed in).
+///   CheckAttacked      - right after an enemy's normal attack hits the owner (the attacker is passed in).
 ///   CheckReaction      - after any action in the battle resolves; fires right away, out of turn.
 ///   WouldSave          - a hero is about to die; true = this skill saves it (used by "Ally Would Die").
 /// Add a new trigger by deriving from this class (give it a [SkillPart] name); the Skill Creator lists it.
@@ -34,6 +35,12 @@ public abstract class SkillTrigger
     }
 
     public virtual bool CheckReaction(SkillState state, IBattle battle, out HeroCombatant source)
+    {
+        source = null;
+        return false;
+    }
+
+    public virtual bool CheckAttacked(SkillState state, IBattle battle, System.Random rng, HeroCombatant attacker, out HeroCombatant source)
     {
         source = null;
         return false;
@@ -139,6 +146,23 @@ public class AttackTrigger : SkillTrigger
         source = null;
         if (replacesAttack || state.Owner.Skills == null) return false;
         return IsNth(state.Owner.Skills.AttacksMade) && Roll(chancePercent, rng);       // already counted
+    }
+}
+
+/// <summary>"When attacked": an enemy's normal attack just hit the hero; the hero answers at once, out of turn.</summary>
+[Serializable, SkillPart("When Attacked", "Fires right after an enemy's normal attack hits the hero, out of turn. " +
+                                          "Target the attacker with 'Trigger Source'.")]
+public class AttackedTrigger : SkillTrigger
+{
+    [Range(0, 100)] public float chancePercent = 20f;
+
+    public override string Describe() =>
+        (chancePercent >= 100f ? "Each time" : $"{Pct(chancePercent)} chance each time") + " an enemy attacks the hero, right after the hit";
+
+    public override bool CheckAttacked(SkillState state, IBattle battle, System.Random rng, HeroCombatant attacker, out HeroCombatant source)
+    {
+        source = attacker;
+        return attacker != null && !attacker.Health.IsDead && Roll(chancePercent, rng);
     }
 }
 

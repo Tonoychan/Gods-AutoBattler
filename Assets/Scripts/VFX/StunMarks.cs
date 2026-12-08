@@ -5,18 +5,20 @@ using UnityEngine;
 /// Hash: a couple of '#' scribbles that pop and wobble by the head.
 /// Swirl: a spiral spinning over the head.
 /// Lines: short shock lines flicking out on both sides of the head.
+/// Dazzle: golden sparkles circling the head (blinded by light).
+/// Muted / Locked / Speechless (silence): a crossed-out speech bubble, a padlock, or "..." drifting up.
 /// Owned and driven by HeroStatusVfx (one per hero).
 /// </summary>
 public class StunMarks
 {
-    public enum Style { None, Hash, Swirl, Lines }
+    public enum Style { None, Hash, Swirl, Lines, Dazzle, Muted, Locked, Speechless }
 
     /// <summary>The look used in every battle.</summary>
     public static Style Current = Style.Swirl;
 
     const int Max = 6;
     readonly SpriteRenderer[] parts = new SpriteRenderer[Max];
-    static Sprite hashSprite, swirlSprite, lineSprite;
+    static Sprite hashSprite, swirlSprite, lineSprite, sparkSprite, bubbleSprite, lockSprite, dotSprite;
     float shownFor;
 
     public StunMarks(Transform root)
@@ -89,14 +91,72 @@ public class StunMarks
                         var c = p.color; c.a = 1f - k * k; p.color = c;
                     }
                 break;
+
+            case Style.Dazzle:
+            {
+                // four golden sparkles orbit the head on a flat ring, each twinkling (light still in its eyes)
+                var gold = new Color(1f, 0.86f, 0.3f);
+                for (int i = 0; i < 4; i++)
+                {
+                    float a = t * 3.2f + i * Mathf.PI * 0.5f;
+                    float twinkle = 0.7f + 0.3f * Mathf.Sin(t * 12f + i * 1.9f);
+                    var p = parts[used++];
+                    Show(p, SparkSprite(), head + new Vector3(Mathf.Cos(a) * h * 0.3f, h * 0.08f + Mathf.Sin(a) * h * 0.07f, 0f),
+                         h * 0.22f * pop * twinkle, t * 90f + i * 45f, gold, layer, order);
+                }
+                break;
+            }
+
+            case Style.Muted:
+            {
+                // a white speech bubble bobbing over the head, crossed out by a red slash
+                float bob = Mathf.Sin(t * 3f) * h * 0.015f;
+                var at = head + new Vector3(Front(head) * h * 0.32f, -h * 0.12f + bob, 0f);   // by the mouth, in front of the face
+                var bubble = parts[used++];
+                Show(bubble, BubbleSprite(), at, h * 0.26f * pop, Mathf.Sin(t * 2.3f) * 4f, Color.white, layer, order);
+                bubble.flipX = Front(head) < 0f;   // the tail points back at the mouth
+                var slash = parts[used++];
+                Show(slash, LineSprite(), at, h * 0.3f * pop, 35f, new Color(1f, 0.2f, 0.18f), layer, order);
+                slash.transform.localScale = new Vector3(slash.transform.localScale.x, slash.transform.localScale.y * 0.75f, 1f);
+                break;
+            }
+
+            case Style.Locked:
+            {
+                // a gold padlock over the head, swinging a little on its shackle
+                float swing = Mathf.Sin(t * 2.6f) * 8f;
+                Show(parts[used++], LockSprite(), head + new Vector3(Front(head) * h * 0.3f, -h * 0.1f + Mathf.Sin(t * 3f) * h * 0.012f, 0f),
+                     h * 0.22f * pop, swing, new Color(1f, 0.82f, 0.3f), layer, order);
+                break;
+            }
+
+            case Style.Speechless:
+                // three grey dots rise from the head one after another and fade: "..."
+                for (int i = 0; i < 3; i++)
+                {
+                    float k = Mathf.Repeat(t * 0.9f - i * 0.18f, 1f);
+                    var p = parts[used++];
+                    Show(p, DotSprite(), head + new Vector3(Front(head) * h * (0.22f + i * 0.09f), h * (-0.16f + 0.1f * k), 0f),
+                         h * 0.075f * pop, 0f, new Color(0.85f, 0.85f, 0.92f), layer, order);
+                    var c = p.color; c.a = Mathf.Sin(k * Mathf.PI); p.color = c;
+                }
+                break;
         }
         for (int i = used; i < Max; i++) parts[i].enabled = false;
+    }
+
+    // +1 / -1: the side the hero faces (toward the middle of the field)
+    static float Front(Vector3 head)
+    {
+        var cam = Camera.main;
+        return cam != null && head.x > cam.transform.position.x ? -1f : 1f;
     }
 
     static void Show(SpriteRenderer r, Sprite sprite, Vector3 pos, float size, float angle, Color color, int layer, int order)
     {
         r.enabled = true;
         r.sprite = sprite;
+        r.flipX = false;
         r.transform.position = new Vector3(pos.x, pos.y, 0f);
         r.transform.rotation = Quaternion.Euler(0f, 0f, angle);
         r.transform.localScale = Vector3.one * Mathf.Max(0.001f, size);
@@ -142,6 +202,57 @@ public class StunMarks
 
     static Sprite LineSprite() => lineSprite != null ? lineSprite : lineSprite = Draw("StunLine", 64, (x, y) =>
         Seg(x, y, -0.75f, 0f, 0.75f, 0f), 0.16f);
+
+    static Sprite SparkSprite() => sparkSprite != null ? sparkSprite : sparkSprite = Draw("StunSpark", 96, (x, y) =>
+    {
+        // a four-point sparkle: two crossed strokes, tapered toward the tips
+        float ax = Mathf.Abs(x), ay = Mathf.Abs(y);
+        float v = Mathf.Max(0f, ax - 0.16f * (1f - ay));   // vertical ray, wide in the middle
+        float hz = Mathf.Max(0f, ay - 0.16f * (1f - ax));  // horizontal ray
+        float d1 = ay <= 0.8f ? v : Mathf.Sqrt(v * v + (ay - 0.8f) * (ay - 0.8f));
+        float d2 = ax <= 0.8f ? hz : Mathf.Sqrt(hz * hz + (ax - 0.8f) * (ax - 0.8f));
+        return Mathf.Min(d1, d2);
+    }, 0.06f);
+
+
+    // a filled speech bubble: an oval with a little tail at the bottom left (distance 0 inside = filled)
+    static Sprite BubbleSprite() => bubbleSprite != null ? bubbleSprite : bubbleSprite = Draw("SilenceBubble", 128, (x, y) =>
+    {
+        float ex = x / 0.78f, ey = (y - 0.15f) / 0.52f;
+        float e = Mathf.Sqrt(ex * ex + ey * ey);
+        float dOval = Mathf.Max(0f, (e - 1f) * 0.52f);
+        // tail: a triangle from under the oval down to a point
+        float dTail = Mathf.Max(0f, TriDist(x, y, -0.42f, -0.2f, -0.05f, -0.3f, -0.55f, -0.78f));
+        return Mathf.Min(dOval, dTail);
+    }, 0.06f);
+
+    // a padlock: a filled body with a dark keyhole, and an arched shackle on top
+    static Sprite LockSprite() => lockSprite != null ? lockSprite : lockSprite = Draw("SilenceLock", 128, (x, y) =>
+    {
+        // keyhole: dark (drawn as outline)
+        float kh = Mathf.Min(Mathf.Sqrt(x * x + (y + 0.25f) * (y + 0.25f)) - 0.1f, Mathf.Max(Mathf.Abs(x) - 0.04f, Mathf.Abs(y + 0.4f) - 0.15f));
+        if (kh < 0f) return 0.075f;
+        float bodyX = Mathf.Abs(x) - 0.58f, bodyY = Mathf.Abs(y + 0.32f) - 0.42f;
+        float dBody = Mathf.Max(0f, Mathf.Max(bodyX, bodyY));
+        float dShackle;
+        if (y >= 0.1f) dShackle = Mathf.Abs(Mathf.Sqrt(x * x + (y - 0.1f) * (y - 0.1f)) - 0.36f);
+        else dShackle = Mathf.Min(Seg(x, y, -0.36f, 0.1f, -0.36f, -0.05f), Seg(x, y, 0.36f, 0.1f, 0.36f, -0.05f));
+        return Mathf.Min(dBody, Mathf.Max(0f, dShackle - 0.07f));
+    }, 0.06f);
+
+    static Sprite DotSprite() => dotSprite != null ? dotSprite : dotSprite = Draw("SilenceDot", 48, (x, y) =>
+        Mathf.Max(0f, Mathf.Sqrt(x * x + y * y) - 0.55f), 0.12f);
+
+    // distance to a filled triangle (0 inside)
+    static float TriDist(float x, float y, float ax, float ay, float bx, float by, float cx, float cy)
+    {
+        float s1 = (bx - ax) * (y - ay) - (by - ay) * (x - ax);
+        float s2 = (cx - bx) * (y - by) - (cy - by) * (x - bx);
+        float s3 = (ax - cx) * (y - cy) - (ay - cy) * (x - cx);
+        bool inside = (s1 >= 0 && s2 >= 0 && s3 >= 0) || (s1 <= 0 && s2 <= 0 && s3 <= 0);
+        if (inside) return 0f;
+        return Mathf.Min(Seg(x, y, ax, ay, bx, by), Mathf.Min(Seg(x, y, bx, by, cx, cy), Seg(x, y, cx, cy, ax, ay)));
+    }
 
     // distance from (x, y) to the segment a-b
     static float Seg(float x, float y, float ax, float ay, float bx, float by)

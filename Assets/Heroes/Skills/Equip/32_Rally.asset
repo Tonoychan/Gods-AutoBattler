@@ -22,6 +22,7 @@ MonoBehaviour:
     rid: 6069777049141117060
   cooldownRounds: 0
   maxUsesPerBattle: 0
+  resetsEachCycle: 1
   targeting:
     side: 1
     count: 0
@@ -40,8 +41,12 @@ MonoBehaviour:
     cameraShake: 0
     impactPrefab: {fileID: 2883797502249945402, guid: 1e54877675f6e4a46ad7ca7c4d7a5bf6, type: 3}
     impactPrefabSize: 0.22
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777049141117061
+  passiveEffect: {fileID: 0}
   references:
     version: 2
     RefIds:

@@ -57,6 +57,10 @@ public class StatusEffectDefinition : ScriptableObject
     [Tooltip("Optional: cartoon marks around the head for as long as the effect lasts (e.g. '#' for charm). " +
              "Turn-blocking effects show the stun stars and swirl instead.")]
     public StunMarks.Style headMark = StunMarks.Style.None;
+    [Tooltip("Optional: vines (or water coils / a rope) that grow up the hero's legs and hold it for as long as the effect lasts (e.g. Bind).")]
+    public VineBind.Style bindMark = VineBind.Style.None;
+    [Tooltip("Optional: a bleeding cut stays on the hero's body for as long as the effect lasts, and blood runs from it each time the effect deals damage (e.g. Bleed).")]
+    public bool woundMark;
     [SerializeReference] public List<StatusEffectComponent> components = new List<StatusEffectComponent>();
 
     public string DisplayName => string.IsNullOrEmpty(displayName) ? name : displayName;

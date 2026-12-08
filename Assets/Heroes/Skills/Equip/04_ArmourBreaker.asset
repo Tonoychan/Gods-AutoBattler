@@ -35,7 +35,7 @@ MonoBehaviour:
     maxHealthPercent: 0
   delivery: 2
   vfx:
-    style: 0
+    style: 7
     color: {r: 0, g: 0, b: 0, a: 0}
     size: 1
     cameraShake: 1
@@ -43,6 +43,7 @@ MonoBehaviour:
     impactPrefabSize: 0.4
   actions:
   - rid: 6069777049141117188
+  passiveEffect: {fileID: 0}
   references:
     version: 2
     RefIds:

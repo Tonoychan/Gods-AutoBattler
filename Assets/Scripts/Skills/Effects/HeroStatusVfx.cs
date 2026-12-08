@@ -31,6 +31,10 @@ public class HeroStatusVfx : MonoBehaviour
     Color stunColor = new Color(1f, 0.85f, 0.2f);
     StunMarks.Style headMark;
     Color headMarkColor = Color.white;
+    VineBind vines;
+    VineBind.Style bindMark;
+    WoundMark wound;
+    bool wounded;
 
     void Awake()
     {
@@ -54,6 +58,8 @@ public class HeroStatusVfx : MonoBehaviour
             stars[i] = SkillVfxPlayer.MakeSprite(root, SkillVfxPlayer.StarSprite, SkillVfxPlayer.StarMat, stunColor, SkillVfxPlayer.Order);
         shadow = SkillVfxPlayer.MakeSprite(root, SkillVfxPlayer.GlowSprite, ShadowMaterial(), Color.black, ShadowOrder);
         marks = new StunMarks(root);
+        vines = new VineBind(root);
+        wound = new WoundMark(root);
 
         if (health != null)
         {
@@ -102,15 +108,22 @@ public class HeroStatusVfx : MonoBehaviour
 
     void OnDied() => BattleFx.Death(hero);
 
+    /// <summary>A bleed dealt damage: blood runs from the cut.</summary>
+    public void Bleed() => wound?.Bleed();
+
     void OnEffectsChanged()
     {
         BattleFx.ClearRemovedEffectVfx(hero, effects);   // a removed effect takes its visual with it
         BattleFx.SyncIdleVfx(hero, effects);         // and an active one keeps its looping visual (e.g. fire at the feet)
         stunned = false;
         headMark = StunMarks.Style.None;
+        bindMark = VineBind.Style.None;
+        wounded = false;
         if (effects == null) return;
         foreach (var e in effects.Active)
         {
+            if (bindMark == VineBind.Style.None) bindMark = e.Definition.bindMark;   // e.g. vines while bound
+            if (e.Definition.woundMark) wounded = true;                               // e.g. a cut while bleeding
             if (e.BlocksTurn && !stunned)
             {
                 stunned = true;
@@ -253,5 +266,12 @@ public class HeroStatusVfx : MonoBehaviour
         int layer = heroSprite != null ? heroSprite.sortingLayerID : 0;
         if (showStars) marks?.Update(true, StunMarks.Current, head, h, stunColor, layer, heroOrder + 1);
         else marks?.Update(alive && headMark != StunMarks.Style.None, headMark, head, h, headMarkColor, layer, heroOrder + 1);
+
+        // vines / coils holding the legs while bound
+        vines?.Update(alive ? bindMark : VineBind.Style.None, feet, h, layer, heroOrder);
+
+        // a cut on the body while bleeding
+        var cam = Camera.main;
+        wound?.Update(alive && wounded, center, h, layer, heroOrder, cam != null && center.x > cam.transform.position.x ? -1f : 1f);
     }
 }
