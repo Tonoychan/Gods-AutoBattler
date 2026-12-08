@@ -30,7 +30,8 @@ public class CampaignScreen : IDisposable
     readonly RectTransform root, areaView, mapView;
     readonly RectTransform areaRow, mapArea, mapContent, enemyGrid, actions;
     readonly TMP_Text coinsLabel, mapTitle, mapProgress, levelId, levelTag, levelName, enemyCount, coinValue, coinNote, xpValue;
-    readonly Image mapBackground, tagBg;
+    readonly Image mapBackground, tagBg, mapArt, mapVignette;
+    readonly AspectRatioFitter mapArtFit;
     ScrollRect areaScroll;
     int area = -1, selected;
 
@@ -96,8 +97,18 @@ public class CampaignScreen : IDisposable
         mapArea.offsetMin = new Vector2(24f, 24f);
         mapArea.offsetMax = new Vector2(-480f, -24f);
         mapBackground = Rounded(mapArea, Parchment, 26f);
-        var vignette = SummonArt.Deco(mapArea, "Vignette", SummonArt.Glow, new Color(1f, 0.97f, 0.85f, 0.55f), Vector2.zero, Vector2.zero);
-        UiKit.Stretch(vignette.rectTransform, 80, 80, 80, 80);
+        // the area's painting: fills the map, cropped (never stretched) to keep its shape
+        var clip = UiKit.Make("ArtClip", mapArea);
+        UiKit.Stretch(clip, 3, 3, 3, 3);
+        clip.gameObject.AddComponent<RectMask2D>();
+        var artRt = UiKit.Make("Art", clip);
+        mapArt = artRt.gameObject.AddComponent<Image>();
+        mapArt.raycastTarget = false;
+        mapArtFit = artRt.gameObject.AddComponent<AspectRatioFitter>();
+        mapArtFit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+        clip.gameObject.SetActive(false);
+        mapVignette = SummonArt.Deco(mapArea, "Vignette", SummonArt.Glow, new Color(1f, 0.97f, 0.85f, 0.55f), Vector2.zero, Vector2.zero);
+        UiKit.Stretch(mapVignette.rectTransform, 80, 80, 80, 80);
         Frame(mapArea, new Color(0.42f, 0.27f, 0.13f, 0.8f), 26f);
         mapContent = UiKit.Make("Path", mapArea);
         UiKit.Stretch(mapContent, 40, 40, 40, 40);
@@ -107,10 +118,14 @@ public class CampaignScreen : IDisposable
         At(back, TopLeft, new Vector2(48f, -44f), new Vector2(70f, 70f));
         GachaScreen.AddRing(back, MapInk);
         SummonArt.Deco(back, "Chevron", SummonArt.Chevron, MapInk, new Vector2(36f, 36f), new Vector2(-3f, 0f));
-        mapTitle = ui.Text(mapView, "", 46, new Color(0.29f, 0.16f, 0.06f), TextAlignmentOptions.Left, true);
-        At(mapTitle.rectTransform, TopLeft, new Vector2(136f, -36f), new Vector2(600f, 56f));
-        mapProgress = ui.Text(mapView, "", 22, MapInk, TextAlignmentOptions.Left, true);
-        At(mapProgress.rectTransform, TopLeft, new Vector2(138f, -90f), new Vector2(600f, 30f));
+        // a dark pill behind the title so it reads over any painting
+        var titlePill = UiKit.Make("TitlePill", mapView);
+        At(titlePill, TopLeft, new Vector2(124f, -30f), new Vector2(640f, 98f));
+        Rounded(titlePill, new Color(0.06f, 0.03f, 0.14f, 0.78f), 30f).raycastTarget = false;
+        mapTitle = ui.Text(mapView, "", 46, new Color(1f, 0.9f, 0.66f), TextAlignmentOptions.Left, true);
+        At(mapTitle.rectTransform, TopLeft, new Vector2(146f, -36f), new Vector2(600f, 56f));
+        mapProgress = ui.Text(mapView, "", 22, new Color(0.85f, 0.78f, 0.96f), TextAlignmentOptions.Left, true);
+        At(mapProgress.rectTransform, TopLeft, new Vector2(148f, -90f), new Vector2(600f, 30f));
 
         // the level panel (right)
         var panel = UiKit.Make("LevelPanel", mapView);
@@ -385,11 +400,19 @@ public class CampaignScreen : IDisposable
         mapView.gameObject.SetActive(true);
         var cfg = CampaignAreas.Instance;
         var a = cfg?.Get(index);
-        mapTitle.text = "AREA " + (index + 1) + (a != null ? $"  <size=60%><color=#6b4420>{a.name}</color></size>" : "");
+        mapTitle.text = "AREA " + (index + 1) + (a != null ? $"  <size=60%><color=#f3e6ff>{a.name}</color></size>" : "");
         int cleared = CampaignAreas.Cleared(index), total = CampaignAreas.LevelCount(index);
         mapProgress.text = $"{cleared} / {total} levels cleared";
 
-        if (a != null && a.mapArt != null) { mapBackground.sprite = a.mapArt; mapBackground.type = Image.Type.Simple; mapBackground.color = Color.white; }
+        bool hasArt = a != null && a.mapArt != null;
+        mapArt.transform.parent.gameObject.SetActive(hasArt);
+        mapVignette.gameObject.SetActive(!hasArt);
+        if (hasArt)
+        {
+            mapArt.sprite = a.mapArt;
+            var r = a.mapArt.rect;
+            mapArtFit.aspectRatio = r.width / Mathf.Max(1f, r.height);
+        }
 
         foreach (Transform c in mapContent) UnityEngine.Object.Destroy(c.gameObject);
         int first = CampaignAreas.FirstLevel(index);

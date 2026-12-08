@@ -21,6 +21,8 @@ public class CampaignAreas : ScriptableObject
         public Sprite cardArt;
         [Tooltip("The area's map (shown under the level path). Empty: a drawn parchment.")]
         public Sprite mapArt;
+        [Tooltip("Background of this area's battles. Empty: uses the map art, then the card art.")]
+        public Sprite battleArt;
         [Tooltip("Placeholder colour of the card when it has no art.")]
         public Color tint = new Color(0.35f, 0.25f, 0.6f);
         [Tooltip("Where the 10 level markers sit on the map, 0-1 from the bottom-left. Empty: the default winding path.")]
@@ -33,6 +35,17 @@ public class CampaignAreas : ScriptableObject
     public static CampaignAreas Instance => instance != null ? instance : instance = Resources.Load<CampaignAreas>(ResourcePath);
 
     public Area Get(int i) => i >= 0 && i < areas.Count ? areas[i] : null;
+
+    /// <summary>The area a level belongs to.</summary>
+    public static int AreaOf(int levelIndex) => Mathf.Max(0, levelIndex) / LevelsPerArea;
+
+    /// <summary>The picture behind a level's battle (battle art, else map art, else card art), or null.</summary>
+    public Sprite BattleArt(int levelIndex)
+    {
+        var a = Get(AreaOf(levelIndex));
+        if (a == null) return null;
+        return a.battleArt != null ? a.battleArt : a.mapArt != null ? a.mapArt : a.cardArt;
+    }
 
     /// <summary>The default winding path (from the design), 0-1 from the bottom-left.</summary>
     public static readonly Vector2[] DefaultNodes =

@@ -18,6 +18,8 @@ public class LevelBattleController : MonoBehaviour
     [SerializeField] RectTransform canvasRoot;
     [Tooltip("Objects hidden in this scene (e.g. the test FIGHT button: the fight starts by itself).")]
     [SerializeField] GameObject[] hideOnStart;
+    [Tooltip("The sprite behind the fight; replaced by the level's area painting. Empty: finds 'Backdrop'.")]
+    [SerializeField] SpriteRenderer backdrop;
 
     [Header("Grid layout (world units)")]
     [Tooltip("Distance from the middle of the screen to the front column.")]
@@ -58,6 +60,7 @@ public class LevelBattleController : MonoBehaviour
         }
         levelIndex = Mathf.Clamp(PlayerProgress.SelectedLevel, 0, db.Count - 1);
         level = db.Get(levelIndex);
+        ApplyBackdrop();
 
         var lineup = PlayerLineup.Load();
         if (lineup.entries.Count == 0) lineup = PlayerLineup.Default();
@@ -98,6 +101,29 @@ public class LevelBattleController : MonoBehaviour
     void OnDestroy()
     {
         if (battle != null) battle.FightEnded -= OnFightEnded;
+    }
+
+    /// <summary>Puts the level's area painting behind the battle, scaled to cover the camera view.</summary>
+    void ApplyBackdrop()
+    {
+        var areas = CampaignAreas.Instance;
+        var art = areas != null ? areas.BattleArt(levelIndex) : null;
+        var sr = backdrop;
+        if (sr == null) { var go = GameObject.Find("Backdrop"); if (go != null) sr = go.GetComponent<SpriteRenderer>(); }
+        var cam = Camera.main;
+        if (art == null || sr == null || cam == null) return;
+        sr.sprite = art;
+        sr.color = Color.white;
+        sr.drawMode = SpriteDrawMode.Simple;
+        var t = sr.transform;
+        t.rotation = Quaternion.identity;
+        float viewH = cam.orthographicSize * 2f, viewW = viewH * cam.aspect;
+        var size = art.bounds.size;
+        float k = Mathf.Max(viewW / size.x, viewH / size.y);
+        var ps = t.parent != null ? t.parent.lossyScale : Vector3.one;
+        t.localScale = new Vector3(k / ps.x, k / ps.y, 1f);
+        var c = cam.transform.position;
+        t.position = new Vector3(c.x, c.y, t.position.z);
     }
 
     IEnumerator StartFight()
