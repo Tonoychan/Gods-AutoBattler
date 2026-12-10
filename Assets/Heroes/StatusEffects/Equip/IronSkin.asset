@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Iron Skin
   description: -12% physical damage taken.
   kind: 0
-  icon: {fileID: 0}
+  icon: {fileID: -214298916, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: IRN
   color: {r: 0.654902, g: 0.7058824, b: 0.7607843, a: 1}
   defaultDuration: 1
@@ -24,8 +24,18 @@ MonoBehaviour:
   isControl: 0
   countsTurns: 0
   removable: 0
+  endsWhenCasterFalls: 0
   applyVfx: {fileID: 0}
   applyVfxSize: 0.35
+  quietApply: 0
+  tickVfx: {fileID: 0}
+  tickVfxCount: 3
+  tickVfxSize: 0.1
+  idleVfx: {fileID: 0}
+  idleVfxSize: 0.12
+  headMark: 0
+  bindMark: 0
+  woundMark: 0
   components:
   - rid: 6069777049141117087
   references:

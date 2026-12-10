@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Tandava
   description: 'Every 4th attack: deals 200% magical damage to all enemies, +50% more to enemies below 30% HP.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 02794f49dda7c82449716771eb44fb02, type: 3}
   color: {r: 0.6, g: 0.75, b: 1, a: 1}
   category: 0
   type: 0
@@ -41,6 +41,9 @@ MonoBehaviour:
     cameraShake: 1
     impactPrefab: {fileID: 8771972552311404799, guid: bbf9e36a48d6c5648a13889afab076fd, type: 3}
     impactPrefabSize: 0.3
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777031527661731
   passiveEffect: {fileID: 0}

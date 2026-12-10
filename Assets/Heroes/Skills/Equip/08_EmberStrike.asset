@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Ember Strike
   description: '25% chance after a normal attack: Burn (8% ATK magical per round) for 2 rounds.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 58be3832980e0b34db72a081633cded0, type: 3}
   color: {r: 1, g: 0.47843137, b: 0.101960786, a: 1}
   category: 1
   type: 1
@@ -22,6 +22,7 @@ MonoBehaviour:
     rid: 6069777049141116966
   cooldownRounds: 0
   maxUsesPerBattle: 0
+  resetsEachCycle: 1
   targeting:
     side: 0
     count: 0
@@ -40,8 +41,12 @@ MonoBehaviour:
     cameraShake: 1
     impactPrefab: {fileID: 0}
     impactPrefabSize: 0.4
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777049141116967
+  passiveEffect: {fileID: 0}
   references:
     version: 2
     RefIds:

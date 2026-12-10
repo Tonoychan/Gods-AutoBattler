@@ -15,6 +15,11 @@ public class TownCamera : MonoBehaviour
     /// TownBuilding ignores the click that ends a drag.</summary>
     public static bool Dragged { get; private set; }
 
+    /// <summary>Part of the screen height the HUD's bottom bar covers: the camera may pan this much past the art's
+    /// bottom edge, so buildings at the bottom of the map (the Academy) can be brought up above the bar. What shows
+    /// past the edge is behind the bar.</summary>
+    public static float BottomCover = 128f / 1080f;
+
     Camera cam;
     Bounds world;
     int lastW, lastH;
@@ -37,7 +42,9 @@ public class TownCamera : MonoBehaviour
         lastH = Screen.height;
         // the largest view that still lies inside the art: fit the tighter of height and width
         cam.orthographicSize = Mathf.Min(world.extents.y, world.extents.x / Mathf.Max(0.01f, cam.aspect));
-        if (recentre) transform.position = new Vector3(world.center.x, world.center.y, transform.position.z);
+        // start with the art's bottom edge on the bar's top edge, so the bottom buildings' names are clear of the bar
+        // (the strip lost at the top is under the HUD's top row anyway); Clamp keeps it inside the allowed range
+        if (recentre) transform.position = new Vector3(world.center.x, world.min.y + cam.orthographicSize * (1f - 2f * BottomCover), transform.position.z);
         Clamp();
         threshold = Mathf.Max(EventSystem.current != null ? EventSystem.current.pixelDragThreshold : 10, Screen.dpi > 0 ? Screen.dpi * 0.08f : 12f);
     }
@@ -47,7 +54,8 @@ public class TownCamera : MonoBehaviour
         float h = cam.orthographicSize, w = h * cam.aspect;
         var p = transform.position;
         p.x = Mathf.Clamp(p.x, world.min.x + w, Mathf.Max(world.min.x + w, world.max.x - w));
-        p.y = Mathf.Clamp(p.y, world.min.y + h, Mathf.Max(world.min.y + h, world.max.y - h));
+        float below = 2f * h * BottomCover;
+        p.y = Mathf.Clamp(p.y, world.min.y + h - below, Mathf.Max(world.min.y + h - below, world.max.y - h));
         transform.position = p;
     }
 

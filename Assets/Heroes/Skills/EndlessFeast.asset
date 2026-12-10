@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Endless Feast
   description: 'End of each round: heals the ally with the lowest HP for 12% of their max HP.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 5e56468ec2a1ec5488cf60c38148aed7, type: 3}
   color: {r: 0.60784316, g: 0.8901961, b: 0.41960785, a: 1}
   category: 0
   type: 0
@@ -41,6 +41,9 @@ MonoBehaviour:
     cameraShake: 0
     impactPrefab: {fileID: 0}
     impactPrefabSize: 0.4
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777049141117315
   passiveEffect: {fileID: 0}

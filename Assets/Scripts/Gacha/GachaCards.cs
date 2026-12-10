@@ -8,9 +8,11 @@ using UnityEngine.UI;
 /// </summary>
 public static class GachaCards
 {
-    public static readonly Color CardBg = new Color(0.32f, 0.24f, 0.55f, 0.95f);
+    public static readonly Color CardBg = new Color(0.16f, 0.42f, 0.46f, 1f);
+    public static readonly Color HeroCardBg = new Color(0.86f, 0.56f, 0.16f, 1f);
+    public static readonly Color SkillCardBg = new Color(0.16f, 0.5f, 0.78f, 1f);
     public static readonly Color HeroGlow = new Color(1f, 0.8f, 0.3f);
-    public static readonly Color ShardTint = new Color(0.72f, 0.6f, 1f);
+    public static readonly Color ShardTint = new Color(0.72f, 0.9f, 1f);
     public static readonly Color NewColor = new Color(0.55f, 1f, 0.6f);
 
     static Sprite gem, shard, token;
@@ -22,29 +24,19 @@ public static class GachaCards
         public TMP_Text name, tag, badge;
     }
 
-    /// <summary>A plain card: background, picture area, name at the bottom, a tag top-right, a badge top-left.</summary>
+    /// <summary>A plain card (the RewardCard prefab): background, picture, name at the bottom, a tag top-right, a badge top-left.</summary>
     public static Card Make(UiKit ui, RectTransform parent, Color bg)
     {
-        var rt = UiKit.Make("Card", parent);
-        var c = new Card { root = rt, bg = UiKit.Img(rt, ui.Violet, bg) };
-        var pr = UiKit.Make("Picture", rt);
-        UiKit.Stretch(pr, 12, 26, 12, 44);
-        c.picture = pr.gameObject.AddComponent<Image>();
-        c.picture.preserveAspect = true;
-        c.picture.raycastTarget = false;
-        c.name = ui.Text(rt, "", 18, Color.white, TextAlignmentOptions.Bottom);
-        c.name.textWrappingMode = TextWrappingModes.Normal;
-        UiKit.Stretch(c.name.rectTransform, 6, 0, 6, 8);
-        c.tag = ui.Text(rt, "", 16, Color.white, TextAlignmentOptions.TopRight);
-        UiKit.Stretch(c.tag.rectTransform, 6, 6, 10, 6);
-        c.badge = ui.Text(rt, "", 16, NewColor, TextAlignmentOptions.TopLeft);
-        UiKit.Stretch(c.badge.rectTransform, 10, 6, 6, 6);
-        return c;
+        var v = Object.Instantiate(UiScreens.Instance.rewardCard, parent, false);
+        v.name = "Card";
+        v.background.color = bg;
+        v.shardMark.SetActive(false);
+        return new Card { root = (RectTransform)v.transform, bg = v.background, picture = v.picture, name = v.cardName, tag = v.cornerTag, badge = v.badge };
     }
 
     public static void ShowHero(Card c, HeroDefinition h, bool asShard)
     {
-        c.picture.sprite = h.FaceSprite;
+        c.picture.sprite = HeroMenuArt.Portrait(h);   // the sharp menu art (full figure)
         c.picture.color = asShard ? ShardTint : Color.white;
         c.picture.preserveAspect = true;
         AddShardMark(c, asShard);
@@ -53,10 +45,12 @@ public static class GachaCards
 
     public static void ShowSkill(Card c, SkillDefinition s, bool asShard)
     {
-        if (s.icon != null) { c.picture.sprite = s.icon; c.picture.color = asShard ? ShardTint : Color.white; }
+        // skill art is square and fills the picture area edge to edge (the area is near-square, so it barely stretches)
+        if (s.icon != null) { c.picture.sprite = s.icon; c.picture.color = asShard ? ShardTint : Color.white; c.picture.preserveAspect = false; }
         else
         {
             c.picture.sprite = Gem();
+            c.picture.preserveAspect = true;
             var col = FightTestController.TypeColor(s.type);
             c.picture.color = asShard ? Color.Lerp(col, ShardTint, 0.45f) : col;
             // the skill's initial on the gem
@@ -78,7 +72,7 @@ public static class GachaCards
 
     public static void ShowCoins(Card c)
     {
-        c.picture.sprite = HudIcons.Coin;
+        c.picture.sprite = UiTheme.Instance.coinIcon != null ? UiTheme.Instance.coinIcon : HudIcons.Coin;
         c.picture.color = Color.white;
         c.name.text = "Coins";
     }
@@ -86,6 +80,8 @@ public static class GachaCards
     /// <summary>Shard rewards get a small crystal in the corner so they don't read as a whole hero / skill.</summary>
     static void AddShardMark(Card c, bool on)
     {
+        var view = c.root.GetComponent<RewardCardView>();
+        if (view != null) { view.shardMark.SetActive(on); return; }
         var mark = c.root.Find("ShardMark");
         if (!on) { if (mark != null) mark.gameObject.SetActive(false); return; }
         if (mark == null)
@@ -105,6 +101,7 @@ public static class GachaCards
 
     public static Sprite TokenSprite => Token();
     public static Sprite GemSprite => Gem();
+    public static Sprite ShardSprite => Shard();
 
     // ================================================================ generated icons
 

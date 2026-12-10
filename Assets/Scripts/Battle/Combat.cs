@@ -29,6 +29,16 @@ public struct HitSpec
 /// </summary>
 public static class Combat
 {
+    /// <summary>Damage that landed (health lost plus shield absorbed), with the hero who caused it. For battle stats.</summary>
+    public static event System.Action<HeroCombatant, int> DamageDealt;
+
+    static void Credit(HeroCombatant source, HeroCombatant target, DamageResult r)
+    {
+        if (source == null || source == target || r.dodged) return;
+        int n = r.amount + r.absorbed;
+        if (n > 0) DamageDealt?.Invoke(source, n);
+    }
+
     /// <summary>Resolves raw damage from attacker to target and applies it. Returns the result (with shield absorption).</summary>
     public static DamageResult Hit(IBattle battle, HeroCombatant attacker, HeroCombatant target, float raw, HitSpec spec)
     {
@@ -59,6 +69,7 @@ public static class Combat
         if (attacker != null) target.LastAttacker = attacker;
         r.ownImpact = spec.ownImpact;
         r = target.Health.TakeDamage(r);
+        Credit(attacker, target, r);
         spec.onApplied?.Invoke(r);
         if (r.dodged || attacker == null) return r;
 
@@ -135,6 +146,7 @@ public static class Combat
         r.sourceEffect = effect.Definition;
         if (effect.Caster != null) target.LastAttacker = effect.Caster;
         r = target.Health.TakeDamage(r);
+        Credit(effect.Caster, target, r);
         effect.LastTick = r;
         return r;
     }

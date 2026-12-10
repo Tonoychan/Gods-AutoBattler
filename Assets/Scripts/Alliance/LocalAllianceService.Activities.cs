@@ -135,7 +135,7 @@ public partial class LocalAllianceService
         a.expeditionWins++;
         AddXp(15);
         if (a.expeditionWins < Alliance.ExpeditionWinsPerStage) return false;
-        Post("", $"Expedition stage {a.expeditionStage} cleared!");
+        Post("", $"Expedition stage {a.expeditionStage} cleared!", "expedition");
         AddGift("The expedition", $"stage {a.expeditionStage} cleared");
         a.expeditionStage++;
         a.expeditionWins = 0;
@@ -156,7 +156,7 @@ public partial class LocalAllianceService
         s.coins -= coins;
         var me = a.Member(PlayerMemberId);
         if (me != null) me.weeklyPoints += coins / 10;
-        Fund(id, coins, TownHud.PlayerName);
+        Fund(id, coins, PlayerProfile.Name);
         Save();
         return null;
     }
@@ -190,7 +190,7 @@ public partial class LocalAllianceService
 
     partial void BossDefeatedGift(string bossName) => AddGift("The alliance", $"{bossName} defeated");
 
-    public string OpenGift(string giftId, out string reward)
+    public string OpenGift(string giftId, out RewardItem reward)
     {
         reward = null;
         var g = s.gifts.Find(x => x.id == giftId);
@@ -198,14 +198,14 @@ public partial class LocalAllianceService
         s.gifts.Remove(g);
         float roll = Random.value;
         var inv = PlayerInventory.Current;
-        if (roll < 0.55f) { int c = Random.Range(4, 17) * 50; inv.AddCoins(c); reward = $"{c:N0} coins"; }
-        else if (roll < 0.85f) { int c = Random.Range(3, 11) * 10; s.coins += c; reward = $"{c} alliance coins"; }
+        if (roll < 0.55f) { int c = Random.Range(4, 17) * 50; inv.AddCoins(c); reward = RewardItem.Coins(c); }
+        else if (roll < 0.85f) { int c = Random.Range(3, 11) * 10; s.coins += c; reward = RewardItem.AllianceCoins(c); }
         else
         {
             var h = GameCatalog.Instance.heroes.Where(x => x != null).OrderBy(_ => Random.value).First();
             int n = Random.Range(1, 3);
             inv.AddHeroShards(h.name, n);
-            reward = $"{n} {h.displayName} shard{(n > 1 ? "s" : "")}";
+            reward = RewardItem.HeroShards(h, n);
         }
         Save();
         return null;

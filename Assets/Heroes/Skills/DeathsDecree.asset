@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Death's Decree
   description: 'When he attacks an enemy below 15% HP: instantly defeats it.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 95e9c5b8eca82da4c95e224a4003b9cb, type: 3}
   color: {r: 0.54509807, g: 0, b: 0, a: 1}
   category: 0
   type: 0
@@ -41,6 +41,9 @@ MonoBehaviour:
     cameraShake: 1
     impactPrefab: {fileID: 0}
     impactPrefabSize: 0.45
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777049141117284
   passiveEffect: {fileID: 0}

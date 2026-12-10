@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Vajra
   description: '20% chance on each attack: lightning chains to 3 enemies for 130% magical damage each, 10% chance to strike a second time.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: ca1e93f15829ff54c84f41da0ce5b62a, type: 3}
   color: {r: 0.47843137, g: 0.84313726, b: 1, a: 1}
   category: 0
   type: 0
@@ -41,6 +41,9 @@ MonoBehaviour:
     cameraShake: 1
     impactPrefab: {fileID: 1141330259687333427, guid: 6718dc24203da53468af9ada8fef7d6d, type: 3}
     impactPrefabSize: 0.17
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777049141117286
   passiveEffect: {fileID: 0}

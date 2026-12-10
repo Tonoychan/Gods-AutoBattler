@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Eternal Devotion
   description: 'Every round: heals the ally with the highest attack for 5% of their max HP and gives them +5% damage for that round.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: f2c3c96b934bafa4abdf9a6b0ca2e760, type: 3}
   color: {r: 1, g: 0.47843137, b: 0.72156864, a: 1}
   category: 0
   type: 0
@@ -41,6 +41,9 @@ MonoBehaviour:
     cameraShake: 0
     impactPrefab: {fileID: 4033412786151888123, guid: 49057b33ea71fbb4da4e8f02a8db9f28, type: 3}
     impactPrefabSize: 0.11
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777049141117326
   - rid: 6069777049141117327

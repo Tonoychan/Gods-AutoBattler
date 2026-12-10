@@ -23,13 +23,13 @@ public class LevelBattleController : MonoBehaviour
 
     [Header("Grid layout (world units)")]
     [Tooltip("Distance from the middle of the screen to the front column.")]
-    [SerializeField] float frontX = 2.7f;
-    [SerializeField] float columnSpacing = 1.95f;
+    [SerializeField] float frontX = 2.2f;
+    [SerializeField] float columnSpacing = 2.2f;
     [Tooltip("Height of the top lane's feet; the other lanes go down from here.")]
-    [SerializeField] float topLaneY = -0.5f;
-    [SerializeField] float laneSpacing = 1.0f;
+    [SerializeField] float topLaneY = -0.6f;
+    [SerializeField] float laneSpacing = 1.5f;
     [Tooltip("Upper lanes sit a bit further out, for depth.")]
-    [SerializeField] float laneSkew = 0.25f;
+    [SerializeField] float laneSkew = 0.3f;
     [SerializeField] float startDelay = 0.8f;
 
     readonly List<HeroCombatant> left = new List<HeroCombatant>();
@@ -41,7 +41,6 @@ public class LevelBattleController : MonoBehaviour
     CustomBattle.Request custom;
     readonly List<int> enemyStartHp = new List<int>();
     string borrowedNote;
-    UiKit ui;
     GameObject resultPanel;
     GameObject logPanel;
 
@@ -126,15 +125,25 @@ public class LevelBattleController : MonoBehaviour
         if (custom != null && custom.damageMode) battle.ShowBanner = false;
         battle.Targeting = BattleManager.TargetRule.FrontLine;
         battle.FightEnded += OnFightEnded;
+        Combat.DamageDealt += OnDamageDealt;
 
-        ui = new UiKit(UiTheme.Instance);
+        battle.HideBuiltInUi();
         BuildHeader();
         if (canvasRoot != null) SafeAreaLayout.Apply((RectTransform)canvasRoot.GetComponentInParent<Canvas>().rootCanvas.transform);   // header and battle HUD clear of notches
         StartCoroutine(StartFight());
     }
 
+    readonly Dictionary<HeroCombatant, int> damageDealt = new Dictionary<HeroCombatant, int>();
+    void OnDamageDealt(HeroCombatant source, int amount)
+    {
+        if (source == null) return;
+        damageDealt.TryGetValue(source, out int d);
+        damageDealt[source] = d + amount;
+    }
+
     void OnDestroy()
     {
+        Combat.DamageDealt -= OnDamageDealt;
         if (battle != null) battle.FightEnded -= OnFightEnded;
     }
 
@@ -194,25 +203,63 @@ public class LevelBattleController : MonoBehaviour
             sr.flipX = !leftSide;                     // enemies face left
             sr.sortingOrder = 2 + cell.y * 2;         // lower lanes stand in front
         }
+        var hud = go.GetComponentInChildren<HeroHUD>(true);
+        if (hud != null) hud.SetSide(leftSide);   // green bars for your team, red for the enemy
         c.GridCell = cell;
         c.Row = cell.x == 0 ? FormationRow.Front : FormationRow.Back;
         c.RecordHome();
         return c;
     }
 
-    // ------------------------------------------------------------------ UI
+    // ------------------------------------------------------------------ UI (prefabs: BattleHeader, BattleResult)
 
     void BuildHeader()
     {
         if (canvasRoot == null) return;
-        var bar = UiKit.Make("LevelHeader", canvasRoot);
-        UiKit.Place(bar, 24, 20, 470, 70);
-        var row = UiKit.Row(bar, 70);
-        UiKit.Stretch(row);
-        var back = ui.Btn(row, "< TOWN", ui.Violet, () => { if (custom != null) CustomBattle.ReturnToAlliance = true; SceneManager.LoadScene(GameScenes.Town); }, 60, 22);
-        UiKit.Width(back.gameObject, 150);
-        var title = ui.Text(row, $"<color=#ffd84a>{(custom != null ? custom.title : level.DisplayName)}</color>", 32, Color.white, TextAlignmentOptions.Left, true);
-        UiKit.Flex(title.gameObject);
+        var h = Instantiate(UiScreens.Instance.battleHeader, canvasRoot, false);
+        h.name = "BattleHud";
+        UiKit.Stretch((RectTransform)h.transform);
+        header = h;
+        h.back.onClick.AddListener(() =>
+        {
+            battle.Paused = false;
+            if (custom != null) CustomBattle.ReturnToAlliance = true;
+            SceneManager.LoadScene(GameScenes.Town);
+        });
+        h.title.text = custom != null ? custom.title
+                     : $"Stage {level.Id}" + (string.IsNullOrEmpty(level.title) ? "" : " · " + level.title);
+        if (h.round != null)
+        {
+            h.round.text = "Get ready";
+            battle.RoundStarted += r => { if (h != null && h.round != null) h.round.text = $"Round {r} / {battle.MaxRounds}"; };
+        }
+        if (h.speed != null)
+        {
+            h.speedLabel.text = battle.SpeedText;
+            h.speed.onClick.AddListener(() => { battle.CycleSpeed(); h.speedLabel.text = battle.SpeedText; });
+        }
+        if (h.pause != null && h.pausePanel != null)
+        {
+            h.pausePanel.SetActive(false);
+            h.pause.onClick.AddListener(() => { battle.Paused = true; h.pausePanel.SetActive(true); });
+            h.resume.onClick.AddListener(() => { battle.Paused = false; h.pausePanel.SetActive(false); });
+        }
+        UpdateTeamHealth();
+    }
+
+    BattleHeaderView header;
+
+    void Update() => UpdateTeamHealth();
+
+    /// <summary>Total health still standing on each side, for the bar at the top.</summary>
+    void UpdateTeamHealth()
+    {
+        if (header == null) return;
+        int a = 0, b = 0, aMax = 0, bMax = 0;
+        foreach (var c in left) if (c != null) { a += Mathf.Max(0, c.Health.Current); aMax += c.Health.Max; }
+        foreach (var c in right) if (c != null) { b += Mathf.Max(0, c.Health.Current); bMax += c.Health.Max; }
+        header.SetTeamHealth(a, b, aMax, bMax);
+        if (header.speedLabel != null && header.speedLabel.text != battle.SpeedText) header.speedLabel.text = battle.SpeedText;
     }
 
     /// <summary>A hero borrowed from an ally joins this campaign battle in the first free cell (no XP for it).</summary>
@@ -248,6 +295,7 @@ public class LevelBattleController : MonoBehaviour
             res.stars = CustomBattle.Stars(won, res.survivors, res.teamSize);
             for (int i = 0; i < right.Count && i < enemyStartHp.Count; i++)
                 res.damage += Mathf.Max(0, enemyStartHp[i] - Mathf.Max(0, right[i].Health.Current));
+            Quests.Report(Quests.Battle);
             try { custom.onDone?.Invoke(res); }
             catch (System.Exception e) { Debug.LogException(e); }
             StartCoroutine(ShowCustomResult(res));
@@ -255,119 +303,238 @@ public class LevelBattleController : MonoBehaviour
         }
         bool replay = levelIndex <= PlayerProgress.HighestCleared;     // checked before this clear is recorded
         rewards = LevelRewards.Grant(levelIndex, won, replay, teamHeroes);
+        // campaign stars: win, no hero falls, a quick win (recorded before the clear, so a first clear counts as new)
+        CampaignStars.Current.Record(levelIndex, won, left.All(c => !c.Health.IsDead), battle.Round);
+        if (won && !replay) CampaignScreen.JustCleared = levelIndex;   // the map walks the hero on to the next level
         if (won) PlayerProgress.MarkCleared(levelIndex);
         if (won) Alliance.Service.ReportCampaignWin();
+        Quests.Report(Quests.Battle);
+        if (won) Quests.Report(Quests.Win);
         StartCoroutine(ShowResult(outcome));
+    }
+
+
+    BattleResultView NewResult()
+    {
+        if (resultPanel != null) Destroy(resultPanel);
+        var r = Instantiate(UiScreens.Instance.battleResult, canvasRoot, false);
+        r.name = "ResultPanel";
+        UiKit.Stretch((RectTransform)r.transform);
+        resultPanel = r.gameObject;
+        if (header != null) header.gameObject.SetActive(false);   // the result screen has its own banner
+        r.endNote.gameObject.SetActive(false);
+        r.levelUps.gameObject.SetActive(false);
+        return r;
+    }
+
+    /// <summary>Ribbon colour and words for the outcome.</summary>
+    static void SetHead(BattleResultView r, string text, int kind)   // 0 win, 1 lose, 2 draw / neutral
+    {
+        r.head.text = text;
+        r.ribbon.sprite = kind == 0 ? r.ribbonWin : kind == 1 ? r.ribbonLose : r.ribbonDraw;
+    }
+
+    /// <summary>A row per hero on your side: damage dealt (bar against the best), the MVP, and XP from this fight.</summary>
+    void FillTeam(BattleResultView r, LevelRewards.Result gains)
+    {
+        foreach (Transform c in r.rows) Destroy(c.gameObject);
+        int best = 0;
+        foreach (var c in left) if (c != null && damageDealt.TryGetValue(c, out int d)) best = Mathf.Max(best, d);
+        var progress = PlayerHeroes.Current;
+        foreach (var c in left)
+        {
+            if (c == null || c.Hero.Definition == null) continue;
+            var def = c.Hero.Definition;
+            damageDealt.TryGetValue(c, out int dmg);
+            var row = Instantiate(r.rowPrefab, r.rows, false);
+            bool mvp = best > 0 && dmg == best;
+            row.background.color = mvp ? row.mvpRow : row.normalRow;
+            row.heroName.text = c.Hero.DisplayName + (mvp ? " <size=70%><color=#C07A1A>MVP</color></size>" : "") + (c.Health.IsDead ? " <size=70%><color=#B04A3A>fallen</color></size>" : "");
+            row.face.sprite = HeroMenuArt.Portrait(def);
+            bool owned = teamHeroes.Contains(def);   // borrowed heroes aren't yours
+            int rarity = owned ? (int)progress.RarityOf(def.name) : 0;
+            if (row.rarityFrames != null && rarity < row.rarityFrames.Length && row.rarityFrames[rarity] != null)
+                row.frame.sprite = row.rarityFrames[rarity];
+            row.damage.text = dmg >= 10000 ? (dmg / 1000f).ToString("0.#") + "K" : dmg.ToString("N0");
+            row.damageBar.Value = best > 0 ? dmg / (float)best : 0f;
+
+            var gain = gains != null ? gains.heroes.Find(g => g.hero == def) : null;
+            if (gain != null)
+            {
+                int lv = gain.level;
+                int xpNow = progress.Hero(def.name).xp;
+                row.xp.text = $"+{gain.xp} · Lv.{lv}" + (gain.levelsGained > 0 ? " <color=#C07A1A>UP!</color>" : "");
+                row.levelBar.Value = gain.atCap ? 1f : Mathf.Clamp01(xpNow / (float)Progression.XpToNext(lv));
+            }
+            else
+            {
+                row.xp.text = owned ? "" : "<color=#8A6A4C>borrowed</color>";
+                row.levelBar.gameObject.SetActive(false);
+            }
+        }
     }
 
     IEnumerator ShowCustomResult(CustomBattle.Result res)
     {
         yield return new WaitForSecondsRealtime(1.2f);
         if (canvasRoot == null) yield break;
-        var panel = UiKit.Make("ResultPanel", canvasRoot);
-        panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0f);
-        panel.pivot = new Vector2(0.5f, 0f);
-        panel.anchoredPosition = new Vector2(0, 40);
-        panel.sizeDelta = new Vector2(760, 190 + res.lines.Count * 34);
-        UiKit.Img(panel, ui.Panel, Color.white);
-        resultPanel = panel.gameObject;
-        var col = UiKit.Column(panel, 10);
-        UiKit.Stretch(col, 26, 18, 26, 20);
-        string head = custom.damageMode
-            ? $"<color=#ffb37a>{res.damage:N0} DAMAGE</color>"
-            : res.won ? $"<color=#8dff9a>VICTORY</color>{(custom.kind == "war" || custom.kind == "temple" ? $"  <color=#ffd84a>{res.stars}/3 STARS</color>" : "")}"
-            : "<color=#ff7a7a>DEFEAT</color>";
-        var t = ui.Text(col, $"{head}  <size=70%><color=#d8d2f0>{custom.title}</color></size>", 40, Color.white, TextAlignmentOptions.Center, true);
-        UiKit.Height(t.rectTransform, 56);
-        foreach (var line in res.lines)
-        {
-            var l = ui.Text(col, line, 22, new Color(0.9f, 0.88f, 1f), TextAlignmentOptions.Center, true);
-            UiKit.Height(l.rectTransform, 30);
-        }
-        var row = UiKit.Row(col, 76, 14);
-        UiKit.Flex(ui.Btn(row, "BACK TO ALLIANCE", ui.Orange, () => { CustomBattle.ReturnToAlliance = true; SceneManager.LoadScene(GameScenes.Town); }, 76, 26).gameObject);
+        var r = NewResult();
+        if (custom.damageMode) SetHead(r, $"{res.damage:N0} DAMAGE", 2);
+        else SetHead(r, res.won ? "VICTORY" : "DEFEAT", res.won ? 0 : 1);
+        bool starred = res.won && (custom.kind == "war" || custom.kind == "temple");
+        r.SetStars(res.stars, starred);
+        r.subtitle.text = custom.title + $" · Round {battle.Round}";
+        FillTeam(r, null);
+        r.coinTile.SetActive(false);
+        r.xpTile.SetActive(false);
+        r.rewards.text = res.lines.Count > 0 ? string.Join("\n", res.lines) : "";
+        // the rewards text takes the panel's whole body when there are no tiles
+        var lrt = r.rewards.rectTransform;
+        lrt.offsetMax = new Vector2(lrt.offsetMax.x, -62f);
+        r.retry.gameObject.SetActive(false);
+        r.town.gameObject.SetActive(false);
+        SetupLog(r);
+        r.primaryLabel.text = "Back to Alliance";
+        r.primary.onClick.AddListener(() => { CustomBattle.ReturnToAlliance = true; SceneManager.LoadScene(GameScenes.Town); });
     }
 
     IEnumerator ShowResult(BattleManager.Outcome outcome)
     {
         yield return new WaitForSecondsRealtime(1.2f);
         if (canvasRoot == null) yield break;
-        if (resultPanel != null) Destroy(resultPanel);
 
         bool won = outcome == BattleManager.Outcome.LeftWon;
         var db = LevelDatabase.Instance;
         bool hasNext = won && db.Get(levelIndex + 1) != null;
+        var r = NewResult();
+        if (won) SetHead(r, "VICTORY", 0);
+        else if (outcome == BattleManager.Outcome.RightWon) SetHead(r, "DEFEAT", 1);
+        else SetHead(r, "DRAW", 2);
 
-        var panel = UiKit.Make("ResultPanel", canvasRoot);
-        panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0f);
-        panel.pivot = new Vector2(0.5f, 0f);
-        panel.anchoredPosition = new Vector2(0, 40);                       // at the bottom; moves above the log when it is open
-        panel.sizeDelta = new Vector2(760, (won && !hasNext ? 220 : 190) + 66 + 80);
-        UiKit.Img(panel, ui.Panel, Color.white);
-        resultPanel = panel.gameObject;
+        // stars from this fight: win, no hero fell, a quick win
+        int stars = 0;
+        if (won)
+        {
+            stars = 1;
+            if (left.All(c => !c.Health.IsDead)) stars++;
+            if (battle.Round <= CampaignStars.QuickRounds) stars++;
+        }
+        r.SetStars(stars, true);
+        r.subtitle.text = $"Stage {level.Id}" + (string.IsNullOrEmpty(level.title) ? "" : " · " + level.title) + $" · Round {battle.Round}";
 
-        var col = UiKit.Column(panel, 10);
-        UiKit.Stretch(col, 26, 18, 26, 20);
-        string head = won ? "<color=#8dff9a>VICTORY</color>" : outcome == BattleManager.Outcome.RightWon ? "<color=#ff7a7a>DEFEAT</color>" : "<color=#ffe27a>DRAW</color>";
-        var t = ui.Text(col, $"{head}  <size=70%><color=#d8d2f0>{level.DisplayName}</color></size>", 40, Color.white, TextAlignmentOptions.Center, true);
-        UiKit.Height(t.rectTransform, 56);
-
-        // rewards: coins and each hero's XP / level-ups
+        FillTeam(r, rewards);
         if (rewards != null)
         {
-            string coins = rewards.coins > 0
-                ? $"<color=#ffd27a>+{rewards.coins} coins</color>{(rewards.replay ? " <size=80%><color=#9aa4b5>(replay: 50%)</color></size>" : " <size=80%><color=#9aa4b5>(first clear)</color></size>")}"
-                : "<color=#9aa4b5>No coins</color>";
-            string xp = rewards.heroes.Count > 0
-                ? $"<color=#8dff9a>+{rewards.xp} XP</color> each{(rewards.won ? "" : " <size=80%><color=#9aa4b5>(25% on a loss)</color></size>")}"
-                : "<color=#9aa4b5>No XP (no heroes you own in the team)</color>";
-            var line1 = ui.Text(col, coins + "    " + xp, 24, Color.white, TextAlignmentOptions.Center, true);
-            UiKit.Height(line1.rectTransform, 32);
-            var ups = new System.Text.StringBuilder();
-            if (borrowedNote != null) ups.Append(borrowedNote + "   ");
-            foreach (var g in rewards.heroes)
-            {
-                if (ups.Length > 0) ups.Append("   ");
-                ups.Append(g.levelsGained > 0
-                    ? $"<color=#ffe27a>{g.hero.displayName} Lv {g.level}!</color>"
-                    : $"{g.hero.displayName} Lv {g.level}{(g.atCap ? " <color=#ff9a9a>(max: star up)</color>" : "")}");
-            }
-            var line2 = ui.Text(col, ups.ToString(), 18, new Color(0.85f, 0.82f, 0.95f), TextAlignmentOptions.Center);
-            line2.enableAutoSizing = true;
-            line2.fontSizeMin = 12;
-            line2.fontSizeMax = 18;
-            UiKit.Height(line2.rectTransform, 40);
+            r.coinTile.SetActive(rewards.coins > 0);
+            r.coinValue.text = rewards.coins.ToString("N0");
+            r.xpTile.SetActive(rewards.heroes.Count > 0);
+            r.xpValue.text = "+" + rewards.xp;
+            var lines = new List<string>();
+            if (!won) lines.Add("No coins on a loss · heroes still get 25% XP");
+            else lines.Add(rewards.replay ? "Replay: 50% coins" : "First clear bonus included · replays give 50% coins");
+            if (rewards.heroes.Count > 0) lines.Add($"+{rewards.xp} XP for each hero you own");
+            if (borrowedNote != null) lines.Add(borrowedNote);
+            foreach (var g in rewards.heroes) if (g.atCap) lines.Add($"<color=#B04A3A>{g.hero.displayName} is at max level: star up</color>");
+            r.rewards.text = string.Join("\n", lines);
         }
-
-        var row = UiKit.Row(col, 76, 14);
-        if (hasNext)
-            UiKit.Flex(ui.Btn(row, "NEXT LEVEL", ui.Orange, () => { PlayerProgress.SelectedLevel = levelIndex + 1; SceneManager.LoadScene(GameScenes.Battle); }, 76, 26).gameObject);
-        UiKit.Flex(ui.Btn(row, "RETRY", ui.Green, () => SceneManager.LoadScene(GameScenes.Battle), 76, 26).gameObject);
-        UiKit.Flex(ui.Btn(row, "TOWN", ui.Violet, () =>
-        {
-            if (hasNext && won) PlayerProgress.SelectedLevel = levelIndex + 1;    // FIGHT in the Town goes on to the next level
-            SceneManager.LoadScene(GameScenes.Town);
-        }, 76, 26).gameObject);
         if (won && !hasNext)
         {
-            var end = ui.Text(col, "<color=#9aa4b5>That was the last level so far.</color>", 20, Color.white, TextAlignmentOptions.Center);
-            UiKit.Height(end.rectTransform, 24);
+            r.endNote.gameObject.SetActive(true);
+            r.endNote.text = "That was the last level so far.";
         }
 
-        if (logPanel != null)
+        r.retry.onClick.AddListener(() => SceneManager.LoadScene(GameScenes.Battle));
+        r.town.onClick.AddListener(() =>
         {
-            var logRow = UiKit.Row(col, 56, 14);
-            var logBtn = ui.Btn(logRow, "", ui.Violet, null, 56, 22);
-            UiKit.Width(logBtn.gameObject, 320);
-            var logLabel = logBtn.GetComponentInChildren<TMP_Text>();
-            void SetLabel() => logLabel.text = logPanel.activeSelf ? "HIDE BATTLE LOG" : "VIEW BATTLE LOG";
-            logBtn.onClick.AddListener(() =>
+            if (hasNext) PlayerProgress.SelectedLevel = levelIndex + 1;    // the Campaign button in the Town goes on to the next level
+            SceneManager.LoadScene(GameScenes.Town);
+        });
+        if (hasNext)
+        {
+            r.primaryLabel.text = "Next Stage";
+            r.primary.onClick.AddListener(() => { PlayerProgress.SelectedLevel = levelIndex + 1; SceneManager.LoadScene(GameScenes.Battle); });
+        }
+        else if (!won)
+        {
+            r.primaryLabel.text = "Try Again";
+            r.primary.onClick.AddListener(() => SceneManager.LoadScene(GameScenes.Battle));
+        }
+        else
+        {
+            r.primaryLabel.text = "Back to Town";
+            r.primary.onClick.AddListener(() => SceneManager.LoadScene(GameScenes.Town));
+        }
+        SetupLog(r);
+    }
+
+    /// <summary>
+    /// Battle Log: the battle's turn-by-turn log takes the team panel's place (same size, dark plate, the parchment fonts);
+    /// the button flips back to the team. Rewards and the other buttons stay.
+    /// </summary>
+    void SetupLog(BattleResultView r)
+    {
+        if (logPanel == null) { r.log.gameObject.SetActive(false); return; }
+        var team = (RectTransform)r.rows.parent;
+        bool styled = false;
+        r.log.onClick.AddListener(() =>
+        {
+            bool open = !logPanel.activeSelf;
+            if (open && !styled) { DockLog(r, team); styled = true; }
+            logPanel.SetActive(open);
+            team.gameObject.SetActive(!open);
+            r.logLabel.text = open ? "Team" : "Battle Log";
+        });
+    }
+
+    /// <summary>Moves the log panel into the result screen over the team panel's rect and restyles it to match.</summary>
+    void DockLog(BattleResultView r, RectTransform team)
+    {
+        var rt = (RectTransform)logPanel.transform;
+        rt.SetParent(team.parent, false);
+        rt.SetSiblingIndex(team.GetSiblingIndex() + 1);
+        rt.anchorMin = team.anchorMin; rt.anchorMax = team.anchorMax; rt.pivot = team.pivot;
+        rt.offsetMin = team.offsetMin; rt.offsetMax = team.offsetMax;
+
+        var teamBg = team.GetComponent<Image>();
+        var bg = logPanel.GetComponent<Image>();
+        if (bg != null && teamBg != null)
+        {
+            bg.sprite = teamBg.sprite;
+            bg.type = teamBg.type;
+            bg.pixelsPerUnitMultiplier = teamBg.pixelsPerUnitMultiplier;
+            bg.color = new Color(0.18f, 0.13f, 0.094f, 1f);   // dark plate: the log's coloured names stay readable
+        }
+        var header = logPanel.transform.Find("Header") is Transform h ? h.GetComponent<TMP_Text>() : null;
+        if (header != null)
+        {
+            header.font = r.primaryLabel.font;
+            header.fontSharedMaterial = r.primaryLabel.fontSharedMaterial;
+            header.fontSize = 34;
+            header.text = "BATTLE LOG";
+            header.color = Color.white;
+            var hr = header.rectTransform;
+            hr.offsetMin = new Vector2(28f, -60f); hr.offsetMax = new Vector2(-28f, -14f);
+        }
+        var clear = logPanel.transform.Find("ClearButton");
+        if (clear != null) clear.gameObject.SetActive(false);
+        var scroll = logPanel.transform.Find("Scroll") as RectTransform;
+        if (scroll != null)
+        {
+            scroll.offsetMin = new Vector2(24f, 20f); scroll.offsetMax = new Vector2(-20f, -70f);
+            var bar = scroll.GetComponentInChildren<Scrollbar>(true);
+            if (bar != null)
             {
-                logPanel.SetActive(!logPanel.activeSelf);
-                panel.anchoredPosition = new Vector2(0, logPanel.activeSelf ? 300 : 40);
-                SetLabel();
-            });
-            SetLabel();
+                if (bar.TryGetComponent<Image>(out var track)) track.color = new Color(1f, 1f, 1f, 0.08f);
+                if (bar.handleRect != null && bar.handleRect.TryGetComponent<Image>(out var handle)) handle.color = new Color(0.96f, 0.65f, 0.14f);
+            }
+        }
+        foreach (var t in logPanel.GetComponentsInChildren<TMP_Text>(true))
+        {
+            if (t == header) continue;
+            t.font = r.subtitle.font;
+            t.fontSharedMaterial = r.subtitle.font.material;
+            t.fontSize = 24;
+            t.lineSpacing = 6f;
         }
     }
 }

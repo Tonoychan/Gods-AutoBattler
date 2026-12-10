@@ -1,0 +1,84 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>What kind of thing a reward is: picks its tile's icon and colour in the Rewards popup.</summary>
+public enum RewardKind { Coins, AllianceCoins, HeroShards, SkillShards, Hero, Skill, XpScroll, UpgradeStone }
+
+/// <summary>One reward to show in the "Rewards Obtained" popup (RewardsPopup.Show). Only describes it: the game
+/// has already given it to the player.</summary>
+public class RewardItem
+{
+    public RewardKind kind;
+    public int amount;
+    public HeroDefinition hero;     // Hero, HeroShards
+    public SkillDefinition skill;   // Skill, SkillShards
+
+    public static RewardItem Coins(int n) => new RewardItem { kind = RewardKind.Coins, amount = n };
+    public static RewardItem AllianceCoins(int n) => new RewardItem { kind = RewardKind.AllianceCoins, amount = n };
+    public static RewardItem HeroShards(HeroDefinition h, int n) => new RewardItem { kind = RewardKind.HeroShards, hero = h, amount = n };
+    public static RewardItem SkillShards(SkillDefinition s, int n) => new RewardItem { kind = RewardKind.SkillShards, skill = s, amount = n };
+    public static RewardItem NewHero(HeroDefinition h) => new RewardItem { kind = RewardKind.Hero, hero = h, amount = 1 };
+    public static RewardItem NewSkill(SkillDefinition s) => new RewardItem { kind = RewardKind.Skill, skill = s, amount = 1 };
+
+    /// <summary>The name under the tile.</summary>
+    public string Label => kind switch
+    {
+        RewardKind.Coins => "Coins",
+        RewardKind.AllianceCoins => "Alliance coins",
+        RewardKind.HeroShards => hero != null ? $"{hero.displayName} shards" : "Hero shards",
+        RewardKind.SkillShards => skill != null ? $"{skill.DisplayName} shards" : "Skill shards",
+        RewardKind.Hero => hero != null ? hero.displayName : "Hero",
+        RewardKind.Skill => skill != null ? skill.DisplayName : "Skill",
+        RewardKind.XpScroll => "XP scroll",
+        RewardKind.UpgradeStone => "Stone",
+        _ => kind.ToString(),
+    };
+
+    /// <summary>The count in the tile's corner: "12K" for currencies, "x10" for items.</summary>
+    public string Quantity => kind == RewardKind.Coins || kind == RewardKind.AllianceCoins ? Short(amount) : $"x{amount}";
+
+    /// <summary>The tile colour, by how special the reward is.</summary>
+    public Rarity Tier => kind switch
+    {
+        RewardKind.Hero => Rarity.Legendary,
+        RewardKind.HeroShards => Rarity.Legendary,
+        RewardKind.Skill => Rarity.Epic,
+        RewardKind.SkillShards => Rarity.Epic,
+        RewardKind.AllianceCoins => Rarity.Rare,
+        RewardKind.XpScroll => Rarity.Uncommon,
+        _ => Rarity.Common,
+    };
+
+    /// <summary>For toasts and logs: "600 coins", "2 Kali shards".</summary>
+    public override string ToString() => kind switch
+    {
+        RewardKind.Coins => $"{amount:N0} coins",
+        RewardKind.AllianceCoins => $"{amount:N0} alliance coins",
+        RewardKind.HeroShards => $"{amount} {(hero != null ? hero.displayName : "hero")} shard{(amount == 1 ? "" : "s")}",
+        RewardKind.SkillShards => $"{amount} {(skill != null ? skill.DisplayName : "skill")} shard{(amount == 1 ? "" : "s")}",
+        RewardKind.Hero => $"{Label} (new hero)",
+        RewardKind.Skill => $"{Label} (new skill)",
+        _ => $"{amount} {Label}",
+    };
+
+    /// <summary>Adds up rewards of the same kind (and the same hero / skill): 3 coin gifts become one coin tile.
+    /// Order of first appearance is kept.</summary>
+    public static List<RewardItem> Merge(IEnumerable<RewardItem> items)
+    {
+        var list = new List<RewardItem>();
+        foreach (var r in items)
+        {
+            if (r == null) continue;
+            bool stacks = r.kind != RewardKind.Hero && r.kind != RewardKind.Skill;
+            var same = stacks ? list.Find(x => x.kind == r.kind && x.hero == r.hero && x.skill == r.skill) : null;
+            if (same != null) same.amount += r.amount;
+            else list.Add(new RewardItem { kind = r.kind, amount = r.amount, hero = r.hero, skill = r.skill });
+        }
+        return list;
+    }
+
+    public static string Short(int n) =>
+        n >= 1_000_000 ? (n / 1_000_000f).ToString(n % 1_000_000 == 0 ? "0" : "0.#") + "M"
+        : n >= 10_000 ? (n / 1000f).ToString(n % 1000 == 0 ? "0" : "0.#") + "K"
+        : n.ToString("N0");
+}

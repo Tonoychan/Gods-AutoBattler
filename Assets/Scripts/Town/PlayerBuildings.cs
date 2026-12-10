@@ -211,6 +211,7 @@ public class PlayerBuildings
         if (!PlayerInventory.Current.SpendCoins(cost)) return $"Not enough coins: needs {cost:N0}";
         Get(id).buildEnds = Now.AddSeconds(Buildings.UpgradeSeconds(Level(id) + 1)).Ticks;
         Save();
+        Quests.Report(Quests.Upgrade);
         return null;
     }
 
@@ -285,6 +286,7 @@ public class PlayerBuildings
         mineSince = Now.Ticks;
         if (n > 0) PlayerInventory.Current.AddCoins(n);
         Save();
+        if (n > 0) Quests.Report(Quests.Mine);
         return n;
     }
 

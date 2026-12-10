@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Fortify
   description: '20% chance at the start of every round: shield self for 10% of max HP.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: c40c7dd254a2ee94c88a40affd85c57a, type: 3}
   color: {r: 0.49803922, g: 0.76862746, b: 1, a: 1}
   category: 1
   type: 3
@@ -41,8 +41,12 @@ MonoBehaviour:
     cameraShake: 1
     impactPrefab: {fileID: 0}
     impactPrefabSize: 0.4
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777049141117168
+  passiveEffect: {fileID: 0}
   references:
     version: 2
     RefIds:
@@ -59,3 +63,6 @@ MonoBehaviour:
           stat: 4
           multiplier: 10
           flat: 0
+        chancePercent: 100
+        maxStacks: 0
+        randomAllyInstead: 0

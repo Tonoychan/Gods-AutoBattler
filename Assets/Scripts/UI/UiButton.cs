@@ -1,4 +1,5 @@
 using TMPro;
+using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
@@ -8,7 +9,7 @@ using UnityEngine.UI;
 /// </summary>
 public class UiButton : Button
 {
-    TMP_Text label;
+    [SerializeField] TMP_Text label;
     UnityEngine.Color labelColor;
     bool dimmed;
 

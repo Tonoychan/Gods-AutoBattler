@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Shield Wall
   description: '20% chance at the start of every round: all allies get a shield of 8% of their max HP for 3 rounds.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 129be3e96294fda4f9cc871ea40355d4, type: 3}
   color: {r: 0.49803922, g: 0.76862746, b: 1, a: 1}
   category: 1
   type: 4
@@ -41,8 +41,12 @@ MonoBehaviour:
     cameraShake: 1
     impactPrefab: {fileID: 0}
     impactPrefabSize: 0.4
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777049141117166
+  passiveEffect: {fileID: 0}
   references:
     version: 2
     RefIds:

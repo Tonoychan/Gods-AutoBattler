@@ -87,7 +87,7 @@ public interface IAllianceService
     string StartExpedition();
     string FundResearch(string id, int coins);
     IReadOnlyList<AllianceGift> Gifts { get; }
-    string OpenGift(string giftId, out string reward);
+    string OpenGift(string giftId, out RewardItem reward);
 
     // ---- async PvP: defence team, wars, temples, rankings
     IReadOnlyList<DefenceUnit> Defence { get; }

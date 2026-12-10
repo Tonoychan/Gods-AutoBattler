@@ -14,13 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Veena of Wisdom
   description: 'Each round: a random ally gains +15% magical damage (stacks up to 3 times).'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 34f1b2269426bd8458a00b9cb3185bc5, type: 3}
   color: {r: 0.55, g: 0.6, b: 1, a: 1}
   category: 0
+  type: 0
   trigger:
     rid: 6069777031527661712
   cooldownRounds: 0
   maxUsesPerBattle: 0
+  resetsEachCycle: 1
   targeting:
     side: 1
     count: 0
@@ -29,14 +31,22 @@ MonoBehaviour:
     includeSelf: 1
     excludeAttackTarget: 0
     includeSummons: 0
+    row: 0
+    maxHealthPercent: 0
   delivery: 2
   vfx:
     style: 0
     color: {r: 0, g: 0, b: 0, a: 0}
     size: 1
     cameraShake: 1
+    impactPrefab: {fileID: 0}
+    impactPrefabSize: 0.4
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777031527661713
+  passiveEffect: {fileID: 0}
   references:
     version: 2
     RefIds:

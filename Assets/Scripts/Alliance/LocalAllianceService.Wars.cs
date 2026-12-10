@@ -88,7 +88,7 @@ public partial class LocalAllianceService
         w.ourStars = w.theirStars = 0;
         w.attacksUsed = 0;
         w.settled = false;
-        Post("", $"War declared on [{foe.tag}] {foe.name}! Battle day starts in {Alliance.WarPrepHours:0} hours.");
+        Post("", $"War declared on [{foe.tag}] {foe.name}! Battle day starts in {Alliance.WarPrepHours:0} hours.", "wars");
     }
 
     public static bool WarInBattle(AllianceWar w) => w.prepEnds > 0 && Now.Ticks >= w.prepEnds && Now.Ticks < w.battleEnds;
@@ -121,7 +121,7 @@ public partial class LocalAllianceService
         if (w.attacksUsed > 0) s.coins += coins;
         AddXp(won ? 400 : 100);
         Post("", won ? $"Victory over [{w.enemyTag}] {w.enemyName}, {w.ourStars} stars to {w.theirStars}!"
-                     : $"The war against [{w.enemyTag}] {w.enemyName} is lost, {w.ourStars} stars to {w.theirStars}.");
+                     : $"The war against [{w.enemyTag}] {w.enemyName} is lost, {w.ourStars} stars to {w.theirStars}.", "wars");
         var foe = s.browse.Find(x => x.tag == w.enemyTag);
         if (foe != null) { if (won) foe.war.losses++; else foe.war.wins++; }
         if (w.attacksUsed > 0) AddGift("Alliance war", won ? "war won" : "war fought");
@@ -224,7 +224,7 @@ public partial class LocalAllianceService
         {
             // the player's alliance guards with the player's defence (when saved), else its strongest bot
             if (s.defence.Count > 0)
-                t.defenders = new List<Defender> { new Defender { memberId = PlayerMemberId, name = TownHud.PlayerName, hero = PlayerAvatar.Current()?.name ?? "", power = PlayerPower.Total(), team = s.defence.ToList() } };
+                t.defenders = new List<Defender> { new Defender { memberId = PlayerMemberId, name = PlayerProfile.Name, hero = PlayerAvatar.Current()?.name ?? "", power = PlayerPower.Total(), team = s.defence.ToList() } };
         }
     }
 
@@ -255,7 +255,7 @@ public partial class LocalAllianceService
                 if (res.stars >= 2)
                 {
                     Hold(t, s.mine, Now);
-                    Post("", $"{TownHud.PlayerName} captured the Temple of {t.name}!");
+                    Post("", $"{PlayerProfile.Name} captured the Temple of {t.name}!", "temples");
                     AddXp(200);
                     res.lines.Add($"<color=#8dff9a>The Temple of {t.name} is yours: {t.bonus}.</color>");
                 }
@@ -294,8 +294,8 @@ public partial class LocalAllianceService
             var guardPower = temple.defenders.FirstOrDefault()?.power ?? 0;
             int attacker = by.members.Where(m => !m.isPlayer).Select(m => m.power).DefaultIfEmpty(0).Max();
             if (BotStars(attacker, guardPower) < 2) continue;
-            if (ours) Post("", $"[{by.tag}] {by.name} took the Temple of {temple.name}!");
-            else if (by == s.mine) Post("", $"Our alliance captured the Temple of {temple.name}!");
+            if (ours) Post("", $"[{by.tag}] {by.name} took the Temple of {temple.name}!", "temples");
+            else if (by == s.mine) Post("", $"Our alliance captured the Temple of {temple.name}!", "temples");
             Hold(temple, by, t);
         }
     }

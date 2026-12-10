@@ -1,0 +1,270 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using Random = UnityEngine.Random;
+
+/// <summary>Which quest list: Daily resets at local midnight, Weekly on Monday at local midnight; Story never resets
+/// (one quest per campaign level, paid in coins instead of activity points).</summary>
+public enum QuestTab { Daily, Weekly, Story }
+
+/// <summary>Where a quest's Go button takes the player.</summary>
+public enum QuestGo { Campaign, Summon, Heroes, CoinMine, Buildings, Academy, Alliance }
+
+/// <summary>One quest: count <see cref="kind"/> events up to <see cref="goal"/>, then claim for activity points.</summary>
+public class QuestDef
+{
+    public string id, text, kind;
+    public int goal, points;
+    public QuestGo go;
+    public Color color;
+    /// <summary>Story quests: the campaign level index to clear (-1 for the others).</summary>
+    public int level = -1;
+}
+
+/// <summary>
+/// The Daily and Weekly quest lists, the activity chests and their rewards (placeholder numbers, tune here).
+/// Game code reports what the player did with <see cref="Report"/>; PlayerQuests keeps the progress.
+/// </summary>
+public static class Quests
+{
+    // what the game reports (Quests.Report(kind, n))
+    public const string Win = "win", Battle = "battle", Summon = "summon", HeroLevel = "heroLevel", Mine = "mine",
+                        Upgrade = "upgrade", Research = "research", Help = "help", Spend = "spend";
+
+    static Color C(string hex) => ColorUtility.TryParseHtmlString("#" + hex, out var c) ? c : Color.grey;
+
+    // each list's points add up to 100, the last chest
+    public static readonly QuestDef[] Daily =
+    {
+        new QuestDef { id = "d_win", text = "Win 3 campaign battles", kind = Win, goal = 3, points = 20, go = QuestGo.Campaign, color = C("C0504A") },
+        new QuestDef { id = "d_summon", text = "Summon 2 times", kind = Summon, goal = 2, points = 15, go = QuestGo.Summon, color = C("7A4FC8") },
+        new QuestDef { id = "d_level", text = "Level up any hero", kind = HeroLevel, goal = 1, points = 10, go = QuestGo.Campaign, color = C("3D9A5A") },
+        new QuestDef { id = "d_mine", text = "Collect from the Coin Mine", kind = Mine, goal = 1, points = 10, go = QuestGo.CoinMine, color = C("C9A020") },
+        new QuestDef { id = "d_upgrade", text = "Start a building upgrade", kind = Upgrade, goal = 1, points = 15, go = QuestGo.Buildings, color = C("B07A3A") },
+        new QuestDef { id = "d_battle", text = "Fight 5 battles", kind = Battle, goal = 5, points = 10, go = QuestGo.Campaign, color = C("3F6FB0") },
+        new QuestDef { id = "d_help", text = "Help an alliance member", kind = Help, goal = 1, points = 10, go = QuestGo.Alliance, color = C("D0505F") },
+        new QuestDef { id = "d_spend", text = "Spend 2,000 coins", kind = Spend, goal = 2000, points = 10, go = QuestGo.Summon, color = C("3F8A5A") },
+    };
+
+    public static readonly QuestDef[] Weekly =
+    {
+        new QuestDef { id = "w_win", text = "Win 20 campaign battles", kind = Win, goal = 20, points = 15, go = QuestGo.Campaign, color = C("C0504A") },
+        new QuestDef { id = "w_summon", text = "Summon 15 times", kind = Summon, goal = 15, points = 15, go = QuestGo.Summon, color = C("7A4FC8") },
+        new QuestDef { id = "w_level", text = "Level up heroes 10 times", kind = HeroLevel, goal = 10, points = 15, go = QuestGo.Campaign, color = C("3D9A5A") },
+        new QuestDef { id = "w_mine", text = "Collect from the Coin Mine 10 times", kind = Mine, goal = 10, points = 10, go = QuestGo.CoinMine, color = C("C9A020") },
+        new QuestDef { id = "w_upgrade", text = "Start 3 building upgrades", kind = Upgrade, goal = 3, points = 15, go = QuestGo.Buildings, color = C("B07A3A") },
+        new QuestDef { id = "w_research", text = "Start 2 research projects", kind = Research, goal = 2, points = 10, go = QuestGo.Academy, color = C("3F6FB0") },
+        new QuestDef { id = "w_help", text = "Help alliance members 10 times", kind = Help, goal = 10, points = 10, go = QuestGo.Alliance, color = C("D0505F") },
+        new QuestDef { id = "w_spend", text = "Spend 20,000 coins", kind = Spend, goal = 20000, points = 10, go = QuestGo.Summon, color = C("3F8A5A") },
+    };
+
+    public static QuestDef[] List(QuestTab tab) => tab == QuestTab.Daily ? Daily : tab == QuestTab.Weekly ? Weekly : Story;
+
+    public const string Clear = "clear";
+    static QuestDef[] story;
+
+    /// <summary>One Story quest per campaign level ("Clear Level 1-1"); points = the coins it pays.</summary>
+    public static QuestDef[] Story
+    {
+        get
+        {
+            var db = LevelDatabase.Instance;
+            int n = db != null ? db.Count : 0;
+            if (story != null && story.Length == n) return story;
+            story = new QuestDef[n];
+            for (int i = 0; i < n; i++)
+            {
+                var lv = db.Get(i);
+                story[i] = new QuestDef
+                {
+                    id = "s_" + (lv != null ? lv.Id : i.ToString()), text = $"Clear Level {(lv != null ? lv.Id : (i + 1).ToString())}",
+                    kind = Clear, goal = 1, points = StoryCoins(i), go = QuestGo.Campaign, color = C("C0504A"), level = i,
+                };
+            }
+            return story;
+        }
+    }
+
+    /// <summary>Coins for clearing campaign level i (placeholder: grows with the level).</summary>
+    public static int StoryCoins(int level) => 200 + 50 * level;
+
+    /// <summary>How many Story quests past the furthest cleared level are listed (the rest stay hidden).</summary>
+    public const int StoryLookAhead = 5;
+
+    /// <summary>Activity points that open each chest.</summary>
+    public static readonly int[] ChestPoints = { 20, 40, 60, 80, 100 };
+    public static int MaxPoints => ChestPoints[ChestPoints.Length - 1];
+
+    /// <summary>What chest i of a tab holds: coins, and from the third chest on hero or skill shards (random).</summary>
+    public static (int coins, int heroShards, int skillShards) ChestContents(QuestTab tab, int i)
+    {
+        int[] coins = tab == QuestTab.Daily ? new[] { 500, 1000, 1500, 2000, 3000 } : new[] { 2000, 3000, 4000, 5000, 8000 };
+        int[] hero = tab == QuestTab.Daily ? new[] { 0, 0, 2, 0, 5 } : new[] { 0, 0, 5, 0, 10 };
+        int[] skill = tab == QuestTab.Daily ? new[] { 0, 0, 0, 2, 0 } : new[] { 0, 3, 0, 5, 0 };
+        return (coins[i], hero[i], skill[i]);
+    }
+
+    /// <summary>The game tells the quests what the player just did (n = how many / how much).</summary>
+    public static void Report(string kind, int n = 1)
+    {
+        if (n <= 0) return;
+        try { PlayerQuests.Current.Add(kind, n); }
+        catch (Exception e) { Debug.LogException(e); }   // never break the action that reported it
+    }
+
+    /// <summary>When the tab next resets (local time).</summary>
+    public static DateTime NextReset(QuestTab tab, DateTime now)
+    {
+        var tomorrow = now.Date.AddDays(1);
+        if (tab == QuestTab.Daily) return tomorrow;
+        int days = ((int)DayOfWeek.Monday - (int)now.DayOfWeek + 7) % 7;
+        return now.Date.AddDays(days == 0 ? 7 : days);
+    }
+}
+
+/// <summary>Progress for one tab's current period.</summary>
+[Serializable]
+public class QuestTabSave
+{
+    public long resetsAt;                       // DateTime ticks: progress is wiped when this passes
+    public List<ItemCount> progress = new List<ItemCount>();
+    public List<string> claimed = new List<string>();
+    public List<int> chests = new List<int>();  // opened chest indexes
+}
+
+/// <summary>The player's quest progress, saved on the device (PlayerPrefs "player.quests").</summary>
+[Serializable]
+public class PlayerQuests
+{
+    const string Key = "player.quests";
+
+    public QuestTabSave daily = new QuestTabSave(), weekly = new QuestTabSave();
+    /// <summary>Story quests never reset: only their claimed ids are used.</summary>
+    public QuestTabSave story = new QuestTabSave();
+
+    public static event Action Changed;
+    static PlayerQuests current;
+    public static PlayerQuests Current => current ??= Load();
+
+    QuestTabSave Tab(QuestTab tab)
+    {
+        if (tab == QuestTab.Story) return story;
+        var t = tab == QuestTab.Daily ? daily : weekly;
+        var now = DateTime.Now;
+        if (t.resetsAt == 0 || now.Ticks >= t.resetsAt)
+        {
+            t.progress.Clear();
+            t.claimed.Clear();
+            t.chests.Clear();
+            t.resetsAt = Quests.NextReset(tab, now).Ticks;
+        }
+        return t;
+    }
+
+    // ================================================================ queries
+
+    public DateTime ResetsAt(QuestTab tab) => new DateTime(Tab(tab).resetsAt);
+    public int Progress(QuestTab tab, QuestDef q) =>
+        q.kind == Quests.Clear ? (PlayerProgress.HighestCleared >= q.level ? 1 : 0)
+        : Mathf.Min(q.goal, Tab(tab).progress.FirstOrDefault(p => p.id == q.kind)?.count ?? 0);
+    public bool Claimed(QuestTab tab, QuestDef q) => Tab(tab).claimed.Contains(q.id);
+    public bool CanClaim(QuestTab tab, QuestDef q) => !Claimed(tab, q) && Progress(tab, q) >= q.goal;
+    public int Points(QuestTab tab) => Quests.List(tab).Where(q => Claimed(tab, q)).Sum(q => q.points);
+    public bool ChestOpened(QuestTab tab, int i) => Tab(tab).chests.Contains(i);
+    public bool ChestReady(QuestTab tab, int i) => tab != QuestTab.Story && !ChestOpened(tab, i) && Points(tab) >= Quests.ChestPoints[i];
+
+    /// <summary>The Story quests shown: not yet claimed, up to a few levels past the furthest cleared one.</summary>
+    public List<QuestDef> StoryShown() =>
+        Quests.Story.Where(q => !Claimed(QuestTab.Story, q) && q.level <= PlayerProgress.HighestCleared + Quests.StoryLookAhead).ToList();
+
+    /// <summary>Quests to claim plus chests to open in a tab (the badges).</summary>
+    public int ReadyCount(QuestTab tab) =>
+        Quests.List(tab).Count(q => CanClaim(tab, q)) + Enumerable.Range(0, Quests.ChestPoints.Length).Count(i => ChestReady(tab, i));
+
+    public int ReadyCount() => ReadyCount(QuestTab.Daily) + ReadyCount(QuestTab.Weekly) + ReadyCount(QuestTab.Story);
+
+    // ================================================================ changes
+
+    /// <summary>Counts an event for both tabs (each counts by kind, so one battle counts for every "win" quest).</summary>
+    public void Add(string kind, int n)
+    {
+        foreach (var tab in new[] { QuestTab.Daily, QuestTab.Weekly })
+        {
+            var t = Tab(tab);
+            var e = t.progress.FirstOrDefault(p => p.id == kind);
+            if (e == null) t.progress.Add(e = new ItemCount { id = kind });
+            e.count = (int)Mathf.Min(int.MaxValue / 2, (long)e.count + n);
+        }
+        Save();
+    }
+
+    /// <summary>Claims a finished quest: its activity points (Story: its coins). False if it isn't finished or was claimed.</summary>
+    public bool Claim(QuestTab tab, QuestDef q)
+    {
+        if (!CanClaim(tab, q)) return false;
+        Tab(tab).claimed.Add(q.id);
+        if (tab == QuestTab.Story) PlayerInventory.Current.AddCoins(q.points);
+        Save();
+        return true;
+    }
+
+    /// <summary>Opens a chest the points have reached and gives its contents. Null if it can't be opened.</summary>
+    public List<RewardItem> OpenChest(QuestTab tab, int i)
+    {
+        if (!ChestReady(tab, i)) return null;
+        Tab(tab).chests.Add(i);
+        var (coins, heroShards, skillShards) = Quests.ChestContents(tab, i);
+        var inv = PlayerInventory.Current;
+        var cat = GameCatalog.Instance;
+        var got = new List<RewardItem>();
+        if (coins > 0) { inv.AddCoins(coins); got.Add(RewardItem.Coins(coins)); }
+        if (heroShards > 0)
+        {
+            var h = cat.heroes.Where(x => x != null).OrderBy(_ => Random.value).First();
+            inv.AddHeroShards(h.name, heroShards);
+            got.Add(RewardItem.HeroShards(h, heroShards));
+        }
+        if (skillShards > 0)
+        {
+            var s = cat.equipSkills.Where(x => x != null).OrderBy(_ => Random.value).First();
+            inv.AddSkillShards(s.name, skillShards);
+            got.Add(RewardItem.SkillShards(s, skillShards));
+        }
+        Save();
+        return got;
+    }
+
+    // ================================================================ save
+
+    static PlayerQuests Load()
+    {
+        var json = PlayerPrefs.GetString(Key, "");
+        PlayerQuests q = null;
+        if (!string.IsNullOrEmpty(json))
+        {
+            try { q = JsonUtility.FromJson<PlayerQuests>(json); }
+            catch (Exception e) { Debug.LogWarning($"Quest save unreadable, starting fresh: {e.Message}"); }
+        }
+        q ??= new PlayerQuests();
+        q.daily ??= new QuestTabSave();
+        q.weekly ??= new QuestTabSave();
+        q.story ??= new QuestTabSave();
+        return q;
+    }
+
+    void Save()
+    {
+        PlayerPrefs.SetString(Key, JsonUtility.ToJson(this));
+        PlayerPrefs.Save();
+        Changed?.Invoke();
+    }
+
+    /// <summary>Forgets all quest progress (debug).</summary>
+    public static void ResetAll()
+    {
+        PlayerPrefs.DeleteKey(Key);
+        current = new PlayerQuests();
+        Changed?.Invoke();
+    }
+}

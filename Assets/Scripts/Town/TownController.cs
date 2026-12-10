@@ -14,6 +14,8 @@ public class TownController : MonoBehaviour
 {
     [SerializeField] RectTransform canvasRoot;
     [SerializeField] TownBuilding summonShrine;
+    [Tooltip("The HUD prefab (Assets/UI/Prefabs/Screens/TownHud.prefab).")]
+    [SerializeField] TownHudView hudPrefab;
     [Tooltip("Allow the hidden debug menu (Space x3): coins, heroes, builds, resets.")]
     [SerializeField] bool debugTools = true;
 
@@ -23,6 +25,8 @@ public class TownController : MonoBehaviour
     HeroesScreen heroes;
     SkillsScreen skills;
     CampaignScreen campaign;
+    QuestsScreen quests;
+    EventsScreen events;
     DebugMenu debugMenu;
     BuildingPanel buildingPanel;
     BuildingMenu buildingMenu;
@@ -30,9 +34,10 @@ public class TownController : MonoBehaviour
     CoinMineScreen coinMineScreen;
     ResearchScreen researchScreen;
     AllianceScreen allianceScreen;
+    ChatScreen chatScreen;
     ProfileScreen profileScreen;
     PlayerNamePrompt namePrompt;
-    TownHud hud;
+    TownHudView hud;
     TMP_Text toast;
     float toastUntil;
 
@@ -58,9 +63,15 @@ public class TownController : MonoBehaviour
         if (banner == null) Debug.LogError($"TownController: no gacha banner at Resources/{GachaBanner.DefaultPath}.");
         else gacha = new GachaScreen(ui, canvasRoot, this, banner);   // its debug "+" moved to the debug menu
         backpack = new BackpackScreen(ui, canvasRoot);
-        heroes = new HeroesScreen(ui, canvasRoot);
+        heroes = new HeroesScreen(ui, canvasRoot)
+        {
+            OnLineup = () => SceneManager.LoadScene(GameScenes.Lineup),
+            OnSummon = OpenGacha,
+        };
         skills = new SkillsScreen(ui, canvasRoot);
         campaign = new CampaignScreen(ui, canvasRoot, Toast);
+        quests = new QuestsScreen(canvasRoot, QuestGoTo);
+        events = new EventsScreen(canvasRoot);
 
         // every building: a name tag (level, upgrade arrow, build timer); tapping opens its panel
         buildingPanel = new BuildingPanel(ui, canvasRoot, Toast);
@@ -68,6 +79,8 @@ public class TownController : MonoBehaviour
         coinMineScreen = new CoinMineScreen(ui, canvasRoot, Toast);
         researchScreen = new ResearchScreen(ui, canvasRoot, Toast);
         allianceScreen = new AllianceScreen(ui, canvasRoot, Toast);
+        chatScreen = new ChatScreen(canvasRoot, OpenAllianceFeature);
+        allianceScreen.OpenChatScreen = () => chatScreen.Open(ChatTab.Alliance);
         buildingMenu = new BuildingMenu(ui, canvasRoot, OpenBuildingScreen, UpgradeBuilding);
         foreach (var b in FindObjectsByType<TownBuilding>(FindObjectsSortMode.None))
         {
@@ -90,7 +103,7 @@ public class TownController : MonoBehaviour
         }
 
         // first launch: ask for the player's name (on top of everything)
-        profileScreen = new ProfileScreen(ui, canvasRoot, () => namePrompt.OpenRename(TownHud.PlayerName));
+        profileScreen = new ProfileScreen(ui, canvasRoot, () => namePrompt.OpenRename(PlayerProfile.Name));
         namePrompt = new PlayerNamePrompt(ui, canvasRoot, _ => { hud?.Refresh(); profileScreen.Refresh(); });
         if (!PlayerNamePrompt.HasName) namePrompt.Open();
 
@@ -104,9 +117,20 @@ public class TownController : MonoBehaviour
         heroes?.Dispose();
         skills?.Dispose();
         campaign?.Dispose();
-        hud?.Dispose();
+        quests?.Dispose();
+        events?.Dispose();
         researchScreen?.Dispose();
         allianceScreen?.Dispose();
+        chatScreen?.Dispose();
+    }
+
+    /// <summary>A chat rally card's Go: the Alliance screen on that feature (boss, wars, temples, expedition).</summary>
+    void OpenAllianceFeature(string id)
+    {
+        chatScreen.Close();
+        CloseScreens();
+        if (!allianceScreen.IsOpen) OpenBuildingScreen(Buildings.AllianceTower);
+        if (allianceScreen.IsOpen) allianceScreen.OpenFeature(id);
     }
 
     void Update()
@@ -128,13 +152,14 @@ public class TownController : MonoBehaviour
         coinMineScreen?.Tick();
         researchScreen?.Tick();
         Alliance.Service.Tick();   // bots help, chat and ask (prototype)
+        GameChat.Tick();           // World players talk, private messages get answers (prototype)
         allianceScreen?.Tick();
         var researched = PlayerResearch.Current.Tick();   // the research slot finishes (also while away)
         if (researched != null) Toast($"{researched.name} reached level {PlayerResearch.Current.Level(researched.id)}!");
         if (toast != null && toast.text.Length > 0 && Time.unscaledTime > toastUntil) toast.text = "";
 
         // a full-screen screen hides the town completely: stop drawing the world under it (GPU and battery on phones)
-        bool covered = backpack.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen || (gacha != null && gacha.IsOpen)
+        bool covered = backpack.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen || quests.IsOpen || events.IsOpen || (gacha != null && gacha.IsOpen)
                        || researchScreen.IsOpen || allianceScreen.IsOpen;
         SetWorldVisible(!covered);
         if (!covered) PlaceNameTags();
@@ -144,7 +169,14 @@ public class TownController : MonoBehaviour
     int worldMask = -1;
     bool worldHidden;
 
-    /// <summary>Keeps the camera on (it clears the screen under the overlay UI) but draws nothing while hidden.</summary>
+    GameObject[] worldRoots;
+    static readonly string[] WorldRootNames = { "Background", "Buildings", "Ambience", "Walkers" };
+
+    /// <summary>
+    /// Under a full-screen screen the town is switched off, not just hidden: the camera keeps clearing the screen
+    /// but draws nothing, the town's objects (art, buildings, walkers, petals) are deactivated so their scripts,
+    /// animators and particles stop, and the HUD and the building labels stop drawing under the screen.
+    /// </summary>
     void SetWorldVisible(bool visible)
     {
         if (visible != worldHidden) return;
@@ -152,6 +184,27 @@ public class TownController : MonoBehaviour
         if (worldCam == null) return;
         if (!visible) { worldMask = worldCam.cullingMask; worldCam.cullingMask = 0; }
         else worldCam.cullingMask = worldMask;
+        if (worldCam.TryGetComponent<TownCamera>(out var pan)) pan.enabled = visible;   // no dragging the hidden town
+
+        if (worldRoots == null)
+        {
+            var found = new System.Collections.Generic.List<GameObject>();
+            foreach (var n in WorldRootNames) { var go = GameObject.Find(n); if (go != null) found.Add(go); }
+            worldRoots = found.ToArray();
+        }
+        foreach (var go in worldRoots) if (go != null) go.SetActive(visible);
+
+        if (hud != null)
+        {
+            hud.gameObject.SetActive(visible);
+            if (visible) hud.Refresh();   // coins, timers and badges may have changed while it was off
+        }
+        foreach (var t in nameTags)
+        {
+            if (t.tag != null) t.tag.gameObject.SetActive(visible);
+            if (t.plaque != null) t.plaque.gameObject.SetActive(visible);
+        }
+        if (!visible && coinBubble != null) coinBubble.gameObject.SetActive(false);   // shown again by the label pass when coins are ready
         worldHidden = !visible;
     }
 
@@ -245,10 +298,13 @@ public class TownController : MonoBehaviour
         var tag = UiKit.Make("Tag_" + b.id, canvasRoot);
         tag.SetSiblingIndex(0);   // behind the HUD and popups
         tag.pivot = new Vector2(0.5f, 0.5f);
-        tag.sizeDelta = new Vector2(Mathf.Max(170f, b.displayName.Length * 15f + 40f), 40f);
-        UiKit.Img(tag, ui.Panel, new Color(0.14f, 0.07f, 0.26f, 0.88f)).raycastTarget = false;
-        var label = ui.Text(tag, b.displayName, 22, UiKit.Gold, TextAlignmentOptions.Center, true);
-        UiKit.Stretch(label.rectTransform, 8, 2, 8, 4);
+        tag.sizeDelta = new Vector2(Mathf.Max(170f, b.displayName.Length * 15f + 48f), 46f);
+        var theme = UiTheme.Instance;
+        var plate = UiKit.Img(tag, theme.labelPlate != null ? theme.labelPlate : ui.Panel, theme.labelPlate != null ? Color.white : new Color(0.14f, 0.07f, 0.26f, 0.88f));
+        plate.raycastTarget = false;
+        var label = ui.Text(tag, b.displayName, 26, new Color(1f, 0.93f, 0.74f), TextAlignmentOptions.Center, true);
+        UiKit.Stretch(label.rectTransform, 10, 2, 10, 5);
+        LabelFont(label);
         label.raycastTarget = false;
 
         // the level, on a wooden plaque hung beside the building's sprite
@@ -266,6 +322,7 @@ public class TownController : MonoBehaviour
         shadow.effectDistance = new Vector2(2f, -3f);
         var level = ui.Text(plaque, "I", 36, new Color(1f, 0.9f, 0.62f), TextAlignmentOptions.Center, true);
         UiKit.Stretch(level.rectTransform, 4, 4, 4, 0);
+        LabelFont(level);
         level.outlineWidth = 0.28f;
         level.outlineColor = new Color(0.22f, 0.11f, 0.03f);
         level.raycastTarget = false;
@@ -293,12 +350,22 @@ public class TownController : MonoBehaviour
         CollectionUi.Frame(timer, new Color(1f, 0.82f, 0.48f, 0.7f), 14f);
         var tt = ui.Text(timer, "", 17, Color.white, TextAlignmentOptions.Center, true);
         UiKit.Stretch(tt.rectTransform, 4, 0, 4, 2);
+        LabelFont(tt);
         tt.outlineWidth = 0.25f;
         tt.outlineColor = new Color(0.05f, 0.15f, 0.05f);
         tt.raycastTarget = false;
 
         nameTags.Add(new NameTag { building = b, tag = tag, label = label, plaque = plaque, level = level, arrow = arrow, timer = timer, timerFill = fill, timerText = tt });
         if (b.id == Buildings.CoinMine) { coinMine = b; BuildCoinBubble(); }
+    }
+
+    /// <summary>The town map's label font (Lilita One, outlined) when the theme has one.</summary>
+    static void LabelFont(TMP_Text t)
+    {
+        var theme = UiTheme.Instance;
+        if (theme == null || theme.labelFont == null) return;
+        t.font = theme.labelFont;
+        if (theme.labelMaterial != null) t.fontSharedMaterial = theme.labelMaterial;
     }
 
     /// <summary>The coin over the Coin Mine: shows once enough is ready; tap to collect.</summary>
@@ -312,10 +379,11 @@ public class TownController : MonoBehaviour
         CollectionUi.Rounded(coinBubble, new Color(0.1f, 0.05f, 0.22f, 0.92f), 40f);
         CollectionUi.Frame(coinBubble, new Color(1f, 0.82f, 0.48f, 0.9f), 40f);
         CollectionUi.Clickable(coinBubble, CollectMine, 1.12f);
-        var icon = SummonArt.Deco(coinBubble, "Coin", HudIcons.Coin, Color.white, new Vector2(58f, 58f), new Vector2(0f, 14f));
+        var icon = SummonArt.Deco(coinBubble, "Coin", UiTheme.Instance.coinIcon != null ? UiTheme.Instance.coinIcon : HudIcons.Coin, Color.white, new Vector2(58f, 58f), new Vector2(0f, 14f));
         icon.raycastTarget = false;
         coinBubbleText = ui.Text(coinBubble, "", 20, Color.white, TextAlignmentOptions.Center, true);
         CollectionUi.At(coinBubbleText.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 8f), new Vector2(92f, 28f));
+        LabelFont(coinBubbleText);
         coinBubbleText.outlineWidth = 0.25f;
         coinBubbleText.outlineColor = new Color(0.08f, 0.03f, 0.18f);
         coinBubbleText.raycastTarget = false;
@@ -393,7 +461,7 @@ public class TownController : MonoBehaviour
 
     // ================================================================ layout
 
-    /// <summary>The Glass Dock HUD (see <see cref="TownHud"/>) and a toast line for short messages.</summary>
+    /// <summary>The HUD prefab (see <see cref="TownHudView"/>) and a toast line for short messages.</summary>
     void BuildHud()
     {
         toast = ui.Text(canvasRoot, "", 28, new Color(1f, 0.85f, 0.55f), TextAlignmentOptions.Center, true);
@@ -407,16 +475,27 @@ public class TownController : MonoBehaviour
         toast.raycastTarget = false;
 
 
-        hud = new TownHud(ui, canvasRoot, new TownHud.Actions
+        hud = Instantiate(hudPrefab, canvasRoot, false);
+        UiKit.Stretch((RectTransform)hud.transform);
+        hud.Bind(new TownHudView.Actions
         {
             profile = () => profileScreen?.Open(),   // avatar and name
-            settings = () => Toast("Settings: coming soon"),
             store = () => Toast("Store: coming soon"),
             fight = Fight,
             heroes = () => Toggle(heroes.IsOpen, heroes.Open),
             skills = () => Toggle(skills.IsOpen, skills.Open),
             backpack = () => Toggle(backpack.IsOpen, backpack.Open),
             lineup = () => SceneManager.LoadScene(GameScenes.Lineup),
+            alliance = () => { CloseScreens(); OpenBuildingScreen(Buildings.AllianceTower); },
+            summon = () => { CloseScreens(); OpenGacha(); },
+            chat = () => { CloseScreens(); chatScreen.Open(); },
+            research = () => { CloseScreens(); OpenBuildingScreen(Buildings.Academy); },
+            events = OpenEvents,
+            quests = OpenQuests,
+            deals = () => Toast("Deals: coming soon"),
+            mail = () => Toast("Mail: coming soon"),
+            building = id => { CloseScreens(); OpenBuilding(id); },
+            buildingSprite = id => FindObjectsByType<TownBuilding>(FindObjectsSortMode.None).FirstOrDefault(x => x.id == id)?.GetComponent<SpriteRenderer>()?.sprite,
         });
         toast.transform.SetAsLastSibling();   // messages show over the HUD
     }
@@ -550,6 +629,7 @@ public class TownController : MonoBehaviour
     {
         var kb = Keyboard.current;
         if (kb == null || UiKit.Typing || (debugMenu != null && debugMenu.IsOpen) || (gacha != null && gacha.IsOpen)) return;
+        if (chatScreen != null && chatScreen.IsOpen) { if (kb.escapeKey.wasPressedThisFrame) chatScreen.Close(); return; }
         if (buildingMenu != null && buildingMenu.IsOpen) { if (kb.escapeKey.wasPressedThisFrame) buildingMenu.Close(); return; }
         if (townHallScreen.IsOpen || coinMineScreen.IsOpen || researchScreen.IsOpen || allianceScreen.IsOpen || (profileScreen != null && profileScreen.IsOpen))
         {
@@ -569,6 +649,8 @@ public class TownController : MonoBehaviour
         else if (kb.escapeKey.wasPressedThisFrame)
         {
             if (campaign.IsOpen) campaign.Back();
+            else if (quests.IsOpen) quests.Close();
+            else if (events.IsOpen) events.Close();
             else if (heroes.IsOpen) heroes.Back();
             else if (skills.IsOpen) skills.Back();
             else if (backpack.IsOpen) backpack.Close();
@@ -588,9 +670,53 @@ public class TownController : MonoBehaviour
         heroes.Close();
         skills.Close();
         campaign.Close();
+        quests.Close();
+        events.Close();
+        chatScreen?.Close();
     }
 
     // ================================================================ actions
+
+    /// <summary>The Events side button: Calendar (Daily Sign-in), Arena, Unranked, Ranked.</summary>
+    void OpenEvents()
+    {
+        bool wasOpen = events.IsOpen;
+        CloseScreens();
+        if (!wasOpen) events.Open();
+    }
+
+    /// <summary>The Quests side button (Daily Quests unlock with the Town Hall).</summary>
+    void OpenQuests()
+    {
+        if (!TownFeatures.IsUnlocked(TownFeatures.DailyQuests))
+        {
+            Toast($"Quests open at Town Hall {Buildings.Roman(TownFeatures.RequiredTownHall(TownFeatures.DailyQuests))}");
+            return;
+        }
+        bool wasOpen = quests.IsOpen;
+        CloseScreens();
+        if (!wasOpen) quests.Open();
+    }
+
+    /// <summary>A quest's Go button: takes the player where that quest is done.</summary>
+    void QuestGoTo(QuestGo where)
+    {
+        CloseScreens();
+        switch (where)
+        {
+            case QuestGo.Campaign: Fight(); break;
+            case QuestGo.Summon: OpenGacha(); break;
+            case QuestGo.Heroes: heroes.Open(); break;
+            case QuestGo.CoinMine: OpenBuildingScreen(Buildings.CoinMine); break;
+            case QuestGo.Buildings:
+                // the town's buildings were switched off under the Quests screen: show them, then open the card
+                SetWorldVisible(true);
+                OpenBuilding(Buildings.TownHall);
+                break;
+            case QuestGo.Academy: OpenBuildingScreen(Buildings.Academy); break;
+            case QuestGo.Alliance: OpenBuildingScreen(Buildings.AllianceTower); break;
+        }
+    }
 
     /// <summary>FIGHT: opens the Area select (then an area's map, where a level is picked and started).</summary>
     void Fight()
@@ -611,7 +737,7 @@ public class TownController : MonoBehaviour
     void OpenBuilding(string id)
     {
         if (buildingPanel == null || buildingPanel.IsOpen || buildingMenu.IsOpen) return;
-        if ((gacha != null && gacha.IsOpen) || backpack.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen) return;
+        if ((gacha != null && gacha.IsOpen) || backpack.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen || quests.IsOpen || events.IsOpen) return;
         if (townHallScreen.IsOpen || coinMineScreen.IsOpen || researchScreen.IsOpen || allianceScreen.IsOpen || (profileScreen != null && profileScreen.IsOpen)) return;
         if (debugMenu != null && debugMenu.IsOpen) return;
         var b = FindObjectsByType<TownBuilding>(FindObjectsSortMode.None).FirstOrDefault(x => x.id == id);

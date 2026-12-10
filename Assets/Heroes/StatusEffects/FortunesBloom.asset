@@ -15,12 +15,27 @@ MonoBehaviour:
   displayName: Fortune's Bloom
   description: Next attack is a guaranteed critical hit.
   kind: 0
-  icon: {fileID: 0}
+  icon: {fileID: -651057808, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: CRT
   color: {r: 1, g: 0.55, b: 0.75, a: 1}
   defaultDuration: 1
   lastsWholeFight: 1
   maxStacks: 1
+  isControl: 0
+  countsTurns: 0
+  removable: 1
+  endsWhenCasterFalls: 0
+  applyVfx: {fileID: 0}
+  applyVfxSize: 0.35
+  quietApply: 0
+  tickVfx: {fileID: 0}
+  tickVfxCount: 3
+  tickVfxSize: 0.1
+  idleVfx: {fileID: 0}
+  idleVfxSize: 0.12
+  headMark: 0
+  bindMark: 0
+  woundMark: 0
   components:
   - rid: 6069777031527661717
   references:

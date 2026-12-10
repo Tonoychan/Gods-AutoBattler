@@ -1,0 +1,69 @@
+{
+ "name": "Ember Crescent",
+ "name_zh": "弧光斩",
+ "type": "projectile",
+ "frames": 60,
+ "fps": 30,
+ "duration_s": 2.0,
+ "size": [
+  1264,
+  720
+ ],
+ "anchor": "left",
+ "loop": false,
+ "sheet": {
+  "columns": 6,
+  "rows": 10,
+  "cell": [
+   682,
+   388
+  ]
+ },
+ "rpgmaker_mv_cells": 30,
+ "layers": {
+  "order": [
+   "Back",
+   "your target",
+   "Front"
+  ],
+  "folders": [
+   "Layers/Back",
+   "Layers/Front"
+  ]
+ },
+ "target_feet": {
+  "x": 809,
+  "y": 584,
+  "who": "target"
+ },
+ "hits": [
+  {
+   "frame": 19,
+   "x": 809,
+   "y": 394
+  },
+  {
+   "frame": 20,
+   "x": 809,
+   "y": 394
+  }
+ ],
+ "hit_clip": {
+  "frames": 16,
+  "contact_frame": 1,
+  "box_in_canvas": [
+   649,
+   234,
+   320,
+   320
+  ],
+  "sheet": {
+   "columns": 4,
+   "rows": 4,
+   "cell": [
+    320,
+    320
+   ]
+  }
+ }
+}

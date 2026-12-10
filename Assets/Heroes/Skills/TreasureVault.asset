@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Treasure Vault
   description: '40% chance each round: shield of 6% of his max HP; half of those times (20% overall) a random ally also gets a 3% shield. Each shield stacks up to 2 times.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: ec2c6f3560b64bd4cb4414e7f1497a1f, type: 3}
   color: {r: 1, g: 0.827451, b: 0.2901961, a: 1}
   category: 0
   type: 0
@@ -41,6 +41,9 @@ MonoBehaviour:
     cameraShake: 0
     impactPrefab: {fileID: 1429954232896169633, guid: 83036083a4ebcd34f98131bd3cf6f4d2, type: 3}
     impactPrefabSize: 0.3
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777049141117308
   - rid: 6069777049141117309

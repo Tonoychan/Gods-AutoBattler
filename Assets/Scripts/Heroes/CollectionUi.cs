@@ -9,12 +9,15 @@ using UnityEngine.UI;
 /// </summary>
 public static class CollectionUi
 {
-    public static readonly Color Lilac = new Color(0.8f, 0.72f, 0.94f);
-    public static readonly Color TitleGold = new Color(1f, 0.9f, 0.66f);
-    public static readonly Color Gold = new Color(1f, 0.82f, 0.48f);
-    public static readonly Color Ink = new Color(0.08f, 0.03f, 0.18f);
-    public static readonly Color PanelFill = new Color(0.05f, 0.02f, 0.14f, 0.72f);
-    public static readonly Color ScreenBg = new Color(0.08f, 0.04f, 0.19f, 1f);
+    public static readonly Color Lilac = HyperColors.Muted;            // secondary text (name kept from the violet theme)
+    public static readonly Color TitleGold = HyperColors.Title;
+    public static readonly Color Gold = new Color(1f, 0.8f, 0.25f);
+    public static readonly Color Ink = new Color(0.03f, 0.16f, 0.2f);
+    public static readonly Color PanelFill = new Color(0.03f, 0.14f, 0.18f, 0.55f);
+    /// <summary>Solid card colour on a panel (was violet).</summary>
+    public static readonly Color CardFill = new Color(0.16f, 0.42f, 0.46f);
+    public static readonly Color CardDim = new Color(0.07f, 0.22f, 0.26f);
+    public static readonly Color ScreenBg = HyperColors.ScreenBg;
 
     /// <summary>Anchors one point of the parent (anchor), pivots on the same point, then offsets and sizes.</summary>
     public static RectTransform At(RectTransform rt, Vector2 anchor, Vector2 pos, Vector2 size)
@@ -66,19 +69,49 @@ public static class CollectionUi
         return b;
     }
 
-    /// <summary>The round back button with a gold chevron, top-left.</summary>
+    /// <summary>The orange back button (Hyper Casual), top-left.</summary>
     public static void BackButton(RectTransform parent, UnityAction onClick)
     {
-        var b = GachaScreen.RoundButton(parent, "Back", new Color(0.08f, 0.04f, 0.18f, 0.85f), 78f, onClick);
-        At(b, TopLeft, new Vector2(36f, -27f), new Vector2(78f, 78f));
-        GachaScreen.AddRing(b, new Color(1f, 0.82f, 0.48f, 0.6f));
-        SummonArt.Deco(b, "Chevron", SummonArt.Chevron, UiKit.Gold, new Vector2(40f, 40f), new Vector2(-3f, 0f));
+        var t = UiTheme.Instance;
+        var b = At(UiKit.Make("Back", parent), TopLeft, new Vector2(36f, -28f), new Vector2(96f, 96f));
+        var img = b.gameObject.AddComponent<Image>();
+        img.sprite = t.orangeSprite;
+        img.type = Image.Type.Sliced;
+        Clickable(b, onClick);
+        var icon = At(UiKit.Make("Icon", b), Center, new Vector2(-2f, 3f), new Vector2(52f, 52f));
+        var ii = icon.gameObject.AddComponent<Image>();
+        ii.sprite = t.backIcon;
+        ii.preserveAspect = true;
+        ii.raycastTarget = false;
+    }
+
+    /// <summary>A Hyper Casual panel (teal, yellow border) filling <paramref name="rt"/>.</summary>
+    public static Image Panel(RectTransform rt, bool soft = false)
+    {
+        var img = rt.GetComponent<Image>() ?? rt.gameObject.AddComponent<Image>();
+        img.sprite = soft ? UiTheme.Instance.softPanelSprite : UiTheme.Instance.panelSprite;
+        img.type = Image.Type.Sliced;
+        img.color = Color.white;
+        return img;
+    }
+
+    /// <summary>A light list-row / card surface (Hyper Casual row sprite).</summary>
+    public static Image Card(RectTransform rt, bool dim = false)
+    {
+        var img = rt.GetComponent<Image>() ?? rt.gameObject.AddComponent<Image>();
+        img.sprite = UiTheme.Instance.rowSprite;
+        img.type = Image.Type.Sliced;
+        img.color = dim ? new Color(0.62f, 0.68f, 0.7f) : Color.white;
+        return img;
     }
 
     public static TMP_Text ScreenTitle(UiKit ui, RectTransform parent, string text)
     {
-        var t = ui.Text(parent, text, 50, TitleGold, TextAlignmentOptions.Left, true);
-        At(t.rectTransform, TopLeft, new Vector2(136f, -30f), new Vector2(360f, 72f));
+        var t = ui.Text(parent, text, 64, TitleGold, TextAlignmentOptions.Left, true);
+        At(t.rectTransform, TopLeft, new Vector2(156f, -34f), new Vector2(600f, 84f));
+        t.enableAutoSizing = true;
+        t.fontSizeMin = 32;
+        t.fontSizeMax = 64;
         return t;
     }
 
@@ -90,7 +123,10 @@ public static class CollectionUi
         le.preferredWidth = width;
         le.preferredHeight = height;
         rt.sizeDelta = new Vector2(width, height);
-        var img = Rounded(rt, Color.white, height / 2f);
+        var img = rt.gameObject.AddComponent<Image>();
+        img.sprite = UiTheme.Instance.blueSprite;
+        img.type = Image.Type.Sliced;
+        img.pixelsPerUnitMultiplier = 64f / Mathf.Max(32f, height);
         Clickable(rt, onClick);
         var t = ui.Text(rt, text, height * 0.42f, Color.white, TextAlignmentOptions.Center, true);
         UiKit.Stretch(t.rectTransform, 0, 0, 0, 2);
@@ -99,17 +135,18 @@ public static class CollectionUi
 
     public static void StyleChip((Image bg, TMP_Text label) chip, bool on)
     {
-        chip.bg.color = on ? Gold : new Color(1f, 1f, 1f, 0.07f);
-        chip.label.color = on ? new Color(0.16f, 0.09f, 0.31f) : new Color(0.9f, 0.86f, 1f);
+        var t = UiTheme.Instance;
+        chip.bg.sprite = on ? t.yellowSprite : t.blueSprite;
+        chip.bg.color = Color.white;
+        chip.label.color = Color.white;
     }
 
     /// <summary>A solid button with a dark or light label (orange = main action, violet = secondary).</summary>
     public static Button ActionButton(UiKit ui, RectTransform parent, string text, bool main, UnityAction onClick, float fontSize = 24f)
     {
-        var b = ui.Btn(parent, text, main ? ui.Orange : ui.Violet, onClick, 64, fontSize);
+        var b = ui.Btn(parent, text, main ? ui.Orange : UiTheme.Instance.blueSprite, onClick, 64, fontSize);
         var label = b.GetComponentInChildren<TMP_Text>();
-        if (main) label.color = new Color(0.23f, 0.1f, 0f);
-        label.fontStyle = FontStyles.Bold;
+        label.color = Color.white;
         label.enableAutoSizing = true;
         label.fontSizeMin = 14;
         label.fontSizeMax = fontSize;

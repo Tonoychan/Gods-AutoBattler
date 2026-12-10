@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Thorns
   description: 'When hit: reflect 10% of physical damage taken to every enemy.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: cc4176fd72f0e7e4bb4602b08887a7d4, type: 3}
   color: {r: 0.43529412, g: 0.68235296, b: 0.24313726, a: 1}
   category: 1
   type: 3
@@ -41,8 +41,12 @@ MonoBehaviour:
     cameraShake: 1
     impactPrefab: {fileID: 0}
     impactPrefabSize: 0.4
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777049141117193
+  passiveEffect: {fileID: 0}
   references:
     version: 2
     RefIds:

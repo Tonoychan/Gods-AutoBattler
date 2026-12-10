@@ -150,6 +150,7 @@ public class PlayerResearch
         busyStart = Now.Ticks;
         busyEnds = Now.AddSeconds(Research.Seconds(n, to)).Ticks;
         Save();
+        Quests.Report(Quests.Research);
         return null;
     }
 

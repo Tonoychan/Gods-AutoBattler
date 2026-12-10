@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Kodanda Arrow
   description: '20% chance on each attack: fires an arrow that never misses, deals 180% physical damage and ignores all armour.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 54d2a43caa5691c40b3c7ae3ad3d605c, type: 3}
   color: {r: 0.47843137, g: 0.84313726, b: 1, a: 1}
   category: 0
   type: 0
@@ -41,6 +41,9 @@ MonoBehaviour:
     cameraShake: 0
     impactPrefab: {fileID: 5880797563127281583, guid: 265d3a5ba69981a4698ceabcedf368b0, type: 3}
     impactPrefabSize: 0.25
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777049141117320
   passiveEffect: {fileID: 0}

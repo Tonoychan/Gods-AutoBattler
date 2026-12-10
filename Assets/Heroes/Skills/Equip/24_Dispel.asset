@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Dispel
   description: '35% chance on turn: remove all buffs from one enemy.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 02dbc847c1ebc7b45b05b09bb8bda7f3, type: 3}
   color: {r: 0.7529412, g: 0.65882355, b: 1, a: 1}
   category: 1
   type: 2
@@ -41,6 +41,9 @@ MonoBehaviour:
     cameraShake: 0
     impactPrefab: {fileID: 6073891735194678028, guid: 064c608c3a271334299e1fa22913842f, type: 3}
     impactPrefabSize: 0.09
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777049141117216
   passiveEffect: {fileID: 0}

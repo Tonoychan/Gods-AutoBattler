@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Last Stand
   description: 'While below 30% HP: +25% damage.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: e429059f9aef8e34cac4cc51768ddf12, type: 3}
   color: {r: 1, g: 0.41960785, b: 0.23921569, a: 1}
   category: 1
   type: 3
@@ -22,6 +22,7 @@ MonoBehaviour:
     rid: 6069777049141116988
   cooldownRounds: 0
   maxUsesPerBattle: 0
+  resetsEachCycle: 1
   targeting:
     side: 2
     count: 0
@@ -40,8 +41,12 @@ MonoBehaviour:
     cameraShake: 1
     impactPrefab: {fileID: 0}
     impactPrefabSize: 0.4
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777049141116989
+  passiveEffect: {fileID: 0}
   references:
     version: 2
     RefIds:

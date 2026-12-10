@@ -53,6 +53,15 @@ public static class PlayerPower
         return ph.MaxHealthOf(h, research) + HeroStatWeight * (s.attack + s.defense + s.speed + s.armour + s.intelligence + s.luck);
     }
 
+    /// <summary>An enemy's power, on the same scale as a hero's (its custom stats, else the hero's base stats).</summary>
+    public static int EnemyPower(EnemyUnit u)
+    {
+        if (u == null || u.hero == null) return 0;
+        var s = u.customStats ? u.stats : u.hero.baseStats;
+        int hp = u.customStats ? u.maxHealth : u.hero.maxHealth;
+        return hp + HeroStatWeight * (s.attack + s.defense + s.speed + s.armour + s.intelligence + s.luck);
+    }
+
     public static int SkillPower(int level) =>
         SkillBase + SkillPerLevel * (Mathf.Clamp(level, 1, Progression.MaxSkillLevel) - 1);
 }

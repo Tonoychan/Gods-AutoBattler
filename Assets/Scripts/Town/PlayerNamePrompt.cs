@@ -32,22 +32,22 @@ public class PlayerNamePrompt
         var root = UiKit.Make("PlayerNamePrompt", canvasRoot);
         UiKit.Stretch(root, 0, 0, 0, 0);
         overlay = root.gameObject;
-        UiKit.Img(root, null, new Color(0.02f, 0.01f, 0.06f, 0.78f)).raycastTarget = true;
+        UiKit.Img(root, null, new Color(0f, 0.06f, 0.08f, 0.78f)).raycastTarget = true;
 
         var win = UiKit.Make("Window", root);
         win.anchorMin = win.anchorMax = win.pivot = new Vector2(0.5f, 0.5f);
         win.sizeDelta = new Vector2(760f, 430f);
         UiKit.Img(win, ui.Panel, Color.white);
 
-        var title = titleText = ui.Text(win, "WELCOME, TRAVELLER", 40, new Color(1f, 0.84f, 0.5f), TextAlignmentOptions.Center, true);
+        var title = titleText = ui.Text(win, "WELCOME, TRAVELLER", 40, HyperColors.Title, TextAlignmentOptions.Center, true);
         Place(title.rectTransform, new Vector2(0f, -40f), new Vector2(680f, 54f));
-        var sub = subText = ui.Text(win, "What should the gods call you?", 24, new Color(0.85f, 0.8f, 0.95f), TextAlignmentOptions.Center);
+        var sub = subText = ui.Text(win, "What should the gods call you?", 24, HyperColors.Muted, TextAlignmentOptions.Center);
         Place(sub.rectTransform, new Vector2(0f, -100f), new Vector2(680f, 34f));
 
         // the text field
         var box = UiKit.Make("NameField", win);
         Place(box, new Vector2(0f, -160f), new Vector2(560f, 76f));
-        var bg = UiKit.Img(box, ui.Panel, new Color(0.12f, 0.08f, 0.22f, 1f));
+        var bg = UiKit.Img(box, ui.Panel, new Color(0.55f, 0.75f, 0.78f, 1f));
         var area = UiKit.Make("TextArea", box);
         UiKit.Stretch(area, 22, 8, 22, 8);
         area.gameObject.AddComponent<RectMask2D>();
@@ -63,10 +63,10 @@ public class PlayerNamePrompt
         field.placeholder = placeholder;
         field.characterLimit = MaxLength;
         field.lineType = TMP_InputField.LineType.SingleLine;
-        field.caretColor = new Color(1f, 0.84f, 0.5f);
+        field.caretColor = HyperColors.Title;
         field.customCaretColor = true;
         field.caretWidth = 3;
-        field.selectionColor = new Color(0.66f, 0.48f, 1f, 0.5f);
+        field.selectionColor = new Color(0.3f, 0.85f, 1f, 0.45f);
         field.onValidateInput = (s, i, c) => char.IsLetterOrDigit(c) || c == ' ' || c == '-' || c == '_' ? c : '\0';
         field.onSubmit.AddListener(_ => Confirm());
         field.onValueChanged.AddListener(_ => error.text = "");
@@ -85,7 +85,7 @@ public class PlayerNamePrompt
         okLabel = ok.GetComponentInChildren<TMP_Text>();
 
         // only when renaming: back out without paying
-        var cancel = ui.Btn(win, "CANCEL", ui.Violet, () => overlay.SetActive(false), 72, 26);
+        var cancel = ui.Btn(win, "CANCEL", ui.Blue, () => overlay.SetActive(false), 72, 26);
         var cRt = (RectTransform)cancel.transform;
         cRt.anchorMin = cRt.anchorMax = new Vector2(0.5f, 0f);
         cRt.pivot = new Vector2(0.5f, 0f);

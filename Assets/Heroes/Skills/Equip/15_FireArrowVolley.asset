@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Fire Arrow Volley
   description: '35% chance on turn: 90% magical damage to 2 random enemies.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 18b2b41b127ec2e48b64f05a7abafc11, type: 3}
   color: {r: 1, g: 0.41568628, b: 0.16470589, a: 1}
   category: 1
   type: 2
@@ -22,6 +22,7 @@ MonoBehaviour:
     rid: 6069777049141117079
   cooldownRounds: 0
   maxUsesPerBattle: 0
+  resetsEachCycle: 1
   targeting:
     side: 0
     count: 1
@@ -45,6 +46,7 @@ MonoBehaviour:
     beamEveryTarget: 1
   actions:
   - rid: 6069777049141117080
+  passiveEffect: {fileID: 0}
   references:
     version: 2
     RefIds:

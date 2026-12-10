@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Royal Blessing
   description: +10% max HP per stack (healed by the same amount), up to +20%.
   kind: 0
-  icon: {fileID: 0}
+  icon: {fileID: -214298916, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: RYL
   color: {r: 1, g: 0.84313726, b: 0, a: 1}
   defaultDuration: 1
@@ -27,6 +27,15 @@ MonoBehaviour:
   endsWhenCasterFalls: 0
   applyVfx: {fileID: 8771972552311404799, guid: bbf9e36a48d6c5648a13889afab076fd, type: 3}
   applyVfxSize: 0.3
+  quietApply: 0
+  tickVfx: {fileID: 0}
+  tickVfxCount: 3
+  tickVfxSize: 0.1
+  idleVfx: {fileID: 0}
+  idleVfxSize: 0.12
+  headMark: 0
+  bindMark: 0
+  woundMark: 0
   components:
   - rid: 6069777049141117302
   references:

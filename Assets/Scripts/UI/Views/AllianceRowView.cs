@@ -1,0 +1,67 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>
+/// The Alliance list row: every part is optional (Reset hides them; the code shows what a list needs) and a layout
+/// group places what is shown: [number] [face / emblem / icon] [title, sub, bar, sub2] [pill] [stars] [value] [value2] [button2] [button].
+/// </summary>
+public class AllianceRowView : MonoBehaviour
+{
+    public LayoutElement layout;
+    public Image background;
+    public Button rowButton;
+    public TMP_Text number;
+    public AvatarIconView avatar;
+    public EmblemView emblem;
+    public GameObject iconSlot;
+    public Image icon;
+    public TMP_Text title, sub, sub2;
+    public UiProgressBar bar;
+    public Image pill;
+    public TMP_Text pillText;
+    public GameObject stars;
+    public Image[] starImages;
+    public TMP_Text value, value2;
+    public Button button, button2;
+    public TMP_Text buttonLabel, button2Label;
+
+    /// <summary>Hides every optional part and sets the row height.</summary>
+    public AllianceRowView Reset(float height)
+    {
+        // a row is reused across refreshes: put back what the last use changed
+        var texts = new[] { number, title, sub, sub2, value, value2, pillText };
+        if (defaults == null)
+        {
+            defaults = new Color[texts.Length];
+            sizes = new float[texts.Length];
+            for (int i = 0; i < texts.Length; i++) { defaults[i] = texts[i].color; sizes[i] = texts[i].fontSize; }
+        }
+        for (int i = 0; i < texts.Length; i++) { texts[i].color = defaults[i]; texts[i].fontSize = sizes[i]; }
+        rowButton.onClick.RemoveAllListeners();
+        layout.preferredHeight = layout.minHeight = height;
+        foreach (var go in new[] { number.gameObject, avatar.gameObject, emblem.gameObject, iconSlot, sub.gameObject, sub2.gameObject,
+                                   bar.gameObject, pill.gameObject, stars, value.gameObject, value2.gameObject, button.gameObject, button2.gameObject })
+            go.SetActive(false);
+        rowButton.enabled = false;
+        return this;
+    }
+
+    Color[] defaults;
+    float[] sizes;
+
+    public static void Size(Component c, float w, float h)
+    {
+        var le = c.GetComponent<LayoutElement>();
+        if (le != null) { le.preferredWidth = le.minWidth = w; le.preferredHeight = le.minHeight = h; }
+        ((RectTransform)c.transform).sizeDelta = new Vector2(w, h);
+    }
+
+    public static TMP_Text Show(TMP_Text t, string text, Color? color = null)
+    {
+        t.gameObject.SetActive(true);
+        t.text = text;
+        if (color.HasValue) t.color = color.Value;
+        return t;
+    }
+}

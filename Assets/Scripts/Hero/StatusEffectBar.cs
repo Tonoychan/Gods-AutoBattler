@@ -24,6 +24,10 @@ public class StatusEffectBar : MonoBehaviour
     [SerializeField] float roundsSize = 18f;
     [SerializeField] Color buffOutline = new Color(0.35f, 1f, 0.45f);
     [SerializeField] Color debuffOutline = new Color(1f, 0.3f, 0.3f);
+    [Tooltip("On: the badges are centred on this object (e.g. above the health bar) instead of following the name.")]
+    [SerializeField] bool centred;
+    [Tooltip("On: the badges run to the right from where this object is placed (e.g. beside the health bar).")]
+    [SerializeField] bool fixedPlace;
 
     class Badge
     {
@@ -71,6 +75,18 @@ public class StatusEffectBar : MonoBehaviour
     // Sits right after the name, vertically centered on it.
     void Place()
     {
+        if (fixedPlace) { rect.pivot = new Vector2(0f, 0.5f); return; }
+        if (centred)
+        {
+            // centre the active badges on this object's anchor point
+            int n = 0;
+            foreach (var b in badges) if (b.root.gameObject.activeSelf) n++;
+            float width = n * badgeSize + Mathf.Max(0, n - 1) * spacing;
+            rect.pivot = new Vector2(0f, 0.5f);
+            var p = rect.anchoredPosition;
+            rect.anchoredPosition = new Vector2(-width * 0.5f, p.y);
+            return;
+        }
         if (nameText == null) return;
         var nameRect = nameText.rectTransform;
         float half = Mathf.Min(nameText.preferredWidth, nameRect.rect.width) * 0.5f;
@@ -121,8 +137,8 @@ public class StatusEffectBar : MonoBehaviour
 
         b.rounds = NewText("Rounds", b.root, roundsSize, TextAlignmentOptions.BottomRight, stretch: true);
         b.rounds.fontStyle = FontStyles.Bold;
-        b.rounds.rectTransform.offsetMin = new Vector2(0f, -6f);
-        b.rounds.rectTransform.offsetMax = new Vector2(5f, 0f);
+        b.rounds.rectTransform.offsetMin = new Vector2(0f, -2f);   // inside the badge's bottom-right corner
+        b.rounds.rectTransform.offsetMax = new Vector2(-1f, 0f);
 
         b.stacks = NewText("Stacks", b.root, roundsSize * 0.8f, TextAlignmentOptions.TopLeft, stretch: true);
         b.stacks.fontStyle = FontStyles.Bold;

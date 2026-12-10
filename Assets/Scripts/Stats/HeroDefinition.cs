@@ -37,6 +37,8 @@ public class HeroDefinition : ScriptableObject
     public float hudOffsetX = 0f;
     [Tooltip("Where the ranged beam starts, in the sprite's local space (facing right).")]
     public Vector2 firePoint = new Vector2(0.6f, 0.74f);
+    [Tooltip("Scenic backdrop behind the hero's face in avatars (profile, HUD, hero tiles). Set by Tools > UI > Assign Avatar Backdrops.")]
+    public Sprite avatarBackground;
 
     public HeroAnimationFrames GetAnimation(HeroAnimation animation)
     {

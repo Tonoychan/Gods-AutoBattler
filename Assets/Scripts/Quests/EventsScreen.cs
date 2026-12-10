@@ -1,0 +1,184 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>Which Events tab is showing. Arena, Unranked and Ranked are placeholders for now.</summary>
+public enum EventsTab { Calendar, Arena, Unranked, Ranked }
+
+/// <summary>
+/// The Events screen in the Town (EventsView prefab), opened from the Events button. Calendar tab: the Daily
+/// Sign-in; tap today to claim it, or a missed day to buy it back for coins; the reward shows in the Rewards popup.
+/// </summary>
+public class EventsScreen
+{
+    readonly EventsView v;
+    readonly List<CalendarDayView> days = new List<CalendarDayView>();
+    EventsTab tab = EventsTab.Calendar;
+
+    public bool IsOpen => v.gameObject.activeSelf;
+
+    public EventsScreen(RectTransform canvasRoot)
+    {
+        v = UnityEngine.Object.Instantiate(UiScreens.Instance.events, canvasRoot, false);
+        v.name = "EventsScreen";
+        UiKit.Stretch((RectTransform)v.transform);
+        v.back.onClick.AddListener(Close);
+        for (int i = 0; i < v.tabs.Length; i++)
+        {
+            var k = (EventsTab)i;
+            v.tabs[i].onClick.AddListener(() => PickTab(k));
+        }
+        for (int i = 0; i < SignIn.Days; i++)
+        {
+            int n = i + 1;
+            var d = UnityEngine.Object.Instantiate(v.dayPrefab, v.grid.transform, false);
+            d.name = "Day" + n;
+            d.tile = UnityEngine.Object.Instantiate(v.tilePrefab, d.rewardSlot, false);
+            var trt = (RectTransform)d.tile.transform;
+            trt.anchorMin = trt.anchorMax = new Vector2(0.5f, 0.5f);
+            trt.pivot = new Vector2(0.5f, 1f);
+            trt.anchoredPosition = new Vector2(0f, ((RectTransform)d.tile.background.transform).rect.height * v.tileScale * 0.5f);
+            trt.localScale = Vector3.one * v.tileScale;
+            if (d.tile.label != null) d.tile.label.gameObject.SetActive(false);
+            foreach (var g in d.tile.GetComponentsInChildren<UnityEngine.UI.Graphic>(true)) g.raycastTarget = false;
+            d.button.onClick.AddListener(() => Tap(n, d));
+            days.Add(d);
+        }
+        v.tick = UpdateTimer;
+        PlayerSignIn.Changed += Refresh;
+        v.gameObject.SetActive(false);
+    }
+
+    public void Dispose() => PlayerSignIn.Changed -= Refresh;
+
+    public void Open()
+    {
+        v.gameObject.SetActive(true);
+        v.transform.SetAsLastSibling();
+        tab = EventsTab.Calendar;
+        Refresh();
+    }
+
+    void PickTab(EventsTab t)
+    {
+        if (t == tab) return;
+        tab = t;
+        Refresh();
+    }
+
+    public void Close()
+    {
+        v.StopAllCoroutines();
+        v.gameObject.SetActive(false);
+    }
+
+    void Refresh()
+    {
+        if (!IsOpen) return;
+        var s = PlayerSignIn.Current;
+        var now = PlayerSignIn.Now;
+        for (int i = 0; i < v.tabs.Length; i++)
+        {
+            bool on = i == (int)tab;
+            v.tabImages[i].sprite = on ? v.tabOn : v.tabOff;
+            v.tabLabels[i].color = on ? v.tabOnText : v.tabOffText;
+            if (i < v.pages.Length) v.pages[i].SetActive(on);
+        }
+        v.tabBadges[(int)EventsTab.Calendar].SetActive(s.CanClaimToday);
+        v.timerPill.SetActive(tab == EventsTab.Calendar);
+        if (tab != EventsTab.Calendar) return;
+        FitGrid();
+
+        v.heroTag.text = $"{now:MMMM} · Day {SignIn.Days} reward".ToUpperInvariant();
+        var hero = SignIn.MonthHero(now);
+        bool owned = hero != null && PlayerInventory.Current.OwnsHero(hero.name);
+        v.heroArt.sprite = hero != null ? HeroMenuArt.Portrait(hero) : null;
+        v.heroArt.enabled = v.heroArt.sprite != null;
+        v.heroName.text = hero != null ? hero.displayName : "";
+        v.heroNote.text = owned
+            ? $"Already yours! Day {SignIn.Days} gives {SignIn.OwnedHeroShards} {hero.displayName} shards instead."
+            : $"Sign in every day this month to claim {hero?.displayName ?? "the hero"}.";
+        v.progressText.text = $"{s.ClaimedCount} / {SignIn.Days}";
+        v.progress.Value = s.ClaimedCount / (float)SignIn.Days;
+        v.makeUpNote.text = $"Missed a day? Make it up for {SignIn.MakeUpCost:N0} coins.";
+
+        for (int i = 0; i < days.Count; i++)
+        {
+            int n = i + 1;
+            var d = days[i];
+            d.Set(n, SignIn.IsBig(n), s.State(n));
+            d.tile.Show(SignIn.Preview(n, now));
+            d.missedPrice.text = SignIn.MakeUpCost.ToString("N0");
+        }
+        UpdateTimer();
+    }
+
+    /// <summary>The grid fills its panel whatever the screen's shape: 7 columns, 4 rows.</summary>
+    void FitGrid()
+    {
+        Canvas.ForceUpdateCanvases();
+        var g = v.grid;
+        var r = ((RectTransform)g.transform).rect;
+        float w = (r.width - g.padding.horizontal - g.spacing.x * 6f) / 7f;
+        float h = (r.height - g.padding.vertical - g.spacing.y * 3f) / 4f;
+        if (w > 0f && h > 0f) g.cellSize = new Vector2(Mathf.Floor(w), Mathf.Floor(h));
+    }
+
+    void Tap(int n, CalendarDayView d)
+    {
+        var s = PlayerSignIn.Current;
+        switch (s.State(n))
+        {
+            case PlayerSignIn.DayState.Today:
+            case PlayerSignIn.DayState.Missed:
+                var got = s.Claim(n, out bool shortOfCoins);
+                if (shortOfCoins)
+                {
+                    Say($"You need {SignIn.MakeUpCost:N0} coins to make up day {n}.", (RectTransform)d.transform);
+                    return;
+                }
+                if (got == null) return;
+                v.StartCoroutine(Stamp(d));
+                RewardsPopup.Show(v.transform, got, $"Day {n} Reward");
+                break;
+            case PlayerSignIn.DayState.Future:
+                Say(n == SignIn.Days ? $"Come back on the {Ordinal(n)} for the month's hero." : $"Opens on the {Ordinal(n)}.", (RectTransform)d.transform);
+                break;
+        }
+    }
+
+    /// <summary>The tick lands on the claimed day with a little thump.</summary>
+    IEnumerator Stamp(CalendarDayView d)
+    {
+        float t = 0f;
+        while (t < 0.35f)
+        {
+            t += Time.unscaledDeltaTime;
+            float k = Mathf.Clamp01(t / 0.35f);
+            d.tick.localScale = Vector3.one * Mathf.Lerp(2.2f, 1f, 1f - (1f - k) * (1f - k));
+            d.transform.localScale = Vector3.one * (1f + 0.08f * Mathf.Sin(k * Mathf.PI));
+            yield return null;
+        }
+        d.tick.localScale = Vector3.one;
+        d.transform.localScale = Vector3.one;
+    }
+
+    static string Ordinal(int n) => n + (n % 10 == 1 && n != 11 ? "st" : n % 10 == 2 && n != 12 ? "nd" : n % 10 == 3 && n != 13 ? "rd" : "th");
+
+    void Say(string msg, RectTransform at)
+    {
+        if (v.callout != null) v.callout.Say(msg, at);
+    }
+
+    void UpdateTimer()
+    {
+        if (!IsOpen || tab != EventsTab.Calendar) return;
+        var left = PlayerSignIn.NextDayAt - PlayerSignIn.Now;
+        if (left.TotalSeconds <= 0) { Refresh(); return; }
+        string what = PlayerSignIn.Today >= SignIn.Days ? "New calendar in" : "Next day in";
+        v.timer.text = left.TotalDays >= 1
+            ? $"{what} {(int)left.TotalDays}d {left.Hours:00}h"
+            : $"{what} {left.Hours:00}:{left.Minutes:00}:{left.Seconds:00}";
+    }
+}

@@ -1,0 +1,64 @@
+{
+ "name": "Gilded Deflection",
+ "name_zh": "金鳞卸劲",
+ "type": "buff",
+ "frames": 63,
+ "fps": 30,
+ "duration_s": 2.1,
+ "size": [
+  1120,
+  672
+ ],
+ "anchor": "left",
+ "loop": false,
+ "sheet": {
+  "columns": 7,
+  "rows": 9,
+  "cell": [
+   585,
+   351
+  ]
+ },
+ "rpgmaker_mv_cells": 32,
+ "layers": {
+  "order": [
+   "Back",
+   "your target",
+   "Front"
+  ],
+  "folders": [
+   "Layers/Back",
+   "Layers/Front"
+  ]
+ },
+ "target_feet": {
+  "x": 793,
+  "y": 488,
+  "who": "target"
+ },
+ "hits": [
+  {
+   "frame": 32,
+   "x": 793,
+   "y": 298
+  }
+ ],
+ "hit_clip": {
+  "frames": 16,
+  "contact_frame": 1,
+  "box_in_canvas": [
+   633,
+   138,
+   320,
+   320
+  ],
+  "sheet": {
+   "columns": 4,
+   "rows": 4,
+   "cell": [
+    320,
+    320
+   ]
+  }
+ }
+}

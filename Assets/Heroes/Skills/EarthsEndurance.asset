@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Earth's Endurance
   description: 'Always: takes 25% less physical damage; while she is alive, all allies take 5% less physical damage.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 5604c071f7afd5c4892a892c65c15c00, type: 3}
   color: {r: 0.5411765, g: 0.41960785, b: 0.22745098, a: 1}
   category: 0
   type: 0
@@ -41,6 +41,9 @@ MonoBehaviour:
     cameraShake: 1
     impactPrefab: {fileID: 0}
     impactPrefabSize: 0.4
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777049141117290
   passiveEffect: {fileID: 11400000, guid: 43a314e4016526e43abbd86a853a7c50, type: 2}

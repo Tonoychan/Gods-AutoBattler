@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Counter Stance
   description: 'When hit: 20% chance to counterattack for 70% physical damage.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 9f615d42db3730d4da2c4b350f05b4e4, type: 3}
   color: {r: 1, g: 0.6039216, b: 0.3137255, a: 1}
   category: 1
   type: 3
@@ -22,6 +22,7 @@ MonoBehaviour:
     rid: 6069777049141117036
   cooldownRounds: 0
   maxUsesPerBattle: 0
+  resetsEachCycle: 1
   targeting:
     side: 2
     count: 0
@@ -40,8 +41,12 @@ MonoBehaviour:
     cameraShake: 1
     impactPrefab: {fileID: 0}
     impactPrefabSize: 0.4
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777049141117037
+  passiveEffect: {fileID: 0}
   references:
     version: 2
     RefIds:

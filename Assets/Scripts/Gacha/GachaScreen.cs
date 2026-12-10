@@ -14,212 +14,77 @@ using Object = UnityEngine.Object;
 /// - bottom: the banner's name with an info button (odds of every hero and skill), SUMMON x1 / x10.
 /// Summoning switches to the results view, which reveals the cards one at a time (tap to skip), then offers
 /// DONE or SUMMON AGAIN. Every summon is recorded in the <see cref="SummonLog"/>.
+/// Layout: the Summon, SummonInfo, SummonLog prefabs and their items (Assets/UI/Prefabs); this class fills them in.
 /// </summary>
 public class GachaScreen
 {
-    const float CardW = 260, CardH = 336, CardGap = 22;
     // where the portal sits on the background (fraction of the picture from its bottom-left) and its size
     // (fraction of the picture's height): just above the lotus altar of SummonBackGround_Art
     static readonly Vector2 PortalAnchor = new Vector2(0.5f, 0.535f);
     const float PortalHeight = 0.36f;
-    static readonly Color TitleGold = new Color(1f, 0.91f, 0.66f);
-    static readonly Color Lilac = new Color(0.8f, 0.72f, 0.94f);
-    static readonly Color SkillCyan = new Color(0.5f, 0.83f, 1f);
-    static readonly Color DarkPanel = new Color(0.06f, 0.03f, 0.14f, 0.6f);
 
     readonly UiKit ui;
     readonly MonoBehaviour host;
     readonly GachaBanner banner;
-    readonly bool debug;
-    readonly RectTransform root, mainView, resultsView, grid;
+    readonly SummonView v;
     readonly PortalFx portal;
-    readonly TMP_Text tokensLabel, hint, message, resultsTitle, resultsSummary, againLabel;
-    readonly Button pullOne, pullTen, doneBtn, againBtn;
-    GameObject infoOverlay, logOverlay;
-    RectTransform infoList, logList;
-    Button heroTab, skillTab;
-    TMP_Text logTotals;
+    SummonInfoView info;
+    SummonLogView log;
     Coroutine reveal;
     bool skipReveal;
     int lastPulls = 10;
     float messageUntil;
 
-    public bool IsOpen => root.gameObject.activeSelf;
+    public bool IsOpen => v.gameObject.activeSelf;
 
     public GachaScreen(UiKit ui, RectTransform canvasRoot, MonoBehaviour host, GachaBanner banner, bool debug = false)
     {
         this.ui = ui;
         this.host = host;
         this.banner = banner;
-        this.debug = debug;
 
-        // the whole screen blocks the Town behind it
-        root = UiKit.Make("SummonScreen", canvasRoot);
-        UiKit.Stretch(root);
-        UiKit.Img(root, null, new Color(0.05f, 0.02f, 0.12f, 1f));
-        root.gameObject.AddComponent<RectMask2D>();
-        var bgRt = UiKit.Make("Background", root);
-        var bg = bgRt.gameObject.AddComponent<Image>();
-        bg.sprite = banner.background != null ? banner.background : SummonArt.Background;
-        bg.raycastTarget = false;
-        var fit = bgRt.gameObject.AddComponent<AspectRatioFitter>();
-        fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
-        fit.aspectRatio = bg.sprite.rect.width / Mathf.Max(1f, bg.sprite.rect.height);
+        v = Object.Instantiate(UiScreens.Instance.summon, canvasRoot, false);
+        v.name = "SummonScreen";
+        UiKit.Stretch((RectTransform)v.transform);
+
+        v.background.sprite = banner.background != null ? banner.background : SummonArt.Background;
+        var fit = v.background.GetComponent<AspectRatioFitter>();
+        fit.aspectRatio = v.background.sprite.rect.width / Mathf.Max(1f, v.background.sprite.rect.height);
 
         // the portal hangs over the altar: placed on the background, so it stays on the altar when the picture is cropped
-        portal = PortalFx.Create(banner.portal, bgRt);
+        portal = PortalFx.Create(banner.portal, (RectTransform)v.background.transform);
         portal.heightOfParent = PortalHeight;
         var prt = (RectTransform)portal.transform;
         prt.anchorMin = prt.anchorMax = PortalAnchor;
         prt.anchoredPosition = Vector2.zero;
 
-        // ---------------------------------------------------------------- main view
-        mainView = UiKit.Make("Main", root);
-        UiKit.Stretch(mainView);
+        v.back.onClick.AddListener(Close);
+        v.log.onClick.AddListener(OpenLog);
+        v.info.onClick.AddListener(OpenInfo);
+        v.addCoins.gameObject.SetActive(debug);   // debug only: a quick +1000 coins
+        v.addCoins.onClick.AddListener(() => PlayerInventory.Current.AddCoins(1000));
+        v.bannerTitle.text = banner.displayName;
+        v.pullOne.onClick.AddListener(() => Summon(1));
+        v.pullTen.onClick.AddListener(() => Summon(10));
+        SetPullLabels();
 
-        BackButton(mainView);
-        var tokens = Pill(mainView, "Tokens", new Vector2(-36f, -27f), debug ? 400f : 340f);
-        var icon = UiKit.Make("Icon", tokens);
-        icon.anchorMin = icon.anchorMax = new Vector2(0f, 0.5f);
-        icon.pivot = new Vector2(0f, 0.5f);
-        icon.anchoredPosition = new Vector2(10f, 0f);
-        icon.sizeDelta = new Vector2(54f, 54f);
-        var iconImg = icon.gameObject.AddComponent<Image>();
-        iconImg.sprite = HudIcons.Coin;
-        iconImg.raycastTarget = false;
-        tokensLabel = ui.Text(tokens, "0", 34, Color.white, TextAlignmentOptions.Left, true);
-        UiKit.Stretch(tokensLabel.rectTransform, 76, 4, 0, 8);
-        var tokenName = ui.Text(tokens, "coins", 20, Lilac, TextAlignmentOptions.Right);
-        UiKit.Stretch(tokenName.rectTransform, 0, 4, debug ? 84 : 26, 6);
-        if (debug)
-        {
-            // debug only: a quick +1000 coins
-            var plus = RoundButton(tokens, "AddTokens", new Color(0.22f, 0.76f, 0.42f), 50f, () => PlayerInventory.Current.AddCoins(1000));
-            plus.anchorMin = plus.anchorMax = new Vector2(1f, 0.5f);
-            plus.anchoredPosition = new Vector2(-38f, 0f);
-            var p = ui.Text(plus, "+", 40, Color.white, TextAlignmentOptions.Center, true);
-            UiKit.Stretch(p.rectTransform, 0, 0, 0, 4);
-        }
-        var log = Pill(mainView, "LogButton", new Vector2(-36f - (debug ? 400f : 340f) - 18f, -27f), 150f);
-        AddClick(log, OpenLog);
-        var logText = ui.Text(log, "LOG", 26, UiKit.Gold, TextAlignmentOptions.Center, true);
-        UiKit.Stretch(logText.rectTransform, 0, 4, 0, 6);
-
-        // a dark fade behind the bottom controls, so they read over the altar
-        var shade = UiKit.Make("Shade", mainView);
-        shade.anchorMin = new Vector2(0f, 0f);
-        shade.anchorMax = new Vector2(1f, 0f);
-        shade.pivot = new Vector2(0.5f, 0f);
-        shade.sizeDelta = new Vector2(0f, 400f);
-        var shadeImg = shade.gameObject.AddComponent<Image>();
-        shadeImg.sprite = SummonArt.FadeUp;
-        shadeImg.color = new Color(0.04f, 0.02f, 0.1f, 0.9f);
-        shadeImg.raycastTarget = false;
-
-        // bottom: title + info, the summon buttons, the token hint
-        var bottom = UiKit.Make("Bottom", mainView);
-        bottom.anchorMin = new Vector2(0f, 0f);
-        bottom.anchorMax = new Vector2(1f, 0f);
-        bottom.pivot = new Vector2(0.5f, 0f);
-        bottom.anchoredPosition = new Vector2(0f, 34f);
-        bottom.sizeDelta = new Vector2(0f, 300f);
-        var col = UiKit.Column(bottom, 14);
-        UiKit.Stretch(col);
-        var cv = col.GetComponent<VerticalLayoutGroup>();
-        cv.childAlignment = TextAnchor.LowerCenter;
-        cv.childForceExpandWidth = false;     // each row is as wide as its content, centred
-
-        message = ui.Text(col, "", 24, new Color(1f, 0.75f, 0.5f), TextAlignmentOptions.Center);
-        UiKit.Height(message.rectTransform, 30);
-
-        var titleRow = UiKit.Row(col, 72, 16);
-        var trImg = titleRow.gameObject.AddComponent<Image>();      // a dark pill so the title reads over the altar
-        trImg.sprite = SummonArt.Pill;
-        trImg.type = Image.Type.Sliced;
-        trImg.raycastTarget = false;
-        var trh = titleRow.GetComponent<HorizontalLayoutGroup>();
-        trh.padding = new RectOffset(40, 10, 6, 6);
-        trh.childForceExpandHeight = false;
-        var title = ui.Text(titleRow, banner.displayName.ToUpper(), 46, TitleGold, TextAlignmentOptions.Center, true);
-        title.outlineWidth = 0.15f;
-        title.outlineColor = new Color(0.1f, 0.04f, 0.2f);
-        var info = RoundButton(titleRow, "Info", new Color(0.1f, 0.05f, 0.22f, 0.9f), 54f, OpenInfo);
-        UiKit.Width(info.gameObject, 54f);
-        UiKit.Height(info, 54f);
-        AddRing(info, UiKit.Gold);
-        var iText = ui.Text(info, "i", 34, UiKit.Gold, TextAlignmentOptions.Center, true);
-        UiKit.Stretch(iText.rectTransform, 0, 0, 0, 4);
-
-        var buttons = UiKit.Row(col, 117, 34);
-        pullOne = ui.Btn(buttons, "", ui.Violet, () => Summon(1), 117, 36);
-        UiKit.Width(pullOne.gameObject, 380);
-        pullTen = ui.Btn(buttons, "", ui.Orange, () => Summon(10), 117, 38);
-        UiKit.Width(pullTen.gameObject, 440);
-        SetPullLabel(pullOne, 1);
-        SetPullLabel(pullTen, 10);
-
-        hint = ui.Text(col, "", 22, new Color(0.9f, 0.86f, 1f), TextAlignmentOptions.Center);
-        UiKit.Height(hint.rectTransform, 30);
-
-        // ---------------------------------------------------------------- results view
-        resultsView = UiKit.Make("Results", root);
-        UiKit.Stretch(resultsView);
-        var dim = UiKit.Img(resultsView, null, new Color(0.05f, 0.02f, 0.13f, 0.55f));
-        var skip = resultsView.gameObject.AddComponent<Button>();
-        skip.transition = Selectable.Transition.None;
-        skip.targetGraphic = dim;
-        skip.onClick.AddListener(() => skipReveal = true);
-
-        resultsTitle = ui.Text(resultsView, "", 50, TitleGold, TextAlignmentOptions.Center, true);
-        var rt = resultsTitle.rectTransform;
-        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
-        rt.pivot = new Vector2(0.5f, 1f);
-        rt.anchoredPosition = new Vector2(0f, -28f);
-        rt.sizeDelta = new Vector2(1400f, 64f);
-
-        grid = UiKit.Make("Grid", resultsView);
-        grid.anchorMin = grid.anchorMax = new Vector2(0.5f, 0.5f);
-        grid.anchoredPosition = new Vector2(0f, 30f);
-        grid.sizeDelta = new Vector2(CardW * 5 + CardGap * 4, CardH * 2 + CardGap);
-        var g = grid.gameObject.AddComponent<GridLayoutGroup>();
-        g.cellSize = new Vector2(CardW, CardH);
-        g.spacing = new Vector2(CardGap, CardGap);
-        g.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-        g.constraintCount = 5;
-        g.childAlignment = TextAnchor.MiddleCenter;
-
-        resultsSummary = ui.Text(resultsView, "", 24, new Color(0.55f, 1f, 0.6f), TextAlignmentOptions.Center);
-        var srt = resultsSummary.rectTransform;
-        srt.anchorMin = srt.anchorMax = new Vector2(0.5f, 0f);
-        srt.pivot = new Vector2(0.5f, 0f);
-        srt.anchoredPosition = new Vector2(0f, 150f);
-        srt.sizeDelta = new Vector2(1600f, 32f);
-
-        var resultButtons = UiKit.Row(resultsView, 96, 30);
-        var rb = resultButtons;
-        rb.anchorMin = rb.anchorMax = new Vector2(0.5f, 0f);
-        rb.pivot = new Vector2(0.5f, 0f);
-        rb.anchoredPosition = new Vector2(0f, 36f);
-        rb.sizeDelta = new Vector2(1000f, 96f);
-        doneBtn = ui.Btn(resultButtons, "DONE", ui.Violet, ShowMain, 96, 34);
-        UiKit.Width(doneBtn.gameObject, 330);
-        againBtn = ui.Btn(resultButtons, "", ui.Orange, () => Summon(lastPulls), 96, 32);
-        UiKit.Width(againBtn.gameObject, 450);
-        againLabel = againBtn.GetComponentInChildren<TMP_Text>();
-        resultsView.gameObject.SetActive(false);
+        v.skip.onClick.AddListener(() => skipReveal = true);
+        v.done.onClick.AddListener(ShowMain);
+        v.again.onClick.AddListener(() => Summon(lastPulls));
+        v.resultsView.SetActive(false);
 
         PlayerInventory.Changed += Refresh;
-        root.gameObject.SetActive(false);
+        v.gameObject.SetActive(false);
     }
 
     // ================================================================ open / close
 
     public void Open()
     {
-        root.gameObject.SetActive(true);
-        root.SetAsLastSibling();
-        SetPullLabel(pullOne, 1);     // the price follows the Summon Shrine's level
-        SetPullLabel(pullTen, 10);
+        v.gameObject.SetActive(true);
+        v.transform.SetAsLastSibling();
+        SetPullLabels();     // the price follows the Summon Shrine's level
+        if (v.shrineLevel != null) v.shrineLevel.text = $"Shrine {Buildings.Roman(PlayerBuildings.Current.Level(Buildings.SummonShrine))}";
         ShowMain();
         Refresh();
     }
@@ -227,14 +92,14 @@ public class GachaScreen
     public void Close()
     {
         StopReveal();
-        if (infoOverlay != null) infoOverlay.SetActive(false);
-        if (logOverlay != null) logOverlay.SetActive(false);
-        root.gameObject.SetActive(false);
+        if (info != null) info.gameObject.SetActive(false);
+        if (log != null) log.gameObject.SetActive(false);
+        v.gameObject.SetActive(false);
     }
 
     public void Tick()
     {
-        if (message.text.Length > 0 && Time.unscaledTime > messageUntil) message.text = "";
+        if (v.message.text.Length > 0 && Time.unscaledTime > messageUntil) v.message.text = "";
     }
 
     public void Dispose() => PlayerInventory.Changed -= Refresh;
@@ -243,8 +108,8 @@ public class GachaScreen
     {
         StopReveal();
         portal.Close();
-        resultsView.gameObject.SetActive(false);
-        mainView.gameObject.SetActive(true);
+        v.resultsView.SetActive(false);
+        v.mainView.SetActive(true);
         Refresh();
     }
 
@@ -255,30 +120,28 @@ public class GachaScreen
 
     void Say(string msg)
     {
-        message.text = msg;
+        v.message.text = msg;
         messageUntil = Time.unscaledTime + 3f;
     }
 
     void Refresh()
     {
-        if (root == null) return;
+        if (v == null) return;
         int t = PlayerInventory.Current.coins;
-        tokensLabel.text = t.ToString("N0");
+        v.coins.text = t.ToString("N0");
         int ten = banner.Cost(10), one = banner.Cost(1);
-        hint.text = t < one ? $"Not enough coins  ·  a summon costs {one:N0}"
-                  : t >= ten && ten > 0 ? $"You have {t:N0} coins  ·  enough for {t / ten} x10 summon{(t / ten == 1 ? "" : "s")}"
-                  : $"You have {t:N0} coins  ·  enough for {(one > 0 ? t / one : t)} x1 summon{(one > 0 && t / one == 1 ? "" : "s")}";
+        v.hint.text = t < one ? $"Not enough coins  ·  a summon costs {one:N0}"
+                    : t >= ten && ten > 0 ? $"You have {t:N0} coins  ·  enough for {t / ten} x10 summon{(t / ten == 1 ? "" : "s")}"
+                    : $"You have {t:N0} coins  ·  enough for {(one > 0 ? t / one : t)} x1 summon{(one > 0 && t / one == 1 ? "" : "s")}";
         bool busy = reveal != null;
-        doneBtn.interactable = againBtn.interactable = !busy;
-        int againCost = banner.Cost(lastPulls);
-        againLabel.text = $"SUMMON x{lastPulls} AGAIN\n<size=62%><color=#4a2200>{againCost:N0} coins  ·  {t:N0} left</color></size>";
+        v.done.interactable = v.again.interactable = !busy;
+        v.againLabel.text = $"Summon x{lastPulls}\n<size=58%>{banner.Cost(lastPulls):N0} coins</size>";
     }
 
-    void SetPullLabel(Button b, int pulls)
+    void SetPullLabels()
     {
-        int cost = banner.Cost(pulls);
-        b.GetComponentInChildren<TMP_Text>().text =
-            $"SUMMON x{pulls}\n<size=60%><color=#{(pulls == 10 ? "4a2200" : "ffe7a8")}>{cost:N0} coins</color></size>";
+        v.pullOneLabel.text = $"Summon x1\n<size=58%>{banner.Cost(1):N0} coins</size>";
+        v.pullTenLabel.text = $"Summon x10\n<size=58%>{banner.Cost(10):N0} coins</size>";
     }
 
     // ================================================================ summoning
@@ -291,7 +154,7 @@ public class GachaScreen
         if (inv.coins < cost)
         {
             Say($"Not enough coins: x{pulls} needs {cost:N0}, you have {inv.coins:N0}.");
-            if (resultsView.gameObject.activeSelf) ShowMain();
+            if (v.resultsView.activeSelf) ShowMain();
             return;
         }
         var results = banner.Summon(pulls, inv, GameCatalog.Instance);
@@ -306,16 +169,16 @@ public class GachaScreen
     IEnumerator Reveal(List<GachaReward> results)
     {
         // the portal opens over the altar and flares; then the results fly out of it
-        mainView.gameObject.SetActive(false);
-        resultsSummary.text = "";
-        foreach (Transform child in grid) Object.Destroy(child.gameObject);
+        v.mainView.SetActive(false);
+        v.resultsSummary.text = "";
+        foreach (Transform child in v.grid) Object.Destroy(child.gameObject);
         bool wasOpen = portal.IsOpen;
         portal.Open();
         portal.Burst();
         yield return new WaitForSecondsRealtime(wasOpen ? 0.35f : 0.75f);
 
-        resultsView.gameObject.SetActive(true);
-        resultsTitle.text = $"SUMMON RESULTS  <size=55%><color=#{UiKit.Hex(Lilac)}>{banner.displayName} x{results.Count}</color></size>";
+        v.resultsView.SetActive(true);
+        v.resultsTitle.text = $"Summon x{results.Count}";
         skipReveal = false;
         var lib = BattleFxLibrary.Instance;
 
@@ -323,17 +186,19 @@ public class GachaScreen
         var cards = new List<GachaCards.Card>();
         foreach (var r in results)
         {
-            var bgColor = r.kind == GachaRewardKind.Hero && !r.duplicate ? new Color(0.62f, 0.42f, 0.16f, 1f)
-                        : r.kind == GachaRewardKind.Skill && !r.duplicate ? new Color(0.12f, 0.4f, 0.55f, 1f)
+            var bgColor = r.kind == GachaRewardKind.Hero && !r.duplicate ? GachaCards.HeroCardBg
+                        : r.kind == GachaRewardKind.Skill && !r.duplicate ? GachaCards.SkillCardBg
                         : GachaCards.CardBg;
-            var slot = UiKit.Make("Slot", grid);
+            var slot = UiKit.Make("Slot", v.grid);
             var c = GachaCards.Make(ui, slot, bgColor);
+            c.root.GetComponent<RewardCardView>()?.SetKind(r.kind == GachaRewardKind.Hero && !r.duplicate ? RewardCardView.Kind.Hero
+                : r.kind == GachaRewardKind.Skill && !r.duplicate ? RewardCardView.Kind.Skill : RewardCardView.Kind.Shards);
             UiKit.Stretch(c.root);
             Fill(c, r);
             c.root.localScale = Vector3.zero;
             cards.Add(c);
         }
-        LayoutRebuilder.ForceRebuildLayoutImmediate(grid);
+        LayoutRebuilder.ForceRebuildLayoutImmediate(v.grid);
         var from = portal.transform.position;
 
         for (int i = 0; i < cards.Count; i++)
@@ -350,7 +215,7 @@ public class GachaScreen
             foreach (var c in cards)
                 if (c.root != null) { c.root.localPosition = Vector3.zero; c.root.localScale = Vector3.one; }
 
-        resultsSummary.text = Summary(results);
+        v.resultsSummary.text = Summary(results);
         reveal = null;
         Refresh();
     }
@@ -373,31 +238,32 @@ public class GachaScreen
 
     void Fill(GachaCards.Card c, GachaReward r)
     {
+        const string shardCol = "#d4f4ff";
         switch (r.kind)
         {
             case GachaRewardKind.Hero:
                 GachaCards.ShowHero(c, r.hero, r.duplicate);
-                c.tag.text = r.duplicate ? $"<color=#c9b8ff>+{r.amount} shards</color>" : "<color=#ffd27a>HERO</color>";
+                c.tag.text = r.duplicate ? $"<color={shardCol}>+{r.amount} shards</color>" : "HERO";
                 break;
             case GachaRewardKind.Skill:
                 GachaCards.ShowSkill(c, r.skill, r.duplicate);
-                c.tag.text = r.duplicate ? $"<color=#c9b8ff>+{r.amount} shards</color>" : "<color=#7fd3ff>SKILL</color>";
+                c.tag.text = r.duplicate ? $"<color={shardCol}>+{r.amount} shards</color>" : "SKILL";
                 break;
             case GachaRewardKind.HeroShards:
                 GachaCards.ShowHero(c, r.hero, true);
-                c.tag.text = $"<color=#c9b8ff>x{r.amount}</color>";
+                c.tag.text = $"<color={shardCol}>x{r.amount}</color>";
                 break;
             default:
                 GachaCards.ShowSkill(c, r.skill, true);
-                c.tag.text = $"<color=#c9b8ff>x{r.amount}</color>";
+                c.tag.text = $"<color={shardCol}>x{r.amount}</color>";
                 break;
         }
-        c.badge.text = r.isNew ? "NEW" : r.duplicate ? "<color=#c9b8ff>DUPE</color>" : "";
+        c.badge.text = r.isNew ? "NEW" : r.duplicate ? $"<color={shardCol}>DUPE</color>" : "";
         var inv = PlayerInventory.Current;
         if (r.kind == GachaRewardKind.HeroShards || r.kind == GachaRewardKind.SkillShards || r.duplicate)
         {
             int have = r.hero != null ? inv.HeroShards(r.hero.name) : inv.SkillShards(r.skill.name);
-            string col = have >= PlayerInventory.ShardsPerUnit ? "#8dff9a" : "#c9b8ff";
+            string col = have >= PlayerInventory.ShardsPerUnit ? "#8dff9a" : shardCol;
             c.name.text += $"\n<size=80%><color={col}>{have}/{PlayerInventory.ShardsPerUnit} shards</color></size>";
         }
     }
@@ -443,70 +309,42 @@ public class GachaScreen
 
     void OpenInfo()
     {
-        if (infoOverlay == null) BuildInfo();
-        infoOverlay.SetActive(true);
-        infoOverlay.transform.SetAsLastSibling();
+        if (info == null) BuildInfo();
+        info.gameObject.SetActive(true);
+        info.transform.SetAsLastSibling();
         ShowInfoTab(true);
     }
 
     void BuildInfo()
     {
-        var win = ui.Popup(root, "SummonInfo", new Vector2(1400, 920), () => infoOverlay.SetActive(false), out infoOverlay);
-        var col = UiKit.Column(win, 16);
-        UiKit.Stretch(col, 40, 32, 40, 34);
+        info = Object.Instantiate(UiScreens.Instance.summonInfo, v.transform, false);
+        info.name = "SummonInfo";
+        UiKit.Stretch((RectTransform)info.transform);
+        info.close.onClick.AddListener(() => info.gameObject.SetActive(false));
+        info.title.text = $"{banner.displayName} · Drop rates";
+        info.note.text = $"Every item in a group is equally likely  ·  {PlayerInventory.ShardsPerUnit} shards combine into one";
 
-        var head = UiKit.Row(col, 64, 16);
-        var title = ui.Text(head, $"{banner.displayName.ToUpper()}  ·  DROP RATES", 38, TitleGold, TextAlignmentOptions.Left, true);
-        UiKit.Flex(title.gameObject);
-        UiKit.Width(ui.Btn(head, "X", ui.Orange, () => infoOverlay.SetActive(false), 64, 28).gameObject, 70);
+        string[] labels = { "Whole hero", "Whole equip skill", $"Hero shards x{banner.shardsMin}-{banner.shardsMax}", $"Skill shards x{banner.shardsMin}-{banner.shardsMax}" };
+        GachaRewardKind[] kinds = { GachaRewardKind.Hero, GachaRewardKind.Skill, GachaRewardKind.HeroShards, GachaRewardKind.SkillShards };
+        for (int i = 0; i < kinds.Length && i < info.categoryLabels.Length; i++)
+        {
+            info.categoryLabels[i].text = labels[i];
+            info.categoryValues[i].text = Pct(banner.Percent(kinds[i]));
+        }
 
-        var cats = UiKit.Row(col, 100, 14);
-        cats.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = true;
-        CategoryBox(cats, "Whole hero", GachaRewardKind.Hero, UiKit.Gold);
-        CategoryBox(cats, "Whole equip skill", GachaRewardKind.Skill, SkillCyan);
-        CategoryBox(cats, $"Hero shards x{banner.shardsMin}-{banner.shardsMax}", GachaRewardKind.HeroShards, Lilac);
-        CategoryBox(cats, $"Skill shards x{banner.shardsMin}-{banner.shardsMax}", GachaRewardKind.SkillShards, Lilac);
-
-        var tabs = UiKit.Row(col, 60, 12);
-        tabs.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleLeft;
         var cat = GameCatalog.Instance;
-        heroTab = ui.Btn(tabs, $"HEROES ({cat.heroes.Count(h => h != null)})", ui.Orange, () => ShowInfoTab(true), 60, 24);
-        UiKit.Width(heroTab.gameObject, 260);
-        skillTab = ui.Btn(tabs, $"EQUIP SKILLS ({cat.equipSkills.Count(s => s != null)})", ui.Violet, () => ShowInfoTab(false), 60, 24);
-        UiKit.Width(skillTab.gameObject, 330);
-        var note = ui.Text(tabs, $"Every item in a group is equally likely  ·  {PlayerInventory.ShardsPerUnit} shards combine into one",
-                           20, UiKit.Muted, TextAlignmentOptions.Right);
-        UiKit.Flex(note.gameObject);
-
-        var area = UiKit.Make("List", col);
-        UiKit.Layout(area.gameObject).flexibleHeight = 1;
-        UiKit.Img(area, null, DarkPanel);
-        infoList = UiKit.ScrollArea(area, false, out _);
-        var g = infoList.gameObject.AddComponent<GridLayoutGroup>();
-        g.cellSize = new Vector2(424, 92);
-        g.spacing = new Vector2(12, 12);
-        g.padding = new RectOffset(14, 14, 14, 14);
-        g.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-        g.constraintCount = 3;
-        infoList.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-    }
-
-    void CategoryBox(RectTransform parent, string label, GachaRewardKind kind, Color color)
-    {
-        var box = UiKit.Make("Category", parent);
-        UiKit.Flex(box.gameObject);
-        UiKit.Img(box, null, new Color(color.r, color.g, color.b, 0.14f));
-        var l = ui.Text(box, label, 20, color, TextAlignmentOptions.TopLeft);
-        UiKit.Stretch(l.rectTransform, 16, 10, 10, 10);
-        var v = ui.Text(box, Pct(banner.Percent(kind)), 40, Color.white, TextAlignmentOptions.BottomLeft, true);
-        UiKit.Stretch(v.rectTransform, 16, 10, 10, 8);
+        info.heroTabLabel.text = $"Heroes ({cat.heroes.Count(h => h != null)})";
+        info.skillTabLabel.text = $"Equip skills ({cat.equipSkills.Count(s => s != null)})";
+        info.heroTab.onClick.AddListener(() => ShowInfoTab(true));
+        info.skillTab.onClick.AddListener(() => ShowInfoTab(false));
     }
 
     void ShowInfoTab(bool heroes)
     {
-        heroTab.image.sprite = heroes ? ui.Orange : ui.Violet;
-        skillTab.image.sprite = heroes ? ui.Violet : ui.Orange;
-        foreach (Transform child in infoList) Object.Destroy(child.gameObject);
+        var t = UiTheme.Instance;
+        info.heroTab.image.sprite = heroes ? info.tabOn : info.tabOff;
+        info.skillTab.image.sprite = heroes ? info.tabOff : info.tabOn;
+        foreach (Transform child in info.list) Object.Destroy(child.gameObject);
         var cat = GameCatalog.Instance;
         if (heroes)
         {
@@ -514,7 +352,7 @@ public class GachaScreen
             float whole = banner.Percent(GachaRewardKind.Hero) / Mathf.Max(1, list.Count);
             float shards = banner.Percent(GachaRewardKind.HeroShards) / Mathf.Max(1, list.Count);
             foreach (var h in list)
-                InfoRow(h.FaceSprite, Color.white, "", h.displayName, "Hero", UiKit.Gold, whole, shards);
+                InfoRow(HeroMenuArt.Portrait(h), h.displayName, "Hero", new Color(0.72f, 0.42f, 0.08f), whole, shards);
         }
         else
         {
@@ -522,47 +360,22 @@ public class GachaScreen
             float whole = banner.Percent(GachaRewardKind.Skill) / Mathf.Max(1, list.Count);
             float shards = banner.Percent(GachaRewardKind.SkillShards) / Mathf.Max(1, list.Count);
             foreach (var s in list)
-            {
-                var col = FightTestController.TypeColor(s.type);
-                bool icon = s.icon != null;
-                InfoRow(icon ? s.icon : GachaCards.GemSprite, icon ? Color.white : col, icon ? "" : s.DisplayName.Substring(0, 1),
-                        s.DisplayName, $"{s.type} skill", col, whole, shards);
-            }
+                InfoRow(s.icon != null ? s.icon : t.starIcon, s.DisplayName, $"{s.type} skill", FightTestController.TypeColor(s.type), whole, shards);
         }
-        var sr = infoList.GetComponentInParent<ScrollRect>();
-        if (sr != null) sr.verticalNormalizedPosition = 1f;
+        info.scroll.verticalNormalizedPosition = 1f;
     }
 
-    void InfoRow(Sprite pic, Color picColor, string initial, string name, string sub, Color accent, float whole, float shards)
+    void InfoRow(Sprite pic, string name, string sub, Color accent, float whole, float shards)
     {
-        var row = UiKit.Make("Row", infoList);
-        UiKit.Img(row, null, new Color(1f, 1f, 1f, 0.06f));
-        var p = UiKit.Make("Picture", row);
-        p.anchorMin = p.anchorMax = new Vector2(0f, 0.5f);
-        p.pivot = new Vector2(0f, 0.5f);
-        p.anchoredPosition = new Vector2(12f, 0f);
-        p.sizeDelta = new Vector2(68f, 68f);
-        var img = p.gameObject.AddComponent<Image>();
-        img.sprite = pic;
-        img.color = picColor;
-        img.preserveAspect = true;
-        img.raycastTarget = false;
-        if (!string.IsNullOrEmpty(initial))
-        {
-            var it = ui.Text(p, initial, 30, Color.white, TextAlignmentOptions.Center, true);
-            UiKit.Stretch(it.rectTransform);
-            it.outlineWidth = 0.2f;
-            it.outlineColor = new Color(0.1f, 0.05f, 0.2f);
-        }
-        var n = ui.Text(row, name, 24, Color.white, TextAlignmentOptions.TopLeft, true);
-        UiKit.Stretch(n.rectTransform, 94, 12, 150, 10);
-        n.overflowMode = TextOverflowModes.Ellipsis;
-        var s = ui.Text(row, sub, 18, Lilac, TextAlignmentOptions.BottomLeft);
-        UiKit.Stretch(s.rectTransform, 94, 10, 150, 14);
-        var rates = ui.Text(row, $"<color=#{UiKit.Hex(accent)}><b>{Pct(whole)}</b></color> whole\n<b>{Pct(shards)}</b> shards",
-                            18, Color.white, TextAlignmentOptions.Right);
-        UiKit.Stretch(rates.rectTransform, 0, 8, 14, 8);
+        var row = Object.Instantiate(UiScreens.Instance.infoRow, info.list, false);
+        row.picture.sprite = pic;
+        row.itemName.text = name;
+        row.sub.text = sub;
+        row.sub.color = Color.Lerp(accent, Ink, 0.35f);   // readable on the parchment
+        row.rates.text = $"<color=#2A6F74>{Pct(whole)}</color> whole\n{Pct(shards)} shards";
     }
+
+    static readonly Color Ink = new Color(0.23f, 0.16f, 0.12f);
 
     static string Pct(float p) => (p >= 10f ? p.ToString("0") : p >= 1f ? p.ToString("0.#") : p >= 0.1f ? p.ToString("0.##") : p.ToString("0.###")) + "%";
 
@@ -570,88 +383,41 @@ public class GachaScreen
 
     void OpenLog()
     {
-        if (logOverlay == null) BuildLog();
-        logOverlay.SetActive(true);
-        logOverlay.transform.SetAsLastSibling();
+        if (log == null)
+        {
+            log = Object.Instantiate(UiScreens.Instance.summonLog, v.transform, false);
+            log.name = "SummonLog";
+            UiKit.Stretch((RectTransform)log.transform);
+            log.close.onClick.AddListener(() => log.gameObject.SetActive(false));
+        }
+        log.gameObject.SetActive(true);
+        log.transform.SetAsLastSibling();
         FillLog();
-    }
-
-    void BuildLog()
-    {
-        var win = ui.Popup(root, "SummonLog", new Vector2(1400, 920), () => logOverlay.SetActive(false), out logOverlay);
-        var col = UiKit.Column(win, 16);
-        UiKit.Stretch(col, 40, 32, 40, 34);
-
-        var head = UiKit.Row(col, 64, 20);
-        var title = ui.Text(head, "SUMMON LOG", 38, TitleGold, TextAlignmentOptions.Left, true);
-        UiKit.Width(title.gameObject, 300);
-        logTotals = ui.Text(head, "", 22, Lilac, TextAlignmentOptions.Left);
-        UiKit.Flex(logTotals.gameObject);
-        UiKit.Width(ui.Btn(head, "X", ui.Orange, () => logOverlay.SetActive(false), 64, 28).gameObject, 70);
-
-        var area = UiKit.Make("List", col);
-        UiKit.Layout(area.gameObject).flexibleHeight = 1;
-        UiKit.Img(area, null, DarkPanel);
-        logList = UiKit.ScrollArea(area, false, out _);
-        var v = logList.gameObject.AddComponent<VerticalLayoutGroup>();
-        v.spacing = 12;
-        v.padding = new RectOffset(14, 14, 14, 14);
-        v.childControlHeight = v.childControlWidth = true;
-        v.childForceExpandHeight = false;
-        v.childForceExpandWidth = true;
-        logList.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-        var foot = ui.Text(col, "Newest first. Every summon is kept, with all the shards it gave.", 20, UiKit.Muted, TextAlignmentOptions.Left);
-        UiKit.Height(foot.rectTransform, 26);
     }
 
     void FillLog()
     {
-        foreach (Transform child in logList) Object.Destroy(child.gameObject);
+        foreach (Transform child in log.list) Object.Destroy(child.gameObject);
         var entries = SummonLog.Current.entries;
         var cat = GameCatalog.Instance;
 
         int pulls = entries.Sum(e => e.pulls), spent = entries.Sum(e => e.cost);
         int heroes = entries.Sum(e => e.items.Count(i => i.kind == GachaRewardKind.Hero));
         int skills = entries.Sum(e => e.items.Count(i => i.kind == GachaRewardKind.Skill));
-        logTotals.text = $"{pulls} pull{(pulls == 1 ? "" : "s")}  ·  {spent:N0} coins spent  ·  " +
-                         $"{heroes} hero{(heroes == 1 ? "" : "es")}  ·  {skills} skill{(skills == 1 ? "" : "s")}";
-
-        if (entries.Count == 0)
-        {
-            var empty = ui.Text(logList, "No summons yet. Summon from the portal and every result will be recorded here.",
-                                24, UiKit.Muted, TextAlignmentOptions.Center);
-            UiKit.Height(empty.rectTransform, 120);
-            return;
-        }
+        log.totals.text = $"{pulls} pull{(pulls == 1 ? "" : "s")}  ·  {spent:N0} coins spent  ·  " +
+                          $"{heroes} hero{(heroes == 1 ? "" : "es")}  ·  {skills} skill{(skills == 1 ? "" : "s")}";
+        log.empty.SetActive(entries.Count == 0);
 
         for (int i = entries.Count - 1; i >= 0; i--)
         {
             var e = entries[i];
-            var box = UiKit.Make("Entry", logList);
-            UiKit.Img(box, null, new Color(1f, 1f, 1f, 0.06f));
-            var v = box.gameObject.AddComponent<VerticalLayoutGroup>();
-            v.padding = new RectOffset(18, 18, 12, 14);
-            v.spacing = 6;
-            v.childControlHeight = v.childControlWidth = true;
-            v.childForceExpandHeight = false;
-            v.childForceExpandWidth = true;
-
-            var top = UiKit.Row(box, 34, 18);
-            top.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleLeft;
-            var kind = ui.Text(top, $"SUMMON x{e.pulls}", 26, UiKit.Gold, TextAlignmentOptions.Left, true);
-            UiKit.Width(kind.gameObject, 200);
-            var when = ui.Text(top, When(e.When), 20, Lilac, TextAlignmentOptions.Left);
-            UiKit.Flex(when.gameObject);
-            var cost = ui.Text(top, $"{e.cost:N0} coins", 20, new Color(0.9f, 0.86f, 1f), TextAlignmentOptions.Right);
-            UiKit.Width(cost.gameObject, 160);
-
-            var items = ui.Text(box, string.Join("   ", e.items.Select(it => LogItem(it, cat))), 21, Color.white, TextAlignmentOptions.TopLeft);
-            items.textWrappingMode = TextWrappingModes.Normal;
-            items.lineSpacing = 12;
+            var row = Object.Instantiate(UiScreens.Instance.logEntry, log.list, false);
+            row.kind.text = $"Summon x{e.pulls}";
+            row.when.text = When(e.When);
+            row.cost.text = $"{e.cost:N0} coins";
+            row.items.text = string.Join("   ", e.items.Select(it => LogItem(it, cat)));
         }
-        var sr = logList.GetComponentInParent<ScrollRect>();
-        if (sr != null) sr.verticalNormalizedPosition = 1f;
+        log.scroll.verticalNormalizedPosition = 1f;
     }
 
     static string LogItem(SummonLogItem it, GameCatalog cat)
@@ -662,15 +428,15 @@ public class GachaScreen
         switch (it.kind)
         {
             case GachaRewardKind.Hero:
-                return it.duplicate ? $"<color=#ffd27a>{name}</color> <color=#c9b8ff>(dupe: +{it.amount} shards)</color>"
-                                    : $"<color=#ffd27a><b>* {name}</b> (new hero)</color>";
+                return it.duplicate ? $"<color=#A8600F>{name}</color> <color=#2A6F74>(dupe: +{it.amount} shards)</color>"
+                                    : $"<color=#A8600F><b>{name} (new hero)</b></color>";
             case GachaRewardKind.Skill:
-                return it.duplicate ? $"<color=#7fd3ff>{name}</color> <color=#c9b8ff>(dupe: +{it.amount} shards)</color>"
-                                    : $"<color=#7fd3ff><b>* {name}</b> (new skill)</color>";
+                return it.duplicate ? $"<color=#2F64A8>{name}</color> <color=#2A6F74>(dupe: +{it.amount} shards)</color>"
+                                    : $"<color=#2F64A8><b>{name} (new skill)</b></color>";
             case GachaRewardKind.HeroShards:
-                return $"<color=#f3e6c8>{name} shard x{it.amount}</color>";
+                return $"<color=#6B5240>{name} shard x{it.amount}</color>";
             default:
-                return $"<color=#d6ecff>{name} shard x{it.amount}</color>";
+                return $"<color=#3F5F7A>{name} shard x{it.amount}</color>";
         }
     }
 
@@ -681,30 +447,7 @@ public class GachaScreen
         return $"{day}, {t:HH:mm}";
     }
 
-    // ================================================================ small widgets
-
-    RectTransform Pill(RectTransform parent, string name, Vector2 topRight, float width)
-    {
-        var rt = UiKit.Make(name, parent);
-        rt.anchorMin = rt.anchorMax = new Vector2(1f, 1f);
-        rt.pivot = new Vector2(1f, 1f);
-        rt.anchoredPosition = topRight;
-        rt.sizeDelta = new Vector2(width, 72f);
-        var img = rt.gameObject.AddComponent<Image>();
-        img.sprite = SummonArt.Pill;
-        img.type = Image.Type.Sliced;
-        return rt;
-    }
-
-    void BackButton(RectTransform parent)
-    {
-        var b = RoundButton(parent, "Back", new Color(0.08f, 0.04f, 0.18f, 0.85f), 78f, Close);
-        b.anchorMin = b.anchorMax = new Vector2(0f, 1f);
-        b.pivot = new Vector2(0f, 1f);
-        b.anchoredPosition = new Vector2(36f, -27f);
-        AddRing(b, new Color(1f, 0.82f, 0.48f, 0.6f));
-        SummonArt.Deco(b, "Chevron", SummonArt.Chevron, UiKit.Gold, new Vector2(40f, 40f), new Vector2(-3f, 0f));
-    }
+    // ================================================================ small widgets (still used by code-built screens)
 
     internal static RectTransform RoundButton(RectTransform parent, string name, Color color, float size, UnityEngine.Events.UnityAction onClick)
     {
@@ -728,13 +471,5 @@ public class GachaScreen
         img.sprite = SummonArt.Ring;
         img.color = color;
         img.raycastTarget = false;
-    }
-
-    static void AddClick(RectTransform rt, UnityEngine.Events.UnityAction onClick)
-    {
-        var b = rt.gameObject.AddComponent<Button>();
-        b.targetGraphic = rt.GetComponent<Image>();
-        b.onClick.AddListener(onClick);
-        rt.gameObject.AddComponent<UiButtonFx>();
     }
 }

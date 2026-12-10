@@ -14,13 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Preserver's Grace
   description: 'An ally would die (once per battle): the ally survives, heals 20% of their max HP and gains a shield of 20% of their max HP.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: e8115c4780a9fb148963983c606506c5, type: 3}
   color: {r: 0.45, g: 0.7, b: 1, a: 1}
   category: 0
+  type: 0
   trigger:
     rid: 6069777031527661725
   cooldownRounds: 0
   maxUsesPerBattle: 1
+  resetsEachCycle: 1
   targeting:
     side: 1
     count: 0
@@ -29,10 +31,23 @@ MonoBehaviour:
     includeSelf: 0
     excludeAttackTarget: 0
     includeSummons: 0
+    row: 0
+    maxHealthPercent: 0
   delivery: 2
+  vfx:
+    style: 0
+    color: {r: 0, g: 0, b: 0, a: 0}
+    size: 1
+    cameraShake: 1
+    impactPrefab: {fileID: 0}
+    impactPrefabSize: 0.4
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777031527661726
   - rid: 6069777031527661727
+  passiveEffect: {fileID: 0}
   references:
     version: 2
     RefIds:
@@ -48,6 +63,7 @@ MonoBehaviour:
           stat: 4
           multiplier: 20
           flat: 0
+        overflowToShield: 0
     - rid: 6069777031527661727
       type: {class: ShieldAction, ns: , asm: Assembly-CSharp}
       data:
@@ -56,3 +72,6 @@ MonoBehaviour:
           stat: 4
           multiplier: 20
           flat: 0
+        chancePercent: 100
+        maxStacks: 0
+        randomAllyInstead: 0

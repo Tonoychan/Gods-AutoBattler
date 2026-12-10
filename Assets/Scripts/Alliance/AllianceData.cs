@@ -39,6 +39,7 @@ public class ChatMessage
     public string memberId;         // "" for a system line
     public string text;
     public long time;
+    public string action;           // system lines about an event: "boss", "wars", "temples", "expedition" (a rally card)
 }
 
 /// <summary>An alliance: its look, rules, members, open help requests and chat.</summary>

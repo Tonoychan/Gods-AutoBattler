@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Earthshaker
   description: '25% chance on turn: 70% physical damage to the front row, 15% chance to stun each.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: aa017396a83df3347a6a0ddc4a1ec837, type: 3}
   color: {r: 0.7882353, g: 0.63529414, b: 0.37254903, a: 1}
   category: 1
   type: 2
@@ -41,6 +41,9 @@ MonoBehaviour:
     cameraShake: 1
     impactPrefab: {fileID: 3432958286849152088, guid: 87ee7299dd44ed747af24dbb91bcd33b, type: 3}
     impactPrefabSize: 0.5
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777049141117009
   - rid: 6069777049141117010

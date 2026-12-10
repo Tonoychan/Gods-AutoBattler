@@ -28,6 +28,7 @@ public class UiKit
     public Sprite Violet => theme != null ? theme.violetSprite : null;
     public Sprite Orange => theme != null ? theme.orangeSprite : null;
     public Sprite Green => theme != null ? theme.greenSprite : null;
+    public Sprite Blue => theme != null ? theme.blueSprite : null;
 
     public static RectTransform Make(string name, Transform parent)
     {
@@ -162,7 +163,7 @@ public class UiKit
     {
         var o = Make(name, canvasRoot);
         Stretch(o);
-        var dim = Img(o, null, new Color(0.06f, 0.02f, 0.16f, 0.78f));
+        var dim = Img(o, null, new Color(0f, 0.06f, 0.08f, 0.78f));
         var dimBtn = o.gameObject.AddComponent<Button>();
         dimBtn.transition = Selectable.Transition.None;
         dimBtn.targetGraphic = dim;

@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Bloodthirst
   description: +20% ATK per stack for the rest of the cycle (no stack limit).
   kind: 0
-  icon: {fileID: 0}
+  icon: {fileID: 2062015785, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: BTH
   color: {r: 1, g: 0.3, b: 0.3, a: 1}
   defaultDuration: 1
@@ -33,6 +33,9 @@ MonoBehaviour:
   tickVfxSize: 0.1
   idleVfx: {fileID: 0}
   idleVfxSize: 0.12
+  headMark: 0
+  bindMark: 0
+  woundMark: 0
   components:
   - rid: 6069777049141117296
   references:

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Agni Pariksha
   description: '30% chance each round: immune to debuffs until her next turn. Passive: always reflects 20% of magical damage taken.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 1d405b1a79d36684cb49b5b5a20a50e9, type: 3}
   color: {r: 1, g: 0.7019608, b: 0.2784314, a: 1}
   category: 0
   type: 0
@@ -41,6 +41,9 @@ MonoBehaviour:
     cameraShake: 0
     impactPrefab: {fileID: 0}
     impactPrefabSize: 0.13
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777049141117322
   passiveEffect: {fileID: 11400000, guid: 713c7841e686cd6428178f86c01f228f, type: 2}

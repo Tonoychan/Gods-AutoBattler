@@ -1,0 +1,4 @@
+# Durga v2 fixes.
+# Hit was drawn as a 4x2 grid (the bottom row repeats the top one): read 2 rows, use the top row.
+Hit.rows = 2
+Hit.frames = 1-4

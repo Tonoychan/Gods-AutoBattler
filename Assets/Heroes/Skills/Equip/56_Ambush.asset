@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Ambush
   description: '30% chance at the start of every round: 60% physical damage to all enemies.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 1568968c69817de42890d2db9fdd951b, type: 3}
   color: {r: 0.8784314, g: 0.3137255, b: 0.22745098, a: 1}
   category: 1
   type: 4
@@ -41,8 +41,12 @@ MonoBehaviour:
     cameraShake: 1
     impactPrefab: {fileID: 2433282508537954060, guid: 3ef3ae421f71c5c4e97fe12dc2fc6312, type: 3}
     impactPrefabSize: 0.4
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777049141117222
+  passiveEffect: {fileID: 0}
   references:
     version: 2
     RefIds:

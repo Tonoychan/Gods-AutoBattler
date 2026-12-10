@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Smoke Screen
   description: '30% chance on turn: Blind 2 random enemies (they miss everything) for 1 round.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 333e7435b7d88d44b9dc0df723e24a97, type: 3}
   color: {r: 0.5411765, g: 0.5411765, b: 0.6039216, a: 1}
   category: 1
   type: 2
@@ -41,8 +41,12 @@ MonoBehaviour:
     cameraShake: 1
     impactPrefab: {fileID: 0}
     impactPrefabSize: 0.4
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777049141117181
+  passiveEffect: {fileID: 0}
   references:
     version: 2
     RefIds:

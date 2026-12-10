@@ -1,0 +1,69 @@
+{
+ "name": "Frost Burst",
+ "name_zh": "冰华",
+ "type": "impact",
+ "frames": 60,
+ "fps": 30,
+ "duration_s": 2.0,
+ "size": [
+  1280,
+  768
+ ],
+ "anchor": "left",
+ "loop": false,
+ "sheet": {
+  "columns": 6,
+  "rows": 10,
+  "cell": [
+   682,
+   409
+  ]
+ },
+ "rpgmaker_mv_cells": 30,
+ "layers": {
+  "order": [
+   "Back",
+   "your target",
+   "Front"
+  ],
+  "folders": [
+   "Layers/Back",
+   "Layers/Front"
+  ]
+ },
+ "target_feet": {
+  "x": 777,
+  "y": 600,
+  "who": "target"
+ },
+ "hits": [
+  {
+   "frame": 16,
+   "x": 777,
+   "y": 410
+  },
+  {
+   "frame": 21,
+   "x": 777,
+   "y": 410
+  }
+ ],
+ "hit_clip": {
+  "frames": 16,
+  "contact_frame": 1,
+  "box_in_canvas": [
+   617,
+   250,
+   320,
+   320
+  ],
+  "sheet": {
+   "columns": 4,
+   "rows": 4,
+   "cell": [
+    320,
+    320
+   ]
+  }
+ }
+}

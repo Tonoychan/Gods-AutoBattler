@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Noose of Varuna
   description: '20% chance each round: binds the enemy with the highest attack so it can''t attack for 1 round.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 87b064ffa10b01d41bcaa0177f0e153f, type: 3}
   color: {r: 0.24705882, g: 0.6627451, b: 0.9607843, a: 1}
   category: 0
   type: 0
@@ -41,6 +41,9 @@ MonoBehaviour:
     cameraShake: 1
     impactPrefab: {fileID: 0}
     impactPrefabSize: 0.4
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777049141117335
   passiveEffect: {fileID: 0}

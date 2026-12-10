@@ -3,17 +3,16 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
-using UnityEngine.UI;
-using static CollectionUi;
 
 /// <summary>
 /// The alliance hub's features: each hub tile opens a feature that one of the phase files registers
-/// (donations and shop, boss, quests and research, wars). Shared building blocks for their panels live here.
+/// (donations and shop, boss, quests and research, wars). Shared helpers for their panels live here.
 /// </summary>
 public partial class AllianceScreen
 {
     readonly List<Panel> panels = new List<Panel>();
     readonly Dictionary<string, TMP_Text> tileSubs = new Dictionary<string, TMP_Text>();
+    readonly Dictionary<string, (GameObject dot, TMP_Text count)> tileBadges = new Dictionary<string, (GameObject, TMP_Text)>();
     readonly Dictionary<string, (int level, Action open, Func<AllianceInfo, string> sub)> features =
         new Dictionary<string, (int, Action, Func<AllianceInfo, string>)>();
 
@@ -44,6 +43,20 @@ public partial class AllianceScreen
             if (!features.TryGetValue(kv.Key, out var f)) { kv.Value.text = "Coming in a later update"; continue; }
             kv.Value.text = a.level < f.level ? $"Opens at alliance level {f.level}" : f.sub(a);
         }
+        int quests = 0;
+        for (int i = 0; i < a.quests.Count; i++)
+            if (a.quests[i].progress >= a.quests[i].goal && !S.QuestClaimed(i)) quests++;
+        Badge("quests", quests);
+        Badge("gifts", S.Gifts.Count);
+        Badge("expedition", a.level >= Alliance.ExpeditionLevel && a.expeditionStage <= Alliance.ExpeditionStages && !S.ExpeditionFoughtToday ? 1 : 0);
+    }
+
+    /// <summary>A hub tile's red count badge (hidden at zero).</summary>
+    void Badge(string id, int n)
+    {
+        if (!tileBadges.TryGetValue(id, out var b)) return;
+        b.dot.SetActive(n > 0);
+        b.count.text = n > 9 ? "9+" : n.ToString();
     }
 
     /// <summary>Shows an action's error, or the success message, and refreshes.</summary>
@@ -55,72 +68,14 @@ public partial class AllianceScreen
         Refresh();
     }
 
-    // ================================================================ building blocks for panels
-
-    TMP_Text T(RectTransform parent, string text, float size, Color color, Vector2 anchor, Vector2 pos, Vector2 box,
-               TextAlignmentOptions align = TextAlignmentOptions.Left, bool bold = false)
-    {
-        var t = ui.Text(parent, text, size, color, align, bold);
-        At(t.rectTransform, anchor, pos, box);
-        t.textWrappingMode = TextWrappingModes.Normal;
-        return t;
-    }
-
-    Button Btn(RectTransform parent, string text, bool main, UnityAction onClick, Vector2 anchor, Vector2 pos, Vector2 size, float font = 22f)
-    {
-        var b = ActionButton(ui, parent, text, main, onClick, font);
-        var c = b.colors;
-        c.disabledColor = new Color(0.42f, 0.4f, 0.5f, 0.55f);    // clearly greyed out when it can't be pressed
-        b.colors = c;
-        At((RectTransform)b.transform, anchor, pos, size);
-        return b;
-    }
-
-    void GreenBtnLook(Button b, bool on)
-    {
-        b.interactable = on;
-        if (on && ui.Green != null) b.GetComponent<Image>().sprite = ui.Green;
-    }
-
-    /// <summary>A vertical scrolling list inside a panel, inset from its edges.</summary>
-    RectTransform ListArea(RectTransform win, float left, float top, float right, float bottom, float spacing = 10f)
-    {
-        var area = UiKit.Make("List", win);
-        UiKit.Stretch(area, left, top, right, bottom);
-        var content = UiKit.ScrollArea(area, false, out _);
-        Vertical(content, spacing);
-        return content;
-    }
-
-    RectTransform ListRow(RectTransform list, float height, Color? fill = null)
-    {
-        var row = UiKit.Make("Row", list);
-        UiKit.Height(row, height);
-        Rounded(row, fill ?? Row, 20f);
-        return row;
-    }
-
-    /// <summary>A slim progress bar.</summary>
-    void Bar(RectTransform parent, Vector2 anchor, Vector2 pos, Vector2 size, float t, Color fill)
-    {
-        var bar = At(UiKit.Make("Bar", parent), anchor, pos, size);
-        Rounded(bar, new Color(0f, 0f, 0f, 0.5f), size.y * 0.5f);
-        var f = UiKit.Make("Fill", bar);
-        f.anchorMin = Vector2.zero;
-        f.anchorMax = new Vector2(Mathf.Clamp01(t), 1f);
-        f.offsetMin = f.offsetMax = Vector2.zero;
-        Rounded(f, fill, size.y * 0.5f);
-    }
-
-    /// <summary>Tabs along the top of a panel; returns the chips, styled by <see cref="StyleTabs"/>.</summary>
-    List<Chip> Tabs(RectTransform win, string[] names, Action<int> pick, float y = -50f)
+    /// <summary>Panel tabs (prefix0, prefix1, ...) wired to pick.</summary>
+    static List<Chip> Tabs(UiRefs r, string prefix, int count, Action<int> pick)
     {
         var list = new List<Chip>();
-        float w = 220f, total = names.Length * w + (names.Length - 1) * 10f;
-        for (int i = 0; i < names.Length; i++)
+        for (int i = 0; i < count; i++)
         {
             int k = i;
-            list.Add(MakeChip(win, names[i], Vector2.zero, new Vector2(w, 54f), () => pick(k), 20f, Top, new Vector2(-total / 2f + w / 2f + i * (w + 10f), y)));
+            list.Add(MakeChip(r, prefix + i, () => pick(k)));
         }
         return list;
     }
@@ -130,23 +85,24 @@ public partial class AllianceScreen
         for (int i = 0; i < tabs.Count; i++) StyleChip(tabs[i], i == on);
     }
 
-    /// <summary>A small round hero face, or a coloured gem with a letter for a skill.</summary>
-    void ItemIcon(RectTransform parent, Vector2 anchor, Vector2 pos, float size, string item, bool skill)
+    /// <summary>A row's picture: a hero face, or a skill's icon in a slot.</summary>
+    static void ItemIcon(AllianceRowView row, string item, bool skill, float size = 64f)
     {
-        if (!skill)
-        {
-            var f = AllianceArt.Face(parent, anchor, pos, size, new Color(1f, 0.82f, 0.48f, 0.7f), out _);
-            f.sprite = AllianceArt.FaceOf(item);
-            return;
-        }
-        var g = At(UiKit.Make("Gem", parent), anchor, pos, new Vector2(size, size));
-        var gi = g.gameObject.AddComponent<Image>();
-        gi.sprite = SummonArt.Circle;
-        var def = GameCatalog.Instance.Skill(item);
-        gi.color = def != null ? FightTestController.TypeColor(def.type) : Violet;
-        gi.raycastTarget = false;
-        var l = ui.Text(g, def != null ? def.DisplayName.Substring(0, 1) : "?", size * 0.5f, Color.white, TextAlignmentOptions.Center, true);
-        UiKit.Stretch(l.rectTransform, 0, 0, 0, 2);
+        if (!skill) { Face(row.avatar, item, size); return; }
+        row.iconSlot.SetActive(true);
+        AllianceRowView.Size(row.iconSlot.transform, size, size);
+        SkillsScreen.SetIcon(row.icon, GameCatalog.Instance.Skill(item));
+        row.icon.rectTransform.sizeDelta = new Vector2(size * 0.78f, size * 0.78f);
+    }
+
+    /// <summary>A row's picture from a sprite (gift chest, temple shield).</summary>
+    static void SpriteIcon(AllianceRowView row, Sprite sprite, Color tint, float size = 64f)
+    {
+        row.iconSlot.SetActive(true);
+        AllianceRowView.Size(row.iconSlot.transform, size, size);
+        row.icon.sprite = sprite;
+        row.icon.color = tint;
+        row.icon.rectTransform.sizeDelta = new Vector2(size * 0.62f, size * 0.62f);
     }
 
     static string ItemName(string item, bool skill)
@@ -167,26 +123,26 @@ public partial class AllianceScreen
 
     void BuildPicker(RectTransform r)
     {
-        pickerPanel = MakePanel(r, "CHOOSE", out var w, new Vector2(1000f, 820f));
-        foreach (var t in w.GetComponentsInChildren<TMP_Text>()) if (t.text == "CHOOSE") pickerTitle = t;
-        pickerHint = T(w, "", 20, Muted, TopLeft, new Vector2(40f, -96f), new Vector2(900f, 30f));
-        pickerList = ListArea(w, 40, 140, 40, 30, 8);
+        pickerPanel = MakePanel(r, "PickerPanel");
+        pickerTitle = pickerPanel.r.Text("title");
+        pickerHint = pickerPanel.r.Text("hint");
+        pickerList = pickerPanel.r.Rect("list");
     }
 
     void OpenPicker(string title, string hint, List<PickItem> items, Action<string> onPick)
     {
-        if (pickerTitle != null) pickerTitle.text = title;
+        pickerTitle.text = title;
         pickerHint.text = hint;
         Clear(pickerList);
         foreach (var it in items)
         {
-            var row = ListRow(pickerList, 76f, it.enabled ? Row : new Color(1f, 1f, 1f, 0.02f));
-            ItemIcon(row, new Vector2(0f, 0.5f), new Vector2(14f, 0f), 56f, it.id, it.skill);
-            T(row, it.label, 22, it.enabled ? Color.white : LockedInk, TopLeft, new Vector2(86f, -8f), new Vector2(560f, 32f), TextAlignmentOptions.Left, true);
-            T(row, it.sub, 17, Muted, TopLeft, new Vector2(86f, -42f), new Vector2(560f, 26f));
+            var row = NewRow(pickerList, 80f, it.enabled ? RowTint : OffTint);
+            ItemIcon(row, it.id, it.skill, 58f);
+            Show(row.title, it.label, it.enabled ? Ink : LockedInk);
+            Show(row.sub, it.sub);
             if (!it.enabled) continue;
             string id = it.id;
-            Btn(row, "CHOOSE", true, () => { pickerPanel.overlay.SetActive(false); onPick(id); }, new Vector2(1f, 0.5f), new Vector2(-14f, 0f), new Vector2(170f, 56f), 20f);
+            RowButton(row, "CHOOSE", St.orange, true, () => { pickerPanel.overlay.SetActive(false); onPick(id); }, 170f, 58f);
         }
         OpenPanel(pickerPanel);
     }

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Arrow of Desire
   description: '20% chance on each attack: charms the target, it attacks its own ally for 1 round.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 77d7018450196774a99cc2be5ed47a3f, type: 3}
   color: {r: 1, g: 0.43529412, b: 0.68235296, a: 1}
   category: 0
   type: 0
@@ -41,6 +41,9 @@ MonoBehaviour:
     cameraShake: 1
     impactPrefab: {fileID: 0}
     impactPrefabSize: 0.4
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777049141117333
   passiveEffect: {fileID: 0}

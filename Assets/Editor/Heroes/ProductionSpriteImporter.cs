@@ -21,6 +21,8 @@ using UnityEngine;
 ///           RangedAttack.source = Cast  take the frames from another animation's image
 ///           Death.scale   = 1.05        size vs Idle (default: matched automatically)
 ///           Attack.fps    = 14
+///           Hit.rows      = 2           the image has 2 rows instead of the usual 1
+///           RangedAttack.firePoint = 0.68,0.94   where the shot leaves (units from the feet), if the tip isn't found
 /// Output: Assets/SpriteSheets/Heroes/&lt;Hero&gt;.png (sliced, pivot between the feet) and the HeroDefinition.
 ///
 /// Per frame: chroma key with edge unmixing (no green fringe), the Gemini watermark keyed out with the
@@ -51,6 +53,8 @@ public static class ProductionSpriteImporter
         /// <summary>Take the frames from another animation's image (e.g. RangedAttack built from the Cast art).</summary>
         public HeroAnimation? source;
         public HeroAnimation Image => source ?? anim;
+        /// <summary>Set by hand in import.txt (units from the feet) when the weapon tip can't be found.</summary>
+        public Vector2? firePoint;
         public List<int> frames;
         public Dictionary<int, int> holds = new Dictionary<int, int>();
         public Dictionary<string, int> events = new Dictionary<string, int>();
@@ -124,6 +128,11 @@ public static class ProductionSpriteImporter
                 case "scale": spec.scale = float.Parse(val, CultureInfo.InvariantCulture); break;
                 case "fps": spec.fps = float.Parse(val, CultureInfo.InvariantCulture); break;
                 case "rest": spec.rest = int.Parse(val); break;
+                case "rows": spec.rows = int.Parse(val); break;   // e.g. a Hit image drawn as a 4x2 grid
+                case "firepoint":
+                    var xy = val.Split(',');
+                    spec.firePoint = new Vector2(float.Parse(xy[0], CultureInfo.InvariantCulture), float.Parse(xy[1], CultureInfo.InvariantCulture));
+                    break;
                 case "loopfrom": spec.loopFrom = int.Parse(val); break;
                 case "source":
                     if (!Enum.TryParse(val, true, out HeroAnimation from)) { log.Add($"  ⚠ import.txt: unknown source '{val}'"); break; }
@@ -143,9 +152,24 @@ public static class ProductionSpriteImporter
     static void ImportAllMenu()
     {
         if (!AssetDatabase.IsValidFolder(Root)) { Debug.LogWarning($"No {Root} folder"); return; }
-        foreach (var dir in AssetDatabase.GetSubFolders(Root))
-            Debug.Log(Import(Path.GetFileName(dir)));
+        foreach (var folder in LatestFolders())
+            Debug.Log(Import(folder));
     }
+
+    /// <summary>"Agni_v2" → ("Agni", 2); "Agni" → ("Agni", 1).</summary>
+    public static (string hero, int version) ParseFolder(string folder)
+    {
+        int at = folder.LastIndexOf("_v", StringComparison.OrdinalIgnoreCase);
+        if (at > 0 && int.TryParse(folder.Substring(at + 2), out int v)) return (folder.Substring(0, at), v);
+        return (folder, 1);
+    }
+
+    /// <summary>One folder per hero: the highest version (a redo goes in &lt;Hero&gt;_v2, _v3, ... next to the old art).</summary>
+    public static List<string> LatestFolders() =>
+        AssetDatabase.GetSubFolders(Root).Select(Path.GetFileName)
+            .GroupBy(f => ParseFolder(f).hero)
+            .Select(g => g.OrderByDescending(f => ParseFolder(f).version).First())
+            .ToList();
 
     // ================================================================== import
 
@@ -174,10 +198,11 @@ public static class ProductionSpriteImporter
     }
 
     /// <summary>Imports one hero folder. previewPath: optional PNG with every animation on a ground line, to check.</summary>
-    public static string Import(string hero, string previewPath = null)
+    public static string Import(string folder, string previewPath = null)
     {
-        string dir = $"{Root}/{hero}";
-        var log = new List<string> { $"{hero}:" };
+        string dir = $"{Root}/{folder}";
+        string hero = ParseFolder(folder).hero;
+        var log = new List<string> { folder == hero ? $"{hero}:" : $"{hero} (from {folder}):" };
         var specs = DefaultSpecs();
         // No ranged-attack art (the usual case: Gemini swaps the weapon hand in that pose): use the Cast art,
         // the weapon raised high, the shot leaving from its tip. import.txt can still change any of it.
@@ -208,6 +233,7 @@ public static class ProductionSpriteImporter
                 var list = ProcessImage($"{dir}/{hero}_{spec.Image}.png", spec, ref idleHeight, log, out var tip);
                 if (list == null) continue;
                 if (tip.HasValue) firePoint = tip;
+                if (spec.firePoint.HasValue) firePoint = spec.firePoint;
                 outs.AddRange(list);
                 result[spec.anim] = (spec, list);
             }
@@ -255,17 +281,73 @@ public static class ProductionSpriteImporter
                 string ev = data.events.Count > 0 ? "  " + string.Join(", ", data.events.Select(e => $"{e.name}@{e.frame + 1}")) : "";
                 log.Add($"  {kv.Key}: {data.frames.Count} frames, {data.Duration:0.00}s{ev}");
             }
+            // animations this art doesn't have (e.g. no Dodge image) would keep frames of the old art, or of
+            // sprites this import just removed: drop them (the game falls back, e.g. the dodge is a code-made hop)
+            int dropped = def.animations.RemoveAll(a => !result.ContainsKey(a.animation));
+            if (dropped > 0) log.Add($"  removed {dropped} animation(s) with no art in this folder");
             def.animations.Sort((a, b) => ((int)a.animation).CompareTo((int)b.animation));
             if (firePoint.HasValue) def.firePoint = firePoint.Value;
             def.hudOffsetX = 0f;   // the pivot is between the feet now
             EditorUtility.SetDirty(def);
-            FacePortraitGenerator.Generate(def);
+            FacePortraitGenerator.Generate(def, 0.46f, 0.24f);   // chibi production art: big head, tall headwear
             AssetDatabase.SaveAssets();
             log.Add($"  fire point {def.firePoint}, face {def.faceRect}");
         }
 
+        WriteMenuArt(dir, hero, specs.First(sp => sp.anim == HeroAnimation.Idle), log);
         if (!string.IsNullOrEmpty(previewPath)) WritePreview(previewPath, result);
         return string.Join("\n", log);
+    }
+
+    // ================================================================== menu art
+
+    public const string MenuArtFolder = "Assets/Resources/" + HeroMenuArt.Folder;
+
+    /// <summary>
+    /// Sharper Idle art for the menus (Heroes cards and stage), twice the battle size: Resources/HeroUi/&lt;Hero&gt;_Idle
+    /// (every Idle frame, loaded only while that hero is on the stage) and &lt;Hero&gt;_Portrait (the first frame, for cards).
+    /// Battles never load these.
+    /// </summary>
+    static void WriteMenuArt(string dir, string hero, Spec idle, List<string> log)
+    {
+        float height = 0f;
+        var frames = ProcessImage($"{dir}/{hero}_{idle.Image}.png", idle, ref height, new List<string>(), out _, TargetBodyPx * 2f);
+        if (frames == null || frames.Count == 0) return;
+        if (!AssetDatabase.IsValidFolder("Assets/Resources")) AssetDatabase.CreateFolder("Assets", "Resources");
+        if (!AssetDatabase.IsValidFolder(MenuArtFolder)) AssetDatabase.CreateFolder("Assets/Resources", HeroMenuArt.Folder);
+
+        string sheet = $"{MenuArtFolder}/{hero}_Idle.png";
+        var (aw, ah) = Pack(frames);
+        var px = new Color32[aw * ah];
+        foreach (var o in frames)
+            for (int y = 0; y < o.h; y++)
+                Array.Copy(o.px, y * o.w, px, (o.placed.y + y) * aw + o.placed.x, o.w);
+        WritePng(sheet, aw, ah, px);
+        SliceAtlas(sheet, hero, frames, 4096);
+
+        var first = frames.OrderBy(o => o.index).First();
+        string portrait = $"{MenuArtFolder}/{hero}_Portrait.png";
+        WritePng(portrait, first.w, first.h, first.px);
+        var imp = (TextureImporter)AssetImporter.GetAtPath(portrait);
+        imp.textureType = TextureImporterType.Sprite;
+        imp.spriteImportMode = SpriteImportMode.Single;
+        imp.mipmapEnabled = false;
+        imp.alphaIsTransparency = true;
+        imp.wrapMode = TextureWrapMode.Clamp;
+        imp.npotScale = TextureImporterNPOTScale.None;
+        imp.textureCompression = TextureImporterCompression.CompressedHQ;
+        imp.SaveAndReimport();
+        log.Add($"  menu art: {frames.Count} Idle frames {first.w}x{first.h} ({aw}x{ah} sheet) + portrait");
+    }
+
+    static void WritePng(string path, int w, int h, Color32[] px)
+    {
+        var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+        tex.SetPixels32(px);
+        tex.Apply();
+        File.WriteAllBytes(path, tex.EncodeToPNG());
+        UnityEngine.Object.DestroyImmediate(tex);
+        AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
     }
 
     /// <summary>The light-cyan crystal of the heroes' weapons. Strict on purpose: blue-skinned heroes (Krishna,
@@ -276,7 +358,7 @@ public static class ProductionSpriteImporter
 
     // ================================================================== one image
 
-    static List<Out> ProcessImage(string path, Spec spec, ref float idleHeight, List<string> log, out Vector2? firePoint)
+    static List<Out> ProcessImage(string path, Spec spec, ref float idleHeight, List<string> log, out Vector2? firePoint, float bodyPx = TargetBodyPx)
     {
         firePoint = null;
         var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
@@ -292,6 +374,31 @@ public static class ProductionSpriteImporter
             var p = src[i];
             bg[i] = p.g > 190 && p.g - Math.Max(p.r, p.b) > 110;
         }
+        // dark grid lines between the cells (Gemini draws them now and then): a column or row that is mostly
+        // dark is background too, or a weapon touching a line drags the whole grid into that frame
+        // (its soft edge, black blended into green, goes with it: no red or blue in it)
+        // (black or a darker green: e.g. 0,120,0)
+        bool Dark(Color32 p) => Math.Max(p.r, Math.Max(p.g, p.b)) < 90 || (Math.Max(p.r, p.b) < 50 && p.g <= 190);
+        bool LineEdge(Color32 p) => Math.Max(p.r, p.b) < 90 && (p.g < 90 || p.g - Math.Max(p.r, p.b) > 40);
+        var lineCols = new List<int>(); var lineRows = new List<int>();
+        for (int x = 0; x < W; x++)
+        {
+            int n = 0;
+            for (int y = 0; y < H; y++) if (Dark(src[y * W + x])) n++;
+            if (n > H * 0.6f) lineCols.Add(x);
+        }
+        for (int y = 0; y < H; y++)
+        {
+            int n = 0;
+            for (int x = 0; x < W; x++) if (Dark(src[y * W + x])) n++;
+            if (n > W * 0.6f) lineRows.Add(y);
+        }
+        foreach (int lx in lineCols)
+            for (int x = Math.Max(0, lx - 2); x <= Math.Min(W - 1, lx + 2); x++)
+                for (int y = 0; y < H; y++) if (LineEdge(src[y * W + x])) bg[y * W + x] = true;
+        foreach (int ly in lineRows)
+            for (int y = Math.Max(0, ly - 2); y <= Math.Min(H - 1, ly + 2); y++)
+                for (int x = 0; x < W; x++) if (LineEdge(src[y * W + x])) bg[y * W + x] = true;
         var near = Dilate(bg, W, H, 2);
         var R = new float[N]; var G = new float[N]; var B = new float[N]; var A = new float[N];
         for (int i = 0; i < N; i++)
@@ -344,6 +451,8 @@ public static class ProductionSpriteImporter
             }
             if (count < MinComponent) continue;   // specks and stray sparks
             int cx = (int)(sx / count), cyTop = H - 1 - (int)(sy / count);
+            // the Gemini watermark sparkle in the bottom-right corner, when it isn't green enough to be keyed out
+            if (count < 4000 && minX > W * 0.9f && maxY < H * 0.12f) continue;
             int col = Mathf.Clamp(cx / cw, 0, spec.cols - 1), row = Mathf.Clamp(cyTop / ch, 0, spec.rows - 1);
             pieces.Add((id, row * spec.cols + col, minX, minY, maxX, maxY));
         }
@@ -409,7 +518,8 @@ public static class ProductionSpriteImporter
         // ---- scale: the rest pose (the one closest to Idle) gets the Idle body height
         float restHeight = restFrame.top - restFrame.lowest + 1;
         if (spec.anim == HeroAnimation.Idle) idleHeight = restHeight;
-        float k = spec.scale > 0f ? TargetBodyPx / idleHeight * spec.scale : TargetBodyPx / restHeight;
+        float k = spec.scale > 0f ? bodyPx / idleHeight * spec.scale : bodyPx / restHeight;
+        if (bodyPx != TargetBodyPx) k = Mathf.Min(k, 1f);   // menu art: never blown up past the source
 
         // ---- ground line per grid row (lowest body pixel: airborne frames stay airborne)
         var baseline = new int[spec.rows];
@@ -444,7 +554,7 @@ public static class ProductionSpriteImporter
                 if (!fr.hasTip) log.Add($"  {spec.anim}: no crystal weapon found, the shot leaves from the top of the pose");
             }
         }
-        string scaleNote = Mathf.Abs(k * idleHeight / TargetBodyPx - 1f) > 0.02f ? $" (×{k * idleHeight / TargetBodyPx:0.00} vs Idle)" : "";
+        string scaleNote = Mathf.Abs(k * idleHeight / bodyPx - 1f) > 0.02f ? $" (×{k * idleHeight / bodyPx:0.00} vs Idle)" : "";
         log.Add($"  read {spec.anim}: {list.Count} frames{scaleNote}");
         return list;
     }

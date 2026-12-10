@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Purge
   description: '35% chance on turn: remove all debuffs from 2 allies (debuffed allies first, otherwise random).'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: dcff17c3a903b0e4481bb9cdb14367db, type: 3}
   color: {r: 1, g: 0.9490196, b: 0.65882355, a: 1}
   category: 1
   type: 2
@@ -41,8 +41,12 @@ MonoBehaviour:
     cameraShake: 1
     impactPrefab: {fileID: 0}
     impactPrefabSize: 0.4
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777049141117203
+  passiveEffect: {fileID: 0}
   references:
     version: 2
     RefIds:

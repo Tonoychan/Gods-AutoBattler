@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Cleave
   description: '30% chance after a normal attack: hit up to 2 enemies next to the target for 60% physical damage each.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 1b6057b8d4dcc964894086495cb7b54b, type: 3}
   color: {r: 1, g: 0.5411765, b: 0.2901961, a: 1}
   category: 1
   type: 1
@@ -41,6 +41,9 @@ MonoBehaviour:
     cameraShake: 0
     impactPrefab: {fileID: 0}
     impactPrefabSize: 0.3
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777049141116946
   passiveEffect: {fileID: 0}

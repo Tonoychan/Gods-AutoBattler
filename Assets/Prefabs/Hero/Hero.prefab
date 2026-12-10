@@ -62,10 +62,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 3202790666122615068}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 60, y: 14}
-  m_SizeDelta: {x: 0, y: 24}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 0, y: 74}
+  m_SizeDelta: {x: 0, y: 52}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &7810725800873182721
 MonoBehaviour:
@@ -82,15 +82,17 @@ MonoBehaviour:
   effects: {fileID: 6168290731397948661}
   nameText: {fileID: 8889029217053027800}
   badgeSprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
-  font: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  fontMaterial: {fileID: 2100000, guid: 677497db53693b54394d7ce32f0e4697, type: 2}
-  badgeSize: 32
-  spacing: 3
+  font: {fileID: 11400000, guid: 4b582964113815c4186911b1ffb4b938, type: 2}
+  fontMaterial: {fileID: 2100000, guid: 5376d6f3c7ba8384d8b290cf46d5ddad, type: 2}
+  badgeSize: 52
+  spacing: 5
   gapAfterName: 5
   labelSize: 12
-  roundsSize: 18
+  roundsSize: 30
   buffOutline: {r: 0.35, g: 1, b: 0.45, a: 1}
   debuffOutline: {r: 1, g: 0.3, b: 0.3, a: 1}
+  centred: 1
+  fixedPlace: 0
 --- !u!1 &4094732025714675874
 GameObject:
   m_ObjectHideFlags: 0
@@ -176,7 +178,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 938780986, guid: cb2699fd0c1c24d42ae22b2e375c8036, type: 3}
+  m_Sprite: {fileID: -508650212, guid: 6460444b3e058b640b07e108dae3dd73, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -329,6 +331,7 @@ MonoBehaviour:
   animator: {fileID: 4224928135705724828}
   hitTrigger: Hit
   deathTrigger: Death
+  dodgeTrigger: Dodge
 --- !u!114 &7827943236860864162
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -349,7 +352,11 @@ MonoBehaviour:
   strikeEvent: Strike
   meleeDistance: 2
   dashTime: 0.22
+  runDashTime: 0.34
   meleeHudLift: 0.6
+  dodgeDistance: 0.55
+  dodgeHeight: 0.18
+  dodgeTime: 0.42
 --- !u!114 &6168290731397948661
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -414,8 +421,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0.5}
+  m_SizeDelta: {x: -12, y: -1}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7158929458356053220
 CanvasRenderer:
@@ -447,8 +454,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 100 / 100
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 677497db53693b54394d7ce32f0e4697, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 4b582964113815c4186911b1ffb4b938, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 5376d6f3c7ba8384d8b290cf46d5ddad, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -475,9 +482,9 @@ MonoBehaviour:
   m_fontSize: 14
   m_fontSizeBase: 14
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 14
+  m_fontSizeMax: 26
   m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -534,7 +541,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &7546245697690120931
 RectTransform:
   m_ObjectHideFlags: 0
@@ -584,8 +591,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Hero
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 677497db53693b54394d7ce32f0e4697, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 24b5d3f0eac3f604a9694cdccc22e733, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: e5c1f2aabd85f794fb75a1210b3617ec, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -690,7 +697,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: -10, y: -10}
+  m_SizeDelta: {x: -8, y: -8}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &6106887227888870255
 GameObject:
@@ -804,7 +811,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 0}
   m_AnchoredPosition: {x: 0, y: 4}
-  m_SizeDelta: {x: 150, y: 24}
+  m_SizeDelta: {x: 190, y: 38}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!222 &7156829511390436000
 CanvasRenderer:
@@ -827,7 +834,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.16470589, g: 0.11764706, b: 0.08235294, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -974,6 +981,9 @@ MonoBehaviour:
   critSize: 1.35
   calloutHeight: 0.45
   calloutSize: 0.7
+  teamColours: 1
+  playerColor: {r: 0.37, g: 0.83, b: 0.57, a: 1}
+  enemyColor: {r: 0.88, g: 0.27, b: 0.23, a: 1}
 --- !u!1 &8509730074793881960
 GameObject:
   m_ObjectHideFlags: 0

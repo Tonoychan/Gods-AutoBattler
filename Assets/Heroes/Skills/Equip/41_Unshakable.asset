@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Unshakable
   description: 'When hit by control: 50% chance to resist stun, silence, disarm, charm or bind.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 0d74bdb806bf9f54d9cfb1facd944ef1, type: 3}
   color: {r: 0.84705883, g: 0.84705883, b: 0.9411765, a: 1}
   category: 1
   type: 3
@@ -41,8 +41,12 @@ MonoBehaviour:
     cameraShake: 1
     impactPrefab: {fileID: 0}
     impactPrefabSize: 0.4
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777049141117173
+  passiveEffect: {fileID: 0}
   references:
     version: 2
     RefIds:

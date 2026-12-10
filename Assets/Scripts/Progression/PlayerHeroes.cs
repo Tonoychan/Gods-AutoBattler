@@ -86,6 +86,7 @@ public class PlayerHeroes
         }
         if (e.level >= cap) e.xp = Mathf.Min(e.xp, Progression.XpToNext(e.level));
         if (save) Save();
+        Quests.Report(Quests.HeroLevel, e.level - before);
         return e.level - before;
     }
 

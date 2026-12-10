@@ -26,6 +26,8 @@ MonoBehaviour:
     equipped:
     - {fileID: 0}
     - {fileID: 0}
+  attackStyle: 0
+  rangedShot: 0
   animations:
   - animation: 0
     fps: 8
@@ -43,6 +45,7 @@ MonoBehaviour:
     - sprite: {fileID: -1727560297, guid: 2e67bd54ea4fa2a43abb6c11340160dd, type: 3}
       hold: 2
     events: []
+    loopFrom: 0
   - animation: 1
     fps: 14
     frames:
@@ -61,6 +64,7 @@ MonoBehaviour:
     events:
     - name: Strike
       frame: 3
+    loopFrom: 0
   - animation: 2
     fps: 10
     frames:
@@ -71,6 +75,7 @@ MonoBehaviour:
     - sprite: {fileID: 1816690338, guid: 2e67bd54ea4fa2a43abb6c11340160dd, type: 3}
       hold: 2
     events: []
+    loopFrom: 0
   - animation: 3
     fps: 10
     frames:
@@ -97,6 +102,7 @@ MonoBehaviour:
     - sprite: {fileID: -1261363844, guid: 2e67bd54ea4fa2a43abb6c11340160dd, type: 3}
       hold: 2
     events: []
+    loopFrom: 0
   - animation: 4
     fps: 10
     frames:
@@ -119,9 +125,11 @@ MonoBehaviour:
       frame: 3
     - name: EndBeam
       frame: 5
+    loopFrom: 0
   visualScale: 2
   hudOffsetX: 0.1
   firePoint: {x: 0.6, y: 0.74}
+  avatarBackground: {fileID: 21300000, guid: 43dc5d0b85f69a8448ecd4bb50842eac, type: 3}
   faceRect:
     serializedVersion: 2
     x: 88

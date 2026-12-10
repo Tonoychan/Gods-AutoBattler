@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Blind
   description: Misses every attack and damaging skill.
   kind: 1
-  icon: {fileID: 0}
+  icon: {fileID: -606357570, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: BLN
   color: {r: 0.37254903, g: 0.37254903, b: 0.43137255, a: 1}
   defaultDuration: 1
@@ -34,6 +34,8 @@ MonoBehaviour:
   idleVfx: {fileID: 0}
   idleVfxSize: 0.12
   headMark: 4
+  bindMark: 0
+  woundMark: 0
   components:
   - rid: 6069777049141117189
   references:

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Purifying Flow
   description: '25% chance each round: heals all allies for 8% max HP; healing above full HP becomes a shield.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: ae2a72439316c2848b28cd3af4c774c4, type: 3}
   color: {r: 0.37254903, g: 0.827451, b: 1, a: 1}
   category: 0
   type: 0
@@ -41,6 +41,9 @@ MonoBehaviour:
     cameraShake: 0
     impactPrefab: {fileID: 0}
     impactPrefabSize: 0.35
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777049141117312
   passiveEffect: {fileID: 0}

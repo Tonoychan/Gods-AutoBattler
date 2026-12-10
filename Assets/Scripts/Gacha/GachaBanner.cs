@@ -84,6 +84,7 @@ public class GachaBanner : ScriptableObject
         for (int i = 0; i < pulls; i++)
             results.Add(Roll(heroes, skills, inv));
         inv.Save();
+        Quests.Report(Quests.Summon, pulls);
         return results;
     }
 

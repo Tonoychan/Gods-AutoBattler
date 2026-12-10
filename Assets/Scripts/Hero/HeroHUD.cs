@@ -181,6 +181,21 @@ public class HeroHUD : MonoBehaviour
 
     // ---------------- Visuals ----------------
 
+    [Header("Team colour")]
+    [Tooltip("On: the bar is the team's colour (yours green, enemies red) instead of following the health left.")]
+    [SerializeField] bool teamColours = true;
+    [SerializeField] Color playerColor = new Color(0.37f, 0.83f, 0.57f);
+    [SerializeField] Color enemyColor = new Color(0.88f, 0.27f, 0.23f);
+    bool? playerSide;
+
+    /// <summary>Which team this hero is on (sets the bar colour).</summary>
+    public void SetSide(bool player)
+    {
+        playerSide = player;
+        dirty = true;
+        Apply(shown);
+    }
+
     /// <summary>Color for a health fraction (0..1), using the whole-percent thresholds.</summary>
     public Color ColorFor(float normalized)
     {
@@ -204,7 +219,9 @@ public class HeroHUD : MonoBehaviour
         {
             // color follows the real health, not the animated width, so it flips the moment you cross a threshold
             float real = health != null ? health.Normalized : value;
-            fillImage.color = ColorFor(real);
+            // summons are never told their side: they face the enemy, so their facing says which team they're on
+            bool? side = playerSide ?? (facingSource != null ? !facingSource.flipX : (bool?)null);
+            fillImage.color = teamColours && side.HasValue ? (side.Value ? playerColor : enemyColor) : ColorFor(real);
             fillImage.enabled = value > 0.0001f;
         }
     }

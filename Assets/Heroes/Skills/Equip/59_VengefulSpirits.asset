@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Vengeful Spirits
   description: 'When an ally falls: all remaining allies +10% ATK. No stack limit.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 52deb2e6fc64dbc44bccd48b8f6f8541, type: 3}
   color: {r: 0.6039216, g: 0.8156863, b: 1, a: 1}
   category: 1
   type: 4
@@ -41,8 +41,12 @@ MonoBehaviour:
     cameraShake: 1
     impactPrefab: {fileID: 0}
     impactPrefabSize: 0.4
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777049141117210
+  passiveEffect: {fileID: 0}
   references:
     version: 2
     RefIds:

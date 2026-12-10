@@ -178,16 +178,35 @@ public class BattleManager : MonoBehaviour, IBattle
         battle = StartCoroutine(RunBattle());
     }
 
-    void CycleSpeed()
+    /// <summary>Next speed: 1x, 2x, 4x, 8x, then back to 1x.</summary>
+    public void CycleSpeed()
     {
         speedIndex = (speedIndex + 1) % Speeds.Length;
         ApplySpeed();
     }
 
+    /// <summary>The current speed as shown on a button ("2×").</summary>
+    public string SpeedText => Speeds[speedIndex] + "×";
+
+    bool paused;
+    /// <summary>Freezes the battle (time stops) until set back to false.</summary>
+    public bool Paused
+    {
+        get => paused;
+        set { paused = value; ApplySpeed(); }
+    }
+
     void ApplySpeed()
     {
-        Time.timeScale = Speeds[speedIndex];
-        if (speedLabel != null) speedLabel.text = Speeds[speedIndex] + "×";
+        Time.timeScale = paused ? 0f : Speeds[speedIndex];
+        if (speedLabel != null) speedLabel.text = SpeedText;
+    }
+
+    /// <summary>Hides this scene's own test controls (speed button, status line, tally), for a game screen with its own HUD.</summary>
+    public void HideBuiltInUi()
+    {
+        foreach (var g in new Component[] { speedButton, statusText, tallyText, fightButton, clearLogButton })
+            if (g != null) g.gameObject.SetActive(false);
     }
 
     // ---------------- battle ----------------

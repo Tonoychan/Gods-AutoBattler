@@ -40,7 +40,7 @@ public partial class LocalAllianceService
             a.minPower = Mathf.Max(0, minPower);
             if (!approval && a.applicants.Count > 0) foreach (var ap in a.applicants.ToList()) Accept(ap.id);
         }
-        Post("", $"{TownHud.PlayerName} updated the alliance settings");
+        Post("", $"{PlayerProfile.Name} updated the alliance settings");
         Save();
         return null;
     }

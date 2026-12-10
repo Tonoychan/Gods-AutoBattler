@@ -175,7 +175,9 @@ public static class RosterHeroGenerator
         string path = $"{DefDir}/{heroName}.asset";
         var def = AssetDatabase.LoadAssetAtPath<HeroDefinition>(path);
         bool fresh = def == null;
-        if (!fresh && !overwrite)
+        // a hero with production art (Tools/Heroes/Import Production Sprites) has no old sheet to rebuild from
+        bool production = ProductionSpriteImporter.LatestFolders().Any(f => ProductionSpriteImporter.ParseFolder(f).hero == heroName);
+        if (!fresh && (!overwrite || production))
         {
             if (def.skills.unique == null && unique != null) { def.skills.unique = unique; EditorUtility.SetDirty(def); }
             report.Add($"  {heroName}: definition kept");

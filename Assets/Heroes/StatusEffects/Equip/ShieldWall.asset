@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Shield Wall
   description: Shield of 8% max HP; what is left disappears when it ends.
   kind: 0
-  icon: {fileID: 0}
+  icon: {fileID: -214298916, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: SHW
   color: {r: 0.49803922, g: 0.76862746, b: 1, a: 1}
   defaultDuration: 3
@@ -24,8 +24,18 @@ MonoBehaviour:
   isControl: 0
   countsTurns: 0
   removable: 1
+  endsWhenCasterFalls: 0
   applyVfx: {fileID: 4772634663576830964, guid: e1385af346f4e624eb313ec1ea4fcd7e, type: 3}
   applyVfxSize: 0.3
+  quietApply: 0
+  tickVfx: {fileID: 0}
+  tickVfxCount: 3
+  tickVfxSize: 0.1
+  idleVfx: {fileID: 0}
+  idleVfxSize: 0.12
+  headMark: 0
+  bindMark: 0
+  woundMark: 0
   components:
   - rid: 6069777049141117174
   references:

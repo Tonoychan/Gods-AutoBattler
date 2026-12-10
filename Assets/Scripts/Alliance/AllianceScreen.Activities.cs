@@ -14,56 +14,63 @@ public partial class AllianceScreen
     int questTab;
     GameObject questsView, expeditionView, giftsView;
     RectTransform questList, giftList, expeditionMap, expeditionTeam, researchList;
-    TMP_Text questHead, expeditionInfo, giftHead, researchHead;
+    TMP_Text questHead, expeditionInfo, expeditionTeamNote, expeditionLabel, giftHead, researchHead, expeditionStage, expeditionWinsText;
+    UiProgressBar expeditionWins;
     Button expeditionBtn, openAllBtn;
 
     partial void BuildPhase4(RectTransform r)
     {
-        questsPanel = MakePanel(r, "QUESTS", out var w);
-        questTabs = Tabs(w, new[] { "WEEKLY QUESTS", "EXPEDITION", "GIFTS" }, i => { questTab = i; Refresh(); }, -56f);
+        questsPanel = MakePanel(r, "QuestsPanel");
+        var q = questsPanel.r;
+        questTabs = Tabs(q, "tab", 3, i => { questTab = i; Refresh(); });
+        questsView = q.Go("questsView");
+        questHead = q.Text("questHead");
+        questList = q.Rect("quests");
 
-        questsView = UiKit.Make("Quests", w).gameObject;
-        UiKit.Stretch((RectTransform)questsView.transform);
-        var qv = (RectTransform)questsView.transform;
-        questHead = T(qv, "", 20, Muted, TopLeft, new Vector2(40f, -110f), new Vector2(1220f, 30f));
-        questList = ListArea(qv, 40, 156, 40, 40, 12);
-
-        expeditionView = UiKit.Make("Expedition", w).gameObject;
-        UiKit.Stretch((RectTransform)expeditionView.transform);
-        var ev = (RectTransform)expeditionView.transform;
-        expeditionMap = At(UiKit.Make("Map", ev), TopLeft, new Vector2(40f, -110f), new Vector2(1220f, 300f));
-        expeditionInfo = T(ev, "", 21, Color.white, TopLeft, new Vector2(40f, -430f), new Vector2(760f, 150f));
-        T(ev, "ENEMY TEAM AT THIS STAGE", 18, Muted, TopLeft, new Vector2(820f, -430f), new Vector2(440f, 28f), TextAlignmentOptions.Left, true);
-        expeditionTeam = At(UiKit.Make("Team", ev), TopLeft, new Vector2(820f, -466f), new Vector2(440f, 200f));
-        expeditionBtn = Btn(ev, "FIGHT", true, () =>
+        expeditionView = q.Go("expeditionView");
+        expeditionMap = q.Rect("map");
+        expeditionInfo = q.Text("info");
+        expeditionStage = q.Text("stageTitle");
+        expeditionWins = q.Get<UiProgressBar>("winsBar");
+        expeditionWinsText = q.Text("winsText");
+        expeditionTeam = q.Rect("team");
+        expeditionTeamNote = q.Text("teamNote");
+        expeditionBtn = q.Button("fight");
+        expeditionLabel = q.Text("fightLabel");
+        expeditionBtn.onClick.AddListener(() =>
         {
             var err = S.StartExpedition();
             if (err != null) { Act(err); return; }
             SceneManager.LoadScene(GameScenes.Battle);
-        }, BottomLeft, new Vector2(40f, 40f), new Vector2(420f, 80f), 26f);
-
-        giftsView = UiKit.Make("Gifts", w).gameObject;
-        UiKit.Stretch((RectTransform)giftsView.transform);
-        var gv = (RectTransform)giftsView.transform;
-        giftHead = T(gv, "", 20, Muted, TopLeft, new Vector2(40f, -110f), new Vector2(900f, 30f));
-        openAllBtn = Btn(gv, "OPEN ALL", true, () =>
-        {
-            var rewards = new List<string>();
-            foreach (var g in S.Gifts.ToList()) if (S.OpenGift(g.id, out var rw) == null) rewards.Add(rw);
-            Act(null, rewards.Count > 0 ? "You got: " + string.Join(", ", rewards) : "No gifts to open");
-        }, TopRight, new Vector2(-40f, -100f), new Vector2(240f, 60f));
-        giftList = ListArea(gv, 40, 156, 40, 40, 10);
-
-        researchPanel = MakePanel(r, "ALLIANCE RESEARCH", out var rw2);
-        researchHead = T(rw2, "", 20, Muted, TopLeft, new Vector2(40f, -96f), new Vector2(1220f, 56f));
-        researchList = ListArea(rw2, 40, 160, 40, 40, 12);
-
-        Register("quests", 1, () => OpenPanel(questsPanel), a =>
-        {
-            int done = a.quests.Count(q => q.progress >= q.goal);
-            int gifts = S.Gifts.Count;
-            return $"{done}/{a.quests.Count} quests done{(gifts > 0 ? $"  ·  {gifts} gift{(gifts == 1 ? "" : "s")}" : "")}  ·  expedition";
         });
+
+        giftsView = q.Go("giftsView");
+        giftHead = q.Text("giftHead");
+        openAllBtn = q.Button("openAll");
+        openAllBtn.onClick.AddListener(() =>
+        {
+            var rewards = new List<RewardItem>();
+            foreach (var g in S.Gifts.ToList()) if (S.OpenGift(g.id, out var rw) == null) rewards.Add(rw);
+            if (rewards.Count == 0) { Act(null, "No gifts to open"); return; }
+            Act(null);
+            RewardsPopup.Show(root.transform, RewardItem.Merge(rewards), rewards.Count == 1 ? "Gift Chest" : $"{rewards.Count} Gift Chests");
+        });
+        giftList = q.Rect("gifts");
+
+        researchPanel = MakePanel(r, "ResearchPanel");
+        researchHead = researchPanel.r.Text("head");
+        researchList = researchPanel.r.Rect("list");
+
+        Register("quests", 1, () => { questTab = 0; OpenPanel(questsPanel); }, a =>
+            $"{a.quests.Count(x => x.progress >= x.goal)}/{a.quests.Count} done this week");
+        Register("gifts", 1, () => { questTab = 2; OpenPanel(questsPanel); }, a =>
+        {
+            int gifts = S.Gifts.Count;
+            return gifts > 0 ? $"{gifts} chest{(gifts == 1 ? "" : "s")} to open" : "No gifts right now";
+        });
+        Register("expedition", Alliance.ExpeditionLevel, () => { questTab = 1; OpenPanel(questsPanel); }, a =>
+            a.expeditionStage > Alliance.ExpeditionStages ? "Expedition complete!"
+            : $"Stage {a.expeditionStage} of {Alliance.ExpeditionStages}{(S.ExpeditionFoughtToday ? "  ·  fought today" : "")}");
         Register("research", Alliance.ResearchLevel, () => OpenPanel(researchPanel), a =>
             $"{a.research.Sum(x => x.level)} levels researched  ·  boosts every member");
     }
@@ -88,13 +95,13 @@ public partial class AllianceScreen
             {
                 var q = a.quests[i];
                 bool done = q.progress >= q.goal, claimed = S.QuestClaimed(i);
-                var row = ListRow(questList, 100f, claimed ? new Color(0.18f, 0.54f, 0.26f, 0.18f) : (Color?)null);
-                T(row, LocalAllianceService.QuestText(q), 24, Color.white, TopLeft, new Vector2(24f, -14f), new Vector2(800f, 34f), TextAlignmentOptions.Left, true);
-                Bar(row, TopLeft, new Vector2(24f, -58f), new Vector2(760f, 14f), q.progress / (float)Mathf.Max(1, q.goal), done ? Gold : Green);
-                T(row, $"{q.progress:N0} / {q.goal:N0}", 18, Muted, TopLeft, new Vector2(800f, -52f), new Vector2(200f, 28f));
+                var row = NewRow(questList, 100f, claimed ? DoneTint : RowTint);
+                Show(row.title, LocalAllianceService.QuestText(q)).fontSize = 24;
+                ShowBar(row, q.progress / (float)Mathf.Max(1, q.goal), done ? Gold : Green);
+                Show(row.sub2, $"{q.progress:N0} / {q.goal:N0}");
                 int k = i;
-                var b = Btn(row, claimed ? "CLAIMED" : done ? $"CLAIM {Alliance.QuestCoins}" : "IN PROGRESS", true, () => Act(S.ClaimQuest(k), $"+{Alliance.QuestCoins} alliance coins"), new Vector2(1f, 0.5f), new Vector2(-20f, 0f), new Vector2(220f, 64f), 20f);
-                b.interactable = done && !claimed;
+                RowButton(row, claimed ? "CLAIMED" : done ? $"CLAIM {Alliance.QuestCoins}" : "IN PROGRESS", St.orange, done && !claimed,
+                          () => Act(S.ClaimQuest(k), $"+{Alliance.QuestCoins} alliance coins"), 230f, 64f);
             }
         }
         else if (questTab == 1) RefreshExpedition(a);
@@ -102,18 +109,21 @@ public partial class AllianceScreen
         {
             var gifts = S.Gifts;
             giftHead.text = gifts.Count > 0 ? $"{gifts.Count} gift chest{(gifts.Count == 1 ? "" : "s")} to open: coins, alliance coins or hero shards." : "No gifts right now. They arrive when allies have big moments, and when the alliance beats a boss or an expedition stage.";
-            openAllBtn.interactable = gifts.Count > 0;
+            Look(openAllBtn, St.green, gifts.Count > 0);
             Clear(giftList);
             foreach (var g in gifts.Reverse())
             {
-                var row = ListRow(giftList, 84f);
-                var ic = SummonArt.Deco(row, "Chest", HudIcons.Store, Gold, new Vector2(52f, 52f), Vector2.zero);
-                At(ic.rectTransform, new Vector2(0f, 0.5f), new Vector2(20f, 0f), new Vector2(52f, 52f));
-                T(row, $"From {g.from}", 22, Color.white, TopLeft, new Vector2(92f, -12f), new Vector2(700f, 32f), TextAlignmentOptions.Left, true);
-                T(row, g.reason, 18, Muted, TopLeft, new Vector2(92f, -46f), new Vector2(700f, 28f));
+                var row = NewRow(giftList, 86f);
+                SpriteIcon(row, HudIcons.Store, Gold);
+                Show(row.title, $"From {g.from}");
+                Show(row.sub, g.reason);
                 string id = g.id;
-                var b = Btn(row, "OPEN", false, () => { var err = S.OpenGift(id, out var rw); Act(err, $"You got {rw}"); }, new Vector2(1f, 0.5f), new Vector2(-16f, 0f), new Vector2(160f, 60f), 20f);
-                GreenBtnLook(b, true);
+                RowButton(row, "OPEN", St.green, true, () =>
+                {
+                    var err = S.OpenGift(id, out var rw);
+                    Act(err);
+                    if (err == null) RewardsPopup.Show(root.transform, rw, "Gift Chest");
+                }, 160f, 60f);
             }
         }
     }
@@ -122,51 +132,134 @@ public partial class AllianceScreen
     {
         bool open = a.level >= Alliance.ExpeditionLevel;
         int stage = a.expeditionStage, total = Alliance.ExpeditionStages;
-        Clear(expeditionMap);
-        Rounded(expeditionMap, new Color(0.23f, 0.16f, 0.08f, 0.9f), 24f);
-        Frame(expeditionMap, new Color(1f, 0.82f, 0.48f, 0.4f), 24f);
-        for (int i = 1; i <= total; i++)
+        bool done = stage > total, fought = S.ExpeditionFoughtToday;
+
+        // the map and the team only change with the stage: rebuilt then, not every second (the ring keeps pulsing)
+        int key = open ? stage : -1;
+        if (key != expeditionBuilt)
         {
-            float x = 70f + (i - 1) * 120f, y = -150f + Mathf.Sin(i * 1.3f) * 70f;
-            bool cleared = i < stage, current = i == stage;
-            var node = At(UiKit.Make("Stage", expeditionMap), TopLeft, new Vector2(x - 34f, y + 34f), new Vector2(68f, 68f));
-            var img = node.gameObject.AddComponent<Image>();
-            img.sprite = SummonArt.Circle;
-            img.color = cleared ? Gold : current ? Orange : new Color(0.35f, 0.27f, 0.19f);
-            img.raycastTarget = false;
-            var t = ui.Text(node, cleared ? "✓" : i.ToString(), 26, cleared || current ? new Color(0.23f, 0.1f, 0f) : new Color(0.75f, 0.66f, 0.52f), TextAlignmentOptions.Center, true);
-            UiKit.Stretch(t.rectTransform, 0, 0, 0, 2);
+            expeditionBuilt = key;
+            DrawExpeditionMap(stage, total, open);
+            foreach (Transform c in expeditionTeam) UnityEngine.Object.Destroy(c.gameObject);
+            if (open && !done)
+            {
+                var team = LocalAllianceService.ExpeditionTeam(stage);
+                foreach (var u in team.Take(5))
+                {
+                    var cell = UiKit.Make("Enemy", expeditionTeam);
+                    cell.sizeDelta = new Vector2(76f, 116f);
+                    var av = Avatar(cell, u.hero, 76f);
+                    At((RectTransform)av.transform, Top, Vector2.zero, new Vector2(76f, 76f));
+                    var lv = Txt(cell, $"Lv {u.level}", 20, Ink, TextAlignmentOptions.Center, true);
+                    At(lv.rectTransform, Bottom, Vector2.zero, new Vector2(76f, 32f));
+                }
+                expeditionTeamNote.text = $"{(Rarity)team[0].rarity} heroes  ·  skills Lv {team[0].skillLevel}";
+            }
+            else expeditionTeamNote.text = "";
         }
+
         if (!open)
         {
+            expeditionStage.text = "Locked";
+            expeditionWins.SetInstant(0f);
+            expeditionWinsText.text = "";
             expeditionInfo.text = $"The expedition opens at alliance level {Alliance.ExpeditionLevel}.";
-            expeditionBtn.interactable = false;
-            Clear(expeditionTeam);
+            Look(expeditionBtn, St.orange, false);
+            expeditionLabel.text = $"OPENS AT LEVEL {Alliance.ExpeditionLevel}";
             return;
         }
-        bool done = stage > total;
+        expeditionStage.text = done ? "Expedition complete!" : $"Stage {stage} of {total}";
+        expeditionWins.Value = done ? 1f : a.expeditionWins / (float)Alliance.ExpeditionWinsPerStage;
+        expeditionWinsText.text = done ? "All stages fallen" : $"{a.expeditionWins} / {Alliance.ExpeditionWinsPerStage} alliance wins";
         expeditionInfo.text = done
-            ? "<b>Expedition complete!</b> Every stage has fallen. A new expedition starts with the new week."
-            : $"<b>Stage {stage} of {total}</b>  ·  {a.expeditionWins} / {Alliance.ExpeditionWinsPerStage} alliance wins\nEach member fights once a day. When the alliance wins {Alliance.ExpeditionWinsPerStage} fights, the stage falls and everyone gets a gift chest.\nYour fight: +60 alliance coins for a win, +20 for a loss.";
-        bool fought = S.ExpeditionFoughtToday;
-        expeditionBtn.interactable = !done && !fought;
-        expeditionBtn.GetComponentInChildren<TMP_Text>().text = done ? "COMPLETE" : fought ? "FOUGHT TODAY" : $"FIGHT STAGE {stage}";
-        Clear(expeditionTeam);
-        if (done) return;
-        var team = LocalAllianceService.ExpeditionTeam(stage);
-        for (int i = 0; i < team.Count; i++)
+            ? "Every stage has fallen. A new expedition starts with the new week."
+            : $"Each member fights once a day. When the alliance wins {Alliance.ExpeditionWinsPerStage} fights, the stage falls.";
+        Look(expeditionBtn, St.orange, !done && !fought);
+        expeditionLabel.text = done ? "COMPLETE" : fought ? "FOUGHT TODAY  ·  BACK TOMORROW" : $"FIGHT STAGE {stage}";
+    }
+
+    int expeditionBuilt = int.MinValue;
+
+    /// <summary>The trail: dots between the stops (bright where cleared), gold ticks on cleared stops, a pulsing ring
+    /// on the current one, and the reward chest at the end (open once the expedition is done).</summary>
+    void DrawExpeditionMap(int stage, int total, bool open)
+    {
+        foreach (Transform c in expeditionMap) UnityEngine.Object.Destroy(c.gameObject);
+        var size = expeditionMap.rect.size;
+        if (size.x < 10f) size = new Vector2(1208f, 304f);
+        Vector2 Stop(int i)
         {
-            var u = team[i];
-            var f = AllianceArt.Face(expeditionTeam, TopLeft, new Vector2(i * 86f, 0f), 78f, new Color(1f, 0.5f, 0.45f), out _);
-            f.sprite = AllianceArt.FaceOf(u.hero);
-            T(expeditionTeam, $"Lv {u.level}", 16, Muted, TopLeft, new Vector2(i * 86f, -84f), new Vector2(78f, 24f), TextAlignmentOptions.Center);
+            float x = Mathf.Lerp(90f, size.x - 110f, (i - 1) / (float)(total - 1));
+            float y = -size.y * 0.6f + Mathf.Sin(i * 1.25f + 0.4f) * size.y * 0.18f;
+            return new Vector2(x, y);
         }
-        T(expeditionTeam, $"{(Rarity)team[0].rarity}  ·  skills Lv {team[0].skillLevel}", 16, Muted, TopLeft, new Vector2(0f, -116f), new Vector2(440f, 24f));
+        RectTransform Place(string name, Vector2 centre, float d)
+        {
+            var rt = UiKit.Make(name, expeditionMap);
+            rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = centre;
+            rt.sizeDelta = new Vector2(d, d);
+            return rt;
+        }
+        Image Disc(RectTransform rt, Color c)
+        {
+            var img = rt.gameObject.AddComponent<Image>();
+            img.sprite = St.stageDisc;
+            img.color = c;
+            img.raycastTarget = false;
+            return img;
+        }
+
+        // the trail
+        for (int i = 1; i < total; i++)
+        {
+            Vector2 p = Stop(i), q = Stop(i + 1);
+            int dots = Mathf.Max(2, Mathf.RoundToInt(Vector2.Distance(p, q) / 24f));
+            bool walked = open && i < stage;
+            for (int d = 1; d < dots; d++)
+                Disc(Place("Dot", Vector2.Lerp(p, q, d / (float)dots), walked ? 12f : 10f),
+                     walked ? new Color(1f, 0.93f, 0.7f) : new Color(1f, 1f, 1f, 0.55f));
+        }
+
+        // the stops
+        for (int i = 1; i <= total; i++)
+        {
+            bool cleared = open && i < stage, current = open && i == stage, last = i == total;
+            var c = Stop(i);
+            if (last)
+            {
+                var chest = Place("Chest", c + new Vector2(0f, 6f), 116f);
+                var img = chest.gameObject.AddComponent<Image>();
+                img.sprite = stage > total ? St.chestOpen : St.chestClosed;
+                img.preserveAspect = true;
+                img.raycastTarget = false;
+                img.color = open ? Color.white : new Color(0.6f, 0.6f, 0.6f);
+                if (current) Disc(Place("Ring", c, 116f), new Color(1f, 0.85f, 0.4f)).gameObject.AddComponent<UiPulse>();
+                continue;
+            }
+            float d = current ? 84f : 66f;
+            if (current) Disc(Place("Ring", c, d), new Color(1f, 0.85f, 0.4f)).gameObject.AddComponent<UiPulse>();
+            Disc(Place("Rim", c, d + 8f), new Color(0.24f, 0.17f, 0.12f));
+            var node = Place("Stop", c, d);
+            Disc(node, cleared ? Hex(0xF5C04A) : current ? Hex(0xF08A3C) : Hex(0xEFE3CF));
+            if (cleared)
+            {
+                var tick = UiKit.Make("Tick", node);
+                UiKit.Stretch(tick, 14f, 14f, 14f, 14f);
+                var ti = tick.gameObject.AddComponent<Image>();
+                ti.sprite = St.stageTick;
+                ti.color = Ink;
+                ti.preserveAspect = true;
+                ti.raycastTarget = false;
+            }
+            else UiKit.Stretch(Txt(node, i.ToString(), current ? 38 : 30, current ? Color.white : Ink, TextAlignmentOptions.Center, true).rectTransform, 0, 0, 0, 3);
+        }
     }
 
     void RefreshResearch(AllianceInfo a)
     {
-        researchHead.text = $"Put alliance coins into research; every level helps all members. You have <color=#7ee08f>{S.Coins:N0} alliance coins</color>.\nAllies (bots) fund research too.";
+        researchHead.text = $"Put alliance coins into research; every level helps all members. You have <color={GreenHex}>{S.Coins:N0} alliance coins</color>.\nAllies (bots) fund research too.";
         Clear(researchList);
         foreach (var def in Alliance.Researches)
         {
@@ -174,20 +267,18 @@ public partial class AllianceScreen
             var entry = a.research.Find(x => x.id == def.id);
             bool max = lv >= def.maxLevel;
             int cost = Alliance.ResearchCost(lv + 1), funded = entry?.funded ?? 0;
-            var row = ListRow(researchList, 112f, max ? new Color(1f, 0.82f, 0.48f, 0.12f) : (Color?)null);
+            var row = NewRow(researchList, max ? 96f : 128f, max ? MineTint : RowTint);
             string effect = def.id == "swift" ? $"-{def.perLevel * lv:0}% building time" : def.id == "veins" ? $"+{def.perLevel * lv:0}% Coin Mine" : $"+{def.perLevel * lv:0}% {def.text.Split(' ')[0]}";
-            T(row, $"{def.name}  <size=75%><color=#cbb8f0>Lv {lv} / {def.maxLevel}</color></size>", 24, Color.white, TopLeft, new Vector2(24f, -12f), new Vector2(620f, 34f), TextAlignmentOptions.Left, true);
-            T(row, $"{effect} for every member  <color=#cbb8f0>({(def.id == "swift" ? "-" : "+")}{def.perLevel:0}% a level)</color>", 18, Green, TopLeft, new Vector2(24f, -48f), new Vector2(760f, 28f));
+            Show(row.title, $"{def.name}  <size=75%><color={SoftHex}>Lv {lv} / {def.maxLevel}</color></size>").fontSize = 24;
+            Show(row.sub, $"{effect} for every member  <color={SoftHex}>({(def.id == "swift" ? "-" : "+")}{def.perLevel:0}% a level)</color>", Green);
             if (!max)
             {
-                Bar(row, TopLeft, new Vector2(24f, -84f), new Vector2(560f, 12f), funded / (float)cost, new Color(0.65f, 0.55f, 1f));
-                T(row, $"{funded:N0} / {cost:N0} to level {lv + 1}", 16, Muted, TopLeft, new Vector2(600f, -78f), new Vector2(260f, 26f));
+                ShowBar(row, funded / (float)cost, Gold);
+                Show(row.sub2, $"{funded:N0} / {cost:N0} to level {lv + 1}");
             }
             string id = def.id;
-            var b100 = Btn(row, "+100", false, () => Act(S.FundResearch(id, 100)), new Vector2(1f, 0.5f), new Vector2(-196f, 0f), new Vector2(160f, 60f), 20f);
-            var b500 = Btn(row, "+500", true, () => Act(S.FundResearch(id, 500)), new Vector2(1f, 0.5f), new Vector2(-20f, 0f), new Vector2(160f, 60f), 20f);
-            b100.interactable = !max && S.Coins >= 100;
-            b500.interactable = !max && S.Coins >= 500;
+            SetButton(row.button2, row.button2Label, "+100", St.blue, !max && S.Coins >= 100, () => Act(S.FundResearch(id, 100)), 150f, 60f);
+            RowButton(row, "+500", St.orange, !max && S.Coins >= 500, () => Act(S.FundResearch(id, 500)), 150f, 60f);
         }
     }
 }

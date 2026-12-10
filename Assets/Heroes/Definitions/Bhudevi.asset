@@ -26,105 +26,228 @@ MonoBehaviour:
     equipped:
     - {fileID: 0}
     - {fileID: 0}
+  attackStyle: 0
+  rangedShot: 0
   animations:
   - animation: 0
     fps: 8
     frames:
-    - sprite: {fileID: 745306645, guid: 571446944ad53ef4f9f94cd09fb3ffee, type: 3}
+    - sprite: {fileID: -133110618, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
       hold: 1
-    - sprite: {fileID: -87080265, guid: 571446944ad53ef4f9f94cd09fb3ffee, type: 3}
+    - sprite: {fileID: 2053016379, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
       hold: 1
-    - sprite: {fileID: -1760935568, guid: 571446944ad53ef4f9f94cd09fb3ffee, type: 3}
+    - sprite: {fileID: -563326552, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
       hold: 1
-    - sprite: {fileID: 694368023, guid: 571446944ad53ef4f9f94cd09fb3ffee, type: 3}
+    - sprite: {fileID: 648438248, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
       hold: 1
-    - sprite: {fileID: 1034238752, guid: 571446944ad53ef4f9f94cd09fb3ffee, type: 3}
+    - sprite: {fileID: 1589443356, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
       hold: 1
-    - sprite: {fileID: 1808105891, guid: 571446944ad53ef4f9f94cd09fb3ffee, type: 3}
-      hold: 2
+    - sprite: {fileID: 960114032, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: 1484361109, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: -778595967, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
     events: []
+    loopFrom: 0
   - animation: 1
     fps: 14
     frames:
-    - sprite: {fileID: -1323205264, guid: 571446944ad53ef4f9f94cd09fb3ffee, type: 3}
+    - sprite: {fileID: 891555610, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
       hold: 1
-    - sprite: {fileID: 552291675, guid: 571446944ad53ef4f9f94cd09fb3ffee, type: 3}
+    - sprite: {fileID: -1681831844, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
       hold: 1
-    - sprite: {fileID: -2112240086, guid: 571446944ad53ef4f9f94cd09fb3ffee, type: 3}
+    - sprite: {fileID: 403862521, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
       hold: 1
-    - sprite: {fileID: -954468075, guid: 571446944ad53ef4f9f94cd09fb3ffee, type: 3}
+    - sprite: {fileID: 1496659043, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
       hold: 1
-    - sprite: {fileID: -684784173, guid: 571446944ad53ef4f9f94cd09fb3ffee, type: 3}
+    - sprite: {fileID: 1135382858, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 2
+    - sprite: {fileID: -260916434, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
       hold: 1
-    - sprite: {fileID: 184612388, guid: 571446944ad53ef4f9f94cd09fb3ffee, type: 3}
+    - sprite: {fileID: -44653498, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: -996854973, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
       hold: 2
     events:
     - name: Strike
-      frame: 3
+      frame: 4
+    loopFrom: 0
   - animation: 2
-    fps: 10
+    fps: 12
     frames:
-    - sprite: {fileID: -166539687, guid: 571446944ad53ef4f9f94cd09fb3ffee, type: 3}
+    - sprite: {fileID: -226905885, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
       hold: 1
-    - sprite: {fileID: -2004607294, guid: 571446944ad53ef4f9f94cd09fb3ffee, type: 3}
+    - sprite: {fileID: 1551991736, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
       hold: 1
-    - sprite: {fileID: 1766189598, guid: 571446944ad53ef4f9f94cd09fb3ffee, type: 3}
-      hold: 2
+    - sprite: {fileID: 766740939, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: 5901032, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
     events: []
+    loopFrom: 0
   - animation: 3
     fps: 10
     frames:
-    - sprite: {fileID: -166539687, guid: 571446944ad53ef4f9f94cd09fb3ffee, type: 3}
+    - sprite: {fileID: -1122450594, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
       hold: 1
-    - sprite: {fileID: 142470523, guid: 571446944ad53ef4f9f94cd09fb3ffee, type: 3}
+    - sprite: {fileID: -238078309, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
       hold: 1
-    - sprite: {fileID: -312434243, guid: 571446944ad53ef4f9f94cd09fb3ffee, type: 3}
+    - sprite: {fileID: -1526126182, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
       hold: 1
-    - sprite: {fileID: 1881266167, guid: 571446944ad53ef4f9f94cd09fb3ffee, type: 3}
+    - sprite: {fileID: -268306605, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
       hold: 1
-    - sprite: {fileID: 1935808268, guid: 571446944ad53ef4f9f94cd09fb3ffee, type: 3}
+    - sprite: {fileID: -531866557, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
       hold: 1
-    - sprite: {fileID: 595518574, guid: 571446944ad53ef4f9f94cd09fb3ffee, type: 3}
+    - sprite: {fileID: -359669487, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
       hold: 1
-    - sprite: {fileID: -745130827, guid: 571446944ad53ef4f9f94cd09fb3ffee, type: 3}
+    - sprite: {fileID: -622928306, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
       hold: 1
-    - sprite: {fileID: -142223437, guid: 571446944ad53ef4f9f94cd09fb3ffee, type: 3}
-      hold: 1
-    - sprite: {fileID: 505787853, guid: 571446944ad53ef4f9f94cd09fb3ffee, type: 3}
-      hold: 1
-    - sprite: {fileID: 1225634148, guid: 571446944ad53ef4f9f94cd09fb3ffee, type: 3}
-      hold: 1
-    - sprite: {fileID: 1433044718, guid: 571446944ad53ef4f9f94cd09fb3ffee, type: 3}
+    - sprite: {fileID: 1516339240, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
       hold: 2
     events: []
+    loopFrom: 0
   - animation: 4
-    fps: 10
+    fps: 12
     frames:
-    - sprite: {fileID: -1820168063, guid: 571446944ad53ef4f9f94cd09fb3ffee, type: 3}
+    - sprite: {fileID: -505017809, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
       hold: 1
-    - sprite: {fileID: 53138149, guid: 571446944ad53ef4f9f94cd09fb3ffee, type: 3}
+    - sprite: {fileID: 1297815838, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
       hold: 1
-    - sprite: {fileID: 1473460825, guid: 571446944ad53ef4f9f94cd09fb3ffee, type: 3}
-      hold: 3
-    - sprite: {fileID: -740259448, guid: 571446944ad53ef4f9f94cd09fb3ffee, type: 3}
+    - sprite: {fileID: 37523859, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
       hold: 1
-    - sprite: {fileID: -894336675, guid: 571446944ad53ef4f9f94cd09fb3ffee, type: 3}
-      hold: 4
-    - sprite: {fileID: -982966624, guid: 571446944ad53ef4f9f94cd09fb3ffee, type: 3}
+    - sprite: {fileID: -15922971, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
       hold: 2
+    - sprite: {fileID: 751388928, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 4
+    - sprite: {fileID: -774722537, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 2
+    - sprite: {fileID: -83304703, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: 241925468, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
     events:
     - name: ChargeStart
-      frame: 1
+      frame: 2
     - name: Fire
-      frame: 3
+      frame: 4
     - name: EndBeam
-      frame: 5
+      frame: 6
+    loopFrom: 0
+  - animation: 5
+    fps: 10
+    frames:
+    - sprite: {fileID: 1040406648, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: 894463131, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: -944883734, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: 115458140, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: -1458953142, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: 417582426, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: 1149972592, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: 1127863449, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    events: []
+    loopFrom: 0
+  - animation: 6
+    fps: 14
+    frames:
+    - sprite: {fileID: 784269804, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: -395153536, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: 1294568519, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: -923192669, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: -852177908, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: -1790537646, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: -1921842283, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: -1632774462, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    events: []
+    loopFrom: 0
+  - animation: 7
+    fps: 12
+    frames:
+    - sprite: {fileID: -264840238, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: -1974355637, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: 247524566, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: 2004157595, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: -63690579, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 3
+    - sprite: {fileID: -206012074, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: -1326166227, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: -1698863976, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    events:
+    - name: Cast
+      frame: 4
+    loopFrom: 0
+  - animation: 9
+    fps: 8
+    frames:
+    - sprite: {fileID: -1381724256, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: 1401251836, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: 1746738373, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: -1267458681, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: -145668623, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: -1378428344, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: -1764236254, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: -423847910, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    events: []
+    loopFrom: 0
+  - animation: 10
+    fps: 10
+    frames:
+    - sprite: {fileID: -261082722, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: -16656967, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: 466162473, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: -588362176, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: -151290995, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: -1874705319, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: 1386672076, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    - sprite: {fileID: -1725564905, guid: 6d118dc58d9d8fb409bf861d936b1a1e, type: 3}
+      hold: 1
+    events: []
+    loopFrom: 4
   visualScale: 2
-  hudOffsetX: 0.1
-  firePoint: {x: 0.6, y: 0.74}
+  hudOffsetX: 0
+  firePoint: {x: 0.52732605, y: 1.6618435}
+  avatarBackground: {fileID: 21300000, guid: 54fb29004b004ff469f4a89314107b71, type: 3}
   faceRect:
     serializedVersion: 2
-    x: 88
-    y: 2679
-    width: 58
-    height: 58
+    x: 599
+    y: 1313
+    width: 149
+    height: 149

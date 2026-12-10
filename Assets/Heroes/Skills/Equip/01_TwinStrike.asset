@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Twin Strike
   description: '35% chance after a normal attack: attack the same target again for 80% physical damage.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: cbd64a19ce7b824499a7d3c5033bda2a, type: 3}
   color: {r: 1, g: 0.5411765, b: 0.2901961, a: 1}
   category: 1
   type: 1
@@ -22,6 +22,7 @@ MonoBehaviour:
     rid: 6069777049141117076
   cooldownRounds: 0
   maxUsesPerBattle: 0
+  resetsEachCycle: 1
   targeting:
     side: 0
     count: 0
@@ -40,8 +41,12 @@ MonoBehaviour:
     cameraShake: 0
     impactPrefab: {fileID: 8525990746615576120, guid: b85d21f3b8fed714bacf0c4fd50fa512, type: 3}
     impactPrefabSize: 0.35
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777049141117077
+  passiveEffect: {fileID: 0}
   references:
     version: 2
     RefIds:

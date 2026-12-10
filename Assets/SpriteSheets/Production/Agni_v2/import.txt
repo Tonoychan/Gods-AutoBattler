@@ -1,0 +1,16 @@
+# Agni v2 fixes.
+# "frames" = frame numbers in the image; events, holds and loopFrom = positions in the finished clip.
+
+# Cast: the sword is raised in the back hand (frames 3-6) and jumps to the front hand in frames 7-8.
+# End on the raised pose instead; the change of hand then falls between clips (back to Idle).
+Cast.frames = 1-6
+Cast.holds = 5:3,6:2
+
+# RangedAttack is built from the Cast art (no image), same cut.
+RangedAttack.frames = 1-6
+RangedAttack.EndBeam = 6
+RangedAttack.holds = 4:2,5:4,6:3
+
+# Victory: frames 1-2 hold the sword in the front hand, 3-8 in the raised back hand: start at the raise.
+Victory.frames = 3-8
+Victory.loopFrom = 3

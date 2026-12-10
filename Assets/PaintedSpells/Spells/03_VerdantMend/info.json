@@ -1,0 +1,39 @@
+{
+ "name": "Verdant Mend",
+ "name_zh": "回春",
+ "type": "buff",
+ "frames": 84,
+ "fps": 30,
+ "duration_s": 2.8,
+ "size": [
+  784,
+  800
+ ],
+ "anchor": "bottom",
+ "loop": false,
+ "sheet": {
+  "columns": 10,
+  "rows": 9,
+  "cell": [
+   409,
+   417
+  ]
+ },
+ "rpgmaker_mv_cells": 42,
+ "layers": {
+  "order": [
+   "Back",
+   "your caster",
+   "Front"
+  ],
+  "folders": [
+   "Layers/Back",
+   "Layers/Front"
+  ]
+ },
+ "target_feet": {
+  "x": 378,
+  "y": 540,
+  "who": "caster"
+ }
+}

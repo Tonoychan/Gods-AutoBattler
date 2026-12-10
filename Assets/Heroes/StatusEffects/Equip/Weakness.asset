@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Weakness
   description: -15% ATK.
   kind: 1
-  icon: {fileID: 0}
+  icon: {fileID: 1019859777, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: WK
   color: {r: 0.54901963, g: 0.41960785, b: 0.6901961, a: 1}
   defaultDuration: 2
@@ -24,8 +24,18 @@ MonoBehaviour:
   isControl: 0
   countsTurns: 0
   removable: 1
+  endsWhenCasterFalls: 0
   applyVfx: {fileID: 5642766282230003982, guid: b5c8ca7ed10b61e499cce8ec3b6e2e4c, type: 3}
   applyVfxSize: 0.3
+  quietApply: 0
+  tickVfx: {fileID: 0}
+  tickVfxCount: 3
+  tickVfxSize: 0.1
+  idleVfx: {fileID: 0}
+  idleVfxSize: 0.12
+  headMark: 0
+  bindMark: 0
+  woundMark: 0
   components:
   - rid: 6069777049141117024
   references:

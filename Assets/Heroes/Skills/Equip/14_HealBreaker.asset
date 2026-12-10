@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Heal Breaker
   description: '30% chance after a normal attack: -30% healing received for 2 rounds.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 8cd4b5fa6bda7bc4abe451063e24c9a1, type: 3}
   color: {r: 0.69803923, g: 0.28235295, b: 0.43137255, a: 1}
   category: 1
   type: 1
@@ -41,6 +41,9 @@ MonoBehaviour:
     cameraShake: 1
     impactPrefab: {fileID: 0}
     impactPrefabSize: 0.4
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777049141117057
   passiveEffect: {fileID: 0}

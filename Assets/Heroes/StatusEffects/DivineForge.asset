@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Divine Forge
   description: +15% armour and +10% physical damage per stack, up to 3 stacks.
   kind: 0
-  icon: {fileID: 0}
+  icon: {fileID: 2062015785, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: FRG
   color: {r: 0.8509804, g: 0.6431373, b: 0.25490198, a: 1}
   defaultDuration: 1
@@ -27,6 +27,15 @@ MonoBehaviour:
   endsWhenCasterFalls: 0
   applyVfx: {fileID: 3432958286849152088, guid: 87ee7299dd44ed747af24dbb91bcd33b, type: 3}
   applyVfxSize: 0.25
+  quietApply: 0
+  tickVfx: {fileID: 0}
+  tickVfxCount: 3
+  tickVfxSize: 0.1
+  idleVfx: {fileID: 0}
+  idleVfxSize: 0.12
+  headMark: 0
+  bindMark: 0
+  woundMark: 0
   components:
   - rid: 6069777049141117305
   - rid: 6069777049141117306

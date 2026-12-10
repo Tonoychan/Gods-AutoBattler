@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Executioner's Edge
   description: 'Always: +20% damage against enemies below 50% HP.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 4661b6652c421224e8280d42e06d50af, type: 3}
   color: {r: 0.8156863, g: 0.18431373, b: 0.18431373, a: 1}
   category: 1
   type: 1
@@ -41,8 +41,12 @@ MonoBehaviour:
     cameraShake: 1
     impactPrefab: {fileID: 0}
     impactPrefabSize: 0.4
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777049141117237
+  passiveEffect: {fileID: 0}
   references:
     version: 2
     RefIds:

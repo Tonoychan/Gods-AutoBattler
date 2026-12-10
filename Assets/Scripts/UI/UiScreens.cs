@@ -1,0 +1,91 @@
+using UnityEngine;
+
+/// <summary>
+/// Where the code finds the UI prefabs (Assets/UI/Prefabs/Screens and Items). Lives in Resources so every scene can
+/// load it; Tools > UI fills it in when it builds a prefab.
+/// </summary>
+[CreateAssetMenu(fileName = "UiScreens", menuName = "Heroes/UI Screens")]
+public class UiScreens : ScriptableObject
+{
+    public const string ResourcePath = "UiScreens";
+
+    [Header("Heroes")]
+    public HeroesView heroes;
+    public HeroTileView heroTile;
+    public SkillRowView skillRow;
+    public StatItemView statItem;
+    public SkillsView skills;
+    public SkillCardView skillCard;
+    public ChooserRowView chooserRow;
+    public SkillPopupView skillPopup;
+    public SkillPickerView skillPicker;
+    public PickerRowView pickerRow;
+
+    [Header("Summon")]
+    public SummonView summon;
+    public RewardCardView rewardCard;
+    public SummonInfoView summonInfo;
+    public InfoRowView infoRow;
+    public SummonLogView summonLog;
+    public LogEntryView logEntry;
+
+    [Header("Rewards")]
+    public RewardsPopupView rewardsPopup;
+    public RewardTileView rewardTile;
+
+    [Header("Quests")]
+    public QuestsView quests;
+
+    [Header("Events")]
+    public EventsView events;
+    [Tooltip("Chat: World / Alliance / Private (Tools > UI > Parchment > Rebuild Chat Screen).")]
+    public ChatView chat;
+
+    [Header("Backpack")]
+    public BackpackView backpack;
+    public ShardCardView shardCard;
+
+    [Header("Profile and avatars")]
+    public AvatarIconView avatarIcon;
+    public AvatarTileView avatarTile;
+    public ProfileView profile;
+
+    [Header("Town buildings")]
+    public BuildingMenuView buildingMenu;
+    public BuildingPanelView buildingPanel;
+    public BenefitRowView benefitRow;
+    public TownHallView townHall;
+    public FeatureRowView featureRow;
+    public CoinMineView coinMine;
+    public ResearchView research;
+    public ResearchNodeView researchNode;
+
+    [Header("Campaign")]
+    public CampaignView campaign;
+    public AreaCardView areaCard;
+    public LevelNodeView levelNode;
+    public EnemyTileView enemyTile;
+    public MapMarkerView mapMarker;
+
+    [Header("Lineup")]
+    public LineupView lineup;
+    public LineupCellView lineupCell;
+    public RosterCardView rosterCard;
+
+    [Header("Battle")]
+    public BattleHeaderView battleHeader;
+    public BattleResultView battleResult;
+
+    [Header("Alliance")]
+    public AllianceView alliance;
+    public AlliancePanelView alliancePanel;
+    [Tooltip("Every Alliance panel prefab; the code finds them by name.")]
+    public AlliancePanelView[] alliancePanels;
+    public AllianceRowView allianceRow;
+    public ChatMessageView chatMessage;
+    public ShopCardView shopCard;
+    public EmblemView emblem;
+
+    static UiScreens instance;
+    public static UiScreens Instance => instance != null ? instance : instance = Resources.Load<UiScreens>(ResourcePath);
+}

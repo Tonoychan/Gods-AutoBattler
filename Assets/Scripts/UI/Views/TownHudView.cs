@@ -1,0 +1,275 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>
+/// The Town's HUD (parchment look), laid out in Assets/UI/Prefabs/Screens/TownHud.prefab.
+///   Top left: avatar, power, "Town Hall VII · name". Top right: coins (+ opens the Store). Settings will live in the profile screen.
+///   Left: what is upgrading (buildings, research) with timers; tap a line to go there.
+///   Right: Quests, Events, Deals, Summon, Mail (Events, Deals and Mail are placeholders for now). Above the bar: the last alliance chat lines.
+///   Bottom bar: Heroes, Skills, Backpack, Lineup, Alliance, and the big Campaign button.
+/// This script only wires the buttons and fills in the values; move and restyle things in the prefab.
+/// </summary>
+public class TownHudView : MonoBehaviour
+{
+    public struct Actions
+    {
+        public Action profile, store, fight, heroes, skills, backpack, lineup, alliance, summon, chat, research, events, deals, mail, quests;
+        /// <summary>A building line in the tracker was tapped.</summary>
+        public Action<string> building;
+        /// <summary>The town's picture of a building (for the tracker), or null.</summary>
+        public Func<string, Sprite> buildingSprite;
+    }
+
+    [Header("Buttons")]
+    [SerializeField] Button profile;
+    [SerializeField] Button store, coinStore, fight, heroes, skills, backpack, lineup, alliance, summon, chat, events, deals, mail, quests;
+
+    [Header("Values")]
+    [SerializeField] Image avatar;
+    [SerializeField] TMP_Text avatarInitial;
+    [SerializeField] AvatarIconView avatarIcon;
+    [SerializeField] TMP_Text playerName, power, coins, fightLevel;
+    [SerializeField] GameObject backpackDot, heroesDot;
+    [Tooltip("Red badge on Quests: quests to claim and chests to open.")]
+    [SerializeField] GameObject questsDot, eventsDot;
+    [SerializeField] TMP_Text questsCount;
+
+    [Header("Upgrading tracker")]
+    [SerializeField] GameObject jobs;
+    [SerializeField] TMP_Text jobsCount;
+    [SerializeField] RectTransform jobsList;
+    [SerializeField] TownJobRowView jobTemplate;
+    [SerializeField] Sprite researchIcon;
+
+    [Header("Chat ticker")]
+    [SerializeField] TMP_Text chatLines;
+
+    Actions act;
+    bool bound, refreshing;
+    readonly List<(TownJobRowView row, string building)> rows = new List<(TownJobRowView, string)>();
+    float nextTick;
+
+    public void Bind(Actions a)
+    {
+        act = a;
+        Wire(profile, a.profile);
+        Wire(store, a.store);
+        Wire(coinStore, a.store);
+        Wire(fight, a.fight);
+        Wire(heroes, a.heroes);
+        Wire(skills, a.skills);
+        Wire(backpack, a.backpack);
+        Wire(lineup, a.lineup);
+        Wire(alliance, a.alliance);
+        Wire(summon, a.summon);
+        Wire(chat, a.chat);
+        Wire(events, a.events);
+        Wire(deals, a.deals);
+        Wire(mail, a.mail);
+        Wire(quests, a.quests);
+
+        if (!bound)
+        {
+            PlayerInventory.Changed += Refresh;
+            PlayerHeroes.Changed += Refresh;
+            PlayerLoadouts.Changed += Refresh;
+            PlayerBuildings.Changed += Refresh;
+            PlayerResearch.Changed += Refresh;
+            PlayerAvatar.Changed += Refresh;
+            PlayerQuests.Changed += Refresh;
+            PlayerSignIn.Changed += Refresh;
+            Alliance.Service.Changed += Refresh;
+            GameChat.Changed += Refresh;
+            bound = true;
+        }
+        if (jobTemplate != null) jobTemplate.gameObject.SetActive(false);
+        Refresh();
+    }
+
+    static void Wire(Button b, Action a)
+    {
+        if (b == null) return;
+        b.onClick.RemoveAllListeners();
+        if (a != null) b.onClick.AddListener(() => a());
+    }
+
+    void OnDestroy()
+    {
+        if (!bound) return;
+        PlayerInventory.Changed -= Refresh;
+        PlayerHeroes.Changed -= Refresh;
+        PlayerLoadouts.Changed -= Refresh;
+        PlayerBuildings.Changed -= Refresh;
+        PlayerResearch.Changed -= Refresh;
+        PlayerAvatar.Changed -= Refresh;
+        PlayerQuests.Changed -= Refresh;
+        PlayerSignIn.Changed -= Refresh;
+        Alliance.Service.Changed -= Refresh;
+        GameChat.Changed -= Refresh;
+    }
+
+    /// <summary>Timers: once a second, only while something is upgrading.</summary>
+    void Update()
+    {
+        if (rows.Count == 0 || Time.unscaledTime < nextTick) return;
+        nextTick = Time.unscaledTime + 1f;
+        if (rows.Any(r => r.building != null ? !PlayerBuildings.Current.IsBuilding(r.building) : !PlayerResearch.Current.IsBusy)) Refresh();
+        else UpdateTimers();
+    }
+
+    public void Refresh()
+    {
+        if (refreshing) return;      // loading the lineup can save data, which raises Changed again
+        refreshing = true;
+        try { RefreshValues(); }
+        finally { refreshing = false; }
+    }
+
+    void RefreshValues()
+    {
+        var cat = GameCatalog.Instance;
+        var inv = PlayerInventory.Current;
+
+        // avatar: the face picked in the profile (falls back to the first hero in the team, then any you own)
+        var hero = PlayerAvatar.Current();
+        var n = PlayerProfile.Name;
+        string initial = n.Length > 0 ? n.Substring(0, 1).ToUpper() : "?";
+        if (avatarIcon != null)
+        {
+            avatarIcon.Show(hero, true, initial);
+            avatarIcon.SetPicked(true);
+        }
+        if (avatar != null)
+        {
+            avatar.enabled = hero != null;
+            if (hero != null) avatar.sprite = HeroMenuArt.Portrait(hero);
+        }
+        if (avatarInitial != null)
+        {
+            avatarInitial.gameObject.SetActive(hero == null);
+            avatarInitial.text = initial;
+        }
+
+        if (playerName != null)
+            playerName.text = $"Town Hall {Buildings.Roman(PlayerBuildings.Current.Level(Buildings.TownHall))} · {n}";
+        if (power != null) power.text = PlayerPower.Total().ToString("N0");
+        if (coins != null) coins.text = inv.coins.ToString("N0");
+
+        if (fightLevel != null)
+        {
+            var db = LevelDatabase.Instance;
+            var level = db != null ? db.Get(Mathf.Min(PlayerProgress.HighestUnlocked, db.Count - 1)) : null;
+            fightLevel.text = level != null ? $"Level {level.Id}" : "";
+        }
+
+        if (backpackDot != null)
+            backpackDot.SetActive(cat.heroes.Any(h => h != null && inv.CanCombineHero(h.name)) ||
+                                  cat.equipSkills.Any(s => s != null && inv.CanCombineSkill(s.name)));
+        if (questsDot != null)
+        {
+            int ready = TownFeatures.IsUnlocked(TownFeatures.DailyQuests) ? PlayerQuests.Current.ReadyCount() : 0;
+            questsDot.SetActive(ready > 0);
+            if (questsCount != null) questsCount.text = ready.ToString();
+        }
+        if (eventsDot != null) eventsDot.SetActive(PlayerSignIn.Current.CanClaimToday);
+        if (heroesDot != null)
+            heroesDot.SetActive(cat.heroes.Any(h => h != null && inv.OwnsHero(h.name) && PlayerHeroes.Current.CanStarUp(h.name)));
+
+        RefreshJobs();
+        RefreshChat();
+    }
+
+    // ---------------------------------------------------------------- upgrading tracker
+
+    void RefreshJobs()
+    {
+        if (jobsList == null || jobTemplate == null) return;
+        foreach (var (row, _) in rows) if (row != null) Destroy(row.gameObject);
+        rows.Clear();
+
+        var b = PlayerBuildings.Current;
+        foreach (var id in Buildings.All.Where(b.IsBuilding))
+        {
+            var row = NewRow(act.buildingSprite?.Invoke(id), $"{Buildings.Name(id)} → {Buildings.Roman(b.Level(id) + 1)}");
+            string building = id;
+            row.button.onClick.AddListener(() => act.building?.Invoke(building));
+            rows.Add((row, id));
+        }
+        var research = PlayerResearch.Current;
+        if (research.IsBusy)
+        {
+            var node = Research.Get(research.busy);
+            var row = NewRow(researchIcon, $"Research: {(node != null ? node.name : research.busy)} {Buildings.Roman(research.Level(research.busy) + 1)}");
+            row.button.onClick.AddListener(() => act.research?.Invoke());
+            rows.Add((row, null));
+        }
+
+        if (jobs != null) jobs.SetActive(rows.Count > 0);
+        if (jobsCount != null) jobsCount.text = rows.Count.ToString();
+        UpdateTimers();
+    }
+
+    TownJobRowView NewRow(Sprite icon, string title)
+    {
+        var row = Instantiate(jobTemplate, jobsList, false);
+        row.gameObject.SetActive(true);
+        row.icon.sprite = icon;
+        row.icon.enabled = icon != null;
+        row.title.text = title;
+        return row;
+    }
+
+    void UpdateTimers()
+    {
+        foreach (var (row, id) in rows)
+        {
+            if (row == null) continue;
+            bool building = id != null;
+            double left = building ? PlayerBuildings.Current.BuildSecondsLeft(id) : PlayerResearch.Current.SecondsLeft;
+            row.bar.Value = building ? PlayerBuildings.Current.BuildProgress(id) : PlayerResearch.Current.Progress;
+            row.time.text = Clock(left);
+        }
+    }
+
+    static string Clock(double seconds)
+    {
+        var t = TimeSpan.FromSeconds(Math.Max(0, Math.Ceiling(seconds)));
+        return t.TotalHours >= 1 ? $"{(int)t.TotalHours:00}:{t.Minutes:00}:{t.Seconds:00}" : $"{t.Minutes:00}:{t.Seconds:00}";
+    }
+
+    // ---------------------------------------------------------------- chat ticker
+
+    void RefreshChat()
+    {
+        if (chatLines == null) return;
+        var mine = Alliance.Service.Mine;
+        List<string> shown;
+        if (mine != null && mine.chat != null && mine.chat.Count > 0)
+        {
+            // your alliance's latest lines
+            shown = mine.chat.Skip(Math.Max(0, mine.chat.Count - 2)).Select(m =>
+            {
+                var who = string.IsNullOrEmpty(m.memberId) ? "" : mine.Member(m.memberId)?.name ?? "";
+                return who.Length > 0 ? $"<color=#F2D27A>[Alliance] {who}:</color> {m.text}" : $"<color=#F2D27A>[Alliance]</color> {m.text}";
+            }).ToList();
+        }
+        else
+        {
+            // not in an alliance: the world's latest lines
+            var world = GameChat.World;
+            shown = world.Skip(Math.Max(0, world.Count - 2)).Select(l =>
+            {
+                var who = l.from == GameChat.Me ? PlayerProfile.Name : GameChat.WorldPerson(l.from)?.name ?? "";
+                return $"<color=#9FE3DE>[World] {who}:</color> {l.text}";
+            }).ToList();
+        }
+        bool show = shown.Count > 0;
+        (chat != null ? chat.gameObject : chatLines.gameObject).SetActive(show);
+        if (!show) return;
+        chatLines.text = string.Join("\n", shown);
+    }
+}

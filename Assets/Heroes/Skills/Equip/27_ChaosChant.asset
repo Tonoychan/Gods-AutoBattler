@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Chaos Chant
   description: '20% chance when an enemy attacks this hero: Confuse that attacker for 1 round (50% chance it attacks its own ally, or itself if it has none).'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 3a71b148b3aeddc46a11b5b528ed0acc, type: 3}
   color: {r: 0.8509804, g: 0.54901963, b: 1, a: 1}
   category: 1
   type: 2
@@ -41,6 +41,9 @@ MonoBehaviour:
     cameraShake: 1
     impactPrefab: {fileID: 0}
     impactPrefabSize: 0.4
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777049141117185
   passiveEffect: {fileID: 0}

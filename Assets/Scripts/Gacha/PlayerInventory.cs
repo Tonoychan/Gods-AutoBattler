@@ -62,6 +62,7 @@ public class PlayerInventory
         if (amount < 0 || coins < amount) return false;
         coins -= amount;
         Save();
+        Quests.Report(Quests.Spend, amount);
         return true;
     }
 

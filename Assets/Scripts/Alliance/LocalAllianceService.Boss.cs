@@ -32,7 +32,7 @@ public partial class LocalAllianceService
         if (a.level < Alliance.BossLevel || a.boss.week == Week) return;
         a.boss = NewBoss(1);
         a.boss.week = Week;
-        Post("", $"A new boss appears: {BossName(a.boss.tier)}!");
+        Post("", $"A new boss appears: {BossName(a.boss.tier)}!", "boss");
         changed = true;
     }
 
@@ -108,7 +108,7 @@ public partial class LocalAllianceService
         bool playerHit = a.boss.hits.Any(h => h.memberId == PlayerMemberId && h.damage > 0);
         if (playerHit) s.coins += Alliance.BossDefeatCoins;
         var name = a.Member(by)?.name ?? "Someone";
-        Post("", $"{name} landed the final blow on {BossName(a.boss.tier)}!");
+        Post("", $"{name} landed the final blow on {BossName(a.boss.tier)}!", "boss");
         if (playerHit) BossDefeatedGift(BossName(a.boss.tier));
         AddXp(300);
         var week = a.boss.week;

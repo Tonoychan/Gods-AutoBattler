@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Shield Shatter
   description: '30% chance after a normal attack: destroy 50% of a shielded enemy''s shield (Hamsa or any hero with a shield first). If no enemy has a shield: 50% INT magical damage to the attacked target.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 341e922fbff1ebe4daf1ca0c2ca9ce27, type: 3}
   color: {r: 0.62352943, g: 0.84705883, b: 1, a: 1}
   category: 1
   type: 1
@@ -41,6 +41,9 @@ MonoBehaviour:
     cameraShake: 0
     impactPrefab: {fileID: 1141330259687333427, guid: 6718dc24203da53468af9ada8fef7d6d, type: 3}
     impactPrefabSize: 0.3
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777049141117219
   passiveEffect: {fileID: 0}

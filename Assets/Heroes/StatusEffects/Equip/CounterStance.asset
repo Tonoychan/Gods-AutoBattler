@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Counter Stance
   description: 'When hit: 20% chance to counterattack for 70% physical damage.'
   kind: 0
-  icon: {fileID: 0}
+  icon: {fileID: -214298916, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: CTR
   color: {r: 1, g: 0.6039216, b: 0.3137255, a: 1}
   defaultDuration: 1
@@ -24,8 +24,18 @@ MonoBehaviour:
   isControl: 0
   countsTurns: 0
   removable: 0
+  endsWhenCasterFalls: 0
   applyVfx: {fileID: 0}
   applyVfxSize: 0.35
+  quietApply: 0
+  tickVfx: {fileID: 0}
+  tickVfxCount: 3
+  tickVfxSize: 0.1
+  idleVfx: {fileID: 0}
+  idleVfxSize: 0.12
+  headMark: 0
+  bindMark: 0
+  woundMark: 0
   components:
   - rid: 6069777049141116951
   references:

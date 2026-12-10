@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Venom Edge
   description: '35% chance after a normal attack: Poison (5% ATK magical per round) for 3 rounds. Stacks up to 3.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: bcdba771b9ffa8842976a21e3c633d91, type: 3}
   color: {r: 0.48235294, g: 0.81960785, b: 0.22745098, a: 1}
   category: 1
   type: 1
@@ -41,6 +41,9 @@ MonoBehaviour:
     cameraShake: 0
     impactPrefab: {fileID: 0}
     impactPrefabSize: 0.22
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777049141117012
   passiveEffect: {fileID: 0}

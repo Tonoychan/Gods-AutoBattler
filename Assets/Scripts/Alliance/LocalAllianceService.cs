@@ -124,7 +124,7 @@ public partial class LocalAllianceService : IAllianceService
         s.pending = "";
         a.members.RemoveAll(m => m.isPlayer);
         a.members.Add(MakePlayer(AllianceRank.Member));
-        Post("", $"{TownHud.PlayerName} joined the alliance");
+        Post("", $"{PlayerProfile.Name} joined the alliance");
         Post(a.members.Where(m => !m.isPlayer).OrderByDescending(m => m.activity).First().id, Pick(Welcomes));
         Save();
     }
@@ -150,7 +150,7 @@ public partial class LocalAllianceService : IAllianceService
         s.inAlliance = true;
         s.pending = "";
         s.growTo = Random.Range(9, 13);
-        Post("", $"{TownHud.PlayerName} founded {name}");
+        Post("", $"{PlayerProfile.Name} founded {name}");
         Save();
         return null;
     }
@@ -176,7 +176,7 @@ public partial class LocalAllianceService : IAllianceService
 
     AllianceMember MakePlayer(AllianceRank rank) => new AllianceMember
     {
-        id = PlayerMemberId, isPlayer = true, rank = rank, name = TownHud.PlayerName,
+        id = PlayerMemberId, isPlayer = true, rank = rank, name = PlayerProfile.Name,
         hero = PlayerAvatar.Current()?.name ?? "", power = PlayerPower.Total(), lastSeen = Now.Ticks, activity = 1f,
     };
 
@@ -215,7 +215,7 @@ public partial class LocalAllianceService : IAllianceService
     public string Help(string requestId)
     {
         var err = HelpOne(requestId);
-        if (err == null) Save();
+        if (err == null) { Save(); Quests.Report(Quests.Help); }
         return err;
     }
 
@@ -225,7 +225,7 @@ public partial class LocalAllianceService : IAllianceService
         int n = 0;
         foreach (var r in s.mine.requests.ToList())
             if (r.memberId != PlayerMemberId && !r.helpers.Contains(PlayerMemberId) && HelpOne(r.id) == null) n++;
-        if (n > 0) Save();
+        if (n > 0) { Save(); Quests.Report(Quests.Help, n); }
         return n;
     }
 
@@ -283,9 +283,9 @@ public partial class LocalAllianceService : IAllianceService
         Save();
     }
 
-    void Post(string member, string text)
+    void Post(string member, string text, string action = null)
     {
-        s.mine.chat.Add(new ChatMessage { memberId = member, text = text, time = Now.Ticks });
+        s.mine.chat.Add(new ChatMessage { memberId = member, text = text, time = Now.Ticks, action = action });
         if (s.mine.chat.Count > 60) s.mine.chat.RemoveRange(0, s.mine.chat.Count - 60);
     }
 
@@ -332,7 +332,7 @@ public partial class LocalAllianceService : IAllianceService
             var me = s.mine.Member(PlayerMemberId);
             if (me != null)
             {
-                me.name = TownHud.PlayerName;
+                me.name = PlayerProfile.Name;
                 me.hero = PlayerAvatar.Current()?.name ?? me.hero;
                 me.power = PlayerPower.Total();
                 me.lastSeen = Now.Ticks;

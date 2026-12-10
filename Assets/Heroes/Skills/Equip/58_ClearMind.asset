@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Clear Mind
   description: '15% chance at the start of every round: all allies are immune to control effects (stun, silence, disarm, confuse) for 1 round.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 458adb709701e1546849e38d339c662a, type: 3}
   color: {r: 0.78431374, g: 0.9411765, b: 1, a: 1}
   category: 1
   type: 4
@@ -41,8 +41,12 @@ MonoBehaviour:
     cameraShake: 1
     impactPrefab: {fileID: 0}
     impactPrefabSize: 0.4
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777049141117230
+  passiveEffect: {fileID: 0}
   references:
     version: 2
     RefIds:

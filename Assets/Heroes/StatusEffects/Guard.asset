@@ -15,12 +15,27 @@ MonoBehaviour:
   displayName: Guard
   description: Takes single-target hits meant for the hero who summoned it.
   kind: 0
-  icon: {fileID: 0}
+  icon: {fileID: -214298916, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: GRD
   color: {r: 0.95, g: 0.7, b: 0.2, a: 1}
   defaultDuration: 3
   lastsWholeFight: 0
   maxStacks: 1
+  isControl: 0
+  countsTurns: 0
+  removable: 1
+  endsWhenCasterFalls: 0
+  applyVfx: {fileID: 0}
+  applyVfxSize: 0.35
+  quietApply: 0
+  tickVfx: {fileID: 0}
+  tickVfxCount: 3
+  tickVfxSize: 0.1
+  idleVfx: {fileID: 0}
+  idleVfxSize: 0.12
+  headMark: 0
+  bindMark: 0
+  woundMark: 0
   components:
   - rid: 6069777031527661730
   references:
@@ -28,4 +43,4 @@ MonoBehaviour:
     RefIds:
     - rid: 6069777031527661730
       type: {class: GuardCasterComponent, ns: , asm: Assembly-CSharp}
-      data:
+      data: 

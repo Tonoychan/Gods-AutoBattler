@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Shared Burden
   description: Takes 20% of the damage dealt to its lowest-HP ally.
   kind: 0
-  icon: {fileID: 0}
+  icon: {fileID: -214298916, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: SHB
   color: {r: 0.49803922, g: 0.6509804, b: 0.7882353, a: 1}
   defaultDuration: 1
@@ -24,8 +24,18 @@ MonoBehaviour:
   isControl: 0
   countsTurns: 0
   removable: 0
+  endsWhenCasterFalls: 0
   applyVfx: {fileID: 0}
   applyVfxSize: 0.35
+  quietApply: 0
+  tickVfx: {fileID: 0}
+  tickVfxCount: 3
+  tickVfxSize: 0.1
+  idleVfx: {fileID: 0}
+  idleVfxSize: 0.12
+  headMark: 0
+  bindMark: 0
+  woundMark: 0
   components:
   - rid: 6069777049141117047
   references:

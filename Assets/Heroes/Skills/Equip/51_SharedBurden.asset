@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Shared Burden
   description: 'When the lowest-HP ally is hit: take 20% of that damage instead of them.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 31817c29a30637d49964308afc66cfed, type: 3}
   color: {r: 0.49803922, g: 0.6509804, b: 0.7882353, a: 1}
   category: 1
   type: 3
@@ -22,6 +22,7 @@ MonoBehaviour:
     rid: 6069777049141117054
   cooldownRounds: 0
   maxUsesPerBattle: 0
+  resetsEachCycle: 1
   targeting:
     side: 2
     count: 0
@@ -40,8 +41,12 @@ MonoBehaviour:
     cameraShake: 1
     impactPrefab: {fileID: 0}
     impactPrefabSize: 0.4
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
   actions:
   - rid: 6069777049141117055
+  passiveEffect: {fileID: 0}
   references:
     version: 2
     RefIds:

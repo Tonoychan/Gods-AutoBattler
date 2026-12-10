@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3bb5be34180e8dd45a4909e859d0047d, type: 3}
+  m_Name: UiScreens
+  m_EditorClassIdentifier: Assembly-CSharp::UiScreens
+  heroes: {fileID: 5754420301241923399, guid: 9d7648c340073ed4f96a2d1a21e50708, type: 3}
+  heroTile: {fileID: 931919938563679303, guid: cf22f97c85be5cb4e9fd840f57a37edc, type: 3}
+  skillRow: {fileID: 8023495062385906926, guid: e8c70ccb411194c42b57aa4d0bc8f2a0, type: 3}
+  statItem: {fileID: 302069618984841849, guid: 8f7bb58baf54104489b05191dfe310d0, type: 3}
+  skills: {fileID: 40901454933234195, guid: ac33d24e661a080458ba5d05607d58ec, type: 3}
+  skillCard: {fileID: 2171885484153253389, guid: 05048e3839cff1d498d89ea29c9c8f9e, type: 3}
+  chooserRow: {fileID: 3247640136403954037, guid: 10055e0461505f84283053a6ecebd4f4, type: 3}
+  skillPopup: {fileID: 943111560872955246, guid: 77bfdf8d0d0ceae43b9f65aea754ed24, type: 3}
+  skillPicker: {fileID: 3322681654533746830, guid: 612b56c7ae70ddb47b0c45a830e07b58, type: 3}
+  pickerRow: {fileID: 1482813770284113517, guid: 19c26d0927de41f4a810391086f5b0be, type: 3}
+  summon: {fileID: 8228349056855960582, guid: 2a58abf4d43cf95409bbefa214846f98, type: 3}
+  rewardCard: {fileID: 6561793579942436492, guid: fc9c4af57bc85b44eafb6d5cb73c3ee8, type: 3}
+  summonInfo: {fileID: 5480485894723949855, guid: ebdf64039b461ac409077b910b7ac660, type: 3}
+  infoRow: {fileID: 5352815617709194235, guid: 6db4596c7541f694c9a1398076382c97, type: 3}
+  summonLog: {fileID: 6253211310863103302, guid: e85531321a9e19549aab8e28108d69b4, type: 3}
+  logEntry: {fileID: 2628304860625958077, guid: 6ce0c8d2866a90f49aafb4580024a4cc, type: 3}
+  rewardsPopup: {fileID: 8170064148698735269, guid: 10ab45ccd688a374a99a77c105af7884, type: 3}
+  rewardTile: {fileID: 1949751209603514055, guid: b0045a24353e21e4998b7e71f9549010, type: 3}
+  quests: {fileID: 4666223476630413280, guid: 1644bc9c89f8166449a9b5a5cef56029, type: 3}
+  events: {fileID: 546171783099682493, guid: 505940b3cac6e2c4cbeab88adfb37952, type: 3}
+  chat: {fileID: 5423083196062778699, guid: 83ba35230281a4749ae549001b78e2ff, type: 3}
+  backpack: {fileID: 6056727646471032071, guid: 922237492b0194b46894b0988d6f35cc, type: 3}
+  shardCard: {fileID: 6106383546870376431, guid: 65718a6dc7e5d694698392ed4d253753, type: 3}
+  avatarIcon: {fileID: 7929550481713107884, guid: bdc19b4c9e0bb2c43890b85adc3a043e, type: 3}
+  avatarTile: {fileID: 4644580219610239651, guid: 3a76e5ed92cf83a4bb3b28a5fd5fbe79, type: 3}
+  profile: {fileID: 8177306763296094467, guid: aa6f88a9c058f804fbb039fcd9c61182, type: 3}
+  buildingMenu: {fileID: 5852712533182708935, guid: 1104e6f61f311bc4ab4e7ad3ccfcaa2c, type: 3}
+  buildingPanel: {fileID: 7015679022931155440, guid: fa4568832f8f95a41bce06b8887e04cf, type: 3}
+  benefitRow: {fileID: 1767601409352046501, guid: 518d7e25683091e45918786ebc4c8e4d, type: 3}
+  townHall: {fileID: 3083442646372371272, guid: a136c518d6f94994ba28add605944e65, type: 3}
+  featureRow: {fileID: 7806729475152251911, guid: 6f3355cdc8614474fb3c619b136bfec0, type: 3}
+  coinMine: {fileID: 5557800547741370598, guid: 0c967ba95b71f15498e6757a4c754a17, type: 3}
+  research: {fileID: 7346996202810441103, guid: 97204b470703bea46b06726a63de4f98, type: 3}
+  researchNode: {fileID: 7433821589519253671, guid: 03f349f4c39ca6c43a78e272140c6d5e, type: 3}
+  campaign: {fileID: 8767936727156514659, guid: 8d9ef94e55413934da433cec15df009b, type: 3}
+  areaCard: {fileID: 4331349831274228359, guid: 888eddf6fbb150542adfc962965d5e65, type: 3}
+  levelNode: {fileID: 3928994635693593529, guid: 12da05ec5ff6af14a835e29b1b2dae38, type: 3}
+  enemyTile: {fileID: 8995507745089572228, guid: 928a18257746a6f4485cfcd9b8f8c2c5, type: 3}
+  mapMarker: {fileID: 5263228522897392518, guid: fd927e146bb807e4493f6408795a03bb, type: 3}
+  lineup: {fileID: 6231282342872541649, guid: b8ef2a22e08cf4f4fbd55d346bbfd8bf, type: 3}
+  lineupCell: {fileID: 1290822091318375351, guid: 20a2d907597b7234b8c357ce90b2038a, type: 3}
+  rosterCard: {fileID: 2858003675887899757, guid: a2cf4d0989de2db438e26fb1b7d8a963, type: 3}
+  battleHeader: {fileID: 9196142892599177194, guid: 6a21b77255e4cd7449d00aa95bb934ee, type: 3}
+  battleResult: {fileID: 4279940320726567137, guid: 3f43994c8e61af948bbe05fa9e1a474e, type: 3}
+  alliance: {fileID: 654959310288424077, guid: f1f2670f9fd20c0438e7708b6527859f, type: 3}
+  alliancePanel: {fileID: 2766252968748984597, guid: e227b9025fadaa548a2bd1eb21eacb65, type: 3}
+  alliancePanels:
+  - {fileID: 3125150075089091049, guid: d2d382bfc41291f4a84c4e09525a6f9f, type: 3}
+  - {fileID: 882223904273188898, guid: 0a5a6b432f69e25428fc4f7c23a385e4, type: 3}
+  - {fileID: 5989410088231130246, guid: 83957f6d52a8fff4aac2743974df0689, type: 3}
+  - {fileID: 4679696255678110410, guid: b6fe5c2fea3edfd4aacc73e1a2bedd37, type: 3}
+  - {fileID: 3902000298089324793, guid: b33756ac159e7f041aab62c1f134e2b3, type: 3}
+  - {fileID: 5452140940730743300, guid: 6f8e02a70bc912544916ac78aaa1136e, type: 3}
+  - {fileID: 2661060231133831366, guid: 74b0b8c0968fe764a8e09bddb53db264, type: 3}
+  - {fileID: 1096734758238473101, guid: 6a74b06f814a2c645aaefec6a567deaa, type: 3}
+  - {fileID: 7180249739314258767, guid: 1d4e2f0c71aff7c409da6e9a502b9c4d, type: 3}
+  - {fileID: 8456866496559971396, guid: 2c9fd054ede382f4d8a4610242d800ad, type: 3}
+  - {fileID: 4738350614585526948, guid: 969563f68da18cb4dbc31c939f15acd7, type: 3}
+  - {fileID: 2893909186104180325, guid: 3a91c0371ce3da544a8aec872fc2ef84, type: 3}
+  allianceRow: {fileID: 6562173361407914016, guid: 645fe4f36f5048549b0f80b1488f551b, type: 3}
+  chatMessage: {fileID: 8826868054461599357, guid: 4a1c48e0595404a4ba48e58f6f78b3ef, type: 3}
+  shopCard: {fileID: 5118699961782228571, guid: 3355862f34a137049a1baaa889941cfc, type: 3}
+  emblem: {fileID: 3086603714542659949, guid: ff0aec0760d049146830be2121f07124, type: 3}

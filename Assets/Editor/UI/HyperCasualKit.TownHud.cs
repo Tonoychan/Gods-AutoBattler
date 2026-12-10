@@ -1,0 +1,220 @@
+using TMPro;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>
+/// The Town HUD in the parchment look (Design sketch board "Main"). Writes Screens/TownHud.prefab and assigns it to
+/// the Town scene.   Tools > UI > Parchment > Rebuild Town HUD
+/// </summary>
+public static partial class HyperCasualKit
+{
+    const string GameIconDir = IconDir + "/Game";
+
+    static Sprite GameIcon(string name) => AssetDatabase.LoadAssetAtPath<Sprite>($"{GameIconDir}/{name}.png");
+
+    [MenuItem("Tools/UI/Parchment/Rebuild Town HUD", priority = 41)]
+    public static void RebuildTownHud() => BuildTownHud(true);
+
+    static GameObject MakeTownHud()
+    {
+        var t = UiTheme.Instance;
+        var root = NewUI("TownHud");
+        Stretch((RectTransform)root.transform, 0, 0, 0, 0);
+        var view = root.AddComponent<TownHudView>();
+        var so = new SerializedObject(view);
+        void Ref(string field, Object value) => so.FindProperty(field).objectReferenceValue = value;
+
+        // ---------------------------------------------------------------- player (top left)
+        var frame = PImage(root.transform, "Avatar", "Rarity_Legendary", TL, new Vector2(24f, -20f), new Vector2(132f, 132f), true);
+        var clip = PClip(frame.transform, "Clip", 6f, 18f);
+        var face = NewUI("Face", clip);
+        Pin((RectTransform)face.transform, TC, new Vector2(0f, 8f), new Vector2(250f, 250f));
+        var faceImg = AddImage(face, null, false);
+        faceImg.raycastTarget = false;
+        var initial = PText(frame.transform, "Initial", "?", 64, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined);
+        Stretch(initial.rectTransform, 0, 0, 0, 6);
+        Ref("profile", PTap(frame.gameObject, frame, null, 1.04f));
+        Ref("avatar", faceImg);
+        Ref("avatarInitial", initial);
+
+        var powerPill = PImage(root.transform, "Power", "Pill_Dark", TL, new Vector2(170f, -26f), new Vector2(330f, 58f));
+        var bolt = NewUI("Bolt", powerPill.transform);
+        Pin((RectTransform)bolt.transform, ML, new Vector2(14f, 0f), new Vector2(38f, 38f));
+        var bi = AddImage(bolt, HudIcon("Bolt"), false);
+        bi.color = ParchmentKit.Hex("9FE0FF");
+        bi.raycastTarget = false;
+        var power = PText(powerPill.transform, "Value", "0", 30, Color.white, TextAlignmentOptions.Left, PFont.Black);
+        Stretch(power.rectTransform, 62, 0, 14, 3);
+        Ref("power", power);
+
+        var namePill = PImage(root.transform, "Name", "Card_Outlined", TL, new Vector2(170f, -92f), new Vector2(330f, 50f));
+        var name = PText(namePill.transform, "Text", "Town Hall I · Player", 23, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Black);
+        Stretch(name.rectTransform, 12, 0, 12, 2);
+        name.enableAutoSizing = true;
+        name.fontSizeMin = 16;
+        name.fontSizeMax = 23;
+        Ref("playerName", name);
+
+        // ---------------------------------------------------------------- coins (top right; settings will live in the profile)
+        var coinPill = PImage(root.transform, "Coins", "Pill_Dark", TR, new Vector2(-24f, -30f), new Vector2(330f, 62f));
+        var coin = NewUI("Coin", coinPill.transform);
+        Pin((RectTransform)coin.transform, ML, new Vector2(10f, 0f), new Vector2(46f, 46f));
+        AddImage(coin, t.coinIcon, false).raycastTarget = false;
+        var coins = PText(coinPill.transform, "Value", "0", 30, Color.white, TextAlignmentOptions.Left, PFont.Black);
+        Stretch(coins.rectTransform, 66, 0, 66, 3);
+        Ref("coins", coins);
+        (var plus, _) = PButton(coinPill.transform, "More", "Bar_Fill_Green", "+", 40, MR, new Vector2(-8f, 0f), new Vector2(48f, 48f));
+        Ref("coinStore", plus);
+
+        // ---------------------------------------------------------------- upgrading tracker (left)
+        var jobs = PImage(root.transform, "Upgrading", "Pill_Dark", TL, new Vector2(24f, -176f), new Vector2(480f, 100f));
+        var vl = VList(jobs.gameObject, 10f);
+        vl.padding = new RectOffset(18, 18, 14, 18);
+        vl.childControlWidth = vl.childControlHeight = true;
+        vl.childForceExpandWidth = true;
+        vl.childForceExpandHeight = false;
+        jobs.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        var head = NewUI("Header", jobs.transform);
+        head.AddComponent<LayoutElement>().preferredHeight = 34f;
+        PText(head.transform, "Title", "Upgrading", 26, Color.white, TextAlignmentOptions.Left, PFont.Black).rectTransform.Fill();
+        var count = PText(head.transform, "Count", "0", 26, ParchmentKit.Hex("F2D27A"), TextAlignmentOptions.Right, PFont.Black);
+        count.rectTransform.Fill();
+        Ref("jobs", jobs.gameObject);
+        Ref("jobsCount", count);
+        Ref("jobsList", jobs.rectTransform);
+        Ref("jobTemplate", MakeJobRow(jobs.transform));
+        Ref("researchIcon", GameIcon("SkillBook"));
+
+        // ---------------------------------------------------------------- side buttons (right)
+        void Side(string field, string label, string icon, float y)
+        {
+            // five buttons above the Campaign button: 104 px squares, 146 px apart, labels just under each
+            var b = PImage(root.transform, label, "Button_Square", TR, new Vector2(-32f, y), new Vector2(104f, 104f), true);
+            var ic = NewUI("Icon", b.transform);
+            Pin((RectTransform)ic.transform, MC, new Vector2(0f, 4f), new Vector2(82f, 82f));
+            AddImage(ic, GameIcon(icon), false).raycastTarget = false;
+            var l = PText(b.transform, "Label", label, 26, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, BC, new Vector2(0f, -34f), new Vector2(180f, 38f));
+            Ref(field, PTap(b.gameObject, b, null, 1.05f));
+            if (field == "quests")
+            {
+                var dot = PDot(b.transform, TR, new Vector2(12f, 12f), 46f);
+                var n = PText(dot.transform, "Count", "1", 24, Color.white, TextAlignmentOptions.Center, PFont.Black);
+                Stretch(n.rectTransform, 0, 0, 0, 3);
+                Ref("questsDot", dot);
+                Ref("questsCount", n);
+                dot.SetActive(false);
+            }
+            if (field == "events")
+            {
+                // today's sign-in is waiting
+                var dot = PDot(b.transform, TR, new Vector2(8f, 8f), 34f);
+                Ref("eventsDot", dot);
+                dot.SetActive(false);
+            }
+        }
+        Side("quests", "Quests", "Tile_Quests", -128f);
+        Side("events", "Events", "Nav_Events", -274f);
+        Side("deals", "Deals", "Tile_Gifts", -420f);
+        Side("summon", "Summon", "Nav_Summon", -566f);
+        Side("mail", "Mail", "Nav_Mail", -712f);
+
+        // ---------------------------------------------------------------- chat ticker (above the bar)
+        var chat = PImage(root.transform, "Chat", "Pill_Dark", BL, new Vector2(24f, 150f), new Vector2(780f, 92f), true);
+        var lines = PText(chat.transform, "Lines", "[Alliance] Hello", 22, Color.white, TextAlignmentOptions.Left, PFont.Black);
+        Stretch(lines.rectTransform, 20, 10, 20, 12);
+        lines.textWrappingMode = TextWrappingModes.NoWrap;
+        lines.overflowMode = TextOverflowModes.Ellipsis;
+        Ref("chat", PTap(chat.gameObject, chat, null, 1.01f));
+        Ref("chatLines", lines);
+
+        // ---------------------------------------------------------------- bottom bar
+        const float barH = 128f, bigW = 260f;
+        var bar = PImage(root.transform, "Bar", "Panel", true);
+        BottomStrip(bar.rectTransform, -40, -40, -40, barH + 40);
+        var edge = PSolid(root.transform, "BarEdge", ParchmentKit.Hex("8A6A4C"));
+        BottomStrip(edge.rectTransform, 0, barH - 2, 0, 6);
+        var tabs = NewUI("Tabs", root.transform);
+        BottomStrip((RectTransform)tabs.transform, 0, 0, bigW + 20, barH - 4);
+        var hl = HRow(tabs, 0f, TextAnchor.MiddleCenter);
+        hl.childControlWidth = hl.childControlHeight = true;
+        hl.childForceExpandWidth = hl.childForceExpandHeight = true;
+        (string field, string label, string icon, string dot)[] items =
+        {
+            ("heroes", "Heroes", "Nav_Heroes", "heroesDot"),
+            ("skills", "Skills", "SkillBook", null),
+            ("backpack", "Backpack", "Nav_Backpack", "backpackDot"),
+            ("lineup", "Lineup", "Tile_War", null),
+            ("alliance", "Alliance", "Nav_Alliance", null),
+        };
+        // the dividers sit on their own layer behind the tabs: a tab grows on hover, its neighbours' dividers don't
+        var seps = NewUI("Separators", root.transform);
+        BottomStrip((RectTransform)seps.transform, 0, 0, bigW + 20, barH - 4);
+        seps.transform.SetSiblingIndex(tabs.transform.GetSiblingIndex());
+        for (int i = 0; i < items.Length; i++)
+        {
+            var it = items[i];
+            var tab = NewUI(it.label, tabs.transform);
+            var hit = tab.AddComponent<Image>();
+            hit.color = new Color(1f, 1f, 1f, 0f);
+            var ic = NewUI("Icon", tab.transform);
+            Pin((RectTransform)ic.transform, TC, new Vector2(0f, -6f), new Vector2(80f, 80f));
+            AddImage(ic, GameIcon(it.icon), false).raycastTarget = false;
+            PText(tab.transform, "Label", it.label, 28, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Title, BC, new Vector2(0f, 6f), new Vector2(200f, 36f));
+            if (i > 0)
+            {
+                var sep = PSolid(seps.transform, "Separator", ParchmentKit.Hex("D8C4A4"));
+                var srt = sep.rectTransform;
+                srt.anchorMin = srt.anchorMax = new Vector2((float)i / items.Length, 0.5f);
+                srt.pivot = new Vector2(0.5f, 0.5f);
+                srt.sizeDelta = new Vector2(4f, 84f);
+                srt.anchoredPosition = Vector2.zero;
+                sep.raycastTarget = false;
+            }
+            if (it.dot != null)
+                Ref(it.dot, PDot(tab.transform, TC, new Vector2(44f, -4f), 30f));
+            Ref(it.field, PTap(tab, hit, null, 1.06f));
+        }
+
+        // the big Campaign button (bottom right)
+        var big = PImage(root.transform, "Campaign", "Button_Gold", BR, new Vector2(-22f, 14f), new Vector2(bigW, 204f), true);
+        var map = NewUI("Icon", big.transform);
+        Pin((RectTransform)map.transform, TC, new Vector2(0f, -6f), new Vector2(112f, 104f));
+        AddImage(map, GameIcon("Nav_Campaign"), false).raycastTarget = false;
+        PText(big.transform, "Label", "Campaign", 40, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, BC, new Vector2(0f, 46f), new Vector2(bigW, 48f));
+        var lvl = PText(big.transform, "Level", "Level 1-1", 22, ParchmentKit.Hex("5B3A12"), TextAlignmentOptions.Center, PFont.Black, BC, new Vector2(0f, 18f), new Vector2(bigW, 30f));
+        var fightBtn = PTap(big.gameObject, big, null, 1.05f);
+        var fxo = new SerializedObject(big.GetComponent<UiButtonFx>());
+        fxo.FindProperty("idlePulse").boolValue = false;   // reacts on hover only
+        fxo.ApplyModifiedPropertiesWithoutUndo();
+        Ref("fight", fightBtn);
+        Ref("fightLevel", lvl);
+
+        so.ApplyModifiedPropertiesWithoutUndo();
+        return root;
+    }
+
+    static TownJobRowView MakeJobRow(Transform parent)
+    {
+        var go = NewUI("JobTemplate", parent);
+        go.AddComponent<LayoutElement>().preferredHeight = 56f;
+        var hit = go.AddComponent<Image>();
+        hit.color = new Color(1f, 1f, 1f, 0f);
+        var row = go.AddComponent<TownJobRowView>();
+        var back = PImage(go.transform, "IconBack", "Card", ML, Vector2.zero, new Vector2(56f, 56f));
+        CornerRadius(back, 12f);
+        var ic = NewUI("Icon", back.transform);
+        Stretch((RectTransform)ic.transform, 4, 4, 4, 4);
+        row.icon = AddImage(ic, null, false);
+        row.icon.raycastTarget = false;
+        row.title = PText(go.transform, "Title", "Town Hall → II", 22, Color.white, TextAlignmentOptions.Left, PFont.Black);
+        Stretch(row.title.rectTransform, 70, 0, 110, 24);
+        row.title.overflowMode = TextOverflowModes.Ellipsis;
+        row.bar = PBar(go.transform, "Bar", "Bar_Fill_Green", 3f);
+        BottomStrip((RectTransform)row.bar.transform, 70, 4, 110, 16);
+        row.time = PText(go.transform, "Time", "00:00", 21, ParchmentKit.Hex("BFE9FF"), TextAlignmentOptions.Right, PFont.Black);
+        Stretch(row.time.rectTransform, 340, 0, 0, 0);
+        row.button = PTap(go, hit, null, 1.02f);
+        return row;
+    }
+}
