@@ -1,0 +1,61 @@
+using System;
+using UnityEngine;
+
+/// <summary>
+/// Premium currency (Gems): earn from rewards, IAP, and top-tier PvP / Arena payouts; spend in the store or to top up soft currency.
+/// </summary>
+public static class Gems
+{
+    /// <summary>How many coins one gem buys when refilling a shortage.</summary>
+    public const int CoinsPerGem = 500;
+
+    /// <summary>Gems granted for IAP packs (call from the store when billing is wired).</summary>
+    public static void GrantFromPurchase(int amount, string productId = null)
+    {
+        if (amount <= 0) return;
+        PlayerInventory.Current.AddGems(amount);
+    }
+
+    /// <summary>Gems on first clear of a chapter's final stage (area boss).</summary>
+    public static int ChapterFirstClearGems(int levelIndex)
+    {
+        if (!IsChapterBossLevel(levelIndex)) return 0;
+        int area = CampaignAreas.AreaOf(levelIndex);
+        return 10 + 5 * area;
+    }
+
+    public static bool IsChapterBossLevel(int levelIndex) =>
+        levelIndex >= 0 && (levelIndex + 1) % CampaignAreas.LevelsPerArea == 0;
+
+    /// <summary>Gems needed to cover a coin shortfall (at least 1 gem when shortfall &gt; 0).</summary>
+    public static int GemsForCoinShortfall(int shortfall) =>
+        shortfall <= 0 ? 0 : Mathf.Max(1, Mathf.CeilToInt(shortfall / (float)CoinsPerGem));
+
+    /// <summary>Coins granted when spending <paramref name="gemCost"/> gems in a refill.</summary>
+    public static int CoinsFromGems(int gemCost) => gemCost * CoinsPerGem;
+
+    /// <summary>
+    /// If the player lacks <paramref name="coinsNeeded"/> coins, opens the gem refill popup on <paramref name="canvas"/>.
+    /// Returns true when they already have enough coins or successfully refilled.
+    /// </summary>
+    public static bool EnsureCoins(int coinsNeeded, RectTransform canvas, Action onFilled = null)
+    {
+        var inv = PlayerInventory.Current;
+        if (inv.coins >= coinsNeeded) return true;
+        if (canvas == null) return false;
+        CurrencyRefillPrompt.Open(canvas, CurrencyRefillPrompt.Kind.Coins, coinsNeeded, onFilled);
+        return false;
+    }
+
+    /// <summary>Spends gems and credits coins so the player can afford <paramref name="coinsNeeded"/>.</summary>
+    public static bool TryRefillCoins(int coinsNeeded)
+    {
+        var inv = PlayerInventory.Current;
+        if (inv.coins >= coinsNeeded) return true;
+        int shortfall = coinsNeeded - inv.coins;
+        int cost = GemsForCoinShortfall(shortfall);
+        if (!inv.SpendGems(cost)) return false;
+        inv.AddCoins(CoinsFromGems(cost));
+        return inv.coins >= coinsNeeded;
+    }
+}

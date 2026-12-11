@@ -17,7 +17,7 @@ public class TownHudView : MonoBehaviour
 {
     public struct Actions
     {
-        public Action profile, store, fight, heroes, skills, backpack, lineup, alliance, summon, chat, research, events, deals, mail, quests;
+        public Action profile, store, coinStore, fight, heroes, skills, backpack, lineup, alliance, summon, chat, research, events, deals, mail, quests;
         /// <summary>A building line in the tracker was tapped.</summary>
         public Action<string> building;
         /// <summary>The town's picture of a building (for the tracker), or null.</summary>
@@ -26,13 +26,13 @@ public class TownHudView : MonoBehaviour
 
     [Header("Buttons")]
     [SerializeField] Button profile;
-    [SerializeField] Button store, coinStore, fight, heroes, skills, backpack, lineup, alliance, summon, chat, events, deals, mail, quests;
+    [SerializeField] Button store, coinStore, gemStore, fight, heroes, skills, backpack, lineup, alliance, summon, chat, events, deals, mail, quests;
 
     [Header("Values")]
     [SerializeField] Image avatar;
     [SerializeField] TMP_Text avatarInitial;
     [SerializeField] AvatarIconView avatarIcon;
-    [SerializeField] TMP_Text playerName, power, coins, fightLevel;
+    [SerializeField] TMP_Text playerName, power, coins, gems, fightLevel;
     [Tooltip("Account player level, a plain number next to the blue star (the XP bar is on the Profile).")]
     [SerializeField] TMP_Text playerLevel;
     int shownLevel = -1;
@@ -40,7 +40,7 @@ public class TownHudView : MonoBehaviour
     [Tooltip("Red badge on Quests: quests to claim and chests to open.")]
     [SerializeField] GameObject questsDot, eventsDot;
     [SerializeField] TMP_Text questsCount;
-    [SerializeField] GameObject mailDot;
+    [SerializeField] GameObject mailDot, dealsDot;
     [SerializeField] TMP_Text mailCount;
 
     [Header("Upgrading tracker")]
@@ -54,7 +54,7 @@ public class TownHudView : MonoBehaviour
     [SerializeField] TMP_Text chatLines;
 
     Actions act;
-    bool bound, refreshing;
+    bool bound, refreshing, gemsBuilt;
     readonly List<(TownJobRowView row, string building)> rows = new List<(TownJobRowView, string)>();
     float nextTick;
 
@@ -63,7 +63,8 @@ public class TownHudView : MonoBehaviour
         act = a;
         Wire(profile, a.profile);
         Wire(store, a.store);
-        Wire(coinStore, a.store);
+        Wire(coinStore, a.coinStore ?? a.store);
+        Wire(gemStore, a.store);
         Wire(fight, a.fight);
         Wire(heroes, a.heroes);
         Wire(skills, a.skills);
@@ -88,6 +89,7 @@ public class TownHudView : MonoBehaviour
             PlayerQuests.Changed += Refresh;
             PlayerSignIn.Changed += Refresh;
             PlayerMail.Changed += Refresh;
+            PlayerDeals.Changed += Refresh;
             Alliance.Service.Changed += Refresh;
             GameChat.Changed += Refresh;
             PlayerXp.Changed += OnXp;
@@ -119,6 +121,7 @@ public class TownHudView : MonoBehaviour
         PlayerQuests.Changed -= Refresh;
         PlayerSignIn.Changed -= Refresh;
         PlayerMail.Changed -= Refresh;
+        PlayerDeals.Changed -= Refresh;
         Alliance.Service.Changed -= Refresh;
         GameChat.Changed -= Refresh;
     }
@@ -142,6 +145,7 @@ public class TownHudView : MonoBehaviour
 
     void RefreshValues()
     {
+        EnsureGemsCounter();
         var cat = GameCatalog.Instance;
         var inv = PlayerInventory.Current;
 
@@ -176,6 +180,7 @@ public class TownHudView : MonoBehaviour
         }
         if (power != null) power.text = PlayerPower.Total().ToString("N0");
         if (coins != null) coins.text = inv.coins.ToString("N0");
+        if (gems != null) gems.text = inv.gems.ToString("N0");
 
         if (fightLevel != null)
         {
@@ -194,6 +199,7 @@ public class TownHudView : MonoBehaviour
             if (questsCount != null) questsCount.text = ready.ToString();
         }
         if (eventsDot != null) eventsDot.SetActive(PlayerSignIn.Current.CanClaimToday);
+        if (dealsDot != null) dealsDot.SetActive(PlayerDeals.Current.AnythingReady);
         if (mailDot != null)
         {
             int waiting = PlayerMail.Current.WaitingAll();
@@ -295,6 +301,42 @@ public class TownHudView : MonoBehaviour
         (chat != null ? chat.gameObject : chatLines.gameObject).SetActive(show);
         if (!show) return;
         chatLines.text = string.Join("\n", shown);
+    }
+
+    /// <summary>Older TownHud prefabs only had coins; clone the pill so gems sit on the right.</summary>
+    void EnsureGemsCounter()
+    {
+        if (gems != null || gemsBuilt || coins == null) return;
+        var coinPill = coins.transform.parent as RectTransform;
+        if (coinPill == null || coinPill.parent == null) return;
+        gemsBuilt = true;
+        coinPill.anchoredPosition = new Vector2(-334f, coinPill.anchoredPosition.y);
+        coinPill.sizeDelta = new Vector2(300f, coinPill.sizeDelta.y);
+        var gemPill = Instantiate(coinPill.gameObject, coinPill.parent).GetComponent<RectTransform>();
+        gemPill.name = "Gems";
+        gemPill.anchoredPosition = new Vector2(-24f, gemPill.anchoredPosition.y);
+        gemPill.sizeDelta = new Vector2(300f, gemPill.sizeDelta.y);
+        foreach (var t in gemPill.GetComponentsInChildren<TMP_Text>(true))
+            if (t.name == "Value") { gems = t; t.text = "0"; }
+        var theme = UiTheme.Instance;
+        if (theme != null && theme.gemIcon != null)
+            foreach (var img in gemPill.GetComponentsInChildren<Image>(true))
+                if (img.gameObject.name is "Coin" or "Gem") { img.sprite = theme.gemIcon; img.gameObject.name = "Gem"; }
+        var more = gemPill.Find("More")?.GetComponent<Button>();
+        if (more != null)
+        {
+            gemStore = more;
+            Wire(gemStore, act.store);
+        }
+        var hit = gemPill.GetComponent<Image>();
+        if (hit != null && gemStore == null)
+        {
+            hit.raycastTarget = true;
+            var b = gemPill.gameObject.AddComponent<Button>();
+            b.targetGraphic = hit;
+            gemStore = b;
+            Wire(gemStore, act.store);
+        }
     }
 
     System.Collections.IEnumerator PopLevel()

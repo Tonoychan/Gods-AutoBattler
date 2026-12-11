@@ -93,4 +93,12 @@ public class CampaignStars
         Save();
         return coins;
     }
+
+    /// <summary>Forgets stars and chests (debug full reset).</summary>
+    public static void ResetAll()
+    {
+        PlayerPrefs.DeleteKey(Key);
+        current = new CampaignStars();
+        Changed?.Invoke();
+    }
 }

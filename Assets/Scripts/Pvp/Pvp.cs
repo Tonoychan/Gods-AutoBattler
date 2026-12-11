@@ -673,7 +673,12 @@ public static class Pvp
             if (won && state.tourneyRound < 2) state.tourneyRound++;
             else
             {
-                if (won) Log(ranked, "You won the tournament.");
+                if (won)
+                {
+                    int gemPrize = ranked ? 40 : 15;
+                    PlayerInventory.Current.AddGems(gemPrize);
+                    Log(ranked, $"You won the tournament. +{gemPrize} gems");
+                }
                 EndTourney();
             }
         }
@@ -1189,6 +1194,15 @@ public static class Pvp
         if (state == null) return;
         PlayerPrefs.SetString(Key, JsonUtility.ToJson(state));
         PlayerPrefs.Save();
+    }
+
+    /// <summary>Wipes local Unranked / Ranked progress (debug full reset).</summary>
+    public static void ResetAll()
+    {
+        PlayerPrefs.DeleteKey(Key);
+        state = null;
+        Editing = Mode.None;
+        ShowBracket = false;
     }
 
     static readonly string[] Names =

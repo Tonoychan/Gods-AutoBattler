@@ -25,6 +25,8 @@ public class PlayerInventory
 
     /// <summary>The in-game currency (the Coin Mine will produce it; debug menu for now).</summary>
     public int coins;
+    /// <summary>Premium currency: rewards, IAP, top-tier PvP / Arena, chapter clears; store packs and currency refills.</summary>
+    public int gems;
     public List<string> heroes = new List<string>();
     public List<string> skills = new List<string>();
     public List<ItemCount> heroShards = new List<ItemCount>();
@@ -63,6 +65,21 @@ public class PlayerInventory
         coins -= amount;
         Save();
         Quests.Report(Quests.Spend, amount);
+        return true;
+    }
+
+    public void AddGems(int amount)
+    {
+        if (amount <= 0) return;
+        gems = Mathf.Max(0, gems + amount);
+        Save();
+    }
+
+    public bool SpendGems(int amount)
+    {
+        if (amount < 0 || gems < amount) return false;
+        gems -= amount;
+        Save();
         return true;
     }
 

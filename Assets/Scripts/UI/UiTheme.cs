@@ -29,6 +29,7 @@ public class UiTheme : ScriptableObject
 
     [Header("Icons")]
     public Sprite coinIcon;
+    public Sprite gemIcon;
     public Sprite settingsIcon, storeIcon, backIcon, closeIcon, lockIcon, starIcon, infoIcon;
 
     [Header("Fonts")]

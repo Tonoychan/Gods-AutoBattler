@@ -420,6 +420,17 @@ public static partial class HyperCasualKit
             return (val, nt);
         }
         (v.coinValue, v.coinNote) = Reward("CoinReward", 14f, true);
+        var gemTile = PImage(rb.transform, "GemReward", "Rarity_Epic", TL, new Vector2(14f + 103f, -46f), new Vector2(92f, 92f));
+        var gemRim = PImage(gemTile.transform, "Edge", "Outline");
+        Stretch(gemRim.rectTransform, 0, 0, 0, 0);
+        gemRim.color = ParchmentKit.Hex("3E2878");
+        var gemIc = Icon(gemTile.transform, "Icon", t.gemIcon != null ? t.gemIcon : GameIcon("GemPile"), MC, new Vector2(0f, 10f), 54f, Color.white);
+        gemIc.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+        gemIc.rectTransform.anchoredPosition = new Vector2(0f, 10f);
+        v.gemValue = PText(gemTile.transform, "Value", "0", 22, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, BC, new Vector2(0f, 2f), new Vector2(88f, 30f));
+        v.gemNote = PText(rb.transform, "GemRewardNote", "gems", 18, ParchmentKit.InkSoft, TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(14f + 103f + 100f, -76f), new Vector2(120f, 30f));
+        v.gemNote.enableAutoSizing = true;
+        gemTile.gameObject.SetActive(false);
         (v.xpValue, _) = Reward("XpReward", 14f + 206f, false);
 
         // the three star goals

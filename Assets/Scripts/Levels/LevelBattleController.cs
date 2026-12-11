@@ -503,6 +503,7 @@ public class LevelBattleController : MonoBehaviour
             var lines = new List<string>();
             if (!won) lines.Add("No coins on a loss · heroes still get 25% XP");
             else lines.Add(rewards.replay ? "Replay: 50% coins" : "First clear bonus included · replays give 50% coins");
+            if (rewards.gems > 0) lines.Add($"+{rewards.gems} gems (chapter clear)");
             if (rewards.heroes.Count > 0) lines.Add($"+{rewards.xp} XP for each hero you own");
             if (playerXpLine != null) lines.Add(playerXpLine);
             if (borrowedNote != null) lines.Add(borrowedNote);

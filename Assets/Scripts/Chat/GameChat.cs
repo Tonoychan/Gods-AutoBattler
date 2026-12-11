@@ -274,4 +274,12 @@ public static class GameChat
     {
         "Welcome to world chat!", "lol same", "True that", "Agreed", "Nice one", "Good luck!", "Haha", "Facts",
     };
+
+    /// <summary>Drops world / private chat (debug full reset).</summary>
+    public static void ResetAll()
+    {
+        PlayerPrefs.DeleteKey(Key);
+        s = null;
+        Changed?.Invoke();
+    }
 }

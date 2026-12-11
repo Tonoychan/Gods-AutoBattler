@@ -282,6 +282,8 @@ public static class Arena
         var inv = PlayerInventory.Current;
         var cat = GameCatalog.Instance;
         if (coins > 0) items.Add(RewardItem.Coins(coins));
+        if (rank == 1) items.Add(RewardItem.Gems(50));
+        else if (rank <= 3) items.Add(RewardItem.Gems(25));
         var shardHero = PickShardHero(cat, inv);
         if (shardHero != null && heroShards > 0) items.Add(RewardItem.HeroShards(shardHero, heroShards));
         var shardSkill = PickShardSkill(cat, inv);
@@ -818,6 +820,15 @@ public static class Arena
         if (state == null) return;
         PlayerPrefs.SetString(Key, JsonUtility.ToJson(state));
         PlayerPrefs.Save();
+    }
+
+    /// <summary>Wipes the local Arena season (debug full reset).</summary>
+    public static void ResetAll()
+    {
+        PlayerPrefs.DeleteKey(Key);
+        state = null;
+        pendingFight = null;
+        Editing = Team.None;
     }
 
     static readonly string[] Names =

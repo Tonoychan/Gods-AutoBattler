@@ -37,6 +37,7 @@ public static partial class HyperCasualKit
         v.tierBacks = new Sprite[6];
         for (int i = 0; i < 6; i++) v.tierBacks[i] = ParchmentKit.S("Rarity_" + (Rarity)i);
         v.coins = GameIcon("CoinStack");   // a coin reward reads as a pile of coins
+        v.gems = GameIcon("GemPile");
         v.allianceCoins = GameIcon("AllianceCoin");
         v.heroShard = GameIcon("HeroShard");
         v.skillShard = GameIcon("SkillBook");

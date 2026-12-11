@@ -227,6 +227,7 @@ public class PlayerMail
             switch (a.kind)
             {
                 case RewardKind.Coins: inv.AddCoins(a.amount); break;
+                case RewardKind.Gems: inv.AddGems(a.amount); break;
                 case RewardKind.HeroShards: if (item.hero != null) inv.AddHeroShards(item.hero.name, a.amount); break;
                 case RewardKind.SkillShards: if (item.skill != null) inv.AddSkillShards(item.skill.name, a.amount); break;
                 case RewardKind.Hero:

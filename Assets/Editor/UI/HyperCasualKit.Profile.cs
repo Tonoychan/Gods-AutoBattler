@@ -18,6 +18,7 @@ public static partial class HyperCasualKit
         reg.avatarTile = SavePrefab<AvatarTileView>(MakeAvatarTile(), ItemDir, "AvatarTile", true);
         reg.profile = SavePrefab<ProfileView>(MakeProfile(), ScreenDir, "Profile", true);
         reg.namePrompt = SavePrefab<NamePromptView>(MakeNamePrompt(), ScreenDir, "NamePrompt", true);
+        reg.currencyRefill = SavePrefab<CurrencyRefillView>(MakeCurrencyRefill(), ScreenDir, "CurrencyRefill", true);
         EditorUtility.SetDirty(reg);
         AssetDatabase.SaveAssets();
         Debug.Log("Profile rebuilt (parchment).");

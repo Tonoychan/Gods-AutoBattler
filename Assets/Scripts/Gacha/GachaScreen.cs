@@ -153,8 +153,11 @@ public class GachaScreen
         int cost = banner.Cost(pulls);
         if (inv.coins < cost)
         {
-            Say($"Not enough coins: x{pulls} needs {cost:N0}, you have {inv.coins:N0}.");
-            if (v.resultsView.activeSelf) ShowMain();
+            if (!Gems.EnsureCoins(cost, (RectTransform)v.transform, () => Summon(pulls)))
+            {
+                Say($"Not enough coins: x{pulls} needs {cost:N0}, you have {inv.coins:N0}.");
+                if (v.resultsView.activeSelf) ShowMain();
+            }
             return;
         }
         var results = banner.Summon(pulls, inv, GameCatalog.Instance);

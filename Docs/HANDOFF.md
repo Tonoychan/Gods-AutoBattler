@@ -119,7 +119,49 @@ data, through a View script per prefab (`Assets/Scripts/UI/Views`).
   Heroes, Skills, Lineup, Backpack, Profile, Alliance, Chat, Arena, Unranked, Ranked, Bracket). Source PNGs in
   Screenshots/asbuilt (+ small/ JPGs). Added after: Town HUD + building buttons, Research, Town Hall, upgrade
   panel, Coin Mine, then Quests, Events calendar, Summon, Campaign areas + area map, Battle, Level End (23 boards).
-- MAIL BUILT (2026-12-11), waiting for the user's look. Designs approved; build order Mail -> Deals -> Store.
+- GEMS (added 2026-12-11 by another agent, undocumented until now): premium currency PlayerInventory.gems,
+  Gacha/Gems.cs (1 gem = 500 coins), UI/CurrencyRefillPrompt.cs ("not enough coins" popup), HUD gem pill whose "+" is
+  the Store button, RewardKind.Gems, GameSave.ResetAll (debug "RESET ALL GAME DATA"). User decision 2026-12-11: the
+  Store sells BOTH gem packs and coin packs (mock real money); Deals rewards mix gems, coins and shards.
+- DEALS BUILT (2026-12-11), waiting for the user's look. Data Assets/Scripts/Deals/PlayerDeals.cs (PlayerPrefs
+  "player.deals"; offers, prices and amounts are placeholders defined at the top), screen Deals/DealsScreen.cs, views
+  DealsView / DealBundleView / DealDayView / DealGrowthRowView / DealCardView, builder HyperCasualKit.Deals.cs
+  (Tools/UI/Parchment/Rebuild Deals), UiScreens.deals. HUD Deals button red dot = gift ready or a monthly payout to
+  collect (dealsDot). Tabs: Bundles (3 limited offers, stock resets each period: Durga 3 days, Warrior and Arena
+  weekly from Monday), Daily gift (7-day streak, a missed day restarts at 1), Growth (TH III / TH V / Lv 20 / TH VII /
+  Lv 40, bought once), Monthly card (Small / Medium / Big, 30 days, collect once a day; missed days are lost).
+  Summon tickets don't exist, so the design's "summon ticket" / "free summon" extras became gems (weekly 100 on
+  Medium; 20 gems + 2 skill shards a day on Big). Buying is MOCKED (gives contents at once). Verified in Play mode:
+  gift claim, bundle buy (stock 2 -> 1), Growth lock by Town Hall, monthly buy + collect. Not seen after the last
+  rebuild: taller streak cards. Login streak is a 4 + 3 grid (user asked 2026-12-11): days 1-4, then 5-6 and day 7
+  two cells wide with a bigger icon and text (the final prize).
+  DEALS v2 (2026-12-11, user request): 6 tabs (Bundles, Daily gift, Growth, Monthly card, Hero Packs, Skill Packs).
+  Bundles scroll sideways; Growth, Hero Packs and Skill Packs scroll down. All four are pooled from ONE hidden
+  template each (DealsView.bundleTemplate / growthTemplate / heroPackTemplate / skillPackTemplate, filled by
+  DealsScreen.Fill -> PvpUi.Pool), so adding offers to PlayerDeals.Bundles / Growth just works. Hero and skill packs
+  are generated from GameCatalog (PlayerDeals.HeroPacks / SkillPacks: one per hero / equip skill, placeholder
+  $4.99 = 20 shards + 5,000 coins + 50 gems, $2.99 = 15 skill shards + 3,000 coins, no buy limit). Daily gift has a
+  "Gift hero" row: Change opens a chooser of all heroes (Random button too); PlayerDeals.giftHero (saved) is the hero
+  Day 5 and Day 7 pay shards of, and the labels show its name. Verified in Play mode: every tab, 30 hero packs,
+  60 skill packs, chooser pick updates Day 5/7 + saves.
+  Then (user request): a 4th bundle "Scholar's Chest" (Saraswati, weekly, 3 per week, skill shards) to exercise the
+  sideways scroll; Hero / Skill Packs are a grid two rows tall that SCROLLS LEFT TO RIGHT (user corrected
+  2026-12-11), filled column by column (top, then bottom); DealsScreen.FitTwoRows sizes the cells from the viewport
+  at runtime so three columns x two rows fill the view on any screen shape. Builder: HorizontalScroll(twoRowGrid).
+- STORE BUILT (2026-12-11), waiting for the user's look. Data Assets/Scripts/Store/PlayerStore.cs (PlayerPrefs
+  "player.store": which packs used their first-buy x2; pack amounts/prices are placeholders at the top), screen
+  Store/StoreScreen.cs, views StoreView / StorePackView, builder HyperCasualKit.Store.cs (Tools/UI/Parchment/Rebuild
+  Store), UiScreens.store. Follows the "Store" board: tabs Gems / Coins, six cards each in a 3 x 2 grid (user asked 2026-12-11; wide cards: icon left,
+  amount / bonus / price right) (red FIRST BUY x2 ribbon, green
+  +% tag, BEST card gold-edged, icon grows with the pack, gold price button), test-price note, Restore purchases
+  (callout: packs are consumables, nothing to restore). HUD gem "+" opens Gems, coin "+" opens Coins
+  (TownHudView.Actions.coinStore; gemStore is the pill's "More" button: it used to be the pill itself, which takes no taps). Buying is MOCKED and shows the Rewards popup. Reset in GameSave.ResetAll.
+  Deals builder's pill is now the shared CurrencyPill helper. Verified in Play mode: both tabs, first buy gave x2
+  (60 -> 120 gems) and its ribbon went away, coin "+" opens Coins.
+  NOTE: gem pack sizes (60 gems for $0.99) don't fit Gems.CoinsPerGem = 500 (1 gem = 500 coins, so $0.99 of gems =
+  30,000 coins vs 1,000 from the coin pack). One of the two needs retuning.
+- PvpPageView / ArenaPageView: another agent's runtime restyle of Set Lineup (which did not compile) was reverted.
+- MAIL BUILT (2026-12-11), committed by the user in ee8aace. Designs approved; build order Mail -> Deals -> Store.
   Data: Assets/Scripts/Mail/PlayerMail.cs (PlayerPrefs "player.mail", kept 30 days, max 50 reports, Changed event,
   Send / SendReport / Welcome (1,000 coins once) / Claim / ClaimAll / Delete / DeleteRead / ResetAll in debug reset).
   Screen: MailScreen.cs + MailView / MailRowView / MailHeroRowView, builder HyperCasualKit.Mail.cs
@@ -145,7 +187,6 @@ data, through a View script per prefab (`Assets/Scripts/UI/Views`).
   15 x level; curve ToNext(level) = 100 + 60(l-1) + 6(l-1)^2. Shown ONLY on the Profile (blue Star_Blue.png star
   with the level, green XP bar, "160 / 166 XP"). The user asked to keep it OFF the Town HUD and off the PvP
   screens. HUD top-left is "Name · Town Hall N", then power.
-  Store, Deals and Mail are "coming soon" toasts: nothing to restyle.
 - C# is version 9 here: no `(a.b, var c) = ...` mixed deconstruction. Unity's console keeps old compile errors
   around; check Logs/Editor.log line order before believing them.
 

@@ -27,6 +27,8 @@ public class TownController : MonoBehaviour
     CampaignScreen campaign;
     QuestsScreen quests;
     MailScreen mailScreen;
+    DealsScreen dealsScreen;
+    StoreScreen storeScreen;
     EventsScreen events;
     DebugMenu debugMenu;
     BuildingPanel buildingPanel;
@@ -75,6 +77,8 @@ public class TownController : MonoBehaviour
         campaign = new CampaignScreen(ui, canvasRoot, Toast);
         quests = new QuestsScreen(canvasRoot, QuestGoTo);
         mailScreen = new MailScreen(canvasRoot);
+        dealsScreen = new DealsScreen(canvasRoot);
+        storeScreen = new StoreScreen(canvasRoot);
         PlayerMail.Welcome();
         events = new EventsScreen(canvasRoot);
 
@@ -145,6 +149,8 @@ public class TownController : MonoBehaviour
         campaign?.Dispose();
         quests?.Dispose();
         mailScreen?.Dispose();
+        dealsScreen?.Dispose();
+        storeScreen?.Dispose();
         events?.Dispose();
         researchScreen?.Dispose();
         allianceScreen?.Dispose();
@@ -188,7 +194,7 @@ public class TownController : MonoBehaviour
         if (toast != null && toast.text.Length > 0 && Time.unscaledTime > toastUntil) toast.text = "";
 
         // a full-screen screen hides the town completely: stop drawing the world under it (GPU and battery on phones)
-        bool covered = backpack.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen || quests.IsOpen || events.IsOpen || mailScreen.IsOpen || (gacha != null && gacha.IsOpen)
+        bool covered = backpack.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen || quests.IsOpen || events.IsOpen || mailScreen.IsOpen || dealsScreen.IsOpen || storeScreen.IsOpen || (gacha != null && gacha.IsOpen)
                        || researchScreen.IsOpen || allianceScreen.IsOpen;
         SetWorldVisible(!covered);
         if (!covered) PlaceNameTags();
@@ -509,7 +515,8 @@ public class TownController : MonoBehaviour
         hud.Bind(new TownHudView.Actions
         {
             profile = () => profileScreen?.Open(),   // avatar and name
-            store = () => Toast("Store: coming soon"),
+            store = () => Toggle(storeScreen.IsOpen, () => storeScreen.Open()),
+            coinStore = () => Toggle(storeScreen.IsOpen, () => storeScreen.Open(coins: true)),
             fight = Fight,
             heroes = () => Toggle(heroes.IsOpen, heroes.Open),
             skills = () => Toggle(skills.IsOpen, skills.Open),
@@ -521,7 +528,7 @@ public class TownController : MonoBehaviour
             research = () => { CloseScreens(); OpenBuildingScreen(Buildings.Academy); },
             events = OpenEvents,
             quests = OpenQuests,
-            deals = () => Toast("Deals: coming soon"),
+            deals = () => Toggle(dealsScreen.IsOpen, dealsScreen.Open),
             mail = () => Toggle(mailScreen.IsOpen, mailScreen.Open),
             building = id => { CloseScreens(); OpenBuilding(id); },
             buildingSprite = id => FindObjectsByType<TownBuilding>(FindObjectsSortMode.None).FirstOrDefault(x => x.id == id)?.GetComponent<SpriteRenderer>()?.sprite,
@@ -652,6 +659,12 @@ public class TownController : MonoBehaviour
             PlayerBuildings.ResetAll();
             return "Every building is back to level I";
         });
+        debugMenu.Add("RESET ALL GAME DATA", ui.Orange, () =>
+        {
+            GameSave.ResetAll();
+            SceneManager.LoadScene(GameScenes.Town);
+            return "All saves wiped — reloading Town";
+        });
     }
 
     /// <summary>B: Backpack, H: Heroes, S: Skills (until the HUD icons exist). Esc closes the open screen.</summary>
@@ -679,6 +692,8 @@ public class TownController : MonoBehaviour
         else if (kb.escapeKey.wasPressedThisFrame)
         {
             if (campaign.IsOpen) campaign.Back();
+            else if (dealsScreen.IsOpen) dealsScreen.Close();
+            else if (storeScreen.IsOpen) storeScreen.Close();
             else if (mailScreen.IsOpen) { if (mailScreen.PopupOpen) mailScreen.CloseDetails(); else mailScreen.Close(); }
             else if (quests.IsOpen) quests.Close();
             else if (events.IsOpen) events.Close();
@@ -704,6 +719,8 @@ public class TownController : MonoBehaviour
         quests.Close();
         events.Close();
         mailScreen.Close();
+        dealsScreen.Close();
+        storeScreen.Close();
         chatScreen?.Close();
     }
 
@@ -769,7 +786,7 @@ public class TownController : MonoBehaviour
     void OpenBuilding(string id)
     {
         if (buildingPanel == null || buildingPanel.IsOpen || buildingMenu.IsOpen) return;
-        if ((gacha != null && gacha.IsOpen) || backpack.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen || quests.IsOpen || events.IsOpen || mailScreen.IsOpen) return;
+        if ((gacha != null && gacha.IsOpen) || backpack.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen || quests.IsOpen || events.IsOpen || mailScreen.IsOpen || dealsScreen.IsOpen || storeScreen.IsOpen) return;
         if (townHallScreen.IsOpen || coinMineScreen.IsOpen || researchScreen.IsOpen || allianceScreen.IsOpen || (profileScreen != null && profileScreen.IsOpen)) return;
         if (debugMenu != null && debugMenu.IsOpen) return;
         var b = FindObjectsByType<TownBuilding>(FindObjectsSortMode.None).FirstOrDefault(x => x.id == id);

@@ -32,10 +32,13 @@ public class UiScreens : ScriptableObject
     [Header("Rewards")]
     public RewardsPopupView rewardsPopup;
     public RewardTileView rewardTile;
+    public CurrencyRefillView currencyRefill;
 
     [Header("Quests")]
     public QuestsView quests;
     public MailView mail;
+    public DealsView deals;
+    public StoreView store;
 
     [Header("Events")]
     public EventsView events;

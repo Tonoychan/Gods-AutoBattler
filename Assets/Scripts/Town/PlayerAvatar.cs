@@ -31,4 +31,11 @@ public static class PlayerAvatar
         PlayerPrefs.Save();
         Changed?.Invoke();
     }
+
+    public static void Reset()
+    {
+        PlayerPrefs.DeleteKey(Key);
+        PlayerPrefs.Save();
+        Changed?.Invoke();
+    }
 }

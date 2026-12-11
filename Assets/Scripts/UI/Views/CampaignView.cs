@@ -35,7 +35,7 @@ public class CampaignView : MonoBehaviour
     public GameObject chestReady;
 
     [Header("Level panel")]
-    public TMP_Text levelId, levelTag, levelName, enemyCount, coinValue, coinNote, xpValue, lockedText;
+    public TMP_Text levelId, levelTag, levelName, enemyCount, coinValue, coinNote, gemValue, gemNote, xpValue, lockedText;
     public TMP_Text rewardLabel;
     public Image tagBg;
     public RectTransform enemyGrid;

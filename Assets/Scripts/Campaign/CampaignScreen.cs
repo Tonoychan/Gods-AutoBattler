@@ -329,6 +329,17 @@ public class CampaignScreen : IDisposable
         int coins = Progression.FirstClearCoins(index);
         v.coinValue.text = (done ? Mathf.RoundToInt(coins * Progression.ReplayCoinFactor) : coins).ToString("N0");
         v.coinNote.text = done ? "coins (50%)" : "coins";
+        int chapterGems = !done ? Gems.ChapterFirstClearGems(index) : 0;
+        if (v.gemValue != null)
+        {
+            bool showGem = chapterGems > 0;
+            v.gemValue.transform.parent.gameObject.SetActive(showGem);
+            if (showGem)
+            {
+                v.gemValue.text = chapterGems.ToString("N0");
+                if (v.gemNote != null) v.gemNote.text = "gems · chapter clear";
+            }
+        }
         v.xpValue.text = Progression.LevelXp(index).ToString();
         if (v.rewardLabel != null) v.rewardLabel.text = done ? "REPLAY REWARDS" : "FIRST CLEAR REWARDS";
 

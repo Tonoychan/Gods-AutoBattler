@@ -10,7 +10,7 @@ public class RewardTileView : MonoBehaviour
     [Tooltip("Small crystal in the corner on shard rewards, so a face doesn't read as the whole hero.")] public GameObject shardMark;
     [Tooltip("Tile backs by Rarity (Common..Mythic).")] public Sprite[] tierBacks;
     [Tooltip("Icons for kinds that have no picture of their own.")]
-    public Sprite coins, allianceCoins, heroShard, skillShard, xpScroll, upgradeStone;
+    public Sprite coins, gems, allianceCoins, heroShard, skillShard, xpScroll, upgradeStone;
     [Tooltip("Gap around item pictures (coins, scrolls) inside the tile; faces and skill art fill it.")]
     public float itemMargin = 6f;
 
@@ -38,6 +38,7 @@ public class RewardTileView : MonoBehaviour
     Sprite Icon(RewardItem r) => r.kind switch
     {
         RewardKind.Coins => coins,
+        RewardKind.Gems => gems != null ? gems : coins,
         RewardKind.AllianceCoins => allianceCoins,
         RewardKind.HeroShards or RewardKind.Hero => r.hero != null && HeroMenuArt.Face(r.hero) != null ? HeroMenuArt.Face(r.hero) : heroShard,
         RewardKind.SkillShards or RewardKind.Skill => r.skill != null && r.skill.icon != null ? r.skill.icon : skillShard,

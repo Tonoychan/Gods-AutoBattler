@@ -103,7 +103,7 @@ public class SkillPopup
         int have = PlayerInventory.Current.SkillShards(skill.name);
         if (have < shardCost) { Say($"Need {shardCost} shards to upgrade ({have} now)"); return; }
         int coins = Progression.SkillUpgradeCost(lvl);
-        if (PlayerInventory.Current.coins < coins) { Say($"Need {coins:N0} coins"); return; }
+        if (!Gems.EnsureCoins(coins, (RectTransform)v.transform, Upgrade)) return;
         if (!PlayerHeroes.Current.UpgradeSkill(skill.name)) { Say($"Need {coins:N0} coins"); return; }
         Say($"{skill.DisplayName} is now level {lvl + 1}");
         Show(skill, slot, heroName, change, unequip, _ => { });

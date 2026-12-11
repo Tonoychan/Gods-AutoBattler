@@ -16,6 +16,7 @@ public class SkillsScreen
     static readonly SkillType[] FilterTypes = { SkillType.None, SkillType.Assault, SkillType.Active, SkillType.Passive, SkillType.Command };
 
     readonly SkillsView v;
+    readonly RectTransform canvas;
     readonly List<SkillCardView> cards = new List<SkillCardView>();
     readonly List<string> cardSkills = new List<string>();
     readonly List<ChooserRowView> rows = new List<ChooserRowView>();
@@ -28,6 +29,7 @@ public class SkillsScreen
 
     public SkillsScreen(UiKit ui, RectTransform canvasRoot)
     {
+        canvas = canvasRoot;
         v = Object.Instantiate(UiScreens.Instance.skills, canvasRoot, false);
         v.name = "SkillsScreen";
         UiKit.Stretch((RectTransform)v.transform);
@@ -277,7 +279,7 @@ public class SkillsScreen
         int have = PlayerInventory.Current.SkillShards(s.name);
         if (have < shardCost) { Say($"Need {shardCost} shards to upgrade ({have} now)", v.upgrade); return; }
         int coins = Progression.SkillUpgradeCost(lvl);
-        if (PlayerInventory.Current.coins < coins) { Say($"Need {coins:N0} coins", v.upgrade); return; }
+        if (!Gems.EnsureCoins(coins, canvas, () => Upgrade())) return;
         if (!PlayerHeroes.Current.UpgradeSkill(s.name)) { Say($"Need {coins:N0} coins", v.upgrade); return; }
         Say($"{s.DisplayName} is now level {lvl + 1}", v.upgrade);
         Populate();   // shard and coin spends refresh before the level is saved, so draw the new level here

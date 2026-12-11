@@ -17,7 +17,7 @@ public static class LevelRewards
     public class Result
     {
         public bool won, replay;
-        public int coins, xp;
+        public int coins, gems, xp;
         public readonly List<HeroGain> heroes = new List<HeroGain>();
     }
 
@@ -26,6 +26,7 @@ public static class LevelRewards
         var r = new Result { won = won, replay = replay };
         int fullCoins = Progression.FirstClearCoins(levelIndex);
         r.coins = !won ? 0 : replay ? Mathf.RoundToInt(fullCoins * Progression.ReplayCoinFactor) : fullCoins;
+        if (won && !replay) r.gems = Gems.ChapterFirstClearGems(levelIndex);
         r.xp = Mathf.RoundToInt(Progression.LevelXp(levelIndex) * (won ? 1f : Progression.LossXpFactor));
 
         var inv = PlayerInventory.Current;
@@ -38,6 +39,7 @@ public static class LevelRewards
         }
         progress.Save();
         if (r.coins > 0) inv.AddCoins(r.coins);
+        if (r.gems > 0) inv.AddGems(r.gems);
         return r;
     }
 }

@@ -53,8 +53,19 @@ public static partial class HyperCasualKit
         Ref("playerName", name);
         // (the player level is only on the Profile; the HUD shows name · Town Hall, then power)
 
-        // ---------------------------------------------------------------- coins (top right; settings will live in the profile)
-        var coinPill = PImage(root.transform, "Coins", "Pill_Dark", TR, new Vector2(-24f, -30f), new Vector2(330f, 62f));
+        // ---------------------------------------------------------------- gems (top right) then coins to its left; settings will live in the profile
+        var gemPill = PImage(root.transform, "Gems", "Pill_Dark", TR, new Vector2(-24f, -30f), new Vector2(300f, 62f));
+        var gem = NewUI("Gem", gemPill.transform);
+        Pin((RectTransform)gem.transform, ML, new Vector2(10f, 0f), new Vector2(46f, 46f));
+        var gemSprite = t.gemIcon != null ? t.gemIcon : GameIcon("GemPile");
+        AddImage(gem, gemSprite, false).raycastTarget = false;
+        var gems = PText(gemPill.transform, "Value", "0", 30, Color.white, TextAlignmentOptions.Left, PFont.Black);
+        Stretch(gems.rectTransform, 66, 0, 66, 3);
+        (var gemMore, _) = PButton(gemPill.transform, "More", "Bar_Fill_Green", "+", 40, MR, new Vector2(-8f, 0f), new Vector2(48f, 48f));
+        Ref("gems", gems);
+        Ref("gemStore", gemMore);
+
+        var coinPill = PImage(root.transform, "Coins", "Pill_Dark", TR, new Vector2(-334f, -30f), new Vector2(300f, 62f));
         var coin = NewUI("Coin", coinPill.transform);
         Pin((RectTransform)coin.transform, ML, new Vector2(10f, 0f), new Vector2(46f, 46f));
         AddImage(coin, t.coinIcon, false).raycastTarget = false;
@@ -102,11 +113,11 @@ public static partial class HyperCasualKit
                 Ref(field + "Count", n);
                 dot.SetActive(false);
             }
-            if (field == "events")
+            if (field == "events" || field == "deals")
             {
                 // today's sign-in is waiting
                 var dot = PDot(b.transform, TR, new Vector2(8f, 8f), 34f);
-                Ref("eventsDot", dot);
+                Ref(field + "Dot", dot);
                 dot.SetActive(false);
             }
         }

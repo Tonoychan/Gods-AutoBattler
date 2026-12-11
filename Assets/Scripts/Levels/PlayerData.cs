@@ -117,6 +117,13 @@ public class PlayerLineup
             lineup.entries.Add(new LineupEntry { hero = h.name, cell = cells[i] });
         return lineup;
     }
+
+    /// <summary>Clears the campaign team grid (debug full reset).</summary>
+    public static void ResetAll()
+    {
+        PlayerPrefs.DeleteKey(Key);
+        PlayerPrefs.Save();
+    }
 }
 
 /// <summary>Which levels the player has cleared, and which level the next battle loads. Saved on the device.</summary>

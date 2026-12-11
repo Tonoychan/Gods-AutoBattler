@@ -87,6 +87,7 @@ public class PlayerNamePrompt
         while (name.Contains("  ")) name = name.Replace("  ", " ");
         if (name.Length < MinLength) { Say($"At least {MinLength} characters"); return; }
         if (HasName && name == PlayerPrefs.GetString(Key, "")) { Close(); return; }   // unchanged: no charge
+        if (cost > 0 && !Gems.EnsureCoins(cost, (RectTransform)v.transform, Confirm)) return;
         if (cost > 0 && !PlayerInventory.Current.SpendCoins(cost)) { Say($"Not enough coins: a new name costs {cost:N0}"); return; }
         PlayerPrefs.SetString(Key, name);
         PlayerPrefs.Save();
