@@ -69,6 +69,8 @@ public class TownController : MonoBehaviour
             OnSummon = OpenGacha,
         };
         skills = new SkillsScreen(ui, canvasRoot);
+        backpack.OnHero = h => heroes.OpenHero(h.name);   // over the Backpack: back returns to it
+        backpack.OnSkill = sk => skills.OpenSkill(sk.name);
         campaign = new CampaignScreen(ui, canvasRoot, Toast);
         quests = new QuestsScreen(canvasRoot, QuestGoTo);
         events = new EventsScreen(canvasRoot);

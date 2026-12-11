@@ -955,9 +955,6 @@ public static partial class HyperCasualKit
         var bar = ABar(left, "Bar_Fill_Red");
         bar.name = "Hp";
         Pin((RectTransform)bar.transform, TC, new Vector2(0f, -370f), new Vector2(680f, 30f));
-        var hpSo = new UnityEditor.SerializedObject(bar.GetComponent<UiProgressBar>());
-        hpSo.FindProperty("appearFrom").floatValue = 1f;   // health: shows full, then drains to what's left
-        hpSo.ApplyModifiedPropertiesWithoutUndo();
         r.Add("hpBar", bar.GetComponent<UiProgressBar>());
         RText(r, "hp", left, "", 20, true, AInk, TL, new Vector2(40f, -410f), new Vector2(400f, 30f));
         RText(r, "ends", left, "", 20, true, ASoft, TR, new Vector2(-40f, -410f), new Vector2(320f, 30f), TextAlignmentOptions.Right);

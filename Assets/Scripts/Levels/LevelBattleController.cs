@@ -364,7 +364,11 @@ public class LevelBattleController : MonoBehaviour
                 int lv = gain.level;
                 int xpNow = progress.Hero(def.name).xp;
                 row.xp.text = $"+{gain.xp} · Lv.{lv}" + (gain.levelsGained > 0 ? " <color=#C07A1A>UP!</color>" : "");
-                row.levelBar.Value = gain.atCap ? 1f : Mathf.Clamp01(xpNow / (float)Progression.XpToNext(lv));
+                // the XP earned climbs: from where this level's bar stood before the battle (empty after a level up)
+                float need = Progression.XpToNext(lv);
+                float after = gain.atCap ? 1f : Mathf.Clamp01(xpNow / need);
+                float before = gain.levelsGained > 0 ? 0f : Mathf.Clamp01((xpNow - gain.xp) / need);
+                row.levelBar.SlideBetween(before, after);
             }
             else
             {

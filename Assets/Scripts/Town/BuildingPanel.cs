@@ -1,22 +1,25 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// The upgrade panel shown when a Town building is tapped (design "A · Showcase"):
-/// left, a big glowing picture of the building's next look with a "III → IV" badge; right, its name and level, what it
-/// does, a NOW → NEXT benefit table, chips for the Town Hall requirement, the coin cost and the build time, and the
-/// UPGRADE button (a progress bar and the time left while building). Upgrades only: the building's own screen opens
-/// from the Open / Upgrade menu (BuildingMenu).
+/// The upgrade panel shown when a Town building is tapped (parchment popup):
+/// left, a big glowing picture of the building's next look with a "III → IV" badge; right, its level, what it does,
+/// a NOW → NEXT benefit table, chips for the Town Hall requirement and the build time, and the gold Upgrade button
+/// with its coin cost (a progress bar and the time left while building). Messages show in the speech bubble.
 /// Layout: the BuildingPanel and BenefitRow prefabs (Assets/UI/Prefabs); this class fills them in.
 /// </summary>
 public class BuildingPanel
 {
-    static readonly Color Green = new Color(0.49f, 0.95f, 0.56f);
-    static readonly Color Bad = new Color(1f, 0.6f, 0.52f);
-    const float RowH = 60f, BoxTop = 236f;
+    static readonly Color Green = new Color(0.24f, 0.61f, 0.31f);
+    static readonly Color Bad = new Color(0.82f, 0.27f, 0.23f);
+    static readonly Color Soft = new Color(0.42f, 0.32f, 0.25f);
+    const float RowH = 60f, HeadH = 56f;
 
     readonly Action<string> toast;
     readonly BuildingPanelView v;
+    readonly List<BenefitRowView> rows = new List<BenefitRowView>();
+    readonly float chipsGap;
     string id;
     int shownLevel = -1;
     float nextRefresh;
@@ -29,27 +32,32 @@ public class BuildingPanel
         v = UnityEngine.Object.Instantiate(UiScreens.Instance.buildingPanel, canvasRoot, false);
         v.name = "BuildingPanel";
         UiKit.Stretch((RectTransform)v.transform);
-        v.dim.onClick.AddListener(Close);
+        if (v.dim != null) v.dim.onClick.AddListener(Close);
         v.close.onClick.AddListener(Close);
         v.upgrade.onClick.AddListener(Upgrade);
+        // the chips sit this far under the benefit box, whatever its height
+        chipsGap = -v.chips.anchoredPosition.y - (-v.benefitBox.anchoredPosition.y + v.benefitBox.sizeDelta.y);
         v.gameObject.SetActive(false);
     }
 
     /// <summary>Opens the panel for a building; <paramref name="picture"/> is its sprite in the Town.</summary>
     public void Open(string buildingId, Sprite picture)
     {
+        bool other = buildingId != id;
         id = buildingId;
         v.artImage.sprite = picture;
         v.artImage.enabled = picture != null;
         shownLevel = -1;
+        v.callout.Hide();
         v.gameObject.SetActive(true);
         v.transform.SetAsLastSibling();
         Refresh();
+        if (other && PlayerBuildings.Current.IsBuilding(id)) v.buildBar.SetInstant(Mathf.Max(0.04f, PlayerBuildings.Current.BuildProgress(id)));
     }
 
     public void Close() => v.gameObject.SetActive(false);
 
-    /// <summary>Call every frame: the glow and bob, the timer, the coin chip.</summary>
+    /// <summary>Call every frame: the glow and bob, the timer.</summary>
     public void Tick()
     {
         if (!IsOpen) return;
@@ -68,41 +76,39 @@ public class BuildingPanel
         int level = pb.Level(id);
         bool max = level >= Buildings.MaxLevel, building = pb.IsBuilding(id);
 
-        if (level != shownLevel) { BuildRows(level, max); shownLevel = level; }
+        if (level != shownLevel) { FillRows(level, max); shownLevel = level; }
 
         v.title.text = Buildings.Name(id);
-        v.levelPill.text = $"LEVEL {Buildings.Roman(level)}";
+        v.levelPill.text = $"Level {Buildings.Roman(level)}";
         v.description.text = Buildings.Description(id);
 
         // the picture's badges
-        v.artTag.text = max ? "MAX LEVEL" : "NEXT LOOK";
+        v.artTag.text = max ? "Max level" : "Next look";
         v.fromLevel.text = Buildings.Roman(level);
         v.toLevel.text = max ? "" : Buildings.Roman(level + 1);
         v.toBadge.SetActive(!max);
         v.levelArrow.SetActive(!max);
 
-        // requirement chip
+        // requirement and time chips
         bool needsHall = !max && !building && id != Buildings.TownHall && level + 1 > pb.Level(Buildings.TownHall);
         if (max) SetReq(true, "Max level");
         else if (id == Buildings.TownHall) SetReq(true, "No requirement");
         else SetReq(!needsHall, $"Town Hall {Buildings.Roman(level + 1)}");
+        v.timeText.text = max ? "—" : Buildings.Duration(Buildings.UpgradeSeconds(level + 1));
 
-        // cost and time chips
-        int coins = PlayerInventory.Current.coins;
-        if (max) { v.costText.text = "—"; v.timeText.text = "—"; }
-        else
-        {
-            int cost = Buildings.UpgradeCost(id, level + 1);
-            string have = $"<color=#{(coins >= cost ? UiKit.Hex(HyperColors.Muted) : "ff9a85")}><size=70%> / {coins:N0}</size></color>";
-            v.costText.text = $"{cost:N0}{have}";
-            v.timeText.text = Buildings.Duration(Buildings.UpgradeSeconds(level + 1));
-        }
-
-        // bottom: upgrade, or the build's progress
+        // bottom: upgrade with its cost, or the build's progress
         v.upgrade.gameObject.SetActive(!building);
         v.buildGroup.SetActive(building);
-        v.upgrade.interactable = pb.CanUpgrade(id);
-        v.upgradeLabel.text = max ? "MAX LEVEL" : "UPGRADE";
+        bool can = pb.CanUpgrade(id);
+        v.upgradeImage.sprite = can ? v.upgradeSprite : v.disabledSprite;
+        v.upgradeLabel.text = max ? "Max level" : "Upgrade";
+        v.costRow.SetActive(!max);
+        if (!max)
+        {
+            int cost = Buildings.UpgradeCost(id, level + 1);
+            v.costText.text = cost.ToString("N0");
+            v.costText.color = PlayerInventory.Current.coins >= cost ? Color.white : new Color(1f, 0.62f, 0.55f);
+        }
         if (building)
         {
             v.buildLabel.text = $"Upgrading to level {Buildings.Roman(level + 1)}";
@@ -115,38 +121,41 @@ public class BuildingPanel
     {
         v.reqIcon.sprite = ok ? HudIcons.Check : HudIcons.Lock;
         v.reqIcon.color = ok ? Green : Bad;
-        v.reqBg.color = ok ? new Color(0.18f, 0.6f, 0.3f, 0.45f) : new Color(0.8f, 0.3f, 0.25f, 0.4f);
         v.reqText.text = text;
-        v.reqText.color = ok ? Color.white : Bad;
+        v.reqText.color = ok ? Green : Bad;
     }
 
-    /// <summary>One row per benefit: label, the value now, an arrow, the value at the next level (green).</summary>
-    void BuildRows(int level, bool max)
+    /// <summary>One row per benefit: label, the value now, an arrow, the value at the next level (green). Rows are reused.</summary>
+    void FillRows(int level, bool max)
     {
-        foreach (Transform c in v.benefitRows) UnityEngine.Object.Destroy(c.gameObject);
-        v.nextHead.text = max ? "" : $"LEVEL {Buildings.Roman(level + 1)}";
+        v.nextHead.text = max ? "" : $"Level {Buildings.Roman(level + 1)}";
         var now = Buildings.Benefits(id, level);
         var next = max ? null : Buildings.Benefits(id, level + 1);
-        for (int i = 0; i < now.Length; i++)
+        while (rows.Count < now.Length) rows.Add(UnityEngine.Object.Instantiate(UiScreens.Instance.benefitRow, v.benefitRows, false));
+        for (int i = 0; i < rows.Count; i++)
         {
-            var row = UnityEngine.Object.Instantiate(UiScreens.Instance.benefitRow, v.benefitRows, false);
+            var row = rows[i];
+            bool on = i < now.Length;
+            if (row.gameObject.activeSelf != on) row.gameObject.SetActive(on);
+            if (!on) continue;
             row.label.text = now[i].label;
             row.now.text = now[i].value;
             row.arrow.SetActive(next != null);
-            row.next.text = next != null ? next[i].value : "MAX";
-            row.next.color = next != null ? Green : HyperColors.Muted;
+            row.next.text = next != null ? next[i].value : "Max";
+            row.next.color = next != null ? Green : Soft;
         }
         // the box hugs its rows; the chips sit just under it
-        float boxH = 56f + now.Length * RowH + 14f;
+        float boxH = HeadH + now.Length * RowH + 14f;
         v.benefitBox.sizeDelta = new Vector2(v.benefitBox.sizeDelta.x, boxH);
-        v.chips.anchoredPosition = new Vector2(0f, -(BoxTop + boxH + 22f));
+        v.chips.anchoredPosition = new Vector2(v.chips.anchoredPosition.x, v.benefitBox.anchoredPosition.y - boxH - chipsGap);
     }
 
     void Upgrade()
     {
-        var err = PlayerBuildings.Current.StartUpgrade(id);
-        if (err != null) toast?.Invoke(err);
-        else toast?.Invoke($"{Buildings.Name(id)}: upgrading to level {Buildings.Roman(PlayerBuildings.Current.Level(id) + 1)}");
+        var pb = PlayerBuildings.Current;
+        var err = pb.StartUpgrade(id);
         Refresh();
+        if (err != null) { v.callout.Say(err, (RectTransform)v.upgrade.transform); return; }
+        v.buildBar.SetInstant(Mathf.Max(0.04f, pb.BuildProgress(id)));   // the bar and its label say the rest
     }
 }

@@ -12,4 +12,6 @@ public class BuildingMenuView : MonoBehaviour
     public Image openIcon, upgradeIcon;
     public TMP_Text openLabel, upgradeLabel;
     public GameObject readyDot;
+    [Tooltip("Button faces: Open (teal), Upgrade (gold), locked / max level (grey).")]
+    public Sprite openSprite, upgradeSprite, offSprite;
 }

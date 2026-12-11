@@ -46,18 +46,17 @@ public class BuildingMenu
     {
         if (!IsOpen || building == null) return;
         var pb = PlayerBuildings.Current;
-        var theme = UiTheme.Instance;
         string id = building.id;
 
         string feature = TownFeatures.ForBuilding(id);
         bool locked = feature != null && !TownFeatures.IsUnlocked(feature);
-        v.open.image.sprite = locked ? theme.greySprite : theme.violetSprite;
+        v.open.image.sprite = locked ? v.offSprite : v.openSprite;
         v.openIcon.sprite = locked ? HudIcons.Lock : HudIcons.Enter;
         v.openLabel.text = locked ? $"Town Hall {Buildings.Roman(TownFeatures.RequiredTownHall(feature))}" : "Open";
 
         bool upgrading = pb.IsBuilding(id);
         bool max = pb.Level(id) >= Buildings.MaxLevel;
-        v.upgrade.image.sprite = max ? theme.greySprite : theme.orangeSprite;
+        v.upgrade.image.sprite = max ? v.offSprite : v.upgradeSprite;
         v.upgradeIcon.sprite = upgrading ? HudIcons.Clock : HudIcons.Up;
         v.upgradeLabel.text = upgrading ? Buildings.Duration(pb.BuildSecondsLeft(id)) : max ? "Max level" : "Upgrade";
         v.readyDot.SetActive(!upgrading && pb.CanUpgrade(id));

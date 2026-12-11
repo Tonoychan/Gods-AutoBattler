@@ -2,23 +2,26 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using UnityEngine.UI;
+using static CollectionUi;
 
 /// <summary>
-/// Full-screen skill chooser: type tabs, a skill list on the left and a detail panel on the right (name, type,
-/// description, how it works, who uses it) with an Equip button. Tapping a list entry only previews it; Equip commits.
-/// Layout: the SkillPicker and PickerRow prefabs (Assets/UI/Prefabs); this class fills them in.
+/// Skill chooser for an equip slot (Heroes / Lineup): type filter chips, a list of skill cards on the left and the
+/// picked skill's details on the right (type chip, trigger, effect, how it works, who has it) with Equip / Unequip.
+/// Tapping a card only previews it; Equip commits. Cards are reused, never rebuilt.
+/// Layout: the SkillPicker and PickerRow prefabs (built by HyperCasualKit.MakeSkillPicker); this class fills them in.
 /// </summary>
 public class SkillPicker
 {
-    /// <summary>What the picker needs to know about a skill's current owner (null = free).</summary>
+    /// <summary>Who holds a skill now, as a short plain note ("On Agni", "Other slot"), or "" when it is free.</summary>
     public delegate string OwnerOf(SkillDefinition skill);
 
     static readonly SkillType[] TabTypes = { SkillType.None, SkillType.Assault, SkillType.Active, SkillType.Passive, SkillType.Command };
+    const string Ink = "3B2A1E", Muted = "6B5240", Taken = "9A5A12", InSlot = "2E8540";
 
     readonly SkillPickerView v;
     readonly List<SkillDefinition> skills;
-    readonly List<(SkillDefinition skill, PickerRowView row)> rows = new List<(SkillDefinition, PickerRowView)>();
+    readonly List<PickerRowView> rows = new List<PickerRowView>();
+    readonly List<SkillDefinition> shown = new List<SkillDefinition>();
 
     SkillType filter = SkillType.None;
     SkillDefinition highlighted, current;
@@ -33,12 +36,12 @@ public class SkillPicker
         v = UnityEngine.Object.Instantiate(UiScreens.Instance.skillPicker, canvasRoot, false);
         v.name = "SkillPicker";
         UiKit.Stretch((RectTransform)v.transform);
-        v.dim.onClick.AddListener(Close);
+        if (v.dim != null) v.dim.onClick.AddListener(Close);
         v.close.onClick.AddListener(Close);
         for (int i = 0; i < v.tabs.Length && i < TabTypes.Length; i++)
         {
             var type = TabTypes[i];
-            v.tabs[i].onClick.AddListener(() => { filter = type; Populate(); });
+            v.tabs[i].onClick.AddListener(() => { filter = type; Populate(); v.listScroll.verticalNormalizedPosition = 1f; });
         }
         v.equip.onClick.AddListener(() => Commit(highlighted));
         v.remove.onClick.AddListener(() => Commit(null));
@@ -56,17 +59,17 @@ public class SkillPicker
 
     void UpdateTabLabels()
     {
-        for (int i = 0; i < v.tabs.Length && i < TabTypes.Length; i++)
+        for (int i = 0; i < v.tabLabels.Length && i < TabTypes.Length; i++)
         {
             var t = TabTypes[i];
             int n = t == SkillType.None ? skills.Count : skills.Count(s => s.type == t);
-            string name = t == SkillType.None ? "ALL" : t.ToString().ToUpper();
-            v.tabs[i].GetComponentInChildren<TMPro.TMP_Text>().text = $"{name} <size=75%>({n})</size>";
+            string name = t == SkillType.None ? "All" : t.ToString();
+            v.tabLabels[i].text = $"{name} <size=75%>{n}</size>";
         }
     }
 
     /// <param name="currentSkill">What is in the slot now (highlighted first; Unequip clears it).</param>
-    /// <param name="owner">For each skill: "" if free, otherwise a short note on who has it.</param>
+    /// <param name="owner">For each skill: "" if free, otherwise a short plain note on who has it.</param>
     public void Open(string heading, string sub, SkillDefinition currentSkill, OwnerOf owner, Action<SkillDefinition> choose)
     {
         v.title.text = heading;
@@ -79,7 +82,19 @@ public class SkillPicker
         v.gameObject.SetActive(true);
         v.transform.SetAsLastSibling();
         Populate();
-        v.listScroll.verticalNormalizedPosition = 1f;
+        ScrollToHighlighted();
+    }
+
+    /// <summary>Brings the highlighted card (the skill in the slot now) into view.</summary>
+    void ScrollToHighlighted()
+    {
+        Canvas.ForceUpdateCanvases();
+        int i = highlighted != null ? shown.IndexOf(highlighted) : -1;
+        float overflow = v.listContent.rect.height - v.listScroll.viewport.rect.height;
+        if (i <= 0 || overflow <= 0f) { v.listScroll.verticalNormalizedPosition = 1f; return; }
+        var row = (RectTransform)rows[i].transform;
+        float rowTop = -row.anchoredPosition.y - row.rect.height * (1f - row.pivot.y);
+        v.listScroll.verticalNormalizedPosition = 1f - Mathf.Clamp01((rowTop - 12f) / overflow);
     }
 
     public void Close()
@@ -97,23 +112,31 @@ public class SkillPicker
 
     void Populate()
     {
-        var theme = UiTheme.Instance;
         for (int i = 0; i < v.tabs.Length && i < TabTypes.Length; i++)
-            v.tabs[i].GetComponent<Image>().sprite = TabTypes[i] == filter ? theme.yellowSprite : theme.blueSprite;
-        for (int i = v.listContent.childCount - 1; i >= 0; i--) UnityEngine.Object.Destroy(v.listContent.GetChild(i).gameObject);
-        rows.Clear();
-
-        foreach (var s in skills.Where(s => filter == SkillType.None || s.type == filter))
         {
-            var skill = s;
-            var row = UnityEngine.Object.Instantiate(UiScreens.Instance.pickerRow, v.listContent, false);
-            row.name = s.name;
-            row.button.onClick.AddListener(() => Highlight(skill));
-            row.typeBar.color = FightTestController.TypeColor(s.type);
-            SkillsScreen.SetIcon(row.icon, s);
-            rows.Add((skill, row));
+            bool on = TabTypes[i] == filter;
+            v.tabImages[i].sprite = on ? v.chipOn : v.chipOff;
+            v.tabLabels[i].color = on ? new Color(0.23f, 0.16f, 0.12f) : new Color(0.91f, 0.84f, 0.73f);
         }
-        if (highlighted == null || !rows.Any(r => r.skill == highlighted)) highlighted = rows.Count > 0 ? rows[0].skill : null;
+
+        shown.Clear();
+        shown.AddRange(skills.Where(s => filter == SkillType.None || s.type == filter));
+        while (rows.Count < shown.Count)
+        {
+            int index = rows.Count;
+            var row = UnityEngine.Object.Instantiate(UiScreens.Instance.pickerRow, v.listContent, false);
+            row.button.onClick.AddListener(() => { if (index < shown.Count) Highlight(shown[index]); });
+            rows.Add(row);
+        }
+        for (int i = 0; i < rows.Count; i++)
+        {
+            bool used = i < shown.Count;
+            if (rows[i].gameObject.activeSelf != used) rows[i].gameObject.SetActive(used);
+            if (!used) continue;
+            rows[i].name = shown[i].name;
+            SkillsScreen.SetIcon(rows[i].icon, shown[i]);
+        }
+        if (highlighted == null || !shown.Contains(highlighted)) highlighted = shown.Count > 0 ? shown[0] : null;
         RefreshRows();
         ShowDetail();
     }
@@ -125,14 +148,23 @@ public class SkillPicker
         ShowDetail();
     }
 
+    string Note(SkillDefinition s)
+    {
+        if (s == current) return $"<color=#{InSlot}>In this slot</color>";
+        string owner = ownerOf?.Invoke(s) ?? "";
+        return owner.Length > 0 ? $"<color=#{Ink}>{owner}</color>" : "";   // dark, so it stands apart from the coloured type
+    }
+
     void RefreshRows()
     {
-        foreach (var (skill, row) in rows)
+        for (int i = 0; i < shown.Count; i++)
         {
-            bool sel = skill == highlighted;
-            string note = skill == current ? "<color=#8dff9a>IN THIS SLOT</color>" : ownerOf?.Invoke(skill) ?? "";
-            row.label.text = skill.DisplayName + (note.Length > 0 ? $"\n<size=70%>{note}</size>" : "");
-            row.background.color = sel ? new Color(1f, 0.86f, 0.4f) : Color.white;
+            var s = shown[i];
+            var row = rows[i];
+            row.label.text = s.DisplayName;
+            string note = Note(s);
+            row.note.text = $"<color=#{UiKit.Hex(SkillsScreen.ChipColor(s))}>{TypeName(s)}</color>" + (note.Length > 0 ? $" · {note}" : "");
+            row.background.sprite = s == highlighted ? row.selected : row.normal;
         }
     }
 
@@ -144,19 +176,20 @@ public class SkillPicker
         v.remove.gameObject.SetActive(current != null);
         if (s == null) return;
 
-        var typeColor = FightTestController.TypeColor(s.type);
         SkillsScreen.SetIcon(v.detailIcon, s);
         v.detailName.text = s.DisplayName;
-        v.detailType.text = $"<color=#{UiKit.Hex(typeColor)}>{s.type.ToString().ToUpper()}</color>  <color=#{UiKit.Hex(HyperColors.Muted)}>EQUIP SKILL</color>";
+        v.typeChip.color = SkillsScreen.ChipColor(s);
+        v.typeText.text = TypeName(s);
+        v.trigger.text = Trigger(s);
         v.detailDesc.text = string.IsNullOrEmpty(s.description) ? "No description." : s.description;
         v.detailHow.text = s.Summary();
 
         string owner = ownerOf?.Invoke(s) ?? "";
         bool inSlot = s == current;
-        v.detailOwner.text = inSlot ? "<color=#8dff9a>Equipped in this slot.</color>"
-                           : owner.Length > 0 ? $"{owner}<color=#{UiKit.Hex(HyperColors.Muted)}> · equipping it here takes it from there.</color>"
-                           : $"<color=#{UiKit.Hex(HyperColors.Muted)}>Free to equip.</color>";
+        v.detailOwner.text = inSlot ? $"<color=#{InSlot}>Equipped in this slot</color>"
+                           : owner.Length > 0 ? $"<color=#{Taken}>{owner}</color><color=#{Muted}>: equipping it here moves it</color>"
+                           : $"<color=#{Muted}>Free to equip</color>";
         v.equip.interactable = !inSlot;
-        v.equipLabel.text = inSlot ? "EQUIPPED" : $"EQUIP {s.DisplayName.ToUpper()}";
+        v.equipLabel.text = inSlot ? "Equipped" : "Equip";
     }
 }

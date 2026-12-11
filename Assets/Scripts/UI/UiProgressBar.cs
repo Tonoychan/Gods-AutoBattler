@@ -5,8 +5,10 @@ using UnityEngine.UI;
 /// A sliced bar: stretches its fill child from the left edge to <see cref="Value"/> of the width.
 /// The track's and fill's rounded ends are scaled to the bar's height (whatever size the bar is drawn at), and the
 /// fill never gets narrower than it is tall, so a nearly empty bar shows a round dot instead of a squashed sliver.
-/// In play mode the fill moves instead of jumping: it fills up from empty when the bar appears, and slides to each
-/// new value (ease-out). <see cref="SetInstant"/> skips that for a bar something else is animating.
+/// In play mode the fill slides (ease-out) when its value changes while it is on screen. When the bar appears (a
+/// window opens, a row is made, a hidden bar is shown again) it shows its value straight away, including a value
+/// the screen sets in the first moments after opening: the user wants motion for changes, not for opening a window.
+/// <see cref="SetInstant"/> skips the slide for a bar something else is animating.
 /// </summary>
 [ExecuteAlways]
 public class UiProgressBar : MonoBehaviour
@@ -17,13 +19,11 @@ public class UiProgressBar : MonoBehaviour
     [SerializeField] bool animate = true;
     [Tooltip("Seconds to fill the whole bar; smaller changes take less (but never under minSeconds).")]
     [SerializeField] float fullSeconds = 1.2f, minSeconds = 0.45f;
-    [Tooltip("Pause before filling up when the bar appears, so the screen is seen first.")]
-    [SerializeField] float showDelay = 0.15f;
-    [Tooltip("Where the fill starts when the bar appears: 0 fills up from empty (progress), 1 drains down from full (health).")]
-    [SerializeField, Range(0f, 1f)] float appearFrom = 0f;
+    [Tooltip("For this long after the bar appears, a new value is shown at once (the screen filling itself in).")]
+    [SerializeField] float settleSeconds = 0.25f;
 
     // what the fill shows right now, and the slide towards 'value'
-    float shown, from, t, duration, wait;
+    float shown, from, t, duration, appearedAt = -1f;
     bool moving;
 
     /// <summary>The bar's value (0..1). Setting it slides the fill there in play mode.</summary>
@@ -35,7 +35,7 @@ public class UiProgressBar : MonoBehaviour
             value = Mathf.Clamp01(value);
             if (Mathf.Approximately(value, this.value) && (moving || Mathf.Approximately(shown, value))) return;
             this.value = value;
-            if (Animating) SlideFrom(shown);
+            if (Animating && !JustAppeared) SlideFrom(shown);
             else { shown = value; Apply(); }
         }
     }
@@ -49,16 +49,28 @@ public class UiProgressBar : MonoBehaviour
         Apply();
     }
 
+    /// <summary>Slides from one value to another even if the bar has just appeared (a real gain shown on a fresh
+    /// screen, e.g. XP earned in the battle that just ended).</summary>
+    public void SlideBetween(float start, float end)
+    {
+        value = Mathf.Clamp01(end);
+        if (!Animating) { SetInstant(value); return; }
+        SlideFrom(Mathf.Clamp01(start));
+    }
+
     /// <summary>Tints the fill (e.g. red for a boss, green for progress).</summary>
     public void SetColor(Color c) { if (fill != null && fill.TryGetComponent<Image>(out var img)) img.color = c; }
 
     bool Animating => animate && Application.isPlaying && isActiveAndEnabled;
+    bool JustAppeared => Time.unscaledTime - appearedAt < settleSeconds;
 
     void OnEnable()
     {
-        // appearing: fill up from empty (or, for health, drain down from full)
-        if (Animating && Mathf.Abs(value - appearFrom) > 0.001f) { SlideFrom(appearFrom); wait = showDelay; }
-        else { shown = value; Apply(); }
+        // appearing: show the value as it is, no fill-up
+        appearedAt = Time.unscaledTime;
+        moving = false;
+        shown = value;
+        Apply();
     }
 
     void OnValidate() { shown = value; Apply(); }
@@ -69,7 +81,6 @@ public class UiProgressBar : MonoBehaviour
         from = start;
         shown = start;
         t = 0f;
-        wait = 0f;
         duration = Mathf.Max(minSeconds, fullSeconds * Mathf.Abs(value - start));
         moving = true;
         Apply();
@@ -78,7 +89,6 @@ public class UiProgressBar : MonoBehaviour
     void Update()
     {
         if (!moving) return;
-        if (wait > 0f) { wait -= Time.unscaledDeltaTime; return; }
         t += Time.unscaledDeltaTime;
         float k = Mathf.Clamp01(t / duration);
         float e = 1f - (1f - k) * (1f - k) * (1f - k);   // ease-out: quick start, gentle landing

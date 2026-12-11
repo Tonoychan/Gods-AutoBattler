@@ -1,10 +1,26 @@
 using TMPro;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Lineup scene: formation grid, hero details with equip slots, roster strip.</summary>
+/// <summary>
+/// Lineup scene in the parchment look: formation grid (left), hero details with stats and skills (right), roster
+/// strip (bottom). Tools > UI > Parchment > Rebuild Lineup. Writes Items/LineupCell, Items/RosterCard, Screens/Lineup.
+/// </summary>
 public static partial class HyperCasualKit
 {
+    public const float LineupCellSize = 148f, LineupCellGap = 10f;
+
+    [MenuItem("Tools/UI/Parchment/Rebuild Lineup", priority = 51)]
+    public static void RebuildLineup()
+    {
+        var reg = Screens();
+        BuildLineup(reg, true);
+        EditorUtility.SetDirty(reg);
+        AssetDatabase.SaveAssets();
+        Debug.Log("Lineup rebuilt (parchment).");
+    }
+
     static void BuildLineup(UiScreens reg, bool overwrite)
     {
         reg.lineupCell = SavePrefab<LineupCellView>(MakeLineupCell(), ItemDir, "LineupCell", overwrite);
@@ -12,183 +28,158 @@ public static partial class HyperCasualKit
         reg.lineup = SavePrefab<LineupView>(MakeLineup(), ScreenDir, "Lineup", overwrite);
     }
 
-    static Button TapSurface(GameObject go, Image target, float hover)
-    {
-        var b = go.AddComponent<Button>();
-        b.targetGraphic = target;
-        go.AddComponent<UiButtonFx>().HoverScale = hover;
-        return b;
-    }
-
     static GameObject MakeLineupCell()
     {
-        var go = MakeSurface(UiTheme.Instance.slotSprite, new Vector2(148f, 148f), true);
-        go.name = "LineupCell";
+        var go = NewUI("LineupCell");
+        Size(go, LineupCellSize, LineupCellSize);
         var v = go.AddComponent<LineupCellView>();
-        v.background = go.GetComponent<Image>();
-        v.button = TapSurface(go, v.background, 1.04f);
-        var pr = NewUI("Portrait", go.transform);
-        Stretch((RectTransform)pr.transform, 8, 6, 8, 30);
-        v.portrait = AddImage(pr, null, false);
-        v.portrait.raycastTarget = false;
-        v.heroName = Child(go, "Name", "", 18, true, TextAlignmentOptions.Bottom, Ink);
-        Stretch(v.heroName.rectTransform, 4, 0, 4, 8);
-        v.heroName.enableAutoSizing = true;
-        v.heroName.fontSizeMin = 11;
-        v.heroName.fontSizeMax = 18;
-        v.cellLabel = Child(go, "Cell", "A1", 15, true, TextAlignmentOptions.TopLeft, new Color(1f, 1f, 1f, 0.55f));
-        Stretch(v.cellLabel.rectTransform, 12, 8, 6, 6);
+        v.background = AddImage(go, ParchmentKit.S("Card_Outlined"), true);
+        v.button = PTap(go, v.background, null, 1.04f);
+        v.cellLabel = PText(go.transform, "Cell", "A1", 24, ParchmentKit.Line, TextAlignmentOptions.Center, PFont.Title);
+        v.cellLabel.rectTransform.Fill();
+        // the hero's face fills the cell (no name: the face says who it is)
+        var icon = NestItem(AvatarIconPrefab(), go.transform, "Avatar");
+        Stretch((RectTransform)icon.transform, 8, 8, 8, 8);
+        v.avatar = icon.GetComponent<AvatarIconView>();
         return go;
     }
 
     static GameObject MakeRosterCard()
     {
-        var go = MakeSurface(UiTheme.Instance.blueSprite, new Vector2(132f, 158f), true);
-        go.name = "RosterCard";
-        Flex(go, 132f, 158f);
+        var go = NewUI("RosterCard");
+        Size(go, 150f, 178f);
+        Flex(go, 150f, 178f);
         var v = go.AddComponent<RosterCardView>();
-        v.background = go.GetComponent<Image>();
-        v.button = TapSurface(go, v.background, 1.05f);
-        var pr = NewUI("Face", go.transform);
-        Stretch((RectTransform)pr.transform, 14, 12, 14, 40);
-        v.face = AddImage(pr, null, false);
-        v.face.raycastTarget = false;
-        v.heroName = Child(go, "Name", "Hero", 17, true, TextAlignmentOptions.Bottom, Ink);
-        Stretch(v.heroName.rectTransform, 4, 0, 4, 12);
+        v.background = AddImage(go, ParchmentKit.S("Card_Outlined"), true);
+        v.button = PTap(go, v.background, null, 1.05f);
+        var icon = NestItem(AvatarIconPrefab(), go.transform, "Avatar");
+        Pin((RectTransform)icon.transform, TC, new Vector2(0f, -10f), new Vector2(124f, 124f));
+        v.avatar = icon.GetComponent<AvatarIconView>();
+        v.heroName = PText(go.transform, "Name", "Hero", 21, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Black, BC, new Vector2(0f, 6f), new Vector2(142f, 32f));
         v.heroName.enableAutoSizing = true;
-        v.heroName.fontSizeMin = 11;
-        v.heroName.fontSizeMax = 17;
-        v.cellTag = Child(go, "Cell", "", 16, true, TextAlignmentOptions.TopRight, HyperColors.Title);
-        Stretch(v.cellTag.rectTransform, 4, 8, 12, 4);
+        v.heroName.fontSizeMin = 12;
+        v.heroName.fontSizeMax = 21;
+        var tag = PImage(go.transform, "CellTag", "Pill_Dark", TR, new Vector2(-6f, -6f), new Vector2(64f, 38f));
+        v.cellTag = tag.gameObject;
+        v.cellText = PText(tag.transform, "Text", "B2", 22, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined);
+        Stretch(v.cellText.rectTransform, 0, 0, 0, 2);
         return go;
     }
 
     static GameObject MakeLineup()
     {
-        var t = UiTheme.Instance;
-        var root = ScreenRoot("Lineup", new Color(0.35f, 0.85f, 0.85f, 0.3f));
+        var root = PRoot("Lineup");
         var v = root.AddComponent<LineupView>();
-        (v.back, _) = Header(root.transform, "LINEUP");
-        v.toast = Label(root.transform, "Toast", "", 24, true, TextAlignmentOptions.Center, HyperColors.Title, TC, new Vector2(0f, -50f), new Vector2(900f, 48f));
-        var countPill = Kit("Pill", root.transform);
-        countPill.name = "Count";
-        Pin((RectTransform)countPill.transform, TR, new Vector2(-36f, -30f), new Vector2(330f, 88f));
-        countPill.transform.Find("Icon").GetComponent<Image>().sprite = Baked("Hud_Heroes", HudIcons.Heroes);
-        v.count = countPill.transform.Find("Value").GetComponent<TMP_Text>();
-        v.count.text = "Heroes 0/5";
-        v.count.enableAutoSizing = true;
-        v.count.fontSizeMin = 18;
+        v.cellNormal = ParchmentKit.S("Card_Outlined");
+        v.cellSelected = ParchmentKit.S("Card_Highlight");
+        (v.back, _) = PHeader(root.transform, "Lineup");
+        v.count = PText(root.transform, "Count", "0 / 5 heroes", 28, PCream, TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(370f, -36f), new Vector2(420f, 48f));
 
-        // ---------------------------------------------------------------- formation grid
-        const float Top = 146f, PanelH = 714f;
-        var gridPanel = MakeSurface(t.panelSprite, new Vector2(700f, PanelH), false);
-        gridPanel.name = "Formation";
-        gridPanel.transform.SetParent(root.transform, false);
-        Pin((RectTransform)gridPanel.transform, TL, new Vector2(30f, -Top), new Vector2(700f, PanelH));
-        Label(gridPanel.transform, "Head", $"YOUR FORMATION  <size=75%><color=#{UiKit.Hex(HyperColors.Muted)}>front line →</color></size>",
-              24, true, TextAlignmentOptions.Left, HyperColors.Title, TL, new Vector2(36f, -22f), new Vector2(640f, 40f));
-        v.grid = Box(gridPanel.transform, "Grid", TL, new Vector2(39f, -72f), new Vector2(622f, 622f));
+        const float top = 116f, rosterH = 214f, bottom = 24f + rosterH + 18f;
+        float grid = 4 * LineupCellSize + 3 * LineupCellGap;
 
-        // ---------------------------------------------------------------- details
-        var det = MakeSurface(t.panelSprite, new Vector2(1000f, PanelH), false);
-        det.name = "Details";
-        det.transform.SetParent(root.transform, false);
-        var drt = (RectTransform)det.transform;
-        drt.anchorMin = new Vector2(0f, 1f);
+        // ---------------------------------------------------------------- formation (left)
+        var form = PImage(root.transform, "Formation", "Panel");
+        var frt = form.rectTransform;
+        frt.anchorMin = Vector2.zero;
+        frt.anchorMax = new Vector2(0f, 1f);
+        frt.offsetMin = new Vector2(24f, bottom);
+        frt.offsetMax = new Vector2(24f + grid + 64f, -top);
+        PText(form.transform, "Title", "Your formation", 32, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Title, TL, new Vector2(32f, -18f), new Vector2(400f, 44f));
+        var front = PText(form.transform, "Front", "Front line", 24, ParchmentKit.InkSoft, TextAlignmentOptions.Right, PFont.Black, TR, new Vector2(-70f, -24f), new Vector2(240f, 36f));
+        front.raycastTarget = false;
+        PArrow(form.transform, "FrontArrow", ParchmentKit.InkSoft, 180f, TR, new Vector2(-34f, -30f), new Vector2(28f, 22f));
+        var g = NewUI("Grid", form.transform);
+        v.grid = (RectTransform)g.transform;
+        Pin(v.grid, TC, new Vector2(0f, -74f), new Vector2(grid, grid));
+
+        // ---------------------------------------------------------------- details (right)
+        var det = PImage(root.transform, "Details", "Panel");
+        var drt = det.rectTransform;
+        drt.anchorMin = Vector2.zero;
         drt.anchorMax = Vector2.one;
-        drt.pivot = new Vector2(0.5f, 1f);
-        drt.offsetMin = new Vector2(760f, -Top - PanelH);
-        drt.offsetMax = new Vector2(-30f, -Top);
-        var d = det.transform;
-        var portraitSlot = MakeSurface(t.slotSprite, new Vector2(160f, 160f), false);
-        portraitSlot.name = "PortraitSlot";
-        portraitSlot.transform.SetParent(d, false);
-        Pin((RectTransform)portraitSlot.transform, TL, new Vector2(30f, -28f), new Vector2(160f, 160f));
-        var pr = NewUI("Portrait", portraitSlot.transform);
-        Stretch((RectTransform)pr.transform, 10, 10, 10, 10);
-        v.detailsPortrait = AddImage(pr, null, false);
-        v.detailsPortrait.raycastTarget = false;
-        v.detailsTitle = Label(d, "Title", "Build your team", 40, true, TextAlignmentOptions.Left, HyperColors.Title, TL, new Vector2(214f, -28f), new Vector2(700f, 160f));
-        v.detailsTitle.textWrappingMode = TextWrappingModes.Normal;
-        var body = Area(d, "Body", 30f, 204f, 30f, 330f);
-        v.detailsBody = AddText(body.gameObject, "", 24, false, TextAlignmentOptions.TopLeft, Ink);
-        v.detailsBody.textWrappingMode = TextWrappingModes.Normal;
-        v.detailsBody.enableAutoSizing = true;
-        v.detailsBody.fontSizeMin = 14;
-        v.detailsBody.fontSizeMax = 24;
+        drt.offsetMin = new Vector2(24f + grid + 64f + 24f, bottom);
+        drt.offsetMax = new Vector2(-24f, -top);
 
-        var slots = Area(d, "Slots", 30f, PanelH - 312f, 30f, 112f);
-        v.slotsRoot = slots.gameObject;
-        Label(slots, "Head", "EQUIP SKILLS", 20, true, TextAlignmentOptions.Left, HyperColors.Muted, TL, new Vector2(0f, 0f), new Vector2(400f, 30f)).characterSpacing = 4f;
-        int n = SkillLoadout.EquipSlotCount;
-        v.slotButtons = new Button[n];
-        v.slotIcons = new Image[n];
-        v.slotLabels = new TMP_Text[n];
-        v.slotClear = new Button[n];
-        for (int i = 0; i < n; i++)
-        {
-            var row = NewUI("Slot" + (i + 1), slots);
-            var rrt = (RectTransform)row.transform;
-            rrt.anchorMin = new Vector2(0f, 1f);
-            rrt.anchorMax = Vector2.one;
-            rrt.pivot = new Vector2(0.5f, 1f);
-            rrt.offsetMin = new Vector2(0f, -40f - (i + 1) * 80f + 6f);
-            rrt.offsetMax = new Vector2(0f, -40f - i * 80f);
-            var sb = MakeSurface(t.slotSprite, new Vector2(100f, 74f), true);
-            sb.name = "Button";
-            sb.transform.SetParent(row.transform, false);
-            Stretch((RectTransform)sb.transform, 0, 0, 90, 0);
-            var img = sb.GetComponent<Image>();
-            img.raycastTarget = true;
-            v.slotButtons[i] = TapSurface(sb, img, 1.02f);
-            var iconSlot = IconSlot(sb.transform, "Icon", ML, new Vector2(8f, 0f), 60f, 4f);
-            v.slotIcons[i] = iconSlot;
-            v.slotLabels[i] = Child(sb, "Label", "Slot", 26, true, TextAlignmentOptions.Left, Ink);
-            Stretch(v.slotLabels[i].rectTransform, 84, 4, 12, 6);
-            var x = Kit("IconButton_Close", row.transform);
-            x.name = "Clear";
-            Pin((RectTransform)x.transform, MR, Vector2.zero, new Vector2(74f, 74f));
-            v.slotClear[i] = x.GetComponent<Button>();
-        }
-        (v.remove, _) = KitButton(d, "Button_Red", "Remove", "REMOVE FROM LINEUP", 26, BC, new Vector2(0f, 26f), new Vector2(560f, 76f));
+        var hero = NewUI("Hero", det.transform);
+        Stretch((RectTransform)hero.transform, 0, 0, 0, 0);
+        v.heroPart = hero;
+        var big = NestItem(AvatarIconPrefab(), hero.transform, "Avatar");
+        Pin((RectTransform)big.transform, TL, new Vector2(32f, -26f), new Vector2(150f, 150f));
+        v.avatar = big.GetComponent<AvatarIconView>();
+        v.heroName = PText(hero.transform, "Name", "Hero", 46, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Title);
+        TopStrip(v.heroName.rectTransform, 206, 34, 330, 58);
+        v.heroInfo = PText(hero.transform, "Info", "", 26, ParchmentKit.InkSoft, TextAlignmentOptions.Left, PFont.Black);
+        TopStrip(v.heroInfo.rectTransform, 208, 100, 330, 72);
+        v.heroInfo.textWrappingMode = TextWrappingModes.Normal;
+        (v.remove, _) = PButton(hero.transform, "Remove", "Button_Brown", "Remove", 32, TR, new Vector2(-30f, -30f), new Vector2(260f, 88f));
 
-        // ---------------------------------------------------------------- roster
-        var roster = MakeSurface(t.panelSprite, new Vector2(1800f, 190f), false);
-        roster.name = "Roster";
-        roster.transform.SetParent(root.transform, false);
-        var rrt2 = (RectTransform)roster.transform;
-        rrt2.anchorMin = Vector2.zero;
-        rrt2.anchorMax = new Vector2(1f, 0f);
-        rrt2.pivot = new Vector2(0.5f, 0f);
-        rrt2.offsetMin = new Vector2(30f, 18f);
-        rrt2.offsetMax = new Vector2(-30f, 18f + 196f);
-        var area = Area(roster.transform, "Area", 22f, 18f, 22f, 18f);
-        var scroll = area.gameObject.AddComponent<ScrollRect>();
+        var sg = NewUI("Stats", hero.transform);
+        v.statsGrid = TopStrip((RectTransform)sg.transform, 32, 196, 32, 140);
+        var gl = sg.AddComponent<GridLayoutGroup>();
+        gl.cellSize = new Vector2(248f, 64f);
+        gl.spacing = new Vector2(12f, 12f);
+        gl.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        gl.constraintCount = 4;
+
+        var sl = NewUI("Skills", hero.transform);
+        v.skillsList = TopStrip((RectTransform)sl.transform, 32, 352, 32, 324);
+        var vl = VList(sl, 12f);
+        vl.childControlWidth = vl.childControlHeight = true;
+        vl.childForceExpandWidth = true;
+        vl.childForceExpandHeight = false;
+
+        var empty = NewUI("Empty", det.transform);
+        Stretch((RectTransform)empty.transform, 0, 0, 0, 0);
+        v.emptyPart = empty;
+        TopStrip(PText(empty.transform, "Title", "Build your team", 46, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Title).rectTransform, 40, 36, 40, 60);
+        var steps = PText(empty.transform, "Steps",
+            "1.  Tap a hero in the roster below.\n" +
+            "2.  Tap a cell on your grid to place them.\n" +
+            "3.  Tap a placed hero to see their skills, or tap an empty cell to move them.\n\n" +
+            $"The right-hand column is your front line: enemies hit the front-most column first. Up to {FormationGrid.MaxUnits} heroes; each equip skill can be on one hero.",
+            28, ParchmentKit.InkSoft, TextAlignmentOptions.TopLeft, PFont.Black);
+        TopStrip(steps.rectTransform, 40, 120, 40, 420);
+        steps.textWrappingMode = TextWrappingModes.Normal;
+        steps.lineSpacing = 12f;
+        empty.SetActive(false);
+
+        // ---------------------------------------------------------------- roster (bottom)
+        var roster = PImage(root.transform, "Roster", "Panel");
+        BottomStrip(roster.rectTransform, 24, 24, 24, rosterH);
+        var area = NewUI("Area", roster.transform);
+        Stretch((RectTransform)area.transform, 22, 18, 22, 18);
+        var scroll = area.AddComponent<ScrollRect>();
         scroll.horizontal = true;
         scroll.vertical = false;
         scroll.scrollSensitivity = 45;
         scroll.movementType = ScrollRect.MovementType.Clamped;
-        var viewport = Area(area, "Viewport", 0, 0, 0, 0);
-        viewport.gameObject.AddComponent<RectMask2D>();
-        viewport.gameObject.AddComponent<Image>().color = new Color(0, 0, 0, 0.001f);
-        var content = NewUI("Content", viewport);
+        var viewport = NewUI("Viewport", area.transform);
+        Stretch((RectTransform)viewport.transform, 0, 0, 0, 0);
+        viewport.AddComponent<RectMask2D>();
+        viewport.AddComponent<Image>().color = new Color(0, 0, 0, 0.001f);
+        var content = NewUI("Content", viewport.transform);
         v.rosterContent = (RectTransform)content.transform;
         v.rosterContent.anchorMin = Vector2.zero;
         v.rosterContent.anchorMax = new Vector2(0f, 1f);
         v.rosterContent.pivot = new Vector2(0f, 0.5f);
         v.rosterContent.sizeDelta = Vector2.zero;
         var h = content.AddComponent<HorizontalLayoutGroup>();
-        h.spacing = 12;
+        h.spacing = 14;
+        h.padding = new RectOffset(4, 4, 0, 0);
         h.childAlignment = TextAnchor.MiddleLeft;
         h.childControlWidth = h.childControlHeight = true;
         h.childForceExpandWidth = h.childForceExpandHeight = false;
         content.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-        scroll.viewport = viewport;
+        scroll.viewport = (RectTransform)viewport.transform;
         scroll.content = v.rosterContent;
-        var empty = Label(roster.transform, "Empty", $"No heroes yet.  Go back to the <color=#{UiKit.Hex(HyperColors.Title)}>Town</color> and summon some at the shrine.",
-                          26, true, TextAlignmentOptions.Center, HyperColors.Muted, MC, Vector2.zero, new Vector2(1400f, 60f));
-        empty.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-        v.rosterEmpty = empty.gameObject;
+        var emptyRoster = PText(roster.transform, "Empty", "No heroes yet. Go back to the Town and summon some at the shrine.",
+                                28, ParchmentKit.InkSoft, TextAlignmentOptions.Center, PFont.Black);
+        emptyRoster.rectTransform.Fill();
+        v.rosterEmpty = emptyRoster.gameObject;
+
+        v.callout = PCallout(root.transform);
+        v.callout.gameObject.SetActive(false);
         return root;
     }
 }

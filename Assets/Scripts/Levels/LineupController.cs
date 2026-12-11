@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using static CollectionUi;
 
 /// <summary>
 /// The Lineup scene: place up to 5 heroes on your 4x4 grid (front column nearest the enemy, on the right),
@@ -10,13 +11,17 @@ using UnityEngine.SceneManagement;
 ///
 /// Tap a hero in the roster, then a cell to place it. Tap a placed hero to see / change its skills;
 /// then tap an empty cell to move it there. Tapping a hero already in a cell (with one held from the roster) replaces it.
-/// Layout: the Lineup, LineupCell and RosterCard prefabs (Assets/UI/Prefabs); this places the cells and fills them in.
+/// Layout: the Lineup, LineupCell and RosterCard prefabs (built by HyperCasualKit.MakeLineup); this fills them in.
+/// Cells, roster cards, stat items and skill rows are made once and refilled, never rebuilt.
 /// </summary>
 public class LineupController : MonoBehaviour
 {
     [SerializeField] RectTransform canvasRoot;
 
-    const float Cell = 148, Gap = 10;
+    const float Cell = 148, Gap = 10;   // matches HyperCasualKit.LineupCellSize / LineupCellGap
+    static readonly Color Ink = new Color(0.23f, 0.16f, 0.12f), InkSoft = new Color(0.42f, 0.32f, 0.25f);
+    static readonly Color TargetTint = new Color(0.74f, 0.93f, 0.92f);   // empty cells you can place / move to
+    static readonly Color CellLabel = new Color(0.85f, 0.77f, 0.64f), TargetLabel = new Color(0.25f, 0.55f, 0.55f);
 
     UiKit ui;
     GameCatalog cat;
@@ -28,9 +33,11 @@ public class LineupController : MonoBehaviour
 
     readonly Dictionary<Vector2Int, LineupCellView> cells = new Dictionary<Vector2Int, LineupCellView>();
     readonly Dictionary<HeroDefinition, RosterCardView> rosterCards = new Dictionary<HeroDefinition, RosterCardView>();
+    readonly List<StatItemView> stats = new List<StatItemView>();
+    readonly List<SkillRowView> skillRows = new List<SkillRowView>();   // [0] unique, [1..] equip slots
+    readonly Dictionary<Vector2Int, string> shownHero = new Dictionary<Vector2Int, string>();   // to pop a cell when its hero changes
 
     SkillPicker picker;
-    float toastUntil;
 
     void Start()
     {
@@ -45,30 +52,16 @@ public class LineupController : MonoBehaviour
         UiKit.Stretch((RectTransform)v.transform);
         v.back.onClick.AddListener(() => SceneManager.LoadScene(GameScenes.Town));
         v.remove.onClick.AddListener(RemoveSelected);
-        for (int i = 0; i < SkillLoadout.EquipSlotCount && i < v.slotButtons.Length; i++)
-        {
-            int slot = i;
-            v.slotButtons[i].onClick.AddListener(() => OpenPicker(slot));
-            v.slotClear[i].onClick.AddListener(() => SetSkill(slot, null));
-        }
 
         BuildGrid();
         BuildRoster();
+        BuildDetails();
         picker = new SkillPicker(ui, canvasRoot, PlayerInventory.Current.OwnedSkills(cat));   // only skills you own (Gacha)
         SafeAreaLayout.Apply(canvasRoot);   // panels pinned to the edges stay clear of notches
         Refresh();
     }
 
-    void Update()
-    {
-        if (v != null && v.toast.text.Length > 0 && Time.unscaledTime > toastUntil) v.toast.text = "";
-    }
-
-    void Toast(string msg)
-    {
-        v.toast.text = msg;
-        toastUntil = Time.unscaledTime + 2.5f;
-    }
+    void Say(string msg, Transform at) => v.callout.Say(msg, (RectTransform)at);
 
     // ================================================================ layout
 
@@ -93,18 +86,40 @@ public class LineupController : MonoBehaviour
 
     void BuildRoster()
     {
-        // only heroes you own (summoned at the Town's shrine)
-        var owned = PlayerInventory.Current.OwnedHeroes(cat).ToList();
+        // only heroes you own (summoned at the Town's shrine), strongest first
+        var prog = PlayerHeroes.Current;
+        var owned = PlayerInventory.Current.OwnedHeroes(cat)
+            .OrderByDescending(h => prog.RarityOf(h.name)).ThenByDescending(h => prog.Level(h.name)).ThenBy(h => h.displayName).ToList();
         v.rosterEmpty.SetActive(owned.Count == 0);
         foreach (var hero in owned)
         {
             var def = hero;
             var card = Instantiate(UiScreens.Instance.rosterCard, v.rosterContent, false);
             card.name = "Card " + def.name;
-            card.face.sprite = def.FaceSprite;
+            card.avatar.Show(def);
             card.heroName.text = def.displayName;
-            card.button.onClick.AddListener(() => OnRosterClicked(def));
+            card.button.onClick.AddListener(() => OnRosterClicked(def, card));
             rosterCards[def] = card;
+        }
+    }
+
+    void BuildDetails()
+    {
+        string[] shortNames = { "HP", "ATK", "DEF", "SPD", "ARM", "INT", "LCK" };
+        foreach (var n in shortNames)
+        {
+            var item = Instantiate(UiScreens.Instance.statItem, v.statsGrid, false);
+            item.name = n;
+            stats.Add(item);
+        }
+        for (int i = -1; i < SkillLoadout.EquipSlotCount; i++)
+        {
+            int slot = i;
+            var row = Instantiate(UiScreens.Instance.skillRow, v.skillsList, false);
+            row.name = slot < 0 ? "Signature" : "Slot" + (slot + 2);
+            row.signatureFrame.SetActive(slot < 0);
+            row.button.onClick.AddListener(() => OnSkillRowClicked(slot, row));
+            skillRows.Add(row);
         }
     }
 
@@ -112,13 +127,13 @@ public class LineupController : MonoBehaviour
 
     LineupEntry Selected => selected.HasValue ? lineup.At(selected.Value) : null;
 
-    void OnRosterClicked(HeroDefinition def)
+    void OnRosterClicked(HeroDefinition def, RosterCardView card)
     {
         var placed = lineup.Of(def.name);
         if (placed != null) { held = null; selected = placed.cell; Refresh(); return; }
         held = held == def ? null : def;
         selected = null;
-        if (held != null) Toast($"Tap a cell to place {def.displayName}");
+        if (held != null) Say($"Tap a cell to place {def.displayName}", card.transform);
         Refresh();
     }
 
@@ -127,7 +142,7 @@ public class LineupController : MonoBehaviour
         var occupant = lineup.At(cell);
         if (held != null)
         {
-            if (occupant == null && lineup.IsFull) { Toast($"At most {FormationGrid.MaxUnits} heroes. Remove one first."); return; }
+            if (occupant == null && lineup.IsFull) { Say($"At most {FormationGrid.MaxUnits} heroes: remove one first", cells[cell].transform); return; }
             if (occupant != null) lineup.entries.Remove(occupant);      // replaced: back to the roster
             lineup.entries.Add(new LineupEntry { hero = held.name, cell = cell });
             held = null;
@@ -144,6 +159,19 @@ public class LineupController : MonoBehaviour
         }
         selected = occupant != null && selected != cell ? cell : (Vector2Int?)null;
         Refresh();
+    }
+
+    void OnSkillRowClicked(int slot, SkillRowView row)
+    {
+        if (slot < 0)
+        {
+            var hero = Selected != null ? cat.Hero(Selected.hero) : held;
+            var s = hero != null && hero.skills != null ? hero.skills.unique : null;
+            if (s != null) Say(s.description, row.transform);
+            return;
+        }
+        if (Selected == null) { if (held != null) Say($"Place {held.displayName} first", row.transform); return; }
+        OpenPicker(slot);
     }
 
     void RemoveSelected()
@@ -166,8 +194,9 @@ public class LineupController : MonoBehaviour
             if (owner != null)
                 for (int i = 0; i < SkillLoadout.EquipSlotCount; i++)
                     if (owner.GetEquipped(i) == skill.name) owner.SetEquipped(i, owner == s ? s.GetEquipped(slot) : null);
-            if (owner != null && owner != s) Toast($"{skill.DisplayName} moved from {HeroName(owner)}");
+            Say(owner != null && owner != s ? $"{skill.DisplayName} moved from {HeroName(owner)}" : $"{skill.DisplayName} equipped", v.skillsList);
         }
+        else Say("Slot cleared", v.skillsList);
         s.SetEquipped(slot, skill != null ? skill.name : null);
         Save();
     }
@@ -184,13 +213,14 @@ public class LineupController : MonoBehaviour
     {
         var me = Selected;
         if (me == null) return;
-        picker.Open($"Equip slot {slot + 1}", $"{HeroName(me)} · each equip skill can be used by one hero in your team",
+        picker.SetSkills(PlayerInventory.Current.OwnedSkills(cat));
+        picker.Open($"{HeroName(me)} · equip slot {slot + 2}", "Each equip skill can be used by one hero in your team: picking one moves it here",
             cat.Skill(me.GetEquipped(slot)),
             s =>
             {
                 var owner = lineup.WithSkill(s.name);
                 if (owner == null) return "";
-                return owner == me ? "<color=#ffe27a>OTHER SLOT</color>" : $"<color=#ffb347>USED BY {HeroName(owner).ToUpper()}</color>";
+                return owner == me ? "In the other slot" : $"Used by {HeroName(owner)}";
             },
             s => SetSkill(slot, s));
     }
@@ -201,27 +231,42 @@ public class LineupController : MonoBehaviour
 
     void Refresh()
     {
-        var theme = UiTheme.Instance;
-        v.count.text = $"Heroes <color=#{UiKit.Hex(HyperColors.Title)}>{lineup.entries.Count}/{FormationGrid.MaxUnits}</color>";
+        v.count.text = $"{lineup.entries.Count} / {FormationGrid.MaxUnits} heroes";
+        // empty cells light up only where a tap would place or move someone (a full team can only swap)
+        bool placing = (held != null && !lineup.IsFull) || Selected != null;
 
         foreach (var kv in cells)
         {
             var e = lineup.At(kv.Key);
             var def = e != null ? cat.Hero(e.hero) : null;
             var c = kv.Value;
-            c.portrait.sprite = def != null ? def.PreviewSprite : null;
-            c.portrait.enabled = def != null;
-            c.heroName.text = def != null ? def.displayName : "";
-            c.background.sprite = selected == kv.Key ? theme.yellowSprite
-                                : held != null || (selected.HasValue && def == null) ? theme.greenSprite
-                                : def != null ? theme.blueSprite : theme.slotSprite;
+            bool has = def != null, isSelected = selected == kv.Key;
+            c.avatar.gameObject.SetActive(has);
+            if (has) { c.avatar.Show(def); c.avatar.SetPicked(isSelected); }
+            if (c.heroName != null) c.heroName.text = has ? def.displayName : "";
+            c.cellLabel.gameObject.SetActive(!has);
+            c.background.sprite = isSelected ? v.cellSelected : v.cellNormal;
+            bool target = !has && placing;
+            c.background.color = target ? TargetTint : Color.white;
+            c.cellLabel.color = target ? TargetLabel : CellLabel;
+
+            // a cell whose hero just changed gives a little pop
+            shownHero.TryGetValue(kv.Key, out var before);
+            string now = has ? def.name : null;
+            if (before != now && has && shownHero.Count > 0) UiPunch.Play(c.avatar.transform);
+            shownHero[kv.Key] = now;
         }
+        if (shownHero.Count == 0) foreach (var k in cells.Keys) shownHero[k] = null;
 
         foreach (var kv in rosterCards)
         {
             var placed = lineup.Of(kv.Key.name);
-            kv.Value.cellTag.text = placed != null ? FormationGrid.CellName(placed.cell) : "";
-            kv.Value.background.sprite = held == kv.Key ? theme.yellowSprite : placed != null ? theme.greenSprite : theme.blueSprite;
+            var card = kv.Value;
+            card.cellTag.SetActive(placed != null);
+            if (placed != null) card.cellText.text = FormationGrid.CellName(placed.cell);
+            bool picked = held == kv.Key || (Selected != null && Selected.hero == kv.Key.name);
+            card.background.sprite = picked ? v.cellSelected : v.cellNormal;
+            card.avatar.SetPicked(picked);
         }
         RefreshDetails();
     }
@@ -229,46 +274,50 @@ public class LineupController : MonoBehaviour
     void RefreshDetails()
     {
         var s = Selected;
-        if (s == null)
+        var def = s != null ? cat.Hero(s.hero) : held;
+        v.heroPart.SetActive(def != null);
+        v.emptyPart.SetActive(def == null);
+        if (def == null) return;
+
+        var prog = PlayerHeroes.Current.Hero(def.name);
+        v.avatar.Show(def);
+        v.avatar.SetPicked(true);
+        v.heroName.text = def.displayName;
+        string rank = $"Level {prog.level} · {Progression.RarityName(prog.rarity)}";
+        v.heroInfo.text = s != null
+            ? $"{rank}\n<color=#9A5A12>On cell {FormationGrid.CellName(s.cell)}</color> · tap an empty cell to move"
+            : $"{rank}\n<color=#9A5A12>Tap an empty cell to place {def.displayName}</color>";
+        v.remove.gameObject.SetActive(s != null);
+
+        var st = PlayerHeroes.Current.StatsOf(def);
+        stats[0].Set("HP", "Health", PlayerHeroes.Current.MaxHealthOf(def), new Color(0.88f, 0.33f, 0.3f));
+        stats[1].Set("ATK", "Attack", st.attack, new Color(0.93f, 0.55f, 0.2f));
+        stats[2].Set("DEF", "Defense", st.defense, new Color(0.25f, 0.55f, 0.85f));
+        stats[3].Set("SPD", "Speed", st.speed, new Color(0.3f, 0.7f, 0.4f));
+        stats[4].Set("ARM", "Armour", st.armour, new Color(0.47f, 0.52f, 0.58f));
+        stats[5].Set("INT", "Intelligence", st.intelligence, new Color(0.55f, 0.38f, 0.85f));
+        stats[6].Set("LCK", "Luck", st.luck, new Color(0.85f, 0.65f, 0.1f));
+
+        FillRow(skillRows[0], def.skills != null ? def.skills.unique : null, "Signature skill");
+        for (int i = 0; i < SkillLoadout.EquipSlotCount && i + 1 < skillRows.Count; i++)
         {
-            var who = held;
-            v.detailsPortrait.sprite = who != null ? who.PreviewSprite : null;
-            v.detailsPortrait.enabled = who != null;
-            v.detailsPortrait.transform.parent.gameObject.SetActive(who != null);   // no empty frame before a hero is picked
-            v.detailsTitle.text = who != null ? who.displayName : "Build your team";
-            v.detailsBody.text = who != null
-                ? $"Tap an empty cell on your grid to place {who.displayName}.\n\n{SkillText("Unique", who.skills.unique)}"
-                : "1. Tap a hero in the roster below.\n2. Tap a cell on your grid to place it.\n3. Tap a placed hero to give it up to two equip skills, " +
-                  "or tap an empty cell to move it.\n\nThe right-hand column is your front line: enemies hit the front-most column first. " +
-                  $"Up to {FormationGrid.MaxUnits} heroes; each equip skill can be used by one hero.";
-            v.slotsRoot.SetActive(false);
-            v.remove.gameObject.SetActive(false);
-            return;
-        }
-        var def = cat.Hero(s.hero);
-        var st = def.baseStats;
-        v.detailsPortrait.sprite = def.PreviewSprite;
-        v.detailsPortrait.enabled = true;
-        v.detailsPortrait.transform.parent.gameObject.SetActive(true);
-        v.detailsTitle.text = $"{def.displayName}\n<size=60%><color=#{UiKit.Hex(HyperColors.Muted)}>cell {FormationGrid.CellName(s.cell)}</color></size>";
-        v.detailsBody.text = $"<color=#{UiKit.Hex(HyperColors.Title)}>HP {def.maxHealth}</color> · ATK {st.attack} · DEF {st.defense} · SPD {st.speed} · ARM {st.armour} · INT {st.intelligence} · LUK {st.luck}\n\n" +
-                             SkillText("Unique", def.skills.unique);
-        v.slotsRoot.SetActive(true);
-        v.remove.gameObject.SetActive(true);
-        var theme = UiTheme.Instance;
-        for (int i = 0; i < SkillLoadout.EquipSlotCount && i < v.slotButtons.Length; i++)
-        {
-            var sk = cat.Skill(s.GetEquipped(i));
-            v.slotLabels[i].text = sk == null
-                ? $"Slot {i + 1}: empty  <size=75%><color=#{UiKit.Hex(HyperColors.Muted)}>(tap to equip)</color></size>"
-                : $"<size=72%><color=#{UiKit.Hex(HyperColors.Title)}>{sk.type.ToString().ToUpper()}</color></size>\n{sk.DisplayName}";
-            v.slotIcons[i].enabled = sk != null;
-            if (sk != null) SkillsScreen.SetIcon(v.slotIcons[i], sk);
-            v.slotButtons[i].image.sprite = sk == null ? theme.slotSprite : theme.blueSprite;
-            v.slotClear[i].gameObject.SetActive(sk != null);
+            var sk = s != null ? cat.Skill(s.GetEquipped(i)) : cat.Skill(PlayerLoadouts.Current.Get(def.name, i));
+            FillRow(skillRows[i + 1], sk, s != null ? "Tap to equip a skill" : "Place this hero to equip skills");
         }
     }
 
-    static string SkillText(string tag, SkillDefinition s) => s == null ? $"<color=#{UiKit.Hex(HyperColors.Muted)}>{tag}: none</color>"
-        : $"<color=#{UiKit.Hex(HyperColors.Title)}>{s.DisplayName}</color> <size=75%><color=#{UiKit.Hex(HyperColors.Muted)}>{tag.ToUpper()}</color></size>\n<size=90%>{s.description}</size>";
+    void FillRow(SkillRowView row, SkillDefinition s, string emptyHint)
+    {
+        // a row that showed a coloured gem (skill without an icon) gets a fresh holder
+        for (int i = row.iconHolder.childCount - 1; i >= 0; i--)
+        {
+            var child = row.iconHolder.GetChild(i);
+            if (child != row.icon.transform) Destroy(child.gameObject);
+        }
+        HeroesScreen.SkillIcon(ui, row, s);
+        row.title.text = s != null ? s.DisplayName : "Empty slot";
+        row.title.color = s != null ? Ink : InkSoft;
+        row.sub.text = s == null ? emptyHint
+                     : $"<color=#{UiKit.Hex(Color.Lerp(TypeColor(s), Ink, 0.35f))}>{TypeName(s)}</color> · {Trigger(s)}";
+    }
 }

@@ -1,0 +1,307 @@
+using TMPro;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>
+/// The Profile popup (from the Town HUD's face) in the parchment look, with two tabs: Profile (face, name, Change Name,
+/// power, stats, avatar grid) and Settings (sound effects, music, button sounds, version + player id).
+///   Tools > UI > Parchment > Rebuild Profile
+/// Writes Items/AvatarTile and Screens/Profile (overwriting them).
+/// </summary>
+public static partial class HyperCasualKit
+{
+    [MenuItem("Tools/UI/Parchment/Rebuild Profile", priority = 50)]
+    public static void RebuildProfile()
+    {
+        var reg = Screens();
+        reg.avatarTile = SavePrefab<AvatarTileView>(MakeAvatarTile(), ItemDir, "AvatarTile", true);
+        reg.profile = SavePrefab<ProfileView>(MakeProfile(), ScreenDir, "Profile", true);
+        reg.namePrompt = SavePrefab<NamePromptView>(MakeNamePrompt(), ScreenDir, "NamePrompt", true);
+        EditorUtility.SetDirty(reg);
+        AssetDatabase.SaveAssets();
+        Debug.Log("Profile rebuilt (parchment).");
+    }
+
+    /// <summary>A volume slider: dark track, gold fill, round cream knob with a dark rim.</summary>
+    static Slider PSlider(Transform parent, string name, Vector2 anchor, Vector2 pos, Vector2 size)
+    {
+        var go = NewUI(name, parent);
+        Pin((RectTransform)go.transform, anchor, pos, size);
+        var slider = go.AddComponent<Slider>();
+
+        var track = PImage(go.transform, "Track", "Bar_Track");
+        var trt = track.rectTransform;
+        trt.anchorMin = new Vector2(0f, 0.5f);
+        trt.anchorMax = new Vector2(1f, 0.5f);
+        trt.sizeDelta = new Vector2(0f, 30f);
+        track.raycastTarget = true;   // tap anywhere on the track to jump there
+
+        var fillArea = NewUI("FillArea", go.transform);
+        var fa = (RectTransform)fillArea.transform;
+        fa.anchorMin = new Vector2(0f, 0.5f);
+        fa.anchorMax = new Vector2(1f, 0.5f);
+        fa.sizeDelta = new Vector2(-8f, 22f);
+        var fill = PImage(fillArea.transform, "Fill", "Bar_Fill_Gold");
+        var frt = fill.rectTransform;
+        frt.anchorMin = Vector2.zero;
+        frt.anchorMax = new Vector2(0f, 1f);
+        frt.sizeDelta = Vector2.zero;
+
+        float knob = size.y;
+        var handleArea = NewUI("HandleArea", go.transform);
+        var ha = (RectTransform)handleArea.transform;
+        ha.anchorMin = Vector2.zero;
+        ha.anchorMax = Vector2.one;
+        ha.offsetMin = new Vector2(knob / 2f, 0f);
+        ha.offsetMax = new Vector2(-knob / 2f, 0f);
+        var rim = PImage(handleArea.transform, "Knob", "Circle", MC, Vector2.zero, new Vector2(knob, knob), true);
+        rim.color = ParchmentKit.Frame;
+        var face = PImage(rim.transform, "Face", "Circle", MC, Vector2.zero, new Vector2(knob - 12f, knob - 12f));
+        face.color = ParchmentKit.Card;
+
+        slider.fillRect = frt;
+        slider.handleRect = rim.rectTransform;
+        slider.targetGraphic = rim;
+        slider.direction = Slider.Direction.LeftToRight;
+        slider.minValue = 0f;
+        slider.maxValue = 1f;
+        slider.value = 0.8f;
+        var colors = slider.colors;
+        colors.highlightedColor = new Color(1f, 0.95f, 0.85f);
+        colors.pressedColor = new Color(0.85f, 0.8f, 0.7f);
+        slider.colors = colors;
+        return slider;
+    }
+
+    /// <summary>An on/off switch (UiToggle): a rounded track and a white knob that slides across.</summary>
+    static UiToggle PToggle(Transform parent, string name, Vector2 anchor, Vector2 pos)
+    {
+        var size = new Vector2(124f, 62f);
+        var track = PImage(parent, name, "Toggle_Track", anchor, pos, size, true);
+        CornerRadius(track, size.y / 2f);
+        var t = track.gameObject.AddComponent<UiToggle>();
+        t.track = track;
+        t.onColor = ParchmentKit.Teal;
+        t.offColor = ParchmentKit.Line;
+        var knob = PImage(track.transform, "Knob", "Circle", MC, Vector2.zero, new Vector2(50f, 50f));
+        knob.color = Color.white;
+        t.knob = knob.rectTransform;
+        t.offX = -(size.x - size.y) / 2f;
+        t.onX = (size.x - size.y) / 2f;
+        t.button = PTap(track.gameObject, track, null, 1.04f);
+        t.button.transition = Selectable.Transition.None;   // the track colour is the toggle's own
+        return t;
+    }
+
+    /// <summary>The name window: first launch (free, can't be skipped) and Change Name (coin cost, Cancel / X).</summary>
+    static GameObject MakeNamePrompt()
+    {
+        var root = NewUI("NamePrompt");
+        Stretch((RectTransform)root.transform, 0, 0, 0, 0);
+        var v = root.AddComponent<NamePromptView>();
+        var p = PModal(root, new Vector2(1100f, 640f), "Welcome, traveller", out v.dim, out v.close, out var title);
+        v.title = title;
+        v.sub = PText(p, "Sub", "What should the gods call you?", 32, ParchmentKit.InkSoft, TextAlignmentOptions.Center, PFont.Black);
+        TopStrip(v.sub.rectTransform, 40, 40, 40, 48);
+
+        var bg = PImage(p, "NameField", "Input", TC, new Vector2(0f, -120f), new Vector2(760f, 100f), true);
+        CornerRadius(bg, 24f);
+        var area = NewUI("TextArea", bg.transform);
+        Stretch((RectTransform)area.transform, 30, 10, 30, 10);
+        area.AddComponent<RectMask2D>();
+        var ph = PText(area.transform, "Placeholder", "Enter your name", 38, new Color(ParchmentKit.InkSoft.r, ParchmentKit.InkSoft.g, ParchmentKit.InkSoft.b, 0.5f), TextAlignmentOptions.Center, PFont.Black);
+        ph.rectTransform.Fill();
+        var text = PText(area.transform, "Text", "", 40, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Title);
+        text.rectTransform.Fill();
+        var f = bg.gameObject.AddComponent<TMP_InputField>();
+        f.targetGraphic = bg;
+        f.textViewport = (RectTransform)area.transform;
+        f.textComponent = text;
+        f.placeholder = ph;
+        f.characterLimit = PlayerNamePrompt.MaxLength;
+        f.lineType = TMP_InputField.LineType.SingleLine;
+        f.caretColor = ParchmentKit.Ink;
+        f.customCaretColor = true;
+        f.caretWidth = 3;
+        f.selectionColor = new Color(ParchmentKit.Teal.r, ParchmentKit.Teal.g, ParchmentKit.Teal.b, 0.35f);
+        v.field = f;
+        var rule = PText(p, "Rule", $"{PlayerNamePrompt.MinLength}-{PlayerNamePrompt.MaxLength} letters, numbers, spaces, - or _", 24, ParchmentKit.InkSoft, TextAlignmentOptions.Center, PFont.Black);
+        TopStrip(rule.rectTransform, 40, 236, 40, 34);
+
+        v.ok = PUpgradeButton(p, BC, new Vector2(0f, 36f), new Vector2(400f, 110f), out _, out var okLabel, out v.okCostRow, out var okCost);
+        okLabel.text = "Begin";
+        v.okLabel = okLabel;
+        v.okCost = okCost;
+        (v.cancel, _) = PButton(p, "Cancel", "Button_Brown", "Cancel", 36, BC, new Vector2(-230f, 36f), new Vector2(300f, 110f));
+
+        v.callout = PCallout(root.transform);
+        v.callout.gameObject.SetActive(false);
+        return root;
+    }
+
+    // ================================================================ items
+
+    static GameObject MakeAvatarTile()
+    {
+        var go = NewUI("AvatarTile");
+        Size(go, 140f, 184f);
+        var v = go.AddComponent<AvatarTileView>();
+        var hit = AddImage(go, null, false);
+        hit.color = new Color(0f, 0f, 0f, 0.001f);
+        var icon = NestItem(AvatarIconPrefab(), go.transform, "Avatar");
+        Pin((RectTransform)icon.transform, TC, Vector2.zero, new Vector2(132f, 132f));
+        v.avatar = icon.GetComponent<AvatarIconView>();
+        v.heroName = PText(go.transform, "Name", "Hero", 21, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Black, BC, new Vector2(0f, 4f), new Vector2(150f, 34f));
+        v.heroName.enableAutoSizing = true;
+        v.heroName.fontSizeMin = 13;
+        v.heroName.fontSizeMax = 21;
+        v.button = PTap(go, hit, null, 1.05f);
+        return go;
+    }
+
+    // ================================================================ screen
+
+    static GameObject MakeProfile()
+    {
+        var root = NewUI("Profile");
+        Stretch((RectTransform)root.transform, 0, 0, 0, 0);
+        var v = root.AddComponent<ProfileView>();
+        var p = PModal(root, new Vector2(1600f, 950f), "Profile", out v.dim, out v.close, out _);
+        v.chipOn = ParchmentKit.S("Card_Highlight");
+        v.chipOff = ParchmentKit.S("Bar_Track");
+
+        // tabs
+        var chips = NewUI("Tabs", p);
+        TopStrip((RectTransform)chips.transform, 28, 20, 28, 64);
+        var ch = HRow(chips, 12f, TextAnchor.MiddleLeft);
+        ch.childControlWidth = ch.childControlHeight = false;
+        string[] names = { "Profile", "Settings" };
+        v.tabs = new Button[2];
+        v.tabImages = new Image[2];
+        v.tabLabels = new TMP_Text[2];
+        for (int i = 0; i < 2; i++)
+        {
+            var chip = PImage(chips.transform, names[i], i == 0 ? "Card_Highlight" : "Bar_Track", true);
+            chip.rectTransform.sizeDelta = new Vector2(220f, 64f);
+            var label = PText(chip.transform, "Label", names[i], 28, i == 0 ? ParchmentKit.Ink : PCream, TextAlignmentOptions.Center, PFont.Black);
+            label.rectTransform.Fill();
+            v.tabImages[i] = chip;
+            v.tabLabels[i] = label;
+            v.tabs[i] = PTap(chip.gameObject, chip);
+        }
+        const float top = 104f;
+
+        // ---------------------------------------------------------------- Profile page
+        var page = NewUI("ProfilePage", p);
+        Stretch((RectTransform)page.transform, 0, top, 0, 0);
+        v.profilePage = page;
+        var pg = page.transform;
+
+        const float cardW = 520f;
+        var card = PImage(pg, "You", "Card_Outlined");
+        var crt = card.rectTransform;
+        crt.anchorMin = Vector2.zero;
+        crt.anchorMax = new Vector2(0f, 1f);
+        crt.pivot = new Vector2(0f, 0.5f);
+        crt.offsetMin = new Vector2(28f, 24f);
+        crt.offsetMax = new Vector2(28f + cardW, 0f);
+        var big = NestItem(AvatarIconPrefab(), card.transform, "Avatar");
+        Pin((RectTransform)big.transform, TC, new Vector2(0f, -26f), new Vector2(200f, 200f));
+        v.avatar = big.GetComponent<AvatarIconView>();
+        v.playerName = PText(card.transform, "Name", "Player", 44, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Title, TC, new Vector2(0f, -236f), new Vector2(cardW - 40f, 58f));
+        v.playerName.enableAutoSizing = true;
+        v.playerName.fontSizeMin = 24;
+        v.playerName.fontSizeMax = 44;
+
+        // power pill
+        var pw = PImage(card.transform, "Power", "Pill_Dark", TC, new Vector2(0f, -304f), new Vector2(320f, 60f));
+        var bolt = NewUI("Bolt", pw.transform);
+        Pin((RectTransform)bolt.transform, ML, new Vector2(18f, 0f), new Vector2(38f, 38f));
+        var bi = AddImage(bolt, HudIcon("Bolt"), false);
+        bi.color = ParchmentKit.Gold;
+        bi.raycastTarget = false;
+        PText(pw.transform, "Label", "Power", 22, PCream, TextAlignmentOptions.Left, PFont.Black, ML, new Vector2(64f, 1f), new Vector2(110f, 36f));
+        v.power = PText(pw.transform, "Value", "0", 32, Color.white, TextAlignmentOptions.Right, PFont.TitleOutlined, MR, new Vector2(-22f, 1f), new Vector2(170f, 44f));
+
+        // stats
+        TextMeshProUGUI Stat(string label, float y)
+        {
+            var row = NewUI(label, card.transform);
+            TopStrip((RectTransform)row.transform, 32, y, 32, 48);
+            PText(row.transform, "Label", label, 24, ParchmentKit.InkSoft, TextAlignmentOptions.MidlineLeft, PFont.Black).rectTransform.Fill();
+            var value = PText(row.transform, "Value", "-", 25, ParchmentKit.Ink, TextAlignmentOptions.MidlineRight, PFont.Black);
+            value.rectTransform.Fill();
+            value.overflowMode = TextOverflowModes.Ellipsis;
+            var line = PImage(row.transform, "Line", "Card");
+            line.color = ParchmentKit.Line;
+            var lr = line.rectTransform;
+            lr.anchorMin = Vector2.zero;
+            lr.anchorMax = new Vector2(1f, 0f);
+            lr.sizeDelta = new Vector2(0f, 2f);
+            lr.anchoredPosition = Vector2.zero;
+            return value;
+        }
+        v.statHeroes = Stat("Heroes", 390);
+        v.statCampaign = Stat("Campaign", 444);
+        v.statAlliance = Stat("Alliance", 498);
+
+        v.rename = PUpgradeButton(card.transform, BC, new Vector2(0f, 26f), new Vector2(360f, 108f), out _, out var renameLabel, out v.renameCostRow, out var renameCost);
+        renameLabel.text = "Change name";
+        v.renameLabel = renameLabel;
+        v.renameCost = renameCost;
+
+        // avatar grid (right)
+        const float gx = 28f + cardW + 28f;
+        PText(pg, "Title", "Choose your face", 34, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Title, TL, new Vector2(gx, -2f), new Vector2(900f, 46f));
+        v.count = PText(pg, "Count", "", 23, ParchmentKit.InkSoft, TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(gx + 2f, -50f), new Vector2(900f, 34f));
+        v.grid = VerticalScroll(pg, "Faces", gx, 92, 28, 24, out v.scroll);
+        var g = v.grid.gameObject.AddComponent<GridLayoutGroup>();
+        g.cellSize = new Vector2(140f, 184f);
+        g.spacing = new Vector2(12f, 14f);
+        g.padding = new RectOffset(6, 6, 6, 12);
+        g.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        g.constraintCount = 6;
+        g.childAlignment = TextAnchor.UpperCenter;
+
+        // ---------------------------------------------------------------- Settings page
+        var sp = NewUI("SettingsPage", p);
+        Stretch((RectTransform)sp.transform, 0, top, 0, 0);
+        v.settingsPage = sp;
+        var box = PImage(sp.transform, "Box", "Card_Outlined");
+        TopStrip(box.rectTransform, 28, 0, 28, 3 * 150f + 20f);
+        RectTransform Row(string title, string hint, int index)
+        {
+            var row = NewUI(title, box.transform);
+            var rrt = (RectTransform)row.transform;
+            TopStrip(rrt, 40, 10 + index * 150f, 40, 150);
+            PText(row.transform, "Title", title, 34, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Title, ML, new Vector2(0f, 20f), new Vector2(600f, 46f));
+            PText(row.transform, "Hint", hint, 22, ParchmentKit.InkSoft, TextAlignmentOptions.Left, PFont.Black, ML, new Vector2(0f, -24f), new Vector2(620f, 34f));
+            if (index > 0)
+            {
+                var line = PImage(row.transform, "Line", "Card");
+                line.color = ParchmentKit.Line;
+                var lr = line.rectTransform;
+                lr.anchorMin = new Vector2(0f, 1f);
+                lr.anchorMax = Vector2.one;
+                lr.sizeDelta = new Vector2(0f, 2f);
+                lr.anchoredPosition = Vector2.zero;
+            }
+            return rrt;
+        }
+        const float sliderW = 620f;
+        var sfx = Row("Sound effects", "Battle hits, skills and button ticks", 0);
+        v.sfxSlider = PSlider(sfx, "Slider", MR, new Vector2(-120f, 0f), new Vector2(sliderW, 60f));
+        v.sfxValue = PText(sfx, "Value", "100%", 30, ParchmentKit.Ink, TextAlignmentOptions.Right, PFont.Title, MR, Vector2.zero, new Vector2(100f, 44f));
+        var music = Row("Music", "No music yet: this is ready for when it arrives", 1);
+        v.musicSlider = PSlider(music, "Slider", MR, new Vector2(-120f, 0f), new Vector2(sliderW, 60f));
+        v.musicValue = PText(music, "Value", "100%", 30, ParchmentKit.Ink, TextAlignmentOptions.Right, PFont.Title, MR, Vector2.zero, new Vector2(100f, 44f));
+        var buttons = Row("Button sounds", "The tick when you hover or tap a button", 2);
+        v.buttonSounds = PToggle(buttons, "Toggle", MR, new Vector2(-8f, 0f));
+
+        v.info = PText(sp.transform, "Info", "Version 0.1 · Player ID", 23, ParchmentKit.InkSoft, TextAlignmentOptions.Center, PFont.Black);
+        BottomStrip(v.info.rectTransform, 28, 30, 28, 36);
+        sp.SetActive(false);
+        return root;
+    }
+}

@@ -40,6 +40,14 @@ public class UiButtonFx : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
 
     float bornAt;
 
+    void OnEnable()
+    {
+        // A list that hides and shows the same button (alliance rows refresh every second) would otherwise
+        // replay the grow and the hover sound under a resting pointer. The enter handler treats a button
+        // enabled this moment as already hovered, with no animation and no sound.
+        bornAt = Time.unscaledTime;
+    }
+
     void OnDisable()
     {
         hover = pressed = false;

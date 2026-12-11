@@ -1,9 +1,10 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// The Alliance list row: every part is optional (Reset hides them; the code shows what a list needs) and a layout
+/// The Alliance list row: every part is optional (a refresh marks what it shows; the rest is hidden) and a layout
 /// group places what is shown: [number] [face / emblem / icon] [title, sub, bar, sub2] [pill] [stars] [value] [value2] [button2] [button].
 /// </summary>
 public class AllianceRowView : MonoBehaviour
@@ -26,7 +27,7 @@ public class AllianceRowView : MonoBehaviour
     public Button button, button2;
     public TMP_Text buttonLabel, button2Label;
 
-    /// <summary>Hides every optional part and sets the row height.</summary>
+    /// <summary>Prepares a reused row. Optional parts stay active if this pass shows them again; LateUpdate hides the rest.</summary>
     public AllianceRowView Reset(float height)
     {
         // a row is reused across refreshes: put back what the last use changed
@@ -40,15 +41,47 @@ public class AllianceRowView : MonoBehaviour
         for (int i = 0; i < texts.Length; i++) { texts[i].color = defaults[i]; texts[i].fontSize = sizes[i]; }
         rowButton.onClick.RemoveAllListeners();
         layout.preferredHeight = layout.minHeight = height;
-        foreach (var go in new[] { number.gameObject, avatar.gameObject, emblem.gameObject, iconSlot, sub.gameObject, sub2.gameObject,
-                                   bar.gameObject, pill.gameObject, stars, value.gameObject, value2.gameObject, button.gameObject, button2.gameObject })
-            go.SetActive(false);
+        // Don't switch parts off here. The list refreshes every second, and turning the bar or a button
+        // off and straight back on restarts the bar's fill-from-empty and the button's hover / colour fade.
+        pass++;
+        used.Clear();
         rowButton.enabled = false;
         return this;
     }
 
+    /// <summary>This refresh is showing the part. Turns it on only when it was actually hidden.</summary>
+    public void Use(GameObject go)
+    {
+        if (go == null) return;
+        used.Add(go);
+        if (!go.activeSelf) go.SetActive(true);
+    }
+
     Color[] defaults;
     float[] sizes;
+    GameObject[] parts;
+    readonly HashSet<GameObject> used = new HashSet<GameObject>();
+    int pass, closed;
+
+    void Awake()
+    {
+        parts = new[]
+        {
+            number.gameObject, avatar.gameObject, emblem.gameObject, iconSlot, sub.gameObject, sub2.gameObject,
+            bar.gameObject, pill.gameObject, stars, value.gameObject, value2.gameObject, button.gameObject, button2.gameObject
+        };
+    }
+
+    void LateUpdate()
+    {
+        if (pass == 0 || closed == pass || parts == null) return;
+        closed = pass;
+        for (int i = 0; i < parts.Length; i++)
+        {
+            var go = parts[i];
+            if (go != null && !used.Contains(go) && go.activeSelf) go.SetActive(false);
+        }
+    }
 
     public static void Size(Component c, float w, float h)
     {
@@ -59,7 +92,9 @@ public class AllianceRowView : MonoBehaviour
 
     public static TMP_Text Show(TMP_Text t, string text, Color? color = null)
     {
-        t.gameObject.SetActive(true);
+        var row = t.GetComponentInParent<AllianceRowView>();
+        if (row != null) row.Use(t.gameObject);
+        else t.gameObject.SetActive(true);
         t.text = text;
         if (color.HasValue) t.color = color.Value;
         return t;

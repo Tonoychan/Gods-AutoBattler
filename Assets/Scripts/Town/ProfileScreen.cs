@@ -3,15 +3,17 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Opened from the Town HUD's avatar: the player's name (CHANGE NAME costs coins, see
-/// <see cref="PlayerNamePrompt.RenameCost"/>), power, and a grid of every hero's avatar to pick from. Owned
-/// heroes can be picked; the rest are shown dimmed with a lock.
-/// Layout: the Profile and AvatarTile prefabs (Assets/UI/Prefabs); this class fills them in.
+/// Opened from the Town HUD's avatar. Two tabs:
+///   Profile: the player's face, name (Change Name costs coins, see <see cref="PlayerNamePrompt.RenameCost"/>), power,
+///   a few stats, and a grid of every hero's face to pick from (owned ones; the rest dimmed with a lock).
+///   Settings: sound effects volume, music volume (for later), button sounds on/off, and the version + player id.
+/// Layout: the Profile and AvatarTile prefabs (built by HyperCasualKit.MakeProfile); this class fills them in.
 /// </summary>
 public class ProfileScreen
 {
     readonly ProfileView v;
     readonly List<(HeroDefinition hero, AvatarTileView tile)> tiles = new List<(HeroDefinition, AvatarTileView)>();
+    int tab;
 
     public bool IsOpen => v.gameObject.activeSelf;
 
@@ -20,9 +22,14 @@ public class ProfileScreen
         v = UnityEngine.Object.Instantiate(UiScreens.Instance.profile, canvasRoot, false);
         v.name = "ProfileScreen";
         UiKit.Stretch((RectTransform)v.transform);
-        v.dim.onClick.AddListener(Close);
+        if (v.dim != null) v.dim.onClick.AddListener(Close);
         v.close.onClick.AddListener(Close);
         v.rename.onClick.AddListener(() => openRename?.Invoke());
+        for (int i = 0; i < v.tabs.Length; i++)
+        {
+            int index = i;
+            v.tabs[i].onClick.AddListener(() => ShowTab(index));
+        }
 
         foreach (var h in GameCatalog.Instance.heroes)
         {
@@ -33,22 +40,61 @@ public class ProfileScreen
             tile.button.onClick.AddListener(() => Pick(hero));
             tiles.Add((h, tile));
         }
+
+        // settings: apply as they move; a tick at the new volume so you hear it
+        v.sfxSlider.onValueChanged.AddListener(x =>
+        {
+            GameSettings.SfxVolume = x;
+            v.sfxValue.text = Percent(x);
+            var lib = BattleFxLibrary.Instance;
+            if (lib != null) BattleSfx.Play(lib.uiClick, 1f, 0f);
+        });
+        v.musicSlider.onValueChanged.AddListener(x => { GameSettings.MusicVolume = x; v.musicValue.text = Percent(x); });
+        v.buttonSounds.Changed += on => GameSettings.ButtonSounds = on;
         v.gameObject.SetActive(false);
     }
+
+    static string Percent(float x) => Mathf.RoundToInt(x * 100f) + "%";
 
     public void Open()
     {
         v.gameObject.SetActive(true);
         v.transform.SetAsLastSibling();
-        Refresh();
+        ShowTab(0);
         v.scroll.verticalNormalizedPosition = 1f;
     }
 
     public void Close() => v.gameObject.SetActive(false);
 
+    void ShowTab(int index)
+    {
+        tab = index;
+        for (int i = 0; i < v.tabs.Length; i++)
+        {
+            bool on = i == tab;
+            v.tabImages[i].sprite = on ? v.chipOn : v.chipOff;
+            v.tabLabels[i].color = on ? new Color(0.23f, 0.16f, 0.12f) : new Color(0.91f, 0.84f, 0.73f);
+        }
+        v.profilePage.SetActive(tab == 0);
+        v.settingsPage.SetActive(tab == 1);
+        if (tab == 0) Refresh();
+        else ShowSettings();
+    }
+
+    void ShowSettings()
+    {
+        // set without notifying, so opening the tab doesn't play the tick or rewrite the save
+        v.sfxSlider.SetValueWithoutNotify(GameSettings.SfxVolume);
+        v.musicSlider.SetValueWithoutNotify(GameSettings.MusicVolume);
+        v.sfxValue.text = Percent(GameSettings.SfxVolume);
+        v.musicValue.text = Percent(GameSettings.MusicVolume);
+        v.buttonSounds.SetInstant(GameSettings.ButtonSounds);
+        v.info.text = $"Version {Application.version}  ·  Player ID {GameSettings.PlayerId}";
+    }
+
     public void Refresh()
     {
-        if (!IsOpen) return;
+        if (!IsOpen || tab != 0) return;
         var inv = PlayerInventory.Current;
         var current = PlayerAvatar.Current();
         var n = PlayerProfile.Name;
@@ -56,7 +102,11 @@ public class ProfileScreen
         v.avatar.SetPicked(true);
         v.playerName.text = n;
         v.power.text = PlayerPower.Total().ToString("N0");
-        v.renameLabel.text = PlayerNamePrompt.HasName ? $"CHANGE NAME  ·  {PlayerNamePrompt.RenameCost:N0} coins" : "SET NAME  ·  free";
+
+        bool named = PlayerNamePrompt.HasName;
+        v.renameLabel.text = named ? "Change name" : "Set name";
+        v.renameCostRow.SetActive(named);
+        if (named) v.renameCost.text = PlayerNamePrompt.RenameCost.ToString("N0");
 
         int owned = 0;
         foreach (var (hero, tile) in tiles)
@@ -66,10 +116,16 @@ public class ProfileScreen
             bool picked = current == hero;
             tile.avatar.Show(hero, own);
             tile.avatar.SetPicked(picked);
-            tile.heroName.text = own ? hero.displayName : "Not owned";
-            tile.heroName.color = picked ? HyperColors.Title : own ? Color.white : HyperColors.Muted;
+            tile.heroName.text = own ? hero.displayName : "Locked";
+            tile.heroName.color = picked ? new Color(0.6f, 0.35f, 0.07f) : own ? new Color(0.23f, 0.16f, 0.12f) : new Color(0.42f, 0.32f, 0.25f, 0.7f);
         }
-        v.count.text = owned == 0 ? "Summon heroes to unlock their faces" : $"{owned} of {tiles.Count} faces unlocked  ·  tap one to use it";
+        v.count.text = owned == 0 ? "Summon heroes to unlock their faces" : $"{owned} of {tiles.Count} faces unlocked · tap one to use it";
+
+        v.statHeroes.text = $"{owned} / {tiles.Count}";
+        int cleared = PlayerProgress.HighestCleared + 1;
+        v.statCampaign.text = cleared <= 0 ? "Not started" : $"{cleared} level{(cleared == 1 ? "" : "s")} cleared";
+        var mine = Alliance.Service != null ? Alliance.Service.Mine : null;
+        v.statAlliance.text = mine != null ? $"[{mine.tag}] {mine.name}" : "None yet";
     }
 
     void Pick(HeroDefinition hero)

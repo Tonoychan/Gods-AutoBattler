@@ -338,7 +338,7 @@ public partial class AllianceScreen
     void JoinRow(AllianceInfo al, int power)
     {
         var row = NewRow(joinList, 140f);
-        row.emblem.gameObject.SetActive(true);
+        row.Use(row.emblem.gameObject);
         row.emblem.Set(al.emblem, al.color);
         Show(row.title, $"{al.name}  <size=70%><color={SoftHex}>[{al.tag}]</color>  <color={GoldHex}>LV {al.level}</color></size>", Gold).fontSize = 28;
         Show(row.sub, al.motto, Ink).fontSize = 20;
@@ -498,7 +498,7 @@ public partial class AllianceScreen
             Face(row.avatar, m.hero, 72f);
             Show(row.title, m.isPlayer ? $"{m.name} <color={SoftHex}>(you)</color>" : m.name);
             Show(row.sub, Seen(m), Online(m) ? Green : Muted);
-            row.pill.gameObject.SetActive(true);
+            row.Use(row.pill.gameObject);
             row.pill.color = m.rank == AllianceRank.Leader ? Hex(0xF5C04A) : m.rank == AllianceRank.Officer ? Hex(0xF8E2A6) : Hex(0xEFE3CF);
             row.pillText.text = m.rank.ToString();
             Show(row.value, $"Power {m.power:N0}");
@@ -654,7 +654,7 @@ public partial class AllianceScreen
 
     static void ShowBar(AllianceRowView row, float t, Color fill)
     {
-        row.bar.gameObject.SetActive(true);
+        row.Use(row.bar.gameObject);
         row.bar.Value = t;
         // parchment bars are coloured sprites: gold for "yours / funded", green for progress
         if (row.bar.transform.Find("Fill") is Transform f && f.TryGetComponent<Image>(out var img))
@@ -670,7 +670,9 @@ public partial class AllianceScreen
 
     static Button SetButton(Button b, TMP_Text label, string text, Sprite look, bool on, UnityAction onClick, float w, float h)
     {
-        b.gameObject.SetActive(true);
+        var row = b.GetComponentInParent<AllianceRowView>();
+        if (row != null) row.Use(b.gameObject);
+        else b.gameObject.SetActive(true);
         label.text = text;
         AllianceRowView.Size(b, w, h);
         b.onClick.RemoveAllListeners();
@@ -683,7 +685,9 @@ public partial class AllianceScreen
 
     static void Face(AvatarIconView a, string hero, float size)
     {
-        a.gameObject.SetActive(true);
+        var row = a.GetComponentInParent<AllianceRowView>();
+        if (row != null) row.Use(a.gameObject);
+        else a.gameObject.SetActive(true);
         AllianceRowView.Size(a, size, size);
         a.Show(Hero(hero));
     }
@@ -719,6 +723,8 @@ public partial class AllianceScreen
     // The panels refresh every second. Rebuilding their rows from scratch made buttons under the cursor flicker
     // (a new button starts un-hovered) and bars refill from empty. So Clear keeps a list's rows and shop cards
     // aside, NewRow / Reuse hand them back in order, and FlushPools (end of Refresh) removes the ones not used.
+    // Reset also leaves a part active when this pass shows it again: turning a bar or button off and on
+    // restarts the fill-from-empty and the button's hover / colour fade.
 
     readonly Dictionary<Transform, List<Component>> pool = new Dictionary<Transform, List<Component>>();
 

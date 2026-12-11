@@ -2,12 +2,37 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>The Profile popup (from the Town HUD's avatar). ProfileScreen fills it in.</summary>
+/// <summary>
+/// The Profile popup (from the Town HUD's avatar), parchment look, two tabs: Profile (face, name, power, stats,
+/// avatar grid) and Settings (sound, music, button sounds, version + id). Built by HyperCasualKit.MakeProfile;
+/// ProfileScreen fills it in.
+/// </summary>
 public class ProfileView : MonoBehaviour
 {
-    public Button dim, close, rename;
+    [Tooltip("Null in the parchment popup: only the X closes it.")] public Button dim;
+    public Button close;
+
+    [Header("Tabs: Profile, Settings")]
+    public Button[] tabs;
+    public Image[] tabImages;
+    public TMP_Text[] tabLabels;
+    public Sprite chipOn, chipOff;
+    public GameObject profilePage, settingsPage;
+
+    [Header("Profile")]
     public AvatarIconView avatar;
-    public TMP_Text playerName, power, renameLabel, count;
+    public TMP_Text playerName, power;
+    public TMP_Text statHeroes, statCampaign, statAlliance;
+    public Button rename;
+    public TMP_Text renameLabel, renameCost;
+    public GameObject renameCostRow;
+    public TMP_Text count;
     public ScrollRect scroll;
     public RectTransform grid;
+
+    [Header("Settings")]
+    public Slider sfxSlider, musicSlider;
+    public TMP_Text sfxValue, musicValue;
+    public UiToggle buttonSounds;
+    public TMP_Text info;
 }

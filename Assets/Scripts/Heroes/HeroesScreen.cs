@@ -34,7 +34,6 @@ public class HeroesScreen
     Filter filter = Filter.All;
     Sort sort = Sort.Rarity;
     string selected;
-    float messageUntil;
 
     // the stage's Idle animation
     Sprite[] idleFrames;
@@ -45,6 +44,7 @@ public class HeroesScreen
 
     public bool IsOpen => v.gameObject.activeSelf;
     bool DetailsOpen => v.details.activeSelf;
+    bool detailsOnly;   // opened straight on one hero (from the Backpack): back closes the whole screen
 
     public HeroesScreen(UiKit ui, RectTransform canvasRoot)
     {
@@ -54,7 +54,7 @@ public class HeroesScreen
         UiKit.Stretch((RectTransform)v.transform);
 
         v.back.onClick.AddListener(Close);
-        v.detailsBack.onClick.AddListener(CloseDetails);
+        v.detailsBack.onClick.AddListener(() => { if (detailsOnly) Close(); else CloseDetails(); });
         v.sort.onClick.AddListener(() => { sort = (Sort)(((int)sort + 1) % 3); Populate(); });
         for (int i = 0; i < v.filters.Length; i++)
         {
@@ -80,6 +80,7 @@ public class HeroesScreen
 
     public void Open()
     {
+        detailsOnly = false;
         v.gameObject.SetActive(true);
         v.transform.SetAsLastSibling();
         v.details.SetActive(false);
@@ -96,18 +97,26 @@ public class HeroesScreen
         v.gameObject.SetActive(false);
     }
 
+    /// <summary>Opens straight on <paramref name="hero"/>'s details page; back returns to whatever was open before.</summary>
+    public void OpenHero(string hero)
+    {
+        Open();
+        detailsOnly = true;
+        OpenDetails(hero);
+    }
+
     /// <summary>Esc: closes the topmost thing (picker, popup, the details page, then the screen).</summary>
     public void Back()
     {
         if (picker.IsOpen) picker.Close();
         else if (popup.IsOpen) popup.Close();
+        else if (DetailsOpen && detailsOnly) Close();
         else if (DetailsOpen) CloseDetails();
         else Close();
     }
 
     public void Tick()
     {
-        if (v.callout.gameObject.activeSelf && Time.unscaledTime > messageUntil) HideCallout();
         if (DetailsOpen) AnimateIdle();
     }
 
@@ -125,42 +134,7 @@ public class HeroesScreen
     }
 
     /// <summary>A callout bubble pointing at the button that caused the message (at null: top middle of the screen).</summary>
-    void Say(string msg, RectTransform at = null)
-    {
-        var c = v.callout;
-        var parent = (RectTransform)c.parent;
-        v.message.text = msg;
-        c.gameObject.SetActive(true);
-        c.SetAsLastSibling();
-        LayoutRebuilder.ForceRebuildLayoutImmediate(c);
-        messageUntil = Time.unscaledTime + 2.8f;
-
-        var area = parent.rect;
-        float w = c.rect.width, h = c.rect.height;
-        const float gap = 22f, margin = 16f;
-        if (at == null)
-        {
-            c.pivot = new Vector2(0.5f, 1f);
-            c.anchoredPosition = Vector2.zero;
-            c.localPosition = new Vector3(area.center.x, area.yMax - 130f, 0f);
-            v.calloutTail.gameObject.SetActive(false);
-            return;
-        }
-        var corners = new Vector3[4];
-        at.GetWorldCorners(corners);
-        Vector2 top = parent.InverseTransformPoint((corners[1] + corners[2]) * 0.5f);
-        Vector2 bottom = parent.InverseTransformPoint((corners[0] + corners[3]) * 0.5f);
-        bool above = top.y + gap + h < area.yMax - margin;   // no room above: hang it below the button
-        var point = above ? top : bottom;
-        float x = Mathf.Clamp(point.x, area.xMin + margin + w / 2f, area.xMax - margin - w / 2f);
-        c.pivot = new Vector2(0.5f, above ? 0f : 1f);
-        c.localPosition = new Vector3(x, point.y + (above ? gap : -gap), 0f);
-        var tail = v.calloutTail;
-        tail.gameObject.SetActive(true);
-        tail.anchorMin = tail.anchorMax = new Vector2(0.5f, above ? 0f : 1f);
-        tail.anchoredPosition = new Vector2(Mathf.Clamp(point.x - x, -w / 2f + 30f, w / 2f - 30f), above ? -10f : 10f);
-        tail.localEulerAngles = new Vector3(0f, 0f, above ? 0f : 180f);
-    }
+    void Say(string msg, RectTransform at = null) => v.callout.GetComponent<CalloutView>().Say(msg, at);
 
     void HideCallout() => v.callout.gameObject.SetActive(false);
 
@@ -280,6 +254,8 @@ public class HeroesScreen
         ShowSelected();
     }
 
+    string barsHero;   // the hero the exp / shard bars last showed
+
     void ShowSelected()
     {
         var cat = GameCatalog.Instance;
@@ -313,7 +289,11 @@ public class HeroesScreen
         v.exp.text = atCap
             ? $"Level {prog.level} / {cap} · <color=#{Alert}>max: star up</color>"
             : $"Level {prog.level} / {cap} · EXP {prog.xp} / {need}";
-        v.expBar.Value = atCap ? 1f : prog.xp / (float)need;
+        // the bars slide only for the same hero's progress; paging to another hero just shows theirs
+        bool sameHero = barsHero == h.name;
+        barsHero = h.name;
+        float exp = atCap ? 1f : prog.xp / (float)need;
+        if (sameHero) v.expBar.Value = exp; else v.expBar.SetInstant(exp);
 
         var s = PlayerHeroes.Current.StatsOf(h);
         Stat("HP", "Health", PlayerHeroes.Current.MaxHealthOf(h), new Color(0.88f, 0.33f, 0.3f));
@@ -337,7 +317,8 @@ public class HeroesScreen
         v.starUpLabel.text = !owned ? "Locked" : top ? "Max" : "Star Up";
         ((Image)v.starUp.targetGraphic).sprite = canStar ? v.buttonOn : v.buttonOff;
         v.shardText.text = top ? "" : $"{shardCount}/{cost}";
-        v.shardBar.Value = top ? 1f : shardCount / (float)Mathf.Max(1, cost);
+        float shardFill = top ? 1f : shardCount / (float)Mathf.Max(1, cost);
+        if (sameHero) v.shardBar.Value = shardFill; else v.shardBar.SetInstant(shardFill);
     }
 
     static void Star(RectTransform row, Sprite sprite)
@@ -465,9 +446,9 @@ public class HeroesScreen
             {
                 var owner = loadouts.OwnerOf(s.name);
                 if (owner == null) return "";
-                if (owner == h.name) return "<color=#ffe27a>ON THIS HERO</color>";
+                if (owner == h.name) return "On this hero";
                 var oh = cat.Hero(owner);
-                return $"<color=#ffb347>ON {(oh != null ? oh.displayName : owner).ToUpper()}</color>";
+                return $"On {(oh != null ? oh.displayName : owner)}";
             },
             s =>
             {

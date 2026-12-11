@@ -1,0 +1,126 @@
+# Handoff notes (for whichever agent picks this up next)
+
+Last updated: 2026-12-11. Branch: `feature/equip-skills-fighttest`. The user commits after all GUI screens are done:
+don't commit unless asked.
+
+## Project in one paragraph
+Unity 2D auto-battler with Hindu gods as heroes. The current work is the UI restyle: every player screen is a
+prefab ("parchment" look: Lilita One + Nunito fonts, brown frame, teal/gold buttons). Each screen is built by an
+editor builder under `Assets/Editor/UI/HyperCasualKit.*.cs` (menu: Tools > UI > Parchment > Rebuild <Screen>).
+Shared helpers: `HyperCasualKit.Parchment.cs` (PText/PImage/PButton/PHeader/PBar/PClip...). Runtime code only binds
+data, through a View script per prefab (`Assets/Scripts/UI/Views`).
+
+## How the user works
+- One screen at a time: build it, screenshot it in Play mode, the user looks, fix, then go to the next screen.
+- Follow the design boards closely (Claude artifact canvas ENVQ8kJi8b7xgDCLYaAXb5).
+- Animate every change in the UI: bars fill and slide (UiProgressBar), claims fly and count up, ready items shake.
+- Lists that refresh every second reuse their rows and never destroy and recreate them.
+- Icons stay the same across the game: coin = Icons/Game/Coin.png, alliance coin = Icons/Game/AllianceCoin.png.
+- Callouts use the Speech Bubble pack (CalloutView / PCallout).
+- Edit scenes through SerializedObject in the Editor, not sed (sed makes Unity show a "modified externally" dialog).
+
+## Current state
+- DONE (uncommitted, compiles clean): Alliance rows no longer flicker and their bars no longer refill every second.
+  `AllianceRowView.Reset` no longer hides every part. Each part a refresh shows goes through `row.Use(go)`, and
+  `LateUpdate` hides the parts that refresh didn't use. `UiButtonFx.OnEnable` resets `bornAt` so a re-enabled
+  button doesn't replay its hover grow or sound. NEEDS: the user tests it in Play mode (Alliance panels: hover a
+  button and watch the bars for a few seconds). APPROVED by the user 2026-12-11.
+- Screens done: Heroes, Town HUD, Summon, Campaign, Battle + Level End, Rewards popup, Quests, Events/Calendar,
+  Alliance.
+- **Chat** (Tools > UI > Parchment > Rebuild Chat Screen; Scripts/Chat/ChatScreen.cs + GameChat.cs): built, and
+  every tab checked in Play mode on 2026-12-11. Fixed that day: bubbles fit their text; names show above the
+  bubbles (the name row was 30 px, Nunito 22 needs ~30.1, and the Ellipsis overflow hid the whole line, so the row
+  is now 34); the Private badge no longer counts the open conversation; the duplicate empty hint in the side
+  column is gone; the Notice heading is placed inside its card. APPROVED by the user 2026-12-11.
+  Watch item: the chat closed itself once in an earlier session and that never happened again (probably Esc while
+  the editor had focus).
+  Known: boss and war lines posted before the rally cards existed stay as plain system lines.
+- **Skills** (Tools > UI > Parchment > Rebuild Skills Screen; builder Assets/Editor/UI/HyperCasualKit.SkillsScreen.cs,
+  code Assets/Scripts/Heroes/SkillsScreen.cs): rebuilt 2026-12-11 in the Heroes style (no design board exists, so
+  it follows the Heroes board). Grid of skill tiles (icon edge to edge, type chip, carrier's face, Lv / shards,
+  Locked tag), details on the right (type chip, trigger, animated level bar, or shard progress when locked, effect
+  box, "Equipped on" with the face, Move/Equip teal, Unequip brown, Upgrade gold with coin cost), and a parchment
+  "Equip X on…" hero chooser popup. Messages use the speech-bubble callout. Cards and chooser rows are reused,
+  never rebuilt. APPROVED by the user 2026-12-11.
+- **Skill popup + skill picker** (Tools > UI > Parchment > Rebuild Skill Popup + Picker; builder
+  Assets/Editor/UI/HyperCasualKit.SkillPopups.cs; code Heroes/SkillPopup.cs, UI/SkillPicker.cs): parchment
+  2026-12-11. Popup: icon, type chip, trigger, "Equip slot 2 on Agni", level bar (slides on upgrade) + bonus, or
+  the signature note; Effect box; Change teal / Unequip brown / Upgrade gold with coin cost (PUpgradeButton,
+  shared with the Skills screen); its messages use its own callout. Picker: hint line, filter chips with counts,
+  pooled skill cards (icon, name, coloured type + dark owner note), details card, Unequip + wide Equip; opens
+  scrolled to the skill already in the slot. OwnerOf notes are plain text now ("On Agni", "Used by X"): the
+  picker colours them. Checked in Play mode (popup, upgrade, signature, picker filters, equip). Waiting for the
+  user's look.
+- **Profile** (Tools > UI > Parchment > Rebuild Profile; builder Assets/Editor/UI/HyperCasualKit.Profile.cs; code
+  Town/ProfileScreen.cs): parchment 2026-12-11, two tabs as the user chose. Profile: face, name, power pill,
+  stats (heroes owned, campaign levels cleared, alliance), gold Change Name button with coin cost (free "Set
+  name" when unnamed), avatar face grid. Settings: Sound effects slider, Music slider (stored for later, no
+  music yet), Button sounds switch (UiToggle, slides), version + player ID line. New GameSettings
+  (PlayerPrefs settings.sfxVolume / settings.musicVolume / settings.buttonSounds / player.id); BattleSfx scales
+  every sound by SfxVolume and skips UI ticks when ButtonSounds is off. Checked in Play mode (both tabs, slider
+  saves 40 %, switch saves off). Waiting for the user's look.
+  The Town HUD's face (top left) now nests the same AvatarIcon prefab as the Profile (user saw them differ:
+  the HUD had its own gold frame with a zoomed portrait). Rebuild Town HUD after touching it.
+- **Lineup** (Tools > UI > Parchment > Rebuild Lineup; builder Assets/Editor/UI/HyperCasualKit.Lineup.cs; code
+  Levels/LineupController.cs): parchment 2026-12-11, no design board (Heroes style). Formation panel (4x4 grid,
+  "Front line" arrow; cells are Card_Outlined with the shared AvatarIcon filling the cell, no name (user asked 2026-12-11), gold Card_Highlight when selected, teal
+  tint on empty cells only where a tap would place/move), details panel (avatar, name, "Level 6 · Mythic", cell
+  line, real levelled stats via PlayerHeroes.StatsOf in reused StatItems, signature + 2 equip slots as reused
+  Heroes SkillRows; slot rows open the parchment SkillPicker, the signature row shows its description in the
+  callout; brown Remove), roster strip of avatar cards (strongest first, gold when picked, dark cell tag). All
+  messages use the callout. New UiPunch: the face pops when a hero lands on a cell. Checked in Play mode (select,
+  move, picker, full-team callout). Waiting for the user's look.
+- **Backpack** (Tools > UI > Parchment > Rebuild Backpack; builder Assets/Editor/UI/HyperCasualKit.Backpack.cs; code
+  Gacha/BackpackScreen.cs): parchment 2026-12-11, no design board (Skills style). Tab chips (Resources / Hero
+  shards / Skill shards, red Badge dot when something can be combined), dark coin pill (PCoinPill), filter chips
+  (All / Collecting / Ready / Spare) + caption, left-aligned grid of pooled ShardCards (no shard mark: user removed it; hero face via AvatarIcon or skill icon
+  square, name, coloured type line; bottom slot = green shard bar "5/10", gold Combine, or green "x8 spare" chip;
+  ready cards use Card_Highlight). Bars slide only when the same stack changes. Combine message = callout on the
+  tab. The old CoinPill helper moved into HyperCasualKit.Buildings.cs until those screens are redone. Checked in
+  Play mode (all tabs, combine). Waiting for the user's look.
+  Tapping a card (user request 2026-12-11) opens its details: hero -> HeroesScreen.OpenHero (straight to the
+  details page; its back arrow / Esc close the whole screen, back to the Backpack), skill -> SkillsScreen.OpenSkill
+  (filter All, selected, scrolled into view). Wired in TownController (backpack.OnHero / OnSkill).
+- **Name prompt** (built by Tools > UI > Parchment > Rebuild Profile, prefab Screens/NamePrompt, registered as
+  UiScreens.namePrompt; code Town/PlayerNamePrompt.cs): parchment 2026-12-11. PModal "Welcome, traveller" (first
+  launch: no X, no Cancel, gold Begin) or "Change name" (X, brown Cancel, gold Change name with the 500-coin cost
+  via PUpgradeButton). Big Input field, rule line; errors (too short, not enough coins) in the callout over the
+  field. Checked in Play mode (rename charges 500 and updates the HUD; first-launch look).
+- **Building popups** (Tools > UI > Parchment > Rebuild Buildings, file HyperCasualKit.BuildingPopups.cs; code
+  Town/BuildingPanel.cs, BuildingMenu.cs, BuildingScreens.cs): parchment 2026-12-11.
+  - Menu over a tapped building: square teal Open / gold Upgrade (grey when locked / max), Pill_Dark labels,
+    red dot when an upgrade is possible. Sprites live on BuildingMenuView (ParchmentKit is editor-only).
+  - Upgrade panel: PModal titled with the building's name; left card with the next look, glow, "Next look" chip,
+    IV -> V chips; right: teal level chip, description, benefit table (rows pooled), requirement + time chips,
+    gold Upgrade button with the coin cost (Button_Disabled face when it can't upgrade; tapping still explains why
+    in the callout). While building: green bar + time left (no success bubble, the label says it).
+  - Town Hall: PModal, subtitle, feature rows (teal TH chip, name, description, Unlocked / Town Hall N).
+  - Coin Mine: PModal, rate card, Stored + gold bar, Full in, gold Collect; "+N coins" in the callout.
+  - Checked in Play mode: panel, upgrade start, menu, Town Hall, Coin Mine collect.
+- STILL OLD STYLE: Research (Academy) only (MakeResearch in HyperCasualKit.Buildings.cs, still uses the old CoinPill,
+  Box, Icon, Kit helpers there).
+  Store, Deals and Mail are "coming soon" toasts: nothing to restyle.
+- C# is version 9 here: no `(a.b, var c) = ...` mixed deconstruction. Unity's console keeps old compile errors
+  around; check Logs/Editor.log line order before believing them.
+
+- **Progress bars (2026-12-11, user request):** bars no longer fill up when a window opens; they slide only
+  when the value changes on screen (UiProgressBar: snap on enable + 0.25 s settle window; SetInstant when the
+  panel switches to another hero/skill; SlideBetween(before, after) for Level End XP gains).
+- **Hero art (2026-12-11):** last v2 batch imported (Rukmini, Varuna, Vayu, Vishnu, Vishvakarma, Yama, Yamuna,
+  Hamsa), so every hero has production art. Fixes are in each folder's import.txt (Tools > Heroes > Import
+  Production Sprites; see Docs/Art/HeroSpritePrompts.md). Yama's Death/Stunned/Victory were redrawn and
+  re-imported (gold crown throughout). Old sheets, Hamsa's placeholder and the misspelled duplicate folders are
+  deleted; every hero prefab points at Assets/SpriteSheets/Heroes/<Hero>.png.
+- **Callout bubble fix (2026-12-11, user report on Skills):** the bubble drew as a flat box with a floating
+  pointer and hung past the details panel. PCallout now uses corner 48 (the Speech Bubble sprite has ~1/3 empty
+  border, so small corner values shrink the rounding/outline to nothing), a solid diamond pointer (outline behind
+  the bubble, fill over its outline so they join), and CalloutView keeps the bubble inside the span of the
+  tapped button's row. HeroesScreen now uses CalloutView too (its copy of the placement code is gone).
+  Rebuilt: Skills, Heroes, Quests, Events, Campaign. Checked in Play mode (above a button, flipped below a chip).
+
+## Testing in Play mode
+Back up the save first: `reg export "HKCU\Software\Unity\UnityEditor\DefaultCompany\Gods-AutoBattler" <file> /y`.
+After stopping: `reg delete` that key `/f`, then `reg import <file>`.
+
+## Next step
+The user looks at the skill popup + picker and Profile; fix what they report. Then the old-style screens listed above, one at a time. The user commits when they're all done (do not commit unasked).

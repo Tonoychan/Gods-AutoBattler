@@ -120,7 +120,6 @@ public class ChatScreen
             v.tabImages[i].sprite = on ? v.tabOn : v.tabOff;
             v.tabLabels[i].color = on ? v.tabOnText : v.tabOffText;
         }
-        RefreshBadges();
 
         var mine = A.Mine;
         bool alliance = tab == ChatTab.Alliance;
@@ -141,6 +140,7 @@ public class ChatScreen
             v.channelTitle.text = Name(c.with);
             GameChat.MarkRead(c.with.id);
         }
+        RefreshBadges();   // after MarkRead, so the open conversation doesn't count as unread
         var listRt = (RectTransform)v.scroll.transform;
         listRt.offsetMax = new Vector2(listRt.offsetMax.x, c != null ? -92f : -16f);
 
@@ -364,7 +364,7 @@ public class ChatScreen
                     string sub = last == null ? "No messages yet" : (last.from == GameChat.Me ? "You: " : "") + last.text;
                     rows.Add((c.with, sub, "", GameChat.Online(c.with), c.unread, c.with.id == convo));
                 }
-                empty = "No conversations yet.\nTap a face in World or Alliance chat to message someone.";
+                empty = "";   // the message area already explains how to start one
                 break;
             }
         }

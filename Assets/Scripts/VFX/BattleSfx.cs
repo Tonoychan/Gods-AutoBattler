@@ -26,12 +26,14 @@ public static class BattleSfx
     public static void PlayUi(AudioClip clip)
     {
         var lib = BattleFxLibrary.Instance;
-        if (clip == null || lib == null) return;
+        if (clip == null || lib == null || !GameSettings.ButtonSounds) return;
         Emit(clip, lib.uiVolume, 0f);
     }
 
     static void Emit(AudioClip clip, float volume, float pitchJitter)
     {
+        volume *= GameSettings.SfxVolume;   // Profile > Settings
+        if (volume <= 0.001f) return;
         float now = Time.unscaledTime;
         if (lastPlayed.TryGetValue(clip, out float last) && now - last < MinGap && now >= last) return;
         lastPlayed[clip] = now;

@@ -1,15 +1,16 @@
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using UnityEngine.UI;
 
 /// <summary>
 /// The Backpack: a full screen of what the player has collected from the gacha, with tabs along the top.
-///   RESOURCES    - coins.
-///   HERO SHARDS  - shard stacks per hero (x/10). COMBINE turns 10 shards into the hero.
-///   SKILL SHARDS - shard stacks per equip skill, the same way.
+///   Resources    - coins.
+///   Hero shards  - shard stacks per hero (x/10). Combine turns 10 shards into the hero.
+///   Skill shards - shard stacks per equip skill, the same way.
 /// Whole heroes and skills are not shown here (they get their own screen). A hero or skill already unlocked
-/// only appears while it has spare shards, shown as a plain "x2" (kept for star-ups later).
-/// Layout: the Backpack and ShardCard prefabs (Assets/UI/Prefabs); this class fills them in.
+/// only appears while it has spare shards, shown as "x2 spare" (kept for star-ups).
+/// Layout: the Backpack and ShardCard prefabs (built by HyperCasualKit.MakeBackpackScreen); this class fills them in.
+/// Cards are pooled and refilled, never rebuilt; a card's shard bar slides only when the same stack changes.
 /// </summary>
 public class BackpackScreen
 {
@@ -17,18 +18,19 @@ public class BackpackScreen
     enum Filter { All, Collecting, Ready, Spare }
 
     const float CardW = 230f;
-
-    // card looks: fill, border
-    static readonly Color CollectFill = new Color(0.16f, 0.42f, 0.46f), CollectEdge = new Color(0.6f, 0.9f, 0.92f, 0.5f);
-    static readonly Color ReadyFill = new Color(0.78f, 0.47f, 0.12f), ReadyEdge = new Color(1f, 0.88f, 0.4f);
-    static readonly Color SpareFill = new Color(0.16f, 0.48f, 0.3f), SpareEdge = new Color(0.45f, 0.95f, 0.6f);
+    static readonly Color Ink = new Color(0.23f, 0.16f, 0.12f), Cream = new Color(0.91f, 0.84f, 0.73f);
 
     readonly BackpackView v;
+    readonly List<ShardCardView> pool = new List<ShardCardView>();
+    readonly Dictionary<ShardCardView, string> shownId = new Dictionary<ShardCardView, string>();
     Tab tab = Tab.HeroShards;
     Filter filter = Filter.All;
-    float messageUntil;
 
     public bool IsOpen => v.gameObject.activeSelf;
+
+    /// <summary>Tapping a hero / skill shard card: the Town opens its details (Heroes / Skills screen).</summary>
+    public System.Action<HeroDefinition> OnHero;
+    public System.Action<SkillDefinition> OnSkill;
 
     public BackpackScreen(UiKit ui, RectTransform canvasRoot)
     {
@@ -56,17 +58,13 @@ public class BackpackScreen
     {
         v.gameObject.SetActive(true);
         v.transform.SetAsLastSibling();
-        v.message.text = "";
         Populate();
         v.scroll.verticalNormalizedPosition = 1f;
     }
 
     public void Close() => v.gameObject.SetActive(false);
 
-    public void Tick()
-    {
-        if (v.message.text.Length > 0 && Time.unscaledTime > messageUntil) v.message.text = "";
-    }
+    public void Tick() { }
 
     void OnChanged() { if (v != null && v.gameObject.activeSelf) Populate(); }
 
@@ -74,17 +72,21 @@ public class BackpackScreen
 
     void StyleTabsAndFilters(PlayerInventory inv, GameCatalog cat)
     {
-        var theme = UiTheme.Instance;
         for (int i = 0; i < v.tabs.Length; i++)
         {
             var t = (Tab)i;
-            v.tabs[i].image.sprite = t == tab ? theme.yellowSprite : theme.blueSprite;
+            Chip(v.tabImages[i], v.tabLabels[i], t == tab);
             v.tabDots[i].SetActive(t == Tab.HeroShards ? cat.heroes.Any(h => h != null && inv.CanCombineHero(h.name))
                                  : t == Tab.SkillShards && cat.equipSkills.Any(s => s != null && inv.CanCombineSkill(s.name)));
         }
         v.filterRow.SetActive(tab != Tab.Resources);
-        for (int i = 0; i < v.filters.Length; i++)
-            v.filters[i].image.sprite = (Filter)i == filter ? theme.yellowSprite : theme.blueSprite;
+        for (int i = 0; i < v.filters.Length; i++) Chip(v.filterImages[i], v.filterLabels[i], (Filter)i == filter);
+    }
+
+    void Chip(UnityEngine.UI.Image image, TMPro.TMP_Text label, bool on)
+    {
+        image.sprite = on ? v.chipOn : v.chipOff;
+        label.color = on ? Ink : Cream;
     }
 
     // ================================================================ content
@@ -100,9 +102,8 @@ public class BackpackScreen
 
     void Populate()
     {
-        foreach (Transform child in v.content) Object.Destroy(child.gameObject);
         // as many columns as fit the panel (fewer on narrow screens)
-        var grid = v.content.GetComponent<GridLayoutGroup>();
+        var grid = v.content.GetComponent<UnityEngine.UI.GridLayoutGroup>();
         float w = v.content.rect.width;
         if (w > 0f) grid.constraintCount = Mathf.Max(1, Mathf.FloorToInt((w - grid.padding.horizontal + grid.spacing.x) / (CardW + grid.spacing.x)));
         var inv = PlayerInventory.Current;
@@ -110,25 +111,28 @@ public class BackpackScreen
         v.coins.text = inv.coins.ToString("N0");
         StyleTabsAndFilters(inv, cat);
         v.empty.gameObject.SetActive(false);
+        int used = 0;
 
         if (tab == Tab.Resources)
         {
-            v.caption.text = "Earn coins from battles and the Coin Mine  ·  spend them on summons and upgrades";
-            var c = Card(CollectFill, CollectEdge);
-            c.picture.sprite = UiTheme.Instance.coinIcon;
+            v.caption.text = "Earn coins from battles and the Coin Mine · spend them on summons and upgrades";
+            var c = Card(used++, "coins");
+            ShowIcon(c, UiTheme.Instance.coinIcon);
             c.cardName.text = "Coins";
             c.sub.text = "Summons and upgrades";
-            c.bigCount.text = $"<color=#ffe27a>{inv.coins:N0}</color>";
+            c.countRoot.SetActive(true);
+            c.countText.text = inv.coins.ToString("N0");
+            HideRest(used);
             return;
         }
-        v.caption.text = $"{PlayerInventory.ShardsPerUnit} shards unlock it  ·  extra shards are kept for star-ups";
+        v.caption.text = $"{PlayerInventory.ShardsPerUnit} shards unlock it · extra shards are kept for star-ups";
 
         // only shard stacks: an unlocked hero/skill with no spare shards is not shown
         var entries = tab == Tab.HeroShards
             ? cat.heroes.Where(h => h != null && inv.HeroShards(h.name) > 0)
-                        .Select(h => new Entry { id = h.name, hero = h, shards = inv.HeroShards(h.name), unlocked = inv.OwnsHero(h.name), ready = inv.CanCombineHero(h.name) })
+                        .Select(h => new Entry { id = "h:" + h.name, hero = h, shards = inv.HeroShards(h.name), unlocked = inv.OwnsHero(h.name), ready = inv.CanCombineHero(h.name) })
             : cat.equipSkills.Where(s => s != null && inv.SkillShards(s.name) > 0)
-                             .Select(s => new Entry { id = s.name, skill = s, shards = inv.SkillShards(s.name), unlocked = inv.OwnsSkill(s.name), ready = inv.CanCombineSkill(s.name) });
+                             .Select(s => new Entry { id = "s:" + s.name, skill = s, shards = inv.SkillShards(s.name), unlocked = inv.OwnsSkill(s.name), ready = inv.CanCombineSkill(s.name) });
 
         var list = entries.Where(e => filter == Filter.All
                                    || (filter == Filter.Ready && e.ready)
@@ -142,57 +146,98 @@ public class BackpackScreen
             string what = tab == Tab.HeroShards ? "hero" : "skill";
             v.empty.text = filter == Filter.All ? $"No {what} shards yet.\nSummon at the Summon Shrine in the Town." : "Nothing here with this filter.";
             v.empty.gameObject.SetActive(true);
-            return;
         }
-        foreach (var e in list) ShardCard(e, inv);
+        foreach (var e in list) ShardCard(Card(used++, e.id), e, inv);
+        HideRest(used);
     }
 
-    void ShardCard(Entry e, PlayerInventory inv)
+    void ShardCard(ShardCardView c, Entry e, PlayerInventory inv)
     {
-        var c = Card(e.ready ? ReadyFill : e.unlocked ? SpareFill : CollectFill, e.ready ? ReadyEdge : e.unlocked ? SpareEdge : CollectEdge);
-        c.shardMark.SetActive(true);
-        c.picture.sprite = e.hero != null ? e.hero.FaceSprite : e.skill.icon != null ? e.skill.icon : UiTheme.Instance.starIcon;
-        c.cardName.text = (e.hero != null ? e.hero.displayName : e.skill.DisplayName) + " Shards";
-        c.sub.text = e.ready ? $"<color=#8dff9a>{e.shards}/{PlayerInventory.ShardsPerUnit}  ·  ready!</color>"
-                   : e.hero != null ? "Hero shards"
-                   : $"<color=#{UiKit.Hex(FightTestController.TypeColor(e.skill.type))}>{e.skill.type}</color> skill shards";
+        var tapped = e;
+        c.button.onClick.AddListener(() => { if (tapped.hero != null) OnHero?.Invoke(tapped.hero); else OnSkill?.Invoke(tapped.skill); });
+        c.background.sprite = e.ready ? v.cardReady : v.cardNormal;
+        if (c.shardMark != null) c.shardMark.SetActive(true);
+        if (e.hero != null)
+        {
+            c.iconRoot.SetActive(false);
+            c.avatar.gameObject.SetActive(true);
+            c.avatar.Show(e.hero);
+            c.avatar.SetPicked(e.ready);
+            c.cardName.text = e.hero.displayName;
+            c.sub.text = "Hero shards";
+        }
+        else
+        {
+            ShowIcon(c, null);
+            SkillsScreen.SetIcon(c.icon, e.skill);
+            c.cardName.text = e.skill.DisplayName;
+            var col = SkillsScreen.ChipColor(e.skill);
+            c.sub.text = $"<color=#{UiKit.Hex(col)}>{e.skill.type}</color> skill shards";
+        }
 
-        // the bottom slot: COMBINE when ready, the shard bar while collecting, "xN" for spare shards
+        // the bottom slot: Combine when ready, the shard bar while collecting, "xN spare" once unlocked
         if (e.ready)
         {
             c.combine.gameObject.SetActive(true);
-            c.combine.onClick.AddListener(() => Combine(e, inv));
+            c.combine.onClick.RemoveAllListeners();
+            var entry = e;
+            c.combine.onClick.AddListener(() => Combine(entry, inv));
         }
-        else if (e.unlocked) c.bigCount.text = $"<color=#8dff9a>x{e.shards}</color>";
+        else if (e.unlocked)
+        {
+            c.countRoot.SetActive(true);
+            c.countText.text = $"x{e.shards} spare";
+        }
         else
         {
             c.barRoot.SetActive(true);
-            c.bar.Value = Mathf.Clamp01(e.shards / (float)PlayerInventory.ShardsPerUnit);
-            c.barCount.text = $"{e.shards}<color=#{UiKit.Hex(HyperColors.Muted)}>/{PlayerInventory.ShardsPerUnit}</color>";
+            c.barCount.text = $"{e.shards}/{PlayerInventory.ShardsPerUnit}";
         }
+        float fill = Mathf.Clamp01(e.shards / (float)PlayerInventory.ShardsPerUnit);
+        // slide only when this card still shows the same stack (a new summon); otherwise show it as it is
+        if (c.barRoot.activeSelf && shownId.TryGetValue(c, out var before) && before == e.id) c.bar.Value = fill;
+        else c.bar.SetInstant(fill);
+        shownId[c] = e.id;
     }
 
-    ShardCardView Card(Color fill, Color edge)
+    void ShowIcon(ShardCardView c, Sprite sprite)
     {
-        var c = Object.Instantiate(UiScreens.Instance.shardCard, v.content, false);
-        c.background.color = fill;
-        c.frame.color = edge;
-        c.shardMark.SetActive(false);
-        c.bigCount.text = "";
+        c.avatar.gameObject.SetActive(false);
+        c.iconRoot.SetActive(true);
+        if (sprite != null) { c.icon.sprite = sprite; c.icon.preserveAspect = true; }
+        else c.icon.preserveAspect = false;
+    }
+
+    /// <summary>The pooled card at <paramref name="index"/>, reset to blank.</summary>
+    ShardCardView Card(int index, string id)
+    {
+        while (pool.Count <= index)
+        {
+            var made = Object.Instantiate(UiScreens.Instance.shardCard, v.content, false);
+            pool.Add(made);
+        }
+        var c = pool[index];
+        c.name = id;
+        c.gameObject.SetActive(true);
+        c.background.sprite = v.cardNormal;
+        if (c.shardMark != null) c.shardMark.SetActive(false);
         c.barRoot.SetActive(false);
         c.combine.gameObject.SetActive(false);
+        c.countRoot.SetActive(false);
+        if (shownId.TryGetValue(c, out var before) && before != id) shownId.Remove(c);
+        c.button.onClick.RemoveAllListeners();
         return c;
+    }
+
+    void HideRest(int used)
+    {
+        for (int i = used; i < pool.Count; i++) pool[i].gameObject.SetActive(false);
     }
 
     void Combine(Entry e, PlayerInventory inv)
     {
-        if (e.hero != null) { if (inv.CombineHero(e.id)) Say($"{e.hero.displayName} joins your heroes!"); }
-        else if (inv.CombineSkill(e.id)) Say($"{e.skill.DisplayName} is ready to equip!");
-    }
-
-    void Say(string msg)
-    {
-        v.message.text = msg;
-        messageUntil = Time.unscaledTime + 3f;
+        var at = (RectTransform)v.tabs[(int)tab].transform;   // the card may move or vanish once combined
+        if (e.hero != null) { if (inv.CombineHero(e.hero.name)) v.callout.Say($"{e.hero.displayName} joins your heroes!", at); }
+        else if (inv.CombineSkill(e.skill.name)) v.callout.Say($"{e.skill.DisplayName} is ready to equip!", at);
     }
 }

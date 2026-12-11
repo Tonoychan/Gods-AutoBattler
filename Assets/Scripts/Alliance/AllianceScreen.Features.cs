@@ -89,7 +89,7 @@ public partial class AllianceScreen
     static void ItemIcon(AllianceRowView row, string item, bool skill, float size = 64f)
     {
         if (!skill) { Face(row.avatar, item, size); return; }
-        row.iconSlot.SetActive(true);
+        row.Use(row.iconSlot);
         AllianceRowView.Size(row.iconSlot.transform, size, size);
         SkillsScreen.SetIcon(row.icon, GameCatalog.Instance.Skill(item));
         row.icon.rectTransform.sizeDelta = new Vector2(size * 0.78f, size * 0.78f);
@@ -98,7 +98,7 @@ public partial class AllianceScreen
     /// <summary>A row's picture from a sprite (gift chest, temple shield).</summary>
     static void SpriteIcon(AllianceRowView row, Sprite sprite, Color tint, float size = 64f)
     {
-        row.iconSlot.SetActive(true);
+        row.Use(row.iconSlot);
         AllianceRowView.Size(row.iconSlot.transform, size, size);
         row.icon.sprite = sprite;
         row.icon.color = tint;

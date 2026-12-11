@@ -84,7 +84,7 @@ public partial class AllianceScreen
             Show(row.title, d.name);
             var u = d.team.FirstOrDefault();
             Show(row.sub, $"Power {d.power:N0}  ·  {d.team.Count} heroes  ·  Lv {u?.level ?? 1} {(Rarity)(u?.rarity ?? 0)}");
-            row.stars.SetActive(true);
+            row.Use(row.stars);
             for (int i = 0; i < row.starImages.Length; i++) row.starImages[i].color = i < d.starsLost ? Color.white : Faint;
             string id = d.memberId;
             RowButton(row, "ATTACK", St.red, battle && S.WarAttacksLeft > 0 && d.starsLost < 3, () =>
@@ -148,7 +148,7 @@ public partial class AllianceScreen
             var n = Show(row.number, $"#{i + 1}", i < 3 ? Gold : Muted);
             n.fontSize = 26;
             AllianceRowView.Size(n, 70f, 40f);
-            row.emblem.gameObject.SetActive(true);
+            row.Use(row.emblem.gameObject);
             AllianceRowView.Size(row.emblem, 56f, 63f);
             row.emblem.Set(x.emblem, x.color);
             Show(row.title, $"[{x.tag}] {x.name}").fontSize = 24;

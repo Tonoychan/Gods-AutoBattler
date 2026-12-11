@@ -2,26 +2,29 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>The building upgrade panel. BuildingPanel fills it in.</summary>
+/// <summary>The building upgrade panel (parchment popup). BuildingPanel fills it in.</summary>
 public class BuildingPanelView : MonoBehaviour
 {
-    public Button dim, close;
-
+    [Tooltip("Null in the parchment popup: only the X closes it.")] public Button dim;
+    public Button close;
     [Header("Left: the next look")]
     public RectTransform art;
     public Image artImage, glow;
     public TMP_Text artTag, fromLevel, toLevel;
     public GameObject toBadge, levelArrow;
-
     [Header("Right: details")]
     public TMP_Text title, levelPill, description, nextHead;
-    [Tooltip("The benefit box (its height follows its rows) and the rows inside it.")]
+    [Tooltip("The benefit box (its height follows its rows) and the rows inside it (pooled).")]
     public RectTransform benefitBox, benefitRows, chips;
-    public Image reqBg, reqIcon;
-    public TMP_Text reqText, costText, timeText;
-    public Button upgrade;
-    public TMP_Text upgradeLabel;
+    public Image reqIcon;
+    public TMP_Text reqText, timeText;
+    [Tooltip("Gold Upgrade button with its coin cost.")] public Button upgrade;
+    public Image upgradeImage;
+    public TMP_Text upgradeLabel, costText;
+    public GameObject costRow;
+    public Sprite upgradeSprite, disabledSprite;
     public GameObject buildGroup;
     public TMP_Text buildLabel, buildLeft;
     public UiProgressBar buildBar;
+    public CalloutView callout;
 }

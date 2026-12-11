@@ -26,17 +26,13 @@ public static partial class HyperCasualKit
         void Ref(string field, Object value) => so.FindProperty(field).objectReferenceValue = value;
 
         // ---------------------------------------------------------------- player (top left)
-        var frame = PImage(root.transform, "Avatar", "Rarity_Legendary", TL, new Vector2(24f, -20f), new Vector2(132f, 132f), true);
-        var clip = PClip(frame.transform, "Clip", 6f, 18f);
-        var face = NewUI("Face", clip);
-        Pin((RectTransform)face.transform, TC, new Vector2(0f, 8f), new Vector2(250f, 250f));
-        var faceImg = AddImage(face, null, false);
-        faceImg.raycastTarget = false;
-        var initial = PText(frame.transform, "Initial", "?", 64, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined);
-        Stretch(initial.rectTransform, 0, 0, 0, 6);
-        Ref("profile", PTap(frame.gameObject, frame, null, 1.04f));
-        Ref("avatar", faceImg);
-        Ref("avatarInitial", initial);
+        // the same avatar icon as the Profile and the face grid (backdrop, face crop, frame), so they always match
+        var icon = NestItem(AvatarIconPrefab(), root.transform, "Avatar");
+        Pin((RectTransform)icon.transform, TL, new Vector2(24f, -20f), new Vector2(132f, 132f));
+        var avatarHit = icon.GetComponent<Image>();   // the icon's rounded mask: make it the tap target
+        avatarHit.raycastTarget = true;
+        Ref("profile", PTap(icon, avatarHit, null, 1.04f));
+        Ref("avatarIcon", icon.GetComponent<AvatarIconView>());
 
         var powerPill = PImage(root.transform, "Power", "Pill_Dark", TL, new Vector2(170f, -26f), new Vector2(330f, 58f));
         var bolt = NewUI("Bolt", powerPill.transform);

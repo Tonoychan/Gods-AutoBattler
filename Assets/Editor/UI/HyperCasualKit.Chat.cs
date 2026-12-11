@@ -95,7 +95,7 @@ public static partial class HyperCasualKit
         v.who = PText(col.transform, "Who", "[GRD] Name", 22, ParchmentKit.InkSoft, TextAlignmentOptions.Left, PFont.Black);
         v.who.textWrappingMode = TextWrappingModes.NoWrap;
         v.who.overflowMode = TextOverflowModes.Ellipsis;
-        v.who.gameObject.AddComponent<LayoutElement>().preferredHeight = 30f;
+        v.who.gameObject.AddComponent<LayoutElement>().preferredHeight = 34f;   // Nunito 22 px needs ~30.1 px; Ellipsis hides the whole line if it doesn't fit
 
         var bubble = PImage(col.transform, "Bubble", "Card_Outlined");
         CornerRadius(bubble, 20f);
@@ -262,9 +262,12 @@ public static partial class HyperCasualKit
         CornerRadius(notice, 22f);
         Stretch(notice.rectTransform, 24, 24, 24, 24);
         var nh = PText(notice.transform, "Head", "ALLIANCE NOTICE", 24, ParchmentKit.Hex("9A5A12"), TextAlignmentOptions.TopLeft, PFont.Black);
-        Stretch(nh.rectTransform, 36, 30, 36, 0);
-        nh.rectTransform.anchorMin = new Vector2(0f, 1f);
-        nh.rectTransform.sizeDelta = new Vector2(nh.rectTransform.sizeDelta.x, 40f);
+        var nrt = nh.rectTransform;   // a 40 px strip, 30 px below the card's top
+        nrt.anchorMin = new Vector2(0f, 1f);
+        nrt.anchorMax = new Vector2(1f, 1f);
+        nrt.pivot = new Vector2(0.5f, 1f);
+        nrt.offsetMin = new Vector2(36f, -70f);
+        nrt.offsetMax = new Vector2(-36f, -30f);
         v.noticeText = PText(notice.transform, "Text", "Notice", 30, ParchmentKit.Ink, TextAlignmentOptions.TopLeft, PFont.Body);
         Stretch(v.noticeText.rectTransform, 36, 84, 36, 30);
         v.noticeText.textWrappingMode = TextWrappingModes.Normal;

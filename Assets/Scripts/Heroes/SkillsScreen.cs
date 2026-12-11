@@ -1,27 +1,28 @@
 using System.Collections.Generic;
 using System.Linq;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using static CollectionUi;
 
 /// <summary>
 /// The Skills screen (S in the Town): every equip skill in a grid (filter by type) and, on the right, the selected
-/// skill's details: type, trigger, effect, which hero carries it, and EQUIP ON HERO / MOVE TO HERO (a hero chooser:
+/// skill's details: type, trigger, level (bar), effect, which hero carries it, and EQUIP / MOVE (a hero chooser:
 /// tap one of a hero's two slots), UNEQUIP and UPGRADE (coins, levels 1-11).
-/// Layout: the Skills, SkillCard and ChooserRow prefabs (Assets/UI/Prefabs); this class fills them in.
+/// Layout: the Skills, SkillCard and ChooserRow prefabs (Tools > UI > Parchment > Rebuild Skills Screen); this class
+/// fills them in. Cards and chooser rows are reused across refreshes, never destroyed and rebuilt.
 /// </summary>
 public class SkillsScreen
 {
     static readonly SkillType[] FilterTypes = { SkillType.None, SkillType.Assault, SkillType.Active, SkillType.Passive, SkillType.Command };
-    const float CardW = 248f;
 
     readonly SkillsView v;
-    readonly List<(string skill, SkillCardView card)> cards = new List<(string, SkillCardView)>();
+    readonly List<SkillCardView> cards = new List<SkillCardView>();
+    readonly List<string> cardSkills = new List<string>();
+    readonly List<ChooserRowView> rows = new List<ChooserRowView>();
     SkillType filter = SkillType.None;
     string selected;
-    float messageUntil;
     SkillDefinition choosing;
+    string barSkill;   // the skill the level bar last showed
 
     public bool IsOpen => v.gameObject.activeSelf;
 
@@ -40,7 +41,6 @@ public class SkillsScreen
         v.unequip.onClick.AddListener(Unequip);
         v.upgrade.onClick.AddListener(Upgrade);
         v.chooserClose.onClick.AddListener(CloseChooser);
-        v.chooserDim.onClick.AddListener(CloseChooser);
         v.chooser.SetActive(false);
 
         PlayerInventory.Changed += OnChanged;
@@ -54,9 +54,22 @@ public class SkillsScreen
     {
         v.gameObject.SetActive(true);
         v.transform.SetAsLastSibling();
-        v.message.text = "";
+        v.callout.Hide();
         Populate();
         v.gridScroll.verticalNormalizedPosition = 1f;
+    }
+
+    /// <summary>Opens with <paramref name="skill"/> selected (all types shown) and scrolled into view.</summary>
+    public void OpenSkill(string skill)
+    {
+        filter = SkillType.None;
+        selected = skill;
+        Open();
+        Canvas.ForceUpdateCanvases();
+        int index = cardSkills.IndexOf(skill);
+        var grid = v.gridContent.GetComponent<UnityEngine.UI.GridLayoutGroup>();
+        int cols = Mathf.Max(1, grid.constraintCount), rows = Mathf.CeilToInt(cardSkills.Count / (float)cols);
+        if (index >= 0 && rows > 1) v.gridScroll.verticalNormalizedPosition = 1f - Mathf.Clamp01((index / cols) / (float)(rows - 1));
     }
 
     public void Close()
@@ -74,10 +87,7 @@ public class SkillsScreen
 
     void CloseChooser() => v.chooser.SetActive(false);
 
-    public void Tick()
-    {
-        if (v.message.text.Length > 0 && Time.unscaledTime > messageUntil) v.message.text = "";
-    }
+    public void Tick() { }
 
     void OnChanged()
     {
@@ -92,11 +102,7 @@ public class SkillsScreen
         PlayerLoadouts.Changed -= OnChanged;
     }
 
-    void Say(string msg)
-    {
-        v.message.text = msg;
-        messageUntil = Time.unscaledTime + 2.5f;
-    }
+    void Say(string msg, Component at = null) => v.callout.Say(msg, at != null ? (RectTransform)at.transform : null);
 
     // ================================================================ content
 
@@ -106,62 +112,82 @@ public class SkillsScreen
         return h != null ? h.displayName : id;
     }
 
+    /// <summary>The type chip colour: the type's colour darkened so white text reads on it.</summary>
+    /// <summary>The type colour darkened for a white-text chip on parchment.</summary>
+    public static Color ChipColor(SkillDefinition s) => Color.Lerp(TypeColor(s), new Color(0.23f, 0.16f, 0.12f), 0.35f);
+
     void Populate()
     {
-        // as many columns as fit the panel: wide phones get 5, 16:9 gets 4
+        // as many columns as fit the panel: 16:9 gets 5, wide phones more
         var grid = v.gridContent.GetComponent<GridLayoutGroup>();
         float w = v.gridContent.rect.width;
-        if (w > 0f) grid.constraintCount = Mathf.Max(1, Mathf.FloorToInt((w - grid.padding.horizontal + grid.spacing.x) / (CardW + grid.spacing.x)));
+        if (w > 0f) grid.constraintCount = Mathf.Max(1, Mathf.FloorToInt((w - grid.padding.horizontal + grid.spacing.x) / (grid.cellSize.x + grid.spacing.x)));
 
-        // every equip skill in the game: the ones you have first, then the rest (dimmed, "not yet summoned")
+        // every equip skill in the game: the ones you have first, then the rest (locked)
         var inv = PlayerInventory.Current;
         var all = GameCatalog.Instance.equipSkills.Where(s => s != null).ToList();
         v.count.text = $"{all.Count(s => inv.OwnsSkill(s.name))} / {all.Count} unlocked";
-        var t = UiTheme.Instance;
         for (int i = 0; i < v.filters.Length && i < FilterTypes.Length; i++)
-            v.filters[i].GetComponent<Image>().sprite = FilterTypes[i] == filter ? t.yellowSprite : t.blueSprite;
+        {
+            bool on = FilterTypes[i] == filter;
+            v.filterImages[i].sprite = on ? v.chipOn : v.chipOff;
+            v.filterLabels[i].color = on ? new Color(0.23f, 0.16f, 0.12f) : new Color(0.91f, 0.84f, 0.73f);
+        }
 
         var list = all.Where(s => filter == SkillType.None || s.type == filter)
                       .OrderByDescending(s => inv.OwnsSkill(s.name)).ThenBy(s => s.type).ThenBy(s => s.DisplayName).ToList();
         if (list.Count == 0) selected = null;
         else if (selected == null || list.All(s => s.name != selected)) selected = list[0].name;
 
-        foreach (Transform c in v.gridContent) Object.Destroy(c.gameObject);
-        cards.Clear();
-        foreach (var s in list) cards.Add((s.name, Card(s, inv.OwnsSkill(s.name), inv.SkillShards(s.name))));
+        // reuse the cards: a refresh only rewrites them (no flicker under the cursor)
+        while (cards.Count < list.Count)
+        {
+            var c = Object.Instantiate(UiScreens.Instance.skillCard, v.gridContent, false);
+            int index = cards.Count;
+            c.button.onClick.AddListener(() => { if (index < cardSkills.Count) { selected = cardSkills[index]; ShowSelected(); } });
+            cards.Add(c);
+        }
+        cardSkills.Clear();
+        for (int i = 0; i < cards.Count; i++)
+        {
+            bool used = i < list.Count;
+            if (cards[i].gameObject.activeSelf != used) cards[i].gameObject.SetActive(used);
+            if (!used) continue;
+            var s = list[i];
+            cardSkills.Add(s.name);
+            FillCard(cards[i], s, inv.OwnsSkill(s.name), inv.SkillShards(s.name));
+        }
         ShowSelected();
     }
 
-    SkillCardView Card(SkillDefinition s, bool owned, int shards)
+    void FillCard(SkillCardView c, SkillDefinition s, bool owned, int shards)
     {
-        var c = Object.Instantiate(UiScreens.Instance.skillCard, v.gridContent, false);
         c.name = s.name;
-        c.button.onClick.AddListener(() => { selected = s.name; ShowSelected(); });
-        c.background.color = owned ? Color.white : new Color(0.62f, 0.68f, 0.7f);
+        c.background.color = owned ? Color.white : new Color(0.86f, 0.82f, 0.76f);
         SetIcon(c.icon, s, owned);
         c.skillName.text = s.DisplayName;
-        c.skillName.color = owned ? Color.white : HyperColors.Muted;
+        c.skillName.color = owned ? new Color(0.23f, 0.16f, 0.12f) : new Color(0.42f, 0.32f, 0.25f);
         c.type.text = TypeName(s);
-        c.type.color = TypeColor(s);
+        c.typeChip.color = ChipColor(s);
+        c.locked.SetActive(!owned);
 
         var owner = owned ? PlayerLoadouts.Current.OwnerOf(s.name) : null;
-        c.ownerText.text = !owned ? (shards > 0 ? $"Not summoned · {shards}/{PlayerInventory.ShardsPerUnit}" : "Not yet summoned")
-                         : owner != null ? "On " + HeroName(owner) : "Not equipped";
-        c.ownerText.color = owner != null ? HyperColors.Title : Color.white;
-        c.ownerPill.color = owner != null ? new Color(1f, 0.75f, 0.2f, 0.35f) : new Color(0f, 0f, 0f, 0.3f);
-        return c;
+        c.owner.gameObject.SetActive(owner != null);
+        if (owner != null) c.owner.Show(GameCatalog.Instance.Hero(owner));
+        c.sub.text = owned ? $"Lv {PlayerHeroes.Current.SkillLevel(s.name)}"
+                   : shards > 0 ? $"{shards}/{PlayerInventory.ShardsPerUnit} shards" : "Not summoned";
     }
 
     /// <summary>The skill's icon (greyed out if you don't have it).</summary>
     public static void SetIcon(Image img, SkillDefinition s, bool owned = true)
     {
         img.sprite = s != null && s.icon != null ? s.icon : UiTheme.Instance.starIcon;
-        img.color = owned ? Color.white : new Color(0.38f, 0.42f, 0.45f);
+        img.color = owned ? Color.white : new Color(0.45f, 0.45f, 0.45f);
     }
 
     void ShowSelected()
     {
-        foreach (var (skill, card) in cards) card.selection.SetActive(skill == selected);
+        for (int i = 0; i < cardSkills.Count; i++) cards[i].selection.SetActive(cardSkills[i] == selected);
         var s = GameCatalog.Instance.Skill(selected);
         v.detailRoot.SetActive(s != null);
         v.emptyHint.SetActive(s == null);
@@ -171,36 +197,51 @@ public class SkillsScreen
         bool owned = inv.OwnsSkill(s.name);
         SetIcon(v.detailIcon, s, owned);
         v.detailName.text = s.DisplayName;
-        v.detailName.color = owned ? HyperColors.Title : HyperColors.Muted;
+        v.typeText.text = TypeName(s);
+        v.typeChip.color = ChipColor(s);
+        v.trigger.text = Trigger(s);
         int lvl = PlayerHeroes.Current.SkillLevel(s.name);
-        v.detailInfo.text = $"<color=#{UiKit.Hex(HyperColors.Muted)}>Skill type:</color> <color=#{UiKit.Hex(TypeColor(s))}>{TypeName(s)}</color>\n" +
-                            $"<color=#{UiKit.Hex(HyperColors.Muted)}>Trigger:</color> {Trigger(s)}\n" +
-                            $"<color=#{UiKit.Hex(HyperColors.Muted)}>Skill level:</color> {lvl} / {Progression.MaxSkillLevel}   " +
-                            $"<color=#{UiKit.Hex(HyperColors.Title)}><size=85%>{SkillScaler.LevelBonus(lvl)}</size></color>";
+        int max = Progression.MaxSkillLevel;
+        int shardsHave = inv.SkillShards(s.name), shardsNeed = PlayerInventory.ShardsPerUnit;
+        // owned: the level (the bar slides after an upgrade); locked: progress towards combining its shards
+        v.levelText.text = owned ? $"Level {lvl} / {max}" : $"Shards {shardsHave} / {shardsNeed}";
+        v.bonusText.text = owned ? SkillScaler.LevelBonus(lvl) : "Combine them in the Backpack";
+        float fill = owned ? (float)lvl / max : Mathf.Clamp01((float)shardsHave / shardsNeed);
+        if (barSkill == s.name) v.levelBar.Value = fill;   // the same skill levelled up: slide
+        else v.levelBar.SetInstant(fill);                  // another skill picked: just show its level
+        barSkill = s.name;
         v.detailEffect.text = Effect(owned ? SkillScaler.ForPlayer(s) : s);
+
+        var owner = owned ? PlayerLoadouts.Current.OwnerOf(s.name) : null;
+        v.ownerFace.gameObject.SetActive(owner != null);
+        v.ownerNone.SetActive(owner == null);
+        if (owner != null) v.ownerFace.Show(GameCatalog.Instance.Hero(owner));
 
         if (!owned)
         {
             int shards = inv.SkillShards(s.name);
-            v.ownerText.text = shards > 0 ? $"Not yet summoned   <color=#{UiKit.Hex(HyperColors.Muted)}>{shards}/{PlayerInventory.ShardsPerUnit} shards</color>"
-                                          : $"Not yet summoned   <color=#{UiKit.Hex(HyperColors.Muted)}>Summon it at the Summon Shrine</color>";
+            v.ownerText.text = shards > 0 ? $"Not summoned yet · {shards}/{PlayerInventory.ShardsPerUnit} shards"
+                                          : "Not summoned yet. Find it at the Summon Shrine.";
             v.equip.gameObject.SetActive(false);
             v.unequip.gameObject.SetActive(false);
-            v.upgrade.gameObject.SetActive(true);
-            v.upgrade.GetComponent<Image>().sprite = UiTheme.Instance.greySprite;
-            v.upgradeLabel.text = "NOT YET SUMMONED";
+            SetUpgrade(false, "Locked", 0);
             return;
         }
 
-        var owner = PlayerLoadouts.Current.OwnerOf(s.name);
-        v.ownerText.text = owner != null ? $"<color=#{UiKit.Hex(HyperColors.Muted)}>Equipped on</color>   <color=#{UiKit.Hex(HyperColors.Title)}>{HeroName(owner)}</color>"
-                                         : $"<color=#{UiKit.Hex(HyperColors.Muted)}>Equipped on</color>   No hero";
+        v.ownerText.text = owner != null ? $"Equipped on <color=#9A5A12>{HeroName(owner)}</color>" : "Not equipped on any hero";
         v.equip.gameObject.SetActive(true);
-        v.equipLabel.text = owner != null ? "MOVE TO HERO" : "EQUIP ON HERO";
+        v.equipLabel.text = owner != null ? "Move" : "Equip";
         v.unequip.gameObject.SetActive(owner != null);
-        v.upgrade.gameObject.SetActive(true);
-        v.upgrade.GetComponent<Image>().sprite = UiTheme.Instance.orangeSprite;
-        v.upgradeLabel.text = lvl >= Progression.MaxSkillLevel ? "MAX LEVEL" : $"UPGRADE · {Progression.SkillUpgradeCost(lvl)}";
+        if (lvl >= max) SetUpgrade(false, "Max level", 0);
+        else SetUpgrade(true, "Upgrade", Progression.SkillUpgradeCost(lvl));
+    }
+
+    void SetUpgrade(bool on, string label, int cost)
+    {
+        v.upgradeImage.sprite = on ? v.upgradeOn : v.upgradeOff;
+        v.upgradeLabel.text = label;
+        v.upgradeCoin.SetActive(on);
+        if (on) v.upgradeCoin.GetComponentInChildren<TMPro.TMP_Text>().text = cost.ToString("N0");
     }
 
     void Unequip()
@@ -210,26 +251,26 @@ public class SkillsScreen
         if (owner == null) return;
         for (int i = 0; i < SkillLoadout.EquipSlotCount; i++)
             if (PlayerLoadouts.Current.Get(owner, i) == s.name) PlayerLoadouts.Current.Set(owner, i, null);
-        Say($"{s.DisplayName} unequipped from {HeroName(owner)}");
+        Say($"Unequipped from {HeroName(owner)}", v.unequip);
     }
 
     void Upgrade()
     {
         var s = GameCatalog.Instance.Skill(selected);
         if (s == null) return;
-        if (!PlayerInventory.Current.OwnsSkill(s.name)) { Say("Summon this skill, or combine 10 shards in the Backpack"); return; }
+        if (!PlayerInventory.Current.OwnsSkill(s.name)) { Say("Summon it, or combine 10 shards in the Backpack", v.upgrade); return; }
         int lvl = PlayerHeroes.Current.SkillLevel(s.name);
-        if (lvl >= Progression.MaxSkillLevel) { Say("Already at the max level"); return; }
-        if (!PlayerHeroes.Current.UpgradeSkill(s.name)) { Say($"Need {Progression.SkillUpgradeCost(lvl)} coins ({PlayerInventory.Current.coins} now)"); return; }
-        Say($"{s.DisplayName} is now level {lvl + 1}");
-        ShowSelected();
+        if (lvl >= Progression.MaxSkillLevel) { Say("Already at the max level", v.upgrade); return; }
+        if (!PlayerHeroes.Current.UpgradeSkill(s.name)) { Say($"Need {Progression.SkillUpgradeCost(lvl):N0} coins", v.upgrade); return; }
+        Say($"{s.DisplayName} is now level {lvl + 1}", v.upgrade);
+        Populate();   // the card's "Lv" too, not just the details (upgrading raises no inventory event)
     }
 
     // ================================================================ hero chooser
 
     void OpenChooser(SkillDefinition s)
     {
-        if (!PlayerInventory.Current.OwnedHeroes(GameCatalog.Instance).Any()) { Say("You have no heroes yet: summon some at the Summon Shrine"); return; }
+        if (!PlayerInventory.Current.OwnedHeroes(GameCatalog.Instance).Any()) { Say("You have no heroes yet: summon some first", v.equip); return; }
         choosing = s;
         v.chooserTitle.text = $"Equip {s.DisplayName} on…";
         FillChooser();
@@ -240,39 +281,59 @@ public class SkillsScreen
 
     void FillChooser()
     {
-        foreach (Transform c in v.chooserContent) Object.Destroy(c.gameObject);
         var cat = GameCatalog.Instance;
         var team = PlayerLineup.Load();
         var loadouts = PlayerLoadouts.Current;
         var heroes = PlayerInventory.Current.OwnedHeroes(cat)
-                                    .OrderByDescending(h => team.Of(h.name) != null).ThenBy(h => h.displayName);
-        var t = UiTheme.Instance;
-        foreach (var h in heroes)
+                                    .OrderByDescending(h => team.Of(h.name) != null).ThenBy(h => h.displayName).ToList();
+        while (rows.Count < heroes.Count)
         {
             var row = Object.Instantiate(UiScreens.Instance.chooserRow, v.chooserContent, false);
+            int index = rows.Count;
+            for (int i = 0; i < row.slots.Length; i++)
+            {
+                int slot = i;
+                row.slots[i].onClick.AddListener(() => PutInSlot(index, slot));
+            }
+            rows.Add(row);
+        }
+        chooserHeroes.Clear();
+        for (int r = 0; r < rows.Count; r++)
+        {
+            var row = rows[r];
+            bool used = r < heroes.Count;
+            if (row.gameObject.activeSelf != used) row.gameObject.SetActive(used);
+            if (!used) continue;
+            var h = heroes[r];
+            chooserHeroes.Add(h);
             row.name = h.name;
-            row.face.sprite = h.FaceSprite;
+            row.face.Show(h);
             row.heroName.text = h.displayName;
             row.inTeam.SetActive(team.Of(h.name) != null);
             for (int i = 0; i < row.slots.Length && i < SkillLoadout.EquipSlotCount; i++)
             {
-                int slot = i;
-                var hero = h;
-                var cur = cat.Skill(loadouts.Get(h.name, slot));
+                var cur = cat.Skill(loadouts.Get(h.name, i));
                 bool here = cur != null && choosing != null && cur.name == choosing.name;
-                row.slots[i].GetComponent<Image>().sprite = here ? t.yellowSprite : cur != null ? t.blueSprite : t.greySprite;
-                row.slotLabels[i].text = $"<size=70%>Slot {slot + 2}</size>\n" + (cur != null ? cur.DisplayName : "Empty");
+                row.slotImages[i].sprite = here ? row.slotThis : cur != null ? row.slotUsed : row.slotEmpty;
+                row.slotIcons[i].transform.parent.gameObject.SetActive(cur != null);
+                if (cur != null) SetIcon(row.slotIcons[i], cur);
+                var lt = (RectTransform)row.slotLabels[i].transform;
+                lt.offsetMin = new Vector2(cur != null ? 96f : 20f, lt.offsetMin.y);
+                row.slotLabels[i].text = $"<size=75%><color=#6B5240>Slot {i + 2}</color></size>\n" + (cur != null ? cur.DisplayName : "Empty");
                 row.slotHere[i].SetActive(here);
-                row.slots[i].onClick.AddListener(() => PutInSlot(hero, slot));
             }
         }
     }
 
-    void PutInSlot(HeroDefinition h, int slot)
+    readonly List<HeroDefinition> chooserHeroes = new List<HeroDefinition>();
+
+    void PutInSlot(int heroIndex, int slot)
     {
-        if (choosing == null) return;
-        PlayerLoadouts.Current.Set(h.name, slot, choosing.name);
-        Say($"{choosing.DisplayName} equipped on {h.displayName}");
+        if (choosing == null || heroIndex >= chooserHeroes.Count) return;
+        var h = chooserHeroes[heroIndex];
+        var skill = choosing;
+        PlayerLoadouts.Current.Set(h.name, slot, skill.name);
         CloseChooser();
+        Say($"Equipped on {h.displayName}", v.equip);
     }
 }

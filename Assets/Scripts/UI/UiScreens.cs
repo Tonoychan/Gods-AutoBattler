@@ -49,6 +49,7 @@ public class UiScreens : ScriptableObject
     public AvatarIconView avatarIcon;
     public AvatarTileView avatarTile;
     public ProfileView profile;
+    public NamePromptView namePrompt;
 
     [Header("Town buildings")]
     public BuildingMenuView buildingMenu;

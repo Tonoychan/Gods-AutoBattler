@@ -191,32 +191,43 @@ public static partial class HyperCasualKit
     /// <summary>A callout bubble (hidden) on the given root; CalloutView.Say places it next to a button.</summary>
     static CalloutView PCallout(Transform root)
     {
-        var callout = Bubble(root, "Callout", new Vector2(400f, 70f), ParchmentKit.Hex("2E2118"), ParchmentKit.Hex("C9A97E"));
+        // corner 48: big enough that the pack's rounded corner (~28) and outline (~3) read at this size.
+        // The sprite has an empty border (~16 at this corner size): the drawn edge sits that far inside the rect.
+        var fill = ParchmentKit.Hex("2E2118");
+        var edge = ParchmentKit.Hex("C9A97E");
+        var callout = Bubble(root, "Callout", new Vector2(400f, 96f), fill, edge, 48f);
         callout.anchorMin = callout.anchorMax = new Vector2(0.5f, 1f);
         var v = callout.gameObject.AddComponent<CalloutView>();
         var hl = callout.gameObject.AddComponent<HorizontalLayoutGroup>();
-        hl.padding = new RectOffset(28, 28, 14, 18);
+        hl.padding = new RectOffset(46, 46, 28, 30);
         hl.childControlWidth = hl.childControlHeight = true;
         hl.childForceExpandWidth = hl.childForceExpandHeight = false;
         var fit = callout.gameObject.AddComponent<ContentSizeFitter>();
         fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
         v.message = PText(callout.transform, "Text", "Message", 28, Color.white, TextAlignmentOptions.Center, PFont.Black);
-        // the pack's tail is the diamond pair: move both with one parent
-        var tail = NewUI("TailPivot", callout);
-        var trt = (RectTransform)tail.transform;
-        trt.sizeDelta = Vector2.zero;
-        tail.AddComponent<LayoutElement>().ignoreLayout = true;
-        foreach (var n in new[] { "TailEdge", "Tail" })
+        // the pointer: a solid diamond. Its outline goes behind the bubble, its fill over the bubble's outline,
+        // so the bubble's edge opens where the pointer joins it.
+        foreach (var n in new[] { "TailEdge", "Tail" }) Object.DestroyImmediate(callout.Find(n).gameObject);
+        RectTransform Diamond(string n, float size, Color c)
         {
-            var part = callout.Find(n);
-            var pr = (RectTransform)part;
-            var pos = pr.anchoredPosition;
-            part.SetParent(trt, false);
-            pr.anchorMin = pr.anchorMax = new Vector2(0.5f, 0.5f);
-            pr.anchoredPosition = new Vector2(0f, pos.y - 4f);
+            var pivot = NewUI(n + "Pivot", callout);
+            var prt = (RectTransform)pivot.transform;
+            prt.sizeDelta = Vector2.zero;
+            pivot.AddComponent<LayoutElement>().ignoreLayout = true;
+            var d = NewUI(n, prt);
+            var img = d.AddComponent<Image>();   // no sprite: a plain square
+            img.color = c;
+            img.raycastTarget = false;
+            var drt = img.rectTransform;
+            drt.anchorMin = drt.anchorMax = new Vector2(0.5f, 0.5f);
+            drt.sizeDelta = new Vector2(size, size);
+            drt.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            return prt;
         }
-        trt.SetAsFirstSibling();
-        v.tail = trt;
+        v.tailBack = Diamond("TailEdge", 28f, edge);
+        v.tailBack.SetAsFirstSibling();
+        v.tail = Diamond("Tail", 20f, fill);
+        v.tail.SetSiblingIndex(callout.Find("Outline").GetSiblingIndex() + 1);
         callout.gameObject.SetActive(false);
         return v;
     }

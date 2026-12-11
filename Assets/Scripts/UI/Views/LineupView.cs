@@ -2,23 +2,21 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>The Lineup scene screen. LineupController fills it in.</summary>
+/// <summary>The Lineup scene screen (parchment): formation grid, hero details, roster strip. LineupController fills it in.</summary>
 public class LineupView : MonoBehaviour
 {
     public Button back;
-    public TMP_Text count, toast;
-
-    [Tooltip("The 4x4 formation cells are placed here.")]
-    public RectTransform grid;
+    public TMP_Text count;
+    [Tooltip("Speech-bubble messages, placed next to what was tapped.")] public CalloutView callout;
+    [Tooltip("The 4x4 formation cells are placed here.")] public RectTransform grid;
+    public Sprite cellNormal, cellSelected;
 
     [Header("Details")]
-    public Image detailsPortrait;
-    public TMP_Text detailsTitle, detailsBody;
-    public GameObject slotsRoot;
-    public Button[] slotButtons;
-    public Image[] slotIcons;
-    public TMP_Text[] slotLabels;
-    public Button[] slotClear;
+    [Tooltip("Shown while a hero is picked (from the roster or the grid).")] public GameObject heroPart;
+    [Tooltip("Shown when nothing is picked: how to build a team.")] public GameObject emptyPart;
+    public AvatarIconView avatar;
+    public TMP_Text heroName, heroInfo;
+    public RectTransform statsGrid, skillsList;
     public Button remove;
 
     [Header("Roster")]

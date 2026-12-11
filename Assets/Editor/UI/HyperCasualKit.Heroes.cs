@@ -296,8 +296,7 @@ public static partial class HyperCasualKit
         var cv = PCallout(root.transform);
         v.callout = (RectTransform)cv.transform;
         v.message = cv.message;
-        v.calloutTail = cv.tail;
-        Object.DestroyImmediate(cv);   // HeroesScreen places and hides this one itself
+        v.calloutTail = cv.tail;   // CalloutView places, flips and hides it
         var callout = v.callout;
         callout.gameObject.SetActive(false);
         return root;

@@ -7,7 +7,9 @@ using UnityEngine;
 /// </summary>
 public abstract class BuildingScreen<TView> where TView : BuildingWindowView
 {
-    protected static readonly Color Green = new Color(0.49f, 0.95f, 0.56f);
+    protected static readonly Color Green = new Color(0.24f, 0.61f, 0.31f);
+    protected static readonly Color Teal = new Color(0.18f, 0.71f, 0.75f);
+    protected static readonly Color Soft = new Color(0.42f, 0.32f, 0.25f);
     protected readonly TView v;
     float nextRefresh;
 
@@ -18,13 +20,14 @@ public abstract class BuildingScreen<TView> where TView : BuildingWindowView
         v = UnityEngine.Object.Instantiate(prefab, canvasRoot, false);
         v.name = name;
         UiKit.Stretch((RectTransform)v.transform);
-        v.dim.onClick.AddListener(Close);
+        if (v.dim != null) v.dim.onClick.AddListener(Close);
         v.close.onClick.AddListener(Close);
         v.gameObject.SetActive(false);
     }
 
     public void Open()
     {
+        if (v.callout != null) v.callout.Hide();
         v.gameObject.SetActive(true);
         v.transform.SetAsLastSibling();
         Refresh();
@@ -67,18 +70,20 @@ public class TownHallScreen : BuildingScreen<TownHallView>
     protected override void Refresh()
     {
         int th = PlayerBuildings.Current.Level(Buildings.TownHall);
-        v.subtitle.text = $"LEVEL {Buildings.Roman(th)}  ·  {TownFeatures.UnlockedAt(th)} of {TownFeatures.All.Length} features unlocked  ·  upgrade the Town Hall to unlock more";
-        var theme = UiTheme.Instance;
+        int open = TownFeatures.UnlockedAt(th), all = TownFeatures.All.Length;
+        v.subtitle.text = open >= all
+            ? $"Level {Buildings.Roman(th)} · all {all} features unlocked"
+            : $"Level {Buildings.Roman(th)} · {open} of {all} features unlocked · upgrade the Town Hall to unlock more";
         foreach (var (f, r) in rows)
         {
-            bool open = th >= f.townHall;
-            bool live = f.built;   // built features say UNLOCKED; the rest add "coming soon"
-            r.background.color = open ? new Color(0.75f, 1f, 0.8f) : Color.white;
-            r.badge.sprite = open ? theme.greenSprite : theme.greySprite;
-            r.icon.sprite = open ? HudIcons.Check : HudIcons.Lock;
-            r.icon.color = open ? Green : HyperColors.Muted;
-            r.status.color = open ? Green : HyperColors.Muted;
-            r.status.text = open ? (live ? "UNLOCKED" : "UNLOCKED\n<size=75%>coming soon</size>") : $"TOWN HALL {Buildings.Roman(f.townHall)}";
+            bool on = th >= f.townHall;
+            bool live = f.built;   // built features say Unlocked; the rest add "coming soon"
+            r.background.color = on ? Color.white : new Color(0.93f, 0.89f, 0.83f);
+            r.badge.color = on ? Teal : new Color(0.6f, 0.53f, 0.47f);
+            r.icon.sprite = on ? HudIcons.Check : HudIcons.Lock;
+            r.icon.color = on ? Green : Soft;
+            r.status.color = on ? Green : Soft;
+            r.status.text = on ? (live ? "Unlocked" : "Unlocked\n<size=75%>coming soon</size>") : $"Town Hall {Buildings.Roman(f.townHall)}";
         }
     }
 }
@@ -100,19 +105,19 @@ public class CoinMineScreen : BuildingScreen<CoinMineView>
         var pb = PlayerBuildings.Current;
         int lv = pb.Level(Buildings.CoinMine);
         int cap = Buildings.MineCapacity(lv), n = pb.MineStored, perHour = Buildings.MineRate(lv);
-        v.subtitle.text = $"LEVEL {Buildings.Roman(lv)}  ·  keeps digging while you're away";
+        v.subtitle.text = $"Level {Buildings.Roman(lv)} · keeps digging while you're away";
         v.rate.text = $"{perHour:N0} coins / hour";
         v.stored.text = $"{n:N0} / {cap:N0}";
         v.bar.Value = Mathf.Max(0.02f, cap > 0 ? (float)n / cap : 0f);
         v.fullIn.text = n >= cap ? "Full: collect to keep mining" : $"Full in {Buildings.Duration((cap - n) * 3600.0 / perHour)}";
         v.collect.interactable = n > 0;
-        v.collectLabel.text = n > 0 ? $"COLLECT {n:N0}" : "NOTHING TO COLLECT";
+        v.collectLabel.text = n > 0 ? $"Collect {n:N0}" : "Nothing to collect";
     }
 
     void Collect()
     {
         int got = PlayerBuildings.Current.CollectMine();
-        if (got > 0) toast?.Invoke($"+{got:N0} coins");
+        if (got > 0) v.callout.Say($"+{got:N0} coins", (RectTransform)v.collect.transform);
         Refresh();
     }
 }

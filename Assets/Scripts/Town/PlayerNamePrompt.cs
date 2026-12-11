@@ -1,11 +1,13 @@
 using System;
-using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 /// <summary>
-/// First-launch window that asks for the player's name (saved as "player.name", shown in the Town HUD).
+/// The name window (saved as "player.name", shown in the Town HUD and Profile).
+///   First launch: "Welcome, traveller", free, can't be skipped (no X, no Cancel).
+///   Change Name (from the Profile): costs <see cref="RenameCost"/> coins, Cancel / X back out without paying.
 /// 2-16 characters; letters, digits, spaces, '-' and '_'. While it is open the Town ignores its key shortcuts.
+/// Layout: the NamePrompt prefab (built by HyperCasualKit.MakeNamePrompt); this fills it in. Problems (too short,
+/// not enough coins) show in the speech bubble over the name field.
 /// </summary>
 public class PlayerNamePrompt
 {
@@ -16,134 +18,79 @@ public class PlayerNamePrompt
 
     public static bool HasName => !string.IsNullOrWhiteSpace(PlayerPrefs.GetString(Key, ""));
 
-    readonly GameObject overlay;
-    readonly TMP_InputField field;
-    readonly TMP_Text error, titleText, subText, okLabel;
-    readonly GameObject cancelBtn;
-    readonly RectTransform okRect;
-    int cost;
+    readonly NamePromptView v;
     readonly Action<string> done;
+    int cost;
 
-    public bool IsOpen => overlay != null && overlay.activeSelf;
+    public bool IsOpen => v != null && v.gameObject.activeSelf;
 
     public PlayerNamePrompt(UiKit ui, RectTransform canvasRoot, Action<string> onDone)
     {
         done = onDone;
-        var root = UiKit.Make("PlayerNamePrompt", canvasRoot);
-        UiKit.Stretch(root, 0, 0, 0, 0);
-        overlay = root.gameObject;
-        UiKit.Img(root, null, new Color(0f, 0.06f, 0.08f, 0.78f)).raycastTarget = true;
-
-        var win = UiKit.Make("Window", root);
-        win.anchorMin = win.anchorMax = win.pivot = new Vector2(0.5f, 0.5f);
-        win.sizeDelta = new Vector2(760f, 430f);
-        UiKit.Img(win, ui.Panel, Color.white);
-
-        var title = titleText = ui.Text(win, "WELCOME, TRAVELLER", 40, HyperColors.Title, TextAlignmentOptions.Center, true);
-        Place(title.rectTransform, new Vector2(0f, -40f), new Vector2(680f, 54f));
-        var sub = subText = ui.Text(win, "What should the gods call you?", 24, HyperColors.Muted, TextAlignmentOptions.Center);
-        Place(sub.rectTransform, new Vector2(0f, -100f), new Vector2(680f, 34f));
-
-        // the text field
-        var box = UiKit.Make("NameField", win);
-        Place(box, new Vector2(0f, -160f), new Vector2(560f, 76f));
-        var bg = UiKit.Img(box, ui.Panel, new Color(0.55f, 0.75f, 0.78f, 1f));
-        var area = UiKit.Make("TextArea", box);
-        UiKit.Stretch(area, 22, 8, 22, 8);
-        area.gameObject.AddComponent<RectMask2D>();
-        var placeholder = ui.Text(area, "Enter your name", 30, new Color(1f, 1f, 1f, 0.35f), TextAlignmentOptions.Left);
-        UiKit.Stretch(placeholder.rectTransform, 0, 0, 0, 0);
-        placeholder.fontStyle = FontStyles.Italic;
-        var text = ui.Text(area, "", 30, Color.white, TextAlignmentOptions.Left, true);
-        UiKit.Stretch(text.rectTransform, 0, 0, 0, 0);
-        field = box.gameObject.AddComponent<TMP_InputField>();
-        field.targetGraphic = bg;
-        field.textViewport = area;
-        field.textComponent = text;
-        field.placeholder = placeholder;
-        field.characterLimit = MaxLength;
-        field.lineType = TMP_InputField.LineType.SingleLine;
-        field.caretColor = HyperColors.Title;
-        field.customCaretColor = true;
-        field.caretWidth = 3;
-        field.selectionColor = new Color(0.3f, 0.85f, 1f, 0.45f);
-        field.onValidateInput = (s, i, c) => char.IsLetterOrDigit(c) || c == ' ' || c == '-' || c == '_' ? c : '\0';
-        field.onSubmit.AddListener(_ => Confirm());
-        field.onValueChanged.AddListener(_ => error.text = "");
-
-        error = ui.Text(win, "", 20, new Color(1f, 0.55f, 0.55f), TextAlignmentOptions.Center);
-        Place(error.rectTransform, new Vector2(0f, -248f), new Vector2(680f, 28f));
-
-        var ok = ui.Btn(win, "BEGIN", ui.Orange, Confirm, 72, 30);
-        var okRt = (RectTransform)ok.transform;
-        okRt.anchorMin = okRt.anchorMax = new Vector2(0.5f, 0f);
-        okRt.pivot = new Vector2(0.5f, 0f);
-        okRt.anchoredPosition = new Vector2(0f, 36f);
-        okRt.sizeDelta = new Vector2(300f, 76f);
-        var le = ok.GetComponent<LayoutElement>();
-        if (le != null) le.ignoreLayout = true;
-        okLabel = ok.GetComponentInChildren<TMP_Text>();
-
-        // only when renaming: back out without paying
-        var cancel = ui.Btn(win, "CANCEL", ui.Blue, () => overlay.SetActive(false), 72, 26);
-        var cRt = (RectTransform)cancel.transform;
-        cRt.anchorMin = cRt.anchorMax = new Vector2(0.5f, 0f);
-        cRt.pivot = new Vector2(0.5f, 0f);
-        cRt.anchoredPosition = new Vector2(-170f, 36f);
-        cRt.sizeDelta = new Vector2(300f, 76f);
-        var cle = cancel.GetComponent<LayoutElement>();
-        if (cle != null) cle.ignoreLayout = true;
-        cancelBtn = cancel.gameObject;
-        okRect = okRt;
-
-        overlay.SetActive(false);
+        v = UnityEngine.Object.Instantiate(UiScreens.Instance.namePrompt, canvasRoot, false);
+        v.name = "PlayerNamePrompt";
+        UiKit.Stretch((RectTransform)v.transform);
+        v.close.onClick.AddListener(Close);
+        v.cancel.onClick.AddListener(Close);
+        v.ok.onClick.AddListener(Confirm);
+        v.field.characterLimit = MaxLength;
+        v.field.onValidateInput = (s, i, c) => char.IsLetterOrDigit(c) || c == ' ' || c == '-' || c == '_' ? c : '\0';
+        v.field.onSubmit.AddListener(_ => Confirm());
+        v.field.onValueChanged.AddListener(_ => v.callout.Hide());
+        v.gameObject.SetActive(false);
     }
 
-    static void Place(RectTransform rt, Vector2 pos, Vector2 size)
-    {
-        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
-        rt.pivot = new Vector2(0.5f, 1f);
-        rt.anchoredPosition = pos;
-        rt.sizeDelta = size;
-    }
+    void Close() => v.gameObject.SetActive(false);
 
     /// <summary>First launch: pick a name, free, can't be skipped.</summary>
-    public void Open() => Show("WELCOME, TRAVELLER", "What should the gods call you?", "", 0);
+    public void Open() => Show("Welcome, traveller", "What should the gods call you?", "", 0);
 
     /// <summary>Change the name for <see cref="RenameCost"/> coins (free if no name was ever set).</summary>
     public void OpenRename(string current)
     {
         int c = HasName ? RenameCost : 0;
-        Show("CHANGE NAME", c > 0 ? $"A new name costs {c:N0} coins  ·  you have {PlayerInventory.Current.coins:N0}" : "Choose your name", current, c);
+        Show(c > 0 ? "Change name" : "Choose your name",
+             c > 0 ? $"A new name costs {c:N0} coins · you have {PlayerInventory.Current.coins:N0}" : "What should the gods call you?",
+             current, c);
     }
 
     void Show(string title, string sub, string current, int price)
     {
         cost = price;
-        titleText.text = title;
-        subText.text = sub;
-        okLabel.text = price > 0 ? $"CHANGE  ·  {price:N0}" : "BEGIN";
+        v.title.text = title;
+        v.sub.text = sub;
         bool rename = HasName;
-        cancelBtn.SetActive(rename);
-        okRect.anchoredPosition = new Vector2(rename ? 170f : 0f, 36f);
-        overlay.SetActive(true);
-        overlay.transform.SetAsLastSibling();
-        field.text = current ?? "";
-        error.text = "";
-        field.Select();
-        field.ActivateInputField();
+        v.okLabel.text = price > 0 ? "Change name" : "Begin";
+        v.okCostRow.SetActive(price > 0);
+        if (price > 0) v.okCost.text = price.ToString("N0");
+        v.close.gameObject.SetActive(rename);
+        v.cancel.gameObject.SetActive(rename);
+        var okRt = (RectTransform)v.ok.transform;
+        okRt.anchoredPosition = new Vector2(rename ? 180f : 0f, okRt.anchoredPosition.y);
+        v.callout.Hide();
+        v.gameObject.SetActive(true);
+        v.transform.SetAsLastSibling();
+        v.field.text = current ?? "";
+        v.field.Select();
+        v.field.ActivateInputField();
+    }
+
+    void Say(string msg)
+    {
+        v.callout.Say(msg, (RectTransform)v.field.transform);
+        v.field.ActivateInputField();
     }
 
     void Confirm()
     {
-        var name = (field.text ?? "").Trim();
+        var name = (v.field.text ?? "").Trim();
         while (name.Contains("  ")) name = name.Replace("  ", " ");
-        if (name.Length < MinLength) { error.text = $"At least {MinLength} characters"; field.ActivateInputField(); return; }
-        if (HasName && name == PlayerPrefs.GetString(Key, "")) { overlay.SetActive(false); return; }   // unchanged: no charge
-        if (cost > 0 && !PlayerInventory.Current.SpendCoins(cost)) { error.text = $"Not enough coins: a new name costs {cost:N0}"; field.ActivateInputField(); return; }
+        if (name.Length < MinLength) { Say($"At least {MinLength} characters"); return; }
+        if (HasName && name == PlayerPrefs.GetString(Key, "")) { Close(); return; }   // unchanged: no charge
+        if (cost > 0 && !PlayerInventory.Current.SpendCoins(cost)) { Say($"Not enough coins: a new name costs {cost:N0}"); return; }
         PlayerPrefs.SetString(Key, name);
         PlayerPrefs.Save();
-        overlay.SetActive(false);
+        Close();
         done?.Invoke(name);
     }
 }

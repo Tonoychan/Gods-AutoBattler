@@ -2,18 +2,27 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>The Backpack screen prefab. BackpackScreen fills it in.</summary>
+/// <summary>The Backpack screen prefab (parchment). BackpackScreen fills it in.</summary>
 public class BackpackView : MonoBehaviour
 {
     public Button back;
-    public TMP_Text coins, caption, message, empty;
-    [Tooltip("Resources, Hero Shards, Skill Shards.")]
+    public TMP_Text coins, caption, empty;
+
+    [Header("Tabs: Resources, Hero shards, Skill shards")]
     public Button[] tabs;
-    [Tooltip("Green dot per tab: something there can be combined.")]
-    public GameObject[] tabDots;
+    public Image[] tabImages;
+    public TMP_Text[] tabLabels;
+    [Tooltip("Dot per tab: something there can be combined.")] public GameObject[] tabDots;
+    public Sprite chipOn, chipOff;
+
+    [Header("Filters: All, Collecting, Ready, Spare")]
     public GameObject filterRow;
-    [Tooltip("All, Collecting, Ready, Spare.")]
     public Button[] filters;
+    public Image[] filterImages;
+    public TMP_Text[] filterLabels;
+
     public ScrollRect scroll;
     public RectTransform content;
+    public Sprite cardNormal, cardReady;
+    [Tooltip("Speech-bubble messages.")] public CalloutView callout;
 }

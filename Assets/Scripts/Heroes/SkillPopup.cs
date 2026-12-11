@@ -3,15 +3,16 @@ using UnityEngine;
 using static CollectionUi;
 
 /// <summary>
-/// The skill details popup (from the Heroes screen): the skill's icon, type / trigger / slot / level, the effect,
-/// and CHANGE SKILL / UNEQUIP / UPGRADE (coins; equip slots only).
-/// Layout: the SkillPopup prefab (Assets/UI/Prefabs/Screens); this class fills it in.
+/// The skill details popup (from the Heroes screen): the skill's icon, type chip, trigger, slot, level bar and bonus,
+/// the effect, and Change / Unequip / Upgrade (coins; equip slots only).
+/// Layout: the SkillPopup prefab (Assets/UI/Prefabs/Screens, built by HyperCasualKit.MakeSkillPopup); this class fills it in.
+/// Messages show in the popup's own speech bubble, pointing at the button that caused them.
 /// </summary>
 public class SkillPopup
 {
     readonly SkillPopupView v;
     Action change, unequip;
-    Action<string> say;
+    bool upgradable;
     SkillDefinition skill;
     string slot, heroName;
 
@@ -22,7 +23,7 @@ public class SkillPopup
         v = UnityEngine.Object.Instantiate(UiScreens.Instance.skillPopup, canvasRoot, false);
         v.name = "SkillPopup";
         UiKit.Stretch((RectTransform)v.transform);
-        v.dim.onClick.AddListener(Close);
+        if (v.dim != null) v.dim.onClick.AddListener(Close);
         v.close.onClick.AddListener(Close);
         v.change.onClick.AddListener(() => change?.Invoke());
         v.unequip.onClick.AddListener(() => unequip?.Invoke());
@@ -31,9 +32,10 @@ public class SkillPopup
     }
 
     /// <param name="slot">"Signature" or "Equip slot 2" etc.</param>
-    /// <param name="change">CHANGE SKILL (null hides it).</param>
-    /// <param name="unequip">UNEQUIP (null hides it).</param>
-    /// <param name="say">Shows a message (upgrades); null for a signature skill, which has no levels.</param>
+    /// <param name="change">Change (null hides it).</param>
+    /// <param name="unequip">Unequip (null hides it).</param>
+    /// <param name="say">Non-null for a levelled skill (shows the level bar and Upgrade); null for a signature skill,
+    /// which has no levels. Upgrade messages show in the popup's own bubble.</param>
     public void Show(SkillDefinition s, string slot, string heroName, Action change, Action unequip, Action<string> say)
     {
         skill = s;
@@ -41,40 +43,55 @@ public class SkillPopup
         this.heroName = heroName;
         this.change = change;
         this.unequip = unequip;
-        this.say = say;
+        upgradable = say != null;
 
         v.title.text = s.DisplayName;
-        v.cardName.text = s.DisplayName;
         SkillsScreen.SetIcon(v.icon, s);
+        v.typeChip.color = SkillsScreen.ChipColor(s);
+        v.typeText.text = TypeName(s);
+        v.trigger.text = Trigger(s);
+        v.slotText.text = $"{slot} on <color=#9A5A12>{heroName}</color>";
 
-        string muted = UiKit.Hex(HyperColors.Muted);
         int lvl = PlayerHeroes.Current.SkillLevel(s.name);
-        v.info.text = $"<color=#{muted}>Skill type:</color> <color=#{UiKit.Hex(TypeColor(s))}>{TypeName(s)}</color>        " +
-                      (say != null ? $"<color=#{muted}>Skill level:</color> {lvl} / {Progression.MaxSkillLevel}\n" : "\n") +
-                      $"<color=#{muted}>Slot:</color> {slot} <color=#{muted}>on</color> {heroName}\n" +
-                      $"<color=#{muted}>Trigger:</color> {Trigger(s)}";
-        v.effect.text = Effect(say != null ? SkillScaler.ForPlayer(s) : s) +
-                        (say != null ? $"\n\n<color=#{UiKit.Hex(HyperColors.Title)}>{SkillScaler.LevelBonus(lvl)}</color>" : "");
+        v.levelRoot.SetActive(upgradable);
+        v.signatureNote.gameObject.SetActive(!upgradable);
+        if (upgradable)
+        {
+            v.levelText.text = $"Level {lvl} / {Progression.MaxSkillLevel}";
+            v.bonusText.text = SkillScaler.LevelBonus(lvl);
+            // just opened: the bar snaps to the level; an upgrade while open: it slides
+            v.levelBar.Value = Mathf.Clamp01(lvl / (float)Progression.MaxSkillLevel);
+        }
+        v.effect.text = Effect(upgradable ? SkillScaler.ForPlayer(s) : s);
 
         v.change.gameObject.SetActive(change != null);
         v.unequip.gameObject.SetActive(unequip != null);
-        v.upgrade.gameObject.SetActive(say != null);
-        if (say != null)
-            v.upgradeLabel.text = lvl >= Progression.MaxSkillLevel ? "MAX LEVEL" : $"UPGRADE · {Progression.SkillUpgradeCost(lvl)} COINS";
+        v.upgrade.gameObject.SetActive(upgradable);
+        if (upgradable)
+        {
+            bool max = lvl >= Progression.MaxSkillLevel;
+            v.upgradeImage.sprite = max ? v.upgradeOff : v.upgradeOn;
+            v.upgradeLabel.text = max ? "Max level" : "Upgrade";
+            v.upgradeCoin.SetActive(!max);
+            if (!max) v.upgradeCost.text = Progression.SkillUpgradeCost(lvl).ToString("N0");
+        }
 
+        if (!v.gameObject.activeSelf) v.callout.Hide();
         v.gameObject.SetActive(true);
         v.transform.SetAsLastSibling();
     }
 
+    void Say(string msg) => v.callout.Say(msg, (RectTransform)v.upgrade.transform);
+
     void Upgrade()
     {
-        if (skill == null || say == null) return;
+        if (skill == null || !upgradable) return;
         int lvl = PlayerHeroes.Current.SkillLevel(skill.name);
-        if (lvl >= Progression.MaxSkillLevel) { say("Already at the max level"); return; }
-        if (!PlayerInventory.Current.OwnsSkill(skill.name)) { say("Summon this skill first"); return; }
-        if (!PlayerHeroes.Current.UpgradeSkill(skill.name)) { say($"Need {Progression.SkillUpgradeCost(lvl)} coins ({PlayerInventory.Current.coins} now)"); return; }
-        say($"{skill.DisplayName} is now level {lvl + 1}");
-        Show(skill, slot, heroName, change, unequip, say);
+        if (lvl >= Progression.MaxSkillLevel) { Say("Already at the max level"); return; }
+        if (!PlayerInventory.Current.OwnsSkill(skill.name)) { Say("Summon this skill first"); return; }
+        if (!PlayerHeroes.Current.UpgradeSkill(skill.name)) { Say($"Need {Progression.SkillUpgradeCost(lvl):N0} coins"); return; }
+        Say($"{skill.DisplayName} is now level {lvl + 1}");
+        Show(skill, slot, heroName, change, unequip, _ => { });
     }
 
     public void Close() => v.gameObject.SetActive(false);
