@@ -251,3 +251,6 @@ Campaign area chest, Alliance). QuestsView.mirroredChests is now empty; don't ad
   `PvpUi.FillPodium` fills them and returns how many it took; the pooled list below starts at 4th. Your face gets the gold frame.
 - Unranked "See the season skills" now swaps the roster card to a 5 x 6 grid of the season skills (greyed if not owned; `Pvp.SeasonSkills()`), title "Season skills", button "See the season heroes" toggles back. The old callout list is gone.
 - Town scene: `TownController > Skip Blueprint Fetch` starts straight away on built-in data (no wait for the blueprint server). Off = fetch as set in ServerBlueprintSettings (Fetch On Play).
+- **Skill upgrade alerts:** a skill card shows the green Badge_Up arrow (top-right of the icon) when `PlayerHeroes.CanUpgradeSkill` is true, and the Town Skills tab gets a red dot (`TownHudView.skillsDot`) when any skill can be upgraded.
+- **Calendar fit:** `EventsScreen.FitGrid` shrinks each reward tile to fit its cell, since up to 31 days means 5 shorter rows.
+- **TownController `booted` flag:** `Update` does nothing until `BootTown` has built the screens (it waits on the blueprint fetch first).

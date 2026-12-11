@@ -47,6 +47,8 @@ public class TownController : MonoBehaviour
     TMP_Text toast;
     float toastUntil;
 
+    bool booted;   // BootTown waits for the blueprint before it builds the screens; Update must wait too
+
     void Start() => StartCoroutine(BootTown());
 
     IEnumerator BootTown()
@@ -155,6 +157,7 @@ public class TownController : MonoBehaviour
         if (!PlayerNamePrompt.HasName) namePrompt.Open();
 
         SafeAreaLayout.Apply(canvasRoot);   // every screen built above stays clear of notches
+        booted = true;
     }
 
     void OnDestroy()
@@ -185,6 +188,7 @@ public class TownController : MonoBehaviour
 
     void Update()
     {
+        if (!booted) return;
         if (namePrompt != null && namePrompt.IsOpen) return;   // typing the name: no shortcuts, no debug menu
         HandleKeys();          // before the debug menu, so an Esc that closes the menu doesn't also close the backpack
         debugMenu?.Tick();

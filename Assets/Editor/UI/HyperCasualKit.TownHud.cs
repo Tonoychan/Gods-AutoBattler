@@ -150,7 +150,7 @@ public static partial class HyperCasualKit
         (string field, string label, string icon, string dot)[] items =
         {
             ("heroes", "Heroes", "Nav_Heroes", "heroesDot"),
-            ("skills", "Skills", "SkillBook", null),
+            ("skills", "Skills", "SkillBook", "skillsDot"),
             ("backpack", "Backpack", "Nav_Backpack", "backpackDot"),
             ("lineup", "Lineup", "Tile_War", null),
             ("alliance", "Alliance", "Nav_Alliance", null),

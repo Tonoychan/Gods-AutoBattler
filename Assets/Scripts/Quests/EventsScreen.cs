@@ -159,6 +159,19 @@ public class EventsScreen
         float w = (r.width - g.padding.horizontal - g.spacing.x * (cols - 1)) / cols;
         float h = (r.height - g.padding.vertical - g.spacing.y * (rows - 1)) / rows;
         if (w > 0f && h > 0f) g.cellSize = new Vector2(Mathf.Floor(w), Mathf.Floor(h));
+        // up to 31 days means 5 rows of shorter cells: shrink each reward to fit between the day label and the strip
+        Canvas.ForceUpdateCanvases();
+        for (int i = 0; i < days.Count; i++)
+        {
+            var d = days[i];
+            var bg = ((RectTransform)d.tile.background.transform).rect.size;
+            var slot = d.rewardSlot.rect.size;
+            if (bg.y <= 0f || slot.y <= 0f) continue;
+            float scale = Mathf.Min(v.tileScale, slot.y / bg.y, slot.x / bg.x);
+            var trt = (RectTransform)d.tile.transform;
+            trt.localScale = Vector3.one * scale;
+            trt.anchoredPosition = new Vector2(0f, bg.y * scale * 0.5f);
+        }
     }
 
     void Tap(int n, CalendarDayView d)

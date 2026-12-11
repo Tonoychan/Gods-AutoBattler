@@ -36,7 +36,7 @@ public class TownHudView : MonoBehaviour
     [Tooltip("Account player level, a plain number next to the blue star (the XP bar is on the Profile).")]
     [SerializeField] TMP_Text playerLevel;
     int shownLevel = -1;
-    [SerializeField] GameObject backpackDot, heroesDot;
+    [SerializeField] GameObject backpackDot, heroesDot, skillsDot;
     [Tooltip("Red badge on Quests: quests to claim and chests to open.")]
     [SerializeField] GameObject questsDot, eventsDot;
     [SerializeField] TMP_Text questsCount;
@@ -208,6 +208,8 @@ public class TownHudView : MonoBehaviour
         }
         if (heroesDot != null)
             heroesDot.SetActive(cat.heroes.Any(h => h != null && inv.OwnsHero(h.name) && PlayerHeroes.Current.CanStarUp(h.name)));
+        if (skillsDot != null)
+            skillsDot.SetActive(cat.equipSkills.Any(s => s != null && PlayerHeroes.Current.CanUpgradeSkill(s.name)));
 
         RefreshJobs();
         RefreshChat();

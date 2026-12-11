@@ -77,6 +77,10 @@ public static partial class HyperCasualKit
         Pin((RectTransform)owner.transform, TR, new Vector2(-12f, -(8f + SkillTileW - 16f - 66f)), new Vector2(62f, 62f));
         v.owner = owner.GetComponent<AvatarIconView>();
 
+        var up = PImage(go.transform, "UpBadge", "Badge_Up", TR, new Vector2(-14f, -14f), new Vector2(46f, 46f));
+        PArrow(up.transform, "Arrow", Color.white, -90f, MC, Vector2.zero, new Vector2(30f, 22f));
+        v.upBadge = up.gameObject;
+
         var locked = PImage(go.transform, "Locked", "Pill_Dark", TC, new Vector2(0f, -78f), new Vector2(124f, 42f));
         PText(locked.transform, "Text", "Locked", 21, Color.white, TextAlignmentOptions.Center, PFont.Black).rectTransform.Fill();
         v.locked = locked.gameObject;

@@ -13,5 +13,6 @@ public class SkillCardView : MonoBehaviour
     [Tooltip("Level (owned) or shards / Locked (not summoned).")] public TMP_Text sub;
     [Tooltip("Face of the hero carrying it (bottom-right of the icon).")] public AvatarIconView owner;
     public GameObject locked;
+    [Tooltip("Green arrow: can upgrade now (shards and coins in hand).")] public GameObject upBadge;
     public GameObject selection;
 }

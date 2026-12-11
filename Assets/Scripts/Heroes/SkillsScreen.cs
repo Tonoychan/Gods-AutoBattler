@@ -172,6 +172,7 @@ public class SkillsScreen
         c.type.text = TypeName(s);
         c.typeChip.color = ChipColor(s);
         c.locked.SetActive(!owned);
+        if (c.upBadge != null) c.upBadge.SetActive(owned && PlayerHeroes.Current.CanUpgradeSkill(s.name));
 
         var owner = owned ? PlayerLoadouts.Current.OwnerOf(s.name) : null;
         c.owner.gameObject.SetActive(owner != null);
