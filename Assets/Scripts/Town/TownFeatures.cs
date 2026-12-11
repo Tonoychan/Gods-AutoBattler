@@ -1,12 +1,12 @@
 using System.Linq;
 
 /// <summary>
-/// Game features the Town Hall unlocks as it levels up. Missions and PvP aren't built yet: they
-/// show in the Town Hall's list as "coming soon" once their level is reached.
+/// Game features the Town Hall unlocks as it levels up. A feature with built = false shows in the
+/// Town Hall's list as "coming soon" once its level is reached (none at the moment).
 /// </summary>
 public static class TownFeatures
 {
-    public const string Missions = "Missions", DailyQuests = "DailyQuests", Research = "Research",
+    public const string DailyQuests = "DailyQuests", Research = "Research",
                         Alliances = "Alliances", UnrankedPvp = "UnrankedPvp", RankedPvp = "RankedPvp";
 
     public class Feature
@@ -18,12 +18,11 @@ public static class TownFeatures
 
     public static readonly Feature[] All =
     {
-        new Feature { id = Missions, name = "Missions", townHall = 2, description = "Goals that pay out coins, shards and more." },
         new Feature { id = DailyQuests, name = "Daily Quests", townHall = 2, built = true, description = "Fresh tasks every day and week, with activity chests." },
         new Feature { id = Research, name = "Research", townHall = 2, built = true, description = "Academy research that raises your heroes' stats." },
         new Feature { id = Alliances, name = "Alliances", townHall = 3, built = true, description = "Join other players, help each other build faster." },
-        new Feature { id = UnrankedPvp, name = "Unranked PvP", townHall = 4, description = "Battle other players' teams for practice." },
-        new Feature { id = RankedPvp, name = "Ranked PvP", townHall = 5, description = "Climb the ranks against other players." },
+        new Feature { id = UnrankedPvp, name = "Unranked PvP", townHall = 4, built = true, description = "Battle other players' teams for practice." },
+        new Feature { id = RankedPvp, name = "Ranked PvP", townHall = 5, built = true, description = "Climb the ranks against other players." },
     };
 
     public static Feature Get(string id) => All.FirstOrDefault(f => f.id == id);

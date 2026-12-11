@@ -1,0 +1,34 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>
+/// The Unranked and Ranked tabs (Design boards "Unranked" / "Ranked"). Fields one tab does not have stay empty:
+/// Unranked has the season roster, Ranked has the ELO card and the ladder.
+/// </summary>
+public class PvpPageView : MonoBehaviour
+{
+    [Header("Unranked: season roster")]
+    public AvatarIconView[] roster;
+    public TMP_Text[] rosterNames;
+    public TMP_Text rosterNote, rosterTimer;
+    public Button seasonSkills;
+    [Header("Lineup")]
+    public AvatarIconView[] lineup;
+    public TMP_Text lineupPower, lineupNote;
+    public Button setLineup;
+    [Header("Play")]
+    public Button findMatch;
+    public Button tournament;
+    public TMP_Text tournamentLabel;
+    public GameObject tournamentStatus;
+    public TMP_Text tournamentStatusText;
+    [Header("Log")]
+    public RectTransform logList;
+    public LogRowView logTemplate;
+    [Header("Ranked: ELO and ladder")]
+    public TMP_Text elo, eloRank;
+    public ScrollRect ladderScroll;
+    public RectTransform ladderContent;
+    public PvpRowView rowTemplate;
+}

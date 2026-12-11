@@ -89,6 +89,7 @@ public partial class LocalAllianceService
         w.attacksUsed = 0;
         w.settled = false;
         Post("", $"War declared on [{foe.tag}] {foe.name}! Battle day starts in {Alliance.WarPrepHours:0} hours.", "wars");
+        Mail("WAR", $"War declared on [{foe.tag}]", $"We are at war with [{foe.tag}] {foe.name}. Battle day starts in {Alliance.WarPrepHours:0} hours: set your Lineup and use your attacks.");
     }
 
     public static bool WarInBattle(AllianceWar w) => w.prepEnds > 0 && Now.Ticks >= w.prepEnds && Now.Ticks < w.battleEnds;
@@ -125,6 +126,10 @@ public partial class LocalAllianceService
         var foe = s.browse.Find(x => x.tag == w.enemyTag);
         if (foe != null) { if (won) foe.war.losses++; else foe.war.wins++; }
         if (w.attacksUsed > 0) AddGift("Alliance war", won ? "war won" : "war fought");
+        Mail("WAR", won ? $"Alliance war won vs [{w.enemyTag}]" : $"Alliance war lost vs [{w.enemyTag}]",
+             $"Final score {w.ourStars} stars to {w.theirStars} against [{w.enemyTag}] {w.enemyName}. " +
+             (w.attacksUsed > 0 ? $"You attacked {w.attacksUsed} time{(w.attacksUsed == 1 ? "" : "s")}: {coins} alliance coins and a gift chest are yours."
+                                : "You didn't attack this time, so there's no share of the spoils."));
     }
 
     public int WarAttacksLeft => Alliance.WarAttacks - s.mine.war.attacksUsed;

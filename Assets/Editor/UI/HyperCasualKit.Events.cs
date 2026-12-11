@@ -208,33 +208,19 @@ public static partial class HyperCasualKit
         grid.childAlignment = TextAnchor.MiddleCenter;
         v.grid = grid;
 
-        // ================================================================ coming-soon pages
-        (string icon, string blurb)[] soon =
-        {
-            ("Tile_War", "Battle other players' defence teams and climb the Arena."),
-            ("Nav_Campaign", "Friendly matches against other players, with no rating at stake."),
-            ("Tile_Rankings", "Climb the ranked ladder each season for the best rewards."),
-        };
+        // ================================================================ Arena, Unranked, Ranked (HyperCasualKit.PvpScreens)
         for (int i = 1; i < n; i++)
         {
             var page = PImage(root.transform, names[i] + "Page", "Card");
             CornerRadius(page, 26f);
             page.color = ParchmentKit.Parchment;
             Stretch(page.rectTransform, side, head, side, side);
-            var (icon, blurb) = soon[i - 1];
-            var ic = NewUI("Icon", page.transform);
-            Pin((RectTransform)ic.transform, MC, new Vector2(0f, 150f), new Vector2(220f, 220f));
-            AddImage(ic, GameIcon(icon), false).raycastTarget = false;
-            PText(page.transform, "Title", names[i], 64, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined,
-                  MC, new Vector2(0f, -10f), new Vector2(900f, 84f));
-            var b = PText(page.transform, "Blurb", blurb, 30, ParchmentKit.InkSoft, TextAlignmentOptions.Center, PFont.Black,
-                          MC, new Vector2(0f, -86f), new Vector2(900f, 80f));
-            b.textWrappingMode = TextWrappingModes.Normal;
-            var pill = PImage(page.transform, "Soon", "Pill_Dark", MC, new Vector2(0f, -176f), new Vector2(320f, 64f));
-            PText(pill.transform, "Text", "Coming soon", 30, ParchmentKit.Hex("FFE27A"), TextAlignmentOptions.Center, PFont.Black).rectTransform.Fill();
             v.pages[i] = page.gameObject;
             page.gameObject.SetActive(false);
         }
+        v.arena = MakeArenaPage((RectTransform)v.pages[1].transform);
+        v.unranked = MakePvpPage((RectTransform)v.pages[2].transform, false);
+        v.ranked = MakePvpPage((RectTransform)v.pages[3].transform, true);
 
         v.callout = PCallout(root.transform);
         return root;

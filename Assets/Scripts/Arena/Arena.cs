@@ -1,0 +1,875 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using UnityEngine;
+
+/// <summary>
+/// Local Arena season (same idea as the alliance bots): 50 fighters, a 7-day week on the local clock, 5 attacks a
+/// day. One lineup is used for attack and defence, and it is never written into the campaign lineup or its skill loadouts.
+/// A missing lineup loses automatically. Bot fights are not shown; the player's attacks are real battles.
+/// </summary>
+public static class Arena
+{
+    public enum Team { None, Lineup }
+
+    public const int PoolSize = 50;
+    public const int AttacksPerDay = 5;
+    public const int PointsPerFight = 5;
+    public const int RankWindow = 8;
+    public const int RivalCount = 3;
+
+    /// <summary>Set while the Lineup scene is editing an Arena team. Cleared when that screen closes.</summary>
+    public static Team Editing;
+
+    const string Key = "arena.season";
+    const string DayFormat = "yyyy-MM-dd";
+    const int BotCount = PoolSize - 1;
+    // Weeks are 7 local days from this Monday, same midnight the daily sign-in uses (DateTime.Now).
+    static readonly DateTime Epoch = new DateTime(2026, 1, 5);
+
+    static ArenaState state;
+    static string pendingFight;
+    static float nextTick;
+    static bool busy;
+
+    public static void Tick()
+    {
+        if (Time.unscaledTime < nextTick) return;
+        nextTick = Time.unscaledTime + 1f;
+        Ensure();
+    }
+
+    public static void Ensure()
+    {
+        if (state == null) Load();
+        var cat = GameCatalog.Instance;
+        if (cat == null || cat.heroes == null || cat.heroes.Count == 0) return;
+        if (busy) return;
+        busy = true;
+        try
+        {
+            string today = DayKey(DateTime.Now);
+            if (state.season != SeasonKey()) Roll();
+            else
+            {
+                if (state.day != today)
+                {
+                    state.day = today;
+                    state.attacksUsed = 0;
+                    state.fought.Clear();
+                    Save();
+                }
+                // Finished days only. Today stays open so a defence can be set before bots resolve it.
+                if (state.simulatedDay != DayKey(DateTime.Now.Date.AddDays(-1))) CatchUp();
+            }
+            TouchPlayer();
+        }
+        finally { busy = false; }
+    }
+
+    public static int AttacksLeft()
+    {
+        Ensure();
+        return state == null ? 0 : Mathf.Max(0, AttacksPerDay - state.attacksUsed);
+    }
+
+    public static int PlayerPoints()
+    {
+        Ensure();
+        var me = PlayerFighter();
+        return me != null ? me.points : 0;
+    }
+
+    public static string Countdown()
+    {
+        var end = SeasonStart(DateTime.Now).AddDays(7);
+        var left = end - DateTime.Now;
+        if (left.TotalSeconds < 0) left = TimeSpan.Zero;
+        if (left.TotalHours >= 24) return $"{(int)left.TotalDays}d {left.Hours}h";
+        return $"{(int)left.TotalHours}h {left.Minutes:00}m";
+    }
+
+    public static bool HasBadge()
+    {
+        Ensure();
+        return AttacksLeft() > 0 || (state != null && state.rewardPending);
+    }
+
+    public static bool DefenceEmpty()
+    {
+        Ensure();
+        return state == null || state.lineup == null || state.lineup.Count == 0;
+    }
+
+    public static HeroDefinition FeaturedHero()
+    {
+        Ensure();
+        var cat = GameCatalog.Instance;
+        if (cat == null || state == null) return null;
+        var hero = cat.Hero(state.featured);
+        if (hero != null) return hero;
+        state.featured = PickFeatured();
+        Save();
+        return cat.Hero(state.featured);
+    }
+
+    public static string RecentLog()
+    {
+        Ensure();
+        if (state == null || state.log == null || state.log.Count == 0) return "No fights yet this week.";
+        int start = Mathf.Max(0, state.log.Count - 3);
+        string text = state.log[start];
+        for (int i = start + 1; i < state.log.Count; i++) text += "\n" + state.log[i];
+        return text;
+    }
+
+    /// <summary>The last <paramref name="n"/> log lines, oldest first.</summary>
+    public static List<string> RecentLines(int n)
+    {
+        Ensure();
+        var list = new List<string>();
+        if (state == null || state.log == null) return list;
+        for (int i = Mathf.Max(0, state.log.Count - n); i < state.log.Count; i++) list.Add(state.log[i]);
+        return list;
+    }
+
+    /// <summary>Hero ids of the Arena lineup (attack and defence).</summary>
+    public static List<string> TeamHeroes()
+    {
+        Ensure();
+        var list = new List<string>();
+        if (state != null && state.lineup != null)
+            for (int i = 0; i < state.lineup.Count; i++)
+                if (state.lineup[i] != null && !string.IsNullOrEmpty(state.lineup[i].hero)) list.Add(state.lineup[i].hero);
+        return list;
+    }
+
+    public static List<Fighter> Ranked()
+    {
+        Ensure();
+        var board = new List<Fighter>();
+        if (state != null && state.fighters != null) board.AddRange(state.fighters);
+        board.Sort(Compare);
+        return board;
+    }
+
+    /// <summary>Up to <see cref="RivalCount"/> unfought fighters within <see cref="RankWindow"/> of the player.</summary>
+    public static void Rivals(List<string> into)
+    {
+        into.Clear();
+        var board = Ranked();
+        int me = IndexOfPlayer(board);
+        if (me < 0) return;
+        for (int dist = 1; dist <= RankWindow && into.Count < RivalCount; dist++)
+        {
+            Consider(board, me - dist, into);
+            if (into.Count >= RivalCount) break;
+            Consider(board, me + dist, into);
+        }
+    }
+
+    public static bool Fought(string id)
+    {
+        Ensure();
+        return state != null && state.fought != null && state.fought.Contains(id);
+    }
+
+    /// <summary>True when a Battle scene was queued. False with a null error is an automatic win (empty defence).</summary>
+    public static bool BeginFight(string id, out string error)
+    {
+        error = null;
+        Ensure();
+        var me = PlayerFighter();
+        var foe = Find(id);
+        if (me == null || foe == null || foe.player) { error = "Pick an opponent."; return false; }
+        if (state.attacksUsed >= AttacksPerDay) { error = "No fights left today."; return false; }
+        if (Fought(id)) { error = "You already fought them today."; return false; }
+        if (!Offered(id)) { error = "They're too far from your rank."; return false; }
+        if (state.lineup == null || state.lineup.Count == 0) { error = "Set a lineup first."; return false; }
+
+        state.attacksUsed++;
+        state.fought.Add(id);
+        if (foe.team == null || foe.team.Count == 0)
+        {
+            Give(me, true);
+            Give(foe, false);
+            Log($"You beat {foe.name}'s empty defence. +{PointsPerFight}");
+            Save();
+            return false;
+        }
+
+        pendingFight = id;
+        var team = new List<LineupEntry>();
+        for (int i = 0; i < state.lineup.Count; i++) team.Add(Clone(state.lineup[i]));
+        var enemies = new List<CustomBattle.Unit>();
+        for (int i = 0; i < foe.team.Count; i++)
+        {
+            var u = foe.team[i];
+            enemies.Add(new CustomBattle.Unit
+            {
+                hero = u.hero,
+                cell = u.cell,
+                level = Mathf.Max(1, u.level),
+                rarity = u.rarity,
+                skillLevel = Mathf.Max(1, u.skillLevel),
+                skills = u.skills ?? new string[0],
+                useUnique = true,
+            });
+        }
+        string foeId = id;
+        CustomBattle.Pending = new CustomBattle.Request
+        {
+            kind = "arena",
+            title = "Arena",
+            enemyName = foe.name,
+            enemies = enemies,
+            maxRounds = 30,
+            backdropLevel = 49,
+            playerTeam = team,
+            onDone = res => Finish(foeId, res),
+        };
+        Save();
+        return true;
+    }
+
+    /// <summary>Leaving the battle early spends the attack and counts as a loss.</summary>
+    public static void Forfeit()
+    {
+        if (string.IsNullOrEmpty(pendingFight)) return;
+        string id = pendingFight;
+        pendingFight = null;
+        if (state == null) Load();
+        var me = PlayerFighter();
+        var foe = Find(id);
+        if (me != null && foe != null)
+        {
+            Give(me, false);
+            Give(foe, true);
+            Log($"You left the fight against {foe.name}. -{PointsPerFight}");
+        }
+        Save();
+    }
+
+    /// <summary>Grants a stored season chest once. Null when there is nothing to claim.</summary>
+    public static List<RewardItem> ClaimChest()
+    {
+        Ensure();
+        if (state == null || !state.rewardPending) return null;
+        state.rewardPending = false;
+        MailChest(state.pendingRank, state.pendingFeatured, false);
+        state.pendingFeatured = null;
+        Save();
+        return null;   // the chest is in the mail now
+    }
+
+    /// <summary>The weekly chest goes to the mail (System tab); it is given when the player claims it there.</summary>
+    static void MailChest(int rank, string featuredId, bool lastWeek)
+    {
+        var items = ChestItems(rank, featuredId);
+        if (items.Count == 0) return;
+        PlayerMail.Send(MailKind.System, "Arena weekly rewards",
+            $"Well fought, {PlayerProfile.Name}! You finished {(lastWeek ? "last week's" : "an earlier")} Arena at rank #{rank}. Your weekly chest is attached.",
+            "Arena", items);
+        Log("Your weekly chest is waiting in the mail.");
+    }
+
+    /// <summary>What a rank's chest holds, without giving it.</summary>
+    static List<RewardItem> ChestItems(int rank, string featuredId)
+    {
+        var items = new List<RewardItem>();
+        if (rank <= 0) return items;
+        Chest(rank, out int coins, out int heroShards, out int skillShards, out bool heroReward);
+        var inv = PlayerInventory.Current;
+        var cat = GameCatalog.Instance;
+        if (coins > 0) items.Add(RewardItem.Coins(coins));
+        var shardHero = PickShardHero(cat, inv);
+        if (shardHero != null && heroShards > 0) items.Add(RewardItem.HeroShards(shardHero, heroShards));
+        var shardSkill = PickShardSkill(cat, inv);
+        if (shardSkill != null && skillShards > 0) items.Add(RewardItem.SkillShards(shardSkill, skillShards));
+        if (heroReward && cat != null)
+        {
+            var hero = cat.Hero(featuredId);
+            if (hero != null) items.Add(RewardItem.NewHero(hero));   // shards instead if owned when claimed
+        }
+        return items;
+    }
+
+    // ---------------------------------------------------------------- reports
+
+    static ReportSide MySide()
+    {
+        var side = new ReportSide { name = PlayerProfile.Name, power = DefencePower() };
+        if (state.lineup != null)
+            foreach (var e in state.lineup)
+                if (e != null && !string.IsNullOrEmpty(e.hero))
+                    side.heroes.Add(new ReportHero { hero = e.hero, level = PlayerHeroes.Current.Hero(e.hero).level });
+        return side;
+    }
+
+    static ReportSide SideOf(Fighter f)
+    {
+        var side = new ReportSide { name = f.name, power = f.power };
+        if (f.team != null)
+            foreach (var u in f.team)
+                if (u != null) side.heroes.Add(new ReportHero { hero = u.hero, level = u.level });
+        return side;
+    }
+
+    static void Report(Fighter foe, MailReport.Outcome outcome, string delta, CustomBattle.Result res)
+    {
+        var r = new MailReport { mode = "Arena", outcome = outcome, opponent = foe.name, opponentHero = foe.hero, delta = delta };
+        if (res != null)
+        {
+            r.round = res.round;
+            r.maxRounds = res.maxRounds;
+            r.mine = new ReportSide { name = PlayerProfile.Name, power = DefencePower(), heroes = res.mine };
+            r.theirs = new ReportSide { name = foe.name, power = foe.power, heroes = res.theirs };
+        }
+        else
+        {
+            r.simulated = true;
+            r.mine = MySide();
+            r.theirs = SideOf(foe);
+        }
+        string title = outcome switch
+        {
+            MailReport.Outcome.Win => $"You beat {foe.name}",
+            MailReport.Outcome.Loss => $"{foe.name} beat you",
+            MailReport.Outcome.Draw => $"Draw against {foe.name}",
+            MailReport.Outcome.DefenceHeld => $"{foe.name} attacked you: defence held",
+            _ => $"{foe.name} beat your defence",
+        };
+        PlayerMail.SendReport(title, r);
+    }
+
+    public static PlayerLineup LoadTeam()
+    {
+        Ensure();
+        var lineup = new PlayerLineup();
+        if (state.lineup != null)
+            for (int i = 0; i < state.lineup.Count; i++) lineup.entries.Add(Clone(state.lineup[i]));
+        lineup.Sanitize();
+        return lineup;
+    }
+
+    /// <summary>Saves the team currently being edited. Does not touch the campaign lineup or its skill loadouts.</summary>
+    public static void SaveTeam(PlayerLineup lineup)
+    {
+        if (lineup == null || Editing == Team.None || state == null) return;
+        lineup.Sanitize();
+        var copy = new List<LineupEntry>();
+        for (int i = 0; i < lineup.entries.Count; i++) copy.Add(Clone(lineup.entries[i]));
+        state.lineup = copy;
+        state.singleLineup = true;
+        TouchPlayer();
+        Save();
+    }
+
+    // ---------------------------------------------------------------- season
+
+    static void Roll()
+    {
+        TouchPlayer();
+        bool had = !string.IsNullOrEmpty(state.season) && PlayerFighter() != null;
+        var lineup = state.lineup;
+        var log = state.log;
+        bool pending = state.rewardPending;
+        int pendingRank = state.pendingRank;
+        string pendingHero = state.pendingFeatured;
+        string featured = state.featured;
+        if (had)
+        {
+            CatchUp();
+            if (pending) MailChest(pendingRank, pendingHero, false);   // an older chest from a save made before mail
+            pendingRank = RankOf(PlayerFighter());
+            pendingHero = featured;
+            pending = false;
+            if (pendingRank > 0) MailChest(pendingRank, featured, true);
+        }
+
+        state = new ArenaState();
+        Normalize();
+        state.lineup = lineup ?? new List<LineupEntry>();
+        state.singleLineup = true;
+        state.log = log ?? new List<string>();
+        state.rewardPending = pending;
+        state.pendingRank = pendingRank;
+        state.pendingFeatured = pendingHero;
+        state.season = SeasonKey();
+        state.day = DayKey(DateTime.Now);
+        state.featured = PickFeatured();
+        state.fighters = MakePool();
+        Log("A new Arena week started. Set a lineup before the day ends.");
+        CatchUp();
+    }
+
+    /// <summary>Resolves bot fights for days that have already ended (up to a week). The current day is still open.</summary>
+    static void CatchUp()
+    {
+        var through = DateTime.Now.Date.AddDays(-1);
+        DateTime from;
+        if (!TryDay(state.simulatedDay, out from)) from = through;
+        int guard = 0;
+        for (var d = from.Date.AddDays(1); d <= through && guard < 7; d = d.AddDays(1), guard++)
+            SimulateDay();
+        state.simulatedDay = DayKey(through);
+        Save();
+    }
+
+    /// <summary>Each bot spends its daily fights on nearby ranks. Nothing is shown; empty player defence always loses.</summary>
+    static void SimulateDay()
+    {
+        var board = new List<Fighter>(state.fighters);
+        board.Sort(Compare);
+        int empty = 0, held = 0, broke = 0;
+        for (int i = 0; i < board.Count; i++)
+        {
+            var atk = board[i];
+            if (atk == null || atk.player) continue;
+            int n = 0;
+            for (int dist = 1; dist <= RankWindow && n < AttacksPerDay; dist++)
+            {
+                if (Hit(board, atk, i - dist, ref empty, ref held, ref broke)) n++;
+                if (n >= AttacksPerDay) break;
+                if (Hit(board, atk, i + dist, ref empty, ref held, ref broke)) n++;
+            }
+        }
+        if (empty > 0)
+            Log(empty == 1 ? "A fighter beat your empty defence." : empty + " fighters beat your empty defence.");
+        if (held + broke > 0) Log($"Your defence: {held} held, {broke} lost.");
+    }
+
+    static bool Hit(List<Fighter> board, Fighter atk, int index, ref int empty, ref int held, ref int broke)
+    {
+        if (index < 0 || index >= board.Count) return false;
+        var def = board[index];
+        if (def == null || def == atk) return false;
+        bool atkWins;
+        if (def.player)
+        {
+            if (state.lineup == null || state.lineup.Count == 0) { atkWins = true; empty++; }
+            else
+            {
+                atkWins = UnityEngine.Random.value < Chance(atk.power, DefencePower());
+                if (atkWins) broke++; else held++;
+                Report(atk, atkWins ? MailReport.Outcome.DefenceLost : MailReport.Outcome.DefenceHeld,
+                       atkWins ? "-" + PointsPerFight : "+" + PointsPerFight, null);
+            }
+        }
+        else atkWins = UnityEngine.Random.value < Chance(atk.power, def.power);
+        Give(atk, atkWins);
+        Give(def, !atkWins);
+        return true;
+    }
+
+    static float Chance(int attack, int defence)
+    {
+        int ap = Mathf.Max(1, attack);
+        int dp = Mathf.Max(1, defence);
+        return ap / (float)(ap + dp);
+    }
+
+    static void Finish(string id, CustomBattle.Result res)
+    {
+        if (pendingFight != id) return;
+        pendingFight = null;
+        if (state == null) Load();
+        var me = PlayerFighter();
+        var foe = Find(id);
+        if (me == null || foe == null) { Save(); return; }
+        if (res != null && res.neutral)
+        {
+            Log($"Draw against {foe.name}. No points.");
+            if (res.lines != null) res.lines.Add("Draw. No points.");
+            Report(foe, MailReport.Outcome.Draw, "", res);
+        }
+        else if (res != null && res.won)
+        {
+            Give(me, true);
+            Give(foe, false);
+            Log($"You beat {foe.name}. +{PointsPerFight}");
+            if (res.lines != null) res.lines.Add($"+{PointsPerFight} points");
+            Report(foe, MailReport.Outcome.Win, "+" + PointsPerFight, res);
+        }
+        else
+        {
+            Give(me, false);
+            Give(foe, true);
+            Log($"{foe.name} won. -{PointsPerFight}");
+            if (res != null && res.lines != null) res.lines.Add($"−{PointsPerFight} points");
+            Report(foe, MailReport.Outcome.Loss, "-" + PointsPerFight, res);
+        }
+        if (res != null && res.lines != null) res.lines.Add("Rank " + RankOf(me));
+        Save();
+    }
+
+    static void Give(Fighter f, bool win)
+    {
+        if (f == null) return;
+        if (win) { f.points += PointsPerFight; f.wins++; }
+        else f.points = Mathf.Max(0, f.points - PointsPerFight);
+    }
+
+    /// <summary>Rank 1 / 2–3 / 4–10 / 11–25 / 26–50. The hero of the week is only for the top 10.</summary>
+    static void Chest(int rank, out int coins, out int heroShards, out int skillShards, out bool hero)
+    {
+        if (rank <= 1) { coins = 5000; heroShards = 30; skillShards = 30; hero = true; }
+        else if (rank <= 3) { coins = 3000; heroShards = 20; skillShards = 20; hero = true; }
+        else if (rank <= 10) { coins = 2000; heroShards = 10; skillShards = 10; hero = true; }
+        else if (rank <= 25) { coins = 1000; heroShards = 10; skillShards = 10; hero = false; }
+        else { coins = 500; heroShards = 5; skillShards = 5; hero = false; }
+    }
+
+    static HeroDefinition PickShardHero(GameCatalog cat, PlayerInventory inv)
+    {
+        if (cat == null || cat.heroes == null) return null;
+        HeroDefinition any = null, missing = null;
+        int anyN = 0, missingN = 0;
+        for (int i = 0; i < cat.heroes.Count; i++)
+        {
+            var h = cat.heroes[i];
+            if (h == null) continue;
+            anyN++;
+            if (UnityEngine.Random.Range(0, anyN) == 0) any = h;
+            if (!inv.OwnsHero(h.name))
+            {
+                missingN++;
+                if (UnityEngine.Random.Range(0, missingN) == 0) missing = h;
+            }
+        }
+        return missing != null ? missing : any;
+    }
+
+    static SkillDefinition PickShardSkill(GameCatalog cat, PlayerInventory inv)
+    {
+        if (cat == null || cat.equipSkills == null) return null;
+        SkillDefinition any = null, missing = null;
+        int anyN = 0, missingN = 0;
+        for (int i = 0; i < cat.equipSkills.Count; i++)
+        {
+            var s = cat.equipSkills[i];
+            if (s == null) continue;
+            anyN++;
+            if (UnityEngine.Random.Range(0, anyN) == 0) any = s;
+            if (!inv.OwnsSkill(s.name))
+            {
+                missingN++;
+                if (UnityEngine.Random.Range(0, missingN) == 0) missing = s;
+            }
+        }
+        return missing != null ? missing : any;
+    }
+
+    // ---------------------------------------------------------------- roster
+
+    static List<Fighter> MakePool()
+    {
+        var list = new List<Fighter>(PoolSize);
+        var heroes = Heroes();
+        var me = new Fighter { id = "you", player = true, name = SafeName(), points = 0, wins = 0, team = new List<ArenaUnit>() };
+        me.hero = FaceHero(heroes);
+        me.power = PlayerPower.Total();
+        list.Add(me);
+
+        var cells = new[]
+        {
+            new Vector2Int(0, 1), new Vector2Int(0, 2), new Vector2Int(1, 0), new Vector2Int(1, 3), new Vector2Int(2, 1),
+        };
+        for (int i = 0; i < BotCount; i++)
+        {
+            float t = BotCount <= 1 ? 0.5f : i / (float)(BotCount - 1);
+            int level = 1 + Mathf.RoundToInt(t * 24f);
+            int rarity = Mathf.Min(4, Mathf.FloorToInt(t * 5f));
+            int count = Mathf.Min(cells.Length, 3 + (i % 3));
+            var team = new List<ArenaUnit>();
+            int power = 0;
+            string face = heroes.Count > 0 ? heroes[i % heroes.Count].name : "";
+            for (int k = 0; k < count && heroes.Count > 0; k++)
+            {
+                var h = heroes[(i * 3 + k) % heroes.Count];
+                power += UnitPower(h, level, rarity);
+                team.Add(new ArenaUnit
+                {
+                    hero = h.name,
+                    cell = cells[k],
+                    level = level,
+                    rarity = rarity,
+                    skillLevel = 1 + Mathf.RoundToInt(t * 6f),
+                    skills = new string[0],
+                });
+            }
+            list.Add(new Fighter
+            {
+                id = "bot-" + i,
+                name = i < Names.Length ? Names[i] : "Fighter " + (i + 1),
+                hero = face,
+                points = 0,
+                wins = 0,
+                power = power,
+                team = team,
+            });
+        }
+        return list;
+    }
+
+    static int UnitPower(HeroDefinition h, int level, int rarity)
+    {
+        var r = (Rarity)rarity;
+        var s = Progression.Stats(h.baseStats, level, r);
+        int hp = Progression.MaxHealth(h.maxHealth, level, r);
+        return hp + PlayerPower.HeroStatWeight * (s.attack + s.defense + s.speed + s.armour + s.intelligence + s.luck);
+    }
+
+    static int DefencePower()
+    {
+        var cat = GameCatalog.Instance;
+        if (cat == null || state.lineup == null) return 1;
+        int power = 0;
+        for (int i = 0; i < state.lineup.Count; i++)
+        {
+            var h = cat.Hero(state.lineup[i].hero);
+            if (h != null) power += PlayerPower.HeroPower(h);
+        }
+        return Mathf.Max(1, power);
+    }
+
+    static void TouchPlayer()
+    {
+        var me = PlayerFighter();
+        if (me == null) return;
+        me.name = SafeName();
+        me.power = PlayerPower.Total();
+        me.hero = FaceHero(Heroes());
+    }
+
+    static string FaceHero(List<HeroDefinition> heroes)
+    {
+        string from = FirstHero(state.lineup);
+        if (!string.IsNullOrEmpty(from)) return from;
+        var inv = PlayerInventory.Current;
+        if (inv != null && heroes != null)
+            for (int i = 0; i < heroes.Count; i++)
+                if (inv.OwnsHero(heroes[i].name)) return heroes[i].name;
+        return heroes != null && heroes.Count > 0 ? heroes[0].name : "";
+    }
+
+    static string FirstHero(List<LineupEntry> team)
+    {
+        if (team == null) return null;
+        for (int i = 0; i < team.Count; i++)
+            if (team[i] != null && !string.IsNullOrEmpty(team[i].hero)) return team[i].hero;
+        return null;
+    }
+
+    static List<HeroDefinition> Heroes()
+    {
+        var list = new List<HeroDefinition>();
+        var cat = GameCatalog.Instance;
+        if (cat == null || cat.heroes == null) return list;
+        for (int i = 0; i < cat.heroes.Count; i++)
+            if (cat.heroes[i] != null) list.Add(cat.heroes[i]);
+        return list;
+    }
+
+    static string PickFeatured()
+    {
+        var heroes = Heroes();
+        if (heroes.Count == 0) return "";
+        return heroes[UnityEngine.Random.Range(0, heroes.Count)].name;
+    }
+
+    static string SafeName()
+    {
+        string n = PlayerProfile.Name;
+        return string.IsNullOrEmpty(n) ? "Player" : n;
+    }
+
+    static void Consider(List<Fighter> board, int index, List<string> into)
+    {
+        if (index < 0 || index >= board.Count) return;
+        var f = board[index];
+        if (f == null || f.player || string.IsNullOrEmpty(f.id)) return;
+        if (state.fought != null && state.fought.Contains(f.id)) return;
+        into.Add(f.id);
+    }
+
+    static bool Offered(string id)
+    {
+        var offer = new List<string>();
+        var board = new List<Fighter>(state.fighters);
+        board.Sort(Compare);
+        int me = IndexOfPlayer(board);
+        if (me < 0) return false;
+        for (int dist = 1; dist <= RankWindow && offer.Count < RivalCount; dist++)
+        {
+            Consider(board, me - dist, offer);
+            if (offer.Count >= RivalCount) break;
+            Consider(board, me + dist, offer);
+        }
+        return offer.Contains(id);
+    }
+
+    static int IndexOfPlayer(List<Fighter> board)
+    {
+        for (int i = 0; i < board.Count; i++)
+            if (board[i] != null && board[i].player) return i;
+        return -1;
+    }
+
+    static int RankOf(Fighter me)
+    {
+        if (me == null || state.fighters == null) return 0;
+        var board = new List<Fighter>(state.fighters);
+        board.Sort(Compare);
+        int i = board.IndexOf(me);
+        return i < 0 ? 0 : i + 1;
+    }
+
+    static int Compare(Fighter a, Fighter b)
+    {
+        if (a == null) return 1;
+        if (b == null) return -1;
+        int points = b.points.CompareTo(a.points);
+        if (points != 0) return points;
+        int wins = b.wins.CompareTo(a.wins);
+        if (wins != 0) return wins;
+        return b.power.CompareTo(a.power);
+    }
+
+    static Fighter PlayerFighter()
+    {
+        if (state == null || state.fighters == null) return null;
+        for (int i = 0; i < state.fighters.Count; i++)
+            if (state.fighters[i] != null && state.fighters[i].player) return state.fighters[i];
+        return null;
+    }
+
+    static Fighter Find(string id)
+    {
+        if (state == null || state.fighters == null || string.IsNullOrEmpty(id)) return null;
+        for (int i = 0; i < state.fighters.Count; i++)
+            if (state.fighters[i] != null && state.fighters[i].id == id) return state.fighters[i];
+        return null;
+    }
+
+    static LineupEntry Clone(LineupEntry e)
+    {
+        var copy = new LineupEntry { hero = e.hero, cell = e.cell };
+        copy.equipped = e.equipped != null ? (string[])e.equipped.Clone() : new string[SkillLoadout.EquipSlotCount];
+        return copy;
+    }
+
+    static void Log(string line)
+    {
+        if (state.log == null) state.log = new List<string>();
+        state.log.Add(line);
+        while (state.log.Count > 20) state.log.RemoveAt(0);
+    }
+
+    static DateTime SeasonStart(DateTime day)
+    {
+        int days = (int)(day.Date - Epoch.Date).TotalDays;
+        if (days < 0) days = 0;
+        return Epoch.AddDays((days / 7) * 7);
+    }
+
+    static string SeasonKey() => DayKey(SeasonStart(DateTime.Now));
+
+    static string DayKey(DateTime day) => day.ToString(DayFormat, CultureInfo.InvariantCulture);
+
+    static bool TryDay(string text, out DateTime day) =>
+        DateTime.TryParseExact(text, DayFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out day);
+
+    static void Load()
+    {
+        state = null;
+        string json = PlayerPrefs.GetString(Key, "");
+        if (!string.IsNullOrEmpty(json))
+        {
+            try { state = JsonUtility.FromJson<ArenaState>(json); }
+            catch (Exception e) { Debug.LogWarning("Arena save could not be read: " + e.Message); }
+        }
+        if (state == null) state = new ArenaState();
+        Normalize();
+    }
+
+    static void Normalize()
+    {
+        if (state.fighters == null) state.fighters = new List<Fighter>();
+        if (state.fought == null) state.fought = new List<string>();
+        if (state.log == null) state.log = new List<string>();
+        if (state.attack == null) state.attack = new List<LineupEntry>();
+        if (state.defence == null) state.defence = new List<LineupEntry>();
+        if (state.lineup == null) state.lineup = new List<LineupEntry>();
+        if (!state.singleLineup)
+        {
+            var src = state.defence.Count > 0 ? state.defence : state.attack;
+            if (state.lineup.Count == 0 && src != null)
+                for (int i = 0; i < src.Count; i++) state.lineup.Add(Clone(src[i]));
+            state.singleLineup = true;
+        }
+        for (int i = 0; i < state.fighters.Count; i++)
+            if (state.fighters[i] != null && state.fighters[i].team == null)
+                state.fighters[i].team = new List<ArenaUnit>();
+    }
+
+    static void Save()
+    {
+        if (state == null) return;
+        PlayerPrefs.SetString(Key, JsonUtility.ToJson(state));
+        PlayerPrefs.Save();
+    }
+
+    static readonly string[] Names =
+    {
+        "Garuda-Raj", "Kalika", "LotusQueen", "AgniFang", "VeenaVani", "Bajrang99", "Murli", "Ekadanta", "Nataraja", "Suryaputra",
+        "Rudra_X", "Ambika", "Pavan", "Indra77", "Chandni", "Nandi", "Shakti", "Bhima", "Arjun_V", "Devika",
+        "Mayura", "Tara", "Yaksha", "Ravi", "Uma", "Vritra", "Shesha", "Bodhi", "Rohini", "Aruna",
+        "Dhruva", "Gauri", "Hari", "Jaya", "Kumbha", "Lila", "Meghnad", "Soma", "Agastya", "Bhairav",
+        "Chitra", "Daksha", "Hamsa", "Ashoka", "Nalini", "Kesari", "Revati", "Tarak", "Iravan",
+    };
+
+    [Serializable]
+    public class ArenaState
+    {
+        public string season = "";
+        public string day = "";
+        public string simulatedDay = "";
+        public string featured = "";
+        public bool rewardPending;
+        public int pendingRank;
+        public string pendingFeatured;
+        public int attacksUsed;
+        public List<string> fought = new List<string>();
+        public List<string> log = new List<string>();
+        public List<LineupEntry> attack = new List<LineupEntry>();
+        public List<LineupEntry> defence = new List<LineupEntry>();
+        public List<LineupEntry> lineup = new List<LineupEntry>();
+        public bool singleLineup;
+        public List<Fighter> fighters = new List<Fighter>();
+    }
+
+    [Serializable]
+    public class Fighter
+    {
+        public string id;
+        public string name;
+        public string hero;
+        public int points;
+        public int wins;
+        public int power;
+        public bool player;
+        public List<ArenaUnit> team = new List<ArenaUnit>();
+    }
+
+    [Serializable]
+    public class ArenaUnit
+    {
+        public string hero;
+        public Vector2Int cell;
+        public int level = 1;
+        public int rarity;
+        public int skillLevel = 1;
+        public string[] skills = new string[0];
+    }
+}

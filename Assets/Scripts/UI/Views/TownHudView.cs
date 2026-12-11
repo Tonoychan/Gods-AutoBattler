@@ -33,10 +33,15 @@ public class TownHudView : MonoBehaviour
     [SerializeField] TMP_Text avatarInitial;
     [SerializeField] AvatarIconView avatarIcon;
     [SerializeField] TMP_Text playerName, power, coins, fightLevel;
+    [Tooltip("Account player level, a plain number next to the blue star (the XP bar is on the Profile).")]
+    [SerializeField] TMP_Text playerLevel;
+    int shownLevel = -1;
     [SerializeField] GameObject backpackDot, heroesDot;
     [Tooltip("Red badge on Quests: quests to claim and chests to open.")]
     [SerializeField] GameObject questsDot, eventsDot;
     [SerializeField] TMP_Text questsCount;
+    [SerializeField] GameObject mailDot;
+    [SerializeField] TMP_Text mailCount;
 
     [Header("Upgrading tracker")]
     [SerializeField] GameObject jobs;
@@ -82,13 +87,17 @@ public class TownHudView : MonoBehaviour
             PlayerAvatar.Changed += Refresh;
             PlayerQuests.Changed += Refresh;
             PlayerSignIn.Changed += Refresh;
+            PlayerMail.Changed += Refresh;
             Alliance.Service.Changed += Refresh;
             GameChat.Changed += Refresh;
+            PlayerXp.Changed += OnXp;
             bound = true;
         }
         if (jobTemplate != null) jobTemplate.gameObject.SetActive(false);
         Refresh();
     }
+
+    void OnXp(int amount, bool levelUp) { if (this != null && isActiveAndEnabled) Refresh(); }
 
     static void Wire(Button b, Action a)
     {
@@ -105,9 +114,11 @@ public class TownHudView : MonoBehaviour
         PlayerLoadouts.Changed -= Refresh;
         PlayerBuildings.Changed -= Refresh;
         PlayerResearch.Changed -= Refresh;
+        PlayerXp.Changed -= OnXp;
         PlayerAvatar.Changed -= Refresh;
         PlayerQuests.Changed -= Refresh;
         PlayerSignIn.Changed -= Refresh;
+        PlayerMail.Changed -= Refresh;
         Alliance.Service.Changed -= Refresh;
         GameChat.Changed -= Refresh;
     }
@@ -155,7 +166,14 @@ public class TownHudView : MonoBehaviour
         }
 
         if (playerName != null)
-            playerName.text = $"Town Hall {Buildings.Roman(PlayerBuildings.Current.Level(Buildings.TownHall))} · {n}";
+            playerName.text = $"{n} · Town Hall {Buildings.Roman(PlayerBuildings.Current.Level(Buildings.TownHall))}";
+        if (playerLevel != null)
+        {
+            int lv = PlayerXp.Level;
+            playerLevel.text = lv.ToString();
+            if (shownLevel >= 0 && lv > shownLevel) StartCoroutine(PopLevel());   // a level gained while the HUD is up
+            shownLevel = lv;
+        }
         if (power != null) power.text = PlayerPower.Total().ToString("N0");
         if (coins != null) coins.text = inv.coins.ToString("N0");
 
@@ -176,6 +194,12 @@ public class TownHudView : MonoBehaviour
             if (questsCount != null) questsCount.text = ready.ToString();
         }
         if (eventsDot != null) eventsDot.SetActive(PlayerSignIn.Current.CanClaimToday);
+        if (mailDot != null)
+        {
+            int waiting = PlayerMail.Current.WaitingAll();
+            mailDot.SetActive(waiting > 0);
+            if (mailCount != null) mailCount.text = waiting > 99 ? "99" : waiting.ToString();
+        }
         if (heroesDot != null)
             heroesDot.SetActive(cat.heroes.Any(h => h != null && inv.OwnsHero(h.name) && PlayerHeroes.Current.CanStarUp(h.name)));
 
@@ -271,5 +295,16 @@ public class TownHudView : MonoBehaviour
         (chat != null ? chat.gameObject : chatLines.gameObject).SetActive(show);
         if (!show) return;
         chatLines.text = string.Join("\n", shown);
+    }
+
+    System.Collections.IEnumerator PopLevel()
+    {
+        var t = playerLevel.transform.parent;
+        for (float k = 0f; k < 1f; k += Time.unscaledDeltaTime / 0.35f)
+        {
+            t.localScale = Vector3.one * (1f + 0.35f * Mathf.Sin(k * Mathf.PI));
+            yield return null;
+        }
+        t.localScale = Vector3.one;
     }
 }

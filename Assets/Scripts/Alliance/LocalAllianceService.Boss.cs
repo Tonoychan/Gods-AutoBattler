@@ -110,6 +110,10 @@ public partial class LocalAllianceService
         var name = a.Member(by)?.name ?? "Someone";
         Post("", $"{name} landed the final blow on {BossName(a.boss.tier)}!", "boss");
         if (playerHit) BossDefeatedGift(BossName(a.boss.tier));
+        long mine = a.boss.hits.Where(h => h.memberId == PlayerMemberId).Sum(h => h.damage);
+        Mail("BOSS", $"{BossName(a.boss.tier)} defeated",
+             $"{name} landed the final blow. " + (playerHit ? $"You dealt {mine:N0} damage: {Alliance.BossDefeatCoins} alliance coins and a gift chest are yours."
+                                                          : "You didn't hit it this time. The next boss is already here."));
         AddXp(300);
         var week = a.boss.week;
         var hits = a.boss.hits;

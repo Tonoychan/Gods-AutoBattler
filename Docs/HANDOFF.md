@@ -97,8 +97,54 @@ data, through a View script per prefab (`Assets/Scripts/UI/Views`).
   - Town Hall: PModal, subtitle, feature rows (teal TH chip, name, description, Unlocked / Town Hall N).
   - Coin Mine: PModal, rate card, Stored + gold bar, Full in, gold Collect; "+N coins" in the callout.
   - Checked in Play mode: panel, upgrade start, menu, Town Hall, Coin Mine collect.
-- STILL OLD STYLE: Research (Academy) only (MakeResearch in HyperCasualKit.Buildings.cs, still uses the old CoinPill,
-  Box, Icon, Kit helpers there).
+- **Research** (Tools > UI > Parchment > Rebuild Research, file HyperCasualKit.ResearchScreen.cs; code
+  Town/ResearchScreen.cs, views ResearchView / ResearchNodeView / ReqRowView): parchment 2026-12-11. Full screen like
+  Skills: header (subtitle, dark slot pill, coins), tree on the Panel (rows, lines and round nodes placed by
+  ResearchScreen; columns spread over the panel width; node colours teal/gold ring = ready, green ring = researching,
+  gold = maxed, beige + lock = locked), details panel (icon circle, name, tag chip, level pips and requirement rows
+  pooled from hidden templates, Bonus now -> next, Research time, gold Research button with cost, Button_Disabled face
+  when blocked: tapping explains why in the callout; green bar while running).
+  Checked in Play mode (open, locked explanation, start research). Header overlap fixed after: subtitle shortened to
+  "Academy N · one research at a time", slot pill 460 wide (rebuilt, not yet seen on screen).
+- ALL SCREENS ARE NOW PARCHMENT (2026-12-11). The user commits when they've looked.
+- **PvP screens (2026-12-11): BUILT as parchment.** Arena / Unranked / Ranked are pages of the Events screen
+  (HyperCasualKit.PvpScreens.cs: MakeArenaPage, MakePvpPage(ranked); rebuilt by Rebuild Events Screen) and the
+  tournament Bracket is its own prefab (Tools > UI > Parchment > Rebuild Bracket, registry UiScreens.bracket).
+  Code: ArenaBoard.cs, PvpBoard.cs, PvpBracket.cs fill views ArenaPageView / PvpPageView / BracketView (+ row
+  views PvpRowView, RivalCardView, LogRowView, BracketSeatView); shared helpers in Pvp/PvpUi.cs (pooling, log
+  tags WIN/LOSS/DRAW/DEF/INFO, faces). Layout numbers are for the real 1920-wide canvas (NOT 2400): side columns
+  ~480, text boxes >= 1.45x font size (PvLabel enforces it), PvSpan stretches a child across its card.
+  All four checked in Play mode. Designs on the canvas, row "PvP" (Arena/Unranked/Ranked/Bracket.dc.html).
+- **Canvas "As built in Unity" row (2026-12-11):** under the PvP row, 11 screenshot boards (Built*.dc.html:
+  Heroes, Skills, Lineup, Backpack, Profile, Alliance, Chat, Arena, Unranked, Ranked, Bracket). Source PNGs in
+  Screenshots/asbuilt (+ small/ JPGs). Added after: Town HUD + building buttons, Research, Town Hall, upgrade
+  panel, Coin Mine, then Quests, Events calendar, Summon, Campaign areas + area map, Battle, Level End (23 boards).
+- MAIL BUILT (2026-12-11), waiting for the user's look. Designs approved; build order Mail -> Deals -> Store.
+  Data: Assets/Scripts/Mail/PlayerMail.cs (PlayerPrefs "player.mail", kept 30 days, max 50 reports, Changed event,
+  Send / SendReport / Welcome (1,000 coins once) / Claim / ClaimAll / Delete / DeleteRead / ResetAll in debug reset).
+  Screen: MailScreen.cs + MailView / MailRowView / MailHeroRowView, builder HyperCasualKit.Mail.cs
+  (Tools/UI/Parchment/Rebuild Mail), UiScreens.mail. HUD Mail button has a red count (mailDot/mailCount).
+  Hooks: Arena weekly chest is now MAILED (System tab) instead of a popup; Arena.Finish and bot defence hits file
+  reports; Pvp.Finish and HitPlayer file Ranked/Unranked/Tournament reports; alliance mail on join, member joins,
+  war declared, war settled, boss defeated (info only: rewards still go to gift chests). CustomBattle.Result now
+  carries per-hero mine/theirs (damage, fell, level) filled in LevelBattleController.FillReport for the Details popup.
+  Verified in Play mode with sample mail (claim, tabs, report, Details). NOT yet seen live: a real Arena/PvP fight or
+  alliance event producing mail. Then build Deals, then Store.
+- Earlier: Store, Deals, Mail designed on the canvas (row "Store, Deals, Mail", y 17880+), approved by the user. Decisions in memory store-deals-mail: mock real-money coin packs with first-buy x2;
+  Deals tabs Bundles / Daily gift (7-day streak) / Growth / Monthly card (small, medium, big); Mail tabs System /
+  Alliance / Reports with Claim / Claim all. One canvas board per tab. Re-read canvas files before publishing:
+  the canvas assistant edits them too.
+- Seen in the Level End shot: world-space HP bars of units show through the subtitle line (draw order bug, not fixed).
+  TownFeatures: Unranked and Ranked PvP now built = true. Missions REMOVED (user, 2026-12-11: skip it for now;
+  Daily/Weekly Quests cover tasks). The canvas "Missions" board is really the old chapter-map idea that became
+  the Campaign map.
+  Main.dc.html no longer shows the player level (Profile only).
+- **Player XP (2026-12-11):** Progression/PlayerXp.cs, one account-wide level (PlayerPrefs "PlayerXp.Total").
+  Placeholder amounts: fight win 40 / loss 15 (every fight: campaign + custom battles in LevelBattleController,
+  PvP through Pvp.Grant), building level-up 60 x level, research 40 x level, hero star-up 120, skill upgrade
+  15 x level; curve ToNext(level) = 100 + 60(l-1) + 6(l-1)^2. Shown ONLY on the Profile (blue Star_Blue.png star
+  with the level, green XP bar, "160 / 166 XP"). The user asked to keep it OFF the Town HUD and off the PvP
+  screens. HUD top-left is "Name · Town Hall N", then power.
   Store, Deals and Mail are "coming soon" toasts: nothing to restyle.
 - C# is version 9 here: no `(a.b, var c) = ...` mixed deconstruction. Unity's console keeps old compile errors
   around; check Logs/Editor.log line order before believing them.
@@ -124,3 +170,5 @@ After stopping: `reg delete` that key `/f`, then `reg import <file>`.
 
 ## Next step
 The user looks at the skill popup + picker and Profile; fix what they report. Then the old-style screens listed above, one at a time. The user commits when they're all done (do not commit unasked).
+
+Performance pass, not started: `Docs/Performance.md`.

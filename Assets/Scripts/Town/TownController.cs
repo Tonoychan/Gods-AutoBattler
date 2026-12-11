@@ -26,6 +26,7 @@ public class TownController : MonoBehaviour
     SkillsScreen skills;
     CampaignScreen campaign;
     QuestsScreen quests;
+    MailScreen mailScreen;
     EventsScreen events;
     DebugMenu debugMenu;
     BuildingPanel buildingPanel;
@@ -73,6 +74,8 @@ public class TownController : MonoBehaviour
         backpack.OnSkill = sk => skills.OpenSkill(sk.name);
         campaign = new CampaignScreen(ui, canvasRoot, Toast);
         quests = new QuestsScreen(canvasRoot, QuestGoTo);
+        mailScreen = new MailScreen(canvasRoot);
+        PlayerMail.Welcome();
         events = new EventsScreen(canvasRoot);
 
         // every building: a name tag (level, upgrade arrow, build timer); tapping opens its panel
@@ -103,6 +106,27 @@ public class TownController : MonoBehaviour
             CustomBattle.ReturnToAlliance = false;
             allianceScreen.Open();
         }
+        // back from an Arena fight or from setting an Arena team: reopen Events on the Arena tab
+        Arena.Editing = Arena.Team.None;
+        if (CustomBattle.ReturnToArena)
+        {
+            CustomBattle.ReturnToArena = false;
+            events.Open(EventsTab.Arena);
+        }
+        Pvp.Editing = Pvp.Mode.None;
+        bool openBracket = Pvp.ShowBracket;
+        Pvp.ShowBracket = false;
+        if (Pvp.Reopen == Pvp.Mode.Unranked)
+        {
+            Pvp.Reopen = Pvp.Mode.None;
+            events.Open(EventsTab.Unranked);
+        }
+        else if (Pvp.Reopen == Pvp.Mode.Ranked)
+        {
+            Pvp.Reopen = Pvp.Mode.None;
+            events.Open(EventsTab.Ranked);
+        }
+        if (openBracket) events.ShowBracket();
 
         // first launch: ask for the player's name (on top of everything)
         profileScreen = new ProfileScreen(ui, canvasRoot, () => namePrompt.OpenRename(PlayerProfile.Name));
@@ -120,6 +144,7 @@ public class TownController : MonoBehaviour
         skills?.Dispose();
         campaign?.Dispose();
         quests?.Dispose();
+        mailScreen?.Dispose();
         events?.Dispose();
         researchScreen?.Dispose();
         allianceScreen?.Dispose();
@@ -154,6 +179,8 @@ public class TownController : MonoBehaviour
         coinMineScreen?.Tick();
         researchScreen?.Tick();
         Alliance.Service.Tick();   // bots help, chat and ask (prototype)
+        Arena.Tick();              // daily attacks reset, bots take their Arena fights (prototype)
+        Pvp.Tick();                // ranked bots take their fights; the month and roster roll over (prototype)
         GameChat.Tick();           // World players talk, private messages get answers (prototype)
         allianceScreen?.Tick();
         var researched = PlayerResearch.Current.Tick();   // the research slot finishes (also while away)
@@ -161,7 +188,7 @@ public class TownController : MonoBehaviour
         if (toast != null && toast.text.Length > 0 && Time.unscaledTime > toastUntil) toast.text = "";
 
         // a full-screen screen hides the town completely: stop drawing the world under it (GPU and battery on phones)
-        bool covered = backpack.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen || quests.IsOpen || events.IsOpen || (gacha != null && gacha.IsOpen)
+        bool covered = backpack.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen || quests.IsOpen || events.IsOpen || mailScreen.IsOpen || (gacha != null && gacha.IsOpen)
                        || researchScreen.IsOpen || allianceScreen.IsOpen;
         SetWorldVisible(!covered);
         if (!covered) PlaceNameTags();
@@ -495,7 +522,7 @@ public class TownController : MonoBehaviour
             events = OpenEvents,
             quests = OpenQuests,
             deals = () => Toast("Deals: coming soon"),
-            mail = () => Toast("Mail: coming soon"),
+            mail = () => Toggle(mailScreen.IsOpen, mailScreen.Open),
             building = id => { CloseScreens(); OpenBuilding(id); },
             buildingSprite = id => FindObjectsByType<TownBuilding>(FindObjectsSortMode.None).FirstOrDefault(x => x.id == id)?.GetComponent<SpriteRenderer>()?.sprite,
         });
@@ -574,6 +601,7 @@ public class TownController : MonoBehaviour
         debugMenu.Add("RESET COLLECTION", ui.Violet, () =>
         {
             PlayerInventory.ResetAll();
+            PlayerMail.ResetAll();
             return "Collection reset: no coins, heroes, skills or shards";
         });
         debugMenu.Add("RESET FIGHT PROGRESS", ui.Violet, () =>
@@ -651,6 +679,7 @@ public class TownController : MonoBehaviour
         else if (kb.escapeKey.wasPressedThisFrame)
         {
             if (campaign.IsOpen) campaign.Back();
+            else if (mailScreen.IsOpen) { if (mailScreen.PopupOpen) mailScreen.CloseDetails(); else mailScreen.Close(); }
             else if (quests.IsOpen) quests.Close();
             else if (events.IsOpen) events.Close();
             else if (heroes.IsOpen) heroes.Back();
@@ -674,6 +703,7 @@ public class TownController : MonoBehaviour
         campaign.Close();
         quests.Close();
         events.Close();
+        mailScreen.Close();
         chatScreen?.Close();
     }
 
@@ -739,7 +769,7 @@ public class TownController : MonoBehaviour
     void OpenBuilding(string id)
     {
         if (buildingPanel == null || buildingPanel.IsOpen || buildingMenu.IsOpen) return;
-        if ((gacha != null && gacha.IsOpen) || backpack.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen || quests.IsOpen || events.IsOpen) return;
+        if ((gacha != null && gacha.IsOpen) || backpack.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen || quests.IsOpen || events.IsOpen || mailScreen.IsOpen) return;
         if (townHallScreen.IsOpen || coinMineScreen.IsOpen || researchScreen.IsOpen || allianceScreen.IsOpen || (profileScreen != null && profileScreen.IsOpen)) return;
         if (debugMenu != null && debugMenu.IsOpen) return;
         var b = FindObjectsByType<TownBuilding>(FindObjectsSortMode.None).FirstOrDefault(x => x.id == id);

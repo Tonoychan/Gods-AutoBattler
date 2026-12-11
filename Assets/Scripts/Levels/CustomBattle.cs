@@ -6,7 +6,7 @@ using UnityEngine;
 /// A battle that is not a campaign level: the alliance boss, an expedition stage, a war attack or a temple
 /// challenge. The caller fills <see cref="Pending"/> and loads the Battle scene; <see cref="LevelBattleController"/>
 /// fights the player's Lineup against these enemies, then calls <see cref="Request.onDone"/> with the result and
-/// offers a way back to the Town (which reopens the alliance screen).
+/// offers a way back to the Town (which reopens the alliance screen, or Events on the Arena tab).
 /// </summary>
 public static class CustomBattle
 {
@@ -32,10 +32,12 @@ public static class CustomBattle
 
     public class Request
     {
-        public string kind;                 // "boss", "expedition", "war", "temple"
+        public string kind;                 // "boss", "expedition", "war", "temple", "arena", "unranked", "ranked"
         public string title;
         public string enemyName;
         public List<Unit> enemies = new List<Unit>();
+        /// <summary>When set, this team fights instead of the campaign lineup. Not written back to that lineup.</summary>
+        public List<LineupEntry> playerTeam;
         public int maxRounds = 30;
         /// <summary>Campaign level whose area painting is the backdrop.</summary>
         public int backdropLevel;
@@ -50,8 +52,15 @@ public static class CustomBattle
         public int stars;
         public long damage;
         public int survivors, teamSize;
+        public int enemySurvivors;
+        public int round = 1;
+        public int maxRounds = 30;
+        /// <summary>The fight ended in a draw or was stopped: neither side won.</summary>
+        public bool neutral;
         /// <summary>Lines for the result panel (rewards and so on), filled by onDone.</summary>
         public List<string> lines = new List<string>();
+        /// <summary>Each hero on both sides, for battle reports in the mail.</summary>
+        public List<ReportHero> mine = new List<ReportHero>(), theirs = new List<ReportHero>();
     }
 
     /// <summary>The battle to fight next; the battle scene takes it (and clears it).</summary>
@@ -59,6 +68,9 @@ public static class CustomBattle
 
     /// <summary>Set when a custom battle ends; the Town reopens the alliance screen and clears it.</summary>
     public static bool ReturnToAlliance;
+
+    /// <summary>Set when an Arena fight or team edit ends; the Town reopens Events on the Arena tab.</summary>
+    public static bool ReturnToArena;
 
     /// <summary>Stars for a fight: 1 for a win, +1 if at least half the team survived, +1 if everyone did.</summary>
     public static int Stars(bool won, int survivors, int teamSize)

@@ -1,0 +1,16 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>One mail in the Mail list: icon (or the opponent's face on reports), title, sender and age, reward coin, unread dot.</summary>
+public class MailRowView : MonoBehaviour
+{
+    public Button button;
+    public Image background;
+    public Image iconBack, icon;
+    public TMP_Text iconTag;
+    public AvatarIconView face;
+    public TMP_Text title, sub, delta;
+    public GameObject reward, unread;
+    public CanvasGroup group;
+}

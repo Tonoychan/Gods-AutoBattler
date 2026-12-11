@@ -66,8 +66,19 @@ public class LevelBattleController : MonoBehaviour
         level = db.Get(levelIndex);
         ApplyBackdrop();
 
-        var lineup = PlayerLineup.Load();
-        if (lineup.entries.Count == 0) lineup = PlayerLineup.Default();
+        // Arena brings its own attack team. Anything else still uses the campaign lineup.
+        bool arenaTeam = custom != null && custom.playerTeam != null;
+        PlayerLineup lineup;
+        if (arenaTeam)
+        {
+            lineup = new PlayerLineup();
+            lineup.entries = custom.playerTeam;
+        }
+        else
+        {
+            lineup = PlayerLineup.Load();
+            if (lineup.entries.Count == 0) lineup = PlayerLineup.Default();
+        }
 
         var progress = PlayerHeroes.Current;
         foreach (var e in lineup.entries)
@@ -223,7 +234,17 @@ public class LevelBattleController : MonoBehaviour
         h.back.onClick.AddListener(() =>
         {
             battle.Paused = false;
-            if (custom != null) CustomBattle.ReturnToAlliance = true;
+            if (custom != null && custom.kind == "arena")
+            {
+                Arena.Forfeit();
+                CustomBattle.ReturnToArena = true;
+            }
+            else if (custom != null && (custom.kind == "unranked" || custom.kind == "ranked"))
+            {
+                Pvp.Forfeit();
+                Pvp.Reopen = custom.kind == "ranked" ? Pvp.Mode.Ranked : Pvp.Mode.Unranked;
+            }
+            else if (custom != null) CustomBattle.ReturnToAlliance = true;
             SceneManager.LoadScene(GameScenes.Town);
         });
         h.title.text = custom != null ? custom.title
@@ -285,24 +306,60 @@ public class LevelBattleController : MonoBehaviour
         borrowedNote = $"{def.displayName} Lv {loan.level}, lent by {loan.memberName}, fought with you.";
     }
 
+    string playerXpLine;
+
+    /// <summary>Who fought, their level, damage dealt and who fell: kept in the mail's battle reports.</summary>
+    void FillReport(CustomBattle.Result res)
+    {
+        var progress = PlayerHeroes.Current;
+        var enemyLevels = new List<CustomBattle.Unit>(custom.enemies ?? new List<CustomBattle.Unit>());
+        foreach (var c in left)
+        {
+            if (c == null || c.IsSummon || c.Hero.Definition == null) continue;
+            damageDealt.TryGetValue(c, out int dmg);
+            string id = c.Hero.Definition.name;
+            res.mine.Add(new ReportHero { hero = id, level = progress.Hero(id).level, damage = dmg, fell = c.Health.IsDead });
+        }
+        foreach (var c in right)
+        {
+            if (c == null || c.IsSummon || c.Hero.Definition == null) continue;
+            damageDealt.TryGetValue(c, out int dmg);
+            string id = c.Hero.Definition.name;
+            int k = enemyLevels.FindIndex(u => u != null && u.hero == id);
+            int lv = k >= 0 ? enemyLevels[k].level : 0;
+            if (k >= 0) enemyLevels.RemoveAt(k);
+            res.theirs.Add(new ReportHero { hero = id, level = lv, damage = dmg, fell = c.Health.IsDead });
+        }
+    }
+
     void OnFightEnded()
     {
         var outcome = battle.LastOutcome;
         bool won = outcome == BattleManager.Outcome.LeftWon;
         if (custom != null)
         {
-            var res = new CustomBattle.Result { won = won, teamSize = left.Count, survivors = left.Count(c => !c.Health.IsDead) };
+            var res = new CustomBattle.Result { won = won, neutral = !won && outcome != BattleManager.Outcome.RightWon, teamSize = left.Count, survivors = left.Count(c => !c.Health.IsDead) };
             res.stars = CustomBattle.Stars(won, res.survivors, res.teamSize);
+            res.round = battle.Round;
+            res.maxRounds = battle.MaxRounds;
+            int enemyAlive = 0;
+            for (int i = 0; i < right.Count; i++)
+                if (right[i] != null && !right[i].Health.IsDead && !right[i].IsSummon) enemyAlive++;
+            res.enemySurvivors = enemyAlive;
             for (int i = 0; i < right.Count && i < enemyStartHp.Count; i++)
                 res.damage += Mathf.Max(0, enemyStartHp[i] - Mathf.Max(0, right[i].Health.Current));
+            FillReport(res);
             Quests.Report(Quests.Battle);
+            string xpLine = custom.kind == "ranked" || custom.kind == "unranked" ? null : PlayerXp.Fight(won);
             try { custom.onDone?.Invoke(res); }
             catch (System.Exception e) { Debug.LogException(e); }
+            if (xpLine != null) (res.lines ??= new List<string>()).Add(xpLine);
             StartCoroutine(ShowCustomResult(res));
             return;
         }
         bool replay = levelIndex <= PlayerProgress.HighestCleared;     // checked before this clear is recorded
         rewards = LevelRewards.Grant(levelIndex, won, replay, teamHeroes);
+        playerXpLine = PlayerXp.Fight(won);
         // campaign stars: win, no hero falls, a quick win (recorded before the clear, so a first clear counts as new)
         CampaignStars.Current.Record(levelIndex, won, left.All(c => !c.Health.IsDead), battle.Round);
         if (won && !replay) CampaignScreen.JustCleared = levelIndex;   // the map walks the hero on to the next level
@@ -384,6 +441,7 @@ public class LevelBattleController : MonoBehaviour
         if (canvasRoot == null) yield break;
         var r = NewResult();
         if (custom.damageMode) SetHead(r, $"{res.damage:N0} DAMAGE", 2);
+        else if (res.neutral) SetHead(r, "DRAW", 2);
         else SetHead(r, res.won ? "VICTORY" : "DEFEAT", res.won ? 0 : 1);
         bool starred = res.won && (custom.kind == "war" || custom.kind == "temple");
         r.SetStars(res.stars, starred);
@@ -398,8 +456,18 @@ public class LevelBattleController : MonoBehaviour
         r.retry.gameObject.SetActive(false);
         r.town.gameObject.SetActive(false);
         SetupLog(r);
-        r.primaryLabel.text = "Back to Alliance";
-        r.primary.onClick.AddListener(() => { CustomBattle.ReturnToAlliance = true; SceneManager.LoadScene(GameScenes.Town); });
+        bool arena = custom.kind == "arena";
+        bool ranked = custom.kind == "ranked";
+        bool unranked = custom.kind == "unranked";
+        r.primaryLabel.text = arena ? "Back to Arena" : ranked ? "Back to Ranked" : unranked ? "Back to Unranked" : "Back to Alliance";
+        r.primary.onClick.AddListener(() =>
+        {
+            if (arena) CustomBattle.ReturnToArena = true;
+            else if (ranked) Pvp.Reopen = Pvp.Mode.Ranked;
+            else if (unranked) Pvp.Reopen = Pvp.Mode.Unranked;
+            else CustomBattle.ReturnToAlliance = true;
+            SceneManager.LoadScene(GameScenes.Town);
+        });
     }
 
     IEnumerator ShowResult(BattleManager.Outcome outcome)
@@ -437,6 +505,7 @@ public class LevelBattleController : MonoBehaviour
             if (!won) lines.Add("No coins on a loss · heroes still get 25% XP");
             else lines.Add(rewards.replay ? "Replay: 50% coins" : "First clear bonus included · replays give 50% coins");
             if (rewards.heroes.Count > 0) lines.Add($"+{rewards.xp} XP for each hero you own");
+            if (playerXpLine != null) lines.Add(playerXpLine);
             if (borrowedNote != null) lines.Add(borrowedNote);
             foreach (var g in rewards.heroes) if (g.atCap) lines.Add($"<color=#B04A3A>{g.hero.displayName} is at max level: star up</color>");
             r.rewards.text = string.Join("\n", lines);

@@ -22,6 +22,9 @@ public class ProfileView : MonoBehaviour
     [Header("Profile")]
     public AvatarIconView avatar;
     public TMP_Text playerName, power;
+    [Tooltip("Player level: the star number, the XP bar and \"120 / 340 XP\".")]
+    public TMP_Text level, xpText;
+    public UiProgressBar xpBar;
     public TMP_Text statHeroes, statCampaign, statAlliance;
     public Button rename;
     public TMP_Text renameLabel, renameCost;

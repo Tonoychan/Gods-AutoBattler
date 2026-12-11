@@ -3,17 +3,22 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>Which Events tab is showing. Arena, Unranked and Ranked are placeholders for now.</summary>
+/// <summary>Which Events tab is showing.</summary>
 public enum EventsTab { Calendar, Arena, Unranked, Ranked }
 
 /// <summary>
 /// The Events screen in the Town (EventsView prefab), opened from the Events button. Calendar tab: the Daily
 /// Sign-in; tap today to claim it, or a missed day to buy it back for coins; the reward shows in the Rewards popup.
+/// Arena tab: the weekly board. Unranked and Ranked: PvpBoard fills those pages at runtime.
 /// </summary>
 public class EventsScreen
 {
     readonly EventsView v;
     readonly List<CalendarDayView> days = new List<CalendarDayView>();
+    readonly ArenaBoard board;
+    readonly PvpBoard unranked;
+    readonly PvpBoard ranked;
+    readonly PvpBracket bracket;
     EventsTab tab = EventsTab.Calendar;
 
     public bool IsOpen => v.gameObject.activeSelf;
@@ -45,6 +50,10 @@ public class EventsScreen
             d.button.onClick.AddListener(() => Tap(n, d));
             days.Add(d);
         }
+        if (v.arena != null) board = new ArenaBoard(v.arena, v.transform, v.callout);
+        bracket = new PvpBracket((RectTransform)v.transform);
+        if (v.unranked != null) unranked = new PvpBoard(v.unranked, false, v.callout, () => bracket.Show());
+        if (v.ranked != null) ranked = new PvpBoard(v.ranked, true, v.callout, () => bracket.Show());
         v.tick = UpdateTimer;
         PlayerSignIn.Changed += Refresh;
         v.gameObject.SetActive(false);
@@ -52,23 +61,39 @@ public class EventsScreen
 
     public void Dispose() => PlayerSignIn.Changed -= Refresh;
 
-    public void Open()
+    public void Open(EventsTab which = EventsTab.Calendar)
     {
         v.gameObject.SetActive(true);
         v.transform.SetAsLastSibling();
-        tab = EventsTab.Calendar;
+        tab = which;
+        Opened();
         Refresh();
+    }
+
+    void Opened()
+    {
+        board?.Opened();
+        unranked?.Opened();
+        ranked?.Opened();
     }
 
     void PickTab(EventsTab t)
     {
         if (t == tab) return;
         tab = t;
+        Opened();
         Refresh();
+    }
+
+    public void ShowBracket()
+    {
+        if (!IsOpen) return;
+        bracket?.Show();
     }
 
     public void Close()
     {
+        bracket?.Hide();
         v.StopAllCoroutines();
         v.gameObject.SetActive(false);
     }
@@ -86,8 +111,17 @@ public class EventsScreen
             if (i < v.pages.Length) v.pages[i].SetActive(on);
         }
         v.tabBadges[(int)EventsTab.Calendar].SetActive(s.CanClaimToday);
-        v.timerPill.SetActive(tab == EventsTab.Calendar);
-        if (tab != EventsTab.Calendar) return;
+        v.timerPill.SetActive(true);
+        if (tab == EventsTab.Arena) board?.Refresh();
+        if (tab == EventsTab.Unranked) unranked?.Refresh();
+        if (tab == EventsTab.Ranked) ranked?.Refresh();
+        if (v.tabBadges != null && v.tabBadges.Length > (int)EventsTab.Arena && v.tabBadges[(int)EventsTab.Arena] != null)
+            v.tabBadges[(int)EventsTab.Arena].SetActive(Arena.HasBadge());
+        if (v.tabBadges != null && v.tabBadges.Length > (int)EventsTab.Unranked && v.tabBadges[(int)EventsTab.Unranked] != null)
+            v.tabBadges[(int)EventsTab.Unranked].SetActive(Pvp.TournamentOpen(false));
+        if (v.tabBadges != null && v.tabBadges.Length > (int)EventsTab.Ranked && v.tabBadges[(int)EventsTab.Ranked] != null)
+            v.tabBadges[(int)EventsTab.Ranked].SetActive(Pvp.TournamentOpen(true));
+        if (tab != EventsTab.Calendar) { UpdateTimer(); return; }
         FitGrid();
 
         v.heroTag.text = $"{now:MMMM} · Day {SignIn.Days} reward".ToUpperInvariant();
@@ -173,7 +207,24 @@ public class EventsScreen
 
     void UpdateTimer()
     {
-        if (!IsOpen || tab != EventsTab.Calendar) return;
+        if (!IsOpen) return;
+        if (tab == EventsTab.Arena) v.timer.text = "Week ends in " + Arena.Countdown();
+        if (tab == EventsTab.Unranked) v.timer.text = "Season ends in " + Pvp.MonthLeft();
+        if (tab == EventsTab.Ranked) v.timer.text = "ELO resets in " + Pvp.MonthLeft();
+        if (tab == EventsTab.Arena)
+        {
+            board?.Refresh();
+            if (v.tabBadges != null && v.tabBadges.Length > (int)EventsTab.Arena && v.tabBadges[(int)EventsTab.Arena] != null)
+                v.tabBadges[(int)EventsTab.Arena].SetActive(Arena.HasBadge());
+            return;
+        }
+        if (tab == EventsTab.Unranked || tab == EventsTab.Ranked)
+        {
+            if (tab == EventsTab.Unranked) unranked?.Refresh();
+            else ranked?.Refresh();
+            return;
+        }
+        if (tab != EventsTab.Calendar) return;
         var left = PlayerSignIn.NextDayAt - PlayerSignIn.Now;
         if (left.TotalSeconds <= 0) { Refresh(); return; }
         string what = PlayerSignIn.Today >= SignIn.Days ? "New calendar in" : "Next day in";

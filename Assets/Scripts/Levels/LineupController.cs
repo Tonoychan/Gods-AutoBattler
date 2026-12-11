@@ -27,6 +27,9 @@ public class LineupController : MonoBehaviour
     GameCatalog cat;
     PlayerLineup lineup;
     LineupView v;
+    bool arena;
+    bool pvp;
+    Pvp.Mode pvpMode;
 
     HeroDefinition held;              // picked in the roster, waiting for a cell
     Vector2Int? selected;             // a placed hero
@@ -45,23 +48,81 @@ public class LineupController : MonoBehaviour
         if (cat == null) { Debug.LogError("LineupController: no GameCatalog in Resources."); return; }
         if (canvasRoot == null) canvasRoot = (RectTransform)FindFirstObjectByType<Canvas>().transform;
         ui = new UiKit(UiTheme.Instance);
-        lineup = PlayerLineup.Load();
+        arena = Arena.Editing == Arena.Team.Lineup;
+        pvpMode = arena ? Pvp.Mode.None : Pvp.Editing;
+        pvp = pvpMode != Pvp.Mode.None;
+        lineup = arena ? Arena.LoadTeam() : pvp ? Pvp.LoadTeam() : PlayerLineup.Load();
 
         v = Instantiate(UiScreens.Instance.lineup, canvasRoot, false);
         v.name = "Lineup";
         UiKit.Stretch((RectTransform)v.transform);
-        v.back.onClick.AddListener(() => SceneManager.LoadScene(GameScenes.Town));
+        v.back.onClick.AddListener(Leave);
         v.remove.onClick.AddListener(RemoveSelected);
+        if (arena || pvp) BuildCopyButton();
 
         BuildGrid();
         BuildRoster();
         BuildDetails();
-        picker = new SkillPicker(ui, canvasRoot, PlayerInventory.Current.OwnedSkills(cat));   // only skills you own (Gacha)
+        var pickerSkills = pvp ? Pvp.LegalSkills() : PlayerInventory.Current.OwnedSkills(cat);
+        picker = new SkillPicker(ui, canvasRoot, pickerSkills);   // only skills you own (Gacha); Pvp also keeps the season list
         SafeAreaLayout.Apply(canvasRoot);   // panels pinned to the edges stay clear of notches
         Refresh();
     }
 
     void Say(string msg, Transform at) => v.callout.Say(msg, (RectTransform)at);
+
+    void Leave()
+    {
+        if (arena)
+        {
+            Arena.Editing = Arena.Team.None;
+            CustomBattle.ReturnToArena = true;
+        }
+        else if (pvp)
+        {
+            Pvp.Reopen = pvpMode;
+            Pvp.Editing = Pvp.Mode.None;
+        }
+        SceneManager.LoadScene(GameScenes.Town);
+    }
+
+    /// <summary>Copies the campaign team once. Later edits to either team stay on that team.</summary>
+    void BuildCopyButton()
+    {
+        var menu = UiScreens.Instance.buildingMenu;
+        var button = ui.Btn(canvasRoot, "Copy campaign", menu != null ? menu.openSprite : null, CopyCampaign, 64f, 22f);
+        var rt = (RectTransform)button.transform;
+        rt.anchorMin = rt.anchorMax = new Vector2(1f, 1f);
+        rt.pivot = new Vector2(1f, 1f);
+        rt.anchoredPosition = new Vector2(-24f, -16f);
+        rt.sizeDelta = new Vector2(280f, 64f);
+    }
+
+    void CopyCampaign()
+    {
+        var src = PlayerLineup.Load();
+        if (src.entries.Count == 0)
+        {
+            Say("Your campaign team is empty.", v.count.transform);
+            return;
+        }
+        lineup.entries.Clear();
+        for (int i = 0; i < src.entries.Count; i++)
+        {
+            var e = src.entries[i];
+            var copy = new LineupEntry { hero = e.hero, cell = e.cell };
+            copy.equipped = e.equipped != null ? (string[])e.equipped.Clone() : new string[SkillLoadout.EquipSlotCount];
+            lineup.entries.Add(copy);
+        }
+        int copied = src.entries.Count;
+        Save();
+        if (pvp && lineup.entries.Count == 0)
+            Say("None of that team is in this season's roster.", v.count.transform);
+        else if (pvp && lineup.entries.Count < copied)
+            Say("Copied the season heroes from your campaign team.", v.count.transform);
+        else
+            Say("Copied. This team keeps these heroes and skills.", v.count.transform);
+    }
 
     // ================================================================ layout
 
@@ -89,6 +150,7 @@ public class LineupController : MonoBehaviour
         // only heroes you own (summoned at the Town's shrine), strongest first
         var prog = PlayerHeroes.Current;
         var owned = PlayerInventory.Current.OwnedHeroes(cat)
+            .Where(h => h != null && (!pvp || Pvp.HeroLegal(h.name)))
             .OrderByDescending(h => prog.RarityOf(h.name)).ThenByDescending(h => prog.Level(h.name)).ThenBy(h => h.displayName).ToList();
         v.rosterEmpty.SetActive(owned.Count == 0);
         foreach (var hero in owned)
@@ -203,7 +265,10 @@ public class LineupController : MonoBehaviour
 
     void Save()
     {
-        lineup.Save();
+        // Arena teams must not call PlayerLineup.Save: that writes these skills onto the campaign heroes.
+        if (arena) Arena.SaveTeam(lineup);
+        else if (pvp) Pvp.SaveTeam(lineup);
+        else lineup.Save();
         Refresh();
     }
 
@@ -213,7 +278,7 @@ public class LineupController : MonoBehaviour
     {
         var me = Selected;
         if (me == null) return;
-        picker.SetSkills(PlayerInventory.Current.OwnedSkills(cat));
+        picker.SetSkills(pvp ? Pvp.LegalSkills() : PlayerInventory.Current.OwnedSkills(cat));
         picker.Open($"{HeroName(me)} · equip slot {slot + 2}", "Each equip skill can be used by one hero in your team: picking one moves it here",
             cat.Skill(me.GetEquipped(slot)),
             s =>
@@ -231,7 +296,10 @@ public class LineupController : MonoBehaviour
 
     void Refresh()
     {
-        v.count.text = $"{lineup.entries.Count} / {FormationGrid.MaxUnits} heroes";
+        string which = arena ? "Arena" : pvp ? (pvpMode == Pvp.Mode.Ranked ? "Ranked" : "Unranked") : null;
+        v.count.text = which != null
+            ? $"{which} team · {lineup.entries.Count} / {FormationGrid.MaxUnits}"
+            : $"{lineup.entries.Count} / {FormationGrid.MaxUnits} heroes";
         // empty cells light up only where a tap would place or move someone (a full team can only swap)
         bool placing = (held != null && !lineup.IsFull) || Selected != null;
 
@@ -301,7 +369,7 @@ public class LineupController : MonoBehaviour
         FillRow(skillRows[0], def.skills != null ? def.skills.unique : null, "Signature skill");
         for (int i = 0; i < SkillLoadout.EquipSlotCount && i + 1 < skillRows.Count; i++)
         {
-            var sk = s != null ? cat.Skill(s.GetEquipped(i)) : cat.Skill(PlayerLoadouts.Current.Get(def.name, i));
+            var sk = s != null ? cat.Skill(s.GetEquipped(i)) : arena || pvp ? null : cat.Skill(PlayerLoadouts.Current.Get(def.name, i));
             FillRow(skillRows[i + 1], sk, s != null ? "Tap to equip a skill" : "Place this hero to equip skills");
         }
     }

@@ -56,6 +56,7 @@ public partial class LocalAllianceService
         ap.lastSeen = Now.Ticks;
         a.members.Add(ap);
         Post("", $"{ap.name} joined the alliance");
+        Mail("NEW", $"{ap.name} joined the alliance", "Say hello in Alliance chat!");
         Post(ap.id, Pick(Greetings));
         Save();
         return null;

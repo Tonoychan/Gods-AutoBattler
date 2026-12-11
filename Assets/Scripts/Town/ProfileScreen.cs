@@ -102,6 +102,13 @@ public class ProfileScreen
         v.avatar.SetPicked(true);
         v.playerName.text = n;
         v.power.text = PlayerPower.Total().ToString("N0");
+        if (v.xpBar != null)
+        {
+            var (into, need) = PlayerXp.Progress;
+            v.level.text = PlayerXp.Level.ToString();
+            v.xpText.text = $"{into:N0} / {need:N0} XP";
+            v.xpBar.Value = need > 0 ? (float)into / need : 0f;   // snaps on open; slides if XP arrives while open
+        }
 
         bool named = PlayerNamePrompt.HasName;
         v.renameLabel.text = named ? "Change name" : "Set name";

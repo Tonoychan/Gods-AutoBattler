@@ -253,6 +253,7 @@ public class PlayerBuildings
         if (e.id == Buildings.CoinMine) BankMine();   // keep what was mined at the old rate
         e.level = Mathf.Min(Buildings.MaxLevel, e.level + 1);
         e.buildEnds = 0;
+        PlayerXp.Add(PlayerXp.Building(e.level));
     }
 
     // ---------------------------------------------------------------- Coin Mine

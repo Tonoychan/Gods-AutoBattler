@@ -183,6 +183,7 @@ public class PlayerResearch
             var e = levels.FirstOrDefault(x => x.id == n.id);
             if (e == null) levels.Add(e = new Entry { id = n.id });
             e.level = Mathf.Min(n.maxLevel, e.level + 1);
+            PlayerXp.Add(PlayerXp.Research(e.level));
         }
         Save();
         return n;

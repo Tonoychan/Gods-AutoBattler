@@ -207,15 +207,15 @@ public static partial class HyperCasualKit
         crt.offsetMin = new Vector2(28f, 24f);
         crt.offsetMax = new Vector2(28f + cardW, 0f);
         var big = NestItem(AvatarIconPrefab(), card.transform, "Avatar");
-        Pin((RectTransform)big.transform, TC, new Vector2(0f, -26f), new Vector2(200f, 200f));
+        Pin((RectTransform)big.transform, TC, new Vector2(0f, -22f), new Vector2(160f, 160f));
         v.avatar = big.GetComponent<AvatarIconView>();
-        v.playerName = PText(card.transform, "Name", "Player", 44, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Title, TC, new Vector2(0f, -236f), new Vector2(cardW - 40f, 58f));
+        v.playerName = PText(card.transform, "Name", "Player", 44, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Title, TC, new Vector2(0f, -190f), new Vector2(cardW - 40f, 58f));
         v.playerName.enableAutoSizing = true;
         v.playerName.fontSizeMin = 24;
         v.playerName.fontSizeMax = 44;
 
         // power pill
-        var pw = PImage(card.transform, "Power", "Pill_Dark", TC, new Vector2(0f, -304f), new Vector2(320f, 60f));
+        var pw = PImage(card.transform, "Power", "Pill_Dark", TC, new Vector2(0f, -254f), new Vector2(320f, 56f));
         var bolt = NewUI("Bolt", pw.transform);
         Pin((RectTransform)bolt.transform, ML, new Vector2(18f, 0f), new Vector2(38f, 38f));
         var bi = AddImage(bolt, HudIcon("Bolt"), false);
@@ -228,7 +228,7 @@ public static partial class HyperCasualKit
         TextMeshProUGUI Stat(string label, float y)
         {
             var row = NewUI(label, card.transform);
-            TopStrip((RectTransform)row.transform, 32, y, 32, 48);
+            TopStrip((RectTransform)row.transform, 32, y, 32, 44);
             PText(row.transform, "Label", label, 24, ParchmentKit.InkSoft, TextAlignmentOptions.MidlineLeft, PFont.Black).rectTransform.Fill();
             var value = PText(row.transform, "Value", "-", 25, ParchmentKit.Ink, TextAlignmentOptions.MidlineRight, PFont.Black);
             value.rectTransform.Fill();
@@ -242,11 +242,25 @@ public static partial class HyperCasualKit
             lr.anchoredPosition = Vector2.zero;
             return value;
         }
-        v.statHeroes = Stat("Heroes", 390);
-        v.statCampaign = Stat("Campaign", 444);
-        v.statAlliance = Stat("Alliance", 498);
+        // player level: star with the number, the XP bar, "120 / 340 XP"
+        var xpRow = NewUI("PlayerLevel", card.transform);
+        TopStrip((RectTransform)xpRow.transform, 32, 326, 32, 60);
+        var star = PImage(xpRow.transform, "Star", "Star_Blue", ML, new Vector2(0f, 0f), new Vector2(56f, 56f));
+        
+        v.level = PText(star.transform, "Value", "1", 26, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined);
+        v.level.rectTransform.Fill();
+        PText(xpRow.transform, "Label", "Player level", 22, ParchmentKit.InkSoft, TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(70f, 0f), new Vector2(200f, 32f));
+        v.xpText = PText(xpRow.transform, "Xp", "0 / 100 XP", 22, ParchmentKit.Ink, TextAlignmentOptions.Right, PFont.Black, TR, new Vector2(0f, 0f), new Vector2(200f, 32f));
+        v.xpBar = PBar(xpRow.transform, "Bar", "Bar_Fill_Green", 4f);
+        var brt = (RectTransform)v.xpBar.transform;
+        brt.anchorMin = new Vector2(0f, 0f); brt.anchorMax = new Vector2(1f, 0f); brt.pivot = new Vector2(0.5f, 0f);
+        brt.offsetMin = new Vector2(70f, 0f); brt.offsetMax = new Vector2(0f, 24f);
 
-        v.rename = PUpgradeButton(card.transform, BC, new Vector2(0f, 26f), new Vector2(360f, 108f), out _, out var renameLabel, out v.renameCostRow, out var renameCost);
+        v.statHeroes = Stat("Heroes", 398);
+        v.statCampaign = Stat("Campaign", 446);
+        v.statAlliance = Stat("Alliance", 494);
+
+        v.rename = PUpgradeButton(card.transform, BC, new Vector2(0f, 22f), new Vector2(360f, 100f), out _, out var renameLabel, out v.renameCostRow, out var renameCost);
         renameLabel.text = "Change name";
         v.renameLabel = renameLabel;
         v.renameCost = renameCost;

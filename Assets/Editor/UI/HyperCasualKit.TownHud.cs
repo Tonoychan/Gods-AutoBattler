@@ -34,23 +34,24 @@ public static partial class HyperCasualKit
         Ref("profile", PTap(icon, avatarHit, null, 1.04f));
         Ref("avatarIcon", icon.GetComponent<AvatarIconView>());
 
-        var powerPill = PImage(root.transform, "Power", "Pill_Dark", TL, new Vector2(170f, -26f), new Vector2(330f, 58f));
+        var powerPill = PImage(root.transform, "Power", "Pill_Dark", TL, new Vector2(170f, -72f), new Vector2(330f, 50f));
         var bolt = NewUI("Bolt", powerPill.transform);
         Pin((RectTransform)bolt.transform, ML, new Vector2(14f, 0f), new Vector2(38f, 38f));
         var bi = AddImage(bolt, HudIcon("Bolt"), false);
         bi.color = ParchmentKit.Hex("9FE0FF");
         bi.raycastTarget = false;
-        var power = PText(powerPill.transform, "Value", "0", 30, Color.white, TextAlignmentOptions.Left, PFont.Black);
+        var power = PText(powerPill.transform, "Value", "0", 28, Color.white, TextAlignmentOptions.Left, PFont.Black);
         Stretch(power.rectTransform, 62, 0, 14, 3);
         Ref("power", power);
 
-        var namePill = PImage(root.transform, "Name", "Card_Outlined", TL, new Vector2(170f, -92f), new Vector2(330f, 50f));
+        var namePill = PImage(root.transform, "Name", "Card_Outlined", TL, new Vector2(170f, -20f), new Vector2(330f, 46f));
         var name = PText(namePill.transform, "Text", "Town Hall I · Player", 23, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Black);
         Stretch(name.rectTransform, 12, 0, 12, 2);
         name.enableAutoSizing = true;
         name.fontSizeMin = 16;
         name.fontSizeMax = 23;
         Ref("playerName", name);
+        // (the player level is only on the Profile; the HUD shows name · Town Hall, then power)
 
         // ---------------------------------------------------------------- coins (top right; settings will live in the profile)
         var coinPill = PImage(root.transform, "Coins", "Pill_Dark", TR, new Vector2(-24f, -30f), new Vector2(330f, 62f));
@@ -92,13 +93,13 @@ public static partial class HyperCasualKit
             AddImage(ic, GameIcon(icon), false).raycastTarget = false;
             var l = PText(b.transform, "Label", label, 26, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, BC, new Vector2(0f, -34f), new Vector2(180f, 38f));
             Ref(field, PTap(b.gameObject, b, null, 1.05f));
-            if (field == "quests")
+            if (field == "quests" || field == "mail")
             {
                 var dot = PDot(b.transform, TR, new Vector2(12f, 12f), 46f);
                 var n = PText(dot.transform, "Count", "1", 24, Color.white, TextAlignmentOptions.Center, PFont.Black);
                 Stretch(n.rectTransform, 0, 0, 0, 3);
-                Ref("questsDot", dot);
-                Ref("questsCount", n);
+                Ref(field + "Dot", dot);
+                Ref(field + "Count", n);
                 dot.SetActive(false);
             }
             if (field == "events")

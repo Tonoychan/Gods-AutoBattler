@@ -125,6 +125,8 @@ public partial class LocalAllianceService : IAllianceService
         a.members.RemoveAll(m => m.isPlayer);
         a.members.Add(MakePlayer(AllianceRank.Member));
         Post("", $"{PlayerProfile.Name} joined the alliance");
+        Mail("R5", $"Welcome to [{a.tag}] {a.name}",
+             $"Glad to have you, {PlayerProfile.Name}! Check in every day, help your allies build, and join the wars and boss fights.");
         Post(a.members.Where(m => !m.isPlayer).OrderByDescending(m => m.activity).First().id, Pick(Welcomes));
         Save();
     }
@@ -281,6 +283,13 @@ public partial class LocalAllianceService : IAllianceService
         if (!s.inAlliance || string.IsNullOrWhiteSpace(text)) return;
         Post(PlayerMemberId, text.Trim());
         Save();
+    }
+
+    /// <summary>A letter in the mail's Alliance tab, from the alliance itself.</summary>
+    void Mail(string tag, string title, string body)
+    {
+        if (!s.inAlliance || s.mine == null) return;
+        PlayerMail.Send(MailKind.Alliance, title, body, $"[{s.mine.tag}] {s.mine.name}", null, tag);
     }
 
     void Post(string member, string text, string action = null)

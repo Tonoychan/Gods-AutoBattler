@@ -35,6 +35,7 @@ public class UiScreens : ScriptableObject
 
     [Header("Quests")]
     public QuestsView quests;
+    public MailView mail;
 
     [Header("Events")]
     public EventsView events;
@@ -50,6 +51,7 @@ public class UiScreens : ScriptableObject
     public AvatarTileView avatarTile;
     public ProfileView profile;
     public NamePromptView namePrompt;
+    public BracketView bracket;
 
     [Header("Town buildings")]
     public BuildingMenuView buildingMenu;

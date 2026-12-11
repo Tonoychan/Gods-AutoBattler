@@ -109,6 +109,7 @@ public class PlayerHeroes
         int cap = Progression.LevelCap(e.rarity);
         while (e.level < cap && e.xp >= Progression.XpToNext(e.level)) { e.xp -= Progression.XpToNext(e.level); e.level++; }
         Save();
+        PlayerXp.Add(PlayerXp.HeroStarUp);
         return true;
     }
 
@@ -129,6 +130,7 @@ public class PlayerHeroes
         if (e == null) skills.Add(e = new SkillEntry { skill = id });
         e.level = lvl + 1;
         Save();
+        PlayerXp.Add(PlayerXp.SkillUpgrade(e.level));
         return true;
     }
 

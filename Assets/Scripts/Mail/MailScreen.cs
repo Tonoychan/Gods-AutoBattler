@@ -1,0 +1,391 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>
+/// The Mail screen in the Town (MailView prefab). System: game messages and rewards to claim. Alliance: wars, bosses and
+/// members. Reports: Arena and PvP fights, with a Details popup per fight. Rows are pooled; the list rebuilds in place.
+/// </summary>
+public class MailScreen
+{
+    static readonly Color Green = new Color32(0x3E, 0x9B, 0x4F, 0xFF);
+    static readonly Color Red = new Color32(0xD2, 0x45, 0x39, 0xFF);
+    static readonly Color Teal = new Color32(0x2F, 0x8F, 0xA0, 0xFF);
+    static readonly Color Grey = new Color32(0x8A, 0x7C, 0x6A, 0xFF);
+    static readonly Color Orange = new Color32(0xD9, 0x86, 0x2F, 0xFF);
+    static readonly Color Purple = new Color32(0x7A, 0x4F, 0xC8, 0xFF);
+    static readonly Color RowNormal = Color.white;
+    static readonly Color RowPicked = new Color32(0xFF, 0xF1, 0xCF, 0xFF);
+
+    readonly MailView v;
+    readonly RectTransform canvasRoot;
+    readonly List<MailRowView> rows = new List<MailRowView>();
+    readonly List<RewardTileView> tiles = new List<RewardTileView>();
+    MailKind tab = MailKind.System;
+    string picked;
+    bool refreshing;
+
+    public bool IsOpen => v.gameObject.activeSelf;
+    public bool PopupOpen => v.popup.activeSelf;
+
+    public MailScreen(RectTransform canvasRoot)
+    {
+        this.canvasRoot = canvasRoot;
+        v = UnityEngine.Object.Instantiate(UiScreens.Instance.mail, canvasRoot, false);
+        v.name = "MailScreen";
+        UiKit.Stretch((RectTransform)v.transform);
+        v.back.onClick.AddListener(Close);
+        for (int i = 0; i < v.tabs.Length; i++)
+        {
+            var k = (MailKind)i;
+            v.tabs[i].onClick.AddListener(() => PickTab(k));
+        }
+        v.claimAll.onClick.AddListener(ClaimAll);
+        v.deleteRead.onClick.AddListener(DeleteRead);
+        v.claim.onClick.AddListener(ClaimPicked);
+        v.delete.onClick.AddListener(DeletePicked);
+        v.reportDelete.onClick.AddListener(DeletePicked);
+        v.details.onClick.AddListener(OpenDetails);
+        v.popupClose.onClick.AddListener(CloseDetails);
+        v.popup.SetActive(false);
+        PlayerMail.Changed += OnChanged;
+        v.gameObject.SetActive(false);
+    }
+
+    public void Dispose() => PlayerMail.Changed -= OnChanged;
+
+    void OnChanged() { if (IsOpen && !refreshing) Refresh(); }
+
+    public void Open()
+    {
+        v.gameObject.SetActive(true);
+        v.transform.SetAsLastSibling();
+        v.popup.SetActive(false);
+        // start on a tab with something waiting
+        var box = PlayerMail.Current;
+        tab = box.Waiting(MailKind.System) > 0 ? MailKind.System
+            : box.Waiting(MailKind.Alliance) > 0 ? MailKind.Alliance
+            : box.Waiting(MailKind.Report) > 0 ? MailKind.Report : MailKind.System;
+        picked = null;
+        Refresh();
+        v.scroll.verticalNormalizedPosition = 1f;
+    }
+
+    public void Close()
+    {
+        v.popup.SetActive(false);
+        v.callout.Hide();
+        v.gameObject.SetActive(false);
+    }
+
+    public void CloseDetails() => v.popup.SetActive(false);
+
+    void PickTab(MailKind k)
+    {
+        if (k == tab) return;
+        tab = k;
+        picked = null;
+        v.callout.Hide();
+        Refresh();
+        v.scroll.verticalNormalizedPosition = 1f;
+    }
+
+    void Pick(string id)
+    {
+        picked = id;
+        var box = PlayerMail.Current;
+        var m = box.Find(id);
+        refreshing = true;
+        box.MarkRead(m);   // saves: the badges update
+        refreshing = false;
+        Refresh();
+    }
+
+    // ---------------------------------------------------------------- drawing
+
+    void Refresh()
+    {
+        var box = PlayerMail.Current;
+        var list = box.List(tab);
+        if (picked == null || list.Find(m => m.id == picked) == null)
+        {
+            picked = list.Count > 0 ? list[0].id : null;
+            if (picked != null && !list[0].read)
+            {
+                refreshing = true;
+                box.MarkRead(list[0]);
+                refreshing = false;
+            }
+        }
+
+        for (int i = 0; i < v.tabs.Length; i++)
+        {
+            bool on = (int)tab == i;
+            v.tabImages[i].sprite = on ? v.tabOn : v.tabOff;
+            v.tabLabels[i].color = on ? v.tabOnText : v.tabOffText;
+            int n = box.Waiting((MailKind)i);
+            v.tabBadges[i].SetActive(n > 0);
+            v.tabBadgeTexts[i].text = n > 99 ? "99" : n.ToString();
+        }
+
+        while (rows.Count < list.Count)
+        {
+            var r = UnityEngine.Object.Instantiate(v.rowTemplate, v.list, false);
+            r.gameObject.SetActive(true);
+            rows.Add(r);
+        }
+        for (int i = 0; i < rows.Count; i++)
+        {
+            bool show = i < list.Count;
+            if (rows[i].gameObject.activeSelf != show) rows[i].gameObject.SetActive(show);
+            if (show) FillRow(rows[i], list[i]);
+        }
+        v.empty.gameObject.SetActive(list.Count == 0);
+        v.empty.text = tab == MailKind.Report ? "No battle reports yet.\nArena and PvP fights show up here."
+                     : tab == MailKind.Alliance ? "No alliance mail yet." : "No mail here.";
+
+        int claimable = box.ClaimableCount(tab);
+        v.claimAll.gameObject.SetActive(tab == MailKind.System);   // only system mail carries rewards
+        v.claimAllLabel.text = claimable > 0 ? $"Claim all ({claimable})" : "Claim all";
+        v.claimAllImage.sprite = claimable > 0 ? v.goldButton : v.greyButton;
+
+        var open = picked != null ? box.Find(picked) : null;
+        v.letter.SetActive(open != null && open.kind != MailKind.Report);
+        v.reportCard.SetActive(open != null && open.kind == MailKind.Report);
+        if (open == null) return;
+        if (open.kind == MailKind.Report) FillReport(open);
+        else FillLetter(open);
+    }
+
+    void FillRow(MailRowView r, MailItem m)
+    {
+        r.button.onClick.RemoveAllListeners();
+        string id = m.id;
+        r.button.onClick.AddListener(() => Pick(id));
+        bool sel = m.id == picked;
+        r.background.color = sel ? RowPicked : RowNormal;
+        r.group.alpha = !m.read || m.Claimable || sel ? 1f : 0.72f;
+        r.title.text = m.title;
+        r.unread.SetActive(!m.read);
+        r.reward.SetActive(m.Claimable);
+
+        var rep = m.report;
+        bool isReport = m.kind == MailKind.Report && rep != null;
+        r.face.gameObject.SetActive(isReport);
+        r.iconBack.gameObject.SetActive(!isReport);
+        r.delta.gameObject.SetActive(isReport && !string.IsNullOrEmpty(rep.delta));
+        if (isReport)
+        {
+            r.face.Show(GameCatalog.Instance != null ? GameCatalog.Instance.Hero(rep.opponentHero) : null, true, Initial(rep.opponent));
+            r.sub.text = $"{Chip(rep).text} · {rep.mode} · {PlayerMail.Ago(m.Sent)}";
+            r.delta.text = rep.delta;
+            r.delta.color = rep.Good ? Green : rep.outcome == MailReport.Outcome.Draw ? Grey : Red;
+        }
+        else
+        {
+            ShowIcon(r.iconBack, r.icon, r.iconTag, m);
+            r.sub.text = $"{m.from} · {PlayerMail.Ago(m.Sent)}";
+        }
+    }
+
+    void ShowIcon(Image back, Image icon, TMPro.TMP_Text tag, MailItem m)
+    {
+        bool alliance = m.kind == MailKind.Alliance;
+        tag.gameObject.SetActive(alliance);
+        icon.gameObject.SetActive(!alliance);
+        if (alliance)
+        {
+            tag.text = string.IsNullOrEmpty(m.tag) ? "ALLY" : m.tag;
+            back.color = m.tag == "WAR" ? Red : m.tag == "BOSS" ? Orange : m.tag == "NEW" ? Green : Purple;
+        }
+        else
+        {
+            bool arena = m.from == "Arena";
+            icon.sprite = arena ? v.iconArena : m.HasRewards ? v.iconChest : v.iconMail;
+            back.color = arena ? Orange : m.HasRewards ? Purple : Teal;
+        }
+    }
+
+    void FillLetter(MailItem m)
+    {
+        ShowIcon(v.letterIcon.transform.parent.GetComponent<Image>(), v.letterIcon, v.letterTag, m);
+        v.letterTitle.text = m.title;
+        v.letterSub.text = $"{m.from} · {PlayerMail.Ago(m.Sent)} · {PlayerMail.Expires(m.Sent)}";
+        v.letterBody.text = m.body;
+
+        v.attachments.SetActive(m.HasRewards);
+        int n = m.HasRewards ? m.items.Count : 0;
+        while (tiles.Count < n) tiles.Add(UnityEngine.Object.Instantiate(v.tilePrefab, v.attachmentRow, false));
+        for (int i = 0; i < tiles.Count; i++)
+        {
+            bool show = i < n;
+            if (tiles[i].gameObject.activeSelf != show) tiles[i].gameObject.SetActive(show);
+            if (!show) continue;
+            ((RectTransform)tiles[i].transform).sizeDelta = new Vector2(150f, 150f);
+            tiles[i].Show(m.items[i].ToItem());
+            if (tiles[i].label != null) tiles[i].label.gameObject.SetActive(false);   // too small for names: the picture says it
+        }
+        v.attachmentsLabel.text = m.claimed ? "CLAIMED" : "ATTACHED";
+        if (m.HasRewards)
+            for (int i = 0; i < n; i++)
+            {
+                var cg = Fade(tiles[i].gameObject);
+                cg.alpha = m.claimed ? 0.45f : 1f;
+            }
+
+        v.claim.gameObject.SetActive(m.HasRewards);
+        // no Claim button: Delete takes its place at the right edge
+        var del = (RectTransform)v.delete.transform;
+        del.anchoredPosition = new Vector2(m.HasRewards ? -364f : -24f, del.anchoredPosition.y);
+        v.claimLabel.text = m.claimed ? "Claimed" : "Claim";
+        v.claimImage.sprite = m.claimed ? v.greyButton : v.goldButton;
+    }
+
+    (string text, Color color) Chip(MailReport r) => r.outcome switch
+    {
+        MailReport.Outcome.Win => ("WIN", Green),
+        MailReport.Outcome.Loss => ("LOSS", Red),
+        MailReport.Outcome.Draw => ("DRAW", Grey),
+        MailReport.Outcome.DefenceHeld => ("DEFENCE HELD", Teal),
+        _ => ("DEFENCE LOST", Red),
+    };
+
+    void FillReport(MailItem m)
+    {
+        var r = m.report;
+        if (r == null) return;
+        var chip = Chip(r);
+        v.reportChip.color = chip.color;
+        v.reportChipText.text = chip.text;
+        v.reportSub.text = $"{r.mode} · {PlayerMail.Ago(m.Sent)}";
+        v.reportTitle.text = m.title;
+        v.reportDelta.text = r.delta;
+        v.reportDelta.color = r.Good ? Green : r.outcome == MailReport.Outcome.Draw ? Grey : Red;
+        ShowSide(r.mine, v.mineName, v.minePower, v.mineFaces, "You");
+        ShowSide(r.theirs, v.theirName, v.theirPower, v.theirFaces, r.opponent);
+        v.reportNote.text = r.simulated
+            ? "This fight ran while you were away, so only the lineups are known."
+            : r.round > 0 ? $"The fight ended in round {r.round} of {r.maxRounds}. Tap Details for each hero's damage." : "";
+        v.details.gameObject.SetActive(!r.simulated);
+        var del = (RectTransform)v.reportDelete.transform;
+        del.anchoredPosition = new Vector2(r.simulated ? -24f : -364f, del.anchoredPosition.y);
+    }
+
+    static void ShowSide(ReportSide s, TMPro.TMP_Text who, TMPro.TMP_Text power, AvatarIconView[] faces, string fallback)
+    {
+        var cat = GameCatalog.Instance;
+        who.text = s != null && !string.IsNullOrEmpty(s.name) ? s.name : fallback;
+        power.text = s != null && s.power > 0 ? $"Power {s.power:N0}" : "";
+        for (int i = 0; i < faces.Length; i++)
+        {
+            var h = s != null && s.heroes != null && i < s.heroes.Count ? s.heroes[i] : null;
+            faces[i].gameObject.SetActive(h != null);
+            if (h == null) continue;
+            faces[i].Show(cat != null ? cat.Hero(h.hero) : null, true, Initial(h.hero));
+            var cg = Fade(faces[i].gameObject);
+            cg.alpha = h.fell ? 0.4f : 1f;
+        }
+    }
+
+    // ---------------------------------------------------------------- details popup
+
+    void OpenDetails()
+    {
+        var m = picked != null ? PlayerMail.Current.Find(picked) : null;
+        var r = m?.report;
+        if (r == null) return;
+        var chip = Chip(r);
+        v.popupHeader.color = chip.color;
+        v.popupTitle.text = r.outcome switch
+        {
+            MailReport.Outcome.Win => "Victory",
+            MailReport.Outcome.Loss => "Defeat",
+            MailReport.Outcome.Draw => "Draw",
+            MailReport.Outcome.DefenceHeld => "Defence held",
+            _ => "Defence lost",
+        };
+        v.popupSub.text = $"{m.title} · {r.mode} · {PlayerMail.Ago(m.Sent)}" + (r.round > 0 ? $" · round {r.round} of {r.maxRounds}" : "");
+        v.popupDelta.text = string.IsNullOrEmpty(r.delta) ? "" : r.delta.EndsWith("ELO") ? r.delta : r.delta + " pts";
+        v.popupDelta.color = r.Good ? Green : r.outcome == MailReport.Outcome.Draw ? Grey : Red;
+        int best = 0;
+        foreach (var h in r.mine.heroes) best = Mathf.Max(best, h.damage);
+        foreach (var h in r.theirs.heroes) best = Mathf.Max(best, h.damage);
+        FillColumn(r.mine, v.popupMineName, v.popupMinePower, v.popupMine, "You", best);
+        FillColumn(r.theirs, v.popupTheirName, v.popupTheirPower, v.popupTheirs, r.opponent, best);
+        v.popupNote.text = "Damage dealt by each hero. Faded heroes fell in the fight.";
+        v.popup.SetActive(true);
+        v.popup.transform.SetAsLastSibling();
+    }
+
+    static void FillColumn(ReportSide s, TMPro.TMP_Text who, TMPro.TMP_Text power, MailHeroRowView[] rows, string fallback, int best)
+    {
+        var cat = GameCatalog.Instance;
+        who.text = !string.IsNullOrEmpty(s.name) ? s.name : fallback;
+        power.text = s.power > 0 ? $"Power {s.power:N0}" : "";
+        int mvp = 0;
+        foreach (var h in s.heroes) mvp = Mathf.Max(mvp, h.damage);
+        for (int i = 0; i < rows.Length; i++)
+        {
+            var h = i < s.heroes.Count ? s.heroes[i] : null;
+            rows[i].gameObject.SetActive(h != null);
+            if (h == null) continue;
+            var def = cat != null ? cat.Hero(h.hero) : null;
+            rows[i].face.Show(def, true, Initial(h.hero));
+            rows[i].heroName.text = (def != null ? def.displayName : h.hero) + (h.level > 0 ? $" · Lv {h.level}" : "");
+            rows[i].damage.text = h.damage.ToString("N0");
+            rows[i].bar.SetInstant(best > 0 ? h.damage / (float)best : 0f);
+            bool isMvp = mvp > 0 && h.damage == mvp;
+            rows[i].tags.text = (isMvp ? "MVP" : "") + (isMvp && h.fell ? " · " : "") + (h.fell ? "<color=#B04A3A>fallen</color>" : "");
+            rows[i].group.alpha = h.fell ? 0.6f : 1f;
+        }
+    }
+
+    // ---------------------------------------------------------------- actions
+
+    void ClaimPicked()
+    {
+        var box = PlayerMail.Current;
+        var m = picked != null ? box.Find(picked) : null;
+        if (m == null || !m.HasRewards) return;
+        if (m.claimed) { v.callout.Say("Already claimed", (RectTransform)v.claim.transform); return; }
+        var got = box.Claim(m);
+        if (got != null && got.Count > 0) RewardsPopup.Show(canvasRoot, RewardItem.Merge(got), "Mail rewards");
+        Refresh();
+    }
+
+    void ClaimAll()
+    {
+        var got = PlayerMail.Current.ClaimAll(tab);
+        if (got == null) { v.callout.Say("Nothing to claim", (RectTransform)v.claimAll.transform); return; }
+        RewardsPopup.Show(canvasRoot, RewardItem.Merge(got), "Mail rewards");
+        Refresh();
+    }
+
+    void DeleteRead()
+    {
+        int n = PlayerMail.Current.DeleteRead(tab);
+        v.callout.Say(n == 0 ? "No read mail to delete" : n == 1 ? "1 mail deleted" : $"{n} mails deleted", (RectTransform)v.deleteRead.transform);
+        picked = null;
+        Refresh();
+    }
+
+    void DeletePicked()
+    {
+        var box = PlayerMail.Current;
+        var m = picked != null ? box.Find(picked) : null;
+        if (m == null) return;
+        if (m.Claimable) { v.callout.Say("Claim the rewards first", (RectTransform)v.delete.transform); return; }
+        box.Delete(m);
+        picked = null;
+        Refresh();
+    }
+
+    static CanvasGroup Fade(GameObject go)
+    {
+        var cg = go.GetComponent<CanvasGroup>();
+        return cg != null ? cg : go.AddComponent<CanvasGroup>();
+    }
+
+    static string Initial(string s) => string.IsNullOrEmpty(s) ? "?" : s.Substring(0, 1).ToUpperInvariant();
+}

@@ -36,6 +36,10 @@ public class EventsView : MonoBehaviour
     public RewardTileView tilePrefab;
     [Range(0.3f, 1f)] public float tileScale = 0.78f;
 
+    [Header("Arena, Unranked, Ranked pages")]
+    public ArenaPageView arena;
+    public PvpPageView unranked, ranked;
+
     public CalloutView callout;
 
     /// <summary>Called once a second while open (the countdown).</summary>
