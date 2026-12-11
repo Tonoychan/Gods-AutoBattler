@@ -158,7 +158,7 @@ public static partial class HyperCasualKit
         v.mirroredChests = new Sprite[0];   // every chest PNG now faces right (the left-facing ones were flipped on disk)
         for (int i = 0; i < n; i++)
         {
-            float x = Quests.ChestPoints[i] / (float)Quests.MaxPoints;
+            float x = Quests.ChestPoints[i] / (float)Quests.MaxPoints(QuestTab.Daily);
             var holder = NewUI("Chest" + i, track.transform);
             var hrt = (RectTransform)holder.transform;
             hrt.anchorMin = hrt.anchorMax = new Vector2(x, 1f);

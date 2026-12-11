@@ -12,19 +12,28 @@ public struct SignInReward
 }
 
 /// <summary>
-/// The monthly Daily Sign-in calendar (Design board "Calendar"): 28 days on real dates. Day N is claimable on the
-/// Nth of the month; a missed earlier day can be made up for coins. Day 28 gives the month's hero (rotating through
-/// the roster), or that hero's shards if already owned. Numbers here are placeholders to tune.
+/// The monthly Daily Sign-in calendar (Design board "Calendar"): up to 31 slots aligned to real dates 1–31.
+/// Day N is claimable on the Nth when the month has that many days (e.g. Feb 30–31 stay future). Make-up costs coins.
+/// The last day is the month's hero (or shards if owned). Server blueprint sets how many days and each reward.
 /// </summary>
 public static class SignIn
 {
-    public const int Days = 28;
-    public const int MakeUpCost = 2000;
-    /// <summary>Shards given instead of the day-28 hero when it's already owned (one combine's worth).</summary>
-    public const int OwnedHeroShards = PlayerInventory.ShardsPerUnit;
+    public const int MaxDays = 31;
 
-    /// <summary>The hero on offer this month: the roster in name order, one a month, December 2026 = Parvati.</summary>
-    public static HeroDefinition MonthHero(DateTime when)
+    /// <summary>Slots in this calendar. Blueprint length when loaded (1–31), otherwise 31.</summary>
+    public static int Days => BlueprintSignIn.ConfiguredDayCount > 0 ? BlueprintSignIn.ConfiguredDayCount : MaxDays;
+    internal const int LegacyMakeUpCost = 2000;
+    internal const int LegacyOwnedHeroShards = PlayerInventory.ShardsPerUnit;
+
+    public static int MakeUpCost => BlueprintSignIn.HasConfig ? BlueprintSignIn.MakeUpCost : LegacyMakeUpCost;
+
+    /// <summary>Shards instead of the month hero when already owned (one combine's worth).</summary>
+    public static int OwnedHeroShards => BlueprintSignIn.HasConfig ? BlueprintSignIn.OwnedHeroShards : LegacyOwnedHeroShards;
+
+    /// <summary>The hero on offer this month (server calendar or legacy rotation).</summary>
+    public static HeroDefinition MonthHero(DateTime when) => BlueprintSignIn.MonthHero(when);
+
+    internal static HeroDefinition LegacyMonthHero(DateTime when)
     {
         var heroes = GameCatalog.Instance.heroes.Where(h => h != null).OrderBy(h => h.name, StringComparer.Ordinal).ToList();
         if (heroes.Count == 0) return null;
@@ -34,12 +43,22 @@ public static class SignIn
         return heroes[i];
     }
 
-    /// <summary>True for the bigger days (7, 14, 21, 28): drawn with a gold border.</summary>
-    public static bool IsBig(int day) => day % 7 == 0;
+    /// <summary>True for weekly milestones and the final day (7, 14, 21, 28, 31): gold border in UI.</summary>
+    public static bool IsBig(int day) => day % 7 == 0 || day == Days;
 
-    /// <summary>Day 1..28's reward. A week's coin days grow by half each week.</summary>
-    public static SignInReward Reward(int day, DateTime when)
+    /// <summary>Day 1..31 legacy reward pattern when no server calendar is loaded.</summary>
+    public static RewardItem Preview(int day, DateTime when) =>
+        BlueprintSignIn.HasConfig ? BlueprintSignIn.Preview(day, when) : LegacyPreview(day, when);
+
+    internal static SignInReward Reward(int day, DateTime when)
     {
+        if (day == Days)
+            return new SignInReward { kind = RewardKind.Hero, amount = 1, hero = LegacyMonthHero(when) };
+        if (day == 30)
+            return new SignInReward { kind = RewardKind.SkillShards, amount = 5 };
+        if (day == 29)
+            return new SignInReward { kind = RewardKind.Coins, amount = 5000 };
+
         int week = (day - 1) / 7, k = (day - 1) % 7;
         int Coins(int n) => Mathf.RoundToInt(n * (1f + 0.5f * week));
         switch (k)
@@ -55,14 +74,13 @@ public static class SignIn
         switch (week)
         {
             case 0: return new SignInReward { kind = RewardKind.HeroShards, amount = 5 };
-            case 1: return new SignInReward { kind = RewardKind.HeroShards, amount = 10, hero = MonthHero(when) };
+            case 1: return new SignInReward { kind = RewardKind.HeroShards, amount = 10, hero = LegacyMonthHero(when) };
             case 2: return new SignInReward { kind = RewardKind.SkillShards, amount = 10 };
-            default: return new SignInReward { kind = RewardKind.Hero, amount = 1, hero = MonthHero(when) };
+            default: return new SignInReward { kind = RewardKind.HeroShards, amount = 5 };
         }
     }
 
-    /// <summary>How the day looks before it's claimed (random shards show the plain shard icon).</summary>
-    public static RewardItem Preview(int day, DateTime when)
+    internal static RewardItem LegacyPreview(int day, DateTime when)
     {
         var r = Reward(day, when);
         return r.kind switch
@@ -71,7 +89,7 @@ public static class SignIn
             RewardKind.HeroShards => RewardItem.HeroShards(r.hero, r.amount),
             RewardKind.SkillShards => RewardItem.SkillShards(null, r.amount),
             // an owned hero is paid in their shards instead
-            _ when r.hero != null && PlayerInventory.Current.OwnsHero(r.hero.name) => RewardItem.HeroShards(r.hero, SignIn.OwnedHeroShards),
+            _ when r.hero != null && PlayerInventory.Current.OwnsHero(r.hero.name) => RewardItem.HeroShards(r.hero, OwnedHeroShards),
             _ => RewardItem.NewHero(r.hero),
         };
     }
@@ -95,7 +113,7 @@ public class PlayerSignIn
     public static DateTime Now => DateTime.Now;
     static string MonthKey(DateTime d) => d.ToString("yyyy-MM");
 
-    /// <summary>Today's day of the month (29-31 are past the calendar: only make-ups are left).</summary>
+    /// <summary>Today's calendar date (day of month). Slots 29–31 only become Today in months that long.</summary>
     public static int Today => Now.Day;
 
     public DayState State(int day) =>
@@ -103,10 +121,20 @@ public class PlayerSignIn
         : day == Today ? DayState.Today
         : day < Today ? DayState.Missed : DayState.Future;
 
-    public int ClaimedCount => claimed.Count;
+    public int ClaimedCount
+    {
+        get
+        {
+            int n = 0;
+            int days = SignIn.Days;
+            for (int i = 0; i < claimed.Count; i++)
+                if (claimed[i] >= 1 && claimed[i] <= days) n++;
+            return n;
+        }
+    }
     public bool CanClaimToday => Today <= SignIn.Days && State(Today) == DayState.Today;
 
-    /// <summary>When the next day opens (midnight), or the next calendar starts once the 28th is past.</summary>
+    /// <summary>When the next day opens (midnight), or next month after the last calendar day is past.</summary>
     public static DateTime NextDayAt => Today >= SignIn.Days ? new DateTime(Now.Year, Now.Month, 1).AddMonths(1) : Now.Date.AddDays(1);
 
     /// <summary>Claims today's reward, or buys back a missed day for coins. Null if it can't be claimed (or the
@@ -114,10 +142,20 @@ public class PlayerSignIn
     public List<RewardItem> Claim(int day, out bool shortOfCoins)
     {
         shortOfCoins = false;
+        if (day < 1 || day > SignIn.Days) return null;
         var state = State(day);
         if (state != DayState.Today && state != DayState.Missed) return null;
         var inv = PlayerInventory.Current;
         if (state == DayState.Missed && !inv.SpendCoins(SignIn.MakeUpCost)) { shortOfCoins = true; return null; }
+
+        if (BlueprintSignIn.HasConfig)
+        {
+            var fromServer = BlueprintSignIn.Grant(day, Now);
+            if (fromServer == null || fromServer.Count == 0) return null;
+            claimed.Add(day);
+            Save();
+            return fromServer;
+        }
 
         var r = SignIn.Reward(day, Now);
         var cat = GameCatalog.Instance;

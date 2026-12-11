@@ -148,14 +148,16 @@ public class EventsScreen
         UpdateTimer();
     }
 
-    /// <summary>The grid fills its panel whatever the screen's shape: 7 columns, 4 rows.</summary>
+    /// <summary>The grid fills its panel: 7 columns, as many rows as the calendar has days.</summary>
     void FitGrid()
     {
         Canvas.ForceUpdateCanvases();
         var g = v.grid;
         var r = ((RectTransform)g.transform).rect;
-        float w = (r.width - g.padding.horizontal - g.spacing.x * 6f) / 7f;
-        float h = (r.height - g.padding.vertical - g.spacing.y * 3f) / 4f;
+        const int cols = 7;
+        int rows = Mathf.Max(1, Mathf.CeilToInt(days.Count / (float)cols));
+        float w = (r.width - g.padding.horizontal - g.spacing.x * (cols - 1)) / cols;
+        float h = (r.height - g.padding.vertical - g.spacing.y * (rows - 1)) / rows;
         if (w > 0f && h > 0f) g.cellSize = new Vector2(Mathf.Floor(w), Mathf.Floor(h));
     }
 

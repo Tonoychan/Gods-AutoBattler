@@ -1,0 +1,22 @@
+{
+  "name": "gods-auto-battler-blueprint-server",
+  "version": "1.0.0",
+  "description": "Local Server Driven Data: Live blueprint + draft workspaces + admin UI. See README.md.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "ensure-skills": "node scripts/ensure-skills-in-blueprints.js",
+    "ensure-quests": "node scripts/ensure-quests-in-blueprints.js",
+    "ensure-signin": "node scripts/ensure-signin-in-blueprints.js"
+  },
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

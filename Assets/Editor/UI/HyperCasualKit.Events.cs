@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// The Events screen: tabs along the top like Quests. Calendar = the Daily Sign-in (Design board "Calendar": the
-/// month's hero on a purple card at the left, the 28 days in a 7 x 4 grid); Arena, Unranked and Ranked are
+/// month's hero on a purple card at the left, 31 day cells in a 7-column grid at runtime); Arena, Unranked and Ranked are
 /// "coming soon" pages for now. Prefabs: Items/CalendarDay, Screens/Events.
 /// </summary>
 public static partial class HyperCasualKit
@@ -187,7 +187,7 @@ public static partial class HyperCasualKit
         BottomStrip(box.rectTransform, 20, 20, 20, 140);
         PText(box.transform, "Label", "Monthly progress", 24, Color.white, TextAlignmentOptions.Left, PFont.Black,
               TL, new Vector2(18f, -12f), new Vector2(300f, 36f));
-        v.progressText = PText(box.transform, "Count", "0 / 28", 24, Color.white, TextAlignmentOptions.Right, PFont.Black,
+        v.progressText = PText(box.transform, "Count", "0 / 31", 24, Color.white, TextAlignmentOptions.Right, PFont.Black,
                                TR, new Vector2(-18f, -12f), new Vector2(160f, 36f));
         v.progress = PBar(box.transform, "Bar", "Bar_Fill_Gold", 3f);
         TopStrip((RectTransform)v.progress.transform, 18, 54, 18, 28);

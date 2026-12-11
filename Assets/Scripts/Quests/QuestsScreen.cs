@@ -133,15 +133,24 @@ public class QuestsScreen
     void RefreshChests()
     {
         var pq = PlayerQuests.Current;
-        for (int i = 0; i < v.chests.Length && i < Quests.ChestPoints.Length; i++)
+        int chestN = Story ? 0 : Quests.ChestCount(tab);
+        for (int i = 0; i < v.chests.Length; i++)
         {
-            // a chest the flying stars haven't reached yet doesn't light up early
-            bool opened = pq.ChestOpened(tab, i), ready = !opened && Mathf.RoundToInt(shownPoints) >= Quests.ChestPoints[i];
-            int pic = Mathf.Min(i * v.chestClosed.Length / v.chests.Length, v.chestClosed.Length - 1);
-            v.SetChest(i, opened ? v.chestOpen[pic] : v.chestClosed[pic]);
+            bool show = i < chestN;
+            if (v.chests[i].gameObject.activeSelf != show)
+                v.chests[i].gameObject.SetActive(show);
+            if (!show) continue;
+            bool opened = pq.ChestOpened(tab, i);
+            int need = Quests.ChestThreshold(tab, i);
+            bool ready = !opened && Mathf.RoundToInt(shownPoints) >= need;
+            var closedSpr = ResolveChestSprite(v, Quests.ChestSpriteName(tab, i), i, opened: false);
+            var openSpr = ResolveChestSprite(v, Quests.ChestSpriteName(tab, i), i, opened: true);
+            v.chestIcons[i].sprite = opened ? openSpr : closedSpr;
+            bool flip = v.mirroredChests != null && System.Array.IndexOf(v.mirroredChests, v.chestIcons[i].sprite) >= 0;
+            v.chestIcons[i].rectTransform.localScale = new Vector3(flip ? -1f : 1f, 1f, 1f);
             v.chestIcons[i].color = opened ? new Color(1f, 1f, 1f, 0.55f) : ready ? Color.white : new Color(0.7f, 0.66f, 0.6f, 1f);
             v.SetChestReady(i, ready);
-            v.chestPoints[i].text = Quests.ChestPoints[i].ToString();
+            v.chestPoints[i].text = need.ToString();
         }
     }
 
@@ -152,8 +161,9 @@ public class QuestsScreen
     {
         shownPoints = p;
         v.activity.text = Mathf.RoundToInt(p).ToString();
-        if (instant) v.activityBar.SetInstant(p / Quests.MaxPoints);
-        else v.activityBar.Value = p / Quests.MaxPoints;
+        float max = Quests.MaxPoints(tab);
+        if (instant) v.activityBar.SetInstant(p / max);
+        else v.activityBar.Value = p / max;
     }
 
     QuestRowView.State StateOf(QuestDef q)
@@ -175,7 +185,7 @@ public class QuestsScreen
         r.points.text = Story ? $"+{q.points:N0}" : $"+{q.points}";
         if (r.coin != null) r.coin.SetActive(Story);
         r.iconBack.color = q.color;
-        r.icon.sprite = v.KindIcon(q.kind);
+        r.icon.sprite = QuestIcon(v, q);
         r.icon.enabled = r.icon.sprite != null;
         r.SetState(StateOf(q));
         r.button.onClick.RemoveAllListeners();
@@ -184,6 +194,44 @@ public class QuestsScreen
 
     /// <summary>1200 -> "1.2K", 20000 -> "20K", 500 -> "500".</summary>
     static string K(int n) => n < 1000 ? n.ToString() : (n / 1000f).ToString(n % 1000 == 0 ? "0" : "0.#") + "K";
+
+    static Sprite ResolveChestSprite(QuestsView view, string spriteName, int fallbackIndex, bool opened)
+    {
+        var arr = opened ? view.chestOpen : view.chestClosed;
+        if (arr == null || arr.Length == 0) return null;
+        if (!string.IsNullOrWhiteSpace(spriteName))
+        {
+            var want = spriteName.Trim();
+            for (int j = 0; j < arr.Length; j++)
+            {
+                if (arr[j] == null) continue;
+                if (arr[j].name == want || arr[j].name.StartsWith(want))
+                    return arr[j];
+            }
+            if (opened && !want.EndsWith("_Open"))
+            {
+                var openName = want + "_Open";
+                for (int j = 0; j < arr.Length; j++)
+                    if (arr[j] != null && arr[j].name == openName)
+                        return arr[j];
+            }
+            var res = Resources.Load<Sprite>(want);
+            if (res != null) return res;
+        }
+        int pic = Mathf.Min(fallbackIndex * arr.Length / Mathf.Max(1, view.chests.Length), arr.Length - 1);
+        return arr[pic];
+    }
+
+    static Sprite QuestIcon(QuestsView view, QuestDef q)
+    {
+        if (q != null && !string.IsNullOrWhiteSpace(q.iconImage))
+        {
+            var path = q.iconImage.Trim().Replace('\\', '/');
+            var spr = Resources.Load<Sprite>(path);
+            if (spr != null) return spr;
+        }
+        return view != null ? view.KindIcon(q?.kind) : null;
+    }
 
     void Press(QuestDef q, QuestRowView r)
     {
@@ -306,11 +354,18 @@ public class QuestsScreen
     /// <summary>A little box under the chest with what it holds: just the reward icons.</summary>
     void ShowChestTip(int i)
     {
-        var (coins, hero, skill) = Quests.ChestContents(tab, i);
         foreach (Transform c in v.chestTipItems) UnityEngine.Object.Destroy(c.gameObject);
-        var items = new List<RewardItem> { RewardItem.Coins(coins) };
-        if (hero > 0) items.Add(RewardItem.HeroShards(null, hero));
-        if (skill > 0) items.Add(RewardItem.SkillShards(null, skill));
+        var ids = Quests.ChestRewardIds(tab, i);
+        List<RewardItem> items;
+        if (ids != null && BlueprintRewards.HasCatalog)
+            items = BlueprintRewards.Preview(ids);
+        else
+        {
+            var (coins, hero, skill) = Quests.LegacyChestContents(tab, i);
+            items = new List<RewardItem> { RewardItem.Coins(coins) };
+            if (hero > 0) items.Add(RewardItem.HeroShards(null, hero));
+            if (skill > 0) items.Add(RewardItem.SkillShards(null, skill));
+        }
         // the tiles' squares side by side (their name labels hidden), the bubble sized around them
         const float scale = 0.75f, pad = 26f, gap = 12f;
         float tileW = 0f, tileH = 0f;

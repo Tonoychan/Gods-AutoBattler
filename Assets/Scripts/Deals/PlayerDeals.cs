@@ -112,15 +112,24 @@ public class PlayerDeals
     // one pack per hero and per equip skill, built from the catalog, so new heroes and skills get one automatically
     static List<DealPack> heroPacks, skillPacks;
 
+    /// <summary>Clears cached pack lists when server blueprint changes.</summary>
+    public static void InvalidateCatalogCaches()
+    {
+        heroPacks = null;
+        skillPacks = null;
+    }
+
     public static List<DealPack> HeroPacks => GameCatalog.Instance == null ? new List<DealPack>() : heroPacks ??=
-        GameCatalog.Instance.heroes.Where(h => h != null).Select(h => new DealPack
+        LiveGameData.FilterRoster(GameCatalog.Instance.heroes.Where(h => h != null))
+            .Where(h => LiveGameData.InDeals(h.name)).Select(h => new DealPack
         {
             id = "hero:" + h.name, hero = h, price = "$4.99", value = "400% value",
             items = () => Items(RewardItem.HeroShards(h, 20), RewardItem.Coins(5000), RewardItem.Gems(50)),
         }).ToList();
 
     public static List<DealPack> SkillPacks => GameCatalog.Instance == null ? new List<DealPack>() : skillPacks ??=
-        GameCatalog.Instance.equipSkills.Where(k => k != null).Select(k => new DealPack
+        LiveGameData.FilterSkills(GameCatalog.Instance.equipSkills.Where(k => k != null))
+            .Where(k => LiveGameData.SkillInDeals(k.name)).Select(k => new DealPack
         {
             id = "skill:" + k.name, skill = k, price = "$2.99", value = "350% value",
             items = () => Items(RewardItem.SkillShards(k, 15), RewardItem.Coins(3000)),

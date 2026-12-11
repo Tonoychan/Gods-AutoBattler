@@ -13,6 +13,10 @@ public class PvpPageView : MonoBehaviour
     public TMP_Text[] rosterNames;
     public TMP_Text rosterNote, rosterTimer;
     public Button seasonSkills;
+    public TMP_Text seasonSkillsLabel, rosterTitle;
+    [Tooltip("The season button swaps these: hero faces or skill icons.")] public GameObject heroesGroup, skillsGroup;
+    public Image[] skillIcons;
+    public TMP_Text[] skillNames;
     [Header("Lineup")]
     public AvatarIconView[] lineup;
     public TMP_Text lineupPower, lineupNote;

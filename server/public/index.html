@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gods — Blueprint Admin</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>Gods Auto Battler — Blueprint Admin</h1>
+    <div id="status-banner" class="status-banner" hidden></div>
+  </header>
+
+  <div id="workspace-bar">
+    <span class="workspace-label">Environment</span>
+    <select id="environment-select" title="Production, Staging, and Development each have named versions (e.g. prod_5.4, dev_1.0)">
+      <option value="Production">Production</option>
+      <option value="Staging">Staging</option>
+      <option value="Development" selected>Development</option>
+    </select>
+
+    <span class="workspace-label">Version</span>
+    <select id="version-select" title="Pick which version to edit"></select>
+    <input type="text" id="new-version-name" placeholder="New version e.g. dev1.1 or prod_5.4" autocomplete="off" spellcheck="false" />
+    <button type="button" id="new-draft-btn" class="btn-primary">Create version</button>
+
+    <button type="button" id="save-blueprint-btn" class="btn-success" hidden title="Writes every tab to this version (Unity/builds)">Save Blueprint</button>
+    <button type="button" id="activate-prod-btn" class="btn-secondary" hidden title="Unity: Environment Production with no version string">Set active for players</button>
+    <button type="button" id="discard-draft-btn" class="btn-secondary" hidden>Discard draft</button>
+    <button type="button" id="delete-draft-btn" class="btn-danger" hidden>Delete version</button>
+    <span id="workspace-status" class="workspace-status"></span>
+  </div>
+
+  <nav id="tabs">
+    <button type="button" class="tab-btn active" data-tab="heroes">Heroes</button>
+    <button type="button" class="tab-btn" data-tab="skills">Skills</button>
+    <button type="button" class="tab-btn" data-tab="quest-data">Quest data</button>
+    <button type="button" class="tab-btn" data-tab="rewards">Rewards</button>
+    <button type="button" class="tab-btn" data-tab="quest-boards">Daily / Weekly</button>
+    <button type="button" class="tab-btn" data-tab="calendar">Calendar</button>
+    <button type="button" class="tab-btn" data-tab="flags">Feature flags</button>
+  </nav>
+
+  <main>
+    <section id="tab-heroes" class="tab-panel active">
+      <h2>Heroes</h2>
+      <p class="hint">Pick <strong>Environment</strong> + <strong>Version</strong>, edit any tab, then use <strong>Save Blueprint</strong> on the bar (all tabs are saved together).
+        Match Unity <code>ServerBlueprintSettings</code>, then Play. Tables scroll inside the box; drag <strong>↘</strong> to resize.</p>
+      <div class="table-wrap">
+        <table id="heroes-table">
+          <thead>
+            <tr>
+              <th>Id</th>
+              <th>Live</th>
+              <th>Summon</th>
+              <th>Deals</th>
+              <th>Roster</th>
+              <th>Display name</th>
+              <th>Signature skill</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-skills" class="tab-panel">
+      <h2>Equip skills</h2>
+      <p class="hint">Ids match <code>SkillDefinition</code> asset names under <code>Assets/Heroes/Skills/Equip</code>.</p>
+      <div class="table-wrap">
+        <table id="skills-table">
+          <thead>
+            <tr>
+              <th>Id</th>
+              <th>Live</th>
+              <th>Summon</th>
+              <th>Deals</th>
+              <th>Skills UI</th>
+              <th>Display name</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-quest-data" class="tab-panel">
+      <h2>Quest definitions</h2>
+      <p class="hint">Add or remove rows; save with <strong>Save Blueprint</strong>. Removed ids are dropped from Daily/Weekly on save.
+        Unique ids (e.g. <code>d_extra</code>). <strong>Goal</strong> = target; <strong>Points</strong> = activity reward.</p>
+      <button type="button" class="btn-secondary" id="add-quest-row">+ Add quest</button>
+      <div class="table-wrap">
+        <table id="quest-catalog-table">
+          <thead>
+            <tr>
+              <th>Id</th>
+              <th>Name</th>
+              <th>Kind</th>
+              <th>Goal</th>
+              <th>Points</th>
+              <th>Icon image</th>
+              <th>Go</th>
+              <th>Color</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-rewards" class="tab-panel">
+      <h2>Reward catalog</h2>
+      <p class="hint">Define rewards once, then reference <strong>Reward id</strong> on quest chests (comma-separated, multiple allowed).
+        <strong>Hero id</strong> / <strong>Skill id</strong>: tap to search the blueprint roster by id or display name (empty = random shard where allowed).
+        Types: coins, gems, heroShards, skillShards, hero, skill,
+        <code>monthHero</code> / <code>monthHeroShards</code>, allianceCoins, xpScroll, upgradeStone.</p>
+      <button type="button" class="btn-secondary" id="add-reward-row">+ Add reward</button>
+      <div class="table-wrap">
+        <table id="reward-catalog-table">
+          <thead>
+            <tr>
+              <th>Id</th>
+              <th>Type</th>
+              <th>Amount</th>
+              <th>Hero id</th>
+              <th>Skill id</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-quest-boards" class="tab-panel">
+      <h2>Daily &amp; weekly boards</h2>
+      <p class="hint">Quest order per tab, plus activity <strong>chests</strong>: points threshold and rewards (coins / hero shards / skill shards). Up to 5 chests; thresholds must increase.</p>
+      <div class="quest-boards-grid">
+        <div>
+          <h3>Daily</h3>
+          <table id="daily-quests-table">
+            <thead><tr><th>#</th><th>Quest id</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <button type="button" class="btn-secondary btn-sm" id="add-daily-row">+ Add daily quest</button>
+          <h4 class="sub-heading">Daily chests</h4>
+          <table id="daily-chests-table">
+            <thead><tr><th>#</th><th>Points</th><th>Chest sprite</th><th>Reward ids</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <button type="button" class="btn-secondary btn-sm" id="add-daily-chest">+ Add daily chest</button>
+        </div>
+        <div>
+          <h3>Weekly</h3>
+          <table id="weekly-quests-table">
+            <thead><tr><th>#</th><th>Quest id</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <button type="button" class="btn-secondary btn-sm" id="add-weekly-row">+ Add weekly quest</button>
+          <h4 class="sub-heading">Weekly chests</h4>
+          <table id="weekly-chests-table">
+            <thead><tr><th>#</th><th>Points</th><th>Chest sprite</th><th>Reward ids</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <button type="button" class="btn-secondary btn-sm" id="add-weekly-chest">+ Add weekly chest</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-calendar" class="tab-panel">
+      <h2>Events — daily sign-in calendar</h2>
+      <p class="hint">Day 1 is the 1st of the month, up to 31 days. Add or remove days; removing a day shifts the later rewards up. Shorter months never open dates they don't have.
+        Every 7th day and the last day are big days. Default finale: <code>monthHero</code> on the last day.
+        <strong>Coming months:</strong> the same day rewards repeat every month; featured hero advances automatically from <strong>Month Hero ID</strong> + anchor (or pin a hero per month via <code>monthHero</code> rewards / separate blueprint versions).</p>
+      <div class="signin-settings form-stack">
+        <label>Make-up cost (coins) <input type="number" id="signin-makeup-cost" min="0" step="1" /></label>
+        <label>Shards if month hero owned <input type="number" id="signin-owned-shards" min="1" step="1" /></label>
+        <label class="signin-hero-label">Month Hero ID <span id="signin-month-hero-id-mount" class="signin-hero-mount"></span></label>
+        <label>Anchor year <input type="number" id="signin-anchor-year" min="2000" step="1" /></label>
+        <label>Anchor month (1–12) <input type="number" id="signin-anchor-month" min="1" max="12" step="1" /></label>
+      </div>
+      <div class="table-wrap">
+        <table id="signin-days-table">
+          <thead>
+            <tr><th>Day</th><th>Reward catalog id</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <button type="button" class="btn-secondary btn-sm" id="add-signin-day">+ Add day</button>
+    </section>
+
+    <section id="tab-flags" class="tab-panel">
+      <h2>Feature flags</h2>
+      <div class="form-stack">
+        <label><input type="checkbox" id="flag-maintenance" /> Maintenance mode (block play — client must respect)</label>
+        <label><input type="checkbox" id="flag-summon" /> Allow summon</label>
+        <label><input type="checkbox" id="flag-shop" /> Allow shop</label>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

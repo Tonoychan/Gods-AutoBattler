@@ -16,6 +16,7 @@ public class PvpBoard
     readonly List<PvpRowView> rows = new List<PvpRowView>();
     readonly List<LogRowView> logs = new List<LogRowView>();
     bool scrolled;
+    bool showSkills;      // Unranked roster card: season skills instead of heroes
 
     public PvpBoard(PvpPageView view, bool ranked, CalloutView callout, System.Action openBracket)
     {
@@ -29,7 +30,7 @@ public class PvpBoard
         if (v.seasonSkills != null) v.seasonSkills.onClick.AddListener(ShowSkills);
     }
 
-    public void Opened() => scrolled = false;
+    public void Opened() { scrolled = false; showSkills = false; }
 
     public void Refresh()
     {
@@ -52,6 +53,28 @@ public class PvpBoard
         if (v.rosterNote != null)
             v.rosterNote.text = $"Only these {roster.Count} heroes and {Pvp.RosterSkills} skills can fight until the roster changes. You own {owned} of {roster.Count}.";
         if (v.rosterTimer != null) v.rosterTimer.text = "New in " + Pvp.RosterLeft();
+        if (v.skillsGroup != null)
+        {
+            v.heroesGroup.SetActive(!showSkills);
+            v.skillsGroup.SetActive(showSkills);
+            v.seasonSkillsLabel.text = showSkills ? "See the season heroes" : "See the season skills";
+            v.rosterTitle.text = showSkills ? "Season skills" : "Season heroes";
+            if (showSkills)
+            {
+                var skills = Pvp.SeasonSkills();
+                int have = 0;
+                for (int i = 0; i < v.skillIcons.Length; i++)
+                {
+                    var s = i < skills.Count ? skills[i] : null;
+                    bool own = s != null && inv != null && inv.OwnsSkill(s.name);
+                    if (own) have++;
+                    v.skillIcons[i].transform.parent.gameObject.SetActive(s != null);
+                    v.skillNames[i].text = s != null ? s.DisplayName : "";
+                    if (s != null) SkillsScreen.SetIcon(v.skillIcons[i], s, own);
+                }
+                v.rosterNote.text = $"Only these {skills.Count} skills can be used until the roster changes. You own {have} of {skills.Count}.";
+            }
+        }
 
         // lineup
         var team = Pvp.TeamHeroes(ranked);
@@ -106,11 +129,8 @@ public class PvpBoard
 
     void ShowSkills()
     {
-        var skills = Pvp.LegalSkills();
-        var names = new List<string>();
-        for (int i = 0; i < skills.Count && i < 12; i++) names.Add(skills[i].displayName);
-        string more = skills.Count > names.Count ? $" and {skills.Count - names.Count} more" : "";
-        Say(names.Count == 0 ? "No season skills yet." : "Season skills: " + string.Join(", ", names) + more + ".", (RectTransform)v.seasonSkills.transform);
+        showSkills = !showSkills;
+        Refresh();
     }
 
     void Edit()

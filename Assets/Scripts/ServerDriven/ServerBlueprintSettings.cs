@@ -1,0 +1,51 @@
+using UnityEngine;
+using UnityEngine.Networking;
+using UnityEngine.Serialization;
+
+/// <summary>
+/// Server Driven Data fetch settings (Resources/ServerBlueprintSettings).
+/// </summary>
+[CreateAssetMenu(fileName = "ServerBlueprintSettings", menuName = "Gods/Server Blueprint Settings")]
+public class ServerBlueprintSettings : ScriptableObject
+{
+    public const string ResourcePath = "ServerBlueprintSettings";
+
+    [Tooltip("Blueprint server root, no trailing slash. Example: http://localhost:3000")]
+    public string baseUrl = "http://localhost:3000";
+
+    [Tooltip("Production = Live players (optional version below pins a prod_* snapshot). Staging/Development require a version.")]
+    public BlueprintEnvironment environment = BlueprintEnvironment.Development;
+
+    [FormerlySerializedAs("workspace")]
+    [Tooltip("Admin version name (e.g. dev_1.0, prod_5.4). Empty on Production = server's active version.")]
+    public string blueprintVersion = "dev1.1";
+
+    [Tooltip("Fetch blueprint when the Town scene loads (Play mode).")]
+    public bool fetchOnPlay = true;
+
+    [Min(1)] public int timeoutSeconds = 8;
+
+    public string ResolvedVersionLabel()
+    {
+        if (environment == BlueprintEnvironment.Production)
+            return "Production";
+        var v = blueprintVersion?.Trim();
+        return string.IsNullOrEmpty(v) ? environment.ToString() : $"{environment}/{v}";
+    }
+
+    public string BuildBlueprintUrl()
+    {
+        var url = baseUrl.TrimEnd('/') + "/blueprint?environment=" + UnityWebRequest.EscapeURL(environment.ToString());
+        var v = blueprintVersion?.Trim();
+        if (environment != BlueprintEnvironment.Production || !string.IsNullOrEmpty(v))
+        {
+            if (!string.IsNullOrEmpty(v))
+                url += "&version=" + UnityWebRequest.EscapeURL(v);
+        }
+        return url;
+    }
+
+    static ServerBlueprintSettings instance;
+    public static ServerBlueprintSettings Instance =>
+        instance != null ? instance : instance = Resources.Load<ServerBlueprintSettings>(ResourcePath);
+}

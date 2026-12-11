@@ -75,8 +75,8 @@ public class GachaBanner : ScriptableObject
     /// </summary>
     public List<GachaReward> Summon(int pulls, PlayerInventory inv, GameCatalog cat)
     {
-        var heroes = cat.heroes.Where(h => h != null).ToList();
-        var skills = cat.equipSkills.Where(s => s != null).ToList();
+        var heroes = LiveGameData.FilterSummon(cat.heroes.Where(h => h != null)).ToList();
+        var skills = LiveGameData.FilterSummonSkills(cat.equipSkills.Where(s => s != null)).ToList();
         if (heroes.Count == 0 && skills.Count == 0) return null;
         if (!inv.SpendCoins(Cost(pulls))) return null;
 

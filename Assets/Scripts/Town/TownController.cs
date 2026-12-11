@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Linq;
 using TMPro;
 using UnityEngine;
@@ -44,9 +45,23 @@ public class TownController : MonoBehaviour
     TMP_Text toast;
     float toastUntil;
 
-    void Start()
+    void Start() => StartCoroutine(BootTown());
+
+    IEnumerator BootTown()
     {
-        if (GameCatalog.Instance == null) { Debug.LogError("TownController: no GameCatalog in Resources."); return; }
+        if (GameCatalog.Instance == null) { Debug.LogError("TownController: no GameCatalog in Resources."); yield break; }
+
+        var blueprintSettings = ServerBlueprintSettings.Instance;
+        if (blueprintSettings == null)
+            Debug.LogWarning("Server Driven Data: missing Resources/ServerBlueprintSettings — all heroes treated as live. Create the asset or pull latest from repo.");
+        if (blueprintSettings != null && blueprintSettings.fetchOnPlay)
+            yield return ServerBlueprintLoader.Fetch(blueprintSettings);
+        else
+            LiveGameData.UseOfflineDefaults();
+
+        if (LiveGameData.FeatureFlags.maintenanceMode)
+            Debug.LogWarning("Server Driven Data: maintenance mode is on (blueprint).");
+
         if (canvasRoot == null) canvasRoot = (RectTransform)FindFirstObjectByType<Canvas>().transform;
         ui = new UiKit(UiTheme.Instance);
 

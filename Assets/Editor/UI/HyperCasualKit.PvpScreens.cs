@@ -321,20 +321,40 @@ public static partial class HyperCasualKit
         if (!ranked)
         {
             var roster = PvFill(left, "Roster", 0, 0, 0, 0);
-            PvLabel(roster, "Title", "Season heroes", 38, ink, PFont.Title, TL, new Vector2(24f, -16f), new Vector2(380f, 50f));
+            v.rosterTitle = PvLabel(roster, "Title", "Season heroes", 38, ink, PFont.Title, TL, new Vector2(24f, -16f), new Vector2(380f, 50f));
             var chip = PChip(roster, "Timer", "New in 0d", 22, TR, new Vector2(-20f, -22f), new Vector2(200f, 42f));
             chip.chip.color = ParchmentKit.Teal;
             v.rosterTimer = chip.text;
             v.rosterNote = PvSpan(PvWrap(roster, "Note", "", 22, soft, TL, new Vector2(24f, -74f), new Vector2(490f, 70f)), 24f, 24f);
             v.roster = new AvatarIconView[Pvp.RosterHeroes];
             v.rosterNames = new TMP_Text[Pvp.RosterHeroes];
+            var heroes = (RectTransform)NewUI("Heroes", roster).transform;
+            Stretch(heroes, 0, 0, 0, 0);
+            v.heroesGroup = heroes.gameObject;
             for (int i = 0; i < v.roster.Length; i++)
             {
                 float x = 24f + (i % 5) * 100f, y = -156f - (i / 5) * 140f;
-                v.roster[i] = PvFace(roster, "Hero" + i, TL, new Vector2(x, y), 88f);
-                v.rosterNames[i] = PvLabel(roster, "HeroName" + i, "", 18, soft, PFont.Black, TL, new Vector2(x - 6f, y - 92f), new Vector2(100f, 28f), TextAlignmentOptions.Center);
+                v.roster[i] = PvFace(heroes, "Hero" + i, TL, new Vector2(x, y), 88f);
+                v.rosterNames[i] = PvLabel(heroes, "HeroName" + i, "", 18, soft, PFont.Black, TL, new Vector2(x - 6f, y - 92f), new Vector2(100f, 28f), TextAlignmentOptions.Center);
             }
-            (v.seasonSkills, _) = PButton(roster, "Skills", "Button_Brown", "See the season skills", 28, BC, new Vector2(0f, 20f), new Vector2(490f, 76f));
+            // the same card, skills instead: 5 x 6 icons with names, greyed when not owned
+            var skills = (RectTransform)NewUI("Skills", roster).transform;
+            Stretch(skills, 0, 0, 0, 0);
+            v.skillsGroup = skills.gameObject;
+            v.skillIcons = new Image[Pvp.RosterSkills];
+            v.skillNames = new TMP_Text[Pvp.RosterSkills];
+            for (int i = 0; i < v.skillIcons.Length; i++)
+            {
+                float x = 24f + (i % 5) * 100f, y = -150f - (i / 5) * 96f;
+                var tile = PImage(skills, "Skill" + i, "Card", TL, new Vector2(x + 12f, y), new Vector2(64f, 64f));
+                CornerRadius(tile, 12f);
+                tile.color = ParchmentKit.Hex("7A5D45");
+                v.skillIcons[i] = PIcon(tile.transform, "Icon", null, MC, Vector2.zero, 54f, Color.white);
+                v.skillNames[i] = PvLabel(skills, "SkillName" + i, "", 15, soft, PFont.Black, TL, new Vector2(x - 6f, y - 66f), new Vector2(100f, 24f), TextAlignmentOptions.Center);
+                v.skillNames[i].overflowMode = TextOverflowModes.Ellipsis;
+            }
+            skills.gameObject.SetActive(false);
+            (v.seasonSkills, v.seasonSkillsLabel) = PButton(roster, "Skills", "Button_Brown", "See the season skills", 28, BC, new Vector2(0f, 20f), new Vector2(490f, 76f));
             PvSpan(v.seasonSkills, 24f, 24f);
             lineupCard = PvTop(PvFill(page, "Middle", P + leftW + P, P, P + rightW + P, P, null), "Lineup", 0, 0, 0, 290);
             lineupTop = 0f;

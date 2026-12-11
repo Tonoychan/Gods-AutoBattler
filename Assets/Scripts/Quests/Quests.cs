@@ -18,6 +18,8 @@ public class QuestDef
     public int goal, points;
     public QuestGo go;
     public Color color;
+    /// <summary>Optional Resources path for row icon (server blueprint). Empty = use kind icon on QuestsView.</summary>
+    public string iconImage;
     /// <summary>Story quests: the campaign level index to clear (-1 for the others).</summary>
     public int level = -1;
 }
@@ -59,7 +61,80 @@ public static class Quests
         new QuestDef { id = "w_spend", text = "Spend 20,000 coins", kind = Spend, goal = 20000, points = 10, go = QuestGo.Summon, color = C("3F8A5A") },
     };
 
-    public static QuestDef[] List(QuestTab tab) => tab == QuestTab.Daily ? Daily : tab == QuestTab.Weekly ? Weekly : Story;
+    static QuestDef[] serverDaily;
+    static QuestDef[] serverWeekly;
+    static bool serverDailyWeekly;
+
+    /// <summary>Overlay daily/weekly lists from server blueprint (Story stays client-generated).</summary>
+    public static void ApplyServerQuests(ServerQuestCatalogEntry[] catalog, string[] dailyIds, string[] weeklyIds)
+    {
+        serverDailyWeekly = false;
+        serverDaily = null;
+        serverWeekly = null;
+        if (catalog == null || catalog.Length == 0 || dailyIds == null || dailyIds.Length == 0 || weeklyIds == null || weeklyIds.Length == 0)
+            return;
+
+        var map = new Dictionary<string, ServerQuestCatalogEntry>(StringComparer.Ordinal);
+        for (int i = 0; i < catalog.Length; i++)
+        {
+            var e = catalog[i];
+            if (e != null && !string.IsNullOrEmpty(e.id))
+                map[e.id] = e;
+        }
+
+        QuestDef[] Build(string[] ids)
+        {
+            var list = new List<QuestDef>(ids.Length);
+            for (int i = 0; i < ids.Length; i++)
+            {
+                if (string.IsNullOrEmpty(ids[i]) || !map.TryGetValue(ids[i], out var e))
+                    continue;
+                list.Add(ToQuestDef(e));
+            }
+            return list.Count > 0 ? list.ToArray() : null;
+        }
+
+        serverDaily = Build(dailyIds);
+        serverWeekly = Build(weeklyIds);
+        serverDailyWeekly = serverDaily != null && serverWeekly != null;
+    }
+
+    public static void ClearServerQuests()
+    {
+        serverDailyWeekly = false;
+        serverDaily = null;
+        serverWeekly = null;
+        serverDailyChests = null;
+        serverWeeklyChests = null;
+    }
+
+    static QuestDef ToQuestDef(ServerQuestCatalogEntry e)
+    {
+        var go = QuestGo.Campaign;
+        if (!string.IsNullOrEmpty(e.go))
+            Enum.TryParse(e.go, true, out go);
+        return new QuestDef
+        {
+            id = e.id,
+            text = e.name,
+            kind = e.kind,
+            goal = Mathf.Max(1, e.goal),
+            points = Mathf.Max(1, e.points),
+            go = go,
+            color = C(string.IsNullOrEmpty(e.colorHex) ? "808080" : e.colorHex),
+            iconImage = e.iconImage ?? "",
+            level = -1,
+        };
+    }
+
+    public static QuestDef[] List(QuestTab tab)
+    {
+        if (tab == QuestTab.Daily)
+            return serverDailyWeekly && serverDaily != null ? serverDaily : Daily;
+        if (tab == QuestTab.Weekly)
+            return serverDailyWeekly && serverWeekly != null ? serverWeekly : Weekly;
+        return Story;
+    }
 
     public const string Clear = "clear";
     static QuestDef[] story;
@@ -92,17 +167,82 @@ public static class Quests
     /// <summary>How many Story quests past the furthest cleared level are listed (the rest stay hidden).</summary>
     public const int StoryLookAhead = 5;
 
-    /// <summary>Activity points that open each chest.</summary>
+    /// <summary>Built-in chest thresholds (Daily) — editor layout preview; runtime uses server blueprint when loaded.</summary>
     public static readonly int[] ChestPoints = { 20, 40, 60, 80, 100 };
-    public static int MaxPoints => ChestPoints[ChestPoints.Length - 1];
 
-    /// <summary>What chest i of a tab holds: coins, and from the third chest on hero or skill shards (random).</summary>
-    public static (int coins, int heroShards, int skillShards) ChestContents(QuestTab tab, int i)
+    static readonly int[] BuiltinDailyCoins = { 500, 1000, 1500, 2000, 3000 };
+    static readonly int[] BuiltinDailyHero = { 0, 0, 2, 0, 5 };
+    static readonly int[] BuiltinDailySkill = { 0, 0, 0, 2, 0 };
+    static readonly int[] BuiltinWeeklyCoins = { 2000, 3000, 4000, 5000, 8000 };
+    static readonly int[] BuiltinWeeklyHero = { 0, 0, 5, 0, 10 };
+    static readonly int[] BuiltinWeeklySkill = { 0, 3, 0, 5, 0 };
+
+    static ServerQuestChestEntry[] serverDailyChests;
+    static ServerQuestChestEntry[] serverWeeklyChests;
+
+    public static void ApplyServerChests(ServerQuestChestEntry[] daily, ServerQuestChestEntry[] weekly)
     {
-        int[] coins = tab == QuestTab.Daily ? new[] { 500, 1000, 1500, 2000, 3000 } : new[] { 2000, 3000, 4000, 5000, 8000 };
-        int[] hero = tab == QuestTab.Daily ? new[] { 0, 0, 2, 0, 5 } : new[] { 0, 0, 5, 0, 10 };
-        int[] skill = tab == QuestTab.Daily ? new[] { 0, 0, 0, 2, 0 } : new[] { 0, 3, 0, 5, 0 };
-        return (coins[i], hero[i], skill[i]);
+        serverDailyChests = daily != null && daily.Length > 0 ? daily : null;
+        serverWeeklyChests = weekly != null && weekly.Length > 0 ? weekly : null;
+    }
+
+    static ServerQuestChestEntry[] ChestConfig(QuestTab tab)
+    {
+        if (tab == QuestTab.Daily && serverDailyChests != null) return serverDailyChests;
+        if (tab == QuestTab.Weekly && serverWeeklyChests != null) return serverWeeklyChests;
+        return null;
+    }
+
+    public static int ChestCount(QuestTab tab)
+    {
+        if (tab == QuestTab.Story) return 0;
+        var cfg = ChestConfig(tab);
+        if (cfg != null) return cfg.Length;
+        return ChestPoints.Length;
+    }
+
+    public static int ChestThreshold(QuestTab tab, int index)
+    {
+        var cfg = ChestConfig(tab);
+        if (cfg != null && index >= 0 && index < cfg.Length)
+            return Mathf.Max(1, cfg[index].pointsRequired);
+        if (tab == QuestTab.Weekly && index >= 0 && index < ChestPoints.Length)
+            return ChestPoints[index];
+        if (tab == QuestTab.Daily && index >= 0 && index < ChestPoints.Length)
+            return ChestPoints[index];
+        return 100;
+    }
+
+    public static int MaxPoints(QuestTab tab)
+    {
+        int n = ChestCount(tab);
+        return n > 0 ? ChestThreshold(tab, n - 1) : 100;
+    }
+
+    public static string[] ChestRewardIds(QuestTab tab, int index)
+    {
+        var cfg = ChestConfig(tab);
+        if (cfg != null && index >= 0 && index < cfg.Length && cfg[index].rewardIds != null && cfg[index].rewardIds.Length > 0)
+            return cfg[index].rewardIds;
+        return null;
+    }
+
+    public static string ChestSpriteName(QuestTab tab, int index)
+    {
+        var cfg = ChestConfig(tab);
+        if (cfg != null && index >= 0 && index < cfg.Length)
+            return cfg[index].chestSprite ?? "";
+        return "";
+    }
+
+    /// <summary>Offline / legacy chest loot when no reward catalog is loaded.</summary>
+    public static (int coins, int heroShards, int skillShards) LegacyChestContents(QuestTab tab, int i)
+    {
+        if (tab == QuestTab.Weekly && i >= 0 && i < BuiltinWeeklyCoins.Length)
+            return (BuiltinWeeklyCoins[i], BuiltinWeeklyHero[i], BuiltinWeeklySkill[i]);
+        if (i >= 0 && i < BuiltinDailyCoins.Length)
+            return (BuiltinDailyCoins[i], BuiltinDailyHero[i], BuiltinDailySkill[i]);
+        return (0, 0, 0);
     }
 
     /// <summary>The game tells the quests what the player just did (n = how many / how much).</summary>
@@ -147,6 +287,9 @@ public class PlayerQuests
     static PlayerQuests current;
     public static PlayerQuests Current => current ??= Load();
 
+    /// <summary>Refresh quest UI after server blueprint reload (lists may have changed).</summary>
+    public static void NotifyBlueprintReloaded() => Changed?.Invoke();
+
     QuestTabSave Tab(QuestTab tab)
     {
         if (tab == QuestTab.Story) return story;
@@ -172,7 +315,9 @@ public class PlayerQuests
     public bool CanClaim(QuestTab tab, QuestDef q) => !Claimed(tab, q) && Progress(tab, q) >= q.goal;
     public int Points(QuestTab tab) => Quests.List(tab).Where(q => Claimed(tab, q)).Sum(q => q.points);
     public bool ChestOpened(QuestTab tab, int i) => Tab(tab).chests.Contains(i);
-    public bool ChestReady(QuestTab tab, int i) => tab != QuestTab.Story && !ChestOpened(tab, i) && Points(tab) >= Quests.ChestPoints[i];
+    public bool ChestReady(QuestTab tab, int i) =>
+        tab != QuestTab.Story && i >= 0 && i < Quests.ChestCount(tab) && !ChestOpened(tab, i) &&
+        Points(tab) >= Quests.ChestThreshold(tab, i);
 
     /// <summary>The Story quests shown: not yet claimed, up to a few levels past the furthest cleared one.</summary>
     public List<QuestDef> StoryShown() =>
@@ -180,7 +325,7 @@ public class PlayerQuests
 
     /// <summary>Quests to claim plus chests to open in a tab (the badges).</summary>
     public int ReadyCount(QuestTab tab) =>
-        Quests.List(tab).Count(q => CanClaim(tab, q)) + Enumerable.Range(0, Quests.ChestPoints.Length).Count(i => ChestReady(tab, i));
+        Quests.List(tab).Count(q => CanClaim(tab, q)) + Enumerable.Range(0, Quests.ChestCount(tab)).Count(i => ChestReady(tab, i));
 
     public int ReadyCount() => ReadyCount(QuestTab.Daily) + ReadyCount(QuestTab.Weekly) + ReadyCount(QuestTab.Story);
 
@@ -214,7 +359,15 @@ public class PlayerQuests
     {
         if (!ChestReady(tab, i)) return null;
         Tab(tab).chests.Add(i);
-        var (coins, heroShards, skillShards) = Quests.ChestContents(tab, i);
+        var rewardIds = Quests.ChestRewardIds(tab, i);
+        if (rewardIds != null && BlueprintRewards.HasCatalog)
+        {
+            var granted = BlueprintRewards.Grant(rewardIds);
+            Save();
+            return granted;
+        }
+
+        var (coins, heroShards, skillShards) = Quests.LegacyChestContents(tab, i);
         var inv = PlayerInventory.Current;
         var cat = GameCatalog.Instance;
         var got = new List<RewardItem>();

@@ -151,7 +151,7 @@ public class HeroesScreen
         var inv = PlayerInventory.Current;
         var prog = PlayerHeroes.Current;
         var team = PlayerLineup.Load();
-        IEnumerable<HeroDefinition> list = GameCatalog.Instance.heroes.Where(h => h != null);
+        IEnumerable<HeroDefinition> list = LiveGameData.FilterRoster(GameCatalog.Instance.heroes.Where(h => h != null));
         list = filter switch
         {
             Filter.Owned => list.Where(h => inv.OwnsHero(h.name)),
@@ -174,8 +174,8 @@ public class HeroesScreen
     {
         var inv = PlayerInventory.Current;
         var team = PlayerLineup.Load();
-        var all = GameCatalog.Instance.heroes.Where(h => h != null).ToList();
-        v.count.text = $"{all.Count(h => inv.OwnsHero(h.name))} / {all.Count} collected";
+        var all = LiveGameData.FilterRoster(GameCatalog.Instance.heroes.Where(h => h != null)).ToList();
+        v.count.text = $"{all.Count(h => inv.OwnsHero(h.name))} / {all.Count} in roster";
         v.sortLabel.text = sort.ToString();
         for (int i = 0; i < v.filters.Length; i++)
         {
@@ -210,7 +210,7 @@ public class HeroesScreen
         t.face.sprite = HeroMenuArt.Portrait(h);
         t.face.color = owned ? Color.white : LockedTint;
         if (t.backdrop != null) t.backdrop.gameObject.SetActive(false);
-        t.heroName.text = h.displayName;
+        t.heroName.text = LiveGameData.DisplayName(h);
         if (t.level != null) t.level.text = owned ? $"Lv.{prog.level}" : "";
         if (t.stars != null)
             for (int i = 0; i < t.stars.Length; i++)
@@ -278,7 +278,7 @@ public class HeroesScreen
         if (v.stageFrame != null && v.rarityFrames != null && r < v.rarityFrames.Length) v.stageFrame.sprite = v.rarityFrames[owned ? r : 0];
         v.lockedBanner.SetActive(!owned);
         v.lockedText.text = shardCount > 0 ? $"Not yet summoned · {shardCount}/{PlayerInventory.ShardsPerUnit} shards" : "Not yet summoned";
-        v.heroName.text = h.displayName;
+        v.heroName.text = LiveGameData.DisplayName(h);
 
         v.rarity.text = Progression.RarityName(prog.rarity);
         int total = (int)Progression.TopRarity + 1;

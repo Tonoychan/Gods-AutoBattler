@@ -127,7 +127,7 @@ public class SkillsScreen
 
         // every equip skill in the game: the ones you have first, then the rest (locked)
         var inv = PlayerInventory.Current;
-        var all = GameCatalog.Instance.equipSkills.Where(s => s != null).ToList();
+        var all = LiveGameData.FilterSkills(GameCatalog.Instance.equipSkills.Where(s => s != null)).ToList();
         v.count.text = $"{all.Count(s => inv.OwnsSkill(s.name))} / {all.Count} unlocked";
         for (int i = 0; i < v.filters.Length && i < FilterTypes.Length; i++)
         {
@@ -137,7 +137,7 @@ public class SkillsScreen
         }
 
         var list = all.Where(s => filter == SkillType.None || s.type == filter)
-                      .OrderByDescending(s => inv.OwnsSkill(s.name)).ThenBy(s => s.type).ThenBy(s => s.DisplayName).ToList();
+                      .OrderByDescending(s => inv.OwnsSkill(s.name)).ThenBy(s => s.type).ThenBy(s => LiveGameData.DisplayName(s)).ToList();
         if (list.Count == 0) selected = null;
         else if (selected == null || list.All(s => s.name != selected)) selected = list[0].name;
 
@@ -167,7 +167,7 @@ public class SkillsScreen
         c.name = s.name;
         c.background.color = owned ? Color.white : new Color(0.86f, 0.82f, 0.76f);
         SetIcon(c.icon, s, owned);
-        c.skillName.text = s.DisplayName;
+        c.skillName.text = LiveGameData.DisplayName(s);
         c.skillName.color = owned ? new Color(0.23f, 0.16f, 0.12f) : new Color(0.42f, 0.32f, 0.25f);
         c.type.text = TypeName(s);
         c.typeChip.color = ChipColor(s);
@@ -198,7 +198,7 @@ public class SkillsScreen
         var inv = PlayerInventory.Current;
         bool owned = inv.OwnsSkill(s.name);
         SetIcon(v.detailIcon, s, owned);
-        v.detailName.text = s.DisplayName;
+        v.detailName.text = LiveGameData.DisplayName(s);
         v.typeText.text = TypeName(s);
         v.typeChip.color = ChipColor(s);
         v.trigger.text = Trigger(s);

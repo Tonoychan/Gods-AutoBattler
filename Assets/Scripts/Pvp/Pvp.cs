@@ -122,6 +122,21 @@ public static class Pvp
         return state != null && OnRoster(id) && inv != null && inv.OwnsHero(id);
     }
 
+    /// <summary>Every skill on this season's roster, owned or not.</summary>
+    public static List<SkillDefinition> SeasonSkills()
+    {
+        Ensure();
+        var list = new List<SkillDefinition>();
+        var cat = GameCatalog.Instance;
+        if (cat == null || state == null || state.skills == null) return list;
+        for (int i = 0; i < state.skills.Count; i++)
+        {
+            var s = cat.Skill(state.skills[i]);
+            if (s != null) list.Add(s);
+        }
+        return list;
+    }
+
     public static List<SkillDefinition> LegalSkills()
     {
         Ensure();

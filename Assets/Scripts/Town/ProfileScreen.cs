@@ -89,7 +89,10 @@ public class ProfileScreen
         v.sfxValue.text = Percent(GameSettings.SfxVolume);
         v.musicValue.text = Percent(GameSettings.MusicVolume);
         v.buttonSounds.SetInstant(GameSettings.ButtonSounds);
-        v.info.text = $"Version {Application.version}  ·  Player ID {GameSettings.PlayerId}";
+        var bp = LiveGameData.LoadedFromServer
+            ? $"  ·  Blueprint {LiveGameData.Workspace} rev{LiveGameData.BlueprintVersion}"
+            : "";
+        v.info.text = $"Version {Application.version}  ·  Player ID {GameSettings.PlayerId}{bp}";
     }
 
     public void Refresh()

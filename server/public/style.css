@@ -1,0 +1,379 @@
+:root {
+  --bg: #1a1410;
+  --panel: #2a221c;
+  --ink: #f5e6d3;
+  --muted: #a89078;
+  --accent: #3d9a8a;
+  --accent-dim: #2d6b60;
+  --danger: #c8323a;
+  --success: #4a9e4a;
+  --border: #4a3c32;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+header {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+}
+
+header h1 { margin: 0; font-size: 1.25rem; font-weight: 600; }
+
+.status-banner {
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+.status-banner.success { background: #1e3d1e; color: #b8e6b8; }
+.status-banner.error { background: #3d1e1e; color: #ffb8b8; }
+
+#workspace-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 1.5rem;
+  background: #221c16;
+  border-bottom: 1px solid var(--border);
+}
+
+.workspace-label { color: var(--muted); font-size: 0.85rem; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+#new-version-name {
+  min-width: 11rem;
+  padding: 0.35rem 0.5rem;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+#new-version-name::placeholder { color: var(--muted); }
+
+#version-select {
+  min-width: 9rem;
+  padding: 0.35rem 0.5rem;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+#environment-select {
+  min-width: 8.5rem;
+  padding: 0.35rem 0.5rem;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+#workspace-select {
+  min-width: 12rem;
+  padding: 0.35rem 0.5rem;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.workspace-status { color: var(--muted); font-size: 0.85rem; margin-left: auto; }
+
+#tabs {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.5rem 1.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.tab-btn {
+  padding: 0.5rem 1rem;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  border-radius: 6px 6px 0 0;
+}
+.tab-btn.active { background: var(--panel); color: var(--ink); }
+
+main {
+  padding: 1.25rem 1.5rem 2rem;
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+}
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+.hint { color: var(--muted); font-size: 0.9rem; line-height: 1.4; }
+
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 6px;
+  padding: 0.4rem 0.85rem;
+  font-size: 0.9rem;
+}
+
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-dim); }
+.btn-secondary { background: #4a4038; color: var(--ink); border: 1px solid var(--border); }
+.btn-success { background: var(--success); color: #fff; }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-sm { padding: 0.25rem 0.6rem; font-size: 0.8rem; }
+
+#add-quest-row,
+#add-signin-day { margin: 0.75rem 0 0.25rem 0.5rem; }
+
+.signin-settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.75rem 1.25rem;
+  margin: 0.75rem 0 1rem;
+}
+.signin-settings label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+}
+.signin-settings input {
+  max-width: 100%;
+}
+.signin-big-day {
+  font-weight: 700;
+}
+.signin-hero-label {
+  grid-column: 1 / -1;
+}
+.signin-hero-mount {
+  display: block;
+  margin-top: 0.25rem;
+}
+.signin-hero-mount .id-combobox {
+  min-width: 14rem;
+  max-width: 28rem;
+}
+
+.quest-boards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin-top: 0.75rem;
+  width: 100%;
+}
+.quest-boards-grid > div {
+  min-width: 0;
+}
+.quest-boards-grid h3 { margin: 0 0 0.5rem; font-size: 1rem; }
+.quest-boards-grid h4.sub-heading { margin: 1.25rem 0 0.4rem; font-size: 0.9rem; font-weight: 600; opacity: 0.9; }
+
+@media (max-width: 1100px) {
+  .quest-boards-grid { grid-template-columns: 1fr; }
+}
+
+/* Scroll + drag corner to resize panel (browser resize handle). */
+.table-wrap {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin-top: 1rem;
+  overflow: auto;
+  resize: both;
+  min-height: 14rem;
+  min-width: 18rem;
+  max-height: min(78vh, 1200px);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #1a1410;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+
+.table-wrap::after {
+  content: "↘ drag corner to resize";
+  display: block;
+  padding: 0.2rem 0.5rem 0.35rem;
+  font-size: 0.7rem;
+  color: var(--muted);
+  text-align: right;
+  user-select: none;
+}
+
+.table-wrap table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+table {
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.45rem 0.55rem;
+  text-align: left;
+  vertical-align: middle;
+}
+
+th {
+  background: var(--panel);
+  color: var(--muted);
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  white-space: nowrap;
+}
+
+td input[type="text"],
+td input[type="number"],
+td select {
+  display: block;
+  width: 100%;
+  min-width: 7rem;
+  max-width: 32rem;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.3rem 0.4rem;
+  font-size: inherit;
+  box-sizing: border-box;
+}
+
+td input[type="number"] { min-width: 4.5rem; max-width: 8rem; }
+
+td input[data-field="rewardIds"],
+td input[data-field="iconImage"],
+td input[data-field="name"],
+td input[data-field="id"] {
+  min-width: 12rem;
+}
+
+td input[data-field="rewardIds"] {
+  min-width: 18rem;
+  max-width: 40rem;
+}
+
+.id-combobox {
+  position: relative;
+  min-width: 12rem;
+  max-width: 22rem;
+}
+.id-combobox-trigger {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.3rem 1.6rem 0.3rem 0.4rem;
+  font-size: inherit;
+  cursor: pointer;
+  box-sizing: border-box;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23888' d='M2 4l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.45rem center;
+}
+.id-combobox-trigger.is-empty {
+  color: var(--muted, #888);
+  font-style: italic;
+}
+.id-combobox-panel {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 2px);
+  z-index: 40;
+  width: max(100%, 16rem);
+  max-width: 24rem;
+  background: var(--panel, #1e1e1e);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  padding: 0.35rem;
+  box-sizing: border-box;
+}
+.id-combobox-search {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 0.35rem;
+  padding: 0.35rem 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: inherit;
+}
+.id-combobox-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 14rem;
+  overflow-y: auto;
+}
+.id-combobox-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  padding: 0.35rem 0.45rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: inherit;
+}
+.id-combobox-option:hover,
+.id-combobox-option.selected {
+  background: rgba(100, 140, 220, 0.25);
+}
+.id-combobox-empty {
+  padding: 0.45rem;
+  color: var(--muted, #888);
+  font-size: 0.9em;
+}
+
+/* Id columns: don’t squash readable names */
+#heroes-table th:first-child,
+#heroes-table td:first-child,
+#skills-table th:first-child,
+#skills-table td:first-child,
+#quest-catalog-table th:first-child,
+#quest-catalog-table td:first-child,
+#reward-catalog-table th:first-child,
+#reward-catalog-table td:not(:has(input)) {
+  white-space: nowrap;
+}
+
+.form-stack { display: flex; flex-direction: column; gap: 0.75rem; margin: 1rem 0; }
+.form-stack label { display: flex; align-items: center; gap: 0.5rem; }
