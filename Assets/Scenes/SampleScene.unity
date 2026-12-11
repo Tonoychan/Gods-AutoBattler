@@ -3566,7 +3566,6 @@ MonoBehaviour:
   tallyText: {fileID: 718150902}
   clearLogButton: {fileID: 1839638375}
   log: {fileID: 908343554}
-  banner: {fileID: 1790195174}
 --- !u!114 &1611785493
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4049,33 +4048,13 @@ GameObject:
   m_Component:
   - component: {fileID: 1790195175}
   - component: {fileID: 1790195176}
-  - component: {fileID: 1790195174}
   m_Layer: 0
   m_Name: VictoryBanner
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1790195174
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1790195173}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 32da9be1fb985f44c92b9d6cb64c20d3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::VictoryBanner
-  card: {fileID: 659699333}
-  title: {fileID: 62656797}
-  subtitle: {fileID: 242809240}
-  ribbon: {fileID: 659699331}
-  icon: {fileID: 353340892}
-  showSeconds: 4
-  drawRibbon: {r: 0.75, g: 0.75, b: 0.8, a: 1}
+  m_IsActive: 0
 --- !u!224 &1790195175
 RectTransform:
   m_ObjectHideFlags: 0
@@ -4104,9 +4083,9 @@ CanvasGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1790195173}
   m_Enabled: 1
-  m_Alpha: 1
-  m_Interactable: 1
-  m_BlocksRaycasts: 1
+  m_Alpha: 0
+  m_Interactable: 0
+  m_BlocksRaycasts: 0
   m_IgnoreParentGroups: 0
 --- !u!1 &1839638371
 GameObject:

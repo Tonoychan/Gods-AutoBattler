@@ -130,7 +130,7 @@ public class VfxTestController : MonoBehaviour
                 lookFor = "Charge glow on the caster, beam / orb travels to the target, sparks and impact burst, damage numbers." },
             new TestCase { title = "Death and victory", kind = "GENERAL", caster = H("Durga"), opponent = H("Agni"),
                 attacks = BattleManager.AttackMode.Alternate, allies = 1, enemies = 2, enemyHp = 25,
-                lookFor = "Death animation and fade on each fallen enemy, then the VICTORY banner and the winners' celebration." },
+                lookFor = "Death animation and fade on each fallen enemy, then the winners' celebration." },
         };
 
         foreach (var h in cat.heroes)

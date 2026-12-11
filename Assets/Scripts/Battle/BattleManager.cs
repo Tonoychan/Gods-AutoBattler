@@ -70,10 +70,6 @@ public class BattleManager : MonoBehaviour, IBattle
     [SerializeField] TMP_Text tallyText;
     [SerializeField] Button clearLogButton;
     [SerializeField] BattleLog log;
-    [Tooltip("Optional card that pops up when the fight ends.")]
-    [SerializeField] VictoryBanner banner;
-    /// <summary>Off for fights that end in a score rather than a winner (the alliance boss).</summary>
-    public bool ShowBanner { get; set; } = true;
 
     static readonly float[] Speeds = { 1f, 2f, 4f, 8f };
     int speedIndex;
@@ -215,7 +211,6 @@ public class BattleManager : MonoBehaviour, IBattle
     {
         fights++;
         stopRequested = false;
-        if (banner != null) banner.Hide();
         if (fightButton != null) fightButton.interactable = false;
         if (fightLabel != null) fightLabel.text = "FIGHTING…";
         FightStarted?.Invoke();
@@ -335,8 +330,6 @@ public class BattleManager : MonoBehaviour, IBattle
             Log($"<b>{TeamName(l)} wins</b> in {round} round{(round == 1 ? "" : "s")}. Still standing: {string.Join(", ", survivors)}");
             SetStatus($"<color=#{Hex(l)}><b>{ShortName(l)}</b></color> wins!");
             BattleFx.Victory((l ? Left : Right).Where(c => !c.IsSummon));
-            if (banner != null)
-                banner.Show("VICTORY!", $"<color=#{Hex(l)}>{ShortName(l)}</color> wins in {round} round{(round == 1 ? "" : "s")}", l ? leftColor : rightColor);
         }
         else if (stopRequested)
         {
@@ -360,15 +353,12 @@ public class BattleManager : MonoBehaviour, IBattle
                 Log($"<b>{TeamName(l)} wins on HP</b>");
                 SetStatus($"<color=#{Hex(l)}><b>{ShortName(l)}</b></color> wins on HP!");
                 BattleFx.Victory((l ? Left : Right).Where(c => !c.IsSummon && !c.Health.IsDead));
-                if (banner != null && ShowBanner)
-                    banner.Show("VICTORY!", $"<color=#{Hex(l)}>{ShortName(l)}</color> wins on HP after {maxRounds} rounds\n<size=70%>{hpText}</size>", l ? leftColor : rightColor);
             }
             else
             {
                 draws++;
                 Log($"<b>Draw</b>: {(decideByHealth ? "both teams have the same HP" : "no team fell")}");
                 SetStatus("Draw");
-                if (banner != null) banner.Show("DRAW", $"Nobody fell in {maxRounds} rounds\n<size=70%>{hpText}</size>", null);
             }
         }
 

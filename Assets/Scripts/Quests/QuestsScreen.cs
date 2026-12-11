@@ -19,6 +19,8 @@ public class QuestsScreen
     // while stars fly, the activity number and bar show this instead of the saved points
     bool animating;
     float shownPoints;
+    // opening the screen or switching tab: bars jump to the numbers. A later change on the same bar may slide.
+    bool snapBars;
 
     public bool IsOpen => v.gameObject.activeSelf;
 
@@ -57,6 +59,7 @@ public class QuestsScreen
         tab = pq.ReadyCount(QuestTab.Daily) > 0 ? QuestTab.Daily
             : pq.ReadyCount(QuestTab.Weekly) > 0 ? QuestTab.Weekly
             : pq.ReadyCount(QuestTab.Story) > 0 ? QuestTab.Story : QuestTab.Daily;
+        snapBars = true;
         Refresh();
         v.scroll.verticalNormalizedPosition = 1f;
     }
@@ -74,6 +77,7 @@ public class QuestsScreen
         StopAnimation();
         tab = t;
         v.chestTip.gameObject.SetActive(false);
+        snapBars = true;
         Refresh();
         v.scroll.verticalNormalizedPosition = 1f;
     }
@@ -84,7 +88,10 @@ public class QuestsScreen
 
     void Refresh()
     {
-        if (!IsOpen) return;
+        if (!IsOpen) { snapBars = false; return; }
+        // Open and a tab switch ask once; a later refresh of the same tab may slide
+        bool snap = snapBars;
+        snapBars = false;
         var pq = PlayerQuests.Current;
         for (int i = 0; i < v.tabs.Length; i++)
         {
@@ -101,14 +108,21 @@ public class QuestsScreen
 
         if (!Story)
         {
-            if (!animating) ShowPoints(pq.Points(tab), instant: false);
+            if (!animating) ShowPoints(pq.Points(tab), instant: snap);
             RefreshChests();
         }
 
         var list = Story ? pq.StoryShown() : new List<QuestDef>(Quests.List(tab));
         while (rows.Count < list.Count) rows.Add(UnityEngine.Object.Instantiate(v.rowPrefab, v.list, false));
-        for (int i = 0; i < rows.Count; i++) rows[i].gameObject.SetActive(i < list.Count);
-        for (int i = 0; i < list.Count; i++) FillRow(rows[i], list[i]);
+        for (int i = 0; i < list.Count; i++)
+        {
+            // already-active rows stay active: turning them off and on would replay the bar from its old fill
+            bool wasActive = rows[i].gameObject.activeSelf;
+            if (!wasActive) rows[i].gameObject.SetActive(true);
+            FillRow(rows[i], list[i], snap || !wasActive);
+        }
+        for (int i = list.Count; i < rows.Count; i++)
+            if (rows[i].gameObject.activeSelf) rows[i].gameObject.SetActive(false);
         // claimable first, then in progress, finished last (stable within each group)
         int order = 0;
         foreach (var want in new[] { QuestRowView.State.Claim, QuestRowView.State.Go, QuestRowView.State.Done })
@@ -131,8 +145,9 @@ public class QuestsScreen
         }
     }
 
-    /// <summary>The activity number and bar. instant: the claim animation drives the bar frame by frame; otherwise
-    /// the bar slides there itself (and fills up when the screen opens).</summary>
+    /// <summary>The activity number and bar. instant: show that value at once (the screen just opened, the tab
+    /// changed, or the claim animation is driving the bar). Otherwise the bar slides when the points change
+    /// while this tab stays open.</summary>
     void ShowPoints(float p, bool instant = true)
     {
         shownPoints = p;
@@ -147,12 +162,16 @@ public class QuestsScreen
         return pq.Claimed(tab, q) ? QuestRowView.State.Done : pq.CanClaim(tab, q) ? QuestRowView.State.Claim : QuestRowView.State.Go;
     }
 
-    void FillRow(QuestRowView r, QuestDef q)
+    void FillRow(QuestRowView r, QuestDef q, bool snap)
     {
         int have = PlayerQuests.Current.Progress(tab, q);
         r.title.text = q.text;
         r.progress.text = q.goal >= 1000 ? $"{K(have)}/{K(q.goal)}" : $"{have}/{q.goal}";
-        r.bar.Value = have / (float)q.goal;
+        // a new row, a tab change, or a different quest: show the fill now. The same quest can still slide.
+        float fill = have / (float)q.goal;
+        if (snap || r.questId != q.id) r.bar.SetInstant(fill);
+        else r.bar.Value = fill;
+        r.questId = q.id;
         r.points.text = Story ? $"+{q.points:N0}" : $"+{q.points}";
         if (r.coin != null) r.coin.SetActive(Story);
         r.iconBack.color = q.color;

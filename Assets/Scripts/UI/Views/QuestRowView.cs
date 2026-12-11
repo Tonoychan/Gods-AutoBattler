@@ -10,6 +10,8 @@ public class QuestRowView : MonoBehaviour
     [Tooltip("Coin shown before the reward on Story quests (they pay coins, not activity points).")]
     public GameObject coin;
     public UiProgressBar bar;
+    /// <summary>Quest this row is drawing. Runtime only: a different quest snaps the bar instead of sliding it.</summary>
+    [System.NonSerialized] public string questId;
     public Button button;
     public Image buttonImage;
     public TMP_Text buttonLabel;
