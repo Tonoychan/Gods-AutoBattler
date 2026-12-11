@@ -19,6 +19,8 @@ public static class Pvp
     public const int RosterSkills = 30;
 
     public const string YouId = "you";
+    /// <summary>A tournament left unfinished this long is forfeited, so a player can't park in a bracket.</summary>
+    public const int TournamentMinutes = 15;
 
     public static Mode Editing;
     public static Mode Reopen;
@@ -61,6 +63,11 @@ public static class Pvp
             string today = DayKey(now);
             if (state.simDay != today) CatchUp(now);
             if (state.tourneyOpen && !BracketReady()) ClearBracket();
+            if (state.tourneyOpen && string.IsNullOrEmpty(pendingId))   // a fight already under way still counts
+            {
+                if (state.tourneyDeadline <= 0) { state.tourneyDeadline = DateTime.UtcNow.AddMinutes(TournamentMinutes).Ticks; Save(); }
+                else if (DateTime.UtcNow.Ticks >= state.tourneyDeadline) ForfeitTourney("Time ran out: you forfeited the tournament.");
+            }
         }
         finally { busy = false; }
     }
@@ -147,7 +154,17 @@ public static class Pvp
     public static string TournamentLabel()
     {
         Ensure();
-        return BracketReady() ? StatusText() : "";
+        if (!BracketReady()) return "";
+        string left = TournamentLeft();
+        return left.Length > 0 ? StatusText() + " · " + left : StatusText();
+    }
+
+    /// <summary>"12:04 left" while a tournament is open, else "".</summary>
+    public static string TournamentLeft()
+    {
+        if (state == null || !state.tourneyOpen || state.tourneyDeadline <= 0) return "";
+        var left = new TimeSpan(Math.Max(0L, state.tourneyDeadline - DateTime.UtcNow.Ticks));
+        return $"{(int)left.TotalMinutes}:{left.Seconds:00} left";
     }
 
     /// <summary>The sideways bracket, or null when no tournament has been built.</summary>
@@ -296,6 +313,7 @@ public static class Pvp
         state.tourneyOpen = true;
         state.tourneyRanked = ranked;
         state.tourneyRound = 0;
+        state.tourneyDeadline = DateTime.UtcNow.AddMinutes(TournamentMinutes).Ticks;
         Save();
         return true;
     }
@@ -315,6 +333,11 @@ public static class Pvp
     public static void ForfeitRun()
     {
         Ensure();
+        ForfeitTourney("You forfeited the tournament.");
+    }
+
+    static void ForfeitTourney(string line)
+    {
         if (state == null || !state.tourneyOpen) return;
         bool ranked = state.tourneyRanked;
         var foe = Find(OpponentId());
@@ -325,7 +348,7 @@ public static class Pvp
             GiveFighter(foe, WinAmount(foe.team != null ? foe.team.Count : 1, foe.team != null ? foe.team.Count : 1, 20, 30, foe.power, mine));
         }
         if (BracketReady()) SetWinner(PlayerMatch(), OpponentId());
-        Log(ranked, "You forfeited the tournament.");
+        Log(ranked, line);
         EndTourney();
         Save();
     }
@@ -1061,6 +1084,7 @@ public static class Pvp
         if (card.player)
         {
             card.name = SafeName();
+            card.power = LineupPower(Line(ranked));
             card.hero = First(Line(ranked));
             if (string.IsNullOrEmpty(card.hero) && state.heroes != null && state.heroes.Count > 0)
                 card.hero = state.heroes[0];
@@ -1069,6 +1093,7 @@ public static class Pvp
         var f = Find(id);
         card.name = f != null ? f.name : "Fighter";
         card.hero = f != null ? f.hero : "";
+        card.power = f != null ? f.power : 0;
         return card;
     }
 
@@ -1233,6 +1258,8 @@ public static class Pvp
         public bool tourneyOpen;
         public bool tourneyRanked;
         public int tourneyRound;
+        /// <summary>UTC ticks when the open tournament is forfeited (<see cref="TournamentMinutes"/> after entering).</summary>
+        public long tourneyDeadline;
         public List<string> tourneyFoes = new List<string>();
         /// <summary>Eight ids, top to bottom. Index 0 is <see cref="YouId"/>.</summary>
         public List<string> bracketIds = new List<string>();
@@ -1259,6 +1286,7 @@ public static class Pvp
         public bool lost;
         public bool waiting;
         public bool current;
+        public int power;
     }
 
     [Serializable]

@@ -237,3 +237,15 @@ Campaign area chest, Alliance). QuestsView.mirroredChests is now empty; don't ad
   HeroMenuArt.Face / HeroDefinition.FaceSprite read it that way). The 2048 cap halved the sheets, so all 30 heroes'
   faceRects were scaled by 0.5 on 2026-12-11. If a sheet's max size changes again, rescale faceRect too (or rerun
   Tools > Heroes face generation), or avatars crop the wrong spot.
+
+## Tournament time limit + bracket power (2026-12-11, branch feature/optimization)
+- `Pvp.TournamentMinutes = 15`: entering a tournament sets `State.tourneyDeadline` (UTC ticks). `Pvp.Ensure` auto-forfeits
+  once it passes ("Time ran out: you forfeited the tournament." in Recent fights), but never while a fight is under way
+  (`pendingId` set): that fight still counts and the forfeit lands after it. Old saves with an open bracket get 15 min from load.
+- Countdown: the Tournament card chip and the bracket status show "mm:ss left"; EventsScreen.UpdateTimer refreshes an open bracket each second.
+- Bracket seats show "Power N" (team power) instead of the first hero's name (`BracketCard.power`).
+- Skip button NOT built: battle damage lands on animation events / VFX timings in BattleManager coroutines, so there is no
+  instant headless result yet. Options given to the user: fast-forward the real battle, power-odds roll, or a headless sim refactor.
+- Ranking podium (Arena right column, Ranked season ladder): `PvPodium` in HyperCasualKit.PvpScreens.cs builds three
+  PvpRowView seats (index 0 = 1st; 2nd left, 1st middle with the trophy, 3rd right; `background` = the medal stand).
+  `PvpUi.FillPodium` fills them and returns how many it took; the pooled list below starts at 4th. Your face gets the gold frame.

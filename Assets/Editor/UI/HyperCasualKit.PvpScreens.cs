@@ -183,6 +183,45 @@ public static partial class HyperCasualKit
         return content;
     }
 
+    /// <summary>Ranks 1-3 on a medal podium: 2nd left, 1st in the middle (tallest, trophy), 3rd right. Index 0 = 1st.</summary>
+    static PvpRowView[] PvPodium(RectTransform card, float top, float height)
+    {
+        var box = (RectTransform)NewUI("Podium", card).transform;
+        box.anchorMin = new Vector2(0f, 1f); box.anchorMax = Vector2.one; box.pivot = new Vector2(0.5f, 1f);
+        box.offsetMin = new Vector2(12f, -top - height); box.offsetMax = new Vector2(-12f, -top);
+        var bg = AddImage(box.gameObject, ParchmentKit.S("Card"), false);
+        bg.type = Image.Type.Sliced;
+        CornerRadius(bg, 18f);
+        bg.color = ParchmentKit.Hex("F4EAD9");
+        float[] stand = { 96f, 70f, 50f }, face = { 104f, 88f, 80f };
+        int[] column = { 1, 0, 2 };
+        string[] medal = { "E0A526", "9AA5B3", "B8743F" };
+        var seats = new PvpRowView[3];
+        for (int i = 0; i < 3; i++)
+        {
+            var seat = (RectTransform)NewUI("Place" + (i + 1), box).transform;
+            seat.anchorMin = new Vector2(column[i] / 3f, 0f); seat.anchorMax = new Vector2((column[i] + 1) / 3f, 1f);
+            seat.offsetMin = new Vector2(6f, 0f); seat.offsetMax = new Vector2(-6f, 0f);
+            var s = seat.gameObject.AddComponent<PvpRowView>();
+            s.background = PImage(seat, "Stand", "Card");
+            var st = s.background.rectTransform;
+            st.anchorMin = Vector2.zero; st.anchorMax = new Vector2(1f, 0f); st.pivot = new Vector2(0.5f, 0f);
+            st.offsetMin = Vector2.zero; st.offsetMax = new Vector2(0f, stand[i]);
+            s.background.type = Image.Type.Sliced;
+            CornerRadius(s.background, 14f);
+            s.background.color = ParchmentKit.Hex(medal[i]);
+            s.rank = PText(st, "Rank", (i + 1).ToString(), i == 0 ? 52 : 44, Color.white, TextAlignmentOptions.Top, PFont.TitleOutlined);
+            Stretch(s.rank.rectTransform, 0, 4, 0, 0);
+            s.value = PvSpan(PText(seat, "Value", "0", 22, ParchmentKit.InkSoft, TextAlignmentOptions.Center, PFont.Black, BC, new Vector2(0f, stand[i] + 4f), new Vector2(100f, 30f)), 0f, 0f);
+            s.title = PvSpan(PText(seat, "Name", "Name", 24, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Black, BC, new Vector2(0f, stand[i] + 32f), new Vector2(100f, 40f)), 0f, 0f);
+            s.title.overflowMode = TextOverflowModes.Ellipsis;
+            s.face = PvFace(seat, "Face", BC, new Vector2(0f, stand[i] + 74f), face[i]);
+            if (i == 0) PIcon(seat, "Trophy", GameIcon("Tile_Rankings"), BC, new Vector2(0f, stand[i] + 76f + face[i]), 44f, Color.white);
+            seats[i] = s;
+        }
+        return seats;
+    }
+
     // ================================================================ Arena
 
     static ArenaPageView MakeArenaPage(RectTransform page)
@@ -260,7 +299,8 @@ public static partial class HyperCasualKit
         var right = PvRight(page, "Ranking", P, side, P, P);
         PvLabel(right, "Title", "Ranking", 36, ink, PFont.Title, TL, new Vector2(20f, -16f), new Vector2(300f, 48f));
         (v.rewards, _) = PButton(right, "Rewards", "Button_Brown", "Rewards", 24, TR, new Vector2(-14f, -12f), new Vector2(150f, 60f));
-        v.boardContent = PvBoard(right, 84, false, out v.boardScroll, out v.rowTemplate);
+        v.podium = PvPodium(right, 80f, 330f);
+        v.boardContent = PvBoard(right, 418, false, out v.boardScroll, out v.rowTemplate);
         return v;
     }
 
@@ -348,13 +388,14 @@ public static partial class HyperCasualKit
             var ladder = PvFill(page, "Ladder", P + leftW + P, P, P + rightW + P, P);
             PvLabel(ladder, "Title", "Season ladder", 38, ink, PFont.Title, TL, new Vector2(24f, -14f), new Vector2(360f, 50f));
             PvLabel(ladder, "Sub", "top 50 · resets on the 1st", 24, soft, PFont.Black, TL, new Vector2(360f, -24f), new Vector2(500f, 36f));
-            var heads = PvTop(ladder, "Columns", 12, 72, 12, 32, null);
+            v.podium = PvPodium(ladder, 70f, 330f);
+            var heads = PvTop(ladder, "Columns", 12, 408, 12, 32, null);
             PvLabel(heads, "Rank", "#", 22, soft, PFont.Black, ML, new Vector2(6f, 0f), new Vector2(56f, 30f), TextAlignmentOptions.Center);
             PvLabel(heads, "Player", "Player", 22, soft, PFont.Black, ML, new Vector2(140f, 0f), new Vector2(200f, 30f));
             PvLabel(heads, "Power", "Power", 22, soft, PFont.Black, MR, new Vector2(-232f, 0f), new Vector2(130f, 30f), TextAlignmentOptions.Right);
             PvLabel(heads, "Wins", "Wins", 22, soft, PFont.Black, MR, new Vector2(-132f, 0f), new Vector2(90f, 30f), TextAlignmentOptions.Right);
             PvLabel(heads, "Elo", "ELO", 22, soft, PFont.Black, MR, new Vector2(-12f, 0f), new Vector2(110f, 30f), TextAlignmentOptions.Right);
-            v.ladderContent = PvBoard(ladder, 110, true, out v.ladderScroll, out v.rowTemplate);
+            v.ladderContent = PvBoard(ladder, 446, true, out v.ladderScroll, out v.rowTemplate);
         }
         else
         {

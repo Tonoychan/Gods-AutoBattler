@@ -31,4 +31,5 @@ public class PvpPageView : MonoBehaviour
     public ScrollRect ladderScroll;
     public RectTransform ladderContent;
     public PvpRowView rowTemplate;
+    [Tooltip("Ranked: ranks 1-3 on the podium, index 0 = 1st. The ladder below starts at 4th.")] public PvpRowView[] podium;
 }

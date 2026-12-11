@@ -84,18 +84,20 @@ public class PvpBoard
                 if (board[i] != null && board[i].player) { me = i; break; }
             v.elo.text = Pvp.PlayerElo() + " ELO";
             v.eloRank.text = me >= 0 ? $"Rank #{me + 1} of {board.Count} · {board[me].wins} wins" : "";
-            PvpUi.Pool(rows, v.rowTemplate, board.Count);
-            for (int i = 0; i < board.Count; i++)
+            int skip = PvpUi.FillPodium(v.podium, board.Count, i => (board[i].name, board[i].hero, board[i].player, board[i].elo + " ELO · " + PvpUi.Short(board[i].power)));
+            PvpUi.Pool(rows, v.rowTemplate, board.Count - skip);
+            for (int i = skip; i < board.Count; i++)
             {
                 var f = board[i];
-                PvpUi.FillRow(rows[i], i + 1, f.name, f.hero, f.player, f.elo.ToString());
-                rows[i].power.text = PvpUi.Short(f.power);
-                rows[i].wins.text = f.wins.ToString();
+                var row = rows[i - skip];
+                PvpUi.FillRow(row, i + 1, f.name, f.hero, f.player, f.elo.ToString());
+                row.power.text = PvpUi.Short(f.power);
+                row.wins.text = f.wins.ToString();
             }
             if (!scrolled)
             {
                 scrolled = true;
-                PvpUi.ScrollTo(v.ladderScroll, me, 76f);
+                PvpUi.ScrollTo(v.ladderScroll, me - skip, 76f);   // on the podium: no scroll needed
             }
         }
 

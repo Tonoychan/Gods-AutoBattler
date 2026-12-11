@@ -208,6 +208,7 @@ public class EventsScreen
     void UpdateTimer()
     {
         if (!IsOpen) return;
+        if (bracket != null && bracket.IsOpen) bracket.Refresh();   // tournament countdown
         if (tab == EventsTab.Arena) v.timer.text = "Week ends in " + Arena.Countdown();
         if (tab == EventsTab.Unranked) v.timer.text = "Season ends in " + Pvp.MonthLeft();
         if (tab == EventsTab.Ranked) v.timer.text = "ELO resets in " + Pvp.MonthLeft();

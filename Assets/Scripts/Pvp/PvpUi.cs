@@ -78,6 +78,25 @@ public static class PvpUi
         row.value.text = value;
     }
 
+    /// <summary>Fills the podium seats (index 0 = 1st) from the top of a board and returns how many places it took.</summary>
+    public static int FillPodium(PvpRowView[] seats, int count, System.Func<int, (string name, string hero, bool player, string value)> place)
+    {
+        if (seats == null || seats.Length == 0) return 0;
+        var cat = GameCatalog.Instance;
+        int shown = Mathf.Min(seats.Length, count);
+        for (int i = 0; i < seats.Length; i++)
+        {
+            seats[i].gameObject.SetActive(i < shown);
+            if (i >= shown) continue;
+            var p = place(i);
+            seats[i].face.Show(cat != null ? cat.Hero(p.hero) : null, true, Initial(p.name));
+            seats[i].face.SetPicked(p.player);
+            seats[i].title.text = p.player ? p.name + " (you)" : p.name;
+            seats[i].value.text = p.value;
+        }
+        return shown;
+    }
+
     /// <summary>Lineup faces: heroes first, then empty "+" tiles.</summary>
     public static void FillTeam(AvatarIconView[] faces, List<string> heroes)
     {

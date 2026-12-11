@@ -98,16 +98,17 @@ public class ArenaBoard
         PvpUi.FillLog(logs, v.logTemplate, Arena.RecentLines(5), "No fights yet this week.");
 
         // ranking
-        PvpUi.Pool(rows, v.rowTemplate, board.Count);
-        for (int i = 0; i < board.Count; i++)
+        int skip = PvpUi.FillPodium(v.podium, board.Count, i => (board[i].name, board[i].hero, board[i].player, board[i].points + " pts"));
+        PvpUi.Pool(rows, v.rowTemplate, board.Count - skip);
+        for (int i = skip; i < board.Count; i++)
         {
             var f = board[i];
-            PvpUi.FillRow(rows[i], i + 1, f.name, f.hero, f.player, f.points + " pts");
+            PvpUi.FillRow(rows[i - skip], i + 1, f.name, f.hero, f.player, f.points + " pts");
         }
         if (!scrolled)
         {
             scrolled = true;
-            PvpUi.ScrollTo(v.boardScroll, me, 76f);
+            PvpUi.ScrollTo(v.boardScroll, me - skip, 76f);   // on the podium: no scroll needed
         }
     }
 

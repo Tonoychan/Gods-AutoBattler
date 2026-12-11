@@ -46,7 +46,8 @@ public class PvpBracket
         var pic = Pvp.Picture();
         if (pic == null || pic.cards == null) { Hide(); return; }
         v.title.text = pic.title;
-        v.status.text = pic.inProgress ? "Your next fight: " + pic.status : pic.status;
+        string left = Pvp.TournamentLeft();
+        v.status.text = pic.inProgress ? "Your next fight: " + pic.status + (left.Length > 0 ? " · " + left : "") : pic.status;
         v.actions.SetActive(pic.inProgress);
         string round = pic.status.Split('·')[0].Trim();
         v.fightLabel.text = pic.inProgress && round.Length > 0 ? "Fight " + round.ToLowerInvariant() : "Fight";
@@ -100,7 +101,7 @@ public class PvpBracket
         s.face.SetPicked(card.current);
         s.title.text = card.player ? card.name + " (you)" : card.name;
         s.title.color = PvpUi.Ink;
-        s.sub.text = hero != null ? hero.displayName : "";
+        s.sub.text = "Power " + card.power.ToString("N0");
         s.background.color = card.player && !card.lost ? PvpUi.YouRow : new Color32(0xFB, 0xF6, 0xEC, 0xFF);
         if (card.won) { s.tag.text = "WON"; s.tagChip.color = PvpUi.Green; }
         else if (card.lost) { s.tag.text = "OUT"; s.tagChip.color = PvpUi.Grey; }

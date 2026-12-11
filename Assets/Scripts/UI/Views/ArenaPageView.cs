@@ -26,5 +26,6 @@ public class ArenaPageView : MonoBehaviour
     public ScrollRect boardScroll;
     public RectTransform boardContent;
     public PvpRowView rowTemplate;
+    [Tooltip("Ranks 1-3 on the podium, index 0 = 1st. The list below starts at 4th.")] public PvpRowView[] podium;
     public Button rewards;
 }
