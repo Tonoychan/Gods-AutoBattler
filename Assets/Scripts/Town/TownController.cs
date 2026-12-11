@@ -19,6 +19,8 @@ public class TownController : MonoBehaviour
     [SerializeField] TownHudView hudPrefab;
     [Tooltip("Allow the hidden debug menu (Space x3): coins, heroes, builds, resets.")]
     [SerializeField] bool debugTools = true;
+    [Tooltip("Start straight away with the built-in data instead of waiting for the blueprint server (up to its timeout when it isn't running).")]
+    [SerializeField] bool skipBlueprintFetch;
 
     UiKit ui;
     GachaScreen gacha;
@@ -54,7 +56,7 @@ public class TownController : MonoBehaviour
         var blueprintSettings = ServerBlueprintSettings.Instance;
         if (blueprintSettings == null)
             Debug.LogWarning("Server Driven Data: missing Resources/ServerBlueprintSettings — all heroes treated as live. Create the asset or pull latest from repo.");
-        if (blueprintSettings != null && blueprintSettings.fetchOnPlay)
+        if (blueprintSettings != null && blueprintSettings.fetchOnPlay && !skipBlueprintFetch)
             yield return ServerBlueprintLoader.Fetch(blueprintSettings);
         else
             LiveGameData.UseOfflineDefaults();

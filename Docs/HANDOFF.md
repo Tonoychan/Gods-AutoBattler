@@ -250,3 +250,4 @@ Campaign area chest, Alliance). QuestsView.mirroredChests is now empty; don't ad
   PvpRowView seats (index 0 = 1st; 2nd left, 1st middle with the trophy, 3rd right; `background` = the medal stand).
   `PvpUi.FillPodium` fills them and returns how many it took; the pooled list below starts at 4th. Your face gets the gold frame.
 - Unranked "See the season skills" now swaps the roster card to a 5 x 6 grid of the season skills (greyed if not owned; `Pvp.SeasonSkills()`), title "Season skills", button "See the season heroes" toggles back. The old callout list is gone.
+- Town scene: `TownController > Skip Blueprint Fetch` starts straight away on built-in data (no wait for the blueprint server). Off = fetch as set in ServerBlueprintSettings (Fetch On Play).
