@@ -506,7 +506,7 @@ public class TownController : MonoBehaviour
         trt.anchoredPosition = new Vector2(0f, -112f);   // under the HUD's coin counter
         trt.sizeDelta = new Vector2(1400f, 50f);
         toast.outlineWidth = 0.2f;
-        toast.outlineColor = new Color(0.08f, 0.03f, 0.18f);
+        toast.outlineColor = new Color(0.17f, 0.1f, 0.06f);   // parchment dark brown
         toast.raycastTarget = false;
 
 

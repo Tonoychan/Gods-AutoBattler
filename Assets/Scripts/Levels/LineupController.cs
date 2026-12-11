@@ -58,7 +58,8 @@ public class LineupController : MonoBehaviour
         UiKit.Stretch((RectTransform)v.transform);
         v.back.onClick.AddListener(Leave);
         v.remove.onClick.AddListener(RemoveSelected);
-        if (arena || pvp) BuildCopyButton();
+        v.copyCampaign.gameObject.SetActive(arena || pvp);
+        v.copyCampaign.onClick.AddListener(CopyCampaign);
 
         BuildGrid();
         BuildRoster();
@@ -84,18 +85,6 @@ public class LineupController : MonoBehaviour
             Pvp.Editing = Pvp.Mode.None;
         }
         SceneManager.LoadScene(GameScenes.Town);
-    }
-
-    /// <summary>Copies the campaign team once. Later edits to either team stay on that team.</summary>
-    void BuildCopyButton()
-    {
-        var menu = UiScreens.Instance.buildingMenu;
-        var button = ui.Btn(canvasRoot, "Copy campaign", menu != null ? menu.openSprite : null, CopyCampaign, 64f, 22f);
-        var rt = (RectTransform)button.transform;
-        rt.anchorMin = rt.anchorMax = new Vector2(1f, 1f);
-        rt.pivot = new Vector2(1f, 1f);
-        rt.anchoredPosition = new Vector2(-24f, -16f);
-        rt.sizeDelta = new Vector2(280f, 64f);
     }
 
     void CopyCampaign()

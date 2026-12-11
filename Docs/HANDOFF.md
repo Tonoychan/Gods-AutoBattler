@@ -213,3 +213,13 @@ After stopping: `reg delete` that key `/f`, then `reg import <file>`.
 The user looks at the skill popup + picker and Profile; fix what they report. Then the old-style screens listed above, one at a time. The user commits when they're all done (do not commit unasked).
 
 Performance pass, not started: `Docs/Performance.md`.
+
+**Old font removed (2026-12-11):** UiTheme title/body fonts are now LilitaOne (Outlined) / Nunito Black, so every
+code-built text (town toasts, map labels, debug menu) matches the parchment screens; HyperCasualKit.SetUpTheme writes
+the same. BoldPixels is no longer used by any scene or prefab in use (Battle.unity battle-log/speed texts and Hero.prefab
+switched to Nunito Black; only the unused Kit/ prefabs still have it). Lineup "Copy campaign" is now a prefab button
+(LineupView.copyCampaign, teal), shown for Arena/PvP teams only. Profile "Change name" no longer shows the coin price
+(the name prompt shows it).
+**Chest facing (2026-12-11):** Chest_Divine, Chest_Rare_Open, Chest_Epic_Open and Chest_Divine_Open PNGs were drawn
+facing left; they are now flipped on disk so every chest picture faces right (closed and open match in Quests,
+Campaign area chest, Alliance). QuestsView.mirroredChests is now empty; don't add runtime mirroring back.

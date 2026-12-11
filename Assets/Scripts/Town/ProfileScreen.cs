@@ -112,8 +112,7 @@ public class ProfileScreen
 
         bool named = PlayerNamePrompt.HasName;
         v.renameLabel.text = named ? "Change name" : "Set name";
-        v.renameCostRow.SetActive(named);
-        if (named) v.renameCost.text = PlayerNamePrompt.RenameCost.ToString("N0");
+        v.renameCostRow.SetActive(false);   // the name prompt that opens next shows the price
 
         int owned = 0;
         foreach (var (hero, tile) in tiles)

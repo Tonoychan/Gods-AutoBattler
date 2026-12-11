@@ -7,6 +7,7 @@ public class LineupView : MonoBehaviour
 {
     public Button back;
     public TMP_Text count;
+    [Tooltip("Arena / PvP only: copies the campaign team.")] public Button copyCampaign;
     [Tooltip("Speech-bubble messages, placed next to what was tapped.")] public CalloutView callout;
     [Tooltip("The 4x4 formation cells are placed here.")] public RectTransform grid;
     public Sprite cellNormal, cellSelected;

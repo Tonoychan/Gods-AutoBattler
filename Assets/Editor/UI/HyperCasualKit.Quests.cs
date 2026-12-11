@@ -155,7 +155,7 @@ public static partial class HyperCasualKit
         v.chestPoints = new TMP_Text[n];
         v.chestClosed = new[] { GameIcon("Chest_Common"), GameIcon("Chest_Rare"), GameIcon("Chest_Epic"), GameIcon("Chest_Divine") };
         v.chestOpen = new[] { GameIcon("Chest_Common_Open"), GameIcon("Chest_Rare_Open"), GameIcon("Chest_Epic_Open"), GameIcon("Chest_Divine_Open") };
-        v.mirroredChests = new[] { GameIcon("Chest_Divine") };   // drawn facing left, unlike the other closed chests
+        v.mirroredChests = new Sprite[0];   // every chest PNG now faces right (the left-facing ones were flipped on disk)
         for (int i = 0; i < n; i++)
         {
             float x = Quests.ChestPoints[i] / (float)Quests.MaxPoints;

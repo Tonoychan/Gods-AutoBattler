@@ -74,6 +74,7 @@ public static partial class HyperCasualKit
         v.cellSelected = ParchmentKit.S("Card_Highlight");
         (v.back, _) = PHeader(root.transform, "Lineup");
         v.count = PText(root.transform, "Count", "0 / 5 heroes", 28, PCream, TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(370f, -36f), new Vector2(420f, 48f));
+        (v.copyCampaign, _) = PButton(root.transform, "CopyCampaign", "Button_Teal", "Copy campaign", 28, TR, new Vector2(-24f, -14f), new Vector2(300f, 72f));   // Arena / PvP teams only
 
         const float top = 116f, rosterH = 214f, bottom = 24f + rosterH + 18f;
         float grid = 4 * LineupCellSize + 3 * LineupCellGap;

@@ -87,10 +87,11 @@ public static partial class HyperCasualKit
         theme.lockIcon = P("Icons/lock.png");
         theme.starIcon = P("Icons/star golden.png");
         theme.infoIcon = P("Icons/Info.png");
-        theme.titleFont = font;
-        theme.bodyFont = font;
-        theme.titleMaterial = titleMat;
-        theme.bodyMaterial = bodyMat;
+        // code-built text (toasts, map labels) uses the parchment fonts like the prefab screens
+        theme.titleFont = ParchmentKit.TitleFont;
+        theme.titleMaterial = ParchmentKit.TitleOutlined;
+        theme.bodyFont = BlackFont;
+        theme.bodyMaterial = BlackFont.material;
         EditorUtility.SetDirty(theme);
         AssetDatabase.SaveAssets();
         Debug.Log($"Hyper Casual theme set up: {Slices.Count} sprites sliced, font {font.name}, {icons.Count} HUD icons baked.");
