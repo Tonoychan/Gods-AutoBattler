@@ -68,8 +68,14 @@ public static class Progression
 
     public const int MaxSkillLevel = 11;
 
-    /// <summary>Coins to go from this skill level to the next (100, 200 ... 1000).</summary>
+    /// <summary>Coins to go from this skill level to the next (100, 200 ... 1000). One level per upgrade.</summary>
     public static int SkillUpgradeCost(int level) => 100 * Mathf.Max(1, level);
+
+    /// <summary>
+    /// Spare shards for that same one-level step. Same curve as a hero star-up
+    /// (<see cref="StarUpCost"/> is 10 × the step): level 1 costs 10, level 2 costs 20, and so on.
+    /// </summary>
+    public static int SkillShardCost(int level) => 10 * Mathf.Max(1, level);
 
     /// <summary>Chances scale by +4% per level (relative: 30% at level 1 is 42% at level 11).</summary>
     public static float SkillChanceFactor(int level) => 1f + 0.04f * (Mathf.Clamp(level, 1, MaxSkillLevel) - 1);

@@ -37,6 +37,7 @@ public class HeroesScreen
 
     // the stage's Idle animation
     Sprite[] idleFrames;
+    string idleHero;   // whose sheet is loaded; a refresh of this hero must not unload it
     HeroAnimationFrames idleAnim;
     float idleTime;
     int idleShown = -1;
@@ -339,9 +340,21 @@ public class HeroesScreen
 
     void StartIdle(HeroDefinition h)
     {
+        // Star-up spends shards and saves, which refreshes this page for the hero already on stage.
+        // Unloading that Idle sheet and loading it again in the same frame gives the Image a sprite
+        // whose texture is already gone, so the hero disappears until a later load (other hero, or reopen).
+        if (h != null && idleHero == h.name && idleFrames != null && idleFrames.Length > 0 && idleFrames[0] != null)
+        {
+            v.hero.enabled = true;
+            int i = idleShown >= 0 && idleShown < idleFrames.Length ? idleShown : 0;
+            if (idleFrames[i] != null) v.hero.sprite = idleFrames[i];
+            return;
+        }
+
         StopIdle();
         idleFrames = HeroMenuArt.Idle(h);
-        idleAnim = h.GetAnimation(HeroAnimation.Idle);
+        idleHero = h != null ? h.name : null;
+        idleAnim = h != null ? h.GetAnimation(HeroAnimation.Idle) : null;
         idleTime = 0f;
         idleShown = -1;
         float tallest = 1f, widest = 1f;
@@ -355,6 +368,7 @@ public class HeroesScreen
     {
         HeroMenuArt.Release(idleFrames);
         idleFrames = null;
+        idleHero = null;
     }
 
     /// <summary>Shows the Idle frame for the time; each frame at its own size around its pivot, so the feet stay put.</summary>

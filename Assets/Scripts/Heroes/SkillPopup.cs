@@ -4,7 +4,7 @@ using static CollectionUi;
 
 /// <summary>
 /// The skill details popup (from the Heroes screen): the skill's icon, type chip, trigger, slot, level bar and bonus,
-/// the effect, and Change / Unequip / Upgrade (coins; equip slots only).
+/// the effect, and Change / Unequip / Upgrade (one level: skill shards and coins; equip slots only).
 /// Layout: the SkillPopup prefab (Assets/UI/Prefabs/Screens, built by HyperCasualKit.MakeSkillPopup); this class fills it in.
 /// Messages show in the popup's own speech bubble, pointing at the button that caused them.
 /// </summary>
@@ -62,7 +62,7 @@ public class SkillPopup
             // just opened: the bar snaps to the level; an upgrade while open: it slides
             v.levelBar.Value = Mathf.Clamp01(lvl / (float)Progression.MaxSkillLevel);
         }
-        v.effect.text = Effect(upgradable ? SkillScaler.ForPlayer(s) : s);
+        v.effect.text = Effect(s);
 
         v.change.gameObject.SetActive(change != null);
         v.unequip.gameObject.SetActive(unequip != null);
@@ -70,10 +70,20 @@ public class SkillPopup
         if (upgradable)
         {
             bool max = lvl >= Progression.MaxSkillLevel;
-            v.upgradeImage.sprite = max ? v.upgradeOff : v.upgradeOn;
+            int shardCost = max ? 0 : Progression.SkillShardCost(lvl);
+            int have = PlayerInventory.Current.SkillShards(s.name);
+            int coins = max ? 0 : Progression.SkillUpgradeCost(lvl);
+            bool can = !max && have >= shardCost && PlayerInventory.Current.coins >= coins;
+            v.upgradeImage.sprite = can ? v.upgradeOn : v.upgradeOff;
             v.upgradeLabel.text = max ? "Max level" : "Upgrade";
             v.upgradeCoin.SetActive(!max);
-            if (!max) v.upgradeCost.text = Progression.SkillUpgradeCost(lvl).ToString("N0");
+            if (!max)
+            {
+                v.upgradeCost.text = $"{coins:N0} · {have}/{shardCost} shards";
+                v.upgradeCost.enableAutoSizing = true;
+                v.upgradeCost.fontSizeMin = 14;
+                v.upgradeCost.fontSizeMax = 28;
+            }
         }
 
         if (!v.gameObject.activeSelf) v.callout.Hide();
@@ -89,7 +99,12 @@ public class SkillPopup
         int lvl = PlayerHeroes.Current.SkillLevel(skill.name);
         if (lvl >= Progression.MaxSkillLevel) { Say("Already at the max level"); return; }
         if (!PlayerInventory.Current.OwnsSkill(skill.name)) { Say("Summon this skill first"); return; }
-        if (!PlayerHeroes.Current.UpgradeSkill(skill.name)) { Say($"Need {Progression.SkillUpgradeCost(lvl):N0} coins"); return; }
+        int shardCost = Progression.SkillShardCost(lvl);
+        int have = PlayerInventory.Current.SkillShards(skill.name);
+        if (have < shardCost) { Say($"Need {shardCost} shards to upgrade ({have} now)"); return; }
+        int coins = Progression.SkillUpgradeCost(lvl);
+        if (PlayerInventory.Current.coins < coins) { Say($"Need {coins:N0} coins"); return; }
+        if (!PlayerHeroes.Current.UpgradeSkill(skill.name)) { Say($"Need {coins:N0} coins"); return; }
         Say($"{skill.DisplayName} is now level {lvl + 1}");
         Show(skill, slot, heroName, change, unequip, _ => { });
     }

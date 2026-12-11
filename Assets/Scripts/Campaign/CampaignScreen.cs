@@ -9,8 +9,9 @@ using UnityEngine.UI;
 /// FIGHT in the Town opens this. Two views:
 ///  - Area select: one sideways-scrolling row of tall area cards (art from <see cref="CampaignAreas"/>),
 ///    open, locked ("Clear Area N-1 first") or not built yet ("Coming soon").
-///  - Area map: the area's 10 levels on a winding dashed path, your marker bobbing over the next level, and a
-///    panel for the selected level (enemy heroes, coin / XP rewards, FIGHT or REPLAY, Edit lineup).
+///  - Area map: the area's 10 levels on a winding dashed path. The hero marker stands only on the furthest
+///    level reached (the next one to play, or the last level when nothing is left), plus a panel for the
+///    selected level (enemy heroes, coin / XP rewards, FIGHT or REPLAY, Edit lineup).
 /// Starting a battle remembers the area, so coming back to the Town reopens its map (<see cref="ReopenArea"/>).
 /// Layout: the Campaign, AreaCard, LevelNode, EnemyTile and MapMarker prefabs (Assets/UI/Prefabs).
 /// </summary>
@@ -176,24 +177,47 @@ public class CampaignScreen : IDisposable
             v.mapArtFit.aspectRatio = r.width / Mathf.Max(1f, r.height);
         }
 
-        foreach (Transform c in v.mapContent) UnityEngine.Object.Destroy(c.gameObject);
+        // drop every node and every hero on this map before rebuilding (Destroy waits until end of frame,
+        // so a hero from the chapter you just left would still be standing while this one is built)
+        for (int i = v.mapContent.childCount - 1; i >= 0; i--)
+            UnityEngine.Object.DestroyImmediate(v.mapContent.GetChild(i).gameObject);
         nodes.Clear();
         int first = CampaignAreas.FirstLevel(index);
-        int next = Mathf.Clamp(PlayerProgress.HighestUnlocked - first, 0, total - 1);
+        // one global level for the whole campaign. Chapters behind it get no hero and no "you are here" node.
+        int hero = HeroLevel();
+        int stand = hero >= first && hero < first + total ? hero - first : -1;
 
-        // the road first (its edge, then its sand), so the level discs sit on top; the hero stands on the next level
+        // the road first (its edge, then its sand), so the level discs sit on top
         for (int k = 0; k + 1 < total; k++) Road(Node(cfg, index, k), Node(cfg, index, k + 1), true);
         for (int k = 0; k + 1 < total; k++) Road(Node(cfg, index, k), Node(cfg, index, k + 1), false);
-        for (int k = 0; k < total; k++) LevelNode(first, k, next);
-        var marker = Marker(Node(cfg, index, next));
-        // a level was just cleared for the first time: walk from it to the next one
+        for (int k = 0; k < total; k++) LevelNode(first, k, stand);
+        MapMarkerView marker = null;
+        if (stand >= 0) marker = Marker(Node(cfg, index, stand));
+        // a level was just cleared for the first time: walk from it to the next one (same area only)
         int from = JustCleared - first;
         JustCleared = -1;
-        if (marker != null && from >= 0 && from + 1 == next && next < total)
-            marker.WalkFrom(Node(cfg, index, from), Node(cfg, index, next), v.mapContent);
+        if (marker != null && from >= 0 && from + 1 == stand && stand < total)
+            marker.WalkFrom(Node(cfg, index, from), Node(cfg, index, stand), v.mapContent);
 
-        selected = Mathf.Clamp(next, 0, total - 1);
-        ShowLevel();
+        // the side panel can still open on this chapter's last level; the gold ring is only the hero's node
+        selected = stand >= 0 ? stand : Mathf.Clamp(total - 1, 0, total - 1);
+        ShowLevel(stand >= 0);
+    }
+
+    /// <summary>
+    /// The single level the hero stands on, as an index in the level database.
+    /// The next unplayed level, or the last cleared level when nothing is left after it. -1 if there are no levels.
+    /// </summary>
+    static int HeroLevel()
+    {
+        var db = LevelDatabase.Instance;
+        int count = db != null ? db.Count : 0;
+        if (count <= 0) return -1;
+        int next = PlayerProgress.HighestUnlocked;
+        if (next >= 0 && next < count) return next;
+        int cleared = PlayerProgress.HighestCleared;
+        if (cleared >= 0 && cleared < count) return cleared;
+        return count - 1;
     }
 
     static Vector2 Node(CampaignAreas cfg, int area, int k) => cfg != null ? cfg.Node(area, k) : CampaignAreas.DefaultNodes[k];
@@ -226,9 +250,11 @@ public class CampaignScreen : IDisposable
     void LevelNode(int first, int k, int next)
     {
         int index = first + k;
-        bool done = index <= PlayerProgress.HighestCleared, cur = k == next && !done;
+        bool done = index <= PlayerProgress.HighestCleared;
+        bool cur = next >= 0 && k == next && !done;
         var n = UnityEngine.Object.Instantiate(UiScreens.Instance.levelNode, v.mapContent, false);
         n.name = "Level" + (k + 1);
+        if (n.selection != null) n.selection.SetActive(false);   // the prefab ships with the ring on
         var rt = (RectTransform)n.transform;
         rt.anchorMin = rt.anchorMax = Node(CampaignAreas.Instance, area, k);
         rt.anchoredPosition = Vector2.zero;
@@ -264,9 +290,12 @@ public class CampaignScreen : IDisposable
 
     // ================================================================ the level panel
 
-    void ShowLevel()
+    /// <param name="ring">Gold ring on the selected node. Off when this chapter is behind the hero,
+    /// so a finished chapter's last level is not marked as where you are. A tap still turns it on.</param>
+    void ShowLevel(bool ring = true)
     {
-        foreach (var (k, n) in nodes) n.selection.SetActive(k == selected);
+        foreach (var (k, n) in nodes)
+            if (n.selection != null) n.selection.SetActive(ring && k == selected);
 
         var db = LevelDatabase.Instance;
         int index = CampaignAreas.FirstLevel(area) + selected;

@@ -7,7 +7,7 @@ using static CollectionUi;
 /// <summary>
 /// The Skills screen (S in the Town): every equip skill in a grid (filter by type) and, on the right, the selected
 /// skill's details: type, trigger, level (bar), effect, which hero carries it, and EQUIP / MOVE (a hero chooser:
-/// tap one of a hero's two slots), UNEQUIP and UPGRADE (coins, levels 1-11).
+/// tap one of a hero's two slots), UNEQUIP and UPGRADE (one level at a time: skill shards and coins, levels 1-11).
 /// Layout: the Skills, SkillCard and ChooserRow prefabs (Tools > UI > Parchment > Rebuild Skills Screen); this class
 /// fills them in. Cards and chooser rows are reused across refreshes, never destroyed and rebuilt.
 /// </summary>
@@ -210,7 +210,7 @@ public class SkillsScreen
         if (barSkill == s.name) v.levelBar.Value = fill;   // the same skill levelled up: slide
         else v.levelBar.SetInstant(fill);                  // another skill picked: just show its level
         barSkill = s.name;
-        v.detailEffect.text = Effect(owned ? SkillScaler.ForPlayer(s) : s);
+        v.detailEffect.text = Effect(s);
 
         var owner = owned ? PlayerLoadouts.Current.OwnerOf(s.name) : null;
         v.ownerFace.gameObject.SetActive(owner != null);
@@ -224,7 +224,7 @@ public class SkillsScreen
                                           : "Not summoned yet. Find it at the Summon Shrine.";
             v.equip.gameObject.SetActive(false);
             v.unequip.gameObject.SetActive(false);
-            SetUpgrade(false, "Locked", 0);
+            SetUpgrade(false, "Locked", 0, 0, 0);
             return;
         }
 
@@ -232,16 +232,28 @@ public class SkillsScreen
         v.equip.gameObject.SetActive(true);
         v.equipLabel.text = owner != null ? "Move" : "Equip";
         v.unequip.gameObject.SetActive(owner != null);
-        if (lvl >= max) SetUpgrade(false, "Max level", 0);
-        else SetUpgrade(true, "Upgrade", Progression.SkillUpgradeCost(lvl));
+        if (lvl >= max) SetUpgrade(false, "Max level", 0, 0, 0);
+        else
+        {
+            int shardCost = Progression.SkillShardCost(lvl);
+            bool can = shardsHave >= shardCost && inv.coins >= Progression.SkillUpgradeCost(lvl);
+            SetUpgrade(can, "Upgrade", Progression.SkillUpgradeCost(lvl), shardsHave, shardCost);
+        }
     }
 
-    void SetUpgrade(bool on, string label, int cost)
+    void SetUpgrade(bool affordable, string label, int coins, int shardsHave, int shardsNeed)
     {
-        v.upgradeImage.sprite = on ? v.upgradeOn : v.upgradeOff;
+        bool showCost = shardsNeed > 0;
+        v.upgradeImage.sprite = affordable ? v.upgradeOn : v.upgradeOff;
         v.upgradeLabel.text = label;
-        v.upgradeCoin.SetActive(on);
-        if (on) v.upgradeCoin.GetComponentInChildren<TMPro.TMP_Text>().text = cost.ToString("N0");
+        v.upgradeCoin.SetActive(showCost);
+        if (!showCost) return;
+        var cost = v.upgradeCoin.GetComponentInChildren<TMPro.TMP_Text>();
+        if (cost == null) return;
+        cost.text = $"{coins:N0} · {shardsHave}/{shardsNeed} shards";
+        cost.enableAutoSizing = true;
+        cost.fontSizeMin = 14;
+        cost.fontSizeMax = 28;
     }
 
     void Unequip()
@@ -261,9 +273,14 @@ public class SkillsScreen
         if (!PlayerInventory.Current.OwnsSkill(s.name)) { Say("Summon it, or combine 10 shards in the Backpack", v.upgrade); return; }
         int lvl = PlayerHeroes.Current.SkillLevel(s.name);
         if (lvl >= Progression.MaxSkillLevel) { Say("Already at the max level", v.upgrade); return; }
-        if (!PlayerHeroes.Current.UpgradeSkill(s.name)) { Say($"Need {Progression.SkillUpgradeCost(lvl):N0} coins", v.upgrade); return; }
+        int shardCost = Progression.SkillShardCost(lvl);
+        int have = PlayerInventory.Current.SkillShards(s.name);
+        if (have < shardCost) { Say($"Need {shardCost} shards to upgrade ({have} now)", v.upgrade); return; }
+        int coins = Progression.SkillUpgradeCost(lvl);
+        if (PlayerInventory.Current.coins < coins) { Say($"Need {coins:N0} coins", v.upgrade); return; }
+        if (!PlayerHeroes.Current.UpgradeSkill(s.name)) { Say($"Need {coins:N0} coins", v.upgrade); return; }
         Say($"{s.DisplayName} is now level {lvl + 1}", v.upgrade);
-        Populate();   // the card's "Lv" too, not just the details (upgrading raises no inventory event)
+        Populate();   // shard and coin spends refresh before the level is saved, so draw the new level here
     }
 
     // ================================================================ hero chooser

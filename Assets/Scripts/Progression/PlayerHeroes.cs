@@ -117,15 +117,30 @@ public class PlayerHeroes
 
     public int SkillLevel(string id) => skills.FirstOrDefault(s => s.skill == id)?.level ?? 1;
 
-    public bool CanUpgradeSkill(string id) =>
-        PlayerInventory.Current.OwnsSkill(id) && SkillLevel(id) < Progression.MaxSkillLevel &&
-        PlayerInventory.Current.coins >= Progression.SkillUpgradeCost(SkillLevel(id));
+    /// <summary>Owned, not max level, and the player can pay this step's shards and coins.</summary>
+    public bool CanUpgradeSkill(string id)
+    {
+        var inv = PlayerInventory.Current;
+        int lvl = SkillLevel(id);
+        return inv.OwnsSkill(id) && lvl < Progression.MaxSkillLevel &&
+            inv.SkillShards(id) >= Progression.SkillShardCost(lvl) &&
+            inv.coins >= Progression.SkillUpgradeCost(lvl);
+    }
 
+    /// <summary>Spends this level's skill shards and coins and raises the skill one level. Never jumps to the cap.</summary>
     public bool UpgradeSkill(string id)
     {
         if (!CanUpgradeSkill(id)) return false;
         int lvl = SkillLevel(id);
-        if (!PlayerInventory.Current.SpendCoins(Progression.SkillUpgradeCost(lvl))) return false;
+        int shards = Progression.SkillShardCost(lvl);
+        int coins = Progression.SkillUpgradeCost(lvl);
+        var inv = PlayerInventory.Current;
+        if (!inv.SpendSkillShards(id, shards)) return false;
+        if (!inv.SpendCoins(coins))
+        {
+            inv.AddSkillShards(id, shards);
+            return false;
+        }
         var e = skills.FirstOrDefault(s => s.skill == id);
         if (e == null) skills.Add(e = new SkillEntry { skill = id });
         e.level = lvl + 1;

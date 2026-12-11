@@ -1,3 +1,4 @@
+using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
@@ -218,24 +219,81 @@ public static class CollectionUi
     public static string TypeName(SkillDefinition s) =>
         s == null ? "" : s.category == SkillCategory.Unique ? "Signature" : s.type.ToString();
 
-    /// <summary>When the skill fires: the part of its description before the first colon ("35% chance after a normal attack").</summary>
+    /// <summary>
+    /// When the skill fires. Level 1 uses the authored line ("35% chance after a normal attack").
+    /// A higher level uses the scaled trigger, the same chance combat rolls.
+    /// </summary>
     public static string Trigger(SkillDefinition s)
     {
-        var d = s != null ? s.description : null;
-        if (string.IsNullOrEmpty(d)) return s != null && s.trigger != null ? s.trigger.Describe() : "";
+        if (s == null) return "";
+        if (UsesScaledText(s))
+        {
+            var scaled = SkillScaler.ForPlayer(s);
+            return scaled != null && scaled.trigger != null ? scaled.trigger.Describe() : "";
+        }
+        var d = s.description;
+        if (string.IsNullOrEmpty(d)) return s.trigger != null ? s.trigger.Describe() : "";
         int colon = d.IndexOf(':');
         return colon > 0 && colon <= 70 ? d.Substring(0, colon) : (s.trigger != null ? s.trigger.Describe() : "");
     }
 
-    /// <summary>The effect: the description after the trigger part (whole description if it has none).</summary>
+    /// <summary>
+    /// The effect the player reads. Level 1 is the authored text after the colon.
+    /// A higher level is built from the scaled skill, so damage, heals and buff sizes match the fight.
+    /// </summary>
     public static string Effect(SkillDefinition s)
     {
-        var d = s != null ? s.description : null;
-        if (string.IsNullOrEmpty(d)) return s != null ? s.Summary() : "";
+        if (s == null) return "";
+        if (UsesScaledText(s)) return ScaledEffect(SkillScaler.ForPlayer(s));
+        var d = s.description;
+        if (string.IsNullOrEmpty(d)) return s.Summary();
         int colon = d.IndexOf(':');
         if (colon <= 0 || colon > 70) return d;
         var rest = d.Substring(colon + 1).Trim();
         return rest.Length > 0 ? char.ToUpper(rest[0]) + rest.Substring(1) : d;
+    }
+
+    /// <summary>Equip skills the player has raised past level 1. The catalog asset's description string is still the level-1 text.</summary>
+    static bool UsesScaledText(SkillDefinition s) =>
+        s.category != SkillCategory.Unique && PlayerHeroes.Current.SkillLevel(s.name) > 1;
+
+    /// <summary>Effect box for a skill <see cref="SkillScaler"/> already scaled. Numbers come from the fields combat uses.</summary>
+    static string ScaledEffect(SkillDefinition s)
+    {
+        if (s == null) return "";
+        var sb = new StringBuilder();
+        if (s.targeting != null) sb.Append("Targets ").Append(s.targeting.Describe()).Append('.');
+        if (s.actions != null)
+        {
+            foreach (var a in s.actions)
+            {
+                if (a == null) continue;
+                if (sb.Length > 0) sb.Append('\n');
+                sb.Append(a.Describe());
+                if (a is ApplyEffectAction apply && apply.effect != null)
+                    AppendEffectNumbers(sb, apply.effect);
+            }
+        }
+        if (s.passiveEffect != null)
+        {
+            if (sb.Length > 0) sb.Append('\n');
+            sb.Append(s.passiveEffect.DisplayName);
+            AppendEffectNumbers(sb, s.passiveEffect);
+        }
+        return sb.Length > 0 ? sb.ToString() : s.Summary();
+    }
+
+    static void AppendEffectNumbers(StringBuilder sb, StatusEffectDefinition effect)
+    {
+        if (effect.components != null)
+        {
+            foreach (var c in effect.components)
+            {
+                if (c == null) continue;
+                sb.Append("\n• ").Append(c.Describe());
+            }
+        }
+        if (effect.maxStacks > 1) sb.Append("\n• Stacks up to ").Append(effect.maxStacks);
     }
 
     /// <summary>A diamond gem in the skill's colour with its initial (skills have no art yet), or its icon.</summary>

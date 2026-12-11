@@ -181,8 +181,10 @@ public class SkillPicker
         v.typeChip.color = SkillsScreen.ChipColor(s);
         v.typeText.text = TypeName(s);
         v.trigger.text = Trigger(s);
-        v.detailDesc.text = string.IsNullOrEmpty(s.description) ? "No description." : s.description;
-        v.detailHow.text = s.Summary();
+        int lvl = PlayerHeroes.Current.SkillLevel(s.name);
+        v.detailDesc.text = lvl > 1 ? Effect(s) : (string.IsNullOrEmpty(s.description) ? "No description." : s.description);
+        var live = lvl > 1 ? SkillScaler.ForPlayer(s) : s;
+        v.detailHow.text = live != null ? live.Summary() : "";
 
         string owner = ownerOf?.Invoke(s) ?? "";
         bool inSlot = s == current;
