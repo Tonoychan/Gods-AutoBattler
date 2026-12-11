@@ -223,3 +223,17 @@ switched to Nunito Black; only the unused Kit/ prefabs still have it). Lineup "C
 **Chest facing (2026-12-11):** Chest_Divine, Chest_Rare_Open, Chest_Epic_Open and Chest_Divine_Open PNGs were drawn
 facing left; they are now flipped on disk so every chest picture faces right (closed and open match in Quests,
 Campaign area chest, Alliance). QuestsView.mirroredChests is now empty; don't add runtime mirroring back.
+
+**Optimization pass (branch feature/optimization, 2026-12-11):**
+- Build scenes are Town, Lineup, Battle only (SampleScene and FightTest stay in the project as editor test benches).
+- Deleted the three Vefects Demo/Resources folders (~127 MB that Unity always shipped; the game used none of it).
+- Block compression needs sizes in multiples of 4: 79 used pictures (campaign backgrounds, hero portraits, ...) were
+  padded by 1-3 px at top/right (edge-copied for opaque art, transparent otherwise) so they compress (MountKailash
+  27 MB -> 3 MB). 9-sliced panels were skipped. Rule for new art: make sizes multiples of 4 (8 if Unity downscales it).
+- Hero sprite sheets (Assets/SpriteSheets) capped at max size 2048 and padded to multiples of 8 (transparent top/right,
+  frame rects unchanged) so the halved sheets still compress: hero sheets 231 MB -> 59 MB; all textures the game uses
+  432 MB -> 260 MB. Battle looks the same (Screenshots/heroes_4096.png vs heroes_2048_compressed.png).
+- HeroDefinition.faceRect is in the IMPORTED battle-sheet pixels (FacePortraitGenerator writes it that way, and
+  HeroMenuArt.Face / HeroDefinition.FaceSprite read it that way). The 2048 cap halved the sheets, so all 30 heroes'
+  faceRects were scaled by 0.5 on 2026-12-11. If a sheet's max size changes again, rescale faceRect too (or rerun
+  Tools > Heroes face generation), or avatars crop the wrong spot.
