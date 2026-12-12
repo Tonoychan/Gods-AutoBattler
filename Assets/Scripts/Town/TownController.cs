@@ -232,7 +232,7 @@ public class TownController : MonoBehaviour
         if (onboarding == null) return;
         hud?.Refresh();
         int step = Onboarding.Step;
-        if (step >= Onboarding.InLineup) { onboarding.Hide(); return; }
+        if (step >= Onboarding.Done) { onboarding.Hide(); return; }
         var shrine = FindObjectsByType<TownBuilding>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(b => b.id == Buildings.SummonShrine);   // hidden while a screen is open
         if (shrine == null || gacha == null) { Onboarding.Step = Onboarding.Done; onboarding.Hide(); return; }
         string R(string text) => $"<color=#B0442E>{text}</color>";
@@ -343,9 +343,22 @@ public class TownController : MonoBehaviour
                 if (!backpack.IsOpen) { Next(Onboarding.OpenLineup); break; }
                 At(backpack.BackButton, $"{R(hero2)} joins you! Tap {R("Back")}.", () => { backpack.Close(); Next(Onboarding.OpenLineup); });
                 break;
-            default:   // OpenLineup
+            case Onboarding.OpenLineup:
                 At(hud.Tab("lineup"), $"The {R("Lineup")} is open now: it is where you choose who fights. Tap {R("Lineup")}.",
                     () => { Onboarding.Step = Onboarding.InLineup; onboarding.Hide(); SceneTransition.Load(GameScenes.Lineup); });
+                break;
+            case Onboarding.GoodLuck:
+                At(null, $"Well fought, {R(PlayerProfile.Name)}! Quests, events, deals and mail are open now. Good luck on your journey: I will come back when something new unlocks.",
+                    () => { Onboarding.Step = Onboarding.Done; onboarding.Hide(); hud?.Refresh(); });
+                break;
+            default:
+                if (step < Onboarding.TapLevel0)   // left the Lineup mid-tutorial (or restarted): build the team again
+                    At(hud.Tab("lineup"), $"Tap {R("Lineup")} to build your team.", () => { onboarding.Hide(); SceneTransition.Load(GameScenes.Lineup); });
+                else
+                {
+                    if (step != Onboarding.TapLevel0) Onboarding.Step = Onboarding.TapLevel0;   // left the battle early
+                    At(hud.Tab("fight"), $"Your team is ready! Tap {R("Level 0")} for your first battle.", () => { onboarding.Hide(); Onboarding.StartLevel0(); });
+                }
                 break;
         }
     }
@@ -736,7 +749,7 @@ public class TownController : MonoBehaviour
             profile = () => profileScreen?.Open(),   // avatar and name
             store = () => Toggle(storeScreen.IsOpen, () => storeScreen.Open()),
             coinStore = () => Toggle(storeScreen.IsOpen, () => storeScreen.Open(coins: true)),
-            fight = Fight,
+            fight = Gate(Onboarding.TapLevel0, Fight),
             heroes = Gate(Onboarding.OpenHeroes, () => Toggle(heroes.IsOpen, heroes.Open)),
             skills = Gate(Onboarding.OpenSkills, () => Toggle(skills.IsOpen, skills.Open)),
             backpack = Gate(Onboarding.OpenSkills, () => Toggle(backpack.IsOpen, backpack.Open)),
@@ -990,6 +1003,7 @@ public class TownController : MonoBehaviour
     /// <summary>FIGHT: opens the Area select (then an area's map, where a level is picked and started).</summary>
     void Fight()
     {
+        if (!Onboarding.Reached(Onboarding.GoodLuck)) { Onboarding.StartLevel0(); return; }   // the tutorial battle until it's won
         var db = LevelDatabase.Instance;
         if (db == null || db.Count == 0) { Toast("No levels yet"); return; }
         CloseScreens();

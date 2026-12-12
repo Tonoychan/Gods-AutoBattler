@@ -41,6 +41,7 @@ public class LineupController : MonoBehaviour
     readonly Dictionary<Vector2Int, string> shownHero = new Dictionary<Vector2Int, string>();   // to pop a cell when its hero changes
 
     SkillPicker picker;
+    OnboardingOverlay onboarding;
 
     void Start()
     {
@@ -68,6 +69,92 @@ public class LineupController : MonoBehaviour
         picker = new SkillPicker(ui, canvasRoot, pickerSkills);   // only skills you own (Gacha); Pvp also keeps the season list
         SafeAreaLayout.Apply(canvasRoot);   // panels pinned to the edges stay clear of notches
         Refresh();
+
+        int step = Onboarding.Step;
+        if (!arena && !pvp && step >= Onboarding.InLineup && step < Onboarding.TapLevel0)
+        {
+            // the tutorial team is built from scratch each time the Lineup opens mid-tutorial
+            Onboarding.Step = Onboarding.PickHero1;
+            lineup.entries.Clear();
+            held = null; selected = null;
+            Save();
+            onboarding = new OnboardingOverlay(canvasRoot);
+            RunOnboarding();
+        }
+    }
+
+    /// <summary>The tutorial's lineup steps: each points at one cell / card / button and only that tap goes through.</summary>
+    void RunOnboarding()
+    {
+        int step = Onboarding.Step;
+        var h1 = cat.Hero(Onboarding.FirstHeroName);
+        var h2 = cat.Hero(Onboarding.SecondHeroName);
+        if (h1 == null || h2 == null || !rosterCards.ContainsKey(h1) || !rosterCards.ContainsKey(h2)) { onboarding.Hide(); return; }
+        var front1 = new Vector2Int(0, 1); var front2 = new Vector2Int(0, 2); var second2 = new Vector2Int(1, 2);
+        string R(string text) => $"<color=#B0442E>{text}</color>";
+        RectTransform Rt(Component c) => c != null ? (RectTransform)c.transform : null;
+        void At(Component target, string text, System.Action tap, bool anywhere = false)
+        {
+            Canvas.ForceUpdateCanvases();
+            onboarding.Show(text, target != null ? onboarding.RectOf(Rt(target)) : (Rect?)null, tap, anywhere);
+        }
+        void Go(int next) { Onboarding.Step = next; RunOnboarding(); }
+        void Select(Vector2Int cell) { held = null; selected = cell; Refresh(); }   // a plain cell tap would toggle an already selected hero off
+        string n1 = h1.displayName, n2 = h2.displayName;
+
+        switch (step)
+        {
+            case Onboarding.PickHero1:
+                At(rosterCards[h1], $"Let's build your team. Tap {R(n1)}.", () => { OnRosterClicked(h1, rosterCards[h1]); Go(Onboarding.PlaceHero1); });
+                break;
+            case Onboarding.PlaceHero1:
+                At(cells[front1], $"This column is your {R("front line")}: it faces the enemy. Tap this cell to place {n1}.", () => { OnCellClicked(front1); Go(Onboarding.PickHero2); });
+                break;
+            case Onboarding.PickHero2:
+                At(rosterCards[h2], $"Now tap {R(n2)}.", () => { OnRosterClicked(h2, rosterCards[h2]); Go(Onboarding.PlaceHero2); });
+                break;
+            case Onboarding.PlaceHero2:
+                At(cells[front2], $"Place {n2} in the front line too.", () => { OnCellClicked(front2); Go(Onboarding.AttackOrder); });
+                break;
+            case Onboarding.AttackOrder:
+                At(v.grid, $"Enemies attack a random hero in your {R("front line")}. Only when the whole front line falls do they reach the {R("next line")} behind it.", () => Go(Onboarding.SelectHero2), true);
+                break;
+            case Onboarding.SelectHero2:
+                At(cells[front2], $"Let's keep {n2} safer. Tap {R(n2)} to select him.", () => { Select(front2); Go(Onboarding.MoveHero2); });
+                break;
+            case Onboarding.MoveHero2:
+                At(cells[second2], $"Tap this cell in the {R("second line")} to move him there.", () => { OnCellClicked(second2); Go(Onboarding.SignatureSkill); });
+                break;
+            case Onboarding.SignatureSkill:
+                At(skillRows[0], $"Every hero has one {R("signature skill")}: it is unique to that hero.", () => Go(Onboarding.EquipSlots), true);
+                break;
+            case Onboarding.EquipSlots:
+                At(skillRows[1], $"On top of it, each hero can equip {R("any 2 skills")} you own.", () => Go(Onboarding.SelectHero1), true);
+                break;
+            case Onboarding.SelectHero1:
+                At(cells[front1], $"Tap {R(n1)}.", () => { Select(front1); Go(Onboarding.TapSlot); });
+                break;
+            case Onboarding.TapSlot:
+                At(skillRows[1], $"Tap his first {R("skill slot")}.", () => { OnSkillRowClicked(0, skillRows[1]); Go(Onboarding.PickSkill); });
+                break;
+            case Onboarding.PickSkill:
+                if (!picker.IsOpen || picker.FirstRow == null) { Go(Onboarding.Experiment); break; }
+                At(picker.FirstRow, $"Pick {R(cat.Skill(Onboarding.FirstSkillName)?.DisplayName ?? "the skill")}, the skill you combined.", () => { picker.PressFirstRow(); Go(Onboarding.EquipSkill); });
+                break;
+            case Onboarding.EquipSkill:
+                At(picker.EquipButton, $"Tap {R("Equip")}.", () => { picker.PressEquip(); Go(Onboarding.Experiment); });
+                break;
+            case Onboarding.Experiment:
+                At(null, $"That's a team! As you unlock more heroes and skills, try {R("any hero on any cell")} with different skills.", () => Go(Onboarding.MaxTeam));
+                break;
+            case Onboarding.MaxTeam:
+                At(v.count, $"A team holds up to {R($"{FormationGrid.MaxUnits} heroes")}.", () => Go(Onboarding.LeaveLineup), true);
+                break;
+            default:   // LeaveLineup
+                At(v.back, $"Your lineup {R("saves itself")} whenever you change it. Tap {R("Back")} to return to the town.",
+                    () => { Onboarding.Step = Onboarding.TapLevel0; onboarding.Hide(); Leave(); });
+                break;
+        }
     }
 
     void Say(string msg, Transform at) => v.callout.Say(msg, (RectTransform)at);

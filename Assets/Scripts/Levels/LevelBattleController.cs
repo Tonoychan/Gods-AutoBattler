@@ -180,10 +180,23 @@ public class LevelBattleController : MonoBehaviour
         t.position = new Vector3(c.x, c.y, t.position.z);
     }
 
+    bool Tutorial => custom != null && custom.kind == "tutorial";
+    OnboardingOverlay onboarding;
+    BattleResultView tutorialResult;
+    bool tutorialWon;
+
     IEnumerator StartFight()
     {
         yield return null;          // after BattleManager.Start, which shows the FIGHT-button hint of the test scenes
         battle.ClearStatus();
+        if (Tutorial && canvasRoot != null)
+        {
+            // Level 0: the fight waits for the tutorial's explanations
+            Onboarding.Step = Onboarding.BattleIntro;
+            onboarding = new OnboardingOverlay(canvasRoot);
+            RunOnboarding();
+            while (Onboarding.Step < Onboarding.Fighting) yield return null;
+        }
         yield return new WaitForSeconds(startDelay);
         battle.Fight();
     }
@@ -243,7 +256,7 @@ public class LevelBattleController : MonoBehaviour
                 Pvp.Forfeit();
                 Pvp.Reopen = custom.kind == "ranked" ? Pvp.Mode.Ranked : Pvp.Mode.Unranked;
             }
-            else if (custom != null) CustomBattle.ReturnToAlliance = true;
+            else if (custom != null && !Tutorial) CustomBattle.ReturnToAlliance = true;
             SceneTransition.Load(GameScenes.Town);
         });
         h.title.text = custom != null ? custom.title
@@ -458,15 +471,70 @@ public class LevelBattleController : MonoBehaviour
         bool arena = custom.kind == "arena";
         bool ranked = custom.kind == "ranked";
         bool unranked = custom.kind == "unranked";
-        r.primaryLabel.text = arena ? "Back to Arena" : ranked ? "Back to Ranked" : unranked ? "Back to Unranked" : "Back to Alliance";
+        bool tutorial = Tutorial;
+        r.primaryLabel.text = tutorial ? "Back to Town" : arena ? "Back to Arena" : ranked ? "Back to Ranked" : unranked ? "Back to Unranked" : "Back to Alliance";
         r.primary.onClick.AddListener(() =>
         {
-            if (arena) CustomBattle.ReturnToArena = true;
+            if (tutorial) Onboarding.Step = res.won ? Onboarding.GoodLuck : Onboarding.TapLevel0;   // a loss: try Level 0 again
+            else if (arena) CustomBattle.ReturnToArena = true;
             else if (ranked) Pvp.Reopen = Pvp.Mode.Ranked;
             else if (unranked) Pvp.Reopen = Pvp.Mode.Unranked;
             else CustomBattle.ReturnToAlliance = true;
             SceneTransition.Load(GameScenes.Town);
         });
+        if (tutorial && onboarding != null)
+        {
+            tutorialResult = r;
+            tutorialWon = res.won;
+            Onboarding.Step = Onboarding.TapLog;
+            var prizes = Onboarding.Level0Rewards;
+            if (res.won && prizes != null && prizes.Count > 0)
+                RewardsPopup.Show(canvasRoot, prizes, "Level 0 rewards", RunOnboarding);   // the tutorial carries on once it's closed
+            else RunOnboarding();
+        }
+    }
+
+    /// <summary>Level 0's tutorial steps: before the fight, then on the result screen.</summary>
+    void RunOnboarding()
+    {
+        string R(string text) => $"<color=#B0442E>{text}</color>";
+        void At(Component target, string text, System.Action tap, bool anywhere = false)
+        {
+            Canvas.ForceUpdateCanvases();
+            onboarding.Show(text, target != null ? onboarding.RectOf((RectTransform)target.transform) : (Rect?)null, tap, anywhere);
+        }
+        void Go(int next) { Onboarding.Step = next; RunOnboarding(); }
+        var r = tutorialResult;
+        switch (Onboarding.Step)
+        {
+            case Onboarding.BattleIntro:
+                At(null, $"Battles are {R("automatic")}: your heroes fight on their own for up to {R($"{battle.MaxRounds} rounds")}.", () => Go(Onboarding.BattleSkills));
+                break;
+            case Onboarding.BattleSkills:
+                At(null, $"Each skill {R("triggers by its chance")} and does its own work: hitting, healing, shielding or weakening.", () => Go(Onboarding.BattleHp));
+                break;
+            case Onboarding.BattleHp:
+                At(null, $"If neither team is defeated after {battle.MaxRounds} rounds, the team with the {R("most HP left")} wins.", () => Go(Onboarding.SpeedUp));
+                break;
+            case Onboarding.SpeedUp:
+                if (header == null || header.speed == null) { Onboarding.Step = Onboarding.Fighting; onboarding.Hide(); break; }
+                At(header.speed, $"Tap the {R("speed")} button to watch it faster. Here we go!",
+                    () => { header.speed.onClick.Invoke(); Onboarding.Step = Onboarding.Fighting; onboarding.Hide(); });
+                break;
+            case Onboarding.TapLog:
+                if (r == null || !r.log.gameObject.activeSelf) { Go(Onboarding.BattleTown); break; }
+                At(r.log, tutorialWon ? $"{R("Victory!")} Tap {R("Battle Log")} to see how it went." : $"Not this time. Tap {R("Battle Log")} to see how it went.",
+                    () => { r.log.onClick.Invoke(); Go(Onboarding.LogInfo); });
+                break;
+            case Onboarding.LogInfo:
+                At(logPanel != null ? logPanel.transform : null, $"The {R("battle log")} lists every attack, skill and effect, round by round: handy for working out why a fight went the way it did.",
+                    () => Go(Onboarding.BattleTown), true);
+                break;
+            default:   // BattleTown
+                if (r == null) { onboarding.Hide(); break; }
+                At(r.primary, $"Tap {R("Back to Town")}.", () => { onboarding.Hide(); r.primary.onClick.Invoke(); });
+                break;
+        }
     }
 
     IEnumerator ShowResult(BattleManager.Outcome outcome)

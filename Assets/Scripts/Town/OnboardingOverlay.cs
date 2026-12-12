@@ -45,13 +45,13 @@ public class OnboardingOverlay
     }
 
     /// <summary>Shows a step. target: a rect in canvas units (bottom-left origin), or null to make the whole screen the tap.</summary>
-    public void Show(string message, Rect? target, Action tap)
+    public void Show(string message, Rect? target, Action tap, bool tapAnywhere = false)
     {
         onTap = tap;
         v.gameObject.SetActive(true);
         v.transform.SetAsLastSibling();
         v.text.text = message;
-        v.hint.gameObject.SetActive(target == null);
+        v.hint.gameObject.SetActive(target == null || tapAnywhere);
         PlaceGuide(target);
         var catcher = (RectTransform)v.catcher.transform;
         var dim = v.dim.rectTransform;
@@ -72,7 +72,12 @@ public class OnboardingOverlay
             pointerHome = new Vector2(t.center.x, nearTop ? t.yMin - 70f : t.yMax + 70f);
             v.pointer.localEulerAngles = new Vector3(0f, 0f, nearTop ? -90f : 90f);
             v.ring.gameObject.SetActive(true);
-            v.pointer.gameObject.SetActive(true);
+            v.pointer.gameObject.SetActive(!tapAnywhere);
+            if (tapAnywhere)   // the spot is only shown: any tap continues
+            {
+                catcher.anchorMin = Vector2.zero; catcher.anchorMax = Vector2.one;
+                catcher.sizeDelta = Vector2.zero; catcher.anchoredPosition = Vector2.zero;
+            }
         }
         else
         {

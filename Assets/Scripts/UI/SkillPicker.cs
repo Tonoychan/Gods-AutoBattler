@@ -29,6 +29,11 @@ public class SkillPicker
     Action<SkillDefinition> onChoose;
 
     public bool IsOpen => v.gameObject.activeSelf;
+    /// <summary>The tutorial points at the first skill card and the Equip button, and presses them.</summary>
+    public RectTransform FirstRow => rows.Count > 0 ? (RectTransform)rows[0].transform : null;
+    public void PressFirstRow() { if (rows.Count > 0) rows[0].button.onClick.Invoke(); }
+    public RectTransform EquipButton => (RectTransform)v.equip.transform;
+    public void PressEquip() => v.equip.onClick.Invoke();
 
     public SkillPicker(UiKit ui, RectTransform canvasRoot, IEnumerable<SkillDefinition> skills)
     {

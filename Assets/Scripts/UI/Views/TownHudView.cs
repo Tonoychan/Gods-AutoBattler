@@ -47,7 +47,7 @@ public class TownHudView : MonoBehaviour
     /// <summary>A bottom-bar tab, for the tutorial to point at.</summary>
     public RectTransform Tab(string name) => (RectTransform)(name switch
     {
-        "heroes" => heroes, "skills" => skills, "backpack" => backpack, "lineup" => lineup, _ => alliance,
+        "heroes" => heroes, "skills" => skills, "backpack" => backpack, "lineup" => lineup, "fight" => fight, _ => alliance,
     }).transform;
     [SerializeField] TMP_Text mailCount;
 
@@ -196,7 +196,7 @@ public class TownHudView : MonoBehaviour
         {
             var db = LevelDatabase.Instance;
             var level = db != null ? db.Get(Mathf.Min(PlayerProgress.HighestUnlocked, db.Count - 1)) : null;
-            fightLevel.text = level != null ? $"Level {level.Id}" : "";
+            fightLevel.text = !Onboarding.Reached(Onboarding.GoodLuck) ? "Level 0" : level != null ? $"Level {level.Id}" : "";
         }
 
         if (backpackDot != null)

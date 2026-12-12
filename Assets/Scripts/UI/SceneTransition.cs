@@ -16,6 +16,8 @@ public class SceneTransition : MonoBehaviour
     SceneTransitionView v;
     bool busy;
 
+    string queued;
+
     public static void Load(string scene)
     {
         if (inst == null)
@@ -28,6 +30,7 @@ public class SceneTransition : MonoBehaviour
             inst.v = view;
         }
         if (!inst.busy) inst.StartCoroutine(inst.Run(scene));
+        else inst.queued = scene;   // asked for while the clouds are still moving: go as soon as they're done
     }
 
     IEnumerator Run(string scene)
@@ -53,6 +56,7 @@ public class SceneTransition : MonoBehaviour
         yield return SlideClouds(0f, w, false);
         v.canvas.enabled = false;
         busy = false;
+        if (queued != null) { var next = queued; queued = null; StartCoroutine(Run(next)); }
     }
 
     IEnumerator SlideClouds(float from, float to, bool closing)
