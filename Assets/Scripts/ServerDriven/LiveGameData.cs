@@ -34,6 +34,7 @@ public static class LiveGameData
         Quests.ClearServerQuests();
         BlueprintRewards.Clear();
         BlueprintSignIn.Clear();
+        BlueprintOnboarding.Clear();
         PlayerDeals.InvalidateCatalogCaches();
         Changed?.Invoke();
     }
@@ -69,6 +70,7 @@ public static class LiveGameData
         Quests.ApplyServerChests(file?.dailyChests, file?.weeklyChests);
         BlueprintRewards.SetCatalog(file?.rewardCatalog);
         BlueprintSignIn.SetConfig(file?.signIn);
+        BlueprintOnboarding.SetConfig(file?.onboarding);
         PlayerDeals.InvalidateCatalogCaches();
         PlayerQuests.NotifyBlueprintReloaded();
         Changed?.Invoke();

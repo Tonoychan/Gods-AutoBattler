@@ -1,12 +1,12 @@
 # Gods Auto Battler — blueprint server (Server Driven Data)
 
-Local Node/Express server for **Live** game blueprint JSON, **draft workspaces**, and a small browser admin UI (same idea as Pinata Pop's `server/`).
+Local Node/Express server for blueprint JSON, **Production / Staging / Development** versions, draft editing, and a browser admin UI.
 
-**Local development only for now** — no authentication. Do not expose on the public internet until login and HTTPS are added.
+**Local development only** — no authentication. Do not expose on the public internet until login and HTTPS are added.
 
 ## Requirements
 
-- Node.js 20+ and npm (you have these)
+- Node.js 20+ and npm
 - From this folder: `npm install`
 
 ## Run
@@ -19,60 +19,83 @@ npm run dev
 
 Open **http://localhost:3000** for the admin UI.
 
-## Named dev versions (dev1.1, dev2.2, …)
+## Environments and versions
 
-Each **version** is a full blueprint copy stored under `data/workspaces/<name>.json`. Names can use dots (`dev1.1`).
+| Environment   | Unity `ServerBlueprintSettings` | Blueprint URL |
+|---------------|----------------------------------|---------------|
+| **Production** | `environment = Production`, version **empty** = active prod snapshot | `GET /blueprint?environment=Production` |
+| **Staging**    | `environment = Staging`, **version required** (e.g. `staging_1.0`) | `?environment=Staging&version=...` |
+| **Development**| `environment = Development`, **version required** (e.g. `dev_1.0`) | `?environment=Development&version=...` |
 
-- **Live** = what production builds use when Unity **Blueprint Version** is empty.
-- **+ New version** clones from the version you are viewing (or from Live).
-- **Publish to Live** promotes one version to `blueprint.json`.
+- **Saved** JSON (`<version>.json`) is what Unity and builds load.
+- **Draft** JSON (`<version>.draft.json`) is what the admin edits until **Save Blueprint**.
+- Admin loads draft with `?draft=1`; clients never use draft.
 
-API: `GET /blueprint?version=dev1.1` (alias: `?workspace=`).
+**Create version** clones the version you are viewing (or Production live data if none).
+
+**Save Blueprint** validates, commits draft → saved, bumps `version` rev.
+
+**Production only:** Save can also set **active for players** (mirrors to committed `blueprint.json` for legacy tools).
+
+Storage: `data/workspaces/<Environment>/<name>.json` (gitignored except seed/migration).
 
 ## Unity
 
 Asset: `Assets/Resources/ServerBlueprintSettings.asset`
 
 - **Base URL:** `http://localhost:3000`
-- **Blueprint Version:** e.g. `dev1.1` — must **exactly** match admin. Empty = Live.
-- Town fetches on Play; Profile → Settings shows `Blueprint dev1.1 vN`.
+- **Environment** + **Blueprint version** must match admin for Staging/Development.
+- **Fetch on Play** — Town shows a short loading bar while fetching; use `TownController > Skip Blueprint Fetch` or turn off fetch on the asset for offline play.
 
-Workflow:
+Profile shows loaded blueprint label when fetch succeeded.
 
-1. Admin: **+ New version** → `dev1.1`, `dev2.1`, `dev2.2` — configure each, **Save all heroes**.
-2. Unity: set **Blueprint Version** to `dev1.1`, Play, test roster.
-3. Change to `dev2.1`, Play again — no server publish needed between tests.
-4. **Publish to Live** only when ready for real players; clear Blueprint Version in release builds.
+## Admin tabs
 
-## Workspaces
+| Tab | Purpose |
+|-----|---------|
+| Heroes / Skills | Live flags, summon/deals/roster; **Sync list from Unity** adds new asset ids / removes deleted ones (draft). |
+| Quest data | Catalog rows (add/remove); Daily/Weekly boards reference catalog ids. |
+| Rewards | Reward catalog (chests + sign-in days reference ids). |
+| Daily / Weekly | Quest order + activity chests (1–5, increasing points). |
+| Calendar | Sign-in: 1–31 days, add/remove rows, month hero + reward ids. |
+| Feature flags | Maintenance, summon, shop. |
 
-- **Live** = `blueprint.json` in this folder
-- **Drafts** = copies under `data/workspaces/` (gitignored)
-- **Publish** promotes a draft to Live (409 if Live changed unless `force: true`)
+All tabs save together via **Save Blueprint**.
 
-## API
+## CLI maintenance (repo root relative paths)
+
+```bash
+npm run ensure-heroes   # merge Assets/Heroes/Definitions into all blueprint files
+npm run ensure-skills   # merge Assets/Heroes/Skills/Equip
+npm run ensure-quests   # seed quest catalog + chest reward ids
+npm run ensure-signin   # seed sign-in rewards + day list (max 31)
+```
+
+## API (summary)
 
 | Method | Path | Purpose |
 |--------|------|---------|
 | GET | `/health` | Liveness |
-| GET | `/blueprint` | Full blueprint (`?workspace=name` for draft) |
-| PUT | `/blueprint/featureFlags` | Update flags |
-| PUT | `/blueprint/heroes` | Replace all hero rows `{ heroes: [...] }` (admin **Save all heroes**, draft only) |
-| PUT | `/blueprint/skills` | Replace all equip skill rows `{ skills: [...] }` (admin **Save all skills**, draft only) |
-| PUT | `/blueprint/heroes/:id` | Update one hero (API only) |
-| GET | `/workspaces` | List drafts + Live version |
-| POST | `/workspaces` | Create draft `{ name, author?, cloneFrom? }` |
-| DELETE | `/workspaces/:name` | Delete draft |
-| POST | `/workspaces/:name/publish` | Publish draft to Live |
+| GET | `/unity-catalog` | Hero + skill id lists scanned from `Assets/` |
+| GET | `/blueprint` | Saved blueprint (`environment`, `version`, optional `draft=1`) |
+| GET | `/workspaces` | List versions (`?environment=Development`) |
+| POST | `/workspaces` | Create version `{ environment, name, cloneFrom }` |
+| POST | `.../save-blueprint` | Validate + save draft `{ admin, setActiveProduction? }` |
+| POST | `.../sync-unity-catalog` | Draft sync `{ heroes?: true, skills?: true }` |
+| POST | `.../discard-draft` | Reload draft from last save |
+| DELETE | `.../:environment/:name` | Delete version |
+| POST | `/workspaces/Production/:name/activate` | Set active Production without re-saving |
+
+Per-section `PUT /blueprint/*` routes still exist for API clients; the admin UI uses **Save Blueprint** only.
 
 ## Files
 
 - `server.js` — Express app
-- `blueprint.json` — Live data (committed)
-- `lib/validate.js` — validation before save
-- `lib/workspaces.js` — draft storage
-- `public/` — admin UI
+- `blueprint.json` — Legacy Production mirror (updated when active prod saves)
+- `lib/validate.js`, `lib/workspaces.js`, `lib/unityCatalog.js`, `lib/applyAdminEdits.js`
+- `public/` — Admin UI
+- `scripts/ensure-*.js` — Batch blueprint maintenance
 
-## Next expansions
+## Planned expansions
 
-Quests, events, shop/IAP, popups — new blueprint sections + admin tabs, same publish/workspace model.
+Deals packs, gacha banners, store SKUs, story-quest overrides — new blueprint sections + tabs, same version model.

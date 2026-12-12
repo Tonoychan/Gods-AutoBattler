@@ -8,7 +8,9 @@
     "dev": "nodemon server.js",
     "ensure-skills": "node scripts/ensure-skills-in-blueprints.js",
     "ensure-quests": "node scripts/ensure-quests-in-blueprints.js",
-    "ensure-signin": "node scripts/ensure-signin-in-blueprints.js"
+    "ensure-signin": "node scripts/ensure-signin-in-blueprints.js",
+    "ensure-onboarding": "node scripts/ensure-onboarding-in-blueprints.js",
+    "ensure-heroes": "node scripts/ensure-heroes-in-blueprints.js"
   },
   "license": "UNLICENSED",
   "type": "commonjs",

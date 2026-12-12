@@ -21,6 +21,7 @@ function validateBlueprint(data) {
     "weeklyChests",
     "rewardCatalog",
     "signIn",
+    "onboarding",
   ];
 
   const REWARD_TYPES = new Set([
@@ -219,6 +220,38 @@ function validateBlueprint(data) {
 
   validateChestList("dailyChests", data?.dailyChests);
   validateChestList("weeklyChests", data?.weeklyChests);
+
+  const ob = data?.onboarding;
+  require(ob && typeof ob === "object", "onboarding: required object");
+  require(typeof ob.enabled === "boolean", "onboarding.enabled: must be boolean");
+  require(typeof ob.guideHeroId === "string" && ob.guideHeroId.length > 0, "onboarding.guideHeroId: required");
+  require(typeof ob.guideDisplayName === "string", "onboarding.guideDisplayName: must be a string");
+  require(typeof ob.stepDelaySeconds === "number" && ob.stepDelaySeconds >= 0, "onboarding.stepDelaySeconds: number >= 0");
+  require(Number.isInteger(ob.startCoins) && ob.startCoins >= 0, "onboarding.startCoins: int >= 0");
+  require(Number.isInteger(ob.level0Coins) && ob.level0Coins >= 0, "onboarding.level0Coins: int >= 0");
+  require(Number.isInteger(ob.level0XpPerHero) && ob.level0XpPerHero >= 0, "onboarding.level0XpPerHero: int >= 0");
+  require(Number.isInteger(ob.level0MaxRounds) && ob.level0MaxRounds >= 1, "onboarding.level0MaxRounds: int >= 1");
+  require(typeof ob.level0EnemyPower === "number" && ob.level0EnemyPower > 0, "onboarding.level0EnemyPower: number > 0");
+  require(typeof ob.level0EnemyHpHalf === "boolean", "onboarding.level0EnemyHpHalf: must be boolean");
+
+  function requireHero(field, id) {
+    require(typeof id === "string" && id.length > 0, `onboarding.${field}: required`);
+    require(ids.has(id), `onboarding.${field}: unknown hero '${id}'`);
+  }
+  function requireSkill(field, id) {
+    require(typeof id === "string" && id.length > 0, `onboarding.${field}: required`);
+    require(skillIds.has(id), `onboarding.${field}: unknown skill '${id}'`);
+  }
+  requireHero("guideHeroId", ob.guideHeroId);
+  requireHero("firstHeroId", ob.firstHeroId);
+  requireHero("secondHeroId", ob.secondHeroId);
+  requireHero("thirdHeroId", ob.thirdHeroId);
+  requireSkill("firstSkillId", ob.firstSkillId);
+  const enemies = Array.isArray(ob.level0EnemyIds) ? ob.level0EnemyIds : [];
+  require(enemies.length >= 1 && enemies.length <= 5, "onboarding.level0EnemyIds: need 1–5 enemy hero ids");
+  for (const eid of enemies) {
+    require(typeof eid === "string" && ids.has(eid), `onboarding.level0EnemyIds: unknown hero '${eid}'`);
+  }
 
   return errors;
 }

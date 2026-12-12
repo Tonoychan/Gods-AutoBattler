@@ -5,6 +5,7 @@ const fsp = fs.promises;
 const path = require("path");
 const { validateBlueprint } = require("./lib/validate");
 const { applyAdminEdits } = require("./lib/applyAdminEdits");
+const unityCatalog = require("./lib/unityCatalog");
 const workspaces = require("./lib/workspaces");
 const activeVersions = require("./lib/activeVersions");
 
@@ -502,6 +503,61 @@ app.post("/workspaces/Production/:name/activate", async (req, res) => {
     console.error("POST activate failed:", err);
     res.status(500).json({ error: "Failed to activate Production version" });
   }
+});
+
+app.post("/workspaces/:environment/:name/sync-unity-catalog", async (req, res) => {
+  const { environment, name } = req.params;
+  const syncHeroes = !!(req.body && req.body.heroes);
+  const syncSkills = !!(req.body && req.body.skills);
+  if (!syncHeroes && !syncSkills) {
+    return res.status(400).json({ error: "Body must include heroes and/or skills: true" });
+  }
+  try {
+    const meta = await workspaces.getWorkspaceMeta(environment, name);
+    if (!meta) return res.status(404).json({ error: `No version "${name}" in ${environment}` });
+
+    const config = await workspaces.readDraftConfig(environment, name);
+    const summary = { heroes: null, skills: null };
+    if (syncHeroes) {
+      const { added, removed } = unityCatalog.mergeHeroes(config);
+      summary.heroes = {
+        count: config.heroes.length,
+        added,
+        removed,
+        source: "Assets/Heroes/Definitions",
+      };
+    }
+    if (syncSkills) {
+      const { added, removed } = unityCatalog.mergeSkills(config);
+      summary.skills = {
+        count: config.skills.length,
+        added,
+        removed,
+        source: "Assets/Heroes/Skills/Equip",
+      };
+    }
+    const errors = validateBlueprint(config);
+    if (errors.length > 0) {
+      return res.status(400).json({ error: "Draft would be invalid after sync", details: errors });
+    }
+    await workspaces.writeDraftConfig(environment, name, config);
+    res.json({
+      draft: true,
+      message: "Draft updated from Unity asset folders. Save Blueprint to push to builds.",
+      ...summary,
+    });
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ error: err.message });
+    console.error("POST sync-unity-catalog failed:", err);
+    res.status(500).json({ error: "Failed to sync catalog" });
+  }
+});
+
+app.get("/unity-catalog", (req, res) => {
+  res.json({
+    heroes: unityCatalog.listHeroIds(),
+    skills: unityCatalog.listEquipSkillIds(),
+  });
 });
 
 app.post("/workspaces/:environment/:name/discard-draft", async (req, res) => {

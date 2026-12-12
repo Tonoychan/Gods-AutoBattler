@@ -96,11 +96,26 @@ public class GachaBanner : ScriptableObject
 
     GachaReward Roll(List<HeroDefinition> heroes, List<SkillDefinition> skills, PlayerInventory inv)
     {
-        var fh = ForcedHeroShards == null ? null : heroes.FirstOrDefault(h => h.name == ForcedHeroShards);
-        if (fh != null) { inv.AddHeroShards(fh.name, 1, false); return new GachaReward { kind = GachaRewardKind.HeroShards, hero = fh, amount = 1 }; }
-        var fs = ForcedSkillShards == null ? null : skills.FirstOrDefault(s => s.name == ForcedSkillShards);
-        if (fs != null) { inv.AddSkillShards(fs.name, 1, false); return new GachaReward { kind = GachaRewardKind.SkillShards, skill = fs, amount = 1 }; }
-        var forced = ForcedHero == null ? null : heroes.FirstOrDefault(h => h.name == ForcedHero);
+        var cat = GameCatalog.Instance;
+        if (!string.IsNullOrEmpty(ForcedHeroShards))
+        {
+            var fh = cat?.Hero(ForcedHeroShards) ?? heroes.FirstOrDefault(h => h.name == ForcedHeroShards);
+            if (fh != null)
+            {
+                inv.AddHeroShards(fh.name, 1, false);
+                return new GachaReward { kind = GachaRewardKind.HeroShards, hero = fh, amount = 1 };
+            }
+        }
+        if (!string.IsNullOrEmpty(ForcedSkillShards))
+        {
+            var fs = cat?.Skill(ForcedSkillShards) ?? skills.FirstOrDefault(s => s.name == ForcedSkillShards);
+            if (fs != null)
+            {
+                inv.AddSkillShards(fs.name, 1, false);
+                return new GachaReward { kind = GachaRewardKind.SkillShards, skill = fs, amount = 1 };
+            }
+        }
+        var forced = string.IsNullOrEmpty(ForcedHero) ? null : cat?.Hero(ForcedHero) ?? heroes.FirstOrDefault(h => h.name == ForcedHero);
         ForcedHero = null;
         var kind = forced != null ? GachaRewardKind.Hero : RollKind(heroes.Count > 0, skills.Count > 0);
         var r = new GachaReward { kind = kind };

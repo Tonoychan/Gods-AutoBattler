@@ -51,6 +51,9 @@ function applyAdminEdits(config, edits) {
   if (edits.signIn !== undefined) {
     config.signIn = edits.signIn;
   }
+  if (edits.onboarding !== undefined) {
+    config.onboarding = edits.onboarding;
+  }
 
   const questIds = new Set((config.questCatalog || []).map((q) => q && q.id).filter(Boolean));
   config.dailyQuestIds = (config.dailyQuestIds || []).filter((id) => questIds.has(id));

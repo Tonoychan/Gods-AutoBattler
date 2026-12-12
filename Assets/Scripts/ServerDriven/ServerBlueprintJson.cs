@@ -16,6 +16,27 @@ public class ServerBlueprintFile
     public ServerQuestChestEntry[] weeklyChests;
     public ServerRewardCatalogEntry[] rewardCatalog;
     public ServerSignInConfig signIn;
+    public ServerOnboardingConfig onboarding;
+}
+
+[Serializable]
+public class ServerOnboardingConfig
+{
+    public bool enabled;
+    public string guideHeroId;
+    public string guideDisplayName;
+    public float stepDelaySeconds;
+    public int startCoins;
+    public string firstHeroId;
+    public string secondHeroId;
+    public string firstSkillId;
+    public string thirdHeroId;
+    public int level0Coins;
+    public int level0XpPerHero;
+    public int level0MaxRounds;
+    public float level0EnemyPower;
+    public bool level0EnemyHpHalf;
+    public string[] level0EnemyIds;
 }
 
 [Serializable]

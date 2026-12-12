@@ -1,0 +1,55 @@
+"use strict";
+
+const fs = require("fs");
+const fsp = fs.promises;
+const path = require("path");
+const { listHeroIds, mergeHeroes } = require("../lib/unityCatalog");
+
+const SERVER_DIR = path.join(__dirname, "..");
+const BLUEPRINT_PATH = path.join(SERVER_DIR, "blueprint.json");
+const WORKSPACES_DIR = path.join(SERVER_DIR, "data", "workspaces");
+
+async function patchFile(filePath, catalogIds) {
+  const raw = await fsp.readFile(filePath, "utf8");
+  const config = JSON.parse(raw);
+  mergeHeroes(config, catalogIds);
+  await fsp.writeFile(filePath, JSON.stringify(config, null, 2), "utf8");
+  console.log("  updated", path.relative(path.join(SERVER_DIR, ".."), filePath));
+}
+
+async function walkSavedJson(dir) {
+  const out = [];
+  if (!fs.existsSync(dir)) return out;
+  for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, ent.name);
+    if (ent.isDirectory()) out.push(...(await walkSavedJson(full)));
+    else if (ent.name.endsWith(".json") && !ent.name.endsWith(".draft.json")) out.push(full);
+  }
+  return out;
+}
+
+async function main() {
+  const catalogIds = listHeroIds();
+  if (catalogIds.length === 0) {
+    console.error("No hero definitions found under Assets/Heroes/Definitions");
+    process.exit(1);
+  }
+  console.log(`Merging ${catalogIds.length} hero ids into blueprints…`);
+  await patchFile(BLUEPRINT_PATH, catalogIds);
+  for (const f of await walkSavedJson(WORKSPACES_DIR)) {
+    await patchFile(f, catalogIds);
+  }
+  for (const ent of await fsp.readdir(WORKSPACES_DIR, { withFileTypes: true }).catch(() => [])) {
+    if (!ent.isDirectory()) continue;
+    const envDir = path.join(WORKSPACES_DIR, ent.name);
+    for (const file of fs.readdirSync(envDir)) {
+      if (file.endsWith(".draft.json")) await patchFile(path.join(envDir, file), catalogIds);
+    }
+  }
+  console.log("Done.");
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

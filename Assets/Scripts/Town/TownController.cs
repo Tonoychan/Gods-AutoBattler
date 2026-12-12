@@ -239,6 +239,13 @@ public class TownController : MonoBehaviour
     void RunOnboarding()
     {
         if (onboarding == null) return;
+        if (BlueprintOnboarding.HasConfig && !BlueprintOnboarding.Enabled)
+        {
+            Onboarding.Step = Onboarding.Done;
+            onboarding.Hide();
+            hud?.Refresh();
+            return;
+        }
         hud?.Refresh();
         int step = Onboarding.Step;
         if (step >= Onboarding.Done) { onboarding.Hide(); return; }

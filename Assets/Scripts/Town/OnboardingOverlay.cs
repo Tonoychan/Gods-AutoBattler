@@ -30,6 +30,8 @@ public class OnboardingOverlay
         v.tick = Tick;
         guidePos = v.guide.rectTransform.anchoredPosition;
         bubblePos = v.bubble.anchoredPosition;
+        v.stepDelay = BlueprintOnboarding.StepDelaySeconds;
+        BlueprintOnboarding.ApplyGuidePortrait(v.guide);
         v.gameObject.SetActive(false);
     }
 

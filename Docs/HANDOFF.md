@@ -288,6 +288,12 @@ Campaign area chest, Alliance). QuestsView.mirroredChests is now empty; don't ad
 - One builder: `PlayerBuildings.BuilderBusy` blocks any upgrade/rebuild while another build runs.
 - `TierRewards.Show` + Screens/TierRewards prefab (Tools > UI > Parchment > Rebuild Tier Rewards): rewards-by-rank panel (Design board ArenaRewards). Arena Rewards button uses `Arena.RewardTiers`; Ranked uses `Pvp.SeasonTiers`.
 - Ranked: ladder = `Pvp.LadderPlayers` (1000). Past the 49 fighting bots the rest are made up from the month seed (`Pvp.Crowd`, not saved; shortcut until a server). The ladder list only builds ~16 rows (`PvpBoard.FillLadder`). Season rewards are mailed on the 1st if the player played ranked (`Pvp.MailSeason`). "Season heroes" button opens the roster popup.
+
+## Blueprint server admin (2026-12-12)
+- `server/` — `npm run dev`, UI at http://localhost:3000. Environments (Production / Staging / Development) + named versions; draft until **Save Blueprint**. Unity: `ServerBlueprintSettings` + optional `TownController.skipBlueprintFetch`.
+- Tabs: heroes, skills, quest catalog + daily/weekly boards + chests, reward catalog, sign-in calendar (1–31 days, add/remove), feature flags.
+- **Sync hero/skill list from Unity** (Heroes / Skills tabs) or CLI `npm run ensure-heroes` / `ensure-skills` — scans `Assets/Heroes/Definitions` and `Assets/Heroes/Skills/Equip`, merges ids into draft (or all json on disk).
+- Next admin expansions: deals packs, gacha banners, store — see `server/README.md`.
 - Unranked/Ranked season skills show a lock badge when not owned. Arena card says "Lineup", used for attack and defence.
 
 ### 2026-12-12 (later): review fixes

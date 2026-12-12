@@ -177,6 +177,23 @@ button {
   min-width: 14rem;
   max-width: 28rem;
 }
+.tutorial-toggle {
+  display: block;
+  margin: 0.75rem 0;
+}
+.tutorial-settings input[type="text"] {
+  margin-top: 0.25rem;
+  width: 100%;
+  max-width: 28rem;
+}
+.tutorial-future {
+  margin-top: 1.25rem;
+  font-size: 0.9rem;
+  opacity: 0.92;
+}
+.tutorial-future ul {
+  margin: 0.5rem 0 0 1.1rem;
+}
 
 .quest-boards-grid {
   display: grid;

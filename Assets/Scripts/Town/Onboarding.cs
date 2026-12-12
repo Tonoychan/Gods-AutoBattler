@@ -24,15 +24,25 @@ public static class Onboarding
                      GoodLuck = 44,
                      Done = 99;
     public const int InLineup = PickHero1;
-    public const int StartCoins = 200;          // exactly one summon at Shrine I
-    public const string FirstHeroName = "Hanuman";     // the guaranteed x1 summon
-    public const string SecondHeroName = "Ganesha";    // 10 shards from the first Summon x10, combined in the Backpack
-    public const string FirstSkillName = "20_WarCry";  // 10 shards from the second Summon x10, combined in Skills
-    public const string ThirdHeroName = "Agni";        // the Level 0 reward
-    public const int Level0Coins = 500, Level0Xp = 100;
+    internal const int LegacyStartCoins = 200;
+    internal const string LegacyFirstHeroId = "Hanuman";
+    internal const string LegacySecondHeroId = "Ganesha";
+    internal const string LegacyFirstSkillId = "20_WarCry";
+    internal const string LegacyThirdHeroId = "Agni";
+    internal const int LegacyLevel0Coins = 500;
+    internal const int LegacyLevel0Xp = 100;
+    internal static readonly string[] LegacyLevel0EnemyIds = { "Kubera", "Kamadeva" };
+
+    public static int StartCoins => BlueprintOnboarding.StartCoins;
+    public static string FirstHeroName => BlueprintOnboarding.FirstHeroId;
+    public static string SecondHeroName => BlueprintOnboarding.SecondHeroId;
+    public static string FirstSkillName => BlueprintOnboarding.FirstSkillId;
+    public static string ThirdHeroName => BlueprintOnboarding.ThirdHeroId;
+    public static int Level0Coins => BlueprintOnboarding.Level0Coins;
+    public static int Level0Xp => BlueprintOnboarding.Level0XpPerHero;
+
     /// <summary>What the last Level 0 win gave, for the Rewards popup on its result screen.</summary>
     public static List<RewardItem> Level0Rewards;
-    static readonly string[] Level0Enemies = { "Kubera", "Kamadeva" };   // weak, no skills
 
     public static int Step
     {
@@ -53,15 +63,28 @@ public static class Onboarding
     public static void StartLevel0()
     {
         var cat = GameCatalog.Instance;
-        var req = new CustomBattle.Request { kind = "tutorial", title = "Level 0 · First battle", enemyName = "Demon scouts", maxRounds = 50, backdropLevel = 0 };
-        for (int i = 0; i < Level0Enemies.Length; i++)
+        var req = new CustomBattle.Request
         {
-            var def = cat.Hero(Level0Enemies[i]);
+            kind = "tutorial",
+            title = "Level 0 · First battle",
+            enemyName = "Demon scouts",
+            maxRounds = BlueprintOnboarding.Level0MaxRounds,
+            backdropLevel = 0,
+        };
+        var enemyIds = BlueprintOnboarding.Level0EnemyIds;
+        for (int i = 0; i < enemyIds.Length; i++)
+        {
+            var def = cat.Hero(enemyIds[i]);
             if (def == null) continue;
+            int maxHp = Progression.MaxHealth(def.maxHealth, 1, Rarity.Common);
             req.enemies.Add(new CustomBattle.Unit
             {
-                hero = def.name, cell = new Vector2Int(i, 1), level = 1, useUnique = false, power = 0.5f,
-                hp = Progression.MaxHealth(def.maxHealth, 1, Rarity.Common) / 2,
+                hero = def.name,
+                cell = new Vector2Int(i, 1),
+                level = 1,
+                useUnique = false,
+                power = BlueprintOnboarding.Level0EnemyPower,
+                hp = BlueprintOnboarding.Level0EnemyHpHalf ? maxHp / 2 : maxHp,
             });
         }
         req.onDone = res =>

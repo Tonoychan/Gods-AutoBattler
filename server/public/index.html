@@ -39,6 +39,7 @@
     <button type="button" class="tab-btn" data-tab="rewards">Rewards</button>
     <button type="button" class="tab-btn" data-tab="quest-boards">Daily / Weekly</button>
     <button type="button" class="tab-btn" data-tab="calendar">Calendar</button>
+    <button type="button" class="tab-btn" data-tab="tutorial">Tutorial</button>
     <button type="button" class="tab-btn" data-tab="flags">Feature flags</button>
   </nav>
 
@@ -46,7 +47,9 @@
     <section id="tab-heroes" class="tab-panel active">
       <h2>Heroes</h2>
       <p class="hint">Pick <strong>Environment</strong> + <strong>Version</strong>, edit any tab, then use <strong>Save Blueprint</strong> on the bar (all tabs are saved together).
-        Match Unity <code>ServerBlueprintSettings</code>, then Play. Tables scroll inside the box; drag <strong>↘</strong> to resize.</p>
+        Match Unity <code>ServerBlueprintSettings</code>, then Play. Tables scroll inside the box; drag <strong>↘</strong> to resize.
+        Hero ids come from <code>Assets/Heroes/Definitions</code> — add a hero in Unity, then sync the list.</p>
+      <button type="button" class="btn-secondary btn-sm" id="sync-heroes-catalog">Sync hero list from Unity</button>
       <div class="table-wrap">
         <table id="heroes-table">
           <thead>
@@ -67,7 +70,9 @@
 
     <section id="tab-skills" class="tab-panel">
       <h2>Equip skills</h2>
-      <p class="hint">Ids match <code>SkillDefinition</code> asset names under <code>Assets/Heroes/Skills/Equip</code>.</p>
+      <p class="hint">Ids match <code>SkillDefinition</code> asset names under <code>Assets/Heroes/Skills/Equip</code>.
+        Add a skill in Unity, then sync the list.</p>
+      <button type="button" class="btn-secondary btn-sm" id="sync-skills-catalog">Sync skill list from Unity</button>
       <div class="table-wrap">
         <table id="skills-table">
           <thead>
@@ -190,6 +195,45 @@
         </table>
       </div>
       <button type="button" class="btn-secondary btn-sm" id="add-signin-day">+ Add day</button>
+    </section>
+
+    <section id="tab-tutorial" class="tab-panel">
+      <h2>Onboarding / tutorial</h2>
+      <p class="hint">First-launch flow (Town → Summon → Heroes → Skills → Backpack → Lineup → Level 0). Step scripts stay in the client; this data controls
+        the <strong>guide portrait</strong>, economy grants, and Level 0. Save with <strong>Save Blueprint</strong>.
+        Run <code>npm run ensure-onboarding</code> once on older JSON files.</p>
+      <label class="tutorial-toggle"><input type="checkbox" id="onboarding-enabled" checked /> Tutorial enabled (off = skip to post-tutorial Town)</label>
+      <div class="signin-settings tutorial-settings">
+        <label class="signin-hero-label">Guide hero (overlay portrait) <span id="ob-guide-hero-mount" class="signin-hero-mount"></span></label>
+        <label>Guide name (bubble chip) <input type="text" id="onboarding-guide-name" spellcheck="false" placeholder="Vishvakarma" /></label>
+        <label>Step delay (seconds) <input type="number" id="onboarding-step-delay" min="0" step="0.05" /></label>
+        <label>Start coins (after shrine rebuild) <input type="number" id="onboarding-start-coins" min="0" step="1" /></label>
+        <label class="signin-hero-label">1× summon hero <span id="ob-first-hero-mount" class="signin-hero-mount"></span></label>
+        <label class="signin-hero-label">10× summon hero shards <span id="ob-second-hero-mount" class="signin-hero-mount"></span></label>
+        <label class="signin-hero-label">10× summon skill shards <span id="ob-first-skill-mount" class="signin-hero-mount"></span></label>
+        <label class="signin-hero-label">Level 0 reward hero <span id="ob-third-hero-mount" class="signin-hero-mount"></span></label>
+        <label>Level 0 coins <input type="number" id="onboarding-level0-coins" min="0" step="1" /></label>
+        <label>Level 0 XP per roster hero <input type="number" id="onboarding-level0-xp" min="0" step="1" /></label>
+        <label>Level 0 max rounds <input type="number" id="onboarding-level0-rounds" min="1" step="1" /></label>
+        <label>Level 0 enemy power scale <input type="number" id="onboarding-level0-power" min="0.05" step="0.05" /></label>
+        <label><input type="checkbox" id="onboarding-level0-hp-half" checked /> Level 0 enemies use half HP</label>
+        <label class="signin-hero-label">Level 0 enemy hero ids (comma-separated)
+          <input type="text" id="onboarding-level0-enemies" spellcheck="false" placeholder="Kubera, Kamadeva" />
+        </label>
+      </div>
+      <details class="tutorial-future">
+        <summary>Future tutorial data ideas (not in blueprint yet)</summary>
+        <ul>
+          <li><strong>Per-step text</strong> — message overrides keyed by step id (0–44)</li>
+          <li><strong>UI target ids</strong> — which button each step highlights (if flow becomes data-driven)</li>
+          <li><strong>Unlock thresholds</strong> — when Events / Quests / Alliance appear (today hard-coded step constants)</li>
+          <li><strong>Gacha fork tables</strong> — weighted tutorial pulls vs forced ids</li>
+          <li><strong>Lineup hints</strong> — default cells, required heroes, equip skill id for step 30</li>
+          <li><strong>Skip rules</strong> — auto-complete if shrine already built / returning players</li>
+          <li><strong>Locales</strong> — translated strings per step</li>
+          <li><strong>A/B variant id</strong> — pick among multiple tutorial configs</li>
+        </ul>
+      </details>
     </section>
 
     <section id="tab-flags" class="tab-panel">

@@ -146,6 +146,7 @@ async function loadBlueprint() {
     renderQuestCatalog();
     renderRewardCatalog();
     renderSignInCalendar();
+    renderOnboardingPanel();
     renderQuestBoards();
     return;
   }
@@ -155,6 +156,7 @@ async function loadBlueprint() {
   renderQuestCatalog();
   renderRewardCatalog();
   renderSignInCalendar();
+  renderOnboardingPanel();
   renderQuestBoards();
   renderFlags();
   clearUiDirty();
@@ -648,6 +650,113 @@ function mkSearchableCatalogIdSelect(currentValue, field, catalogOptions, emptyL
   return wrap;
 }
 
+function mountComboboxValue(mountId) {
+  return document.querySelector(`#${mountId} .id-combobox`)?.dataset.value?.trim() || "";
+}
+
+function remountHeroPicker(mountId, field, value, placeholder, allowEmpty = false) {
+  const mount = document.getElementById(mountId);
+  if (!mount) return;
+  mount.innerHTML = "";
+  mount.appendChild(
+    mkSearchableCatalogIdSelect(value || "", field, blueprintHeroOptions(), placeholder, { allowEmpty })
+  );
+}
+
+function remountSkillPicker(mountId, field, value) {
+  const mount = document.getElementById(mountId);
+  if (!mount) return;
+  mount.innerHTML = "";
+  mount.appendChild(
+    mkSearchableCatalogIdSelect(value || "", field, blueprintSkillOptions(), "Select skill…", {
+      allowEmpty: false,
+    })
+  );
+}
+
+function defaultOnboardingConfig() {
+  return {
+    enabled: true,
+    guideHeroId: "Vishvakarma",
+    guideDisplayName: "Vishvakarma",
+    stepDelaySeconds: 0.3,
+    startCoins: 200,
+    firstHeroId: "Hanuman",
+    secondHeroId: "Ganesha",
+    firstSkillId: "20_WarCry",
+    thirdHeroId: "Agni",
+    level0Coins: 500,
+    level0XpPerHero: 100,
+    level0MaxRounds: 50,
+    level0EnemyPower: 0.5,
+    level0EnemyHpHalf: true,
+    level0EnemyIds: ["Kubera", "Kamadeva"],
+  };
+}
+
+function renderOnboardingPanel() {
+  const ob = { ...defaultOnboardingConfig(), ...(blueprint?.onboarding || {}) };
+  document.getElementById("onboarding-enabled").checked = ob.enabled !== false;
+  document.getElementById("onboarding-guide-name").value = ob.guideDisplayName || "";
+  document.getElementById("onboarding-step-delay").value = ob.stepDelaySeconds ?? 0.3;
+  document.getElementById("onboarding-start-coins").value = ob.startCoins ?? 200;
+  document.getElementById("onboarding-level0-coins").value = ob.level0Coins ?? 500;
+  document.getElementById("onboarding-level0-xp").value = ob.level0XpPerHero ?? 100;
+  document.getElementById("onboarding-level0-rounds").value = ob.level0MaxRounds ?? 50;
+  document.getElementById("onboarding-level0-power").value = ob.level0EnemyPower ?? 0.5;
+  document.getElementById("onboarding-level0-hp-half").checked = ob.level0EnemyHpHalf !== false;
+  document.getElementById("onboarding-level0-enemies").value = (ob.level0EnemyIds || []).join(", ");
+  remountHeroPicker("ob-guide-hero-mount", "guideHeroId", ob.guideHeroId, "Select guide hero…", false);
+  remountHeroPicker("ob-first-hero-mount", "firstHeroId", ob.firstHeroId, "Select hero…", false);
+  remountHeroPicker("ob-second-hero-mount", "secondHeroId", ob.secondHeroId, "Select hero…", false);
+  remountHeroPicker("ob-third-hero-mount", "thirdHeroId", ob.thirdHeroId, "Select hero…", false);
+  remountSkillPicker("ob-first-skill-mount", "firstSkillId", ob.firstSkillId);
+}
+
+function collectOnboardingFromUI() {
+  const enemyRaw = document.getElementById("onboarding-level0-enemies").value;
+  return {
+    enabled: document.getElementById("onboarding-enabled").checked,
+    guideHeroId: mountComboboxValue("ob-guide-hero-mount"),
+    guideDisplayName: document.getElementById("onboarding-guide-name").value.trim(),
+    stepDelaySeconds: parseFloat(document.getElementById("onboarding-step-delay").value) || 0,
+    startCoins: parseInt(document.getElementById("onboarding-start-coins").value, 10) || 0,
+    firstHeroId: mountComboboxValue("ob-first-hero-mount"),
+    secondHeroId: mountComboboxValue("ob-second-hero-mount"),
+    firstSkillId: mountComboboxValue("ob-first-skill-mount"),
+    thirdHeroId: mountComboboxValue("ob-third-hero-mount"),
+    level0Coins: parseInt(document.getElementById("onboarding-level0-coins").value, 10) || 0,
+    level0XpPerHero: parseInt(document.getElementById("onboarding-level0-xp").value, 10) || 0,
+    level0MaxRounds: parseInt(document.getElementById("onboarding-level0-rounds").value, 10) || 1,
+    level0EnemyPower: parseFloat(document.getElementById("onboarding-level0-power").value) || 0.5,
+    level0EnemyHpHalf: document.getElementById("onboarding-level0-hp-half").checked,
+    level0EnemyIds: enemyRaw
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean),
+  };
+}
+
+function validateOnboardingFromUI(ob, heroes, skills) {
+  const heroIds = new Set((heroes || []).map((h) => h.id));
+  const skillIds = new Set((skills || []).map((s) => s.id));
+  if (!ob.guideHeroId) return "Tutorial: Guide hero is required.";
+  if (!heroIds.has(ob.guideHeroId)) return `Tutorial: unknown guide hero "${ob.guideHeroId}".`;
+  if (!ob.firstHeroId || !heroIds.has(ob.firstHeroId)) return "Tutorial: pick a valid first summon hero.";
+  if (!ob.secondHeroId || !heroIds.has(ob.secondHeroId)) return "Tutorial: pick a valid second hero (shards).";
+  if (!ob.thirdHeroId || !heroIds.has(ob.thirdHeroId)) return "Tutorial: pick a valid Level 0 reward hero.";
+  if (!ob.firstSkillId || !skillIds.has(ob.firstSkillId)) return "Tutorial: pick a valid first skill.";
+  if (ob.level0EnemyIds.length < 1 || ob.level0EnemyIds.length > 5) {
+    return "Tutorial: Level 0 needs 1–5 enemy hero ids (comma-separated).";
+  }
+  for (const id of ob.level0EnemyIds) {
+    if (!heroIds.has(id)) return `Tutorial: Level 0 enemy "${id}" is not in the hero roster.`;
+  }
+  if (ob.level0MaxRounds < 1) return "Tutorial: Level 0 max rounds must be >= 1.";
+  if (ob.level0EnemyPower <= 0) return "Tutorial: Level 0 enemy power must be > 0.";
+  return null;
+}
+
 function renderRewardCatalog() {
   const tbody = document.querySelector("#reward-catalog-table tbody");
   tbody.innerHTML = "";
@@ -938,6 +1047,7 @@ function collectDraftFromUI() {
     dailyChests: collectChests("daily-chests-table"),
     weeklyChests: collectChests("weekly-chests-table"),
     signIn: collectSignInFromUI(),
+    onboarding: collectOnboardingFromUI(),
   };
 }
 
@@ -973,6 +1083,8 @@ function validateDraftFromUI(draft) {
       return `Calendar day ${i + 1}: reward id "${rid}" is not in the Rewards catalog.`;
     }
   }
+  const onboardingErr = validateOnboardingFromUI(draft.onboarding, draft.heroes, draft.skills);
+  if (onboardingErr) return onboardingErr;
   return null;
 }
 
@@ -1138,6 +1250,51 @@ function collectAllSkills() {
     };
   });
 }
+
+function formatSyncSummary(label, block) {
+  if (!block) return "";
+  const parts = [`${label}: ${block.count} rows`];
+  if (block.added?.length) parts.push(`+${block.added.join(", ")}`);
+  if (block.removed?.length) parts.push(`−${block.removed.join(", ")}`);
+  return parts.join(" · ");
+}
+
+async function syncUnityCatalog({ heroes, skills }) {
+  if (!currentVersion) {
+    showStatus("Pick or create a version first.", true);
+    return;
+  }
+  const bits = [];
+  if (heroes) bits.push("hero list");
+  if (skills) bits.push("skill list");
+  if (
+    !confirm(
+      `Sync ${bits.join(" and ")} from Unity asset folders into the draft for ${selectionLabel()}?\n\n` +
+        "New ids are added with default live flags. Ids removed from Unity are dropped from the blueprint.\n" +
+        "Use Save Blueprint when ready."
+    )
+  ) {
+    return;
+  }
+  try {
+    const result = await api(
+      "POST",
+      `/workspaces/${encodeURIComponent(currentEnvironment)}/${encodeURIComponent(currentVersion)}/sync-unity-catalog`,
+      { heroes: !!heroes, skills: !!skills }
+    );
+    const msg = [formatSyncSummary("Heroes", result.heroes), formatSyncSummary("Skills", result.skills)]
+      .filter(Boolean)
+      .join("  ");
+    await refreshVersions();
+    await loadBlueprint();
+    showStatus(msg || result.message || "Catalog synced to draft.", false);
+  } catch (e) {
+    showStatus(e.message, true);
+  }
+}
+
+document.getElementById("sync-heroes-catalog").addEventListener("click", () => syncUnityCatalog({ heroes: true }));
+document.getElementById("sync-skills-catalog").addEventListener("click", () => syncUnityCatalog({ skills: true }));
 
 document.getElementById("add-quest-row").addEventListener("click", () => {
   appendQuestCatalogRow(defaultQuestRow());
@@ -1379,6 +1536,7 @@ document.querySelectorAll(".tab-btn").forEach((btn) => {
       const existing = collectSignInDayIds();
       renderSignInCalendar(existing.length ? existing : undefined);
     }
+    if (btn.dataset.tab === "tutorial") renderOnboardingPanel();
   });
 });
 

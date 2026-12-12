@@ -210,7 +210,7 @@ Each block ends with `Reply "Ready" and wait for my first animation request.`, w
 the list short: add that line. The descriptions come from the current small sprites, so **the reference image
 wins** where they differ: fix the block if you spot a mismatch.
 
-### Agni
+### Agni - Done
 ```
 THE CHARACTER: AGNI, Hindu god of fire, as in the attached reference.
 - Deep red-brown skin, black beard and long black hair, fierce determined eyes.
@@ -222,7 +222,8 @@ THE CHARACTER: AGNI, Hindu god of fire, as in the attached reference.
 - Moves like: powerful, proud, aggressive, quick bursts like a flame.
 ```
 
-### Annapurna
+### Annapurna - Done
+
 ```
 THE CHARACTER: ANNAPURNA, Hindu goddess of food and nourishment, as in the attached reference.
 - Warm brown skin, kind but determined face, long black hair in a thick braid down her back.
@@ -234,7 +235,8 @@ THE CHARACTER: ANNAPURNA, Hindu goddess of food and nourishment, as in the attac
 - Moves like: warm, graceful, generous, but firm in battle.
 ```
 
-### Bhudevi
+### Bhudevi - Done
+
 ```
 THE CHARACTER: BHUDEVI, Hindu goddess of the earth, as in the attached reference.
 - Brown skin, calm strong face, black hair tied back with flowers.
@@ -246,7 +248,8 @@ THE CHARACTER: BHUDEVI, Hindu goddess of the earth, as in the attached reference
 - Moves like: steady and grounded like the earth, deliberate, unshakeable.
 ```
 
-### Brahma
+### Brahma - Done
+
 ```
 THE CHARACTER: BRAHMA, Hindu god of creation, as in the attached reference.
 - FOUR bearded faces on one head (three visible from the side: front and both sides), each with a long white
@@ -260,7 +263,8 @@ THE CHARACTER: BRAHMA, Hindu god of creation, as in the attached reference.
 Keep all the faces and crowns in every frame.
 ```
 
-### Chandra
+### Chandra - Done
+
 ```
 THE CHARACTER: CHANDRA, Hindu god of the moon, as in the attached reference.
 - Pale, fair skin, serene youthful face, black hair.
@@ -273,7 +277,8 @@ THE CHARACTER: CHANDRA, Hindu god of the moon, as in the attached reference.
 - Moves like: serene, cool, graceful, like moonlight.
 ```
 
-### Durga
+### Durga - Done
+
 ```
 THE CHARACTER: DURGA, Hindu warrior goddess, as in the attached reference.
 - Brown skin, fierce beautiful face, long flowing black hair, golden crown, gold jewellery.
@@ -287,7 +292,8 @@ THE CHARACTER: DURGA, Hindu warrior goddess, as in the attached reference.
 Keep exactly eight arms in every frame.
 ```
 
-### Ganesha
+### Ganesha - Done
+
 ```
 THE CHARACTER: GANESHA, Hindu elephant-headed god, as in the attached reference.
 - Elephant head with big ears, a curled trunk and one tusk; peach-pink skin; round belly; FOUR arms.
@@ -300,7 +306,8 @@ THE CHARACTER: GANESHA, Hindu elephant-headed god, as in the attached reference.
 Keep exactly four arms in every frame.
 ```
 
-### Ganga
+### Ganga - Done
+
 ```
 THE CHARACTER: GANGA, Hindu goddess of the river Ganges, as in the attached reference.
 - Fair-brown skin, gentle face, long black hair.
@@ -340,7 +347,8 @@ Animation: DEATH, 8 frames, plays once and holds the last frame.
 No feathers flying, no effects.
 ```
 
-### Hanuman
+### Hanuman - Done
+
 ```
 THE CHARACTER: HANUMAN, Hindu monkey god, as in the attached reference.
 - Monkey face with a reddish-orange muzzle, orange-red fur, a long curling tail (always visible), strong body.
@@ -353,7 +361,8 @@ THE CHARACTER: HANUMAN, Hindu monkey god, as in the attached reference.
 Keep the tail in every frame.
 ```
 
-### Indra
+### Indra - Done
+
 ```
 THE CHARACTER: INDRA, Hindu king of the gods, lord of thunder, as in the attached reference.
 - Brown skin, thick black beard and moustache, strong regal face.
@@ -365,7 +374,8 @@ THE CHARACTER: INDRA, Hindu king of the gods, lord of thunder, as in the attache
 - Moves like: regal, commanding, sudden like thunder.
 ```
 
-### Kali
+### Kali - Done
+
 ```
 THE CHARACTER: KALI, Hindu goddess of time and destruction, as in the attached reference.
 - Very dark blue-black skin, wild long black hair, fierce glaring eyes, red bindi.
@@ -377,7 +387,8 @@ THE CHARACTER: KALI, Hindu goddess of time and destruction, as in the attached r
 - Moves like: ferocious, wild, fast and unpredictable.
 ```
 
-### Kamadeva
+### Kamadeva - Done
+
 ```
 THE CHARACTER: KAMADEVA, Hindu god of love, as in the attached reference.
 - Fair skin, black moustache, charming face, black hair with a pink flower.
@@ -389,7 +400,8 @@ THE CHARACTER: KAMADEVA, Hindu god of love, as in the attached reference.
 - Moves like: charming, playful, light-footed.
 ```
 
-### Kartik (Kartikeya)
+### Kartik (Kartikeya) - Done
+
 ```
 THE CHARACTER: KARTIKEYA, youthful Hindu god of war, as in the attached reference.
 - Young face, warm brown skin, black hair, focused eyes.
@@ -401,7 +413,8 @@ THE CHARACTER: KARTIKEYA, youthful Hindu god of war, as in the attached referenc
 - Moves like: swift, disciplined, precise.
 ```
 
-### Krishna
+### Krishna - Done
+
 ```
 THE CHARACTER: KRISHNA, Hindu god, as in the attached reference.
 - Blue skin, youthful confident face, black hair.
@@ -413,7 +426,8 @@ THE CHARACTER: KRISHNA, Hindu god, as in the attached reference.
 - Moves like: playful confidence, graceful, always a slight smile.
 ```
 
-### Kubera
+### Kubera - Done
+
 ```
 THE CHARACTER: KUBERA, Hindu god of wealth, as in the attached reference.
 - Plump body with a round pot belly, brown skin, black beard and moustache, jolly face.
@@ -425,7 +439,8 @@ THE CHARACTER: KUBERA, Hindu god of wealth, as in the attached reference.
 - Moves like: jolly and heavy; his belly and jewellery bounce.
 ```
 
-### Lakshmi
+### Lakshmi - Done
+
 ```
 THE CHARACTER: LAKSHMI, Hindu goddess of wealth and fortune, as in the attached reference.
 - Fair-brown skin, gentle face, long black hair, golden crown, gold jewellery; FOUR arms.
@@ -437,7 +452,8 @@ THE CHARACTER: LAKSHMI, Hindu goddess of wealth and fortune, as in the attached 
 Keep exactly four arms in every frame.
 ```
 
-### Parvati
+### Parvati - Done
+
 ```
 THE CHARACTER: PARVATI, Hindu goddess of power and devotion, as in the attached reference.
 - Warm brown skin, determined face, long black hair, golden crown, gold jewellery; FOUR arms.
@@ -450,7 +466,8 @@ THE CHARACTER: PARVATI, Hindu goddess of power and devotion, as in the attached 
 Keep exactly four arms in every frame.
 ```
 
-### Radha
+### Radha - Done
+
 ```
 THE CHARACTER: RADHA, beloved of Krishna, as in the attached reference.
 - Young woman, fair-brown skin, sweet determined face, black hair.
@@ -461,7 +478,8 @@ THE CHARACTER: RADHA, beloved of Krishna, as in the attached reference.
 - Moves like: gentle and devoted, but brave and nimble.
 ```
 
-### Rama (ranged only: see 2.10)
+### Rama (ranged only: see 2.10) - Done
+
 ```
 THE CHARACTER: RAMA, Hindu prince and god, master archer, as in the attached reference.
 - Blue skin, calm noble face, black hair.
@@ -473,7 +491,7 @@ THE CHARACTER: RAMA, Hindu prince and god, master archer, as in the attached ref
 - Moves like: calm, noble, precise; perfectly balanced.
 ```
 
-### Rukmini
+### Rukmini - Done
 ```
 THE CHARACTER: RUKMINI, Hindu queen, wife of Krishna, as in the attached reference.
 - Fair-brown skin, regal face, long black hair in a braid.
@@ -485,7 +503,8 @@ THE CHARACTER: RUKMINI, Hindu queen, wife of Krishna, as in the attached referen
 - Moves like: royal, elegant, composed.
 ```
 
-### Saraswati
+### Saraswati - Done
+
 ```
 THE CHARACTER: SARASWATI, Hindu goddess of knowledge and music, as in the attached reference.
 - Fair-brown skin, wise serene face, long black hair, golden crown, gold jewellery; FOUR arms.
@@ -498,7 +517,8 @@ THE CHARACTER: SARASWATI, Hindu goddess of knowledge and music, as in the attach
 Keep exactly four arms in every frame.
 ```
 
-### Shiva
+### Shiva - Done
+
 ```
 THE CHARACTER: SHIVA, Hindu god of destruction and transformation, as in the attached reference.
 - Blue-grey skin, intense calm face, dark matted hair in a high top-knot with a crescent moon, a snake around his
@@ -511,7 +531,8 @@ THE CHARACTER: SHIVA, Hindu god of destruction and transformation, as in the att
 - Moves like: calm and still, then devastatingly powerful.
 ```
 
-### Sita
+### Sita - Done
+
 ```
 THE CHARACTER: SITA, Hindu goddess and queen, wife of Rama, as in the attached reference.
 - Young woman, warm brown skin, composed brave face, long dark hair.
@@ -522,7 +543,8 @@ THE CHARACTER: SITA, Hindu goddess and queen, wife of Rama, as in the attached r
 - Moves like: composed, brave, enduring.
 ```
 
-### Surya
+### Surya - Done
+
 ```
 THE CHARACTER: SURYA, Hindu god of the sun, as in the attached reference.
 - Golden-brown skin, proud radiant face, black hair.
@@ -534,7 +556,7 @@ THE CHARACTER: SURYA, Hindu god of the sun, as in the attached reference.
 - Moves like: radiant, proud, bold.
 ```
 
-### Varuna
+### Varuna - Done
 ```
 THE CHARACTER: VARUNA, Hindu god of the oceans, as in the attached reference.
 - Brown skin, dark beard and moustache, stern calm face.
@@ -546,7 +568,7 @@ THE CHARACTER: VARUNA, Hindu god of the oceans, as in the attached reference.
 - Moves like: steady and relentless like the tide.
 ```
 
-### Vayu
+### Vayu - Done
 ```
 THE CHARACTER: VAYU, Hindu god of the wind, as in the attached reference.
 - Light brown skin, black moustache, lively face.
@@ -572,7 +594,7 @@ THE CHARACTER: VISHNU, Hindu god, the preserver, as in the attached reference.
 Keep exactly four arms in every frame.
 ```
 
-### Vishvakarma
+### Vishvakarma - Done
 ```
 THE CHARACTER: VISHVAKARMA, Hindu divine architect and craftsman, as in the attached reference.
 - Older man, tan skin, long white beard and moustache, wise face.
@@ -584,7 +606,7 @@ THE CHARACTER: VISHVAKARMA, Hindu divine architect and craftsman, as in the atta
 - Moves like: sturdy, methodical, experienced.
 ```
 
-### Yama
+### Yama - Done
 ```
 THE CHARACTER: YAMA, Hindu god of death, as in the attached reference.
 - Olive-green skin, big black moustache, grim stern face.
@@ -596,7 +618,7 @@ THE CHARACTER: YAMA, Hindu god of death, as in the attached reference.
 - Moves like: grim, heavy, unhurried, inevitable.
 ```
 
-### Yamuna
+### Yamuna - Done
 ```
 THE CHARACTER: YAMUNA, Hindu goddess of the river Yamuna, as in the attached reference.
 - Dark brown skin, graceful face, long black hair in a braid.
