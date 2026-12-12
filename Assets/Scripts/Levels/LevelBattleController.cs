@@ -498,11 +498,8 @@ public class LevelBattleController : MonoBehaviour
     void RunOnboarding()
     {
         string R(string text) => $"<color=#B0442E>{text}</color>";
-        void At(Component target, string text, System.Action tap, bool anywhere = false)
-        {
-            Canvas.ForceUpdateCanvases();
-            onboarding.Show(text, target != null ? onboarding.RectOf((RectTransform)target.transform) : (Rect?)null, tap, anywhere);
-        }
+        void At(Component target, string text, System.Action tap, bool anywhere = false) =>
+            onboarding.Show(text, () => target != null ? onboarding.RectOf((RectTransform)target.transform) : (Rect?)null, tap, anywhere);
         void Go(int next) { Onboarding.Step = next; RunOnboarding(); }
         var r = tutorialResult;
         switch (Onboarding.Step)
@@ -517,9 +514,10 @@ public class LevelBattleController : MonoBehaviour
                 At(null, $"If neither team is defeated after {battle.MaxRounds} rounds, the team with the {R("most HP left")} wins.", () => Go(Onboarding.SpeedUp));
                 break;
             case Onboarding.SpeedUp:
-                if (header == null || header.speed == null) { Onboarding.Step = Onboarding.Fighting; onboarding.Hide(); break; }
+                // during the fight the overlay only blocks: no pause, speed or back while Level 0 plays
+                if (header == null || header.speed == null) { Onboarding.Step = Onboarding.Fighting; onboarding.Block(); break; }
                 At(header.speed, $"Tap the {R("speed")} button to watch it faster. Here we go!",
-                    () => { header.speed.onClick.Invoke(); Onboarding.Step = Onboarding.Fighting; onboarding.Hide(); });
+                    () => { header.speed.onClick.Invoke(); Onboarding.Step = Onboarding.Fighting; onboarding.Block(); });
                 break;
             case Onboarding.TapLog:
                 if (r == null || !r.log.gameObject.activeSelf) { Go(Onboarding.BattleTown); break; }

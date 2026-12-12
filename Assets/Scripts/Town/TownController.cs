@@ -211,7 +211,7 @@ public class TownController : MonoBehaviour
 
     IEnumerator RunOnboardingSoon()
     {
-        yield return new WaitForSecondsRealtime(0.25f);
+        yield return null;   // the screen the tap opened draws first; the overlay adds its own step delay
         RunOnboarding();
     }
 
@@ -236,11 +236,9 @@ public class TownController : MonoBehaviour
         var shrine = FindObjectsByType<TownBuilding>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(b => b.id == Buildings.SummonShrine);   // hidden while a screen is open
         if (shrine == null || gacha == null) { Onboarding.Step = Onboarding.Done; onboarding.Hide(); return; }
         string R(string text) => $"<color=#B0442E>{text}</color>";
-        void At(RectTransform target, string text, System.Action tap)
-        {
-            Canvas.ForceUpdateCanvases();
-            onboarding.Show(text, target != null ? onboarding.RectOf(target) : (Rect?)null, tap);
-        }
+        void At(RectTransform target, string text, System.Action tap) =>
+            onboarding.Show(text, () => target != null ? onboarding.RectOf(target) : (Rect?)null, tap);
+        Rect? ShrineRect() => onboarding.RectOf(shrine.GetComponent<Collider2D>().bounds);
         void Ensure(bool open, System.Action opener) { if (!open) { CloseScreens(); if (gacha.IsOpen) gacha.Close(); opener(); } }
         string hero2 = GameCatalog.Instance.Hero(Onboarding.SecondHeroName)?.displayName ?? Onboarding.SecondHeroName;
         string skill1 = GameCatalog.Instance.Skill(Onboarding.FirstSkillName)?.DisplayName ?? "the skill";
@@ -249,9 +247,8 @@ public class TownController : MonoBehaviour
         switch (step)
         {
             case Onboarding.RebuildShrine:
-                Canvas.ForceUpdateCanvases();
                 onboarding.Show($"Welcome, {R(PlayerProfile.Name)}! Demons left our town in ruins. Let us rebuild the {R("Summon Shrine")} first: it is where heroes answer your call. Tap it!",
-                    onboarding.RectOf(shrine.GetComponent<Collider2D>().bounds), () =>
+                    ShrineRect, () =>
                     {
                         PlayerBuildings.Current.Rebuild(Buildings.SummonShrine, free: true);
                         PlayerInventory.Current.AddCoins(Onboarding.StartCoins);
@@ -260,7 +257,7 @@ public class TownController : MonoBehaviour
                 break;
             case Onboarding.GotCoins:
                 onboarding.Show($"The Shrine stands again! Here are {R(Onboarding.StartCoins + " coins")}. We use coins to call heroes at the Shrine: {R($"one summon costs {GachaBanner.Standard.Cost(1)}")}. Tap the Shrine to go in.",
-                    onboarding.RectOf(shrine.GetComponent<Collider2D>().bounds), () => { CloseScreens(); OpenGacha(); Next(Onboarding.SummonOnce); });
+                    ShrineRect, () => { CloseScreens(); OpenGacha(); Next(Onboarding.SummonOnce); });
                 break;
             case Onboarding.SummonOnce:
                 Ensure(gacha.IsOpen, OpenGacha);
@@ -393,7 +390,6 @@ public class TownController : MonoBehaviour
     {
         if (!booted) return;
         if (namePrompt != null && namePrompt.IsOpen) return;   // typing the name: no shortcuts, no debug menu
-        onboarding?.Tick();
         HandleKeys();          // before the debug menu, so an Esc that closes the menu doesn't also close the backpack
         debugMenu?.Tick();
         gacha?.Tick();

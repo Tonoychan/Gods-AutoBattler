@@ -80,6 +80,7 @@ public class RewardsPopupView : MonoBehaviour
     {
         hint.alpha = 0f;
         foreach (var t in made) t.transform.localScale = Vector3.zero;
+        if (heroCard.activeSelf) heroCard.transform.localScale = Vector3.zero;   // hidden until its own pop, or it blinks
         yield return Pop(window, 0.22f);
         if (heroCard.activeSelf) yield return Pop((RectTransform)heroCard.transform, 0.25f);
         foreach (var t in made) { StartCoroutine(Pop((RectTransform)t.transform, 0.18f)); yield return new WaitForSecondsRealtime(0.07f); }

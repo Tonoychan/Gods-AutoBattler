@@ -225,7 +225,8 @@ public class HeroesScreen
         if (t.dot != null) t.dot.SetActive(PlayerInventory.Current.CanCombineHero(h.name));
         t.inTeam.SetActive(inTeam);
         t.lockedTag.SetActive(!owned);
-        t.lockedText.text = shards > 0 ? $"{shards}/{PlayerInventory.ShardsPerUnit}" : "LOCKED";
+        t.lockedText.text = PlayerInventory.Current.CanCombineHero(h.name) ? "COMBINE"
+                          : shards > 0 ? $"{shards}/{PlayerInventory.ShardsPerUnit}" : "LOCKED";
         if (t.selection != null) t.selection.SetActive(false);
     }
 
@@ -314,11 +315,13 @@ public class HeroesScreen
 
         bool top = prog.rarity >= Progression.TopRarity;
         int cost = owned ? (top ? 0 : Progression.StarUpCost(prog.rarity)) : PlayerInventory.ShardsPerUnit;
-        bool canStar = owned && PlayerHeroes.Current.CanStarUp(h.name);
-        v.shardLabel.text = !owned ? "Shards to unlock (combine in the Backpack)"
+        bool canCombine = !owned && PlayerInventory.Current.CanCombineHero(h.name);
+        bool canStar = (owned && PlayerHeroes.Current.CanStarUp(h.name)) || canCombine;
+        v.shardLabel.text = canCombine ? "Enough shards: combine them into the hero!"
+                          : !owned ? $"Collect {PlayerInventory.ShardsPerUnit} shards to combine the hero"
                           : top ? "Mythic: the highest rarity"
                           : $"Star up to <color=#{UiKit.Hex(Color.Lerp(Progression.RarityColor(prog.rarity + 1), Ink, 0.4f))}>{Progression.RarityName(prog.rarity + 1)}</color> · +{Mathf.RoundToInt(Progression.PerRarity * 100)}% stats, Lv {Progression.LevelCap(prog.rarity + 1)} max";
-        v.starUpLabel.text = !owned ? "Locked" : top ? "Max" : "Star Up";
+        v.starUpLabel.text = canCombine ? "Combine" : !owned ? "Locked" : top ? "Max" : "Star Up";
         ((Image)v.starUp.targetGraphic).sprite = canStar ? v.buttonOn : v.buttonOff;
         v.shardText.text = top ? "" : $"{shardCount}/{cost}";
         float shardFill = top ? 1f : shardCount / (float)Mathf.Max(1, cost);
@@ -397,7 +400,17 @@ public class HeroesScreen
     {
         var inv = PlayerInventory.Current;
         var at = (RectTransform)v.starUp.transform;
-        if (!inv.OwnsHero(selected)) { Say($"Collect {PlayerInventory.ShardsPerUnit} shards or summon this hero to unlock them", at); return; }
+        if (!inv.OwnsHero(selected))
+        {
+            if (inv.CombineHero(selected))
+            {
+                Say($"{GameCatalog.Instance.Hero(selected)?.displayName ?? selected} joins your heroes!", at);
+                Populate();
+                ShowSelected();
+            }
+            else Say($"Collect {PlayerInventory.ShardsPerUnit} shards or summon this hero to unlock them", at);
+            return;
+        }
         var r = PlayerHeroes.Current.RarityOf(selected);
         if (r >= Progression.TopRarity) { Say("Already Mythic: the highest rarity", at); return; }
         int cost = Progression.StarUpCost(r);

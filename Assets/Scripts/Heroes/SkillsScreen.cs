@@ -141,7 +141,7 @@ public class SkillsScreen
         }
 
         var list = all.Where(s => filter == SkillType.None || s.type == filter)
-                      .OrderByDescending(s => inv.OwnsSkill(s.name)).ThenBy(s => s.type).ThenBy(s => LiveGameData.DisplayName(s)).ToList();
+                      .OrderByDescending(s => inv.CanCombineSkill(s.name)).ThenByDescending(s => inv.OwnsSkill(s.name)).ThenBy(s => s.type).ThenBy(s => LiveGameData.DisplayName(s)).ToList();
         if (list.Count == 0) selected = null;
         else if (selected == null || list.All(s => s.name != selected)) selected = list[0].name;
 
@@ -175,13 +175,17 @@ public class SkillsScreen
         c.skillName.color = owned ? new Color(0.23f, 0.16f, 0.12f) : new Color(0.42f, 0.32f, 0.25f);
         c.type.text = TypeName(s);
         c.typeChip.color = ChipColor(s);
+        bool ready = !owned && PlayerInventory.Current.CanCombineSkill(s.name);
         c.locked.SetActive(!owned);
-        if (c.upBadge != null) c.upBadge.SetActive(owned && PlayerHeroes.Current.CanUpgradeSkill(s.name));
+        var lockLabel = c.locked.GetComponentInChildren<TMPro.TMP_Text>(true);
+        if (lockLabel != null) lockLabel.text = ready ? "Combine" : "Locked";
+        if (c.upBadge != null) c.upBadge.SetActive((owned && PlayerHeroes.Current.CanUpgradeSkill(s.name)) || ready);
 
         var owner = owned ? PlayerLoadouts.Current.OwnerOf(s.name) : null;
         c.owner.gameObject.SetActive(owner != null);
         if (owner != null) c.owner.Show(GameCatalog.Instance.Hero(owner));
         c.sub.text = owned ? $"Lv {PlayerHeroes.Current.SkillLevel(s.name)}"
+                   : ready ? $"<color=#2E8B3E>{shards}/{PlayerInventory.ShardsPerUnit} · Combine</color>"
                    : shards > 0 ? $"{shards}/{PlayerInventory.ShardsPerUnit} shards" : "Not summoned";
     }
 
@@ -212,7 +216,7 @@ public class SkillsScreen
         int shardsHave = inv.SkillShards(s.name), shardsNeed = PlayerInventory.ShardsPerUnit;
         // owned: the level (the bar slides after an upgrade); locked: progress towards combining its shards
         v.levelText.text = owned ? $"Level {lvl} / {max}" : $"Shards {shardsHave} / {shardsNeed}";
-        v.bonusText.text = owned ? SkillScaler.LevelBonus(lvl) : $"Collect {shardsNeed} shards to combine it";
+        v.bonusText.text = owned ? SkillScaler.LevelBonus(lvl) : shardsHave >= shardsNeed ? "Ready: tap Combine" : $"Collect {shardsNeed} shards to combine it";
         float fill = owned ? (float)lvl / max : Mathf.Clamp01((float)shardsHave / shardsNeed);
         if (barSkill == s.name) v.levelBar.Value = fill;   // the same skill levelled up: slide
         else v.levelBar.SetInstant(fill);                  // another skill picked: just show its level

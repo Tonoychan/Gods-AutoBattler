@@ -93,11 +93,8 @@ public class LineupController : MonoBehaviour
         var front1 = new Vector2Int(0, 1); var front2 = new Vector2Int(0, 2); var second2 = new Vector2Int(1, 2);
         string R(string text) => $"<color=#B0442E>{text}</color>";
         RectTransform Rt(Component c) => c != null ? (RectTransform)c.transform : null;
-        void At(Component target, string text, System.Action tap, bool anywhere = false)
-        {
-            Canvas.ForceUpdateCanvases();
-            onboarding.Show(text, target != null ? onboarding.RectOf(Rt(target)) : (Rect?)null, tap, anywhere);
-        }
+        void At(Component target, string text, System.Action tap, bool anywhere = false) =>
+            onboarding.Show(text, () => target != null ? onboarding.RectOf(Rt(target)) : (Rect?)null, tap, anywhere);
         void Go(int next) { Onboarding.Step = next; RunOnboarding(); }
         void Select(Vector2Int cell) { held = null; selected = cell; Refresh(); }   // a plain cell tap would toggle an already selected hero off
         string n1 = h1.displayName, n2 = h2.displayName;

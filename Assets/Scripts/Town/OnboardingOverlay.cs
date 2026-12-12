@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
 /// <summary>
@@ -11,6 +12,7 @@ public class OnboardingOverlay
     readonly RectTransform canvasRoot;
     readonly OnboardingView v;
     Action onTap;
+    int shown;   // bumps on every Show / Block / Hide: a delayed step that is no longer current doesn't appear
     Vector2 pointerHome;
     float pointerBob = 1f;            // +1: arrow above the target pointing down; -1: below it pointing up
     readonly Vector2 guidePos, bubblePos;
@@ -25,6 +27,7 @@ public class OnboardingOverlay
         UiKit.Stretch((RectTransform)v.transform);
         v.ring.sprite = MakeSprite(r => Mathf.Clamp01(1f - Mathf.Abs(r - Tex * 0.44f) / 10f));
         v.catcher.onClick.AddListener(() => { var a = onTap; onTap = null; a?.Invoke(); });
+        v.tick = Tick;
         guidePos = v.guide.rectTransform.anchoredPosition;
         bubblePos = v.bubble.anchoredPosition;
         v.gameObject.SetActive(false);
@@ -44,11 +47,45 @@ public class OnboardingOverlay
         }
     }
 
-    /// <summary>Shows a step. target: a rect in canvas units (bottom-left origin), or null to make the whole screen the tap.</summary>
-    public void Show(string message, Rect? target, Action tap, bool tapAnywhere = false)
+    /// <summary>
+    /// Shows a step after the view's stepDelay (taps are blocked meanwhile). target: a rect in canvas units (bottom-left
+    /// origin), worked out when the step appears; null makes the whole screen the tap.
+    /// </summary>
+    public void Show(string message, Func<Rect?> target, Action tap, bool tapAnywhere = false)
     {
-        onTap = tap;
+        Block();
+        int id = shown;
+        v.StartCoroutine(ShowLater(id, message, target, tap, tapAnywhere));
+    }
+
+    IEnumerator ShowLater(int id, string message, Func<Rect?> target, Action tap, bool tapAnywhere)
+    {
+        if (v.stepDelay > 0f) yield return new WaitForSecondsRealtime(v.stepDelay);
+        if (id != shown) yield break;
+        Canvas.ForceUpdateCanvases();
+        Apply(message, target?.Invoke(), tap, tapAnywhere);
+    }
+
+    /// <summary>Only blocks taps: nothing drawn (a fight the player just watches).</summary>
+    public void Block()
+    {
+        shown++;
+        onTap = null;
         v.gameObject.SetActive(true);
+        v.transform.SetAsLastSibling();
+        Parts(false);
+    }
+
+    void Parts(bool on)
+    {
+        foreach (var go in new GameObject[] { v.dim.gameObject, v.ring.gameObject, v.pointer.gameObject, v.catcher.gameObject, v.guide.gameObject, v.bubble.gameObject })
+            go.SetActive(on);
+    }
+
+    void Apply(string message, Rect? target, Action tap, bool tapAnywhere)
+    {
+        Parts(true);
+        onTap = tap;
         v.transform.SetAsLastSibling();
         v.text.text = message;
         v.hint.gameObject.SetActive(target == null || tapAnywhere);
@@ -88,6 +125,7 @@ public class OnboardingOverlay
             v.ring.gameObject.SetActive(false);
             v.pointer.gameObject.SetActive(false);
         }
+        Tick();
     }
 
     void SetDim(float hole)
@@ -96,7 +134,7 @@ public class OnboardingOverlay
         v.dim.sprite = MakeSprite(r => hole <= 0f ? 0.82f : Mathf.SmoothStep(0f, 0.82f, Mathf.InverseLerp(hole - 3f, hole + 6f, r)));
     }
 
-    public void Hide() { onTap = null; v.gameObject.SetActive(false); }
+    public void Hide() { shown++; onTap = null; v.gameObject.SetActive(false); }
 
     /// <summary>Pulses the ring and bobs the pointer.</summary>
     public void Tick()
