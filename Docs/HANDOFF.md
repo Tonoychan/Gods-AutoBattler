@@ -1,7 +1,72 @@
 # Handoff notes (for whichever agent picks this up next)
 
-Last updated: 2026-12-11. Branch: `feature/equip-skills-fighttest`. The user commits after all GUI screens are done:
-don't commit unless asked.
+## START HERE (updated 2026-12-13, read this before the older sections below)
+The user moves between agents (Claude Code, Cursor) when usage limits run out. This section is current; anything
+below that disagrees with it is older history.
+
+### Rules
+- **Branches:** World Map / server work is committed and pushed on `feature/world-map`. When a whole build-plan step
+  (Docs/WorldMap.md) is finished and checked, fast-forward `main`, `feature/ServerBlueprintSetup`,
+  `feature/equip-skills-fighttest` and `feature/optimization` to it and push all of them. Right now all 5 branches
+  point at the same commit (end of step 3).
+- **Commit after every verified change** and push (the user can't see the agent's usage; an unpushed change can be
+  lost). Never commit `Assets/Resources/ServerBlueprintSettings.asset`, `ProjectSettings/ProjectSettings.asset`
+  (Unity rewrites both by itself) or `.idea/`. End commit messages with the agent attribution line.
+- **The user leaves ALL server work to the agent** (design, code, hosting, setup). When something needs the user
+  personally (accounts, payments, store consoles), give exact numbered steps.
+- **UI:** every screen is a prefab built by an editor builder (`Assets/Editor/UI/HyperCasualKit.*.cs`, menu
+  Tools > UI > Parchment > Rebuild ...). Change the builder, rebuild, never hand-edit the prefab. Runtime code only
+  binds data through a View script (`Assets/Scripts/UI/Views`). Landscape mobile, test at 2400x1080 too.
+- **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
+
+### Where things stand
+- **Step 1a** (seeded instant battles, `QuickBattle`) done. Step 1b (pure C# BattleSim port) deferred to just before
+  step 5.
+- **Step 2, offline World Map with bots: DONE.** Scene `Assets/Scenes/WorldMap.unity` (World button on the Town
+  HUD). `World.Service` = `LocalWorldService` (partials in `Assets/Scripts/WorldMap/`: `WorldService.cs` map
+  generation + save, `.Marches.cs` squads/marches/PvE + `WorldRules`, `.Castles.cs` castle fights + bot attacks +
+  teleport-on-hits, `.Buildings.cs` Neutral-Buildings + `BuildingRules` + `WorldBonus` buffs, `.Rallies.cs` bosses +
+  `RallyRules`, `.Shop.cs` Honor shop + `HonorShop` + gem heal + manual teleport). Saved in PlayerPrefs
+  `world.state`. HUD = `WorldMapHudView` (prefab built by `HyperCasualKit.WorldMap.cs`), map drawing/taps =
+  `WorldMapController`. Tuning measured 2026-12-13 (generated teams carry 2 equipped skills; boss HP 20k x 1.45 per
+  tier).
+- **Step 3, accounts: DONE (guest only).** `Assets/Scripts/Account/Account.cs` signs in to UGS Authentication as a
+  Guest at launch (package `com.unity.services.authentication` 3.9.1; Unity Cloud project
+  85642970-26a8-4a72-84c5-de729e937719 already linked); offline play still works. Profile shows the account id.
+  Google / Apple sign-in ON HOLD: the user has no Google Play Console or Apple developer account yet (link them to
+  the guest account later; UGS keeps progress).
+- **World Map server:** `world-server/` (ASP.NET, .NET 10 SDK installed on the user's PC). User decision: it runs on
+  this PC (localhost) until step 5, when paid hosting is picked. Run: `cd world-server && dotnet run` ->
+  http://localhost:5080. It validates the UGS access token (Unity JWKS, issuer
+  https://player-auth.services.api.unity.com, audience `upid:<project id>`, player id = `sub`). Endpoints: `/health`,
+  `/me`. Game side: `Assets/Scripts/Account/WorldServer.cs` (`WorldServer.Me()`). See `world-server/README.md`.
+- The older Node "blueprint server" in `server/` (hero/skill/quest data, admin UI on :3000) is separate and stays.
+
+### NEXT: step 4, server-owned save (agreed with the user, nothing built yet)
+Goal: the server holds the real copy of the player's progress, keyed by UGS player id, so edited device saves can't
+enter the shared world. All local: SQLite file `world-server/data/game.db` (no install; NuGet
+`Microsoft.Data.Sqlite` or EF Core SQLite), later moved to hosting / PostgreSQL at step 5. The game stays playable
+offline (falls back to the device save, syncs when the server is back). Build in slices, commit each:
+1. **Currencies** (do first): server table `players(id, coins, gems, updated)`. Endpoints `GET /wallet`,
+   `POST /wallet/spend {kind, amount, reason}` (server refuses if not enough), `POST /wallet/grant` (temporary,
+   until rewards are server-computed). First sign-in seeds the server wallet from the device's
+   `PlayerInventory` (one-time migration, record it so it can't repeat). Client: route
+   `PlayerInventory.SpendGems/SpendCoins/AddGems/AddCoins` through a `SaveSync` that calls the server when online
+   and queues when offline.
+2. **Heroes** (owned heroes, levels, XP, rarity, shards; `PlayerHeroes`, `PlayerInventory.heroes/shards`).
+3. **Gacha** (server rolls the summon with its own RNG; client only shows the result).
+4. **Progress** (campaign `PlayerProgress`, buildings, research, quests).
+Test: run the server, Play mode, check the db rows; restart server and game, values persist.
+
+### Testing in Play mode (important)
+- The real save is PlayerPrefs under registry key `HKCU\Software\Unity\UnityEditor\TGames\Gods-AutoBattler`
+  (company TGames; the old `DefaultCompany` key is stale). **Back it up before tests that change progress**
+  (`reg export "HKCU\Software\Unity\UnityEditor\TGames\Gods-AutoBattler" backup.reg /y`) and restore after
+  (`reg delete ... /f` then `reg import backup.reg`), with Unity in edit mode. Creating `new LocalWorldService()`
+  writes a `world.state` key even in edit mode: delete it after.
+- The user's lineup is the strongest possible squad (5 heroes at level 60, rarity 5, power 8,220).
+- In Play mode wait for `TownController.Booted` before loading other scenes; load scenes with
+  `SceneTransition.Load(GameScenes.X)`.
 
 ## Project in one paragraph
 Unity 2D auto-battler with Hindu gods as heroes. The current work is the UI restyle: every player screen is a
