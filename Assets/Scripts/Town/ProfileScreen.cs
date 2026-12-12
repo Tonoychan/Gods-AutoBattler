@@ -92,7 +92,8 @@ public class ProfileScreen
         var bp = LiveGameData.LoadedFromServer
             ? $"  ·  Blueprint {LiveGameData.Workspace} rev{LiveGameData.BlueprintVersion}"
             : "";
-        v.info.text = $"Version {Application.version}  ·  Player ID {GameSettings.PlayerId}{bp}";
+        string account = Account.SignedIn ? $"Guest account {Account.PlayerId}" : $"Player ID {GameSettings.PlayerId} (offline)";
+        v.info.text = $"Version {Application.version}  ·  {account}{bp}";
     }
 
     public void Refresh()
