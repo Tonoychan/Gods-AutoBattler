@@ -57,7 +57,8 @@ public static partial class HyperCasualKit
         var power = PText(powerPill.transform, "Value", "0", 28, Color.white, TextAlignmentOptions.Left, PFont.Black);
         Stretch(power.rectTransform, 60, 0, 14, 3);
         Ref("power", power);
-        var honorPill = PImage(root.transform, "Honor", "Pill_Dark", TL, new Vector2(152f, -132f), new Vector2(300f, 50f));
+        var honorPill = PImage(root.transform, "Honor", "Pill_Dark", TL, new Vector2(152f, -132f), new Vector2(300f, 50f), true);
+        Ref("honorButton", PTap(honorPill.gameObject, honorPill, null, 1.04f));   // opens the Honor shop
         var hi = NewUI("Icon", honorPill.transform);
         Pin((RectTransform)hi.transform, ML, new Vector2(14f, 0f), new Vector2(36f, 36f));
         var hii = AddImage(hi, HudIcon("Swords"), false);
@@ -153,10 +154,29 @@ public static partial class HyperCasualKit
         rowsProp.arraySize = WorldRules.MaxSquads;
         for (int i = 0; i < WorldRules.MaxSquads; i++)
             rowsProp.GetArrayElementAtIndex(i).objectReferenceValue = MakeSquadRow(panel.transform, i, new Vector2(0f, -136f - i * 164f));
-        (var cd, _) = PButton(panel.transform, "CastleDefence", "Button_Square", "Castle Defence", 28, BC, new Vector2(-220f, 26f), new Vector2(400f, 84f));
-        (var bd, _) = PButton(panel.transform, "BuildingDefence", "Button_Square", "Building Defence", 28, BC, new Vector2(220f, 26f), new Vector2(400f, 84f));
+        (var cd, _) = PButton(panel.transform, "CastleDefence", "Button_Square", "Castle Defence", 28, BC, new Vector2(-420f, 26f), new Vector2(380f, 84f));
+        (var bd, _) = PButton(panel.transform, "BuildingDefence", "Button_Square", "Building Defence", 28, BC, new Vector2(0f, 26f), new Vector2(380f, 84f));
+        (var heal, var healLabel) = PButton(panel.transform, "Heal", "Button_Gold", "No heroes down", 26, BC, new Vector2(420f, 26f), new Vector2(380f, 84f));
+        Ref("healButton", heal);
+        Ref("healLabel", healLabel);
         Ref("castleDefenceButton", cd);
         Ref("buildingDefenceButton", bd);
+
+        // ---------------------------------------------------------------- Honor shop (middle)
+        var sp = PImage(root.transform, "HonorShop", "Panel", MC, Vector2.zero, new Vector2(1340f, 800f), true);
+        Ref("shop", sp.gameObject);
+        PText(sp.transform, "Title", "Honor Shop", 44, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Title, TC, new Vector2(0f, -24f), new Vector2(1000f, 56f));
+        Ref("shopHonor", PText(sp.transform, "Honor", "Honor 0", 26, ParchmentKit.Hex("8A5A2B"), TextAlignmentOptions.Center, PFont.Black, TC, new Vector2(0f, -84f), new Vector2(1200f, 36f)));
+        var sc = PImage(sp.transform, "Close", "Button_Square", TR, new Vector2(-18f, -18f), new Vector2(64f, 64f), true);
+        var sci = NewUI("Icon", sc.transform);
+        Stretch((RectTransform)sci.transform, 14, 14, 14, 14);
+        AddImage(sci, t.closeIcon, false).raycastTarget = false;
+        Ref("shopClose", PTap(sc.gameObject, sc, null, 1.06f));
+        var cardsProp = so.FindProperty("shopCards");
+        cardsProp.arraySize = HonorShop.Items.Length;
+        for (int i = 0; i < HonorShop.Items.Length; i++)
+            cardsProp.GetArrayElementAtIndex(i).objectReferenceValue = MakeShopCard(sp.transform, HonorShop.Items[i], i,
+                new Vector2(-430f + (i % 3) * 430f, -140f - (i / 3) * 310f));
 
         // ---------------------------------------------------------------- Neutral-Building panel (middle)
         var bp = PImage(root.transform, "BuildingPanel", "Panel", MC, Vector2.zero, new Vector2(1340f, 930f), true);
@@ -188,6 +208,24 @@ public static partial class HyperCasualKit
 
         so.ApplyModifiedPropertiesWithoutUndo();
         return root;
+    }
+
+    static ShopCardView MakeShopCard(Transform parent, HonorShop.Item it, int index, Vector2 pos)
+    {
+        var bg = PImage(parent, "Item" + (index + 1), "Card_Outlined", TC, pos, new Vector2(410f, 290f));
+        var card = bg.gameObject.AddComponent<ShopCardView>();
+        card.background = bg;
+        var ic = NewUI("Icon", bg.transform);
+        Pin((RectTransform)ic.transform, TL, new Vector2(18f, -18f), new Vector2(110f, 110f));
+        card.icon = AddImage(ic, AssetDatabase.LoadAssetAtPath<Sprite>($"{IconDir}/{it.icon}.png"), false);
+        card.icon.preserveAspect = true;
+        if (it.icon.StartsWith("Hud_")) card.icon.color = ParchmentKit.Hex("5AA8E6");   // HUD icons are white shapes made for tinting
+        card.icon.raycastTarget = false;
+        card.itemName = PText(bg.transform, "Title", it.name, 28, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Title, TL, new Vector2(140f, -20f), new Vector2(256f, 40f));
+        card.note = PText(bg.transform, "Desc", it.desc, 20, ParchmentKit.Hex("8A5A2B"), TextAlignmentOptions.TopLeft, PFont.Body, TL, new Vector2(140f, -64f), new Vector2(256f, 110f));
+        card.note.textWrappingMode = TextWrappingModes.Normal;
+        (card.button, card.buttonLabel) = PButton(bg.transform, "Buy", it.honor > 0 ? "Button_Gold" : "Button_Teal", it.Price, 28, BC, new Vector2(0f, 18f), new Vector2(370f, 84f));
+        return card;
     }
 
     static BuildingRowView MakeBuildingRow(Transform parent, int index, Vector2 pos)

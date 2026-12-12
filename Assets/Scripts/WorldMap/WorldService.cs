@@ -44,6 +44,16 @@ public interface IWorldService
     string DefendingAt { get; }
     /// <summary>Syncs the player's castle with their name, power and alliance (they may have changed in Town).</summary>
     void Refresh();
+
+    /// <summary>Honor shop: a shield, shards or coins (HonorShop.Items index); the things bought go into got. Returns why not, or null.</summary>
+    string Buy(int index, System.Collections.Generic.List<RewardItem> got);
+    string CanTeleport();
+    string CanPlace(int x, int y);
+    /// <summary>Moves the castle, paying with the teleport item at that index (Honor or gems).</summary>
+    string TeleportTo(int x, int y, int index);
+    /// <summary>Gems to bring every down hero back now.</summary>
+    int HealCost();
+    string HealAll();
 }
 
 public static class World

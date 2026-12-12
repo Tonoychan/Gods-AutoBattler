@@ -60,6 +60,9 @@ public class WorldMapController : MonoBehaviour
             myCastle = () => mapCamera.LookAt(World.TileToWorld(me.x, me.y)),
             squads = () => OpenSquads(null, null),
             castleDefence = () => EditLineup(WorldRules.CastleDefence),
+            honorShop = OpenShop,
+            heal = () => { var err = World.Service.HealAll(); hud.Toast(err ?? "Your heroes are back on their feet"); hud.Refresh(); FillSquads(); },
+            cardClosed = StopPlacing,
             buildingDefence = () => EditLineup(WorldRules.BuildingDefence),
         });
         if (World.EditingSquad >= 0) World.EditingSquad = -1;
@@ -147,6 +150,8 @@ public class WorldMapController : MonoBehaviour
     void FillSquads()
     {
         var w = World.Service;
+        int healCost = w.HealCost();
+        hud.SetHeal(healCost > 0 ? $"Heal all down · {healCost} gems" : "No heroes down", healCost > 0);
         var cat = GameCatalog.Instance;
         long now = System.DateTime.UtcNow.Ticks;
         var rows = hud.SquadRows;
@@ -399,6 +404,7 @@ public class WorldMapController : MonoBehaviour
     void OnTap(Vector3 worldPos)
     {
         var p = World.WorldToTile(worldPos);
+        if (placing >= 0) { PickSpot(p); return; }
         // the art stands above its tile: a tap on a castle's roof is a tap on the castle, so also look a little lower
         var below = World.WorldToTile(worldPos + Vector3.down * 0.8f);
         (System.Func<Vector2> tile, float reach, System.Action open, MapSite site) best = default;
@@ -413,6 +419,77 @@ public class WorldMapController : MonoBehaviour
         }
         if (best.open != null) best.open();
         else { hud.HideCard(); hud.HideSquads(); hud.HideBuilding(); }
+    }
+
+    // ------------------------------------------------------------------ Honor shop and teleport
+
+    /// <summary>The teleport item being used while the player picks a tile (-1 = not picking).</summary>
+    int placing = -1;
+    GameObject ghost;
+
+    void OpenShop()
+    {
+        StopPlacing();
+        var w = World.Service;
+        hud.ShowShop($"Honor {w.Honor:N0} · earned by beating Player-Castles");
+        var cards = hud.ShopCards;
+        for (int i = 0; i < cards.Length && i < HonorShop.Items.Length; i++)
+        {
+            int index = i;
+            cards[i].button.onClick.RemoveAllListeners();
+            cards[i].button.onClick.AddListener(() => BuyItem(index));
+        }
+    }
+
+    void BuyItem(int index)
+    {
+        var w = World.Service;
+        var it = HonorShop.Items[index];
+        if (it.kind == HonorShop.Kind.Teleport)
+        {
+            var why = w.CanTeleport();
+            if (why != null) { hud.Toast(why); return; }
+            hud.HideShop();
+            placing = index;
+            hud.ShowCard(castleSprite, "Teleport", $"Pay {it.Price} when you confirm", "Tap an empty spot on the map for your castle.");
+            return;
+        }
+        var got = new List<RewardItem>();
+        var err = w.Buy(index, got);
+        if (err != null) { hud.Toast(err); return; }
+        hud.Refresh();
+        OpenShop();   // new Honor total
+        if (got.Count > 0) RewardsPopup.Show(canvasRoot, got, it.name, null);
+        else hud.Toast($"Your castle is shielded for {Clock(w.Player.shieldUntil - System.DateTime.UtcNow.Ticks)}");
+    }
+
+    /// <summary>Teleport: shows a faded castle on the tapped tile and asks to confirm, or says why it can't go there.</summary>
+    void PickSpot(Vector2 tile)
+    {
+        var w = World.Service;
+        int x = Mathf.RoundToInt(tile.x), y = Mathf.RoundToInt(tile.y);
+        if (ghost != null) Destroy(ghost);
+        var why = w.CanPlace(x, y);
+        if (why != null) { hud.Toast(why); return; }
+        ghost = Place("TeleportGhost", castleSprite, x, y, 2.6f, "", Mine).gameObject;
+        ghost.GetComponent<SpriteRenderer>().color = new Color(1f, 1f, 1f, 0.55f);
+        var it = HonorShop.Items[placing];
+        hud.ShowCard(castleSprite, "Move your castle here?", $"X {x} · Y {y} · {it.Price}", "Tap another spot to change it. Your shield stays up.", "Move", () =>
+        {
+            var err = w.TeleportTo(x, y, placing);
+            if (err != null) { hud.Toast(err); return; }
+            StopPlacing();
+            hud.HideCard();
+            hud.Refresh();
+            mapCamera.LookAt(World.TileToWorld(x, y));
+            hud.Toast($"Teleported to X {x} · Y {y}");
+        });
+    }
+
+    void StopPlacing()
+    {
+        placing = -1;
+        if (ghost != null) Destroy(ghost);
     }
 
     void OpenCastle(MapCastle c)

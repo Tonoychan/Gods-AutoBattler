@@ -13,7 +13,9 @@ public class WorldMapHudView : MonoBehaviour
 {
     public struct Actions
     {
-        public Action town, myCastle, profile, squads, castleDefence, buildingDefence;
+        public Action town, myCastle, profile, squads, castleDefence, buildingDefence, honorShop, heal;
+        /// <summary>The player closed the card with its X.</summary>
+        public Action cardClosed;
     }
 
     [SerializeField] Button town, myCastle, profile, squadsButton;
@@ -32,7 +34,14 @@ public class WorldMapHudView : MonoBehaviour
     [SerializeField] TMP_Text squadsHint;
     [SerializeField] Button squadsClose;
     [SerializeField] SquadRowView[] squadRows;
-    [SerializeField] Button castleDefenceButton, buildingDefenceButton;
+    [SerializeField] Button castleDefenceButton, buildingDefenceButton, healButton, honorButton;
+    [SerializeField] TMP_Text healLabel;
+
+    [Header("Honor shop")]
+    [SerializeField] GameObject shop;
+    [SerializeField] TMP_Text shopHonor;
+    [SerializeField] ShopCardView[] shopCards;
+    [SerializeField] Button shopClose;
 
     [Header("Neutral-Building panel")]
     [SerializeField] GameObject building;
@@ -47,6 +56,13 @@ public class WorldMapHudView : MonoBehaviour
     Action onCardAction;
 
     public SquadRowView[] SquadRows => squadRows;
+    public ShopCardView[] ShopCards => shopCards;
+    public bool ShopOpen => shop != null && shop.activeSelf;
+    public void HideShop() { if (shop != null) shop.SetActive(false); }
+    public void ShowShop(string honorText) { HideCard(); HideSquads(); HideBuilding(); shop.SetActive(true); shopHonor.text = honorText; }
+
+    /// <summary>The Squads panel's heal button: its label, greyed when nobody is down.</summary>
+    public void SetHeal(string label, bool canHeal) { healLabel.text = label; healButton.interactable = canHeal; }
     public BuildingRowView[] BuildingRows => buildingRows;
     public bool BuildingOpen => building != null && building.activeSelf;
     static void SetX(Component c, float x) { var rt = (RectTransform)c.transform; rt.anchoredPosition = new Vector2(x, rt.anchoredPosition.y); }
@@ -55,7 +71,7 @@ public class WorldMapHudView : MonoBehaviour
     /// <summary>Opens (or refreshes) the Neutral-Building panel. A null action hides its button.</summary>
     public void ShowBuilding(string title, string sub, string info, Action onAttack, string defendText, Action onDefend)
     {
-        if (!BuildingOpen) { HideCard(); HideSquads(); building.SetActive(true); }
+        if (!BuildingOpen) { HideCard(); HideSquads(); HideShop(); building.SetActive(true); }
         buildingTitle.text = title;
         buildingSub.text = sub;
         buildingInfo.text = info;
@@ -71,7 +87,7 @@ public class WorldMapHudView : MonoBehaviour
         SetX(defend, both ? 220f : 0f);
     }
     public bool SquadsOpen => squads != null && squads.activeSelf;
-    public void ShowSquads(string hint) { HideCard(); HideBuilding(); squads.SetActive(true); squadsHint.text = hint; }
+    public void ShowSquads(string hint) { HideCard(); HideBuilding(); HideShop(); squads.SetActive(true); squadsHint.text = hint; }
     public void HideSquads() { if (squads != null) squads.SetActive(false); }
 
     /// <summary>A short message over the map for a few seconds.</summary>
@@ -97,11 +113,15 @@ public class WorldMapHudView : MonoBehaviour
         Wire(castleDefenceButton, a.castleDefence);
         Wire(buildingDefenceButton, a.buildingDefence);
         Wire(buildingClose, HideBuilding);
-        Wire(cardClose, HideCard);
+        Wire(cardClose, () => { HideCard(); a.cardClosed?.Invoke(); });
+        Wire(healButton, a.heal);
+        Wire(honorButton, a.honorShop);
+        Wire(shopClose, HideShop);
         Wire(cardAction, () => onCardAction?.Invoke());
         HideCard();
         HideSquads();
         HideBuilding();
+        HideShop();
         toast.gameObject.SetActive(false);
         Refresh();
     }
@@ -133,6 +153,7 @@ public class WorldMapHudView : MonoBehaviour
     {
         HideSquads();
         HideBuilding();
+        HideShop();
         card.SetActive(true);
         cardIcon.sprite = icon;
         cardIcon.enabled = icon != null;

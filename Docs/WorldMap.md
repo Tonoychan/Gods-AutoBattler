@@ -120,7 +120,7 @@ blueprint.
 2. **Offline World Map**, behind an `IWorldService` with a local bot implementation (same pattern as
    `IAllianceService` / `LocalAllianceService`): map scene, Player-Castles, marches, beasts, coin points,
    Neutral-Buildings with bot garrisons and bot alliances, rallies, shields and teleports, down timers, Honor shop.
-   Tune it before any server cost.
+   Tune it before any server cost. **Done 2026-12-13** (slices 2.1-2.6; see Docs/HANDOFF.md for where each part lives).
 3. **Accounts**: UGS Authentication in the client. Server project skeleton plus deploy.
 4. **Server-owned save**: everything that can be moved (heroes, currencies, gacha rolls, progress), so edited saves
    can't enter the shared world.
