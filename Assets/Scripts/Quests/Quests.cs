@@ -164,9 +164,6 @@ public static class Quests
     /// <summary>Coins for clearing campaign level i (placeholder: grows with the level).</summary>
     public static int StoryCoins(int level) => 200 + 50 * level;
 
-    /// <summary>How many Story quests past the furthest cleared level are listed (the rest stay hidden).</summary>
-    public const int StoryLookAhead = 5;
-
     /// <summary>Built-in chest thresholds (Daily) — editor layout preview; runtime uses server blueprint when loaded.</summary>
     public static readonly int[] ChestPoints = { 20, 40, 60, 80, 100 };
 
@@ -319,9 +316,8 @@ public class PlayerQuests
         tab != QuestTab.Story && i >= 0 && i < Quests.ChestCount(tab) && !ChestOpened(tab, i) &&
         Points(tab) >= Quests.ChestThreshold(tab, i);
 
-    /// <summary>The Story quests shown: not yet claimed, up to a few levels past the furthest cleared one.</summary>
-    public List<QuestDef> StoryShown() =>
-        Quests.Story.Where(q => !Claimed(QuestTab.Story, q) && q.level <= PlayerProgress.HighestCleared + Quests.StoryLookAhead).ToList();
+    /// <summary>The Story quests shown: every one not yet claimed, far-off levels included.</summary>
+    public List<QuestDef> StoryShown() => Quests.Story.Where(q => !Claimed(QuestTab.Story, q)).ToList();
 
     /// <summary>Quests to claim plus chests to open in a tab (the badges).</summary>
     public int ReadyCount(QuestTab tab) =>

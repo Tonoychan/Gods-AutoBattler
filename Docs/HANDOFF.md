@@ -254,3 +254,6 @@ Campaign area chest, Alliance). QuestsView.mirroredChests is now empty; don't ad
 - **Skill upgrade alerts:** a skill card shows the green Badge_Up arrow (top-right of the icon) when `PlayerHeroes.CanUpgradeSkill` is true, and the Town Skills tab gets a red dot (`TownHudView.skillsDot`) when any skill can be upgraded.
 - **Calendar fit:** `EventsScreen.FitGrid` shrinks each reward tile to fit its cell, since up to 31 days means 5 shorter rows.
 - **TownController `booted` flag:** `Update` does nothing until `BootTown` has built the screens (it waits on the blueprint fetch first).
+- **Story quests:** the Story tab lists every unclaimed story quest (all campaign levels), not just 5 ahead; `StoryLookAhead` is gone.
+- **Review pages (2026-12-12):** UI review https://claude.ai/artifact/V53dXDsgd3h7nMQc7fexUF (87 screens) and VFX review https://claude.ai/artifact/1fjhRjPXm8Sp6u5DxayaGY (93 looping clips from the SampleScene VFX bench). Both save marks/notes to their db collection `reviews` (UI: doc id = screen id; VFX: `vfxNN`); read them with db_list. Captured with `.ai-game-dev/snippets/UiTour.cs` (Shot / Grab / Sheet helpers).
+- **Found while capturing:** the coin refill popup never opens (UiScreens.currencyRefill not assigned: run Tools > UI > Parchment > Rebuild Currency Refill); the Defeat screen still prints "First clear bonus included" under 0 rewards.
