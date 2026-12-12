@@ -44,6 +44,9 @@ public class HeroesScreen
     float idleScale = 1f;
 
     public bool IsOpen => v.gameObject.activeSelf;
+    /// <summary>The tutorial points at the Summon button and presses it.</summary>
+    public RectTransform SummonButton => (RectTransform)v.summon.transform;
+    public void PressSummon() => v.summon.onClick.Invoke();
     bool DetailsOpen => v.details.activeSelf;
     bool detailsOnly;   // opened straight on one hero (from the Backpack): back closes the whole screen
 

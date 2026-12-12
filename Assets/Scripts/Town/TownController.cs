@@ -176,9 +176,10 @@ public class TownController : MonoBehaviour
         onboarding = new OnboardingOverlay(canvasRoot);
         if (gacha != null) gacha.RevealDone += () =>
         {
-            if (Onboarding.Step != Onboarding.SummonOnce) return;
-            Onboarding.Step = Onboarding.FirstHero;
-            RunOnboarding();
+            int step = Onboarding.Step;
+            if (step == Onboarding.SummonOnce) Next(Onboarding.FirstHero);
+            else if (step == Onboarding.SummonTenHero) Next(Onboarding.SummonTenSkill);
+            else if (step == Onboarding.SummonTenSkill) Next(Onboarding.LeaveSummon2);
         };
         if (!PlayerNamePrompt.HasName) namePrompt.Open();
         else RunOnboarding();
@@ -194,66 +195,157 @@ public class TownController : MonoBehaviour
         done();
     }
 
-    /// <summary>Wraps a HUD button that stays locked until the first-launch tutorial is done.</summary>
-    System.Action AfterTutorial(System.Action open) => () =>
+    /// <summary>Wraps a HUD button that stays locked until the tutorial reaches <paramref name="step"/>.</summary>
+    System.Action Gate(int step, System.Action open) => () =>
     {
-        if (Onboarding.IsDone) open();
-        else Toast("Unlocks after the tutorial");
+        if (Onboarding.Reached(step)) open();
+        else Toast(step >= Onboarding.Done ? "Unlocks after the tutorial" : "Unlocks soon: follow the tutorial");
     };
 
-    /// <summary>Shows the tutorial step the player is on (each tap saves the next step and calls this again).</summary>
+    /// <summary>Saves the next tutorial step and shows it a moment later (after the screen it opened has drawn).</summary>
+    void Next(int step)
+    {
+        Onboarding.Step = step;
+        StartCoroutine(RunOnboardingSoon());
+    }
+
+    IEnumerator RunOnboardingSoon()
+    {
+        yield return new WaitForSecondsRealtime(0.25f);
+        RunOnboarding();
+    }
+
+    /// <summary>A tutorial summon: tops coins up so it can't fail, sets what it gives, pulls.</summary>
+    void TutorialPull(int pulls, System.Action force)
+    {
+        onboarding.Hide();
+        var inv = PlayerInventory.Current;
+        int cost = GachaBanner.Standard.Cost(pulls);
+        if (inv.coins < cost) inv.AddCoins(cost - inv.coins);
+        force();
+        if (pulls == 1) gacha.PullOne(); else gacha.PullTen();
+    }
+
+    /// <summary>Shows the tutorial step the player is on. Each step points at one real button; only that tap goes through.</summary>
     void RunOnboarding()
     {
         if (onboarding == null) return;
-        if (Onboarding.IsDone) { onboarding.Hide(); hud?.Refresh(); return; }
+        hud?.Refresh();
+        int step = Onboarding.Step;
+        if (step >= Onboarding.InLineup) { onboarding.Hide(); return; }
         var shrine = FindObjectsByType<TownBuilding>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(b => b.id == Buildings.SummonShrine);   // hidden while a screen is open
-        if (shrine == null || gacha == null) { Onboarding.Step = Onboarding.Done; return; }
-        Rect ShrineRect() => onboarding.RectOf(shrine.GetComponent<Collider2D>().bounds);
-        const string red = "<color=#B0442E>";
-        switch (Onboarding.Step)
+        if (shrine == null || gacha == null) { Onboarding.Step = Onboarding.Done; onboarding.Hide(); return; }
+        string R(string text) => $"<color=#B0442E>{text}</color>";
+        void At(RectTransform target, string text, System.Action tap)
+        {
+            Canvas.ForceUpdateCanvases();
+            onboarding.Show(text, target != null ? onboarding.RectOf(target) : (Rect?)null, tap);
+        }
+        void Ensure(bool open, System.Action opener) { if (!open) { CloseScreens(); if (gacha.IsOpen) gacha.Close(); opener(); } }
+        string hero2 = GameCatalog.Instance.Hero(Onboarding.SecondHeroName)?.displayName ?? Onboarding.SecondHeroName;
+        string skill1 = GameCatalog.Instance.Skill(Onboarding.FirstSkillName)?.DisplayName ?? "the skill";
+        int tenCost = GachaBanner.Standard.Cost(10);
+
+        switch (step)
         {
             case Onboarding.RebuildShrine:
-                onboarding.Show($"Welcome, {red}{PlayerProfile.Name}</color>! Demons left our town in ruins. Let us rebuild the {red}Summon Shrine</color> first: it is where heroes answer your call. Tap it!",
-                    ShrineRect(), () =>
+                Canvas.ForceUpdateCanvases();
+                onboarding.Show($"Welcome, {R(PlayerProfile.Name)}! Demons left our town in ruins. Let us rebuild the {R("Summon Shrine")} first: it is where heroes answer your call. Tap it!",
+                    onboarding.RectOf(shrine.GetComponent<Collider2D>().bounds), () =>
                     {
                         PlayerBuildings.Current.Rebuild(Buildings.SummonShrine, free: true);
                         PlayerInventory.Current.AddCoins(Onboarding.StartCoins);
-                        Onboarding.Step = Onboarding.GotCoins;
-                        RunOnboarding();
+                        Next(Onboarding.GotCoins);
                     });
                 break;
             case Onboarding.GotCoins:
-                onboarding.Show($"The Shrine stands again! Here are {red}{Onboarding.StartCoins} coins</color>. We use coins to call heroes at the Shrine: {red}one summon costs {GachaBanner.Standard.Cost(1)}</color>. Tap the Shrine to go in.",
-                    ShrineRect(), () =>
-                    {
-                        Onboarding.Step = Onboarding.SummonOnce;
-                        CloseScreens();
-                        OpenGacha();
-                        RunOnboarding();
-                    });
+                onboarding.Show($"The Shrine stands again! Here are {R(Onboarding.StartCoins + " coins")}. We use coins to call heroes at the Shrine: {R($"one summon costs {GachaBanner.Standard.Cost(1)}")}. Tap the Shrine to go in.",
+                    onboarding.RectOf(shrine.GetComponent<Collider2D>().bounds), () => { CloseScreens(); OpenGacha(); Next(Onboarding.SummonOnce); });
                 break;
             case Onboarding.SummonOnce:
-                if (!gacha.IsOpen) { CloseScreens(); OpenGacha(); }
-                Canvas.ForceUpdateCanvases();
-                onboarding.Show($"Tap {red}Summon x1</color>. Only that button works for now: the rest waits until your first hero arrives.",
-                    onboarding.RectOf(gacha.PullOneButton), () =>
-                    {
-                        onboarding.Hide();
-                        var inv = PlayerInventory.Current;
-                        int cost = GachaBanner.Standard.Cost(1);
-                        if (inv.coins < cost) inv.AddCoins(cost - inv.coins);   // never stuck on a failed pull
-                        GachaBanner.ForcedHero = Onboarding.FirstHeroName;
-                        gacha.PullOne();
-                    });
+                Ensure(gacha.IsOpen, OpenGacha);
+                At(gacha.PullOneButton, $"Tap {R("Summon x1")}. Only that button works for now: the rest waits until your first hero arrives.",
+                    () => TutorialPull(1, () => GachaBanner.ForcedHero = Onboarding.FirstHeroName));
                 break;
-            default:   // FirstHero
-                onboarding.Show($"Your first hero, {red}{Onboarding.FirstHeroName}</color>! Strong, loyal and ready for battle. More of the town opens up as you go.",
-                    null, () =>
-                    {
-                        Onboarding.Step = Onboarding.Done;
-                        onboarding.Hide();
-                        hud?.Refresh();
-                    });
+            case Onboarding.FirstHero:
+                At(null, $"Your first hero, {R(Onboarding.FirstHeroName)}! Strong, loyal and ready for battle. More of the town opens up as you go.",
+                    () => Next(Onboarding.LeaveSummon));
+                break;
+            case Onboarding.LeaveSummon:
+            case Onboarding.LeaveSummon2:
+            {
+                int next = step == Onboarding.LeaveSummon ? Onboarding.OpenHeroes : Onboarding.OpenSkills;
+                if (!gacha.IsOpen) { Next(next); break; }
+                gacha.ToMain();
+                At(gacha.BackButton, step == Onboarding.LeaveSummon ? $"Tap {R("Back")} to return to the town." : $"Well done! Tap {R("Back")}: the town has more for you now.",
+                    () => { gacha.Close(); Next(next); });
+                break;
+            }
+            case Onboarding.OpenHeroes:
+                Ensure(!gacha.IsOpen, () => { });
+                At(hud.Tab("heroes"), $"The {R("Heroes")} button is open now. Tap it to meet your heroes.",
+                    () => { CloseScreens(); heroes.Open(); Next(Onboarding.HeroesIntro); });
+                break;
+            case Onboarding.HeroesIntro:
+                Ensure(heroes.IsOpen, heroes.Open);
+                At(null, $"These are all the heroes in the game. The bright ones are yours; the rest wait to be summoned. Here are {R($"{tenCost * 2:N0} coins")}: enough for {R("two Summon x10")}!",
+                    () => { PlayerInventory.Current.AddCoins(tenCost * 2); Next(Onboarding.HeroesToSummon); });
+                break;
+            case Onboarding.HeroesToSummon:
+                Ensure(heroes.IsOpen, heroes.Open);
+                At(heroes.SummonButton, $"Tap {R("Summon Heroes")} to go to the Shrine.",
+                    () => { Onboarding.Step = Onboarding.SummonTenHero; heroes.PressSummon(); StartCoroutine(RunOnboardingSoon()); });
+                break;
+            case Onboarding.SummonTenHero:
+                Ensure(gacha.IsOpen, OpenGacha);
+                gacha.ToMain();
+                At(gacha.PullTenButton, $"Tap {R("Summon x10")}: ten calls at once.",
+                    () => TutorialPull(10, () => GachaBanner.ForcedHeroShards = Onboarding.SecondHeroName));
+                break;
+            case Onboarding.SummonTenSkill:
+                Ensure(gacha.IsOpen, OpenGacha);
+                At(gacha.ShowingResults ? gacha.AgainButton : gacha.PullTenButton,
+                    $"{R($"10 {hero2} shards")}! Ten shards make a whole hero. Now tap {R("Summon x10")} once more.",
+                    () => TutorialPull(10, () => GachaBanner.ForcedSkillShards = Onboarding.FirstSkillName));
+                break;
+            case Onboarding.OpenSkills:
+                Ensure(!gacha.IsOpen, () => { });
+                At(hud.Tab("skills"), $"{R($"10 {skill1} shards")} too! {R("Skills")} and {R("Backpack")} are open now. Tap {R("Skills")}.",
+                    () => { CloseScreens(); skills.OpenSkill(Onboarding.FirstSkillName); Next(Onboarding.CombineSkill); });
+                break;
+            case Onboarding.CombineSkill:
+                Ensure(skills.IsOpen, () => skills.OpenSkill(Onboarding.FirstSkillName));
+                At(skills.UpgradeButton, $"Ten shards make the skill. Tap {R("Combine")} to get {R(skill1)}.",
+                    () => { skills.PressUpgrade(); Next(Onboarding.LeaveSkills); });
+                break;
+            case Onboarding.LeaveSkills:
+                if (!skills.IsOpen) { Next(Onboarding.OpenBackpack); break; }
+                At(skills.BackButton, $"{R(skill1)} is yours: heroes can carry it into battle. Tap {R("Back")}.",
+                    () => { skills.Close(); Next(Onboarding.OpenBackpack); });
+                break;
+            case Onboarding.OpenBackpack:
+                At(hud.Tab("backpack"), $"Now tap the {R("Backpack")}: every shard you collect is kept there.",
+                    () => { CloseScreens(); backpack.Open(); Next(Onboarding.HeroTab); });
+                break;
+            case Onboarding.HeroTab:
+                Ensure(backpack.IsOpen, backpack.Open);
+                At(backpack.HeroTab, $"Tap {R("Hero shards")}.", () => { backpack.PressHeroTab(); Next(Onboarding.CombineHero); });
+                break;
+            case Onboarding.CombineHero:
+            {
+                Ensure(backpack.IsOpen, backpack.Open);
+                var combine = backpack.FirstCombine;
+                if (combine == null) { Next(Onboarding.CloseBackpack); break; }
+                At(combine, $"Your {R($"10 {hero2} shards")} are ready. Tap {R("Combine")}!", () => { backpack.PressFirstCombine(); Next(Onboarding.CloseBackpack); });
+                break;
+            }
+            case Onboarding.CloseBackpack:
+                if (!backpack.IsOpen) { Next(Onboarding.OpenLineup); break; }
+                At(backpack.BackButton, $"{R(hero2)} joins you! Tap {R("Back")}.", () => { backpack.Close(); Next(Onboarding.OpenLineup); });
+                break;
+            default:   // OpenLineup
+                At(hud.Tab("lineup"), $"The {R("Lineup")} is open now: it is where you choose who fights. Tap {R("Lineup")}.",
+                    () => { Onboarding.Step = Onboarding.InLineup; onboarding.Hide(); SceneTransition.Load(GameScenes.Lineup); });
                 break;
         }
     }
@@ -645,18 +737,18 @@ public class TownController : MonoBehaviour
             store = () => Toggle(storeScreen.IsOpen, () => storeScreen.Open()),
             coinStore = () => Toggle(storeScreen.IsOpen, () => storeScreen.Open(coins: true)),
             fight = Fight,
-            heroes = () => Toggle(heroes.IsOpen, heroes.Open),
-            skills = () => Toggle(skills.IsOpen, skills.Open),
-            backpack = () => Toggle(backpack.IsOpen, backpack.Open),
-            lineup = () => SceneTransition.Load(GameScenes.Lineup),
+            heroes = Gate(Onboarding.OpenHeroes, () => Toggle(heroes.IsOpen, heroes.Open)),
+            skills = Gate(Onboarding.OpenSkills, () => Toggle(skills.IsOpen, skills.Open)),
+            backpack = Gate(Onboarding.OpenSkills, () => Toggle(backpack.IsOpen, backpack.Open)),
+            lineup = Gate(Onboarding.OpenLineup, () => SceneTransition.Load(GameScenes.Lineup)),
             alliance = () => { CloseScreens(); OpenBuildingScreen(Buildings.AllianceTower); },
-            summon = AfterTutorial(() => { CloseScreens(); OpenGacha(); }),
+            summon = Gate(Onboarding.Done, () => { CloseScreens(); OpenGacha(); }),
             chat = () => { CloseScreens(); chatScreen.Open(); },
             research = () => { CloseScreens(); OpenBuildingScreen(Buildings.Academy); },
-            events = AfterTutorial(OpenEvents),
+            events = Gate(Onboarding.Done, OpenEvents),
             quests = OpenQuests,
-            deals = AfterTutorial(() => Toggle(dealsScreen.IsOpen, dealsScreen.Open)),
-            mail = AfterTutorial(() => Toggle(mailScreen.IsOpen, mailScreen.Open)),
+            deals = Gate(Onboarding.Done, () => Toggle(dealsScreen.IsOpen, dealsScreen.Open)),
+            mail = Gate(Onboarding.Done, () => Toggle(mailScreen.IsOpen, mailScreen.Open)),
             building = id => { CloseScreens(); OpenBuilding(id); },
             buildingSprite = id => FindObjectsByType<TownBuilding>(FindObjectsSortMode.None).FirstOrDefault(x => x.id == id)?.GetComponent<SpriteRenderer>()?.sprite,
         });

@@ -42,7 +42,13 @@ public class TownHudView : MonoBehaviour
     [SerializeField] TMP_Text questsCount;
     [SerializeField] GameObject mailDot, dealsDot;
     [Tooltip("Covers on buttons that aren't open yet: Quests and Alliance by Town Hall level, the rest until the tutorial is done.")]
-    [SerializeField] GameObject questsLock, eventsLock, dealsLock, summonLock, mailLock, allianceLock;
+    [SerializeField] GameObject questsLock, eventsLock, dealsLock, summonLock, mailLock, allianceLock, heroesLock, skillsLock, backpackLock, lineupLock;
+
+    /// <summary>A bottom-bar tab, for the tutorial to point at.</summary>
+    public RectTransform Tab(string name) => (RectTransform)(name switch
+    {
+        "heroes" => heroes, "skills" => skills, "backpack" => backpack, "lineup" => lineup, _ => alliance,
+    }).transform;
     [SerializeField] TMP_Text mailCount;
 
     [Header("Upgrading tracker")]
@@ -222,6 +228,10 @@ public class TownHudView : MonoBehaviour
         Lock(summonLock, null, tutorial);
         Lock(mailLock, mailDot, tutorial);
         Lock(allianceLock, null, !TownFeatures.IsUnlocked(TownFeatures.Alliances));
+        Lock(heroesLock, heroesDot, !Onboarding.Reached(Onboarding.OpenHeroes));
+        Lock(skillsLock, skillsDot, !Onboarding.Reached(Onboarding.OpenSkills));
+        Lock(backpackLock, backpackDot, !Onboarding.Reached(Onboarding.OpenSkills));
+        Lock(lineupLock, null, !Onboarding.Reached(Onboarding.OpenLineup));
 
         RefreshJobs();
         RefreshChat();

@@ -12,6 +12,8 @@ public class OnboardingOverlay
     readonly OnboardingView v;
     Action onTap;
     Vector2 pointerHome;
+    float pointerBob = 1f;            // +1: arrow above the target pointing down; -1: below it pointing up
+    readonly Vector2 guidePos, bubblePos;
 
     public bool IsOpen => v.gameObject.activeSelf;
 
@@ -23,7 +25,23 @@ public class OnboardingOverlay
         UiKit.Stretch((RectTransform)v.transform);
         v.ring.sprite = MakeSprite(r => Mathf.Clamp01(1f - Mathf.Abs(r - Tex * 0.44f) / 10f));
         v.catcher.onClick.AddListener(() => { var a = onTap; onTap = null; a?.Invoke(); });
+        guidePos = v.guide.rectTransform.anchoredPosition;
+        bubblePos = v.bubble.anchoredPosition;
         v.gameObject.SetActive(false);
+    }
+
+    /// <summary>Vishvakarma and his bubble sit bottom-left, or bottom-right when the target is under them.</summary>
+    void PlaceGuide(Rect? target)
+    {
+        var g = v.guide.rectTransform;
+        var guideRect = new Rect(guidePos, new Vector2(g.sizeDelta.x * 0.8f, g.sizeDelta.y));   // the art is narrower than its box
+        var bubbleRect = new Rect(bubblePos, v.bubble.sizeDelta);
+        bool right = target is Rect t && (guideRect.Overlaps(t) || bubbleRect.Overlaps(t));
+        foreach (var (rt, pos) in new[] { (g, guidePos), (v.bubble, bubblePos) })
+        {
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(right ? 1f : 0f, 0f);
+            rt.anchoredPosition = new Vector2(right ? -pos.x : pos.x, pos.y);
+        }
     }
 
     /// <summary>Shows a step. target: a rect in canvas units (bottom-left origin), or null to make the whole screen the tap.</summary>
@@ -34,6 +52,7 @@ public class OnboardingOverlay
         v.transform.SetAsLastSibling();
         v.text.text = message;
         v.hint.gameObject.SetActive(target == null);
+        PlaceGuide(target);
         var catcher = (RectTransform)v.catcher.transform;
         var dim = v.dim.rectTransform;
         var ring = v.ring.rectTransform;
@@ -48,7 +67,10 @@ public class OnboardingOverlay
             dim.anchoredPosition = ring.anchoredPosition = catcher.anchoredPosition = t.center;
             ring.sizeDelta = size * 1.1f;
             catcher.sizeDelta = t.size;
-            pointerHome = new Vector2(t.center.x, t.yMax + 70f);
+            bool nearTop = t.yMax + 150f > canvasRoot.rect.height;
+            pointerBob = nearTop ? -1f : 1f;
+            pointerHome = new Vector2(t.center.x, nearTop ? t.yMin - 70f : t.yMax + 70f);
+            v.pointer.localEulerAngles = new Vector3(0f, 0f, nearTop ? -90f : 90f);
             v.ring.gameObject.SetActive(true);
             v.pointer.gameObject.SetActive(true);
         }
@@ -78,7 +100,7 @@ public class OnboardingOverlay
         float s = Mathf.Sin(Time.unscaledTime * 6f);
         v.ring.color = new Color(1f, 0.83f, 0.42f, 0.65f + 0.35f * s);
         v.pointer.anchorMin = v.pointer.anchorMax = Vector2.zero;
-        v.pointer.anchoredPosition = pointerHome + new Vector2(0f, 14f * Mathf.Abs(s));
+        v.pointer.anchoredPosition = pointerHome + new Vector2(0f, 14f * pointerBob * Mathf.Abs(s));
     }
 
     /// <summary>A UI element's rect in canvas units.</summary>

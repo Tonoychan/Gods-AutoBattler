@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.UI;
 
 /// <summary>
 /// The Backpack: a full screen of what the player has collected from the gacha, with tabs along the top.
@@ -27,6 +28,13 @@ public class BackpackScreen
     Filter filter = Filter.All;
 
     public bool IsOpen => v.gameObject.activeSelf;
+    /// <summary>The tutorial points at these and presses them.</summary>
+    public RectTransform HeroTab => (RectTransform)v.tabs[(int)Tab.HeroShards].transform;
+    public void PressHeroTab() => v.tabs[(int)Tab.HeroShards].onClick.Invoke();
+    public RectTransform BackButton => (RectTransform)v.back.transform;
+    Button FirstCombineButton => v.GetComponentsInChildren<ShardCardView>(false).Select(c => c.combine).FirstOrDefault(b => b != null && b.gameObject.activeInHierarchy);
+    public RectTransform FirstCombine => FirstCombineButton != null ? (RectTransform)FirstCombineButton.transform : null;
+    public void PressFirstCombine() => FirstCombineButton?.onClick.Invoke();
 
     /// <summary>Tapping a hero / skill shard card: the Town opens its details (Heroes / Skills screen).</summary>
     public System.Action<HeroDefinition> OnHero;

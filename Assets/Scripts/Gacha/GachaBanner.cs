@@ -83,6 +83,7 @@ public class GachaBanner : ScriptableObject
         var results = new List<GachaReward>();
         for (int i = 0; i < pulls; i++)
             results.Add(Roll(heroes, skills, inv));
+        ForcedHero = ForcedHeroShards = ForcedSkillShards = null;
         inv.Save();
         Quests.Report(Quests.Summon, pulls);
         return results;
@@ -90,9 +91,15 @@ public class GachaBanner : ScriptableObject
 
     /// <summary>Set by the tutorial: the next pull gives this whole hero instead of a random roll.</summary>
     public static string ForcedHero;
+    /// <summary>Set by the tutorial: every pull of the next summon gives 1 shard of this hero / skill.</summary>
+    public static string ForcedHeroShards, ForcedSkillShards;
 
     GachaReward Roll(List<HeroDefinition> heroes, List<SkillDefinition> skills, PlayerInventory inv)
     {
+        var fh = ForcedHeroShards == null ? null : heroes.FirstOrDefault(h => h.name == ForcedHeroShards);
+        if (fh != null) { inv.AddHeroShards(fh.name, 1, false); return new GachaReward { kind = GachaRewardKind.HeroShards, hero = fh, amount = 1 }; }
+        var fs = ForcedSkillShards == null ? null : skills.FirstOrDefault(s => s.name == ForcedSkillShards);
+        if (fs != null) { inv.AddSkillShards(fs.name, 1, false); return new GachaReward { kind = GachaRewardKind.SkillShards, skill = fs, amount = 1 }; }
         var forced = ForcedHero == null ? null : heroes.FirstOrDefault(h => h.name == ForcedHero);
         ForcedHero = null;
         var kind = forced != null ? GachaRewardKind.Hero : RollKind(heroes.Count > 0, skills.Count > 0);

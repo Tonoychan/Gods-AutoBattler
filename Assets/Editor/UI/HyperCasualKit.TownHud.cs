@@ -197,7 +197,7 @@ public static partial class HyperCasualKit
             }
             if (it.dot != null)
                 Ref(it.dot, PDot(tab.transform, TC, new Vector2(44f, -4f), 30f));
-            if (it.field == "alliance") HudLock(tab.transform, "alliance", 0f);
+            HudLock(tab.transform, it.field, 0f);
             Ref(it.field, PTap(tab, hit, null, 1.06f));
         }
 

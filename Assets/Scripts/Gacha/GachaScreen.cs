@@ -38,7 +38,13 @@ public class GachaScreen
     public bool IsOpen => v.gameObject.activeSelf;
     /// <summary>The Summon x1 button (the tutorial points at it) and a pull through it.</summary>
     public RectTransform PullOneButton => (RectTransform)v.pullOne.transform;
+    public RectTransform PullTenButton => (RectTransform)v.pullTen.transform;
+    public RectTransform AgainButton => (RectTransform)v.again.transform;
+    public RectTransform BackButton => (RectTransform)v.back.transform;
+    public bool ShowingResults => v.resultsView.activeSelf;
     public void PullOne() => Summon(1);
+    public void PullTen() => Summon(10);
+    public void ToMain() => ShowMain();
     /// <summary>A summon's cards have all landed.</summary>
     public event System.Action RevealDone;
 

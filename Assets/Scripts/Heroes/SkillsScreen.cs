@@ -26,6 +26,10 @@ public class SkillsScreen
     string barSkill;   // the skill the level bar last showed
 
     public bool IsOpen => v.gameObject.activeSelf;
+    /// <summary>The tutorial points at these: Upgrade (Combine for a skill not owned yet) and Back.</summary>
+    public RectTransform UpgradeButton => (RectTransform)v.upgrade.transform;
+    public RectTransform BackButton => (RectTransform)v.back.transform;
+    public void PressUpgrade() => Upgrade();
 
     public SkillsScreen(UiKit ui, RectTransform canvasRoot)
     {
@@ -208,7 +212,7 @@ public class SkillsScreen
         int shardsHave = inv.SkillShards(s.name), shardsNeed = PlayerInventory.ShardsPerUnit;
         // owned: the level (the bar slides after an upgrade); locked: progress towards combining its shards
         v.levelText.text = owned ? $"Level {lvl} / {max}" : $"Shards {shardsHave} / {shardsNeed}";
-        v.bonusText.text = owned ? SkillScaler.LevelBonus(lvl) : "Combine them in the Backpack";
+        v.bonusText.text = owned ? SkillScaler.LevelBonus(lvl) : $"Collect {shardsNeed} shards to combine it";
         float fill = owned ? (float)lvl / max : Mathf.Clamp01((float)shardsHave / shardsNeed);
         if (barSkill == s.name) v.levelBar.Value = fill;   // the same skill levelled up: slide
         else v.levelBar.SetInstant(fill);                  // another skill picked: just show its level
@@ -227,7 +231,8 @@ public class SkillsScreen
                                           : "Not summoned yet. Find it at the Summon Shrine.";
             v.equip.gameObject.SetActive(false);
             v.unequip.gameObject.SetActive(false);
-            SetUpgrade(false, "Locked", 0, 0, 0);
+            if (inv.CanCombineSkill(s.name)) SetUpgrade(true, "Combine", 0, 0, 0);
+            else SetUpgrade(false, "Locked", 0, 0, 0);
             return;
         }
 
@@ -273,7 +278,12 @@ public class SkillsScreen
     {
         var s = GameCatalog.Instance.Skill(selected);
         if (s == null) return;
-        if (!PlayerInventory.Current.OwnsSkill(s.name)) { Say("Summon it, or combine 10 shards in the Backpack", v.upgrade); return; }
+        if (!PlayerInventory.Current.OwnsSkill(s.name))
+        {
+            if (PlayerInventory.Current.CombineSkill(s.name)) { Say($"{s.DisplayName} is ready to equip!", v.upgrade); Populate(); }
+            else Say($"Summon it, or collect {PlayerInventory.ShardsPerUnit} shards to combine it", v.upgrade);
+            return;
+        }
         int lvl = PlayerHeroes.Current.SkillLevel(s.name);
         if (lvl >= Progression.MaxSkillLevel) { Say("Already at the max level", v.upgrade); return; }
         int shardCost = Progression.SkillShardCost(lvl);
