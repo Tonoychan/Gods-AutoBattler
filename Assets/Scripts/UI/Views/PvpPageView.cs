@@ -17,6 +17,13 @@ public class PvpPageView : MonoBehaviour
     [Tooltip("The season button swaps these: hero faces or skill icons.")] public GameObject heroesGroup, skillsGroup;
     public Image[] skillIcons;
     public TMP_Text[] skillNames;
+    [Tooltip("Lock badge on a season skill you don't own.")] public GameObject[] skillLocks;
+    [Header("Ranked: season roster popup")]
+    public Button openSeason, closeSeason, rewards;
+    public GameObject seasonPopup;
+    [Header("Locked until the Town Hall level")]
+    public GameObject lockedCover;
+    public TMP_Text lockedText;
     [Header("Lineup")]
     public AvatarIconView[] lineup;
     public TMP_Text lineupPower, lineupNote;

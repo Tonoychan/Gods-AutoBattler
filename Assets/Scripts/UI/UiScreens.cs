@@ -60,6 +60,7 @@ public class UiScreens : ScriptableObject
     public SceneTransitionView sceneTransition;
     [Tooltip("First-launch tutorial overlay (Tools > UI > Parchment > Rebuild Onboarding).")]
     public OnboardingView onboarding;
+    [Tooltip("Rewards by rank (Arena weekly chest, Ranked season ladder).")] public TierRewardsView tierRewards;
     [Tooltip("Shown in place of a ruined building (new games start with all but the Town Hall in ruins).")]
     public Sprite ruinedBuilding;
     public BracketView bracket;

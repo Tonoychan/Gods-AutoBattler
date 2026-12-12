@@ -248,7 +248,7 @@ public static partial class HyperCasualKit
         }
 
         var def = PvTop(left, "Defence", 0, 192, 0, 300);
-        PvLabel(def, "Title", "Defence lineup", 32, ink, PFont.Title, TL, new Vector2(20f, -14f), new Vector2(330f, 44f));
+        PvLabel(def, "Title", "Lineup", 32, ink, PFont.Title, TL, new Vector2(20f, -14f), new Vector2(330f, 44f));
         v.defencePower = PvLabel(def, "Power", "Power 0", 24, PvGreen, PFont.Black, TR, new Vector2(-20f, -20f), new Vector2(230f, 34f), TextAlignmentOptions.Right);
         v.defence = PvFaces(def, "Hero", 5, 20f, -70f, 76f, 86f);
         v.defenceWarning = PvLabel(def, "Warning", "No lineup set. Attacks on you are losses.", 22, PvRed, PFont.Black, TL, new Vector2(20f, -156f), new Vector2(440f, 30f));
@@ -318,6 +318,45 @@ public static partial class HyperCasualKit
         var left = PvLeft(page, "Left", P, leftW, P, P, null);
         float lineupTop;
         RectTransform lineupCard;
+        // the season roster: note, 10 hero faces or 30 skill icons (locked when not owned), and the swap button.
+        // dy moves it up inside the Ranked popup, which has no title row of its own
+        void Roster(RectTransform card, float dy, int skillCols)
+        {
+            v.rosterNote = PvSpan(PvWrap(card, "Note", "", 22, soft, TL, new Vector2(24f, -74f + dy), new Vector2(490f, 70f)), 24f, 24f);
+            v.roster = new AvatarIconView[Pvp.RosterHeroes];
+            v.rosterNames = new TMP_Text[Pvp.RosterHeroes];
+            var heroes = (RectTransform)NewUI("Heroes", card).transform;
+            Stretch(heroes, 0, 0, 0, 0);
+            v.heroesGroup = heroes.gameObject;
+            for (int i = 0; i < v.roster.Length; i++)
+            {
+                float x = 24f + (i % 5) * 100f, y = -156f + dy - (i / 5) * 140f;
+                v.roster[i] = PvFace(heroes, "Hero" + i, TL, new Vector2(x, y), 88f);
+                v.rosterNames[i] = PvLabel(heroes, "HeroName" + i, "", 18, soft, PFont.Black, TL, new Vector2(x - 6f, y - 92f), new Vector2(100f, 28f), TextAlignmentOptions.Center);
+            }
+            // the same card, skills instead: 5 x 6 icons with names, greyed when not owned
+            var skills = (RectTransform)NewUI("Skills", card).transform;
+            Stretch(skills, 0, 0, 0, 0);
+            v.skillsGroup = skills.gameObject;
+            v.skillIcons = new Image[Pvp.RosterSkills];
+            v.skillNames = new TMP_Text[Pvp.RosterSkills];
+            v.skillLocks = new GameObject[Pvp.RosterSkills];
+            for (int i = 0; i < v.skillIcons.Length; i++)
+            {
+                float x = 24f + (i % skillCols) * 100f, y = -150f + dy - (i / skillCols) * 96f;
+                var tile = PImage(skills, "Skill" + i, "Card", TL, new Vector2(x + 12f, y), new Vector2(64f, 64f));
+                CornerRadius(tile, 12f);
+                tile.color = ParchmentKit.Hex("7A5D45");
+                v.skillIcons[i] = PIcon(tile.transform, "Icon", null, MC, Vector2.zero, 54f, Color.white);
+                v.skillLocks[i] = PIcon(tile.transform, "Lock", Baked("Hud_Lock", HudIcons.Lock), BR, new Vector2(8f, -8f), 30f, Color.white).gameObject;
+                v.skillNames[i] = PvLabel(skills, "SkillName" + i, "", 15, soft, PFont.Black, TL, new Vector2(x - 6f, y - 66f), new Vector2(100f, 24f), TextAlignmentOptions.Center);
+                v.skillNames[i].overflowMode = TextOverflowModes.Ellipsis;
+            }
+            skills.gameObject.SetActive(false);
+            (v.seasonSkills, v.seasonSkillsLabel) = PButton(card, "Skills", "Button_Brown", "See the season skills", 28, BC, new Vector2(0f, 20f), new Vector2(490f, 76f));
+            PvSpan(v.seasonSkills, 24f, 24f);
+        }
+
         if (!ranked)
         {
             var roster = PvFill(left, "Roster", 0, 0, 0, 0);
@@ -325,37 +364,7 @@ public static partial class HyperCasualKit
             var chip = PChip(roster, "Timer", "New in 0d", 22, TR, new Vector2(-20f, -22f), new Vector2(200f, 42f));
             chip.chip.color = ParchmentKit.Teal;
             v.rosterTimer = chip.text;
-            v.rosterNote = PvSpan(PvWrap(roster, "Note", "", 22, soft, TL, new Vector2(24f, -74f), new Vector2(490f, 70f)), 24f, 24f);
-            v.roster = new AvatarIconView[Pvp.RosterHeroes];
-            v.rosterNames = new TMP_Text[Pvp.RosterHeroes];
-            var heroes = (RectTransform)NewUI("Heroes", roster).transform;
-            Stretch(heroes, 0, 0, 0, 0);
-            v.heroesGroup = heroes.gameObject;
-            for (int i = 0; i < v.roster.Length; i++)
-            {
-                float x = 24f + (i % 5) * 100f, y = -156f - (i / 5) * 140f;
-                v.roster[i] = PvFace(heroes, "Hero" + i, TL, new Vector2(x, y), 88f);
-                v.rosterNames[i] = PvLabel(heroes, "HeroName" + i, "", 18, soft, PFont.Black, TL, new Vector2(x - 6f, y - 92f), new Vector2(100f, 28f), TextAlignmentOptions.Center);
-            }
-            // the same card, skills instead: 5 x 6 icons with names, greyed when not owned
-            var skills = (RectTransform)NewUI("Skills", roster).transform;
-            Stretch(skills, 0, 0, 0, 0);
-            v.skillsGroup = skills.gameObject;
-            v.skillIcons = new Image[Pvp.RosterSkills];
-            v.skillNames = new TMP_Text[Pvp.RosterSkills];
-            for (int i = 0; i < v.skillIcons.Length; i++)
-            {
-                float x = 24f + (i % 5) * 100f, y = -150f - (i / 5) * 96f;
-                var tile = PImage(skills, "Skill" + i, "Card", TL, new Vector2(x + 12f, y), new Vector2(64f, 64f));
-                CornerRadius(tile, 12f);
-                tile.color = ParchmentKit.Hex("7A5D45");
-                v.skillIcons[i] = PIcon(tile.transform, "Icon", null, MC, Vector2.zero, 54f, Color.white);
-                v.skillNames[i] = PvLabel(skills, "SkillName" + i, "", 15, soft, PFont.Black, TL, new Vector2(x - 6f, y - 66f), new Vector2(100f, 24f), TextAlignmentOptions.Center);
-                v.skillNames[i].overflowMode = TextOverflowModes.Ellipsis;
-            }
-            skills.gameObject.SetActive(false);
-            (v.seasonSkills, v.seasonSkillsLabel) = PButton(roster, "Skills", "Button_Brown", "See the season skills", 28, BC, new Vector2(0f, 20f), new Vector2(490f, 76f));
-            PvSpan(v.seasonSkills, 24f, 24f);
+            Roster(roster, 0f, 5);
             lineupCard = PvTop(PvFill(page, "Middle", P + leftW + P, P, P + rightW + P, P, null), "Lineup", 0, 0, 0, 290);
             lineupTop = 0f;
         }
@@ -407,7 +416,8 @@ public static partial class HyperCasualKit
         {
             var ladder = PvFill(page, "Ladder", P + leftW + P, P, P + rightW + P, P);
             PvLabel(ladder, "Title", "Season ladder", 38, ink, PFont.Title, TL, new Vector2(24f, -14f), new Vector2(360f, 50f));
-            PvLabel(ladder, "Sub", "top 50 · resets on the 1st", 24, soft, PFont.Black, TL, new Vector2(360f, -24f), new Vector2(500f, 36f));
+            (v.rewards, _) = PButton(ladder, "Rewards", "Button_Brown", "Rewards", 24, TR, new Vector2(-14f, -12f), new Vector2(150f, 60f));
+            (v.openSeason, _) = PButton(ladder, "Season", "Button_Brown", "Season heroes", 24, TR, new Vector2(-178f, -12f), new Vector2(230f, 60f));
             v.podium = PvPodium(ladder, 70f, 330f);
             var heads = PvTop(ladder, "Columns", 12, 408, 12, 32, null);
             PvLabel(heads, "Rank", "#", 22, soft, PFont.Black, ML, new Vector2(6f, 0f), new Vector2(56f, 30f), TextAlignmentOptions.Center);
@@ -450,13 +460,35 @@ public static partial class HyperCasualKit
             var play = PvTint(PvTop(right, "Play", 0, 0, 0, 384), PvTealCard);
             PvLabel(play, "Title", "Ranked match", 44, Color.white, PFont.TitleOutlined, TL, new Vector2(24f, -18f), new Vector2(410f, 64f));
             PvWrap(play, "Text", "Matched to a player close to your ELO.", 24, Color.white, TL, new Vector2(24f, -82f), new Vector2(410f, 72f));
-            (v.findMatch, _) = PButton(play, "Find", "Button_Gold", "Find match", 40, TL, new Vector2(24f, -160f), new Vector2(412f, 96f));
+            (v.findMatch, _) = PButton(play, "Find", "Button_Gold", "Find match", 36, TL, new Vector2(24f, -160f), new Vector2(412f, 96f));
             PvSpan(v.findMatch, 24f, 24f);
-            (v.tournament, v.tournamentLabel) = PButton(play, "Tournament", "Button_Brown", "Ranked tournament", 30, TL, new Vector2(24f, -272f), new Vector2(412f, 88f));
+            (v.tournament, v.tournamentLabel) = PButton(play, "Tournament", "Button_Gold", "Ranked tournament", 36, TL, new Vector2(24f, -272f), new Vector2(412f, 96f));
             PvSpan(v.tournament, 24f, 24f);
             var log = PvFill(right, "Log", 0, 404, 0, 0);
             v.logList = PvLogList(log, "Recent fights", out v.logTemplate);
+
+            // the season roster in a popup (the ladder fills the middle here)
+            var pop = NewUI("SeasonPopup", page);
+            Stretch((RectTransform)pop.transform, 0, 0, 0, 0);
+            var panel = PModal(pop, new Vector2(700f, 860f), "Season heroes", out _, out v.closeSeason, out var popTitle);
+            v.rosterTitle = popTitle;
+            var chip = PChip(panel.parent, "Timer", "New in 0d", 22, TL, new Vector2(20f, -26f), new Vector2(170f, 42f));
+            chip.chip.color = ParchmentKit.Teal;
+            v.rosterTimer = chip.text;
+            Roster(panel, 54f, 6);
+            v.seasonPopup = pop;
+            pop.SetActive(false);
         }
+
+        // locked until the Town Hall level: dark cover with a lock and the level
+        var cover = NewUI("Locked", page);
+        Stretch((RectTransform)cover.transform, 0, 0, 0, 0);
+        var dark = cover.AddComponent<Image>();   // plain (the Card sprite is mostly see-through); swallows taps
+        dark.color = new Color(0.03f, 0.02f, 0.01f, 0.92f);
+        PIcon(cover.transform, "Lock", Baked("Hud_Lock", HudIcons.Lock), MC, new Vector2(0f, 60f), 120f, Color.white);
+        v.lockedText = PText(cover.transform, "Text", "", 44, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, MC, new Vector2(0f, -50f), new Vector2(1200f, 70f));
+        v.lockedCover = cover;
+        cover.SetActive(false);
         return v;
     }
 

@@ -19,10 +19,10 @@ public static class TownFeatures
     public static readonly Feature[] All =
     {
         new Feature { id = DailyQuests, name = "Daily Quests", townHall = 2, built = true, description = "Fresh tasks every day and week, with activity chests." },
-        new Feature { id = Research, name = "Research", townHall = 2, built = true, description = "Academy research that raises your heroes' stats." },
+        new Feature { id = Research, name = "Research", townHall = 3, built = true, description = "Academy research that raises your heroes' stats." },
         new Feature { id = Alliances, name = "Alliances", townHall = 3, built = true, description = "Join other players, help each other build faster." },
         new Feature { id = UnrankedPvp, name = "Unranked PvP", townHall = 4, built = true, description = "Battle other players' teams for practice." },
-        new Feature { id = RankedPvp, name = "Ranked PvP", townHall = 5, built = true, description = "Climb the ranks against other players." },
+        new Feature { id = RankedPvp, name = "Ranked PvP", townHall = 4, built = true, description = "Climb the ranks against other players." },
     };
 
     public static Feature Get(string id) => All.FirstOrDefault(f => f.id == id);

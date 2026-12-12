@@ -53,7 +53,7 @@ public class EventsScreen
         if (v.arena != null) board = new ArenaBoard(v.arena, v.transform, v.callout);
         bracket = new PvpBracket((RectTransform)v.transform);
         if (v.unranked != null) unranked = new PvpBoard(v.unranked, false, v.callout, () => bracket.Show());
-        if (v.ranked != null) ranked = new PvpBoard(v.ranked, true, v.callout, () => bracket.Show());
+        if (v.ranked != null) ranked = new PvpBoard(v.ranked, true, v.callout, () => bracket.Show(), v.transform);
         v.tick = UpdateTimer;
         PlayerSignIn.Changed += Refresh;
         v.gameObject.SetActive(false);

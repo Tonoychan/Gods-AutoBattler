@@ -222,7 +222,8 @@ public class TownHudView : MonoBehaviour
             skillsDot.SetActive(cat.equipSkills.Any(s => s != null && PlayerHeroes.Current.CanUpgradeSkill(s.name)));
 
         LayoutSide(TownFeatures.IsUnlocked(TownFeatures.DailyQuests), Onboarding.IsDone);
-        Lock(allianceLock, null, !TownFeatures.IsUnlocked(TownFeatures.Alliances));
+        // Alliance opens with its Town Hall level and a rebuilt Alliance Tower
+        Lock(allianceLock, null, !TownFeatures.IsUnlocked(TownFeatures.Alliances) || PlayerBuildings.Current.IsRuined(Buildings.AllianceTower));
         Lock(heroesLock, heroesDot, !Onboarding.Reached(Onboarding.OpenHeroes));
         Lock(skillsLock, skillsDot, !Onboarding.Reached(Onboarding.OpenSkills));
         Lock(backpackLock, backpackDot, !Onboarding.Reached(Onboarding.OpenSkills));

@@ -191,11 +191,28 @@ public class PlayerBuildings
         var e = Get(id);
         if (!e.ruined) return null;
         if (e.buildEnds > 0) return "Already rebuilding";
+        var block = LockedOrBusy(id);
+        if (block != null) return block;
         if (!free && !PlayerInventory.Current.SpendCoins(RebuildCost(id))) return $"Not enough coins: needs {RebuildCost(id):N0}";
         e.buildEnds = Now.AddSeconds(RebuildSeconds).Ticks;   // stays a ruin until the build finishes (Complete)
         Save();
         return null;
     }
+    /// <summary>One builder: while any other building is being built or rebuilt, nothing else can start.</summary>
+    public string BuilderBusy(string id)
+    {
+        var other = entries.FirstOrDefault(e => e.id != id && e.buildEnds > 0);
+        return other != null ? $"The builder is busy with the {Buildings.Name(other.id)}" : null;
+    }
+
+    /// <summary>A ruin can't be rebuilt before the Town Hall unlocks what it holds, or while the builder is busy.</summary>
+    public string LockedOrBusy(string id)
+    {
+        string feature = TownFeatures.ForBuilding(id);
+        if (feature != null && !TownFeatures.IsUnlocked(feature)) return $"Rebuild it at Town Hall {Buildings.Roman(TownFeatures.RequiredTownHall(feature))}";
+        return BuilderBusy(id);
+    }
+
     public double BuildSecondsLeft(string id) => IsBuilding(id) ? Math.Max(0, (new DateTime(Get(id).buildEnds) - Now).TotalSeconds) : 0;
     /// <summary>0..1 progress of the current build.</summary>
     public float BuildProgress(string id)
@@ -211,6 +228,8 @@ public class PlayerBuildings
         int level = Level(id);
         if (IsRuined(id)) return "Rebuild it first";
         if (IsBuilding(id)) return "Already upgrading";
+        var busy = BuilderBusy(id);
+        if (busy != null) return busy;
         if (level >= Buildings.MaxLevel) return "Max level";
         if (id != Buildings.TownHall && level + 1 > Level(Buildings.TownHall))
             return $"Needs Town Hall {Buildings.Roman(level + 1)}";

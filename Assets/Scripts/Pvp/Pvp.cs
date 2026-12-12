@@ -14,6 +14,7 @@ public static class Pvp
     public enum Mode { None, Unranked, Ranked }
 
     public const int BotCount = 49;
+    public const int LadderPlayers = 1000;   // everyone on the season ladder (the server's players later), bots included
     public const int BotFightsPerDay = 8;
     public const int RosterHeroes = 10;
     public const int RosterSkills = 30;
@@ -258,6 +259,11 @@ public static class Pvp
     public static List<Rival> Board()
     {
         Ensure();
+        return Board(MonthProgress(DateTime.Now));
+    }
+
+    static List<Rival> Board(float progress)
+    {
         var list = new List<Rival>();
         if (state == null) return list;
         if (state.fighters != null)
@@ -277,8 +283,104 @@ public static class Pvp
             power = LineupPower(state.ranked),
             player = true,
         });
+        list.AddRange(Crowd(state.month, progress));
         list.Sort(Compare);
         return list;
+    }
+
+    /// <summary>The player's place on the season ladder (1 = top).</summary>
+    public static int PlayerRank()
+    {
+        var board = Board();
+        for (int i = 0; i < board.Count; i++) if (board[i].player) return i + 1;
+        return board.Count;
+    }
+
+    static float MonthProgress(DateTime now)
+    {
+        var start = new DateTime(now.Year, now.Month, 1);
+        return Mathf.Clamp01((float)((now - start).TotalHours / (start.AddMonths(1) - start).TotalHours));
+    }
+
+    static List<Rival> crowd;
+    static string crowdKey;
+
+    // shortcut: the ladder players past the 49 fighting bots are made up from the month's seed (not simulated or
+    // saved) so the ladder has the server's size; a real server sends the actual players instead.
+    static List<Rival> Crowd(string month, float progress)
+    {
+        string key = month + ":" + Mathf.RoundToInt(progress * 500f);
+        if (crowd != null && crowdKey == key) return crowd;
+        crowdKey = key;
+        crowd = new List<Rival>();
+        var cat = GameCatalog.Instance;
+        int seed = 0;
+        foreach (char c in month) seed = seed * 31 + c;
+        var rng = new System.Random(seed);
+        int n = LadderPlayers - BotCount - 1;
+        for (int i = 0; i < n; i++)
+        {
+            float skill = Mathf.Pow((float)rng.NextDouble(), 2.2f);   // most players sit low, a few climb high
+            int elo = Mathf.RoundToInt(skill * 600f * progress * (0.85f + 0.3f * (float)rng.NextDouble()));
+            string hero = state.heroes != null && state.heroes.Count > 0 ? state.heroes[rng.Next(state.heroes.Count)]
+                        : cat != null && cat.heroes.Count > 0 ? cat.heroes[rng.Next(cat.heroes.Count)].name : "";
+            crowd.Add(new Rival
+            {
+                id = "crowd-" + i,
+                name = Names[rng.Next(Names.Length)] + rng.Next(10, 999),
+                hero = hero,
+                elo = elo,
+                wins = elo / 6 + rng.Next(3),
+                power = 800 + Mathf.RoundToInt(skill * 12000f) + rng.Next(300),
+            });
+        }
+        return crowd;
+    }
+
+    // ---------------------------------------------------------------- season ladder rewards (mailed on the 1st)
+
+    static readonly int[] RewardTop = { 1, 3, 10, 50, 200, LadderPlayers };
+    static readonly string[] RewardLabel = { "#1", "#2 – 3", "#4 – 10", "#11 – 50", "#51 – 200", "#201+" };
+    static readonly int[] RewardChest = { TierRewards.Divine, TierRewards.Epic, TierRewards.Rare, TierRewards.Common, TierRewards.Common, TierRewards.Common };
+    static readonly int[] RewardCoins = { 10000, 6000, 4000, 2000, 1000, 500 };
+    static readonly int[] RewardGems = { 100, 60, 40, 20, 0, 0 };
+    static readonly int[] RewardShards = { 40, 25, 15, 10, 5, 0 };
+
+    static int TierOf(int rank) => Mathf.Max(0, Array.FindIndex(RewardTop, t => rank <= t));
+
+    static List<RewardItem> SeasonItems(int tier, HeroDefinition hero, SkillDefinition skill)
+    {
+        var items = new List<RewardItem> { RewardItem.Coins(RewardCoins[tier]) };
+        if (RewardGems[tier] > 0) items.Add(RewardItem.Gems(RewardGems[tier]));
+        if (RewardShards[tier] > 0)
+        {
+            items.Add(RewardItem.HeroShards(hero, RewardShards[tier]));
+            items.Add(RewardItem.SkillShards(skill, RewardShards[tier]));
+        }
+        return items;
+    }
+
+    /// <summary>The ladder reward tiers for the Rewards panel (shards shown without a hero: one is picked when it's sent).</summary>
+    public static List<TierRewards.Tier> SeasonTiers(out int mine)
+    {
+        var tiers = new List<TierRewards.Tier>();
+        for (int i = 0; i < RewardTop.Length; i++)
+            tiers.Add(new TierRewards.Tier { rank = RewardLabel[i], chest = RewardChest[i], dim = i == RewardTop.Length - 1, items = SeasonItems(i, null, null) });
+        mine = TierOf(PlayerRank());
+        return tiers;
+    }
+
+    /// <summary>The month is over: the player's ladder reward goes to the mail (only if they played ranked).</summary>
+    static void MailSeason()
+    {
+        var board = Board(1f);   // the old month's ladder as it ended
+        int rank = board.FindIndex(r => r.player) + 1;
+        int tier = TierOf(rank);
+        var cat = GameCatalog.Instance;
+        var hero = cat != null && state.heroes != null && state.heroes.Count > 0 ? cat.Hero(state.heroes[UnityEngine.Random.Range(0, state.heroes.Count)]) : null;
+        var skill = cat != null && state.skills != null && state.skills.Count > 0 ? cat.Skill(state.skills[UnityEngine.Random.Range(0, state.skills.Count)]) : null;
+        PlayerMail.Send(MailKind.System, "Ranked season rewards",
+            $"The season is over! You finished the ladder at rank #{rank} of {board.Count}. Your rewards are attached.", "Ranked", SeasonItems(tier, hero, skill));
     }
 
     public static bool Fight1v1(bool ranked, out string error)
@@ -419,6 +521,7 @@ public static class Pvp
 
     static void RollMonth(DateTime now, string key)
     {
+        if (!string.IsNullOrEmpty(state.month) && (state.playerWins > 0 || state.playerElo > 0)) MailSeason();
         int xp = state.playerXp;
         var unranked = state.unranked;
         var ranked = state.ranked;

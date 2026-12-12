@@ -277,3 +277,11 @@ Campaign area chest, Alliance). QuestsView.mirroredChests is now empty; don't ad
 - **HUD locks** (TownHud `*Lock` covers, `TownController.Gate(step, action)`): Quests until Town Hall II, Alliance until III; Heroes from step 5, Skills/Backpack from 11, Lineup from 18; Events/Deals/Summon/Mail until Done.
 - `SceneTransition.Load` while the clouds are still moving now queues the scene (it used to be dropped).
 - Gotcha: the editor keeps `PlayerX.Current` statics between Play sessions, so after restoring a save from the registry, Play can still show the previous session's data.
+
+### 2026-12-12: unlock levels, one builder, rank rewards panel, Ranked season
+- TownFeatures: Research TH3, Ranked PvP TH4 (Alliances TH3, Unranked TH4). Unranked/Ranked pages show a dark "unlocks at Town Hall IV" cover (`PvpPageView.lockedCover`).
+- Alliance tab stays locked while the Alliance Tower is a ruin. Ruins can't be rebuilt before the Town Hall unlocks their feature (`PlayerBuildings.LockedOrBusy`).
+- One builder: `PlayerBuildings.BuilderBusy` blocks any upgrade/rebuild while another build runs.
+- `TierRewards.Show` + Screens/TierRewards prefab (Tools > UI > Parchment > Rebuild Tier Rewards): rewards-by-rank panel (Design board ArenaRewards). Arena Rewards button uses `Arena.RewardTiers`; Ranked uses `Pvp.SeasonTiers`.
+- Ranked: ladder = `Pvp.LadderPlayers` (1000). Past the 49 fighting bots the rest are made up from the month seed (`Pvp.Crowd`, not saved; shortcut until a server). The ladder list only builds ~16 rows (`PvpBoard.FillLadder`). Season rewards are mailed on the 1st if the player played ranked (`Pvp.MailSeason`). "Season heroes" button opens the roster popup.
+- Unranked/Ranked season skills show a lock badge when not owned. Arena card says "Lineup", used for attack and defence.

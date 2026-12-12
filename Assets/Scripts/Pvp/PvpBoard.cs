@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 /// <summary>
 /// The Unranked or Ranked tab on the Events screen (PvpPageView in the Events prefab, Design boards "Unranked" /
@@ -13,29 +13,54 @@ public class PvpBoard
     readonly bool ranked;
     readonly CalloutView callout;
     readonly System.Action openBracket;
+    readonly Transform popupRoot;
     readonly List<PvpRowView> rows = new List<PvpRowView>();
     readonly List<LogRowView> logs = new List<LogRowView>();
     bool scrolled;
     bool showSkills;      // Unranked roster card: season skills instead of heroes
+    List<Pvp.Rival> board;   // Ranked: the whole ladder; only the rows on screen exist (LadderStep apart)
+    int skip;                // ladder places on the podium
+    RectTransform topGap, bottomGap;
+    const float LadderStep = 76f;   // row 70 + spacing 6 (HyperCasualKit.PvBoard)
+    const int LadderWindow = 16;
 
-    public PvpBoard(PvpPageView view, bool ranked, CalloutView callout, System.Action openBracket)
+    public PvpBoard(PvpPageView view, bool ranked, CalloutView callout, System.Action openBracket, Transform popupRoot = null)
     {
         v = view;
         this.ranked = ranked;
         this.callout = callout;
         this.openBracket = openBracket;
+        this.popupRoot = popupRoot;
+        if (v.openSeason != null) v.openSeason.onClick.AddListener(() => { showSkills = false; v.seasonPopup.SetActive(true); Refresh(); });
+        if (v.closeSeason != null) v.closeSeason.onClick.AddListener(() => v.seasonPopup.SetActive(false));
+        if (v.rewards != null) v.rewards.onClick.AddListener(ShowRewards);
+        if (v.ladderScroll != null) v.ladderScroll.onValueChanged.AddListener(_ => { if (board != null) FillLadder(); });
         v.setLineup.onClick.AddListener(Edit);
         v.findMatch.onClick.AddListener(() => Queue(false));
         v.tournament.onClick.AddListener(() => Queue(true));
         if (v.seasonSkills != null) v.seasonSkills.onClick.AddListener(ShowSkills);
     }
 
-    public void Opened() { scrolled = false; showSkills = false; }
+    public void Opened()
+    {
+        scrolled = false;
+        showSkills = false;
+        if (v.seasonPopup != null) v.seasonPopup.SetActive(false);
+    }
 
     public void Refresh()
     {
         var cat = GameCatalog.Instance;
         var inv = PlayerInventory.Current;
+
+        // locked until the Town Hall level
+        string feature = ranked ? TownFeatures.RankedPvp : TownFeatures.UnrankedPvp;
+        bool locked = !TownFeatures.IsUnlocked(feature);
+        if (v.lockedCover != null)
+        {
+            v.lockedCover.SetActive(locked);
+            v.lockedText.text = $"{TownFeatures.Get(feature).name} unlocks at Town Hall {Buildings.Roman(TownFeatures.RequiredTownHall(feature))}";
+        }
 
         // season roster (Unranked)
         var roster = Pvp.Roster();
@@ -71,6 +96,7 @@ public class PvpBoard
                     v.skillIcons[i].transform.parent.gameObject.SetActive(s != null);
                     v.skillNames[i].text = s != null ? s.DisplayName : "";
                     if (s != null) SkillsScreen.SetIcon(v.skillIcons[i], s, own);
+                    if (v.skillLocks != null) v.skillLocks[i].SetActive(s != null && !own);
                 }
                 v.rosterNote.text = $"Only these {skills.Count} skills can be used until the roster changes. You own {have} of {skills.Count}.";
             }
@@ -101,22 +127,15 @@ public class PvpBoard
         // ELO + ladder (Ranked)
         if (ranked)
         {
-            var board = Pvp.Board();
+            board = Pvp.Board();
             int me = -1;
             for (int i = 0; i < board.Count; i++)
                 if (board[i] != null && board[i].player) { me = i; break; }
             v.elo.text = Pvp.PlayerElo() + " ELO";
-            v.eloRank.text = me >= 0 ? $"Rank #{me + 1} of {board.Count} · {board[me].wins} wins" : "";
-            int skip = PvpUi.FillPodium(v.podium, board.Count, i => (board[i].name, board[i].hero, board[i].player, board[i].elo + " ELO · " + PvpUi.Short(board[i].power)));
-            PvpUi.Pool(rows, v.rowTemplate, board.Count - skip);
-            for (int i = skip; i < board.Count; i++)
-            {
-                var f = board[i];
-                var row = rows[i - skip];
-                PvpUi.FillRow(row, i + 1, f.name, f.hero, f.player, f.elo.ToString());
-                row.power.text = PvpUi.Short(f.power);
-                row.wins.text = f.wins.ToString();
-            }
+            v.eloRank.text = me >= 0 ? $"Rank #{me + 1:N0} of {board.Count:N0} · {board[me].wins} wins" : "";
+            var b = board;
+            skip = PvpUi.FillPodium(v.podium, b.Count, i => (b[i].name, b[i].hero, b[i].player, b[i].elo + " ELO · " + PvpUi.Short(b[i].power)));
+            FillLadder();
             if (!scrolled)
             {
                 scrolled = true;
@@ -125,6 +144,57 @@ public class PvpBoard
         }
 
         PvpUi.FillLog(logs, v.logTemplate, Pvp.RecentLines(ranked, 6), ranked ? "No ranked fights yet this month." : "No unranked fights yet.");
+    }
+
+    /// <summary>
+    /// Only the rows on screen exist: spacers above and below stand in for the rest, so a ladder of the whole
+    /// server (1000+) scrolls as smoothly as 50.
+    /// </summary>
+    void FillLadder()
+    {
+        if (topGap == null)
+        {
+            topGap = Gap("TopGap");
+            bottomGap = Gap("BottomGap");
+        }
+        int count = board.Count - skip;
+        int first = Mathf.Clamp(Mathf.FloorToInt(v.ladderContent.anchoredPosition.y / LadderStep) - 3, 0, Mathf.Max(0, count - LadderWindow));
+        int shown = Mathf.Min(LadderWindow, count - first);
+        PvpUi.Pool(rows, v.rowTemplate, shown);
+        Size(topGap, first);
+        Size(bottomGap, count - first - shown);
+        topGap.SetSiblingIndex(0);
+        bottomGap.SetAsLastSibling();
+        for (int k = 0; k < shown; k++)
+        {
+            int i = skip + first + k;
+            var f = board[i];
+            var row = rows[k];
+            PvpUi.FillRow(row, i + 1, f.name, f.hero, f.player, f.elo.ToString());
+            row.power.text = PvpUi.Short(f.power);
+            row.wins.text = f.wins.ToString();
+        }
+    }
+
+    RectTransform Gap(string name)
+    {
+        var go = new GameObject(name, typeof(RectTransform), typeof(LayoutElement));
+        go.transform.SetParent(v.ladderContent, false);
+        return (RectTransform)go.transform;
+    }
+
+    static void Size(RectTransform gap, int rowsHidden)
+    {
+        gap.gameObject.SetActive(rowsHidden > 0);
+        gap.GetComponent<LayoutElement>().preferredHeight = rowsHidden * LadderStep - 6f;   // the layout adds the spacing back
+    }
+
+    void ShowRewards()
+    {
+        var tiers = Pvp.SeasonTiers(out int mine);
+        TierRewards.Show(popupRoot != null ? popupRoot : v.transform, "Season rewards",
+            "Your ladder rank when the month ends picks your reward. It goes to your Mail.",
+            $"{Pvp.LadderPlayers:N0} players on the ladder · resets on the 1st", tiers, mine, $"YOU: #{Pvp.PlayerRank():N0}");
     }
 
     void ShowSkills()

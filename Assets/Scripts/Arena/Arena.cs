@@ -251,6 +251,38 @@ public static class Arena
     }
 
     /// <summary>Grants a stored season chest once. Null when there is nothing to claim.</summary>
+    /// <summary>The chest tiers for the Rewards panel: shards shown without a hero (each chest picks one when it's sent).</summary>
+    public static List<TierRewards.Tier> RewardTiers(out int mine)
+    {
+        var tiers = new List<TierRewards.Tier>();
+        int[] top = { 1, 3, 10, 25, 50 };
+        string[] label = { "#1", "#2 – 3", "#4 – 10", "#11 – 25", "#26 – 50" };
+        int[] chest = { TierRewards.Divine, TierRewards.Epic, TierRewards.Rare, TierRewards.Common, TierRewards.Common };
+        var featured = FeaturedHero();
+        for (int i = 0; i < top.Length; i++)
+        {
+            Chest(top[i], out int coins, out int hs, out int ss, out bool hero);
+            var items = new List<RewardItem> { RewardItem.Coins(coins) };
+            if (top[i] == 1) items.Add(RewardItem.Gems(50));
+            else if (top[i] <= 3) items.Add(RewardItem.Gems(25));
+            items.Add(RewardItem.HeroShards(null, hs));
+            items.Add(RewardItem.SkillShards(null, ss));
+            if (hero && featured != null) items.Add(RewardItem.NewHero(featured));
+            tiers.Add(new TierRewards.Tier { rank = label[i], chest = chest[i], dim = i == top.Length - 1, items = items });
+        }
+        int rank = PlayerRank();
+        mine = rank <= 0 ? -1 : System.Array.FindIndex(top, t => rank <= t);
+        return tiers;
+    }
+
+    /// <summary>The player's place in this week's ranking (1 = top), or 0 when not on it.</summary>
+    public static int PlayerRank()
+    {
+        var board = Ranked();
+        for (int i = 0; i < board.Count; i++) if (board[i] != null && board[i].player) return i + 1;
+        return 0;
+    }
+
     public static List<RewardItem> ClaimChest()
     {
         Ensure();
@@ -513,7 +545,7 @@ public static class Arena
     }
 
     /// <summary>Rank 1 / 2–3 / 4–10 / 11–25 / 26–50. The hero of the week is only for the top 10.</summary>
-    static void Chest(int rank, out int coins, out int heroShards, out int skillShards, out bool hero)
+    public static void Chest(int rank, out int coins, out int heroShards, out int skillShards, out bool hero)
     {
         if (rank <= 1) { coins = 5000; heroShards = 30; skillShards = 30; hero = true; }
         else if (rank <= 3) { coins = 3000; heroShards = 20; skillShards = 20; hero = true; }

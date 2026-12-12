@@ -62,7 +62,10 @@ public class ArenaBoard
         PvpUi.FillTeam(v.defence, team);
         int myPower = PvpUi.TeamPower(team);
         v.defencePower.text = "Power " + myPower.ToString("N0");
-        v.defenceWarning.gameObject.SetActive(Arena.DefenceEmpty());
+        // one lineup does both jobs: it attacks your challengers and defends when others attack you
+        bool empty = Arena.DefenceEmpty();
+        v.defenceWarning.text = empty ? "No lineup set. Attacks on you are losses." : "Used as both your attack and defence lineup.";
+        v.defenceWarning.color = empty ? PvpUi.Red : PvpUi.InkSoft;
 
         // hero of the week
         var hero = Arena.FeaturedHero();
@@ -114,8 +117,11 @@ public class ArenaBoard
 
     void ShowRewards()
     {
-        Say("Weekly chest: rank 1 gets 5,000 coins, 2–3 get 3,000, 4–10 get 2,000, all with the hero of the week. 11–25: 1,000, 26–50: 500, plus shards.",
-            (RectTransform)v.rewards.transform);
+        var tiers = Arena.RewardTiers(out int mine);
+        var hero = Arena.FeaturedHero();
+        TierRewards.Show(popupRoot, "Weekly chest", "Your rank when the week ends picks your chest. It goes to your Mail.",
+            $"{(hero != null ? $"Hero of the week: {hero.displayName} (top 10) · " : "")}Week ends in {Arena.Countdown()}",
+            tiers, mine, $"YOU: #{Arena.PlayerRank()}");
     }
 
     void OnFight(int k)
