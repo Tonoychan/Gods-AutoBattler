@@ -41,7 +41,7 @@ public partial class AllianceScreen
         {
             var err = S.StartExpedition();
             if (err != null) { Act(err); return; }
-            SceneManager.LoadScene(GameScenes.Battle);
+            SceneTransition.Load(GameScenes.Battle);
         });
 
         giftsView = q.Go("giftsView");

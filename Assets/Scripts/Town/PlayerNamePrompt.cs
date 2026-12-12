@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.UI;
 
 /// <summary>
 /// The name window (saved as "player.name", shown in the Town HUD and Profile).
@@ -38,7 +39,12 @@ public class PlayerNamePrompt
         v.field.onSubmit.AddListener(_ => Confirm());
         v.field.onValueChanged.AddListener(_ => v.callout.Hide());
         v.gameObject.SetActive(false);
+        backdrop = v.GetComponent<Image>();
+        dimColor = backdrop.color;
     }
+
+    readonly Image backdrop;
+    readonly Color dimColor;
 
     void Close() => v.gameObject.SetActive(false);
 
@@ -68,6 +74,7 @@ public class PlayerNamePrompt
         var okRt = (RectTransform)v.ok.transform;
         okRt.anchoredPosition = new Vector2(rename ? 180f : 0f, okRt.anchoredPosition.y);
         v.callout.Hide();
+        backdrop.color = rename ? dimColor : Color.black;   // first launch: nothing of the Town shows behind the name window
         v.gameObject.SetActive(true);
         v.transform.SetAsLastSibling();
         v.field.text = current ?? "";

@@ -84,7 +84,7 @@ public class LineupController : MonoBehaviour
             Pvp.Reopen = pvpMode;
             Pvp.Editing = Pvp.Mode.None;
         }
-        SceneManager.LoadScene(GameScenes.Town);
+        SceneTransition.Load(GameScenes.Town);
     }
 
     void CopyCampaign()

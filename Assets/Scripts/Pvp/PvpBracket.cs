@@ -123,7 +123,7 @@ public class PvpBracket
             if (v.callout != null) v.callout.Say(error, (RectTransform)v.fight.transform);
             return;
         }
-        if (go) SceneManager.LoadScene(GameScenes.Battle);
+        if (go) SceneTransition.Load(GameScenes.Battle);
     }
 
     void GiveUp()

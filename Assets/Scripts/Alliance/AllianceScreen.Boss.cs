@@ -32,7 +32,7 @@ public partial class AllianceScreen
         {
             var err = S.StartBossAttack();
             if (err != null) { Act(err); return; }
-            SceneManager.LoadScene(GameScenes.Battle);
+            SceneTransition.Load(GameScenes.Battle);
         });
         bossRanking = b.Rect("ranking");
         b.Text("rewards").text = $"REWARDS\nEach attack: 20 alliance coins + 1 per 10 damage (up to 300).\nBoss defeated: +{Alliance.BossDefeatCoins} alliance coins and a gift chest for everyone who hit it.\n{Alliance.BossAttacksPerDay} attacks a day; a new boss every Monday.";

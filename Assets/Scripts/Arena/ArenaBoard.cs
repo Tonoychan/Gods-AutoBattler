@@ -126,7 +126,7 @@ public class ArenaBoard
         if (Arena.AttacksLeft() <= 0) { Say("No attacks left today.", at); return; }
         bool battle = Arena.BeginFight(id, out string error);
         if (error != null) { Say(error, at); return; }
-        if (battle) SceneManager.LoadScene(GameScenes.Battle);
+        if (battle) SceneTransition.Load(GameScenes.Battle);
         else
         {
             Say("Their defence was empty. You win.", at);
@@ -138,7 +138,7 @@ public class ArenaBoard
     {
         Arena.Editing = Arena.Team.Lineup;
         Pvp.Editing = Pvp.Mode.None;
-        SceneManager.LoadScene(GameScenes.Lineup);
+        SceneTransition.Load(GameScenes.Lineup);
     }
 
     void Say(string msg, RectTransform at)

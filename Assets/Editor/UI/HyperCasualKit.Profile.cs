@@ -24,6 +24,32 @@ public static partial class HyperCasualKit
         Debug.Log("Profile rebuilt (parchment).");
     }
 
+    [MenuItem("Tools/UI/Parchment/Rebuild Loading Screen", priority = 50)]
+    public static void RebuildLoading()
+    {
+        var reg = Screens();
+        reg.loading = SavePrefab<LoadingView>(MakeLoading(), ScreenDir, "Loading", true);
+        EditorUtility.SetDirty(reg);
+        AssetDatabase.SaveAssets();
+        Debug.Log("Loading screen rebuilt.");
+    }
+
+    /// <summary>Black screen: game title, a green bar and a status line.</summary>
+    static GameObject MakeLoading()
+    {
+        var root = NewUI("Loading");
+        Stretch((RectTransform)root.transform, 0, 0, 0, 0);
+        var img = root.AddComponent<Image>();
+        img.color = Color.black;
+        img.raycastTarget = true;   // nothing behind it can be tapped while loading
+        var v = root.AddComponent<LoadingView>();
+        PText(root.transform, "Title", "Gods AutoBattler", 120, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, MC, new Vector2(0f, 110f), new Vector2(1600f, 170f));
+        v.bar = PBar(root.transform, "Bar", "Bar_Fill_Green", 4f);
+        Pin((RectTransform)v.bar.transform, MC, new Vector2(0f, -50f), new Vector2(820f, 44f));
+        v.status = PText(root.transform, "Status", "Loading…", 34, PCream, TextAlignmentOptions.Center, PFont.Black, MC, new Vector2(0f, -120f), new Vector2(1200f, 60f));
+        return root;
+    }
+
     /// <summary>A volume slider: dark track, gold fill, round cream knob with a dark rim.</summary>
     static Slider PSlider(Transform parent, string name, Vector2 anchor, Vector2 pos, Vector2 size)
     {

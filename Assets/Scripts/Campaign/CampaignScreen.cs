@@ -422,12 +422,12 @@ public class CampaignScreen : IDisposable
         if (PlayerLineup.Load().entries.Count == 0) { Say("Set up your team in the Lineup first", at); return; }
         PlayerProgress.SelectedLevel = index;
         ReopenArea = area;
-        SceneManager.LoadScene(GameScenes.Battle);
+        SceneTransition.Load(GameScenes.Battle);
     }
 
     void EditLineup()
     {
         ReopenArea = area;
-        SceneManager.LoadScene(GameScenes.Lineup);
+        SceneTransition.Load(GameScenes.Lineup);
     }
 }

@@ -137,7 +137,7 @@ public class PvpBoard
     {
         Pvp.Editing = ranked ? Pvp.Mode.Ranked : Pvp.Mode.Unranked;
         Arena.Editing = Arena.Team.None;
-        SceneManager.LoadScene(GameScenes.Lineup);
+        SceneTransition.Load(GameScenes.Lineup);
     }
 
     void Queue(bool tournament)
@@ -147,7 +147,7 @@ public class PvpBoard
         {
             bool go = Pvp.Fight1v1(ranked, out string error);
             if (error != null) { Say(error, at); return; }
-            if (go) SceneManager.LoadScene(GameScenes.Battle);
+            if (go) SceneTransition.Load(GameScenes.Battle);
             return;
         }
         bool ready = Pvp.OpenTournament(ranked, out string blocked);

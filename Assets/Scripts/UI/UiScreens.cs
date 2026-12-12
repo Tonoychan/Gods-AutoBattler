@@ -54,6 +54,10 @@ public class UiScreens : ScriptableObject
     public AvatarTileView avatarTile;
     public ProfileView profile;
     public NamePromptView namePrompt;
+    [Tooltip("Black loading screen while the blueprint downloads (Tools > UI > Parchment > Rebuild Loading Screen).")]
+    public LoadingView loading;
+    [Tooltip("Cloud transition on every scene change (Tools > UI > Parchment > Rebuild Scene Transition).")]
+    public SceneTransitionView sceneTransition;
     public BracketView bracket;
 
     [Header("Town buildings")]

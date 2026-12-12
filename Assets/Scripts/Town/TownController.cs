@@ -48,6 +48,8 @@ public class TownController : MonoBehaviour
     float toastUntil;
 
     bool booted;   // BootTown waits for the blueprint before it builds the screens; Update must wait too
+    /// <summary>True once the Town is built (after the blueprint fetch); the scene transition waits for it.</summary>
+    public bool Booted => booted;
 
     void Start() => StartCoroutine(BootTown());
 
@@ -58,15 +60,31 @@ public class TownController : MonoBehaviour
         var blueprintSettings = ServerBlueprintSettings.Instance;
         if (blueprintSettings == null)
             Debug.LogWarning("Server Driven Data: missing Resources/ServerBlueprintSettings — all heroes treated as live. Create the asset or pull latest from repo.");
+        if (canvasRoot == null) canvasRoot = (RectTransform)FindFirstObjectByType<Canvas>().transform;
+        LoadingView loading = null;
         if (blueprintSettings != null && blueprintSettings.fetchOnPlay && !skipBlueprintFetch)
-            yield return ServerBlueprintLoader.Fetch(blueprintSettings);
+        {
+            if (UiScreens.Instance.loading != null)
+            {
+                loading = Instantiate(UiScreens.Instance.loading, canvasRoot, false);
+                UiKit.Stretch((RectTransform)loading.transform);
+                loading.status.text = "Connecting to the gods…";
+                loading.bar.SetInstant(0f);
+            }
+            bool fetched = false;
+            StartCoroutine(FetchBlueprint(blueprintSettings, () => fetched = true));
+            for (float t = 0f; !fetched || t < 0.5f; t += Time.unscaledDeltaTime)   // at least half a second, so it never just flashes
+            {
+                if (loading != null) loading.bar.SetInstant(Mathf.Min(0.9f, t / Mathf.Max(1, blueprintSettings.timeoutSeconds)));
+                yield return null;
+            }
+        }
         else
             LiveGameData.UseOfflineDefaults();
 
         if (LiveGameData.FeatureFlags.maintenanceMode)
             Debug.LogWarning("Server Driven Data: maintenance mode is on (blueprint).");
 
-        if (canvasRoot == null) canvasRoot = (RectTransform)FindFirstObjectByType<Canvas>().transform;
         ui = new UiKit(UiTheme.Instance);
 
         // the camera fills any screen shape with the town art (no side bars on wide phones) and drags to pan
@@ -87,7 +105,7 @@ public class TownController : MonoBehaviour
         backpack = new BackpackScreen(ui, canvasRoot);
         heroes = new HeroesScreen(ui, canvasRoot)
         {
-            OnLineup = () => SceneManager.LoadScene(GameScenes.Lineup),
+            OnLineup = () => SceneTransition.Load(GameScenes.Lineup),
             OnSummon = OpenGacha,
         };
         skills = new SkillsScreen(ui, canvasRoot);
@@ -157,7 +175,14 @@ public class TownController : MonoBehaviour
         if (!PlayerNamePrompt.HasName) namePrompt.Open();
 
         SafeAreaLayout.Apply(canvasRoot);   // every screen built above stays clear of notches
+        if (loading != null) Destroy(loading.gameObject);
         booted = true;
+    }
+
+    static IEnumerator FetchBlueprint(ServerBlueprintSettings s, System.Action done)
+    {
+        yield return ServerBlueprintLoader.Fetch(s);
+        done();
     }
 
     void OnDestroy()
@@ -542,7 +567,7 @@ public class TownController : MonoBehaviour
             heroes = () => Toggle(heroes.IsOpen, heroes.Open),
             skills = () => Toggle(skills.IsOpen, skills.Open),
             backpack = () => Toggle(backpack.IsOpen, backpack.Open),
-            lineup = () => SceneManager.LoadScene(GameScenes.Lineup),
+            lineup = () => SceneTransition.Load(GameScenes.Lineup),
             alliance = () => { CloseScreens(); OpenBuildingScreen(Buildings.AllianceTower); },
             summon = () => { CloseScreens(); OpenGacha(); },
             chat = () => { CloseScreens(); chatScreen.Open(); },
@@ -623,7 +648,7 @@ public class TownController : MonoBehaviour
         });
         debugMenu.Add("GO TO LINEUP", ui.Violet, () =>
         {
-            SceneManager.LoadScene(GameScenes.Lineup);
+            SceneTransition.Load(GameScenes.Lineup);
             return null;
         });
         debugMenu.Add("RESET COLLECTION", ui.Violet, () =>
@@ -683,7 +708,7 @@ public class TownController : MonoBehaviour
         debugMenu.Add("RESET ALL GAME DATA", ui.Orange, () =>
         {
             GameSave.ResetAll();
-            SceneManager.LoadScene(GameScenes.Town);
+            SceneTransition.Load(GameScenes.Town);
             return "All saves wiped — reloading Town";
         });
     }

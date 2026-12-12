@@ -91,7 +91,7 @@ public partial class AllianceScreen
             {
                 var err = S.StartWarAttack(id);
                 if (err != null) { Act(err); return; }
-                SceneManager.LoadScene(GameScenes.Battle);
+                SceneTransition.Load(GameScenes.Battle);
             }, 150f, 60f);
         }
 
@@ -126,7 +126,7 @@ public partial class AllianceScreen
             {
                 var err = S.StartTempleChallenge(id);
                 if (err != null) { Act(err); return; }
-                SceneManager.LoadScene(GameScenes.Battle);
+                SceneTransition.Load(GameScenes.Battle);
             }, 230f, 72f);
         }
     }

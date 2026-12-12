@@ -244,7 +244,7 @@ public class LevelBattleController : MonoBehaviour
                 Pvp.Reopen = custom.kind == "ranked" ? Pvp.Mode.Ranked : Pvp.Mode.Unranked;
             }
             else if (custom != null) CustomBattle.ReturnToAlliance = true;
-            SceneManager.LoadScene(GameScenes.Town);
+            SceneTransition.Load(GameScenes.Town);
         });
         h.title.text = custom != null ? custom.title
                      : $"Stage {level.Id}" + (string.IsNullOrEmpty(level.title) ? "" : " · " + level.title);
@@ -465,7 +465,7 @@ public class LevelBattleController : MonoBehaviour
             else if (ranked) Pvp.Reopen = Pvp.Mode.Ranked;
             else if (unranked) Pvp.Reopen = Pvp.Mode.Unranked;
             else CustomBattle.ReturnToAlliance = true;
-            SceneManager.LoadScene(GameScenes.Town);
+            SceneTransition.Load(GameScenes.Town);
         });
     }
 
@@ -516,26 +516,26 @@ public class LevelBattleController : MonoBehaviour
             r.endNote.text = "That was the last level so far.";
         }
 
-        r.retry.onClick.AddListener(() => SceneManager.LoadScene(GameScenes.Battle));
+        r.retry.onClick.AddListener(() => SceneTransition.Load(GameScenes.Battle));
         r.town.onClick.AddListener(() =>
         {
             if (hasNext) PlayerProgress.SelectedLevel = levelIndex + 1;    // the Campaign button in the Town goes on to the next level
-            SceneManager.LoadScene(GameScenes.Town);
+            SceneTransition.Load(GameScenes.Town);
         });
         if (hasNext)
         {
             r.primaryLabel.text = "Next Stage";
-            r.primary.onClick.AddListener(() => { PlayerProgress.SelectedLevel = levelIndex + 1; SceneManager.LoadScene(GameScenes.Battle); });
+            r.primary.onClick.AddListener(() => { PlayerProgress.SelectedLevel = levelIndex + 1; SceneTransition.Load(GameScenes.Battle); });
         }
         else if (!won)
         {
             r.primaryLabel.text = "Try Again";
-            r.primary.onClick.AddListener(() => SceneManager.LoadScene(GameScenes.Battle));
+            r.primary.onClick.AddListener(() => SceneTransition.Load(GameScenes.Battle));
         }
         else
         {
             r.primaryLabel.text = "Back to Town";
-            r.primary.onClick.AddListener(() => SceneManager.LoadScene(GameScenes.Town));
+            r.primary.onClick.AddListener(() => SceneTransition.Load(GameScenes.Town));
         }
         SetupLog(r);
     }
