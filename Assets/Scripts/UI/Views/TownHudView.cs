@@ -17,7 +17,7 @@ public class TownHudView : MonoBehaviour
 {
     public struct Actions
     {
-        public Action profile, store, coinStore, fight, heroes, skills, backpack, lineup, alliance, summon, chat, research, events, deals, mail, quests;
+        public Action profile, store, coinStore, fight, heroes, skills, backpack, lineup, alliance, summon, chat, research, events, deals, mail, quests, worldMap;
         /// <summary>A building line in the tracker was tapped.</summary>
         public Action<string> building;
         /// <summary>The town's picture of a building (for the tracker), or null.</summary>
@@ -26,7 +26,7 @@ public class TownHudView : MonoBehaviour
 
     [Header("Buttons")]
     [SerializeField] Button profile;
-    [SerializeField] Button store, coinStore, gemStore, fight, heroes, skills, backpack, lineup, alliance, summon, chat, events, deals, mail, quests;
+    [SerializeField] Button store, coinStore, gemStore, fight, heroes, skills, backpack, lineup, alliance, summon, chat, events, deals, mail, quests, worldMap;
 
     [Header("Values")]
     [SerializeField] Image avatar;
@@ -87,6 +87,7 @@ public class TownHudView : MonoBehaviour
         Wire(deals, a.deals);
         Wire(mail, a.mail);
         Wire(quests, a.quests);
+        Wire(worldMap, a.worldMap);
 
         if (!bound)
         {

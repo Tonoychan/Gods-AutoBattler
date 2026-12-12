@@ -170,4 +170,5 @@ public static class GameScenes
     public const string Town = "Town";
     public const string Lineup = "Lineup";
     public const string Battle = "Battle";
+    public const string WorldMap = "WorldMap";
 }

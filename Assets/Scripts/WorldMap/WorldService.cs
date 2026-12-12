@@ -1,0 +1,178 @@
+using System;
+using System.Linq;
+using UnityEngine;
+
+/// <summary>The World Map's data and rules. Offline it is <see cref="LocalWorldService"/> (bots); the server replaces it later.</summary>
+public interface IWorldService
+{
+    WorldState State { get; }
+    MapCastle Player { get; }
+    MapCastle Castle(string id);
+    MapSite Site(string id);
+}
+
+public static class World
+{
+    static IWorldService service;
+    public static IWorldService Service => service ??= new LocalWorldService();
+
+    /// <summary>World position of a tile's centre (2:1 isometric diamond; tile 0,0 is the bottom corner).</summary>
+    public static Vector3 TileToWorld(float x, float y) => new Vector3((x - y) * HalfW, (x + y) * HalfH, 0f);
+
+    /// <summary>The tile under a world position (may be off the map).</summary>
+    public static Vector2Int WorldToTile(Vector3 p) =>
+        new Vector2Int(Mathf.RoundToInt(p.x / (2f * HalfW) + p.y / (2f * HalfH)), Mathf.RoundToInt(p.y / (2f * HalfH) - p.x / (2f * HalfW)));
+
+    public const float HalfW = 1f, HalfH = 0.5f;
+}
+
+/// <summary>
+/// Offline World Map: one generated server of 100 Player-Castles (the player + 99 bots), Neutral-Buildings
+/// (10 small, 6 medium, 4 big, the Throne in the middle), beasts and coin points. Saved on the device.
+/// </summary>
+public class LocalWorldService : IWorldService
+{
+    const string Key = "world.state";
+    public const int MapSize = 120, Players = 100, Beasts = 90, CoinPoints = 40;
+
+    WorldState s;
+    public WorldState State => s;
+    public MapCastle Player => s.castles.First(c => c.isPlayer);
+    public MapCastle Castle(string id) => s.castles.FirstOrDefault(c => c.id == id);
+    public MapSite Site(string id) => s.sites.FirstOrDefault(x => x.id == id);
+
+    public LocalWorldService()
+    {
+        var json = PlayerPrefs.GetString(Key, "");
+        if (json.Length > 0)
+            try { s = JsonUtility.FromJson<WorldState>(json); } catch { s = null; }
+        if (s == null || s.castles.Count == 0)
+        {
+            s = Generate(Environment.TickCount);
+            Save();
+        }
+        Refresh();
+    }
+
+    public void Save()
+    {
+        PlayerPrefs.SetString(Key, JsonUtility.ToJson(s));
+        PlayerPrefs.Save();
+    }
+
+    /// <summary>The player's castle follows their current name, power and alliance.</summary>
+    void Refresh()
+    {
+        var me = Player;
+        me.name = PlayerProfile.Name;
+        me.power = PlayerPower.Total();
+        me.avatar = PlayerAvatar.Current()?.name ?? me.avatar;
+        var mine = Alliance.Service.Mine;
+        me.tag = mine != null ? mine.tag : "";
+    }
+
+    // ------------------------------------------------------------------ generation
+
+    static readonly string[] Gods = { "Surya", "Chandra", "Vayu", "Agni", "Varuna", "Kubera", "Yama", "Indra", "Ganga", "Lakshmi", "Saraswati", "Kartik" };
+    static readonly string[] BeastNames = { "Rakshasa", "Asura", "Naga", "Vetala", "Pishacha", "Danava" };
+    static readonly string[] BotTags = { "ASR", "VED", "DEV", "NAG", "YKS" };
+    static readonly string[] NameA = { "Arjun", "Bhima", "Kavi", "Dhruv", "Ravi", "Indu", "Mira", "Tara", "Veer", "Ananya", "Rudra", "Kiran", "Nila", "Aditi", "Surya", "Dev", "Ishan", "Leela", "Om", "Priya" };
+    static readonly string[] NameB = { "", "_X", "77", "Raj", "King", "Pro", "99", "_IN", "Star", "Ji", "07", "Bolt" };
+
+    public static WorldState Generate(int seed)
+    {
+        var rng = new System.Random(seed);
+        var w = new WorldState { seed = seed, size = MapSize };
+        var taken = new bool[MapSize, MapSize];
+        int c = MapSize / 2;
+
+        bool Free(int x, int y, int r)
+        {
+            if (x - r < 2 || y - r < 2 || x + r >= MapSize - 2 || y + r >= MapSize - 2) return false;
+            for (int i = x - r; i <= x + r; i++)
+                for (int j = y - r; j <= y + r; j++)
+                    if (taken[i, j]) return false;
+            return true;
+        }
+        void Take(int x, int y, int r)
+        {
+            for (int i = x - r; i <= x + r; i++)
+                for (int j = y - r; j <= y + r; j++)
+                    taken[i, j] = true;
+        }
+        // a free spot (footprint radius r, kept clear of others), from tries(): candidate tiles
+        Vector2Int Spot(int r, Func<Vector2Int> candidate)
+        {
+            for (int t = 0; t < 4000; t++)
+            {
+                var p = candidate();
+                if (Free(p.x, p.y, r)) { Take(p.x, p.y, r); return p; }
+            }
+            throw new InvalidOperationException("World Map: no room left");
+        }
+        Vector2Int Anywhere() => new Vector2Int(rng.Next(MapSize), rng.Next(MapSize));
+        Vector2Int Ring(float radius) =>
+            new Vector2Int(Mathf.RoundToInt(c + Mathf.Cos((float)rng.NextDouble() * 6.283f) * radius * (0.9f + 0.2f * (float)rng.NextDouble())),
+                           Mathf.RoundToInt(c + Mathf.Sin((float)rng.NextDouble() * 6.283f) * radius * (0.9f + 0.2f * (float)rng.NextDouble())));
+        float FromCentre(Vector2Int p) => Vector2.Distance(p, new Vector2(c, c)) / (MapSize * 0.5f);
+
+        // Neutral-Buildings: the Throne in the middle, then rings of big, medium and small ones going out
+        var gods = Gods.OrderBy(_ => rng.Next()).ToList();
+        int n = 0;
+        void Building(BuildingSize size, string name, Vector2Int p) =>
+            w.sites.Add(new MapSite { id = "b" + n++, kind = SiteKind.Building, size = size, name = name, x = p.x, y = p.y, level = 10 + 10 * (int)size });
+        Take(c, c, 4);
+        Building(BuildingSize.Throne, "Throne of Indra", new Vector2Int(c, c));
+        for (int i = 0; i < 4; i++) Building(BuildingSize.Big, $"Fortress of {gods[i % gods.Count]}", Spot(3, () => Ring(16f)));
+        for (int i = 0; i < 6; i++) Building(BuildingSize.Medium, $"Temple of {gods[(i + 4) % gods.Count]}", Spot(2, () => Ring(30f)));
+        for (int i = 0; i < 10; i++) Building(BuildingSize.Small, $"Shrine of {gods[(i + 2) % gods.Count]}", Spot(2, () => Ring(44f)));
+
+        // Player-Castles: the player, the members of their alliance, then bot alliances and loners
+        var heroes = GameCatalog.Instance != null ? GameCatalog.Instance.heroes.Where(h => h != null).Select(h => h.name).ToList() : new System.Collections.Generic.List<string>();
+        string RandomHero() => heroes.Count > 0 ? heroes[rng.Next(heroes.Count)] : "";
+        int basePower = Mathf.Max(1000, PlayerPower.Total());
+        var player = Spot(2, () => FromCentreOk(Anywhere(), 0.45f, 0.9f));
+        w.castles.Add(new MapCastle { id = "me", isPlayer = true, name = PlayerProfile.Name, x = player.x, y = player.y });
+
+        Vector2Int FromCentreOk(Vector2Int p, float min, float max) { float d = FromCentre(p); return d >= min && d <= max ? p : new Vector2Int(-99, -99); }
+        var names = new System.Collections.Generic.HashSet<string>();
+        string BotName()
+        {
+            for (int t = 0; t < 50; t++)
+            {
+                var nm = NameA[rng.Next(NameA.Length)] + NameB[rng.Next(NameB.Length)];
+                if (names.Add(nm)) return nm;
+            }
+            return "Player" + rng.Next(10000, 99999);
+        }
+        void Bot(string name, string tag)
+        {
+            var p = Spot(2, Anywhere);
+            w.castles.Add(new MapCastle
+            {
+                id = "c" + w.castles.Count, name = name, tag = tag, x = p.x, y = p.y, avatar = RandomHero(),
+                power = Mathf.RoundToInt(basePower * (0.3f + 2.2f * (float)Math.Pow(rng.NextDouble(), 1.6))),
+            });
+        }
+        var mine = Alliance.Service.Mine;
+        if (mine != null)
+            foreach (var m in mine.members.Where(m => !m.isPlayer)) Bot(m.name, mine.tag);
+        foreach (var tag in BotTags)
+            for (int i = 0, count = 12 + rng.Next(7); i < count && w.castles.Count < Players; i++) Bot(BotName(), tag);
+        while (w.castles.Count < Players) Bot(BotName(), "");
+
+        // beasts: tougher towards the middle; coin points anywhere
+        for (int i = 0; i < Beasts; i++)
+        {
+            var p = Spot(1, Anywhere);
+            int level = Mathf.Clamp(Mathf.RoundToInt((1f - FromCentre(p)) * 30f) + rng.Next(-2, 3), 1, 30);
+            w.sites.Add(new MapSite { id = "m" + i, kind = SiteKind.Beast, name = BeastNames[rng.Next(BeastNames.Length)], level = level, x = p.x, y = p.y, look = RandomHero() });
+        }
+        for (int i = 0; i < CoinPoints; i++)
+        {
+            var p = Spot(1, Anywhere);
+            w.sites.Add(new MapSite { id = "p" + i, kind = SiteKind.CoinPoint, name = "Coin Point", level = 1 + rng.Next(10), x = p.x, y = p.y });
+        }
+        return w;
+    }
+}

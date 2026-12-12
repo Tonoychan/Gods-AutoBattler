@@ -150,6 +150,14 @@ public static partial class HyperCasualKit
         Ref("chat", PTap(chat.gameObject, chat, null, 1.01f));
         Ref("chatLines", lines);
 
+        // ---------------------------------------------------------------- World Map (above the chat ticker)
+        var world = PImage(root.transform, "WorldMap", "Button_Square", BL, new Vector2(24f, 262f), new Vector2(132f, 132f), true);
+        var worldIcon = NewUI("Icon", world.transform);
+        Pin((RectTransform)worldIcon.transform, MC, new Vector2(0f, 12f), new Vector2(92f, 92f));
+        AddImage(worldIcon, GameIcon("Tile_Expedition"), false).raycastTarget = false;
+        PText(world.transform, "Label", "World", 28, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, BC, new Vector2(0f, 4f), new Vector2(160f, 36f));
+        Ref("worldMap", PTap(world.gameObject, world, null, 1.05f));
+
         // ---------------------------------------------------------------- bottom bar
         const float barH = 128f, bigW = 260f;
         var bar = PImage(root.transform, "Bar", "Panel", true);

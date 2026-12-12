@@ -787,6 +787,7 @@ public class TownController : MonoBehaviour
             quests = OpenQuests,
             deals = Gate(Onboarding.Done, () => Toggle(dealsScreen.IsOpen, dealsScreen.Open)),
             mail = Gate(Onboarding.Done, () => Toggle(mailScreen.IsOpen, mailScreen.Open)),
+            worldMap = Gate(Onboarding.Done, () => SceneTransition.Load(GameScenes.WorldMap)),
             building = id => { CloseScreens(); OpenBuilding(id); },
             buildingSprite = id => FindObjectsByType<TownBuilding>(FindObjectsSortMode.None).FirstOrDefault(x => x.id == id)?.GetComponent<SpriteRenderer>()?.sprite,
         });
