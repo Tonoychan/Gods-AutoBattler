@@ -206,8 +206,9 @@ data, through a View script per prefab (`Assets/Scripts/UI/Views`).
   Rebuilt: Skills, Heroes, Quests, Events, Campaign. Checked in Play mode (above a button, flipped below a chip).
 
 ## Testing in Play mode
-Back up the save first: `reg export "HKCU\Software\Unity\UnityEditor\DefaultCompany\Gods-AutoBattler" <file> /y`.
-After stopping: `reg delete` that key `/f`, then `reg import <file>`.
+Back up the save first: `reg export "HKCU\Software\Unity\UnityEditor\TGames\Gods-AutoBattler" <file> /y`.
+The company name is **TGames**: the old `DefaultCompany` key is stale and backing it up protects nothing (found 2026-12-13).
+After stopping: `reg delete` that key `/f`, then `reg import <file>`, and check a value through `PlayerPrefs` in edit mode.
 
 ## Next step
 **TOP PRIORITY (user, 2026-12-13): the World Map.** Full design + build plan in `Docs/WorldMap.md`. Step 1a (seeded,
