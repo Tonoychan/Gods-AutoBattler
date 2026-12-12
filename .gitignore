@@ -78,3 +78,7 @@ crashlytics-build.properties
 # Blueprint server (Node)
 /server/node_modules/
 /server/data/
+
+# Android signing keys never go in git
+*.keystore
+*.jks

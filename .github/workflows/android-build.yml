@@ -1,0 +1,79 @@
+# Builds the Android APK with Unity (GameCI) and sends it to testers through Firebase App Distribution.
+# Runs by hand (Actions tab -> Android build -> Run workflow) or on every push to main.
+#
+# Repository secrets it needs (Settings -> Secrets and variables -> Actions):
+#   UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD   your Unity license (.ulf contents) and Unity account
+#   ANDROID_KEYSTORE_BASE64                     the keystore file, base64-encoded
+#   ANDROID_KEYSTORE_PASS, ANDROID_KEYALIAS_PASS keystore and key passwords
+#   FIREBASE_APP_ID                             the Android app id from Firebase (1:...:android:...)
+#   FIREBASE_SERVICE_ACCOUNT                    a Firebase service account key (JSON contents)
+name: Android build
+
+on:
+  workflow_dispatch:
+    inputs:
+      notes:
+        description: Release notes for testers
+        required: false
+        default: ""
+  push:
+    branches: [main]
+
+concurrency:
+  group: android-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      # the Unity image and the Android build need more room than a runner has free
+      - uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: false
+
+      - uses: actions/checkout@v4
+
+      # Library is Unity's import cache: restoring it skips most of the reimport
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Android-${{ hashFiles('Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: Library-Android-
+
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: Android
+          unityVersion: 6000.6.10f1
+          buildName: GodsAutoBattler
+          androidExportType: androidPackage
+          androidVersionCode: ${{ github.run_number }}
+          androidKeystoreName: release.keystore
+          androidKeystoreBase64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          androidKeyaliasName: godsautobattler
+          androidKeyaliasPass: ${{ secrets.ANDROID_KEYALIAS_PASS }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GodsAutoBattler-apk
+          path: build/Android/*.apk
+          retention-days: 7
+
+      - uses: wzieba/Firebase-Distribution-Github-Action@v1
+        with:
+          appId: ${{ secrets.FIREBASE_APP_ID }}
+          serviceCredentialsFileContent: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          groups: testers
+          file: build/Android/GodsAutoBattler.apk
+          releaseNotes: ${{ github.event.inputs.notes || github.event.head_commit.message }}

@@ -293,3 +293,11 @@ Campaign area chest, Alliance). QuestsView.mirroredChests is now empty; don't ad
 - Every first clear gives gems: `Gems.LevelFirstClearGems` (5), area boss levels 10 + 5 x area. Stage panel shows coin, gem, XP tiles; the result screen has a gem tile.
 - Result screen: Replay removed; Town (and Back to Town) clears `CampaignScreen.ReopenArea`, so the Town opens on its plain view.
 - `CalloutView.Say(msg, at, rewards)` shows reward icons after the text (area chest, Coin Mine collect).
+
+### 2026-12-12: Android build + CI
+- Package `com.TGames.GodsAutoBattler`, ARM64 IL2CPP, ASTC textures (art 1024 px and up has an Android override to ASTC 6x6; small icons stay 4x4). APK about 113 MB.
+- App icon: `Assets/Art/AppIcon/AppIcon.png` (Hanuman), adaptive background layer; foreground layer is empty.
+- Signing: `Keystore/godsautobattler.keystore` (git-ignored, alias `godsautobattler`). Unity forgets the passwords on restart: re-enter them in Publishing Settings before a local build.
+- `Assets/Editor/Build/AndroidVersionBump.cs` raises the version code on every local build; CI uses the run number.
+- `.github/workflows/android-build.yml`: GameCI build, APK artifact, Firebase App Distribution to group `testers`. Runs from the Actions tab or on push to main. Secrets: UNITY_LICENSE/EMAIL/PASSWORD, ANDROID_KEYSTORE_BASE64/PASS, ANDROID_KEYALIAS_PASS, FIREBASE_APP_ID, FIREBASE_SERVICE_ACCOUNT.
+- Builds keep the blueprint fetch off (`fetchOnPlay: 0`); a live server must be HTTPS.
