@@ -415,7 +415,10 @@ public class TownController : MonoBehaviour
         var done = PlayerBuildings.Current.Tick();
         if (done != null)
             foreach (var id in done)   // a finished rebuild stays at level I; upgrades reach II and up
+            {
+                FindObjectsByType<BuildFx>(FindObjectsSortMode.None).FirstOrDefault(f => f.GetComponent<TownBuilding>().id == id)?.Finish();
                 Toast(PlayerBuildings.Current.Level(id) <= 1 ? $"{Buildings.Name(id)} rebuilt!" : $"{Buildings.Name(id)} reached level {Buildings.Roman(PlayerBuildings.Current.Level(id))}!");
+            }
         buildingPanel?.Tick();
         buildingMenu?.Tick();
         townHallScreen?.Tick();
@@ -490,7 +493,7 @@ public class TownController : MonoBehaviour
         public Collider2D col;                   // cached: looked up once, not every frame
         public int shownLevel = -1;
         public Sprite built;                     // the building's own art, swapped for the ruins while it's ruined
-        public float nextTimerText;
+        public float nextTimerText, popAt = -10f;   // popAt: the level plaque pops when the number changes
     }
 
     Canvas rootCanvas;
@@ -628,6 +631,7 @@ public class TownController : MonoBehaviour
         tt.outlineColor = new Color(0.05f, 0.15f, 0.05f);
         tt.raycastTarget = false;
 
+        if (b.GetComponent<BuildFx>() == null) b.gameObject.AddComponent<BuildFx>();   // rebuild / upgrade effect
         nameTags.Add(new NameTag { building = b, tag = tag, label = label, plaque = plaque, level = level, arrow = arrow, timer = timer, timerFill = fill, timerText = tt });
         if (b.id == Buildings.CoinMine) { coinMine = b; BuildCoinBubble(); }
     }
@@ -694,7 +698,9 @@ public class TownController : MonoBehaviour
             if (sr.sprite != art) sr.sprite = art;
             t.plaque.gameObject.SetActive(!ruined);
             int level = pb.Level(b.id);
-            if (level != t.shownLevel) { t.level.text = Buildings.Roman(level); t.shownLevel = level; }
+            if (level != t.shownLevel) { if (t.shownLevel > 0) t.popAt = Time.unscaledTime; t.level.text = Buildings.Roman(level); t.shownLevel = level; }
+            float pop = Time.unscaledTime - t.popAt;   // I → II: grows past full size and settles
+            t.plaque.localScale = Vector3.one * (pop < 0.4f ? 1f + Mathf.Sin(pop / 0.4f * Mathf.PI) * 0.45f : 1f);
             if (col != null)
             {
                 var spot = PlaqueSpot(b.id);

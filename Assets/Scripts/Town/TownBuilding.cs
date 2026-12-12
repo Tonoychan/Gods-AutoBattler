@@ -23,7 +23,7 @@ public class TownBuilding : MonoBehaviour, IPointerClickHandler, IPointerEnterHa
     Vector3 baseScale;
     float target = 1f, current = 1f;
     bool hover;
-    float phase, bounceAt = -10f;
+    float phase, bounceAt = -10f, bounceSize = 0.07f, bounceTime = 0.45f;
     SpriteRenderer sr;
 
     void Awake()
@@ -41,11 +41,14 @@ public class TownBuilding : MonoBehaviour, IPointerClickHandler, IPointerEnterHa
         float b = Mathf.Sin(t * breatheSpeed + phase) * breathe;
         // tap bounce: squash, stretch, settle (about 0.45 s)
         float bt = t - bounceAt, squash = 0f;
-        if (bt < 0.45f) squash = Mathf.Sin(bt / 0.45f * Mathf.PI * 2f) * 0.07f * (1f - bt / 0.45f);
+        if (bt < bounceTime) squash = Mathf.Sin(bt / bounceTime * Mathf.PI * 2f) * bounceSize * (1f - bt / bounceTime);
         float sy = 1f + b - squash, sx = 1f - b * 0.5f + squash * 0.6f;
         transform.localScale = new Vector3(baseScale.x * current * sx, baseScale.y * current * sy, baseScale.z);
         if (sr != null) sr.color = hover ? new Color(1.08f, 1.05f, 1f) : Color.white;
     }
+
+    /// <summary>A build just finished: a bigger, slower squash-and-stretch than a tap.</summary>
+    public void Celebrate() { bounceAt = Time.unscaledTime; bounceSize = 0.12f; bounceTime = 0.6f; }
 
     public void OnPointerEnter(PointerEventData e) { hover = true; target = hoverScale; }
     public void OnPointerExit(PointerEventData e) { hover = false; target = 1f; }
@@ -55,7 +58,7 @@ public class TownBuilding : MonoBehaviour, IPointerClickHandler, IPointerEnterHa
     public void OnPointerClick(PointerEventData e)
     {
         if (TownCamera.Dragged) return;   // the press panned the map: not a tap
-        bounceAt = Time.unscaledTime;
+        bounceAt = Time.unscaledTime; bounceSize = 0.07f; bounceTime = 0.45f;
         var lib = BattleFxLibrary.Instance;
         BattleSfx.Play(lib != null ? lib.uiClick : null);
         onClick?.Invoke();
