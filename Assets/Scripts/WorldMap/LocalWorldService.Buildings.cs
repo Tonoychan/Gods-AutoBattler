@@ -87,9 +87,12 @@ public partial class LocalWorldService
             rarity = Mathf.Min(5, level / 12);
             if (heroes.Sum(h => Pvp.UnitPower(h, level, rarity)) >= power) break;
         }
+        // past level 60 the team still has to reach its power: its attack grows instead
+        int reached = heroes.Sum(h => Pvp.UnitPower(h, level, rarity));
+        float boost = reached > 0 && reached < power ? (float)power / reached : 1f;
         return heroes.Select((h, i) => new CustomBattle.Unit
         {
-            hero = h.name, cell = EnemyCells[i], level = level, rarity = rarity, skillLevel = Mathf.Clamp(1 + level / 6, 1, 11),
+            hero = h.name, cell = EnemyCells[i], level = level, rarity = rarity, skillLevel = Mathf.Clamp(1 + level / 6, 1, 11), skills = PickSkills(rng), power = boost,
         }).ToList();
     }
 

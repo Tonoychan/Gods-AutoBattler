@@ -14,7 +14,8 @@ public static class RallyRules
     public const double BotHitPerMinute = 1.0 / 45.0;   // other alliances chip at bosses (kill steals allowed)
     public const int MaxBots = 5;
 
-    public static long Hp(int tier) => (long)(40000 * Math.Pow(1.35, tier - 1));
+    /// <summary>Measured 2026-12-13: a rally (you + 2-5 allies) does about 24k at T1 and 16k at T5, so T1 dies in one rally and T5 takes about 6 before it heals.</summary>
+    public static long Hp(int tier) => (long)(20000 * Math.Pow(1.45, tier - 1));
 }
 
 public partial class LocalWorldService

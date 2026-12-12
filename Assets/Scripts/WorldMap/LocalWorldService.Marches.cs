@@ -221,6 +221,13 @@ public partial class LocalWorldService
         return rep;
     }
 
+    /// <summary>Equipped skills for a generated hero, like a player's loadout: without them a team loses to a real lineup of twice its power.</summary>
+    static string[] PickSkills(System.Random rng)
+    {
+        var pool = GameCatalog.Instance.equipSkills.Where(x => x != null).ToList();
+        return pool.OrderBy(_ => rng.Next()).Take(Mathf.Min(SkillLoadout.EquipSlotCount, pool.Count)).Select(x => x.name).ToArray();
+    }
+
     static readonly Vector2Int[] EnemyCells = { new Vector2Int(0, 1), new Vector2Int(0, 2), new Vector2Int(1, 0), new Vector2Int(1, 3), new Vector2Int(2, 1) };
 
     public List<CustomBattle.Unit> Enemies(MapSite site)
@@ -239,7 +246,7 @@ public partial class LocalWorldService
             string hero = beast && i == 0 && !string.IsNullOrEmpty(site.look) ? site.look : pool[i % pool.Count].name;
             list.Add(new CustomBattle.Unit
             {
-                hero = hero, cell = EnemyCells[i], level = level, rarity = rarity, skillLevel = Mathf.Clamp(1 + level / 6, 1, 11),
+                hero = hero, cell = EnemyCells[i], level = level, rarity = rarity, skillLevel = Mathf.Clamp(1 + level / 6, 1, 11), skills = PickSkills(rng),
                 displayName = beast && i == 0 ? site.name : null, scale = beast && i == 0 ? 1.2f : 1f,
             });
         }
@@ -248,5 +255,5 @@ public partial class LocalWorldService
 
     /// <summary>A beast's or coin point's power on the squad-power scale.</summary>
     public static int EnemyPower(List<CustomBattle.Unit> units) =>
-        units.Sum(u => { var h = GameCatalog.Instance.Hero(u.hero); return h != null ? Pvp.UnitPower(h, u.level, u.rarity) : 0; });
+        units.Sum(u => { var h = GameCatalog.Instance.Hero(u.hero); return h != null ? Mathf.RoundToInt(Pvp.UnitPower(h, u.level, u.rarity) * u.power) : 0; });
 }
