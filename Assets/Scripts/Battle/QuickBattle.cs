@@ -14,6 +14,8 @@ public static class QuickBattle
         public int seed;
         public int rounds;
         public int leftAlive, rightAlive;
+        /// <summary>HP the right side has left at the end (a boss's HP carries over between rally fights).</summary>
+        public long rightHp;
         /// <summary>The battle log (only when asked for).</summary>
         public List<string> lines;
         public bool LeftWon => outcome == BattleManager.Outcome.LeftWon;
@@ -66,6 +68,7 @@ public static class QuickBattle
             res.rounds = battle.Round;
             res.leftAlive = left.FindAll(c => !c.Health.IsDead).Count;
             res.rightAlive = right.FindAll(c => !c.Health.IsDead).Count;
+            foreach (var c in right) res.rightHp += c.Health.IsDead ? 0 : c.Health.Current;
         }
         finally
         {

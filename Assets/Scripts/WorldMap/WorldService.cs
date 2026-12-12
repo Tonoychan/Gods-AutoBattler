@@ -42,6 +42,8 @@ public interface IWorldService
     bool CanRemove(MapSite building, int index);
     string RemoveDefender(string siteId, int index);
     string DefendingAt { get; }
+    /// <summary>Syncs the player's castle with their name, power and alliance (they may have changed in Town).</summary>
+    void Refresh();
 }
 
 public static class World
@@ -87,6 +89,7 @@ public partial class LocalWorldService : IWorldService
             Save();
         }
         Refresh();
+        EnsureBosses();
     }
 
     public void Save()
@@ -96,7 +99,7 @@ public partial class LocalWorldService : IWorldService
     }
 
     /// <summary>The player's castle follows their current name, power and alliance.</summary>
-    void Refresh()
+    public void Refresh()
     {
         var me = Player;
         me.name = PlayerProfile.Name;
@@ -104,6 +107,15 @@ public partial class LocalWorldService : IWorldService
         me.avatar = PlayerAvatar.Current()?.name ?? me.avatar;
         var mine = Alliance.Service.Mine;
         me.tag = mine != null ? mine.tag : "";
+        if (mine != null)
+            // members who joined after the map was made move into loner castles
+            foreach (var m in mine.members.Where(m => !m.isPlayer && !s.castles.Any(c => c.tag == mine.tag && c.name == m.name)))
+            {
+                var loner = s.castles.FirstOrDefault(c => !c.isPlayer && string.IsNullOrEmpty(c.tag));
+                if (loner == null) break;
+                loner.name = m.name;
+                loner.tag = mine.tag;
+            }
         UpdateBuffs();
     }
 

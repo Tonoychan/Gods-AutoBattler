@@ -77,7 +77,8 @@ beasts, raids coin points, rallies on giant bosses and captures Neutral-Building
   - An unfilled slot stays empty (no bot fill).
 - **Attack**: attackable 24/7 except during the 1-day shield after an owner change.
   - The first attack on any lineup locks all 5 for 2 h: defenders can't change them.
-  - During the lock, attackers can attack any number of times. Beaten lineups stay beaten.
+  - During the lock, attackers can attack any number of times, but one player beats at most 2 lineups per lock
+    (anti-whale cap, confirmed), so a capture needs 3+ players. Beaten lineups stay beaten.
   - All 5 beaten: the building changes hands, with a new 1-day shield.
   - If the 2 h lock ends first, defender health and lineups reset.
   - Losing attackers get the 15-minute down penalty.
@@ -85,10 +86,6 @@ beasts, raids coin points, rallies on giant bosses and captures Neutral-Building
 - Honor Points are spent in an Honor shop.
 
 ## Still open (ask the user)
-- Does a Player-Castle defend with its real heroes (down or marching heroes leave it weaker; the agent's suggestion)
-  or with a saved lineup snapshot?
-- Anti-whale cap on Neutral-Buildings: suggested max 2 lineup defeats per player per 2 h lock (so a capture needs
-  3+ players).
 - Beast level unlock: confirm the Rise of Kingdoms rule.
 - All numbers (coin slice %, XP, Honor, shield prices, gem skip cost, march speeds, spawn rates) are tuning values
   and belong in one place (the server blueprint).

@@ -49,15 +49,22 @@ public partial class LocalWorldService
     /// <summary>Moves a castle to a random spot clear of everything else (also for the manual teleport later).</summary>
     public void Teleport(MapCastle c, int seed)
     {
+        var p = FreeSpot(seed, c);
+        c.x = p.x; c.y = p.y;
+    }
+
+    /// <summary>A random tile more than 4 tiles from every castle (but <paramref name="except"/>) and site.</summary>
+    Vector2Int FreeSpot(int seed, MapCastle except = null)
+    {
         var rng = new System.Random(seed);
         for (int t = 0; t < 2000; t++)
         {
             int x = 3 + rng.Next(s.size - 6), y = 3 + rng.Next(s.size - 6);
             bool Near(int ox, int oy) => Mathf.Abs(ox - x) <= 4 && Mathf.Abs(oy - y) <= 4;
-            if (s.castles.Any(o => o != c && Near(o.x, o.y)) || s.sites.Any(o => Near(o.x, o.y))) continue;
-            c.x = x; c.y = y;
-            return;
+            if (s.castles.Any(o => o != except && Near(o.x, o.y)) || s.sites.Any(o => Near(o.x, o.y))) continue;
+            return new Vector2Int(x, y);
         }
+        return except != null ? new Vector2Int(except.x, except.y) : new Vector2Int(3, 3);
     }
 
     /// <summary>The player's squad reached a bot castle.</summary>

@@ -110,6 +110,7 @@ public partial class LocalWorldService
         {
             if (site == null) return "Nothing there";
             if (site.kind == SiteKind.Building) { var why = CanAttackBuilding(site, Now); if (why != null) return why; }
+            else if (site.kind == SiteKind.Boss) { var why = CanRally(site, Now); if (why != null) return why; }
             else if (site.Gone(Now)) return "It's gone. Wait for it to come back";
             toX = site.x; toY = site.y;
         }
@@ -119,10 +120,13 @@ public partial class LocalWorldService
         float tiles = Vector2.Distance(new Vector2(me.x, me.y), new Vector2(toX, toY));
         long trip = TimeSpan.FromSeconds(Mathf.Max(3f, tiles * WorldRules.SecondsPerTile)).Ticks;
         long now = Now;
+        bool rally = site != null && site.kind == SiteKind.Boss;
+        long setOff = rally ? now + TimeSpan.FromSeconds(RallyRules.GatherSeconds).Ticks : now;   // a rally gathers at your castle first
         s.marches.Add(new March
         {
             squad = squad, target = siteId, fromX = me.x, fromY = me.y, toX = toX, toY = toY,
-            start = now, arrive = now + trip, back = now + 2 * trip, heroes = ready.Select(e => e.hero).ToList(),
+            start = setOff, arrive = setOff + trip, back = setOff + 2 * trip, heroes = ready.Select(e => e.hero).ToList(),
+            rally = rally, joined = rally ? Joiners(site, now, setOff) : new List<RallyMember>(),
         });
         if (castle != null) me.shieldUntil = 0;   // attacking a castle breaks your own shield
         Save();
@@ -137,6 +141,7 @@ public partial class LocalWorldService
         long simFrom = Math.Max(s.lastSim == 0 || s.lastSim > now ? now : s.lastSim, now - TimeSpan.FromHours(WorldRules.OfflineAttackHours).Ticks);
         var buildings = SimulateBuildings(simFrom, now);
         if (buildings != null) { buildings.title = "Neutral-Buildings"; reports.Add(buildings); }
+        SimulateBosses(simFrom, now);
         var defence = SimulateBots(now);
         if (defence != null) { reports.Add(defence); changed = true; }
         changed |= s.lastSim == now;
@@ -160,6 +165,7 @@ public partial class LocalWorldService
         var castle = Castle(m.target);
         if (castle != null && squad.Count > 0) return FightCastle(m, castle, squad);
         if (site != null && site.kind == SiteKind.Building && squad.Count > 0) return FightBuilding(m, site, squad);
+        if (site != null && site.kind == SiteKind.Boss) return FightRally(m, site, squad);
         var rep = new WorldReport();
         if (site == null || site.Gone(m.arrive) || squad.Count == 0)
         {
@@ -219,6 +225,7 @@ public partial class LocalWorldService
 
     public List<CustomBattle.Unit> Enemies(MapSite site)
     {
+        if (site.kind == SiteKind.Boss) return BossTeam(site, site.hp);
         var rng = new System.Random(site.id.GetHashCode() * 31 + site.spawn);
         var pool = GameCatalog.Instance.heroes.Where(h => h != null && h.name != site.look).OrderBy(_ => rng.Next()).ToList();
         bool beast = site.kind == SiteKind.Beast;

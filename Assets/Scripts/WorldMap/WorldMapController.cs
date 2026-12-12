@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 
@@ -29,6 +30,8 @@ public class WorldMapController : MonoBehaviour
     static Sprite bubble;
     /// <summary>Each Neutral-Building's name tag (owner and lock shown on it) and shield bubble.</summary>
     readonly Dictionary<string, (TMP_Text label, GameObject shield)> buildingObjects = new Dictionary<string, (TMP_Text, GameObject)>();
+    /// <summary>Each rally boss's name tag, which shows its HP.</summary>
+    readonly Dictionary<string, TMP_Text> bossLabels = new Dictionary<string, TMP_Text>();
     /// <summary>The building whose panel is open.</summary>
     MapSite openBuilding;
     readonly Dictionary<string, GameObject> siteObjects = new Dictionary<string, GameObject>();
@@ -42,6 +45,7 @@ public class WorldMapController : MonoBehaviour
 
     void Start()
     {
+        World.Service.Refresh();
         var w = World.Service.State;
         var me = World.Service.Player;
         BuildGround(w.size);
@@ -97,6 +101,9 @@ public class WorldMapController : MonoBehaviour
             o.label.text = (string.IsNullOrEmpty(b.owner) ? "" : $"[{b.owner}] ") + b.name + (b.Locked(now) ? $"\n<size=80%>Under attack · {Clock(b.lockUntil - now)}</size>" : "");
             o.label.color = string.IsNullOrEmpty(b.owner) ? (b.size == BuildingSize.Throne ? Gold : Neutral) : b.owner == myTag ? Ally : Other;
         }
+        foreach (var b in World.Service.State.sites)
+            if (bossLabels.TryGetValue(b.id, out var bl))
+                bl.text = $"T{b.level} {b.name}\n<size=80%>HP {Mathf.CeilToInt(100f * b.hp / System.Math.Max(1, b.maxHp))}%</size>";
         if (hud.BuildingOpen && openBuilding != null) OpenBuilding(openBuilding); else openBuilding = null;
         MoveMarkers();
         if (hud.SquadsOpen) FillSquads();
@@ -169,7 +176,7 @@ public class WorldMapController : MonoBehaviour
             row.power.text = $"Power {w.SquadPower(i):N0}";
             var m = w.MarchOf(i);
             string status = team.Count == 0 ? "No heroes yet"
-                : m != null ? (m.fought ? $"Coming back · {Clock(m.back - now)}" : $"Marching · {Clock(m.arrive - now)}")
+                : m != null ? (m.fought ? $"Coming back · {Clock(m.back - now)}" : m.rally && now < m.start ? $"Rally gathering · {Clock(m.start - now)}" : $"Marching · {Clock(m.arrive - now)}")
                 : down == team.Count ? $"All down · {Clock(backUp - now)}"
                 : down > 0 ? $"{down} down · {Clock(backUp - now)}" : "Ready";
             row.status.text = status;
@@ -227,9 +234,12 @@ public class WorldMapController : MonoBehaviour
             float k = back ? Mathf.InverseLerp(m.arrive, m.back, now) : Mathf.InverseLerp(m.start, m.arrive, now);
             Vector3 a = back ? to : from, b = back ? from : to;
             var feet = Vector3.Lerp(a, b, k);
+            if (m.rally && now < m.start) feet = from + (to - from).normalized * 1.8f;   // a gathering rally waits just outside the castle, clear of its name
             mk.marker.position = feet + (mk.marker.position - MarkerFeet(mk));
             mk.sr.flipX = b.x < a.x;
-            mk.label.text = $"Squad {i + 1} · {Clock((back ? m.back : m.arrive) - now)}";
+            mk.label.text = m.rally && now < m.start
+                ? $"Rally · {1 + m.joined.Count(j => j.joinAt <= now)} squads · sets off {Clock(m.start - now)}"
+                : $"{(m.rally ? "Rally" : $"Squad {i + 1}")} · {Clock((back ? m.back : m.arrive) - now)}";
             mk.path.SetPosition(0, feet);
             mk.path.SetPosition(1, b);
         }
@@ -368,6 +378,14 @@ public class WorldMapController : MonoBehaviour
                 siteObjects[s.id] = Place("CoinPoint", coinPointSprite, s.x, s.y, 1.9f, $"Lv {s.level} Coin Point", Gold).gameObject;
                 tappables.Add((() => new Vector2(s.x, s.y), 1.2f, () => OpenCoinPoint(s), s));
                 break;
+            case SiteKind.Boss:
+                var look = GameCatalog.Instance != null ? GameCatalog.Instance.Hero(s.look) : null;
+                var bossT = Place("Boss_" + s.name, look != null ? look.PreviewSprite : null, s.x, s.y, 2.4f, "", Other, flip: true);
+                bossT.GetComponent<SpriteRenderer>().color = new Color(1f, 0.72f, 0.72f);
+                siteObjects[s.id] = bossT.gameObject;
+                bossLabels[s.id] = bossT.GetComponentInChildren<TMP_Text>();
+                tappables.Add((() => new Vector2(s.x, s.y), 1.6f, () => OpenBoss(s), s));
+                break;
             default:
                 var def = GameCatalog.Instance != null ? GameCatalog.Instance.Hero(s.look) : null;
                 siteObjects[s.id] = Place("Beast_" + s.name, def != null ? def.PreviewSprite : null, s.x, s.y, 1.5f, $"Lv {s.level} {s.name}", Other, flip: true).gameObject;
@@ -471,6 +489,21 @@ public class WorldMapController : MonoBehaviour
     void OpenCoinPoint(MapSite s) =>
         hud.ShowCard(coinPointSprite, $"Coin Point · Lv {s.level}", "One fight, coins paid at once",
             $"Power {LocalWorldService.EnemyPower(World.Service.Enemies(s)):N0} · X {s.x} · Y {s.y}\nWin: {s.level * WorldRules.CoinPointCoinsPerLevel:N0} coins.", "Raid", () => OpenSquads(s.id, $"Lv {s.level} Coin Point"));
+
+    /// <summary>A rally boss: shared HP, heal timer, what a kill pays, and Rally (or your rally's progress).</summary>
+    void OpenBoss(MapSite s)
+    {
+        var w = World.Service;
+        long now = System.DateTime.UtcNow.Ticks;
+        var def = GameCatalog.Instance != null ? GameCatalog.Instance.Hero(s.look) : null;
+        var mine = w.State.marches.FirstOrDefault(m => m.rally && !m.fought && m.target == s.id);
+        string body = $"HP {s.hp:N0} / {s.maxHp:N0} · heals in {Clock(s.leaveAt - now)}\n"
+            + (mine != null
+                ? (now < mine.start ? $"Your rally: {1 + mine.joined.Count(j => j.joinAt <= now)} squads, sets off in {Clock(mine.start - now)}" : $"Your rally arrives in {Clock(mine.arrive - now)}")
+                : $"Kill: {s.level * RallyRules.CoinsPerTier:N0} coins, {s.level * RallyRules.GemsPerTier} gems, shards for all");
+        hud.ShowCard(def != null ? def.PreviewSprite : null, $"T{s.level} {s.name}", $"Rally boss · Tier {s.level} · allies join your rally",
+            body, mine == null ? "Rally" : null, mine == null ? () => OpenSquads(s.id, $"T{s.level} {s.name}") : null);
+    }
 
     void OpenBeast(MapSite s)
     {

@@ -8,6 +8,10 @@ public static class BuildingRules
 {
     public const int Slots = 5;
     public const int LockHours = 2, ShieldHours = 24;
+    /// <summary>Anti-whale cap: one player beats at most this many lineups per lock, so a capture needs 3+ players.</summary>
+    public const int MaxDefeatsPerLock = 2;
+    /// <summary>Allies in the player's alliance hit a building the player has locked.</summary>
+    public const double AllyHitPerMinute = 1.0 / 6.0;
     /// <summary>A garrison lineup's power, as a share of the player's campaign lineup power.</summary>
     public static readonly float[] GarrisonPower = { 0.6f, 0.85f, 1.1f, 1.5f };
     public static readonly int[] IncomePerHour = { 500, 1000, 2000, 5000 };
@@ -120,9 +124,12 @@ public partial class LocalWorldService
     }
 
     /// <summary>The lock ran out before all 5 fell: health and lineups reset.</summary>
+    static int Defeats(MapSite b, string who) => b.defenders.Count(d => d.beaten && d.beatenBy == who);
+
     static void EndLock(MapSite b)
     {
-        foreach (var d in b.defenders) d.beaten = false;
+        foreach (var d in b.defenders) { d.beaten = false; d.beatenBy = ""; }
+        b.attacker = "";
         b.lockUntil = 0;
         b.playerBeat = false;
     }
@@ -169,6 +176,8 @@ public partial class LocalWorldService
         if (string.IsNullOrEmpty(MyTag)) return "Join an alliance to fight for Neutral-Buildings";
         if (b.owner == MyTag) return "Your alliance holds it";
         if (b.Shielded(now)) return "It's shielded";
+        if (b.Locked(now) && b.attacker == MyTag && Defeats(b, "me") >= BuildingRules.MaxDefeatsPerLock)
+            return $"You've beaten {BuildingRules.MaxDefeatsPerLock} lineups this lock, the most one player may. Your allies must beat the rest";
         return null;
     }
 
@@ -225,6 +234,7 @@ public partial class LocalWorldService
         {
             if (b.lockUntil != 0) EndLock(b);
             b.lockUntil = m.arrive + TimeSpan.FromHours(BuildingRules.LockHours).Ticks;   // the first hit locks all 5 lineups for 2 h
+            b.attacker = MyTag;
         }
         var next = b.defenders.FirstOrDefault(d => !d.beaten);
         int size = (int)b.size;
@@ -245,12 +255,19 @@ public partial class LocalWorldService
                 return rep;
             }
             next.beaten = true;
+            next.beatenBy = "me";
             b.playerBeat = true;
             PlayerInventory.Current.AddCoins(BuildingRules.FightCoins[size]);
             rep.rewards.Add(RewardItem.Coins(BuildingRules.FightCoins[size]));
             rep.lines.Add($"+{xp} XP to each hero");
             int left = b.defenders.Count(d => !d.beaten);
-            if (left > 0) { rep.lines.Add($"{left} lineup{(left == 1 ? "" : "s")} left. Beaten lineups stay beaten until the lock ends."); return rep; }
+            if (left > 0)
+            {
+                int mine = Defeats(b, "me");
+                rep.lines.Add($"{left} lineup{(left == 1 ? "" : "s")} left. Beaten lineups stay beaten until the lock ends. "
+                    + (mine >= BuildingRules.MaxDefeatsPerLock ? "You've beaten your 2 for this lock: allies will attack it too." : $"You can beat {BuildingRules.MaxDefeatsPerLock - mine} more."));
+                return rep;
+            }
         }
         else
         {
@@ -259,19 +276,44 @@ public partial class LocalWorldService
         }
 
         // all 5 beaten: the building is the alliance's
-        bool exclusive = b.playerBeat;
-        Capture(b, MyTag, m.arrive);
-        rep.title = $"Captured · {b.name}";
-        if (exclusive)
+        if (b.playerBeat)
         {
             PlayerInventory.Current.AddGems(BuildingRules.ExclusiveGems[size]);
             rep.rewards.Add(RewardItem.Gems(BuildingRules.ExclusiveGems[size]));
         }
-        PlayerMail.Send(MailKind.Alliance, $"Your alliance captured {b.name}",
-            $"[{MyTag}] took {b.name}. Every member gets a share, plus {BuildingRules.Buff(b.size)} and {BuildingRules.IncomePerHour[size]:N0} coins an hour while you hold it.",
-            "Alliance", new List<RewardItem> { RewardItem.Coins(BuildingRules.MemberCoins[size]) }, "WORLD");
-        rep.lines.Add($"Shielded for {BuildingRules.ShieldHours} h. {BuildingRules.Buff(b.size)} for your alliance. Member rewards are in Mail.");
+        rep.title = $"Captured · {b.name}";
+        rep.lines.Add(CaptureForMe(b, m.arrive, false));
         return rep;
+    }
+
+    /// <summary>The player's alliance takes the building: member coins by Mail (and the exclusive gems too, when the player wasn't the one who finished it).</summary>
+    string CaptureForMe(MapSite b, long at, bool gemsInMail)
+    {
+        int size = (int)b.size;
+        var rewards = new List<RewardItem> { RewardItem.Coins(BuildingRules.MemberCoins[size]) };
+        if (gemsInMail && b.playerBeat) rewards.Add(RewardItem.Gems(BuildingRules.ExclusiveGems[size]));
+        Capture(b, MyTag, at);
+        PlayerMail.Send(MailKind.Alliance, $"Your alliance captured {b.name}",
+            $"[{MyTag}] took {b.name}. Every member gets a share, plus {BuildingRules.Buff(b.size)} and {BuildingRules.IncomePerHour[size]:N0} coins an hour while you hold it."
+            + (rewards.Count > 1 ? " You beat a lineup in the fight: the exclusive gems are yours." : ""),
+            "Alliance", rewards, "WORLD");
+        return $"Shielded for {BuildingRules.ShieldHours} h. {BuildingRules.Buff(b.size)} for your alliance. Member rewards are in Mail.";
+    }
+
+    /// <summary>A bot ally hits a building the player's alliance has locked (each ally beats at most 2 lineups too).</summary>
+    void AllyHit(MapSite b, long t, System.Random rng, WorldReport rep)
+    {
+        var next = b.defenders.FirstOrDefault(d => !d.beaten);
+        if (next == null) return;
+        var allies = s.castles.Where(c => !c.isPlayer && c.tag == MyTag && Defeats(b, c.name) < BuildingRules.MaxDefeatsPerLock).ToList();
+        if (allies.Count == 0) return;
+        var ally = allies[rng.Next(allies.Count)];
+        var res = QuickBattle.Run(TeamOfPower(ally.id + "h", Mathf.RoundToInt(ally.power * SquadShare())), next.team, rng.Next(), ally.name, next.name);
+        if (!res.LeftWon) return;
+        next.beaten = true;
+        next.beatenBy = ally.name;
+        if (b.defenders.All(d => d.beaten)) rep.lines.Add($"[{MyTag}] {ally.name} beat the last lineup: your alliance captured {b.name}. " + CaptureForMe(b, t, true));
+        else rep.lines.Add($"Ally {ally.name} beat {next.name} at {b.name} ({b.defenders.Count(d => !d.beaten)} left)");
     }
 
     // ------------------------------------------------------------------ over time
@@ -314,6 +356,9 @@ public partial class LocalWorldService
                     }
                 }
             }
+            if (!string.IsNullOrEmpty(MyTag))
+                foreach (var b in s.sites.Where(x => x.kind == SiteKind.Building && x.Locked(t) && x.attacker == MyTag && x.owner != MyTag).ToList())
+                    if (rng.NextDouble() < BuildingRules.AllyHitPerMinute) AllyHit(b, t, rng, rep);
             if (!string.IsNullOrEmpty(MyTag) && rng.NextDouble() < BuildingRules.BotAssaultPerMinute)
             {
                 var mine = s.sites.Where(x => x.kind == SiteKind.Building && x.owner == MyTag && !x.Shielded(t) && !x.Locked(t)).ToList();
@@ -330,7 +375,8 @@ public partial class LocalWorldService
         var attackers = s.castles.Where(c => !c.isPlayer && c.tag == tag).OrderBy(_ => rng.Next()).Take(BuildingRules.Slots)
             .Select(c => (c.name, team: TeamOfPower(c.id + "a", Mathf.RoundToInt(c.power * share)))).ToList();
         b.lockUntil = t + TimeSpan.FromHours(BuildingRules.LockHours).Ticks;
-        int ai = 0;
+        b.attacker = tag;
+        int ai = 0, wins = 0;
         foreach (var d in b.defenders.Where(d => !d.beaten))
         {
             while (ai < attackers.Count)
@@ -345,8 +391,15 @@ public partial class LocalWorldService
                             mine = new ReportSide { name = d.name, power = d.power, heroes = d.team.Select(u => new ReportHero { hero = u.hero, level = u.level }).ToList() },
                             theirs = new ReportSide { name = attackers[ai].name, power = TeamPower(attackers[ai].team), heroes = attackers[ai].team.Select(u => new ReportHero { hero = u.hero, level = u.level }).ToList() },
                         });
-                if (res.LeftWon) { d.beaten = true; break; }
+                if (res.LeftWon)
+                {
+                    d.beaten = true;
+                    d.beatenBy = attackers[ai].name;
+                    if (++wins >= BuildingRules.MaxDefeatsPerLock) { ai++; wins = 0; }   // the same cap holds for bots
+                    break;
+                }
                 ai++;   // that attacker lost; the next one tries
+                wins = 0;
             }
             if (ai >= attackers.Count) break;
         }

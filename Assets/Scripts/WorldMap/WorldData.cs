@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>What stands on a World Map tile (besides Player-Castles).</summary>
-public enum SiteKind { Beast, CoinPoint, Building }
+public enum SiteKind { Beast, CoinPoint, Building, Boss }
 
 /// <summary>Neutral-Building sizes (10 small, 6 medium, 4 big, 1 Throne per server).</summary>
 public enum BuildingSize { Small, Medium, Big, Throne }
@@ -56,8 +56,16 @@ public class MapSite
     public long shieldUntil;
     /// <summary>The player beat a lineup during the current lock (exclusive capture rewards).</summary>
     public bool playerBeat;
+    /// <summary>The alliance that started the current lock (its members may beat lineups in it).</summary>
+    public string attacker = "";
     public bool Shielded(long now) => shieldUntil > now;
     public bool Locked(long now) => lockUntil > now;
+
+    // Rally bosses
+    /// <summary>The boss's shared HP: damage stays until it leaves (heals) or dies.</summary>
+    public long hp, maxHp;
+    /// <summary>When an unbeaten boss heals back to full (its despawn timer).</summary>
+    public long leaveAt;
 }
 
 /// <summary>A defence lineup on a Neutral-Building: a snapshot, so its heroes stay free.</summary>
@@ -69,6 +77,18 @@ public class BuildingDefender
     public int power;
     public List<CustomBattle.Unit> team = new List<CustomBattle.Unit>();
     public bool beaten;
+    /// <summary>Who beat it this lock ("me" = the player): at most BuildingRules.MaxDefeatsPerLock each.</summary>
+    public string beatenBy = "";
+}
+
+/// <summary>A bot ally's squad in the player's rally.</summary>
+[Serializable]
+public class RallyMember
+{
+    public string name;
+    public int power;
+    public long joinAt;
+    public List<CustomBattle.Unit> team = new List<CustomBattle.Unit>();
 }
 
 /// <summary>A World Map squad: a lineup of up to 5 heroes (a hero is in one squad only). Skills are a snapshot, like Arena teams.</summary>
@@ -90,6 +110,9 @@ public class March
     public bool fought;
     /// <summary>The heroes that went (down heroes stay home).</summary>
     public List<string> heroes = new List<string>();
+    /// <summary>A rally on a boss: the squad waits at the castle until start (the gather), allies join meanwhile.</summary>
+    public bool rally;
+    public List<RallyMember> joined = new List<RallyMember>();
 }
 
 /// <summary>A hero that lost a fight and is down until a time.</summary>
