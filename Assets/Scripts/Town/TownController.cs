@@ -209,6 +209,15 @@ public class TownController : MonoBehaviour
         StartCoroutine(RunOnboardingSoon());
     }
 
+    /// <summary>Tutorial: watch the Shrine rebuild (taps blocked), then carry on.</summary>
+    IEnumerator AfterRebuild()
+    {
+        onboarding.Block();
+        while (PlayerBuildings.Current.IsRuined(Buildings.SummonShrine)) yield return null;
+        Onboarding.Step = Onboarding.GotCoins;
+        RunOnboarding();
+    }
+
     IEnumerator RunOnboardingSoon()
     {
         yield return null;   // the screen the tap opened draws first; the overlay adds its own step delay
@@ -247,12 +256,13 @@ public class TownController : MonoBehaviour
         switch (step)
         {
             case Onboarding.RebuildShrine:
+                if (PlayerBuildings.Current.IsBuilding(Buildings.SummonShrine)) { StartCoroutine(AfterRebuild()); break; }   // reopened mid-rebuild: coins already given
                 onboarding.Show($"Welcome, {R(PlayerProfile.Name)}! Demons left our town in ruins. Let us rebuild the {R("Summon Shrine")} first: it is where heroes answer your call. Tap it!",
                     ShrineRect, () =>
                     {
                         PlayerBuildings.Current.Rebuild(Buildings.SummonShrine, free: true);
                         PlayerInventory.Current.AddCoins(Onboarding.StartCoins);
-                        Next(Onboarding.GotCoins);
+                        StartCoroutine(AfterRebuild());
                     });
                 break;
             case Onboarding.GotCoins:
@@ -404,7 +414,8 @@ public class TownController : MonoBehaviour
         // finished builds level up (also while away: checked on load and every frame)
         var done = PlayerBuildings.Current.Tick();
         if (done != null)
-            foreach (var id in done) Toast($"{Buildings.Name(id)} reached level {Buildings.Roman(PlayerBuildings.Current.Level(id))}!");
+            foreach (var id in done)   // a finished rebuild stays at level I; upgrades reach II and up
+                Toast(PlayerBuildings.Current.Level(id) <= 1 ? $"{Buildings.Name(id)} rebuilt!" : $"{Buildings.Name(id)} reached level {Buildings.Roman(PlayerBuildings.Current.Level(id))}!");
         buildingPanel?.Tick();
         buildingMenu?.Tick();
         townHallScreen?.Tick();
@@ -700,7 +711,7 @@ public class TownController : MonoBehaviour
                 if (Time.unscaledTime >= t.nextTimerText)   // the countdown shows whole seconds: 4 updates a second is plenty
                 {
                     t.nextTimerText = Time.unscaledTime + 0.25f;
-                    t.timerText.text = $"Lv {Buildings.Roman(level + 1)}  ·  {Buildings.Duration(pb.BuildSecondsLeft(b.id))}";
+                    t.timerText.text = $"{(ruined ? "Rebuilding" : "Lv " + Buildings.Roman(level + 1))}  ·  {Buildings.Duration(pb.BuildSecondsLeft(b.id))}";
                 }
             }
         }
@@ -1055,7 +1066,7 @@ public class TownController : MonoBehaviour
         if (PlayerBuildings.Current.IsRuined(id))
         {
             var err = PlayerBuildings.Current.Rebuild(id);
-            Toast(err ?? $"{Buildings.Name(id)} rebuilt!");
+            Toast(err ?? $"Rebuilding the {Buildings.Name(id)}…");
             return;
         }
         var b = FindObjectsByType<TownBuilding>(FindObjectsSortMode.None).FirstOrDefault(x => x.id == id);

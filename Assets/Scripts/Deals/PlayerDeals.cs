@@ -135,6 +135,10 @@ public class PlayerDeals
             items = () => Items(RewardItem.SkillShards(k, 15), RewardItem.Coins(3000)),
         }).ToList();
 
+    /// <summary>Packs on sale: only for heroes and skills you already have (packs don't unlock them).</summary>
+    public static List<DealPack> OwnedHeroPacks => HeroPacks.Where(p => PlayerInventory.Current.OwnsHero(p.hero.name)).ToList();
+    public static List<DealPack> OwnedSkillPacks => SkillPacks.Where(p => PlayerInventory.Current.OwnsSkill(p.skill.name)).ToList();
+
     /// <summary>MOCK purchase of a hero / skill pack: gives the contents at once.</summary>
     public List<RewardItem> BuyPack(DealPack p)
     {

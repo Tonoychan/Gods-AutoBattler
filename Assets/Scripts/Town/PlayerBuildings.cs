@@ -181,17 +181,18 @@ public class PlayerBuildings
     public bool IsBuilding(string id) => Get(id).buildEnds > 0;
     public bool IsRuined(string id) => Get(id).ruined;
 
-    /// <summary>Coins to rebuild a ruined building (instant).</summary>
+    /// <summary>Coins to rebuild a ruined building.</summary>
     public static int RebuildCost(string id) => Buildings.UpgradeCost(id, 2);
+    public const int RebuildSeconds = 5;
 
     /// <summary>Rebuilds a ruined building at level I. Returns an error message, or null on success.</summary>
     public string Rebuild(string id, bool free = false)
     {
         var e = Get(id);
         if (!e.ruined) return null;
+        if (e.buildEnds > 0) return "Already rebuilding";
         if (!free && !PlayerInventory.Current.SpendCoins(RebuildCost(id))) return $"Not enough coins: needs {RebuildCost(id):N0}";
-        e.ruined = false;
-        if (id == Buildings.CoinMine) { mineBanked = 0f; mineSince = Now.Ticks; }   // mining starts now
+        e.buildEnds = Now.AddSeconds(RebuildSeconds).Ticks;   // stays a ruin until the build finishes (Complete)
         Save();
         return null;
     }
@@ -200,7 +201,7 @@ public class PlayerBuildings
     public float BuildProgress(string id)
     {
         if (!IsBuilding(id)) return 0f;
-        float total = Buildings.UpgradeSeconds(Level(id) + 1);
+        float total = IsRuined(id) ? RebuildSeconds : Buildings.UpgradeSeconds(Level(id) + 1);
         return Mathf.Clamp01(1f - (float)BuildSecondsLeft(id) / total);
     }
 
@@ -269,9 +270,15 @@ public class PlayerBuildings
 
     void Complete(Entry e)
     {
+        e.buildEnds = 0;
+        if (e.ruined)
+        {
+            e.ruined = false;   // rebuilt at level I
+            if (e.id == Buildings.CoinMine) { mineBanked = 0f; mineSince = Now.Ticks; }   // mining starts now
+            return;
+        }
         if (e.id == Buildings.CoinMine) BankMine();   // keep what was mined at the old rate
         e.level = Mathf.Min(Buildings.MaxLevel, e.level + 1);
-        e.buildEnds = 0;
         PlayerXp.Add(PlayerXp.Building(e.level));
     }
 

@@ -264,7 +264,7 @@ public class TownHudView : MonoBehaviour
         var b = PlayerBuildings.Current;
         foreach (var id in Buildings.All.Where(b.IsBuilding))
         {
-            var row = NewRow(act.buildingSprite?.Invoke(id), $"{Buildings.Name(id)} → {Buildings.Roman(b.Level(id) + 1)}");
+            var row = NewRow(act.buildingSprite?.Invoke(id), b.IsRuined(id) ? $"Rebuilding {Buildings.Name(id)}" : $"{Buildings.Name(id)} → {Buildings.Roman(b.Level(id) + 1)}");
             string building = id;
             row.button.onClick.AddListener(() => act.building?.Invoke(building));
             rows.Add((row, id));
@@ -337,7 +337,8 @@ public class TownHudView : MonoBehaviour
                 return $"<color=#9FE3DE>[World] {who}:</color> {l.text}";
             }).ToList();
         }
-        bool show = shown.Count > 0;
+        // the chat comes with the Alliance Tower: nothing until it is rebuilt
+        bool show = shown.Count > 0 && !PlayerBuildings.Current.IsRuined(Buildings.AllianceTower);
         (chat != null ? chat.gameObject : chatLines.gameObject).SetActive(show);
         if (!show) return;
         chatLines.text = string.Join("\n", shown);

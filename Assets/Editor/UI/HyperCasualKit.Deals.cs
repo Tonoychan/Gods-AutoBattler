@@ -86,8 +86,8 @@ public static partial class HyperCasualKit
         MakeDailyPage(v, Page(1, "Daily"));
         MakeGrowthPage(v, Page(2, "Growth"));
         MakeCardsPage(v, Page(3, "Monthly"));
-        v.heroPackTemplate = MakePacksPage(Page(4, "HeroPacks"), "Hero packs", "One pack for every hero · buy as many as you like", true);
-        v.skillPackTemplate = MakePacksPage(Page(5, "SkillPacks"), "Skill packs", "One pack for every skill · buy as many as you like", false);
+        v.heroPackTemplate = MakePacksPage(Page(4, "HeroPacks"), "Hero packs", "Packs for the heroes you have · buy as many as you like", true);
+        v.skillPackTemplate = MakePacksPage(Page(5, "SkillPacks"), "Skill packs", "Packs for the skills you have · buy as many as you like", false);
 
         MakeGiftHeroChooser(v, root.transform);
         v.callout = PCallout(root.transform);

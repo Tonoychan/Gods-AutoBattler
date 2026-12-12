@@ -131,7 +131,7 @@ public class DealsScreen
         else if (tab == TabGift) DrawGift(d);
         else if (tab == TabGrowth) DrawGrowth(d);
         else if (tab == TabCards) DrawCards(d);
-        else DrawPacks(tab == TabHeroes ? PlayerDeals.HeroPacks : PlayerDeals.SkillPacks, tab == TabHeroes ? heroPacks : skillPacks,
+        else DrawPacks(tab == TabHeroes ? PlayerDeals.OwnedHeroPacks : PlayerDeals.OwnedSkillPacks, tab == TabHeroes ? heroPacks : skillPacks,
                        tab == TabHeroes ? v.heroPackTemplate : v.skillPackTemplate);
         nextTick = 0f;
         Tick();
@@ -395,7 +395,7 @@ public class DealsScreen
 
     void BuyPack(int i)
     {
-        var p = (tab == TabHeroes ? PlayerDeals.HeroPacks : PlayerDeals.SkillPacks)[i];
+        var p = (tab == TabHeroes ? PlayerDeals.OwnedHeroPacks : PlayerDeals.OwnedSkillPacks)[i];
         Reward(PlayerDeals.Current.BuyPack(p), p.hero != null ? p.hero.displayName + " pack" : p.skill.DisplayName + " pack");
     }
 
