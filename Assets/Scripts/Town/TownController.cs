@@ -273,7 +273,12 @@ public class TownController : MonoBehaviour
             {
                 int next = step == Onboarding.LeaveSummon ? Onboarding.OpenHeroes : Onboarding.OpenSkills;
                 if (!gacha.IsOpen) { Next(next); break; }
-                gacha.ToMain();
+                if (gacha.ShowingResults)   // look at what came out first; Done closes the results
+                {
+                    At(gacha.DoneButton, step == Onboarding.LeaveSummon ? $"Tap {R("Done")} when you're ready." : $"{R($"10 {skill1} shards")}! Ten shards make a skill. Tap {R("Done")}.",
+                        () => { gacha.ToMain(); StartCoroutine(RunOnboardingSoon()); });
+                    break;
+                }
                 At(gacha.BackButton, step == Onboarding.LeaveSummon ? $"Tap {R("Back")} to return to the town." : $"Well done! Tap {R("Back")}: the town has more for you now.",
                     () => { gacha.Close(); Next(next); });
                 break;
@@ -307,7 +312,7 @@ public class TownController : MonoBehaviour
                 break;
             case Onboarding.OpenSkills:
                 Ensure(!gacha.IsOpen, () => { });
-                At(hud.Tab("skills"), $"{R($"10 {skill1} shards")} too! {R("Skills")} and {R("Backpack")} are open now. Tap {R("Skills")}.",
+                At(hud.Tab("skills"), $"{R("Skills")} and {R("Backpack")} are open now. Tap {R("Skills")}.",
                     () => { CloseScreens(); skills.OpenSkill(Onboarding.FirstSkillName); Next(Onboarding.CombineSkill); });
                 break;
             case Onboarding.CombineSkill:

@@ -41,6 +41,7 @@ public class GachaScreen
     public RectTransform PullTenButton => (RectTransform)v.pullTen.transform;
     public RectTransform AgainButton => (RectTransform)v.again.transform;
     public RectTransform BackButton => (RectTransform)v.back.transform;
+    public RectTransform DoneButton => (RectTransform)v.done.transform;
     public bool ShowingResults => v.resultsView.activeSelf;
     public void PullOne() => Summon(1);
     public void PullTen() => Summon(10);

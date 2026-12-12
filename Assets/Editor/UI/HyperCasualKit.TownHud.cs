@@ -120,7 +120,6 @@ public static partial class HyperCasualKit
                 Ref(field + "Dot", dot);
                 dot.SetActive(false);
             }
-            HudLock(b.transform, field, -44f);
         }
         // a dark cover with a lock (icon set at runtime from HudIcons) over a button that isn't open yet
         void HudLock(Transform parent, string field, float labelRoom)
@@ -140,8 +139,7 @@ public static partial class HyperCasualKit
         Side("quests", "Quests", "Tile_Quests", -128f);
         Side("events", "Events", "Nav_Events", -274f);
         Side("deals", "Deals", "Tile_Gifts", -420f);
-        Side("summon", "Summon", "Nav_Summon", -566f);
-        Side("mail", "Mail", "Nav_Mail", -712f);
+        Side("mail", "Mail", "Nav_Mail", -566f);   // no Summon here: the Summon Shrine is one tap away on the map
 
         // ---------------------------------------------------------------- chat ticker (above the bar)
         var chat = PImage(root.transform, "Chat", "Pill_Dark", BL, new Vector2(24f, 150f), new Vector2(780f, 92f), true);

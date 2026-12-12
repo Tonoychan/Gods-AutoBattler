@@ -24,7 +24,7 @@ public class BackpackScreen
     readonly BackpackView v;
     readonly List<ShardCardView> pool = new List<ShardCardView>();
     readonly Dictionary<ShardCardView, string> shownId = new Dictionary<ShardCardView, string>();
-    Tab tab = Tab.HeroShards;
+    Tab tab = Tab.Resources;
     Filter filter = Filter.All;
 
     public bool IsOpen => v.gameObject.activeSelf;
@@ -64,6 +64,8 @@ public class BackpackScreen
 
     public void Open()
     {
+        tab = Tab.Resources;   // always opens on the first tab
+        filter = Filter.All;
         v.gameObject.SetActive(true);
         v.transform.SetAsLastSibling();
         Populate();

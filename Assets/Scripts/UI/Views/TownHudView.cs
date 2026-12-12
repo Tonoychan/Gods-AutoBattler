@@ -41,8 +41,8 @@ public class TownHudView : MonoBehaviour
     [SerializeField] GameObject questsDot, eventsDot;
     [SerializeField] TMP_Text questsCount;
     [SerializeField] GameObject mailDot, dealsDot;
-    [Tooltip("Covers on buttons that aren't open yet: Quests and Alliance by Town Hall level, the rest until the tutorial is done.")]
-    [SerializeField] GameObject questsLock, eventsLock, dealsLock, summonLock, mailLock, allianceLock, heroesLock, skillsLock, backpackLock, lineupLock;
+    [Tooltip("Lock covers on the bottom bar (the right-hand column hides locked buttons instead).")]
+    [SerializeField] GameObject allianceLock, heroesLock, skillsLock, backpackLock, lineupLock;
 
     /// <summary>A bottom-bar tab, for the tutorial to point at.</summary>
     public RectTransform Tab(string name) => (RectTransform)(name switch
@@ -221,12 +221,7 @@ public class TownHudView : MonoBehaviour
         if (skillsDot != null)
             skillsDot.SetActive(cat.equipSkills.Any(s => s != null && PlayerHeroes.Current.CanUpgradeSkill(s.name)));
 
-        bool tutorial = !Onboarding.IsDone;
-        Lock(questsLock, questsDot, !TownFeatures.IsUnlocked(TownFeatures.DailyQuests));
-        Lock(eventsLock, eventsDot, tutorial);
-        Lock(dealsLock, dealsDot, tutorial);
-        Lock(summonLock, null, tutorial);
-        Lock(mailLock, mailDot, tutorial);
+        LayoutSide(TownFeatures.IsUnlocked(TownFeatures.DailyQuests), Onboarding.IsDone);
         Lock(allianceLock, null, !TownFeatures.IsUnlocked(TownFeatures.Alliances));
         Lock(heroesLock, heroesDot, !Onboarding.Reached(Onboarding.OpenHeroes));
         Lock(skillsLock, skillsDot, !Onboarding.Reached(Onboarding.OpenSkills));
@@ -235,6 +230,21 @@ public class TownHudView : MonoBehaviour
 
         RefreshJobs();
         RefreshChat();
+    }
+
+    /// <summary>The right-hand column: a locked button is hidden (not covered) and the ones left close up from the top.</summary>
+    void LayoutSide(bool questsOpen, bool tutorialDone)
+    {
+        float y = -128f;   // HyperCasualKit.MakeTownHud: first button at -128, 146 apart
+        foreach (var (b, open) in new[] { (quests, questsOpen), (events, tutorialDone), (deals, tutorialDone), (mail, tutorialDone) })
+        {
+            if (b == null) continue;
+            b.gameObject.SetActive(open);
+            if (!open) continue;
+            var rt = (RectTransform)b.transform;
+            rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, y);
+            y -= 146f;
+        }
     }
 
     static void Lock(GameObject cover, GameObject dot, bool locked)
