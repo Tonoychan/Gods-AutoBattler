@@ -210,6 +210,10 @@ Back up the save first: `reg export "HKCU\Software\Unity\UnityEditor\DefaultComp
 After stopping: `reg delete` that key `/f`, then `reg import <file>`.
 
 ## Next step
+**TOP PRIORITY (user, 2026-12-13): the World Map.** Full design + build plan in `Docs/WorldMap.md`. Step 1 is the
+pure C# seeded `BattleSim` refactor. The user leaves all server work to the agent. The VFX review restarts later (hero
+art upgrade coming).
+
 The user looks at the skill popup + picker and Profile; fix what they report. Then the old-style screens listed above, one at a time. The user commits when they're all done (do not commit unasked).
 
 Performance pass, not started: `Docs/Performance.md`.
