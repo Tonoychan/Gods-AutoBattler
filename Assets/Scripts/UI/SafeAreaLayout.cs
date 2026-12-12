@@ -42,14 +42,21 @@ public class SafeAreaLayout : MonoBehaviour
 
     static bool Stretched(RectTransform rt) => rt.anchorMin == Vector2.zero && rt.anchorMax == Vector2.one;
 
+    // a full-screen dim or picture behind a popup stays edge to edge
+    static bool IsBackdrop(RectTransform rt) => rt.offsetMin == Vector2.zero && rt.offsetMax == Vector2.zero && rt.TryGetComponent<UnityEngine.UI.Image>(out _);
+
     void Collect(RectTransform layer, int depth)
     {
         foreach (RectTransform c in layer)
         {
             if (Stretched(c))
             {
-                // a sub-layer (view) with its own pinned children: go inside; a plain background: leave full-bleed
-                if (depth < 2 && c.childCount > 0 && !c.TryGetComponent<SafeAreaLayout>(out _)) Collect(c, depth + 1);
+                // a screen (top level): go inside, so its own backdrop stays full-bleed
+                if (depth == 0 && c.childCount > 0 && !c.TryGetComponent<SafeAreaLayout>(out _)) Collect(c, depth + 1);
+                // a panel inside a screen: inset it as one block, so its children keep their places relative
+                // to each other (moving them one by one slid edge-pinned columns under their neighbours)
+                else if (depth > 0 && c.childCount > 0 && !IsBackdrop(c))
+                    items.Add(new Base { rt = c, pos = c.anchoredPosition, offMin = c.offsetMin, offMax = c.offsetMax });
                 continue;
             }
             bool pinned = c.anchorMax.x <= 0.001f || c.anchorMin.x >= 0.999f || c.anchorMax.y <= 0.001f || c.anchorMin.y >= 0.999f
