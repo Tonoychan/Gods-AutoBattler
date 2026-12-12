@@ -88,14 +88,19 @@ public class GachaBanner : ScriptableObject
         return results;
     }
 
+    /// <summary>Set by the tutorial: the next pull gives this whole hero instead of a random roll.</summary>
+    public static string ForcedHero;
+
     GachaReward Roll(List<HeroDefinition> heroes, List<SkillDefinition> skills, PlayerInventory inv)
     {
-        var kind = RollKind(heroes.Count > 0, skills.Count > 0);
+        var forced = ForcedHero == null ? null : heroes.FirstOrDefault(h => h.name == ForcedHero);
+        ForcedHero = null;
+        var kind = forced != null ? GachaRewardKind.Hero : RollKind(heroes.Count > 0, skills.Count > 0);
         var r = new GachaReward { kind = kind };
         switch (kind)
         {
             case GachaRewardKind.Hero:
-                r.hero = heroes[Random.Range(0, heroes.Count)];
+                r.hero = forced ?? heroes[Random.Range(0, heroes.Count)];
                 r.isNew = inv.GrantHero(r.hero.name, false);
                 r.duplicate = !r.isNew;
                 r.amount = r.duplicate ? PlayerInventory.ShardsPerUnit : 1;

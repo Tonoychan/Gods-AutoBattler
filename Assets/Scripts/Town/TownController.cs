@@ -43,6 +43,7 @@ public class TownController : MonoBehaviour
     ChatScreen chatScreen;
     ProfileScreen profileScreen;
     PlayerNamePrompt namePrompt;
+    OnboardingOverlay onboarding;
     TownHudView hud;
     TMP_Text toast;
     float toastUntil;
@@ -171,8 +172,16 @@ public class TownController : MonoBehaviour
 
         // first launch: ask for the player's name (on top of everything)
         profileScreen = new ProfileScreen(ui, canvasRoot, () => namePrompt.OpenRename(PlayerProfile.Name));
-        namePrompt = new PlayerNamePrompt(ui, canvasRoot, _ => { hud?.Refresh(); profileScreen.Refresh(); });
+        namePrompt = new PlayerNamePrompt(ui, canvasRoot, _ => { hud?.Refresh(); profileScreen.Refresh(); RunOnboarding(); });
+        onboarding = new OnboardingOverlay(canvasRoot);
+        if (gacha != null) gacha.RevealDone += () =>
+        {
+            if (Onboarding.Step != Onboarding.SummonOnce) return;
+            Onboarding.Step = Onboarding.FirstHero;
+            RunOnboarding();
+        };
         if (!PlayerNamePrompt.HasName) namePrompt.Open();
+        else RunOnboarding();
 
         SafeAreaLayout.Apply(canvasRoot);   // every screen built above stays clear of notches
         if (loading != null) Destroy(loading.gameObject);
@@ -183,6 +192,70 @@ public class TownController : MonoBehaviour
     {
         yield return ServerBlueprintLoader.Fetch(s);
         done();
+    }
+
+    /// <summary>Wraps a HUD button that stays locked until the first-launch tutorial is done.</summary>
+    System.Action AfterTutorial(System.Action open) => () =>
+    {
+        if (Onboarding.IsDone) open();
+        else Toast("Unlocks after the tutorial");
+    };
+
+    /// <summary>Shows the tutorial step the player is on (each tap saves the next step and calls this again).</summary>
+    void RunOnboarding()
+    {
+        if (onboarding == null) return;
+        if (Onboarding.IsDone) { onboarding.Hide(); hud?.Refresh(); return; }
+        var shrine = FindObjectsByType<TownBuilding>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(b => b.id == Buildings.SummonShrine);   // hidden while a screen is open
+        if (shrine == null || gacha == null) { Onboarding.Step = Onboarding.Done; return; }
+        Rect ShrineRect() => onboarding.RectOf(shrine.GetComponent<Collider2D>().bounds);
+        const string red = "<color=#B0442E>";
+        switch (Onboarding.Step)
+        {
+            case Onboarding.RebuildShrine:
+                onboarding.Show($"Welcome, {red}{PlayerProfile.Name}</color>! Demons left our town in ruins. Let us rebuild the {red}Summon Shrine</color> first: it is where heroes answer your call. Tap it!",
+                    ShrineRect(), () =>
+                    {
+                        PlayerBuildings.Current.Rebuild(Buildings.SummonShrine, free: true);
+                        PlayerInventory.Current.AddCoins(Onboarding.StartCoins);
+                        Onboarding.Step = Onboarding.GotCoins;
+                        RunOnboarding();
+                    });
+                break;
+            case Onboarding.GotCoins:
+                onboarding.Show($"The Shrine stands again! Here are {red}{Onboarding.StartCoins} coins</color>. We use coins to call heroes at the Shrine: {red}one summon costs {GachaBanner.Standard.Cost(1)}</color>. Tap the Shrine to go in.",
+                    ShrineRect(), () =>
+                    {
+                        Onboarding.Step = Onboarding.SummonOnce;
+                        CloseScreens();
+                        OpenGacha();
+                        RunOnboarding();
+                    });
+                break;
+            case Onboarding.SummonOnce:
+                if (!gacha.IsOpen) { CloseScreens(); OpenGacha(); }
+                Canvas.ForceUpdateCanvases();
+                onboarding.Show($"Tap {red}Summon x1</color>. Only that button works for now: the rest waits until your first hero arrives.",
+                    onboarding.RectOf(gacha.PullOneButton), () =>
+                    {
+                        onboarding.Hide();
+                        var inv = PlayerInventory.Current;
+                        int cost = GachaBanner.Standard.Cost(1);
+                        if (inv.coins < cost) inv.AddCoins(cost - inv.coins);   // never stuck on a failed pull
+                        GachaBanner.ForcedHero = Onboarding.FirstHeroName;
+                        gacha.PullOne();
+                    });
+                break;
+            default:   // FirstHero
+                onboarding.Show($"Your first hero, {red}{Onboarding.FirstHeroName}</color>! Strong, loyal and ready for battle. More of the town opens up as you go.",
+                    null, () =>
+                    {
+                        Onboarding.Step = Onboarding.Done;
+                        onboarding.Hide();
+                        hud?.Refresh();
+                    });
+                break;
+        }
     }
 
     void OnDestroy()
@@ -215,6 +288,7 @@ public class TownController : MonoBehaviour
     {
         if (!booted) return;
         if (namePrompt != null && namePrompt.IsOpen) return;   // typing the name: no shortcuts, no debug menu
+        onboarding?.Tick();
         HandleKeys();          // before the debug menu, so an Esc that closes the menu doesn't also close the backpack
         debugMenu?.Tick();
         gacha?.Tick();
@@ -298,6 +372,7 @@ public class TownController : MonoBehaviour
         public TMP_Text label, level, timerText;
         public Collider2D col;                   // cached: looked up once, not every frame
         public int shownLevel = -1;
+        public Sprite built;                     // the building's own art, swapped for the ruins while it's ruined
         public float nextTimerText;
     }
 
@@ -495,6 +570,12 @@ public class TownController : MonoBehaviour
             t.tag.anchorMin = t.tag.anchorMax = Vector2.zero;
             t.tag.anchoredPosition = screen / scale + new Vector2(0f, 6f);
 
+            bool ruined = pb.IsRuined(b.id);
+            var sr = b.GetComponent<SpriteRenderer>();
+            if (t.built == null) t.built = sr.sprite;
+            var art = ruined && UiScreens.Instance.ruinedBuilding != null ? UiScreens.Instance.ruinedBuilding : t.built;
+            if (sr.sprite != art) sr.sprite = art;
+            t.plaque.gameObject.SetActive(!ruined);
             int level = pb.Level(b.id);
             if (level != t.shownLevel) { t.level.text = Buildings.Roman(level); t.shownLevel = level; }
             if (col != null)
@@ -569,13 +650,13 @@ public class TownController : MonoBehaviour
             backpack = () => Toggle(backpack.IsOpen, backpack.Open),
             lineup = () => SceneTransition.Load(GameScenes.Lineup),
             alliance = () => { CloseScreens(); OpenBuildingScreen(Buildings.AllianceTower); },
-            summon = () => { CloseScreens(); OpenGacha(); },
+            summon = AfterTutorial(() => { CloseScreens(); OpenGacha(); }),
             chat = () => { CloseScreens(); chatScreen.Open(); },
             research = () => { CloseScreens(); OpenBuildingScreen(Buildings.Academy); },
-            events = OpenEvents,
+            events = AfterTutorial(OpenEvents),
             quests = OpenQuests,
-            deals = () => Toggle(dealsScreen.IsOpen, dealsScreen.Open),
-            mail = () => Toggle(mailScreen.IsOpen, mailScreen.Open),
+            deals = AfterTutorial(() => Toggle(dealsScreen.IsOpen, dealsScreen.Open)),
+            mail = AfterTutorial(() => Toggle(mailScreen.IsOpen, mailScreen.Open)),
             building = id => { CloseScreens(); OpenBuilding(id); },
             buildingSprite = id => FindObjectsByType<TownBuilding>(FindObjectsSortMode.None).FirstOrDefault(x => x.id == id)?.GetComponent<SpriteRenderer>()?.sprite,
         });
@@ -718,6 +799,7 @@ public class TownController : MonoBehaviour
     {
         var kb = Keyboard.current;
         if (kb == null || UiKit.Typing || (debugMenu != null && debugMenu.IsOpen) || (gacha != null && gacha.IsOpen)) return;
+        if (onboarding != null && onboarding.IsOpen) return;   // the tutorial takes one tap at a time
         if (chatScreen != null && chatScreen.IsOpen) { if (kb.escapeKey.wasPressedThisFrame) chatScreen.Close(); return; }
         if (buildingMenu != null && buildingMenu.IsOpen) { if (kb.escapeKey.wasPressedThisFrame) buildingMenu.Close(); return; }
         if (townHallScreen.IsOpen || coinMineScreen.IsOpen || researchScreen.IsOpen || allianceScreen.IsOpen || (profileScreen != null && profileScreen.IsOpen))
@@ -825,6 +907,7 @@ public class TownController : MonoBehaviour
     void OpenGacha()
     {
         if (gacha == null || gacha.IsOpen || backpack.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen) return;
+        if (PlayerBuildings.Current.IsRuined(Buildings.SummonShrine)) { Toast("Rebuild the Summon Shrine first"); return; }
         gacha.Open();
     }
 
@@ -862,6 +945,12 @@ public class TownController : MonoBehaviour
     /// <summary>UPGRADE on the building card: the upgrade panel.</summary>
     void UpgradeBuilding(string id)
     {
+        if (PlayerBuildings.Current.IsRuined(id))
+        {
+            var err = PlayerBuildings.Current.Rebuild(id);
+            Toast(err ?? $"{Buildings.Name(id)} rebuilt!");
+            return;
+        }
         var b = FindObjectsByType<TownBuilding>(FindObjectsSortMode.None).FirstOrDefault(x => x.id == id);
         buildingPanel.Open(id, b != null ? b.GetComponent<SpriteRenderer>().sprite : null);
     }

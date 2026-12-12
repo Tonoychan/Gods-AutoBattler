@@ -36,6 +36,11 @@ public class GachaScreen
     float messageUntil;
 
     public bool IsOpen => v.gameObject.activeSelf;
+    /// <summary>The Summon x1 button (the tutorial points at it) and a pull through it.</summary>
+    public RectTransform PullOneButton => (RectTransform)v.pullOne.transform;
+    public void PullOne() => Summon(1);
+    /// <summary>A summon's cards have all landed.</summary>
+    public event System.Action RevealDone;
 
     public GachaScreen(UiKit ui, RectTransform canvasRoot, MonoBehaviour host, GachaBanner banner, bool debug = false)
     {
@@ -221,6 +226,7 @@ public class GachaScreen
         v.resultsSummary.text = Summary(results);
         reveal = null;
         Refresh();
+        RevealDone?.Invoke();
     }
 
     static string Summary(List<GachaReward> results)

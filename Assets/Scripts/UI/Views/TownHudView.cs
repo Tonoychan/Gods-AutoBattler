@@ -41,6 +41,8 @@ public class TownHudView : MonoBehaviour
     [SerializeField] GameObject questsDot, eventsDot;
     [SerializeField] TMP_Text questsCount;
     [SerializeField] GameObject mailDot, dealsDot;
+    [Tooltip("Covers on buttons that aren't open yet: Quests and Alliance by Town Hall level, the rest until the tutorial is done.")]
+    [SerializeField] GameObject questsLock, eventsLock, dealsLock, summonLock, mailLock, allianceLock;
     [SerializeField] TMP_Text mailCount;
 
     [Header("Upgrading tracker")]
@@ -61,6 +63,8 @@ public class TownHudView : MonoBehaviour
     public void Bind(Actions a)
     {
         act = a;
+        foreach (var img in GetComponentsInChildren<Image>(true))
+            if (img.name == "LockIcon") img.sprite = HudIcons.Lock;
         Wire(profile, a.profile);
         Wire(store, a.store);
         Wire(coinStore, a.coinStore ?? a.store);
@@ -211,8 +215,22 @@ public class TownHudView : MonoBehaviour
         if (skillsDot != null)
             skillsDot.SetActive(cat.equipSkills.Any(s => s != null && PlayerHeroes.Current.CanUpgradeSkill(s.name)));
 
+        bool tutorial = !Onboarding.IsDone;
+        Lock(questsLock, questsDot, !TownFeatures.IsUnlocked(TownFeatures.DailyQuests));
+        Lock(eventsLock, eventsDot, tutorial);
+        Lock(dealsLock, dealsDot, tutorial);
+        Lock(summonLock, null, tutorial);
+        Lock(mailLock, mailDot, tutorial);
+        Lock(allianceLock, null, !TownFeatures.IsUnlocked(TownFeatures.Alliances));
+
         RefreshJobs();
         RefreshChat();
+    }
+
+    static void Lock(GameObject cover, GameObject dot, bool locked)
+    {
+        if (cover != null) cover.SetActive(locked);
+        if (locked && dot != null) dot.SetActive(false);
     }
 
     // ---------------------------------------------------------------- upgrading tracker

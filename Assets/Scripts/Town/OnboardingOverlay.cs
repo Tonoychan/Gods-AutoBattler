@@ -1,0 +1,120 @@
+using System;
+using UnityEngine;
+
+/// <summary>
+/// The tutorial overlay: dims the screen except a round spot over one target, points at it, and lets only that spot
+/// be tapped. Vishvakarma talks from the bottom-left. With no target the whole screen is the tap.
+/// </summary>
+public class OnboardingOverlay
+{
+    const int Tex = 512;   // dim texture size; the dim image spans ~2x the screen so the hole can sit anywhere
+    readonly RectTransform canvasRoot;
+    readonly OnboardingView v;
+    Action onTap;
+    Vector2 pointerHome;
+
+    public bool IsOpen => v.gameObject.activeSelf;
+
+    public OnboardingOverlay(RectTransform canvasRoot)
+    {
+        this.canvasRoot = canvasRoot;
+        v = UnityEngine.Object.Instantiate(UiScreens.Instance.onboarding, canvasRoot, false);
+        v.name = "Onboarding";
+        UiKit.Stretch((RectTransform)v.transform);
+        v.ring.sprite = MakeSprite(r => Mathf.Clamp01(1f - Mathf.Abs(r - Tex * 0.44f) / 10f));
+        v.catcher.onClick.AddListener(() => { var a = onTap; onTap = null; a?.Invoke(); });
+        v.gameObject.SetActive(false);
+    }
+
+    /// <summary>Shows a step. target: a rect in canvas units (bottom-left origin), or null to make the whole screen the tap.</summary>
+    public void Show(string message, Rect? target, Action tap)
+    {
+        onTap = tap;
+        v.gameObject.SetActive(true);
+        v.transform.SetAsLastSibling();
+        v.text.text = message;
+        v.hint.gameObject.SetActive(target == null);
+        var catcher = (RectTransform)v.catcher.transform;
+        var dim = v.dim.rectTransform;
+        var ring = v.ring.rectTransform;
+        float span = Mathf.Max(canvasRoot.rect.width, canvasRoot.rect.height) * 2.2f;
+        dim.sizeDelta = new Vector2(span, span);
+        dim.anchorMin = dim.anchorMax = ring.anchorMin = ring.anchorMax = catcher.anchorMin = catcher.anchorMax = Vector2.zero;
+        if (target is Rect t)
+        {
+            var size = t.size * 1.15f;
+            float hole = Mathf.Max(size.x, size.y) * 0.5f / span * Tex;   // in texels
+            SetDim(hole);
+            dim.anchoredPosition = ring.anchoredPosition = catcher.anchoredPosition = t.center;
+            ring.sizeDelta = size * 1.1f;
+            catcher.sizeDelta = t.size;
+            pointerHome = new Vector2(t.center.x, t.yMax + 70f);
+            v.ring.gameObject.SetActive(true);
+            v.pointer.gameObject.SetActive(true);
+        }
+        else
+        {
+            SetDim(0f);
+            dim.anchoredPosition = canvasRoot.rect.size * 0.5f;
+            catcher.anchorMin = Vector2.zero; catcher.anchorMax = Vector2.one;
+            catcher.sizeDelta = Vector2.zero; catcher.anchoredPosition = Vector2.zero;
+            v.ring.gameObject.SetActive(false);
+            v.pointer.gameObject.SetActive(false);
+        }
+    }
+
+    void SetDim(float hole)
+    {
+        if (v.dim.sprite != null) UnityEngine.Object.Destroy(v.dim.sprite.texture);
+        v.dim.sprite = MakeSprite(r => hole <= 0f ? 0.82f : Mathf.SmoothStep(0f, 0.82f, Mathf.InverseLerp(hole - 3f, hole + 6f, r)));
+    }
+
+    public void Hide() { onTap = null; v.gameObject.SetActive(false); }
+
+    /// <summary>Pulses the ring and bobs the pointer.</summary>
+    public void Tick()
+    {
+        if (!IsOpen) return;
+        float s = Mathf.Sin(Time.unscaledTime * 6f);
+        v.ring.color = new Color(1f, 0.83f, 0.42f, 0.65f + 0.35f * s);
+        v.pointer.anchorMin = v.pointer.anchorMax = Vector2.zero;
+        v.pointer.anchoredPosition = pointerHome + new Vector2(0f, 14f * Mathf.Abs(s));
+    }
+
+    /// <summary>A UI element's rect in canvas units.</summary>
+    public Rect RectOf(RectTransform rt)
+    {
+        var c = new Vector3[4];
+        rt.GetWorldCorners(c);
+        var cam = rt.GetComponentInParent<Canvas>().renderMode == RenderMode.ScreenSpaceOverlay ? null : Camera.main;
+        return ScreenRect(RectTransformUtility.WorldToScreenPoint(cam, c[0]), RectTransformUtility.WorldToScreenPoint(cam, c[2]));
+    }
+
+    /// <summary>A world-space object's bounds (e.g. a building's collider) in canvas units.</summary>
+    public Rect RectOf(Bounds b)
+    {
+        var cam = Camera.main;
+        return ScreenRect(cam.WorldToScreenPoint(b.min), cam.WorldToScreenPoint(b.max));
+    }
+
+    Rect ScreenRect(Vector2 a, Vector2 b)
+    {
+        float k = canvasRoot.GetComponentInParent<Canvas>().scaleFactor;
+        return Rect.MinMaxRect(Mathf.Min(a.x, b.x) / k, Mathf.Min(a.y, b.y) / k, Mathf.Max(a.x, b.x) / k, Mathf.Max(a.y, b.y) / k);
+    }
+
+    static Sprite MakeSprite(Func<float, float> alphaAtRadius)
+    {
+        var t = new Texture2D(Tex, Tex, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+        var px = new Color32[Tex * Tex];
+        for (int y = 0; y < Tex; y++)
+            for (int x = 0; x < Tex; x++)
+            {
+                float r = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(Tex * 0.5f, Tex * 0.5f));
+                px[y * Tex + x] = new Color32(255, 255, 255, (byte)(255 * alphaAtRadius(r)));
+            }
+        t.SetPixels32(px);
+        t.Apply();
+        return Sprite.Create(t, new Rect(0, 0, Tex, Tex), new Vector2(0.5f, 0.5f));
+    }
+}

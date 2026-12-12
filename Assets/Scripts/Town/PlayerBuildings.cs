@@ -128,6 +128,7 @@ public class PlayerBuildings
         public string id;
         public int level = 1;
         public long buildEnds;      // UTC ticks when the build finishes; 0 = not building
+        public bool ruined;         // a new game starts with every building but the Town Hall in ruins
     }
 
     public List<Entry> entries = new List<Entry>();
@@ -150,9 +151,10 @@ public class PlayerBuildings
         {
             try { p = JsonUtility.FromJson<PlayerBuildings>(json); } catch { p = null; }
         }
+        bool fresh = p == null;
         p ??= new PlayerBuildings();
         foreach (var id in Buildings.All)
-            if (p.entries.All(e => e.id != id)) p.entries.Add(new Entry { id = id });
+            if (p.entries.All(e => e.id != id)) p.entries.Add(new Entry { id = id, ruined = fresh && id != Buildings.TownHall });
         if (p.mineSince == 0) p.mineSince = Now.Ticks;
         return p;
     }
@@ -177,6 +179,22 @@ public class PlayerBuildings
 
     public int Level(string id) => Mathf.Clamp(Get(id).level, 1, Buildings.MaxLevel);
     public bool IsBuilding(string id) => Get(id).buildEnds > 0;
+    public bool IsRuined(string id) => Get(id).ruined;
+
+    /// <summary>Coins to rebuild a ruined building (instant).</summary>
+    public static int RebuildCost(string id) => Buildings.UpgradeCost(id, 2);
+
+    /// <summary>Rebuilds a ruined building at level I. Returns an error message, or null on success.</summary>
+    public string Rebuild(string id, bool free = false)
+    {
+        var e = Get(id);
+        if (!e.ruined) return null;
+        if (!free && !PlayerInventory.Current.SpendCoins(RebuildCost(id))) return $"Not enough coins: needs {RebuildCost(id):N0}";
+        e.ruined = false;
+        if (id == Buildings.CoinMine) { mineBanked = 0f; mineSince = Now.Ticks; }   // mining starts now
+        Save();
+        return null;
+    }
     public double BuildSecondsLeft(string id) => IsBuilding(id) ? Math.Max(0, (new DateTime(Get(id).buildEnds) - Now).TotalSeconds) : 0;
     /// <summary>0..1 progress of the current build.</summary>
     public float BuildProgress(string id)
@@ -190,6 +208,7 @@ public class PlayerBuildings
     public string Blocker(string id)
     {
         int level = Level(id);
+        if (IsRuined(id)) return "Rebuild it first";
         if (IsBuilding(id)) return "Already upgrading";
         if (level >= Buildings.MaxLevel) return "Max level";
         if (id != Buildings.TownHall && level + 1 > Level(Buildings.TownHall))
@@ -263,6 +282,7 @@ public class PlayerBuildings
     {
         get
         {
+            if (IsRuined(Buildings.CoinMine)) return 0;
             int level = Level(Buildings.CoinMine);
             double hours = Math.Max(0, (Now - new DateTime(mineSince)).TotalHours);
             double total = mineBanked + hours * Buildings.MineRate(level);

@@ -120,6 +120,22 @@ public static partial class HyperCasualKit
                 Ref(field + "Dot", dot);
                 dot.SetActive(false);
             }
+            HudLock(b.transform, field, -44f);
+        }
+        // a dark cover with a lock (icon set at runtime from HudIcons) over a button that isn't open yet
+        void HudLock(Transform parent, string field, float labelRoom)
+        {
+            var lk = PSolid(parent, "Lock", new Color(0.12f, 0.08f, 0.05f, 0.74f));
+            Stretch(lk.rectTransform, -4, -4, -4, labelRoom);
+            CornerRadius(lk, 18f);
+            lk.raycastTarget = false;   // the button still takes the tap and says why it's locked
+            var icon = NewUI("LockIcon", lk.transform);
+            Pin((RectTransform)icon.transform, MC, new Vector2(0f, -labelRoom * 0.5f), new Vector2(56f, 56f));
+            var img = icon.AddComponent<Image>();
+            img.color = PCream;
+            img.raycastTarget = false;
+            Ref(field + "Lock", lk.gameObject);
+            lk.gameObject.SetActive(false);
         }
         Side("quests", "Quests", "Tile_Quests", -128f);
         Side("events", "Events", "Nav_Events", -274f);
@@ -181,6 +197,7 @@ public static partial class HyperCasualKit
             }
             if (it.dot != null)
                 Ref(it.dot, PDot(tab.transform, TC, new Vector2(44f, -4f), 30f));
+            if (it.field == "alliance") HudLock(tab.transform, "alliance", 0f);
             Ref(it.field, PTap(tab, hit, null, 1.06f));
         }
 

@@ -48,6 +48,22 @@ public class BuildingMenu
         var pb = PlayerBuildings.Current;
         string id = building.id;
 
+        bool ruined = pb.IsRuined(id);
+        v.open.gameObject.SetActive(!ruined);   // a ruin has nothing to open: only Rebuild
+        v.openLabel.gameObject.SetActive(!ruined);
+        if (ruined)
+        {
+            v.upgrade.image.sprite = PlayerInventory.Current.coins >= PlayerBuildings.RebuildCost(id) ? v.upgradeSprite : v.offSprite;
+            v.upgradeIcon.sprite = HudIcons.Up;
+            v.upgradeLabel.text = $"Rebuild {PlayerBuildings.RebuildCost(id):N0}";
+            v.readyDot.SetActive(false);
+        }
+        else Fill(pb, id);
+        Place();
+    }
+
+    void Fill(PlayerBuildings pb, string id)
+    {
         string feature = TownFeatures.ForBuilding(id);
         bool locked = feature != null && !TownFeatures.IsUnlocked(feature);
         v.open.image.sprite = locked ? v.offSprite : v.openSprite;
@@ -60,7 +76,10 @@ public class BuildingMenu
         v.upgradeIcon.sprite = upgrading ? HudIcons.Clock : HudIcons.Up;
         v.upgradeLabel.text = upgrading ? Buildings.Duration(pb.BuildSecondsLeft(id)) : max ? "Max level" : "Upgrade";
         v.readyDot.SetActive(!upgrading && pb.CanUpgrade(id));
+    }
 
+    void Place()
+    {
         // above the building's outline, kept on screen
         var cam = Camera.main;
         if (cam == null) return;

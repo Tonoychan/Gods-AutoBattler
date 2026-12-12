@@ -58,6 +58,10 @@ public class UiScreens : ScriptableObject
     public LoadingView loading;
     [Tooltip("Cloud transition on every scene change (Tools > UI > Parchment > Rebuild Scene Transition).")]
     public SceneTransitionView sceneTransition;
+    [Tooltip("First-launch tutorial overlay (Tools > UI > Parchment > Rebuild Onboarding).")]
+    public OnboardingView onboarding;
+    [Tooltip("Shown in place of a ruined building (new games start with all but the Town Hall in ruins).")]
+    public Sprite ruinedBuilding;
     public BracketView bracket;
 
     [Header("Town buildings")]

@@ -24,6 +24,7 @@ public static class GameSave
         GameChat.ResetAll();
         PlayerAvatar.Reset();
         PlayerPrefs.DeleteKey(PlayerNamePrompt.Key);
+        PlayerPrefs.DeleteKey(Onboarding.Key);
         CampaignScreen.ReopenArea = -1;
         CampaignScreen.JustCleared = -1;
         PlayerPrefs.Save();
