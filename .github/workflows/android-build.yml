@@ -1,5 +1,6 @@
 # Builds the Android APK with Unity (GameCI) and sends it to testers through Firebase App Distribution.
-# Runs by hand (Actions tab -> Android build -> Run workflow) or on every push to main.
+# Runs by hand only (Actions tab -> Android build -> Run workflow). To build on every push to main again,
+# put back under "on:":  push: / branches: [main]
 #
 # Repository secrets it needs (Settings -> Secrets and variables -> Actions):
 #   UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD   your Unity license (.ulf contents) and Unity account
@@ -16,8 +17,6 @@ on:
         description: Release notes for testers
         required: false
         default: ""
-  push:
-    branches: [main]
 
 concurrency:
   group: android-build

@@ -5,7 +5,8 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 /// <summary>
-/// A hidden debug / cheats window. Press Space three times quickly to open or close it (Esc also closes it).
+/// A hidden debug / cheats window. Press Space three times quickly to open or close it (Esc also closes it);
+/// on a phone, swipe down from the top of the screen with two fingers.
 /// Screens add their own buttons with <see cref="Add"/>; it draws on top of everything else.
 /// </summary>
 public class DebugMenu
@@ -18,6 +19,7 @@ public class DebugMenu
     readonly RectTransform list;
     readonly TMP_Text status;
     float firstTap;
+    float swipeFromY = -1f;   // where a two-finger touch started (screen pixels, 0 = bottom); -1 = no two-finger touch
     int taps;
     float statusUntil;
 
@@ -35,7 +37,7 @@ public class DebugMenu
         UiKit.Flex(title.gameObject);
         UiKit.Width(ui.Btn(top, "X", ui.Orange, Close, 56, 26).gameObject, 64);
 
-        var hint = ui.Text(col, "Space x3 opens or closes this menu  ·  Esc closes it", 18, UiKit.Muted, TextAlignmentOptions.Left);
+        var hint = ui.Text(col, "Space x3, or a two-finger swipe down from the top, opens or closes this menu  ·  Esc closes it", 18, UiKit.Muted, TextAlignmentOptions.Left);
         UiKit.Height(hint.rectTransform, 26);
 
         list = UiKit.Make("Buttons", col);
@@ -72,7 +74,24 @@ public class DebugMenu
 
     public void Close() => overlay.SetActive(false);
 
-    /// <summary>Call every frame: watches for the triple Space and Esc.</summary>
+    /// <summary>True on the frame two fingers that started in the top third of the screen have moved a quarter of it down.</summary>
+    bool TwoFingerSwipeDown()
+    {
+        var ts = Touchscreen.current;
+        if (ts == null) return false;
+        int n = 0;
+        float y = 0f;
+        foreach (var t in ts.touches)
+            if (t.press.isPressed) { n++; y += t.position.ReadValue().y; }
+        if (n != 2) { swipeFromY = -1f; return false; }
+        y /= 2f;
+        if (swipeFromY < 0f) { swipeFromY = y; return false; }
+        if (swipeFromY < Screen.height * 0.67f || swipeFromY - y < Screen.height * 0.25f) return false;
+        swipeFromY = 0f;   // once per swipe: lift the fingers to swipe again
+        return true;
+    }
+
+    /// <summary>Call every frame: watches for the triple Space, Esc and the two-finger swipe.</summary>
     public void Tick()
     {
         if (status.text.Length > 0 && Time.unscaledTime > statusUntil) status.text = "";
@@ -82,6 +101,8 @@ public class DebugMenu
         var es = UnityEngine.EventSystems.EventSystem.current;
         if (UiKit.Typing) return;   // typing in a text field: leave it focused, Space is just a space
         if (es != null && es.currentSelectedGameObject != null) es.SetSelectedGameObject(null);
+
+        if (TwoFingerSwipeDown()) { if (IsOpen) Close(); else Open(); return; }
 
         var kb = Keyboard.current;
         if (kb == null) return;
