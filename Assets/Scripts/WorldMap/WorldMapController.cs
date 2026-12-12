@@ -23,7 +23,15 @@ public class WorldMapController : MonoBehaviour
                           Neutral = Color.white, Gold = new Color(1f, 0.85f, 0.4f);
 
     WorldMapHudView hud;
-    readonly List<(Vector2 tile, float reach, System.Action open)> tappables = new List<(Vector2, float, System.Action)>();
+    readonly List<(Vector2 tile, float reach, System.Action open, MapSite site)> tappables = new List<(Vector2, float, System.Action, MapSite)>();
+    readonly Dictionary<string, GameObject> siteObjects = new Dictionary<string, GameObject>();
+    readonly Dictionary<int, (Transform marker, LineRenderer path, TMP_Text label, SpriteRenderer sr)> markers = new Dictionary<int, (Transform, LineRenderer, TMP_Text, SpriteRenderer)>();
+    readonly Queue<WorldReport> reports = new Queue<WorldReport>();
+    bool reportOpen;
+    /// <summary>The target the Squads panel will march on (null = just looking at squads).</summary>
+    MapSite marchTarget;
+    float nextTick;
+    Material lineMat;
 
     void Start()
     {
@@ -39,7 +47,9 @@ public class WorldMapController : MonoBehaviour
         {
             town = EnterTown,
             myCastle = () => mapCamera.LookAt(World.TileToWorld(me.x, me.y)),
+            squads = () => OpenSquads(null),
         });
+        if (World.EditingSquad >= 0) World.EditingSquad = -1;
         SafeAreaLayout.Apply(canvasRoot);
 
         float span = w.size * World.HalfW;
@@ -47,7 +57,162 @@ public class WorldMapController : MonoBehaviour
         mapCamera.Moved += () => hud.SetCoords(w.server, World.WorldToTile(mapCamera.transform.position));
         mapCamera.Tapped += OnTap;
         mapCamera.Init(bounds, World.TileToWorld(me.x, me.y));
+        Tick();
     }
+
+    void Update()
+    {
+        if (Time.unscaledTime < nextTick) { MoveMarkers(); return; }
+        nextTick = Time.unscaledTime + 0.25f;
+        Tick();
+    }
+
+    /// <summary>Resolves arrivals, shows their reports, keeps the map's beasts, markers and Squads panel current.</summary>
+    void Tick()
+    {
+        foreach (var r in World.Service.Tick()) reports.Enqueue(r);
+        long now = System.DateTime.UtcNow.Ticks;
+        foreach (var t in tappables)
+            if (t.site != null && siteObjects.TryGetValue(t.site.id, out var go)) go.SetActive(!t.site.Gone(now));
+        MoveMarkers();
+        if (hud.SquadsOpen) FillSquads();
+        ShowNextReport();
+    }
+
+    void ShowNextReport()
+    {
+        if (reportOpen || reports.Count == 0) return;
+        var r = reports.Dequeue();
+        hud.Refresh();
+        string extra = string.Join("\n", r.lines);
+        if (r.won && r.rewards.Count > 0)
+        {
+            reportOpen = true;
+            RewardsPopup.Show(canvasRoot, r.rewards, r.title, () => { reportOpen = false; if (extra.Length > 0) hud.Toast(extra); ShowNextReport(); });
+        }
+        else
+        {
+            hud.Toast(r.title + (extra.Length > 0 ? " · " + extra : ""));
+            ShowNextReport();
+        }
+    }
+
+    // ------------------------------------------------------------------ squads and marches
+
+    static string Clock(long ticks)
+    {
+        var t = System.TimeSpan.FromTicks(System.Math.Max(0, ticks));
+        return t.TotalHours >= 1 ? $"{(int)t.TotalHours}:{t.Minutes:00}:{t.Seconds:00}" : $"{t.Minutes}:{t.Seconds:00}";
+    }
+
+    void OpenSquads(MapSite target)
+    {
+        marchTarget = target;
+        string name = target == null ? null : target.kind == SiteKind.Beast ? $"Lv {target.level} {target.name}" : $"Lv {target.level} Coin Point";
+        hud.ShowSquads(target == null ? "Tap Edit to set a squad's heroes. A hero is in one squad only." : $"Pick a squad to march on {name}");
+        FillSquads();
+    }
+
+    void FillSquads()
+    {
+        var w = World.Service;
+        var cat = GameCatalog.Instance;
+        long now = System.DateTime.UtcNow.Ticks;
+        var rows = hud.SquadRows;
+        for (int i = 0; i < rows.Length; i++)
+        {
+            int index = i;
+            var row = rows[i];
+            bool open = i < w.MarchSlots;
+            row.locked.SetActive(!open);
+            if (!open)
+            {
+                int th = 1 + 3 * i;   // WorldRules.MarchSlots: one more at IV, VII and X
+                row.lockedText.text = $"Unlocks at Town Hall {Buildings.Roman(th)}";
+            }
+            var team = w.Squad(i).team;
+            int down = 0;
+            long backUp = 0;
+            for (int f = 0; f < row.faces.Length; f++)
+            {
+                var e = f < team.Count ? team[f] : null;
+                var def = e != null ? cat.Hero(e.hero) : null;
+                long until = e != null ? w.DownUntil(e.hero) : 0;
+                if (until > 0) { down++; backUp = backUp == 0 ? until : System.Math.Min(backUp, until); }
+                row.faces[f].Show(def, until == 0, "+");
+                if (row.faces[f].lockIcon != null) row.faces[f].lockIcon.SetActive(false);
+            }
+            row.power.text = $"Power {w.SquadPower(i):N0}";
+            var m = w.MarchOf(i);
+            string status = team.Count == 0 ? "No heroes yet"
+                : m != null ? (m.fought ? $"Coming back · {Clock(m.back - now)}" : $"Marching · {Clock(m.arrive - now)}")
+                : down == team.Count ? $"All down · {Clock(backUp - now)}"
+                : down > 0 ? $"{down} down · {Clock(backUp - now)}" : "Ready";
+            row.status.text = status;
+            row.edit.onClick.RemoveAllListeners();
+            row.edit.onClick.AddListener(() =>
+            {
+                if (w.MarchOf(index) != null) { hud.Toast("This squad is marching. Edit it when it is home."); return; }
+                World.EditingSquad = index;
+                SceneTransition.Load(GameScenes.Lineup);
+            });
+            row.march.gameObject.SetActive(marchTarget != null);
+            row.march.onClick.RemoveAllListeners();
+            row.march.onClick.AddListener(() =>
+            {
+                if (marchTarget == null) return;
+                var err = w.StartMarch(index, marchTarget.id);
+                if (err != null) { hud.Toast(err); return; }
+                hud.HideSquads();
+                marchTarget = null;
+                MoveMarkers();
+            });
+        }
+    }
+
+    /// <summary>A hero walking from the castle to the target and back, with a dotted path and a timer.</summary>
+    void MoveMarkers()
+    {
+        var w = World.Service;
+        long now = System.DateTime.UtcNow.Ticks;
+        for (int i = 0; i < WorldRules.MaxSquads; i++)
+        {
+            var m = w.MarchOf(i);
+            markers.TryGetValue(i, out var mk);
+            if (m == null)
+            {
+                if (mk.marker != null) { Destroy(mk.marker.gameObject); Destroy(mk.path.gameObject); markers.Remove(i); }
+                continue;
+            }
+            Vector3 from = World.TileToWorld(m.fromX, m.fromY), to = World.TileToWorld(m.toX, m.toY);
+            if (mk.marker == null)
+            {
+                var lead = m.heroes.Count > 0 ? GameCatalog.Instance.Hero(m.heroes[0]) : null;
+                var t = Place($"March{i + 1}", lead != null ? lead.PreviewSprite : null, m.fromX, m.fromY, 1.3f, "", Mine);
+                var path = new GameObject($"MarchPath{i + 1}").AddComponent<LineRenderer>();
+                path.positionCount = 2;
+                path.widthMultiplier = 0.12f;
+                path.material = lineMat ??= new Material(Shader.Find("Sprites/Default"));
+                path.startColor = path.endColor = new Color(0.45f, 0.75f, 1f, 0.7f);
+                path.sortingOrder = 29000;
+                mk = (t, path, t.GetComponentInChildren<TMP_Text>(), t.GetComponent<SpriteRenderer>());
+                mk.sr.sortingOrder = 29500;
+                markers[i] = mk;
+            }
+            bool back = m.fought;
+            float k = back ? Mathf.InverseLerp(m.arrive, m.back, now) : Mathf.InverseLerp(m.start, m.arrive, now);
+            Vector3 a = back ? to : from, b = back ? from : to;
+            var feet = Vector3.Lerp(a, b, k);
+            mk.marker.position = feet + (mk.marker.position - MarkerFeet(mk));
+            mk.sr.flipX = b.x < a.x;
+            mk.label.text = $"Squad {i + 1} · {Clock((back ? m.back : m.arrive) - now)}";
+            mk.path.SetPosition(0, feet);
+            mk.path.SetPosition(1, b);
+        }
+    }
+
+    /// <summary>The tile point a marker stands on: its label sits a fixed distance under it.</summary>
+    static Vector3 MarkerFeet((Transform marker, LineRenderer path, TMP_Text label, SpriteRenderer sr) mk) => mk.label.transform.position + Vector3.up * 0.55f;
 
     static void EnterTown() => SceneTransition.Load(GameScenes.Town);
 
@@ -132,7 +297,7 @@ public class WorldMapController : MonoBehaviour
         bool ally = !c.isPlayer && !string.IsNullOrEmpty(c.tag) && c.tag == me.tag;
         string tag = string.IsNullOrEmpty(c.tag) ? "" : $"[{c.tag}] ";
         Place("Castle_" + c.name, castleSprite, c.x, c.y, c.isPlayer ? 3.4f : 2.8f, tag + c.name, c.isPlayer ? Mine : ally ? Ally : Other);
-        tappables.Add((new Vector2(c.x, c.y), 1.8f, () => OpenCastle(c)));
+        tappables.Add((new Vector2(c.x, c.y), 1.8f, () => OpenCastle(c), null));
     }
 
     void Spawn(MapSite s)
@@ -142,16 +307,16 @@ public class WorldMapController : MonoBehaviour
             case SiteKind.Building:
                 float width = s.size switch { BuildingSize.Small => 2.2f, BuildingSize.Medium => 3f, BuildingSize.Big => 4f, _ => 5.6f };
                 Place(s.name, buildingSprites[(int)s.size], s.x, s.y, width, s.name, s.size == BuildingSize.Throne ? Gold : Neutral);
-                tappables.Add((new Vector2(s.x, s.y), s.size == BuildingSize.Throne ? 3.5f : 2.2f, () => OpenBuilding(s)));
+                tappables.Add((new Vector2(s.x, s.y), s.size == BuildingSize.Throne ? 3.5f : 2.2f, () => OpenBuilding(s), null));
                 break;
             case SiteKind.CoinPoint:
-                Place("CoinPoint", coinPointSprite, s.x, s.y, 1.9f, $"Lv {s.level} Coin Point", Gold);
-                tappables.Add((new Vector2(s.x, s.y), 1.2f, () => OpenCoinPoint(s)));
+                siteObjects[s.id] = Place("CoinPoint", coinPointSprite, s.x, s.y, 1.9f, $"Lv {s.level} Coin Point", Gold).gameObject;
+                tappables.Add((new Vector2(s.x, s.y), 1.2f, () => OpenCoinPoint(s), s));
                 break;
             default:
                 var def = GameCatalog.Instance != null ? GameCatalog.Instance.Hero(s.look) : null;
-                Place("Beast_" + s.name, def != null ? def.PreviewSprite : null, s.x, s.y, 1.5f, $"Lv {s.level} {s.name}", Other, flip: true);
-                tappables.Add((new Vector2(s.x, s.y), 1.2f, () => OpenBeast(s)));
+                siteObjects[s.id] = Place("Beast_" + s.name, def != null ? def.PreviewSprite : null, s.x, s.y, 1.5f, $"Lv {s.level} {s.name}", Other, flip: true).gameObject;
+                tappables.Add((new Vector2(s.x, s.y), 1.2f, () => OpenBeast(s), s));
                 break;
         }
     }
@@ -163,15 +328,17 @@ public class WorldMapController : MonoBehaviour
         var p = World.WorldToTile(worldPos);
         // the art stands above its tile: a tap on a castle's roof is a tap on the castle, so also look a little lower
         var below = World.WorldToTile(worldPos + Vector3.down * 0.8f);
-        (Vector2 tile, float reach, System.Action open) best = default;
+        (Vector2 tile, float reach, System.Action open, MapSite site) best = default;
         float bestD = float.MaxValue;
+        long now = System.DateTime.UtcNow.Ticks;
         foreach (var t in tappables)
         {
+            if (t.site != null && t.site.Gone(now)) continue;
             float d = Mathf.Min(Vector2.Distance(t.tile, p), Vector2.Distance(t.tile, below));
             if (d <= t.reach && d < bestD) { best = t; bestD = d; }
         }
         if (best.open != null) best.open();
-        else hud.HideCard();
+        else { hud.HideCard(); hud.HideSquads(); }
     }
 
     void OpenCastle(MapCastle c)
@@ -191,11 +358,14 @@ public class WorldMapController : MonoBehaviour
     }
 
     void OpenCoinPoint(MapSite s) =>
-        hud.ShowCard(coinPointSprite, $"Coin Point · Lv {s.level}", "One fight, coins paid at once", $"X {s.x} · Y {s.y}\nRaiding comes in the next slice.");
+        hud.ShowCard(coinPointSprite, $"Coin Point · Lv {s.level}", "One fight, coins paid at once",
+            $"Power {LocalWorldService.EnemyPower(World.Service.Enemies(s)):N0} · X {s.x} · Y {s.y}\nWin: {s.level * WorldRules.CoinPointCoinsPerLevel:N0} coins.", "Raid", () => OpenSquads(s));
 
     void OpenBeast(MapSite s)
     {
         var def = GameCatalog.Instance != null ? GameCatalog.Instance.Hero(s.look) : null;
-        hud.ShowCard(def != null ? def.PreviewSprite : null, $"{s.name} · Lv {s.level}", "Beast (respawns)", $"X {s.x} · Y {s.y}\nCoins, gems, XP and shards. Marching on it comes in the next slice.");
+        var foes = World.Service.Enemies(s);
+        hud.ShowCard(def != null ? def.PreviewSprite : null, $"{s.name} · Lv {s.level}", $"Beast · {foes.Count} heroes · respawns",
+            $"Power {LocalWorldService.EnemyPower(foes):N0} · X {s.x} · Y {s.y}\nCoins, XP, shards, sometimes gems. Losers are down {WorldRules.DownMinutes} min.", "Attack", () => OpenSquads(s));
     }
 }

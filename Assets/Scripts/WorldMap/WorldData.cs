@@ -38,6 +38,40 @@ public class MapSite
     public string look;
     /// <summary>Neutral-Buildings: owning alliance tag (empty = still held by bots).</summary>
     public string owner = "";
+    /// <summary>Beasts and coin points: UTC ticks when a beaten one comes back (0 = on the map).</summary>
+    public long respawnAt;
+    /// <summary>Times it has been beaten: a respawned beast gets a fresh lineup.</summary>
+    public int spawn;
+    public bool Gone(long now) => respawnAt > now;
+}
+
+/// <summary>A World Map squad: a lineup of up to 5 heroes (a hero is in one squad only). Skills are a snapshot, like Arena teams.</summary>
+[Serializable]
+public class Squad
+{
+    public List<LineupEntry> team = new List<LineupEntry>();
+}
+
+/// <summary>A squad on the move. No interception: only from, to and the times are stored.</summary>
+[Serializable]
+public class March
+{
+    public int squad;
+    public string target;
+    public int fromX, fromY, toX, toY;
+    public long start, arrive, back;
+    /// <summary>The fight at the target is done; the squad is walking home.</summary>
+    public bool fought;
+    /// <summary>The heroes that went (down heroes stay home).</summary>
+    public List<string> heroes = new List<string>();
+}
+
+/// <summary>A hero that lost a fight and is down until a time.</summary>
+[Serializable]
+public class DownHero
+{
+    public string hero;
+    public long until;
 }
 
 /// <summary>One server's map, as the offline service keeps it.</summary>
@@ -51,4 +85,7 @@ public class WorldState
     public int size;
     public List<MapCastle> castles = new List<MapCastle>();
     public List<MapSite> sites = new List<MapSite>();
+    public List<Squad> squads = new List<Squad>();
+    public List<March> marches = new List<March>();
+    public List<DownHero> down = new List<DownHero>();
 }

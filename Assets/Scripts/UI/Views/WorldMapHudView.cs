@@ -13,10 +13,10 @@ public class WorldMapHudView : MonoBehaviour
 {
     public struct Actions
     {
-        public Action town, myCastle, profile;
+        public Action town, myCastle, profile, squads;
     }
 
-    [SerializeField] Button town, myCastle, profile;
+    [SerializeField] Button town, myCastle, profile, squadsButton;
     [SerializeField] AvatarIconView avatarIcon;
     [SerializeField] TMP_Text playerName, power, coins, gems, coords;
 
@@ -27,16 +27,48 @@ public class WorldMapHudView : MonoBehaviour
     [SerializeField] TMP_Text cardActionLabel;
     [SerializeField] Image cardIcon;
 
+    [Header("Squads panel")]
+    [SerializeField] GameObject squads;
+    [SerializeField] TMP_Text squadsHint;
+    [SerializeField] Button squadsClose;
+    [SerializeField] SquadRowView[] squadRows;
+
+    [Header("Toast")]
+    [SerializeField] TMP_Text toast;
+    float toastUntil;
+
     Action onCardAction;
+
+    public SquadRowView[] SquadRows => squadRows;
+    public bool SquadsOpen => squads != null && squads.activeSelf;
+    public void ShowSquads(string hint) { HideCard(); squads.SetActive(true); squadsHint.text = hint; }
+    public void HideSquads() { if (squads != null) squads.SetActive(false); }
+
+    /// <summary>A short message over the map for a few seconds.</summary>
+    public void Toast(string msg)
+    {
+        toast.text = msg;
+        toast.gameObject.SetActive(true);
+        toastUntil = Time.unscaledTime + 2.5f;
+    }
+
+    void Update()
+    {
+        if (toast != null && toast.gameObject.activeSelf && Time.unscaledTime > toastUntil) toast.gameObject.SetActive(false);
+    }
 
     public void Bind(Actions a)
     {
         Wire(town, a.town);
         Wire(myCastle, a.myCastle);
         Wire(profile, a.profile);
+        Wire(squadsButton, a.squads);
+        Wire(squadsClose, HideSquads);
         Wire(cardClose, HideCard);
         Wire(cardAction, () => onCardAction?.Invoke());
         HideCard();
+        HideSquads();
+        toast.gameObject.SetActive(false);
         Refresh();
     }
 
@@ -64,6 +96,7 @@ public class WorldMapHudView : MonoBehaviour
     /// <summary>Shows the tapped thing's card. actionLabel null = no action button.</summary>
     public void ShowCard(Sprite icon, string title, string sub, string body, string actionLabel = null, Action action = null)
     {
+        HideSquads();
         card.SetActive(true);
         cardIcon.sprite = icon;
         cardIcon.enabled = icon != null;

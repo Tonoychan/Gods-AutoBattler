@@ -28,6 +28,9 @@ public class LineupController : MonoBehaviour
     PlayerLineup lineup;
     LineupView v;
     bool arena;
+    /// <summary>Editing a World Map squad (World.EditingSquad), not the campaign team.</summary>
+    int worldSquad = -1;
+    bool World => worldSquad >= 0;
     bool pvp;
     Pvp.Mode pvpMode;
 
@@ -49,17 +52,21 @@ public class LineupController : MonoBehaviour
         if (cat == null) { Debug.LogError("LineupController: no GameCatalog in Resources."); return; }
         if (canvasRoot == null) canvasRoot = (RectTransform)FindFirstObjectByType<Canvas>().transform;
         ui = new UiKit(UiTheme.Instance);
-        arena = Arena.Editing == Arena.Team.Lineup;
-        pvpMode = arena ? Pvp.Mode.None : Pvp.Editing;
+        worldSquad = global::World.EditingSquad;
+        arena = !World && Arena.Editing == Arena.Team.Lineup;
+        pvpMode = arena || World ? Pvp.Mode.None : Pvp.Editing;
         pvp = pvpMode != Pvp.Mode.None;
-        lineup = arena ? Arena.LoadTeam() : pvp ? Pvp.LoadTeam() : PlayerLineup.Load();
+        lineup = World ? new PlayerLineup { entries = global::World.Service.Squad(worldSquad).team.Select(e => new LineupEntry { hero = e.hero, cell = e.cell, equipped = (string[])e.equipped?.Clone() }).ToList() }
+               : arena ? Arena.LoadTeam() : pvp ? Pvp.LoadTeam() : PlayerLineup.Load();
+        if (World) lineup.Sanitize();
 
         v = Instantiate(UiScreens.Instance.lineup, canvasRoot, false);
         v.name = "Lineup";
         UiKit.Stretch((RectTransform)v.transform);
         v.back.onClick.AddListener(Leave);
         v.remove.onClick.AddListener(RemoveSelected);
-        v.copyCampaign.gameObject.SetActive(arena || pvp);
+        v.copyCampaign.gameObject.SetActive(arena || pvp || World);
+        if (World && v.transform.Find("Title")?.GetComponent<TMPro.TMP_Text>() is TMPro.TMP_Text title) title.text = $"Squad {worldSquad + 1}";
         v.copyCampaign.onClick.AddListener(CopyCampaign);
 
         BuildGrid();
@@ -71,7 +78,7 @@ public class LineupController : MonoBehaviour
         Refresh();
 
         int step = Onboarding.Step;
-        if (!arena && !pvp && step >= Onboarding.InLineup && step < Onboarding.TapLevel0)
+        if (!arena && !pvp && !World && step >= Onboarding.InLineup && step < Onboarding.TapLevel0)
         {
             // the tutorial team is built from scratch each time the Lineup opens mid-tutorial
             Onboarding.Step = Onboarding.PickHero1;
@@ -158,6 +165,12 @@ public class LineupController : MonoBehaviour
 
     void Leave()
     {
+        if (World)
+        {
+            global::World.EditingSquad = -1;
+            SceneTransition.Load(GameScenes.WorldMap);
+            return;
+        }
         if (arena)
         {
             Arena.Editing = Arena.Team.None;
@@ -223,7 +236,7 @@ public class LineupController : MonoBehaviour
         // only heroes you own (summoned at the Town's shrine), strongest first
         var prog = PlayerHeroes.Current;
         var owned = PlayerInventory.Current.OwnedHeroes(cat)
-            .Where(h => h != null && (!pvp || Pvp.HeroLegal(h.name)))
+            .Where(h => h != null && (!pvp || Pvp.HeroLegal(h.name)) && (!World || !InOtherSquad(h.name)))
             .OrderByDescending(h => prog.RarityOf(h.name)).ThenByDescending(h => prog.Level(h.name)).ThenBy(h => h.displayName).ToList();
         v.rosterEmpty.SetActive(owned.Count == 0);
         foreach (var hero in owned)
@@ -236,6 +249,14 @@ public class LineupController : MonoBehaviour
             card.button.onClick.AddListener(() => OnRosterClicked(def, card));
             rosterCards[def] = card;
         }
+    }
+
+    /// <summary>World Map: a hero is in one squad only.</summary>
+    bool InOtherSquad(string hero)
+    {
+        for (int i = 0; i < WorldRules.MaxSquads; i++)
+            if (i != worldSquad && global::World.Service.Squad(i).team.Any(e => e.hero == hero)) return true;
+        return false;
     }
 
     void BuildDetails()
@@ -339,7 +360,8 @@ public class LineupController : MonoBehaviour
     void Save()
     {
         // Arena teams must not call PlayerLineup.Save: that writes these skills onto the campaign heroes.
-        if (arena) Arena.SaveTeam(lineup);
+        if (World) global::World.Service.SaveSquad(worldSquad, lineup);
+        else if (arena) Arena.SaveTeam(lineup);
         else if (pvp) Pvp.SaveTeam(lineup);
         else lineup.Save();
         Refresh();

@@ -1026,7 +1026,7 @@ public static class Pvp
         f.hero = heroes[index % heroes.Count];
     }
 
-    static int UnitPower(HeroDefinition h, int level, int rarity)
+    public static int UnitPower(HeroDefinition h, int level, int rarity)
     {
         var r = (Rarity)rarity;
         var s = Progression.Stats(h.baseStats, level, r);
@@ -1034,7 +1034,7 @@ public static class Pvp
         return hp + PlayerPower.HeroStatWeight * (s.attack + s.defense + s.speed + s.armour + s.intelligence + s.luck);
     }
 
-    static int LineupPower(List<LineupEntry> entries)
+    public static int LineupPower(List<LineupEntry> entries)
     {
         var cat = GameCatalog.Instance;
         if (cat == null || entries == null) return 0;

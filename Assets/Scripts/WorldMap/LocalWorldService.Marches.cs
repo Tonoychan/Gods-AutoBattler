@@ -1,0 +1,204 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+/// <summary>World Map numbers. They move to the server blueprint with step 5.</summary>
+public static class WorldRules
+{
+    public const int MaxSquads = 4;
+    /// <summary>March slots: 1, +1 at Town Hall IV, VII and X.</summary>
+    public static int MarchSlots(int townHall) => Mathf.Clamp(1 + (townHall - 1) / 3, 1, MaxSquads);
+    /// <summary>Seconds a squad needs per tile (march speed research will lower it).</summary>
+    public const float SecondsPerTile = 3f;
+    public const int DownMinutes = 15;
+    public const int BeastRespawnMinutes = 10, CoinPointRespawnMinutes = 5;
+    public const int BeastCoinsPerLevel = 200, CoinPointCoinsPerLevel = 500;
+    public const int BeastXpPerLevel = 40;
+    /// <summary>A lost fight still gives this share of the XP (as in the campaign).</summary>
+    public const float LossXp = 0.25f;
+    public const float BeastGemChance = 0.2f;
+}
+
+/// <summary>What happened at a target, for the popup.</summary>
+public class WorldReport
+{
+    public string title;
+    public bool won, noFight;
+    public List<RewardItem> rewards = new List<RewardItem>();
+    public List<string> lines = new List<string>();
+}
+
+public partial class LocalWorldService
+{
+    static long Now => DateTime.UtcNow.Ticks;
+
+    public int MarchSlots => WorldRules.MarchSlots(PlayerBuildings.Current.Level(Buildings.TownHall));
+
+    public Squad Squad(int index)
+    {
+        while (s.squads.Count < WorldRules.MaxSquads) s.squads.Add(new Squad());
+        return s.squads[index];
+    }
+
+    public void SaveSquad(int index, PlayerLineup lineup)
+    {
+        var others = new HashSet<string>(Enumerable.Range(0, WorldRules.MaxSquads).Where(i => i != index).SelectMany(i => Squad(i).team).Select(e => e.hero));
+        lineup.Sanitize();
+        Squad(index).team = lineup.entries.Where(e => !others.Contains(e.hero)).Select(e => new LineupEntry
+        {
+            hero = e.hero, cell = e.cell, equipped = e.equipped != null ? (string[])e.equipped.Clone() : new string[SkillLoadout.EquipSlotCount],
+        }).ToList();
+        Save();
+    }
+
+    public long DownUntil(string hero)
+    {
+        var d = s.down.FirstOrDefault(x => x.hero == hero);
+        return d != null && d.until > Now ? d.until : 0;
+    }
+
+    public List<LineupEntry> Ready(int index)
+    {
+        var copy = new PlayerLineup { entries = Squad(index).team.ToList() };
+        copy.Sanitize();   // heroes sold or skills lost since the squad was saved
+        return copy.entries.Where(e => DownUntil(e.hero) == 0).ToList();
+    }
+
+    public int SquadPower(int index) => Pvp.LineupPower(Squad(index).team);
+
+    public March MarchOf(int squad) => s.marches.FirstOrDefault(m => m.squad == squad);
+
+    public string StartMarch(int squad, string siteId)
+    {
+        if (squad < 0 || squad >= MarchSlots) return "That march slot is locked";
+        if (MarchOf(squad) != null) return "That squad is already marching";
+        var site = Site(siteId);
+        if (site == null || site.kind == SiteKind.Building) return "Squads can only march on beasts and coin points for now";
+        if (site.Gone(Now)) return "It's gone. Wait for it to come back";
+        var ready = Ready(squad);
+        if (Squad(squad).team.Count == 0) return "This squad has no heroes. Tap Edit";
+        if (ready.Count == 0) return "Every hero in this squad is down";
+        var me = Player;
+        float tiles = Vector2.Distance(new Vector2(me.x, me.y), new Vector2(site.x, site.y));
+        long trip = TimeSpan.FromSeconds(Mathf.Max(3f, tiles * WorldRules.SecondsPerTile)).Ticks;
+        long now = Now;
+        s.marches.Add(new March
+        {
+            squad = squad, target = siteId, fromX = me.x, fromY = me.y, toX = site.x, toY = site.y,
+            start = now, arrive = now + trip, back = now + 2 * trip, heroes = ready.Select(e => e.hero).ToList(),
+        });
+        Save();
+        return null;
+    }
+
+    public List<WorldReport> Tick()
+    {
+        var reports = new List<WorldReport>();
+        long now = Now;
+        bool changed = s.down.RemoveAll(d => d.until <= now) > 0;
+        foreach (var m in s.marches.Where(m => !m.fought && m.arrive <= now).OrderBy(m => m.arrive).ToList())
+        {
+            m.fought = true;
+            reports.Add(Fight(m));
+            changed = true;
+        }
+        changed |= s.marches.RemoveAll(m => m.fought && m.back <= now) > 0;
+        foreach (var site in s.sites.Where(x => x.respawnAt != 0 && x.respawnAt <= now)) { site.respawnAt = 0; changed = true; }
+        if (changed) Save();
+        return reports;
+    }
+
+    /// <summary>The fight at the end of a march, with the heroes that went, at the moment it arrived.</summary>
+    WorldReport Fight(March m)
+    {
+        var site = Site(m.target);
+        var squad = Squad(m.squad).team.Where(e => m.heroes.Contains(e.hero)).ToList();
+        var rep = new WorldReport();
+        if (site == null || site.Gone(m.arrive) || squad.Count == 0)
+        {
+            rep.noFight = true;
+            rep.title = "Nothing to fight";
+            rep.lines.Add(squad.Count == 0 ? "The squad's heroes are gone." : "Someone got there first. Your squad is coming back.");
+            return rep;
+        }
+        bool beast = site.kind == SiteKind.Beast;
+        string name = beast ? $"Lv {site.level} {site.name}" : $"Lv {site.level} Coin Point";
+        int seed = unchecked((int)(m.arrive ^ (m.arrive >> 32)) ^ m.target.GetHashCode());
+        var res = QuickBattle.Run(new CustomBattle.Request { enemies = Enemies(site), playerTeam = squad, enemyName = name, maxRounds = 30 }, seed);
+        rep.won = res.LeftWon;
+        rep.title = (rep.won ? "Victory · " : "Defeat · ") + name;
+        var rng = new System.Random(seed);
+        var inv = PlayerInventory.Current;
+        var heroes = PlayerHeroes.Current;
+        var cat = GameCatalog.Instance;
+
+        if (rep.won)
+        {
+            site.spawn++;
+            site.respawnAt = m.arrive + TimeSpan.FromMinutes(beast ? WorldRules.BeastRespawnMinutes : WorldRules.CoinPointRespawnMinutes).Ticks;
+            int coins = site.level * (beast ? WorldRules.BeastCoinsPerLevel : WorldRules.CoinPointCoinsPerLevel);
+            inv.AddCoins(coins);
+            rep.rewards.Add(RewardItem.Coins(coins));
+            if (beast)
+            {
+                if (rng.NextDouble() < WorldRules.BeastGemChance)
+                {
+                    int gems = 5 + rng.Next(6);
+                    inv.AddGems(gems);
+                    rep.rewards.Add(RewardItem.Gems(gems));
+                }
+                var lucky = cat.Hero(squad[rng.Next(squad.Count)].hero);
+                int shards = 1 + site.level / 10 + rng.Next(2);
+                inv.AddHeroShards(lucky.name, shards);
+                rep.rewards.Add(RewardItem.HeroShards(lucky, shards));
+            }
+        }
+        else
+        {
+            long until = m.arrive + TimeSpan.FromMinutes(WorldRules.DownMinutes).Ticks;
+            foreach (var e in squad)
+            {
+                s.down.RemoveAll(d => d.hero == e.hero);
+                s.down.Add(new DownHero { hero = e.hero, until = until });
+            }
+            rep.lines.Add($"{(squad.Count == 1 ? "Your hero is" : $"Your {squad.Count} heroes are")} down for {WorldRules.DownMinutes} min.");
+        }
+        if (beast)
+        {
+            int xp = Mathf.RoundToInt(site.level * WorldRules.BeastXpPerLevel * (rep.won ? 1f : WorldRules.LossXp));
+            foreach (var e in squad) heroes.AddXp(e.hero, xp, false);
+            heroes.Save();
+            rep.lines.Add($"+{xp} XP to each hero");
+        }
+        return rep;
+    }
+
+    static readonly Vector2Int[] EnemyCells = { new Vector2Int(0, 1), new Vector2Int(0, 2), new Vector2Int(1, 0), new Vector2Int(1, 3), new Vector2Int(2, 1) };
+
+    public List<CustomBattle.Unit> Enemies(MapSite site)
+    {
+        var rng = new System.Random(site.id.GetHashCode() * 31 + site.spawn);
+        var pool = GameCatalog.Instance.heroes.Where(h => h != null && h.name != site.look).OrderBy(_ => rng.Next()).ToList();
+        bool beast = site.kind == SiteKind.Beast;
+        int count = beast ? Mathf.Clamp(3 + site.level / 10, 3, 5) : 3;
+        int level = beast ? Mathf.Clamp(site.level * 2, 1, 60) : Mathf.Clamp(site.level * 4, 1, 60);
+        int rarity = Mathf.Min(5, level / 12);
+        var list = new List<CustomBattle.Unit>();
+        for (int i = 0; i < count; i++)
+        {
+            // a beast leads with its own look, bigger and named
+            string hero = beast && i == 0 && !string.IsNullOrEmpty(site.look) ? site.look : pool[i % pool.Count].name;
+            list.Add(new CustomBattle.Unit
+            {
+                hero = hero, cell = EnemyCells[i], level = level, rarity = rarity, skillLevel = Mathf.Clamp(1 + level / 6, 1, 11),
+                displayName = beast && i == 0 ? site.name : null, scale = beast && i == 0 ? 1.2f : 1f,
+            });
+        }
+        return list;
+    }
+
+    /// <summary>A beast's or coin point's power on the squad-power scale.</summary>
+    public static int EnemyPower(List<CustomBattle.Unit> units) =>
+        units.Sum(u => { var h = GameCatalog.Instance.Hero(u.hero); return h != null ? Pvp.UnitPower(h, u.level, u.rarity) : 0; });
+}

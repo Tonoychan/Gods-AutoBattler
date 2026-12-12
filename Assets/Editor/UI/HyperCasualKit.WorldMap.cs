@@ -110,7 +110,8 @@ public static partial class HyperCasualKit
         Stretch(sub.rectTransform, 236, 72, 30, 146);
         Ref("cardSub", sub);
         var body = PText(card.transform, "Body", "Details", 23, ParchmentKit.Ink, TextAlignmentOptions.TopLeft, PFont.Body);
-        Stretch(body.rectTransform, 236, 108, 230, 30);
+        Stretch(body.rectTransform, 236, 108, 240, 20);
+        body.textWrappingMode = TextWrappingModes.Normal;
         Ref("cardBody", body);
         (var act, var actLabel) = PButton(card.transform, "Action", "Button_Teal", "Enter", 30, BR, new Vector2(-28f, 30f), new Vector2(200f, 84f));
         Ref("cardAction", act);
@@ -121,8 +122,62 @@ public static partial class HyperCasualKit
         AddImage(ci, t.closeIcon, false).raycastTarget = false;
         Ref("cardClose", PTap(close.gameObject, close, null, 1.06f));
 
+        // ---------------------------------------------------------------- Squads button (left of My Castle)
+        var sq = PImage(root.transform, "Squads", "Button_Square", BR, new Vector2(-376f, 24f), new Vector2(132f, 132f), true);
+        var si = NewUI("Icon", sq.transform);
+        Pin((RectTransform)si.transform, MC, new Vector2(0f, 12f), new Vector2(84f, 84f));
+        AddImage(si, GameIcon("Tile_War"), false).raycastTarget = false;
+        PText(sq.transform, "Label", "Squads", 24, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, BC, new Vector2(0f, 6f), new Vector2(170f, 32f));
+        Ref("squadsButton", PTap(sq.gameObject, sq, null, 1.05f));
+
+        // ---------------------------------------------------------------- Squads panel (middle)
+        var panel = PImage(root.transform, "SquadsPanel", "Panel", MC, new Vector2(0f, 0f), new Vector2(1340f, 820f), true);
+        Ref("squads", panel.gameObject);
+        PText(panel.transform, "Title", "Squads", 44, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Title, TC, new Vector2(0f, -26f), new Vector2(600f, 56f));
+        Ref("squadsHint", PText(panel.transform, "Hint", "Pick a squad", 24, ParchmentKit.Hex("8A5A2B"), TextAlignmentOptions.Center, PFont.Black, TC, new Vector2(0f, -84f), new Vector2(1000f, 34f)));
+        var pc = PImage(panel.transform, "Close", "Button_Square", TR, new Vector2(-18f, -18f), new Vector2(64f, 64f), true);
+        var pci = NewUI("Icon", pc.transform);
+        Stretch((RectTransform)pci.transform, 14, 14, 14, 14);
+        AddImage(pci, t.closeIcon, false).raycastTarget = false;
+        Ref("squadsClose", PTap(pc.gameObject, pc, null, 1.06f));
+        var rowsProp = so.FindProperty("squadRows");
+        rowsProp.arraySize = WorldRules.MaxSquads;
+        for (int i = 0; i < WorldRules.MaxSquads; i++)
+            rowsProp.GetArrayElementAtIndex(i).objectReferenceValue = MakeSquadRow(panel.transform, i, new Vector2(0f, -136f - i * 164f));
+
+        // ---------------------------------------------------------------- toast (over the map, under the coords)
+        var toast = PText(root.transform, "Toast", "Message", 34, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, TC, new Vector2(0f, -110f), new Vector2(1400f, 50f));
+        toast.raycastTarget = false;
+        Ref("toast", toast);
+
         so.ApplyModifiedPropertiesWithoutUndo();
         return root;
+    }
+
+    static SquadRowView MakeSquadRow(Transform parent, int index, Vector2 pos)
+    {
+        var bg = PImage(parent, "Squad" + (index + 1), "Card_Outlined", TC, pos, new Vector2(1260f, 150f));
+        var row = bg.gameObject.AddComponent<SquadRowView>();
+        row.title = PText(bg.transform, "Title", $"Squad {index + 1}", 32, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Title, TL, new Vector2(24f, -14f), new Vector2(220f, 40f));
+        row.power = PText(bg.transform, "Power", "0", 24, ParchmentKit.Hex("2E6DA4"), TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(24f, -58f), new Vector2(220f, 32f));
+        row.status = PText(bg.transform, "Status", "Ready", 22, ParchmentKit.Hex("8A5A2B"), TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(24f, -96f), new Vector2(240f, 40f));
+        row.status.textWrappingMode = TextWrappingModes.Normal;
+        row.faces = new AvatarIconView[5];
+        for (int f = 0; f < 5; f++)
+        {
+            var face = NestItem(AvatarIconPrefab(), bg.transform, "Hero" + (f + 1));
+            Pin((RectTransform)face.transform, ML, new Vector2(270f + f * 108f, 0f), new Vector2(98f, 98f));
+            face.GetComponent<Image>().raycastTarget = false;
+            row.faces[f] = face.GetComponent<AvatarIconView>();
+        }
+        (row.edit, _) = PButton(bg.transform, "Edit", "Button_Square", "Edit", 28, MR, new Vector2(-236f, 0f), new Vector2(150f, 84f));
+        (row.march, row.marchLabel) = PButton(bg.transform, "March", "Button_Teal", "March", 28, MR, new Vector2(-24f, 0f), new Vector2(196f, 84f));
+        var lk = PImage(bg.transform, "Locked", "Pill_Dark", MC, Vector2.zero, new Vector2(1260f, 150f), true);
+        var lc = lk.color; lc.a = 0.85f; lk.color = lc;
+        row.lockedText = PText(lk.transform, "Text", "Unlocks at Town Hall IV", 30, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined);
+        Stretch(row.lockedText.rectTransform, 20, 0, 20, 0);
+        row.locked = lk.gameObject;
+        return row;
     }
 
     static void BuildWorldMapScene(string hudPath)

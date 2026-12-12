@@ -9,12 +9,32 @@ public interface IWorldService
     MapCastle Player { get; }
     MapCastle Castle(string id);
     MapSite Site(string id);
+
+    /// <summary>Squads the player may march with (Town Hall level).</summary>
+    int MarchSlots { get; }
+    Squad Squad(int index);
+    /// <summary>Saves a squad's team; heroes already in another squad are dropped from it.</summary>
+    void SaveSquad(int index, PlayerLineup lineup);
+    /// <summary>The squad's heroes that are not down.</summary>
+    System.Collections.Generic.List<LineupEntry> Ready(int index);
+    int SquadPower(int index);
+    March MarchOf(int squad);
+    /// <summary>UTC ticks until the hero is back up (0 = not down).</summary>
+    long DownUntil(string hero);
+    /// <summary>Sends a squad at a beast or coin point; returns why not, or null.</summary>
+    string StartMarch(int squad, string siteId);
+    /// <summary>Resolves marches that arrived and brings home those that returned.</summary>
+    System.Collections.Generic.List<WorldReport> Tick();
+    /// <summary>The lineup a beast or coin point fights with.</summary>
+    System.Collections.Generic.List<CustomBattle.Unit> Enemies(MapSite site);
 }
 
 public static class World
 {
     static IWorldService service;
     public static IWorldService Service => service ??= new LocalWorldService();
+    /// <summary>The World Map squad the Lineup scene is editing (-1 = none).</summary>
+    public static int EditingSquad = -1;
 
     /// <summary>World position of a tile's centre (2:1 isometric diamond; tile 0,0 is the bottom corner).</summary>
     public static Vector3 TileToWorld(float x, float y) => new Vector3((x - y) * HalfW, (x + y) * HalfH, 0f);
@@ -30,7 +50,7 @@ public static class World
 /// Offline World Map: one generated server of 100 Player-Castles (the player + 99 bots), Neutral-Buildings
 /// (10 small, 6 medium, 4 big, the Throne in the middle), beasts and coin points. Saved on the device.
 /// </summary>
-public class LocalWorldService : IWorldService
+public partial class LocalWorldService : IWorldService
 {
     const string Key = "world.state";
     public const int MapSize = 120, Players = 100, Beasts = 90, CoinPoints = 40;
