@@ -18,6 +18,22 @@ public static class WorldRules
     /// <summary>A lost fight still gives this share of the XP (as in the campaign).</summary>
     public const float LossXp = 0.25f;
     public const float BeastGemChance = 0.2f;
+
+    // Player-Castles
+    /// <summary>A castle win takes this share of the loser's coins, at most CastleCoinCap.</summary>
+    public const float CastleCoinSlice = 0.03f;
+    public const int CastleCoinCap = 15000;
+    /// <summary>Bots have no coin balance: they count as holding this many coins per point of power.</summary>
+    public const int BotCoinsPerPower = 5;
+    public const int CastleXp = 300;
+    public const int HonorPerWin = 10, PowerPerExtraHonor = 1000;
+    public const int DefencePointsPerHold = 5;
+    public const int HitsToTeleport = 3;
+    public const int ShieldHours = 8;
+    /// <summary>Chance each minute that some bot attacks the player.</summary>
+    public const double BotAttacksPerMinute = 1.0 / 30.0;
+    /// <summary>Bot attacks are caught up for at most this long after the game was closed.</summary>
+    public const int OfflineAttackHours = 12;
 }
 
 /// <summary>What happened at a target, for the popup.</summary>
@@ -73,21 +89,35 @@ public partial class LocalWorldService
     {
         if (squad < 0 || squad >= MarchSlots) return "That march slot is locked";
         if (MarchOf(squad) != null) return "That squad is already marching";
+        var me = Player;
+        var castle = Castle(siteId);
         var site = Site(siteId);
-        if (site == null || site.kind == SiteKind.Building) return "Squads can only march on beasts and coin points for now";
-        if (site.Gone(Now)) return "It's gone. Wait for it to come back";
+        int toX, toY;
+        if (castle != null)
+        {
+            if (castle.isPlayer) return "That's your own castle";
+            if (IsAlly(castle)) return "You can't attack your own alliance";
+            if (castle.Shielded(Now)) return "That castle is shielded";
+            toX = castle.x; toY = castle.y;
+        }
+        else
+        {
+            if (site == null || site.kind == SiteKind.Building) return "Neutral-Buildings come in a later slice";
+            if (site.Gone(Now)) return "It's gone. Wait for it to come back";
+            toX = site.x; toY = site.y;
+        }
         var ready = Ready(squad);
         if (Squad(squad).team.Count == 0) return "This squad has no heroes. Tap Edit";
         if (ready.Count == 0) return "Every hero in this squad is down";
-        var me = Player;
-        float tiles = Vector2.Distance(new Vector2(me.x, me.y), new Vector2(site.x, site.y));
+        float tiles = Vector2.Distance(new Vector2(me.x, me.y), new Vector2(toX, toY));
         long trip = TimeSpan.FromSeconds(Mathf.Max(3f, tiles * WorldRules.SecondsPerTile)).Ticks;
         long now = Now;
         s.marches.Add(new March
         {
-            squad = squad, target = siteId, fromX = me.x, fromY = me.y, toX = site.x, toY = site.y,
+            squad = squad, target = siteId, fromX = me.x, fromY = me.y, toX = toX, toY = toY,
             start = now, arrive = now + trip, back = now + 2 * trip, heroes = ready.Select(e => e.hero).ToList(),
         });
+        if (castle != null) me.shieldUntil = 0;   // attacking a castle breaks your own shield
         Save();
         return null;
     }
@@ -97,6 +127,9 @@ public partial class LocalWorldService
         var reports = new List<WorldReport>();
         long now = Now;
         bool changed = s.down.RemoveAll(d => d.until <= now) > 0;
+        var defence = SimulateBots(now);
+        if (defence != null) { reports.Add(defence); changed = true; }
+        changed |= s.lastSim == now;
         foreach (var m in s.marches.Where(m => !m.fought && m.arrive <= now).OrderBy(m => m.arrive).ToList())
         {
             m.fought = true;
@@ -114,6 +147,8 @@ public partial class LocalWorldService
     {
         var site = Site(m.target);
         var squad = Squad(m.squad).team.Where(e => m.heroes.Contains(e.hero)).ToList();
+        var castle = Castle(m.target);
+        if (castle != null && squad.Count > 0) return FightCastle(m, castle, squad);
         var rep = new WorldReport();
         if (site == null || site.Gone(m.arrive) || squad.Count == 0)
         {
@@ -156,12 +191,7 @@ public partial class LocalWorldService
         }
         else
         {
-            long until = m.arrive + TimeSpan.FromMinutes(WorldRules.DownMinutes).Ticks;
-            foreach (var e in squad)
-            {
-                s.down.RemoveAll(d => d.hero == e.hero);
-                s.down.Add(new DownHero { hero = e.hero, until = until });
-            }
+            PutDown(squad.Select(e => e.hero), m.arrive);
             rep.lines.Add($"{(squad.Count == 1 ? "Your hero is" : $"Your {squad.Count} heroes are")} down for {WorldRules.DownMinutes} min.");
         }
         if (beast)

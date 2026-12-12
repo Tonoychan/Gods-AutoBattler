@@ -57,6 +57,15 @@ public static partial class HyperCasualKit
         var power = PText(powerPill.transform, "Value", "0", 28, Color.white, TextAlignmentOptions.Left, PFont.Black);
         Stretch(power.rectTransform, 60, 0, 14, 3);
         Ref("power", power);
+        var honorPill = PImage(root.transform, "Honor", "Pill_Dark", TL, new Vector2(152f, -132f), new Vector2(300f, 50f));
+        var hi = NewUI("Icon", honorPill.transform);
+        Pin((RectTransform)hi.transform, ML, new Vector2(14f, 0f), new Vector2(36f, 36f));
+        var hii = AddImage(hi, HudIcon("Swords"), false);
+        hii.color = ParchmentKit.Hex("FFD36B");
+        hii.raycastTarget = false;
+        var honor = PText(honorPill.transform, "Value", "0", 28, Color.white, TextAlignmentOptions.Left, PFont.Black);
+        Stretch(honor.rectTransform, 60, 0, 14, 3);
+        Ref("honor", honor);
 
         // ---------------------------------------------------------------- server + tile (top middle)
         var coordPill = PImage(root.transform, "Coords", "Pill_Dark", TC, new Vector2(0f, -24f), new Vector2(420f, 56f));

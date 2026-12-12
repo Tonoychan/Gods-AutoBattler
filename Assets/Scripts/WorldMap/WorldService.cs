@@ -27,6 +27,13 @@ public interface IWorldService
     System.Collections.Generic.List<WorldReport> Tick();
     /// <summary>The lineup a beast or coin point fights with.</summary>
     System.Collections.Generic.List<CustomBattle.Unit> Enemies(MapSite site);
+
+    int Honor { get; }
+    int DefencePoints { get; }
+    /// <summary>The heroes defending the player's castle right now.</summary>
+    System.Collections.Generic.List<LineupEntry> Defence();
+    bool IsAlly(MapCastle c);
+    System.Collections.Generic.List<CustomBattle.Unit> CastleTeam(MapCastle c);
 }
 
 public static class World

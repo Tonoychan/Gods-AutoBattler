@@ -18,7 +18,7 @@ public class WorldMapHudView : MonoBehaviour
 
     [SerializeField] Button town, myCastle, profile, squadsButton;
     [SerializeField] AvatarIconView avatarIcon;
-    [SerializeField] TMP_Text playerName, power, coins, gems, coords;
+    [SerializeField] TMP_Text playerName, power, coins, gems, coords, honor;
 
     [Header("Info card")]
     [SerializeField] GameObject card;
@@ -89,6 +89,7 @@ public class WorldMapHudView : MonoBehaviour
         var inv = PlayerInventory.Current;
         if (coins != null) coins.text = inv.coins.ToString("N0");
         if (gems != null) gems.text = inv.gems.ToString("N0");
+        if (honor != null) honor.text = World.Service.Honor.ToString("N0");
     }
 
     public void SetCoords(int server, Vector2Int tile) { if (coords != null) coords.text = $"Server #{server} · X {tile.x} · Y {tile.y}"; }

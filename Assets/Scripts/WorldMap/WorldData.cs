@@ -22,6 +22,9 @@ public class MapCastle
     public string avatar;
     /// <summary>UTC ticks until the shield ends (0 = no shield).</summary>
     public long shieldUntil;
+    /// <summary>When it was attacked lately (UTC ticks): enough hits in an hour teleport it away under a shield.</summary>
+    public List<long> hits = new List<long>();
+    public bool Shielded(long now) => shieldUntil > now;
 }
 
 /// <summary>A beast, coin point or Neutral-Building on the map.</summary>
@@ -88,4 +91,10 @@ public class WorldState
     public List<Squad> squads = new List<Squad>();
     public List<March> marches = new List<March>();
     public List<DownHero> down = new List<DownHero>();
+    /// <summary>Earned by beating Player-Castles; spent in the Honor shop (later).</summary>
+    public int honor;
+    /// <summary>Earned when your castle holds against an attack.</summary>
+    public int defencePoints;
+    /// <summary>Bot attacks have been simulated up to this UTC tick.</summary>
+    public long lastSim;
 }
