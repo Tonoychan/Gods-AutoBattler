@@ -40,8 +40,11 @@ public class DebugMenu
         var hint = ui.Text(col, "Space x3, or a two-finger swipe down from the top, opens or closes this menu  ·  Esc closes it", 18, UiKit.Muted, TextAlignmentOptions.Left);
         UiKit.Height(hint.rectTransform, 26);
 
-        list = UiKit.Make("Buttons", col);
-        UiKit.Layout(list.gameObject).flexibleHeight = 1;
+        // the buttons scroll, so screens can keep adding cheats
+        var area = UiKit.Make("Buttons", col);
+        UiKit.Layout(area.gameObject).flexibleHeight = 1;
+        list = UiKit.ScrollArea(area, false, out _);
+        list.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
         var g = list.gameObject.AddComponent<GridLayoutGroup>();    // two columns of buttons
         g.cellSize = new Vector2(504, 64);
         g.spacing = new Vector2(12, 12);

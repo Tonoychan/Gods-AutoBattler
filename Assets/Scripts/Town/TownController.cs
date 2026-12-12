@@ -790,11 +790,6 @@ public class TownController : MonoBehaviour
     void BuildDebugMenu()
     {
         debugMenu = new DebugMenu(ui, canvasRoot);
-        debugMenu.Add("+1000 COINS", ui.Green, () =>
-        {
-            PlayerInventory.Current.AddCoins(1000);
-            return $"+1000 coins (now {PlayerInventory.Current.coins:N0})";
-        });
         debugMenu.Add("+10,000 COINS", ui.Green, () =>
         {
             PlayerInventory.Current.AddCoins(10000);
@@ -804,11 +799,6 @@ public class TownController : MonoBehaviour
         {
             int n = PlayerBuildings.Current.FinishAll();
             return n > 0 ? $"Finished {n} build{(n == 1 ? "" : "s")}" : "Nothing is being built";
-        });
-        debugMenu.Add("FILL COIN MINE", ui.Orange, () =>
-        {
-            PlayerBuildings.Current.FillMine();
-            return $"Coin Mine full: {PlayerBuildings.Current.MineStored:N0} coins waiting";
         });
         debugMenu.Add("+5 RANDOM HEROES", ui.Orange, () =>
         {
@@ -830,30 +820,36 @@ public class TownController : MonoBehaviour
             inv.Save();
             return add.Count > 0 ? "New skills: " + string.Join(", ", add.Select(s => s.DisplayName)) : "You own every skill";
         });
-        debugMenu.Add("+500 XP TO TEAM", ui.Green, () =>
+        debugMenu.Add("+500 XP TO ALL HEROES", ui.Green, () =>
         {
-            // XP for every owned hero in the Lineup, to test levels / the rarity cap
             var inv = PlayerInventory.Current;
-            var team = PlayerLineup.Load().entries.Select(e => e.hero).Where(inv.OwnsHero).ToList();
-            if (team.Count == 0) return "No owned heroes in the Lineup";
-            foreach (var id in team) PlayerHeroes.Current.AddXp(id, 500, false);
+            var owned = GameCatalog.Instance.heroes.Where(h => h != null && inv.OwnsHero(h.name)).Select(h => h.name).ToList();
+            if (owned.Count == 0) return "You own no heroes";
+            foreach (var id in owned) PlayerHeroes.Current.AddXp(id, 500, false);
             PlayerHeroes.Current.Save();
-            return $"+500 XP to {team.Count} heroes";
+            return $"+500 XP to {owned.Count} heroes";
         });
-        debugMenu.Add("+50 SHARDS TO TEAM", ui.Green, () =>
+        debugMenu.Add("+50 SHARDS TO ALL HEROES", ui.Green, () =>
         {
-            // spare shards for every owned hero in the Lineup, to test star-ups
+            // every hero, owned or not: unowned ones can then be combined
             var inv = PlayerInventory.Current;
-            var team = PlayerLineup.Load().entries.Select(e => e.hero).Where(inv.OwnsHero).ToList();
-            if (team.Count == 0) return "No owned heroes in the Lineup";
-            foreach (var id in team) inv.AddHeroShards(id, 50, false);
+            var all = GameCatalog.Instance.heroes.Where(h => h != null).ToList();
+            foreach (var h in all) inv.AddHeroShards(h.name, 50, false);
             inv.Save();
-            return $"+50 shards to {team.Count} heroes";
+            return $"+50 shards to {all.Count} heroes";
         });
-        debugMenu.Add("GO TO LINEUP", ui.Violet, () =>
+        debugMenu.Add("+50 SHARDS TO ALL SKILLS", ui.Green, () =>
         {
-            SceneTransition.Load(GameScenes.Lineup);
-            return null;
+            var inv = PlayerInventory.Current;
+            var all = GameCatalog.Instance.equipSkills.Where(s => s != null).ToList();
+            foreach (var s in all) inv.AddSkillShards(s.name, 50, false);
+            inv.Save();
+            return $"+50 shards to {all.Count} skills";
+        });
+        debugMenu.Add("MAX ALL HEROES + SKILLS", ui.Orange, () =>
+        {
+            int n = PlayerHeroes.Current.MaxAllOwned();
+            return n > 0 ? $"{n} owned heroes and skills at their max" : "You own no heroes or skills";
         });
         debugMenu.Add("RESET COLLECTION", ui.Violet, () =>
         {
@@ -866,28 +862,6 @@ public class TownController : MonoBehaviour
             PlayerProgress.ResetAll();
             hud?.Refresh();
             return "Fight progress reset: back to level 1-1, nothing cleared";
-        });
-        debugMenu.Add("UNLOCK ALL LEVELS", ui.Orange, () =>
-        {
-            var db = LevelDatabase.Instance;
-            if (db == null || db.Count == 0) return "No levels";
-            PlayerProgress.MarkCleared(db.Count - 2);    // everything cleared but the last level, so it's next
-            hud?.Refresh();
-            return $"Unlocked every level up to {db.Get(db.Count - 1).Id}";
-        });
-        debugMenu.Add("ALLIANCE: +1 HOUR OF BOTS", ui.Orange, () =>
-        {
-            if (Alliance.Service.Mine == null) return "Join or create an alliance first";
-            (Alliance.Service as LocalAllianceService)?.FastForward(60);
-            Alliance.Service.Tick();
-            return "The bots had an hour: helps, requests and chat";
-        });
-        debugMenu.Add("ALLIANCE: +1 LEVEL", ui.Orange, () =>
-        {
-            var a = Alliance.Service.Mine;
-            if (a == null) return "Join or create an alliance first";
-            (Alliance.Service as LocalAllianceService)?.DebugLevelUp();
-            return $"The alliance is now level {a.level}";
         });
         debugMenu.Add("RESET ALLIANCE", ui.Violet, () =>
         {

@@ -53,6 +53,34 @@ public class PlayerHeroes
     }
 
     public int Level(string id) => Hero(id).level;
+
+    /// <summary>Debug: every owned hero to the top rarity and its level cap, every owned skill to the max level.</summary>
+    public int MaxAllOwned()
+    {
+        var inv = PlayerInventory.Current;
+        var cat = GameCatalog.Instance;
+        var top = (Rarity)(Enum.GetValues(typeof(Rarity)).Length - 1);
+        int n = 0;
+        foreach (var h in cat.heroes)
+        {
+            if (h == null || !inv.OwnsHero(h.name)) continue;
+            var e = Edit(h.name);
+            e.rarity = top;
+            e.level = Progression.LevelCap(top);
+            e.xp = 0;
+            n++;
+        }
+        foreach (var s in cat.equipSkills)
+        {
+            if (s == null || !inv.OwnsSkill(s.name)) continue;
+            var e = skills.FirstOrDefault(x => x.skill == s.name);
+            if (e == null) skills.Add(e = new SkillEntry { skill = s.name });
+            e.level = Progression.MaxSkillLevel;
+            n++;
+        }
+        Save();
+        return n;
+    }
     public Rarity RarityOf(string id) => Hero(id).rarity;
     public bool AtCap(string id) { var e = Hero(id); return e.level >= Progression.LevelCap(e.rarity); }
 
