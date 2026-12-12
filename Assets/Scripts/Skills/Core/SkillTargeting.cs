@@ -165,7 +165,7 @@ public class SkillTargeting
     HeroCombatant PickOne(SkillContext ctx, List<HeroCombatant> pool)
     {
         var caster = ctx.Caster;
-        float Rand() => ctx.Rng != null ? (float)ctx.Rng.NextDouble() : UnityEngine.Random.value;
+        float Rand() => ctx.Rng != null ? (float)ctx.Rng.NextDouble() : BattleRandom.Value;
         switch (pick)
         {
             case TargetPick.BattleDefault:

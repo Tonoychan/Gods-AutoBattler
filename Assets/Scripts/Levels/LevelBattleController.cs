@@ -21,15 +21,6 @@ public class LevelBattleController : MonoBehaviour
     [Tooltip("The sprite behind the fight; replaced by the level's area painting. Empty: finds 'Backdrop'.")]
     [SerializeField] SpriteRenderer backdrop;
 
-    [Header("Grid layout (world units)")]
-    [Tooltip("Distance from the middle of the screen to the front column.")]
-    [SerializeField] float frontX = 2.2f;
-    [SerializeField] float columnSpacing = 2.2f;
-    [Tooltip("Height of the top lane's feet; the other lanes go down from here.")]
-    [SerializeField] float topLaneY = -0.6f;
-    [SerializeField] float laneSpacing = 1.5f;
-    [Tooltip("Upper lanes sit a bit further out, for depth.")]
-    [SerializeField] float laneSkew = 0.3f;
     [SerializeField] float startDelay = 0.8f;
 
     readonly List<HeroCombatant> left = new List<HeroCombatant>();
@@ -80,17 +71,12 @@ public class LevelBattleController : MonoBehaviour
             if (lineup.entries.Count == 0) lineup = PlayerLineup.Default();
         }
 
-        var progress = PlayerHeroes.Current;
         foreach (var e in lineup.entries)
         {
-            var def = cat.Hero(e.hero);
-            if (def == null) continue;
-            var c = Spawn(def, e.cell, true);
-            c.Hero.Initialize(def, progress.StatsOf(def), progress.MaxHealthOf(def));     // level + rarity stats
-            c.Skills.SetUnique(def.skills.unique);
-            for (int i = 0; i < SkillLoadout.EquipSlotCount; i++) c.Skills.Equip(i, SkillScaler.ForPlayer(cat.Skill(e.GetEquipped(i))));   // skill levels
+            var c = BattleSetup.SpawnPlayerHero(e, TeamParent(true));
+            if (c == null) continue;
             left.Add(c);
-            teamHeroes.Add(def);
+            teamHeroes.Add(c.Hero.Definition);
         }
         if (custom == null) SpawnBorrowed(lineup);
 
@@ -98,23 +84,8 @@ public class LevelBattleController : MonoBehaviour
         {
             foreach (var u in custom.enemies)
             {
-                var def = cat.Hero(u.hero);
-                if (def == null) continue;
-                var c = Spawn(def, u.cell, false);
-                var stats = Progression.Stats(def.baseStats, u.level, (Rarity)u.rarity);
-                if (u.power != 1f)
-                {
-                    stats.attack = Mathf.RoundToInt(stats.attack * u.power);
-                    stats.intelligence = Mathf.RoundToInt(stats.intelligence * u.power);
-                }
-                int hp = u.hp > 0 ? u.hp : Progression.MaxHealth(def.maxHealth, u.level, (Rarity)u.rarity);
-                c.Hero.Initialize(def, stats, hp, string.IsNullOrEmpty(u.displayName) ? null : u.displayName);
-                c.Skills.SetUnique(u.useUnique ? def.skills.unique : null);
-                for (int i = 0; i < SkillLoadout.EquipSlotCount && u.skills != null && i < u.skills.Length; i++)
-                    c.Skills.Equip(i, SkillScaler.Scaled(cat.Skill(u.skills[i]), u.skillLevel));
-                if (u.scale != 1f) c.transform.localScale *= u.scale;
-                var sr = c.Hero.Visual != null ? c.Hero.Visual.GetComponent<SpriteRenderer>() : null;
-                if (sr != null && u.tint != Color.white) sr.color = u.tint;
+                var c = BattleSetup.SpawnUnit(u, false, TeamParent(false), out int hp);
+                if (c == null) continue;
                 right.Add(c);
                 enemyStartHp.Add(hp);
             }
@@ -134,6 +105,7 @@ public class LevelBattleController : MonoBehaviour
         battle.MaxRounds = custom != null ? custom.maxRounds : level.maxRounds;
         battle.DecideByHealth = true;
         battle.Targeting = BattleManager.TargetRule.FrontLine;
+        if (custom != null) battle.Seed = custom.seed;
         battle.FightEnded += OnFightEnded;
         Combat.DamageDealt += OnDamageDealt;
 
@@ -203,35 +175,13 @@ public class LevelBattleController : MonoBehaviour
 
     // ------------------------------------------------------------------ spawning
 
-    /// <summary>World position of a grid cell: the front column is nearest the middle of the screen.</summary>
-    public Vector3 CellPosition(Vector2Int cell, bool leftSide)
-    {
-        float outward = frontX + cell.x * columnSpacing + (FormationGrid.Rows - 1 - cell.y) * laneSkew;
-        return new Vector3(leftSide ? -outward : outward, topLaneY - cell.y * laneSpacing, 0f);
-    }
+    HeroCombatant Spawn(HeroDefinition def, Vector2Int cell, bool leftSide) => BattleSetup.Spawn(def, cell, leftSide, TeamParent(leftSide));
 
-    HeroCombatant Spawn(HeroDefinition def, Vector2Int cell, bool leftSide)
+    Transform TeamParent(bool leftSide)
     {
-        var cat = GameCatalog.Instance;
         var parent = transform.Find(leftSide ? "PlayerTeam" : "EnemyTeam");
         if (parent == null) parent = new GameObject(leftSide ? "PlayerTeam" : "EnemyTeam").transform;
-        var go = Instantiate(cat.heroPrefab, CellPosition(cell, leftSide), Quaternion.identity, parent);
-        go.name = (leftSide ? "P_" : "E_") + def.name;
-        var hero = go.GetComponent<Hero>();
-        var c = go.GetComponent<HeroCombatant>();
-        hero.Initialize(def);
-        var sr = hero.Visual != null ? hero.Visual.GetComponent<SpriteRenderer>() : null;
-        if (sr != null)
-        {
-            sr.flipX = !leftSide;                     // enemies face left
-            sr.sortingOrder = 2 + cell.y * 2;         // lower lanes stand in front
-        }
-        var hud = go.GetComponentInChildren<HeroHUD>(true);
-        if (hud != null) hud.SetSide(leftSide);   // green bars for your team, red for the enemy
-        c.GridCell = cell;
-        c.Row = cell.x == 0 ? FormationRow.Front : FormationRow.Back;
-        c.RecordHome();
-        return c;
+        return parent;
     }
 
     // ------------------------------------------------------------------ UI (prefabs: BattleHeader, BattleResult)

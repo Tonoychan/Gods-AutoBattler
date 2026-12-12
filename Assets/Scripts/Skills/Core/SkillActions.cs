@@ -118,7 +118,7 @@ public class DamageAction : SkillAction
     {
         Strike(ctx, target);
         if (strikeAgainChancePercent <= 0f || target.Health.IsDead) return;
-        float roll = ctx.Rng != null ? (float)ctx.Rng.NextDouble() : UnityEngine.Random.value;
+        float roll = ctx.Rng != null ? (float)ctx.Rng.NextDouble() : BattleRandom.Value;
         if (!SkillDebug.ForceChances && roll * 100f >= strikeAgainChancePercent) return;
         ctx.Log($"    <color=#ffd27a>…and strikes again!</color>");
         ctx.Caster.ShowCallout("Again!", ctx.Skill != null ? ctx.Skill.color : Color.white);
@@ -195,7 +195,7 @@ public class ApplyEffectAction : SkillAction
     {
         if (effect == null || target.Health.IsDead || target.Effects == null) return;
         if (onlyIfDamageLanded && (!ctx.LastDamage.TryGetValue(target, out var hit) || hit.dodged)) return;
-        float roll = ctx.Rng != null ? (float)ctx.Rng.NextDouble() : UnityEngine.Random.value;
+        float roll = ctx.Rng != null ? (float)ctx.Rng.NextDouble() : BattleRandom.Value;
         if (!SkillDebug.ForceChances && roll * 100f >= chancePercent) { ctx.Log($"    {effect.ColoredName} didn't take on {ctx.Name(target)}"); return; }
 
         int rounds = durationRounds > 0 ? durationRounds : effect.defaultDuration;
@@ -274,10 +274,10 @@ public class ShieldAction : SkillAction
         {
             var mates = ctx.Battle.TeamOf(ctx.Caster).Where(h => h != null && h != ctx.Caster && !h.IsSummon && !h.Health.IsDead).ToList();
             if (mates.Count == 0) return;
-            target = mates[ctx.Rng != null ? ctx.Rng.Next(mates.Count) : UnityEngine.Random.Range(0, mates.Count)];
+            target = mates[ctx.Rng != null ? ctx.Rng.Next(mates.Count) : BattleRandom.Range(0, mates.Count)];
         }
         if (target.Health.IsDead) return;
-        float roll = ctx.Rng != null ? (float)ctx.Rng.NextDouble() : UnityEngine.Random.value;
+        float roll = ctx.Rng != null ? (float)ctx.Rng.NextDouble() : BattleRandom.Value;
         if (!SkillDebug.ForceChances && roll * 100f >= chancePercent) return;
         int value = Mathf.RoundToInt(amount.Evaluate(ctx.Caster, target));
         if (maxStacks > 0) value = Mathf.Min(value, Mathf.Max(0, value * maxStacks - target.Health.Shield));

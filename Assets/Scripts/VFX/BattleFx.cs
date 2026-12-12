@@ -19,6 +19,7 @@ public static class BattleFx
     /// <summary>A hero was hit (or dodged): impact burst + sound, chosen from the result.</summary>
     public static void Hit(HeroCombatant hero, DamageResult r)
     {
+        if (BattleVisuals.Quiet) return;
         var lib = BattleFxLibrary.Instance;
         if (lib == null || hero == null) return;
         SkillVfxPlayer.Body(hero, out var feet, out var center, out float h);
@@ -85,6 +86,7 @@ public static class BattleFx
 
     public static void Death(HeroCombatant hero)
     {
+        if (BattleVisuals.Quiet) return;
         var lib = BattleFxLibrary.Instance;
         if (lib == null || hero == null) return;
         SkillVfxPlayer.Body(hero, out var feet, out var center, out float h);
@@ -128,6 +130,7 @@ public static class BattleFx
 
     public static void Vanish(HeroCombatant unit)
     {
+        if (BattleVisuals.Quiet) return;
         var lib = BattleFxLibrary.Instance;
         if (lib == null || unit == null) return;
         SkillVfxPlayer.Body(unit, out var feet, out var center, out float h);
@@ -138,6 +141,7 @@ public static class BattleFx
     /// <summary>A status effect's own burst (e.g. poison cloud) on the hero it was put on.</summary>
     public static void EffectApplied(HeroCombatant hero, StatusEffectDefinition effect)
     {
+        if (BattleVisuals.Quiet) return;
         if (hero == null || effect == null || !hero.isActiveAndEnabled) return;
         if (effect.tickVfx != null) { EffectTick(hero, effect); return; }   // e.g. a burn shows its flames, no apply burst
         if (effect.applyVfx == null) return;
@@ -293,6 +297,7 @@ public static class BattleFx
 
     public static void Heal(HeroCombatant hero)
     {
+        if (BattleVisuals.Quiet) return;
         var lib = BattleFxLibrary.Instance;
         if (lib == null || hero == null) return;
         SkillVfxPlayer.Body(hero, out var feet, out var center, out float h);
@@ -302,6 +307,7 @@ public static class BattleFx
     /// <summary>Ground slam under a shockwave as it launches.</summary>
     public static void Slam(Vector3 feet, float size)
     {
+        if (BattleVisuals.Quiet) return;
         var lib = BattleFxLibrary.Instance;
         if (lib == null) return;
         Spawn(lib.shockwaveSlam, feet, size * lib.slamSize, BaseOrder - 6);
@@ -311,6 +317,7 @@ public static class BattleFx
     /// <summary>Confetti and fireworks over the winners.</summary>
     public static void Victory(IEnumerable<HeroCombatant> winners)
     {
+        if (BattleVisuals.Quiet) return;
         var lib = BattleFxLibrary.Instance;
         if (lib == null) return;
         var spots = new List<Vector3>();

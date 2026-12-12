@@ -32,6 +32,9 @@ public static class BattleVisuals
     }
 
     /// <summary>Waits until every visual is done (at most maxWait seconds, so a stuck effect can't freeze the fight).</summary>
+    /// <summary>Instant hidden fights (QuickBattle): every battle sound and effect is skipped.</summary>
+    public static bool Quiet;
+
     public static IEnumerator WaitUntilDone(float maxWait = 3f)
     {
         yield return null;   // effects started this frame register first

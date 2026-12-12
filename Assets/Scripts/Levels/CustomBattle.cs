@@ -43,6 +43,8 @@ public static class CustomBattle
         public int backdropLevel;
         /// <summary>The boss battle: show damage instead of stars.</summary>
         public bool damageMode;
+        /// <summary>Seed for the fight's rolls (null = random). The same seed replays the same fight (QuickBattle too).</summary>
+        public int? seed;
         public Action<Result> onDone;
     }
 

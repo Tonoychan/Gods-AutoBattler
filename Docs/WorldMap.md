@@ -104,10 +104,22 @@ Skills, status effects and damage math are mostly plain logic, and hero/skill da
 blueprint.
 
 ## Build plan
-1. **BattleSim**: pull the rules into a pure C# `BattleSim` (no UnityEngine, seeded `System.Random`) that runs a
-   whole fight instantly and returns an event log. `BattleManager` only plays the log back with animations and VFX.
-   - Check: same seed + same lineups gives the same log, and the played-back battle matches.
-   - This gives instant bot fights, server-side fights, replays and a free Skip.
+1. **Seeded, instant battles**. Split in two:
+   - **1a: DONE 2026-12-13.**
+     - Every battle-rule roll goes through `BattleRandom` (seeded per fight; visuals keep `UnityEngine.Random`).
+     - `BattleManager` has `Seed` / `LastSeed`, `Recorded` (log lines as a list) and `RunInstant()`: the same
+       coroutines run in one frame with no waits, animations, sounds or effects (`BattleVisuals.Quiet`).
+     - `QuickBattle.Run(request, seed)` spawns the teams hidden (shared `BattleSetup`, also used by
+       `LevelBattleController`), fights and cleans up (~50 ms a fight). `CustomBattle.Request.seed` replays a fight
+       in the Battle scene.
+     - Checked in Play mode: same seed twice gives an identical log (5 seeds); the animated Battle scene with the
+       same seed gives the same log as the instant fight, line for line (2 matchups, 195 and 221 lines).
+       Self-check: `QuickBattle.SelfCheck(request, seed)`.
+     - Not covered yet: `QuickBattle` puts the player's team on the left; bot-vs-bot (units on both sides) gets
+       added in step 2 when it is needed.
+   - **1b: before step 5.** Port the rules to pure C# (no UnityEngine) so the .NET server runs the same fights.
+     Done late on purpose: it touches about 5,000 lines (every skill, trigger and effect works on `HeroCombatant`
+     MonoBehaviours), and the skills are about to change with the hero art upgrade.
 2. **Offline World Map**, behind an `IWorldService` with a local bot implementation (same pattern as
    `IAllianceService` / `LocalAllianceService`): map scene, Player-Castles, marches, beasts, coin points,
    Neutral-Buildings with bot garrisons and bot alliances, rallies, shields and teleports, down timers, Honor shop.

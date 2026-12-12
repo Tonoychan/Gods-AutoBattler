@@ -145,7 +145,7 @@ public class HeroStatusEffects : MonoBehaviour, IHeroStatModifier
         if (def.isControl)
         {
             float resist = Max(c => c.ControlResistPercent);
-            float roll = rng != null ? (float)rng.NextDouble() : UnityEngine.Random.value;
+            float roll = rng != null ? (float)rng.NextDouble() : BattleRandom.Value;
             if (resist > 0f && roll * 100f < resist) return ApplyOutcome.Resisted;
         }
         return Apply(def, rounds, caster) ? ApplyOutcome.Refreshed : ApplyOutcome.Added;

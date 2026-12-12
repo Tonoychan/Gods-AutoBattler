@@ -210,8 +210,9 @@ Back up the save first: `reg export "HKCU\Software\Unity\UnityEditor\DefaultComp
 After stopping: `reg delete` that key `/f`, then `reg import <file>`.
 
 ## Next step
-**TOP PRIORITY (user, 2026-12-13): the World Map.** Full design + build plan in `Docs/WorldMap.md`. Step 1 is the
-pure C# seeded `BattleSim` refactor. The user leaves all server work to the agent. The VFX review restarts later (hero
+**TOP PRIORITY (user, 2026-12-13): the World Map.** Full design + build plan in `Docs/WorldMap.md`. Step 1a (seeded,
+instant battles: `BattleRandom`, `BattleManager.RunInstant`, `QuickBattle`, `BattleSetup`) is done and checked. Next:
+step 2, the offline World Map with bots. The user leaves all server work to the agent. The VFX review restarts later (hero
 art upgrade coming). World Map work goes on branch `feature/world-map` (commit + push there). Only when a build-plan
 step is finished and checked do `main` and the other branches move to it.
 

@@ -1,0 +1,78 @@
+using UnityEngine;
+
+/// <summary>
+/// Puts heroes on the 4x4 battle grid with their real stats and skills. The Battle scene and instant fights
+/// (QuickBattle) both use it, so a hidden fight sets every hero up exactly as the animated one does.
+/// </summary>
+public static class BattleSetup
+{
+    // grid layout (world units): the front column is nearest the middle of the screen
+    const float FrontX = 2.2f, ColumnSpacing = 2.2f, TopLaneY = -0.6f, LaneSpacing = 1.5f, LaneSkew = 0.3f;
+
+    /// <summary>World position of a grid cell. Some skills pick the nearest enemy by x, so both sides must match.</summary>
+    public static Vector3 CellPosition(Vector2Int cell, bool leftSide)
+    {
+        float outward = FrontX + cell.x * ColumnSpacing + (FormationGrid.Rows - 1 - cell.y) * LaneSkew;
+        return new Vector3(leftSide ? -outward : outward, TopLaneY - cell.y * LaneSpacing, 0f);
+    }
+
+    public static HeroCombatant Spawn(HeroDefinition def, Vector2Int cell, bool leftSide, Transform parent)
+    {
+        var go = Object.Instantiate(GameCatalog.Instance.heroPrefab, CellPosition(cell, leftSide), Quaternion.identity, parent);
+        go.name = (leftSide ? "P_" : "E_") + def.name;
+        var hero = go.GetComponent<Hero>();
+        var c = go.GetComponent<HeroCombatant>();
+        hero.Initialize(def);
+        var sr = hero.Visual != null ? hero.Visual.GetComponent<SpriteRenderer>() : null;
+        if (sr != null)
+        {
+            sr.flipX = !leftSide;                     // enemies face left
+            sr.sortingOrder = 2 + cell.y * 2;         // lower lanes stand in front
+        }
+        var hud = go.GetComponentInChildren<HeroHUD>(true);
+        if (hud != null) hud.SetSide(leftSide);   // green bars for your team, red for the enemy
+        c.GridCell = cell;
+        c.Row = cell.x == 0 ? FormationRow.Front : FormationRow.Back;
+        c.RecordHome();
+        return c;
+    }
+
+    /// <summary>One of the player's own heroes: level, rarity and research stats, skill levels. Null if unknown.</summary>
+    public static HeroCombatant SpawnPlayerHero(LineupEntry e, Transform parent)
+    {
+        var cat = GameCatalog.Instance;
+        var def = cat.Hero(e.hero);
+        if (def == null) return null;
+        var progress = PlayerHeroes.Current;
+        var c = Spawn(def, e.cell, true, parent);
+        c.Hero.Initialize(def, progress.StatsOf(def), progress.MaxHealthOf(def));     // level + rarity stats
+        c.Skills.SetUnique(def.skills.unique);
+        for (int i = 0; i < SkillLoadout.EquipSlotCount; i++) c.Skills.Equip(i, SkillScaler.ForPlayer(cat.Skill(e.GetEquipped(i))));   // skill levels
+        return c;
+    }
+
+    /// <summary>A unit described by data (enemies, bots, bosses). Null if the hero is unknown.</summary>
+    public static HeroCombatant SpawnUnit(CustomBattle.Unit u, bool leftSide, Transform parent, out int hp)
+    {
+        hp = 0;
+        var cat = GameCatalog.Instance;
+        var def = cat.Hero(u.hero);
+        if (def == null) return null;
+        var c = Spawn(def, u.cell, leftSide, parent);
+        var stats = Progression.Stats(def.baseStats, u.level, (Rarity)u.rarity);
+        if (u.power != 1f)
+        {
+            stats.attack = Mathf.RoundToInt(stats.attack * u.power);
+            stats.intelligence = Mathf.RoundToInt(stats.intelligence * u.power);
+        }
+        hp = u.hp > 0 ? u.hp : Progression.MaxHealth(def.maxHealth, u.level, (Rarity)u.rarity);
+        c.Hero.Initialize(def, stats, hp, string.IsNullOrEmpty(u.displayName) ? null : u.displayName);
+        c.Skills.SetUnique(u.useUnique ? def.skills.unique : null);
+        for (int i = 0; i < SkillLoadout.EquipSlotCount && u.skills != null && i < u.skills.Length; i++)
+            c.Skills.Equip(i, SkillScaler.Scaled(cat.Skill(u.skills[i]), u.skillLevel));
+        if (u.scale != 1f) c.transform.localScale *= u.scale;
+        var sr = c.Hero.Visual != null ? c.Hero.Visual.GetComponent<SpriteRenderer>() : null;
+        if (sr != null && u.tint != Color.white) sr.color = u.tint;
+        return c;
+    }
+}

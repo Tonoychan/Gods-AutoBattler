@@ -247,7 +247,7 @@ public class HeroHUD : MonoBehaviour
     /// <summary>Floating text above the name, e.g. the name of a skill being used.</summary>
     public void ShowCallout(string text, Color color)
     {
-        if (!isActiveAndEnabled) return;
+        if (!isActiveAndEnabled || BattleVisuals.Quiet) return;
         var pos = transform.position + Vector3.up * calloutHeight;
         var cam = Camera.main;
         if (cam != null && cam.orthographic)
@@ -263,6 +263,7 @@ public class HeroHUD : MonoBehaviour
 
     void SpawnNumber(string label, Color color, float size)
     {
+        if (BattleVisuals.Quiet) return;
         var offset = numberOffset;
         offset.x = (OffsetX + numberOffset.x) * Facing;   // numberOffset.x is relative to the HUD's offset
         Spawn((hero != null ? hero.transform.position : transform.position) + offset, label, color, size);

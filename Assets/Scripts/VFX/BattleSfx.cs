@@ -32,6 +32,7 @@ public static class BattleSfx
 
     static void Emit(AudioClip clip, float volume, float pitchJitter)
     {
+        if (BattleVisuals.Quiet) return;
         volume *= GameSettings.SfxVolume;   // Profile > Settings
         if (volume <= 0.001f) return;
         float now = Time.unscaledTime;

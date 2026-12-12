@@ -164,5 +164,5 @@ public static class Combat
     }
 
     static string Name(IBattle battle, HeroCombatant h) => battle != null ? battle.NameOf(h) : h.Hero.DisplayName;
-    static float Roll(System.Random rng) => rng != null ? (float)rng.NextDouble() : Random.value;
+    static float Roll(System.Random rng) => rng != null ? (float)rng.NextDouble() : BattleRandom.Value;
 }

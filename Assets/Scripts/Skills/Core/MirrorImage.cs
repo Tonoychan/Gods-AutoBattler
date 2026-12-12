@@ -20,6 +20,7 @@ public class MirrorImage : MonoBehaviour
     /// <param name="offset">World offset from the hero: (this image's target) - (the hero's target).</param>
     public static MirrorImage Spawn(HeroCombatant caster, Vector3 offset, Color tint)
     {
+        if (BattleVisuals.Quiet) return null;
         var src = caster != null && caster.Visual != null ? caster.Visual.GetComponent<SpriteRenderer>() : null;
         if (src == null) return null;
         var go = new GameObject(caster.name + "_Mirror");

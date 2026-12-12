@@ -157,7 +157,7 @@ public static class CombatFormulas
     /// <summary>Sorts heroes into acting order: highest Speed first, ties broken by Luck, then randomly.</summary>
     public static void SortByTurnOrder(List<Hero> heroes, System.Random rng = null)
     {
-        rng ??= new System.Random();
+        rng ??= BattleRandom.Current;
         var tieBreak = new Dictionary<Hero, int>();
         foreach (var h in heroes) tieBreak[h] = rng.Next();
 
@@ -181,7 +181,7 @@ public static class CombatFormulas
         return s / (s + scale);
     }
 
-    static float Roll(System.Random rng) => rng != null ? (float)rng.NextDouble() : UnityEngine.Random.value;
+    static float Roll(System.Random rng) => rng != null ? (float)rng.NextDouble() : BattleRandom.Value;
 }
 
 /// <summary>Bonuses on one hit, gathered from the attacker's and defender's effects (see Combat.Hit). Fractions (0.12 = 12%).</summary>

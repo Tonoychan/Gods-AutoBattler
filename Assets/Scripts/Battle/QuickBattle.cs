@@ -1,0 +1,79 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// A fight decided at once, hidden, with the real battle rules: for bot fights and quick resolves (World Map).
+/// The same request and seed always give the same result, and the Battle scene plays that same fight when it is
+/// given the same seed (BattleManager.Seed).
+/// </summary>
+public static class QuickBattle
+{
+    public class Result
+    {
+        public BattleManager.Outcome outcome;
+        public int seed;
+        public int rounds;
+        public int leftAlive, rightAlive;
+        /// <summary>The battle log (only when asked for).</summary>
+        public List<string> lines;
+        public bool LeftWon => outcome == BattleManager.Outcome.LeftWon;
+    }
+
+    /// <summary>The player's team (request.playerTeam) against request.enemies, like the Battle scene sets it up.</summary>
+    public static Result Run(CustomBattle.Request request, int seed, bool keepLog = false)
+    {
+        var res = new Result { lines = keepLog ? new List<string>() : null };
+        var root = new GameObject("QuickBattle");
+        try
+        {
+            var left = new List<HeroCombatant>();
+            var right = new List<HeroCombatant>();
+            if (request.playerTeam != null)
+                foreach (var e in request.playerTeam)
+                {
+                    var c = BattleSetup.SpawnPlayerHero(e, root.transform);
+                    if (c != null) left.Add(c);
+                }
+            foreach (var u in request.enemies)
+            {
+                var c = BattleSetup.SpawnUnit(u, false, root.transform, out _);
+                if (c != null) right.Add(c);
+            }
+
+            var battle = root.AddComponent<BattleManager>();
+            battle.SetTeams(left, right);
+            battle.SetTeamNames("Your team", request.enemyName);
+            battle.MaxRounds = request.maxRounds;
+            battle.DecideByHealth = true;
+            battle.Targeting = BattleManager.TargetRule.FrontLine;   // as LevelBattleController
+            battle.Seed = seed;
+            battle.Recorded = res.lines;
+
+            res.outcome = battle.RunInstant();
+            res.seed = battle.LastSeed;
+            res.rounds = battle.Round;
+            res.leftAlive = left.FindAll(c => !c.Health.IsDead).Count;
+            res.rightAlive = right.FindAll(c => !c.Health.IsDead).Count;
+        }
+        finally
+        {
+            Object.DestroyImmediate(root);   // same frame: never drawn, nothing left behind
+        }
+        return res;
+    }
+
+    /// <summary>
+    /// Self-check (run in Play mode): the same request and seed twice must give the same log, line for line.
+    /// Returns null when it holds, else what differed.
+    /// </summary>
+    public static string SelfCheck(CustomBattle.Request request, int seed)
+    {
+        var a = Run(request, seed, true);
+        var b = Run(request, seed, true);
+        if (a.outcome == BattleManager.Outcome.None) return "the fight did not start (empty team?)";
+        if (a.lines.Count != b.lines.Count) return $"log length differs: {a.lines.Count} vs {b.lines.Count}";
+        for (int i = 0; i < a.lines.Count; i++)
+            if (a.lines[i] != b.lines[i]) return $"line {i} differs:\n{a.lines[i]}\n{b.lines[i]}";
+        return a.outcome != b.outcome ? "outcome differs" : null;
+    }
+}

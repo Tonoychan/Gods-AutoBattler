@@ -34,7 +34,7 @@ public class SkillVfxPlayer : MonoBehaviour
     public const float ChainHop = 0.16f;
 
     /// <summary>Shakes the camera (used by effects outside this class).</summary>
-    internal static void ShakeCamera(float duration, float magnitude) => Host().StartCoroutine(Host().Shake(duration, magnitude));
+    internal static void ShakeCamera(float duration, float magnitude) { if (!BattleVisuals.Quiet) Host().StartCoroutine(Host().Shake(duration, magnitude)); }
 
     /// <summary>Styles where something travels target to target (each target is hit as it arrives).</summary>
     public static bool Travels(SkillVfxStyle style) => style == SkillVfxStyle.ChainLightning || style == SkillVfxStyle.Chakra;
@@ -88,6 +88,7 @@ public class SkillVfxPlayer : MonoBehaviour
     /// <summary>Starts the skill's own effect (Shockwave). Targets burst at hitAt seconds, when the battle applies the damage.</summary>
     public static void Play(SkillVfx vfx, Color color, HeroCombatant caster, IReadOnlyList<HeroCombatant> targets, float hitAt)
     {
+        if (BattleVisuals.Quiet) return;
         if (vfx == null || !vfx.Enabled || caster == null) return;
         if (vfx.style == SkillVfxStyle.ChainLightning)
         {
@@ -160,6 +161,7 @@ public class SkillVfxPlayer : MonoBehaviour
     /// <summary>Only the bursts on the targets (for skills that already animate: Melee / Ranged / Mirror).</summary>
     public static void PlayImpacts(SkillVfx vfx, Color color, IReadOnlyList<HeroCombatant> targets, HeroCombatant caster)
     {
+        if (BattleVisuals.Quiet) return;
         if (vfx == null || !vfx.Enabled) return;
         float s = (caster != null ? BoundsOf(caster).size.y : 2f) * vfx.size;
         if (vfx.style == SkillVfxStyle.EarthShatter) { EarthShatter.Play(caster, targets, vfx, 0.02f); return; }   // breaks at once
@@ -199,6 +201,7 @@ public class SkillVfxPlayer : MonoBehaviour
     /// <summary>A status effect was put on the hero: blessing for buffs, curse for debuffs.</summary>
     public static void EffectApplied(HeroCombatant target, StatusEffectDefinition effect)
     {
+        if (BattleVisuals.Quiet) return;
         if (target == null || effect == null) return;
         if (effect.quietApply) return;             // its ongoing look (e.g. stun stars) is enough
         BattleFx.EffectApplied(target, effect);
@@ -219,11 +222,13 @@ public class SkillVfxPlayer : MonoBehaviour
     /// <summary>The hero's outline glows in the color and fades (OutlineGlow style; the buff look, without the sound).</summary>
     public static void Glow(HeroCombatant target, Color color)
     {
+        if (BattleVisuals.Quiet) return;
         if (target != null && target.isActiveAndEnabled) SpriteGlow.Play(target, Bright(color), 1.2f);
     }
 
     public static void Blessing(HeroCombatant target, Color color)
     {
+        if (BattleVisuals.Quiet) return;
         if (target != null && target.isActiveAndEnabled) SpriteGlow.Play(target, Bright(color), 1.2f);   // the hero glows in the buff's color
         BattleSfx.Play(Lib?.buffSound);
     }
@@ -235,6 +240,7 @@ public class SkillVfxPlayer : MonoBehaviour
 
     public static void Curse(HeroCombatant target, Color color)
     {
+        if (BattleVisuals.Quiet) return;
         BattleSfx.Play(Lib?.debuffSound, 0.8f);
         if (DebuffApply == DebuffLook.Ring) { Run(target, h => Host().CurseRoutine(h, color)); return; }
         if (target == null || !target.isActiveAndEnabled) return;
@@ -289,6 +295,7 @@ public class SkillVfxPlayer : MonoBehaviour
 
     static void Run(HeroCombatant target, System.Func<HeroCombatant, IEnumerator> routine)
     {
+        if (BattleVisuals.Quiet) return;
         if (target == null || !target.isActiveAndEnabled) return;
         Host().StartCoroutine(BattleVisuals.Track(routine(target)));
     }

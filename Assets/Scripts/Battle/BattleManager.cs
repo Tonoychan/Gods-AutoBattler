@@ -74,7 +74,16 @@ public class BattleManager : MonoBehaviour, IBattle
     static readonly float[] Speeds = { 1f, 2f, 4f, 8f };
     int speedIndex;
     int fights, leftWins, rightWins, draws;
-    Coroutine battle;
+    bool fighting;
+
+    /// <summary>No animations, pauses, sounds or effects: the fight runs to the end at once (see RunInstant).</summary>
+    public bool Instant { get; private set; }
+    /// <summary>Seed for the next fight's rolls; null = a new random seed. The same seed and teams give the same fight.</summary>
+    public int? Seed { get; set; }
+    /// <summary>The seed the last fight used (to replay it).</summary>
+    public int LastSeed { get; private set; }
+    /// <summary>When set, every log line is also added here (plain list, works without a log panel).</summary>
+    public List<string> Recorded { get; set; }
     readonly Dictionary<HeroCombatant, int> turnsTaken = new Dictionary<HeroCombatant, int>();
     readonly HashSet<HeroCombatant> announcedDead = new HashSet<HeroCombatant>();
 
@@ -82,7 +91,7 @@ public class BattleManager : MonoBehaviour, IBattle
     public int CycleRound => Round <= 0 ? 0 : (Round - 1) % cycleLength + 1;
     public int Cycle => Round <= 0 ? 0 : (Round - 1) / cycleLength + 1;
 
-    public bool IsFighting => battle != null;
+    public bool IsFighting => fighting;
     public int MaxRounds { get => maxRounds; set => maxRounds = Mathf.Max(1, value); }
     public bool DecideByHealth { get => decideByHealth; set => decideByHealth = value; }
     public bool VerboseLog { get => verboseLog; set => verboseLog = value; }
@@ -114,7 +123,7 @@ public class BattleManager : MonoBehaviour, IBattle
     /// <summary>Replaces both teams (only between fights).</summary>
     public void SetTeams(IEnumerable<HeroCombatant> left, IEnumerable<HeroCombatant> right)
     {
-        if (battle != null) return;
+        if (fighting) return;
         leftTeam = left.Where(c => c != null).ToList();
         rightTeam = right.Where(c => c != null).ToList();
     }
@@ -129,7 +138,7 @@ public class BattleManager : MonoBehaviour, IBattle
     /// <summary>Ends the fight after the current turn.</summary>
     public void Stop()
     {
-        if (battle != null) stopRequested = true;
+        if (fighting) stopRequested = true;
     }
 
     public void ResetTally()
@@ -158,20 +167,80 @@ public class BattleManager : MonoBehaviour, IBattle
 
     void Start()
     {
+        if (Instant) return;
         ApplySpeed();
         UpdateTally();
         SetStatus("Press FIGHT to start");
         if (log != null) log.Add("<color=#9aa4b5>Change stats in Tools > Heroes > Hero Creator (works in Play Mode), then press FIGHT.</color>");
     }
 
-    void OnDestroy() => Time.timeScale = 1f;
+    void OnDestroy()
+    {
+        if (!Instant) Time.timeScale = 1f;
+    }
 
     // ---------------- controls ----------------
 
     public void Fight()
     {
-        if (battle != null || !Left.Any() || !Right.Any()) return;
-        battle = StartCoroutine(RunBattle());
+        if (fighting || !Left.Any() || !Right.Any()) return;
+        StartCoroutine(RunBattle());
+    }
+
+    /// <summary>
+    /// Plays the whole fight now, in this frame, with no visuals (bot fights, quick resolves). Same rules and rolls as
+    /// an animated fight with the same seed. Returns how it ended.
+    /// </summary>
+    public Outcome RunInstant()
+    {
+        if (fighting || !Left.Any() || !Right.Any()) return Outcome.None;
+        Instant = true;
+        bool wasQuiet = BattleVisuals.Quiet;
+        var outerRng = BattleRandom.Current;      // an animated fight may be running: give its rolls back afterwards
+        BattleVisuals.Quiet = true;
+        try
+        {
+            var stack = new Stack<IEnumerator>();
+            stack.Push(RunBattle());
+            for (int steps = 0; stack.Count > 0; steps++)
+            {
+                if (steps > 5_000_000) throw new System.InvalidOperationException("Instant battle did not finish");
+                var top = stack.Peek();
+                if (!top.MoveNext()) { stack.Pop(); continue; }
+                if (top.Current is IEnumerator inner) stack.Push(inner);
+                else if (top.Current != null) throw new System.InvalidOperationException("Instant battle waited on " + top.Current);
+            }
+        }
+        finally
+        {
+            foreach (var s in summons) if (s.unit != null) DestroyImmediate(s.unit.gameObject);
+            summons.Clear();
+            BattleVisuals.Quiet = wasQuiet;
+            BattleRandom.Current = outerRng;
+            fighting = false;
+        }
+        return LastOutcome;
+    }
+
+    /// <summary>A pause in an animated fight; nothing in an instant one.</summary>
+    object Wait(float seconds) => Instant ? null : new WaitForSeconds(seconds);
+
+    IEnumerator VisualsDone()
+    {
+        if (!Instant) yield return BattleVisuals.WaitUntilDone();
+    }
+
+    /// <summary>An attack connecting: animated (dash / beam, then onHit) or, instant, straight to onArrive and onHit.</summary>
+    IEnumerator Strike(HeroCombatant attacker, HeroCombatant target, bool ranged, System.Action onHit, System.Action onArrive = null,
+                       System.Action<Vector3, Vector3, System.Action> projectile = null)
+    {
+        if (Instant)
+        {
+            onArrive?.Invoke();
+            onHit?.Invoke();
+            yield break;
+        }
+        yield return attacker.Attack(target, ranged, onHit, onArrive, projectile);
     }
 
     /// <summary>Next speed: 1x, 2x, 4x, 8x, then back to 1x.</summary>
@@ -210,7 +279,11 @@ public class BattleManager : MonoBehaviour, IBattle
     IEnumerator RunBattle()
     {
         fights++;
+        fighting = true;
         stopRequested = false;
+        LastSeed = Seed ?? System.Environment.TickCount;
+        Seed = null;
+        BattleRandom.Current = new System.Random(LastSeed);
         if (fightButton != null) fightButton.interactable = false;
         if (fightLabel != null) fightLabel.text = "FIGHTING…";
         FightStarted?.Invoke();
@@ -237,7 +310,7 @@ public class BattleManager : MonoBehaviour, IBattle
         foreach (var c in Right) Log("  " + Describe(c));
         Log($"<color=#9aa4b5>Attack: {ModeText()} · Targets: {TargetText()}</color>");
 
-        yield return new WaitForSeconds(pauseBeforeFight);
+        yield return Wait(pauseBeforeFight);
 
         Round = 0;
         announcedDead.Clear();
@@ -258,7 +331,7 @@ public class BattleManager : MonoBehaviour, IBattle
             yield return RoundStartSkills(order);
             if ((leftWon = Winner()) != null) break;
             // let every buff / debuff they put on (outlines, bursts, callouts) finish before the first turn
-            yield return BattleVisuals.WaitUntilDone();
+            yield return VisualsDone();
 
             foreach (var hero in order)
             {
@@ -272,14 +345,14 @@ public class BattleManager : MonoBehaviour, IBattle
                 {
                     Log($"  {Name(actor)} loses the turn <color=#9aa4b5>(</color>{blocker.ColoredName}<color=#9aa4b5>)</color>");
                     actor.ShowCallout(blocker.DisplayName, blocker.color);
-                    yield return new WaitForSeconds(pauseBetweenTurns);
+                    yield return Wait(pauseBetweenTurns);
                     continue;
                 }
 
                 if (actor.IsDummy)
                 {
                     Log($"  {Name(actor)} <color=#9aa4b5>stands still (training dummy)</color>");
-                    yield return new WaitForSeconds(pauseBetweenTurns * 0.5f);
+                    yield return Wait(pauseBetweenTurns * 0.5f);
                     continue;
                 }
 
@@ -293,7 +366,7 @@ public class BattleManager : MonoBehaviour, IBattle
                 yield return ResolveReactions();
                 if ((leftWon = Winner()) != null) break;
 
-                yield return new WaitForSeconds(pauseBetweenTurns);
+                yield return Wait(pauseBetweenTurns);
             }
             if (leftWon != null || stopRequested) break;
 
@@ -310,13 +383,13 @@ public class BattleManager : MonoBehaviour, IBattle
                     if (c.Effects != null && !c.Health.IsDead) c.Effects.TickRoundEnd(this);
                 AnnounceDeaths();
                 AgeSummons();
-                yield return new WaitForSeconds(pauseBetweenTurns);
+                yield return Wait(pauseBetweenTurns);
                 if ((leftWon = Winner()) != null) break;
                 yield return ResolveReactions();
                 leftWon = Winner();
             }
             // the round's last effects (ticks, end-of-round heals) finish before the next round starts
-            if (leftWon == null) yield return BattleVisuals.WaitUntilDone();
+            if (leftWon == null) yield return VisualsDone();
         }
         int round = Round;
         LastOutcome = Outcome.Draw;
@@ -365,7 +438,7 @@ public class BattleManager : MonoBehaviour, IBattle
         UpdateTally();
         if (fightButton != null) fightButton.interactable = true;
         if (fightLabel != null) fightLabel.text = "FIGHT";
-        battle = null;
+        fighting = false;
         stopRequested = false;
         FightEnded?.Invoke();
     }
@@ -498,7 +571,7 @@ public class BattleManager : MonoBehaviour, IBattle
             extraAttacks.RemoveAt(0);
             if (h == null || h.Health.IsDead || h.IsSummon || h.IsDummy) continue;
             if (h.Effects != null && h.Effects.IsTurnBlocked) { Log($"  {Name(h)} can't use the extra attack (stunned)"); continue; }
-            yield return new WaitForSeconds(pauseBetweenTurns * 0.5f);
+            yield return Wait(pauseBetweenTurns * 0.5f);
             Log($"  {Name(h)} makes an <color=#ffd27a>extra attack</color>");
             yield return NormalAttack(h);
             AnnounceDeaths();
@@ -519,7 +592,7 @@ public class BattleManager : MonoBehaviour, IBattle
             var b = attacker.Effects.Find((c, e) => c.BlocksTurnActions(e));
             Log($"  {Name(attacker)} is bound <color=#9aa4b5>(</color>{(b != null ? b.ColoredName : "Bind")}<color=#9aa4b5>)</color>: can't attack this turn");
             attacker.ShowCallout("Bound", b != null ? b.color : Color.gray);
-            yield return new WaitForSeconds(pauseBetweenTurns);
+            yield return Wait(pauseBetweenTurns);
             yield break;
         }
         var skills = attacker.Skills;
@@ -571,7 +644,7 @@ public class BattleManager : MonoBehaviour, IBattle
             var d = attacker.Effects.Find((c, e) => c.BlocksAttack(e));
             Log($"  {Name(attacker)} is disarmed <color=#9aa4b5>(</color>{(d != null ? d.ColoredName : "Disarm")}<color=#9aa4b5>)</color>: no normal attack");
             attacker.ShowCallout("Disarmed", d != null ? d.color : Color.gray);
-            yield return new WaitForSeconds(pauseBetweenTurns);
+            yield return Wait(pauseBetweenTurns);
             yield break;
         }
 
@@ -685,12 +758,12 @@ public class BattleManager : MonoBehaviour, IBattle
         if (defender == attacker)
         {
             // confused with nobody else on its side: it hurts itself (no dash)
-            yield return new WaitForSeconds(instantSkillDelay);
+            yield return Wait(instantSkillDelay);
             Land();
-            yield return new WaitForSeconds(instantSkillDelay);
+            yield return Wait(instantSkillDelay);
             yield break;
         }
-        yield return attacker.Attack(defender, beam, () =>
+        yield return Strike(attacker, defender, beam, () =>
         {
             Land();
             if (mirrors == null) return;
@@ -765,7 +838,7 @@ public class BattleManager : MonoBehaviour, IBattle
             foreach (var t in targets)
                 foreach (var action in skill.actions)
                     action?.Execute(ctx, t);
-            yield return new WaitForSeconds(0.15f);
+            yield return Wait(0.15f);
             yield break;
         }
 
@@ -808,7 +881,7 @@ public class BattleManager : MonoBehaviour, IBattle
             if (beamLook) caster.SetBeamLook(vfx.beamColor.a > 0f ? vfx.beamColor : skill.color, vfx.beamSize);
             bool split = arrow == null && skill.delivery == SkillDelivery.Ranged && vfx != null && vfx.beamEveryTarget && targets.Count > 1;
             if (split) caster.SetBeamSplit(targets.Where(t => t != primary));
-            yield return caster.Attack(primary, skill.delivery == SkillDelivery.Ranged, () =>
+            yield return Strike(caster, primary, skill.delivery == SkillDelivery.Ranged, () =>
             {
                 if (hasVfx) SkillVfxPlayer.PlayImpacts(vfx, vfx.ColorFor(skill), targets, caster);
                 else if (images != null) SkillVfxPlayer.PlayImpacts(DefaultMirrorVfx, skill.color, targets, caster);
@@ -822,7 +895,7 @@ public class BattleManager : MonoBehaviour, IBattle
         {
             Callout();
             // the caster strikes its spell pose first; the spell goes off at the pose's peak
-            yield return caster.CastPose();
+            if (!Instant) yield return caster.CastPose();
             // with a VFX the damage lands when its wave reaches the targets
             float hitAt = hasVfx ? Mathf.Max(instantSkillDelay, SkillVfxPlayer.LeadTime(vfx)) : instantSkillDelay;
             if (hasVfx && SkillVfxPlayer.Travels(vfx.style))
@@ -833,17 +906,17 @@ public class BattleManager : MonoBehaviour, IBattle
                 SkillVfxPlayer.Play(vfx, vfx.ColorFor(skill), caster, chain, 0f);
                 foreach (var t in chain)
                 {
-                    yield return new WaitForSeconds(hop);
+                    yield return Wait(hop);
                     foreach (var action in skill.actions) action?.Execute(ctx, t);
                 }
                 if (caster.Effects != null && skill.actions.Any(a => a != null && a.DealsDamage)) caster.Effects.ConsumeOnAttack(this);
-                yield return new WaitForSeconds(instantSkillDelay);
+                yield return Wait(instantSkillDelay);
                 yield break;
             }
             if (hasVfx) SkillVfxPlayer.Play(vfx, vfx.ColorFor(skill), caster, targets, hitAt);
-            yield return new WaitForSeconds(hitAt);
+            yield return Wait(hitAt);
             Apply();
-            yield return new WaitForSeconds(instantSkillDelay);
+            yield return Wait(instantSkillDelay);
         }
     }
 
@@ -889,7 +962,7 @@ public class BattleManager : MonoBehaviour, IBattle
     /// </summary>
     System.Action TrySaveFromDeath(HeroCombatant dying)
     {
-        if (battle == null) return null;
+        if (!fighting) return null;
         foreach (var saver in TeamOf(dying).Where(c => !c.Health.IsDead && !c.IsSummon && !c.IsDummy && c.Skills != null && !IsSilenced(c)).ToList())
         {
             foreach (var state in saver.Skills.States)
@@ -1029,7 +1102,7 @@ public class BattleManager : MonoBehaviour, IBattle
         var s = summons.Find(x => x.unit == unit);
         if (s == null) return;
         summons.Remove(s);
-        if (unit != null) Destroy(unit.gameObject, delay);
+        if (unit != null) Destroy(unit.gameObject, Instant ? 0f : delay);
     }
 
     void ClearSummons()
@@ -1055,7 +1128,7 @@ public class BattleManager : MonoBehaviour, IBattle
         if (confuse > 0f)
         {
             var conf = attacker.Effects.Find((c, e) => c.ConfuseChancePercent(e) > 0f);
-            if (Random.value < confuse)
+            if (BattleRandom.Value < confuse)
             {
                 bool ownSide = attacker.Effects.ConfuseHitsOwnSide;
                 var anyone = (ownSide ? TeamOf(attacker) : Everyone).Where(c => c != attacker && !c.Health.IsDead && !c.IsSummon).ToList();
@@ -1067,7 +1140,7 @@ public class BattleManager : MonoBehaviour, IBattle
                 }
                 if (anyone.Count > 0)
                 {
-                    var t = anyone[Random.Range(0, anyone.Count)];
+                    var t = anyone[BattleRandom.Range(0, anyone.Count)];
                     Log($"  {Name(attacker)} is under {ConfName(conf)} and attacks {(ownSide ? "its own ally " : "")}{Name(t)}!");
                     attacker.ShowCallout((conf != null ? conf.DisplayName : "Confused") + "!", conf != null ? conf.color : new Color(0.85f, 0.55f, 1f));
                     return t;
@@ -1102,14 +1175,14 @@ public class BattleManager : MonoBehaviour, IBattle
         switch (targetRule)
         {
             case TargetRule.LowestHealth:
-                return alive.OrderBy(c => c.Health.Current).ThenBy(_ => Random.value).First();
+                return alive.OrderBy(c => c.Health.Current).ThenBy(_ => BattleRandom.Value).First();
             case TargetRule.Nearest:
                 float x = attacker.transform.position.x;
                 return alive.OrderBy(c => Mathf.Abs(c.transform.position.x - x)).First();
             case TargetRule.FrontLine:
                 return FrontLineOf(alive, attacker);
             default:
-                return alive[Random.Range(0, alive.Count)];
+                return alive[BattleRandom.Range(0, alive.Count)];
         }
     }
 
@@ -1129,7 +1202,7 @@ public class BattleManager : MonoBehaviour, IBattle
             front = alive.Where(c => c.Row == FormationRow.Front).ToList();
             if (front.Count == 0) front = alive;
         }
-        return front[Random.Range(0, front.Count)];
+        return front[BattleRandom.Range(0, front.Count)];
     }
 
     /// <summary>
@@ -1248,6 +1321,7 @@ public class BattleManager : MonoBehaviour, IBattle
 
     void Log(string line)
     {
+        Recorded?.Add(line);
         if (log != null) log.Add(line);
     }
 
