@@ -461,11 +461,11 @@ public class LevelBattleController : MonoBehaviour
         FillTeam(r, null);
         r.coinTile.SetActive(false);
         r.xpTile.SetActive(false);
+        if (r.gemTile != null) r.gemTile.SetActive(false);
         r.rewards.text = res.lines.Count > 0 ? string.Join("\n", res.lines) : "";
         // the rewards text takes the panel's whole body when there are no tiles
         var lrt = r.rewards.rectTransform;
         lrt.offsetMax = new Vector2(lrt.offsetMax.x, -62f);
-        r.retry.gameObject.SetActive(false);
         r.town.gameObject.SetActive(false);
         SetupLog(r);
         bool arena = custom.kind == "arena";
@@ -566,10 +566,10 @@ public class LevelBattleController : MonoBehaviour
             r.coinValue.text = rewards.coins.ToString("N0");
             r.xpTile.SetActive(rewards.heroes.Count > 0);
             r.xpValue.text = "+" + rewards.xp;
+            if (r.gemTile != null) { r.gemTile.SetActive(rewards.gems > 0); r.gemValue.text = rewards.gems.ToString("N0"); }
             var lines = new List<string>();
             if (!won) lines.Add("No coins on a loss · heroes still get 25% XP");
             else lines.Add(rewards.replay ? "Replay: 50% coins" : "First clear bonus included · replays give 50% coins");
-            if (rewards.gems > 0) lines.Add($"+{rewards.gems} gems (chapter clear)");
             if (rewards.heroes.Count > 0) lines.Add($"+{rewards.xp} XP for each hero you own");
             if (playerXpLine != null) lines.Add(playerXpLine);
             if (borrowedNote != null) lines.Add(borrowedNote);
@@ -582,11 +582,10 @@ public class LevelBattleController : MonoBehaviour
             r.endNote.text = "That was the last level so far.";
         }
 
-        r.retry.onClick.AddListener(() => SceneTransition.Load(GameScenes.Battle));
         r.town.onClick.AddListener(() =>
         {
             if (hasNext) PlayerProgress.SelectedLevel = levelIndex + 1;    // the Campaign button in the Town goes on to the next level
-            SceneTransition.Load(GameScenes.Town);
+            GoHome();
         });
         if (hasNext)
         {
@@ -601,9 +600,16 @@ public class LevelBattleController : MonoBehaviour
         else
         {
             r.primaryLabel.text = "Back to Town";
-            r.primary.onClick.AddListener(() => SceneTransition.Load(GameScenes.Town));
+            r.primary.onClick.AddListener(GoHome);
         }
         SetupLog(r);
+    }
+
+    /// <summary>Back to the Town on its plain view: the campaign map isn't reopened.</summary>
+    static void GoHome()
+    {
+        CampaignScreen.ReopenArea = -1;
+        SceneTransition.Load(GameScenes.Town);
     }
 
     /// <summary>

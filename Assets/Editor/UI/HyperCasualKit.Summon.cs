@@ -260,9 +260,11 @@ public static partial class HyperCasualKit
         v.skip = results.AddComponent<Button>();
         v.skip.transition = Selectable.Transition.None;
         v.skip.targetGraphic = dim;
-        var banner = PImage(results.transform, "TitleRibbon", "Button_Gold", TC, new Vector2(0f, -26f), new Vector2(560f, 104f));
-        v.resultsTitle = PText(banner.transform, "Title", "Summon x10", 54, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined);
-        Stretch(v.resultsTitle.rectTransform, 20, 0, 20, 14);
+        // a dark title plate with gold lettering, so the heading doesn't read as another gold button
+        var banner = PImage(results.transform, "TitlePlate", "Pill_Dark", TC, new Vector2(0f, -26f), new Vector2(760f, 100f));
+        banner.color = new Color(0.12f, 0.07f, 0.04f, 0.82f);
+        v.resultsTitle = PText(banner.transform, "Title", "Summon x10", 58, ParchmentKit.Hex("FFC23A"), TextAlignmentOptions.Center, PFont.TitleOutlined);
+        Stretch(v.resultsTitle.rectTransform, 20, 0, 20, 6);
         var grid = NewUI("Grid", results.transform);
         v.grid = (RectTransform)grid.transform;
         Pin(v.grid, MC, new Vector2(0f, 20f), new Vector2(260f * 5 + 24f * 4, 336f * 2 + 24f));

@@ -79,8 +79,9 @@ public static partial class HyperCasualKit
         PText(team.transform, "Text", "TEAM", 18, Color.white, TextAlignmentOptions.Center, PFont.Black).rectTransform.Fill();
         view.inTeam = team.gameObject;
 
-        var locked = PImage(go.transform, "Locked", "Pill_Dark", MC, new Vector2(0f, 30f), new Vector2(150f, 48f));
-        view.lockedText = PText(locked.transform, "Text", "LOCKED", 22, Color.white, TextAlignmentOptions.Center, PFont.Black);
+        var locked = PImage(go.transform, "Locked", "Pill_Dark", MC, new Vector2(0f, 30f), new Vector2(170f, 48f));
+        locked.enabled = false;   // outlined text alone: a dark pill was lost on dark portraits
+        view.lockedText = PText(locked.transform, "Text", "LOCKED", 28, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined);
         view.lockedText.rectTransform.Fill();
         view.lockedTag = locked.gameObject;
 
@@ -191,7 +192,7 @@ public static partial class HyperCasualKit
         var grid = v.rosterContent.gameObject.AddComponent<GridLayoutGroup>();
         grid.cellSize = new Vector2(CardW, CardH);
         grid.spacing = new Vector2(20f, 20f);
-        grid.childAlignment = TextAnchor.UpperCenter;
+        grid.childAlignment = TextAnchor.UpperLeft;
         grid.padding = new RectOffset(0, 0, 4, 24);
 
         var line = PSolid(panel.transform, "FooterLine", ParchmentKit.Line);

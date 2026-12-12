@@ -360,7 +360,7 @@ public class TownController : MonoBehaviour
                     () => { Onboarding.Step = Onboarding.InLineup; onboarding.Hide(); SceneTransition.Load(GameScenes.Lineup); });
                 break;
             case Onboarding.GoodLuck:
-                At(null, $"Well fought, {R(PlayerProfile.Name)}! Quests, events, deals and mail are open now. Good luck on your journey: I will come back when something new unlocks.",
+                At(null, $"Well fought, {R(PlayerProfile.Name)}! Events, deals and mail are open now. Good luck on your journey: I will come back when something new unlocks.",
                     () => { Onboarding.Step = Onboarding.Done; onboarding.Hide(); hud?.Refresh(); });
                 break;
             default:

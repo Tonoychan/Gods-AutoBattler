@@ -17,12 +17,16 @@ public static class Gems
     }
 
     /// <summary>Gems on first clear of a chapter's final stage (area boss).</summary>
+    /// <summary>Gems for the first clear of any level: a few on every level, more on an area's last (boss) level.</summary>
     public static int ChapterFirstClearGems(int levelIndex)
     {
-        if (!IsChapterBossLevel(levelIndex)) return 0;
+        if (levelIndex < 0) return 0;
+        if (!IsChapterBossLevel(levelIndex)) return LevelFirstClearGems;
         int area = CampaignAreas.AreaOf(levelIndex);
         return 10 + 5 * area;
     }
+
+    public const int LevelFirstClearGems = 5;
 
     public static bool IsChapterBossLevel(int levelIndex) =>
         levelIndex >= 0 && (levelIndex + 1) % CampaignAreas.LevelsPerArea == 0;

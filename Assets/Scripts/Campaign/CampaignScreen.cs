@@ -337,7 +337,7 @@ public class CampaignScreen : IDisposable
             if (showGem)
             {
                 v.gemValue.text = chapterGems.ToString("N0");
-                if (v.gemNote != null) v.gemNote.text = "gems · chapter clear";
+                if (v.gemNote != null) v.gemNote.text = Gems.IsChapterBossLevel(index) ? "gems · boss" : "gems";
             }
         }
         v.xpValue.text = Progression.LevelXp(index).ToString();
@@ -407,7 +407,7 @@ public class CampaignScreen : IDisposable
         if (st.ChestOpened(area)) { Say("This area's chest is already open", at); return; }
         if (!st.ChestReady(area))
         {
-            Say($"Earn all {st.AreaMaxStars(area)} stars here to open it ({CampaignStars.ChestCoins(area):N0} coins)", at);
+            v.callout.Say($"Earn all {st.AreaMaxStars(area)} stars here to open it", at, new[] { RewardItem.Coins(CampaignStars.ChestCoins(area)) });
             return;
         }
         int coins = st.OpenChest(area);

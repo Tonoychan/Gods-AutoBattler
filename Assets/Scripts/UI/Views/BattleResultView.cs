@@ -22,15 +22,15 @@ public class BattleResultView : MonoBehaviour
     public BattleResultRowView rowPrefab;
 
     [Header("Rewards")]
-    public GameObject coinTile, xpTile;
-    public TMP_Text coinValue, xpValue;
+    public GameObject coinTile, xpTile, gemTile;
+    public TMP_Text coinValue, xpValue, gemValue;
     [Tooltip("Lines under the reward tiles (first clear / replay note, alliance rewards).")]
     public TMP_Text rewards;
     [Tooltip("Hero level-ups and notes (e.g. 'That was the last level so far').")]
     public TMP_Text levelUps, endNote;
 
     [Header("Buttons")]
-    public Button log, retry, town;
+    public Button log, town;
     [Tooltip("The big teal button: Next Stage, Try Again, Town or Back to Alliance.")]
     public Button primary;
     public TMP_Text primaryLabel, logLabel;

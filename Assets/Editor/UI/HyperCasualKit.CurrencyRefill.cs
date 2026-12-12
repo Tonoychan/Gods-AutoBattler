@@ -24,10 +24,10 @@ public static partial class HyperCasualKit
         var p = PModal(root, new Vector2(960f, 520f), "Need more coins?", out v.dim, out v.close, out var title);
         v.title = title;
         v.body = PText(p, "Body", "Spend gems to get coins.", 30, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Black);
-        TopStrip(v.body.rectTransform, 40, 44, 40, 120);
+        TopStrip(v.body.rectTransform, 40, 98, 40, 100);
         v.body.textWrappingMode = TextWrappingModes.Normal;
 
-        var bal = PImage(p, "Gems", "Pill_Dark", TC, new Vector2(0f, -40f), new Vector2(360f, 56f));
+        var bal = PImage(p, "Gems", "Pill_Dark", TC, new Vector2(0f, -22f), new Vector2(360f, 56f));
         var gem = NewUI("Icon", bal.transform);
         Pin((RectTransform)gem.transform, ML, new Vector2(12f, 0f), new Vector2(40f, 40f));
         v.gemIcon = AddImage(gem, t != null && t.gemIcon != null ? t.gemIcon : GameIcon("GemPile"), false);
@@ -38,12 +38,10 @@ public static partial class HyperCasualKit
         Stretch(v.gemBalance.rectTransform, 200, 0, 16, 4);
 
         v.shortfall = PText(p, "Short", "", 24, ParchmentKit.Hex("C07A1A"), TextAlignmentOptions.Center, PFont.Black);
-        TopStrip(v.shortfall.rectTransform, 40, 200, 40, 34);
+        TopStrip(v.shortfall.rectTransform, 40, 204, 40, 34);
 
-        v.confirm = PUpgradeButton(p, BC, new Vector2(120f, 36f), new Vector2(420f, 100f), out _, out var confirmLabel, out _, out _);
-        v.confirmLabel = confirmLabel;
-        confirmLabel.text = "Get coins";
-        (v.cancel, _) = PButton(p, "Cancel", "Button_Brown", "Not now", 32, BC, new Vector2(-220f, 36f), new Vector2(300f, 100f));
+        (v.confirm, v.confirmLabel) = PButton(p, "Confirm", "Button_Gold", "Get coins", 32, BC, new Vector2(170f, 36f), new Vector2(420f, 100f));
+        (v.cancel, _) = PButton(p, "Cancel", "Button_Brown", "Not now", 32, BC, new Vector2(-230f, 36f), new Vector2(300f, 100f));
 
         v.callout = PCallout(root.transform);
         v.callout.gameObject.SetActive(false);

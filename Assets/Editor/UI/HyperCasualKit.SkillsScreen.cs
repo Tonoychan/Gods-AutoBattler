@@ -81,8 +81,9 @@ public static partial class HyperCasualKit
         PArrow(up.transform, "Arrow", Color.white, -90f, MC, Vector2.zero, new Vector2(30f, 22f));
         v.upBadge = up.gameObject;
 
-        var locked = PImage(go.transform, "Locked", "Pill_Dark", TC, new Vector2(0f, -78f), new Vector2(124f, 42f));
-        PText(locked.transform, "Text", "Locked", 21, Color.white, TextAlignmentOptions.Center, PFont.Black).rectTransform.Fill();
+        var locked = PImage(go.transform, "Locked", "Pill_Dark", TC, new Vector2(0f, -78f), new Vector2(150f, 42f));
+        locked.enabled = false;   // outlined text alone: a dark pill was lost on dark skill art
+        PText(locked.transform, "Text", "Locked", 26, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined).rectTransform.Fill();
         v.locked = locked.gameObject;
 
         v.skillName = PText(go.transform, "Name", "Skill", 24, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Title);

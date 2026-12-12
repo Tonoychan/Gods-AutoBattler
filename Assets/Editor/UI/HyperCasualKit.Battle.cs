@@ -249,7 +249,11 @@ public static partial class HyperCasualKit
         scroll.preserveAspect = true;
         scroll.rectTransform.pivot = new Vector2(0.5f, 0.5f);
         scroll.rectTransform.anchoredPosition = new Vector2(0f, 14f);
-        foreach (var tile in new[] { v.coinTile, v.xpTile }) tile.transform.Find("Value").SetAsLastSibling();
+        (v.gemTile, v.gemValue) = Tile("Gems", "Rarity_Epic", "3A2470", 318f);
+        var gem = Icon(v.gemTile.transform, "Icon", UiTheme.Instance.gemIcon != null ? UiTheme.Instance.gemIcon : GameIcon("GemPile"), MC, new Vector2(0f, 14f), 70f, Color.white);
+        gem.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+        gem.rectTransform.anchoredPosition = new Vector2(0f, 14f);
+        foreach (var tile in new[] { v.coinTile, v.xpTile, v.gemTile }) tile.transform.Find("Value").SetAsLastSibling();
 
         v.rewards = PText(rp.transform, "Lines", "First clear bonus included · replays give 50% coins", 22, ParchmentKit.InkSoft, TextAlignmentOptions.TopLeft, PFont.Black);
         var lrt = v.rewards.rectTransform;
@@ -259,12 +263,11 @@ public static partial class HyperCasualKit
         v.endNote = PText(rp.transform, "EndNote", "", 22, ParchmentKit.Hex("C07A1A"), TextAlignmentOptions.BottomLeft, PFont.Black, BL, new Vector2(30f, 16f), new Vector2(540f, 34f));
         v.endNote.gameObject.SetActive(false);
 
-        // buttons: Stats / Replay / Town, then the big teal one
-        float bw = (RightW - 2 * 14f) / 3f;
+        // buttons: Battle Log / Town, then the big teal one
+        float bw = (RightW - 14f) / 2f;
         TMP_Text lbl;
-        (v.log, v.logLabel) = PButton(right.transform, "BattleLog", "Button_Grey", "Battle Log", 28, BL, new Vector2(0f, 136f), new Vector2(bw, 100f));
-        (v.retry, _) = PButton(right.transform, "Replay", "Button_Grey", "Replay", 32, BL, new Vector2(bw + 14f, 136f), new Vector2(bw, 100f));
-        (v.town, _) = PButton(right.transform, "Town", "Button_Grey", "Town", 32, BL, new Vector2(2 * (bw + 14f), 136f), new Vector2(bw, 100f));
+        (v.log, v.logLabel) = PButton(right.transform, "BattleLog", "Button_Grey", "Battle Log", 30, BL, new Vector2(0f, 136f), new Vector2(bw, 100f));
+        (v.town, _) = PButton(right.transform, "Town", "Button_Grey", "Town", 32, BL, new Vector2(bw + 14f, 136f), new Vector2(bw, 100f));
         (v.primary, lbl) = PButton(right.transform, "Primary", "Button_Teal", "Next Stage", 46, BL, new Vector2(0f, 0f), new Vector2(RightW, 120f));
         v.primaryLabel = lbl;
 

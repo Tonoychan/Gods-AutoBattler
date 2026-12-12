@@ -419,8 +419,10 @@ public static partial class HyperCasualKit
             nt.fontSizeMax = 18;
             return (val, nt);
         }
+        // coin, gem, XP tiles side by side; only XP keeps a note ("per hero"): the icons say the rest
         (v.coinValue, v.coinNote) = Reward("CoinReward", 14f, true);
-        var gemTile = PImage(rb.transform, "GemReward", "Rarity_Epic", TL, new Vector2(14f + 103f, -46f), new Vector2(92f, 92f));
+        v.coinNote.gameObject.SetActive(false);
+        var gemTile = PImage(rb.transform, "GemReward", "Rarity_Epic", TL, new Vector2(14f + 106f, -46f), new Vector2(92f, 92f));
         var gemRim = PImage(gemTile.transform, "Edge", "Outline");
         Stretch(gemRim.rectTransform, 0, 0, 0, 0);
         gemRim.color = ParchmentKit.Hex("3E2878");
@@ -430,8 +432,9 @@ public static partial class HyperCasualKit
         v.gemValue = PText(gemTile.transform, "Value", "0", 22, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, BC, new Vector2(0f, 2f), new Vector2(88f, 30f));
         v.gemNote = PText(rb.transform, "GemRewardNote", "gems", 18, ParchmentKit.InkSoft, TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(14f + 103f + 100f, -76f), new Vector2(120f, 30f));
         v.gemNote.enableAutoSizing = true;
+        v.gemNote.gameObject.SetActive(false);
         gemTile.gameObject.SetActive(false);
-        (v.xpValue, _) = Reward("XpReward", 14f + 206f, false);
+        (v.xpValue, _) = Reward("XpReward", 14f + 212f, false);
 
         // the three star goals
         PText(p, "GoalLabel", "STAR GOALS", 20, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Title, TL, new Vector2(22f, -440f), new Vector2(IW, 30f));

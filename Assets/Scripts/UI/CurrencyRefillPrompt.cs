@@ -84,7 +84,7 @@ public static class CurrencyRefillPrompt
                 view.title.text = "Need more coins?";
                 view.body.text = $"You need <b>{pendingNeed:N0}</b> coins and have <b>{inv.coins:N0}</b>.\n" +
                                  $"Spend <b>{gemCost}</b> gem{(gemCost == 1 ? "" : "s")} to receive <b>{gain:N0}</b> coins.";
-                view.confirmLabel.text = $"Get coins · {gemCost} gems";
+                view.confirmLabel.text = $"Get {gain:N0} coins · {gemCost} gems";
                 bool afford = inv.gems >= gemCost;
                 view.confirm.interactable = afford;
                 view.shortfall.text = afford ? "" : $"Need {gemCost - inv.gems} more gems";

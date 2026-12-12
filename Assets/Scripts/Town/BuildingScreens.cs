@@ -117,7 +117,7 @@ public class CoinMineScreen : BuildingScreen<CoinMineView>
     void Collect()
     {
         int got = PlayerBuildings.Current.CollectMine();
-        if (got > 0) v.callout.Say($"+{got:N0} coins", (RectTransform)v.collect.transform);
+        if (got > 0) v.callout.Say("Collected", (RectTransform)v.collect.transform, new[] { RewardItem.Coins(got) });
         Refresh();
     }
 }

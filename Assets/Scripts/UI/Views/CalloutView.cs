@@ -19,13 +19,19 @@ public class CalloutView : MonoBehaviour
     public float edgeInset = 15f;
     [Tooltip("Space between the rect edge and the button.")]
     public float gap = 12f;
+    [Tooltip("Size of each reward icon shown after the text.")] public float rewardSize = 72f;
     float until;
+    readonly System.Collections.Generic.List<GameObject> slots = new System.Collections.Generic.List<GameObject>();
 
-    public void Say(string msg, RectTransform at = null)
+    public void Say(string msg, RectTransform at = null) => Say(msg, at, null);
+
+    /// <summary>The message followed by reward icons (the shared reward tile), so rewards aren't spelled out as text.</summary>
+    public void Say(string msg, RectTransform at, System.Collections.Generic.IList<RewardItem> rewards)
     {
         var c = (RectTransform)transform;
         var parent = (RectTransform)c.parent;
         message.text = msg;
+        ShowRewards(rewards);
         gameObject.SetActive(true);
         c.SetAsLastSibling();
         LayoutRebuilder.ForceRebuildLayoutImmediate(c);
@@ -76,6 +82,32 @@ public class CalloutView : MonoBehaviour
             t.anchorMin = t.anchorMax = new Vector2(0.5f, above ? 0f : 1f);
             t.anchoredPosition = new Vector2(tx, above ? edgeInset : -edgeInset);
             t.localEulerAngles = new Vector3(0f, 0f, above ? 0f : 180f);
+        }
+    }
+
+    void ShowRewards(System.Collections.Generic.IList<RewardItem> rewards)
+    {
+        int n = rewards?.Count ?? 0;
+        var tilePrefab = UiScreens.Instance != null ? UiScreens.Instance.rewardTile : null;
+        if (tilePrefab == null) n = 0;
+        if (n > 0 && TryGetComponent<HorizontalLayoutGroup>(out var row)) { row.spacing = 14f; row.childAlignment = TextAnchor.MiddleCenter; }
+        while (slots.Count < n)
+        {
+            var slot = new GameObject("Reward", typeof(RectTransform), typeof(LayoutElement));
+            slot.transform.SetParent(transform, false);
+            var le = slot.GetComponent<LayoutElement>();
+            le.preferredWidth = le.preferredHeight = rewardSize;
+            var tile = Instantiate(tilePrefab, slot.transform, false);
+            var rt = (RectTransform)tile.transform;
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = Vector2.zero;
+            rt.localScale = Vector3.one * (rewardSize / Mathf.Max(1f, rt.rect.width));
+            slots.Add(slot);
+        }
+        for (int i = 0; i < slots.Count; i++)
+        {
+            slots[i].SetActive(i < n);
+            if (i < n) slots[i].GetComponentInChildren<RewardTileView>(true).Show(rewards[i]);
         }
     }
 

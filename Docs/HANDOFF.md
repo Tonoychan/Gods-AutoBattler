@@ -285,3 +285,11 @@ Campaign area chest, Alliance). QuestsView.mirroredChests is now empty; don't ad
 - `TierRewards.Show` + Screens/TierRewards prefab (Tools > UI > Parchment > Rebuild Tier Rewards): rewards-by-rank panel (Design board ArenaRewards). Arena Rewards button uses `Arena.RewardTiers`; Ranked uses `Pvp.SeasonTiers`.
 - Ranked: ladder = `Pvp.LadderPlayers` (1000). Past the 49 fighting bots the rest are made up from the month seed (`Pvp.Crowd`, not saved; shortcut until a server). The ladder list only builds ~16 rows (`PvpBoard.FillLadder`). Season rewards are mailed on the 1st if the player played ranked (`Pvp.MailSeason`). "Season heroes" button opens the roster popup.
 - Unranked/Ranked season skills show a lock badge when not owned. Arena card says "Lineup", used for attack and defence.
+
+### 2026-12-12 (later): review fixes
+- Summon x10 results heading is a dark plate with gold lettering (no longer looks like a gold button).
+- Coin refill popup: gems pill above the text, plain gold "Get N coins · G gems" button.
+- Heroes grid starts from the left; "Locked" on hero and skill cards is outlined text with no dark pill.
+- Every first clear gives gems: `Gems.LevelFirstClearGems` (5), area boss levels 10 + 5 x area. Stage panel shows coin, gem, XP tiles; the result screen has a gem tile.
+- Result screen: Replay removed; Town (and Back to Town) clears `CampaignScreen.ReopenArea`, so the Town opens on its plain view.
+- `CalloutView.Say(msg, at, rewards)` shows reward icons after the text (area chest, Coin Mine collect).
