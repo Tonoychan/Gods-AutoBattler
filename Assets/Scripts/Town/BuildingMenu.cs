@@ -50,7 +50,11 @@ public class BuildingMenu
 
         bool ruined = pb.IsRuined(id);
         v.open.gameObject.SetActive(!ruined);   // a ruin has nothing to open: only Rebuild
-        v.openLabel.gameObject.SetActive(!ruined);
+        v.openLabel.transform.parent.gameObject.SetActive(!ruined);   // the label's dark pill, not just its text
+        // the lone Rebuild button sits in the middle; Open + Upgrade stand either side of it
+        float x = ruined ? 0f : -((RectTransform)v.open.transform).anchoredPosition.x;
+        foreach (var rt in new[] { (RectTransform)v.upgrade.transform, (RectTransform)v.upgradeLabel.transform.parent })
+            rt.anchoredPosition = new Vector2(x, rt.anchoredPosition.y);
         if (ruined)
         {
             v.upgrade.image.sprite = PlayerInventory.Current.coins >= PlayerBuildings.RebuildCost(id) ? v.upgradeSprite : v.offSprite;
