@@ -34,6 +34,14 @@ public interface IWorldService
     System.Collections.Generic.List<LineupEntry> Defence();
     bool IsAlly(MapCastle c);
     System.Collections.Generic.List<CustomBattle.Unit> CastleTeam(MapCastle c);
+
+    /// <summary>A Neutral-Building's defence lineups (a garrison fills an untaken one).</summary>
+    System.Collections.Generic.List<BuildingDefender> Defenders(MapSite building);
+    /// <summary>Places the player's Building Defence lineup here; returns why not, "EMPTY" if it has no heroes, or null.</summary>
+    string DefendBuilding(string siteId);
+    bool CanRemove(MapSite building, int index);
+    string RemoveDefender(string siteId, int index);
+    string DefendingAt { get; }
 }
 
 public static class World
@@ -96,6 +104,7 @@ public partial class LocalWorldService : IWorldService
         me.avatar = PlayerAvatar.Current()?.name ?? me.avatar;
         var mine = Alliance.Service.Mine;
         me.tag = mine != null ? mine.tag : "";
+        UpdateBuffs();
     }
 
     // ------------------------------------------------------------------ generation

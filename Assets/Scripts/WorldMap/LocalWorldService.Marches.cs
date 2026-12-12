@@ -7,6 +7,8 @@ using UnityEngine;
 public static class WorldRules
 {
     public const int MaxSquads = 4;
+    /// <summary>Lineup-scene ids for the two defence lineups (march squads are 0..MaxSquads-1).</summary>
+    public const int CastleDefence = 10, BuildingDefence = 11;
     /// <summary>March slots: 1, +1 at Town Hall IV, VII and X.</summary>
     public static int MarchSlots(int townHall) => Mathf.Clamp(1 + (townHall - 1) / 3, 1, MaxSquads);
     /// <summary>Seconds a squad needs per tile (march speed research will lower it).</summary>
@@ -53,13 +55,17 @@ public partial class LocalWorldService
 
     public Squad Squad(int index)
     {
+        if (index == WorldRules.CastleDefence) return s.castleDefence ??= new Squad();
+        if (index == WorldRules.BuildingDefence) return s.buildingDefence ??= new Squad();
         while (s.squads.Count < WorldRules.MaxSquads) s.squads.Add(new Squad());
         return s.squads[index];
     }
 
     public void SaveSquad(int index, PlayerLineup lineup)
     {
-        var others = new HashSet<string>(Enumerable.Range(0, WorldRules.MaxSquads).Where(i => i != index).SelectMany(i => Squad(i).team).Select(e => e.hero));
+        // a hero is in one march squad only; the defence lineups are separate setups, like campaign and Unranked
+        var others = index >= WorldRules.MaxSquads ? new HashSet<string>()
+            : new HashSet<string>(Enumerable.Range(0, WorldRules.MaxSquads).Where(i => i != index).SelectMany(i => Squad(i).team).Select(e => e.hero));
         lineup.Sanitize();
         Squad(index).team = lineup.entries.Where(e => !others.Contains(e.hero)).Select(e => new LineupEntry
         {
@@ -102,8 +108,9 @@ public partial class LocalWorldService
         }
         else
         {
-            if (site == null || site.kind == SiteKind.Building) return "Neutral-Buildings come in a later slice";
-            if (site.Gone(Now)) return "It's gone. Wait for it to come back";
+            if (site == null) return "Nothing there";
+            if (site.kind == SiteKind.Building) { var why = CanAttackBuilding(site, Now); if (why != null) return why; }
+            else if (site.Gone(Now)) return "It's gone. Wait for it to come back";
             toX = site.x; toY = site.y;
         }
         var ready = Ready(squad);
@@ -127,6 +134,9 @@ public partial class LocalWorldService
         var reports = new List<WorldReport>();
         long now = Now;
         bool changed = s.down.RemoveAll(d => d.until <= now) > 0;
+        long simFrom = Math.Max(s.lastSim == 0 || s.lastSim > now ? now : s.lastSim, now - TimeSpan.FromHours(WorldRules.OfflineAttackHours).Ticks);
+        var buildings = SimulateBuildings(simFrom, now);
+        if (buildings != null) { buildings.title = "Neutral-Buildings"; reports.Add(buildings); }
         var defence = SimulateBots(now);
         if (defence != null) { reports.Add(defence); changed = true; }
         changed |= s.lastSim == now;
@@ -149,6 +159,7 @@ public partial class LocalWorldService
         var squad = Squad(m.squad).team.Where(e => m.heroes.Contains(e.hero)).ToList();
         var castle = Castle(m.target);
         if (castle != null && squad.Count > 0) return FightCastle(m, castle, squad);
+        if (site != null && site.kind == SiteKind.Building && squad.Count > 0) return FightBuilding(m, site, squad);
         var rep = new WorldReport();
         if (site == null || site.Gone(m.arrive) || squad.Count == 0)
         {

@@ -140,7 +140,7 @@ public static partial class HyperCasualKit
         Ref("squadsButton", PTap(sq.gameObject, sq, null, 1.05f));
 
         // ---------------------------------------------------------------- Squads panel (middle)
-        var panel = PImage(root.transform, "SquadsPanel", "Panel", MC, new Vector2(0f, 0f), new Vector2(1340f, 820f), true);
+        var panel = PImage(root.transform, "SquadsPanel", "Panel", MC, new Vector2(0f, 0f), new Vector2(1340f, 930f), true);
         Ref("squads", panel.gameObject);
         PText(panel.transform, "Title", "Squads", 44, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Title, TC, new Vector2(0f, -26f), new Vector2(600f, 56f));
         Ref("squadsHint", PText(panel.transform, "Hint", "Pick a squad", 24, ParchmentKit.Hex("8A5A2B"), TextAlignmentOptions.Center, PFont.Black, TC, new Vector2(0f, -84f), new Vector2(1000f, 34f)));
@@ -153,6 +153,33 @@ public static partial class HyperCasualKit
         rowsProp.arraySize = WorldRules.MaxSquads;
         for (int i = 0; i < WorldRules.MaxSquads; i++)
             rowsProp.GetArrayElementAtIndex(i).objectReferenceValue = MakeSquadRow(panel.transform, i, new Vector2(0f, -136f - i * 164f));
+        (var cd, _) = PButton(panel.transform, "CastleDefence", "Button_Square", "Castle Defence", 28, BC, new Vector2(-220f, 26f), new Vector2(400f, 84f));
+        (var bd, _) = PButton(panel.transform, "BuildingDefence", "Button_Square", "Building Defence", 28, BC, new Vector2(220f, 26f), new Vector2(400f, 84f));
+        Ref("castleDefenceButton", cd);
+        Ref("buildingDefenceButton", bd);
+
+        // ---------------------------------------------------------------- Neutral-Building panel (middle)
+        var bp = PImage(root.transform, "BuildingPanel", "Panel", MC, Vector2.zero, new Vector2(1340f, 930f), true);
+        Ref("building", bp.gameObject);
+        Ref("buildingTitle", PText(bp.transform, "Title", "Shrine", 44, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Title, TC, new Vector2(0f, -24f), new Vector2(1000f, 56f)));
+        Ref("buildingSub", PText(bp.transform, "Sub", "Small Neutral-Building", 25, ParchmentKit.Hex("8A5A2B"), TextAlignmentOptions.Center, PFont.Black, TC, new Vector2(0f, -82f), new Vector2(1200f, 34f)));
+        var info = PText(bp.transform, "Info", "Buff", 23, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Body, TC, new Vector2(0f, -120f), new Vector2(1200f, 64f));
+        info.textWrappingMode = TextWrappingModes.Normal;
+        Ref("buildingInfo", info);
+        var bc = PImage(bp.transform, "Close", "Button_Square", TR, new Vector2(-18f, -18f), new Vector2(64f, 64f), true);
+        var bci = NewUI("Icon", bc.transform);
+        Stretch((RectTransform)bci.transform, 14, 14, 14, 14);
+        AddImage(bci, t.closeIcon, false).raycastTarget = false;
+        Ref("buildingClose", PTap(bc.gameObject, bc, null, 1.06f));
+        var brows = so.FindProperty("buildingRows");
+        brows.arraySize = 5;
+        for (int i = 0; i < 5; i++)
+            brows.GetArrayElementAtIndex(i).objectReferenceValue = MakeBuildingRow(bp.transform, i, new Vector2(0f, -196f - i * 116f));
+        (var atk, _) = PButton(bp.transform, "Attack", "Button_Teal", "Attack", 32, BC, new Vector2(-220f, 26f), new Vector2(400f, 90f));
+        (var def, var defLabel) = PButton(bp.transform, "Defend", "Button_Gold", "Place my lineup", 30, BC, new Vector2(220f, 26f), new Vector2(400f, 90f));
+        Ref("attack", atk);
+        Ref("defend", def);
+        Ref("defendLabel", defLabel);
 
         // ---------------------------------------------------------------- toast (over the map, under the coords)
         var toast = PText(root.transform, "Toast", "Message", 34, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, TC, new Vector2(0f, -110f), new Vector2(1400f, 50f));
@@ -161,6 +188,18 @@ public static partial class HyperCasualKit
 
         so.ApplyModifiedPropertiesWithoutUndo();
         return root;
+    }
+
+    static BuildingRowView MakeBuildingRow(Transform parent, int index, Vector2 pos)
+    {
+        var bg = PImage(parent, "Slot" + (index + 1), "Card_Outlined", TC, pos, new Vector2(1260f, 104f));
+        var row = bg.gameObject.AddComponent<BuildingRowView>();
+        row.back = bg;
+        row.title = PText(bg.transform, "Title", $"Slot {index + 1}", 30, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Title, ML, new Vector2(28f, 0f), new Vector2(460f, 44f));
+        row.power = PText(bg.transform, "Power", "Power 0", 26, ParchmentKit.Hex("2E6DA4"), TextAlignmentOptions.Left, PFont.Black, ML, new Vector2(500f, 0f), new Vector2(260f, 40f));
+        row.status = PText(bg.transform, "Status", "Ready", 26, ParchmentKit.Hex("8A5A2B"), TextAlignmentOptions.Left, PFont.Black, ML, new Vector2(770f, 0f), new Vector2(250f, 40f));
+        (row.remove, _) = PButton(bg.transform, "Remove", "Button_Square", "Remove", 24, MR, new Vector2(-18f, 0f), new Vector2(170f, 72f));
+        return row;
     }
 
     static SquadRowView MakeSquadRow(Transform parent, int index, Vector2 pos)

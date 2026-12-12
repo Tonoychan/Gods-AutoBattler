@@ -20,7 +20,13 @@ public static class QuickBattle
     }
 
     /// <summary>The player's team (request.playerTeam) against request.enemies, like the Battle scene sets it up.</summary>
-    public static Result Run(CustomBattle.Request request, int seed, bool keepLog = false)
+    public static Result Run(CustomBattle.Request request, int seed, bool keepLog = false) => Run(request, null, seed, keepLog);
+
+    /// <summary>Two generated teams (bot against bot): <paramref name="left"/> takes the player's side of the field.</summary>
+    public static Result Run(List<CustomBattle.Unit> left, List<CustomBattle.Unit> right, int seed, string leftName = "Attackers", string rightName = "Defenders") =>
+        Run(new CustomBattle.Request { enemies = right, enemyName = rightName, maxRounds = 30 }, left, seed, false, leftName);
+
+    static Result Run(CustomBattle.Request request, List<CustomBattle.Unit> leftUnits, int seed, bool keepLog, string leftName = "Your team")
     {
         var res = new Result { lines = keepLog ? new List<string>() : null };
         var root = new GameObject("QuickBattle");
@@ -28,7 +34,13 @@ public static class QuickBattle
         {
             var left = new List<HeroCombatant>();
             var right = new List<HeroCombatant>();
-            if (request.playerTeam != null)
+            if (leftUnits != null)
+                foreach (var u in leftUnits)
+                {
+                    var c = BattleSetup.SpawnUnit(u, true, root.transform, out _);
+                    if (c != null) left.Add(c);
+                }
+            else if (request.playerTeam != null)
                 foreach (var e in request.playerTeam)
                 {
                     var c = BattleSetup.SpawnPlayerHero(e, root.transform);
@@ -42,7 +54,7 @@ public static class QuickBattle
 
             var battle = root.AddComponent<BattleManager>();
             battle.SetTeams(left, right);
-            battle.SetTeamNames("Your team", request.enemyName);
+            battle.SetTeamNames(leftName, request.enemyName);
             battle.MaxRounds = request.maxRounds;
             battle.DecideByHealth = true;
             battle.Targeting = BattleManager.TargetRule.FrontLine;   // as LevelBattleController

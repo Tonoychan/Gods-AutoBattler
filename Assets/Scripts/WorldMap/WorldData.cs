@@ -46,6 +46,29 @@ public class MapSite
     /// <summary>Times it has been beaten: a respawned beast gets a fresh lineup.</summary>
     public int spawn;
     public bool Gone(long now) => respawnAt > now;
+
+    // Neutral-Buildings
+    /// <summary>Up to 5 defence lineups, fought in order. Empty slots stay empty.</summary>
+    public List<BuildingDefender> defenders = new List<BuildingDefender>();
+    /// <summary>The 2 h attack lock: beaten lineups stay beaten until it ends (0 = no lock).</summary>
+    public long lockUntil;
+    /// <summary>The 1-day shield after the owner changes.</summary>
+    public long shieldUntil;
+    /// <summary>The player beat a lineup during the current lock (exclusive capture rewards).</summary>
+    public bool playerBeat;
+    public bool Shielded(long now) => shieldUntil > now;
+    public bool Locked(long now) => lockUntil > now;
+}
+
+/// <summary>A defence lineup on a Neutral-Building: a snapshot, so its heroes stay free.</summary>
+[Serializable]
+public class BuildingDefender
+{
+    public string name;
+    public bool isPlayer;
+    public int power;
+    public List<CustomBattle.Unit> team = new List<CustomBattle.Unit>();
+    public bool beaten;
 }
 
 /// <summary>A World Map squad: a lineup of up to 5 heroes (a hero is in one squad only). Skills are a snapshot, like Arena teams.</summary>
@@ -89,6 +112,14 @@ public class WorldState
     public List<MapCastle> castles = new List<MapCastle>();
     public List<MapSite> sites = new List<MapSite>();
     public List<Squad> squads = new List<Squad>();
+    /// <summary>The castle's own defence lineup (separate from the campaign and the squads).</summary>
+    public Squad castleDefence = new Squad();
+    /// <summary>The one lineup the player may place on a Neutral-Building (a snapshot is taken when placed).</summary>
+    public Squad buildingDefence = new Squad();
+    /// <summary>Where the player's building lineup stands (site id; empty = nowhere).</summary>
+    public string defendingAt = "";
+    /// <summary>Building coin income has been paid up to this UTC tick.</summary>
+    public long lastIncome;
     public List<March> marches = new List<March>();
     public List<DownHero> down = new List<DownHero>();
     /// <summary>Earned by beating Player-Castles; spent in the Honor shop (later).</summary>

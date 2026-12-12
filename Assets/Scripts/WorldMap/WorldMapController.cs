@@ -27,6 +27,10 @@ public class WorldMapController : MonoBehaviour
     /// <summary>Each castle's picture, the tile it was drawn on (it is redrawn after a teleport) and its shield bubble.</summary>
     readonly Dictionary<string, (GameObject go, Vector2Int at, GameObject shield)> castleObjects = new Dictionary<string, (GameObject, Vector2Int, GameObject)>();
     static Sprite bubble;
+    /// <summary>Each Neutral-Building's name tag (owner and lock shown on it) and shield bubble.</summary>
+    readonly Dictionary<string, (TMP_Text label, GameObject shield)> buildingObjects = new Dictionary<string, (TMP_Text, GameObject)>();
+    /// <summary>The building whose panel is open.</summary>
+    MapSite openBuilding;
     readonly Dictionary<string, GameObject> siteObjects = new Dictionary<string, GameObject>();
     readonly Dictionary<int, (Transform marker, LineRenderer path, TMP_Text label, SpriteRenderer sr)> markers = new Dictionary<int, (Transform, LineRenderer, TMP_Text, SpriteRenderer)>();
     readonly Queue<WorldReport> reports = new Queue<WorldReport>();
@@ -51,6 +55,8 @@ public class WorldMapController : MonoBehaviour
             town = EnterTown,
             myCastle = () => mapCamera.LookAt(World.TileToWorld(me.x, me.y)),
             squads = () => OpenSquads(null, null),
+            castleDefence = () => EditLineup(WorldRules.CastleDefence),
+            buildingDefence = () => EditLineup(WorldRules.BuildingDefence),
         });
         if (World.EditingSquad >= 0) World.EditingSquad = -1;
         SafeAreaLayout.Apply(canvasRoot);
@@ -83,6 +89,15 @@ public class WorldMapController : MonoBehaviour
             if (o.at != new Vector2Int(c.x, c.y)) { Destroy(o.go); Spawn(c); o = castleObjects[c.id]; }
             o.shield.SetActive(c.Shielded(now));
         }
+        string myTag = World.Service.Player.tag ?? "";
+        foreach (var b in World.Service.State.sites)
+        {
+            if (!buildingObjects.TryGetValue(b.id, out var o)) continue;
+            o.shield.SetActive(b.Shielded(now));
+            o.label.text = (string.IsNullOrEmpty(b.owner) ? "" : $"[{b.owner}] ") + b.name + (b.Locked(now) ? $"\n<size=80%>Under attack · {Clock(b.lockUntil - now)}</size>" : "");
+            o.label.color = string.IsNullOrEmpty(b.owner) ? (b.size == BuildingSize.Throne ? Gold : Neutral) : b.owner == myTag ? Ally : Other;
+        }
+        if (hud.BuildingOpen && openBuilding != null) OpenBuilding(openBuilding); else openBuilding = null;
         MoveMarkers();
         if (hud.SquadsOpen) FillSquads();
         ShowNextReport();
@@ -306,7 +321,14 @@ public class WorldMapController : MonoBehaviour
         bool ally = !c.isPlayer && !string.IsNullOrEmpty(c.tag) && c.tag == me.tag;
         string tag = string.IsNullOrEmpty(c.tag) ? "" : $"[{c.tag}] ";
         var t = Place("Castle_" + c.name, castleSprite, c.x, c.y, c.isPlayer ? 3.4f : 2.8f, tag + c.name, c.isPlayer ? Mine : ally ? Ally : Other);
-        // the shield: a soft blue bubble over the castle
+        var sh = Bubble(t, World.TileToWorld(c.x, c.y) + Vector3.up * 0.9f, c.isPlayer ? 1.05f : 0.9f, c.isPlayer ? 0.95f : 0.8f);
+        if (!castleObjects.ContainsKey(c.id)) tappables.Add((() => new Vector2(c.x, c.y), 1.8f, () => OpenCastle(c), null));
+        castleObjects[c.id] = (t.gameObject, new Vector2Int(c.x, c.y), sh);
+    }
+
+    /// <summary>A shield: a soft blue bubble over a castle or building.</summary>
+    static GameObject Bubble(Transform over, Vector3 at, float sx, float sy)
+    {
         if (bubble == null)
         {
             const int N = 128;
@@ -325,12 +347,11 @@ public class WorldMapController : MonoBehaviour
         }
         var sh = new GameObject("Shield").AddComponent<SpriteRenderer>();
         sh.sprite = bubble;
-        sh.sortingOrder = t.GetComponent<SpriteRenderer>().sortingOrder + 1;
-        sh.transform.position = World.TileToWorld(c.x, c.y) + Vector3.up * 0.9f;
-        sh.transform.localScale = new Vector3(c.isPlayer ? 1.05f : 0.9f, c.isPlayer ? 0.95f : 0.8f, 1f);
-        sh.transform.SetParent(t, true);
-        if (!castleObjects.ContainsKey(c.id)) tappables.Add((() => new Vector2(c.x, c.y), 1.8f, () => OpenCastle(c), null));
-        castleObjects[c.id] = (t.gameObject, new Vector2Int(c.x, c.y), sh.gameObject);
+        sh.sortingOrder = over.GetComponent<SpriteRenderer>().sortingOrder + 1;
+        sh.transform.position = at;
+        sh.transform.localScale = new Vector3(sx, sy, 1f);
+        sh.transform.SetParent(over, true);
+        return sh.gameObject;
     }
 
     void Spawn(MapSite s)
@@ -339,7 +360,8 @@ public class WorldMapController : MonoBehaviour
         {
             case SiteKind.Building:
                 float width = s.size switch { BuildingSize.Small => 2.2f, BuildingSize.Medium => 3f, BuildingSize.Big => 4f, _ => 5.6f };
-                Place(s.name, buildingSprites[(int)s.size], s.x, s.y, width, s.name, s.size == BuildingSize.Throne ? Gold : Neutral);
+                var bt = Place(s.name, buildingSprites[(int)s.size], s.x, s.y, width, s.name, s.size == BuildingSize.Throne ? Gold : Neutral);
+                buildingObjects[s.id] = (bt.GetComponentInChildren<TMP_Text>(), Bubble(bt, World.TileToWorld(s.x, s.y) + Vector3.up * width * 0.3f, width * 0.36f, width * 0.3f));
                 tappables.Add((() => new Vector2(s.x, s.y), s.size == BuildingSize.Throne ? 3.5f : 2.2f, () => OpenBuilding(s), null));
                 break;
             case SiteKind.CoinPoint:
@@ -372,7 +394,7 @@ public class WorldMapController : MonoBehaviour
             if (d <= t.reach && d < bestD) { best = t; bestD = d; }
         }
         if (best.open != null) best.open();
-        else { hud.HideCard(); hud.HideSquads(); }
+        else { hud.HideCard(); hud.HideSquads(); hud.HideBuilding(); }
     }
 
     void OpenCastle(MapCastle c)
@@ -385,7 +407,7 @@ public class WorldMapController : MonoBehaviour
         {
             var defence = w.Defence();
             hud.ShowCard(castleSprite, c.name, $"Your Player-Castle · {tag}",
-                $"Defence: {defence.Count} heroes, power {Pvp.LineupPower(defence):N0} (your Lineup, minus heroes down or marching)\n"
+                $"Defence: {defence.Count} heroes, power {Pvp.LineupPower(defence):N0} (Squads > Castle Defence; down or marching heroes sit out)\n"
                 + (shield ?? $"X {c.x} · Y {c.y} · Honor {w.Honor:N0} · Defence points {w.DefencePoints:N0}"), "Enter Town", EnterTown);
             return;
         }
@@ -396,11 +418,54 @@ public class WorldMapController : MonoBehaviour
             "Attack", () => OpenSquads(c.id, c.name));
     }
 
+    void EditLineup(int index)
+    {
+        World.EditingSquad = index;
+        SceneTransition.Load(GameScenes.Lineup);
+    }
+
+    /// <summary>The Neutral-Building panel: owner, shield or lock, the 5 defence slots, Attack and Place my lineup.</summary>
     void OpenBuilding(MapSite s)
     {
+        openBuilding = s;
+        var w = World.Service;
+        long now = System.DateTime.UtcNow.Ticks;
+        string myTag = w.Player.tag ?? "";
+        bool mine = !string.IsNullOrEmpty(myTag) && s.owner == myTag;
+        var defenders = w.Defenders(s);
         string size = s.size == BuildingSize.Throne ? "The Throne" : $"{s.size} Neutral-Building";
-        string held = string.IsNullOrEmpty(s.owner) ? "Held by a bot garrison (5 squads)" : $"Held by [{s.owner}]";
-        hud.ShowCard(buildingSprites[(int)s.size], s.name, $"{size} · Lv {s.level}", $"{held} · X {s.x} · Y {s.y}\nCapturing gives your alliance buffs and coin income (later slice).");
+        string held = string.IsNullOrEmpty(s.owner) ? "held by a bot garrison" : mine ? $"held by your alliance [{s.owner}]" : $"held by [{s.owner}]";
+        string state = s.Shielded(now) ? $" · Shielded {Clock(s.shieldUntil - now)}" : s.Locked(now) ? $" · Under attack, locked {Clock(s.lockUntil - now)}" : "";
+        string info = $"Holder's alliance gets {BuildingRules.Buff(s.size)} and {BuildingRules.IncomePerHour[(int)s.size]:N0} coins an hour. "
+            + (mine ? "Any member can place a lineup; Leader and Officers can remove others'." : "The first hit locks all lineups for 2 h. Beat all 5 to capture it.");
+        string attackWhy = string.IsNullOrEmpty(myTag) ? "Join an alliance to fight for Neutral-Buildings" : mine ? null : s.Shielded(now) ? "It's shielded" : null;
+
+        hud.ShowBuilding(s.name, $"{size} · {held}{state}", info,
+            !mine ? () => { if (attackWhy != null) hud.Toast(attackWhy); else OpenSquads(s.id, s.name); } : null,
+            w.DefendingAt == s.id ? "Edit my lineup" : "Place my lineup",
+            mine ? () =>
+            {
+                if (w.DefendingAt == s.id) { EditLineup(WorldRules.BuildingDefence); return; }
+                var err = w.DefendBuilding(s.id);
+                if (err == "EMPTY") { hud.Toast("Set up your Building Defence lineup first"); EditLineup(WorldRules.BuildingDefence); return; }
+                hud.Toast(err ?? "Your lineup now defends " + s.name + ". You can hold one building lineup at a time.");
+            } : null);
+
+        var rows = hud.BuildingRows;
+        for (int i = 0; i < rows.Length; i++)
+        {
+            var row = rows[i];
+            int index = i;
+            var d = i < defenders.Count ? defenders[i] : null;
+            row.title.text = d == null ? "Empty slot" : d.isPlayer ? $"{d.name} (you)" : d.name;
+            row.power.text = d == null ? "" : $"Power {d.power:N0}";
+            row.status.text = d == null ? "" : d.beaten ? "Beaten" : s.Locked(now) ? "Standing" : "Ready";
+            row.back.color = d != null && d.beaten ? new Color(0.75f, 0.75f, 0.75f) : Color.white;
+            bool canRemove = d != null && w.CanRemove(s, i);
+            row.remove.gameObject.SetActive(canRemove);
+            row.remove.onClick.RemoveAllListeners();
+            if (canRemove) row.remove.onClick.AddListener(() => { var err = w.RemoveDefender(s.id, index); if (err != null) hud.Toast(err); });
+        }
     }
 
     void OpenCoinPoint(MapSite s) =>

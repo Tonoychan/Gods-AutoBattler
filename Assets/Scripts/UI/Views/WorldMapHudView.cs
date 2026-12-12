@@ -13,7 +13,7 @@ public class WorldMapHudView : MonoBehaviour
 {
     public struct Actions
     {
-        public Action town, myCastle, profile, squads;
+        public Action town, myCastle, profile, squads, castleDefence, buildingDefence;
     }
 
     [SerializeField] Button town, myCastle, profile, squadsButton;
@@ -32,6 +32,13 @@ public class WorldMapHudView : MonoBehaviour
     [SerializeField] TMP_Text squadsHint;
     [SerializeField] Button squadsClose;
     [SerializeField] SquadRowView[] squadRows;
+    [SerializeField] Button castleDefenceButton, buildingDefenceButton;
+
+    [Header("Neutral-Building panel")]
+    [SerializeField] GameObject building;
+    [SerializeField] TMP_Text buildingTitle, buildingSub, buildingInfo, defendLabel;
+    [SerializeField] BuildingRowView[] buildingRows;
+    [SerializeField] Button attack, defend, buildingClose;
 
     [Header("Toast")]
     [SerializeField] TMP_Text toast;
@@ -40,8 +47,31 @@ public class WorldMapHudView : MonoBehaviour
     Action onCardAction;
 
     public SquadRowView[] SquadRows => squadRows;
+    public BuildingRowView[] BuildingRows => buildingRows;
+    public bool BuildingOpen => building != null && building.activeSelf;
+    static void SetX(Component c, float x) { var rt = (RectTransform)c.transform; rt.anchoredPosition = new Vector2(x, rt.anchoredPosition.y); }
+    public void HideBuilding() { if (building != null) building.SetActive(false); }
+
+    /// <summary>Opens (or refreshes) the Neutral-Building panel. A null action hides its button.</summary>
+    public void ShowBuilding(string title, string sub, string info, Action onAttack, string defendText, Action onDefend)
+    {
+        if (!BuildingOpen) { HideCard(); HideSquads(); building.SetActive(true); }
+        buildingTitle.text = title;
+        buildingSub.text = sub;
+        buildingInfo.text = info;
+        attack.gameObject.SetActive(onAttack != null);
+        attack.onClick.RemoveAllListeners();
+        if (onAttack != null) attack.onClick.AddListener(() => onAttack());
+        defend.gameObject.SetActive(onDefend != null);
+        defend.onClick.RemoveAllListeners();
+        if (onDefend != null) { defend.onClick.AddListener(() => onDefend()); defendLabel.text = defendText; }
+        // one button alone sits in the middle; two sit side by side
+        bool both = onAttack != null && onDefend != null;
+        SetX(attack, both ? -220f : 0f);
+        SetX(defend, both ? 220f : 0f);
+    }
     public bool SquadsOpen => squads != null && squads.activeSelf;
-    public void ShowSquads(string hint) { HideCard(); squads.SetActive(true); squadsHint.text = hint; }
+    public void ShowSquads(string hint) { HideCard(); HideBuilding(); squads.SetActive(true); squadsHint.text = hint; }
     public void HideSquads() { if (squads != null) squads.SetActive(false); }
 
     /// <summary>A short message over the map for a few seconds.</summary>
@@ -64,10 +94,14 @@ public class WorldMapHudView : MonoBehaviour
         Wire(profile, a.profile);
         Wire(squadsButton, a.squads);
         Wire(squadsClose, HideSquads);
+        Wire(castleDefenceButton, a.castleDefence);
+        Wire(buildingDefenceButton, a.buildingDefence);
+        Wire(buildingClose, HideBuilding);
         Wire(cardClose, HideCard);
         Wire(cardAction, () => onCardAction?.Invoke());
         HideCard();
         HideSquads();
+        HideBuilding();
         toast.gameObject.SetActive(false);
         Refresh();
     }
@@ -98,6 +132,7 @@ public class WorldMapHudView : MonoBehaviour
     public void ShowCard(Sprite icon, string title, string sub, string body, string actionLabel = null, Action action = null)
     {
         HideSquads();
+        HideBuilding();
         card.SetActive(true);
         cardIcon.sprite = icon;
         cardIcon.enabled = icon != null;

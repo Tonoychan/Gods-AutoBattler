@@ -66,7 +66,7 @@ public class LineupController : MonoBehaviour
         v.back.onClick.AddListener(Leave);
         v.remove.onClick.AddListener(RemoveSelected);
         v.copyCampaign.gameObject.SetActive(arena || pvp || World);
-        if (World && v.transform.Find("Title")?.GetComponent<TMPro.TMP_Text>() is TMPro.TMP_Text title) title.text = $"Squad {worldSquad + 1}";
+        if (World && v.transform.Find("Title")?.GetComponent<TMPro.TMP_Text>() is TMPro.TMP_Text title) title.text = worldSquad == WorldRules.CastleDefence ? "Castle Defence" : worldSquad == WorldRules.BuildingDefence ? "Building Defence" : $"Squad {worldSquad + 1}";
         v.copyCampaign.onClick.AddListener(CopyCampaign);
 
         BuildGrid();
@@ -254,6 +254,7 @@ public class LineupController : MonoBehaviour
     /// <summary>World Map: a hero is in one squad only.</summary>
     bool InOtherSquad(string hero)
     {
+        if (worldSquad >= WorldRules.MaxSquads) return false;   // the defence lineups are separate setups
         for (int i = 0; i < WorldRules.MaxSquads; i++)
             if (i != worldSquad && global::World.Service.Squad(i).team.Any(e => e.hero == hero)) return true;
         return false;

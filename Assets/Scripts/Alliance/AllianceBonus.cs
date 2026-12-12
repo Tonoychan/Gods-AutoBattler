@@ -17,6 +17,7 @@ public static class AllianceBonus
         foreach (var r in Alliance.Researches)
             if (r.stat == stat && r.id != "swift" && r.id != "veins") p += r.perLevel * a.ResearchLevel(r.id);
         if (stat != ResearchStat.All) p += Alliance.Service.TempleBonus(stat);
+        p += WorldBonus.StatPercent(stat);   // Neutral-Buildings the alliance holds on the World Map
         return Mathf.RoundToInt(p);
     }
 

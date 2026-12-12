@@ -9,33 +9,19 @@ public partial class LocalWorldService
     public int Honor => s.honor;
     public int DefencePoints => s.defencePoints;
 
-    /// <summary>The player's castle defends with the campaign Lineup's heroes that are home and not down.</summary>
+    /// <summary>The player's castle defends with its own Castle Defence lineup, minus heroes that are down or out marching.</summary>
     public List<LineupEntry> Defence()
     {
         var away = new HashSet<string>(s.marches.SelectMany(m => m.heroes));
-        return PlayerLineup.Load().entries.Where(e => DownUntil(e.hero) == 0 && !away.Contains(e.hero)).ToList();
+        var copy = new PlayerLineup { entries = s.castleDefence.team.ToList() };
+        copy.Sanitize();
+        return copy.entries.Where(e => DownUntil(e.hero) == 0 && !away.Contains(e.hero)).ToList();
     }
 
     public bool IsAlly(MapCastle c) => !c.isPlayer && !string.IsNullOrEmpty(c.tag) && c.tag == Player.tag;
 
     /// <summary>A bot castle's defenders: five heroes levelled until they reach its power.</summary>
-    public List<CustomBattle.Unit> CastleTeam(MapCastle c)
-    {
-        var rng = new System.Random(c.id.GetHashCode());
-        var cat = GameCatalog.Instance;
-        var heroes = cat.heroes.Where(h => h != null).OrderBy(_ => rng.Next()).Take(EnemyCells.Length).ToList();
-        int target = Mathf.RoundToInt(c.power * SquadShare());
-        int level = 1, rarity = 0;
-        for (; level < Progression.MaxLevel; level++)
-        {
-            rarity = Mathf.Min(5, level / 12);
-            if (heroes.Sum(h => Pvp.UnitPower(h, level, rarity)) >= target) break;
-        }
-        return heroes.Select((h, i) => new CustomBattle.Unit
-        {
-            hero = h.name, cell = EnemyCells[i], level = level, rarity = rarity, skillLevel = Mathf.Clamp(1 + level / 6, 1, 11),
-        }).ToList();
-    }
+    public List<CustomBattle.Unit> CastleTeam(MapCastle c) => TeamOfPower(c.id, Mathf.RoundToInt(c.power * SquadShare()));
 
     /// <summary>
     /// Castle power is account power (heroes, skills, buildings); a squad is a slice of it. Bots get the player's slice.
