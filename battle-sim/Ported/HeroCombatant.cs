@@ -8,21 +8,48 @@ public sealed class HeroCombatant
     public Hero Hero { get; }
     public HeroHealth Health { get; }
     public HeroStatusEffects Effects { get; }
+    public HeroSkills Skills { get; }
     public FormationRow Row { get; set; } = FormationRow.Front;
+    /// <summary>Formation X for Nearest targeting (grid column or lane index).</summary>
+    public float PositionX { get; set; }
     public Vector2Int GridCell { get; set; } = new(-1, -1);
     public bool IsSummon { get; set; }
     public HeroCombatant? SummonOwner { get; set; }
     public bool IsDummy { get; set; }
     public HeroCombatant? LastAttacker { get; set; }
 
-    public HeroCombatant(string id, HeroStats stats, int maxHp, int hp = -1)
+    public BattleTransform transform { get; }
+
+    public HeroCombatant(string id, HeroStats stats, int maxHp, int hp = -1, int column = 0)
     {
+        transform = new BattleTransform(this);
         Hero = new Hero(id, stats, maxHp);
         Health = new HeroHealth(Hero);
         Effects = new HeroStatusEffects(this);
+        Skills = new HeroSkills(this);
         Health.HealingModifier = () => Effects.HealingMultiplier;
         if (hp >= 0) Health.Reset(maxHp, hp);
+        GridCell = new Vector2Int(column, 0);
+        PositionX = column;
+    }
+
+    public bool OnGrid => GridCell.x >= 0;
+
+    public void ResetForBattle()
+    {
+        LastAttacker = null;
+        Health.Reset(Hero.MaxHealth, Hero.MaxHealth);
+        Effects.Clear();
+        Skills.ResetForBattle();
     }
 
     public void ShowCallout(string text, Color color) { _ = text; _ = color; }
+}
+
+/// <summary>Stand-in for Unity <c>transform</c> (skill targeting uses <c>position.x</c>).</summary>
+public sealed class BattleTransform
+{
+    readonly HeroCombatant owner;
+    public BattleTransform(HeroCombatant owner) => this.owner = owner;
+    public Vector3 position => new Vector3(owner.PositionX, 0f, 0f);
 }

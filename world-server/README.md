@@ -49,7 +49,7 @@ Unity uses server summon when signed in and `SaveSync.ServerReachable`; otherwis
 
 Unity: `SaveSync.SyncProgressAsync` after skills; local saves call `ScheduleProgressPush` / `FlushProgressPush`.
 
-### Battle sim (step 1b.1–1b.2, melee + hit reactions)
+### Battle sim (step 1b.4 — turn loop)
 - `POST /battle/simulate` body `{ seed, maxRounds, decideByHealth, targeting, keepLog, left[], right[] }` units: stats, hp, optional `shield`, `reflectPercent`, `lifestealPercent`, `counterChancePercent`, `counterPower`, `shareDamagePercent`.
 - Shared formulas: `battle-sim/` (see Docs/BattleSim.md).
 

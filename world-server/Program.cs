@@ -253,7 +253,7 @@ app.MapPost("/battle/simulate", (MeleeSimBody body) =>
         Left = MapUnits(body.left, true),
         Right = MapUnits(body.right, false),
     };
-    var res = MeleeSimulator.Run(req);
+    var res = QuickBattleSim.RunMelee(req.Left, req.Right, req);
     return Results.Ok(new
     {
         outcome = res.Outcome.ToString(),
@@ -263,7 +263,7 @@ app.MapPost("/battle/simulate", (MeleeSimBody body) =>
         res.RightAlive,
         res.RightHp,
         log = res.Log,
-        note = "melee + CombatHit reactions (1b.2); skills in 1b.4+",
+        note = "SimBattleRunner turn loop (1b.4); attach skills on HeroCombatant for full parity",
     });
 }).RequireAuthorization();
 

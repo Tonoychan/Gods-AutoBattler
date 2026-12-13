@@ -54,7 +54,7 @@ public sealed class HeroStatusEffects
     }
 
     // ---- hit pipeline (delegates to SimHitEffects; status components land in 1b.4+) ----
-    internal SimHitEffects HitMods => hit;
+    public SimHitEffects Modifiers => hit;
 
     public float OutgoingMultiplier(DamageType type, HeroCombatant target) => hit.OutgoingMultiplier(type, null);
     public float IncomingMultiplier(DamageType type) => hit.IncomingMultiplier(type);
@@ -71,4 +71,32 @@ public sealed class HeroStatusEffects
     public bool HasGuaranteedCrit => hit.HasGuaranteedCrit;
 
     public float CounterChance(out float power) => hit.CounterChance(out power);
+
+    public void Clear() => active.Clear();
+
+    public void ClearForCycle() => active.Clear();
+
+    public void NoteTurn() { }
+
+    public bool TryBlockTurn(out StatusEffectDefinition? blocker)
+    {
+        blocker = null;
+        return false;
+    }
+
+    public bool IsSilenced => false;
+    public bool IsDisarmed => false;
+    public bool IsBound => false;
+    public bool IsTurnBlocked => false;
+    public bool IsTaunting => false;
+    public float ConfuseChance => 0f;
+    public bool ConfuseHitsOwnSide => false;
+
+    public bool Guards(HeroCombatant target) => false;
+
+    public StatusEffectDefinition? Find(Func<StatusEffectComponent, StatusEffectInstance, bool> test) => null;
+
+    public int RemoveAurasFrom(HeroCombatant fallen) => 0;
+
+    public void ConsumeOnAttack(IBattle battle) { }
 }

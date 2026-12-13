@@ -17,6 +17,9 @@ public sealed class StatusEffectDefinition
     public string ColoredName => $"<color=#{ColorUtility.ToHtmlStringRGB(color)}>{DisplayName}</color>";
 }
 
+/// <summary>Stub until status components are ported (1b.5+).</summary>
+public class StatusEffectComponent { }
+
 public sealed class StatusEffectInstance
 {
     public StatusEffectDefinition Definition = null!;

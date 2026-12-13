@@ -84,4 +84,19 @@ public static class CombatFormulas
     }
 
     static float Roll(Random? rng) => rng != null ? (float)rng.NextDouble() : SimRng.Value;
+
+    /// <summary>Sorts into acting order: highest Speed, then Luck, then random tie-break.</summary>
+    public static void SortByTurnOrder(List<HeroCombatant> units, Random? rng = null)
+    {
+        rng ??= SimRng.Current;
+        var tieBreak = units.ToDictionary(u => u, _ => rng.Next());
+        units.Sort((a, b) =>
+        {
+            int c = b.Hero.Stats.speed.CompareTo(a.Hero.Stats.speed);
+            if (c != 0) return c;
+            c = b.Hero.Stats.luck.CompareTo(a.Hero.Stats.luck);
+            if (c != 0) return c;
+            return tieBreak[a].CompareTo(tieBreak[b]);
+        });
+    }
 }

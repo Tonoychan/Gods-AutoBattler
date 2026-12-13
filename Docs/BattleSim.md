@@ -8,6 +8,7 @@ logged, skill-complete). Unity keeps visuals; rules live in **shared or ported**
 - **1b.1:** `battle-sim/` class library (net10): **CombatFormulas**, **HeroStats**, **SimRng**, **MeleeSimulator**
 - **1b.2:** **SimHealth** (shield/heal), **SimHitEffects**, **CombatHit** (lifesteal/thorns/counter/share damage), **CombatHit.Tick** (DoT shape)
 - **1b.3:** POCO **HeroCombatant** / **SkillContext**; Unity **SkillActions.cs** compiles in `battle-sim`; **Combat** + **SkillExecutor** + **SimInstantBattle**
+- **1b.4:** **SimBattleRunner** sync turn loop (rounds, 10-round cycles, FrontLine targeting, extra attacks, on-turn / after-attack skills); **QuickBattleSim**; `/battle/simulate` uses it
 - **Melee-only**: no equip skills, status stacks, summons, skill cycles — not parity with full `QuickBattle` yet
 - `POST /battle/simulate` on world-server (auth): dev endpoint for melee sim JSON
 - **5.1:** Unity `OnlineWorldService` wraps `LocalWorldService`; `GET /world/shard` returns stub metadata (coords −1 until server map)
@@ -18,7 +19,7 @@ logged, skill-complete). Unity keeps visuals; rules live in **shared or ported**
 | **1b.1** | `battle-sim` + formulas + melee sim + `/battle/simulate` (this commit) |
 | **1b.2** | ~~Port health/shields, `Combat.Hit` reactions~~ **done** (`Combat/CombatHit.cs`, `CombatPipelineCheck`) |
 | **1b.3** | ~~POCO combatants + compile `SkillActions`~~ **done** (`battle-sim/Ported`, linked `SkillActions.cs`, `SkillExecutor`) |
-| **1b.4** | Port `BattleManager` turn loop (cycles, targeting, extra attacks) off coroutines |
+| **1b.4** | ~~`BattleManager` turn loop~~ **done** (`SimBattleRunner`, `QuickBattleSim`; reactions/round-start skills stubbed) |
 | **1b.5** | Golden tests: Unity exports log for fixtures; `dotnet test` compares server log line-for-line |
 | **1b.6** | Hero data from blueprint JSON on server (stats per id/level/rarity) |
 

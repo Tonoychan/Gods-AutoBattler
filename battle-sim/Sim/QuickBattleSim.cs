@@ -1,0 +1,52 @@
+namespace BattleSim;
+
+/// <summary>Server-side counterpart to Unity <c>QuickBattle.Run</c> (hero combatants already built).</summary>
+public static class QuickBattleSim
+{
+    public static SimBattleResult Run(
+        List<HeroCombatant> left,
+        List<HeroCombatant> right,
+        int seed,
+        bool keepLog = false,
+        int maxRounds = 30,
+        SimBattleRunner.TargetRule targeting = SimBattleRunner.TargetRule.FrontLine)
+    {
+        var lines = keepLog ? new List<string>() : null;
+        var battle = new SimBattleRunner(left, right, lines)
+        {
+            MaxRounds = maxRounds,
+            DecideByHealth = true,
+            Targeting = targeting,
+        };
+        return battle.Run(seed);
+    }
+
+    public static SimBattleResult RunMelee(List<FightUnit> leftUnits, List<FightUnit> rightUnits, MeleeSimRequest options)
+    {
+        var left = UnitsToCombatants(leftUnits, true);
+        var right = UnitsToCombatants(rightUnits, false);
+        return Run(left, right, options.Seed, options.KeepLog, options.MaxRounds);
+    }
+
+    static List<HeroCombatant> UnitsToCombatants(List<FightUnit> units, bool isLeft)
+    {
+        var list = new List<HeroCombatant>();
+        foreach (var u in units)
+        {
+            u.PrepareForSim();
+            var c = new HeroCombatant(u.Id, u.Stats, u.MaxHp, u.Hp, u.Column)
+            {
+                IsSummon = u.IsSummon,
+            };
+            var fx = c.Effects.Modifiers;
+            fx.lifestealPercent = u.Effects.lifestealPercent;
+            fx.reflectPercent = u.Effects.reflectPercent;
+            fx.counterChancePercent = u.Effects.counterChancePercent;
+            fx.counterPower = u.Effects.counterPower;
+            fx.shareDamagePercent = u.Effects.shareDamagePercent;
+            if (u.Shield > 0) c.Health.Reset(u.MaxHp, u.Hp, u.Shield);
+            list.Add(c);
+        }
+        return list;
+    }
+}

@@ -5,7 +5,15 @@ public static class CombatPipelineCheck
 {
     public static bool RunAll()
     {
-        return ShieldAbsorbs() && ThornsReflect() && LifestealHeals() && SkillDamageActionRuns();
+        return ShieldAbsorbs() && ThornsReflect() && LifestealHeals() && SkillDamageActionRuns() && TurnLoopResolves();
+    }
+
+    static bool TurnLoopResolves()
+    {
+        var fast = new HeroCombatant("a", new HeroStats(50, 5, 20, 0, 10, 10), 100, column: 0);
+        var slow = new HeroCombatant("b", new HeroStats(30, 5, 5, 0, 10, 10), 100, column: 0);
+        var res = QuickBattleSim.Run(new List<HeroCombatant> { fast }, new List<HeroCombatant> { slow }, 42, maxRounds: 20);
+        return res.LeftWon && res.Rounds > 0 && res.Rounds <= 20;
     }
 
     static bool ShieldAbsorbs()
