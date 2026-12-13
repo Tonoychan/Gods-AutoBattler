@@ -707,6 +707,71 @@ public static class WorldServer
 
     [System.Serializable] class ErrorWire { public string error; }
 
+    public static ShardChatFeedWire? GetShardChat(string shardId, string channel, string allianceTag, long sinceId)
+    {
+        if (!Account.SignedIn) return null;
+        string q = $"/world/chat?shardId={UnityWebRequest.EscapeURL(shardId ?? "dev-1")}&channel={UnityWebRequest.EscapeURL(channel ?? "global")}&sinceId={sinceId}";
+        if (!string.IsNullOrEmpty(allianceTag))
+            q += $"&allianceTag={UnityWebRequest.EscapeURL(allianceTag)}";
+        using var req = AuthGet(q);
+        var op = req.SendWebRequest();
+        while (!op.isDone) { }
+        if (req.result != UnityWebRequest.Result.Success)
+        {
+            Debug.LogWarning($"WorldServer: GET /world/chat failed ({req.responseCode} {req.error})");
+            return null;
+        }
+        return JsonUtility.FromJson<ShardChatFeedWire>(req.downloadHandler.text);
+    }
+
+    public static ShardChatMessageWire? SendShardChat(string shardId, string channel, string allianceTag, string senderName, string text)
+    {
+        if (!Account.SignedIn) return null;
+        var body = new ShardChatSendBody
+        {
+            shardId = shardId,
+            channel = channel,
+            allianceTag = allianceTag ?? "",
+            senderName = senderName,
+            text = text,
+        };
+        using var req = AuthPost("/world/chat/send", JsonUtility.ToJson(body));
+        var op = req.SendWebRequest();
+        while (!op.isDone) { }
+        if (req.result != UnityWebRequest.Result.Success)
+        {
+            Debug.LogWarning($"WorldServer: POST /world/chat/send failed ({req.responseCode} {req.error})");
+            return null;
+        }
+        return JsonUtility.FromJson<ShardChatMessageWire>(req.downloadHandler.text);
+    }
+
+    [System.Serializable]
+    public class ShardChatFeedWire
+    {
+        public ShardChatMessageWire[] messages;
+    }
+
+    [System.Serializable]
+    public class ShardChatMessageWire
+    {
+        public long id;
+        public string playerId;
+        public string senderName;
+        public string text;
+        public string createdUtc;
+    }
+
+    [System.Serializable]
+    class ShardChatSendBody
+    {
+        public string shardId;
+        public string channel;
+        public string allianceTag;
+        public string senderName;
+        public string text;
+    }
+
     public static async Task<WorldShardReply?> GetWorldShardAsync()
     {
         if (!Account.SignedIn) await Account.SignIn();

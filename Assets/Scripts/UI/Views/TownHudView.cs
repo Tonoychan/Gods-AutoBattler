@@ -103,6 +103,7 @@ public class TownHudView : MonoBehaviour
             PlayerDeals.Changed += Refresh;
             Alliance.Service.Changed += Refresh;
             GameChat.Changed += Refresh;
+            ShardChatSync.Changed += Refresh;
             PlayerXp.Changed += OnXp;
             bound = true;
         }
@@ -135,6 +136,7 @@ public class TownHudView : MonoBehaviour
         PlayerDeals.Changed -= Refresh;
         Alliance.Service.Changed -= Refresh;
         GameChat.Changed -= Refresh;
+        ShardChatSync.Changed -= Refresh;
     }
 
     /// <summary>Timers: once a second, only while something is upgrading.</summary>
@@ -332,12 +334,23 @@ public class TownHudView : MonoBehaviour
         else
         {
             // not in an alliance: the world's latest lines
-            var world = GameChat.World;
-            shown = world.Skip(Math.Max(0, world.Count - 2)).Select(l =>
+            IEnumerable<(string who, string text)> worldLines;
+            if (ShardChatSync.Active)
             {
-                var who = l.from == GameChat.Me ? PlayerProfile.Name : GameChat.WorldPerson(l.from)?.name ?? "";
-                return $"<color=#9FE3DE>[World] {who}:</color> {l.text}";
-            }).ToList();
+                worldLines = ShardChatSync.Global.Select(l =>
+                    (l.playerId == Account.PlayerId ? PlayerProfile.Name : l.senderName, l.text));
+            }
+            else
+            {
+                worldLines = GameChat.World.Select(l =>
+                {
+                    var who = l.from == GameChat.Me ? PlayerProfile.Name : GameChat.WorldPerson(l.from)?.name ?? "";
+                    return (who, l.text);
+                });
+            }
+            var list = worldLines.ToList();
+            shown = list.Skip(Math.Max(0, list.Count - 2)).Select(l =>
+                $"<color=#9FE3DE>[World] {l.who}:</color> {l.text}").ToList();
         }
         // the chat comes with the Alliance Tower: nothing until it is rebuilt
         bool show = shown.Count > 0 && !PlayerBuildings.Current.IsRuined(Buildings.AllianceTower);

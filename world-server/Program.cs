@@ -48,6 +48,7 @@ builder.Services.AddSingleton<WorldCastleFightService>();
 builder.Services.AddSingleton<WorldPveFightService>();
 builder.Services.AddSingleton<WorldBuildingFightService>();
 builder.Services.AddSingleton<WorldRallyFightService>();
+builder.Services.AddSingleton<WorldChatService>();
 builder.Services.AddSingleton<WorldMarchService>();
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
 {
@@ -260,6 +261,21 @@ app.MapGet("/world/shard", (ClaimsPrincipal user, GameDatabase db) =>
             y = castle?.Y ?? -1,
         },
     });
+}).RequireAuthorization();
+
+app.MapGet("/world/chat", (ClaimsPrincipal user, WorldChatService chat, string? shardId, string? channel, string? allianceTag, long sinceId) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    return Results.Ok(chat.Fetch(id, shardId, channel, allianceTag, sinceId));
+}).RequireAuthorization();
+
+app.MapPost("/world/chat/send", (ClaimsPrincipal user, WorldChatService chat, ShardChatSendRequest body) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    var (ok, msg, error) = chat.Send(id, body);
+    return ok ? Results.Ok(msg) : Results.BadRequest(new { error });
 }).RequireAuthorization();
 
 app.MapGet("/world/marches", (ClaimsPrincipal user, WorldMarchService marches) =>

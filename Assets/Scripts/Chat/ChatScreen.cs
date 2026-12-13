@@ -46,6 +46,7 @@ public class ChatScreen
         v.chatToggle.onClick.AddListener(() => { showNotice = false; Refresh(); });
         v.noticeToggle.onClick.AddListener(() => { showNotice = true; Refresh(); });
         GameChat.Changed += OnChanged;
+        ShardChatSync.Changed += OnChanged;
         A.Changed += OnChanged;
         v.gameObject.SetActive(false);
     }
@@ -53,6 +54,7 @@ public class ChatScreen
     public void Dispose()
     {
         GameChat.Changed -= OnChanged;
+        ShardChatSync.Changed -= OnChanged;
         A.Changed -= OnChanged;
     }
 
@@ -178,7 +180,7 @@ public class ChatScreen
     {
         public long time;
         public string from;     // "" = system line
-        public string text, action;
+        public string text, action, senderName;
     }
 
     void FillLines(AllianceInfo mine, ChatConversation c)
@@ -188,7 +190,18 @@ public class ChatScreen
         switch (tab)
         {
             case ChatTab.World:
-                entries.AddRange(GameChat.World.Select(l => new Entry { time = l.time, from = l.from, text = l.text }));
+                if (ShardChatSync.Active)
+                {
+                    entries.AddRange(ShardChatSync.Global.Select(l => new Entry
+                    {
+                        time = l.time,
+                        from = l.playerId == Account.PlayerId ? GameChat.Me : l.playerId,
+                        text = l.text,
+                        senderName = l.senderName,
+                    }));
+                }
+                else
+                    entries.AddRange(GameChat.World.Select(l => new Entry { time = l.time, from = l.from, text = l.text }));
                 emptyText = "No messages yet. Say hello to the world!";
                 break;
             case ChatTab.Alliance:
@@ -196,6 +209,15 @@ public class ChatScreen
                 else
                 {
                     entries.AddRange(mine.chat.Select(m => new Entry { time = m.time, from = m.memberId ?? "", text = m.text, action = m.action }));
+                    if (ShardChatSync.Active)
+                    {
+                        foreach (var l in ShardChatSync.Alliance)
+                        {
+                            if (l.playerId == Account.PlayerId) continue;
+                            entries.Add(new Entry { time = l.time, from = l.playerId, text = l.text, senderName = l.senderName });
+                        }
+                        entries.Sort((a, b) => a.time.CompareTo(b.time));
+                    }
                     emptyText = "No messages yet. Say hello!";
                 }
                 break;
@@ -298,8 +320,11 @@ public class ChatScreen
             row.rankTagText.text = "R" + rank;
             if (v.rankColors != null && rank - 1 < v.rankColors.Length) row.rankTagImage.color = v.rankColors[rank - 1];
         }
-        row.who.text = who == null ? "?" : me ? who.name
+        string label = who == null
+            ? (string.IsNullOrEmpty(e.senderName) ? "?" : e.senderName)
+            : me ? who.name
             : tab == ChatTab.World && !string.IsNullOrEmpty(who.tag) ? $"<color=#{ColorUtility.ToHtmlStringRGB(v.tagColor)}>[{who.tag}]</color> {who.name}" : who.name;
+        row.who.text = label;
         row.who.color = me ? v.myNameColor : v.nameColor;
         row.who.gameObject.SetActive(tab != ChatTab.Private);
         row.text.text = e.text;

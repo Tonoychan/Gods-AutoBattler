@@ -22,6 +22,7 @@ public static class GameSave
         Arena.ResetAll();
         Pvp.ResetAll();
         GameChat.ResetAll();
+        ShardChatSync.ResetAll();
         PlayerAvatar.Reset();
         SaveSync.ClearQueueForDebug();
         PlayerPrefs.DeleteKey(PlayerNamePrompt.Key);

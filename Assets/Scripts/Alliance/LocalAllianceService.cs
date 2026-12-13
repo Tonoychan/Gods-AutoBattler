@@ -282,6 +282,7 @@ public partial class LocalAllianceService : IAllianceService
     {
         if (!s.inAlliance || string.IsNullOrWhiteSpace(text)) return;
         Post(PlayerMemberId, text.Trim());
+        ShardChatSync.TrySendAlliance(s.mine.tag, text);
         Save();
     }
 

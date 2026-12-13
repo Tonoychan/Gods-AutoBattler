@@ -435,6 +435,7 @@ public class TownController : MonoBehaviour
         Arena.Tick();              // daily attacks reset, bots take their Arena fights (prototype)
         Pvp.Tick();                // ranked bots take their fights; the month and roster roll over (prototype)
         GameChat.Tick();           // World players talk, private messages get answers (prototype)
+        ShardChatSync.Tick();      // shard global / alliance (step 5.8)
         allianceScreen?.Tick();
         var researched = PlayerResearch.Current.Tick();   // the research slot finishes (also while away)
         if (researched != null) Toast($"{researched.name} reached level {PlayerResearch.Current.Level(researched.id)}!");

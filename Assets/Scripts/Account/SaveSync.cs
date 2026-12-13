@@ -20,6 +20,7 @@ public static partial class SaveSync
     public static bool ServerReachable { get; private set; }
 
     internal static void MarkServerUnreachable() => ServerReachable = false;
+    internal static void MarkServerReachable() => ServerReachable = true;
 
     [Serializable]
     class WalletOp

@@ -95,9 +95,14 @@ public static class GameChat
 
     // ================================================================ writing
 
+    public static bool UseShardChat => ShardChatSync.Active;
+
+    internal static void NotifyShardChanged() => Changed?.Invoke();
+
     public static void SendWorld(string text)
     {
         if (string.IsNullOrWhiteSpace(text)) return;
+        if (ShardChatSync.TrySendGlobal(text.Trim())) return;
         AddWorld(Me, text.Trim(), Now.Ticks);
         // sometimes somebody answers in World
         if (Random.value < 0.5f) pendingWorldReply = Now.AddSeconds(Random.Range(4f, 12f)).Ticks;
@@ -155,14 +160,18 @@ public static class GameChat
         bool changed = false;
         var now = Now;
 
-        // World, minute by minute since last time (catching up at most 6 hours)
-        var from = st.lastSim == 0 ? now.AddMinutes(-90) : new DateTime(st.lastSim);
-        if (from < now.AddHours(-6)) from = now.AddHours(-6);
-        for (var t = from.AddMinutes(1); t <= now; t = t.AddMinutes(1))
+        if (!UseShardChat)
         {
-            st.lastSim = t.Ticks;
-            if (Random.value < 0.35f) { BotSaysWorld(t); changed = true; }
+            // World, minute by minute since last time (catching up at most 6 hours)
+            var from = st.lastSim == 0 ? now.AddMinutes(-90) : new DateTime(st.lastSim);
+            if (from < now.AddHours(-6)) from = now.AddHours(-6);
+            for (var t = from.AddMinutes(1); t <= now; t = t.AddMinutes(1))
+            {
+                st.lastSim = t.Ticks;
+                if (Random.value < 0.35f) { BotSaysWorld(t); changed = true; }
+            }
         }
+        else st.lastSim = now.Ticks;
 
         if (pendingWorldReply != 0 && now.Ticks >= pendingWorldReply)
         {
