@@ -155,6 +155,45 @@ public partial class LocalWorldService
         Save();
     }
 
+    /// <summary>Apply server beast/coin fight (step 5.5).</summary>
+    public WorldReport ApplyServerPveFight(WorldServer.WorldPveFightWire fight)
+    {
+        var rep = new WorldReport
+        {
+            noFight = fight.noFight,
+            won = fight.won,
+            title = fight.title,
+        };
+        if (fight.lines != null) rep.lines.AddRange(fight.lines);
+
+        var site = Site(fight.targetId);
+        if (fight.rewards != null)
+        {
+            foreach (var rw in fight.rewards)
+            {
+                if (rw.kind == "coins" && rw.amount > 0) rep.rewards.Add(RewardItem.Coins(rw.amount));
+                else if (rw.kind == "gems" && rw.amount > 0) rep.rewards.Add(RewardItem.Gems(rw.amount));
+                else if (rw.kind == "hero_shards" && rw.amount > 0 && !string.IsNullOrEmpty(rw.heroId))
+                {
+                    var def = GameCatalog.Instance?.Hero(rw.heroId);
+                    if (def != null) rep.rewards.Add(RewardItem.HeroShards(def, rw.amount));
+                }
+            }
+        }
+
+        if (site != null && fight.won && !string.IsNullOrEmpty(fight.respawnUntilUtc))
+        {
+            site.spawn = fight.siteSpawn;
+            site.respawnAt = DateTime.Parse(fight.respawnUntilUtc, null, System.Globalization.DateTimeStyles.RoundtripKind).ToUniversalTime().Ticks;
+        }
+
+        if (!fight.noFight && !fight.won && fight.downHeroes != null && fight.downHeroes.Length > 0)
+            PutDown(fight.downHeroes, DateTime.UtcNow.Ticks);
+
+        Save();
+        return rep;
+    }
+
     /// <summary>Local-only march rules (hero down, shields, site gates). Returns null when ok.</summary>
     public string ValidateMarchStart(int squad, string siteId)
     {

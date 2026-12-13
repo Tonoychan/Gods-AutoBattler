@@ -42,7 +42,7 @@ below that disagrees with it is older history.
   `/me`. Game side: `Assets/Scripts/Account/WorldServer.cs` (`WorldServer.Me()`). See `world-server/README.md`.
 - The older Node "blueprint server" in `server/` (hero/skill/quest data, admin UI on :3000) is separate and stays.
 
-### NEXT: step 5.5 beast/coin PvE on server (or 1b.7+ BattleSim) — see Docs/BattleSim.md.
+### NEXT: step 5.6 neutral buildings (or 1b.7+ BattleSim) — see Docs/BattleSim.md.
 - **1b.1 done:** `battle-sim/` library, melee `MeleeSimulator`, `POST /battle/simulate`.
 - **1b.2 done:** `SimHealth`, `CombatHit` (shields + lifesteal/thorns/counter/share); melee sim uses shared hit pipeline.
 - **1b.3 done:** POCO `HeroCombatant`, linked Unity `SkillActions.cs`, `SkillExecutor` / `SimInstantBattle` for instant skills.
@@ -53,6 +53,7 @@ below that disagrees with it is older history.
 - **5.2 done:** Postgres provider + `world_player_castle`; Docker/`Dockerfile`; `dotnet run -- migrate-sqlite-to-postgres`; Unity `Resources/WorldServerSettings` for HTTPS URL.
 - **5.3 done:** Server `world_march` + `/world/march/start` + `/world/tick`; `OnlineWorldService` uses server march timers when `SaveSync.ServerReachable` (map/fights still local until 5.4+).
 - **5.4 done:** Bot castle attacks via `QuickBattleSim` on arrive; `/world/castles/sync`; server grants coins/honor/XP; client applies map/honor/down from `castle_fight` events.
+- **5.5 done:** Beast (`m*`) / coin (`p*`) PvE on server; `/world/sites/sync`; `pveFights` on tick (coins, gems, shards, respawn state).
 - **1b.2+:** full `QuickBattle` parity (skills, status, BattleManager loop) — see Docs/BattleSim.md table.
 - **Step 4** server save — DONE (2026-12-13).
 Goal: the server holds the real copy of the player's progress, keyed by UGS player id, so edited device saves can't

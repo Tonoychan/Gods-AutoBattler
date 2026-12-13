@@ -4,12 +4,14 @@ sealed class WorldMarchService
 {
     readonly GameDatabase db;
     readonly WorldCastleFightService castleFightSvc;
+    readonly WorldPveFightService pveFightSvc;
     readonly ILogger<WorldMarchService> log;
 
-    public WorldMarchService(GameDatabase db, WorldCastleFightService castleFightSvc, ILogger<WorldMarchService> log)
+    public WorldMarchService(GameDatabase db, WorldCastleFightService castleFightSvc, WorldPveFightService pveFightSvc, ILogger<WorldMarchService> log)
     {
         this.db = db;
         this.castleFightSvc = castleFightSvc;
+        this.pveFightSvc = pveFightSvc;
         this.log = log;
     }
 
@@ -65,6 +67,7 @@ sealed class WorldMarchService
         var now = DateTime.UtcNow;
         var events = new List<WorldMarchEventDto>();
         var castleFights = new List<WorldCastleFightDto>();
+        var pveFights = new List<WorldPveFightDto>();
         foreach (var m in db.ListMarches(playerId))
         {
             if (!m.Fought && m.ArriveUtc <= now)
@@ -83,9 +86,25 @@ sealed class WorldMarchService
                         squad = m.Squad,
                         castleFight = castleFight,
                     });
+                    continue;
                 }
-                else
-                    events.Add(new WorldMarchEventDto { kind = "arrived", marchId = m.Id, targetId = m.TargetId, squad = m.Squad });
+
+                var pveFight = pveFightSvc.TryResolveOnArrive(playerId, m);
+                if (pveFight != null)
+                {
+                    pveFights.Add(pveFight);
+                    events.Add(new WorldMarchEventDto
+                    {
+                        kind = "pve_fight",
+                        marchId = m.Id,
+                        targetId = m.TargetId,
+                        squad = m.Squad,
+                        pveFight = pveFight,
+                    });
+                    continue;
+                }
+
+                events.Add(new WorldMarchEventDto { kind = "arrived", marchId = m.Id, targetId = m.TargetId, squad = m.Squad });
             }
         }
 
@@ -102,6 +121,7 @@ sealed class WorldMarchService
             marches = db.ListMarches(playerId).Select(ToDto).ToList(),
             events = events,
             castleFights = castleFights,
+            pveFights = pveFights,
         };
     }
 
@@ -164,6 +184,7 @@ sealed class WorldTickResult
     public List<WorldMarchDto> marches { get; set; } = [];
     public List<WorldMarchEventDto> events { get; set; } = [];
     public List<WorldCastleFightDto> castleFights { get; set; } = [];
+    public List<WorldPveFightDto> pveFights { get; set; } = [];
 }
 
 sealed class WorldMarchDto
@@ -190,4 +211,5 @@ sealed class WorldMarchEventDto
     public string targetId { get; set; } = "";
     public int squad { get; set; }
     public WorldCastleFightDto? castleFight { get; set; }
+    public WorldPveFightDto? pveFight { get; set; }
 }

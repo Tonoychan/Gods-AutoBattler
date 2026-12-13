@@ -113,6 +113,21 @@ public sealed class OnlineWorldService : IWorldService
             }
             if (tick.castleFights.Length > 0) _ = SaveSync.SyncWalletAsync();
         }
+
+        if (tick.pveFights != null)
+        {
+            foreach (var pf in tick.pveFights)
+            {
+                if (pf == null) continue;
+                reports.Add(local.ApplyServerPveFight(pf));
+                if (!string.IsNullOrEmpty(pf.marchId)) resolvedServerFights.Add(pf.marchId);
+            }
+            if (tick.pveFights.Length > 0)
+            {
+                _ = SaveSync.SyncWalletAsync();
+                _ = SaveSync.SyncHeroesAsync();
+            }
+        }
         foreach (var m in local.State.marches)
         {
             if (!m.fought || string.IsNullOrEmpty(m.marchId) || resolvedServerFights.Contains(m.marchId)) continue;
@@ -181,6 +196,7 @@ public sealed class OnlineWorldService : IWorldService
         if (UseServerMarches)
         {
             SyncCastlesToServer();
+            SyncSitesToServer();
             PullMarchesFromServer();
         }
         return true;
@@ -207,6 +223,29 @@ public sealed class OnlineWorldService : IWorldService
                 isPlayer = false,
             }).ToArray();
         WorldServer.SyncCastles(shard, entries);
+    }
+
+    public void SyncSitesToServer()
+    {
+        if (!UseServerMarches) return;
+        var shard = string.IsNullOrEmpty(Shard.shardId) ? "dev-1" : Shard.shardId;
+        var entries = local.State.sites
+            .Where(s => s.kind == SiteKind.Beast || s.kind == SiteKind.CoinPoint)
+            .Select(s => new WorldServer.SiteSyncEntry
+            {
+                id = s.id,
+                kind = s.kind == SiteKind.Beast ? 0 : 1,
+                name = s.name ?? "",
+                level = s.level,
+                x = s.x,
+                y = s.y,
+                look = s.look ?? "",
+                spawn = s.spawn,
+                respawnUntilUtc = s.respawnAt > 0
+                    ? new DateTime(s.respawnAt, DateTimeKind.Utc).ToString("O")
+                    : "",
+            }).ToArray();
+        WorldServer.SyncSites(shard, entries);
     }
 }
 

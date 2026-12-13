@@ -1,0 +1,140 @@
+using System.Text.Json;
+using BattleSim;
+
+sealed class WorldPveFightService
+{
+    readonly GameDatabase db;
+    readonly HeroCombatCatalog catalog;
+    readonly ILogger<WorldPveFightService> log;
+
+    public WorldPveFightService(GameDatabase db, HeroCombatData heroData, ILogger<WorldPveFightService> log)
+    {
+        this.db = db;
+        catalog = heroData.Catalog;
+        this.log = log;
+    }
+
+    public static bool IsPveSiteTarget(string targetId) =>
+        !string.IsNullOrWhiteSpace(targetId)
+        && (targetId.StartsWith("m", StringComparison.OrdinalIgnoreCase)
+            || targetId.StartsWith("p", StringComparison.OrdinalIgnoreCase));
+
+    public WorldPveFightDto? TryResolveOnArrive(string playerId, WorldMarchRow march)
+    {
+        if (!IsPveSiteTarget(march.TargetId)) return null;
+
+        var rep = new WorldPveFightDto { marchId = march.Id, targetId = march.TargetId, resolvedOnServer = true };
+        var site = db.GetMapSite(GameDatabase.DefaultShardId, march.TargetId);
+        if (site == null)
+        {
+            rep.noFight = true;
+            rep.title = "Site not on server";
+            rep.lines.Add("Sync the world map, then march again.");
+            return rep;
+        }
+
+        if (site.X != march.ToX || site.Y != march.ToY)
+        {
+            rep.noFight = true;
+            rep.title = "Target moved";
+            rep.lines.Add("Your squad is coming back.");
+            return rep;
+        }
+
+        if (site.Gone(march.ArriveUtc))
+        {
+            rep.noFight = true;
+            rep.title = "Nothing to fight";
+            rep.lines.Add("Someone got there first. Your squad is coming back.");
+            return rep;
+        }
+
+        var heroes = JsonSerializer.Deserialize<List<string>>(march.HeroesJson) ?? [];
+        var attackers = WorldMarchFightTeams.BuildAttackers(db, catalog, playerId, heroes);
+        if (attackers.Count == 0)
+        {
+            rep.noFight = true;
+            rep.title = "Empty squad";
+            rep.lines.Add("Your squad is coming back.");
+            return rep;
+        }
+
+        var defenders = ServerPveTeamBuilder.BuildDefenders(catalog, site);
+        long arriveTicks = march.ArriveUtc.ToUniversalTime().Ticks;
+        int seed = unchecked((int)(arriveTicks ^ (arriveTicks >> 32)) ^ march.TargetId.GetHashCode());
+        var sim = QuickBattleSim.RunMelee(attackers, defenders, new MeleeSimRequest { Seed = seed, MaxRounds = 30 });
+
+        bool beast = site.Kind == MapSiteKind.Beast;
+        string label = beast ? $"Lv {site.Level} {site.Name}" : $"Lv {site.Level} Coin Point";
+        rep.siteKind = beast ? "beast" : "coin";
+        rep.won = sim.Outcome == SimBattleRunner.Outcome.LeftWon;
+        rep.title = (rep.won ? "Victory · " : "Defeat · ") + label;
+        var rng = new Random(seed);
+
+        if (rep.won)
+        {
+            site.Spawn++;
+            int respawnMin = beast ? WorldPveRules.BeastRespawnMinutes : WorldPveRules.CoinPointRespawnMinutes;
+            site.RespawnUntilUtc = march.ArriveUtc.AddMinutes(respawnMin).ToString("O");
+            rep.siteSpawn = site.Spawn;
+            rep.respawnUntilUtc = site.RespawnUntilUtc;
+
+            int coins = site.Level * (beast ? WorldPveRules.BeastCoinsPerLevel : WorldPveRules.CoinPointCoinsPerLevel);
+            rep.coins = coins;
+            if (db.Grant(playerId, "coins", coins) == null)
+                log.LogWarning("PVE coin grant failed for {Player}", playerId);
+            rep.rewards.Add(new RewardLineDto { kind = "coins", amount = coins });
+
+            if (beast)
+            {
+                if (rng.NextDouble() < WorldPveRules.BeastGemChance)
+                {
+                    rep.gems = 5 + rng.Next(6);
+                    db.Grant(playerId, "gems", rep.gems);
+                    rep.rewards.Add(new RewardLineDto { kind = "gems", amount = rep.gems });
+                }
+                string lucky = heroes[rng.Next(heroes.Count)];
+                rep.shardHeroId = lucky;
+                rep.shardCount = 1 + site.Level / 10 + rng.Next(2);
+                db.GrantShards(playerId, lucky, rep.shardCount);
+                rep.rewards.Add(new RewardLineDto { kind = "hero_shards", amount = rep.shardCount, heroId = lucky });
+
+                rep.xpPerHero = (int)MathF.Round(site.Level * WorldPveRules.BeastXpPerLevel);
+                foreach (var h in heroes)
+                    db.AddXp(playerId, h, rep.xpPerHero);
+                rep.lines.Add($"+{rep.xpPerHero} XP to each hero");
+            }
+
+            db.SaveMapSite(site, GameDatabase.DefaultShardId);
+        }
+        else
+        {
+            rep.downHeroes = heroes;
+            rep.lines.Add($"Your {heroes.Count} hero{(heroes.Count == 1 ? "" : "es")} are down for {WorldPveRules.DownMinutes} min.");
+        }
+
+        log.LogInformation("PVE {Site} {Kind}: {Outcome} for {Player}", march.TargetId, rep.siteKind, rep.won ? "win" : "loss", playerId);
+        return rep;
+    }
+}
+
+sealed class WorldPveFightDto
+{
+    public string marchId { get; set; } = "";
+    public string targetId { get; set; } = "";
+    public string siteKind { get; set; } = "";
+    public bool resolvedOnServer { get; set; }
+    public bool noFight { get; set; }
+    public bool won { get; set; }
+    public string title { get; set; } = "";
+    public List<string> lines { get; set; } = [];
+    public int coins { get; set; }
+    public int gems { get; set; }
+    public int xpPerHero { get; set; }
+    public string shardHeroId { get; set; } = "";
+    public int shardCount { get; set; }
+    public int siteSpawn { get; set; }
+    public string respawnUntilUtc { get; set; } = "";
+    public List<string> downHeroes { get; set; } = [];
+    public List<RewardLineDto> rewards { get; set; } = [];
+}

@@ -49,7 +49,7 @@ sealed class WorldCastleFightService
         }
 
         var heroes = JsonSerializer.Deserialize<List<string>>(march.HeroesJson) ?? [];
-        var attackers = BuildAttackers(playerId, heroes);
+        var attackers = WorldMarchFightTeams.BuildAttackers(db, catalog, playerId, heroes);
         if (attackers.Count == 0)
         {
             rep.noFight = true;
@@ -103,37 +103,6 @@ sealed class WorldCastleFightService
         return rep;
     }
 
-    List<FightUnit> BuildAttackers(string playerId, List<string> heroIds)
-    {
-        var snap = db.GetHeroes(playerId);
-        var units = new List<FightUnit>();
-        int col = 0;
-        foreach (var id in heroIds)
-        {
-            if (!catalog.TryGet(id, out var entry)) continue;
-            int level = 1, rarity = 0;
-            if (snap != null)
-            {
-                var p = snap.Value.Progress.FirstOrDefault(x => string.Equals(x.Hero, id, StringComparison.OrdinalIgnoreCase));
-                if (!string.IsNullOrEmpty(p.Hero))
-                {
-                    level = Math.Max(1, p.Level);
-                    rarity = Math.Clamp(p.Rarity, 0, (int)Rarity.Mythic);
-                }
-            }
-            if (!HeroCombatFactory.TryBuildFightUnit(catalog, new MeleeUnitDesc
-            {
-                HeroId = id,
-                Level = level,
-                Rarity = rarity,
-                Column = col++,
-            }, isLeft: true, out var unit, out _))
-                continue;
-            units.Add(unit);
-        }
-        return units;
-    }
-
     static bool RecordHit(MapCastleRow castle, DateTime at)
     {
         var hits = JsonSerializer.Deserialize<List<DateTime>>(castle.HitsJson) ?? [];
@@ -179,4 +148,5 @@ sealed class RewardLineDto
 {
     public string kind { get; set; } = "";
     public int amount { get; set; }
+    public string? heroId { get; set; }
 }

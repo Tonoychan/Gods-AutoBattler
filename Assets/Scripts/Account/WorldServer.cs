@@ -362,6 +362,21 @@ public static class WorldServer
     [System.Serializable] class HeroShardWire { public string heroId; public int count; }
     [System.Serializable] class HeroXpWire { public string heroId; public int amount; }
 
+    public static bool SyncSites(string shardId, SiteSyncEntry[] sites)
+    {
+        if (!Account.SignedIn || sites == null || sites.Length == 0) return false;
+        var body = new SiteSyncBody { shardId = shardId, sites = sites };
+        using var req = AuthPost("/world/sites/sync", JsonUtility.ToJson(body));
+        var op = req.SendWebRequest();
+        while (!op.isDone) { }
+        if (req.result != UnityWebRequest.Result.Success)
+        {
+            Debug.LogWarning($"WorldServer: sites sync failed ({req.responseCode} {req.error})");
+            return false;
+        }
+        return true;
+    }
+
     public static bool SyncCastles(string shardId, CastleSyncEntry[] castles)
     {
         if (!Account.SignedIn || castles == null || castles.Length == 0) return false;
@@ -446,6 +461,29 @@ public static class WorldServer
         public WorldMarchWire[] marches;
         public WorldMarchEventWire[] events;
         public WorldCastleFightWire[] castleFights;
+        public WorldPveFightWire[] pveFights;
+    }
+
+    [System.Serializable]
+    public class WorldPveFightWire
+    {
+        public string marchId;
+        public string targetId;
+        public string siteKind;
+        public bool resolvedOnServer;
+        public bool noFight;
+        public bool won;
+        public string title;
+        public string[] lines;
+        public int coins;
+        public int gems;
+        public int xpPerHero;
+        public string shardHeroId;
+        public int shardCount;
+        public int siteSpawn;
+        public string respawnUntilUtc;
+        public string[] downHeroes;
+        public RewardLineWire[] rewards;
     }
 
     [System.Serializable]
@@ -483,6 +521,28 @@ public static class WorldServer
     {
         public string kind;
         public int amount;
+        public string heroId;
+    }
+
+    [System.Serializable]
+    public class SiteSyncBody
+    {
+        public string shardId;
+        public SiteSyncEntry[] sites;
+    }
+
+    [System.Serializable]
+    public class SiteSyncEntry
+    {
+        public string id;
+        public int kind;
+        public string name;
+        public int level;
+        public int x;
+        public int y;
+        public string look;
+        public int spawn;
+        public string respawnUntilUtc;
     }
 
     [System.Serializable]
