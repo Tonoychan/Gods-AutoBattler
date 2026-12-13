@@ -48,3 +48,10 @@ Unity uses server summon when signed in and `SaveSync.ServerReachable`; otherwis
 - `POST /progress/bootstrap` / `POST /progress/push`: one-time device copy, then full snapshot pushes (`highestCleared` never decreases on server).
 
 Unity: `SaveSync.SyncProgressAsync` after skills; local saves call `ScheduleProgressPush` / `FlushProgressPush`.
+
+### Battle sim (step 1b.1, melee-only)
+- `POST /battle/simulate` body `{ seed, maxRounds, decideByHealth, targeting, keepLog, left[], right[] }` units with stats + hp.
+- Shared formulas: `battle-sim/` (see Docs/BattleSim.md).
+
+### World (step 5.1 stub)
+- `GET /world/shard`: placeholder JSON until authoritative map sync lands.

@@ -42,7 +42,11 @@ below that disagrees with it is older history.
   `/me`. Game side: `Assets/Scripts/Account/WorldServer.cs` (`WorldServer.Me()`). See `world-server/README.md`.
 - The older Node "blueprint server" in `server/` (hero/skill/quest data, admin UI on :3000) is separate and stays.
 
-### NEXT: step 4, server-owned save — DONE (2026-12-13). Step 5 / hosting TBD per WorldMap.md.
+### NEXT: step 1b BattleSim (1b.2+) then step 5 online world in slices (see Docs/BattleSim.md).
+- **1b.1 done:** `battle-sim/` library, melee `MeleeSimulator`, `POST /battle/simulate`.
+- **5.1 done:** `GET /world/shard`, `OnlineWorldService` + `World.UseOnlineStub`, map scene calls `RefreshShardAsync`.
+- **1b.2+:** full `QuickBattle` parity (skills, status, BattleManager loop) — see Docs/BattleSim.md table.
+- **Step 4** server save — DONE (2026-12-13).
 Goal: the server holds the real copy of the player's progress, keyed by UGS player id, so edited device saves can't
 enter the shared world. All local: SQLite file `world-server/data/game.db` (no install; NuGet
 `Microsoft.Data.Sqlite` or EF Core SQLite), later moved to hosting / PostgreSQL at step 5. The game stays playable

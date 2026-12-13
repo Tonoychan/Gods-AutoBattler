@@ -1,0 +1,43 @@
+# BattleSim (step 1b) and online world slices (step 5)
+
+## Step 1b goal
+The .NET world server must run the **same** fights as Unity `QuickBattle` / `BattleManager.RunInstant()` (seeded,
+logged, skill-complete). Unity keeps visuals; rules live in **shared or ported** C#.
+
+## Current state
+- **1b.1:** `battle-sim/` class library (net10): **CombatFormulas**, **HeroStats**, **SimRng**, **MeleeSimulator**
+- **Melee-only**: no equip skills, status, summons, counters, cycles — not parity with full `QuickBattle` yet
+- `POST /battle/simulate` on world-server (auth): dev endpoint for melee sim JSON
+- **5.1:** Unity `OnlineWorldService` wraps `LocalWorldService`; `GET /world/shard` returns stub metadata (coords −1 until server map)
+
+## 1b roadmap (commit in order)
+| Slice | Work |
+|-------|------|
+| **1b.1** | `battle-sim` + formulas + melee sim + `/battle/simulate` (this commit) |
+| **1b.2** | Port health/shields, `Combat.Hit` reactions (thorns/counter/lifesteal) without VFX |
+| **1b.3** | Port `HeroCombatant` / `SkillContext` as POCOs; compile `SkillActions` with Unity shims |
+| **1b.4** | Port `BattleManager` turn loop (cycles, targeting, extra attacks) off coroutines |
+| **1b.5** | Golden tests: Unity exports log for fixtures; `dotnet test` compares server log line-for-line |
+| **1b.6** | Hero data from blueprint JSON on server (stats per id/level/rarity) |
+
+**Do not** replace `QuickBattle` in Unity until 1b.5 passes on representative fights (tutorial, world map, PvP).
+
+## Step 5 slices (after 1b is far enough for map fights)
+| Slice | Work |
+|-------|------|
+| **5.1** | `OnlineWorldService` client stub + `GET /world/shard` (shard id, server time, player castle summary) |
+| **5.2** | Postgres + deploy (HTTPS URL in client); migrate save + world tables off SQLite |
+| **5.3** | Authoritative **marches** (start march, tick, arrive) — server sim time |
+| **5.4** | **Castle attack** using BattleSim (coins/HP/honor from server) |
+| **5.5** | Beasts / coin points PvE |
+| **5.6** | Neutral buildings + locks (from `LocalWorldService` rules) |
+| **5.7** | Rallies + boss HP carry (`rightHp`) |
+| **5.8** | Shard chat (global + alliance hook) |
+| **5.9** | Replace `LocalWorldService` when online; offline fallback flag |
+
+Until **5.2**, continue developing on **localhost + SQLite**; slices 5.3+ can still be built against local DB.
+
+## Parity check (when 1b.5 exists)
+1. Unity Play: `QuickBattle.SelfCheck(request, seed)` on a fixture.
+2. Export unit stats + seed to JSON; `POST /battle/simulate` with full sim (future) or melee subset today.
+3. Compare outcome + log length and lines.

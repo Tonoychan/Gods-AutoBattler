@@ -1,6 +1,7 @@
 // World Map server (step 3 skeleton). Runs on this PC for now (user decision 2026-12-13); hosting is picked at step 5.
 // Every request but /health must carry the player's UGS access token: "Authorization: Bearer <token>".
 using System.Security.Claims;
+using BattleSim;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 
@@ -219,7 +220,73 @@ app.MapPost("/heroes/star-up", (ClaimsPrincipal user, GameDatabase db, HeroIdBod
         : Results.Conflict(new { error = "cannot_star_up", heroes = snap == null ? null : HeroesJson(snap.Value) });
 }).RequireAuthorization();
 
+// Step 5.1 stub — real shard state comes in later slices (Docs/BattleSim.md).
+app.MapGet("/world/shard", (ClaimsPrincipal user) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    return Results.Ok(new
+    {
+        shardId = "dev-1",
+        serverTime = DateTime.UtcNow.ToString("O"),
+        playerId = id,
+        online = false,
+        castle = new { honor = 0, defencePoints = 0, x = -1, y = -1 },
+    });
+}).RequireAuthorization();
+
+// Step 1b.1 — melee-only battle sim (skills not ported yet).
+app.MapPost("/battle/simulate", (MeleeSimBody body) =>
+{
+    var req = new MeleeSimRequest
+    {
+        Seed = body.seed,
+        MaxRounds = body.maxRounds > 0 ? body.maxRounds : 30,
+        DecideByHealth = body.decideByHealth,
+        Targeting = body.targeting?.ToLowerInvariant() switch
+        {
+            "random" => SimTargetRule.Random,
+            "lowesthealth" => SimTargetRule.LowestHealth,
+            _ => SimTargetRule.FrontLine,
+        },
+        KeepLog = body.keepLog,
+        Left = MapUnits(body.left, true),
+        Right = MapUnits(body.right, false),
+    };
+    var res = MeleeSimulator.Run(req);
+    return Results.Ok(new
+    {
+        outcome = res.Outcome.ToString(),
+        res.Seed,
+        res.Rounds,
+        res.LeftAlive,
+        res.RightAlive,
+        res.RightHp,
+        log = res.Log,
+        note = "melee-only until BattleSim 1b.4+",
+    });
+}).RequireAuthorization();
+
 app.Run();
+
+static List<FightUnit> MapUnits(List<MeleeUnitBody>? list, bool isLeft)
+{
+    var outList = new List<FightUnit>();
+    if (list == null) return outList;
+    foreach (var u in list)
+    {
+        outList.Add(new FightUnit
+        {
+            Id = string.IsNullOrEmpty(u.id) ? "?" : u.id,
+            IsLeft = isLeft,
+            Column = u.column,
+            MaxHp = Math.Max(1, u.maxHp > 0 ? u.maxHp : u.hp),
+            Hp = Math.Max(1, u.hp > 0 ? u.hp : u.maxHp),
+            Stats = new HeroStats(u.attack, u.defense, u.speed, u.armour, u.intelligence, u.luck),
+        });
+    }
+    return outList;
+}
 
 static object WalletJson(GameDatabase.WalletRow w) => new { coins = w.Coins, gems = w.Gems, seeded = w.Seeded };
 
@@ -275,6 +342,8 @@ record HeroShardBody(string heroId, int count);
 record HeroXpBody(string heroId, int amount);
 record GachaSummonBody(int pulls, int coinCost, int shrineLevel, string? forcedHero, string? forcedHeroShards, string? forcedSkillShards);
 record ProgressPushBody(int highestCleared, int selectedLevel, string stars, string buildings, string research, string quests);
+record MeleeSimBody(int seed, int maxRounds, bool decideByHealth, string? targeting, bool keepLog, List<MeleeUnitBody>? left, List<MeleeUnitBody>? right);
+record MeleeUnitBody(string id, int column, int hp, int maxHp, int attack, int defense, int speed, int armour, int intelligence, int luck);
 
 /// <summary>Unity's public signing keys (JWKS), fetched once and again when a token names a key we haven't seen.</summary>
 sealed class UgsKeys(string url)
