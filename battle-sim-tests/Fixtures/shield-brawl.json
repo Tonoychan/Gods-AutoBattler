@@ -1,0 +1,83 @@
+{
+  "id": "shield-brawl",
+  "seed": 7,
+  "maxRounds": 25,
+  "decideByHealth": true,
+  "targeting": "FrontLine",
+  "left": [
+    {
+      "id": "brk",
+      "column": 0,
+      "hp": 120,
+      "maxHp": 120,
+      "shield": 40,
+      "attack": 40,
+      "defense": 8,
+      "speed": 12,
+      "armour": 0,
+      "intelligence": 0,
+      "luck": 0,
+      "reflectPercent": 0,
+      "lifestealPercent": 0
+    }
+  ],
+  "right": [
+    {
+      "id": "tank",
+      "column": 0,
+      "hp": 150,
+      "maxHp": 150,
+      "shield": 0,
+      "attack": 25,
+      "defense": 15,
+      "speed": 8,
+      "armour": 20,
+      "intelligence": 0,
+      "luck": 0,
+      "reflectPercent": 0,
+      "lifestealPercent": 0
+    }
+  ],
+  "expected": {
+    "outcome": "LeftWon",
+    "rounds": 6,
+    "leftAlive": 1,
+    "rightAlive": 0,
+    "rightHp": 0,
+    "log": [
+      "",
+      "\u003Cb\u003E\u2550\u2550\u2550\u2550\u2550\u2550 Fight \u00B7 1v1 \u2550\u2550\u2550\u2550\u2550\u2550\u003C/b\u003E",
+      "  brk 120/120 ATK 40 SPD 12",
+      "  tank 150/150 ATK 25 SPD 8",
+      "\u003Cb\u003ERound 1\u003C/b\u003E",
+      "  brk attacks tank",
+      "    tank takes \u003Cb\u003E29\u003C/b\u003E physical damage \u003Ccolor=#9aa4b5\u003E(121/150 HP)\u003C/color\u003E",
+      "  tank attacks brk",
+      "    brk takes \u003Cb\u003E23\u003C/b\u003E physical damage \u003Ccolor=#9aa4b5\u003E(97/120 HP)\u003C/color\u003E",
+      "\u003Cb\u003ERound 2\u003C/b\u003E",
+      "  brk attacks tank",
+      "    tank takes \u003Cb\u003E29\u003C/b\u003E physical damage \u003Ccolor=#9aa4b5\u003E(92/150 HP)\u003C/color\u003E",
+      "  tank attacks brk",
+      "    brk takes \u003Cb\u003E23\u003C/b\u003E physical damage \u003Ccolor=#9aa4b5\u003E(74/120 HP)\u003C/color\u003E",
+      "\u003Cb\u003ERound 3\u003C/b\u003E",
+      "  brk attacks tank",
+      "    tank takes \u003Cb\u003E29\u003C/b\u003E physical damage \u003Ccolor=#9aa4b5\u003E(63/150 HP)\u003C/color\u003E",
+      "  tank attacks brk",
+      "    brk takes \u003Cb\u003E23\u003C/b\u003E physical damage \u003Ccolor=#9aa4b5\u003E(51/120 HP)\u003C/color\u003E",
+      "\u003Cb\u003ERound 4\u003C/b\u003E",
+      "  brk attacks tank",
+      "    tank takes \u003Cb\u003E29\u003C/b\u003E physical damage \u003Ccolor=#9aa4b5\u003E(34/150 HP)\u003C/color\u003E",
+      "  tank attacks brk",
+      "    brk takes \u003Cb\u003E23\u003C/b\u003E physical damage \u003Ccolor=#9aa4b5\u003E(28/120 HP)\u003C/color\u003E",
+      "\u003Cb\u003ERound 5\u003C/b\u003E",
+      "  brk attacks tank",
+      "    tank takes \u003Cb\u003E29\u003C/b\u003E physical damage \u003Ccolor=#9aa4b5\u003E(5/150 HP)\u003C/color\u003E",
+      "  tank attacks brk",
+      "    brk takes \u003Cb\u003E23\u003C/b\u003E physical damage \u003Ccolor=#9aa4b5\u003E(5/120 HP)\u003C/color\u003E",
+      "\u003Cb\u003ERound 6\u003C/b\u003E",
+      "  brk attacks tank",
+      "    tank takes \u003Cb\u003E29\u003C/b\u003E physical damage \u003Ccolor=#9aa4b5\u003E(0/150 HP)\u003C/color\u003E",
+      "\u003Cb\u003ELeft wins\u003C/b\u003E in 6 round(s)"
+    ]
+  }
+}

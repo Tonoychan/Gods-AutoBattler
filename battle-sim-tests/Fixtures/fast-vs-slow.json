@@ -1,0 +1,68 @@
+{
+  "id": "fast-vs-slow",
+  "seed": 42,
+  "maxRounds": 20,
+  "decideByHealth": true,
+  "targeting": "FrontLine",
+  "left": [
+    {
+      "id": "fast",
+      "column": 0,
+      "hp": 100,
+      "maxHp": 100,
+      "shield": 0,
+      "attack": 50,
+      "defense": 5,
+      "speed": 20,
+      "armour": 0,
+      "intelligence": 0,
+      "luck": 10,
+      "reflectPercent": 0,
+      "lifestealPercent": 0
+    }
+  ],
+  "right": [
+    {
+      "id": "slow",
+      "column": 0,
+      "hp": 100,
+      "maxHp": 100,
+      "shield": 0,
+      "attack": 30,
+      "defense": 5,
+      "speed": 5,
+      "armour": 0,
+      "intelligence": 0,
+      "luck": 10,
+      "reflectPercent": 0,
+      "lifestealPercent": 0
+    }
+  ],
+  "expected": {
+    "outcome": "LeftWon",
+    "rounds": 3,
+    "leftAlive": 1,
+    "rightAlive": 0,
+    "rightHp": 0,
+    "log": [
+      "",
+      "\u003Cb\u003E\u2550\u2550\u2550\u2550\u2550\u2550 Fight \u00B7 1v1 \u2550\u2550\u2550\u2550\u2550\u2550\u003C/b\u003E",
+      "  fast 100/100 ATK 50 SPD 20",
+      "  slow 100/100 ATK 30 SPD 5",
+      "\u003Cb\u003ERound 1\u003C/b\u003E",
+      "  fast attacks slow",
+      "    slow takes \u003Cb\u003E48\u003C/b\u003E physical damage \u003Ccolor=#9aa4b5\u003E(52/100 HP)\u003C/color\u003E",
+      "  slow attacks fast",
+      "    fast takes \u003Cb\u003E29\u003C/b\u003E physical damage \u003Ccolor=#9aa4b5\u003E(71/100 HP)\u003C/color\u003E",
+      "\u003Cb\u003ERound 2\u003C/b\u003E",
+      "  fast attacks slow",
+      "    slow takes \u003Cb\u003E48\u003C/b\u003E physical damage \u003Ccolor=#9aa4b5\u003E(4/100 HP)\u003C/color\u003E",
+      "  slow attacks fast",
+      "    fast takes \u003Cb\u003E29\u003C/b\u003E physical damage \u003Ccolor=#9aa4b5\u003E(42/100 HP)\u003C/color\u003E",
+      "\u003Cb\u003ERound 3\u003C/b\u003E",
+      "  fast attacks slow",
+      "    slow takes \u003Cb\u003E48\u003C/b\u003E physical damage \u003Ccolor=#9aa4b5\u003E(0/100 HP)\u003C/color\u003E",
+      "\u003Cb\u003ELeft wins\u003C/b\u003E in 3 round(s)"
+    ]
+  }
+}

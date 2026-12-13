@@ -9,6 +9,7 @@ logged, skill-complete). Unity keeps visuals; rules live in **shared or ported**
 - **1b.2:** **SimHealth** (shield/heal), **SimHitEffects**, **CombatHit** (lifesteal/thorns/counter/share damage), **CombatHit.Tick** (DoT shape)
 - **1b.3:** POCO **HeroCombatant** / **SkillContext**; Unity **SkillActions.cs** compiles in `battle-sim`; **Combat** + **SkillExecutor** + **SimInstantBattle**
 - **1b.4:** **SimBattleRunner** sync turn loop (rounds, 10-round cycles, FrontLine targeting, extra attacks, on-turn / after-attack skills); **QuickBattleSim**; `/battle/simulate` uses it
+- **1b.5:** `battle-sim-tests/` xUnit golden fixtures (`Fixtures/*.json`); `dotnet test`; Unity **Tools → Gods → Export Battle Golden Fixture**
 - **Melee-only**: no equip skills, status stacks, summons, skill cycles — not parity with full `QuickBattle` yet
 - `POST /battle/simulate` on world-server (auth): dev endpoint for melee sim JSON
 - **5.1:** Unity `OnlineWorldService` wraps `LocalWorldService`; `GET /world/shard` returns stub metadata (coords −1 until server map)
@@ -20,7 +21,7 @@ logged, skill-complete). Unity keeps visuals; rules live in **shared or ported**
 | **1b.2** | ~~Port health/shields, `Combat.Hit` reactions~~ **done** (`Combat/CombatHit.cs`, `CombatPipelineCheck`) |
 | **1b.3** | ~~POCO combatants + compile `SkillActions`~~ **done** (`battle-sim/Ported`, linked `SkillActions.cs`, `SkillExecutor`) |
 | **1b.4** | ~~`BattleManager` turn loop~~ **done** (`SimBattleRunner`, `QuickBattleSim`; reactions/round-start skills stubbed) |
-| **1b.5** | Golden tests: Unity exports log for fixtures; `dotnet test` compares server log line-for-line |
+| **1b.5** | ~~Golden tests~~ **done** (`battle-sim-tests`, `GoldenFixture`; re-record with `RECORD_GOLDEN=1`) |
 | **1b.6** | Hero data from blueprint JSON on server (stats per id/level/rarity) |
 
 **Do not** replace `QuickBattle` in Unity until 1b.5 passes on representative fights (tutorial, world map, PvP).
@@ -40,7 +41,16 @@ logged, skill-complete). Unity keeps visuals; rules live in **shared or ported**
 
 Until **5.2**, continue developing on **localhost + SQLite**; slices 5.3+ can still be built against local DB.
 
-## Parity check (when 1b.5 exists)
-1. Unity Play: `QuickBattle.SelfCheck(request, seed)` on a fixture.
-2. Export unit stats + seed to JSON; `POST /battle/simulate` with full sim (future) or melee subset today.
-3. Compare outcome + log length and lines.
+## Golden tests (1b.5)
+```bash
+dotnet test battle-sim-tests/BattleSim.Tests.csproj
+```
+Re-record server baselines after intentional sim changes:
+```powershell
+$env:RECORD_GOLDEN="1"; dotnet test battle-sim-tests/BattleSim.Tests.csproj --filter Record_all
+```
+Unity: **Tools → Gods → Export Battle Golden Fixture** writes QuickBattle log + metadata; fill `left`/`right` stats from a report (see `Fixtures/fast-vs-slow.json`).
+
+## Unity parity (ongoing)
+1. `QuickBattle.SelfCheck(request, seed)` — same seed twice in Unity.
+2. When server matches Unity, fixture `expected.log` can be copied from export; until then golden tests lock **server** behavior.
