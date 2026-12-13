@@ -5,7 +5,7 @@ public static class CombatPipelineCheck
 {
     public static bool RunAll()
     {
-        return ShieldAbsorbs() && ThornsReflect() && LifestealHeals();
+        return ShieldAbsorbs() && ThornsReflect() && LifestealHeals() && SkillDamageActionRuns();
     }
 
     static bool ShieldAbsorbs()
@@ -14,7 +14,7 @@ public static class CombatPipelineCheck
         var target = Unit("t", hp: 100, shield: 30);
         target.PrepareForSim();
         var r = CombatHit.Hit(battle, null, target, 50,
-            new HitSpec { type = DamageType.True, canDodge = false, canCrit = false });
+            new SimHitSpec { type = DamageType.True, canDodge = false, canCrit = false });
         return r.absorbed == 30 && target.Health.Current == 80 && target.Health.Shield == 0;
     }
 
@@ -30,7 +30,7 @@ public static class CombatPipelineCheck
         def.PrepareForSim();
         var battle = new SimMeleeBattle(left, right, log.Add);
         CombatHit.Hit(battle, atk, def, 100,
-            new HitSpec { type = DamageType.True, canDodge = false, canCrit = false });
+            new SimHitSpec { type = DamageType.True, canDodge = false, canCrit = false });
         return atk.Health.Current < 200 && log.Any(l => l.Contains("thorns"));
     }
 
@@ -43,8 +43,24 @@ public static class CombatPipelineCheck
         def.PrepareForSim();
         var battle = new SimMeleeBattle([atk], [def], _ => { });
         CombatHit.Hit(battle, atk, def, 40,
-            new HitSpec { type = DamageType.True, canDodge = false, canCrit = false });
+            new SimHitSpec { type = DamageType.True, canDodge = false, canCrit = false });
         return def.Health.Current == 460 && atk.Health.Current == 70;
+    }
+
+    static bool SkillDamageActionRuns()
+    {
+        var atk = new HeroCombatant("atk", new HeroStats(100, 10, 10, 0, 10, 10), 200, 200);
+        var def = new HeroCombatant("def", new HeroStats(10, 5, 10, 0, 10, 10), 500, 500);
+        var left = new List<HeroCombatant> { atk };
+        var right = new List<HeroCombatant> { def };
+        var battle = new SimInstantBattle(left, right);
+        var skill = new SkillDefinition
+        {
+            displayName = "Test Bolt",
+            actions = { new DamageAction { amount = new SkillAmount(ValueSource.CasterStat, HeroStatType.Attack, 1f), canDodge = false, canCrit = false } },
+        };
+        SkillExecutor.ExecuteInstant(skill, battle, atk, new[] { def });
+        return def.Health.Current < 500;
     }
 
     static FightUnit Unit(string id, bool left = true, int hp = 100, int maxHp = 0, int shield = 0, int atk = 10, int def = 10) =>

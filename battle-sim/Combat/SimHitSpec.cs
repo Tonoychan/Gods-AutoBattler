@@ -1,6 +1,6 @@
 namespace BattleSim;
 
-public struct HitSpec
+public struct SimHitSpec
 {
     public DamageType type;
     public bool canDodge;
@@ -11,6 +11,4 @@ public struct HitSpec
     public bool ownImpact;
     public Random? rng;
     public Action<DamageResult>? onApplied;
-
-    public static HitSpec Normal(DamageType type) => new() { type = type, canDodge = true, canCrit = true };
 }

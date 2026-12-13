@@ -38,7 +38,7 @@ public static class MeleeSimulator
                 float raw = CombatFormulas.RawDamage(actor.Stats, DamageType.Physical);
                 Log($"{actor.Id} attacks {target.Id}");
                 CombatHit.Hit(battle, actor, target, raw,
-                    new HitSpec
+                    new SimHitSpec
                     {
                         type = DamageType.Physical,
                         canDodge = true,

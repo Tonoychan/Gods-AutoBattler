@@ -5,4 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>BattleSim</RootNamespace>
   </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\Assets\Scripts\Skills\Core\SkillActions.cs" Link="Skills\SkillActions.cs" />
+  </ItemGroup>
 </Project>

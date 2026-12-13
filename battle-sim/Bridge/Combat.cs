@@ -1,0 +1,122 @@
+using BattleSim;
+using UnityEngine;
+
+/// <summary>Server port of Assets/Scripts/Battle/Combat.cs (skills call this).</summary>
+public static class Combat
+{
+    public static DamageResult Hit(IBattle battle, HeroCombatant? attacker, HeroCombatant target, float raw, HitSpec spec)
+    {
+        if (target.Health.IsDead) return new DamageResult { type = spec.type };
+        if (attacker == target) spec.isReaction = true;
+
+        var aFx = attacker?.Effects;
+        var tFx = target.Effects;
+
+        if (aFx != null) raw *= aFx.OutgoingMultiplier(spec.type, target);
+        if (tFx != null) raw *= tFx.IncomingMultiplier(spec.type);
+
+        var mods = new HitModifiers { armourPenetration = spec.armourPenetration };
+        if (aFx != null)
+        {
+            mods.critChanceBonus = aFx.CritChanceBonus;
+            mods.critDamageBonus = aFx.CritDamageBonus;
+            mods.ignoreDodge = aFx.IgnoreDodge;
+            mods.missChance = aFx.MissChance;
+        }
+        if (tFx != null) mods.dodgeBonus = tFx.DodgeBonus;
+
+        var attackerStats = attacker != null ? attacker.Hero.Stats : default;
+        var r = CombatFormulas.ResolveDamage(raw, attackerStats, target.Hero.Stats, spec.type, mods,
+            spec.canDodge, spec.canCrit, spec.rng,
+            spec.forceCrit || (aFx != null && aFx.HasGuaranteedCrit));
+
+        if (!r.dodged && !spec.isReaction) r.amount -= ShareDamage(battle, target, r.amount);
+
+        if (attacker != null) target.LastAttacker = attacker;
+        r.ownImpact = spec.ownImpact;
+        r = target.Health.TakeDamage(r);
+        spec.onApplied?.Invoke(r);
+        if (r.dodged || attacker == null) return r;
+
+        if (aFx != null && attacker != target && !attacker.Health.IsDead)
+        {
+            float steal = aFx.LifestealPercent;
+            if (steal > 0f)
+            {
+                int healed = attacker.Health.Heal(Mathf.RoundToInt(r.amount * steal / 100f));
+                if (healed > 0)
+                    battle.Log($"    {Name(battle, attacker)} drains <color=#66ff77><b>{healed}</b></color> HP " +
+                               $"<color=#9aa4b5>(lifesteal, {attacker.Health.Current}/{attacker.Health.Max})</color>");
+            }
+        }
+
+        if (spec.isReaction || tFx == null || target.Health.IsDead || attacker.Health.IsDead) return r;
+
+        float reflect = tFx.ReflectPercent(spec.type);
+        if (reflect > 0f && r.amount > 0)
+        {
+            int back = Mathf.Max(1, Mathf.RoundToInt(r.amount * reflect / 100f));
+            var victims = tFx.ReflectsToAllEnemies
+                ? battle.EnemiesOf(target).Where(e => e != null && !e.Health.IsDead).ToList()
+                : new List<HeroCombatant> { attacker };
+            foreach (var v in victims)
+            {
+                var thorns = v.Health.TakeDamage(new DamageResult { type = DamageType.True, amount = back });
+                v.LastAttacker = target;
+                battle.Log($"    {Name(battle, target)}'s thorns reflect <b>{thorns.amount}</b> to {Name(battle, v)} " +
+                           $"<color=#9aa4b5>({v.Health.Current}/{v.Health.Max} HP)</color>");
+            }
+        }
+
+        float counter = tFx.CounterChance(out float power);
+        if (counter > 0f && !attacker.Health.IsDead && Roll(spec.rng) < counter)
+        {
+            battle.Log($"    {Name(battle, target)} <color=#ff9a50><b>counterattacks</b></color>!");
+            Hit(battle, target, attacker, target.Hero.Stats.attack * power,
+                new HitSpec
+                {
+                    type = DamageType.Physical,
+                    canDodge = true,
+                    canCrit = true,
+                    isReaction = true,
+                    rng = spec.rng,
+                    onApplied = cr => LogDamage(battle, attacker, cr, "      "),
+                });
+        }
+
+        return r;
+    }
+
+    static int ShareDamage(IBattle battle, HeroCombatant target, int amount)
+    {
+        if (amount <= 1) return 0;
+        foreach (var mate in battle.TeamOf(target))
+        {
+            if (mate == null || mate == target || mate.IsSummon || mate.Health.IsDead) continue;
+            float pct = mate.Effects.ShareDamagePercent;
+            if (pct <= 0f) continue;
+            var lowest = battle.TeamOf(mate).Where(h => h != null && h != mate && !h.IsSummon && !h.Health.IsDead)
+                .OrderBy(h => h.Health.Normalized).FirstOrDefault();
+            if (lowest != target) continue;
+            int share = Mathf.Clamp(Mathf.RoundToInt(amount * pct / 100f), 0, amount - 1);
+            if (share <= 0) continue;
+            mate.Health.TakeDamage(new DamageResult { type = DamageType.True, amount = share });
+            battle.Log($"    {Name(battle, mate)} shares the burden: takes <b>{share}</b> for {Name(battle, target)}");
+            return share;
+        }
+        return 0;
+    }
+
+    public static void LogDamage(IBattle battle, HeroCombatant target, DamageResult r, string indent = "    ")
+    {
+        if (r.missed) { battle.Log($"{indent}<color=#b0b0b0>missed {Name(battle, target)}! (blind)</color>"); return; }
+        if (r.dodged) { battle.Log($"{indent}{Name(battle, target)} <color=#b0b0b0>dodged!</color>"); return; }
+        string n = r.critical ? $"<color=#ffb020><b>{r.amount} CRIT!</b></color>" : $"<b>{r.amount}</b>";
+        string shield = r.absorbed > 0 ? $" <color=#9fd8ff>({r.absorbed} absorbed by shield)</color>" : "";
+        battle.Log($"{indent}{Name(battle, target)} takes {n} {r.type.ToString().ToLower()} damage{shield} " +
+                   $"<color=#9aa4b5>({target.Health.Current}/{target.Health.Max} HP)</color>");
+    }
+
+    static string Name(IBattle battle, HeroCombatant h) => battle.NameOf(h);
+    static float Roll(Random? rng) => rng != null ? (float)rng.NextDouble() : BattleRandom.Value;
+}

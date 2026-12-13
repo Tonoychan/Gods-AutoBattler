@@ -2,10 +2,10 @@ using UnityEngine;
 
 namespace BattleSim;
 
-/// <summary>Port of Assets/Scripts/Battle/Combat.cs (no VFX / interceptors).</summary>
+/// <summary>Melee sim hit pipeline for <see cref="FightUnit"/> (skills use global <see cref="Combat"/>).</summary>
 public static class CombatHit
 {
-    public static DamageResult Hit(ISimBattle battle, FightUnit? attacker, FightUnit target, float raw, HitSpec spec)
+    public static DamageResult Hit(ISimBattle battle, FightUnit? attacker, FightUnit target, float raw, SimHitSpec spec)
     {
         if (target.Health.IsDead) return new DamageResult { type = spec.type };
         if (attacker == target) spec.isReaction = true;
@@ -73,7 +73,7 @@ public static class CombatHit
         {
             battle.Log($"    {Name(battle, target)} counterattacks!");
             Hit(battle, target, attacker, target.Stats.attack * power,
-                new HitSpec
+                new SimHitSpec
                 {
                     type = DamageType.Physical,
                     canDodge = true,

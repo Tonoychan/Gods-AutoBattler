@@ -1,0 +1,14 @@
+public sealed class SkillState
+{
+    public SkillDefinition Definition = null!;
+    public HeroCombatant Owner = null!;
+    public int Uses;
+    public int LastUsedRound = int.MinValue / 2;
+    public readonly HashSet<HeroCombatant> FiredFor = new();
+    public readonly HashSet<string> Flags = new();
+    public readonly HashSet<string> MatchFlags = new();
+
+    public bool IsReady(int round) =>
+        (Definition.maxUsesPerBattle == 0 || Uses < Definition.maxUsesPerBattle) &&
+        round - LastUsedRound > Definition.cooldownRounds;
+}
