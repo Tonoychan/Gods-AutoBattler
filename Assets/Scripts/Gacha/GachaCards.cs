@@ -34,17 +34,33 @@ public static class GachaCards
         return new Card { root = (RectTransform)v.transform, bg = v.background, picture = v.picture, name = v.cardName, tag = v.cornerTag, badge = v.badge };
     }
 
-    public static void ShowHero(Card c, HeroDefinition h, bool asShard)
+    public static void ShowHero(Card c, HeroDefinition h, bool asShard, string fallbackId = null)
     {
-        c.picture.sprite = HeroMenuArt.Portrait(h);   // the sharp menu art (full figure)
-        c.picture.color = asShard ? ShardTint : Color.white;
-        c.picture.preserveAspect = true;
+        if (c == null) return;
+        if (h == null)
+        {
+            ShowMissingUnit(c, asShard, string.IsNullOrEmpty(fallbackId) ? "Hero" : fallbackId);
+            return;
+        }
+        if (c.picture != null)
+        {
+            c.picture.sprite = HeroMenuArt.Portrait(h);
+            c.picture.color = asShard ? ShardTint : Color.white;
+            c.picture.preserveAspect = true;
+        }
         AddShardMark(c, asShard);
-        c.name.text = h.displayName;
+        if (c.name != null) c.name.text = h.displayName;
     }
 
-    public static void ShowSkill(Card c, SkillDefinition s, bool asShard)
+    public static void ShowSkill(Card c, SkillDefinition s, bool asShard, string fallbackId = null)
     {
+        if (c == null) return;
+        if (s == null)
+        {
+            ShowMissingUnit(c, asShard, string.IsNullOrEmpty(fallbackId) ? "Skill" : fallbackId);
+            return;
+        }
+        if (c.picture == null) { if (c.name != null) c.name.text = s.DisplayName; return; }
         // skill art is square and fills the picture area edge to edge (the area is near-square, so it barely stretches)
         if (s.icon != null) { c.picture.sprite = s.icon; c.picture.color = asShard ? ShardTint : Color.white; c.picture.preserveAspect = false; }
         else
@@ -67,7 +83,7 @@ public static class GachaCards
             initial.text = string.IsNullOrEmpty(s.DisplayName) ? "?" : s.DisplayName.Substring(0, 1);
         }
         AddShardMark(c, asShard);
-        c.name.text = s.DisplayName;
+        if (c.name != null) c.name.text = s.DisplayName;
     }
 
     public static void ShowCoins(Card c)
@@ -75,6 +91,19 @@ public static class GachaCards
         c.picture.sprite = UiTheme.Instance.coinIcon != null ? UiTheme.Instance.coinIcon : HudIcons.Coin;
         c.picture.color = Color.white;
         c.name.text = "Coins";
+    }
+
+    static void ShowMissingUnit(Card c, bool asShard, string label)
+    {
+        if (c == null) return;
+        if (c.picture != null)
+        {
+            c.picture.sprite = Gem();
+            c.picture.preserveAspect = true;
+            c.picture.color = asShard ? Color.Lerp(new Color(0.45f, 0.5f, 0.65f), ShardTint, 0.45f) : new Color(0.45f, 0.5f, 0.65f);
+        }
+        AddShardMark(c, asShard);
+        if (c.name != null) c.name.text = label;
     }
 
     /// <summary>Shard rewards get a small crystal in the corner so they don't read as a whole hero / skill.</summary>

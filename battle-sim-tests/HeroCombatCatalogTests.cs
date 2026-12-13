@@ -3,6 +3,7 @@ using Xunit;
 
 namespace BattleSim.Tests;
 
+[Collection("BattleSim")]
 public class HeroCombatCatalogTests
 {
     static string HeroCombatPath =>

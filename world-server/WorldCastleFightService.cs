@@ -49,7 +49,7 @@ sealed class WorldCastleFightService
         }
 
         var heroes = JsonSerializer.Deserialize<List<string>>(march.HeroesJson) ?? [];
-        var attackers = WorldMarchFightTeams.BuildAttackers(db, catalog, playerId, heroes);
+        var attackers = WorldMarchFightTeams.BuildAttackers(db, catalog, playerId, heroes, meta?.SquadLoadout);
         if (attackers.Count == 0)
         {
             rep.noFight = true;
@@ -124,6 +124,13 @@ sealed class MarchMeta
     public int SquadPower { get; set; }
     public int AccountPower { get; set; }
     public string AllianceTag { get; set; } = "";
+    public List<SquadHeroLoadout>? SquadLoadout { get; set; }
+}
+
+sealed class SquadHeroLoadout
+{
+    public string Hero { get; set; } = "";
+    public string?[] Equipped { get; set; } = [];
 }
 
 sealed class WorldCastleFightDto

@@ -4,6 +4,7 @@ using Xunit;
 
 namespace BattleSim.Tests;
 
+[Collection("BattleSim")]
 public class GoldenFixtureTests
 {
     static string FixtureDir =>

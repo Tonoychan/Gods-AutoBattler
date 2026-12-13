@@ -1,102 +1,261 @@
 using BattleSim;
+using UnityEngine;
 
-/// <summary>Lightweight effects container for battle-sim (full Unity version ticks every round).</summary>
+/// <summary>Buffs/debuffs on a hero (ported from Unity <c>HeroStatusEffects</c>).</summary>
 public sealed class HeroStatusEffects
 {
-    readonly HeroCombatant owner;
+    readonly HeroCombatant self;
+    readonly HeroHealth health;
     readonly List<StatusEffectInstance> active = new();
-    readonly SimHitEffects hit = new();
+    readonly StatModifiers mods = new();
+    readonly SimHitEffects fightBonuses = new();
 
-    public HeroStatusEffects(HeroCombatant owner) => this.owner = owner;
+    public HeroStatusEffects(HeroCombatant self)
+    {
+        this.self = self;
+        health = self.Health;
+        health.HealingModifier = () => HealingMultiplier;
+    }
 
     public IReadOnlyList<StatusEffectInstance> Active => active;
+    public SimHitEffects Modifiers => fightBonuses;
 
-    public StatusEffectInstance? Get(StatusEffectDefinition def) =>
-        active.Find(e => e.Definition == def);
+    public HeroStats ModifyStats(HeroStats baseStats)
+    {
+        if (active.Count == 0) return baseStats;
+        mods.Clear();
+        foreach (var e in active)
+            foreach (var c in e.Definition.components)
+                c?.ModifyStats(e, mods);
+        return mods.Apply(baseStats);
+    }
+
+    public bool Apply(StatusEffectDefinition def, int rounds, HeroCombatant? caster)
+    {
+        if (def == null || health.IsDead) return false;
+        rounds = Mathf.Max(1, rounds);
+
+        var existing = active.Find(e => e.Definition == def);
+        var inst = existing ?? new StatusEffectInstance { Definition = def, Target = self };
+        if (existing != null && existing.Stacks < Mathf.Max(1, def.maxStacks)) existing.Stacks++;
+        inst.Caster = caster;
+        inst.CasterStats = caster != null ? caster.Hero.BaseStats : default;
+        inst.CasterMaxHealth = caster != null ? caster.Health.Max : 0;
+        inst.RoundsLeft = rounds;
+        inst.TurnsSeenThisRound = 0;
+        if (existing == null) active.Add(inst);
+        foreach (var c in def.components) c?.OnApplied(inst, existing != null);
+        return existing != null;
+    }
 
     public enum ApplyOutcome { Added, Refreshed, Resisted, Immune, Failed }
 
-    public bool Apply(StatusEffectDefinition def, int rounds, HeroCombatant? caster) =>
-        TryApply(def, rounds, caster, null) is ApplyOutcome.Added or ApplyOutcome.Refreshed;
-
     public ApplyOutcome TryApply(StatusEffectDefinition def, int rounds, HeroCombatant? caster, Random? rng)
     {
-        if (def == null || owner.Health.IsDead) return ApplyOutcome.Failed;
-        rounds = Math.Max(1, rounds);
-        var existing = active.Find(e => e.Definition == def);
-        if (existing != null)
+        if (def == null || health.IsDead) return ApplyOutcome.Failed;
+        foreach (var e in active)
+            foreach (var c in e.Definition.components)
+                if (c != null && c.GrantsImmunity(e, def)) return ApplyOutcome.Immune;
+        if (def.isControl)
         {
-            if (existing.Stacks < Math.Max(1, def.maxStacks)) existing.Stacks++;
-            existing.RoundsLeft = rounds;
-            existing.Caster = caster;
-            return ApplyOutcome.Refreshed;
+            float resist = Max(c => c.ControlResistPercent);
+            float roll = rng != null ? (float)rng.NextDouble() : BattleRandom.Value;
+            if (resist > 0f && roll * 100f < resist) return ApplyOutcome.Resisted;
         }
-        active.Add(new StatusEffectInstance
-        {
-            Definition = def,
-            Target = owner,
-            Caster = caster,
-            RoundsLeft = rounds,
-        });
-        return ApplyOutcome.Added;
+        return Apply(def, rounds, caster) ? ApplyOutcome.Refreshed : ApplyOutcome.Added;
     }
 
-    public int RemoveKind(EffectKind kind, int count)
+    float Sum(Func<StatusEffectComponent, Func<StatusEffectInstance, float>> pick)
+    {
+        float v = 0f;
+        foreach (var e in active)
+            foreach (var c in e.Definition.components)
+                if (c != null) v += pick(c)(e);
+        return v;
+    }
+
+    float Max(Func<StatusEffectComponent, Func<StatusEffectInstance, float>> pick)
+    {
+        float v = 0f;
+        foreach (var e in active)
+            foreach (var c in e.Definition.components)
+                if (c != null) v = Mathf.Max(v, pick(c)(e));
+        return v;
+    }
+
+    public float OutgoingMultiplier(DamageType type, HeroCombatant target)
+    {
+        float pct = Sum(c => e => c.DamageDealtPercent(e, type) + c.DamageDealtPercentVs(e, type, target));
+        return Mathf.Max(0f, 1f + pct / 100f) * fightBonuses.OutgoingMultiplier(type, null);
+    }
+
+    public float IncomingMultiplier(DamageType type)
+    {
+        float pct = Sum(c => e => c.DamageTakenPercent(e, type));
+        return Mathf.Max(0f, 1f + pct / 100f) * fightBonuses.IncomingMultiplier(type);
+    }
+
+    public float ReflectPercent(DamageType type) =>
+        Sum(c => e => c.ReflectPercent(e, type)) + fightBonuses.ReflectPercent(type);
+
+    public float CritChanceBonus => Sum(c => c.CritChancePercent) / 100f + fightBonuses.CritChanceBonus;
+    public float CritDamageBonus => Sum(c => c.CritDamagePercent) / 100f + fightBonuses.CritDamageBonus;
+    public float DodgeBonus => Sum(c => c.DodgePercent) / 100f + fightBonuses.DodgeBonus;
+    public float IgnoreDodge => Mathf.Clamp01(Max(c => c.IgnoreDodgePercent) / 100f + fightBonuses.IgnoreDodge);
+    public float MissChance => Mathf.Clamp01(Max(c => c.MissChancePercent) / 100f + fightBonuses.MissChance);
+    public float HealingMultiplier =>
+        Mathf.Max(0f, 1f + Sum(c => c.HealingReceivedPercent) / 100f) * fightBonuses.HealingMultiplier;
+    public float LifestealPercent => Sum(c => c.LifestealPercent) + fightBonuses.LifestealPercent;
+    public float ShareDamagePercent => Mathf.Max(Max(c => c.ShareDamagePercent), fightBonuses.ShareDamagePercent);
+    public float MaxHealthPercent => Sum(c => e => c.MaxHealthPercent(e));
+
+    public float CounterChance(out float power)
+    {
+        power = fightBonuses.counterPower;
+        float chance = fightBonuses.CounterChance(out var fp);
+        foreach (var e in active)
+            foreach (var c in e.Definition.components)
+            {
+                if (c == null || c.CounterChancePercent(e) <= chance * 100f) continue;
+                chance = c.CounterChancePercent(e) / 100f;
+                power = c.CounterPower(e);
+            }
+        if (chance == 0f && fp > 0f) { power = fp; return fightBonuses.counterChancePercent / 100f; }
+        return chance;
+    }
+
+    public bool ReflectsToAllEnemies =>
+        active.Exists(e => Any(e, c => c.ReflectsToAllEnemies(e))) || fightBonuses.ReflectsToAllEnemies;
+
+    public bool ConfuseHitsOwnSide => active.Exists(e => Any(e, c => c.ConfuseHitsOwnSide(e)));
+    public float ConfuseChance => Mathf.Clamp01(Max(c => c.ConfuseChancePercent) / 100f);
+
+    public bool IsDisarmed => active.Exists(e => Any(e, c => c.BlocksAttack(e)));
+    public bool IsSilenced => active.Exists(e => Any(e, c => c.BlocksSkills(e)));
+    public bool IsBound => active.Exists(e => Any(e, c => c.BlocksTurnActions(e)));
+
+    public StatusEffectDefinition? Find(Func<StatusEffectComponent, StatusEffectInstance, bool> test)
+    {
+        foreach (var e in active)
+            if (Any(e, c => test(c, e))) return e.Definition;
+        return null;
+    }
+
+    public void NoteTurn()
+    {
+        foreach (var e in active) e.TurnsSeenThisRound++;
+    }
+
+    public void ClearForCycle()
+    {
+        if (active.Count == 0) return;
+        var all = active.ToArray();
+        active.Clear();
+        foreach (var e in all) Removed(e);
+    }
+
+    public int RemoveAurasFrom(HeroCombatant caster)
     {
         int removed = 0;
-        for (int i = active.Count - 1; i >= 0 && (count == 0 || removed < count); i--)
+        for (int i = active.Count - 1; i >= 0; i--)
         {
-            if (active[i].Definition.kind != kind || !active[i].Definition.removable) continue;
+            var e = active[i];
+            if (!e.Definition.endsWhenCasterFalls || e.Caster != caster) continue;
             active.RemoveAt(i);
+            Removed(e);
             removed++;
         }
         return removed;
     }
 
-    // ---- hit pipeline (delegates to SimHitEffects; status components land in 1b.4+) ----
-    public SimHitEffects Modifiers => hit;
+    public bool Has(StatusEffectDefinition def) => active.Exists(e => e.Definition == def);
+    public StatusEffectInstance? Get(StatusEffectDefinition def) => active.Find(e => e.Definition == def);
 
-    public float OutgoingMultiplier(DamageType type, HeroCombatant target) => hit.OutgoingMultiplier(type, null);
-    public float IncomingMultiplier(DamageType type) => hit.IncomingMultiplier(type);
-    public float ReflectPercent(DamageType type) => hit.ReflectPercent(type);
-    public float CritChanceBonus => hit.CritChanceBonus;
-    public float CritDamageBonus => hit.CritDamageBonus;
-    public float DodgeBonus => hit.DodgeBonus;
-    public float IgnoreDodge => hit.IgnoreDodge;
-    public float MissChance => hit.MissChance;
-    public float HealingMultiplier => hit.HealingMultiplier;
-    public float LifestealPercent => hit.LifestealPercent;
-    public float ShareDamagePercent => hit.ShareDamagePercent;
-    public bool ReflectsToAllEnemies => hit.ReflectsToAllEnemies;
-    public bool HasGuaranteedCrit => hit.HasGuaranteedCrit;
+    public bool IsTaunting => active.Exists(e => Any(e, c => c.Taunts(e)));
+    public bool Guards(HeroCombatant hero) =>
+        hero != null && active.Exists(e => Any(e, c => c.Guards(e, hero)));
+    public bool HasGuaranteedCrit =>
+        active.Exists(e => Any(e, c => c.GuaranteesCrit(e))) || fightBonuses.HasGuaranteedCrit;
 
-    public float CounterChance(out float power) => hit.CounterChance(out power);
+    public void ConsumeOnAttack(IBattle battle)
+    {
+        int removed = active.RemoveAll(e => Any(e, c => c.UsedUpByAttack(e)));
+        _ = battle;
+        if (removed > 0) fightBonuses.guaranteedCrit = false;
+    }
+
+    public int RemoveKind(EffectKind kind, int count = 0)
+    {
+        int removed = 0;
+        for (int i = active.Count - 1; i >= 0; i--)
+        {
+            if (active[i].Definition.kind != kind || !active[i].Definition.removable) continue;
+            var gone = active[i];
+            active.RemoveAt(i);
+            Removed(gone);
+            removed++;
+            if (count > 0 && removed >= count) break;
+        }
+        return removed;
+    }
 
     public void Clear() => active.Clear();
 
-    public void ClearForCycle() => active.Clear();
-
-    public void NoteTurn() { }
+    public bool IsTurnBlocked => active.Exists(e => e.BlocksTurn);
 
     public bool TryBlockTurn(out StatusEffectDefinition? blocker)
     {
+        foreach (var e in active)
+        {
+            if (!e.BlocksTurn) continue;
+            e.TurnsBlockedThisRound++;
+            blocker = e.Definition;
+            return true;
+        }
         blocker = null;
         return false;
     }
 
-    public bool IsSilenced => false;
-    public bool IsDisarmed => false;
-    public bool IsBound => false;
-    public bool IsTurnBlocked => false;
-    public bool IsTaunting => false;
-    public float ConfuseChance => 0f;
-    public bool ConfuseHitsOwnSide => false;
+    public void TickRoundEnd(IBattle battle)
+    {
+        if (active.Count == 0) return;
 
-    public bool Guards(HeroCombatant target) => false;
+        foreach (var e in active.ToArray())
+        {
+            if (health.IsDead) break;
+            foreach (var c in e.Definition.components) c?.OnRoundEnd(e, battle);
+        }
+        if (health.IsDead) { Clear(); return; }
 
-    public StatusEffectDefinition? Find(Func<StatusEffectComponent, StatusEffectInstance, bool> test) => null;
+        for (int i = active.Count - 1; i >= 0; i--)
+        {
+            var e = active[i];
+            bool hold = false;
+            foreach (var c in e.Definition.components)
+                if (c != null && c.HoldsDuration(e)) hold = true;
+            if (e.Definition.countsTurns && e.TurnsSeenThisRound == 0 && !e.Permanent) hold = true;
+            e.TurnsBlockedThisRound = 0;
+            e.TurnsSeenThisRound = 0;
+            if (hold || e.Permanent) continue;
 
-    public int RemoveAurasFrom(HeroCombatant fallen) => 0;
+            e.RoundsLeft--;
+            if (e.RoundsLeft <= 0)
+            {
+                active.RemoveAt(i);
+                Removed(e);
+                battle?.Log($"  {battle.NameOf(self)}'s {e.Definition.ColoredName} wears off");
+            }
+        }
+    }
 
-    public void ConsumeOnAttack(IBattle battle) { }
+    static void Removed(StatusEffectInstance e)
+    {
+        foreach (var c in e.Definition.components) c?.OnRemoved(e);
+    }
+
+    static bool Any(StatusEffectInstance e, Func<StatusEffectComponent, bool> test)
+    {
+        foreach (var c in e.Definition.components) if (c != null && test(c)) return true;
+        return false;
+    }
 }

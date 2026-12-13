@@ -57,6 +57,8 @@ builder.Services.Configure<ForwardedHeadersOptions>(o =>
 
 var app = builder.Build();
 app.UseForwardedHeaders();
+if (app.Configuration.GetValue("DevHttpTrace", false) || app.Environment.IsDevelopment())
+    app.UseMiddleware<DevHttpTraceMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -340,7 +342,7 @@ app.MapPost("/world/march/start", (ClaimsPrincipal user, WorldMarchService march
     return ok ? Results.Ok(march) : Results.BadRequest(new { error });
 }).RequireAuthorization();
 
-// Step 1b.1 — melee-only battle sim (skills not ported yet).
+// Step 1b — battle sim (1b.7: equip / unique skills from skill-combat.json).
 app.MapPost("/battle/simulate", (MeleeSimBody body, HeroCombatData heroData) =>
 {
     if (!TryMapUnits(body.left, true, heroData.Catalog, out var left, out var mapErr))
@@ -363,7 +365,7 @@ app.MapPost("/battle/simulate", (MeleeSimBody body, HeroCombatData heroData) =>
         Left = left,
         Right = right,
     };
-    var res = QuickBattleSim.RunMelee(req.Left, req.Right, req);
+    var res = QuickBattleSim.RunMelee(req.Left, req.Right, req, heroData.Catalog, heroData.Skills);
     return Results.Ok(new
     {
         outcome = res.Outcome.ToString(),
@@ -373,7 +375,7 @@ app.MapPost("/battle/simulate", (MeleeSimBody body, HeroCombatData heroData) =>
         res.RightAlive,
         res.RightHp,
         log = res.Log,
-        note = "SimBattleRunner (1b.4); units may use heroId+level+rarity from hero-combat.json (1b.6)",
+        note = "SimBattleRunner; heroId+skills from hero-combat.json / skill-combat.json (1b.6–1b.7)",
     });
 }).RequireAuthorization();
 
@@ -406,6 +408,9 @@ static MeleeUnitDesc ToDesc(MeleeUnitBody u) => new()
     CounterChancePercent = u.counterChancePercent,
     CounterPower = u.counterPower,
     ShareDamagePercent = u.shareDamagePercent,
+    UseUnique = u.useUnique ?? true,
+    UniqueSkillId = u.uniqueSkillId,
+    EquippedSkillIds = u.equippedSkillIds,
 };
 
 static object WalletJson(GameDatabase.WalletRow w) => new { coins = w.Coins, gems = w.Gems, seeded = w.Seeded };
@@ -469,7 +474,7 @@ record BossSyncBody(string? shardId, List<MapBossSnap> bosses);
 record MeleeSimBody(int seed, int maxRounds, bool decideByHealth, string? targeting, bool keepLog, List<MeleeUnitBody>? left, List<MeleeUnitBody>? right);
 record MeleeUnitBody(string id, int column, int hp, int maxHp, int shield, int attack, int defense, int speed, int armour, int intelligence, int luck,
     float reflectPercent, float lifestealPercent, float counterChancePercent, float counterPower, float shareDamagePercent,
-    string? heroId, int level, int rarity);
+    string? heroId, int level, int rarity, bool? useUnique, string? uniqueSkillId, string?[]? equippedSkillIds);
 
 /// <summary>Unity's public signing keys (JWKS), fetched once and again when a token names a key we haven't seen.</summary>
 sealed class UgsKeys(string url)

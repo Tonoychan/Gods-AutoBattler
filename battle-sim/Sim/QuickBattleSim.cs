@@ -21,14 +21,33 @@ public static class QuickBattleSim
         return battle.Run(seed);
     }
 
-    public static SimBattleResult RunMelee(List<FightUnit> leftUnits, List<FightUnit> rightUnits, MeleeSimRequest options)
+    public static SimBattleResult RunMelee(
+        List<FightUnit> leftUnits,
+        List<FightUnit> rightUnits,
+        MeleeSimRequest options,
+        HeroCombatCatalog? heroCatalog = null,
+        SkillCombatCatalog? skillCatalog = null)
     {
-        var left = UnitsToCombatants(leftUnits, true);
-        var right = UnitsToCombatants(rightUnits, false);
-        return Run(left, right, options.Seed, options.KeepLog, options.MaxRounds);
+        heroCatalog ??= HeroCombatCatalog.Load(HeroCombatCatalog.ResolveDefaultDataPath());
+        skillCatalog ??= SkillCombatCatalog.LoadDefault();
+        var left = UnitsToCombatants(leftUnits, true, heroCatalog, skillCatalog);
+        var right = UnitsToCombatants(rightUnits, false, heroCatalog, skillCatalog);
+        var lines = options.KeepLog ? new List<string>() : null;
+        var battle = new SimBattleRunner(left, right, lines)
+        {
+            MaxRounds = options.MaxRounds,
+            DecideByHealth = true,
+            Targeting = SimBattleRunner.TargetRule.FrontLine,
+            HeroCatalog = heroCatalog,
+        };
+        return battle.Run(options.Seed);
     }
 
-    static List<HeroCombatant> UnitsToCombatants(List<FightUnit> units, bool isLeft)
+    static List<HeroCombatant> UnitsToCombatants(
+        List<FightUnit> units,
+        bool isLeft,
+        HeroCombatCatalog heroCatalog,
+        SkillCombatCatalog skillCatalog)
     {
         var list = new List<HeroCombatant>();
         foreach (var u in units)
@@ -45,6 +64,10 @@ public static class QuickBattleSim
             fx.counterPower = u.Effects.counterPower;
             fx.shareDamagePercent = u.Effects.shareDamagePercent;
             if (u.Shield > 0) c.Health.Reset(u.MaxHp, u.Hp, u.Shield);
+            HeroCombatEntry? heroEntry = null;
+            if (!string.IsNullOrWhiteSpace(u.HeroId))
+                heroCatalog.TryGet(u.HeroId, out heroEntry);
+            CombatantSkillsFactory.ApplyLoadout(u, c, heroEntry, skillCatalog);
             list.Add(c);
         }
         return list;

@@ -8,6 +8,8 @@ public sealed class HeroCombatEntry
     public string DisplayName { get; init; } = "";
     public int MaxHealth { get; init; } = 100;
     public HeroStats BaseStats { get; init; }
+    /// <summary>Hero signature skill asset name (from Unity export).</summary>
+    public string? UniqueSkillId { get; init; }
 }
 
 /// <summary>Server-side hero combat data (exported from Unity HeroDefinition assets).</summary>
@@ -29,6 +31,19 @@ public sealed class HeroCombatCatalog
             return false;
         }
         return byId.TryGetValue(heroId.Trim(), out entry!);
+    }
+
+    public static string ResolveDefaultDataPath()
+    {
+        var dir = AppContext.BaseDirectory;
+        for (int i = 0; i < 8 && dir != null; i++)
+        {
+            var candidate = Path.Combine(dir, "server", "hero-combat.json");
+            if (File.Exists(candidate)) return candidate;
+            dir = Directory.GetParent(dir)?.FullName;
+        }
+
+        return Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "server", "hero-combat.json"));
     }
 
     public static HeroCombatCatalog Load(string path)
@@ -72,12 +87,16 @@ public sealed class HeroCombatCatalog
             maxHp = Math.Max(1, mh.GetInt32());
 
         var baseStats = ReadBaseStats(h);
+        string? uniqueSkill = null;
+        if (h.TryGetProperty("uniqueSkillId", out var us) && us.ValueKind == JsonValueKind.String)
+            uniqueSkill = us.GetString();
         map[id!] = new HeroCombatEntry
         {
             Id = id!,
             DisplayName = display,
             MaxHealth = maxHp,
             BaseStats = baseStats,
+            UniqueSkillId = uniqueSkill,
         };
     }
 

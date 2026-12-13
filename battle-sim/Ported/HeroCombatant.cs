@@ -26,6 +26,8 @@ public sealed class HeroCombatant
         Hero = new Hero(id, stats, maxHp);
         Health = new HeroHealth(Hero);
         Effects = new HeroStatusEffects(this);
+        Hero.StatModifier = baseStats => Effects.ModifyStats(baseStats);
+        Hero.StatModifierTarget = Effects;
         Skills = new HeroSkills(this);
         Health.HealingModifier = () => Effects.HealingMultiplier;
         if (hp >= 0) Health.Reset(maxHp, hp);

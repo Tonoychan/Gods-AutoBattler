@@ -3,13 +3,18 @@
 The authoritative server for the shared World Map (Docs/WorldMap.md). Default dev is this PC (`Sqlite`); **step 5.2**
 adds **PostgreSQL**, Docker, and a configurable Unity API URL for HTTPS hosting.
 
+## Local dev panel (Windows)
+
+Double-click **`tools/StartWorldServerPanel.bat`** for start/stop plus a scrollable log of every HTTP request/response.
+See `tools/WorldServerDevPanel/README.md` for a local test playbook (offline server, reconnect, cheat checks).
+
 ## Run
 Needs the .NET 10 SDK (`winget install Microsoft.DotNet.SDK.10`).
 
     cd world-server
     dotnet run
 
-It listens on http://localhost:5080 (`appsettings.json`).
+It listens on http://localhost:5080 (`appsettings.json`). For full HTTP trace logs, use `ASPNETCORE_ENVIRONMENT=Development` (or the dev panel).
 
 ## Sign-in
 Every endpoint except `/health` needs the player's UGS access token (`Authorization: Bearer <token>`). The server
@@ -72,12 +77,12 @@ Unity: `SaveSync.SyncProgressAsync` after skills; local saves call `ScheduleProg
 
 ### Battle sim (step 1b.4+)
 Run golden tests: `dotnet test battle-sim-tests/BattleSim.Tests.csproj` (from repo root).
-- `POST /battle/simulate` body `{ seed, maxRounds, decideByHealth, targeting, keepLog, left[], right[] }` per unit: either raw `attack`…`luck`, `hp`, optional reactions — or **`heroId`**, **`level`**, **`rarity`** (stats from `../server/hero-combat.json`, same growth as Unity `Progression`).
+- `POST /battle/simulate` body `{ seed, maxRounds, decideByHealth, targeting, keepLog, left[], right[] }` per unit: either raw `attack`…`luck`, `hp`, optional reactions — or **`heroId`**, **`level`**, **`rarity`** (stats from `../server/hero-combat.json`, same growth as Unity `Progression`); optional **`useUnique`**, **`uniqueSkillId`**, **`equippedSkillIds`** (skills from `../server/skill-combat.json`, export via Unity **Tools → Gods → Export Skill Combat Blueprint**).
 - Shared formulas: `battle-sim/` (see Docs/BattleSim.md).
 
 ### World (step 5.1+)
 - `GET /world/shard`: shard time + per-player castle row from `world_player_castle` (`online: true` when using this server).
-- **Marches (5.3):** `POST /world/march/start` `{ squad, targetId, fromX, fromY, toX, toY, townHallLevel, rally, heroes[] }`; `POST /world/tick` or `GET /world/marches` returns `{ serverTime, marches[], events[] }` (`arrived` / `returned`). Travel time uses server UTC (same `SecondsPerTile` as `WorldRules`).
+- **Marches (5.3):** `POST /world/march/start` `{ squad, targetId, fromX, fromY, toX, toY, townHallLevel, rally, heroes[], heroesLoadout? }` (`heroesLoadout` = `{ "entries": [{ "hero", "equipped": [slot0, slot1, ...] }] }` from squad lineup); `POST /world/tick` or `GET /world/marches` returns `{ serverTime, marches[], events[] }` (`arrived` / `returned`). Travel time uses server UTC (same `SecondsPerTile` as `WorldRules`).
 - Unity: when signed in and save sync succeeded, `OnlineWorldService` sends marches to the server.
 - **Castle attacks (5.4):** `POST /world/castles/sync` uploads bot castles; on march arrive at `c*` targets the server runs `QuickBattleSim`, grants coins/honor/hero XP, returns `castle_fight` on tick.
 - **Beast / coin PvE (5.5):** `POST /world/sites/sync` for `m*` / `p*` sites; on arrive the server sims, grants coins (and gems/shards/XP for beasts), sets respawn; returns `pveFights[]` on tick.

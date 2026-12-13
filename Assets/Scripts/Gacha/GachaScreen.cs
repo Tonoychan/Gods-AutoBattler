@@ -258,30 +258,41 @@ public class GachaScreen
         switch (r.kind)
         {
             case GachaRewardKind.Hero:
-                GachaCards.ShowHero(c, r.hero, r.duplicate);
-                c.tag.text = r.duplicate ? $"<color={shardCol}>+{r.amount} shards</color>" : "HERO";
+                GachaCards.ShowHero(c, r.hero, r.duplicate, r.wireHeroId);
+                if (c.tag != null) c.tag.text = r.duplicate ? $"<color={shardCol}>+{r.amount} shards</color>" : "HERO";
                 break;
             case GachaRewardKind.Skill:
-                GachaCards.ShowSkill(c, r.skill, r.duplicate);
-                c.tag.text = r.duplicate ? $"<color={shardCol}>+{r.amount} shards</color>" : "SKILL";
+                GachaCards.ShowSkill(c, r.skill, r.duplicate, r.wireSkillId);
+                if (c.tag != null) c.tag.text = r.duplicate ? $"<color={shardCol}>+{r.amount} shards</color>" : "SKILL";
                 break;
             case GachaRewardKind.HeroShards:
-                GachaCards.ShowHero(c, r.hero, true);
-                c.tag.text = $"<color={shardCol}>x{r.amount}</color>";
+                GachaCards.ShowHero(c, r.hero, true, r.wireHeroId);
+                if (c.tag != null) c.tag.text = $"<color={shardCol}>x{r.amount}</color>";
                 break;
             default:
-                GachaCards.ShowSkill(c, r.skill, true);
-                c.tag.text = $"<color={shardCol}>x{r.amount}</color>";
+                GachaCards.ShowSkill(c, r.skill, true, r.wireSkillId);
+                if (c.tag != null) c.tag.text = $"<color={shardCol}>x{r.amount}</color>";
                 break;
         }
-        c.badge.text = r.isNew ? "NEW" : r.duplicate ? $"<color={shardCol}>DUPE</color>" : "";
+        if (c.badge != null)
+            c.badge.text = r.isNew ? "NEW" : r.duplicate ? $"<color={shardCol}>DUPE</color>" : "";
         var inv = PlayerInventory.Current;
         if (r.kind == GachaRewardKind.HeroShards || r.kind == GachaRewardKind.SkillShards || r.duplicate)
         {
-            int have = r.hero != null ? inv.HeroShards(r.hero.name) : inv.SkillShards(r.skill.name);
+            int have = ShardTotal(inv, r);
             string col = have >= PlayerInventory.ShardsPerUnit ? "#8dff9a" : shardCol;
-            c.name.text += $"\n<size=80%><color={col}>{have}/{PlayerInventory.ShardsPerUnit} shards</color></size>";
+            if (c.name != null)
+                c.name.text += $"\n<size=80%><color={col}>{have}/{PlayerInventory.ShardsPerUnit} shards</color></size>";
         }
+    }
+
+    static int ShardTotal(PlayerInventory inv, GachaReward r)
+    {
+        if (r.hero != null) return inv.HeroShards(r.hero.name);
+        if (r.skill != null) return inv.SkillShards(r.skill.name);
+        if (!string.IsNullOrEmpty(r.wireHeroId)) return inv.HeroShards(r.wireHeroId);
+        if (!string.IsNullOrEmpty(r.wireSkillId)) return inv.SkillShards(r.wireSkillId);
+        return 0;
     }
 
     // a card flies out of the portal (world position `from`) to its slot, growing as it goes, with a little overshoot

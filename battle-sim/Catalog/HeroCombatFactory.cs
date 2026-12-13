@@ -41,6 +41,10 @@ public static class HeroCombatFactory
             Hp = Math.Max(1, hp),
             Shield = Math.Max(0, desc.Shield),
             Stats = stats,
+            HeroId = entry.Id,
+            UseUnique = desc.UseUnique,
+            UniqueSkillId = desc.UniqueSkillId ?? entry.UniqueSkillId,
+            EquippedSkillIds = CopyEquipIds(desc.EquippedSkillIds),
         };
         ApplyReactions(unit, desc);
         return true;
@@ -57,9 +61,21 @@ public static class HeroCombatFactory
             Hp = Math.Max(1, desc.Hp > 0 ? desc.Hp : desc.MaxHp),
             Shield = Math.Max(0, desc.Shield),
             Stats = new HeroStats(desc.Attack, desc.Defense, desc.Speed, desc.Armour, desc.Intelligence, desc.Luck),
+            UseUnique = desc.UseUnique,
+            UniqueSkillId = desc.UniqueSkillId,
+            EquippedSkillIds = CopyEquipIds(desc.EquippedSkillIds),
         };
         ApplyReactions(unit, desc);
         return unit;
+    }
+
+    static string?[]? CopyEquipIds(string?[]? ids)
+    {
+        if (ids == null) return null;
+        var copy = new string?[SkillLoadout.EquipSlotCount];
+        for (int i = 0; i < SkillLoadout.EquipSlotCount && i < ids.Length; i++)
+            copy[i] = ids[i];
+        return copy;
     }
 
     static void ApplyReactions(FightUnit unit, MeleeUnitDesc desc)
@@ -97,4 +113,7 @@ public sealed class MeleeUnitDesc
     public float CounterChancePercent { get; set; }
     public float CounterPower { get; set; }
     public float ShareDamagePercent { get; set; }
+    public bool UseUnique { get; set; } = true;
+    public string? UniqueSkillId { get; set; }
+    public string?[]? EquippedSkillIds { get; set; }
 }

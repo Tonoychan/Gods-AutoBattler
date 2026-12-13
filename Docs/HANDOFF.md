@@ -42,13 +42,17 @@ below that disagrees with it is older history.
   `/me`. Game side: `Assets/Scripts/Account/WorldServer.cs` (`WorldServer.Me()`). See `world-server/README.md`.
 - The older Node "blueprint server" in `server/` (hero/skill/quest data, admin UI on :3000) is separate and stays.
 
-### NEXT: step 1b.7+ BattleSim parity (step 5 online slices complete) — see Docs/BattleSim.md.
+### NEXT: polish online world / step 6+ — see Docs/WorldMap.md. BattleSim **1b.8–1b.10** done (status, summons, march loadouts); re-export skill JSON from Unity when assets change.
 - **1b.1 done:** `battle-sim/` library, melee `MeleeSimulator`, `POST /battle/simulate`.
 - **1b.2 done:** `SimHealth`, `CombatHit` (shields + lifesteal/thorns/counter/share); melee sim uses shared hit pipeline.
 - **1b.3 done:** POCO `HeroCombatant`, linked Unity `SkillActions.cs`, `SkillExecutor` / `SimInstantBattle` for instant skills.
 - **1b.4 done:** `SimBattleRunner` + `QuickBattleSim` (speed order, cycles, targeting, basic attack + skill triggers); `/battle/simulate`.
 - **1b.5 done:** `dotnet test battle-sim-tests/` golden JSON; Editor export menu; `RECORD_GOLDEN=1` to refresh baselines.
 - **1b.6 done:** `server/hero-combat.json`; `HeroCombatCatalog` + ported `Progression`; `/battle/simulate` `heroId`+`level`+`rarity`; Tools → Gods → Export Hero Combat Blueprint.
+- **1b.7 done:** `server/skill-combat.json`; `SkillCombatCatalog`; simulate `equippedSkillIds` + hero `uniqueSkillId`; export menus for hero + skill combat JSON.
+- **1b.8 done:** Status effects + DoT/HoT ticks in `SimBattleRunner`; effect `components` in skill export/JSON.
+- **1b.9 done:** Summons (lifetime, catalog stats, death/aura cleanup).
+- **1b.10 done:** `heroesLoadout` on server march start; online fights use squad equipped skills.
 - **5.1 done:** `GET /world/shard`, `OnlineWorldService` + `World.UseOnlineStub`, map scene calls `RefreshShardAsync`.
 - **5.2 done:** Postgres provider + `world_player_castle`; Docker/`Dockerfile`; `dotnet run -- migrate-sqlite-to-postgres`; Unity `Resources/WorldServerSettings` for HTTPS URL.
 - **5.3 done:** Server `world_march` + `/world/march/start` + `/world/tick`; `OnlineWorldService` uses server march timers when `SaveSync.ServerReachable` (map/fights still local until 5.4+).

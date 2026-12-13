@@ -29,6 +29,7 @@ public static class HeroCombatBlueprintExport
                 displayName = string.IsNullOrEmpty(def.displayName) ? def.name : def.displayName,
                 maxHealth = def.maxHealth,
                 baseStats = StatsJson.From(def.baseStats),
+                uniqueSkillId = def.skills.unique != null ? def.skills.unique.name : "",
             });
         }
 
@@ -56,6 +57,7 @@ public static class HeroCombatBlueprintExport
         public string displayName = "";
         public int maxHealth;
         public StatsJson baseStats = new();
+        public string uniqueSkillId = "";
     }
 
     [System.Serializable]

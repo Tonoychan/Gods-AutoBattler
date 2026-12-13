@@ -12,6 +12,16 @@ public sealed class HeroSkills
 
     public void SetLoadout(SkillLoadout value) => loadout = value ?? new SkillLoadout();
 
+    public void Equip(int equipSlot, SkillDefinition? skill)
+    {
+        if (equipSlot < 0 || equipSlot >= SkillLoadout.EquipSlotCount) return;
+        if (loadout.equipped == null || loadout.equipped.Length != SkillLoadout.EquipSlotCount)
+            loadout.equipped = new SkillDefinition[SkillLoadout.EquipSlotCount];
+        loadout.equipped[equipSlot] = skill;
+    }
+
+    public void SetUnique(SkillDefinition? skill) => loadout.unique = skill;
+
     public void ResetForBattle()
     {
         states.Clear();

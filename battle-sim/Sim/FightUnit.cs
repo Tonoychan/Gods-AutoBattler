@@ -3,6 +3,8 @@ namespace BattleSim;
 public sealed class FightUnit
 {
     public string Id { get; init; } = "";
+    /// <summary>Blueprint hero id when built from <see cref="HeroCombatFactory"/>.</summary>
+    public string? HeroId { get; set; }
     public HeroStats Stats { get; set; }
     public int MaxHp { get; set; }
     public int Hp { get; set; }
@@ -10,6 +12,9 @@ public sealed class FightUnit
     public bool IsLeft { get; init; }
     public int Column { get; init; }   // formation column for FrontLine targeting (0 = front)
     public bool IsSummon { get; init; }
+    public bool UseUnique { get; set; } = true;
+    public string? UniqueSkillId { get; set; }
+    public string?[]? EquippedSkillIds { get; set; }
 
     public SimHealth Health { get; private set; } = new SimHealth(1);
     public SimHitEffects Effects { get; } = new SimHitEffects();

@@ -87,6 +87,18 @@ public static class Combat
         return r;
     }
 
+    public static DamageResult Tick(IBattle battle, StatusEffectInstance effect, float raw, DamageType type)
+    {
+        var target = effect.Target;
+        if (target == null || target.Health.IsDead) return default;
+        if (target.Effects != null) raw *= target.Effects.IncomingMultiplier(type);
+        var r = CombatFormulas.ResolveDamage(raw, effect.CasterStats, target.Hero.Stats, type, false, false);
+        if (effect.Caster != null) target.LastAttacker = effect.Caster;
+        r = target.Health.TakeDamage(r);
+        effect.LastTick = r;
+        return r;
+    }
+
     static int ShareDamage(IBattle battle, HeroCombatant target, int amount)
     {
         if (amount <= 1) return 0;

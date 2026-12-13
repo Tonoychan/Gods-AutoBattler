@@ -4,6 +4,7 @@ using BattleSim;
 sealed class HeroCombatData
 {
     public HeroCombatCatalog Catalog { get; }
+    public SkillCombatCatalog Skills { get; }
 
     public HeroCombatData(IConfiguration config, ILogger<HeroCombatData> log)
     {
@@ -13,5 +14,12 @@ sealed class HeroCombatData
             log.LogWarning("Hero combat catalog empty or missing at {Path}", path);
         else
             log.LogInformation("Hero combat catalog: {Count} heroes ({Path})", Catalog.Count, path);
+
+        string skillPath = Path.GetFullPath(config["SkillCombat:DataPath"] ?? "../server/skill-combat.json");
+        Skills = SkillCombatCatalog.Load(skillPath);
+        if (Skills.SkillCount == 0)
+            log.LogWarning("Skill combat catalog empty or missing at {Path}", skillPath);
+        else
+            log.LogInformation("Skill combat catalog: {Count} skills ({Path})", Skills.SkillCount, skillPath);
     }
 }

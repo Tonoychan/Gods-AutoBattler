@@ -2,7 +2,12 @@ using BattleSim;
 
 static class WorldMarchFightTeams
 {
-    public static List<FightUnit> BuildAttackers(GameDatabase db, HeroCombatCatalog catalog, string playerId, List<string> heroIds)
+    public static List<FightUnit> BuildAttackers(
+        GameDatabase db,
+        HeroCombatCatalog catalog,
+        string playerId,
+        List<string> heroIds,
+        List<SquadHeroLoadout>? loadout = null)
     {
         var snap = db.GetHeroes(playerId);
         var units = new List<FightUnit>();
@@ -20,12 +25,15 @@ static class WorldMarchFightTeams
                     rarity = Math.Clamp(p.Rarity, 0, (int)Rarity.Mythic);
                 }
             }
+            string?[]? equipped = loadout?.FirstOrDefault(x =>
+                string.Equals(x.Hero, id, StringComparison.OrdinalIgnoreCase))?.Equipped;
             if (!HeroCombatFactory.TryBuildFightUnit(catalog, new MeleeUnitDesc
             {
                 HeroId = id,
                 Level = level,
                 Rarity = rarity,
                 Column = col++,
+                EquippedSkillIds = equipped,
             }, isLeft: true, out var unit, out _))
                 continue;
             units.Add(unit);

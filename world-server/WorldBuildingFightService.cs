@@ -93,7 +93,7 @@ sealed class WorldBuildingFightService
         }
 
         var heroes = JsonSerializer.Deserialize<List<string>>(march.HeroesJson) ?? [];
-        var attackers = WorldMarchFightTeams.BuildAttackers(db, catalog, playerId, heroes);
+        var attackers = WorldMarchFightTeams.BuildAttackers(db, catalog, playerId, heroes, meta?.SquadLoadout);
         if (attackers.Count == 0)
         {
             rep.noFight = true;

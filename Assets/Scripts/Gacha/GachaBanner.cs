@@ -10,12 +10,15 @@ public class GachaReward
     public GachaRewardKind kind;
     public HeroDefinition hero;      // Hero / HeroShards
     public SkillDefinition skill;    // Skill / SkillShards
+    public string wireHeroId;        // server id when hero asset missing locally
+    public string wireSkillId;
     public int amount = 1;           // shards given (a duplicate hero / skill gives PlayerInventory.ShardsPerUnit)
     public bool isNew;               // a hero / skill the player did not own yet
     public bool duplicate;           // a whole hero / skill already owned: turned into shards
 
     public bool IsWhole => kind == GachaRewardKind.Hero || kind == GachaRewardKind.Skill;
-    public string Name => hero != null ? hero.displayName : skill != null ? skill.DisplayName : "?";
+    public string Name => hero != null ? hero.displayName : skill != null ? skill.DisplayName
+        : !string.IsNullOrEmpty(wireHeroId) ? wireHeroId : !string.IsNullOrEmpty(wireSkillId) ? wireSkillId : "?";
 }
 
 /// <summary>

@@ -42,6 +42,7 @@ public class WorldMapController : MonoBehaviour
     string marchTarget, marchName;
     float nextTick;
     Material lineMat;
+    bool mapReady;
 
     async void Start()
     {
@@ -81,11 +82,13 @@ public class WorldMapController : MonoBehaviour
         mapCamera.Moved += () => hud.SetCoords(w.server, World.WorldToTile(mapCamera.transform.position));
         mapCamera.Tapped += OnTap;
         mapCamera.Init(bounds, World.TileToWorld(me.x, me.y));
+        mapReady = true;
         Tick();
     }
 
     void Update()
     {
+        if (!mapReady || hud == null) return;
         if (Time.unscaledTime < nextTick) { MoveMarkers(); return; }
         nextTick = Time.unscaledTime + 0.25f;
         Tick();
@@ -94,6 +97,7 @@ public class WorldMapController : MonoBehaviour
     /// <summary>Resolves arrivals, shows their reports, keeps the map's beasts, markers and Squads panel current.</summary>
     void Tick()
     {
+        if (!mapReady || hud == null) return;
         foreach (var r in World.Service.Tick()) reports.Enqueue(r);
         long now = System.DateTime.UtcNow.Ticks;
         foreach (var t in tappables)
@@ -102,18 +106,21 @@ public class WorldMapController : MonoBehaviour
         {
             if (!castleObjects.TryGetValue(c.id, out var o)) continue;
             if (o.at != new Vector2Int(c.x, c.y)) { Destroy(o.go); Spawn(c); o = castleObjects[c.id]; }
-            o.shield.SetActive(c.Shielded(now));
+            if (o.shield != null) o.shield.SetActive(c.Shielded(now));
         }
         string myTag = World.Service.Player.tag ?? "";
         foreach (var b in World.Service.State.sites)
         {
             if (!buildingObjects.TryGetValue(b.id, out var o)) continue;
-            o.shield.SetActive(b.Shielded(now));
-            o.label.text = (string.IsNullOrEmpty(b.owner) ? "" : $"[{b.owner}] ") + b.name + (b.Locked(now) ? $"\n<size=80%>Under attack · {Clock(b.lockUntil - now)}</size>" : "");
-            o.label.color = string.IsNullOrEmpty(b.owner) ? (b.size == BuildingSize.Throne ? Gold : Neutral) : b.owner == myTag ? Ally : Other;
+            if (o.shield != null) o.shield.SetActive(b.Shielded(now));
+            if (o.label != null)
+            {
+                o.label.text = (string.IsNullOrEmpty(b.owner) ? "" : $"[{b.owner}] ") + b.name + (b.Locked(now) ? $"\n<size=80%>Under attack · {Clock(b.lockUntil - now)}</size>" : "");
+                o.label.color = string.IsNullOrEmpty(b.owner) ? (b.size == BuildingSize.Throne ? Gold : Neutral) : b.owner == myTag ? Ally : Other;
+            }
         }
         foreach (var b in World.Service.State.sites)
-            if (bossLabels.TryGetValue(b.id, out var bl))
+            if (bossLabels.TryGetValue(b.id, out var bl) && bl != null)
                 bl.text = $"T{b.level} {b.name}\n<size=80%>HP {Mathf.CeilToInt(100f * b.hp / System.Math.Max(1, b.maxHp))}%</size>";
         if (hud.BuildingOpen && openBuilding != null) OpenBuilding(openBuilding); else openBuilding = null;
         MoveMarkers();

@@ -20,7 +20,8 @@
       "intelligence": 0,
       "luck": 10,
       "reflectPercent": 0,
-      "lifestealPercent": 0
+      "lifestealPercent": 0,
+      "useUnique": true
     }
   ],
   "right": [
@@ -39,7 +40,8 @@
       "intelligence": 0,
       "luck": 10,
       "reflectPercent": 0,
-      "lifestealPercent": 0
+      "lifestealPercent": 0,
+      "useUnique": true
     }
   ],
   "expected": {
@@ -66,6 +68,7 @@
       "\u003Cb\u003ERound 3\u003C/b\u003E",
       "  fast attacks slow",
       "    slow takes \u003Cb\u003E48\u003C/b\u003E physical damage \u003Ccolor=#9aa4b5\u003E(0/100 HP)\u003C/color\u003E",
+      "  \u003Cb\u003Eslow is defeated!\u003C/b\u003E \u003Ccolor=#9aa4b5\u003E(by fast)\u003C/color\u003E",
       "\u003Cb\u003ELeft wins\u003C/b\u003E in 3 round(s)"
     ]
   }

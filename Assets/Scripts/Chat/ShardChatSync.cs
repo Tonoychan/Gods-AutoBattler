@@ -44,8 +44,8 @@ public static class ShardChatSync
     {
         if (!Account.SignedIn) return;
         bool changed = false;
-        changed |= Pull("global", "", ref globalLines, GlobalSinceKey);
-        string tag = Alliance.Service.Mine?.tag ?? "";
+        changed |= Pull("global", "", globalLines, GlobalSinceKey);
+        string tag = global::Alliance.Service.Mine?.tag ?? "";
         if (!string.IsNullOrEmpty(tag))
         {
             if (tag != lastAllianceTag)
@@ -53,7 +53,7 @@ public static class ShardChatSync
                 lastAllianceTag = tag;
                 allianceLines.Clear();
             }
-            changed |= Pull("alliance", tag, ref allianceLines, AllianceSincePrefix + tag);
+            changed |= Pull("alliance", tag, allianceLines, AllianceSincePrefix + tag);
         }
         if (changed)
         {
@@ -63,7 +63,7 @@ public static class ShardChatSync
         }
     }
 
-    static bool Pull(string channel, string allianceTag, ref List<ShardChatLine> target, string sinceKey)
+    static bool Pull(string channel, string allianceTag, List<ShardChatLine> target, string sinceKey)
     {
         long since = long.Parse(PlayerPrefs.GetString(sinceKey, "0"));
         var feed = WorldServer.GetShardChat(ShardId, channel, allianceTag, since);
@@ -126,7 +126,7 @@ public static class ShardChatSync
         if (target.Any(l => l.id == msg.id)) return;
         target.Add(ToLine(msg));
         if (target.Count > 80) target.RemoveAt(0);
-        string key = target == globalLines ? GlobalSinceKey : AllianceSincePrefix + (Alliance.Service.Mine?.tag ?? "");
+        string key = target == globalLines ? GlobalSinceKey : AllianceSincePrefix + (global::Alliance.Service.Mine?.tag ?? "");
         if (msg.id > long.Parse(PlayerPrefs.GetString(key, "0")))
         {
             PlayerPrefs.SetString(key, msg.id.ToString());

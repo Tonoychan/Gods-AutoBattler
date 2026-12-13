@@ -472,6 +472,7 @@ public static class WorldServer
         public string joinedJson;
         public bool rally;
         public string[] heroes;
+        public string heroesLoadout;
     }
 
     [System.Serializable]

@@ -10,7 +10,7 @@ public sealed class HeroHealth
 
     public Func<float>? HealingModifier { get; set; }
 
-    public int Max => max > 0 ? max : (hero != null ? hero.MaxHealth : 100);
+    public int Max => hero != null ? hero.MaxHealth : Math.Max(1, max);
     public int Current => current;
     public int Shield => shield;
     public float Normalized => Max > 0 ? (float)current / Max : 0f;
@@ -89,5 +89,12 @@ public sealed class HeroHealth
         int removed = Math.Clamp(Mathf.CeilToInt(shield * percent / 100f), 0, shield);
         shield -= removed;
         return removed;
+    }
+
+    public void ClampToMax()
+    {
+        int cap = Max;
+        max = cap;
+        current = Math.Min(current, cap);
     }
 }

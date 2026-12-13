@@ -16,6 +16,7 @@ public sealed class SimBattleRunner : IBattle
     readonly List<string>? log;
     readonly List<HeroCombatant> extraAttacks = new();
     readonly Dictionary<HeroCombatant, int> turnsTaken = new();
+    readonly HashSet<HeroCombatant> announcedDead = new();
 
     public int Round { get; private set; }
     public int MaxRounds { get; set; } = 50;
@@ -28,6 +29,7 @@ public sealed class SimBattleRunner : IBattle
     public bool VerboseLog { get; set; }
     public int Seed { get; set; }
     public Outcome LastOutcome { get; private set; } = Outcome.None;
+    public HeroCombatCatalog? HeroCatalog { get; set; }
 
     public int CycleRound => Round <= 0 ? 0 : (Round - 1) % CycleLength + 1;
     public int Cycle => Round <= 0 ? 0 : (Round - 1) / CycleLength + 1;
@@ -56,10 +58,13 @@ public sealed class SimBattleRunner : IBattle
         res.Seed = Seed;
         extraAttacks.Clear();
         turnsTaken.Clear();
+        announcedDead.Clear();
+        summons.Clear();
         Round = 0;
         LastOutcome = Outcome.Draw;
 
         foreach (var c in Everyone) c.ResetForBattle();
+        foreach (var c in Everyone) ApplyPassiveEffects(c);
 
         Log("");
         Log($"<b>══════ Fight · {left.Count}v{right.Count} ══════</b>");
@@ -76,14 +81,21 @@ public sealed class SimBattleRunner : IBattle
             CombatFormulas.SortByTurnOrder(order);
             Log($"<b>Round {Round}</b>" + (Round > CycleLength ? $" <color=#9aa4b5>· cycle {Cycle}, round {CycleRound}/{CycleLength}</color>" : ""));
             UpdateFormationRows();
+            RoundStartSkills(order);
+            if ((leftWon = Winner()) != null) break;
 
             foreach (var actor in order)
             {
                 if (actor.Health.IsDead) continue;
                 actor.Effects.NoteTurn();
-                if (actor.Effects.TryBlockTurn(out _))
+                if (actor.Effects.TryBlockTurn(out var blocker))
                 {
-                    Log($"  {NameOf(actor)} loses the turn");
+                    Log($"  {NameOf(actor)} loses the turn <color=#9aa4b5>({blocker?.ColoredName})</color>");
+                    continue;
+                }
+                if (actor.Effects.IsBound)
+                {
+                    Log($"  {NameOf(actor)} is bound and can't act");
                     continue;
                 }
                 if (actor.IsDummy)
@@ -93,12 +105,28 @@ public sealed class SimBattleRunner : IBattle
                 }
 
                 TakeTurn(actor);
+                AnnounceDeaths();
                 if ((leftWon = Winner()) != null) break;
 
                 RunExtraAttacks();
+                AnnounceDeaths();
+                if ((leftWon = Winner()) != null) break;
+                ResolveReactions();
+                AnnounceDeaths();
                 if ((leftWon = Winner()) != null) break;
             }
             if (leftWon != null) break;
+
+            RoundEndSkills(order);
+            if ((leftWon = Winner()) != null) break;
+            TickEffectsEndOfRound();
+            AnnounceDeaths();
+            if ((leftWon = Winner()) != null) break;
+            ResolveReactions();
+            AnnounceDeaths();
+            if ((leftWon = Winner()) != null) break;
+            AgeSummons();
+            AnnounceDeaths();
         }
 
         if (leftWon != null)
@@ -181,8 +209,11 @@ public sealed class SimBattleRunner : IBattle
         var type = beam ? DamageType.Magical : DamageType.Physical;
         float raw = CombatFormulas.RawDamage(attacker.Hero.Stats, type) * (beam ? BeamPower : MeleePower);
         Log($"  {NameOf(attacker)} attacks {NameOf(defender)}");
+        bool sureCrit = attacker.Effects.HasGuaranteedCrit;
+        attacker.Effects.ConsumeOnAttack(this);
         var spec = HitSpec.Normal(type);
         spec.rng = SimRng.Current;
+        spec.forceCrit = sureCrit;
         spec.onApplied = r => Combat.LogDamage(this, defender, r, "    ");
         Combat.Hit(this, attacker, defender, raw, spec);
     }
@@ -245,6 +276,161 @@ public sealed class SimBattleRunner : IBattle
         }
     }
 
+    void ApplyPassiveEffects(HeroCombatant c)
+    {
+        foreach (var state in c.Skills.States)
+        {
+            var fx = state.Definition.passiveEffect;
+            if (fx == null) continue;
+            c.Effects.Apply(fx, fx.defaultDuration, c);
+        }
+    }
+
+    void RoundStartSkills(List<HeroCombatant> order)
+    {
+        foreach (var c in order)
+        {
+            if (c.Health.IsDead || c.IsDummy) continue;
+            if (CycleRound == 1) ApplyPassiveEffects(c);
+            foreach (var state in c.Skills.States.ToList())
+            {
+                if (Winner() != null || c.Health.IsDead) return;
+                var trigger = state.Definition.trigger;
+                if (trigger == null || !state.IsReady(Round) || !trigger.CheckRoundStart(state, this, out var source)) continue;
+                if (!trigger.IsPassive && c.Effects.IsSilenced) continue;
+                if (TryUseSkill(c, state, source, null))
+                {
+                    RunExtraAttacks();
+                    ResolveReactions();
+                }
+            }
+        }
+    }
+
+    void RoundEndSkills(List<HeroCombatant> order)
+    {
+        foreach (var c in order)
+        {
+            if (c.Health.IsDead || c.IsDummy) continue;
+            foreach (var state in c.Skills.States.ToList())
+            {
+                if (Winner() != null || c.Health.IsDead) return;
+                var trigger = state.Definition.trigger;
+                if (trigger == null || !state.IsReady(Round) || !trigger.CheckRoundEnd(state, this, out var source)) continue;
+                if (c.Effects.IsSilenced) continue;
+                if (TryUseSkill(c, state, source, null)) ResolveReactions();
+            }
+        }
+    }
+
+    void AnnounceDeaths()
+    {
+        foreach (var c in Everyone.ToList())
+        {
+            if (!c.Health.IsDead || !announcedDead.Add(c)) continue;
+            if (c.IsSummon)
+            {
+                Log($"  {NameOf(c)} is destroyed");
+                RemoveSummonUnit(c);
+                continue;
+            }
+
+            var killer = c.LastAttacker;
+            Log($"  <b>{NameOf(c)} is defeated!</b>" +
+                (killer != null && killer != c ? $" <color=#9aa4b5>(by {NameOf(killer)})</color>" : ""));
+            RemoveAurasFromCaster(c);
+            QueueFallTriggers(c, killer);
+            UpdateFormationRows();
+        }
+    }
+
+    void RemoveAurasFromCaster(HeroCombatant fallen)
+    {
+        foreach (var c in Everyone)
+        {
+            if (c == null || c == fallen || c.Effects == null) continue;
+            if (c.Effects.RemoveAurasFrom(fallen) > 0)
+                Log($"  {NameOf(c)} loses {NameOf(fallen)}'s aura");
+        }
+    }
+
+    void QueueFallTriggers(HeroCombatant fallen, HeroCombatant? killer)
+    {
+        foreach (var h in Everyone.Where(x => !x.Health.IsDead && !x.IsSummon && !x.IsDummy && x.Skills != null).ToList())
+        {
+            foreach (var s in h.Skills.States)
+            {
+                var trigger = s.Definition.trigger;
+                if (trigger == null || !s.IsReady(Round) || h.Effects.IsSilenced) continue;
+                if (!trigger.CheckDeath(s, this, fallen, killer, out var source)) continue;
+                if (TryUseSkill(h, s, source, null))
+                {
+                    AnnounceDeaths();
+                    ResolveReactions();
+                }
+            }
+        }
+    }
+
+    void RemoveSummonUnit(HeroCombatant unit)
+    {
+        summons.RemoveAll(s => s.unit == unit);
+        if (left.Remove(unit) || right.Remove(unit)) return;
+    }
+
+    void ResolveReactions()
+    {
+        for (int guard = 0; guard < 20 && Winner() == null; guard++)
+        {
+            var reactors = Everyone.Where(c => !c.Health.IsDead && !c.IsSummon && !c.IsDummy && !c.Effects.IsSilenced && !c.Effects.IsTurnBlocked)
+                .OrderByDescending(c => c.Hero.Stats.speed).ToList();
+            bool reacted = false;
+            foreach (var c in reactors)
+            {
+                var state = c.Skills.ChooseReaction(this, out var source);
+                if (state == null) continue;
+                if (!TryUseSkill(c, state, source, null))
+                    c.Skills.MarkUsed(state, Round, source);
+                else
+                    reacted = true;
+                if (reacted) break;
+            }
+            if (!reacted) break;
+        }
+    }
+
+    void TickEffectsEndOfRound()
+    {
+        if (!Everyone.Any(c => c.Effects.Active.Count > 0) && summons.Count == 0) return;
+        Log($"<color=#9aa4b5>End of round {Round}</color>");
+        foreach (var c in Everyone.ToList())
+            if (!c.Health.IsDead) c.Effects.TickRoundEnd(this);
+    }
+
+    readonly List<SummonTrack> summons = new();
+
+    sealed class SummonTrack
+    {
+        public HeroCombatant unit = null!;
+        public HeroCombatant owner = null!;
+        public string prefabId = "";
+        public int roundsLeft;
+    }
+
+    void AgeSummons()
+    {
+        foreach (var s in summons.ToList())
+        {
+            if (s.unit.Health.IsDead || s.roundsLeft <= 0) continue;
+            if (--s.roundsLeft == 0)
+            {
+                Log($"  {NameOf(s.unit)} vanishes");
+                s.unit.Health.TakeDamage(new DamageResult { type = DamageType.True, amount = s.unit.Health.Current });
+                summons.Remove(s);
+            }
+        }
+    }
+
     void UpdateFormationRows()
     {
         foreach (var team in new[] { left, right })
@@ -270,6 +456,20 @@ public sealed class SimBattleRunner : IBattle
 
     HeroCombatant? PickTarget(HeroCombatant attacker)
     {
+        float confuse = attacker.Effects.ConfuseChance;
+        if (confuse > 0f)
+        {
+            float roll = (float)SimRng.Current.NextDouble();
+            if (roll < confuse)
+            {
+                var pool = attacker.Effects.ConfuseHitsOwnSide
+                    ? TeamOf(attacker).Where(c => !c.Health.IsDead).ToList()
+                    : Everyone.Where(c => c != attacker && !c.Health.IsDead).ToList();
+                if (pool.Count > 0)
+                    return pool[SimRng.Current.Next(pool.Count)];
+            }
+        }
+
         var alive = EnemiesOf(attacker).Where(c => !c.Health.IsDead && (!c.IsSummon || c.Effects.IsTaunting)).ToList();
         if (alive.Count == 0) return null;
         var pick = PickFrom(attacker, alive);
@@ -360,9 +560,38 @@ public sealed class SimBattleRunner : IBattle
         if (hero != null) extraAttacks.Add(hero);
     }
 
-    public bool HasLiveSummon(HeroCombatant owner, GameObject prefab) => false;
+    public bool HasLiveSummon(HeroCombatant owner, GameObject prefab)
+    {
+        string id = prefab != null ? prefab.name : "";
+        return summons.Any(s => s.owner == owner && s.prefabId == id && !s.unit.Health.IsDead);
+    }
 
-    public HeroCombatant? Summon(HeroCombatant owner, GameObject prefab, int maxHealth, int lifetimeRounds, Vector2 offset) => null;
+    public HeroCombatant? Summon(HeroCombatant owner, GameObject prefab, int maxHealth, int lifetimeRounds, Vector2 offset)
+    {
+        _ = offset;
+        string id = prefab != null ? prefab.name : "Summon";
+        bool isLeft = left.Contains(owner);
+        var stats = new HeroStats(10, 5, 10, 0, 5, 5);
+        string display = id;
+        int hp = Math.Max(1, maxHealth);
+        if (HeroCatalog != null && HeroCatalog.TryGet(id, out var entry))
+        {
+            stats = Progression.Stats(entry.BaseStats, 1, Rarity.Common);
+            display = string.IsNullOrEmpty(entry.DisplayName) ? entry.Id : entry.DisplayName;
+        }
+
+        var unit = new HeroCombatant(display, stats, hp, hp, owner.GridCell.x + 1)
+        {
+            IsSummon = true,
+            SummonOwner = owner,
+        };
+        unit.Hero.StatModifier = baseStats => unit.Effects.ModifyStats(baseStats);
+        unit.Hero.StatModifierTarget = unit.Effects;
+        (isLeft ? left : right).Add(unit);
+        summons.Add(new SummonTrack { unit = unit, owner = owner, prefabId = id, roundsLeft = lifetimeRounds });
+        Log($"  {NameOf(owner)} summons {NameOf(unit)}");
+        return unit;
+    }
 }
 
 public sealed class SimBattleResult

@@ -60,6 +60,7 @@ sealed class WorldMarchService
                 SquadPower = Math.Max(0, req.squadPower),
                 AccountPower = Math.Max(0, req.accountPower),
                 AllianceTag = req.allianceTag?.Trim() ?? "",
+                SquadLoadout = MarchLoadoutJson.Parse(req.heroesLoadout),
             }),
         };
         db.InsertMarch(row);
@@ -97,7 +98,7 @@ sealed class WorldMarchService
                     continue;
                 }
 
-                var pveFight = pveFightSvc.TryResolveOnArrive(playerId, m);
+                var pveFight = pveFightSvc.TryResolveOnArrive(playerId, m, meta);
                 if (pveFight != null)
                 {
                     pveFights.Add(pveFight);
@@ -218,6 +219,33 @@ sealed class MarchStartRequest
     public string joinedJson { get; set; } = "";
     public bool rally { get; set; }
     public List<string> heroes { get; set; } = [];
+    public string? heroesLoadout { get; set; }
+}
+
+static class MarchLoadoutJson
+{
+    static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };
+
+    public static List<SquadHeroLoadout>? Parse(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json) || json == "[]") return null;
+        try
+        {
+            var trimmed = json.TrimStart();
+            if (trimmed.StartsWith('{'))
+            {
+                var wrap = JsonSerializer.Deserialize<SquadLoadoutWire>(json, JsonOpts);
+                return wrap?.entries;
+            }
+            return JsonSerializer.Deserialize<List<SquadHeroLoadout>>(json, JsonOpts);
+        }
+        catch { return null; }
+    }
+}
+
+sealed class SquadLoadoutWire
+{
+    public List<SquadHeroLoadout>? entries { get; set; }
 }
 
 sealed class WorldTickResult

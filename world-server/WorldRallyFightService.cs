@@ -90,7 +90,7 @@ sealed class WorldRallyFightService
             if (defenders.Count == 0) break;
 
             List<FightUnit> attackers = f.IsPlayer
-                ? WorldMarchFightTeams.BuildAttackers(db, catalog, playerId, f.HeroIds)
+                ? WorldMarchFightTeams.BuildAttackers(db, catalog, playerId, f.HeroIds, meta?.SquadLoadout)
                 : BotTeamGenerator.TeamOfPower(catalog, $"{boss.Id}:{f.Name}:{seed}", Math.Max(100, f.Power));
 
             if (attackers.Count == 0) continue;

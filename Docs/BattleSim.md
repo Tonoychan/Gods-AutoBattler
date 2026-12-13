@@ -11,7 +11,11 @@ logged, skill-complete). Unity keeps visuals; rules live in **shared or ported**
 - **1b.4:** **SimBattleRunner** sync turn loop (rounds, 10-round cycles, FrontLine targeting, extra attacks, on-turn / after-attack skills); **QuickBattleSim**; `/battle/simulate` uses it
 - **1b.5:** `battle-sim-tests/` xUnit golden fixtures (`Fixtures/*.json`); `dotnet test`; Unity **Tools → Gods → Export Battle Golden Fixture**
 - **1b.6:** `server/hero-combat.json` + **HeroCombatCatalog** / **Progression** in `battle-sim`; `/battle/simulate` units may use `heroId`, `level`, `rarity`; Unity **Tools → Gods → Export Hero Combat Blueprint**
-- **Melee-only**: no equip skills, status stacks, summons, skill cycles — not parity with full `QuickBattle` yet
+- **1b.7:** `server/skill-combat.json` + **SkillCombatCatalog**; simulate units support `equippedSkillIds`, hero `uniqueSkillId`; **Tools → Gods → Export Skill Combat Blueprint**
+- **1b.8:** Full **status effect** port (`HeroStatusEffects`, effect `components` in JSON + export); round-end DoT/HoT; stun/bind/silence/disarm/confuse in turn loop
+- **1b.9:** **Summons** in `SimBattleRunner` (lifetime, catalog stats by prefab/hero id, one-at-a-time); death clears summon slots and auras
+- **1b.10:** Online marches send **squad skill loadouts** (`heroesLoadout` on `/world/march/start`); server `BuildAttackers` applies equipped skills in map fights
+- **Not parity yet**: every skill edge case vs Unity `QuickBattle` (mirror saves, full `WouldDie` chain, all VFX)
 - `POST /battle/simulate` on world-server (auth): dev endpoint for melee sim JSON
 - **5.1:** Unity `OnlineWorldService` wraps `LocalWorldService`; `GET /world/shard` returns stub metadata (coords −1 until server map)
 
@@ -24,6 +28,10 @@ logged, skill-complete). Unity keeps visuals; rules live in **shared or ported**
 | **1b.4** | ~~`BattleManager` turn loop~~ **done** (`SimBattleRunner`, `QuickBattleSim`; reactions/round-start skills stubbed) |
 | **1b.5** | ~~Golden tests~~ **done** (`battle-sim-tests`, `GoldenFixture`; re-record with `RECORD_GOLDEN=1`) |
 | **1b.6** | ~~Hero data from blueprint JSON~~ **done** (`server/hero-combat.json`, `HeroCombatCatalog`, `heroId` on simulate) |
+| **1b.7** | ~~Equip / unique skills on sim units~~ **done** (`server/skill-combat.json`, `SkillCombatCatalog`, `equippedSkillIds` on simulate) |
+| **1b.8** | ~~Status ticks + components~~ **done** (linked Unity effect components, `TickRoundEnd`, blueprint export) |
+| **1b.9** | ~~Summons~~ **done** (basic lifetime + `hero-combat.json` stats by summon prefab id) |
+| **1b.10** | ~~March loadouts online~~ **done** (`heroesLoadout`, `SquadLoadout` in march meta) |
 
 **Do not** replace `QuickBattle` in Unity until 1b.5 passes on representative fights (tutorial, world map, PvP).
 

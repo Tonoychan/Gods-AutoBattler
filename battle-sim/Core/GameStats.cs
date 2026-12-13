@@ -36,6 +36,21 @@ public struct HeroStats
         _ => throw new ArgumentOutOfRangeException(nameof(type)),
     };
 
+    public void Set(HeroStatType type, int value)
+    {
+        value = Math.Max(0, value);
+        switch (type)
+        {
+            case HeroStatType.Attack: attack = value; break;
+            case HeroStatType.Defense: defense = value; break;
+            case HeroStatType.Speed: speed = value; break;
+            case HeroStatType.Armour: armour = value; break;
+            case HeroStatType.Intelligence: intelligence = value; break;
+            case HeroStatType.Luck: luck = value; break;
+            default: throw new ArgumentOutOfRangeException(nameof(type));
+        }
+    }
+
     public override string ToString() =>
         $"ATK {attack} | DEF {defense} | SPD {speed} | ARM {armour} | INT {intelligence} | LUK {luck}";
 }

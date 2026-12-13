@@ -21,7 +21,8 @@
       "intelligence": 0,
       "luck": 0,
       "reflectPercent": 0,
-      "lifestealPercent": 0
+      "lifestealPercent": 0,
+      "useUnique": true
     }
   ],
   "right": [
@@ -41,7 +42,8 @@
       "intelligence": 0,
       "luck": 0,
       "reflectPercent": 0,
-      "lifestealPercent": 0
+      "lifestealPercent": 0,
+      "useUnique": true
     }
   ],
   "expected": {
@@ -109,6 +111,7 @@
       "\u003Cb\u003ERound 11\u003C/b\u003E \u003Ccolor=#9aa4b5\u003E\u00B7 cycle 2, round 1/10\u003C/color\u003E",
       "  Rama attacks Sita",
       "    Sita takes \u003Cb\u003E12\u003C/b\u003E physical damage \u003Ccolor=#9aa4b5\u003E(0/136 HP)\u003C/color\u003E",
+      "  \u003Cb\u003ESita is defeated!\u003C/b\u003E \u003Ccolor=#9aa4b5\u003E(by Rama)\u003C/color\u003E",
       "\u003Cb\u003ELeft wins\u003C/b\u003E in 11 round(s)"
     ],
     "parityNote": "Units from server/hero-combat.json via heroId (1b.6); melee-only server sim."

@@ -31,8 +31,9 @@ public sealed class GoldenFixture
     public SimBattleResult RunSim()
     {
         var catalog = HeroCombatCatalog.Load(ResolveHeroCombatDataPath());
-        var leftTeam = left.Select(u => u.ToCombatant(true, catalog)).ToList();
-        var rightTeam = right.Select(u => u.ToCombatant(false, catalog)).ToList();
+        var skills = SkillCombatCatalog.Load(SkillCombatCatalog.ResolveDefaultDataPath());
+        var leftTeam = left.Select(u => u.ToCombatant(true, catalog, skills)).ToList();
+        var rightTeam = right.Select(u => u.ToCombatant(false, catalog, skills)).ToList();
         var lines = new List<string>();
         var battle = new SimBattleRunner(leftTeam, rightTeam, lines)
         {
@@ -114,8 +115,11 @@ public sealed class GoldenUnit
     public int luck { get; set; }
     public float reflectPercent { get; set; }
     public float lifestealPercent { get; set; }
+    public bool useUnique { get; set; } = true;
+    public string? uniqueSkillId { get; set; }
+    public string?[]? equippedSkillIds { get; set; }
 
-    public HeroCombatant ToCombatant(bool isLeft, HeroCombatCatalog catalog)
+    public HeroCombatant ToCombatant(bool isLeft, HeroCombatCatalog catalog, SkillCombatCatalog skills)
     {
         if (!string.IsNullOrWhiteSpace(heroId))
         {
@@ -134,6 +138,7 @@ public sealed class GoldenUnit
             var fx = c.Effects.Modifiers;
             fx.reflectPercent = reflectPercent;
             fx.lifestealPercent = lifestealPercent;
+            ApplySkills(combatId, heroId, c, catalog, skills);
             return c;
         }
 
@@ -144,7 +149,24 @@ public sealed class GoldenUnit
         var rawFx = raw.Effects.Modifiers;
         rawFx.reflectPercent = reflectPercent;
         rawFx.lifestealPercent = lifestealPercent;
+        ApplySkills(id, heroId, raw, catalog, skills);
         return raw;
+    }
+
+    void ApplySkills(string combatId, string? heroBlueprintId, HeroCombatant c, HeroCombatCatalog catalog, SkillCombatCatalog skills)
+    {
+        HeroCombatEntry? entry = null;
+        if (!string.IsNullOrWhiteSpace(heroBlueprintId))
+            catalog.TryGet(heroBlueprintId, out entry);
+        var unit = new FightUnit
+        {
+            Id = combatId,
+            HeroId = heroBlueprintId,
+            UseUnique = useUnique,
+            UniqueSkillId = uniqueSkillId ?? entry?.UniqueSkillId,
+            EquippedSkillIds = equippedSkillIds,
+        };
+        CombatantSkillsFactory.ApplyLoadout(unit, c, entry, skills);
     }
 }
 

@@ -118,7 +118,10 @@ public partial class LocalWorldService
         return null;
     }
 
-    public List<WorldReport> Tick(bool simulateMarches = true) => TickCore(simulateMarches);
+    public List<WorldReport> Tick() => TickCore(true);
+
+    /// <summary>When false, marches are resolved on the World Map server instead.</summary>
+    public List<WorldReport> Tick(bool simulateMarches) => TickCore(simulateMarches);
 
     List<WorldReport> TickCore(bool simulateMarches)
     {
