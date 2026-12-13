@@ -9,6 +9,15 @@ public partial class LocalWorldService
     public int Honor => s.honor;
     public int DefencePoints => s.defencePoints;
 
+    /// <summary>Pull honor / defence from <c>GET /world/shard</c> when the server owns castle rewards (5.9).</summary>
+    public void SyncCastleStatsFromServer(int honor, int defencePoints)
+    {
+        if (s.honor == honor && s.defencePoints == defencePoints) return;
+        s.honor = Math.Max(0, honor);
+        s.defencePoints = Math.Max(0, defencePoints);
+        Save();
+    }
+
     /// <summary>The player's castle defends with its own Castle Defence lineup, minus heroes that are down or out marching.</summary>
     public List<LineupEntry> Defence()
     {

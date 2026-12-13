@@ -60,18 +60,31 @@ public static class World
 {
     static IWorldService service;
 
-    /// <summary>When true, <see cref="Service"/> uses <see cref="OnlineWorldService"/> (step 5.1).</summary>
-    public static bool UseOnlineStub = true;
+    /// <summary>When true, <see cref="Service"/> uses <see cref="OnlineWorldService"/> (see Resources/WorldServerSettings).</summary>
+    public static bool UseOnlineWorld => WorldOnlinePolicy.UseOnlineWorld;
+
+    /// <summary>Legacy name for <see cref="UseOnlineWorld"/>.</summary>
+    public static bool UseOnlineStub
+    {
+        get => UseOnlineWorld;
+        set { if (WorldServerSettings.Instance != null) WorldServerSettings.Instance.useOnlineWorld = value; }
+    }
+
+    /// <summary>Server owns marches/fights this session (signed in + reachable + not offline-only).</summary>
+    public static bool AuthoritativeWorld => WorldOnlinePolicy.UseAuthoritativeWorld;
 
     public static IWorldService Service
     {
         get
         {
             if (service != null) return service;
-            service = UseOnlineStub ? new OnlineWorldService() : new LocalWorldService();
+            service = UseOnlineWorld ? new OnlineWorldService() : new LocalWorldService();
             return service;
         }
     }
+
+    /// <summary>Clears cached service (e.g. after changing WorldServerSettings in the Editor).</summary>
+    public static void ResetService() => service = null;
 
     public static OnlineWorldService Online => Service as OnlineWorldService;
     /// <summary>The World Map squad the Lineup scene is editing (-1 = none).</summary>

@@ -5,8 +5,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 
 /// <summary>
-/// Step 5.1+ shard metadata; step 5.3 authoritative marches when the world server is reachable.
-/// Map tiles, sites and fight resolution stay on the local sim until later slices.
+/// Online World Map: local map state + server marches/fights when <see cref="WorldOnlinePolicy.UseAuthoritativeWorld"/>.
 /// </summary>
 public sealed class OnlineWorldService : IWorldService
 {
@@ -16,7 +15,7 @@ public sealed class OnlineWorldService : IWorldService
     public WorldShardInfo Shard { get; private set; }
     public DateTime? LastShardFetchUtc { get; private set; }
 
-    bool UseServerMarches => Account.SignedIn && SaveSync.ServerReachable;
+    bool UseServerMarches => WorldOnlinePolicy.UseAuthoritativeWorld;
 
     public WorldState State => local.State;
     public MapCastle Player => local.Player;
@@ -53,7 +52,12 @@ public sealed class OnlineWorldService : IWorldService
         var gate = local.ValidateMarchStart(squad, siteId);
         if (gate != null) return gate;
 
-        if (!UseServerMarches) return local.StartMarch(squad, siteId);
+        if (!UseServerMarches)
+        {
+            if (WorldOnlinePolicy.RequireServerForMarches)
+                return "World server is offline";
+            return local.StartMarch(squad, siteId);
+        }
 
         var me = Player;
         var castle = Castle(siteId);
@@ -101,7 +105,9 @@ public sealed class OnlineWorldService : IWorldService
         if (tick == null)
         {
             SaveSync.MarkServerUnreachable();
-            return local.Tick(simulateMarches: true);
+            if (!WorldOnlinePolicy.AllowOfflineFallback)
+                return reports;
+            return reports.Concat(local.Tick(simulateMarches: true)).ToList();
         }
 
         ApplyServerMarches(tick);
@@ -163,6 +169,7 @@ public sealed class OnlineWorldService : IWorldService
         foreach (var m in local.State.marches)
         {
             if (!m.fought || string.IsNullOrEmpty(m.marchId) || resolvedServerFights.Contains(m.marchId)) continue;
+            if (WorldOnlinePolicy.WantsServerWorld && WorldFightTargets.IsServerResolved(m.target)) continue;
             reports.Add(local.ResolveMarchFight(m));
             resolvedServerFights.Add(m.marchId);
         }
@@ -207,8 +214,10 @@ public sealed class OnlineWorldService : IWorldService
         {
             Shard = new WorldShardInfo { online = false };
             LastShardFetchUtc = null;
+            SaveSync.MarkServerUnreachable();
             return false;
         }
+        SaveSync.MarkServerReachable();
         var c = reply.castle;
         Shard = new WorldShardInfo
         {
@@ -225,6 +234,8 @@ public sealed class OnlineWorldService : IWorldService
             },
         };
         LastShardFetchUtc = DateTime.UtcNow;
+        if (UseServerMarches)
+            local.SyncCastleStatsFromServer(Shard.castle.honor, Shard.castle.defencePoints);
         if (UseServerMarches)
         {
             SyncCastlesToServer();

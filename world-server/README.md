@@ -84,3 +84,4 @@ Run golden tests: `dotnet test battle-sim-tests/BattleSim.Tests.csproj` (from re
 - **Neutral buildings (5.6):** `POST /world/buildings/sync` for `b*` sites; one lineup per march arrive, 2 h lock, max 2 beats per player per lock; capture grants coins/gems; returns `buildingFights[]` on tick.
 - **Rally bosses (5.7):** `POST /world/bosses/sync` for `r*` bosses; rally marches send `joinedJson`; on arrive squads fight in power order with boss HP carrying via sim `rightHp`; returns `rallyFights[]` on tick.
 - **Shard chat (5.8):** `GET /world/chat?channel=global|alliance`, `POST /world/chat/send` (280 chars); alliance channel keyed by tag.
+- **Unity online policy (5.9):** `WorldServerSettings.useOnlineWorld` + `connectivityMode`; map stays local, fights/marches use this server when reachable (`World.AuthoritativeWorld`).

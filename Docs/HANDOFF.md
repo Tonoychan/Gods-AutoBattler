@@ -42,7 +42,7 @@ below that disagrees with it is older history.
   `/me`. Game side: `Assets/Scripts/Account/WorldServer.cs` (`WorldServer.Me()`). See `world-server/README.md`.
 - The older Node "blueprint server" in `server/` (hero/skill/quest data, admin UI on :3000) is separate and stays.
 
-### NEXT: step 5.9 full online path / offline fallback (or 1b.7+ BattleSim) — see Docs/BattleSim.md.
+### NEXT: step 1b.7+ BattleSim parity (step 5 online slices complete) — see Docs/BattleSim.md.
 - **1b.1 done:** `battle-sim/` library, melee `MeleeSimulator`, `POST /battle/simulate`.
 - **1b.2 done:** `SimHealth`, `CombatHit` (shields + lifesteal/thorns/counter/share); melee sim uses shared hit pipeline.
 - **1b.3 done:** POCO `HeroCombatant`, linked Unity `SkillActions.cs`, `SkillExecutor` / `SimInstantBattle` for instant skills.
@@ -57,6 +57,7 @@ below that disagrees with it is older history.
 - **5.6 done:** Neutral buildings (`b*`); `/world/buildings/sync`; `buildingFights` on tick (locks, 2-defeat cap, capture).
 - **5.7 done:** Rally bosses (`r*`); `/world/bosses/sync`; march `joinedJson`; `rallyFights` on tick (HP carry, kill rewards).
 - **5.8 done:** Shard chat `GET/POST /world/chat` (global + alliance tag); `ShardChatSync` polls when server reachable.
+- **5.9 done:** `WorldOnlinePolicy` + `WorldServerSettings.connectivityMode` (Auto / OfflineOnly / OnlineRequired); authoritative marches/fights without local double-resolve; honor from shard when online.
 - **1b.2+:** full `QuickBattle` parity (skills, status, BattleManager loop) — see Docs/BattleSim.md table.
 - **Step 4** server save — DONE (2026-12-13).
 Goal: the server holds the real copy of the player's progress, keyed by UGS player id, so edited device saves can't

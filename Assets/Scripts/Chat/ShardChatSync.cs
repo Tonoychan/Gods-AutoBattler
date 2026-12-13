@@ -20,7 +20,7 @@ public static class ShardChatSync
     public static IReadOnlyList<ShardChatLine> Global => globalLines;
     public static IReadOnlyList<ShardChatLine> Alliance => allianceLines;
 
-    public static bool Active => Account.SignedIn && SaveSync.ServerReachable;
+    public static bool Active => WorldOnlinePolicy.WantsServerWorld && Account.SignedIn && SaveSync.ServerReachable;
 
     static string ShardId
     {

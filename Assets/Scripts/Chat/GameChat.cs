@@ -95,7 +95,7 @@ public static class GameChat
 
     // ================================================================ writing
 
-    public static bool UseShardChat => ShardChatSync.Active;
+    public static bool UseShardChat => WorldOnlinePolicy.WantsServerWorld && ShardChatSync.Active;
 
     internal static void NotifyShardChanged() => Changed?.Invoke();
 

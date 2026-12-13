@@ -38,7 +38,7 @@ logged, skill-complete). Unity keeps visuals; rules live in **shared or ported**
 | **5.6** | ~~Neutral buildings + locks~~ **done** (`world_map_building`, lock/2-beat cap, capture shield, server grants) |
 | **5.7** | ~~Rallies + boss HP carry~~ **done** (`world_map_boss`, chained sim `rightHp`, `joinedJson`, `rallyFights`) |
 | **5.8** | ~~Shard chat~~ **done** (`shard_chat`, `GET/POST /world/chat`, global + alliance hook) |
-| **5.9** | Replace `LocalWorldService` when online; offline fallback flag |
+| **5.9** | ~~Online world policy~~ **done** (`WorldServerSettings` connectivity mode, no double local/server fights) |
 
 Default dev stays **SQLite**; use **Postgres** via `appsettings.Postgres.json`, Docker Compose, or hosted deploy. Slices **5.3+** use the same schema on Postgres.
 

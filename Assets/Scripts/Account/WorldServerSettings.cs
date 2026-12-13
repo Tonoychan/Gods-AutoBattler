@@ -11,6 +11,13 @@ public class WorldServerSettings : ScriptableObject
 
     [Min(1)] public int timeoutSeconds = 8;
 
+    [Header("World Map (5.9)")]
+    [Tooltip("When off, World.Service is LocalWorldService only.")]
+    public bool useOnlineWorld = true;
+
+    [Tooltip("Auto: server when reachable. OfflineOnly: local sim. OnlineRequired: no local fight fallback when signed in.")]
+    public WorldConnectivityMode connectivityMode = WorldConnectivityMode.Auto;
+
     public string BaseUrl => string.IsNullOrWhiteSpace(baseUrl)
         ? "http://localhost:5080"
         : baseUrl.Trim().TrimEnd('/');
