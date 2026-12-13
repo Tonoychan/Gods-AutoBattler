@@ -59,4 +59,16 @@ public class RecordGoldenFixtures
         };
         File.WriteAllText(path, JsonSerializer.Serialize(f, GoldenFixture.JsonOptions));
     }
+
+    static string FindTestProjectRoot()
+    {
+        var dir = AppContext.BaseDirectory;
+        for (int i = 0; i < 8 && dir != null; i++)
+        {
+            if (File.Exists(Path.Combine(dir, "BattleSim.Tests.csproj")))
+                return dir;
+            dir = Directory.GetParent(dir)?.FullName;
+        }
+        return Directory.GetCurrentDirectory();
+    }
 }
