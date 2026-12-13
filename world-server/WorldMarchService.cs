@@ -71,7 +71,7 @@ sealed class WorldMarchService
             {
                 db.SetMarchFought(m.Id, fought: true);
                 var meta = JsonSerializer.Deserialize<MarchMeta>(m.MetaJson) ?? new MarchMeta();
-                var castleFight = castleFights.TryResolveOnArrive(playerId, m, meta);
+                var castleFight = castleFightSvc.TryResolveOnArrive(playerId, m, meta);
                 if (castleFight != null)
                 {
                     castleFights.Add(castleFight);
