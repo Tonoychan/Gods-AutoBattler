@@ -43,8 +43,10 @@ public class WorldMapController : MonoBehaviour
     float nextTick;
     Material lineMat;
 
-    void Start()
+    async void Start()
     {
+        if (World.Online != null)
+            await World.Online.RefreshShardAsync();
         World.Service.Refresh();
         var w = World.Service.State;
         var me = World.Service.Player;

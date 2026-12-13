@@ -359,6 +359,40 @@ public static class WorldServer
     [System.Serializable] class HeroShardWire { public string heroId; public int count; }
     [System.Serializable] class HeroXpWire { public string heroId; public int amount; }
 
+    public static async Task<WorldShardReply?> GetWorldShardAsync()
+    {
+        if (!Account.SignedIn) await Account.SignIn();
+        if (!Account.SignedIn) return null;
+        using var req = AuthGet("/world/shard");
+        var op = req.SendWebRequest();
+        while (!op.isDone) await Task.Yield();
+        if (req.result != UnityWebRequest.Result.Success)
+        {
+            Debug.LogWarning($"WorldServer: GET /world/shard failed ({req.responseCode} {req.error})");
+            return null;
+        }
+        return JsonUtility.FromJson<WorldShardReply>(req.downloadHandler.text);
+    }
+
+    [System.Serializable]
+    public class WorldShardReply
+    {
+        public string shardId;
+        public string serverTime;
+        public string playerId;
+        public bool online;
+        public WorldShardCastleWire castle;
+    }
+
+    [System.Serializable]
+    public class WorldShardCastleWire
+    {
+        public int honor;
+        public int defencePoints;
+        public int x;
+        public int y;
+    }
+
     [System.Serializable] class MeReply { public string playerId; }
     [System.Serializable] class WalletBootstrapBody { public int coins; public int gems; }
     [System.Serializable] class WalletChangeBody { public string kind; public int amount; public string reason; }

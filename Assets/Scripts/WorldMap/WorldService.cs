@@ -59,7 +59,21 @@ public interface IWorldService
 public static class World
 {
     static IWorldService service;
-    public static IWorldService Service => service ??= new LocalWorldService();
+
+    /// <summary>When true, <see cref="Service"/> uses <see cref="OnlineWorldService"/> (step 5.1).</summary>
+    public static bool UseOnlineStub = true;
+
+    public static IWorldService Service
+    {
+        get
+        {
+            if (service != null) return service;
+            service = UseOnlineStub ? new OnlineWorldService() : new LocalWorldService();
+            return service;
+        }
+    }
+
+    public static OnlineWorldService Online => Service as OnlineWorldService;
     /// <summary>The World Map squad the Lineup scene is editing (-1 = none).</summary>
     public static int EditingSquad = -1;
 
