@@ -12,14 +12,14 @@ public static class WorldServer
     // shortcut: this PC only (user decision 2026-12-13); becomes a setting when hosting is picked at step 5
     public const string Url = "http://localhost:5080";
 
+    const int TimeoutSec = 8;
+
     /// <summary>Asks the server who we are. Returns the player id it read from our token, or null (with a warning) when it can't.</summary>
     public static async Task<string> Me()
     {
         if (!Account.SignedIn) await Account.SignIn();
         if (!Account.SignedIn) return null;
-        using var req = UnityWebRequest.Get(Url + "/me");
-        req.SetRequestHeader("Authorization", "Bearer " + AuthenticationService.Instance.AccessToken);
-        req.timeout = 5;
+        using var req = AuthGet("/me");
         var op = req.SendWebRequest();
         while (!op.isDone) await Task.Yield();
         if (req.result != UnityWebRequest.Result.Success)
@@ -30,5 +30,95 @@ public static class WorldServer
         return JsonUtility.FromJson<MeReply>(req.downloadHandler.text).playerId;
     }
 
+    public static async Task<WalletReply?> GetWalletAsync()
+    {
+        if (!Account.SignedIn) await Account.SignIn();
+        if (!Account.SignedIn) return null;
+        using var req = AuthGet("/wallet");
+        var op = req.SendWebRequest();
+        while (!op.isDone) await Task.Yield();
+        if (req.responseCode == 404 || req.responseCode == 204)
+            return new WalletReply { coins = 0, gems = 0, seeded = false };
+        if (req.result != UnityWebRequest.Result.Success && req.responseCode != 200)
+        {
+            Debug.LogWarning($"WorldServer: GET /wallet failed ({req.responseCode} {req.error})");
+            return null;
+        }
+        return JsonUtility.FromJson<WalletReply>(req.downloadHandler.text);
+    }
+
+    public static async Task<WalletReply?> BootstrapWalletAsync(int coins, int gems)
+    {
+        if (!Account.SignedIn) return null;
+        using var req = AuthPost("/wallet/bootstrap", JsonUtility.ToJson(new WalletBootstrapBody { coins = coins, gems = gems }));
+        var op = req.SendWebRequest();
+        while (!op.isDone) await Task.Yield();
+        if (req.responseCode == 409)
+            return null;   // already seeded — caller should GET /wallet
+        if (req.result != UnityWebRequest.Result.Success)
+        {
+            Debug.LogWarning($"WorldServer: bootstrap failed ({req.responseCode} {req.error})");
+            return null;
+        }
+        return JsonUtility.FromJson<WalletReply>(req.downloadHandler.text);
+    }
+
+    /// <summary>Server must accept the spend. Blocks the calling thread briefly.</summary>
+    public static WalletReply? SpendWallet(string kind, int amount, string reason)
+    {
+        using var req = AuthPost("/wallet/spend", JsonUtility.ToJson(new WalletChangeBody { kind = kind, amount = amount, reason = reason ?? "" }));
+        var op = req.SendWebRequest();
+        while (!op.isDone) { }
+        if (req.result != UnityWebRequest.Result.Success)
+        {
+            if (req.responseCode == 409) return null;
+            Debug.LogWarning($"WorldServer: spend failed ({req.responseCode} {req.error})");
+            return null;
+        }
+        return JsonUtility.FromJson<WalletReply>(req.downloadHandler.text);
+    }
+
+    public static WalletReply? GrantWallet(string kind, int amount, string reason)
+    {
+        using var req = AuthPost("/wallet/grant", JsonUtility.ToJson(new WalletChangeBody { kind = kind, amount = amount, reason = reason ?? "" }));
+        var op = req.SendWebRequest();
+        while (!op.isDone) { }
+        if (req.result != UnityWebRequest.Result.Success)
+        {
+            Debug.LogWarning($"WorldServer: grant failed ({req.responseCode} {req.error})");
+            return null;
+        }
+        return JsonUtility.FromJson<WalletReply>(req.downloadHandler.text);
+    }
+
+    static UnityWebRequest AuthGet(string path)
+    {
+        var req = UnityWebRequest.Get(Url + path);
+        req.SetRequestHeader("Authorization", "Bearer " + AuthenticationService.Instance.AccessToken);
+        req.timeout = TimeoutSec;
+        return req;
+    }
+
+    static UnityWebRequest AuthPost(string path, string json)
+    {
+        var req = new UnityWebRequest(Url + path, "POST");
+        req.uploadHandler = new UploadHandlerRaw(System.Text.Encoding.UTF8.GetBytes(json));
+        req.downloadHandler = new DownloadHandlerBuffer();
+        req.SetRequestHeader("Content-Type", "application/json");
+        req.SetRequestHeader("Authorization", "Bearer " + AuthenticationService.Instance.AccessToken);
+        req.timeout = TimeoutSec;
+        return req;
+    }
+
+    [System.Serializable]
+    public struct WalletReply
+    {
+        public int coins;
+        public int gems;
+        public bool seeded;
+    }
+
     [System.Serializable] class MeReply { public string playerId; }
+    [System.Serializable] class WalletBootstrapBody { public int coins; public int gems; }
+    [System.Serializable] class WalletChangeBody { public string kind; public int amount; public string reason; }
 }

@@ -42,17 +42,15 @@ below that disagrees with it is older history.
   `/me`. Game side: `Assets/Scripts/Account/WorldServer.cs` (`WorldServer.Me()`). See `world-server/README.md`.
 - The older Node "blueprint server" in `server/` (hero/skill/quest data, admin UI on :3000) is separate and stays.
 
-### NEXT: step 4, server-owned save (agreed with the user, nothing built yet)
+### NEXT: step 4, server-owned save (currencies slice built 2026-12-13; heroes next)
 Goal: the server holds the real copy of the player's progress, keyed by UGS player id, so edited device saves can't
 enter the shared world. All local: SQLite file `world-server/data/game.db` (no install; NuGet
 `Microsoft.Data.Sqlite` or EF Core SQLite), later moved to hosting / PostgreSQL at step 5. The game stays playable
 offline (falls back to the device save, syncs when the server is back). Build in slices, commit each:
-1. **Currencies** (do first): server table `players(id, coins, gems, updated)`. Endpoints `GET /wallet`,
-   `POST /wallet/spend {kind, amount, reason}` (server refuses if not enough), `POST /wallet/grant` (temporary,
-   until rewards are server-computed). First sign-in seeds the server wallet from the device's
-   `PlayerInventory` (one-time migration, record it so it can't repeat). Client: route
-   `PlayerInventory.SpendGems/SpendCoins/AddGems/AddCoins` through a `SaveSync` that calls the server when online
-   and queues when offline.
+1. **Currencies** (done): `players(id, coins, gems, wallet_seeded, updated_utc)`. `GET /wallet`,
+   `POST /wallet/bootstrap`, `POST /wallet/spend`, `POST /wallet/grant`. Game: `SaveSync` + `PlayerInventory`
+   coin/gem APIs; queue key `saveSync.walletQueue`. **Verify:** run `dotnet run` in `world-server/`, Play Town,
+   spend/collect, inspect `data/game.db`, restart server + game.
 2. **Heroes** (owned heroes, levels, XP, rarity, shards; `PlayerHeroes`, `PlayerInventory.heroes/shards`).
 3. **Gacha** (server rolls the summon with its own RNG; client only shows the result).
 4. **Progress** (campaign `PlayerProgress`, buildings, research, quests).

@@ -55,15 +55,14 @@ public class PlayerInventory
 
     public void AddCoins(int amount)
     {
-        coins = Mathf.Max(0, coins + amount);
-        Save();
+        if (amount <= 0) return;
+        SaveSync.ChangeWallet(SaveSync.Currency.Coins, amount, "coins");
     }
 
     public bool SpendCoins(int amount)
     {
-        if (amount < 0 || coins < amount) return false;
-        coins -= amount;
-        Save();
+        if (amount < 0) return false;
+        if (!SaveSync.ChangeWallet(SaveSync.Currency.Coins, -amount, "spend_coins")) return false;
         Quests.Report(Quests.Spend, amount);
         return true;
     }
@@ -71,16 +70,13 @@ public class PlayerInventory
     public void AddGems(int amount)
     {
         if (amount <= 0) return;
-        gems = Mathf.Max(0, gems + amount);
-        Save();
+        SaveSync.ChangeWallet(SaveSync.Currency.Gems, amount, "gems");
     }
 
     public bool SpendGems(int amount)
     {
-        if (amount < 0 || gems < amount) return false;
-        gems -= amount;
-        Save();
-        return true;
+        if (amount < 0) return false;
+        return SaveSync.ChangeWallet(SaveSync.Currency.Gems, -amount, "spend_gems");
     }
 
     /// <summary>Uses spare shards of a hero you own (star-up).</summary>

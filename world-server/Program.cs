@@ -31,6 +31,7 @@ builder.Services
         };
     });
 builder.Services.AddAuthorization();
+builder.Services.AddSingleton<GameDatabase>();
 
 var app = builder.Build();
 app.UseAuthentication();
@@ -42,7 +43,53 @@ app.MapGet("/health", () => Results.Ok(new { ok = true, time = DateTime.UtcNow }
 app.MapGet("/me", (ClaimsPrincipal user) => Results.Ok(new { playerId = user.FindFirst("sub")?.Value }))
    .RequireAuthorization();
 
+static string? PlayerId(ClaimsPrincipal user) => user.FindFirst("sub")?.Value;
+
+app.MapGet("/wallet", (ClaimsPrincipal user, GameDatabase db) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    var w = db.GetWallet(id);
+    return w == null ? Results.NotFound() : Results.Ok(WalletJson(w.Value));
+}).RequireAuthorization();
+
+app.MapPost("/wallet/bootstrap", (ClaimsPrincipal user, GameDatabase db, WalletBootstrap body) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    var (ok, wallet, error) = db.Bootstrap(id, body.coins, body.gems);
+    if (!ok) return Results.Conflict(new { error, wallet = wallet == null ? null : WalletJson(wallet.Value) });
+    return Results.Ok(WalletJson(wallet!.Value));
+}).RequireAuthorization();
+
+app.MapPost("/wallet/spend", (ClaimsPrincipal user, GameDatabase db, WalletChange body) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    if (body.amount <= 0 || (body.kind != "coins" && body.kind != "gems"))
+        return Results.BadRequest(new { error = "invalid_body" });
+    var (ok, wallet) = db.Spend(id, body.kind, body.amount);
+    return ok
+        ? Results.Ok(WalletJson(wallet!.Value))
+        : Results.Conflict(new { error = "insufficient", wallet = wallet == null ? null : WalletJson(wallet.Value) });
+}).RequireAuthorization();
+
+app.MapPost("/wallet/grant", (ClaimsPrincipal user, GameDatabase db, WalletChange body) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    if (body.amount <= 0 || (body.kind != "coins" && body.kind != "gems"))
+        return Results.BadRequest(new { error = "invalid_body" });
+    var wallet = db.Grant(id, body.kind, body.amount);
+    return wallet == null ? Results.NotFound() : Results.Ok(WalletJson(wallet.Value));
+}).RequireAuthorization();
+
 app.Run();
+
+static object WalletJson(GameDatabase.WalletRow w) => new { coins = w.Coins, gems = w.Gems, seeded = w.Seeded };
+
+record WalletBootstrap(int coins, int gems);
+record WalletChange(string kind, int amount, string? reason);
 
 /// <summary>Unity's public signing keys (JWKS), fetched once and again when a token names a key we haven't seen.</summary>
 sealed class UgsKeys(string url)

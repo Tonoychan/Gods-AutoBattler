@@ -23,6 +23,7 @@ public static class GameSave
         Pvp.ResetAll();
         GameChat.ResetAll();
         PlayerAvatar.Reset();
+        SaveSync.ClearQueueForDebug();
         PlayerPrefs.DeleteKey(PlayerNamePrompt.Key);
         PlayerPrefs.DeleteKey(Onboarding.Key);
         CampaignScreen.ReopenArea = -1;
