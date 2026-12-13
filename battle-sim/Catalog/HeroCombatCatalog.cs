@@ -19,6 +19,8 @@ public sealed class HeroCombatCatalog
 
     public int Count => byId.Count;
 
+    public IReadOnlyList<string> ListHeroIds() => byId.Keys.ToList();
+
     public bool TryGet(string heroId, out HeroCombatEntry entry)
     {
         if (string.IsNullOrWhiteSpace(heroId))

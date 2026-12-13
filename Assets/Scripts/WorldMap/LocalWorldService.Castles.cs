@@ -67,6 +67,39 @@ public partial class LocalWorldService
         return except != null ? new Vector2Int(except.x, except.y) : new Vector2Int(3, 3);
     }
 
+    /// <summary>Apply a server-resolved castle fight (step 5.4). Wallet coins/xp/honor already on server where noted.</summary>
+    public WorldReport ApplyServerCastleFight(WorldServer.WorldCastleFightWire fight)
+    {
+        var rep = new WorldReport
+        {
+            noFight = fight.noFight,
+            won = fight.won,
+            title = fight.title,
+        };
+        if (fight.lines != null) rep.lines.AddRange(fight.lines);
+        if (fight.rewards != null)
+            foreach (var rw in fight.rewards)
+                if (rw.kind == "coins" && rw.amount > 0) rep.rewards.Add(RewardItem.Coins(rw.amount));
+
+        if (!fight.noFight && fight.won)
+        {
+            s.honor += fight.honor;
+            var target = Castle(fight.targetId);
+            if (target != null && fight.targetTeleported)
+            {
+                target.x = fight.targetX;
+                target.y = fight.targetY;
+                target.shieldUntil = System.DateTime.UtcNow.AddHours(WorldRules.ShieldHours).Ticks;
+                target.hits.Clear();
+            }
+        }
+        else if (!fight.noFight && !fight.won && fight.downHeroes != null && fight.downHeroes.Length > 0)
+            PutDown(fight.downHeroes, System.DateTime.UtcNow.Ticks);
+
+        Save();
+        return rep;
+    }
+
     /// <summary>The player's squad reached a bot castle.</summary>
     WorldReport FightCastle(March m, MapCastle target, List<LineupEntry> squad)
     {

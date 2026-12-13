@@ -44,6 +44,7 @@ builder.Services.AddSingleton<GachaPool>();
 builder.Services.AddSingleton(sp => new GachaConfig(sp.GetRequiredService<IConfiguration>()));
 builder.Services.AddSingleton<GachaService>();
 builder.Services.AddSingleton<HeroCombatData>();
+builder.Services.AddSingleton<WorldCastleFightService>();
 builder.Services.AddSingleton<WorldMarchService>();
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
 {
@@ -272,6 +273,16 @@ app.MapPost("/world/tick", (ClaimsPrincipal user, WorldMarchService marches) =>
     return Results.Ok(marches.Tick(id));
 }).RequireAuthorization();
 
+app.MapPost("/world/castles/sync", (ClaimsPrincipal user, GameDatabase db, CastleSyncBody body) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    if (body.castles == null || body.castles.Count == 0) return Results.BadRequest(new { error = "empty" });
+    string shard = string.IsNullOrWhiteSpace(body.shardId) ? GameDatabase.DefaultShardId : body.shardId.Trim();
+    db.UpsertMapCastles(shard, body.castles);
+    return Results.Ok(new { ok = true, count = body.castles.Count });
+}).RequireAuthorization();
+
 app.MapPost("/world/march/start", (ClaimsPrincipal user, WorldMarchService marches, MarchStartRequest body) =>
 {
     string? id = PlayerId(user);
@@ -402,6 +413,7 @@ record HeroShardBody(string heroId, int count);
 record HeroXpBody(string heroId, int amount);
 record GachaSummonBody(int pulls, int coinCost, int shrineLevel, string? forcedHero, string? forcedHeroShards, string? forcedSkillShards);
 record ProgressPushBody(int highestCleared, int selectedLevel, string stars, string buildings, string research, string quests);
+record CastleSyncBody(string? shardId, List<MapCastleSnap> castles);
 record MeleeSimBody(int seed, int maxRounds, bool decideByHealth, string? targeting, bool keepLog, List<MeleeUnitBody>? left, List<MeleeUnitBody>? right);
 record MeleeUnitBody(string id, int column, int hp, int maxHp, int shield, int attack, int defense, int speed, int armour, int intelligence, int luck,
     float reflectPercent, float lifestealPercent, float counterChancePercent, float counterPower, float shareDamagePercent,

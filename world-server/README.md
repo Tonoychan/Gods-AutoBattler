@@ -78,4 +78,5 @@ Run golden tests: `dotnet test battle-sim-tests/BattleSim.Tests.csproj` (from re
 ### World (step 5.1+)
 - `GET /world/shard`: shard time + per-player castle row from `world_player_castle` (`online: true` when using this server).
 - **Marches (5.3):** `POST /world/march/start` `{ squad, targetId, fromX, fromY, toX, toY, townHallLevel, rally, heroes[] }`; `POST /world/tick` or `GET /world/marches` returns `{ serverTime, marches[], events[] }` (`arrived` / `returned`). Travel time uses server UTC (same `SecondsPerTile` as `WorldRules`).
-- Unity: when signed in and save sync succeeded, `OnlineWorldService` sends marches to the server; **fights still run locally** on server `arrived` until BattleSim slices **5.4/5.5**.
+- Unity: when signed in and save sync succeeded, `OnlineWorldService` sends marches to the server.
+- **Castle attacks (5.4):** `POST /world/castles/sync` uploads bot castles; on march arrive at `c*` targets the server runs `QuickBattleSim`, grants coins/honor/hero XP, returns `castle_fight` on tick. Beasts/coins still local until **5.5**.

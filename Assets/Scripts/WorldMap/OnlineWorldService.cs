@@ -72,6 +72,8 @@ public sealed class OnlineWorldService : IWorldService
             toX = toX,
             toY = toY,
             townHallLevel = PlayerBuildings.Current.Level(Buildings.TownHall),
+            squadPower = SquadPower(squad),
+            accountPower = PlayerPower.Total(),
             rally = rally,
             heroes = ready.Select(e => e.hero).ToArray(),
         };
@@ -101,6 +103,16 @@ public sealed class OnlineWorldService : IWorldService
         }
 
         ApplyServerMarches(tick);
+        if (tick.castleFights != null)
+        {
+            foreach (var cf in tick.castleFights)
+            {
+                if (cf == null) continue;
+                reports.Add(local.ApplyServerCastleFight(cf));
+                if (!string.IsNullOrEmpty(cf.marchId)) resolvedServerFights.Add(cf.marchId);
+            }
+            if (tick.castleFights.Length > 0) _ = SaveSync.SyncWalletAsync();
+        }
         foreach (var m in local.State.marches)
         {
             if (!m.fought || string.IsNullOrEmpty(m.marchId) || resolvedServerFights.Contains(m.marchId)) continue;
@@ -166,8 +178,35 @@ public sealed class OnlineWorldService : IWorldService
             },
         };
         LastShardFetchUtc = DateTime.UtcNow;
-        if (UseServerMarches) PullMarchesFromServer();
+        if (UseServerMarches)
+        {
+            SyncCastlesToServer();
+            PullMarchesFromServer();
+        }
         return true;
+    }
+
+    public void SyncCastlesToServer()
+    {
+        if (!UseServerMarches) return;
+        var shard = string.IsNullOrEmpty(Shard.shardId) ? "dev-1" : Shard.shardId;
+        var entries = local.State.castles
+            .Where(c => !c.isPlayer)
+            .Select(c => new WorldServer.CastleSyncEntry
+            {
+                id = c.id,
+                name = c.name,
+                power = c.power,
+                x = c.x,
+                y = c.y,
+                tag = c.tag ?? "",
+                shieldUntilUtc = c.shieldUntil > 0
+                    ? new DateTime(c.shieldUntil, DateTimeKind.Utc).ToString("O")
+                    : "",
+                hitsJson = "[]",
+                isPlayer = false,
+            }).ToArray();
+        WorldServer.SyncCastles(shard, entries);
     }
 }
 

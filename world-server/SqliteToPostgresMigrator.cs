@@ -16,6 +16,7 @@ static class SqliteToPostgresMigrator
         "player_progress",
         "world_player_castle",
         "world_march",
+        "world_map_castle",
     ];
 
     public static int Run(IConfiguration config)

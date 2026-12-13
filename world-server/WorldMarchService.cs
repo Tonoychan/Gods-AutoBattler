@@ -3,11 +3,13 @@ using System.Text.Json;
 sealed class WorldMarchService
 {
     readonly GameDatabase db;
+    readonly WorldCastleFightService castleFights;
     readonly ILogger<WorldMarchService> log;
 
-    public WorldMarchService(GameDatabase db, ILogger<WorldMarchService> log)
+    public WorldMarchService(GameDatabase db, WorldCastleFightService castleFights, ILogger<WorldMarchService> log)
     {
         this.db = db;
+        this.castleFights = castleFights;
         this.log = log;
     }
 
@@ -46,6 +48,11 @@ sealed class WorldMarchService
             Rally = rally,
             HeroesJson = JsonSerializer.Serialize(req.heroes.Where(h => !string.IsNullOrWhiteSpace(h)).Select(h => h.Trim()).Distinct()),
             JoinedJson = "[]",
+            MetaJson = JsonSerializer.Serialize(new MarchMeta
+            {
+                SquadPower = Math.Max(0, req.squadPower),
+                AccountPower = Math.Max(0, req.accountPower),
+            }),
         };
         db.InsertMarch(row);
         db.UpdateCastlePosition(playerId, req.fromX, req.fromY);
@@ -57,12 +64,28 @@ sealed class WorldMarchService
     {
         var now = DateTime.UtcNow;
         var events = new List<WorldMarchEventDto>();
+        var castleFights = new List<WorldCastleFightDto>();
         foreach (var m in db.ListMarches(playerId))
         {
             if (!m.Fought && m.ArriveUtc <= now)
             {
                 db.SetMarchFought(m.Id, fought: true);
-                events.Add(new WorldMarchEventDto { kind = "arrived", marchId = m.Id, targetId = m.TargetId, squad = m.Squad });
+                var meta = JsonSerializer.Deserialize<MarchMeta>(m.MetaJson) ?? new MarchMeta();
+                var castleFight = castleFights.TryResolveOnArrive(playerId, m, meta);
+                if (castleFight != null)
+                {
+                    castleFights.Add(castleFight);
+                    events.Add(new WorldMarchEventDto
+                    {
+                        kind = "castle_fight",
+                        marchId = m.Id,
+                        targetId = m.TargetId,
+                        squad = m.Squad,
+                        castleFight = castleFight,
+                    });
+                }
+                else
+                    events.Add(new WorldMarchEventDto { kind = "arrived", marchId = m.Id, targetId = m.TargetId, squad = m.Squad });
             }
         }
 
@@ -78,6 +101,7 @@ sealed class WorldMarchService
             serverTime = now.ToString("O"),
             marches = db.ListMarches(playerId).Select(ToDto).ToList(),
             events = events,
+            castleFights = castleFights,
         };
     }
 
@@ -116,6 +140,7 @@ sealed class WorldMarchRow
     public bool Rally { get; set; }
     public string HeroesJson { get; set; } = "[]";
     public string JoinedJson { get; set; } = "[]";
+    public string MetaJson { get; set; } = "{}";
 }
 
 sealed class MarchStartRequest
@@ -127,6 +152,8 @@ sealed class MarchStartRequest
     public int toX { get; set; }
     public int toY { get; set; }
     public int townHallLevel { get; set; } = 1;
+    public int squadPower { get; set; }
+    public int accountPower { get; set; }
     public bool rally { get; set; }
     public List<string> heroes { get; set; } = [];
 }
@@ -136,6 +163,7 @@ sealed class WorldTickResult
     public string serverTime { get; set; } = "";
     public List<WorldMarchDto> marches { get; set; } = [];
     public List<WorldMarchEventDto> events { get; set; } = [];
+    public List<WorldCastleFightDto> castleFights { get; set; } = [];
 }
 
 sealed class WorldMarchDto
@@ -161,4 +189,5 @@ sealed class WorldMarchEventDto
     public string marchId { get; set; } = "";
     public string targetId { get; set; } = "";
     public int squad { get; set; }
+    public WorldCastleFightDto? castleFight { get; set; }
 }

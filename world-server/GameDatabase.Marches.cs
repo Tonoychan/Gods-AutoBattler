@@ -22,11 +22,19 @@ partial class GameDatabase
                 fought INTEGER NOT NULL DEFAULT 0,
                 rally INTEGER NOT NULL DEFAULT 0,
                 heroes_json TEXT NOT NULL,
-                joined_json TEXT NOT NULL DEFAULT '[]'
+                joined_json TEXT NOT NULL DEFAULT '[]',
+                meta_json TEXT NOT NULL DEFAULT '{}'
             );
             CREATE INDEX IF NOT EXISTS ix_world_march_player ON world_march(player_id);
             """;
         cmd.ExecuteNonQuery();
+
+        if (provider == GameDbProvider.Sqlite && !ColumnExists(c, "world_march", "meta_json"))
+        {
+            using var alterM = c.CreateCommand();
+            alterM.CommandText = "ALTER TABLE world_march ADD COLUMN meta_json TEXT NOT NULL DEFAULT '{}'";
+            alterM.ExecuteNonQuery();
+        }
 
         if (provider == GameDbProvider.Sqlite && !ColumnExists(c, "world_player_castle", "last_sim_utc"))
         {
@@ -48,7 +56,7 @@ partial class GameDatabase
         using var cmd = c.CreateCommand();
         cmd.CommandText = """
             SELECT id, player_id, squad, target_id, from_x, from_y, to_x, to_y,
-                   start_utc, arrive_utc, back_utc, fought, rally, heroes_json, joined_json
+                   start_utc, arrive_utc, back_utc, fought, rally, heroes_json, joined_json, meta_json
             FROM world_march WHERE player_id = $id ORDER BY arrive_utc
             """;
         SetParam(cmd, "$id", playerId);
@@ -75,6 +83,7 @@ partial class GameDatabase
         Rally = SeedFlag(r.GetValue(12)),
         HeroesJson = r.GetString(13),
         JoinedJson = r.GetString(14),
+        MetaJson = r.FieldCount > 15 && !r.IsDBNull(15) ? r.GetString(15) : "{}",
     };
 
     static DateTime ParseUtc(string s) =>
@@ -87,8 +96,8 @@ partial class GameDatabase
         cmd.CommandText = """
             INSERT INTO world_march (
                 id, player_id, squad, target_id, from_x, from_y, to_x, to_y,
-                start_utc, arrive_utc, back_utc, fought, rally, heroes_json, joined_json)
-            VALUES ($id, $pid, $sq, $tid, $fx, $fy, $tx, $ty, $st, $ar, $bk, $fo, $ra, $hj, $jj)
+                start_utc, arrive_utc, back_utc, fought, rally, heroes_json, joined_json, meta_json)
+            VALUES ($id, $pid, $sq, $tid, $fx, $fy, $tx, $ty, $st, $ar, $bk, $fo, $ra, $hj, $jj, $meta)
             """;
         SetParam(cmd, "$id", row.Id);
         SetParam(cmd, "$pid", row.PlayerId);
@@ -105,6 +114,7 @@ partial class GameDatabase
         SetParam(cmd, "$ra", row.Rally ? 1 : 0);
         SetParam(cmd, "$hj", row.HeroesJson);
         SetParam(cmd, "$jj", row.JoinedJson);
+        SetParam(cmd, "$meta", row.MetaJson);
         cmd.ExecuteNonQuery();
     }
 

@@ -362,6 +362,21 @@ public static class WorldServer
     [System.Serializable] class HeroShardWire { public string heroId; public int count; }
     [System.Serializable] class HeroXpWire { public string heroId; public int amount; }
 
+    public static bool SyncCastles(string shardId, CastleSyncEntry[] castles)
+    {
+        if (!Account.SignedIn || castles == null || castles.Length == 0) return false;
+        var body = new CastleSyncBody { shardId = shardId, castles = castles };
+        using var req = AuthPost("/world/castles/sync", JsonUtility.ToJson(body));
+        var op = req.SendWebRequest();
+        while (!op.isDone) { }
+        if (req.result != UnityWebRequest.Result.Success)
+        {
+            Debug.LogWarning($"WorldServer: castles sync failed ({req.responseCode} {req.error})");
+            return false;
+        }
+        return true;
+    }
+
     public static WorldTickReply? TickWorld()
     {
         if (!Account.SignedIn) return null;
@@ -406,6 +421,8 @@ public static class WorldServer
         public string targetId;
         public int fromX, fromY, toX, toY;
         public int townHallLevel = 1;
+        public int squadPower;
+        public int accountPower;
         public bool rally;
         public string[] heroes;
     }
@@ -428,6 +445,7 @@ public static class WorldServer
         public string serverTime;
         public WorldMarchWire[] marches;
         public WorldMarchEventWire[] events;
+        public WorldCastleFightWire[] castleFights;
     }
 
     [System.Serializable]
@@ -437,6 +455,55 @@ public static class WorldServer
         public string marchId;
         public string targetId;
         public int squad;
+        public WorldCastleFightWire castleFight;
+    }
+
+    [System.Serializable]
+    public class WorldCastleFightWire
+    {
+        public string marchId;
+        public string targetId;
+        public bool resolvedOnServer;
+        public bool noFight;
+        public bool won;
+        public string title;
+        public string[] lines;
+        public int coins;
+        public int honor;
+        public int xpPerHero;
+        public string[] downHeroes;
+        public bool targetTeleported;
+        public int targetX;
+        public int targetY;
+        public RewardLineWire[] rewards;
+    }
+
+    [System.Serializable]
+    public class RewardLineWire
+    {
+        public string kind;
+        public int amount;
+    }
+
+    [System.Serializable]
+    public class CastleSyncBody
+    {
+        public string shardId;
+        public CastleSyncEntry[] castles;
+    }
+
+    [System.Serializable]
+    public class CastleSyncEntry
+    {
+        public string id;
+        public string name;
+        public int power;
+        public int x;
+        public int y;
+        public string tag;
+        public string shieldUntilUtc;
+        public string hitsJson;
+        public bool isPlayer;
     }
 
     [System.Serializable] class ErrorWire { public string error; }
