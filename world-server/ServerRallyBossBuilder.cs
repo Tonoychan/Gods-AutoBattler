@@ -1,0 +1,36 @@
+using BattleSim;
+
+static class ServerRallyBossBuilder
+{
+    public static List<FightUnit> BossTeam(HeroCombatCatalog catalog, MapBossRow boss, long hp)
+    {
+        string heroId = string.IsNullOrEmpty(boss.Look) ? "Rama" : boss.Look;
+        if (!catalog.TryGet(heroId, out _))
+            heroId = catalog.ListHeroIds().FirstOrDefault() ?? heroId;
+
+        int level = Math.Min(Progression.MaxLevel, 10 + 10 * boss.Level);
+        int rarity = Math.Min(5, boss.Level);
+        if (!HeroCombatFactory.TryBuildFightUnit(catalog, new MeleeUnitDesc
+            {
+                HeroId = heroId,
+                Level = level,
+                Rarity = rarity,
+                Column = 1,
+            }, isLeft: false, out var unit, out _))
+            return [];
+
+        const float powerBoost = 1.6f;
+        unit.Stats = ScaleStats(unit.Stats, powerBoost);
+        int current = (int)Math.Min(int.MaxValue, Math.Max(1, hp));
+        unit.MaxHp = current;
+        unit.Hp = current;
+        return [unit];
+    }
+
+    static HeroStats ScaleStats(HeroStats s, float boost)
+    {
+        if (boost <= 1.001f) return s;
+        int M(int v) => Math.Max(1, (int)MathF.Round(v * boost));
+        return new HeroStats(M(s.attack), M(s.defense), M(s.speed), M(s.armour), M(s.intelligence), M(s.luck));
+    }
+}

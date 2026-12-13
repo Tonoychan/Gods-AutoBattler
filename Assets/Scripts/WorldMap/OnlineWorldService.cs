@@ -75,6 +75,7 @@ public sealed class OnlineWorldService : IWorldService
             squadPower = SquadPower(squad),
             accountPower = PlayerPower.Total(),
             allianceTag = local.Player.tag ?? "",
+            joinedJson = rally ? local.BuildRallyJoinedJson(siteId) : "",
             rally = rally,
             heroes = ready.Select(e => e.hero).ToArray(),
         };
@@ -139,6 +140,21 @@ public sealed class OnlineWorldService : IWorldService
                 if (!string.IsNullOrEmpty(bf.marchId)) resolvedServerFights.Add(bf.marchId);
             }
             if (tick.buildingFights.Length > 0)
+            {
+                _ = SaveSync.SyncWalletAsync();
+                _ = SaveSync.SyncHeroesAsync();
+            }
+        }
+
+        if (tick.rallyFights != null)
+        {
+            foreach (var rf in tick.rallyFights)
+            {
+                if (rf == null) continue;
+                reports.Add(local.ApplyServerRallyFight(rf));
+                if (!string.IsNullOrEmpty(rf.marchId)) resolvedServerFights.Add(rf.marchId);
+            }
+            if (tick.rallyFights.Length > 0)
             {
                 _ = SaveSync.SyncWalletAsync();
                 _ = SaveSync.SyncHeroesAsync();
@@ -214,6 +230,7 @@ public sealed class OnlineWorldService : IWorldService
             SyncCastlesToServer();
             SyncSitesToServer();
             SyncBuildingsToServer();
+            SyncBossesToServer();
             PullMarchesFromServer();
         }
         return true;
@@ -294,6 +311,33 @@ public sealed class OnlineWorldService : IWorldService
                 };
             }).ToArray();
         WorldServer.SyncBuildings(shard, entries);
+    }
+
+    public void SyncBossesToServer()
+    {
+        if (!UseServerMarches) return;
+        var shard = string.IsNullOrEmpty(Shard.shardId) ? "dev-1" : Shard.shardId;
+        var entries = local.State.sites
+            .Where(s => s.kind == SiteKind.Boss)
+            .Select(s => new WorldServer.BossSyncEntry
+            {
+                id = s.id,
+                name = s.name ?? "",
+                level = s.level,
+                x = s.x,
+                y = s.y,
+                look = s.look ?? "",
+                spawn = s.spawn,
+                hp = s.hp,
+                maxHp = s.maxHp,
+                leaveUntilUtc = s.leaveAt > 0
+                    ? new DateTime(s.leaveAt, DateTimeKind.Utc).ToString("O")
+                    : "",
+                respawnUntilUtc = s.respawnAt > 0
+                    ? new DateTime(s.respawnAt, DateTimeKind.Utc).ToString("O")
+                    : "",
+            }).ToArray();
+        WorldServer.SyncBosses(shard, entries);
     }
 }
 

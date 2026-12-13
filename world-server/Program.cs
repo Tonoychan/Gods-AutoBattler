@@ -47,6 +47,7 @@ builder.Services.AddSingleton<HeroCombatData>();
 builder.Services.AddSingleton<WorldCastleFightService>();
 builder.Services.AddSingleton<WorldPveFightService>();
 builder.Services.AddSingleton<WorldBuildingFightService>();
+builder.Services.AddSingleton<WorldRallyFightService>();
 builder.Services.AddSingleton<WorldMarchService>();
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
 {
@@ -275,6 +276,16 @@ app.MapPost("/world/tick", (ClaimsPrincipal user, WorldMarchService marches) =>
     return Results.Ok(marches.Tick(id));
 }).RequireAuthorization();
 
+app.MapPost("/world/bosses/sync", (ClaimsPrincipal user, GameDatabase db, BossSyncBody body) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    if (body.bosses == null || body.bosses.Count == 0) return Results.BadRequest(new { error = "empty" });
+    string shard = string.IsNullOrWhiteSpace(body.shardId) ? GameDatabase.DefaultShardId : body.shardId.Trim();
+    db.UpsertMapBosses(shard, body.bosses);
+    return Results.Ok(new { ok = true, count = body.bosses.Count });
+}).RequireAuthorization();
+
 app.MapPost("/world/buildings/sync", (ClaimsPrincipal user, GameDatabase db, BuildingSyncBody body) =>
 {
     string? id = PlayerId(user);
@@ -438,6 +449,7 @@ record ProgressPushBody(int highestCleared, int selectedLevel, string stars, str
 record CastleSyncBody(string? shardId, List<MapCastleSnap> castles);
 record SiteSyncBody(string? shardId, List<MapSiteSnap> sites);
 record BuildingSyncBody(string? shardId, List<MapBuildingSnap> buildings);
+record BossSyncBody(string? shardId, List<MapBossSnap> bosses);
 record MeleeSimBody(int seed, int maxRounds, bool decideByHealth, string? targeting, bool keepLog, List<MeleeUnitBody>? left, List<MeleeUnitBody>? right);
 record MeleeUnitBody(string id, int column, int hp, int maxHp, int shield, int attack, int defense, int speed, int armour, int intelligence, int luck,
     float reflectPercent, float lifestealPercent, float counterChancePercent, float counterPower, float shareDamagePercent,

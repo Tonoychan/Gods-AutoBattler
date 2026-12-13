@@ -42,7 +42,7 @@ below that disagrees with it is older history.
   `/me`. Game side: `Assets/Scripts/Account/WorldServer.cs` (`WorldServer.Me()`). See `world-server/README.md`.
 - The older Node "blueprint server" in `server/` (hero/skill/quest data, admin UI on :3000) is separate and stays.
 
-### NEXT: step 5.7 rallies + boss HP (or 1b.7+ BattleSim) — see Docs/BattleSim.md.
+### NEXT: step 5.8 shard chat (or 1b.7+ BattleSim) — see Docs/BattleSim.md.
 - **1b.1 done:** `battle-sim/` library, melee `MeleeSimulator`, `POST /battle/simulate`.
 - **1b.2 done:** `SimHealth`, `CombatHit` (shields + lifesteal/thorns/counter/share); melee sim uses shared hit pipeline.
 - **1b.3 done:** POCO `HeroCombatant`, linked Unity `SkillActions.cs`, `SkillExecutor` / `SimInstantBattle` for instant skills.
@@ -55,6 +55,7 @@ below that disagrees with it is older history.
 - **5.4 done:** Bot castle attacks via `QuickBattleSim` on arrive; `/world/castles/sync`; server grants coins/honor/XP; client applies map/honor/down from `castle_fight` events.
 - **5.5 done:** Beast (`m*`) / coin (`p*`) PvE on server; `/world/sites/sync`; `pveFights` on tick (coins, gems, shards, respawn state).
 - **5.6 done:** Neutral buildings (`b*`); `/world/buildings/sync`; `buildingFights` on tick (locks, 2-defeat cap, capture).
+- **5.7 done:** Rally bosses (`r*`); `/world/bosses/sync`; march `joinedJson`; `rallyFights` on tick (HP carry, kill rewards).
 - **1b.2+:** full `QuickBattle` parity (skills, status, BattleManager loop) — see Docs/BattleSim.md table.
 - **Step 4** server save — DONE (2026-12-13).
 Goal: the server holds the real copy of the player's progress, keyed by UGS player id, so edited device saves can't

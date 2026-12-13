@@ -6,15 +6,17 @@ sealed class WorldMarchService
     readonly WorldCastleFightService castleFightSvc;
     readonly WorldPveFightService pveFightSvc;
     readonly WorldBuildingFightService buildingFightSvc;
+    readonly WorldRallyFightService rallyFightSvc;
     readonly ILogger<WorldMarchService> log;
 
     public WorldMarchService(GameDatabase db, WorldCastleFightService castleFightSvc, WorldPveFightService pveFightSvc,
-        WorldBuildingFightService buildingFightSvc, ILogger<WorldMarchService> log)
+        WorldBuildingFightService buildingFightSvc, WorldRallyFightService rallyFightSvc, ILogger<WorldMarchService> log)
     {
         this.db = db;
         this.castleFightSvc = castleFightSvc;
         this.pveFightSvc = pveFightSvc;
         this.buildingFightSvc = buildingFightSvc;
+        this.rallyFightSvc = rallyFightSvc;
         this.log = log;
     }
 
@@ -52,7 +54,7 @@ sealed class WorldMarchService
             Fought = false,
             Rally = rally,
             HeroesJson = JsonSerializer.Serialize(req.heroes.Where(h => !string.IsNullOrWhiteSpace(h)).Select(h => h.Trim()).Distinct()),
-            JoinedJson = "[]",
+            JoinedJson = string.IsNullOrWhiteSpace(req.joinedJson) ? "[]" : req.joinedJson.Trim(),
             MetaJson = JsonSerializer.Serialize(new MarchMeta
             {
                 SquadPower = Math.Max(0, req.squadPower),
@@ -73,6 +75,7 @@ sealed class WorldMarchService
         var castleFights = new List<WorldCastleFightDto>();
         var pveFights = new List<WorldPveFightDto>();
         var buildingFights = new List<WorldBuildingFightDto>();
+        var rallyFights = new List<WorldRallyFightDto>();
         foreach (var m in db.ListMarches(playerId))
         {
             if (!m.Fought && m.ArriveUtc <= now)
@@ -124,6 +127,21 @@ sealed class WorldMarchService
                     continue;
                 }
 
+                var rallyFight = rallyFightSvc.TryResolveOnArrive(playerId, m, meta);
+                if (rallyFight != null)
+                {
+                    rallyFights.Add(rallyFight);
+                    events.Add(new WorldMarchEventDto
+                    {
+                        kind = "rally_fight",
+                        marchId = m.Id,
+                        targetId = m.TargetId,
+                        squad = m.Squad,
+                        rallyFight = rallyFight,
+                    });
+                    continue;
+                }
+
                 events.Add(new WorldMarchEventDto { kind = "arrived", marchId = m.Id, targetId = m.TargetId, squad = m.Squad });
             }
         }
@@ -143,6 +161,7 @@ sealed class WorldMarchService
             castleFights = castleFights,
             pveFights = pveFights,
             buildingFights = buildingFights,
+            rallyFights = rallyFights,
         };
     }
 
@@ -196,6 +215,7 @@ sealed class MarchStartRequest
     public int squadPower { get; set; }
     public int accountPower { get; set; }
     public string allianceTag { get; set; } = "";
+    public string joinedJson { get; set; } = "";
     public bool rally { get; set; }
     public List<string> heroes { get; set; } = [];
 }
@@ -208,6 +228,7 @@ sealed class WorldTickResult
     public List<WorldCastleFightDto> castleFights { get; set; } = [];
     public List<WorldPveFightDto> pveFights { get; set; } = [];
     public List<WorldBuildingFightDto> buildingFights { get; set; } = [];
+    public List<WorldRallyFightDto> rallyFights { get; set; } = [];
 }
 
 sealed class WorldMarchDto
@@ -236,4 +257,5 @@ sealed class WorldMarchEventDto
     public WorldCastleFightDto? castleFight { get; set; }
     public WorldPveFightDto? pveFight { get; set; }
     public WorldBuildingFightDto? buildingFight { get; set; }
+    public WorldRallyFightDto? rallyFight { get; set; }
 }

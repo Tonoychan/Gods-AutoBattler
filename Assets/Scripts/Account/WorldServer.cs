@@ -377,6 +377,21 @@ public static class WorldServer
         return true;
     }
 
+    public static bool SyncBosses(string shardId, BossSyncEntry[] bosses)
+    {
+        if (!Account.SignedIn || bosses == null || bosses.Length == 0) return false;
+        var body = new BossSyncBody { shardId = shardId, bosses = bosses };
+        using var req = AuthPost("/world/bosses/sync", JsonUtility.ToJson(body));
+        var op = req.SendWebRequest();
+        while (!op.isDone) { }
+        if (req.result != UnityWebRequest.Result.Success)
+        {
+            Debug.LogWarning($"WorldServer: bosses sync failed ({req.responseCode} {req.error})");
+            return false;
+        }
+        return true;
+    }
+
     public static bool SyncBuildings(string shardId, BuildingSyncEntry[] buildings)
     {
         if (!Account.SignedIn || buildings == null || buildings.Length == 0) return false;
@@ -454,6 +469,7 @@ public static class WorldServer
         public int squadPower;
         public int accountPower;
         public string allianceTag;
+        public string joinedJson;
         public bool rally;
         public string[] heroes;
     }
@@ -479,6 +495,30 @@ public static class WorldServer
         public WorldCastleFightWire[] castleFights;
         public WorldPveFightWire[] pveFights;
         public WorldBuildingFightWire[] buildingFights;
+        public WorldRallyFightWire[] rallyFights;
+    }
+
+    [System.Serializable]
+    public class WorldRallyFightWire
+    {
+        public string marchId;
+        public string targetId;
+        public bool resolvedOnServer;
+        public bool noFight;
+        public bool won;
+        public string title;
+        public string[] lines;
+        public string[] damageLines;
+        public long bossHp;
+        public long bossMaxHp;
+        public string respawnUntilUtc;
+        public int coins;
+        public int gems;
+        public int shardCount;
+        public string shardHeroId;
+        public int xpPerHero;
+        public string[] downHeroes;
+        public RewardLineWire[] rewards;
     }
 
     [System.Serializable]
@@ -595,6 +635,29 @@ public static class WorldServer
         public int y;
         public string look;
         public int spawn;
+        public string respawnUntilUtc;
+    }
+
+    [System.Serializable]
+    public class BossSyncBody
+    {
+        public string shardId;
+        public BossSyncEntry[] bosses;
+    }
+
+    [System.Serializable]
+    public class BossSyncEntry
+    {
+        public string id;
+        public string name;
+        public int level;
+        public int x;
+        public int y;
+        public string look;
+        public int spawn;
+        public long hp;
+        public long maxHp;
+        public string leaveUntilUtc;
         public string respawnUntilUtc;
     }
 

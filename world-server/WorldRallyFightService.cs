@@ -1,0 +1,197 @@
+using System.Globalization;
+using System.Text.Json;
+using BattleSim;
+
+sealed class WorldRallyFightService
+{
+    readonly GameDatabase db;
+    readonly HeroCombatCatalog catalog;
+    readonly ILogger<WorldRallyFightService> log;
+
+    public WorldRallyFightService(GameDatabase db, HeroCombatData heroData, ILogger<WorldRallyFightService> log)
+    {
+        this.db = db;
+        catalog = heroData.Catalog;
+        this.log = log;
+    }
+
+    public static bool IsRallyBossTarget(string targetId) =>
+        !string.IsNullOrWhiteSpace(targetId)
+        && targetId.StartsWith("r", StringComparison.OrdinalIgnoreCase);
+
+    public WorldRallyFightDto? TryResolveOnArrive(string playerId, WorldMarchRow march, MarchMeta? meta)
+    {
+        if (!march.Rally || !IsRallyBossTarget(march.TargetId)) return null;
+
+        var rep = new WorldRallyFightDto { marchId = march.Id, targetId = march.TargetId, resolvedOnServer = true };
+        string shard = GameDatabase.DefaultShardId;
+        var boss = db.GetMapBoss(shard, march.TargetId);
+        if (boss == null)
+        {
+            rep.noFight = true;
+            rep.title = "Rally";
+            rep.lines.Add("Boss not on server. Sync the world map, then rally again.");
+            return rep;
+        }
+
+        if (boss.X != march.ToX || boss.Y != march.ToY)
+        {
+            rep.noFight = true;
+            rep.title = $"Rally · T{boss.Level} {boss.Name}";
+            rep.lines.Add("It moved away. Your rally is coming back.");
+            return rep;
+        }
+
+        string allianceTag = meta?.AllianceTag?.Trim() ?? "";
+        if (string.IsNullOrEmpty(allianceTag))
+        {
+            rep.noFight = true;
+            rep.title = $"Rally · T{boss.Level} {boss.Name}";
+            rep.lines.Add("Join an alliance to start rallies. Your rally is coming back.");
+            return rep;
+        }
+
+        if (boss.Gone(march.ArriveUtc) || boss.Hp <= 0)
+        {
+            rep.noFight = true;
+            rep.title = $"Rally · T{boss.Level} {boss.Name}";
+            rep.lines.Add("Someone killed it first. Your rally is coming back.");
+            return rep;
+        }
+
+        var heroes = JsonSerializer.Deserialize<List<string>>(march.HeroesJson) ?? [];
+        if (heroes.Count == 0)
+        {
+            rep.noFight = true;
+            rep.title = $"Rally · T{boss.Level} {boss.Name}";
+            rep.lines.Add("Your squad's heroes are gone.");
+            return rep;
+        }
+
+        var joiners = ParseJoined(march.JoinedJson);
+        var fighters = new List<RallyFighter>
+        {
+            new("Your squad", meta?.SquadPower ?? 0, true, heroes),
+        };
+        foreach (var j in joiners)
+        {
+            if (string.IsNullOrEmpty(j.joinAtUtc)) continue;
+            var joinAt = DateTime.Parse(j.joinAtUtc, null, DateTimeStyles.RoundtripKind).ToUniversalTime();
+            if (joinAt > march.StartUtc) continue;
+            fighters.Add(new RallyFighter(j.name ?? "Ally", Math.Max(0, j.power), false, []));
+        }
+        fighters = fighters.OrderByDescending(f => f.Power).ToList();
+
+        int seed = unchecked((int)(march.ArriveUtc.Ticks ^ (march.ArriveUtc.Ticks >> 32)) ^ boss.Id.GetHashCode());
+        long hp = boss.Hp;
+        foreach (var f in fighters)
+        {
+            var defenders = ServerRallyBossBuilder.BossTeam(catalog, boss, hp);
+            if (defenders.Count == 0) break;
+
+            List<FightUnit> attackers = f.IsPlayer
+                ? WorldMarchFightTeams.BuildAttackers(db, catalog, playerId, f.HeroIds)
+                : BotTeamGenerator.TeamOfPower(catalog, $"{boss.Id}:{f.Name}:{seed}", Math.Max(100, f.Power));
+
+            if (attackers.Count == 0) continue;
+
+            var sim = QuickBattleSim.RunMelee(attackers, defenders, new MeleeSimRequest { Seed = seed++, MaxRounds = 30 });
+            long left = sim.RightAlive == 0 ? 0 : Math.Min(hp, sim.RightHp);
+            rep.damageLines.Add($"{f.Name}: {hp - left:N0} damage");
+            hp = left;
+            if (hp <= 0) break;
+        }
+
+        boss.Hp = hp;
+        rep.bossHp = hp;
+        rep.bossMaxHp = boss.MaxHp;
+        rep.won = hp <= 0;
+        string bossName = $"T{boss.Level} {boss.Name}";
+        rep.title = (rep.won ? "Rally won · " : "Rally failed · ") + bossName;
+
+        rep.xpPerHero = (int)MathF.Round(boss.Level * WorldRallyRules.XpPerTier * (rep.won ? 1f : WorldCastleRules.LossXp));
+        foreach (var h in heroes)
+            db.AddXp(playerId, h, rep.xpPerHero);
+        rep.lines.Add($"+{rep.xpPerHero} XP to each hero");
+
+        if (rep.won)
+        {
+            boss.Spawn++;
+            boss.RespawnUntilUtc = march.ArriveUtc.AddMinutes(WorldRallyRules.RespawnMinutes).ToString("O");
+            boss.Hp = 0;
+            rep.respawnUntilUtc = boss.RespawnUntilUtc;
+            rep.coins = boss.Level * WorldRallyRules.CoinsPerTier;
+            rep.gems = boss.Level * WorldRallyRules.GemsPerTier;
+            rep.shardCount = boss.Level * WorldRallyRules.ShardsPerTier;
+            rep.shardHeroId = heroes[new Random(seed).Next(heroes.Count)];
+            if (db.Grant(playerId, "coins", rep.coins) == null)
+                log.LogWarning("Rally coin grant failed for {Player}", playerId);
+            db.Grant(playerId, "gems", rep.gems);
+            db.GrantShards(playerId, rep.shardHeroId, rep.shardCount);
+            rep.rewards.Add(new RewardLineDto { kind = "coins", amount = rep.coins });
+            rep.rewards.Add(new RewardLineDto { kind = "gems", amount = rep.gems });
+            rep.rewards.Add(new RewardLineDto { kind = "hero_shards", amount = rep.shardCount, heroId = rep.shardHeroId });
+            rep.lines.Add("Every squad in the rally gets the same rewards.");
+        }
+        else
+        {
+            rep.downHeroes = heroes;
+            rep.lines.Add($"{boss.Hp:N0} HP left: it stays hurt until it heals. Your heroes are down for {WorldRallyRules.DownMinutes} min.");
+        }
+
+        db.SaveMapBoss(boss, shard);
+        log.LogInformation("Rally {Boss}: {Outcome} hp={Hp}", boss.Id, rep.won ? "kill" : "chip", boss.Hp);
+        return rep;
+    }
+
+    readonly record struct RallyFighter(string Name, int Power, bool IsPlayer, List<string> HeroIds);
+
+    static List<RallyMemberSnap> ParseJoined(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json) || json == "[]") return [];
+        try
+        {
+            var root = JsonSerializer.Deserialize<RallyJoinedRoot>(json);
+            if (root?.members != null && root.members.Count > 0) return root.members;
+            return JsonSerializer.Deserialize<List<RallyMemberSnap>>(json) ?? [];
+        }
+        catch
+        {
+            return [];
+        }
+    }
+
+    sealed class RallyJoinedRoot
+    {
+        public List<RallyMemberSnap> members { get; set; } = [];
+    }
+}
+
+sealed class RallyMemberSnap
+{
+    public string name { get; set; } = "";
+    public int power { get; set; }
+    public string joinAtUtc { get; set; } = "";
+}
+
+sealed class WorldRallyFightDto
+{
+    public string marchId { get; set; } = "";
+    public string targetId { get; set; } = "";
+    public bool resolvedOnServer { get; set; }
+    public bool noFight { get; set; }
+    public bool won { get; set; }
+    public string title { get; set; } = "";
+    public List<string> lines { get; set; } = [];
+    public List<string> damageLines { get; set; } = [];
+    public long bossHp { get; set; }
+    public long bossMaxHp { get; set; }
+    public string respawnUntilUtc { get; set; } = "";
+    public int coins { get; set; }
+    public int gems { get; set; }
+    public int shardCount { get; set; }
+    public string shardHeroId { get; set; } = "";
+    public int xpPerHero { get; set; }
+    public List<string> downHeroes { get; set; } = [];
+    public List<RewardLineDto> rewards { get; set; } = [];
+}

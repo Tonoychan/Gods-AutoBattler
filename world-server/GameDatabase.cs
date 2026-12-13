@@ -44,6 +44,7 @@ partial class GameDatabase
         InitMapCastleSchema(c);
         InitMapSiteSchema(c);
         InitMapBuildingSchema(c);
+        InitMapBossSchema(c);
     }
 
     void InitPlayersSchema(DbConnection c)

@@ -51,6 +51,7 @@ public class WorldMapController : MonoBehaviour
             World.Online.SyncCastlesToServer();
             World.Online.SyncSitesToServer();
             World.Online.SyncBuildingsToServer();
+            World.Online.SyncBossesToServer();
         }
         World.Service.Refresh();
         var w = World.Service.State;

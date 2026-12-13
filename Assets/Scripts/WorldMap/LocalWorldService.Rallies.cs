@@ -18,8 +18,84 @@ public static class RallyRules
     public static long Hp(int tier) => (long)(20000 * Math.Pow(1.45, tier - 1));
 }
 
+[Serializable]
+class RallyJoinedSyncJson
+{
+    public RallyJoinedSyncEntry[] members;
+}
+
+[Serializable]
+class RallyJoinedSyncEntry
+{
+    public string name;
+    public int power;
+    public string joinAtUtc;
+}
+
 public partial class LocalWorldService
 {
+    /// <summary>Bot allies for a server-authoritative rally march (step 5.7).</summary>
+    public string BuildRallyJoinedJson(string bossId)
+    {
+        var boss = Site(bossId);
+        if (boss == null || boss.kind != SiteKind.Boss) return "{\"members\":[]}";
+        long now = Now;
+        long setOff = now + TimeSpan.FromSeconds(RallyRules.GatherSeconds).Ticks;
+        var joiners = Joiners(boss, now, setOff);
+        var members = joiners.Select(j => new RallyJoinedSyncEntry
+        {
+            name = j.name ?? "",
+            power = j.power,
+            joinAtUtc = new DateTime(j.joinAt, DateTimeKind.Utc).ToString("O"),
+        }).ToArray();
+        return JsonUtility.ToJson(new RallyJoinedSyncJson { members = members });
+    }
+
+    /// <summary>Apply server rally fight (step 5.7).</summary>
+    public WorldReport ApplyServerRallyFight(WorldServer.WorldRallyFightWire fight)
+    {
+        var rep = new WorldReport
+        {
+            noFight = fight.noFight,
+            won = fight.won,
+            title = fight.title,
+        };
+        if (fight.lines != null) rep.lines.AddRange(fight.lines);
+        if (fight.damageLines != null) rep.lines.AddRange(fight.damageLines);
+        if (fight.rewards != null)
+        {
+            foreach (var rw in fight.rewards)
+            {
+                if (rw.kind == "coins" && rw.amount > 0) rep.rewards.Add(RewardItem.Coins(rw.amount));
+                else if (rw.kind == "gems" && rw.amount > 0) rep.rewards.Add(RewardItem.Gems(rw.amount));
+                else if (rw.kind == "hero_shards" && rw.amount > 0 && !string.IsNullOrEmpty(rw.heroId))
+                {
+                    var def = GameCatalog.Instance?.Hero(rw.heroId);
+                    if (def != null) rep.rewards.Add(RewardItem.HeroShards(def, rw.amount));
+                }
+            }
+        }
+
+        var boss = Site(fight.targetId);
+        if (boss != null && boss.kind == SiteKind.Boss)
+        {
+            boss.hp = fight.bossHp;
+            if (fight.bossMaxHp > 0) boss.maxHp = fight.bossMaxHp;
+            if (!string.IsNullOrEmpty(fight.respawnUntilUtc))
+            {
+                boss.respawnAt = DateTime.Parse(fight.respawnUntilUtc, null, System.Globalization.DateTimeStyles.RoundtripKind)
+                    .ToUniversalTime().Ticks;
+                if (fight.won) boss.spawn++;
+            }
+        }
+
+        if (!fight.noFight && !fight.won && fight.downHeroes != null && fight.downHeroes.Length > 0)
+            PutDown(fight.downHeroes, Now);
+
+        Save();
+        return rep;
+    }
+
     /// <summary>Older saves have no bosses: place them once.</summary>
     void EnsureBosses()
     {
