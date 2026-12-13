@@ -163,6 +163,57 @@ public static class WorldServer
     public static HeroesReply? HeroStarUp(string heroId) =>
         PostHeroes("/heroes/star-up", JsonUtility.ToJson(new HeroIdWire { heroId = heroId }));
 
+    public static async Task<SkillsReply?> GetSkillsAsync()
+    {
+        if (!Account.SignedIn) await Account.SignIn();
+        if (!Account.SignedIn) return null;
+        using var req = AuthGet("/skills");
+        var op = req.SendWebRequest();
+        while (!op.isDone) await Task.Yield();
+        if (req.responseCode == 404) return new SkillsReply { seeded = false };
+        if (req.result != UnityWebRequest.Result.Success)
+        {
+            Debug.LogWarning($"WorldServer: GET /skills failed ({req.responseCode} {req.error})");
+            return null;
+        }
+        return JsonUtility.FromJson<SkillsReply>(req.downloadHandler.text);
+    }
+
+    public static async Task BootstrapSkillsAsync(SkillsBootstrapBody body)
+    {
+        if (!Account.SignedIn) return;
+        using var req = AuthPost("/skills/bootstrap", JsonUtility.ToJson(body));
+        var op = req.SendWebRequest();
+        while (!op.isDone) await Task.Yield();
+        if (req.responseCode == 409 || req.result != UnityWebRequest.Result.Success)
+            Debug.LogWarning($"WorldServer: skills bootstrap ({req.responseCode} {req.error})");
+    }
+
+    /// <summary>Server spends coins, rolls, and applies rewards. Returns null when offline or the call fails.</summary>
+    public static GachaSummonReply? GachaSummon(int pulls, int coinCost, int shrineLevel,
+        string forcedHero, string forcedHeroShards, string forcedSkillShards)
+    {
+        if (!Account.SignedIn) return null;
+        var body = new GachaSummonWire
+        {
+            pulls = pulls,
+            coinCost = coinCost,
+            shrineLevel = shrineLevel,
+            forcedHero = forcedHero ?? "",
+            forcedHeroShards = forcedHeroShards ?? "",
+            forcedSkillShards = forcedSkillShards ?? ""
+        };
+        using var req = AuthPost("/gacha/summon", JsonUtility.ToJson(body));
+        var op = req.SendWebRequest();
+        while (!op.isDone) { }
+        if (req.result != UnityWebRequest.Result.Success)
+        {
+            Debug.LogWarning($"WorldServer: gacha summon failed ({req.responseCode} {req.error})");
+            return null;
+        }
+        return JsonUtility.FromJson<GachaSummonReply>(req.downloadHandler.text);
+    }
+
     static HeroesReply? PostHeroes(string path, string json)
     {
         using var req = AuthPost(path, json);
@@ -197,6 +248,52 @@ public static class WorldServer
         public int level;
         public int xp;
         public int rarity;
+    }
+
+    [System.Serializable]
+    public class SkillsReply
+    {
+        public bool seeded;
+        public List<string> owned;
+        public List<ItemCount> shards;
+    }
+
+    [System.Serializable]
+    public class SkillsBootstrapBody
+    {
+        public List<string> owned;
+        public List<ItemCount> shards;
+    }
+
+    [System.Serializable]
+    public class GachaSummonReply
+    {
+        public WalletReply wallet;
+        public HeroesReply heroes;
+        public SkillsReply skills;
+        public GachaResultWire[] results;
+    }
+
+    [System.Serializable]
+    public class GachaResultWire
+    {
+        public string kind;
+        public string heroId;
+        public string skillId;
+        public int amount;
+        public bool isNew;
+        public bool duplicate;
+    }
+
+    [System.Serializable]
+    class GachaSummonWire
+    {
+        public int pulls;
+        public int coinCost;
+        public int shrineLevel;
+        public string forcedHero;
+        public string forcedHeroShards;
+        public string forcedSkillShards;
     }
 
     [System.Serializable] class HeroIdWire { public string heroId; }

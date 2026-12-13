@@ -35,3 +35,10 @@ Unity routes coin/gem changes through `SaveSync` → these endpoints when signed
 - `POST /heroes/grant` `{ heroId }`, `POST /heroes/grant-shards` `{ heroId, count }`, `POST /heroes/spend-shards`, `POST /heroes/combine`, `POST /heroes/add-xp` `{ heroId, amount }`, `POST /heroes/star-up` `{ heroId }`.
 
 Unity: `PlayerInventory` hero/shard APIs and `PlayerHeroes` XP / star-up → `SaveSync` (queue `saveSync.heroQueue`).
+
+### Gacha (step 4 slice 3)
+- Pool ids load from `Gacha:BlueprintPath` (default `../server/blueprint.json`, same `inSummonPool` flags as Unity).
+- `POST /gacha/summon` body `{ pulls, coinCost, shrineLevel, forcedHero?, forcedHeroShards?, forcedSkillShards? }`: server checks coin cost vs shrine level, spends wallet, rolls with server RNG, applies hero + skill grants. Response: wallet, heroes, skills, `results[]`.
+- `GET /skills` / `POST /skills/bootstrap` for owned equip skills and skill shards.
+
+Unity uses server summon when signed in and `SaveSync.ServerReachable`; otherwise local `GachaBanner` rolls (offline).

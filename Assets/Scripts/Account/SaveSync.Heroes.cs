@@ -17,7 +17,7 @@ public static partial class SaveSync
     /// <summary>Skip server calls until back to zero (gacha batches many grants with save=false).</summary>
     public static int DeferHeroServer { get; set; }
 
-    static readonly List<HeroOp> pendingHeroOps = new List<HeroOp>();
+    internal static readonly List<HeroOp> pendingHeroOps = new List<HeroOp>();
     static bool flushingHeroes;
 
     [Serializable]

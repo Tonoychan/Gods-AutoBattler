@@ -78,7 +78,24 @@ public class GachaBanner : ScriptableObject
         var heroes = LiveGameData.FilterSummon(cat.heroes.Where(h => h != null)).ToList();
         var skills = LiveGameData.FilterSummonSkills(cat.equipSkills.Where(s => s != null)).ToList();
         if (heroes.Count == 0 && skills.Count == 0) return null;
-        if (!inv.SpendCoins(Cost(pulls))) return null;
+
+        int cost = Cost(pulls);
+        if (Account.SignedIn && SaveSync.ServerReachable)
+        {
+            int shrine = PlayerBuildings.Current.Level(Buildings.SummonShrine);
+            var reply = WorldServer.GachaSummon(pulls, cost, shrine, ForcedHero, ForcedHeroShards, ForcedSkillShards);
+            if (reply != null)
+            {
+                ForcedHero = ForcedHeroShards = ForcedSkillShards = null;
+                SaveSync.ApplyGachaSummon(reply);
+                var results = GachaSummonWire.ToRewards(reply, cat);
+                Quests.Report(Quests.Summon, pulls);
+                return results;
+            }
+            return null;
+        }
+
+        if (!inv.SpendCoins(cost)) return null;
 
         var results = new List<GachaReward>();
         SaveSync.DeferHeroServer++;

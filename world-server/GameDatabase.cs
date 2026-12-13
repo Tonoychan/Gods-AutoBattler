@@ -29,6 +29,7 @@ partial class GameDatabase
             """;
         cmd.ExecuteNonQuery();
         InitHeroesSchema(c);
+        InitSkillsSchema(c);
     }
 
     SqliteConnection Open()

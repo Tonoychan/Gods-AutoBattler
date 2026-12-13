@@ -32,6 +32,9 @@ builder.Services
     });
 builder.Services.AddAuthorization();
 builder.Services.AddSingleton<GameDatabase>();
+builder.Services.AddSingleton<GachaPool>();
+builder.Services.AddSingleton(sp => new GachaConfig(sp.GetRequiredService<IConfiguration>()));
+builder.Services.AddSingleton<GachaService>();
 
 var app = builder.Build();
 app.UseAuthentication();
@@ -145,6 +148,41 @@ app.MapPost("/heroes/add-xp", (ClaimsPrincipal user, GameDatabase db, HeroXpBody
     return snap == null ? Results.NotFound() : Results.Ok(HeroesJson(snap.Value));
 }).RequireAuthorization();
 
+app.MapGet("/skills", (ClaimsPrincipal user, GameDatabase db) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    var s = db.GetSkills(id);
+    return s == null ? Results.NotFound() : Results.Ok(SkillsJson(s.Value));
+}).RequireAuthorization();
+
+app.MapPost("/skills/bootstrap", (ClaimsPrincipal user, GameDatabase db, GameDatabase.SkillsBootstrap body) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    var (ok, snap, error) = db.BootstrapSkills(id, body);
+    if (!ok) return Results.Conflict(new { error, skills = snap == null ? null : SkillsJson(snap.Value) });
+    return Results.Ok(SkillsJson(snap!.Value));
+}).RequireAuthorization();
+
+app.MapPost("/gacha/summon", (ClaimsPrincipal user, GachaService gacha, GachaSummonBody body) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    var req = new GachaService.GachaSummonRequest(
+        body.pulls, body.coinCost, body.shrineLevel,
+        body.forcedHero, body.forcedHeroShards, body.forcedSkillShards);
+    var (ok, res, error) = gacha.Summon(id, req);
+    if (!ok) return error switch
+    {
+        "insufficient_coins" => Results.Conflict(new { error }),
+        "cost_mismatch" or "invalid_pulls" or "empty_pool" or "summon_disabled" or "not_ready" =>
+            Results.BadRequest(new { error }),
+        _ => Results.BadRequest(new { error = error ?? "failed" }),
+    };
+    return Results.Ok(GachaSummonJson(res!));
+}).RequireAuthorization();
+
 app.MapPost("/heroes/star-up", (ClaimsPrincipal user, GameDatabase db, HeroIdBody body) =>
 {
     string? id = PlayerId(user);
@@ -167,11 +205,35 @@ static object HeroesJson(GameDatabase.HeroesSnapshot h) => new
     progress = h.Progress.Select(p => new { hero = p.Hero, level = p.Level, xp = p.Xp, rarity = p.Rarity }),
 };
 
+static object SkillsJson(GameDatabase.SkillsSnapshot s) => new
+{
+    seeded = s.Seeded,
+    owned = s.Owned,
+    shards = s.Shards.Select(x => new { id = x.Id, count = x.Count }),
+};
+
+static object GachaSummonJson(GachaService.GachaSummonResponse r) => new
+{
+    wallet = WalletJson(r.Wallet),
+    heroes = HeroesJson(r.Heroes),
+    skills = SkillsJson(r.Skills),
+    results = r.Results.Select(x => new
+    {
+        kind = x.Kind,
+        heroId = x.HeroId,
+        skillId = x.SkillId,
+        amount = x.Amount,
+        isNew = x.IsNew,
+        duplicate = x.Duplicate,
+    }),
+};
+
 record WalletBootstrap(int coins, int gems);
 record WalletChange(string kind, int amount, string? reason);
 record HeroIdBody(string heroId);
 record HeroShardBody(string heroId, int count);
 record HeroXpBody(string heroId, int amount);
+record GachaSummonBody(int pulls, int coinCost, int shrineLevel, string? forcedHero, string? forcedHeroShards, string? forcedSkillShards);
 
 /// <summary>Unity's public signing keys (JWKS), fetched once and again when a token names a key we haven't seen.</summary>
 sealed class UgsKeys(string url)
