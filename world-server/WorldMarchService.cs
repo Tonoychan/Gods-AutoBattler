@@ -3,13 +3,13 @@ using System.Text.Json;
 sealed class WorldMarchService
 {
     readonly GameDatabase db;
-    readonly WorldCastleFightService castleFights;
+    readonly WorldCastleFightService castleFightSvc;
     readonly ILogger<WorldMarchService> log;
 
-    public WorldMarchService(GameDatabase db, WorldCastleFightService castleFights, ILogger<WorldMarchService> log)
+    public WorldMarchService(GameDatabase db, WorldCastleFightService castleFightSvc, ILogger<WorldMarchService> log)
     {
         this.db = db;
-        this.castleFights = castleFights;
+        this.castleFightSvc = castleFightSvc;
         this.log = log;
     }
 
