@@ -15,7 +15,10 @@ public static class MeleeSimulator
         SimRng.Current = rng;
         res.Seed = req.Seed;
 
+        foreach (var u in req.Left.Concat(req.Right)) u.PrepareForSim();
+
         void Log(string line) => res.Log?.Add(line);
+        var battle = new SimMeleeBattle(req.Left, req.Right, Log);
 
         int round = 0;
         for (; round < req.MaxRounds; round++)
@@ -32,14 +35,19 @@ public static class MeleeSimulator
                 var target = PickTarget(actor, enemies.Where(e => e.IsAlive).ToList(), req.Targeting, rng);
                 if (target == null) continue;
 
-                var hit = CombatFormulas.ResolveAttack(actor.Stats, target.Stats, DamageType.Physical, 1f, rng);
-                if (hit.dodged)
-                {
-                    Log($"{actor.Id} attacks {target.Id}: DODGED");
-                    continue;
-                }
-                target.Hp = Math.Max(0, target.Hp - hit.amount);
-                Log($"{actor.Id} hits {target.Id} for {hit.amount}{(hit.critical ? " CRIT" : "")} ({target.Hp}/{target.MaxHp} HP)");
+                float raw = CombatFormulas.RawDamage(actor.Stats, DamageType.Physical);
+                Log($"{actor.Id} attacks {target.Id}");
+                CombatHit.Hit(battle, actor, target, raw,
+                    new HitSpec
+                    {
+                        type = DamageType.Physical,
+                        canDodge = true,
+                        canCrit = true,
+                        rng = rng,
+                        onApplied = r => CombatHit.LogDamage(battle, target, r, "  "),
+                    });
+                actor.SyncHpFromHealth();
+                target.SyncHpFromHealth();
                 if (!AnyAlive(req.Left) || !AnyAlive(req.Right)) break;
             }
         }
@@ -47,7 +55,7 @@ public static class MeleeSimulator
         res.Rounds = round;
         res.LeftAlive = req.Left.Count(u => u.IsAlive);
         res.RightAlive = req.Right.Count(u => u.IsAlive);
-        res.RightHp = req.Right.Where(u => u.IsAlive).Sum(u => (long)u.Hp);
+        res.RightHp = req.Right.Where(u => u.IsAlive).Sum(u => (long)u.Health.Current);
         res.Outcome = ResolveOutcome(req, res);
         return res;
     }
@@ -60,8 +68,8 @@ public static class MeleeSimulator
         if (right && !left) return SimOutcome.RightWon;
         if (left && right) return SimOutcome.Draw;
         if (!req.DecideByHealth) return SimOutcome.Draw;
-        long lHp = req.Left.Where(u => u.IsAlive).Sum(u => (long)u.Hp);
-        long rHp = req.Right.Where(u => u.IsAlive).Sum(u => (long)u.Hp);
+        long lHp = req.Left.Where(u => u.IsAlive).Sum(u => (long)u.Health.Current);
+        long rHp = req.Right.Where(u => u.IsAlive).Sum(u => (long)u.Health.Current);
         if (lHp > rHp) return SimOutcome.LeftWon;
         if (rHp > lHp) return SimOutcome.RightWon;
         return SimOutcome.Draw;
@@ -87,7 +95,7 @@ public static class MeleeSimulator
         if (living.Count == 0) return null;
         return rule switch
         {
-            SimTargetRule.LowestHealth => living.OrderBy(u => u.Hp).First(),
+            SimTargetRule.LowestHealth => living.OrderBy(u => u.Health.Current).First(),
             SimTargetRule.FrontLine => PickFrontLine(actor, living, rng),
             _ => living[rng.Next(living.Count)],
         };

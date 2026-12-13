@@ -6,7 +6,8 @@ logged, skill-complete). Unity keeps visuals; rules live in **shared or ported**
 
 ## Current state
 - **1b.1:** `battle-sim/` class library (net10): **CombatFormulas**, **HeroStats**, **SimRng**, **MeleeSimulator**
-- **Melee-only**: no equip skills, status, summons, counters, cycles — not parity with full `QuickBattle` yet
+- **1b.2:** **SimHealth** (shield/heal), **SimHitEffects**, **CombatHit** (lifesteal/thorns/counter/share damage), **CombatHit.Tick** (DoT shape)
+- **Melee-only**: no equip skills, status stacks, summons, skill cycles — not parity with full `QuickBattle` yet
 - `POST /battle/simulate` on world-server (auth): dev endpoint for melee sim JSON
 - **5.1:** Unity `OnlineWorldService` wraps `LocalWorldService`; `GET /world/shard` returns stub metadata (coords −1 until server map)
 
@@ -14,7 +15,7 @@ logged, skill-complete). Unity keeps visuals; rules live in **shared or ported**
 | Slice | Work |
 |-------|------|
 | **1b.1** | `battle-sim` + formulas + melee sim + `/battle/simulate` (this commit) |
-| **1b.2** | Port health/shields, `Combat.Hit` reactions (thorns/counter/lifesteal) without VFX |
+| **1b.2** | ~~Port health/shields, `Combat.Hit` reactions~~ **done** (`Combat/CombatHit.cs`, `CombatPipelineCheck`) |
 | **1b.3** | Port `HeroCombatant` / `SkillContext` as POCOs; compile `SkillActions` with Unity shims |
 | **1b.4** | Port `BattleManager` turn loop (cycles, targeting, extra attacks) off coroutines |
 | **1b.5** | Golden tests: Unity exports log for fixtures; `dotnet test` compares server log line-for-line |

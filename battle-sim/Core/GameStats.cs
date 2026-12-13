@@ -50,6 +50,7 @@ public struct DamageResult
     public bool missed;
     public bool critical;
     public int absorbed;
+    public bool ownImpact;
 
     public override string ToString() =>
         dodged ? $"{type}: DODGED" : $"{type}: {amount}{(critical ? " (CRIT)" : "")}";

@@ -14,4 +14,5 @@ public static class Mathf
     public static int Max(int a, int b) => Math.Max(a, b);
     public static float Min(float a, float b) => MathF.Min(a, b);
     public static float Clamp01(float v) => Math.Clamp(v, 0f, 1f);
+    public static int Clamp(int v, int min, int max) => Math.Clamp(v, min, max);
 }

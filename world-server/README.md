@@ -49,8 +49,8 @@ Unity uses server summon when signed in and `SaveSync.ServerReachable`; otherwis
 
 Unity: `SaveSync.SyncProgressAsync` after skills; local saves call `ScheduleProgressPush` / `FlushProgressPush`.
 
-### Battle sim (step 1b.1, melee-only)
-- `POST /battle/simulate` body `{ seed, maxRounds, decideByHealth, targeting, keepLog, left[], right[] }` units with stats + hp.
+### Battle sim (step 1b.1–1b.2, melee + hit reactions)
+- `POST /battle/simulate` body `{ seed, maxRounds, decideByHealth, targeting, keepLog, left[], right[] }` units: stats, hp, optional `shield`, `reflectPercent`, `lifestealPercent`, `counterChancePercent`, `counterPower`, `shareDamagePercent`.
 - Shared formulas: `battle-sim/` (see Docs/BattleSim.md).
 
 ### World (step 5.1 stub)

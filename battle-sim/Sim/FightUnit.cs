@@ -6,10 +6,29 @@ public sealed class FightUnit
     public HeroStats Stats { get; set; }
     public int MaxHp { get; set; }
     public int Hp { get; set; }
+    public int Shield { get; set; }
     public bool IsLeft { get; init; }
     public int Column { get; init; }   // formation column for FrontLine targeting (0 = front)
+    public bool IsSummon { get; init; }
 
-    public bool IsAlive => Hp > 0;
+    public SimHealth Health { get; private set; } = new SimHealth(1);
+    public SimHitEffects Effects { get; } = new SimHitEffects();
+    public FightUnit? LastAttacker { get; set; }
+
+    public bool IsAlive => !Health.IsDead;
+
+    /// <summary>Sync <see cref="Health"/> from serialized hp/max/shield (call before a sim run).</summary>
+    public void PrepareForSim()
+    {
+        int max = Math.Max(1, MaxHp > 0 ? MaxHp : Hp);
+        int hp = Math.Max(0, Hp > 0 ? Hp : max);
+        Health.Reset(max, hp, Math.Max(0, Shield));
+        Health.HealingModifier = () => Effects.HealingMultiplier;
+        Hp = hp;
+        MaxHp = max;
+    }
+
+    public void SyncHpFromHealth() => Hp = Health.Current;
 }
 
 public enum SimTargetRule { Random, FrontLine, LowestHealth }

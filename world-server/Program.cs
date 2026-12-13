@@ -263,7 +263,7 @@ app.MapPost("/battle/simulate", (MeleeSimBody body) =>
         res.RightAlive,
         res.RightHp,
         log = res.Log,
-        note = "melee-only until BattleSim 1b.4+",
+        note = "melee + CombatHit reactions (1b.2); skills in 1b.4+",
     });
 }).RequireAuthorization();
 
@@ -275,15 +275,25 @@ static List<FightUnit> MapUnits(List<MeleeUnitBody>? list, bool isLeft)
     if (list == null) return outList;
     foreach (var u in list)
     {
-        outList.Add(new FightUnit
+        var unit = new FightUnit
         {
             Id = string.IsNullOrEmpty(u.id) ? "?" : u.id,
             IsLeft = isLeft,
             Column = u.column,
             MaxHp = Math.Max(1, u.maxHp > 0 ? u.maxHp : u.hp),
             Hp = Math.Max(1, u.hp > 0 ? u.hp : u.maxHp),
+            Shield = Math.Max(0, u.shield),
             Stats = new HeroStats(u.attack, u.defense, u.speed, u.armour, u.intelligence, u.luck),
-        });
+        };
+        if (u.reflectPercent > 0f) unit.Effects.reflectPercent = u.reflectPercent;
+        if (u.lifestealPercent > 0f) unit.Effects.lifestealPercent = u.lifestealPercent;
+        if (u.counterChancePercent > 0f)
+        {
+            unit.Effects.counterChancePercent = u.counterChancePercent;
+            unit.Effects.counterPower = u.counterPower > 0f ? u.counterPower : 1f;
+        }
+        if (u.shareDamagePercent > 0f) unit.Effects.shareDamagePercent = u.shareDamagePercent;
+        outList.Add(unit);
     }
     return outList;
 }
@@ -343,7 +353,8 @@ record HeroXpBody(string heroId, int amount);
 record GachaSummonBody(int pulls, int coinCost, int shrineLevel, string? forcedHero, string? forcedHeroShards, string? forcedSkillShards);
 record ProgressPushBody(int highestCleared, int selectedLevel, string stars, string buildings, string research, string quests);
 record MeleeSimBody(int seed, int maxRounds, bool decideByHealth, string? targeting, bool keepLog, List<MeleeUnitBody>? left, List<MeleeUnitBody>? right);
-record MeleeUnitBody(string id, int column, int hp, int maxHp, int attack, int defense, int speed, int armour, int intelligence, int luck);
+record MeleeUnitBody(string id, int column, int hp, int maxHp, int shield, int attack, int defense, int speed, int armour, int intelligence, int luck,
+    float reflectPercent, float lifestealPercent, float counterChancePercent, float counterPower, float shareDamagePercent);
 
 /// <summary>Unity's public signing keys (JWKS), fetched once and again when a token names a key we haven't seen.</summary>
 sealed class UgsKeys(string url)
