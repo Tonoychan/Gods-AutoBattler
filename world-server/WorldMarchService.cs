@@ -5,13 +5,16 @@ sealed class WorldMarchService
     readonly GameDatabase db;
     readonly WorldCastleFightService castleFightSvc;
     readonly WorldPveFightService pveFightSvc;
+    readonly WorldBuildingFightService buildingFightSvc;
     readonly ILogger<WorldMarchService> log;
 
-    public WorldMarchService(GameDatabase db, WorldCastleFightService castleFightSvc, WorldPveFightService pveFightSvc, ILogger<WorldMarchService> log)
+    public WorldMarchService(GameDatabase db, WorldCastleFightService castleFightSvc, WorldPveFightService pveFightSvc,
+        WorldBuildingFightService buildingFightSvc, ILogger<WorldMarchService> log)
     {
         this.db = db;
         this.castleFightSvc = castleFightSvc;
         this.pveFightSvc = pveFightSvc;
+        this.buildingFightSvc = buildingFightSvc;
         this.log = log;
     }
 
@@ -54,6 +57,7 @@ sealed class WorldMarchService
             {
                 SquadPower = Math.Max(0, req.squadPower),
                 AccountPower = Math.Max(0, req.accountPower),
+                AllianceTag = req.allianceTag?.Trim() ?? "",
             }),
         };
         db.InsertMarch(row);
@@ -68,6 +72,7 @@ sealed class WorldMarchService
         var events = new List<WorldMarchEventDto>();
         var castleFights = new List<WorldCastleFightDto>();
         var pveFights = new List<WorldPveFightDto>();
+        var buildingFights = new List<WorldBuildingFightDto>();
         foreach (var m in db.ListMarches(playerId))
         {
             if (!m.Fought && m.ArriveUtc <= now)
@@ -104,6 +109,21 @@ sealed class WorldMarchService
                     continue;
                 }
 
+                var buildingFight = buildingFightSvc.TryResolveOnArrive(playerId, m, meta);
+                if (buildingFight != null)
+                {
+                    buildingFights.Add(buildingFight);
+                    events.Add(new WorldMarchEventDto
+                    {
+                        kind = "building_fight",
+                        marchId = m.Id,
+                        targetId = m.TargetId,
+                        squad = m.Squad,
+                        buildingFight = buildingFight,
+                    });
+                    continue;
+                }
+
                 events.Add(new WorldMarchEventDto { kind = "arrived", marchId = m.Id, targetId = m.TargetId, squad = m.Squad });
             }
         }
@@ -122,6 +142,7 @@ sealed class WorldMarchService
             events = events,
             castleFights = castleFights,
             pveFights = pveFights,
+            buildingFights = buildingFights,
         };
     }
 
@@ -174,6 +195,7 @@ sealed class MarchStartRequest
     public int townHallLevel { get; set; } = 1;
     public int squadPower { get; set; }
     public int accountPower { get; set; }
+    public string allianceTag { get; set; } = "";
     public bool rally { get; set; }
     public List<string> heroes { get; set; } = [];
 }
@@ -185,6 +207,7 @@ sealed class WorldTickResult
     public List<WorldMarchEventDto> events { get; set; } = [];
     public List<WorldCastleFightDto> castleFights { get; set; } = [];
     public List<WorldPveFightDto> pveFights { get; set; } = [];
+    public List<WorldBuildingFightDto> buildingFights { get; set; } = [];
 }
 
 sealed class WorldMarchDto
@@ -212,4 +235,5 @@ sealed class WorldMarchEventDto
     public int squad { get; set; }
     public WorldCastleFightDto? castleFight { get; set; }
     public WorldPveFightDto? pveFight { get; set; }
+    public WorldBuildingFightDto? buildingFight { get; set; }
 }

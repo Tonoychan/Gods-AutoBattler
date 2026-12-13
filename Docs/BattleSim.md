@@ -35,7 +35,7 @@ logged, skill-complete). Unity keeps visuals; rules live in **shared or ported**
 | **5.3** | ~~Authoritative **marches**~~ **done** (`world_march`, `/world/march/start`, `/world/tick`; client fights on arrive until 5.4/5.5) |
 | **5.4** | ~~**Castle attack** on server~~ **done** (`world_map_castle`, `QuickBattleSim`, coins/honor/xp on server) |
 | **5.5** | ~~Beasts / coin points PvE~~ **done** (`world_map_site`, `QuickBattleSim`, coins/gems/shards/XP on server) |
-| **5.6** | Neutral buildings + locks (from `LocalWorldService` rules) |
+| **5.6** | ~~Neutral buildings + locks~~ **done** (`world_map_building`, lock/2-beat cap, capture shield, server grants) |
 | **5.7** | Rallies + boss HP carry (`rightHp`) |
 | **5.8** | Shard chat (global + alliance hook) |
 | **5.9** | Replace `LocalWorldService` when online; offline fallback flag |

@@ -46,6 +46,7 @@ builder.Services.AddSingleton<GachaService>();
 builder.Services.AddSingleton<HeroCombatData>();
 builder.Services.AddSingleton<WorldCastleFightService>();
 builder.Services.AddSingleton<WorldPveFightService>();
+builder.Services.AddSingleton<WorldBuildingFightService>();
 builder.Services.AddSingleton<WorldMarchService>();
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
 {
@@ -274,6 +275,16 @@ app.MapPost("/world/tick", (ClaimsPrincipal user, WorldMarchService marches) =>
     return Results.Ok(marches.Tick(id));
 }).RequireAuthorization();
 
+app.MapPost("/world/buildings/sync", (ClaimsPrincipal user, GameDatabase db, BuildingSyncBody body) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    if (body.buildings == null || body.buildings.Count == 0) return Results.BadRequest(new { error = "empty" });
+    string shard = string.IsNullOrWhiteSpace(body.shardId) ? GameDatabase.DefaultShardId : body.shardId.Trim();
+    db.UpsertMapBuildings(shard, body.buildings);
+    return Results.Ok(new { ok = true, count = body.buildings.Count });
+}).RequireAuthorization();
+
 app.MapPost("/world/sites/sync", (ClaimsPrincipal user, GameDatabase db, SiteSyncBody body) =>
 {
     string? id = PlayerId(user);
@@ -426,6 +437,7 @@ record GachaSummonBody(int pulls, int coinCost, int shrineLevel, string? forcedH
 record ProgressPushBody(int highestCleared, int selectedLevel, string stars, string buildings, string research, string quests);
 record CastleSyncBody(string? shardId, List<MapCastleSnap> castles);
 record SiteSyncBody(string? shardId, List<MapSiteSnap> sites);
+record BuildingSyncBody(string? shardId, List<MapBuildingSnap> buildings);
 record MeleeSimBody(int seed, int maxRounds, bool decideByHealth, string? targeting, bool keepLog, List<MeleeUnitBody>? left, List<MeleeUnitBody>? right);
 record MeleeUnitBody(string id, int column, int hp, int maxHp, int shield, int attack, int defense, int speed, int armour, int intelligence, int luck,
     float reflectPercent, float lifestealPercent, float counterChancePercent, float counterPower, float shareDamagePercent,

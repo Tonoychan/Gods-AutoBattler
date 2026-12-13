@@ -123,6 +123,7 @@ sealed class MarchMeta
 {
     public int SquadPower { get; set; }
     public int AccountPower { get; set; }
+    public string AllianceTag { get; set; } = "";
 }
 
 sealed class WorldCastleFightDto

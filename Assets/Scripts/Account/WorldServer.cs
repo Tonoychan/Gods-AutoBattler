@@ -377,6 +377,21 @@ public static class WorldServer
         return true;
     }
 
+    public static bool SyncBuildings(string shardId, BuildingSyncEntry[] buildings)
+    {
+        if (!Account.SignedIn || buildings == null || buildings.Length == 0) return false;
+        var body = new BuildingSyncBody { shardId = shardId, buildings = buildings };
+        using var req = AuthPost("/world/buildings/sync", JsonUtility.ToJson(body));
+        var op = req.SendWebRequest();
+        while (!op.isDone) { }
+        if (req.result != UnityWebRequest.Result.Success)
+        {
+            Debug.LogWarning($"WorldServer: buildings sync failed ({req.responseCode} {req.error})");
+            return false;
+        }
+        return true;
+    }
+
     public static bool SyncCastles(string shardId, CastleSyncEntry[] castles)
     {
         if (!Account.SignedIn || castles == null || castles.Length == 0) return false;
@@ -438,6 +453,7 @@ public static class WorldServer
         public int townHallLevel = 1;
         public int squadPower;
         public int accountPower;
+        public string allianceTag;
         public bool rally;
         public string[] heroes;
     }
@@ -462,6 +478,43 @@ public static class WorldServer
         public WorldMarchEventWire[] events;
         public WorldCastleFightWire[] castleFights;
         public WorldPveFightWire[] pveFights;
+        public WorldBuildingFightWire[] buildingFights;
+    }
+
+    [System.Serializable]
+    public class WorldBuildingFightWire
+    {
+        public string marchId;
+        public string targetId;
+        public bool resolvedOnServer;
+        public bool noFight;
+        public bool won;
+        public bool captured;
+        public string title;
+        public string[] lines;
+        public int coins;
+        public int gems;
+        public int memberCoins;
+        public int xpPerHero;
+        public int lineupsLeft;
+        public string ownerTag;
+        public string shieldUntilUtc;
+        public string lockUntilUtc;
+        public string attackerTag;
+        public bool playerBeat;
+        public string[] downHeroes;
+        public RewardLineWire[] rewards;
+        public BuildingDefenderWire[] defenders;
+    }
+
+    [System.Serializable]
+    public class BuildingDefenderWire
+    {
+        public string name;
+        public bool isPlayer;
+        public int power;
+        public bool beaten;
+        public string beatenBy;
     }
 
     [System.Serializable]
@@ -543,6 +596,29 @@ public static class WorldServer
         public string look;
         public int spawn;
         public string respawnUntilUtc;
+    }
+
+    [System.Serializable]
+    public class BuildingSyncBody
+    {
+        public string shardId;
+        public BuildingSyncEntry[] buildings;
+    }
+
+    [System.Serializable]
+    public class BuildingSyncEntry
+    {
+        public string id;
+        public string name;
+        public int size;
+        public int x;
+        public int y;
+        public string ownerTag;
+        public string shieldUntilUtc;
+        public string lockUntilUtc;
+        public string attackerTag;
+        public bool playerBeat;
+        public string defendersJson;
     }
 
     [System.Serializable]

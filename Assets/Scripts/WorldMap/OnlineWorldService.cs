@@ -74,6 +74,7 @@ public sealed class OnlineWorldService : IWorldService
             townHallLevel = PlayerBuildings.Current.Level(Buildings.TownHall),
             squadPower = SquadPower(squad),
             accountPower = PlayerPower.Total(),
+            allianceTag = local.Player.tag ?? "",
             rally = rally,
             heroes = ready.Select(e => e.hero).ToArray(),
         };
@@ -123,6 +124,21 @@ public sealed class OnlineWorldService : IWorldService
                 if (!string.IsNullOrEmpty(pf.marchId)) resolvedServerFights.Add(pf.marchId);
             }
             if (tick.pveFights.Length > 0)
+            {
+                _ = SaveSync.SyncWalletAsync();
+                _ = SaveSync.SyncHeroesAsync();
+            }
+        }
+
+        if (tick.buildingFights != null)
+        {
+            foreach (var bf in tick.buildingFights)
+            {
+                if (bf == null) continue;
+                reports.Add(local.ApplyServerBuildingFight(bf));
+                if (!string.IsNullOrEmpty(bf.marchId)) resolvedServerFights.Add(bf.marchId);
+            }
+            if (tick.buildingFights.Length > 0)
             {
                 _ = SaveSync.SyncWalletAsync();
                 _ = SaveSync.SyncHeroesAsync();
@@ -197,6 +213,7 @@ public sealed class OnlineWorldService : IWorldService
         {
             SyncCastlesToServer();
             SyncSitesToServer();
+            SyncBuildingsToServer();
             PullMarchesFromServer();
         }
         return true;
@@ -246,6 +263,37 @@ public sealed class OnlineWorldService : IWorldService
                     : "",
             }).ToArray();
         WorldServer.SyncSites(shard, entries);
+    }
+
+    public void SyncBuildingsToServer()
+    {
+        if (!UseServerMarches) return;
+        var shard = string.IsNullOrEmpty(Shard.shardId) ? "dev-1" : Shard.shardId;
+        var entries = local.State.sites
+            .Where(s => s.kind == SiteKind.Building)
+            .Select(s =>
+            {
+                local.Defenders(s);
+                return new WorldServer.BuildingSyncEntry
+                {
+                    id = s.id,
+                    name = s.name ?? "",
+                    size = (int)s.size,
+                    x = s.x,
+                    y = s.y,
+                    ownerTag = s.owner ?? "",
+                    shieldUntilUtc = s.shieldUntil > 0
+                        ? new DateTime(s.shieldUntil, DateTimeKind.Utc).ToString("O")
+                        : "",
+                    lockUntilUtc = s.lockUntil > 0
+                        ? new DateTime(s.lockUntil, DateTimeKind.Utc).ToString("O")
+                        : "",
+                    attackerTag = s.attacker ?? "",
+                    playerBeat = s.playerBeat,
+                    defendersJson = LocalWorldService.SerializeBuildingDefenders(s.defenders),
+                };
+            }).ToArray();
+        WorldServer.SyncBuildings(shard, entries);
     }
 }
 

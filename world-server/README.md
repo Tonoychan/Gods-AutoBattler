@@ -81,3 +81,4 @@ Run golden tests: `dotnet test battle-sim-tests/BattleSim.Tests.csproj` (from re
 - Unity: when signed in and save sync succeeded, `OnlineWorldService` sends marches to the server.
 - **Castle attacks (5.4):** `POST /world/castles/sync` uploads bot castles; on march arrive at `c*` targets the server runs `QuickBattleSim`, grants coins/honor/hero XP, returns `castle_fight` on tick.
 - **Beast / coin PvE (5.5):** `POST /world/sites/sync` for `m*` / `p*` sites; on arrive the server sims, grants coins (and gems/shards/XP for beasts), sets respawn; returns `pveFights[]` on tick.
+- **Neutral buildings (5.6):** `POST /world/buildings/sync` for `b*` sites; one lineup per march arrive, 2 h lock, max 2 beats per player per lock; capture grants coins/gems; returns `buildingFights[]` on tick.

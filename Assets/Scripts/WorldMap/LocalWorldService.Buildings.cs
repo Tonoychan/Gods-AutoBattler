@@ -62,9 +62,111 @@ public static class WorldBonus
     }
 }
 
+[Serializable]
+class BuildingDefendersSyncJson
+{
+    public BuildingDefenderSyncEntry[] defenders;
+}
+
+[Serializable]
+class BuildingDefenderSyncEntry
+{
+    public string name;
+    public bool isPlayer;
+    public int power;
+    public bool beaten;
+    public string beatenBy;
+}
+
 public partial class LocalWorldService
 {
     string MyTag => Player.tag ?? "";
+
+    public static string SerializeBuildingDefenders(List<BuildingDefender> defenders)
+    {
+        var entries = (defenders ?? new List<BuildingDefender>()).Select(d => new BuildingDefenderSyncEntry
+        {
+            name = d.name ?? "",
+            isPlayer = d.isPlayer,
+            power = d.power,
+            beaten = d.beaten,
+            beatenBy = d.beatenBy ?? "",
+        }).ToArray();
+        return JsonUtility.ToJson(new BuildingDefendersSyncJson { defenders = entries });
+    }
+
+    /// <summary>Apply server neutral-building fight (step 5.6).</summary>
+    public WorldReport ApplyServerBuildingFight(WorldServer.WorldBuildingFightWire fight)
+    {
+        var rep = new WorldReport
+        {
+            noFight = fight.noFight,
+            won = fight.won,
+            title = fight.title,
+        };
+        if (fight.lines != null) rep.lines.AddRange(fight.lines);
+        if (fight.rewards != null)
+        {
+            foreach (var rw in fight.rewards)
+            {
+                if (rw.kind == "coins" && rw.amount > 0) rep.rewards.Add(RewardItem.Coins(rw.amount));
+                else if (rw.kind == "gems" && rw.amount > 0) rep.rewards.Add(RewardItem.Gems(rw.amount));
+            }
+        }
+
+        var site = Site(fight.targetId);
+        if (site != null)
+        {
+            ApplyDefenderWire(site, fight.defenders);
+            site.owner = fight.ownerTag ?? site.owner;
+            site.attacker = fight.attackerTag ?? "";
+            site.playerBeat = fight.playerBeat;
+            if (!string.IsNullOrEmpty(fight.shieldUntilUtc))
+                site.shieldUntil = DateTime.Parse(fight.shieldUntilUtc, null, System.Globalization.DateTimeStyles.RoundtripKind).ToUniversalTime().Ticks;
+            if (fight.captured)
+            {
+                site.defenders.Clear();
+                site.lockUntil = 0;
+                if (site.owner == MyTag) FillWithMembers(site, MyTag, unchecked((int)Now), 2);
+                if (s.defendingAt == site.id) s.defendingAt = "";
+                UpdateBuffs();
+            }
+            else if (string.IsNullOrEmpty(fight.lockUntilUtc))
+                site.lockUntil = 0;
+            else
+                site.lockUntil = DateTime.Parse(fight.lockUntilUtc, null, System.Globalization.DateTimeStyles.RoundtripKind).ToUniversalTime().Ticks;
+        }
+
+        if (!fight.noFight && !fight.won && fight.downHeroes != null && fight.downHeroes.Length > 0)
+            PutDown(fight.downHeroes, Now);
+
+        Save();
+        return rep;
+    }
+
+    static void ApplyDefenderWire(MapSite site, WorldServer.BuildingDefenderWire[] wire)
+    {
+        if (wire == null || wire.Length == 0) return;
+        for (int i = 0; i < wire.Length; i++)
+        {
+            var w = wire[i];
+            BuildingDefender d;
+            if (i < site.defenders.Count) d = site.defenders[i];
+            else
+            {
+                d = new BuildingDefender();
+                site.defenders.Add(d);
+            }
+            d.name = w.name;
+            d.isPlayer = w.isPlayer;
+            d.power = w.power;
+            d.beaten = w.beaten;
+            d.beatenBy = w.beatenBy;
+        }
+        while (site.defenders.Count > wire.Length)
+            site.defenders.RemoveAt(site.defenders.Count - 1);
+    }
+
     public string DefendingAt => s.defendingAt ?? "";
 
     public List<BuildingDefender> Defenders(MapSite b)
