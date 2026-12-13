@@ -42,3 +42,9 @@ Unity: `PlayerInventory` hero/shard APIs and `PlayerHeroes` XP / star-up → `Sa
 - `GET /skills` / `POST /skills/bootstrap` for owned equip skills and skill shards.
 
 Unity uses server summon when signed in and `SaveSync.ServerReachable`; otherwise local `GachaBanner` rolls (offline).
+
+### Progress (step 4 slice 4)
+- `GET /progress`: campaign `highestCleared` / `selectedLevel`, plus JSON blobs for stars, buildings, research, quests.
+- `POST /progress/bootstrap` / `POST /progress/push`: one-time device copy, then full snapshot pushes (`highestCleared` never decreases on server).
+
+Unity: `SaveSync.SyncProgressAsync` after skills; local saves call `ScheduleProgressPush` / `FlushProgressPush`.

@@ -17,7 +17,7 @@ public static partial class SaveSync
     /// <summary>Skip server calls until back to zero (gacha batches many grants with save=false).</summary>
     public static int DeferHeroServer { get; set; }
 
-    internal static readonly List<HeroOp> pendingHeroOps = new List<HeroOp>();
+    static readonly List<HeroOp> pendingHeroOps = new List<HeroOp>();
     static bool flushingHeroes;
 
     [Serializable]
@@ -43,14 +43,14 @@ public static partial class SaveSync
         var got = await WorldServer.GetHeroesAsync();
         if (got == null) return;
 
-        if (!got.Value.seeded)
+        if (!got.seeded)
         {
             await WorldServer.BootstrapHeroesAsync(BuildBootstrap(inv, prog));
             got = await WorldServer.GetHeroesAsync();
-            if (got == null || !got.Value.seeded) return;
+            if (got == null || !got.seeded) return;
         }
 
-        ApplyHeroesFromServer(got.Value);
+        ApplyHeroesFromServer(got);
         await FlushHeroQueuesAsync();
     }
 
@@ -141,7 +141,7 @@ public static partial class SaveSync
             if (online) ServerReachable = false;
             return false;
         }
-        ApplyHeroesFromServer(after.Value);
+        ApplyHeroesFromServer(after);
         return true;
     }
 

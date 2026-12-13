@@ -13,7 +13,7 @@ public static partial class SaveSync
         var got = await WorldServer.GetSkillsAsync();
         if (got == null) return;
 
-        if (!got.Value.seeded)
+        if (!got.seeded)
         {
             await WorldServer.BootstrapSkillsAsync(new WorldServer.SkillsBootstrapBody
             {
@@ -22,10 +22,10 @@ public static partial class SaveSync
                     .Select(s => new ItemCount { id = s.id, count = s.count }).ToList()
             });
             got = await WorldServer.GetSkillsAsync();
-            if (got == null || !got.Value.seeded) return;
+            if (got == null || !got.seeded) return;
         }
 
-        ApplySkillsFromServer(got.Value);
+        ApplySkillsFromServer(got);
     }
 
     public static void ApplySkillsFromServer(WorldServer.SkillsReply snap)

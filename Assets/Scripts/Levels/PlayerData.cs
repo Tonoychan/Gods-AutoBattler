@@ -146,14 +146,32 @@ public static class PlayerProgress
 
     public static void MarkCleared(int index)
     {
-        if (index > HighestCleared) HighestCleared = index;
+        if (index > HighestCleared)
+        {
+            HighestCleared = index;
+            SaveSync.ScheduleProgressPush();
+            SaveSync.FlushProgressPush();
+        }
     }
 
     /// <summary>The level the Battle scene loads (set by the lineup screen or the Level Editor's Test button).</summary>
     public static int SelectedLevel
     {
         get => PlayerPrefs.GetInt(SelectedKey, 0);
-        set { PlayerPrefs.SetInt(SelectedKey, Mathf.Max(0, value)); PlayerPrefs.Save(); }
+        set
+        {
+            PlayerPrefs.SetInt(SelectedKey, Mathf.Max(0, value));
+            PlayerPrefs.Save();
+            SaveSync.ScheduleProgressPush();
+            SaveSync.FlushProgressPush();
+        }
+    }
+
+    internal static void ApplyServer(int highestCleared, int selectedLevel)
+    {
+        PlayerPrefs.SetInt(ClearedKey, highestCleared);
+        PlayerPrefs.SetInt(SelectedKey, Mathf.Max(0, selectedLevel));
+        PlayerPrefs.Save();
     }
 
     public static void ResetAll()

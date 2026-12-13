@@ -190,6 +190,65 @@ public static class WorldServer
     }
 
     /// <summary>Server spends coins, rolls, and applies rewards. Returns null when offline or the call fails.</summary>
+    public static async Task<ProgressReply?> GetProgressAsync()
+    {
+        if (!Account.SignedIn) await Account.SignIn();
+        if (!Account.SignedIn) return null;
+        using var req = AuthGet("/progress");
+        var op = req.SendWebRequest();
+        while (!op.isDone) await Task.Yield();
+        if (req.responseCode == 404) return new ProgressReply { seeded = false };
+        if (req.result != UnityWebRequest.Result.Success)
+        {
+            Debug.LogWarning($"WorldServer: GET /progress failed ({req.responseCode} {req.error})");
+            return null;
+        }
+        return JsonUtility.FromJson<ProgressReply>(req.downloadHandler.text);
+    }
+
+    public static async Task BootstrapProgressAsync(ProgressSnapWire body)
+    {
+        if (!Account.SignedIn) return;
+        using var req = AuthPost("/progress/bootstrap", JsonUtility.ToJson(body));
+        var op = req.SendWebRequest();
+        while (!op.isDone) await Task.Yield();
+        if (req.responseCode == 409 || req.result != UnityWebRequest.Result.Success)
+            Debug.LogWarning($"WorldServer: progress bootstrap ({req.responseCode} {req.error})");
+    }
+
+    public static ProgressReply? PushProgress(ProgressSnapWire body)
+    {
+        if (!Account.SignedIn) return null;
+        using var req = AuthPost("/progress/push", JsonUtility.ToJson(body));
+        var op = req.SendWebRequest();
+        while (!op.isDone) { }
+        if (req.result != UnityWebRequest.Result.Success) return null;
+        return JsonUtility.FromJson<ProgressReply>(req.downloadHandler.text);
+    }
+
+    [System.Serializable]
+    public class ProgressReply
+    {
+        public bool seeded;
+        public int highestCleared;
+        public int selectedLevel;
+        public string stars;
+        public string buildings;
+        public string research;
+        public string quests;
+    }
+
+    [System.Serializable]
+    public class ProgressSnapWire
+    {
+        public int highestCleared;
+        public int selectedLevel;
+        public string stars;
+        public string buildings;
+        public string research;
+        public string quests;
+    }
+
     public static GachaSummonReply? GachaSummon(int pulls, int coinCost, int shrineLevel,
         string forcedHero, string forcedHeroShards, string forcedSkillShards)
     {

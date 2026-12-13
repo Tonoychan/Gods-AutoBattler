@@ -42,7 +42,7 @@ below that disagrees with it is older history.
   `/me`. Game side: `Assets/Scripts/Account/WorldServer.cs` (`WorldServer.Me()`). See `world-server/README.md`.
 - The older Node "blueprint server" in `server/` (hero/skill/quest data, admin UI on :3000) is separate and stays.
 
-### NEXT: step 4, server-owned save (gacha slice built 2026-12-13; progress next)
+### NEXT: step 4, server-owned save — DONE (2026-12-13). Step 5 / hosting TBD per WorldMap.md.
 Goal: the server holds the real copy of the player's progress, keyed by UGS player id, so edited device saves can't
 enter the shared world. All local: SQLite file `world-server/data/game.db` (no install; NuGet
 `Microsoft.Data.Sqlite` or EF Core SQLite), later moved to hosting / PostgreSQL at step 5. The game stays playable
@@ -53,7 +53,7 @@ offline (falls back to the device save, syncs when the server is back). Build in
    spend/collect, inspect `data/game.db`, restart server + game.
 2. **Heroes** (done): server tables `hero_owned`, `hero_shards`, `hero_progress`; bootstrap + grant/combine/xp/star-up endpoints. Game: `SaveSync.Heroes`, hero queue `saveSync.heroQueue`. Skill **levels** in `PlayerHeroes` still device-only until a later slice.
 3. **Gacha** (done): `POST /gacha/summon` (pool from `server/blueprint.json`, standard banner weights in appsettings). Skill owned/shards: `skill_owned`, `skill_shards`, `GET/POST /skills/bootstrap`. Game: online summon via `WorldServer.GachaSummon` + `GachaSummonWire`; offline keeps local rolls.
-4. **Progress** (campaign `PlayerProgress`, buildings, research, quests).
+4. **Progress** (done): `player_progress` row per player (campaign cleared/selected, stars, buildings, research, quests as JSON). `GET /progress`, `POST /progress/bootstrap`, `POST /progress/push`. Game: `SaveSync.Progress`, queue `saveSync.progressQueue`; pushes on building/research/quest saves and campaign clears. **Still local:** lineups/loadouts, onboarding step, world map `world.state`, skill levels.
 Test: run the server, Play mode, check the db rows; restart server and game, values persist.
 
 ### Testing in Play mode (important)

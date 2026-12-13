@@ -407,6 +407,24 @@ public class PlayerQuests
         PlayerPrefs.SetString(Key, JsonUtility.ToJson(this));
         PlayerPrefs.Save();
         Changed?.Invoke();
+        SaveSync.ScheduleProgressPush();
+        SaveSync.FlushProgressPush();
+    }
+
+    public static void ApplyServer(string json)
+    {
+        if (string.IsNullOrEmpty(json)) return;
+        try
+        {
+            current = JsonUtility.FromJson<PlayerQuests>(json) ?? new PlayerQuests();
+            current.daily ??= new QuestTabSave();
+            current.weekly ??= new QuestTabSave();
+            current.story ??= new QuestTabSave();
+            PlayerPrefs.SetString(Key, json);
+            PlayerPrefs.Save();
+            Changed?.Invoke();
+        }
+        catch (System.Exception e) { Debug.LogWarning("PlayerQuests.ApplyServer: " + e.Message); }
     }
 
     /// <summary>Forgets all quest progress (debug).</summary>

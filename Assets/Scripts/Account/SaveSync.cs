@@ -40,6 +40,7 @@ public static partial class SaveSync
         await SyncWalletAsync();
         await SyncHeroesAsync();
         await SyncSkillsAsync();
+        await SyncProgressAsync();
     }
 
     /// <summary>Runs after sign-in: bootstrap once, pull server wallet, flush the offline queue.</summary>
@@ -207,5 +208,6 @@ public static partial class SaveSync
     {
         PlayerPrefs.DeleteKey(QueueKey);
         ClearHeroQueueForDebug();
+        ClearProgressQueueForDebug();
     }
 }

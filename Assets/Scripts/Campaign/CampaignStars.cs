@@ -76,7 +76,12 @@ public class CampaignStars
         while (levels.Count <= levelIndex) levels.Add(0);
         int before = Goals(levelIndex);
         levels[levelIndex] = before | bits;
-        if (levels[levelIndex] != before || before == 0) Save();
+        if (levels[levelIndex] != before || before == 0)
+        {
+            Save();
+            SaveSync.ScheduleProgressPush();
+            SaveSync.FlushProgressPush();
+        }
         return bits;
     }
 
@@ -91,7 +96,23 @@ public class CampaignStars
         int coins = ChestCoins(area);
         PlayerInventory.Current.AddCoins(coins);
         Save();
+        SaveSync.ScheduleProgressPush();
+        SaveSync.FlushProgressPush();
         return coins;
+    }
+
+    /// <summary>Server-owned save: replace local stars from JSON.</summary>
+    public static void ApplyServer(string json)
+    {
+        if (string.IsNullOrEmpty(json)) return;
+        try
+        {
+            current = JsonUtility.FromJson<CampaignStars>(json) ?? new CampaignStars();
+            PlayerPrefs.SetString(Key, json);
+            PlayerPrefs.Save();
+            Changed?.Invoke();
+        }
+        catch (System.Exception e) { Debug.LogWarning("CampaignStars.ApplyServer: " + e.Message); }
     }
 
     /// <summary>Forgets stars and chests (debug full reset).</summary>

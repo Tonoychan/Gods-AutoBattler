@@ -30,6 +30,7 @@ partial class GameDatabase
         cmd.ExecuteNonQuery();
         InitHeroesSchema(c);
         InitSkillsSchema(c);
+        InitProgressSchema(c);
     }
 
     SqliteConnection Open()

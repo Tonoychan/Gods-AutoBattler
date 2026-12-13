@@ -165,6 +165,32 @@ app.MapPost("/skills/bootstrap", (ClaimsPrincipal user, GameDatabase db, GameDat
     return Results.Ok(SkillsJson(snap!.Value));
 }).RequireAuthorization();
 
+app.MapGet("/progress", (ClaimsPrincipal user, GameDatabase db) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    var p = db.GetProgress(id);
+    return p == null ? Results.NotFound() : Results.Ok(ProgressJson(p.Value));
+}).RequireAuthorization();
+
+app.MapPost("/progress/bootstrap", (ClaimsPrincipal user, GameDatabase db, ProgressPushBody body) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    var push = ToProgressPush(body);
+    var (ok, snap, error) = db.BootstrapProgress(id, push);
+    if (!ok) return Results.Conflict(new { error, progress = snap == null ? null : ProgressJson(snap.Value) });
+    return Results.Ok(ProgressJson(snap!.Value));
+}).RequireAuthorization();
+
+app.MapPost("/progress/push", (ClaimsPrincipal user, GameDatabase db, ProgressPushBody body) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    var (ok, snap) = db.PushProgress(id, ToProgressPush(body));
+    return ok ? Results.Ok(ProgressJson(snap!.Value)) : Results.NotFound();
+}).RequireAuthorization();
+
 app.MapPost("/gacha/summon", (ClaimsPrincipal user, GachaService gacha, GachaSummonBody body) =>
 {
     string? id = PlayerId(user);
@@ -212,6 +238,20 @@ static object SkillsJson(GameDatabase.SkillsSnapshot s) => new
     shards = s.Shards.Select(x => new { id = x.Id, count = x.Count }),
 };
 
+static object ProgressJson(GameDatabase.ProgressSnapshot p) => new
+{
+    seeded = p.Seeded,
+    highestCleared = p.HighestCleared,
+    selectedLevel = p.SelectedLevel,
+    stars = p.StarsJson,
+    buildings = p.BuildingsJson,
+    research = p.ResearchJson,
+    quests = p.QuestsJson,
+};
+
+static GameDatabase.ProgressPush ToProgressPush(ProgressPushBody b) =>
+    new(b.highestCleared, b.selectedLevel, b.stars, b.buildings, b.research, b.quests);
+
 static object GachaSummonJson(GachaService.GachaSummonResponse r) => new
 {
     wallet = WalletJson(r.Wallet),
@@ -234,6 +274,7 @@ record HeroIdBody(string heroId);
 record HeroShardBody(string heroId, int count);
 record HeroXpBody(string heroId, int amount);
 record GachaSummonBody(int pulls, int coinCost, int shrineLevel, string? forcedHero, string? forcedHeroShards, string? forcedSkillShards);
+record ProgressPushBody(int highestCleared, int selectedLevel, string stars, string buildings, string research, string quests);
 
 /// <summary>Unity's public signing keys (JWKS), fetched once and again when a token names a key we haven't seen.</summary>
 sealed class UgsKeys(string url)

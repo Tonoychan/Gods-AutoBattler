@@ -164,6 +164,21 @@ public class PlayerBuildings
         PlayerPrefs.SetString(Key, JsonUtility.ToJson(this));
         PlayerPrefs.Save();
         Changed?.Invoke();
+        SaveSync.ScheduleProgressPush();
+        SaveSync.FlushProgressPush();
+    }
+
+    public static void ApplyServer(string json)
+    {
+        if (string.IsNullOrEmpty(json)) return;
+        try
+        {
+            current = JsonUtility.FromJson<PlayerBuildings>(json) ?? new PlayerBuildings();
+            PlayerPrefs.SetString(Key, json);
+            PlayerPrefs.Save();
+            Changed?.Invoke();
+        }
+        catch (System.Exception e) { Debug.LogWarning("PlayerBuildings.ApplyServer: " + e.Message); }
     }
 
     /// <summary>Wipes every building back to level I (debug reset).</summary>

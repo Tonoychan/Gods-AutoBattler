@@ -103,6 +103,21 @@ public class PlayerResearch
         PlayerPrefs.SetString(Key, JsonUtility.ToJson(this));
         PlayerPrefs.Save();
         Changed?.Invoke();
+        SaveSync.ScheduleProgressPush();
+        SaveSync.FlushProgressPush();
+    }
+
+    public static void ApplyServer(string json)
+    {
+        if (string.IsNullOrEmpty(json)) return;
+        try
+        {
+            current = JsonUtility.FromJson<PlayerResearch>(json) ?? new PlayerResearch();
+            PlayerPrefs.SetString(Key, json);
+            PlayerPrefs.Save();
+            Changed?.Invoke();
+        }
+        catch (System.Exception e) { Debug.LogWarning("PlayerResearch.ApplyServer: " + e.Message); }
     }
 
     public static void ResetAll()
