@@ -93,30 +93,15 @@ public partial class LocalWorldService
 
     public string StartMarch(int squad, string siteId)
     {
-        if (squad < 0 || squad >= MarchSlots) return "That march slot is locked";
-        if (MarchOf(squad) != null) return "That squad is already marching";
+        var gate = ValidateMarchStart(squad, siteId);
+        if (gate != null) return gate;
         var me = Player;
         var castle = Castle(siteId);
         var site = Site(siteId);
         int toX, toY;
-        if (castle != null)
-        {
-            if (castle.isPlayer) return "That's your own castle";
-            if (IsAlly(castle)) return "You can't attack your own alliance";
-            if (castle.Shielded(Now)) return "That castle is shielded";
-            toX = castle.x; toY = castle.y;
-        }
-        else
-        {
-            if (site == null) return "Nothing there";
-            if (site.kind == SiteKind.Building) { var why = CanAttackBuilding(site, Now); if (why != null) return why; }
-            else if (site.kind == SiteKind.Boss) { var why = CanRally(site, Now); if (why != null) return why; }
-            else if (site.Gone(Now)) return "It's gone. Wait for it to come back";
-            toX = site.x; toY = site.y;
-        }
+        if (castle != null) { toX = castle.x; toY = castle.y; }
+        else { toX = site.x; toY = site.y; }
         var ready = Ready(squad);
-        if (Squad(squad).team.Count == 0) return "This squad has no heroes. Tap Edit";
-        if (ready.Count == 0) return "Every hero in this squad is down";
         float tiles = Vector2.Distance(new Vector2(me.x, me.y), new Vector2(toX, toY));
         long trip = TimeSpan.FromSeconds(Mathf.Max(3f, tiles * WorldRules.SecondsPerTile)).Ticks;
         long now = Now;
@@ -133,7 +118,9 @@ public partial class LocalWorldService
         return null;
     }
 
-    public List<WorldReport> Tick()
+    public List<WorldReport> Tick(bool simulateMarches = true) => TickCore(simulateMarches);
+
+    List<WorldReport> TickCore(bool simulateMarches)
     {
         var reports = new List<WorldReport>();
         long now = Now;
@@ -145,16 +132,53 @@ public partial class LocalWorldService
         var defence = SimulateBots(now);
         if (defence != null) { reports.Add(defence); changed = true; }
         changed |= s.lastSim == now;
-        foreach (var m in s.marches.Where(m => !m.fought && m.arrive <= now).OrderBy(m => m.arrive).ToList())
+        if (simulateMarches)
         {
-            m.fought = true;
-            reports.Add(Fight(m));
-            changed = true;
+            foreach (var m in s.marches.Where(m => !m.fought && m.arrive <= now).OrderBy(m => m.arrive).ToList())
+            {
+                m.fought = true;
+                reports.Add(Fight(m));
+                changed = true;
+            }
+            changed |= s.marches.RemoveAll(m => m.fought && m.back <= now) > 0;
         }
-        changed |= s.marches.RemoveAll(m => m.fought && m.back <= now) > 0;
         foreach (var site in s.sites.Where(x => x.respawnAt != 0 && x.respawnAt <= now)) { site.respawnAt = 0; changed = true; }
         if (changed) Save();
         return reports;
+    }
+
+    public WorldReport ResolveMarchFight(March m) => Fight(m);
+
+    public void ReplaceMarches(List<March> fromServer)
+    {
+        s.marches = fromServer ?? new List<March>();
+        Save();
+    }
+
+    /// <summary>Local-only march rules (hero down, shields, site gates). Returns null when ok.</summary>
+    public string ValidateMarchStart(int squad, string siteId)
+    {
+        if (squad < 0 || squad >= MarchSlots) return "That march slot is locked";
+        if (MarchOf(squad) != null) return "That squad is already marching";
+        var me = Player;
+        var castle = Castle(siteId);
+        var site = Site(siteId);
+        if (castle != null)
+        {
+            if (castle.isPlayer) return "That's your own castle";
+            if (IsAlly(castle)) return "You can't attack your own alliance";
+            if (castle.Shielded(Now)) return "That castle is shielded";
+        }
+        else
+        {
+            if (site == null) return "Nothing there";
+            if (site.kind == SiteKind.Building) { var why = CanAttackBuilding(site, Now); if (why != null) return why; }
+            else if (site.kind == SiteKind.Boss) { var why = CanRally(site, Now); if (why != null) return why; }
+            else if (site.Gone(Now)) return "It's gone. Wait for it to come back";
+        }
+        if (Squad(squad).team.Count == 0) return "This squad has no heroes. Tap Edit";
+        if (Ready(squad).Count == 0) return "Every hero in this squad is down";
+        return null;
     }
 
     /// <summary>The fight at the end of a march, with the heroes that went, at the moment it arrived.</summary>

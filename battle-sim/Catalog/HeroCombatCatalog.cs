@@ -1,0 +1,98 @@
+using System.Text.Json;
+
+namespace BattleSim;
+
+public sealed class HeroCombatEntry
+{
+    public required string Id { get; init; }
+    public string DisplayName { get; init; } = "";
+    public int MaxHealth { get; init; } = 100;
+    public HeroStats BaseStats { get; init; }
+}
+
+/// <summary>Server-side hero combat data (exported from Unity HeroDefinition assets).</summary>
+public sealed class HeroCombatCatalog
+{
+    readonly Dictionary<string, HeroCombatEntry> byId;
+
+    HeroCombatCatalog(Dictionary<string, HeroCombatEntry> byId) => this.byId = byId;
+
+    public int Count => byId.Count;
+
+    public bool TryGet(string heroId, out HeroCombatEntry entry)
+    {
+        if (string.IsNullOrWhiteSpace(heroId))
+        {
+            entry = null!;
+            return false;
+        }
+        return byId.TryGetValue(heroId.Trim(), out entry!);
+    }
+
+    public static HeroCombatCatalog Load(string path)
+    {
+        var map = new Dictionary<string, HeroCombatEntry>(StringComparer.OrdinalIgnoreCase);
+        if (!File.Exists(path))
+            return new HeroCombatCatalog(map);
+
+        using var doc = JsonDocument.Parse(File.ReadAllText(path));
+        var root = doc.RootElement;
+        if (!root.TryGetProperty("heroes", out var heroesEl))
+            return new HeroCombatCatalog(map);
+
+        if (heroesEl.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var h in heroesEl.EnumerateArray())
+                AddHero(map, h, null);
+        }
+        else if (heroesEl.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var prop in heroesEl.EnumerateObject())
+                AddHero(map, prop.Value, prop.Name);
+        }
+
+        return new HeroCombatCatalog(map);
+    }
+
+    static void AddHero(Dictionary<string, HeroCombatEntry> map, JsonElement h, string? idOverride)
+    {
+        string? id = idOverride;
+        if (string.IsNullOrEmpty(id) && h.TryGetProperty("id", out var idEl))
+            id = idEl.GetString();
+        if (string.IsNullOrWhiteSpace(id)) return;
+
+        string display = id!;
+        if (h.TryGetProperty("displayName", out var dn))
+            display = dn.GetString() ?? display;
+
+        int maxHp = 100;
+        if (h.TryGetProperty("maxHealth", out var mh))
+            maxHp = Math.Max(1, mh.GetInt32());
+
+        var baseStats = ReadBaseStats(h);
+        map[id!] = new HeroCombatEntry
+        {
+            Id = id!,
+            DisplayName = display,
+            MaxHealth = maxHp,
+            BaseStats = baseStats,
+        };
+    }
+
+    static HeroStats ReadBaseStats(JsonElement h)
+    {
+        if (!h.TryGetProperty("baseStats", out var bs))
+            return new HeroStats(10, 5, 10, 5, 10, 5);
+
+        static int V(JsonElement el, string name, int fallback) =>
+            el.TryGetProperty(name, out var p) ? p.GetInt32() : fallback;
+
+        return new HeroStats(
+            V(bs, "attack", 10),
+            V(bs, "defense", 5),
+            V(bs, "speed", 10),
+            V(bs, "armour", 5),
+            V(bs, "intelligence", 10),
+            V(bs, "luck", 5));
+    }
+}

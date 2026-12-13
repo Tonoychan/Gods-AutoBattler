@@ -1,8 +1,8 @@
-using Microsoft.Data.Sqlite;
+using System.Data.Common;
 
 partial class GameDatabase
 {
-    void InitProgressSchema(SqliteConnection c)
+    void InitProgressSchema(DbConnection c)
     {
         using var cmd = c.CreateCommand();
         cmd.CommandText = """
@@ -18,12 +18,6 @@ partial class GameDatabase
             """;
         cmd.ExecuteNonQuery();
 
-        if (!ColumnExists(c, "players", "progress_seeded"))
-        {
-            using var alter = c.CreateCommand();
-            alter.CommandText = "ALTER TABLE players ADD COLUMN progress_seeded INTEGER NOT NULL DEFAULT 0";
-            alter.ExecuteNonQuery();
-        }
     }
 
     public ProgressSnapshot? GetProgress(string playerId)
@@ -35,7 +29,7 @@ partial class GameDatabase
             SELECT highest_cleared, selected_level, stars_json, buildings_json, research_json, quests_json
             FROM player_progress WHERE player_id = $id
             """;
-        cmd.Parameters.AddWithValue("$id", playerId);
+        SetParam(cmd, "$id", playerId);
         using var r = cmd.ExecuteReader();
         if (!r.Read()) return null;
         return new ProgressSnapshot(
@@ -53,9 +47,8 @@ partial class GameDatabase
         using var c = Open();
         using var cmd = c.CreateCommand();
         cmd.CommandText = "SELECT progress_seeded FROM players WHERE id = $id";
-        cmd.Parameters.AddWithValue("$id", playerId);
-        var o = cmd.ExecuteScalar();
-        return o is long n && n != 0;
+        SetParam(cmd, "$id", playerId);
+        return SeedFlag(cmd.ExecuteScalar());
     }
 
     public (bool ok, ProgressSnapshot? snap, string? error) BootstrapProgress(string playerId, ProgressPush body)
@@ -93,20 +86,20 @@ partial class GameDatabase
                 research_json = excluded.research_json,
                 quests_json = excluded.quests_json;
             """;
-        cmd.Parameters.AddWithValue("$id", playerId);
-        cmd.Parameters.AddWithValue("$hc", body.HighestCleared);
-        cmd.Parameters.AddWithValue("$sel", Math.Max(0, body.SelectedLevel));
-        cmd.Parameters.AddWithValue("$stars", body.StarsJson ?? """{"levels":[],"chests":[]}""");
-        cmd.Parameters.AddWithValue("$bld", body.BuildingsJson ?? "{}");
-        cmd.Parameters.AddWithValue("$res", body.ResearchJson ?? "{}");
-        cmd.Parameters.AddWithValue("$q", body.QuestsJson ?? "{}");
+        SetParam(cmd, "$id", playerId);
+        SetParam(cmd, "$hc", body.HighestCleared);
+        SetParam(cmd, "$sel", Math.Max(0, body.SelectedLevel));
+        SetParam(cmd, "$stars", body.StarsJson ?? """{"levels":[],"chests":[]}""");
+        SetParam(cmd, "$bld", body.BuildingsJson ?? "{}");
+        SetParam(cmd, "$res", body.ResearchJson ?? "{}");
+        SetParam(cmd, "$q", body.QuestsJson ?? "{}");
         cmd.ExecuteNonQuery();
 
         using var flag = c.CreateCommand();
         flag.Transaction = tx;
         flag.CommandText = "UPDATE players SET progress_seeded = 1, updated_utc = $utc WHERE id = $id";
-        flag.Parameters.AddWithValue("$id", playerId);
-        flag.Parameters.AddWithValue("$utc", DateTime.UtcNow.ToString("O"));
+        SetParam(flag, "$id", playerId);
+        SetParam(flag, "$utc", DateTime.UtcNow.ToString("O"));
         flag.ExecuteNonQuery();
         tx.Commit();
         log.LogInformation(seed ? "Progress bootstrapped for {PlayerId}" : "Progress saved for {PlayerId}", playerId);

@@ -3,9 +3,16 @@
 using System.Security.Claims;
 using BattleSim;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
+
+if (args.Contains("migrate-sqlite-to-postgres", StringComparer.OrdinalIgnoreCase))
+{
+    SqliteToPostgresMigrator.Run(builder.Configuration);
+    return;
+}
 var ugs = builder.Configuration.GetSection("Ugs");
 string projectId = ugs["ProjectId"]!;
 var keys = new UgsKeys(ugs["JwksUrl"]!);
@@ -36,12 +43,20 @@ builder.Services.AddSingleton<GameDatabase>();
 builder.Services.AddSingleton<GachaPool>();
 builder.Services.AddSingleton(sp => new GachaConfig(sp.GetRequiredService<IConfiguration>()));
 builder.Services.AddSingleton<GachaService>();
+builder.Services.AddSingleton<HeroCombatData>();
+builder.Services.AddSingleton<WorldMarchService>();
+builder.Services.Configure<ForwardedHeadersOptions>(o =>
+{
+    o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+});
 
 var app = builder.Build();
+app.UseForwardedHeaders();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapGet("/health", () => Results.Ok(new { ok = true, time = DateTime.UtcNow }));
+app.MapGet("/health", (GameDatabase db) =>
+    Results.Ok(new { ok = true, time = DateTime.UtcNow, database = db.ProviderName }));
 
 // Who the server thinks you are: the first call the game makes after signing in.
 app.MapGet("/me", (ClaimsPrincipal user) => Results.Ok(new { playerId = user.FindFirst("sub")?.Value }))
@@ -221,23 +236,58 @@ app.MapPost("/heroes/star-up", (ClaimsPrincipal user, GameDatabase db, HeroIdBod
 }).RequireAuthorization();
 
 // Step 5.1 stub — real shard state comes in later slices (Docs/BattleSim.md).
-app.MapGet("/world/shard", (ClaimsPrincipal user) =>
+app.MapGet("/world/shard", (ClaimsPrincipal user, GameDatabase db) =>
 {
     string? id = PlayerId(user);
     if (id == null) return Results.Unauthorized();
+    db.EnsureWorldCastleRow(id);
+    var castle = db.GetWorldCastle(id);
     return Results.Ok(new
     {
-        shardId = "dev-1",
+        shardId = castle?.ShardId ?? "dev-1",
         serverTime = DateTime.UtcNow.ToString("O"),
         playerId = id,
-        online = false,
-        castle = new { honor = 0, defencePoints = 0, x = -1, y = -1 },
+        online = true,
+        castle = new
+        {
+            honor = castle?.Honor ?? 0,
+            defencePoints = castle?.DefencePoints ?? 0,
+            x = castle?.X ?? -1,
+            y = castle?.Y ?? -1,
+        },
     });
 }).RequireAuthorization();
 
-// Step 1b.1 — melee-only battle sim (skills not ported yet).
-app.MapPost("/battle/simulate", (MeleeSimBody body) =>
+app.MapGet("/world/marches", (ClaimsPrincipal user, WorldMarchService marches) =>
 {
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    return Results.Ok(marches.Tick(id));
+}).RequireAuthorization();
+
+app.MapPost("/world/tick", (ClaimsPrincipal user, WorldMarchService marches) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    return Results.Ok(marches.Tick(id));
+}).RequireAuthorization();
+
+app.MapPost("/world/march/start", (ClaimsPrincipal user, WorldMarchService marches, MarchStartRequest body) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    var (ok, march, error) = marches.Start(id, body);
+    return ok ? Results.Ok(march) : Results.BadRequest(new { error });
+}).RequireAuthorization();
+
+// Step 1b.1 — melee-only battle sim (skills not ported yet).
+app.MapPost("/battle/simulate", (MeleeSimBody body, HeroCombatData heroData) =>
+{
+    if (!TryMapUnits(body.left, true, heroData.Catalog, out var left, out var mapErr))
+        return Results.BadRequest(new { error = mapErr });
+    if (!TryMapUnits(body.right, false, heroData.Catalog, out var right, out mapErr))
+        return Results.BadRequest(new { error = mapErr });
+
     var req = new MeleeSimRequest
     {
         Seed = body.seed,
@@ -250,8 +300,8 @@ app.MapPost("/battle/simulate", (MeleeSimBody body) =>
             _ => SimTargetRule.FrontLine,
         },
         KeepLog = body.keepLog,
-        Left = MapUnits(body.left, true),
-        Right = MapUnits(body.right, false),
+        Left = left,
+        Right = right,
     };
     var res = QuickBattleSim.RunMelee(req.Left, req.Right, req);
     return Results.Ok(new
@@ -263,40 +313,40 @@ app.MapPost("/battle/simulate", (MeleeSimBody body) =>
         res.RightAlive,
         res.RightHp,
         log = res.Log,
-        note = "SimBattleRunner turn loop (1b.4); attach skills on HeroCombatant for full parity",
+        note = "SimBattleRunner (1b.4); units may use heroId+level+rarity from hero-combat.json (1b.6)",
     });
 }).RequireAuthorization();
 
 app.Run();
 
-static List<FightUnit> MapUnits(List<MeleeUnitBody>? list, bool isLeft)
+static bool TryMapUnits(List<MeleeUnitBody>? list, bool isLeft, HeroCombatCatalog catalog, out List<FightUnit> units, out string? error)
 {
-    var outList = new List<FightUnit>();
-    if (list == null) return outList;
-    foreach (var u in list)
-    {
-        var unit = new FightUnit
-        {
-            Id = string.IsNullOrEmpty(u.id) ? "?" : u.id,
-            IsLeft = isLeft,
-            Column = u.column,
-            MaxHp = Math.Max(1, u.maxHp > 0 ? u.maxHp : u.hp),
-            Hp = Math.Max(1, u.hp > 0 ? u.hp : u.maxHp),
-            Shield = Math.Max(0, u.shield),
-            Stats = new HeroStats(u.attack, u.defense, u.speed, u.armour, u.intelligence, u.luck),
-        };
-        if (u.reflectPercent > 0f) unit.Effects.reflectPercent = u.reflectPercent;
-        if (u.lifestealPercent > 0f) unit.Effects.lifestealPercent = u.lifestealPercent;
-        if (u.counterChancePercent > 0f)
-        {
-            unit.Effects.counterChancePercent = u.counterChancePercent;
-            unit.Effects.counterPower = u.counterPower > 0f ? u.counterPower : 1f;
-        }
-        if (u.shareDamagePercent > 0f) unit.Effects.shareDamagePercent = u.shareDamagePercent;
-        outList.Add(unit);
-    }
-    return outList;
+    var descs = list?.Select(ToDesc).ToList();
+    return MeleeUnitMapper.TryMap(descs, isLeft, catalog, out units, out error);
 }
+
+static MeleeUnitDesc ToDesc(MeleeUnitBody u) => new()
+{
+    Id = u.id,
+    HeroId = u.heroId,
+    Level = u.level,
+    Rarity = u.rarity,
+    Column = u.column,
+    Hp = u.hp,
+    MaxHp = u.maxHp,
+    Shield = u.shield,
+    Attack = u.attack,
+    Defense = u.defense,
+    Speed = u.speed,
+    Armour = u.armour,
+    Intelligence = u.intelligence,
+    Luck = u.luck,
+    ReflectPercent = u.reflectPercent,
+    LifestealPercent = u.lifestealPercent,
+    CounterChancePercent = u.counterChancePercent,
+    CounterPower = u.counterPower,
+    ShareDamagePercent = u.shareDamagePercent,
+};
 
 static object WalletJson(GameDatabase.WalletRow w) => new { coins = w.Coins, gems = w.Gems, seeded = w.Seeded };
 
@@ -354,7 +404,8 @@ record GachaSummonBody(int pulls, int coinCost, int shrineLevel, string? forcedH
 record ProgressPushBody(int highestCleared, int selectedLevel, string stars, string buildings, string research, string quests);
 record MeleeSimBody(int seed, int maxRounds, bool decideByHealth, string? targeting, bool keepLog, List<MeleeUnitBody>? left, List<MeleeUnitBody>? right);
 record MeleeUnitBody(string id, int column, int hp, int maxHp, int shield, int attack, int defense, int speed, int armour, int intelligence, int luck,
-    float reflectPercent, float lifestealPercent, float counterChancePercent, float counterPower, float shareDamagePercent);
+    float reflectPercent, float lifestealPercent, float counterChancePercent, float counterPower, float shareDamagePercent,
+    string? heroId, int level, int rarity);
 
 /// <summary>Unity's public signing keys (JWKS), fetched once and again when a token names a key we haven't seen.</summary>
 sealed class UgsKeys(string url)

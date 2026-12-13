@@ -19,6 +19,8 @@ public static partial class SaveSync
     /// <summary>True after a successful wallet sync this session.</summary>
     public static bool ServerReachable { get; private set; }
 
+    internal static void MarkServerUnreachable() => ServerReachable = false;
+
     [Serializable]
     class WalletOp
     {

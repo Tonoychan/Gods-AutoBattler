@@ -1,0 +1,38 @@
+# Local stack for step 5.2 (Postgres + world-server). From repo root:
+#   docker compose -f world-server/docker-compose.yml up --build
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: gods
+      POSTGRES_PASSWORD: gods_dev
+      POSTGRES_DB: gods_world
+    ports:
+      - "5432:5432"
+    volumes:
+      - gods_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gods -d gods_world"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  world-server:
+    build:
+      context: ..
+      dockerfile: world-server/Dockerfile
+    ports:
+      - "5080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      Database__Provider: Postgres
+      ConnectionStrings__Game: Host=db;Port=5432;Database=gods_world;Username=gods;Password=gods_dev
+      Gacha__BlueprintPath: /server/blueprint.json
+      HeroCombat__DataPath: /server/hero-combat.json
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  gods_pg_data:

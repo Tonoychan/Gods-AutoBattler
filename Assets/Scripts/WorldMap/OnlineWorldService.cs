@@ -1,18 +1,22 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using UnityEngine;
 
 /// <summary>
-/// Step 5.1: same offline map rules as <see cref="LocalWorldService"/>, plus shard metadata from the world server.
-/// Authoritative marches and map state land in later step-5 slices.
+/// Step 5.1+ shard metadata; step 5.3 authoritative marches when the world server is reachable.
+/// Map tiles, sites and fight resolution stay on the local sim until later slices.
 /// </summary>
 public sealed class OnlineWorldService : IWorldService
 {
     readonly LocalWorldService local = new LocalWorldService();
+    readonly HashSet<string> resolvedServerFights = new HashSet<string>();
 
     public WorldShardInfo Shard { get; private set; }
     public DateTime? LastShardFetchUtc { get; private set; }
+
+    bool UseServerMarches => Account.SignedIn && SaveSync.ServerReachable;
 
     public WorldState State => local.State;
     public MapCastle Player => local.Player;
@@ -25,8 +29,6 @@ public sealed class OnlineWorldService : IWorldService
     public int SquadPower(int index) => local.SquadPower(index);
     public March MarchOf(int squad) => local.MarchOf(squad);
     public long DownUntil(string hero) => local.DownUntil(hero);
-    public string StartMarch(int squad, string siteId) => local.StartMarch(squad, siteId);
-    public List<WorldReport> Tick() => local.Tick();
     public List<CustomBattle.Unit> Enemies(MapSite site) => local.Enemies(site);
     public int Honor => local.Honor;
     public int DefencePoints => local.DefencePoints;
@@ -46,7 +48,99 @@ public sealed class OnlineWorldService : IWorldService
     public int HealCost() => local.HealCost();
     public string HealAll() => local.HealAll();
 
-    /// <summary>Polls <c>GET /world/shard</c> when signed in. Map play stays local until step 5.3+.</summary>
+    public string StartMarch(int squad, string siteId)
+    {
+        var gate = local.ValidateMarchStart(squad, siteId);
+        if (gate != null) return gate;
+
+        if (!UseServerMarches) return local.StartMarch(squad, siteId);
+
+        var me = Player;
+        var castle = Castle(siteId);
+        var site = Site(siteId);
+        int toX = castle != null ? castle.x : site.x;
+        int toY = castle != null ? castle.y : site.y;
+        bool rally = site != null && site.kind == SiteKind.Boss;
+        var ready = Ready(squad);
+
+        var body = new WorldServer.WorldMarchStartBody
+        {
+            squad = squad,
+            targetId = siteId,
+            fromX = me.x,
+            fromY = me.y,
+            toX = toX,
+            toY = toY,
+            townHallLevel = PlayerBuildings.Current.Level(Buildings.TownHall),
+            rally = rally,
+            heroes = ready.Select(e => e.hero).ToArray(),
+        };
+        var (wire, err) = WorldServer.StartMarch(body);
+        if (wire == null)
+        {
+            if (err == "not_signed_in") return local.StartMarch(squad, siteId);
+            return MapServerMarchError(err);
+        }
+
+        if (castle != null) me.shieldUntil = 0;
+        PullMarchesFromServer();
+        return null;
+    }
+
+    public List<WorldReport> Tick()
+    {
+        bool serverMarches = UseServerMarches;
+        var reports = local.Tick(simulateMarches: !serverMarches);
+        if (!serverMarches) return reports;
+
+        var tick = WorldServer.TickWorld();
+        if (tick == null)
+        {
+            SaveSync.MarkServerUnreachable();
+            return local.Tick(simulateMarches: true);
+        }
+
+        ApplyServerMarches(tick);
+        foreach (var m in local.State.marches)
+        {
+            if (!m.fought || string.IsNullOrEmpty(m.marchId) || resolvedServerFights.Contains(m.marchId)) continue;
+            reports.Add(local.ResolveMarchFight(m));
+            resolvedServerFights.Add(m.marchId);
+        }
+        return reports;
+    }
+
+    void PullMarchesFromServer()
+    {
+        var tick = WorldServer.TickWorld();
+        if (tick != null) ApplyServerMarches(tick);
+    }
+
+    void ApplyServerMarches(WorldServer.WorldTickReply tick)
+    {
+        if (tick?.marches == null) return;
+        var list = new List<March>();
+        foreach (var w in tick.marches)
+        {
+            var m = WorldMarchMapper.ToMarch(w);
+            if (m != null) list.Add(m);
+        }
+        local.ReplaceMarches(list);
+        var live = new HashSet<string>(list.Where(m => !string.IsNullOrEmpty(m.marchId)).Select(m => m.marchId));
+        resolvedServerFights.RemoveWhere(id => !live.Contains(id));
+    }
+
+    static string MapServerMarchError(string code) => code switch
+    {
+        "march_slot_locked" => "That march slot is locked",
+        "squad_busy" => "That squad is already marching",
+        "no_march_slots" => "No free march slots",
+        "empty_squad" => "Every hero in this squad is down",
+        "invalid_target" => "Nothing there",
+        _ => "Could not start march on the server",
+    };
+
+    /// <summary>Polls <c>GET /world/shard</c> when signed in.</summary>
     public async Task<bool> RefreshShardAsync()
     {
         var reply = await WorldServer.GetWorldShardAsync();
@@ -72,6 +166,7 @@ public sealed class OnlineWorldService : IWorldService
             },
         };
         LastShardFetchUtc = DateTime.UtcNow;
+        if (UseServerMarches) PullMarchesFromServer();
         return true;
     }
 }

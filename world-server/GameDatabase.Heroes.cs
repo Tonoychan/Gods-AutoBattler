@@ -1,8 +1,8 @@
-using Microsoft.Data.Sqlite;
+using System.Data.Common;
 
 partial class GameDatabase
 {
-    void InitHeroesSchema(SqliteConnection c)
+    void InitHeroesSchema(DbConnection c)
     {
         using var cmd = c.CreateCommand();
         cmd.CommandText = """
@@ -27,23 +27,6 @@ partial class GameDatabase
             );
             """;
         cmd.ExecuteNonQuery();
-
-        if (!ColumnExists(c, "players", "heroes_seeded"))
-        {
-            using var alter = c.CreateCommand();
-            alter.CommandText = "ALTER TABLE players ADD COLUMN heroes_seeded INTEGER NOT NULL DEFAULT 0";
-            alter.ExecuteNonQuery();
-        }
-    }
-
-    static bool ColumnExists(SqliteConnection c, string table, string column)
-    {
-        using var cmd = c.CreateCommand();
-        cmd.CommandText = $"PRAGMA table_info({table})";
-        using var r = cmd.ExecuteReader();
-        while (r.Read())
-            if (string.Equals(r.GetString(1), column, StringComparison.OrdinalIgnoreCase)) return true;
-        return false;
     }
 
     public bool WalletReady(string playerId) =>
@@ -61,9 +44,8 @@ partial class GameDatabase
         using var c = Open();
         using var cmd = c.CreateCommand();
         cmd.CommandText = "SELECT heroes_seeded FROM players WHERE id = $id";
-        cmd.Parameters.AddWithValue("$id", playerId);
-        var o = cmd.ExecuteScalar();
-        return o is long n && n != 0;
+        SetParam(cmd, "$id", playerId);
+        return SeedFlag(cmd.ExecuteScalar());
     }
 
     public (bool ok, HeroesSnapshot? snap, string? error) BootstrapHeroes(string playerId, HeroesBootstrap body)
@@ -195,13 +177,13 @@ partial class GameDatabase
         return (true, GetHeroes(playerId));
     }
 
-    static HeroesSnapshot ReadHeroes(SqliteConnection c, string playerId, bool seeded)
+    HeroesSnapshot ReadHeroes(DbConnection c, string playerId, bool seeded)
     {
         var owned = new List<string>();
         using (var cmd = c.CreateCommand())
         {
             cmd.CommandText = "SELECT hero_id FROM hero_owned WHERE player_id = $id ORDER BY hero_id";
-            cmd.Parameters.AddWithValue("$id", playerId);
+            SetParam(cmd, "$id", playerId);
             using var r = cmd.ExecuteReader();
             while (r.Read()) owned.Add(r.GetString(0));
         }
@@ -210,7 +192,7 @@ partial class GameDatabase
         using (var cmd = c.CreateCommand())
         {
             cmd.CommandText = "SELECT hero_id, count FROM hero_shards WHERE player_id = $id AND count > 0";
-            cmd.Parameters.AddWithValue("$id", playerId);
+            SetParam(cmd, "$id", playerId);
             using var r = cmd.ExecuteReader();
             while (r.Read()) shards.Add(new ShardRow(r.GetString(0), r.GetInt32(1)));
         }
@@ -219,7 +201,7 @@ partial class GameDatabase
         using (var cmd = c.CreateCommand())
         {
             cmd.CommandText = "SELECT hero_id, level, xp, rarity FROM hero_progress WHERE player_id = $id";
-            cmd.Parameters.AddWithValue("$id", playerId);
+            SetParam(cmd, "$id", playerId);
             using var r = cmd.ExecuteReader();
             while (r.Read()) progress.Add(new ProgressRow(r.GetString(0), r.GetInt32(1), r.GetInt32(2), r.GetInt32(3)));
         }
@@ -227,70 +209,70 @@ partial class GameDatabase
         return new HeroesSnapshot(seeded, owned, shards, progress);
     }
 
-    static void ClearHeroRows(SqliteConnection c, SqliteTransaction tx, string playerId)
+    void ClearHeroRows(DbConnection c, DbTransaction tx, string playerId)
     {
         foreach (var table in new[] { "hero_owned", "hero_shards", "hero_progress" })
         {
             using var cmd = c.CreateCommand();
             cmd.Transaction = tx;
             cmd.CommandText = $"DELETE FROM {table} WHERE player_id = $id";
-            cmd.Parameters.AddWithValue("$id", playerId);
+            SetParam(cmd, "$id", playerId);
             cmd.ExecuteNonQuery();
         }
     }
 
-    static void SetHeroesSeeded(SqliteConnection c, SqliteTransaction tx, string playerId)
+    void SetHeroesSeeded(DbConnection c, DbTransaction tx, string playerId)
     {
         using var cmd = c.CreateCommand();
         cmd.Transaction = tx;
         cmd.CommandText = "UPDATE players SET heroes_seeded = 1, updated_utc = $utc WHERE id = $id";
-        cmd.Parameters.AddWithValue("$id", playerId);
-        cmd.Parameters.AddWithValue("$utc", DateTime.UtcNow.ToString("O"));
+        SetParam(cmd, "$id", playerId);
+        SetParam(cmd, "$utc", DateTime.UtcNow.ToString("O"));
         cmd.ExecuteNonQuery();
     }
 
-    static void TouchPlayer(SqliteConnection c, SqliteTransaction tx, string playerId)
+    void TouchPlayer(DbConnection c, DbTransaction tx, string playerId)
     {
         using var cmd = c.CreateCommand();
         cmd.Transaction = tx;
         cmd.CommandText = "UPDATE players SET updated_utc = $utc WHERE id = $id";
-        cmd.Parameters.AddWithValue("$id", playerId);
-        cmd.Parameters.AddWithValue("$utc", DateTime.UtcNow.ToString("O"));
+        SetParam(cmd, "$id", playerId);
+        SetParam(cmd, "$utc", DateTime.UtcNow.ToString("O"));
         cmd.ExecuteNonQuery();
     }
 
-    static bool IsOwned(SqliteConnection c, SqliteTransaction tx, string playerId, string heroId)
+    bool IsOwned(DbConnection c, DbTransaction tx, string playerId, string heroId)
     {
         using var cmd = c.CreateCommand();
         cmd.Transaction = tx;
         cmd.CommandText = "SELECT 1 FROM hero_owned WHERE player_id = $p AND hero_id = $h";
-        cmd.Parameters.AddWithValue("$p", playerId);
-        cmd.Parameters.AddWithValue("$h", heroId);
+        SetParam(cmd, "$p", playerId);
+        SetParam(cmd, "$h", heroId);
         return cmd.ExecuteScalar() != null;
     }
 
-    static void InsertOwned(SqliteConnection c, SqliteTransaction tx, string playerId, string heroId)
+    void InsertOwned(DbConnection c, DbTransaction tx, string playerId, string heroId)
     {
         using var cmd = c.CreateCommand();
         cmd.Transaction = tx;
-        cmd.CommandText = "INSERT OR IGNORE INTO hero_owned (player_id, hero_id) VALUES ($p, $h)";
-        cmd.Parameters.AddWithValue("$p", playerId);
-        cmd.Parameters.AddWithValue("$h", heroId);
+        cmd.CommandText = InsertOrIgnore("hero_owned", "player_id, hero_id", "$p, $h");
+        SetParam(cmd, "$p", playerId);
+        SetParam(cmd, "$h", heroId);
         cmd.ExecuteNonQuery();
     }
 
-    static int GetShards(SqliteConnection c, SqliteTransaction tx, string playerId, string heroId)
+    int GetShards(DbConnection c, DbTransaction tx, string playerId, string heroId)
     {
         using var cmd = c.CreateCommand();
         cmd.Transaction = tx;
         cmd.CommandText = "SELECT count FROM hero_shards WHERE player_id = $p AND hero_id = $h";
-        cmd.Parameters.AddWithValue("$p", playerId);
-        cmd.Parameters.AddWithValue("$h", heroId);
+        SetParam(cmd, "$p", playerId);
+        SetParam(cmd, "$h", heroId);
         var o = cmd.ExecuteScalar();
         return o == null ? 0 : Convert.ToInt32(o);
     }
 
-    static void SetShards(SqliteConnection c, SqliteTransaction tx, string playerId, string heroId, int count)
+    void SetShards(DbConnection c, DbTransaction tx, string playerId, string heroId, int count)
     {
         count = Math.Max(0, count);
         if (count == 0)
@@ -298,8 +280,8 @@ partial class GameDatabase
             using var del = c.CreateCommand();
             del.Transaction = tx;
             del.CommandText = "DELETE FROM hero_shards WHERE player_id = $p AND hero_id = $h";
-            del.Parameters.AddWithValue("$p", playerId);
-            del.Parameters.AddWithValue("$h", heroId);
+            SetParam(del, "$p", playerId);
+            SetParam(del, "$h", heroId);
             del.ExecuteNonQuery();
             return;
         }
@@ -309,41 +291,41 @@ partial class GameDatabase
             INSERT INTO hero_shards (player_id, hero_id, count) VALUES ($p, $h, $c)
             ON CONFLICT(player_id, hero_id) DO UPDATE SET count = excluded.count;
             """;
-        cmd.Parameters.AddWithValue("$p", playerId);
-        cmd.Parameters.AddWithValue("$h", heroId);
-        cmd.Parameters.AddWithValue("$c", count);
+        SetParam(cmd, "$p", playerId);
+        SetParam(cmd, "$h", heroId);
+        SetParam(cmd, "$c", count);
         cmd.ExecuteNonQuery();
     }
 
-    static void AddShards(SqliteConnection c, SqliteTransaction tx, string playerId, string heroId, int delta)
+    void AddShards(DbConnection c, DbTransaction tx, string playerId, string heroId, int delta)
     {
         int n = GetShards(c, tx, playerId, heroId) + delta;
         SetShards(c, tx, playerId, heroId, n);
     }
 
-    static (int level, int xp, int rarity) GetProgress(SqliteConnection c, SqliteTransaction tx, string playerId, string heroId)
+    (int level, int xp, int rarity) GetProgress(DbConnection c, DbTransaction tx, string playerId, string heroId)
     {
         using var cmd = c.CreateCommand();
         cmd.Transaction = tx;
         cmd.CommandText = "SELECT level, xp, rarity FROM hero_progress WHERE player_id = $p AND hero_id = $h";
-        cmd.Parameters.AddWithValue("$p", playerId);
-        cmd.Parameters.AddWithValue("$h", heroId);
+        SetParam(cmd, "$p", playerId);
+        SetParam(cmd, "$h", heroId);
         using var r = cmd.ExecuteReader();
         if (!r.Read()) return (1, 0, 0);
         return (r.GetInt32(0), r.GetInt32(1), r.GetInt32(2));
     }
 
-    static void EnsureProgress(SqliteConnection c, SqliteTransaction tx, string playerId, string heroId)
+    void EnsureProgress(DbConnection c, DbTransaction tx, string playerId, string heroId)
     {
         using var cmd = c.CreateCommand();
         cmd.Transaction = tx;
-        cmd.CommandText = "INSERT OR IGNORE INTO hero_progress (player_id, hero_id, level, xp, rarity) VALUES ($p, $h, 1, 0, 0)";
-        cmd.Parameters.AddWithValue("$p", playerId);
-        cmd.Parameters.AddWithValue("$h", heroId);
+        cmd.CommandText = InsertOrIgnore("hero_progress", "player_id, hero_id, level, xp, rarity", "$p, $h, 1, 0, 0");
+        SetParam(cmd, "$p", playerId);
+        SetParam(cmd, "$h", heroId);
         cmd.ExecuteNonQuery();
     }
 
-    static void UpsertProgress(SqliteConnection c, SqliteTransaction tx, string playerId, string heroId, int level, int xp, int rarity)
+    void UpsertProgress(DbConnection c, DbTransaction tx, string playerId, string heroId, int level, int xp, int rarity)
     {
         rarity = Math.Clamp(rarity, 0, HeroProgression.TopRarity);
         level = Math.Clamp(level, 1, HeroProgression.LevelCap(rarity));
@@ -354,11 +336,11 @@ partial class GameDatabase
             INSERT INTO hero_progress (player_id, hero_id, level, xp, rarity) VALUES ($p, $h, $l, $x, $r)
             ON CONFLICT(player_id, hero_id) DO UPDATE SET level = excluded.level, xp = excluded.xp, rarity = excluded.rarity;
             """;
-        cmd.Parameters.AddWithValue("$p", playerId);
-        cmd.Parameters.AddWithValue("$h", heroId);
-        cmd.Parameters.AddWithValue("$l", level);
-        cmd.Parameters.AddWithValue("$x", xp);
-        cmd.Parameters.AddWithValue("$r", rarity);
+        SetParam(cmd, "$p", playerId);
+        SetParam(cmd, "$h", heroId);
+        SetParam(cmd, "$l", level);
+        SetParam(cmd, "$x", xp);
+        SetParam(cmd, "$r", rarity);
         cmd.ExecuteNonQuery();
     }
 

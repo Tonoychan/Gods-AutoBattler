@@ -10,6 +10,7 @@ logged, skill-complete). Unity keeps visuals; rules live in **shared or ported**
 - **1b.3:** POCO **HeroCombatant** / **SkillContext**; Unity **SkillActions.cs** compiles in `battle-sim`; **Combat** + **SkillExecutor** + **SimInstantBattle**
 - **1b.4:** **SimBattleRunner** sync turn loop (rounds, 10-round cycles, FrontLine targeting, extra attacks, on-turn / after-attack skills); **QuickBattleSim**; `/battle/simulate` uses it
 - **1b.5:** `battle-sim-tests/` xUnit golden fixtures (`Fixtures/*.json`); `dotnet test`; Unity **Tools → Gods → Export Battle Golden Fixture**
+- **1b.6:** `server/hero-combat.json` + **HeroCombatCatalog** / **Progression** in `battle-sim`; `/battle/simulate` units may use `heroId`, `level`, `rarity`; Unity **Tools → Gods → Export Hero Combat Blueprint**
 - **Melee-only**: no equip skills, status stacks, summons, skill cycles — not parity with full `QuickBattle` yet
 - `POST /battle/simulate` on world-server (auth): dev endpoint for melee sim JSON
 - **5.1:** Unity `OnlineWorldService` wraps `LocalWorldService`; `GET /world/shard` returns stub metadata (coords −1 until server map)
@@ -22,7 +23,7 @@ logged, skill-complete). Unity keeps visuals; rules live in **shared or ported**
 | **1b.3** | ~~POCO combatants + compile `SkillActions`~~ **done** (`battle-sim/Ported`, linked `SkillActions.cs`, `SkillExecutor`) |
 | **1b.4** | ~~`BattleManager` turn loop~~ **done** (`SimBattleRunner`, `QuickBattleSim`; reactions/round-start skills stubbed) |
 | **1b.5** | ~~Golden tests~~ **done** (`battle-sim-tests`, `GoldenFixture`; re-record with `RECORD_GOLDEN=1`) |
-| **1b.6** | Hero data from blueprint JSON on server (stats per id/level/rarity) |
+| **1b.6** | ~~Hero data from blueprint JSON~~ **done** (`server/hero-combat.json`, `HeroCombatCatalog`, `heroId` on simulate) |
 
 **Do not** replace `QuickBattle` in Unity until 1b.5 passes on representative fights (tutorial, world map, PvP).
 
@@ -30,8 +31,8 @@ logged, skill-complete). Unity keeps visuals; rules live in **shared or ported**
 | Slice | Work |
 |-------|------|
 | **5.1** | `OnlineWorldService` client stub + `GET /world/shard` (shard id, server time, player castle summary) |
-| **5.2** | Postgres + deploy (HTTPS URL in client); migrate save + world tables off SQLite |
-| **5.3** | Authoritative **marches** (start march, tick, arrive) — server sim time |
+| **5.2** | ~~Postgres + deploy + client URL~~ **done** (dual DB, Docker, `WorldServerSettings`, `world_player_castle`, migrate CLI) |
+| **5.3** | ~~Authoritative **marches**~~ **done** (`world_march`, `/world/march/start`, `/world/tick`; client fights on arrive until 5.4/5.5) |
 | **5.4** | **Castle attack** using BattleSim (coins/HP/honor from server) |
 | **5.5** | Beasts / coin points PvE |
 | **5.6** | Neutral buildings + locks (from `LocalWorldService` rules) |
@@ -39,7 +40,7 @@ logged, skill-complete). Unity keeps visuals; rules live in **shared or ported**
 | **5.8** | Shard chat (global + alliance hook) |
 | **5.9** | Replace `LocalWorldService` when online; offline fallback flag |
 
-Until **5.2**, continue developing on **localhost + SQLite**; slices 5.3+ can still be built against local DB.
+Default dev stays **SQLite**; use **Postgres** via `appsettings.Postgres.json`, Docker Compose, or hosted deploy. Slices **5.3+** use the same schema on Postgres.
 
 ## Golden tests (1b.5)
 ```bash

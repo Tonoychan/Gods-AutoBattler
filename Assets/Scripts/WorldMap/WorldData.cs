@@ -102,6 +102,8 @@ public class Squad
 [Serializable]
 public class March
 {
+    /// <summary>Server march id when using online authoritative marches (step 5.3).</summary>
+    public string marchId;
     public int squad;
     public string target;
     public int fromX, fromY, toX, toY;

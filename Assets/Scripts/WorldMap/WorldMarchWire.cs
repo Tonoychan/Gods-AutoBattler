@@ -1,0 +1,34 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+
+/// <summary>JSON shapes for world-server march endpoints (step 5.3).</summary>
+public static class WorldMarchMapper
+{
+    public static March ToMarch(WorldServer.WorldMarchWire dto)
+    {
+        if (dto == null) return null;
+        return new March
+        {
+            marchId = dto.id,
+            squad = dto.squad,
+            target = dto.targetId,
+            fromX = dto.fromX,
+            fromY = dto.fromY,
+            toX = dto.toX,
+            toY = dto.toY,
+            start = Ticks(dto.start),
+            arrive = Ticks(dto.arrive),
+            back = Ticks(dto.back),
+            fought = dto.fought,
+            rally = dto.rally,
+            heroes = dto.heroes != null ? new List<string>(dto.heroes) : new List<string>(),
+        };
+    }
+
+    static long Ticks(string iso)
+    {
+        if (string.IsNullOrEmpty(iso)) return 0;
+        return DateTime.Parse(iso, null, DateTimeStyles.RoundtripKind).ToUniversalTime().Ticks;
+    }
+}

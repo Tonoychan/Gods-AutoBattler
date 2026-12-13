@@ -17,6 +17,7 @@ public class RecordGoldenFixtures
         Directory.CreateDirectory(dir);
         WriteFastVsSlow(Path.Combine(dir, "fast-vs-slow.json"));
         WriteShieldBrawl(Path.Combine(dir, "shield-brawl.json"));
+        WriteRamaVsSitaBlueprint(Path.Combine(dir, "rama-vs-sita-blueprint.json"));
     }
 
     static void WriteFastVsSlow(string path)
@@ -32,6 +33,19 @@ public class RecordGoldenFixtures
         Snapshot(f, path);
     }
 
+    static void WriteRamaVsSitaBlueprint(string path)
+    {
+        var f = new GoldenFixture
+        {
+            id = "rama-vs-sita-blueprint",
+            seed = 42,
+            maxRounds = 30,
+            left = [new GoldenUnit { heroId = "Rama", level = 10, rarity = 0, column = 0 }],
+            right = [new GoldenUnit { heroId = "Sita", level = 10, rarity = 0, column = 0 }],
+        };
+        Snapshot(f, path, "Units from server/hero-combat.json via heroId (1b.6); melee-only server sim.");
+    }
+
     static void WriteShieldBrawl(string path)
     {
         var f = new GoldenFixture
@@ -45,7 +59,7 @@ public class RecordGoldenFixtures
         Snapshot(f, path);
     }
 
-    static void Snapshot(GoldenFixture f, string path)
+    static void Snapshot(GoldenFixture f, string path, string? parityNote = null)
     {
         var res = f.RunSim();
         f.expected = new GoldenExpected
@@ -56,6 +70,7 @@ public class RecordGoldenFixtures
             rightAlive = res.RightAlive,
             rightHp = res.RightHp,
             log = res.Log ?? [],
+            parityNote = parityNote,
         };
         File.WriteAllText(path, JsonSerializer.Serialize(f, GoldenFixture.JsonOptions));
     }

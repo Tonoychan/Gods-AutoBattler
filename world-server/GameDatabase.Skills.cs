@@ -1,4 +1,4 @@
-using Microsoft.Data.Sqlite;
+using System.Data.Common;
 
 partial class GameDatabase
 {
@@ -9,8 +9,8 @@ partial class GameDatabase
         using var c = Open();
         using var cmd = c.CreateCommand();
         cmd.CommandText = "SELECT 1 FROM hero_owned WHERE player_id = $p AND hero_id = $h";
-        cmd.Parameters.AddWithValue("$p", playerId);
-        cmd.Parameters.AddWithValue("$h", heroId);
+        SetParam(cmd, "$p", playerId);
+        SetParam(cmd, "$h", heroId);
         return cmd.ExecuteScalar() != null;
     }
 
@@ -26,9 +26,8 @@ partial class GameDatabase
         using var c = Open();
         using var cmd = c.CreateCommand();
         cmd.CommandText = "SELECT skills_seeded FROM players WHERE id = $id";
-        cmd.Parameters.AddWithValue("$id", playerId);
-        var o = cmd.ExecuteScalar();
-        return o is long n && n != 0;
+        SetParam(cmd, "$id", playerId);
+        return SeedFlag(cmd.ExecuteScalar());
     }
 
     public (bool ok, SkillsSnapshot? snap, string? error) BootstrapSkills(string playerId, SkillsBootstrap body)
@@ -79,12 +78,12 @@ partial class GameDatabase
         using var c = Open();
         using var cmd = c.CreateCommand();
         cmd.CommandText = "SELECT 1 FROM skill_owned WHERE player_id = $p AND skill_id = $h";
-        cmd.Parameters.AddWithValue("$p", playerId);
-        cmd.Parameters.AddWithValue("$h", skillId);
+        SetParam(cmd, "$p", playerId);
+        SetParam(cmd, "$h", skillId);
         return cmd.ExecuteScalar() != null;
     }
 
-    void InitSkillsSchema(SqliteConnection c)
+    void InitSkillsSchema(DbConnection c)
     {
         using var cmd = c.CreateCommand();
         cmd.CommandText = """
@@ -101,21 +100,15 @@ partial class GameDatabase
             );
             """;
         cmd.ExecuteNonQuery();
-        if (!ColumnExists(c, "players", "skills_seeded"))
-        {
-            using var alter = c.CreateCommand();
-            alter.CommandText = "ALTER TABLE players ADD COLUMN skills_seeded INTEGER NOT NULL DEFAULT 0";
-            alter.ExecuteNonQuery();
-        }
     }
 
-    static SkillsSnapshot ReadSkills(SqliteConnection c, string playerId, bool seeded)
+    SkillsSnapshot ReadSkills(DbConnection c, string playerId, bool seeded)
     {
         var owned = new List<string>();
         using (var cmd = c.CreateCommand())
         {
             cmd.CommandText = "SELECT skill_id FROM skill_owned WHERE player_id = $id ORDER BY skill_id";
-            cmd.Parameters.AddWithValue("$id", playerId);
+            SetParam(cmd, "$id", playerId);
             using var r = cmd.ExecuteReader();
             while (r.Read()) owned.Add(r.GetString(0));
         }
@@ -123,67 +116,67 @@ partial class GameDatabase
         using (var cmd = c.CreateCommand())
         {
             cmd.CommandText = "SELECT skill_id, count FROM skill_shards WHERE player_id = $id AND count > 0";
-            cmd.Parameters.AddWithValue("$id", playerId);
+            SetParam(cmd, "$id", playerId);
             using var r = cmd.ExecuteReader();
             while (r.Read()) shards.Add(new ShardRow(r.GetString(0), r.GetInt32(1)));
         }
         return new SkillsSnapshot(seeded, owned, shards);
     }
 
-    static void ClearSkillRows(SqliteConnection c, SqliteTransaction tx, string playerId)
+    void ClearSkillRows(DbConnection c, DbTransaction tx, string playerId)
     {
         foreach (var table in new[] { "skill_owned", "skill_shards" })
         {
             using var cmd = c.CreateCommand();
             cmd.Transaction = tx;
             cmd.CommandText = $"DELETE FROM {table} WHERE player_id = $id";
-            cmd.Parameters.AddWithValue("$id", playerId);
+            SetParam(cmd, "$id", playerId);
             cmd.ExecuteNonQuery();
         }
     }
 
-    static void SetSkillsSeeded(SqliteConnection c, SqliteTransaction tx, string playerId)
+    void SetSkillsSeeded(DbConnection c, DbTransaction tx, string playerId)
     {
         using var cmd = c.CreateCommand();
         cmd.Transaction = tx;
         cmd.CommandText = "UPDATE players SET skills_seeded = 1, updated_utc = $utc WHERE id = $id";
-        cmd.Parameters.AddWithValue("$id", playerId);
-        cmd.Parameters.AddWithValue("$utc", DateTime.UtcNow.ToString("O"));
+        SetParam(cmd, "$id", playerId);
+        SetParam(cmd, "$utc", DateTime.UtcNow.ToString("O"));
         cmd.ExecuteNonQuery();
     }
 
-    static bool IsOwnedSkill(SqliteConnection c, SqliteTransaction tx, string playerId, string skillId)
+    bool IsOwnedSkill(DbConnection c, DbTransaction tx, string playerId, string skillId)
     {
         using var cmd = c.CreateCommand();
         cmd.Transaction = tx;
         cmd.CommandText = "SELECT 1 FROM skill_owned WHERE player_id = $p AND skill_id = $s";
-        cmd.Parameters.AddWithValue("$p", playerId);
-        cmd.Parameters.AddWithValue("$s", skillId);
+        SetParam(cmd, "$p", playerId);
+        SetParam(cmd, "$s", skillId);
         return cmd.ExecuteScalar() != null;
     }
 
-    static void InsertOwnedSkill(SqliteConnection c, SqliteTransaction tx, string playerId, string skillId)
+    void InsertOwnedSkill(DbConnection c, DbTransaction tx, string playerId, string skillId)
     {
         using var cmd = c.CreateCommand();
         cmd.Transaction = tx;
-        cmd.CommandText = "INSERT OR IGNORE INTO skill_owned (player_id, skill_id) VALUES ($p, $s)";
-        cmd.Parameters.AddWithValue("$p", playerId);
-        cmd.Parameters.AddWithValue("$s", skillId);
+        cmd.CommandText = InsertOrIgnore("skill_owned", "player_id, skill_id", "$p, $s");
+        SetParam(cmd, "$p", playerId);
+        SetParam(cmd, "$s", skillId);
         cmd.ExecuteNonQuery();
     }
 
-    static int GetSkillShards(SqliteConnection c, SqliteTransaction tx, string playerId, string skillId)
+    int GetSkillShards(DbConnection c, DbTransaction tx, string playerId, string skillId)
     {
         using var cmd = c.CreateCommand();
         cmd.Transaction = tx;
         cmd.CommandText = "SELECT count FROM skill_shards WHERE player_id = $p AND skill_id = $s";
-        cmd.Parameters.AddWithValue("$p", playerId);
-        cmd.Parameters.AddWithValue("$s", skillId);
+        SetParam(cmd, "$p", playerId);
+        SetParam(cmd, "$s", skillId);
         var o = cmd.ExecuteScalar();
         return o == null ? 0 : Convert.ToInt32(o);
     }
 
-    static void SetSkillShards(SqliteConnection c, SqliteTransaction tx, string playerId, string skillId, int count)
+    void SetSkillShards(DbConnection c, DbTransaction tx, string playerId, string skillId, int count)
     {
         count = Math.Max(0, count);
         if (count == 0)
@@ -191,8 +184,8 @@ partial class GameDatabase
             using var del = c.CreateCommand();
             del.Transaction = tx;
             del.CommandText = "DELETE FROM skill_shards WHERE player_id = $p AND skill_id = $s";
-            del.Parameters.AddWithValue("$p", playerId);
-            del.Parameters.AddWithValue("$s", skillId);
+            SetParam(del, "$p", playerId);
+            SetParam(del, "$s", skillId);
             del.ExecuteNonQuery();
             return;
         }
@@ -202,13 +195,13 @@ partial class GameDatabase
             INSERT INTO skill_shards (player_id, skill_id, count) VALUES ($p, $s, $c)
             ON CONFLICT(player_id, skill_id) DO UPDATE SET count = excluded.count;
             """;
-        cmd.Parameters.AddWithValue("$p", playerId);
-        cmd.Parameters.AddWithValue("$s", skillId);
-        cmd.Parameters.AddWithValue("$c", count);
+        SetParam(cmd, "$p", playerId);
+        SetParam(cmd, "$s", skillId);
+        SetParam(cmd, "$c", count);
         cmd.ExecuteNonQuery();
     }
 
-    static void AddSkillShards(SqliteConnection c, SqliteTransaction tx, string playerId, string skillId, int delta)
+    void AddSkillShards(DbConnection c, DbTransaction tx, string playerId, string skillId, int delta)
     {
         int n = GetSkillShards(c, tx, playerId, skillId) + delta;
         SetSkillShards(c, tx, playerId, skillId, n);

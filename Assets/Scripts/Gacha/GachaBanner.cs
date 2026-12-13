@@ -88,9 +88,8 @@ public class GachaBanner : ScriptableObject
             {
                 ForcedHero = ForcedHeroShards = ForcedSkillShards = null;
                 SaveSync.ApplyGachaSummon(reply);
-                var results = GachaSummonWire.ToRewards(reply, cat);
                 Quests.Report(Quests.Summon, pulls);
-                return results;
+                return GachaSummonWire.ToRewards(reply, cat);
             }
             return null;
         }

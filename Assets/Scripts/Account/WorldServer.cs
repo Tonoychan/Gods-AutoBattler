@@ -10,10 +10,13 @@ using UnityEngine.Networking;
 /// </summary>
 public static class WorldServer
 {
-    // shortcut: this PC only (user decision 2026-12-13); becomes a setting when hosting is picked at step 5
-    public const string Url = "http://localhost:5080";
+    public static string Url => WorldServerSettings.Instance != null
+        ? WorldServerSettings.Instance.BaseUrl
+        : "http://localhost:5080";
 
-    const int TimeoutSec = 8;
+    static int TimeoutSec => WorldServerSettings.Instance != null
+        ? Mathf.Max(1, WorldServerSettings.Instance.timeoutSeconds)
+        : 8;
 
     /// <summary>Asks the server who we are. Returns the player id it read from our token, or null (with a warning) when it can't.</summary>
     public static async Task<string> Me()
@@ -358,6 +361,85 @@ public static class WorldServer
     [System.Serializable] class HeroIdWire { public string heroId; }
     [System.Serializable] class HeroShardWire { public string heroId; public int count; }
     [System.Serializable] class HeroXpWire { public string heroId; public int amount; }
+
+    public static WorldTickReply? TickWorld()
+    {
+        if (!Account.SignedIn) return null;
+        using var req = AuthPost("/world/tick", "{}");
+        var op = req.SendWebRequest();
+        while (!op.isDone) { }
+        if (req.result != UnityWebRequest.Result.Success)
+        {
+            Debug.LogWarning($"WorldServer: POST /world/tick failed ({req.responseCode} {req.error})");
+            return null;
+        }
+        return JsonUtility.FromJson<WorldTickReply>(req.downloadHandler.text);
+    }
+
+    public static (WorldMarchWire march, string error) StartMarch(WorldMarchStartBody body)
+    {
+        if (!Account.SignedIn) return (null, "not_signed_in");
+        string json = JsonUtility.ToJson(body);
+        using var req = AuthPost("/world/march/start", json);
+        var op = req.SendWebRequest();
+        while (!op.isDone) { }
+        if (req.result != UnityWebRequest.Result.Success)
+        {
+            var err = TryError(req.downloadHandler.text) ?? req.error ?? "failed";
+            Debug.LogWarning($"WorldServer: POST /world/march/start ({req.responseCode}) {err}");
+            return (null, err);
+        }
+        return (JsonUtility.FromJson<WorldMarchWire>(req.downloadHandler.text), null);
+    }
+
+    static string TryError(string json)
+    {
+        if (string.IsNullOrEmpty(json)) return null;
+        var e = JsonUtility.FromJson<ErrorWire>(json);
+        return string.IsNullOrEmpty(e?.error) ? null : e.error;
+    }
+
+    [System.Serializable]
+    public class WorldMarchStartBody
+    {
+        public int squad;
+        public string targetId;
+        public int fromX, fromY, toX, toY;
+        public int townHallLevel = 1;
+        public bool rally;
+        public string[] heroes;
+    }
+
+    [System.Serializable]
+    public class WorldMarchWire
+    {
+        public string id;
+        public int squad;
+        public string targetId;
+        public int fromX, fromY, toX, toY;
+        public string start, arrive, back;
+        public bool fought, rally;
+        public string[] heroes;
+    }
+
+    [System.Serializable]
+    public class WorldTickReply
+    {
+        public string serverTime;
+        public WorldMarchWire[] marches;
+        public WorldMarchEventWire[] events;
+    }
+
+    [System.Serializable]
+    public class WorldMarchEventWire
+    {
+        public string kind;
+        public string marchId;
+        public string targetId;
+        public int squad;
+    }
+
+    [System.Serializable] class ErrorWire { public string error; }
 
     public static async Task<WorldShardReply?> GetWorldShardAsync()
     {

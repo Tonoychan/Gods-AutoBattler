@@ -1,7 +1,7 @@
 # World Map server
 
-The authoritative server for the shared World Map (Docs/WorldMap.md, step 3+). Runs on this PC for now; hosting is
-picked at step 5.
+The authoritative server for the shared World Map (Docs/WorldMap.md). Default dev is this PC (`Sqlite`); **step 5.2**
+adds **PostgreSQL**, Docker, and a configurable Unity API URL for HTTPS hosting.
 
 ## Run
 Needs the .NET 10 SDK (`winget install Microsoft.DotNet.SDK.10`).
@@ -17,7 +17,28 @@ checks it against Unity's public keys (JWKS), the issuer and the audience `upid:
 id from `sub`. In the game, `WorldServer.Me()` (Assets/Scripts/Account/WorldServer.cs) makes that call.
 
 ## Database
-SQLite file `data/game.db` (created on first run; git-ignored). Step 4 stores server-owned wallet rows per UGS player id.
+**SQLite (default):** file `data/game.db` (created on first run; git-ignored). `Database:Provider` = `Sqlite` in `appsettings.json`.
+
+**PostgreSQL (hosted / Docker):** set `Database:Provider` = `Postgres` and `ConnectionStrings:Game` (see `appsettings.Postgres.json`).
+
+Copy an existing local save into Postgres (creates schema on the target if needed):
+
+```powershell
+cd world-server
+$env:ASPNETCORE_ENVIRONMENT="Postgres"   # or pass ConnectionStrings__Game=...
+dotnet run -- migrate-sqlite-to-postgres
+```
+
+### Docker Compose (Postgres + API on :5080)
+From repo root:
+
+```powershell
+docker compose -f world-server/docker-compose.yml up --build
+```
+
+Then in Unity set **Resources → WorldServerSettings** `baseUrl` to `http://localhost:5080` (or your public `https://…` URL behind a reverse proxy). `/health` reports `"database": "postgres"` when wired correctly.
+
+Tables: step-4 player save (`players`, heroes/skills/progress) plus `world_player_castle` (shard castle row per player; filled from 5.3+).
 
 ## Endpoints
 - `GET /health`: is it up.
@@ -49,9 +70,12 @@ Unity uses server summon when signed in and `SaveSync.ServerReachable`; otherwis
 
 Unity: `SaveSync.SyncProgressAsync` after skills; local saves call `ScheduleProgressPush` / `FlushProgressPush`.
 
-### Battle sim (step 1b.4 — turn loop)
-- `POST /battle/simulate` body `{ seed, maxRounds, decideByHealth, targeting, keepLog, left[], right[] }` units: stats, hp, optional `shield`, `reflectPercent`, `lifestealPercent`, `counterChancePercent`, `counterPower`, `shareDamagePercent`.
+### Battle sim (step 1b.4+)
+Run golden tests: `dotnet test battle-sim-tests/BattleSim.Tests.csproj` (from repo root).
+- `POST /battle/simulate` body `{ seed, maxRounds, decideByHealth, targeting, keepLog, left[], right[] }` per unit: either raw `attack`…`luck`, `hp`, optional reactions — or **`heroId`**, **`level`**, **`rarity`** (stats from `../server/hero-combat.json`, same growth as Unity `Progression`).
 - Shared formulas: `battle-sim/` (see Docs/BattleSim.md).
 
-### World (step 5.1 stub)
-- `GET /world/shard`: placeholder JSON until authoritative map sync lands.
+### World (step 5.1+)
+- `GET /world/shard`: shard time + per-player castle row from `world_player_castle` (`online: true` when using this server).
+- **Marches (5.3):** `POST /world/march/start` `{ squad, targetId, fromX, fromY, toX, toY, townHallLevel, rally, heroes[] }`; `POST /world/tick` or `GET /world/marches` returns `{ serverTime, marches[], events[] }` (`arrived` / `returned`). Travel time uses server UTC (same `SecondsPerTile` as `WorldRules`).
+- Unity: when signed in and save sync succeeded, `OnlineWorldService` sends marches to the server; **fights still run locally** on server `arrived` until BattleSim slices **5.4/5.5**.

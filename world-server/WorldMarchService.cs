@@ -1,0 +1,164 @@
+using System.Text.Json;
+
+sealed class WorldMarchService
+{
+    readonly GameDatabase db;
+    readonly ILogger<WorldMarchService> log;
+
+    public WorldMarchService(GameDatabase db, ILogger<WorldMarchService> log)
+    {
+        this.db = db;
+        this.log = log;
+    }
+
+    public (bool ok, WorldMarchDto? march, string? error) Start(string playerId, MarchStartRequest req)
+    {
+        int slots = WorldMarchRules.MarchSlots(req.townHallLevel);
+        if (req.squad < 0 || req.squad >= slots) return (false, null, "march_slot_locked");
+        if (string.IsNullOrWhiteSpace(req.targetId)) return (false, null, "invalid_target");
+        if (req.heroes == null || req.heroes.Count == 0) return (false, null, "empty_squad");
+
+        var active = db.ListMarches(playerId);
+        if (active.Any(m => m.Squad == req.squad)) return (false, null, "squad_busy");
+        if (active.Count >= slots) return (false, null, "no_march_slots");
+
+        var now = DateTime.UtcNow;
+        bool rally = req.rally;
+        var setOff = rally ? now.AddSeconds(WorldMarchRules.RallyGatherSeconds) : now;
+        double tripSec = WorldMarchRules.TripSeconds(req.fromX, req.fromY, req.toX, req.toY);
+        var arrive = setOff.AddSeconds(tripSec);
+        var back = arrive.AddSeconds(tripSec);
+
+        var row = new WorldMarchRow
+        {
+            Id = Guid.NewGuid().ToString("N"),
+            PlayerId = playerId,
+            Squad = req.squad,
+            TargetId = req.targetId.Trim(),
+            FromX = req.fromX,
+            FromY = req.fromY,
+            ToX = req.toX,
+            ToY = req.toY,
+            StartUtc = setOff,
+            ArriveUtc = arrive,
+            BackUtc = back,
+            Fought = false,
+            Rally = rally,
+            HeroesJson = JsonSerializer.Serialize(req.heroes.Where(h => !string.IsNullOrWhiteSpace(h)).Select(h => h.Trim()).Distinct()),
+            JoinedJson = "[]",
+        };
+        db.InsertMarch(row);
+        db.UpdateCastlePosition(playerId, req.fromX, req.fromY);
+        log.LogInformation("March {MarchId} started for {Player} squad {Squad} -> {Target}", row.Id, playerId, req.squad, row.TargetId);
+        return (true, ToDto(row), null);
+    }
+
+    public WorldTickResult Tick(string playerId)
+    {
+        var now = DateTime.UtcNow;
+        var events = new List<WorldMarchEventDto>();
+        foreach (var m in db.ListMarches(playerId))
+        {
+            if (!m.Fought && m.ArriveUtc <= now)
+            {
+                db.SetMarchFought(m.Id, fought: true);
+                events.Add(new WorldMarchEventDto { kind = "arrived", marchId = m.Id, targetId = m.TargetId, squad = m.Squad });
+            }
+        }
+
+        foreach (var m in db.ListMarches(playerId).Where(m => m.Fought && m.BackUtc <= now).ToList())
+        {
+            db.DeleteMarch(m.Id);
+            events.Add(new WorldMarchEventDto { kind = "returned", marchId = m.Id, targetId = m.TargetId, squad = m.Squad });
+        }
+
+        db.SetLastWorldSimUtc(playerId, now);
+        return new WorldTickResult
+        {
+            serverTime = now.ToString("O"),
+            marches = db.ListMarches(playerId).Select(ToDto).ToList(),
+            events = events,
+        };
+    }
+
+    static WorldMarchDto ToDto(WorldMarchRow r) => new()
+    {
+        id = r.Id,
+        squad = r.Squad,
+        targetId = r.TargetId,
+        fromX = r.FromX,
+        fromY = r.FromY,
+        toX = r.ToX,
+        toY = r.ToY,
+        start = r.StartUtc.ToString("O"),
+        arrive = r.ArriveUtc.ToString("O"),
+        back = r.BackUtc.ToString("O"),
+        fought = r.Fought,
+        rally = r.Rally,
+        heroes = JsonSerializer.Deserialize<List<string>>(r.HeroesJson) ?? [],
+    };
+}
+
+sealed class WorldMarchRow
+{
+    public string Id { get; set; } = "";
+    public string PlayerId { get; set; } = "";
+    public int Squad { get; set; }
+    public string TargetId { get; set; } = "";
+    public int FromX { get; set; }
+    public int FromY { get; set; }
+    public int ToX { get; set; }
+    public int ToY { get; set; }
+    public DateTime StartUtc { get; set; }
+    public DateTime ArriveUtc { get; set; }
+    public DateTime BackUtc { get; set; }
+    public bool Fought { get; set; }
+    public bool Rally { get; set; }
+    public string HeroesJson { get; set; } = "[]";
+    public string JoinedJson { get; set; } = "[]";
+}
+
+sealed class MarchStartRequest
+{
+    public int squad { get; set; }
+    public string targetId { get; set; } = "";
+    public int fromX { get; set; }
+    public int fromY { get; set; }
+    public int toX { get; set; }
+    public int toY { get; set; }
+    public int townHallLevel { get; set; } = 1;
+    public bool rally { get; set; }
+    public List<string> heroes { get; set; } = [];
+}
+
+sealed class WorldTickResult
+{
+    public string serverTime { get; set; } = "";
+    public List<WorldMarchDto> marches { get; set; } = [];
+    public List<WorldMarchEventDto> events { get; set; } = [];
+}
+
+sealed class WorldMarchDto
+{
+    public string id { get; set; } = "";
+    public int squad { get; set; }
+    public string targetId { get; set; } = "";
+    public int fromX { get; set; }
+    public int fromY { get; set; }
+    public int toX { get; set; }
+    public int toY { get; set; }
+    public string start { get; set; } = "";
+    public string arrive { get; set; } = "";
+    public string back { get; set; } = "";
+    public bool fought { get; set; }
+    public bool rally { get; set; }
+    public List<string> heroes { get; set; } = [];
+}
+
+sealed class WorldMarchEventDto
+{
+    public string kind { get; set; } = "";
+    public string marchId { get; set; } = "";
+    public string targetId { get; set; } = "";
+    public int squad { get; set; }
+}

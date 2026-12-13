@@ -30,8 +30,9 @@ public sealed class GoldenFixture
 
     public SimBattleResult RunSim()
     {
-        var leftTeam = left.Select(u => u.ToCombatant(true)).ToList();
-        var rightTeam = right.Select(u => u.ToCombatant(false)).ToList();
+        var catalog = HeroCombatCatalog.Load(ResolveHeroCombatDataPath());
+        var leftTeam = left.Select(u => u.ToCombatant(true, catalog)).ToList();
+        var rightTeam = right.Select(u => u.ToCombatant(false, catalog)).ToList();
         var lines = new List<string>();
         var battle = new SimBattleRunner(leftTeam, rightTeam, lines)
         {
@@ -81,11 +82,26 @@ public sealed class GoldenFixture
 
         return null;
     }
+
+    internal static string ResolveHeroCombatDataPath()
+    {
+        var dir = AppContext.BaseDirectory;
+        for (int i = 0; i < 8 && dir != null; i++)
+        {
+            var candidate = Path.Combine(dir, "server", "hero-combat.json");
+            if (File.Exists(candidate)) return candidate;
+            dir = Directory.GetParent(dir)?.FullName;
+        }
+        return Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "server", "hero-combat.json"));
+    }
 }
 
 public sealed class GoldenUnit
 {
     public string id { get; set; } = "?";
+    public string? heroId { get; set; }
+    public int level { get; set; } = 1;
+    public int rarity { get; set; }
     public int column { get; set; }
     public int hp { get; set; }
     public int maxHp { get; set; }
@@ -99,16 +115,36 @@ public sealed class GoldenUnit
     public float reflectPercent { get; set; }
     public float lifestealPercent { get; set; }
 
-    public HeroCombatant ToCombatant(bool isLeft)
+    public HeroCombatant ToCombatant(bool isLeft, HeroCombatCatalog catalog)
     {
-        int max = Math.Max(1, maxHp > 0 ? maxHp : hp);
-        int cur = Math.Max(1, hp > 0 ? hp : max);
-        var c = new HeroCombatant(id, new HeroStats(attack, defense, speed, armour, intelligence, luck), max, cur, column);
-        if (shield > 0) c.Health.Reset(max, cur, shield);
-        var fx = c.Effects.Modifiers;
-        fx.reflectPercent = reflectPercent;
-        fx.lifestealPercent = lifestealPercent;
-        return c;
+        if (!string.IsNullOrWhiteSpace(heroId))
+        {
+            if (!catalog.TryGet(heroId, out var entry))
+                throw new InvalidDataException($"unknown heroId in golden fixture: {heroId}");
+            int lvl = level > 0 ? level : 1;
+            var r = (Rarity)Math.Clamp(rarity, 0, (int)Rarity.Mythic);
+            var stats = Progression.Stats(entry.BaseStats, lvl, r);
+            int max = maxHp > 0 ? maxHp : Progression.MaxHealth(entry.MaxHealth, lvl, r);
+            int cur = hp > 0 ? hp : max;
+            max = Math.Max(1, max);
+            cur = Math.Max(1, cur);
+            string combatId = id is "?" or "" ? entry.Id : id;
+            var c = new HeroCombatant(combatId, stats, max, cur, column);
+            if (shield > 0) c.Health.Reset(max, cur, shield);
+            var fx = c.Effects.Modifiers;
+            fx.reflectPercent = reflectPercent;
+            fx.lifestealPercent = lifestealPercent;
+            return c;
+        }
+
+        int maxRaw = Math.Max(1, maxHp > 0 ? maxHp : hp);
+        int curRaw = Math.Max(1, hp > 0 ? hp : maxRaw);
+        var raw = new HeroCombatant(id, new HeroStats(attack, defense, speed, armour, intelligence, luck), maxRaw, curRaw, column);
+        if (shield > 0) raw.Health.Reset(maxRaw, curRaw, shield);
+        var rawFx = raw.Effects.Modifiers;
+        rawFx.reflectPercent = reflectPercent;
+        rawFx.lifestealPercent = lifestealPercent;
+        return raw;
     }
 }
 
