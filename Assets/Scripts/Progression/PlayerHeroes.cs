@@ -113,6 +113,7 @@ public class PlayerHeroes
             e.level++;
         }
         if (e.level >= cap) e.xp = Mathf.Min(e.xp, Progression.XpToNext(e.level));
+        if (amount > 0 && !SaveSync.applyingFromServer) SaveSync.EnqueueHeroOp(SaveSync.HeroOpAddXp, id, amount);
         if (save) Save();
         Quests.Report(Quests.HeroLevel, e.level - before);
         return e.level - before;
@@ -131,11 +132,15 @@ public class PlayerHeroes
     {
         if (!CanStarUp(id)) return false;
         var e = Edit(id);
-        if (!PlayerInventory.Current.SpendHeroShards(id, Progression.StarUpCost(e.rarity))) return false;
+        int cost = Progression.StarUpCost(e.rarity);
+        var inv = PlayerInventory.Current;
+        if (inv.HeroShards(id) < cost) return false;
+        if (!inv.AdjustHeroShardsLocal(id, -cost)) return false; // star_up op spends on the server
         e.rarity++;
         // XP banked at the old cap now counts towards the next level
         int cap = Progression.LevelCap(e.rarity);
         while (e.level < cap && e.xp >= Progression.XpToNext(e.level)) { e.xp -= Progression.XpToNext(e.level); e.level++; }
+        if (!SaveSync.applyingFromServer) SaveSync.EnqueueHeroOp(SaveSync.HeroOpStarUp, id);
         Save();
         PlayerXp.Add(PlayerXp.HeroStarUp);
         return true;
@@ -202,6 +207,12 @@ public class PlayerHeroes
     }
 
     public void Save()
+    {
+        SaveSync.FlushPendingHeroOps();
+        SaveWithoutHeroFlush();
+    }
+
+    internal void SaveWithoutHeroFlush()
     {
         PlayerPrefs.SetString(Key, JsonUtility.ToJson(this));
         PlayerPrefs.Save();

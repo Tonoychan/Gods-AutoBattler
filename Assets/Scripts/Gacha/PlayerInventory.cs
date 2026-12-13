@@ -84,6 +84,7 @@ public class PlayerInventory
     {
         if (n < 0 || HeroShards(id) < n) return false;
         Add(heroShards, id, -n);
+        if (!SaveSync.applyingFromServer) SaveSync.EnqueueHeroOp(SaveSync.HeroOpSpendShards, id, n);
         Save();
         return true;
     }
@@ -102,6 +103,7 @@ public class PlayerInventory
         bool isNew = !OwnsHero(id);
         if (isNew) heroes.Add(id);
         else Add(heroShards, id, ShardsPerUnit);
+        if (!SaveSync.applyingFromServer) SaveSync.EnqueueHeroOp(SaveSync.HeroOpGrant, id);
         if (save) Save();
         return isNew;
     }
@@ -115,7 +117,22 @@ public class PlayerInventory
         return isNew;
     }
 
-    public void AddHeroShards(string id, int n, bool save = true) { Add(heroShards, id, n); if (save) Save(); }
+    public void AddHeroShards(string id, int n, bool save = true)
+    {
+        if (n <= 0) return;
+        Add(heroShards, id, n);
+        if (!SaveSync.applyingFromServer) SaveSync.EnqueueHeroOp(SaveSync.HeroOpGrantShards, id, n);
+        if (save) Save();
+    }
+
+    /// <summary>Changes shard count without a server op (e.g. star-up bundles spend into one server call).</summary>
+    internal bool AdjustHeroShardsLocal(string id, int delta)
+    {
+        if (delta == 0) return true;
+        if (delta < 0 && HeroShards(id) < -delta) return false;
+        Add(heroShards, id, delta);
+        return true;
+    }
     public void AddSkillShards(string id, int n, bool save = true) { Add(skillShards, id, n); if (save) Save(); }
 
     /// <summary>Turns 10 shards into the hero. False if it is owned already or there are not enough shards.</summary>
@@ -124,6 +141,7 @@ public class PlayerInventory
         if (!CanCombineHero(id)) return false;
         Add(heroShards, id, -ShardsPerUnit);
         heroes.Add(id);
+        if (!SaveSync.applyingFromServer) SaveSync.EnqueueHeroOp(SaveSync.HeroOpCombine, id);
         Save();
         return true;
     }
@@ -162,6 +180,12 @@ public class PlayerInventory
     }
 
     public void Save()
+    {
+        SaveSync.FlushPendingHeroOps();
+        SaveWithoutHeroFlush();
+    }
+
+    internal void SaveWithoutHeroFlush()
     {
         PlayerPrefs.SetString(Key, JsonUtility.ToJson(this));
         PlayerPrefs.Save();

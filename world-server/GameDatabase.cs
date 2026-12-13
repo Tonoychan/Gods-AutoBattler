@@ -1,7 +1,7 @@
 using Microsoft.Data.Sqlite;
 
 /// <summary>SQLite store for server-owned player data (step 4). File: data/game.db next to the app.</summary>
-sealed class GameDatabase
+partial class GameDatabase
 {
     readonly string path;
     readonly ILogger<GameDatabase> log;
@@ -28,6 +28,7 @@ sealed class GameDatabase
             );
             """;
         cmd.ExecuteNonQuery();
+        InitHeroesSchema(c);
     }
 
     SqliteConnection Open()

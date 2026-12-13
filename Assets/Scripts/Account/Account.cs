@@ -35,7 +35,7 @@ public static class Account
             PlayerId = auth.PlayerId;
             Error = null;
             Debug.Log($"Account: signed in as {PlayerId}");
-            _ = SaveSync.SyncWalletAsync();
+            _ = SaveSync.SyncAllAsync();
         }
         catch (Exception e)   // no network, services down: play offline, retry later
         {

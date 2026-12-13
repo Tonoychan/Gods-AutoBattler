@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Unity.Services.Authentication;
 using UnityEngine;
@@ -117,6 +118,90 @@ public static class WorldServer
         public int gems;
         public bool seeded;
     }
+
+    public static async Task<HeroesReply?> GetHeroesAsync()
+    {
+        if (!Account.SignedIn) await Account.SignIn();
+        if (!Account.SignedIn) return null;
+        using var req = AuthGet("/heroes");
+        var op = req.SendWebRequest();
+        while (!op.isDone) await Task.Yield();
+        if (req.responseCode == 404) return new HeroesReply { seeded = false };
+        if (req.result != UnityWebRequest.Result.Success)
+        {
+            Debug.LogWarning($"WorldServer: GET /heroes failed ({req.responseCode} {req.error})");
+            return null;
+        }
+        return JsonUtility.FromJson<HeroesReply>(req.downloadHandler.text);
+    }
+
+    public static async Task BootstrapHeroesAsync(HeroesBootstrapBody body)
+    {
+        if (!Account.SignedIn) return;
+        using var req = AuthPost("/heroes/bootstrap", JsonUtility.ToJson(body));
+        var op = req.SendWebRequest();
+        while (!op.isDone) await Task.Yield();
+        if (req.responseCode == 409 || req.result != UnityWebRequest.Result.Success)
+            Debug.LogWarning($"WorldServer: heroes bootstrap ({req.responseCode} {req.error})");
+    }
+
+    public static HeroesReply? HeroGrant(string heroId) =>
+        PostHeroes("/heroes/grant", JsonUtility.ToJson(new HeroIdWire { heroId = heroId }));
+
+    public static HeroesReply? HeroGrantShards(string heroId, int count) =>
+        PostHeroes("/heroes/grant-shards", JsonUtility.ToJson(new HeroShardWire { heroId = heroId, count = count }));
+
+    public static HeroesReply? HeroSpendShards(string heroId, int count) =>
+        PostHeroes("/heroes/spend-shards", JsonUtility.ToJson(new HeroShardWire { heroId = heroId, count = count }));
+
+    public static HeroesReply? HeroCombine(string heroId) =>
+        PostHeroes("/heroes/combine", JsonUtility.ToJson(new HeroIdWire { heroId = heroId }));
+
+    public static HeroesReply? HeroAddXp(string heroId, int amount) =>
+        PostHeroes("/heroes/add-xp", JsonUtility.ToJson(new HeroXpWire { heroId = heroId, amount = amount }));
+
+    public static HeroesReply? HeroStarUp(string heroId) =>
+        PostHeroes("/heroes/star-up", JsonUtility.ToJson(new HeroIdWire { heroId = heroId }));
+
+    static HeroesReply? PostHeroes(string path, string json)
+    {
+        using var req = AuthPost(path, json);
+        var op = req.SendWebRequest();
+        while (!op.isDone) { }
+        if (req.responseCode == 409 || req.result != UnityWebRequest.Result.Success)
+            return null;
+        return JsonUtility.FromJson<HeroesReply>(req.downloadHandler.text);
+    }
+
+    [System.Serializable]
+    public class HeroesReply
+    {
+        public bool seeded;
+        public List<string> owned;
+        public List<ItemCount> shards;
+        public List<HeroProgressWire> progress;
+    }
+
+    [System.Serializable]
+    public class HeroesBootstrapBody
+    {
+        public List<string> owned;
+        public List<ItemCount> shards;
+        public List<HeroProgressWire> progress;
+    }
+
+    [System.Serializable]
+    public class HeroProgressWire
+    {
+        public string hero;
+        public int level;
+        public int xp;
+        public int rarity;
+    }
+
+    [System.Serializable] class HeroIdWire { public string heroId; }
+    [System.Serializable] class HeroShardWire { public string heroId; public int count; }
+    [System.Serializable] class HeroXpWire { public string heroId; public int amount; }
 
     [System.Serializable] class MeReply { public string playerId; }
     [System.Serializable] class WalletBootstrapBody { public int coins; public int gems; }

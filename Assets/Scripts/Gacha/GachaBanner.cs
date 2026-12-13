@@ -81,8 +81,16 @@ public class GachaBanner : ScriptableObject
         if (!inv.SpendCoins(Cost(pulls))) return null;
 
         var results = new List<GachaReward>();
-        for (int i = 0; i < pulls; i++)
-            results.Add(Roll(heroes, skills, inv));
+        SaveSync.DeferHeroServer++;
+        try
+        {
+            for (int i = 0; i < pulls; i++)
+                results.Add(Roll(heroes, skills, inv));
+        }
+        finally
+        {
+            SaveSync.DeferHeroServer--;
+        }
         ForcedHero = ForcedHeroShards = ForcedSkillShards = null;
         inv.Save();
         Quests.Report(Quests.Summon, pulls);

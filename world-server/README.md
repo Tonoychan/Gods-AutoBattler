@@ -28,3 +28,10 @@ SQLite file `data/game.db` (created on first run; git-ignored). Step 4 stores se
 - `POST /wallet/grant` body `{ "kind", "amount", "reason" }`: temporary until rewards are server-computed.
 
 Unity routes coin/gem changes through `SaveSync` → these endpoints when signed in and the server is up; otherwise it queues and replays on the next sync.
+
+### Heroes (step 4 slice 2)
+- `GET /heroes`: owned ids, shard counts, per-hero `level` / `xp` / `rarity` (404 until bootstrapped).
+- `POST /heroes/bootstrap` body `{ owned, shards: [{id,count}], progress: [{hero,level,xp,rarity}] }`: one-time device copy (requires wallet seeded).
+- `POST /heroes/grant` `{ heroId }`, `POST /heroes/grant-shards` `{ heroId, count }`, `POST /heroes/spend-shards`, `POST /heroes/combine`, `POST /heroes/add-xp` `{ heroId, amount }`, `POST /heroes/star-up` `{ heroId }`.
+
+Unity: `PlayerInventory` hero/shard APIs and `PlayerHeroes` XP / star-up → `SaveSync` (queue `saveSync.heroQueue`).

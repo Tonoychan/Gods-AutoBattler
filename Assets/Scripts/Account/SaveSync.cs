@@ -7,13 +7,13 @@ using UnityEngine;
 /// Keeps coins and gems in sync with the World Map server when online (step 4). Offline changes stay on the device and
 /// are replayed when the server is reachable again.
 /// </summary>
-public static class SaveSync
+public static partial class SaveSync
 {
     public enum Currency { Coins, Gems }
 
     const string QueueKey = "saveSync.walletQueue";
 
-    static bool applyingFromServer;
+    internal static bool applyingFromServer;
     static bool flushing;
 
     /// <summary>True after a successful wallet sync this session.</summary>
@@ -32,6 +32,13 @@ public static class SaveSync
     class WalletOpList
     {
         public List<WalletOp> ops = new List<WalletOp>();
+    }
+
+    /// <summary>Runs after sign-in: wallet then heroes.</summary>
+    public static async Task SyncAllAsync()
+    {
+        await SyncWalletAsync();
+        await SyncHeroesAsync();
     }
 
     /// <summary>Runs after sign-in: bootstrap once, pull server wallet, flush the offline queue.</summary>
@@ -195,5 +202,9 @@ public static class SaveSync
         await Task.CompletedTask;
     }
 
-    public static void ClearQueueForDebug() => PlayerPrefs.DeleteKey(QueueKey);
+    public static void ClearQueueForDebug()
+    {
+        PlayerPrefs.DeleteKey(QueueKey);
+        ClearHeroQueueForDebug();
+    }
 }
