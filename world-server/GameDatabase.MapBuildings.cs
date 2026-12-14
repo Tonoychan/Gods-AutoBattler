@@ -71,7 +71,8 @@ partial class GameDatabase
         SetParam(cmd, "$id", buildingId);
         using var r = cmd.ExecuteReader();
         if (!r.Read()) return null;
-        var defenders = ParseDefendersJson(r.GetString(9));
+        string json = r.GetString(9);
+        var defenders = ParseDefendersJson(json);
         return new MapBuildingRow(
             buildingId,
             r.GetString(0),
@@ -83,7 +84,7 @@ partial class GameDatabase
             r.IsDBNull(6) ? null : r.GetString(6),
             r.GetString(7),
             r.GetInt32(8) != 0,
-            defenders);
+            defenders) { Window = ParseWindowJson(json) };
     }
 
     public void SaveMapBuilding(MapBuildingRow row, string shardId)
@@ -106,7 +107,7 @@ partial class GameDatabase
         SetParam(cmd, "$lk", row.LockUntilUtc);
         SetParam(cmd, "$atk", row.AttackerTag);
         SetParam(cmd, "$pb", row.PlayerBeat ? 1 : 0);
-        SetParam(cmd, "$def", SerializeDefendersJson(row.Defenders));
+        SetParam(cmd, "$def", JsonSerializer.Serialize(new DefendersJsonRoot { defenders = row.Defenders, window = row.Window }));
         cmd.ExecuteNonQuery();
     }
 
@@ -125,13 +126,28 @@ partial class GameDatabase
         }
     }
 
-    static string SerializeDefendersJson(List<BuildingDefenderSnap> defenders) =>
-        JsonSerializer.Serialize(new DefendersJsonRoot { defenders = defenders });
+    static BuildingWindowSnap ParseWindowJson(string? json)
+    {
+        try { return (string.IsNullOrWhiteSpace(json) || json.TrimStart().StartsWith('[') ? null : JsonSerializer.Deserialize<DefendersJsonRoot>(json)?.window) ?? new(); }
+        catch { return new(); }
+    }
 
     sealed class DefendersJsonRoot
     {
         public List<BuildingDefenderSnap> defenders { get; set; } = [];
+        public BuildingWindowSnap? window { get; set; }
     }
+}
+
+/// <summary>The current 2 h fight window's tallies (kept with the defenders).</summary>
+public sealed class BuildingWindowSnap
+{
+    /// <summary>Seconds each alliance held slots: the tie-break of an unowned building.</summary>
+    public Dictionary<string, double> Held { get; set; } = new();
+    /// <summary>Lineups each player beat, at most WorldBuildingRules.MaxDefeatsPerLock.</summary>
+    public Dictionary<string, int> Beats { get; set; } = new();
+    /// <summary>Players who took part: they get the result notice.</summary>
+    public List<string> Players { get; set; } = [];
 }
 
 public enum MapBuildingSize { Small = 0, Medium = 1, Big = 2, Throne = 3 }
@@ -154,11 +170,14 @@ public sealed class MapBuildingSnap
 public sealed class BuildingDefenderSnap
 {
     public string Name { get; set; } = "";
+    /// <summary>Its alliance ("" = the bot guards of an unowned building).</summary>
+    public string Tag { get; set; } = "";
     public bool IsPlayer { get; set; }
     public int Power { get; set; }
-    public bool Beaten { get; set; }
-    /// <summary>Player id of who beat it this lock.</summary>
-    public string BeatenBy { get; set; } = "";
+    /// <summary>A squad holding the slot in a fight window: its march id (empty = a defence lineup).</summary>
+    public string MarchId { get; set; } = "";
+    /// <summary>When it took the slot, or when the window started (hold time).</summary>
+    public DateTime SinceUtc { get; set; }
     /// <summary>A real player's lineup: their id and heroes (built from the server's hero progress at fight time). Empty for garrisons.</summary>
     public string PlayerId { get; set; } = "";
     public List<SquadHeroLoadout> Lineup { get; set; } = [];
@@ -177,6 +196,7 @@ public sealed class MapBuildingRow
     public string AttackerTag { get; set; }
     public bool PlayerBeat { get; set; }
     public List<BuildingDefenderSnap> Defenders { get; set; }
+    public BuildingWindowSnap Window { get; set; } = new();
 
     public MapBuildingRow(string id, string name, MapBuildingSize size, int x, int y, string ownerTag,
         string? shieldUntilUtc, string? lockUntilUtc, string attackerTag, bool playerBeat, List<BuildingDefenderSnap> defenders)

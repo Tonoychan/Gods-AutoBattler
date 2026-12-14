@@ -191,7 +191,7 @@ public class WorldMapController : MonoBehaviour
             if (o.shield != null) o.shield.SetActive(b.Shielded(now));
             if (o.label != null)
             {
-                o.label.text = (string.IsNullOrEmpty(b.owner) ? "" : $"[{b.owner}] ") + b.name + (b.Locked(now) ? $"\n<size=80%>Under attack · {Clock(b.lockUntil - now)}</size>" : "");
+                o.label.text = (string.IsNullOrEmpty(b.owner) ? "" : $"[{b.owner}] ") + b.name + (b.Locked(now) ? $"\n<size=80%>Fight · {Clock(b.lockUntil - now)}</size>" : "");
                 o.label.color = string.IsNullOrEmpty(b.owner) ? (b.size == BuildingSize.Throne ? Gold : Neutral) : b.owner == myTag ? Ally : Other;
             }
         }
@@ -304,7 +304,7 @@ public class WorldMapController : MonoBehaviour
             row.power.text = w.SquadPower(i).ToString("N0");
             var m = w.MarchOf(i);
             row.status.text = team.Count == 0 ? "No heroes yet"
-                : m != null ? (m.fought ? $"Coming back · {Clock(m.back - now)}" : m.rally && now < m.start ? $"Rally gathering · {Clock(m.start - now)}" : $"Marching · {Clock(m.arrive - now)}")
+                : m != null ? (m.fought ? (now < m.back - (m.arrive - m.start) ? $"Holding a slot · {Clock(m.back - (m.arrive - m.start) - now)}" : $"Coming back · {Clock(m.back - now)}") : m.rally && now < m.start ? $"Rally gathering · {Clock(m.start - now)}" : $"Marching · {Clock(m.arrive - now)}")
                 : down == team.Count ? $"All down · {Clock(backUp - now)}"
                 : down > 0 ? $"{down} down · {team.Count - down} ready" : "Ready";
             row.edit.onClick.RemoveAllListeners();
@@ -499,9 +499,17 @@ public class WorldMapController : MonoBehaviour
             mode = now < m.arrive + fightTicks || !m.fought ? MarchSquadView.Mode.Fight : MarchSquadView.Mode.Wait;
             clock = m.owner != "" ? $"{who} · Fighting!" : "Fighting!";
         }
+        else if (now < m.back - (m.arrive - m.start))
+        {
+            // a squad holding a Neutral-Building slot: it stands there until the fight window ends or it's beaten
+            feet = stand;
+            toward = target;
+            mode = MarchSquadView.Mode.Wait;
+            clock = m.owner != "" ? $"{who} · holding" : $"Holding · {Clock(m.back - (m.arrive - m.start) - now)}";
+        }
         else
         {
-            feet = Vector3.Lerp(stand, home, Progress(m.arrive + fightTicks + dieTicks, m.back, now));
+            feet = Vector3.Lerp(stand, home, Progress(System.Math.Max(m.arrive + fightTicks + dieTicks, m.back - (m.arrive - m.start)), m.back, now));
             toward = home;
             mode = MarchSquadView.Mode.Run;
             clock = m.owner != "" ? $"{who} · going home" : $"Coming back · {Clock(m.back - now)}";
@@ -929,15 +937,19 @@ public class WorldMapController : MonoBehaviour
         var defenders = w.Defenders(s);
         string size = s.size == BuildingSize.Throne ? "The Throne" : $"{s.size} Neutral-Building";
         string held = string.IsNullOrEmpty(s.owner) ? "held by a bot garrison" : mine ? $"held by your alliance [{s.owner}]" : $"held by [{s.owner}]";
-        string state = s.Shielded(now) ? $" · Shielded {Clock(s.shieldUntil - now)}" : s.Locked(now) ? $" · Under attack, locked {Clock(s.lockUntil - now)}" : "";
-        string info = $"Holder's alliance gets {BuildingRules.Buff(s.size)} and {BuildingRules.IncomePerHour[(int)s.size]:N0} coins an hour. "
-            + (mine ? "Any member can place a lineup; Leader and Officers can remove others'." : "The first hit locks all lineups for 2 h. Beat all 5 to capture it.");
-        string attackWhy = string.IsNullOrEmpty(myTag) ? "Join an alliance to fight for Neutral-Buildings" : mine ? null : s.Shielded(now) ? "It's shielded" : null;
+        bool fight = s.Locked(now);
+        string state = s.Shielded(now) ? $" · Shielded {Clock(s.shieldUntil - now)}" : fight ? $" · Fight ends in {Clock(s.lockUntil - now)}" : "";
+        string info = fight
+            ? $"Now: {LocalWorldService.Count(s)}. Beat a lineup to take its slot, or take an empty one. Most lineups at the end wins; then everyone goes home."
+            : $"Holder's alliance gets {BuildingRules.Buff(s.size)} and {BuildingRules.IncomePerHour[(int)s.size]:N0} coins an hour. "
+              + (mine ? "Any member can place a lineup; Leader and Officers can remove others'." : "The first hit starts a 2 h fight. Most lineups at the end wins.");
+        string attackWhy = string.IsNullOrEmpty(myTag) ? "Join an alliance to fight for Neutral-Buildings" : s.Shielded(now) ? "It's shielded" : null;
+        bool canAttack = !mine || fight, canPlace = mine && !fight;
 
         hud.ShowBuilding(s.name, $"{size} · {held}{state}", info,
-            !mine ? () => { if (attackWhy != null) hud.Toast(attackWhy); else OpenSquads(s.id, s.name); } : null,
+            canAttack ? () => { if (attackWhy != null) hud.Toast(attackWhy); else OpenSquads(s.id, s.name); } : null,
             w.DefendingAt == s.id ? "Edit my lineup" : "Place my lineup",
-            mine ? () =>
+            canPlace ? () =>
             {
                 if (w.DefendingAt == s.id) { EditLineup(WorldRules.BuildingDefence); return; }
                 var err = w.DefendBuilding(s.id);
@@ -952,10 +964,11 @@ public class WorldMapController : MonoBehaviour
             var row = rows[i];
             int index = i;
             var d = i < defenders.Count ? defenders[i] : null;
-            row.title.text = d == null ? "Empty slot" : d.isPlayer ? $"{d.name} (you)" : d.name;
+            string side = d == null || string.IsNullOrEmpty(d.tag) ? "" : $"[{d.tag}] ";
+            row.title.text = d == null ? "Empty slot" : side + (d.isPlayer ? $"{d.name} (you)" : d.name);
             row.power.text = d == null ? "" : $"Power {d.power:N0}";
-            row.status.text = d == null ? "" : d.beaten ? "Beaten" : s.Locked(now) ? "Standing" : "Ready";
-            row.back.color = d != null && d.beaten ? new Color(0.75f, 0.75f, 0.75f) : Color.white;
+            row.status.text = d == null ? "" : d.stationed ? "Holding" : fight ? "Defending" : "Ready";
+            row.back.color = d != null && d.tag != myTag ? new Color(1f, 0.88f, 0.84f) : Color.white;   // other alliances' slots in red
             bool canRemove = d != null && w.CanRemove(s, i);
             row.remove.gameObject.SetActive(canRemove);
             row.remove.onClick.RemoveAllListeners();

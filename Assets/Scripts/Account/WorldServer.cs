@@ -678,10 +678,10 @@ public static class WorldServer
     public class BuildingDefenderWire
     {
         public string name;
+        public string tag;
         public bool isPlayer;
+        public bool stationed;
         public int power;
-        public bool beaten;
-        public string beatenBy;
     }
 
     [System.Serializable]

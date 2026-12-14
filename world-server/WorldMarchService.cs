@@ -136,6 +136,7 @@ sealed class WorldMarchService
         var pveFights = new List<WorldPveFightDto>();
         var buildingFights = new List<WorldBuildingFightDto>();
         var rallyFights = new List<WorldRallyFightDto>();
+        buildingFightSvc.Tick(now);
         foreach (var m in db.ListMarches(playerId))
         {
             var cancelled = rallyFightSvc.CancelIfAlone(m, now);

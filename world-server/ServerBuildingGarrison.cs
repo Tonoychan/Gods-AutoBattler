@@ -9,7 +9,7 @@ static class ServerBuildingGarrison
         for (int i = 0; i < WorldBuildingRules.Slots; i++)
         {
             int power = Math.Max(100, (int)MathF.Round(basePower * (0.8f + 0.4f * (float)rng.NextDouble())));
-            building.Defenders.Add(new BuildingDefenderSnap { Name = $"Garrison {i + 1}", Power = power });
+            building.Defenders.Add(new BuildingDefenderSnap { Name = $"Guard {i + 1}", Power = power });
         }
     }
 }

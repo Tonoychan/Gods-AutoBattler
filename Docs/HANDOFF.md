@@ -33,6 +33,15 @@ below that disagrees with it is older history.
   `POST /world/scout`, which also leaves the target a `world_notice` (delivered as `notices` on `/world/tick`).
   The Hamsa sprite comes from `GameCatalog.scout`. Gaps: server castle defence has no cells (heroes laid out by
   order); beasts/bosses/bots/buildings are scouted from device data; building holders aren't notified.
+- **Neutral-Building fight window (2026-12-14, rules in WorldMap.md):** the first hit starts a fixed 2 h window
+  (`lockUntil`). A squad fights the first lineup of another alliance and takes its slot (`BuildingDefender.stationed`;
+  its march `back` = window end + trip, the map draws it standing there), or takes an empty slot. Beaten squads walk
+  home with heroes down. At the 2 h mark `EndWindow`: most lineups wins, a tie keeps the holder, an unowned tie goes
+  to the alliance with most hold time (`held`); everyone goes home, 24 h shield, result mail. Lineups carry `tag`;
+  outside a window only the holder's stay, and a player's lineup leaves when they change alliance (the ZZZ bug).
+  Offline bots open and join windows (`BotOpen`, `BotJoin`). Server: same in `WorldBuildingFightService`
+  (`Tick` runs from every march tick; tallies live in `defenders_json.window`; `SetMarchBack`). Device tested
+  (winner rules, purge, take slot, kicked, window end); server builds but is NOT tested yet: restart world-server.
 - **Rallies, bosses, creatures (2026-12-14):** rally pill on the HUD (`WorldMapHudView.SetRally`), joiners walk in
   from their castles (`RallyMember.fromX/Y`; server marches return `joinedJson`), a rally nobody joined by set-off is
   cancelled (`LocalWorldService.RallyCancelled`, server `WorldRallyFightService.CancelIfAlone`). Bosses never heal; a

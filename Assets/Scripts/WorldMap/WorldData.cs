@@ -50,16 +50,22 @@ public class MapSite
     public bool Gone(long now) => respawnAt > now;
 
     // Neutral-Buildings
-    /// <summary>Up to 5 defence lineups, fought in order. Empty slots stay empty.</summary>
+    /// <summary>Up to 5 lineups: the holder's defence lineups, plus squads that took a slot during a fight window.</summary>
     public List<BuildingDefender> defenders = new List<BuildingDefender>();
-    /// <summary>The 2 h attack lock: beaten lineups stay beaten until it ends (0 = no lock).</summary>
+    /// <summary>End of the 2 h fight window started by the first hit (0 = no fight).</summary>
     public long lockUntil;
-    /// <summary>The 1-day shield after the owner changes.</summary>
+    /// <summary>The 1-day shield after a fight window ends.</summary>
     public long shieldUntil;
-    /// <summary>The player beat a lineup during the current lock (exclusive capture rewards).</summary>
+    /// <summary>The player beat a lineup in the current window (exclusive capture rewards).</summary>
     public bool playerBeat;
-    /// <summary>The alliance that started the current lock (its members may beat lineups in it).</summary>
+    /// <summary>The player took part in the current window (gets the result mail).</summary>
+    public bool playerIn;
+    /// <summary>Server only; kept for the sync.</summary>
     public string attacker = "";
+    /// <summary>Current window: ticks each alliance held slots (the tie-break of an unowned building).</summary>
+    public List<KeyCount> held = new List<KeyCount>();
+    /// <summary>Current window: lineups each player beat ("me" = the player), at most BuildingRules.MaxDefeatsPerLock.</summary>
+    public List<KeyCount> beats = new List<KeyCount>();
     public bool Shielded(long now) => shieldUntil > now;
     public bool Locked(long now) => lockUntil > now;
 
@@ -75,12 +81,22 @@ public class MapSite
 public class BuildingDefender
 {
     public string name;
+    /// <summary>Its alliance ("" = the bot guards of an unowned building).</summary>
+    public string tag = "";
     public bool isPlayer;
+    /// <summary>A squad that took the slot in a fight window (its march waits there); false = a defence lineup.</summary>
+    public bool stationed;
+    /// <summary>When it took the slot, or when the window started (hold time).</summary>
+    public long since;
     public int power;
     public List<CustomBattle.Unit> team = new List<CustomBattle.Unit>();
-    public bool beaten;
-    /// <summary>Who beat it this lock ("me" = the player): at most BuildingRules.MaxDefeatsPerLock each.</summary>
-    public string beatenBy = "";
+}
+
+[Serializable]
+public class KeyCount
+{
+    public string key;
+    public long n;
 }
 
 /// <summary>A bot ally's squad in the player's rally.</summary>

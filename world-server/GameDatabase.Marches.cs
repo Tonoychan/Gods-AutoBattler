@@ -146,6 +146,17 @@ partial class GameDatabase
         cmd.ExecuteNonQuery();
     }
 
+    /// <summary>When the squad is home again (a squad holding a building slot leaves at the window end, or when beaten).</summary>
+    public void SetMarchBack(string marchId, DateTime backUtc)
+    {
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "UPDATE world_march SET back_utc = $bk WHERE id = $id";
+        SetParam(cmd, "$bk", backUtc.ToString("O"));
+        SetParam(cmd, "$id", marchId);
+        cmd.ExecuteNonQuery();
+    }
+
     public void DeleteMarch(string marchId)
     {
         using var c = Open();

@@ -143,7 +143,7 @@ public partial class LocalWorldService
         long now = Now;
         bool changed = s.down.RemoveAll(d => d.until <= now) > 0;
         long simFrom = Math.Max(s.lastSim == 0 || s.lastSim > now ? now : s.lastSim, now - TimeSpan.FromHours(WorldRules.OfflineAttackHours).Ticks);
-        var buildings = SimulateBuildings(simFrom, now);
+        var buildings = SimulateBuildings(simFrom, now, simulateMarches);
         if (buildings != null) { buildings.title = "Neutral-Buildings"; reports.Add(buildings); }
         SimulateBosses(simFrom, now);
         changed |= TickScout(now);
@@ -237,7 +237,7 @@ public partial class LocalWorldService
         else
         {
             if (site == null) return "Nothing there";
-            if (site.kind == SiteKind.Building) { var why = CanAttackBuilding(site, Now); if (why != null) return why; }
+            if (site.kind == SiteKind.Building) { var why = CanAttackBuilding(site, Now, true); if (why != null) return why; }
             else if (site.kind == SiteKind.Boss) { var why = CanRally(site, Now); if (why != null) return why; }
             else if (site.Gone(Now)) return "It's gone. Wait for it to come back";
         }

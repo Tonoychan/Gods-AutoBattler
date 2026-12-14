@@ -67,12 +67,12 @@ public partial class LocalWorldService
             rep.kind = "Building";
             rep.name = site.name;
             rep.tag = site.owner ?? "";
-            rep.info = $"{site.size} Neutral-Building" + (site.Locked(at) ? $" · locked {Clock(site.lockUntil - at)}" : "");
+            rep.info = $"{site.size} Neutral-Building" + (site.Locked(at) ? $" · fight ends in {Clock(site.lockUntil - at)} · {Count(site)}" : "");
             var defenders = Defenders(site);
             for (int i = 0; i < defenders.Count; i++)
             {
                 var d = defenders[i];
-                rep.lineups.Add(Lineup($"Lineup {i + 1}", d.isPlayer ? d.name : "Garrison", d.beaten, d.team));
+                rep.lineups.Add(Lineup($"Lineup {i + 1}", $"{Side(d.tag)} {d.name}", false, d.team));
             }
             return rep;
         }
