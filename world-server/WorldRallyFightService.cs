@@ -51,6 +51,11 @@ sealed class WorldRallyFightService
             return rep;
         }
 
+        if (boss.Hp <= 0 && !string.IsNullOrEmpty(boss.RespawnUntilUtc) && !boss.Gone(march.ArriveUtc))
+        {
+            boss.Hp = boss.MaxHp; // respawn timer over: a fresh boss
+            boss.RespawnUntilUtc = null;
+        }
         if (boss.Gone(march.ArriveUtc) || boss.Hp <= 0)
         {
             rep.noFight = true;

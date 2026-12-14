@@ -40,17 +40,7 @@ partial class GameDatabase
                 INSERT INTO world_map_building (shard_id, building_id, name, size, x, y, owner_tag,
                     shield_until_utc, lock_until_utc, attacker_tag, player_beat, defenders_json)
                 VALUES ($sh, $id, $nm, $sz, $x, $y, $own, $shld, $lk, $atk, $pb, $def)
-                ON CONFLICT(shard_id, building_id) DO UPDATE SET
-                    name = excluded.name,
-                    size = excluded.size,
-                    x = excluded.x,
-                    y = excluded.y,
-                    owner_tag = excluded.owner_tag,
-                    shield_until_utc = excluded.shield_until_utc,
-                    lock_until_utc = excluded.lock_until_utc,
-                    attacker_tag = excluded.attacker_tag,
-                    player_beat = excluded.player_beat,
-                    defenders_json = excluded.defenders_json;
+                ON CONFLICT(shard_id, building_id) DO NOTHING; -- clients may only seed missing rows; the server owns live state
                 """;
             SetParam(cmd, "$sh", shardId);
             SetParam(cmd, "$id", b.Id.Trim());

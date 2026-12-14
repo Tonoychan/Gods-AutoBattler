@@ -37,14 +37,7 @@ partial class GameDatabase
             cmd.CommandText = """
                 INSERT INTO world_map_castle (shard_id, castle_id, name, power, x, y, tag, shield_until_utc, hits_json)
                 VALUES ($sh, $id, $nm, $pw, $x, $y, $tg, $shield, $hits)
-                ON CONFLICT(shard_id, castle_id) DO UPDATE SET
-                    name = excluded.name,
-                    power = excluded.power,
-                    x = excluded.x,
-                    y = excluded.y,
-                    tag = excluded.tag,
-                    shield_until_utc = excluded.shield_until_utc,
-                    hits_json = excluded.hits_json;
+                ON CONFLICT(shard_id, castle_id) DO NOTHING; -- clients may only seed missing rows; the server owns live state
                 """;
             SetParam(cmd, "$sh", shardId);
             SetParam(cmd, "$id", snap.Id.Trim());

@@ -39,17 +39,7 @@ partial class GameDatabase
                 INSERT INTO world_map_boss (shard_id, boss_id, name, level, x, y, look, spawn, hp, max_hp,
                     leave_until_utc, respawn_until_utc)
                 VALUES ($sh, $id, $nm, $lv, $x, $y, $lk, $sp, $hp, $mx, $lvu, $rs)
-                ON CONFLICT(shard_id, boss_id) DO UPDATE SET
-                    name = excluded.name,
-                    level = excluded.level,
-                    x = excluded.x,
-                    y = excluded.y,
-                    look = excluded.look,
-                    spawn = excluded.spawn,
-                    hp = excluded.hp,
-                    max_hp = excluded.max_hp,
-                    leave_until_utc = excluded.leave_until_utc,
-                    respawn_until_utc = excluded.respawn_until_utc;
+                ON CONFLICT(shard_id, boss_id) DO NOTHING; -- clients may only seed missing rows; the server owns live state
                 """;
             SetParam(cmd, "$sh", shardId);
             SetParam(cmd, "$id", b.Id.Trim());
