@@ -38,7 +38,10 @@ public class WorldMapController : MonoBehaviour
     /// <summary>The building whose panel is open.</summary>
     MapSite openBuilding;
     readonly Dictionary<string, GameObject> siteObjects = new Dictionary<string, GameObject>();
-    readonly Dictionary<int, (Transform marker, LineRenderer path, TMP_Text label, SpriteRenderer sr)> markers = new Dictionary<int, (Transform, LineRenderer, TMP_Text, SpriteRenderer)>();
+    readonly Dictionary<int, (Transform marker, LineRenderer path, TMP_Text label, MarchSquadView squad)> markers = new Dictionary<int, (Transform, LineRenderer, TMP_Text, MarchSquadView)>();
+    /// <summary>Seconds a squad fights at its target before heading home; reports wait for it.</summary>
+    const float FightSec = 2.5f;
+    float reportsHoldUntil;
     readonly Queue<WorldReport> reports = new Queue<WorldReport>();
     bool reportOpen;
     /// <summary>The castle or site the Squads panel will march on (null = just looking at squads), and its name.</summary>
@@ -135,7 +138,10 @@ public class WorldMapController : MonoBehaviour
         if (World.Online != null)
         {
             foreach (var r in World.Online.ApplyServerTick(task.Result))
+            {
                 reports.Enqueue(r);
+                reportsHoldUntil = Time.unscaledTime + FightSec;
+            }
             if (hud.SquadsOpen) FillSquads();
             MoveMarkers();
             ShowNextReport();
@@ -146,7 +152,11 @@ public class WorldMapController : MonoBehaviour
     void Tick()
     {
         if (!mapReady || hud == null) return;
-        foreach (var r in World.Service.Tick()) reports.Enqueue(r);
+        foreach (var r in World.Service.Tick())
+        {
+            reports.Enqueue(r);
+            reportsHoldUntil = Time.unscaledTime + FightSec;   // let the squad's fight play out first
+        }
         long now = System.DateTime.UtcNow.Ticks;
         foreach (var t in tappables)
             if (t.site != null && siteObjects.TryGetValue(t.site.id, out var go)) go.SetActive(!t.site.Gone(now));
@@ -178,7 +188,7 @@ public class WorldMapController : MonoBehaviour
 
     void ShowNextReport()
     {
-        if (reportOpen || reports.Count == 0) return;
+        if (reportOpen || reports.Count == 0 || Time.unscaledTime < reportsHoldUntil) return;
         var r = reports.Dequeue();
         hud.Refresh();
         string extra = string.Join("\n", r.lines);
@@ -269,11 +279,12 @@ public class WorldMapController : MonoBehaviour
         }
     }
 
-    /// <summary>A hero walking from the castle to the target and back, with a dotted path and a timer.</summary>
+    /// <summary>The squad's heroes running to the target, fighting there, and running home, with a path and a timer.</summary>
     void MoveMarkers()
     {
         var w = World.Service;
         long now = System.DateTime.UtcNow.Ticks;
+        long fightTicks = System.TimeSpan.FromSeconds(FightSec).Ticks;
         for (int i = 0; i < WorldRules.MaxSquads; i++)
         {
             var m = w.MarchOf(i);
@@ -283,38 +294,62 @@ public class WorldMapController : MonoBehaviour
                 if (mk.marker != null) { Destroy(mk.marker.gameObject); Destroy(mk.path.gameObject); markers.Remove(i); }
                 continue;
             }
-            Vector3 from = World.TileToWorld(m.fromX, m.fromY), to = World.TileToWorld(m.toX, m.toY);
+            Vector3 home = World.TileToWorld(m.fromX, m.fromY), target = World.TileToWorld(m.toX, m.toY);
+            // the squad stops in front of the target, not on top of it
+            Vector3 stand = target + (home - target).normalized * 1.3f;
             if (mk.marker == null)
             {
-                var lead = m.heroes.Count > 0 ? GameCatalog.Instance.Hero(m.heroes[0]) : null;
-                var t = Place($"March{i + 1}", lead != null ? lead.PreviewSprite : null, m.fromX, m.fromY, 1.3f, "", Mine);
+                var t = Place($"March{i + 1}", null, m.fromX, m.fromY, 1f, "", Mine);
                 var path = new GameObject($"MarchPath{i + 1}").AddComponent<LineRenderer>();
                 path.positionCount = 2;
                 path.widthMultiplier = 0.12f;
                 path.material = lineMat ??= new Material(Shader.Find("Sprites/Default"));
                 path.startColor = path.endColor = new Color(0.45f, 0.75f, 1f, 0.7f);
                 path.sortingOrder = 29000;
-                mk = (t, path, t.GetComponentInChildren<TMP_Text>(), t.GetComponent<SpriteRenderer>());
-                mk.sr.sortingOrder = 29500;
+                mk = (t, path, t.GetComponentInChildren<TMP_Text>(), MarchSquadView.Create(t, m.heroes));
                 markers[i] = mk;
             }
-            bool back = m.fought;
-            float k = back ? Mathf.InverseLerp(m.arrive, m.back, now) : Mathf.InverseLerp(m.start, m.arrive, now);
-            Vector3 a = back ? to : from, b = back ? from : to;
-            var feet = Vector3.Lerp(a, b, k);
-            if (m.rally && now < m.start) feet = from + (to - from).normalized * 1.8f;   // a gathering rally waits just outside the castle, clear of its name
-            mk.marker.position = feet + (mk.marker.position - MarkerFeet(mk));
-            mk.sr.flipX = b.x < a.x;
-            mk.label.text = m.rally && now < m.start
-                ? $"Rally · {1 + m.joined.Count(j => j.joinAt <= now)} squads · sets off {Clock(m.start - now)}"
-                : $"{(m.rally ? "Rally" : $"Squad {i + 1}")} · {Clock((back ? m.back : m.arrive) - now)}";
+            Vector3 feet, toward;
+            MarchSquadView.Mode mode;
+            string clock;
+            if (m.rally && now < m.start)
+            {
+                feet = home + (target - home).normalized * 1.8f;   // a gathering rally waits just outside the castle, clear of its name
+                toward = target;
+                mode = MarchSquadView.Mode.Wait;
+                clock = $"Rally · {1 + m.joined.Count(j => j.joinAt <= now)} squads · sets off {Clock(m.start - now)}";
+            }
+            else if (now < m.arrive)
+            {
+                feet = Vector3.Lerp(home, stand, Mathf.InverseLerp(m.start, m.arrive, now));
+                toward = target;
+                mode = MarchSquadView.Mode.Run;
+                clock = $"{(m.rally ? "Rally" : $"Squad {i + 1}")} · {Clock(m.arrive - now)}";
+            }
+            else if (now < m.arrive + fightTicks || !m.fought)
+            {
+                // the fight is decided at arrival; this is its show (also while the server's answer is on the way)
+                feet = stand;
+                toward = target;
+                mode = MarchSquadView.Mode.Fight;
+                clock = "Fighting!";
+            }
+            else
+            {
+                feet = Vector3.Lerp(stand, home, Mathf.InverseLerp(m.arrive + fightTicks, m.back, now));
+                toward = home;
+                mode = MarchSquadView.Mode.Run;
+                clock = $"Coming back · {Clock(m.back - now)}";
+            }
+            mk.marker.position = feet;
+            mk.label.transform.position = feet + Vector3.down * 0.55f;
+            mk.squad.Tick(feet, toward.x < feet.x, mode, 29500);
+            mk.label.text = clock;
+            mk.path.enabled = mode == MarchSquadView.Mode.Run;
             mk.path.SetPosition(0, feet);
-            mk.path.SetPosition(1, b);
+            mk.path.SetPosition(1, toward == home ? home : stand);
         }
     }
-
-    /// <summary>The tile point a marker stands on: its label sits a fixed distance under it.</summary>
-    static Vector3 MarkerFeet((Transform marker, LineRenderer path, TMP_Text label, SpriteRenderer sr) mk) => mk.label.transform.position + Vector3.up * 0.55f;
 
     static void EnterTown() => SceneTransition.Load(GameScenes.Town);
 

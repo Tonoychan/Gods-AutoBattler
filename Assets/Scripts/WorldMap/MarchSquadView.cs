@@ -1,0 +1,121 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// A squad on the World Map: every hero of the march, running in a small group (Run, else Walk, else a hop),
+/// swinging at the target when it arrives (Attack), standing (Idle) while a rally gathers.
+/// Heroes stand <see cref="HeroHeight"/> tall: a bit under half a castle.
+/// </summary>
+public class MarchSquadView : MonoBehaviour
+{
+    public const float HeroHeight = 1.15f;
+    public enum Mode { Run, Fight, Wait }
+
+    class Body
+    {
+        public Transform root, body;
+        public SpriteRenderer sprite, shadow;
+        public HeroAnimationFrames run, idle, attack;
+        public bool hop;
+        public float baseX, baseY, phase;
+    }
+
+    readonly List<Body> bodies = new List<Body>();
+    static Material shadowMat;
+
+    public static MarchSquadView Create(Transform parent, IReadOnlyList<string> heroIds)
+    {
+        var view = new GameObject("Squad").AddComponent<MarchSquadView>();
+        view.transform.SetParent(parent, false);
+        var cat = GameCatalog.Instance;
+        for (int i = 0; i < heroIds.Count; i++)
+        {
+            var h = cat != null ? cat.Hero(heroIds[i]) : null;
+            if (h != null && h.PreviewSprite != null) view.bodies.Add(view.Spawn(h, i));
+        }
+        return view;
+    }
+
+    Body Spawn(HeroDefinition hero, int index)
+    {
+        var b = new Body
+        {
+            run = hero.Has(HeroAnimation.Run) ? hero.GetAnimation(HeroAnimation.Run) : hero.Has(HeroAnimation.Walk) ? hero.GetAnimation(HeroAnimation.Walk) : null,
+            idle = hero.GetAnimation(HeroAnimation.Idle),
+            attack = hero.Has(HeroAnimation.Attack) ? hero.GetAnimation(HeroAnimation.Attack) : null,
+            phase = index * 0.37f,
+        };
+        b.hop = b.run == null;
+        b.root = new GameObject(hero.name).transform;
+        b.root.SetParent(transform, false);
+
+        var sh = new GameObject("Shadow");
+        sh.transform.SetParent(b.root, false);
+        b.shadow = sh.AddComponent<SpriteRenderer>();
+        SkillVfxPlayer.BuildAssets();
+        b.shadow.sprite = SkillVfxPlayer.GlowSprite;
+        b.shadow.sharedMaterial = ShadowMaterial();
+        b.shadow.color = new Color(0.1f, 0.05f, 0.15f, 0.45f);
+        sh.transform.localScale = new Vector3(HeroHeight * 0.6f, HeroHeight * 0.18f, 1f);
+
+        b.body = new GameObject("Body").transform;
+        b.body.SetParent(b.root, false);
+        b.sprite = b.body.gameObject.AddComponent<SpriteRenderer>();
+        b.sprite.sprite = hero.PreviewSprite;
+        // stand HeroHeight tall, feet at the root (as TownWalkers: production art has its pivot at the feet)
+        var bounds = hero.PreviewSprite.bounds;
+        float s = HeroHeight / Mathf.Max(0.01f, bounds.size.y);
+        b.body.localScale = Vector3.one * s;
+        bool feetPivot = hero.Has(HeroAnimation.Walk) || hero.Has(HeroAnimation.Run);
+        b.baseY = feetPivot ? 0f : -bounds.min.y * s;
+        b.baseX = feetPivot ? 0f : -bounds.center.x * s;
+        b.body.localPosition = new Vector3(b.baseX, b.baseY, 0f);
+        return b;
+    }
+
+    /// <summary>Places the group with its leader at <paramref name="feet"/> and plays <paramref name="mode"/>.</summary>
+    public void Tick(Vector3 feet, bool faceLeft, Mode mode, int order)
+    {
+        transform.position = feet;
+        float t = Time.time, back = faceLeft ? 1f : -1f;
+        for (int i = 0; i < bodies.Count; i++)
+        {
+            var b = bodies[i];
+            // leader in front, the rest in pairs behind it; spread into a line when fighting
+            int row = (i + 1) / 2;
+            float side = i == 0 ? 0f : i % 2 == 1 ? 1f : -1f;
+            Vector2 slot = mode == Mode.Fight
+                ? new Vector2(back * row * 0.35f, side * 0.42f)
+                : new Vector2(back * row * 0.55f, side * 0.26f);
+            b.root.localPosition = slot;
+
+            var anim = mode == Mode.Run ? b.run ?? b.idle : mode == Mode.Fight ? b.attack ?? b.idle : b.idle;
+            float time = t + b.phase;
+            if (anim != null && anim.HasFrames && anim.Duration > 0f)
+            {
+                var sprite = anim.frames[anim.FrameAtTick(Mathf.FloorToInt(time * anim.fps) % Mathf.Max(1, anim.TotalTicks))].sprite;
+                if (sprite != null) b.sprite.sprite = sprite;
+            }
+            b.sprite.flipX = faceLeft;   // art faces right
+
+            // a hop for heroes without a run cycle; a lunge for heroes without an attack
+            float hop = mode == Mode.Run && b.hop ? Mathf.Abs(Mathf.Sin(time * 11f)) * HeroHeight * 0.08f : 0f;
+            float lunge = mode == Mode.Fight && b.attack == null ? Mathf.Max(0f, Mathf.Sin(time * 7f)) * 0.18f * -back : 0f;
+            b.body.localPosition = new Vector3((faceLeft ? -b.baseX : b.baseX) + lunge, b.baseY + hop, 0f);
+
+            // lower on screen = in front, within the squad; the squad sits above the map's objects
+            int o = order + Mathf.RoundToInt(-slot.y * 10f) * 2;
+            b.sprite.sortingOrder = o;
+            b.shadow.sortingOrder = o - 1;
+        }
+    }
+
+    static Material ShadowMaterial()
+    {
+        if (shadowMat != null) return shadowMat;
+        var shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
+        if (shader == null) shader = Shader.Find("Sprites/Default");
+        shadowMat = new Material(shader) { name = "MarchShadow" };
+        return shadowMat;
+    }
+}
