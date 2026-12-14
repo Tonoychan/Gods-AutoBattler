@@ -84,7 +84,7 @@ sealed class WorldMarchService
             {
                 SquadPower = Math.Max(0, req.squadPower),
                 AccountPower = Math.Max(0, req.accountPower),
-                AllianceTag = req.allianceTag?.Trim() ?? "",
+                AllianceTag = db.AllianceTagOf(playerId),   // the server alliance, not the client's claim
                 SquadLoadout = MarchLoadoutJson.Parse(req.heroesLoadout),
             }),
         };

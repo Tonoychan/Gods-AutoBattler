@@ -79,6 +79,13 @@ class Player:
         self.heroes = heroes
         self.post("/world/castle/profile", {"name": self.name, "avatar": "", "tag": tag, "power": 8000,
                                             "defence": [{"Hero": h, "Equipped": []} for h in heroes]})
+        if tag:   # the server ignores the profile's tag: be in a real alliance with it
+            have = [x for x in self.get("/alliance/browse") if x["tag"] == tag]
+            if have:
+                self.post("/alliance/join", {"allianceId": have[0]["id"]})
+            else:
+                self.post("/wallet/grant", {"kind": "coins", "amount": 1000, "reason": "test"})
+                self.post("/alliance/create", {"name": "Team " + tag, "tag": tag})
         return self
 
     def march(self, target, squad=0, tag="", heroes=None, **extra):

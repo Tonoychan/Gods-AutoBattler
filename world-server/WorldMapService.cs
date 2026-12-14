@@ -121,7 +121,8 @@ sealed class WorldMapService
         // shortcut: the card is the client's own numbers, shown only; check them on the server once it owns the save (step 4)
         var card = body.card is { ValueKind: JsonValueKind.Object } cj ? cj.GetRawText() : "";
         if (card.Length > 4096) return "card_too_big";
-        db.SaveCastleProfile(playerId, name, (body.avatar ?? "").Trim(), (body.tag ?? "").Trim(), Math.Max(0, body.power),
+        db.SaveCastleProfile(playerId, name, (body.avatar ?? "").Trim(), db.AllianceTagOf(playerId),   // the tag follows the server alliance, never the client
+            Math.Max(0, body.power),
             JsonSerializer.Serialize(defence), card);
         return null;
     }

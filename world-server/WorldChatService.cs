@@ -18,7 +18,7 @@ sealed class WorldChatService
         if (body.Length == 0) return (false, null, "empty");
         if (body.Length > WorldChatRules.MaxBodyLength) return (false, null, "too_long");
 
-        string tag = (req.allianceTag ?? "").Trim();
+        string tag = channel == ShardChatChannel.Alliance ? db.AllianceTagOf(playerId) : "";   // the server alliance, not the client's claim
         if (channel == ShardChatChannel.Alliance && string.IsNullOrEmpty(tag))
             return (false, null, "no_alliance");
 
@@ -36,7 +36,8 @@ sealed class WorldChatService
         string shard = string.IsNullOrWhiteSpace(shardId) ? GameDatabase.DefaultShardId : shardId.Trim();
         if (!TryChannel(channelName, out var channel, out _))
             return new ShardChatFeedDto { messages = [] };
-        string tag = channel == ShardChatChannel.Alliance ? (allianceTag ?? "").Trim() : "";
+        string tag = channel == ShardChatChannel.Alliance ? db.AllianceTagOf(playerId) : "";
+        if (channel == ShardChatChannel.Alliance && tag.Length == 0) return new ShardChatFeedDto { messages = [] };
         var rows = db.ListShardChat(shard, channel, tag, sinceId, WorldChatRules.FetchLimit);
         return new ShardChatFeedDto
         {

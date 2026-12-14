@@ -60,6 +60,7 @@ builder.Services.AddSingleton<WorldMapService>();
 builder.Services.AddSingleton<WorldShopService>();
 builder.Services.AddSingleton<WorldMarchService>();
 builder.Services.AddSingleton<WorldScoutService>();
+builder.Services.AddSingleton<WorldAllianceService>();
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
 {
     o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
@@ -432,6 +433,39 @@ app.MapPost("/world/march/start", (ClaimsPrincipal user, WorldMarchService march
     var (ok, march, error) = marches.Start(id, body);
     return ok ? Results.Ok(march) : Results.BadRequest(new { error });
 }).RequireAuthorization();
+
+// Step 6.1: alliances. Errors are player-facing sentences.
+app.MapGet("/alliance", (ClaimsPrincipal user, WorldAllianceService al) =>
+    PlayerId(user) is { } id ? Results.Ok(al.State(id)) : Results.Unauthorized()).RequireAuthorization();
+app.MapGet("/alliance/browse", (ClaimsPrincipal user, WorldAllianceService al) =>
+    PlayerId(user) is { } id ? Results.Ok(al.Browse(id)) : Results.Unauthorized()).RequireAuthorization();
+app.MapPost("/alliance/create", (ClaimsPrincipal user, WorldAllianceService al, AllianceCreateBody body) =>
+    AllianceReply(user, al, id => al.Create(id, body))).RequireAuthorization();
+app.MapPost("/alliance/join", (ClaimsPrincipal user, WorldAllianceService al, AlliancePlayerBody body) =>
+    AllianceReply(user, al, id => al.Join(id, body.allianceId ?? "", out _))).RequireAuthorization();
+app.MapPost("/alliance/leave", (ClaimsPrincipal user, WorldAllianceService al) =>
+    AllianceReply(user, al, al.Leave)).RequireAuthorization();
+app.MapPost("/alliance/settings", (ClaimsPrincipal user, WorldAllianceService al, AllianceSettingsBody body) =>
+    AllianceReply(user, al, id => al.UpdateSettings(id, body))).RequireAuthorization();
+app.MapPost("/alliance/accept", (ClaimsPrincipal user, WorldAllianceService al, AlliancePlayerBody body) =>
+    AllianceReply(user, al, id => al.Accept(id, body.playerId ?? ""))).RequireAuthorization();
+app.MapPost("/alliance/reject", (ClaimsPrincipal user, WorldAllianceService al, AlliancePlayerBody body) =>
+    AllianceReply(user, al, id => al.Reject(id, body.playerId ?? ""))).RequireAuthorization();
+app.MapPost("/alliance/promote", (ClaimsPrincipal user, WorldAllianceService al, AlliancePlayerBody body) =>
+    AllianceReply(user, al, id => al.Promote(id, body.playerId ?? ""))).RequireAuthorization();
+app.MapPost("/alliance/demote", (ClaimsPrincipal user, WorldAllianceService al, AlliancePlayerBody body) =>
+    AllianceReply(user, al, id => al.Demote(id, body.playerId ?? ""))).RequireAuthorization();
+app.MapPost("/alliance/kick", (ClaimsPrincipal user, WorldAllianceService al, AlliancePlayerBody body) =>
+    AllianceReply(user, al, id => al.Kick(id, body.playerId ?? ""))).RequireAuthorization();
+
+// Every alliance action answers with the player's new alliance state, or 400 { error, state }.
+static IResult AllianceReply(ClaimsPrincipal user, WorldAllianceService al, Func<string, string?> act)
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    var error = act(id);
+    return error == null ? Results.Ok(al.State(id)) : Results.BadRequest(new { error, state = al.State(id) });
+}
 
 // Step 1b — battle sim (1b.7: equip / unique skills from skill-combat.json).
 app.MapPost("/battle/simulate", (MeleeSimBody body, HeroCombatData heroData) =>

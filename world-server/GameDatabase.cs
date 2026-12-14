@@ -48,6 +48,7 @@ partial class GameDatabase
         InitMapBossSchema(c);
         InitShardChatSchema(c);
         InitWorldShopSchema(c);
+        InitAllianceSchema(c);
     }
 
     void InitPlayersSchema(DbConnection c)
