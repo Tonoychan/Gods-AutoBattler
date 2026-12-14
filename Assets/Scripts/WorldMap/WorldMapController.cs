@@ -662,6 +662,7 @@ public class WorldMapController : MonoBehaviour
             (card.status, card.statusColor) = StatusLook(PlayerCastleStatus(c, w, now));
             card.actionLabel = "Enter Town";
             card.action = EnterTown;
+            card.defenceLineup = () => EditLineup(WorldRules.CastleDefence);
             hud.ShowCastleCard(card);
             return;
         }

@@ -205,6 +205,15 @@ public static partial class HyperCasualKit
         eyeImg.preserveAspect = true;
         eyeImg.raycastTarget = false;
         Ref("castleScout", scout);
+        // own castle only: set the Castle Defence lineup (same slot as Scout, which only opponents have)
+        (var defL, var defLLabel) = PButton(cc.transform, "DefenceLineup", "Button_Gold", "Defence Lineup", 26, BR, new Vector2(-256f, 28f), new Vector2(270f, 84f));
+        defLLabel.rectTransform.offsetMin = new Vector2(56f, defLLabel.rectTransform.offsetMin.y);
+        var shi = NewUI("Shield", defL.transform);
+        Pin((RectTransform)shi.transform, ML, new Vector2(20f, 4f), new Vector2(32f, 34f));
+        var shiImg = AddImage(shi, HudIcon("Shield"), false);
+        shiImg.preserveAspect = true;
+        shiImg.raycastTarget = false;
+        Ref("castleDefenceLineup", defL);
 
         var cClose = Kit("IconButton_Close", cc.transform);
         cClose.name = "Close";

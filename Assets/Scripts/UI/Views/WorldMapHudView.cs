@@ -36,7 +36,7 @@ public class WorldMapHudView : MonoBehaviour
     [SerializeField] TMP_Text castleName, castleTag, castleCoords, castlePower, castleHonor, castleDefence, castleStatus, castleActionLabel, shareTitle;
     [SerializeField] RectTransform castlePowerPill, castleHonorPill, castleDefencePill;
     [SerializeField] Image castleStatusDot;
-    [SerializeField] Button castleScout, castleAction, castleShare, castleClose, shareGlobal, shareAlliance;
+    [SerializeField] Button castleScout, castleDefenceLineup, castleAction, castleShare, castleClose, shareGlobal, shareAlliance;
 
     /// <summary>What the castle card shows. defencePoints &lt; 0 hides that pill; a null action hides its button.</summary>
     public struct CastleCard
@@ -47,7 +47,7 @@ public class WorldMapHudView : MonoBehaviour
         public Color statusColor;
         public int power, honor, defencePoints;
         public string actionLabel;
-        public Action action, scout, shareGlobal, shareAlliance;
+        public Action action, scout, defenceLineup, shareGlobal, shareAlliance;
     }
 
     [Header("Squads panel")]
@@ -261,6 +261,8 @@ public class WorldMapHudView : MonoBehaviour
         castleStatusDot.color = c.statusColor;
         castleScout.gameObject.SetActive(c.scout != null);
         Wire(castleScout, c.scout);
+        castleDefenceLineup.gameObject.SetActive(c.defenceLineup != null);
+        Wire(castleDefenceLineup, c.defenceLineup);
         castleAction.gameObject.SetActive(c.action != null);
         if (c.action != null) castleActionLabel.text = c.actionLabel;
         Wire(castleAction, c.action);
