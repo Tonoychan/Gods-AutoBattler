@@ -105,8 +105,10 @@ public class LevelEditorWindow : EditorWindow
         var skills = Load<SkillDefinition>().Where(s => s.category == SkillCategory.Equipable)
                                            .OrderBy(s => s.type).ThenBy(s => s.DisplayName).ToList();
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(BasePrefabPath);
-        if (!ordered.SequenceEqual(c.heroes) || !skills.SequenceEqual(c.equipSkills) || c.heroPrefab != prefab)
+        var scout = AssetDatabase.LoadAssetAtPath<HeroDefinition>("Assets/Heroes/Definitions/Hamsa.asset");
+        if (!ordered.SequenceEqual(c.heroes) || !skills.SequenceEqual(c.equipSkills) || c.heroPrefab != prefab || c.scout != scout)
         {
+            c.scout = scout;
             c.heroes = ordered;
             c.equipSkills = skills;
             c.heroPrefab = prefab;

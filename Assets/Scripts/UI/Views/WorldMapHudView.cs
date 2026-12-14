@@ -50,6 +50,10 @@ public class WorldMapHudView : MonoBehaviour
         public Action action, scout, defenceLineup, shareGlobal, shareAlliance;
     }
 
+    [Header("Beast / rally boss card")]
+    [SerializeField] SiteCardView siteCard;
+    public SiteCardView SiteCard => siteCard;
+
     [Header("Squads panel")]
     [SerializeField] GameObject squads;
     [SerializeField] TMP_Text squadsHint;
@@ -68,7 +72,7 @@ public class WorldMapHudView : MonoBehaviour
     [SerializeField] GameObject building;
     [SerializeField] TMP_Text buildingTitle, buildingSub, buildingInfo, defendLabel;
     [SerializeField] BuildingRowView[] buildingRows;
-    [SerializeField] Button attack, defend, buildingClose;
+    [SerializeField] Button attack, defend, buildingClose, buildingScout;
 
     [Header("Toast")]
     [SerializeField] TMP_Text toast;
@@ -90,7 +94,7 @@ public class WorldMapHudView : MonoBehaviour
     public void HideBuilding() { if (building != null) building.SetActive(false); }
 
     /// <summary>Opens (or refreshes) the Neutral-Building panel. A null action hides its button.</summary>
-    public void ShowBuilding(string title, string sub, string info, Action onAttack, string defendText, Action onDefend)
+    public void ShowBuilding(string title, string sub, string info, Action onAttack, string defendText, Action onDefend, Action onScout = null)
     {
         if (!BuildingOpen) { HideCard(); HideSquads(); HideShop(); building.SetActive(true); }
         buildingTitle.text = title;
@@ -102,10 +106,23 @@ public class WorldMapHudView : MonoBehaviour
         defend.gameObject.SetActive(onDefend != null);
         defend.onClick.RemoveAllListeners();
         if (onDefend != null) { defend.onClick.AddListener(() => onDefend()); defendLabel.text = defendText; }
-        // one button alone sits in the middle; two sit side by side
-        bool both = onAttack != null && onDefend != null;
-        SetX(attack, both ? -220f : 0f);
-        SetX(defend, both ? 220f : 0f);
+        Wire(buildingScout, onScout);
+        if (buildingScout != null) buildingScout.gameObject.SetActive(onScout != null);
+        // the shown buttons sit side by side, centred: Scout, Attack, Place my lineup
+        var shown = new System.Collections.Generic.List<Component>();
+        if (onScout != null && buildingScout != null) shown.Add(buildingScout);
+        if (onAttack != null) shown.Add(attack);
+        if (onDefend != null) shown.Add(defend);
+        float w = 0f, gap = 30f;
+        foreach (var c in shown) w += ((RectTransform)c.transform).sizeDelta.x;
+        w += gap * Mathf.Max(0, shown.Count - 1);
+        float x = -w / 2f;
+        foreach (var c in shown)
+        {
+            float cw = ((RectTransform)c.transform).sizeDelta.x;
+            SetX(c, x + cw / 2f);
+            x += cw + gap;
+        }
     }
     public bool SquadsOpen => squads != null && squads.activeSelf;
     public void ShowSquads(string hint) { HideCard(); HideBuilding(); HideShop(); squads.SetActive(true); squadsHint.text = hint; }
@@ -135,6 +152,7 @@ public class WorldMapHudView : MonoBehaviour
         Wire(cardClose, () => { HideCard(); a.cardClosed?.Invoke(); });
         Wire(castleClose, () => { HideCard(); a.cardClosed?.Invoke(); });
         Wire(castleShare, () => sharePanel.SetActive(!sharePanel.activeSelf));
+        if (siteCard != null) { siteCard.closed = a.cardClosed; siteCard.say = Toast; }
         Wire(healButton, a.heal);
         Wire(honorButton, a.honorShop);
         Wire(shopClose, HideShop);
@@ -203,6 +221,7 @@ public class WorldMapHudView : MonoBehaviour
         HideBuilding();
         HideShop();
         if (castleCard != null) castleCard.SetActive(false);
+        if (siteCard != null) siteCard.Hide();
         card.SetActive(true);
         SetCardPortrait(icon, heroAvatar);
         cardTitle.text = title;
@@ -217,6 +236,7 @@ public class WorldMapHudView : MonoBehaviour
     {
         if (card != null) card.SetActive(false);
         if (castleCard != null) castleCard.SetActive(false);
+        if (siteCard != null) siteCard.Hide();
     }
     public bool CastleCardOpen => castleCard != null && castleCard.activeSelf;
 
@@ -227,7 +247,18 @@ public class WorldMapHudView : MonoBehaviour
         castleStatusDot.color = color;
     }
 
-    public bool CardOpen => (card != null && card.activeSelf) || (castleCard != null && castleCard.activeSelf);
+    public bool CardOpen => (card != null && card.activeSelf) || (castleCard != null && castleCard.activeSelf) || (siteCard != null && siteCard.Open);
+
+    /// <summary>A beast's or rally boss's card.</summary>
+    public void ShowSiteCard(SiteCardView.Data d)
+    {
+        HideSquads();
+        HideBuilding();
+        HideShop();
+        card.SetActive(false);
+        castleCard.SetActive(false);
+        siteCard.Show(d);
+    }
 
     /// <summary>A Player-Castle's card: face, X/Y, name and alliance, power and Honor, status, Scout/Attack, Share.</summary>
     public void ShowCastleCard(CastleCard c)
@@ -236,6 +267,7 @@ public class WorldMapHudView : MonoBehaviour
         HideBuilding();
         HideShop();
         card.SetActive(false);
+        if (siteCard != null) siteCard.Hide();
         castleCard.SetActive(true);
         sharePanel.SetActive(false);
         castleAvatar.Show(c.avatar, true, string.IsNullOrEmpty(c.name) ? "?" : c.name.Substring(0, 1));

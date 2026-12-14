@@ -47,6 +47,11 @@ public class MailScreen
         v.delete.onClick.AddListener(DeletePicked);
         v.reportDelete.onClick.AddListener(DeletePicked);
         v.details.onClick.AddListener(OpenDetails);
+        if (v.scoutCard != null)
+        {
+            v.scoutCard.delete.onClick.AddListener(DeletePicked);
+            v.scoutCard.open = (r, attack) => World.GoTo(r.target, attack);
+        }
         v.popupClose.onClick.AddListener(CloseDetails);
         v.popup.SetActive(false);
         PlayerMail.Changed += OnChanged;
@@ -152,9 +157,12 @@ public class MailScreen
 
         var open = picked != null ? box.Find(picked) : null;
         v.letter.SetActive(open != null && open.kind != MailKind.Report);
-        v.reportCard.SetActive(open != null && open.kind == MailKind.Report);
+        bool scout = open != null && open.IsScout;
+        v.reportCard.SetActive(open != null && open.kind == MailKind.Report && !scout);
+        if (v.scoutCard != null) v.scoutCard.gameObject.SetActive(scout);
         if (open == null) return;
-        if (open.kind == MailKind.Report) FillReport(open);
+        if (scout) { if (v.scoutCard != null) v.scoutCard.Show(open.scout, open.Sent); }
+        else if (open.kind == MailKind.Report) FillReport(open);
         else FillLetter(open);
     }
 
@@ -174,8 +182,15 @@ public class MailScreen
         bool isReport = m.kind == MailKind.Report && rep != null;
         r.face.gameObject.SetActive(isReport);
         r.iconBack.gameObject.SetActive(!isReport);
-        r.delta.gameObject.SetActive(isReport && !string.IsNullOrEmpty(rep.delta));
-        if (isReport)
+        r.delta.gameObject.SetActive(isReport && !m.IsScout && !string.IsNullOrEmpty(rep.delta));
+        if (m.IsScout)
+        {
+            r.face.gameObject.SetActive(true);
+            r.iconBack.gameObject.SetActive(false);
+            r.face.Show(GameCatalog.Instance != null ? GameCatalog.Instance.Hero("Hamsa") : null, true, "H");
+            r.sub.text = $"SCOUT · {m.scout.kind} · {PlayerMail.Ago(m.Sent)}";
+        }
+        else if (isReport)
         {
             r.face.Show(GameCatalog.Instance != null ? GameCatalog.Instance.Hero(rep.opponentHero) : null, true, Initial(rep.opponent));
             r.sub.text = $"{Chip(rep).text} · {rep.mode} · {PlayerMail.Ago(m.Sent)}";

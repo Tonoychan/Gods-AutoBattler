@@ -531,6 +531,26 @@ public static class WorldServer
         return JsonUtility.FromJson<WorldTickReply>(req.downloadHandler.text);
     }
 
+    /// <summary><c>POST /world/scout</c>: another player's Castle Defence lineup as the server holds it (null if it failed).</summary>
+    public static async Task<WorldScoutReply> ScoutAsync(string targetId)
+    {
+        if (!Account.SignedIn) return null;
+        using var req = AuthPost("/world/scout", JsonUtility.ToJson(new WorldScoutBody { targetId = targetId }));
+        var op = req.SendWebRequest();
+        while (!op.isDone) await Task.Yield();
+        if (req.result != UnityWebRequest.Result.Success)
+        {
+            Debug.LogWarning($"WorldServer: POST /world/scout failed ({req.responseCode} {req.error})");
+            return null;
+        }
+        return JsonUtility.FromJson<WorldScoutReply>(req.downloadHandler.text);
+    }
+
+    [System.Serializable] public class WorldScoutBody { public string targetId; }
+    [System.Serializable] public class WorldScoutUnitWire { public string hero; public int column, level, rarity, power; public string[] skills; }
+    [System.Serializable] public class WorldScoutReply { public string name, tag; public WorldScoutUnitWire[] units; }
+    [System.Serializable] public class WorldNoticeWire { public string title, body, createdUtc; }
+
     public static (WorldMarchWire march, string error) StartMarch(WorldMarchStartBody body)
     {
         if (!Account.SignedIn) return (null, "not_signed_in");
@@ -593,6 +613,7 @@ public static class WorldServer
         public WorldBuildingFightWire[] buildingFights;
         public WorldRallyFightWire[] rallyFights;
         public WorldOtherMarchWire[] others;
+        public WorldNoticeWire[] notices;
     }
 
     [System.Serializable]

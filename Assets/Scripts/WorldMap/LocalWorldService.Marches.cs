@@ -17,6 +17,8 @@ public static class WorldRules
     public static int MarchSlots(int townHall) => Mathf.Clamp(1 + (townHall - 1) / 3, 1, MaxSquads);
     /// <summary>Seconds a squad needs per tile (march speed research will lower it).</summary>
     public const float SecondsPerTile = 3f;
+    /// <summary>The Hamsa flies 5x faster than a march, always at the same speed.</summary>
+    public const float ScoutSpeed = 5f;
     /// <summary>Longest one-way trip, so far targets don't take minutes (match world-server WorldMarchRules).</summary>
     public const float MaxTripSeconds = 60f;
     public const int DownMinutes = 15;
@@ -144,6 +146,7 @@ public partial class LocalWorldService
         var buildings = SimulateBuildings(simFrom, now);
         if (buildings != null) { buildings.title = "Neutral-Buildings"; reports.Add(buildings); }
         SimulateBosses(simFrom, now);
+        changed |= TickScout(now);
         var defence = SimulateBots(now);
         if (defence != null) { reports.Add(defence); changed = true; }
         changed |= s.lastSim == now;

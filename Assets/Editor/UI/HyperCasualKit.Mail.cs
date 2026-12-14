@@ -196,6 +196,7 @@ public static partial class HyperCasualKit
         (v.details, _) = PButton(rep.transform, "Details", "Button_Teal", "Details", 40, BR, new Vector2(-P, P), new Vector2(320f, 100f));
         (v.reportDelete, _) = PButton(rep.transform, "Delete", "Button_Grey", "Delete", 36, BR, new Vector2(-P - 340f, P), new Vector2(220f, 100f));
         rep.SetActive(false);
+        v.scoutCard = MakeScoutReport(card.transform, P);
 
         // ---------------------------------------------------------------- battle report popup
         var pop = NewUI("ReportPopup", root.transform);
@@ -297,6 +298,127 @@ public static partial class HyperCasualKit
         ci.raycastTarget = false;
         v.reward = coin;
         v.unread = PDot(go.transform, MR, new Vector2(-12f, 0f), 24f);
+        return v;
+    }
+
+    /// <summary>The scout report in the open-mail card: Hamsa header, lineup tabs (buildings), power/info/HP, the 4x4
+    /// formation with faces and levels, the heroes' rows, and Go to / Attack / Delete. Laid out from the approved design.</summary>
+    static ScoutReportView MakeScoutReport(Transform card, float P)
+    {
+        var go = NewUI("Scout", card);
+        Stretch((RectTransform)go.transform, 0, 0, 0, 0);
+        var v = go.AddComponent<ScoutReportView>();
+        var t = go.transform;
+        v.face = PvFace(t, "Hamsa", TL, new Vector2(P, -P), 96f);
+        v.title = PText(t, "Title", "Scout report", 38, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Title);
+        TopStrip(v.title.rectTransform, P + 116, P, P, 54);
+        v.title.overflowMode = TextOverflowModes.Ellipsis;
+        v.sub = PText(t, "Sub", "Castle Defence · scouted now", 22, ParchmentKit.Hex("8A6A4C"), TextAlignmentOptions.Left, PFont.Black);
+        TopStrip(v.sub.rectTransform, P + 116, P + 58, P, 34);
+        v.sub.overflowMode = TextOverflowModes.Ellipsis;
+
+        // a building's 5 lineups
+        var tabs = NewUI("Tabs", t);
+        TopStrip((RectTransform)tabs.transform, P, 140, P, 64);
+        v.tabsRoot = tabs;
+        v.tabs = new Button[5];
+        v.tabImages = new Image[5];
+        v.tabTexts = new TMP_Text[5];
+        for (int i = 0; i < 5; i++)
+        {
+            var b = PImage(tabs.transform, "Tab" + (i + 1), "Card", true);
+            CornerRadius(b, 14f);
+            var rt = b.rectTransform;
+            rt.anchorMin = new Vector2(i / 5f, 0f);
+            rt.anchorMax = new Vector2((i + 1) / 5f, 1f);
+            rt.offsetMin = new Vector2(i == 0 ? 0f : 4f, 0f);
+            rt.offsetMax = new Vector2(i == 4 ? 0f : -4f, 0f);
+            var l = PText(b.transform, "Text", "Lineup", 20, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Black);
+            Stretch(l.rectTransform, 4, 2, 4, 2);
+            l.lineSpacing = -20f;
+            v.tabs[i] = PTap(b.gameObject, b, l, 1.03f);
+            v.tabImages[i] = b;
+            v.tabTexts[i] = l;
+        }
+
+        // everything under the header (and tabs): power, info, HP, formation, hero rows
+        var body = NewUI("Body", t);
+        v.body = (RectTransform)body.transform;
+        Stretch(v.body, P, 140, P, 140);
+        var bt = body.transform;
+        var pw = PImage(bt, "Power", "Pill_Dark", TL, Vector2.zero, new Vector2(250f, 48f));
+        pw.color = ParchmentKit.Hex("6E5A48");
+        var bolt = NewUI("Icon", pw.transform);
+        Pin((RectTransform)bolt.transform, ML, new Vector2(14f, 1f), new Vector2(24f, 26f));
+        var boltImg = AddImage(bolt, HudIcon("Bolt"), false);
+        boltImg.color = ParchmentKit.Hex("9FE0FF");
+        boltImg.preserveAspect = true;
+        boltImg.raycastTarget = false;
+        v.power = PText(pw.transform, "Value", "Power 0", 22, Color.white, TextAlignmentOptions.MidlineLeft, PFont.Black);
+        Stretch(v.power.rectTransform, 46, 0, 10, 3);
+        v.info = PText(bt, "Info", "5 heroes defending", 22, ParchmentKit.InkSoft, TextAlignmentOptions.MidlineLeft, PFont.Black, TL, new Vector2(266f, 0f), new Vector2(330f, 48f));
+        var hp = NewUI("Hp", bt);
+        Pin((RectTransform)hp.transform, TR, new Vector2(0f, -6f), new Vector2(380f, 36f));
+        v.hpRoot = hp;
+        v.hpBar = PBar(hp.transform, "Bar", "Bar_Fill_Red", 4f);
+        Stretch((RectTransform)v.hpBar.transform, 0, 0, 0, 0);
+        v.hpText = PText(hp.transform, "Text", "HP", 18, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined);
+        Stretch(v.hpText.rectTransform, 6, 0, 6, 2);
+
+        PText(bt, "FormationLabel", "FORMATION · FRONT →", 16, ParchmentKit.InkSoft, TextAlignmentOptions.MidlineLeft, PFont.Black, TL, new Vector2(0f, -60f), new Vector2(344f, 22f));
+        const float cell = 80f, step = 86f;
+        v.cells = new Image[16];
+        v.cellFaces = new AvatarIconView[16];
+        v.cellLevels = new TMP_Text[16];
+        for (int i = 0; i < 16; i++)
+        {
+            int r = i / 4, c = i % 4;
+            var bg = PImage(bt, "Cell" + i, "Card", TL, new Vector2(c * step, -88f - r * step), new Vector2(cell, cell));
+            CornerRadius(bg, 12f);
+            bg.color = new Color(0.23f, 0.16f, 0.12f, 0.12f);
+            v.cells[i] = bg;
+            v.cellFaces[i] = PvFace(bg.transform, "Face", MC, Vector2.zero, cell);
+            v.cellFaces[i].gameObject.SetActive(false);
+            v.cellLevels[i] = PText(bg.transform, "Lv", "", 15, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, BC, new Vector2(0f, 2f), new Vector2(cell, 20f));
+        }
+
+        v.rows = new GameObject[5];
+        v.rowFaces = new AvatarIconView[5];
+        v.rowNames = new TMP_Text[5];
+        v.rowSkills = new TMP_Text[5];
+        v.rowPowers = new TMP_Text[5];
+        for (int i = 0; i < 5; i++)
+        {
+            var row = PImage(bt, "Hero" + i, "Card");
+            CornerRadius(row, 14f);
+            row.color = ParchmentKit.Card;
+            var rt = row.rectTransform;
+            rt.anchorMin = new Vector2(0f, 1f);
+            rt.anchorMax = new Vector2(1f, 1f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.offsetMin = new Vector2(366f, -88f - i * 70f - 64f);
+            rt.offsetMax = new Vector2(0f, -88f - i * 70f);
+            v.rows[i] = row.gameObject;
+            v.rowFaces[i] = PvFace(row.transform, "Face", ML, new Vector2(6f, 0f), 54f);
+            v.rowNames[i] = PText(row.transform, "Name", "Hero", 22, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Black);
+            Stretch(v.rowNames[i].rectTransform, 70, 0, 120, 26);
+            v.rowNames[i].overflowMode = TextOverflowModes.Ellipsis;
+            v.rowSkills[i] = PText(row.transform, "Skills", "", 17, ParchmentKit.InkSoft, TextAlignmentOptions.Left, PFont.Black);
+            Stretch(v.rowSkills[i].rectTransform, 70, 34, 120, 0);
+            v.rowSkills[i].overflowMode = TextOverflowModes.Ellipsis;
+            v.rowPowers[i] = PText(row.transform, "Power", "0", 20, ParchmentKit.Ink, TextAlignmentOptions.Right, PFont.Black, MR, new Vector2(-12f, 0f), new Vector2(110f, 30f));
+        }
+
+        TMP_Text attackLabel, goLabel;
+        (v.attack, attackLabel) = PButton(t, "Attack", "Button_Teal", "Attack", 36, BR, new Vector2(-P, P), new Vector2(260f, 96f));
+        v.attackLabel = attackLabel;
+        var gob = PImage(t, "GoTo", "Card_Outlined", BR, new Vector2(-P - 280f, P), new Vector2(320f, 96f), true);
+        goLabel = PText(gob.transform, "Label", "Go to X 0 · Y 0", 24, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Black);
+        Stretch(goLabel.rectTransform, 10, 0, 10, 3);
+        v.goTo = PTap(gob.gameObject, gob, goLabel, 1.03f);
+        v.goToLabel = goLabel;
+        (v.delete, _) = PButton(t, "Delete", "Button_Grey", "Delete", 32, BR, new Vector2(-P - 620f, P), new Vector2(200f, 96f));
+        go.SetActive(false);
         return v;
     }
 }

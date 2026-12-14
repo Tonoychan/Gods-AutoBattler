@@ -87,8 +87,24 @@ public class WorldMapController : MonoBehaviour
         var bounds = new Bounds(World.TileToWorld((w.size - 1) * 0.5f, (w.size - 1) * 0.5f), new Vector3(2f * span, span, 1f));
         mapCamera.Moved += () => hud.SetCoords(w.server, World.WorldToTile(mapCamera.transform.position));
         mapCamera.Tapped += OnTap;
-        mapCamera.Init(bounds, World.TileToWorld(me.x, me.y));
+        // opened from a scout report: start on its target, with its card (and the Squads panel to attack)
+        string focus = World.FocusTarget;
+        bool focusAttack = World.FocusAttack;
+        World.FocusTarget = null;
+        var fc = focus != null ? World.Service.Castle(focus) : null;
+        var fs = focus != null && fc == null ? World.Service.Site(focus) : null;
+        mapCamera.Init(bounds, fc != null ? World.TileToWorld(fc.x, fc.y) : fs != null ? World.TileToWorld(fs.x, fs.y) : World.TileToWorld(me.x, me.y));
         mapReady = true;
+        if (fc != null) { OpenCastle(fc); if (focusAttack && !fc.Shielded(System.DateTime.UtcNow.Ticks)) OpenSquads(fc.id, fc.name); }
+        else if (fs != null)
+        {
+            if (fs.kind == SiteKind.Building) OpenBuilding(fs);
+            else if (fs.kind == SiteKind.Boss) OpenBoss(fs);
+            else if (fs.kind == SiteKind.Beast) OpenBeast(fs);
+            else OpenCoinPoint(fs);
+            if (focusAttack && fs.kind != SiteKind.Building) OpenSquads(fs.id, fs.kind == SiteKind.Boss ? $"T{fs.level} {fs.name}" : $"Lv {fs.level} {fs.name}");
+        }
+        else if (focus != null) hud.Toast("It is not on the map any more.");
         nextServerPoll = 0f;
         Tick();
     }
@@ -179,6 +195,9 @@ public class WorldMapController : MonoBehaviour
             if (bossLabels.TryGetValue(b.id, out var bl) && bl != null)
                 bl.text = $"T{b.level} {b.name}\n<size=80%>HP {Mathf.CeilToInt(100f * b.hp / System.Math.Max(1, b.maxHp))}%</size>";
         if (hud.BuildingOpen && openBuilding != null) OpenBuilding(openBuilding); else openBuilding = null;
+        TickSiteCard(now);
+        if (hamsaOut && !World.Service.Scout.Out) { hamsaOut = false; hud.Toast("Your Hamsa is back. The scout report is in Mail."); }
+        else if (World.Service.Scout.Out) hamsaOut = true;
         if (hud.CastleCardOpen && openCastle != null) { var (st, col) = CastleStatus(openCastle, World.Service, now); hud.SetCastleStatus(st, col); }
         else openCastle = null;
         MoveMarkers();
@@ -337,6 +356,12 @@ public class WorldMapController : MonoBehaviour
                 hud.Toast($"{m.owner} is marching on your castle! Arrives in {Clock(m.arrive - now)}");
             DrawMarch(key, m, (m.ownerTag != "" ? $"[{m.ownerTag}] " : "") + m.owner, m.hostile ? Hostile : ally ? Ally : Neutral, now);
         }
+        var scout = w.Scout;
+        if (scout.Out && now < scout.back)
+        {
+            live.Add("hamsa");
+            DrawScout(scout, now);
+        }
         foreach (var key in markers.Keys.Where(k => !live.Contains(k)).ToList())
         {
             var mk = markers[key];
@@ -345,6 +370,58 @@ public class WorldMapController : MonoBehaviour
             markers.Remove(key);
         }
     }
+
+    /// <summary>The Hamsa flying to its target and back: no fight, it only looks (Idle art with a bob until it has a flying animation).</summary>
+    void DrawScout(ScoutTrip t, long now)
+    {
+        markers.TryGetValue("hamsa", out var mk);
+        Vector3 home = World.TileToWorld(t.fromX, t.fromY), target = World.TileToWorld(t.toX, t.toY);
+        Vector3 over = target + (home - target).normalized * 1.0f;
+        if (mk.marker == null)
+        {
+            var tr = Place("Hamsa", null, t.fromX, t.fromY, 1f, "", Color.white);
+            var path = new GameObject("HamsaPath").AddComponent<LineRenderer>();
+            path.positionCount = 2;
+            path.widthMultiplier = 0.08f;
+            path.material = lineMat ??= new Material(Shader.Find("Sprites/Default"));
+            path.startColor = path.endColor = new Color(1f, 1f, 1f, 0.75f);
+            path.sortingOrder = 29000;
+            mk = (tr, path, tr.GetComponentInChildren<TMP_Text>(), MarchSquadView.Create(tr, new List<string> { "Hamsa" }));
+            markers["hamsa"] = mk;
+        }
+        bool going = now < t.arrive;
+        Vector3 at = going ? Vector3.Lerp(home, over, Progress(t.start, t.arrive, now)) : Vector3.Lerp(over, home, Progress(t.arrive, t.back, now));
+        Vector3 toward = going ? over : home;
+        float bob = 0.35f + Mathf.Sin(Time.time * 4f) * 0.08f;
+        mk.marker.position = at;
+        mk.label.transform.position = at + Vector3.down * 0.55f;
+        mk.squad.Tick(at, toward.x < at.x, MarchSquadView.Mode.Wait, 29600, bob);
+        mk.label.text = going ? $"Hamsa · scouting · {Clock(t.arrive - now)}" : $"Hamsa · coming back · {Clock(t.back - now)}";
+        mk.path.enabled = true;
+        mk.path.SetPosition(0, at);
+        mk.path.SetPosition(1, toward);
+    }
+
+    /// <summary>Sends the Hamsa; says why not, or that it flew off.</summary>
+    void StartScout(string targetId)
+    {
+        var err = World.Service.StartScout(targetId);
+        if (err != null) { hud.Toast(err); return; }
+        hamsaOut = true;
+        var t = World.Service.Scout;
+        hud.Toast($"Your Hamsa flew off to scout. The report comes to Mail in {Clock(t.back - System.DateTime.UtcNow.Ticks)}");
+        if (openSite != null && hud.SiteCard != null && hud.SiteCard.Open) TickSiteCard(System.DateTime.UtcNow.Ticks);
+    }
+
+    /// <summary>"Hamsa is out · back in 0:07" while it flies (Scout buttons go grey); null when it is home.</summary>
+    string ScoutBusy(long now)
+    {
+        var t = World.Service.Scout;
+        return t.Out ? $"Hamsa is out · back in {Clock(System.Math.Max(0, t.back - now))}" : null;
+    }
+
+    /// <summary>The Hamsa was out at the last tick (to say when it is back).</summary>
+    bool hamsaOut;
 
     /// <summary>Hostile marches already announced with a toast.</summary>
     readonly HashSet<string> warned = new HashSet<string>();
@@ -705,7 +782,7 @@ public class WorldMapController : MonoBehaviour
         (card.status, card.statusColor) = CastleStatus(c, w, now);
         if (!w.IsAlly(c))
         {
-            card.scout = () => Scout(c);
+            card.scout = () => StartScout(c.id);
             if (!c.Shielded(now))
             {
                 card.actionLabel = "Attack";
@@ -728,16 +805,6 @@ public class WorldMapController : MonoBehaviour
         : status == "Burning" ? new Color(0.88f, 0.27f, 0.23f)
         : status == "Attacking" ? new Color(0.96f, 0.65f, 0.14f)
         : new Color(0.24f, 0.6f, 0.16f));
-
-    /// <summary>Shows the castle's defence heroes.</summary>
-    // shortcut: the lineup comes from the local estimate (CastleTeam); real players' saved lineups need a server scout call
-    void Scout(MapCastle c)
-    {
-        var team = World.Service.CastleTeam(c);
-        var cat = GameCatalog.Instance;
-        hud.Toast(team.Count == 0 ? $"{c.name}: no defenders"
-            : $"{c.name} defends with " + string.Join(", ", team.Select(u => $"{cat.Hero(u.hero)?.displayName ?? u.hero} Lv {u.level}")));
-    }
 
     void EditLineup(int index)
     {
@@ -770,7 +837,8 @@ public class WorldMapController : MonoBehaviour
                 var err = w.DefendBuilding(s.id);
                 if (err == "EMPTY") { hud.Toast("Set up your Building Defence lineup first"); EditLineup(WorldRules.BuildingDefence); return; }
                 hud.Toast(err ?? "Your lineup now defends " + s.name + ". You can hold one building lineup at a time.");
-            } : null);
+            } : null,
+            !mine ? () => StartScout(s.id) : null);
 
         var rows = hud.BuildingRows;
         for (int i = 0; i < rows.Length; i++)
@@ -793,26 +861,80 @@ public class WorldMapController : MonoBehaviour
         hud.ShowCard(coinPointSprite, $"Coin Point · Lv {s.level}", "One fight, coins paid at once",
             $"Power {LocalWorldService.EnemyPower(World.Service.Enemies(s)):N0} · X {s.x} · Y {s.y}\nWin: {s.level * WorldRules.CoinPointCoinsPerLevel:N0} coins.", "Raid", () => OpenSquads(s.id, $"Lv {s.level} Coin Point"));
 
-    /// <summary>A rally boss: shared HP, heal timer, what a kill pays, and Rally (or your rally's progress).</summary>
-    void OpenBoss(MapSite s)
+    /// <summary>The beast or rally boss whose card is open, so its HP and the Scout button stay current.</summary>
+    MapSite openSite;
+
+    /// <summary>A rally boss: shared HP and heal timer, power, what a kill pays, Scout, and Rally (or your rally's progress).</summary>
+    void OpenBoss(MapSite s) => hud.ShowSiteCard(SiteData(s));
+
+    /// <summary>A beast: level, power, what a win pays, Scout and Attack.</summary>
+    void OpenBeast(MapSite s) => hud.ShowSiteCard(SiteData(s));
+
+    SiteCardView.Data SiteData(MapSite s)
     {
+        openSite = s;
         var w = World.Service;
         long now = System.DateTime.UtcNow.Ticks;
+        bool boss = s.kind == SiteKind.Boss;
         var def = GameCatalog.Instance != null ? GameCatalog.Instance.Hero(s.look) : null;
-        var mine = w.State.marches.FirstOrDefault(m => m.rally && !m.fought && m.target == s.id);
-        string body = $"HP {s.hp:N0} / {s.maxHp:N0} · heals in {Clock(s.leaveAt - now)}\n"
-            + (mine != null
-                ? (now < mine.start ? $"Your rally: {1 + mine.joined.Count(j => j.joinAt <= now)} squads, sets off in {Clock(mine.start - now)}" : $"Your rally arrives in {Clock(mine.arrive - now)}")
-                : $"Kill: {s.level * RallyRules.CoinsPerTier:N0} coins, {s.level * RallyRules.GemsPerTier} gems, shards for all");
-        hud.ShowCard(def != null ? def.PreviewSprite : null, $"T{s.level} {s.name}", $"Rally boss · Tier {s.level} · allies join your rally",
-            body, mine == null ? "Rally" : null, mine == null ? () => OpenSquads(s.id, $"T{s.level} {s.name}") : null);
+        string place = $"X {s.x} · Y {s.y}";
+        string label = boss ? $"T{s.level} {s.name}" : $"Lv {s.level} {s.name}";
+        string shareText = $"{label} · {place}";
+        var d = new SiteCardView.Data
+        {
+            picture = def != null ? def.PreviewSprite : null,
+            name = s.name, coords = place,
+            kind = boss ? "Rally boss" : "Beast", kindColor = boss ? new Color(0.69f, 0.25f, 0.18f) : new Color(0.31f, 0.56f, 0.23f),
+            level = boss ? $"Tier {s.level}" : $"Lv {s.level}",
+            power = LocalWorldService.EnemyPower(w.Enemies(s)),
+            rewards = new List<SiteCardView.Reward>(),
+            shareGlobal = () => { GameChat.SendWorld(shareText); hud.Toast("Shared in Global chat"); },
+            shareAlliance = Alliance.Service.Mine != null ? () => { Alliance.Service.SendChat(shareText); hud.Toast("Shared in Alliance chat"); } : (Action)null,
+            scout = () => StartScout(s.id),
+            scoutBusy = ScoutBusy(now),
+        };
+        void Add(RewardKind k, string amount, string tag = null) => d.rewards.Add(new SiteCardView.Reward { kind = k, amount = amount, tag = tag });
+        if (boss)
+        {
+            d.hp = s.maxHp > 0 ? (float)s.hp / s.maxHp : 0f;
+            d.hpText = BossHpLine(s, now);
+            d.rewardsLabel = "KILL REWARDS (EVERY SQUAD IN THE RALLY)";
+            Add(RewardKind.Coins, (s.level * RallyRules.CoinsPerTier).ToString("N0"));
+            Add(RewardKind.Gems, (s.level * RallyRules.GemsPerTier).ToString("N0"));
+            Add(RewardKind.XpScroll, (s.level * RallyRules.XpPerTier).ToString("N0"), "each");
+            Add(RewardKind.HeroShards, (s.level * RallyRules.ShardsPerTier).ToString("N0"));
+            var mine = w.State.marches.FirstOrDefault(m => m.rally && !m.fought && m.target == s.id);
+            if (mine == null) { d.actionLabel = "Rally"; d.action = () => OpenSquads(s.id, label); }
+            else
+            {
+                string progress = now < mine.start ? $"Your rally: {1 + mine.joined.Count(j => j.joinAt <= now)} squads, sets off in {Clock(mine.start - now)}"
+                    : $"Your rally arrives in {Clock(mine.arrive - now)}";
+                d.actionLabel = "Rally out";
+                d.action = () => hud.Toast(progress);
+            }
+        }
+        else
+        {
+            d.rewardsLabel = "WIN REWARDS";
+            int shardsMin = 1 + s.level / 10;
+            Add(RewardKind.Coins, (s.level * WorldRules.BeastCoinsPerLevel).ToString("N0"));
+            Add(RewardKind.XpScroll, (s.level * WorldRules.BeastXpPerLevel).ToString("N0"), "each");
+            Add(RewardKind.HeroShards, $"{shardsMin}-{shardsMin + 1}");
+            Add(RewardKind.Gems, "5-10", $"{Mathf.RoundToInt(WorldRules.BeastGemChance * 100f)}%");
+            d.actionLabel = "Attack";
+            d.action = () => OpenSquads(s.id, label);
+        }
+        return d;
     }
 
-    void OpenBeast(MapSite s)
+    static string BossHpLine(MapSite s, long now) => $"HP {s.hp:N0} / {s.maxHp:N0} · heals in {Clock(s.leaveAt - now)}";
+
+    /// <summary>Keeps an open beast/boss card current (boss HP and heal timer, Scout greyed while the Hamsa is out).</summary>
+    void TickSiteCard(long now)
     {
-        var def = GameCatalog.Instance != null ? GameCatalog.Instance.Hero(s.look) : null;
-        var foes = World.Service.Enemies(s);
-        hud.ShowCard(def != null ? def.PreviewSprite : null, $"{s.name} · Lv {s.level}", $"Beast · {foes.Count} heroes · respawns",
-            $"Power {LocalWorldService.EnemyPower(foes):N0} · X {s.x} · Y {s.y}\nCoins, XP, shards, sometimes gems. Losers are down {WorldRules.DownMinutes} min.", "Attack", () => OpenSquads(s.id, $"Lv {s.level} {s.name}"));
+        var card = hud.SiteCard;
+        if (card == null || !card.Open || openSite == null) { openSite = null; return; }
+        var s = openSite;
+        card.SetLive(s.maxHp > 0 ? (float)s.hp / s.maxHp : 0f, s.kind == SiteKind.Boss ? BossHpLine(s, now) : null, ScoutBusy(now), () => StartScout(s.id));
     }
 }

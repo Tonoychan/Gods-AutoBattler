@@ -41,6 +41,7 @@ partial class GameDatabase
         InitProgressSchema(c);
         InitWorldSchema(c);
         InitMarchSchema(c);
+        InitNoticeSchema(c);
         InitMapCastleSchema(c);
         InitMapSiteSchema(c);
         InitMapBuildingSchema(c);

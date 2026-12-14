@@ -59,6 +59,7 @@ builder.Services.AddSingleton<WorldChatService>();
 builder.Services.AddSingleton<WorldMapService>();
 builder.Services.AddSingleton<WorldShopService>();
 builder.Services.AddSingleton<WorldMarchService>();
+builder.Services.AddSingleton<WorldScoutService>();
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
 {
     o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
@@ -404,6 +405,14 @@ app.MapPost("/world/tick", (ClaimsPrincipal user, WorldMarchService marches) =>
     string? id = PlayerId(user);
     if (id == null) return Results.Unauthorized();
     return Results.Ok(marches.Tick(id));
+}).RequireAuthorization();
+
+app.MapPost("/world/scout", (ClaimsPrincipal user, WorldScoutService scout, ScoutBody body) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    var (ok, result, error) = scout.Scout(id, body.targetId);
+    return ok ? Results.Ok(result) : Results.BadRequest(new { error });
 }).RequireAuthorization();
 
 app.MapPost("/world/march/start", (ClaimsPrincipal user, WorldMarchService marches, MarchStartRequest body) =>

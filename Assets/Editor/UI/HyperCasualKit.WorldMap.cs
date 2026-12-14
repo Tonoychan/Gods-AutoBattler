@@ -241,6 +241,7 @@ public static partial class HyperCasualKit
         Ref("shareGlobal", ShareRow("Global", "Global chat", -58f));
         Ref("shareAlliance", ShareRow("Alliance", "Alliance chat", -126f));
         cc.gameObject.SetActive(false);
+        Ref("siteCard", MakeSiteCard(root.transform));
 
         // ---------------------------------------------------------------- Squads button (left of My Castle)
         var sq = PImage(root.transform, "Squads", "Button_Square", BR, new Vector2(-376f, 24f), new Vector2(132f, 132f), true);
@@ -311,6 +312,14 @@ public static partial class HyperCasualKit
         (var def, var defLabel) = PButton(bp.transform, "Defend", "Button_Gold", "Place my lineup", 30, BC, new Vector2(220f, 26f), new Vector2(400f, 90f));
         Ref("attack", atk);
         Ref("defend", def);
+        (var bScout, var bScoutLabel) = PButton(bp.transform, "Scout", "Button_Gold", "Scout", 30, BC, new Vector2(0f, 26f), new Vector2(240f, 90f));
+        bScoutLabel.rectTransform.offsetMin = new Vector2(56f, bScoutLabel.rectTransform.offsetMin.y);
+        var bEye = NewUI("Eye", bScout.transform);
+        Pin((RectTransform)bEye.transform, ML, new Vector2(22f, 4f), new Vector2(40f, 26f));
+        var bEyeImg = AddImage(bEye, HudIcon("Eye"), false);
+        bEyeImg.preserveAspect = true;
+        bEyeImg.raycastTarget = false;
+        Ref("buildingScout", bScout);
         Ref("defendLabel", defLabel);
 
         // ---------------------------------------------------------------- toast (over the map, under the coords)
@@ -350,6 +359,135 @@ public static partial class HyperCasualKit
         row.status = PText(bg.transform, "Status", "Ready", 26, ParchmentKit.Hex("8A5A2B"), TextAlignmentOptions.Left, PFont.Black, ML, new Vector2(770f, 0f), new Vector2(250f, 40f));
         (row.remove, _) = PButton(bg.transform, "Remove", "Button_Square", "Remove", 24, MR, new Vector2(-18f, 0f), new Vector2(170f, 72f));
         return row;
+    }
+
+    /// <summary>The card of a beast or a rally boss: picture, X/Y, name, kind + level chips, power, HP (boss), reward tiles,
+    /// Scout and Attack/Rally, Share and Close. Laid out from the approved design (World map canvas, BeastCard/BossCard).</summary>
+    static SiteCardView MakeSiteCard(Transform parent)
+    {
+        var p = PImage(parent, "SiteCard", "Panel", BC, new Vector2(0f, 24f), new Vector2(780f, 404f), true);
+        var v = p.gameObject.AddComponent<SiteCardView>();
+        v.panel = p.rectTransform;
+        var t = p.transform;
+
+        var frame = PImage(t, "PictureBack", "Card", TL, new Vector2(26f, -26f), new Vector2(184f, 206f));
+        CornerRadius(frame, 18f);
+        var picGo = NewUI("Picture", frame.transform);
+        Stretch((RectTransform)picGo.transform, 6, 6, 6, 6);
+        v.picture = AddImage(picGo, null, false);
+        v.picture.raycastTarget = false;
+        var cp = PImage(t, "Coords", "Pill_Dark", TL, new Vector2(26f, -244f), new Vector2(184f, 50f));
+        cp.color = ParchmentKit.Hex("6E5A48");
+        v.coords = PText(cp.transform, "Text", "X 0 · Y 0", 24, Color.white, TextAlignmentOptions.Center, PFont.Black);
+        Stretch(v.coords.rectTransform, 8, 0, 8, 3);
+
+        v.title = PText(t, "Name", "Name", 40, ParchmentKit.Ink, TextAlignmentOptions.MidlineLeft, PFont.Title, TL, new Vector2(230f, -28f), new Vector2(400f, 56f));
+        v.title.textWrappingMode = TextWrappingModes.NoWrap;
+        v.title.overflowMode = TextOverflowModes.Ellipsis;
+
+        TextMeshProUGUI Chip(string name, string text, string color, float x, out Image img)
+        {
+            img = PImage(t, name, "Chip", TL, new Vector2(x, -94f), new Vector2(110f, 48f));
+            CornerRadius(img, 14f);
+            img.color = ParchmentKit.Hex(color);
+            var l = PText(img.transform, "Text", text, 22, Color.white, TextAlignmentOptions.Center, PFont.Black);
+            Stretch(l.rectTransform, 4, 0, 4, 3);
+            l.textWrappingMode = TextWrappingModes.NoWrap;
+            return l;
+        }
+        v.kind = Chip("Kind", "Beast", "4E8F3A", 230f, out v.kindChip);
+        v.level = Chip("Level", "Lv 1", "8A5A2B", 350f, out var lvImg);
+        v.levelChip = lvImg.rectTransform;
+
+        var pp = PImage(t, "Power", "Pill_Dark", TL, new Vector2(470f, -94f), new Vector2(284f, 48f));
+        pp.color = ParchmentKit.Hex("6E5A48");
+        v.powerPill = pp.rectTransform;
+        var bolt = NewUI("Icon", pp.transform);
+        Pin((RectTransform)bolt.transform, ML, new Vector2(14f, 1f), new Vector2(26f, 28f));
+        var boltImg = AddImage(bolt, HudIcon("Bolt"), false);
+        boltImg.color = ParchmentKit.Hex("9FE0FF");
+        boltImg.preserveAspect = true;
+        boltImg.raycastTarget = false;
+        v.power = PText(pp.transform, "Value", "0", 26, Color.white, TextAlignmentOptions.MidlineLeft, PFont.Black);
+        Stretch(v.power.rectTransform, 48, 0, 76, 3);
+        var plbl = PText(pp.transform, "Label", "POWER", 15, ParchmentKit.Hex("CFC4B6"), TextAlignmentOptions.MidlineRight, PFont.Black);
+        Stretch(plbl.rectTransform, 0, 0, 16, 2);
+
+        // boss only: shared HP and its heal timer
+        var hp = NewUI("Hp", t);
+        Pin((RectTransform)hp.transform, TL, new Vector2(230f, -156f), new Vector2(524f, 36f));
+        v.hpRoot = hp;
+        v.hpBar = PBar(hp.transform, "Bar", "Bar_Fill_Red", 4f);
+        Stretch((RectTransform)v.hpBar.transform, 0, 0, 0, 0);
+        v.hpText = PText(hp.transform, "Text", "HP", 18, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined);
+        Stretch(v.hpText.rectTransform, 6, 0, 6, 2);
+
+        var row = NewUI("Rewards", t);
+        v.rewardsRow = (RectTransform)row.transform;
+        Pin(v.rewardsRow, TL, new Vector2(230f, -160f), new Vector2(524f, 122f));
+        v.rewardsLabel = PText(row.transform, "Label", "WIN REWARDS", 17, ParchmentKit.InkSoft, TextAlignmentOptions.MidlineLeft, PFont.Black, TL, new Vector2(0f, 0f), new Vector2(524f, 24f));
+        v.tiles = new SiteRewardView[4];
+        for (int i = 0; i < v.tiles.Length; i++)
+        {
+            var tile = PImage(row.transform, "Reward" + (i + 1), "Button_Square", TL, new Vector2(i * 98f, -32f), new Vector2(88f, 88f));
+            var rv = tile.gameObject.AddComponent<SiteRewardView>();
+            var ic = NewUI("Icon", tile.transform);
+            Pin((RectTransform)ic.transform, TC, new Vector2(0f, -6f), new Vector2(56f, 56f));
+            rv.icon = AddImage(ic, null, false);
+            rv.icon.preserveAspect = true;
+            rv.icon.raycastTarget = false;
+            rv.amount = PText(tile.transform, "Amount", "0", 20, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, BC, new Vector2(0f, 4f), new Vector2(84f, 26f));
+            rv.amount.textWrappingMode = TextWrappingModes.NoWrap;
+            var tg = PImage(tile.transform, "Tag", "Pill_Dark", TR, new Vector2(10f, 10f), new Vector2(54f, 26f));
+            tg.color = ParchmentKit.Hex("7A4FC0");
+            rv.tagChip = tg.gameObject;
+            rv.tagText = PText(tg.transform, "Text", "20%", 15, Color.white, TextAlignmentOptions.Center, PFont.Black);
+            Stretch(rv.tagText.rectTransform, 2, 0, 2, 2);
+            v.tiles[i] = rv;
+        }
+        v.coinIcon = GameIcon("Coin");
+        v.gemIcon = GameIcon("GemPile");
+        v.xpIcon = GameIcon("XpScroll");
+        v.shardIcon = GameIcon("HeroShard");
+
+        (v.action, v.actionLabel) = PButton(t, "Action", "Button_Teal", "Attack", 32, BR, new Vector2(-30f, 28f), new Vector2(210f, 84f));
+        TextMeshProUGUI scoutLabel;
+        (v.scout, scoutLabel) = PButton(t, "Scout", "Button_Gold", "Scout", 30, BR, new Vector2(-256f, 28f), new Vector2(180f, 84f));
+        v.scoutImage = v.scout.GetComponent<Image>();
+        scoutLabel.rectTransform.offsetMin = new Vector2(52f, scoutLabel.rectTransform.offsetMin.y);
+        var eye = NewUI("Eye", v.scout.transform);
+        Pin((RectTransform)eye.transform, ML, new Vector2(18f, 4f), new Vector2(40f, 26f));
+        var eyeImg = AddImage(eye, HudIcon("Eye"), false);
+        eyeImg.preserveAspect = true;
+        eyeImg.raycastTarget = false;
+
+        var close = Kit("IconButton_Close", t);
+        close.name = "Close";
+        Pin((RectTransform)close.transform, TR, new Vector2(-8f, -8f), new Vector2(60f, 60f));
+        v.close = close.GetComponent<Button>();
+        var share = NewUI("Share", t);
+        Pin((RectTransform)share.transform, TR, new Vector2(-76f, -8f), new Vector2(60f, 60f));
+        var shareImg = AddImage(share, AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Hyper_Casual_UI/Sprites/Icons/Share.png"), false);
+        v.share = PTap(share, shareImg, null, 1.06f);
+
+        var shp = PImage(t, "SharePanel", "Panel", TR, new Vector2(-8f, -74f), new Vector2(300f, 214f), true);
+        v.sharePanel = shp.gameObject;
+        var sh = shp.gameObject.AddComponent<Shadow>();
+        sh.effectColor = new Color(0f, 0f, 0f, 0.3f);
+        sh.effectDistance = new Vector2(0f, -8f);
+        v.shareTitle = PText(shp.transform, "Title", "Share to", 20, ParchmentKit.InkSoft, TextAlignmentOptions.MidlineLeft, PFont.Black, TL, new Vector2(24f, -18f), new Vector2(252f, 30f));
+        Button ShareRow(string name, string text, float y)
+        {
+            var r = PImage(shp.transform, name, "Card_Outlined", TL, new Vector2(20f, y), new Vector2(260f, 58f), true);
+            var l = PText(r.transform, "Label", text, 24, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Black);
+            Stretch(l.rectTransform, 10, 0, 10, 3);
+            return PTap(r.gameObject, r, l, 1.03f);
+        }
+        v.shareGlobal = ShareRow("Global", "Global chat", -58f);
+        v.shareAlliance = ShareRow("Alliance", "Alliance chat", -126f);
+        shp.gameObject.SetActive(false);
+        p.gameObject.SetActive(false);
+        return v;
     }
 
     static SquadRowView MakeSquadRow(Transform parent, int index, Vector2 pos)

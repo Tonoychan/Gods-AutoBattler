@@ -123,6 +123,48 @@ public class March
     public bool hostile;
 }
 
+/// <summary>One hero a Hamsa saw: where it stands (x = column, 0 = front), level, stars and skills.</summary>
+[Serializable]
+public class ScoutUnit
+{
+    public string hero;
+    public int x, y, level, rarity, skillLevel, power;
+    public string[] skills = new string[0];
+}
+
+/// <summary>One lineup in a scout report (a building has up to 5).</summary>
+[Serializable]
+public class ScoutLineup
+{
+    public string title, placedBy;
+    public bool beaten;
+    public int power;
+    public List<ScoutUnit> units = new List<ScoutUnit>();
+}
+
+/// <summary>What the Hamsa saw at the target. An empty target = none.</summary>
+[Serializable]
+public class ScoutReport
+{
+    public string target = "", kind = "", name = "", tag = "", info = "", hpLine = "";
+    public float hp;
+    public int x, y;
+    public long taken;
+    public List<ScoutLineup> lineups = new List<ScoutLineup>();
+    public bool Has => !string.IsNullOrEmpty(target);
+}
+
+/// <summary>The player's one Hamsa: out to a target and back. An empty target = at home.</summary>
+[Serializable]
+public class ScoutTrip
+{
+    public string target = "";
+    public int fromX, fromY, toX, toY;
+    public long start, arrive, back;
+    public ScoutReport report = new ScoutReport();
+    public bool Out => !string.IsNullOrEmpty(target);
+}
+
 /// <summary>A hero that lost a fight and is down until a time.</summary>
 [Serializable]
 public class DownHero
@@ -154,6 +196,8 @@ public class WorldState
     public List<March> marches = new List<March>();
     /// <summary>Bots marching on the player's castle; the fight happens when they arrive.</summary>
     public List<March> botMarches = new List<March>();
+    /// <summary>The Hamsa scouting a target (one at a time).</summary>
+    public ScoutTrip scout = new ScoutTrip();
     public List<DownHero> down = new List<DownHero>();
     /// <summary>Earned by beating Player-Castles; spent in the Honor shop (later).</summary>
     public int honor;

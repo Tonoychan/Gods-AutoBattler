@@ -84,6 +84,9 @@ public class MailItem
     public bool claimed;
     public List<MailAttachment> items = new List<MailAttachment>();
     public MailReport report;
+    /// <summary>A Hamsa's scout report (Reports tab); empty target = not a scout report.</summary>
+    public ScoutReport scout;
+    public bool IsScout => scout != null && scout.Has;
 
     public bool HasRewards => items != null && items.Count > 0;
     public bool Claimable => HasRewards && !claimed;
@@ -133,6 +136,14 @@ public class PlayerMail
     public static MailItem SendReport(string title, MailReport report)
     {
         var m = new MailItem { kind = MailKind.Report, title = title, from = report != null ? report.mode : "Battle", report = report };
+        Current.Add(m);
+        return m;
+    }
+
+    /// <summary>A Hamsa's scout report, in the Reports tab.</summary>
+    public static MailItem SendScout(ScoutReport scout)
+    {
+        var m = new MailItem { kind = MailKind.Report, title = $"Scout report · {scout.name}", from = "Hamsa", scout = scout };
         Current.Add(m);
         return m;
     }

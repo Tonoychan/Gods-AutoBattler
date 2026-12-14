@@ -74,7 +74,8 @@ public class MarchSquadView : MonoBehaviour
     }
 
     /// <summary>Places the group with its leader at <paramref name="feet"/> and plays <paramref name="mode"/>.</summary>
-    public void Tick(Vector3 feet, bool faceLeft, Mode mode, int order)
+    /// <param name="lift">Raises the bodies (not their shadows), e.g. the Hamsa bobbing in the air.</param>
+    public void Tick(Vector3 feet, bool faceLeft, Mode mode, int order, float lift = 0f)
     {
         transform.position = feet;
         float t = Time.time, back = faceLeft ? 1f : -1f;
@@ -101,7 +102,7 @@ public class MarchSquadView : MonoBehaviour
             // a hop for heroes without a run cycle; a lunge for heroes without an attack
             float hop = mode == Mode.Run && b.hop ? Mathf.Abs(Mathf.Sin(time * 11f)) * HeroHeight * 0.08f : 0f;
             float lunge = mode == Mode.Fight && b.attack == null ? Mathf.Max(0f, Mathf.Sin(time * 7f)) * 0.18f * -back : 0f;
-            b.body.localPosition = new Vector3((faceLeft ? -b.baseX : b.baseX) + lunge, b.baseY + hop, 0f);
+            b.body.localPosition = new Vector3((faceLeft ? -b.baseX : b.baseX) + lunge, b.baseY + hop + lift, 0f);
 
             // lower on screen = in front, within the squad; the squad sits above the map's objects
             int o = order + Mathf.RoundToInt(-slot.y * 10f) * 2;

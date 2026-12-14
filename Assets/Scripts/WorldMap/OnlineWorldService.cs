@@ -52,6 +52,22 @@ public sealed class OnlineWorldService : IWorldService
     /// <summary>Other players' marches from the last server tick (not saved).</summary>
     List<March> serverOthers = new List<March>();
     public IEnumerable<March> OtherMarches => local.OtherMarches.Concat(serverOthers);
+
+    public ScoutTrip Scout => local.Scout;
+
+    /// <summary>The Hamsa flies on the device; for another player's castle the server sends their real lineup (and tells them).</summary>
+    public string StartScout(string targetId)
+    {
+        var err = local.StartScout(targetId);
+        if (err == null && UseServerMarches && targetId.StartsWith("u:", StringComparison.Ordinal)) _ = FetchScout(targetId);
+        return err;
+    }
+
+    async Task FetchScout(string targetId)
+    {
+        var reply = await WorldServer.ScoutAsync(targetId);
+        if (reply != null) local.ApplyServerScout(targetId, reply);
+    }
     public long DownUntil(string hero) => local.DownUntil(hero);
     public List<CustomBattle.Unit> Enemies(MapSite site) => local.Enemies(site);
     public int Honor => local.Honor;
@@ -259,6 +275,9 @@ public sealed class OnlineWorldService : IWorldService
 
         SaveSync.MarkServerReachable();
         ApplyServerMarches(tick);
+        if (tick.notices != null)
+            foreach (var n in tick.notices)
+                if (n != null) PlayerMail.Send(MailKind.System, n.title, n.body, "World Map");
         if (tick.castleFights != null)
         {
             foreach (var cf in tick.castleFights)

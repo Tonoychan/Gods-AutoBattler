@@ -21,6 +21,10 @@ public interface IWorldService
     March MarchOf(int squad);
     /// <summary>Other castles' marches to draw on the map (bots on the player, other players online).</summary>
     System.Collections.Generic.IEnumerable<March> OtherMarches { get; }
+    /// <summary>The Hamsa (empty target = at home).</summary>
+    ScoutTrip Scout { get; }
+    /// <summary>Sends the Hamsa to a castle, beast, boss or building; returns why not, or null.</summary>
+    string StartScout(string targetId);
     /// <summary>UTC ticks until the hero is back up (0 = not down).</summary>
     long DownUntil(string hero);
     /// <summary>Sends a squad at a beast or coin point; returns why not, or null.</summary>
@@ -77,6 +81,18 @@ public static class World
 
     /// <summary>Server owns marches/fights this session (signed in + reachable + not offline-only).</summary>
     public static bool AuthoritativeWorld => WorldOnlinePolicy.UseAuthoritativeWorld;
+
+    /// <summary>Set by Mail's scout report: the World Map opens on this target's card (and its Squads panel when attacking).</summary>
+    public static string FocusTarget;
+    public static bool FocusAttack;
+
+    /// <summary>Opens the World Map on a target, e.g. from a scout report.</summary>
+    public static void GoTo(string targetId, bool attack)
+    {
+        FocusTarget = targetId;
+        FocusAttack = attack;
+        SceneTransition.Load(GameScenes.WorldMap);
+    }
 
     public static IWorldService Service
     {

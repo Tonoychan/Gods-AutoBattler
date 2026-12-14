@@ -44,6 +44,7 @@ public class MailView : MonoBehaviour
 
     [Header("Open report")]
     public GameObject reportCard;
+    [Tooltip("A Hamsa's scout report (Reports tab).")] public ScoutReportView scoutCard;
     public Image reportChip;
     public TMP_Text reportChipText, reportTitle, reportSub, reportDelta, reportNote;
     public TMP_Text mineName, minePower, theirName, theirPower;
