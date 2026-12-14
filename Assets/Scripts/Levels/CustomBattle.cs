@@ -21,6 +21,8 @@ public static class CustomBattle
         public int skillLevel = 1;
         public string[] skills = new string[0];
         public bool useUnique = true;
+        /// <summary>The signature skill's level: other players' heroes (PvP, Arena) use Progression.SignatureLevel(level); monsters stay at 1.</summary>
+        public int uniqueLevel = 1;
         public string displayName;
         /// <summary>A fixed HP (the alliance boss carries the shared HP bar); 0 = from level and rarity.</summary>
         public int hp;

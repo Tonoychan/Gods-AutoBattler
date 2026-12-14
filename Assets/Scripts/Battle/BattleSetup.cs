@@ -67,7 +67,7 @@ public static class BattleSetup
         }
         hp = u.hp > 0 ? u.hp : Progression.MaxHealth(def.maxHealth, u.level, (Rarity)u.rarity);
         c.Hero.Initialize(def, stats, hp, string.IsNullOrEmpty(u.displayName) ? null : u.displayName);
-        c.Skills.SetUnique(u.useUnique ? def.skills.unique : null);
+        c.Skills.SetUnique(u.useUnique ? SkillScaler.Scaled(def.skills.unique, u.uniqueLevel) : null);
         for (int i = 0; i < SkillLoadout.EquipSlotCount && u.skills != null && i < u.skills.Length; i++)
             c.Skills.Equip(i, SkillScaler.Scaled(cat.Skill(u.skills[i]), u.skillLevel));
         if (u.scale != 1f) c.transform.localScale *= u.scale;

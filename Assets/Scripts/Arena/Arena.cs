@@ -214,6 +214,7 @@ public static class Arena
                 skillLevel = Mathf.Max(1, u.skillLevel),
                 skills = u.skills ?? new string[0],
                 useUnique = true,
+                uniqueLevel = Progression.SignatureLevel(Mathf.Max(1, u.level)),   // like the player's own heroes
             });
         }
         string foeId = id;
