@@ -20,6 +20,10 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **Alliance temples = World Map temples (2026-12-15):** the Alliance screen's Temples tab lists the World Map's medium
+  Neutral-Buildings ("Temple of ..."): holder, buff, lineups, fight/shield state, and a coordinates button
+  (`World.GoTo(id)`). The old alliance-temple system (`IAllianceService.Temples`, `StartTempleChallenge`, `TempleBonus`)
+  is no longer shown and its bonus no longer counts (`AllianceBonus`); its code is still there to delete.
 - **Player card (2026-12-14):** tapping another castle's avatar on the castle card opens `PlayerCardPopup`
   (prefab `PlayerCard`, Tools > UI > Parchment > Rebuild Player Card; canvas board "Player card"). Data: `PlayerCardInfo`
   (real players send it with the castle profile, server column `card_json` -> map `cardJson`; bots are made up from

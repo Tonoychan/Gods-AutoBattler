@@ -41,7 +41,11 @@ public partial class AllianceScreen
 
         Register("defence", Alliance.WarLevel, () => { warTab = 0; OpenPanel(warsPanel); }, a => "");
         Register("temples", Alliance.WarLevel, () => { warTab = 1; OpenPanel(warsPanel); }, a =>
-            a.level < Alliance.TempleLevel ? $"Capture opens at level {Alliance.TempleLevel}" : S.TempleFoughtToday ? "Challenged today" : "One challenge a day");
+        {
+            var temples = WorldTemples();
+            int held = temples.Count(t => IsOurs(t, a));
+            return held > 0 ? $"{held} of {temples.Count} held on the World Map" : $"{temples.Count} temples on the World Map";
+        });
         Register("rankings", Alliance.WarLevel, () => { warTab = 2; OpenPanel(warsPanel); }, a => "Power, war wins, boss damage");
         Register("wars", Alliance.WarLevel, () => { warTab = 0; OpenPanel(warsPanel); }, a =>
         {
@@ -103,31 +107,32 @@ public partial class AllianceScreen
             : $"{team.Count} heroes, Lv {team.Max(x => x.level)} max. Other alliances fight this team in wars, and it guards temples your alliance captures.";
     }
 
+    /// <summary>The World Map's temples: its medium Neutral-Buildings ("Temple of ...").</summary>
+    static List<MapSite> WorldTemples() => World.Service.State.sites
+        .Where(x => x.kind == SiteKind.Building && x.size == BuildingSize.Medium).ToList();
+
+    static bool IsOurs(MapSite t, AllianceInfo a) => a != null && !string.IsNullOrEmpty(t.owner) && t.owner == a.tag;
+
+    /// <summary>The temples are the World Map's: who holds each, its buff and state; the button goes to it on the map.</summary>
     void RefreshTemples(AllianceInfo a)
     {
-        bool open = a.level >= Alliance.TempleLevel;
-        templeHead.text = open
-            ? $"Capture a temple by beating its guardian with 2+ stars. Your alliance keeps its bonus until someone takes it back. One challenge a day{(S.TempleFoughtToday ? " (used today)" : "")}."
-            : $"Temples open at alliance level {Alliance.TempleLevel}. You can see who holds them now.";
+        templeHead.text = "The temples stand on the World Map. Capture one in a 2-hour fight there: your alliance keeps its buff until someone takes it back. Tap the coordinates to go to it.";
         Clear(templeList);
-        foreach (var t in S.Temples)
+        long now = DateTime.UtcNow.Ticks;
+        foreach (var t in WorldTemples())
         {
-            bool ours = t.holderId == a.id;
+            bool ours = IsOurs(t, a);
             var row = NewRow(templeList, 140f, ours ? MineTint : RowTint);
             SpriteIcon(row, HudIcons.Shield, ours ? Gold : Muted, 96f);
-            Show(row.title, $"Temple of {t.name}", Gold).fontSize = 28;
+            Show(row.title, $"{t.name}  <size=22><color={SoftHex}>Lv {t.level}</color></size>", Gold).fontSize = 28;
             row.title.GetComponent<UnityEngine.UI.LayoutElement>().preferredHeight = 40f;
-            Show(row.sub, t.bonus, Green).fontSize = 20;
-            double hours = (DateTime.UtcNow - new DateTime(t.heldSince)).TotalHours;
-            var g = t.defenders.FirstOrDefault();
-            Show(row.sub2, $"Held by {(ours ? $"<color={GoldHex}>your alliance</color>" : t.holderName)} for {Buildings.Duration(hours * 3600)}  ·  guardian: {(g != null ? $"{g.name}, power {g.power:N0}" : "none")}");
+            Show(row.sub, BuildingRules.Buff(t.size), Green).fontSize = 20;
+            string holder = ours ? $"<color={GoldHex}>your alliance</color>" : string.IsNullOrEmpty(t.owner) ? "no alliance yet" : $"[{t.owner}]";
+            string state = t.Locked(now) ? $"fight on, ends in {Buildings.Duration((t.lockUntil - now) / (double)TimeSpan.TicksPerSecond)}"
+                : t.Shielded(now) ? $"shielded for {Buildings.Duration((t.shieldUntil - now) / (double)TimeSpan.TicksPerSecond)}" : "open to attack";
+            Show(row.sub2, $"Held by {holder}  ·  {t.defenders.Count} lineup{(t.defenders.Count == 1 ? "" : "s")} inside  ·  {state}");
             string id = t.id;
-            RowButton(row, ours ? "HELD" : "CHALLENGE", St.orange, open && !ours && !S.TempleFoughtToday, () =>
-            {
-                var err = S.StartTempleChallenge(id);
-                if (err != null) { Act(err); return; }
-                SceneTransition.Load(GameScenes.Battle);
-            }, 230f, 72f);
+            RowButton(row, $"X {t.x} · Y {t.y}", St.blue, true, () => World.GoTo(id, false), 230f, 72f);
         }
     }
 
