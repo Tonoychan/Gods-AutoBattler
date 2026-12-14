@@ -129,6 +129,15 @@ public static partial class HyperCasualKit
         return img;
     }
 
+    /// <summary>The green "+" at the right end of a coin or gem pill: opens the Store on that tab (<see cref="StoreLink"/>).
+    /// Leave 66 px on the pill's right for it.</summary>
+    static Button PStorePlus(Transform pill, bool coins, string name = "More")
+    {
+        (var b, _) = PButton(pill, name, "Bar_Fill_Green", "+", 40, MR, new Vector2(-8f, 0f), new Vector2(48f, 48f));
+        b.gameObject.AddComponent<StoreLink>().coins = coins;
+        return b;
+    }
+
     /// <summary>The red notification dot (a true circle at any size).</summary>
     static GameObject PDot(Transform parent, Vector2 anchor, Vector2 pos, float size)
     {

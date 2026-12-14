@@ -12,8 +12,20 @@ public class StoreScreen
 
     public bool IsOpen => v.gameObject.activeSelf;
 
+    /// <summary>The scene's Store (the last one made), for the "+" buttons (<see cref="StoreLink"/>).</summary>
+    static StoreScreen shared;
+
+    /// <summary>Opens the scene's Store; makes one on the button's canvas if the scene has none yet.</summary>
+    public static void OpenShared(Transform from, bool coins)
+    {
+        if (shared == null || shared.v == null)
+            shared = new StoreScreen((RectTransform)from.GetComponentInParent<Canvas>().rootCanvas.transform);
+        shared.Open(coins);
+    }
+
     public StoreScreen(RectTransform canvasRoot)
     {
+        shared = this;
         this.canvasRoot = canvasRoot;
         v = Object.Instantiate(UiScreens.Instance.store, canvasRoot, false);
         v.name = "StoreScreen";
@@ -40,9 +52,14 @@ public class StoreScreen
     {
         PlayerStore.Changed -= OnChanged;
         PlayerInventory.Changed -= OnChanged;
+        if (shared == this) shared = null;
     }
 
-    void OnChanged() { if (IsOpen) Refresh(); }
+    void OnChanged()
+    {
+        if (v == null) { Dispose(); return; }   // its scene is gone (a Store made by a "+" is never disposed)
+        if (IsOpen) Refresh();
+    }
 
     /// <summary>Opens on the coin tab (the coin "+" on the HUD) or the gem tab.</summary>
     public void Open(bool coins = false)

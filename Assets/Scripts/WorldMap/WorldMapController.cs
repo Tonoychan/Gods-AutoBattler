@@ -83,7 +83,14 @@ public class WorldMapController : MonoBehaviour
             honorShop = OpenShop,
             heal = () => { var err = World.Service.HealAll(); hud.Toast(err ?? "Your heroes are back on their feet"); hud.Refresh(); FillSquads(); },
             cardClosed = StopPlacing,
+            profile = () => profileScreen.Open(),
+            mail = () => { if (mailScreen.IsOpen) mailScreen.Close(); else mailScreen.Open(); },
         });
+        // the same Profile, Mail and Store as in the Town (made after the HUD so they draw over it)
+        mailScreen = new MailScreen(canvasRoot);
+        storeScreen = new StoreScreen(canvasRoot);
+        profileScreen = new ProfileScreen(null, canvasRoot, () => namePrompt.OpenRename(PlayerProfile.Name));
+        namePrompt = new PlayerNamePrompt(null, canvasRoot, _ => { hud.Refresh(); profileScreen.Refresh(); });
         if (World.EditingSquad >= 0) World.EditingSquad = -1;
         SafeAreaLayout.Apply(canvasRoot);
 
@@ -527,6 +534,17 @@ public class WorldMapController : MonoBehaviour
     static float Progress(long a, long b, long now) => b <= a ? 1f : Mathf.Clamp01((float)((double)(now - a) / (b - a)));
 
     static void EnterTown() => SceneTransition.Load(GameScenes.Town);
+
+    MailScreen mailScreen;
+    StoreScreen storeScreen;
+    ProfileScreen profileScreen;
+    PlayerNamePrompt namePrompt;
+
+    void OnDestroy()
+    {
+        mailScreen?.Dispose();
+        storeScreen?.Dispose();
+    }
 
     // ------------------------------------------------------------------ drawing
 

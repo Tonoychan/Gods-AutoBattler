@@ -195,7 +195,7 @@ public static partial class HyperCasualKit
         AddImage(coin, t.coinIcon, false).raycastTarget = false;
         v.coins = PText(coinPill.transform, "Value", "0", 30, Color.white, TextAlignmentOptions.Left, PFont.Black);
         Stretch(v.coins.rectTransform, 66, 0, 66, 3);
-        (v.addCoins, _) = PButton(coinPill.transform, "AddCoins", "Bar_Fill_Green", "+", 40, MR, new Vector2(-8f, 0f), new Vector2(48f, 48f));
+        v.addCoins = PStorePlus(coinPill.transform, true, "AddCoins");
 
         var logBtn = PImage(main.transform, "Log", "Button_Square", TR, new Vector2(-372f, -24f), new Vector2(150f, 70f), true);
         var logLabel = PText(logBtn.transform, "Label", "Log", 30, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Title);

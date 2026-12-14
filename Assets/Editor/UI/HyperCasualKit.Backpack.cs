@@ -35,7 +35,8 @@ public static partial class HyperCasualKit
         Pin((RectTransform)coin.transform, ML, new Vector2(12f, 0f), new Vector2(46f, 46f));
         AddImage(coin, UiTheme.Instance.coinIcon, false).raycastTarget = false;
         var value = PText(pill.transform, "Value", "0", 32, Color.white, TextAlignmentOptions.Right, PFont.TitleOutlined);
-        Stretch(value.rectTransform, 66, 0, 22, 2);
+        Stretch(value.rectTransform, 66, 0, 66, 2);
+        PStorePlus(pill.transform, true);
         return value;
     }
 

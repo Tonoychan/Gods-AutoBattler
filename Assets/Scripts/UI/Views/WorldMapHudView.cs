@@ -13,12 +13,14 @@ public class WorldMapHudView : MonoBehaviour
 {
     public struct Actions
     {
-        public Action town, myCastle, profile, squads, honorShop, heal;
+        public Action town, myCastle, profile, mail, squads, honorShop, heal;
         /// <summary>The player closed the card with its X.</summary>
         public Action cardClosed;
     }
 
-    [SerializeField] Button town, myCastle, profile, squadsButton;
+    [SerializeField] Button town, myCastle, profile, mail, squadsButton;
+    [SerializeField] GameObject mailDot;
+    [SerializeField] TMP_Text mailCount;
     [SerializeField] AvatarIconView avatarIcon;
     [SerializeField] TMP_Text playerName, power, coins, gems, coords, honor;
 
@@ -146,6 +148,7 @@ public class WorldMapHudView : MonoBehaviour
         Wire(town, a.town);
         Wire(myCastle, a.myCastle);
         Wire(profile, a.profile);
+        Wire(mail, a.mail);
         Wire(squadsButton, a.squads);
         Wire(squadsClose, HideSquads);
         Wire(buildingClose, HideBuilding);
@@ -183,6 +186,12 @@ public class WorldMapHudView : MonoBehaviour
         if (coins != null) coins.text = inv.coins.ToString("N0");
         if (gems != null) gems.text = inv.gems.ToString("N0");
         if (honor != null) honor.text = World.Service.Honor.ToString("N0");
+        if (mailDot != null)
+        {
+            int waiting = PlayerMail.Current.WaitingAll();
+            mailDot.SetActive(waiting > 0);
+            mailCount.text = waiting > 99 ? "99" : waiting.ToString();
+        }
     }
 
     [SerializeField] GameObject rallyPill;

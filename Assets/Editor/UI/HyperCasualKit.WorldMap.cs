@@ -92,11 +92,26 @@ public static partial class HyperCasualKit
             Pin((RectTransform)ic.transform, ML, new Vector2(8f, 0f), new Vector2(44f, 44f));
             AddImage(ic, sprite, false).raycastTarget = false;
             var v = PText(pill.transform, "Value", "0", 28, Color.white, TextAlignmentOptions.Left, PFont.Black);
-            Stretch(v.rectTransform, 62, 0, 12, 3);
+            Stretch(v.rectTransform, 62, 0, 66, 3);
             Ref(field, v);
+            PStorePlus(pill.transform, field == "coins");
         }
         Currency("gems", "Gems", t.gemIcon != null ? t.gemIcon : GameIcon("GemPile"), -24f);
         Currency("coins", "Coins", t.coinIcon, -286f);
+
+        // ---------------------------------------------------------------- Mail (under the gems, as on the Town HUD)
+        var mail = PImage(root.transform, "Mail", "Button_Square", TR, new Vector2(-32f, -112f), new Vector2(104f, 104f), true);
+        var mli = NewUI("Icon", mail.transform);
+        Pin((RectTransform)mli.transform, MC, new Vector2(0f, 4f), new Vector2(82f, 82f));
+        AddImage(mli, GameIcon("Nav_Mail"), false).raycastTarget = false;
+        PText(mail.transform, "Label", "Mail", 26, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, BC, new Vector2(0f, -34f), new Vector2(180f, 38f));
+        Ref("mail", PTap(mail.gameObject, mail, null, 1.05f));
+        var mailDot = PDot(mail.transform, TR, new Vector2(12f, 12f), 46f);
+        var mailCount = PText(mailDot.transform, "Count", "1", 24, Color.white, TextAlignmentOptions.Center, PFont.Black);
+        Stretch(mailCount.rectTransform, 0, 0, 0, 3);
+        Ref("mailDot", mailDot);
+        Ref("mailCount", mailCount);
+        mailDot.SetActive(false);
 
         // ---------------------------------------------------------------- My Castle + Town (bottom right)
         var mine = PImage(root.transform, "MyCastle", "Button_Square", BR, new Vector2(-226f, 24f), new Vector2(132f, 132f), true);

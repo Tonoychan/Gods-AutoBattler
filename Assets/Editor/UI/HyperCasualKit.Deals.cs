@@ -104,7 +104,8 @@ public static partial class HyperCasualKit
         img.preserveAspect = true;
         img.raycastTarget = false;
         var t = PText(pill.transform, "Value", "0", 30, Color.white, TextAlignmentOptions.Left, PFont.Black);
-        Stretch(t.rectTransform, 66, 0, 14, 3);
+        Stretch(t.rectTransform, 66, 0, 66, 3);
+        PStorePlus(pill.transform, name == "Coins");
         return t;
     }
 

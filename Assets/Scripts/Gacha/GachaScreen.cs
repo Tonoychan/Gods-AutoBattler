@@ -73,8 +73,6 @@ public class GachaScreen
         v.back.onClick.AddListener(Close);
         v.log.onClick.AddListener(OpenLog);
         v.info.onClick.AddListener(OpenInfo);
-        v.addCoins.gameObject.SetActive(debug);   // debug only: a quick +1000 coins
-        v.addCoins.onClick.AddListener(() => PlayerInventory.Current.AddCoins(1000));
         v.bannerTitle.text = banner.displayName;
         v.pullOne.onClick.AddListener(() => Summon(1));
         v.pullTen.onClick.AddListener(() => Summon(10));
