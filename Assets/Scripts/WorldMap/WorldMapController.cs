@@ -179,6 +179,8 @@ public class WorldMapController : MonoBehaviour
             if (bossLabels.TryGetValue(b.id, out var bl) && bl != null)
                 bl.text = $"T{b.level} {b.name}\n<size=80%>HP {Mathf.CeilToInt(100f * b.hp / System.Math.Max(1, b.maxHp))}%</size>";
         if (hud.BuildingOpen && openBuilding != null) OpenBuilding(openBuilding); else openBuilding = null;
+        if (hud.CastleCardOpen && openCastle != null) { var (st, col) = CastleStatus(openCastle, World.Service, now); hud.SetCastleStatus(st, col); }
+        else openCastle = null;
         MoveMarkers();
         if (hud.SquadsOpen) FillSquads();
         ShowNextReport();
@@ -664,8 +666,12 @@ public class WorldMapController : MonoBehaviour
         return "Peaceful";
     }
 
+    /// <summary>The castle whose card is open, so its status (shield timer) ticks.</summary>
+    MapCastle openCastle;
+
     void OpenCastle(MapCastle c)
     {
+        openCastle = c;
         var w = World.Service;
         long now = DateTime.UtcNow.Ticks;
         string tag = c.tag ?? "";
@@ -685,7 +691,7 @@ public class WorldMapController : MonoBehaviour
             card.power = PlayerPower.Total();
             card.honor = w.Honor;
             card.defencePoints = w.DefencePoints;
-            (card.status, card.statusColor) = StatusLook(PlayerCastleStatus(c, w, now));
+            (card.status, card.statusColor) = CastleStatus(c, w, now);
             card.actionLabel = "Enter Town";
             card.action = EnterTown;
             card.defenceLineup = () => EditLineup(WorldRules.CastleDefence);
@@ -696,9 +702,7 @@ public class WorldMapController : MonoBehaviour
         card.power = c.power;
         card.honor = c.honor >= 0 ? c.honor : WorldRules.BotHonor(c.power);
         card.defencePoints = -1;
-        long hourAgo = now - TimeSpan.FromHours(1).Ticks;
-        (card.status, card.statusColor) = StatusLook(c.Shielded(now) ? $"Shielded · {Clock(c.shieldUntil - now)}"
-            : c.hits != null && c.hits.Any(h => h >= hourAgo) ? "Burning" : "Peaceful");
+        (card.status, card.statusColor) = CastleStatus(c, w, now);
         if (!w.IsAlly(c))
         {
             card.scout = () => Scout(c);
@@ -709,6 +713,14 @@ public class WorldMapController : MonoBehaviour
             }
         }
         hud.ShowCastleCard(card);
+    }
+
+    static (string, Color) CastleStatus(MapCastle c, IWorldService w, long now)
+    {
+        if (c.isPlayer) return StatusLook(PlayerCastleStatus(c, w, now));
+        long hourAgo = now - TimeSpan.FromHours(1).Ticks;
+        return StatusLook(c.Shielded(now) ? $"Shielded · {Clock(c.shieldUntil - now)}"
+            : c.hits != null && c.hits.Any(h => h >= hourAgo) ? "Burning" : "Peaceful");
     }
 
     static (string, Color) StatusLook(string status) => (status,

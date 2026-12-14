@@ -218,6 +218,15 @@ public class WorldMapHudView : MonoBehaviour
         if (card != null) card.SetActive(false);
         if (castleCard != null) castleCard.SetActive(false);
     }
+    public bool CastleCardOpen => castleCard != null && castleCard.activeSelf;
+
+    /// <summary>Only the status line, so an open card's timer can tick without redrawing the card.</summary>
+    public void SetCastleStatus(string status, Color color)
+    {
+        castleStatus.text = $"Status  <color=#{ColorUtility.ToHtmlStringRGB(color)}>{status}</color>";
+        castleStatusDot.color = color;
+    }
+
     public bool CardOpen => (card != null && card.activeSelf) || (castleCard != null && castleCard.activeSelf);
 
     /// <summary>A Player-Castle's card: face, X/Y, name and alliance, power and Honor, status, Scout/Attack, Share.</summary>
@@ -257,8 +266,7 @@ public class WorldMapHudView : MonoBehaviour
             pills[i].anchoredPosition = new Vector2(x0 + i * (width + gap), pills[i].anchoredPosition.y);
             pills[i].sizeDelta = new Vector2(width, pills[i].sizeDelta.y);
         }
-        castleStatus.text = $"Status  <color=#{ColorUtility.ToHtmlStringRGB(c.statusColor)}>{c.status}</color>";
-        castleStatusDot.color = c.statusColor;
+        SetCastleStatus(c.status, c.statusColor);
         castleScout.gameObject.SetActive(c.scout != null);
         Wire(castleScout, c.scout);
         castleDefenceLineup.gameObject.SetActive(c.defenceLineup != null);
