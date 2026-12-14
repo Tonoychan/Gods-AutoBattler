@@ -39,6 +39,7 @@ static class WorldMarchFightTeams
             }, isLeft, out var unit, out _))
                 continue;
             unit.EquippedSkillLevels = equipped?.Select(s => s != null && skillLevels.TryGetValue(s, out var l) ? l : 1).ToArray();
+            unit.UniqueSkillLevel = Progression.SignatureLevel(level);
             units.Add(unit);
         }
         return units;

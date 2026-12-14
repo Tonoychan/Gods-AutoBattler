@@ -226,6 +226,7 @@ public static class CollectionUi
     public static string Trigger(SkillDefinition s)
     {
         if (s == null) return "";
+        if (SkillScaler.IsScaled(s)) return s.trigger != null ? s.trigger.Describe() : "";
         if (UsesScaledText(s))
         {
             var scaled = SkillScaler.ForPlayer(s);
@@ -244,6 +245,7 @@ public static class CollectionUi
     public static string Effect(SkillDefinition s)
     {
         if (s == null) return "";
+        if (SkillScaler.IsScaled(s)) return ScaledEffect(s);
         if (UsesScaledText(s)) return ScaledEffect(SkillScaler.ForPlayer(s));
         var d = s.description;
         if (string.IsNullOrEmpty(d)) return s.Summary();

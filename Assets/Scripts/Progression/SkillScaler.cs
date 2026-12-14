@@ -20,6 +20,10 @@ public static class SkillScaler
           "fallbackMagicalPower", "armourPenetrationPercent", "power", "critDamage" };
 
     static readonly Dictionary<(SkillDefinition, int), SkillDefinition> cache = new Dictionary<(SkillDefinition, int), SkillDefinition>();
+    static readonly HashSet<SkillDefinition> copies = new HashSet<SkillDefinition>();
+
+    /// <summary>True for a copy <see cref="Scaled"/> made (e.g. a signature skill at its hero's level): its fields are the fight's numbers.</summary>
+    public static bool IsScaled(SkillDefinition skill) => skill != null && copies.Contains(skill);
 
     /// <summary>The skill as the player's copy at its saved level.</summary>
     public static SkillDefinition ForPlayer(SkillDefinition skill) =>
@@ -33,6 +37,7 @@ public static class SkillScaler
         copy.name = skill.name;   // ownership and logs go by name
         var effects = new Dictionary<StatusEffectDefinition, StatusEffectDefinition>();
         Walk(copy, Progression.SkillChanceFactor(level), Progression.SkillPowerFactor(level), effects, 0);
+        copies.Add(copy);
         return cache[(skill, level)] = copy;
     }
 

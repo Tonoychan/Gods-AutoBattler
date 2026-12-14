@@ -104,7 +104,7 @@ public static partial class HyperCasualKit
         TopStrip(v.bonusText.rectTransform, 272, 4, 0, 36);
         v.levelBar = PBar(level.transform, "LevelBar", "Bar_Fill_Gold", 5f);
         TopStrip((RectTransform)v.levelBar.transform, 0, 48, 0, 36);
-        v.signatureNote = PText(p, "Signature", "Signature skill: it is always on this hero and has no levels.", 26, ParchmentKit.InkSoft, TextAlignmentOptions.MidlineLeft, PFont.Black);
+        v.signatureNote = PText(p, "Signature", "Signature skill: always on this hero. It gains a level every 6 hero levels, up to 11.", 26, ParchmentKit.InkSoft, TextAlignmentOptions.MidlineLeft, PFont.Black);
         TopStrip(v.signatureNote.rectTransform, 28, 262, 28, 70);
         v.signatureNote.textWrappingMode = TextWrappingModes.Normal;
 

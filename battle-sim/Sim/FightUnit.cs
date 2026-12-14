@@ -15,8 +15,10 @@ public sealed class FightUnit
     public bool UseUnique { get; set; } = true;
     public string? UniqueSkillId { get; set; }
     public string?[]? EquippedSkillIds { get; set; }
-    /// <summary>Level of each equipped skill (same order); missing or 0 = level 1. The unique skill has no level.</summary>
+    /// <summary>Level of each equipped skill (same order); missing or 0 = level 1.</summary>
     public int[]? EquippedSkillLevels { get; set; }
+    /// <summary>The signature skill's level: players' heroes get Progression.SignatureLevel(hero level); others stay 1.</summary>
+    public int UniqueSkillLevel { get; set; } = 1;
 
     public SimHealth Health { get; private set; } = new SimHealth(1);
     public SimHitEffects Effects { get; } = new SimHitEffects();

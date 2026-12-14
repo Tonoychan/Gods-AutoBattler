@@ -50,7 +50,8 @@ public static class PlayerPower
     {
         var ph = PlayerHeroes.Current;
         var s = ph.StatsOf(h, research);    // level + rarity (+ research)
-        return ph.MaxHealthOf(h, research) + HeroStatWeight * (s.attack + s.defense + s.speed + s.armour + s.intelligence + s.luck);
+        return ph.MaxHealthOf(h, research) + HeroStatWeight * (s.attack + s.defense + s.speed + s.armour + s.intelligence + s.luck)
+             + SkillPerLevel * (Progression.SignatureLevel(ph.Level(h.name)) - 1);   // the signature skill's levels
     }
 
     /// <summary>An enemy's power, on the same scale as a hero's (its custom stats, else the hero's base stats).</summary>

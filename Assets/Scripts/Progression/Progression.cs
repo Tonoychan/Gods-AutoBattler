@@ -71,6 +71,10 @@ public static class Progression
 
     public const int MaxSkillLevel = 11;
 
+    /// <summary>A hero's signature skill levels with the hero: 1 + level / 6, so a level 60 (Mythic) hero has it at 11.
+    /// The rarity caps the hero's level, so it caps this too. Same rule on the server (battle-sim Progression).</summary>
+    public static int SignatureLevel(int heroLevel) => Mathf.Clamp(1 + heroLevel / 6, 1, MaxSkillLevel);
+
     /// <summary>Coins to go from this skill level to the next (100, 200 ... 1000). One level per upgrade.</summary>
     public static int SkillUpgradeCost(int level) => 100 * Mathf.Max(1, level);
 

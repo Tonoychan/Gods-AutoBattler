@@ -46,6 +46,11 @@ public static class Progression
 
     public const int MaxSkillLevel = 11;
 
+
+    /// <summary>A hero's signature skill level: 1 + level / 6, up to 11 (Unity Progression.SignatureLevel).</summary>
+
+    public static int SignatureLevel(int heroLevel) => Math.Clamp(1 + heroLevel / 6, 1, MaxSkillLevel);
+
     /// <summary>Chances scale by +4% per skill level (Unity Progression.SkillChanceFactor).</summary>
     public static float SkillChanceFactor(int level) => 1f + 0.04f * (Math.Clamp(level, 1, MaxSkillLevel) - 1);
 

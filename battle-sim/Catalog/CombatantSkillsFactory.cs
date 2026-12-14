@@ -19,7 +19,7 @@ public static class CombatantSkillsFactory
             uniqueId = heroEntry.UniqueSkillId;
 
         if (unit.UseUnique && !string.IsNullOrWhiteSpace(uniqueId) &&
-            skills.TryGetSkill(uniqueId, out var unique))
+            skills.AtLevel(unit.UniqueSkillLevel).TryGetSkill(uniqueId, out var unique))
             combatant.Skills.SetUnique(unique);
 
         if (unit.EquippedSkillIds == null) return;

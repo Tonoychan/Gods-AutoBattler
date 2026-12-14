@@ -331,8 +331,9 @@ public class LineupController : MonoBehaviour
         if (slot < 0)
         {
             var hero = Selected != null ? cat.Hero(Selected.hero) : held;
-            var s = hero != null && hero.skills != null ? hero.skills.unique : null;
-            if (s != null) popup.Show(s, "Signature", hero.displayName, null, null, null);   // no say: signature skills have no levels (no bar, no Upgrade)
+            int sig = Progression.SignatureLevel(PlayerHeroes.Current.Level(hero != null ? hero.name : ""));
+            var s = hero != null && hero.skills != null ? SkillScaler.Scaled(hero.skills.unique, sig) : null;
+            if (s != null) popup.Show(s, $"Signature · Lv {sig}", hero.displayName, null, null, null);   // no say: signature skills have no levels (no bar, no Upgrade)
             return;
         }
         if (Selected == null) { if (held != null) Say($"Place {held.displayName} first", row.transform); return; }
@@ -470,7 +471,10 @@ public class LineupController : MonoBehaviour
         stats[5].Set("INT", "Intelligence", st.intelligence, new Color(0.55f, 0.38f, 0.85f));
         stats[6].Set("LCK", "Luck", st.luck, new Color(0.85f, 0.65f, 0.1f));
 
-        FillRow(skillRows[0], def.skills != null ? def.skills.unique : null, "Signature skill");
+        int sig = Progression.SignatureLevel(PlayerHeroes.Current.Level(def.name));
+        var unique = SkillScaler.Scaled(def.skills != null ? def.skills.unique : null, sig);   // its trigger chance at that level
+        FillRow(skillRows[0], unique, "Signature skill");
+        if (unique != null) skillRows[0].sub.text += $" · Lv {sig}";
         for (int i = 0; i < SkillLoadout.EquipSlotCount && i + 1 < skillRows.Count; i++)
         {
             var sk = s != null ? cat.Skill(s.GetEquipped(i)) : arena || pvp ? null : cat.Skill(PlayerLoadouts.Current.Get(def.name, i));

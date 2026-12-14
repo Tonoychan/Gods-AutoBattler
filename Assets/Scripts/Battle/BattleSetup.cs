@@ -46,7 +46,7 @@ public static class BattleSetup
         var progress = PlayerHeroes.Current;
         var c = Spawn(def, e.cell, true, parent);
         c.Hero.Initialize(def, progress.StatsOf(def), progress.MaxHealthOf(def));     // level + rarity stats
-        c.Skills.SetUnique(def.skills.unique);
+        c.Skills.SetUnique(SkillScaler.Scaled(def.skills.unique, Progression.SignatureLevel(progress.Level(def.name))));   // grows with the hero
         for (int i = 0; i < SkillLoadout.EquipSlotCount; i++) c.Skills.Equip(i, SkillScaler.ForPlayer(cat.Skill(e.GetEquipped(i))));   // skill levels
         return c;
     }

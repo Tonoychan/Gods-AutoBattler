@@ -309,7 +309,7 @@ public class HeroesScreen
         Stat("INT", "Intelligence", s.intelligence, new Color(0.55f, 0.38f, 0.85f));
         Stat("LCK", "Luck", s.luck, new Color(0.85f, 0.65f, 0.1f));
 
-        SkillRow(h.skills != null ? h.skills.unique : null, -1, h, owned);
+        SkillRow(h.skills != null ? SkillScaler.Scaled(h.skills.unique, Progression.SignatureLevel(PlayerHeroes.Current.Level(h.name))) : null, -1, h, owned);
         for (int i = 0; i < SkillLoadout.EquipSlotCount; i++)
             SkillRow(cat.Skill(PlayerLoadouts.Current.Get(h.name, i)), i, h, owned);
 
@@ -441,7 +441,7 @@ public class HeroesScreen
         {
             if (!owned && !signature) { Say($"Summon {h.displayName} to equip skills", (RectTransform)row.transform); return; }
             if (s == null) { if (!signature) OpenPicker(h, slot); }
-            else popup.Show(s, signature ? "Signature" : $"Equip slot {slot + 2}", owned ? h.displayName : h.displayName + " (not yet summoned)",
+            else popup.Show(s, signature ? $"Signature · Lv {Progression.SignatureLevel(PlayerHeroes.Current.Level(h.name))}" : $"Equip slot {slot + 2}", owned ? h.displayName : h.displayName + " (not yet summoned)",
                             signature ? null : (System.Action)(() => OpenPicker(h, slot)),
                             signature ? null : (System.Action)(() => { PlayerLoadouts.Current.Set(h.name, slot, null); popup.Close(); Say($"{s.DisplayName} unequipped", v.skillsList); }),
                             signature ? null : (System.Action<string>)(m => Say(m, v.skillsList)));
@@ -452,7 +452,8 @@ public class HeroesScreen
         row.title.text = s != null ? s.DisplayName : owned || signature ? "Empty slot" : "Locked slot";
         row.title.color = s != null ? Ink : InkSoft;
         row.sub.text = s == null ? (owned ? "Tap to equip a skill" : "Summon this hero to equip skills")
-                     : $"<color=#{UiKit.Hex(Color.Lerp(TypeColor(s), Ink, 0.35f))}>{TypeName(s)}</color> · {Trigger(s)}";
+                     : $"<color=#{UiKit.Hex(Color.Lerp(TypeColor(s), Ink, 0.35f))}>{TypeName(s)}</color> · {Trigger(s)}"
+                       + (signature ? $" · Lv {Progression.SignatureLevel(PlayerHeroes.Current.Level(h.name))}" : "");
     }
 
     /// <summary>The skill's icon in a row; skills without art get the old coloured gem.</summary>

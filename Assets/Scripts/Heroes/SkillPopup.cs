@@ -35,7 +35,7 @@ public class SkillPopup
     /// <param name="change">Change (null hides it).</param>
     /// <param name="unequip">Unequip (null hides it).</param>
     /// <param name="say">Non-null for a levelled skill (shows the level bar and Upgrade); null for a signature skill,
-    /// which has no levels. Upgrade messages show in the popup's own bubble.</param>
+    /// which levels with its hero instead (Progression.SignatureLevel). Upgrade messages show in the popup's own bubble.</param>
     public void Show(SkillDefinition s, string slot, string heroName, Action change, Action unequip, Action<string> say)
     {
         skill = s;
@@ -55,6 +55,7 @@ public class SkillPopup
         int lvl = PlayerHeroes.Current.SkillLevel(s.name);
         v.levelRoot.SetActive(upgradable);
         v.signatureNote.gameObject.SetActive(!upgradable);
+        v.signatureNote.text = "Signature skill: always on this hero. It gains a level every 6 hero levels, up to 11.";
         if (upgradable)
         {
             v.levelText.text = $"Level {lvl} / {Progression.MaxSkillLevel}";

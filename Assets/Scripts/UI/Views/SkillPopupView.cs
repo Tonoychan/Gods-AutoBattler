@@ -11,7 +11,7 @@ public class SkillPopupView : MonoBehaviour
     public Image icon;
     public Image typeChip;
     public TMP_Text typeText, trigger, slotText;
-    [Tooltip("Level text, bonus and bar (hidden for a signature skill, which has no levels).")] public GameObject levelRoot;
+    [Tooltip("Level text, bonus and bar (hidden for a signature skill, which levels with its hero).")] public GameObject levelRoot;
     public TMP_Text levelText, bonusText, signatureNote;
     public UiProgressBar levelBar;
     public TMP_Text effect;
