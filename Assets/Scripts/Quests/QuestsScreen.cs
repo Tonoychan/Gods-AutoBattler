@@ -19,6 +19,11 @@ public class QuestsScreen
     // while stars fly, the activity number and bar show this instead of the saved points
     bool animating;
     float shownPoints;
+    // claim animation: every claim's stars fly on their own (a quick second claim no longer freezes the first's);
+    // one loop moves the number and bar towards barTarget as stars land
+    float barTarget, punch;
+    int flights;
+    bool counting;
     // opening the screen or switching tab: bars jump to the numbers. A later change on the same bar may slide.
     bool snapBars;
 
@@ -243,13 +248,13 @@ public class QuestsScreen
                     if (PlayerQuests.Current.Claim(tab, q)) RewardsPopup.Show(v.transform, RewardItem.Coins(q.points), "Story Reward");
                     return;
                 }
-                var from = animating ? shownPoints : PlayerQuests.Current.Points(tab);
+                float before = PlayerQuests.Current.Points(tab);
                 var start = (RectTransform)r.points.transform;
+                if (!animating) { shownPoints = barTarget = before; punch = 0f; }
                 animating = true;
-                shownPoints = from;
                 PlayerQuests.Current.Claim(tab, q);   // raises Changed: the list refreshes, the number waits for the stars
-                v.StopAllCoroutines();
-                v.StartCoroutine(FlyPoints(start, from, PlayerQuests.Current.Points(tab)));
+                v.StartCoroutine(FlyPoints(start, PlayerQuests.Current.Points(tab) - before));
+                if (!counting) v.StartCoroutine(CountUp());
                 break;
             case QuestRowView.State.Go:
                 Close();
@@ -264,8 +269,9 @@ public class QuestsScreen
 
     /// <summary>Stars fly in an arc from the claimed quest's points to the activity number; each one that lands
     /// adds its share, the number pops and the bar climbs after it.</summary>
-    IEnumerator FlyPoints(RectTransform from, float startPoints, float endPoints)
+    IEnumerator FlyPoints(RectTransform from, float gain)
     {
+        flights++;
         var layer = v.flyLayer;
         layer.SetAsLastSibling();
         Vector2 a = layer.InverseTransformPoint(from.TransformPoint(from.rect.center));
@@ -290,10 +296,9 @@ public class QuestsScreen
         }
 
         const float flight = 0.6f;
-        float t0 = Time.unscaledTime, target01 = startPoints, shown = startPoints;
+        float t0 = Time.unscaledTime;
         int landed = 0;
-        var punch = 0f;
-        while (landed < Pieces || Mathf.Abs(shown - endPoints) > 0.05f)
+        while (landed < Pieces)
         {
             float now = Time.unscaledTime - t0;
             for (int i = 0; i < stars.Count; i++)
@@ -310,12 +315,23 @@ public class QuestsScreen
                 {
                     UnityEngine.Object.Destroy(rt.gameObject);
                     landed++;
-                    target01 = startPoints + (endPoints - startPoints) * landed / Pieces;
+                    barTarget += gain / Pieces;
                     punch = 1f;
                 }
             }
-            // the bar and number chase the stars that have landed
-            shown = Mathf.MoveTowards(shown, target01, Mathf.Max(8f, Mathf.Abs(endPoints - startPoints) * 2.2f) * Time.unscaledDeltaTime);
+            yield return null;
+        }
+        flights--;
+    }
+
+    /// <summary>The number and bar chase the stars that have landed, from every claim in flight; ends when all are in.</summary>
+    IEnumerator CountUp()
+    {
+        counting = true;
+        var target = (RectTransform)v.activity.transform;
+        while (flights > 0 || Mathf.Abs(shownPoints - barTarget) > 0.05f)
+        {
+            float shown = Mathf.MoveTowards(shownPoints, barTarget, Mathf.Max(8f, Mathf.Abs(barTarget - shownPoints) * 4f) * Time.unscaledDeltaTime);
             ShowPoints(shown);
             punch = Mathf.MoveTowards(punch, 0f, Time.unscaledDeltaTime * 5f);
             target.localScale = Vector3.one * (1f + 0.35f * punch);
@@ -323,6 +339,7 @@ public class QuestsScreen
             yield return null;
         }
         target.localScale = Vector3.one;
+        counting = false;
         animating = false;
         Refresh();
     }
@@ -331,6 +348,8 @@ public class QuestsScreen
     {
         if (!animating) return;
         v.StopAllCoroutines();
+        flights = 0;
+        counting = false;
         foreach (Transform c in v.flyLayer) UnityEngine.Object.Destroy(c.gameObject);
         ((RectTransform)v.activity.transform).localScale = Vector3.one;
         animating = false;
