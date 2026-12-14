@@ -66,7 +66,13 @@ public class LineupController : MonoBehaviour
         v.back.onClick.AddListener(Leave);
         v.remove.onClick.AddListener(RemoveSelected);
         v.copyCampaign.gameObject.SetActive(arena || pvp || World);
-        if (World && v.transform.Find("Title")?.GetComponent<TMPro.TMP_Text>() is TMPro.TMP_Text title) title.text = worldSquad == WorldRules.CastleDefence ? "Castle Defence" : worldSquad == WorldRules.BuildingDefence ? "Building Defence" : $"Squad {worldSquad + 1}";
+        if (World && v.transform.Find("Title")?.GetComponent<TMPro.TMP_Text>() is TMPro.TMP_Text title)
+        {
+            title.text = worldSquad == WorldRules.CastleDefence ? "Castle Defence" : worldSquad == WorldRules.BuildingDefence ? "Building Defence" : $"Squad {worldSquad + 1}";
+            // the hero count sits after the title, which is longer here than "Lineup"
+            var c = v.count.rectTransform;
+            c.anchoredPosition = new Vector2(Mathf.Max(c.anchoredPosition.x, title.rectTransform.anchoredPosition.x + title.preferredWidth + 28f), c.anchoredPosition.y);
+        }
         v.copyCampaign.onClick.AddListener(CopyCampaign);
 
         BuildGrid();
