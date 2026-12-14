@@ -276,6 +276,63 @@ public static class WorldServer
         return JsonUtility.FromJson<GachaSummonReply>(req.downloadHandler.text);
     }
 
+    public static SkillsReply? SkillGrant(string skillId) =>
+        PostSkills("/skills/grant", JsonUtility.ToJson(new SkillShardWire { skillId = skillId }));
+
+    public static SkillsReply? SkillGrantShards(string skillId, int count) =>
+        PostSkills("/skills/grant-shards", JsonUtility.ToJson(new SkillShardWire { skillId = skillId, count = count }));
+
+    public static SkillsReply? SkillSpendShards(string skillId, int count) =>
+        PostSkills("/skills/spend-shards", JsonUtility.ToJson(new SkillShardWire { skillId = skillId, count = count }));
+
+    /// <summary>The server pays the shards and coins and raises the level. Null when unreachable; a refusal comes back
+    /// with an error and the server's skills and wallet (the truth to apply).</summary>
+    public static SkillUpgradeReply SkillUpgrade(string skillId)
+    {
+        using var req = AuthPost("/skills/upgrade", JsonUtility.ToJson(new SkillShardWire { skillId = skillId }));
+        var op = req.SendWebRequest();
+        while (!op.isDone) { }
+        if (req.responseCode != 200 && req.responseCode != 409) return null;
+        return JsonUtility.FromJson<SkillUpgradeReply>(req.downloadHandler.text);
+    }
+
+    public static async Task<SkillsReply> BootstrapSkillLevelsAsync(List<SkillLevelWire> levels)
+    {
+        using var req = AuthPost("/skills/bootstrap-levels", JsonUtility.ToJson(new SkillLevelsBody { levels = levels }));
+        var op = req.SendWebRequest();
+        while (!op.isDone) await Task.Yield();
+        if (req.result != UnityWebRequest.Result.Success) return null;
+        return JsonUtility.FromJson<SkillsReply>(req.downloadHandler.text);
+    }
+
+    static SkillsReply PostSkills(string path, string json)
+    {
+        using var req = AuthPost(path, json);
+        var op = req.SendWebRequest();
+        while (!op.isDone) { }
+        if (req.responseCode == 409 || req.result != UnityWebRequest.Result.Success)
+            return null;
+        return JsonUtility.FromJson<SkillsReply>(req.downloadHandler.text);
+    }
+
+    [System.Serializable] class SkillShardWire { public string skillId; public int count; }
+    [System.Serializable] class SkillLevelsBody { public List<SkillLevelWire> levels; }
+
+    [System.Serializable]
+    public class SkillLevelWire
+    {
+        public string id;
+        public int level;
+    }
+
+    [System.Serializable]
+    public class SkillUpgradeReply
+    {
+        public string error;
+        public SkillsReply skills;
+        public WalletReply wallet;
+    }
+
     static HeroesReply? PostHeroes(string path, string json)
     {
         using var req = AuthPost(path, json);
@@ -318,6 +375,8 @@ public static class WorldServer
         public bool seeded;
         public List<string> owned;
         public List<ItemCount> shards;
+        public List<SkillLevelWire> levels;
+        public bool levelsSeeded;
     }
 
     [System.Serializable]
@@ -325,6 +384,7 @@ public static class WorldServer
     {
         public List<string> owned;
         public List<ItemCount> shards;
+        public List<SkillLevelWire> levels;
     }
 
     [System.Serializable]

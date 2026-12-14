@@ -93,6 +93,7 @@ public class PlayerInventory
     {
         if (n < 0 || SkillShards(id) < n) return false;
         Add(skillShards, id, -n);
+        if (!SaveSync.applyingFromServer) SaveSync.EnqueueHeroOp(SaveSync.SkillOpSpendShards, id, n);
         Save();
         return true;
     }
@@ -113,6 +114,7 @@ public class PlayerInventory
         bool isNew = !OwnsSkill(id);
         if (isNew) skills.Add(id);
         else Add(skillShards, id, ShardsPerUnit);
+        if (!SaveSync.applyingFromServer) SaveSync.EnqueueHeroOp(SaveSync.SkillOpGrant, id);
         if (save) Save();
         return isNew;
     }
@@ -133,7 +135,22 @@ public class PlayerInventory
         Add(heroShards, id, delta);
         return true;
     }
-    public void AddSkillShards(string id, int n, bool save = true) { Add(skillShards, id, n); if (save) Save(); }
+    public void AddSkillShards(string id, int n, bool save = true)
+    {
+        if (n <= 0) return;
+        Add(skillShards, id, n);
+        if (!SaveSync.applyingFromServer) SaveSync.EnqueueHeroOp(SaveSync.SkillOpGrantShards, id, n);
+        if (save) Save();
+    }
+
+    /// <summary>Skill shards and coins without server ops (a skill upgrade pays for both in one server call).</summary>
+    internal bool PayLocal(string skillId, int shards, int coinCost)
+    {
+        if (SkillShards(skillId) < shards || coins < coinCost) return false;
+        Add(skillShards, skillId, -shards);
+        coins -= coinCost;
+        return true;
+    }
 
     /// <summary>Turns 10 shards into the hero. False if it is owned already or there are not enough shards.</summary>
     public bool CombineHero(string id)

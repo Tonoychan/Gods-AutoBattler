@@ -168,15 +168,13 @@ public class PlayerHeroes
         int shards = Progression.SkillShardCost(lvl);
         int coins = Progression.SkillUpgradeCost(lvl);
         var inv = PlayerInventory.Current;
-        if (!inv.SpendSkillShards(id, shards)) return false;
-        if (!inv.SpendCoins(coins))
-        {
-            inv.AddSkillShards(id, shards);
-            return false;
-        }
+        if (!inv.PayLocal(id, shards, coins)) return false;   // the skill_upgrade op pays on the server
+        Quests.Report(Quests.Spend, coins);
         var e = skills.FirstOrDefault(s => s.skill == id);
         if (e == null) skills.Add(e = new SkillEntry { skill = id });
         e.level = lvl + 1;
+        if (!SaveSync.applyingFromServer) SaveSync.EnqueueHeroOp(SaveSync.SkillOpUpgrade, id);
+        inv.Save();
         Save();
         PlayerXp.Add(PlayerXp.SkillUpgrade(e.level));
         return true;

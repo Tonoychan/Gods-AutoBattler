@@ -197,6 +197,50 @@ app.MapPost("/skills/bootstrap", (ClaimsPrincipal user, GameDatabase db, GameDat
     return Results.Ok(SkillsJson(snap!.Value));
 }).RequireAuthorization();
 
+app.MapPost("/skills/grant", (ClaimsPrincipal user, GameDatabase db, SkillIdBody body) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    var s = db.GrantSkill(id, body.skillId);
+    return s == null ? Results.Conflict(new { error = "not_ready" }) : Results.Ok(SkillsJson(s.Value));
+}).RequireAuthorization();
+
+app.MapPost("/skills/grant-shards", (ClaimsPrincipal user, GameDatabase db, SkillShardBody body) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    var s = db.GrantSkillShards(id, body.skillId, body.count);
+    return s == null ? Results.Conflict(new { error = "not_ready" }) : Results.Ok(SkillsJson(s.Value));
+}).RequireAuthorization();
+
+app.MapPost("/skills/spend-shards", (ClaimsPrincipal user, GameDatabase db, SkillShardBody body) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    var s = db.SpendSkillShards(id, body.skillId, body.count);
+    return s == null ? Results.Conflict(new { error = "not_enough_shards", skills = db.GetSkills(id) is { } n ? SkillsJson(n) : null })
+                     : Results.Ok(SkillsJson(s.Value));
+}).RequireAuthorization();
+
+app.MapPost("/skills/upgrade", (ClaimsPrincipal user, GameDatabase db, SkillIdBody body) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    var (ok, snap, wallet, error) = db.UpgradeSkill(id, body.skillId);
+    object? Skills() => snap == null ? null : SkillsJson(snap.Value);
+    object? Wallet() => wallet == null ? null : new { coins = wallet.Value.Coins, gems = wallet.Value.Gems };
+    return ok ? Results.Ok(new { skills = Skills(), wallet = Wallet() })
+              : Results.Conflict(new { error, skills = Skills(), wallet = Wallet() });
+}).RequireAuthorization();
+
+app.MapPost("/skills/bootstrap-levels", (ClaimsPrincipal user, GameDatabase db, SkillLevelsBody body) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    var s = db.BootstrapSkillLevels(id, body.levels ?? []);
+    return s == null ? Results.Conflict(new { error = "not_ready" }) : Results.Ok(SkillsJson(s.Value));
+}).RequireAuthorization();
+
 app.MapGet("/progress", (ClaimsPrincipal user, GameDatabase db) =>
 {
     string? id = PlayerId(user);
@@ -440,6 +484,8 @@ static object SkillsJson(GameDatabase.SkillsSnapshot s) => new
     seeded = s.Seeded,
     owned = s.Owned,
     shards = s.Shards.Select(x => new { id = x.Id, count = x.Count }),
+    levels = s.Levels.Select(x => new { id = x.Id, level = x.Level }),
+    levelsSeeded = s.LevelsSeeded,
 };
 
 static object ProgressJson(GameDatabase.ProgressSnapshot p) => new
@@ -475,6 +521,9 @@ static object GachaSummonJson(GachaService.GachaSummonResponse r) => new
 record WalletBootstrap(int coins, int gems);
 record WalletChange(string kind, int amount, string? reason);
 record HeroIdBody(string heroId);
+record SkillIdBody(string skillId);
+record SkillShardBody(string skillId, int count);
+record SkillLevelsBody(List<GameDatabase.SkillLevelRow>? levels);
 record HeroShardBody(string heroId, int count);
 record HeroXpBody(string heroId, int amount);
 record GachaSummonBody(int pulls, int coinCost, int shrineLevel, string? forcedHero, string? forcedHeroShards, string? forcedSkillShards);

@@ -19,13 +19,46 @@ public static partial class SaveSync
             {
                 owned = new List<string>(inv.skills),
                 shards = inv.skillShards.Where(s => s != null && s.count > 0)
-                    .Select(s => new ItemCount { id = s.id, count = s.count }).ToList()
+                    .Select(s => new ItemCount { id = s.id, count = s.count }).ToList(),
+                levels = LocalSkillLevels()
             });
             got = await WorldServer.GetSkillsAsync();
             if (got == null || !got.seeded) return;
         }
+        // an account seeded before the server kept skill levels sends its levels once
+        if (!got.levelsSeeded)
+            got = await WorldServer.BootstrapSkillLevelsAsync(LocalSkillLevels()) ?? got;
 
         ApplySkillsFromServer(got);
+    }
+
+    static List<WorldServer.SkillLevelWire> LocalSkillLevels() =>
+        PlayerHeroes.Current.skills.Where(s => s != null && s.level > 1)
+            .Select(s => new WorldServer.SkillLevelWire { id = s.skill, level = s.level }).ToList();
+
+    static bool ReplaySkillOp(HeroOp op, bool online)
+    {
+        if (op.op == SkillOpUpgrade)
+        {
+            var up = WorldServer.SkillUpgrade(op.heroId);
+            if (up == null) { if (online) ServerReachable = false; return false; }
+            if (up.skills == null || !up.skills.seeded) return false;   // server not set up for this player yet: keep it queued
+            // done or refused: either way the server's skills and wallet are the truth (a refusal undoes the local level-up)
+            ApplySkillsFromServer(up.skills);
+            ApplyFromServer(up.wallet.coins, up.wallet.gems);
+            if (!string.IsNullOrEmpty(up.error)) Debug.LogWarning($"SaveSync: skill upgrade {op.heroId} refused ({up.error})");
+            return true;
+        }
+        var after = op.op switch
+        {
+            SkillOpGrant => WorldServer.SkillGrant(op.heroId),
+            SkillOpGrantShards => WorldServer.SkillGrantShards(op.heroId, op.amount),
+            SkillOpSpendShards => WorldServer.SkillSpendShards(op.heroId, op.amount),
+            _ => null
+        };
+        if (after == null) { if (online) ServerReachable = false; return false; }
+        ApplySkillsFromServer(after);
+        return true;
     }
 
     public static void ApplySkillsFromServer(WorldServer.SkillsReply snap)
@@ -37,6 +70,12 @@ public static partial class SaveSync
             ? snap.shards.Select(s => new ItemCount { id = s.id, count = s.count }).ToList()
             : new List<ItemCount>();
         inv.SaveWithoutHeroFlush();
+        if (snap.levelsSeeded && snap.levels != null)
+        {
+            var prog = PlayerHeroes.Current;
+            prog.skills = snap.levels.Select(l => new PlayerHeroes.SkillEntry { skill = l.id, level = l.level }).ToList();
+            prog.SaveWithoutHeroFlush();
+        }
         applyingFromServer = false;
     }
 

@@ -13,6 +13,11 @@ public static partial class SaveSync
     internal const string HeroOpCombine = "combine";
     internal const string HeroOpAddXp = "add_xp";
     internal const string HeroOpStarUp = "star_up";
+    // skill ops ride the same queue (heroId holds the skill id)
+    internal const string SkillOpGrant = "skill_grant";
+    internal const string SkillOpGrantShards = "skill_grant_shards";
+    internal const string SkillOpSpendShards = "skill_spend_shards";
+    internal const string SkillOpUpgrade = "skill_upgrade";
 
     /// <summary>Skip server calls until back to zero (gacha batches many grants with save=false).</summary>
     public static int DeferHeroServer { get; set; }
@@ -125,6 +130,7 @@ public static partial class SaveSync
 
     static bool ReplayHeroOp(HeroOp op, bool online)
     {
+        if (op.op.StartsWith("skill_")) return ReplaySkillOp(op, online);
         WorldServer.HeroesReply? after = op.op switch
         {
             HeroOpGrant => WorldServer.HeroGrant(op.heroId),

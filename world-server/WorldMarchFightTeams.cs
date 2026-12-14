@@ -11,6 +11,7 @@ static class WorldMarchFightTeams
         bool isLeft = true)
     {
         var snap = db.GetHeroes(playerId);
+        var skillLevels = db.SkillLevels(playerId);   // the server's own levels, never the client's
         var units = new List<FightUnit>();
         int col = 0;
         foreach (var id in heroIds)
@@ -37,6 +38,7 @@ static class WorldMarchFightTeams
                 EquippedSkillIds = equipped,
             }, isLeft, out var unit, out _))
                 continue;
+            unit.EquippedSkillLevels = equipped?.Select(s => s != null && skillLevels.TryGetValue(s, out var l) ? l : 1).ToArray();
             units.Add(unit);
         }
         return units;

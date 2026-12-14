@@ -82,9 +82,14 @@ below that disagrees with it is older history.
     marching heroes (`WorldCastleFightService.ResolvePlayerCastle`): win = 3% of their coins (cap 15k) moves to the
     attacker + Honor, their defence heroes go down; 3 hits/hour teleports them (new free tile, 8 h shield); loss =
     attacker heroes down, defender +5 defence points. The defender gets no report yet (sees it on next refresh).
-  - **Still client-trusted / local (next):** `squadPower`; progress push stored as sent; skill levels (the sim supports
-    them now, `FightUnit.EquippedSkillLevels`, but marches don't send or check them yet); building-defence lineups;
-    defender battle reports; the local bot sim still moves bots and captures on the device.
+  - **Skill levels on the server (2026-12-14):** table `skill_level`; `POST /skills/upgrade` pays the shards and coins
+    in one transaction (refusal = the device rolls back to the server's skills + wallet); skill grants / shard grants /
+    shard spends now sync as queued ops like heroes (`skill_*` ops in the hero queue, `SaveSync.ReplaySkillOp`).
+    Accounts seeded earlier send their levels once (`/skills/bootstrap-levels`, `skill_levels_seeded`). Map fights
+    (attackers and player castle defence, `WorldMarchFightTeams.BuildAttackers`) use the server's levels only.
+  - **Still client-trusted / local (next):** `squadPower`; progress push stored as sent; skill/hero *grants* are
+    trusted claims (as before); building-defence lineups; defender battle reports; the local bot sim still moves bots
+    and captures on the device.
 - **Fight parity DONE (2026-12-14):** 24 fights recorded in Unity replay hit for hit on the server
   (`dotnet test battle-sim-tests --filter Category=Parity`). How to re-record and what was fixed: Docs/BattleSim.md
   "Unity parity". After changing battle rules or skill/hero data: re-export both combat JSON files and re-record.
