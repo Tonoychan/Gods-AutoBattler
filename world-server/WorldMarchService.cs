@@ -50,6 +50,13 @@ sealed class WorldMarchService
         var now = DateTime.UtcNow;
         bool rally = req.rally;
         var setOff = rally ? now.AddSeconds(WorldMarchRules.RallyGatherSeconds) : now;
+        // positions come from the server's map, never from the client
+        var target = TargetPosition(req.targetId.Trim());
+        if (target == null) return (false, null, "invalid_target");
+        var home = db.GetWorldCastle(playerId);
+        if (home == null || home.Value.X < 0) return (false, null, "no_castle");
+        req.fromX = home.Value.X; req.fromY = home.Value.Y;
+        (req.toX, req.toY) = target.Value;
         double tripSec = WorldMarchRules.TripSeconds(req.fromX, req.fromY, req.toX, req.toY);
         var arrive = setOff.AddSeconds(tripSec);
         var back = arrive.AddSeconds(tripSec);
@@ -80,9 +87,18 @@ sealed class WorldMarchService
             }),
         };
         db.InsertMarch(row);
-        db.UpdateCastlePosition(playerId, req.fromX, req.fromY);
         log.LogInformation("March {MarchId} started for {Player} squad {Squad} -> {Target}", row.Id, playerId, req.squad, row.TargetId);
         return (true, ToDto(row), null);
+    }
+
+    (int x, int y)? TargetPosition(string id)
+    {
+        string sh = GameDatabase.DefaultShardId;
+        if (db.GetMapCastle(sh, id) is { } c) return (c.X, c.Y);
+        if (db.GetMapSite(sh, id) is { } s) return (s.X, s.Y);
+        if (db.GetMapBuilding(sh, id) is { } b) return (b.X, b.Y);
+        if (db.GetMapBoss(sh, id) is { } r) return (r.X, r.Y);
+        return null;
     }
 
     /// <summary>Town Hall level from the server's progress copy (Unity PlayerBuildings JSON); null = not synced yet.</summary>

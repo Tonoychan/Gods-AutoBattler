@@ -7,8 +7,8 @@ below that disagrees with it is older history.
 ### Rules
 - **Branches:** World Map / server work is committed and pushed on `feature/world-map`. When a whole build-plan step
   (Docs/WorldMap.md) is finished and checked, fast-forward `main`, `feature/ServerBlueprintSetup`,
-  `feature/equip-skills-fighttest` and `feature/optimization` to it and push all of them. Right now all 5 branches
-  point at the same commit (end of step 3).
+  `feature/equip-skills-fighttest` and `feature/optimization` to it and push all of them. All 5 branches were
+  fast-forwarded 2026-12-14 (after the step 1-5 audit); since then only `feature/world-map` moves.
 - **Commit after every verified change** and push (the user can't see the agent's usage; an unpushed change can be
   lost). Never commit `Assets/Resources/ServerBlueprintSettings.asset`, `ProjectSettings/ProjectSettings.asset`
   (Unity rewrites both by itself) or `.idea/`. End commit messages with the agent attribution line.
@@ -56,19 +56,24 @@ below that disagrees with it is older history.
 - **5.1 done:** `GET /world/shard`, `OnlineWorldService` + `World.UseOnlineStub`, map scene calls `RefreshShardAsync`.
 - **5.2 done:** Postgres provider + `world_player_castle`; Docker/`Dockerfile`; `dotnet run -- migrate-sqlite-to-postgres`; Unity `Resources/WorldServerSettings` for HTTPS URL.
 - **5.3 done:** Server `world_march` + `/world/march/start` + `/world/tick`; `OnlineWorldService` uses server march timers when `SaveSync.ServerReachable` (map/fights still local until 5.4+).
-- **5.4 done:** Bot castle attacks via `QuickBattleSim` on arrive; `/world/castles/sync`; server grants coins/honor/XP; client applies map/honor/down from `castle_fight` events.
-- **5.5 done:** Beast (`m*`) / coin (`p*`) PvE on server; `/world/sites/sync`; `pveFights` on tick (coins, gems, shards, respawn state).
-- **5.6 done:** Neutral buildings (`b*`); `/world/buildings/sync`; `buildingFights` on tick (locks, 2-defeat cap, capture).
-- **5.7 done:** Rally bosses (`r*`); `/world/bosses/sync`; march `joinedJson`; `rallyFights` on tick (HP carry, kill rewards).
+- **5.4 done:** Bot castle attacks via `QuickBattleSim` on arrive; server grants coins/honor/XP; client applies map/honor/down from `castle_fight` events.
+- **5.5 done:** Beast (`m*`) / coin (`p*`) PvE on server; `pveFights` on tick (coins, gems, shards, respawn state).
+- **5.6 done:** Neutral buildings (`b*`); `buildingFights` on tick (locks, 2-defeat cap, capture).
+- **5.7 done:** Rally bosses (`r*`); march `joinedJson`; `rallyFights` on tick (HP carry, kill rewards).
 - **5.8 done:** Shard chat `GET/POST /world/chat` (global + alliance tag); `ShardChatSync` polls when server reachable.
 - **5.9 done:** `WorldOnlinePolicy` + `WorldServerSettings.connectivityMode` (Auto / OfflineOnly / OnlineRequired); authoritative marches/fights without local double-resolve; honor from shard when online.
-- **Audit 2026-12-14** (plan vs code). Steps 1-5 match Docs/WorldMap.md. Fixed: `/world/march/start` now refuses
-  heroes the server save doesn't own, >5 heroes, a hero already marching, unowned equipped skills, and takes the
-  Town Hall level from the server's progress copy. **Still client-trusted (fix before real players):**
-  castle coords (`fromX/fromY`, teleport is local only), `squadPower`, progress push (buildings/campaign JSON is
-  stored as sent), skill levels, and the map itself (the client seeds castles/sites/buildings/bosses via the
-  `/world/*/sync` endpoints; a shared shard needs the server to generate it). Golden fixtures are server
-  self-baselines, not Unity-recorded, so Unity/server fight parity is still unproven.
+- **Audit 2026-12-14** (plan vs code). Steps 1-5 match Docs/WorldMap.md. Fixed since:
+  - `/world/march/start` refuses heroes the server save doesn't own, >5 heroes, a hero already marching, unowned
+    equipped skills; Town Hall level from the server's progress copy; trip from/to positions from the server map.
+  - **Server owns the map** (`world-server/WorldMapService.cs`): generates a shard once when empty (port of Unity
+    `LocalWorldService.Generate` + `EnsureBosses`, keep numbers in step), places each player's castle on a free tile
+    (`/world/shard`), serves `GET /world/map`; `POST /world/teleport` pays Honor/gems on the server. The old
+    `/world/*/sync` upload endpoints are deleted; the client applies the server map in
+    `OnlineWorldService.ApplyServerMap`. Self-check: `dotnet run -- selfcheck-map`.
+  - **Still client-trusted / local (next):** rest of the Honor shop (shield, shards, coins) and gem heal are local;
+    `squadPower`; progress push stored as sent; skill levels; lineups / castle defence; other real players' castles
+    are not on the map yet (only bots); the local bot sim still moves bots and captures on the device.
+    Golden fixtures are server self-baselines, not Unity-recorded, so Unity/server fight parity is unproven.
 - **1b.2+:** full `QuickBattle` parity (skills, status, BattleManager loop) — see Docs/BattleSim.md table.
 - **Step 4** server save — DONE (2026-12-13).
 Goal: the server holds the real copy of the player's progress, keyed by UGS player id, so edited device saves can't

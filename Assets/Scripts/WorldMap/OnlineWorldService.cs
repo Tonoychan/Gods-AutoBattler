@@ -44,7 +44,27 @@ public sealed class OnlineWorldService : IWorldService
     public string Buy(int index, List<RewardItem> got) => local.Buy(index, got);
     public string CanTeleport() => local.CanTeleport();
     public string CanPlace(int x, int y) => local.CanPlace(x, y);
-    public string TeleportTo(int x, int y, int index) => local.TeleportTo(x, y, index);
+    public string TeleportTo(int x, int y, int index)
+    {
+        if (!UseServerMarches) return local.TeleportTo(x, y, index);
+        var why = local.CanTeleport() ?? local.CanPlace(x, y);
+        if (why != null) return why;
+        var err = WorldServer.Teleport(x, y, index);
+        if (err != null) return err switch
+        {
+            "not_enough_honor" => "Not enough Honor",
+            "not_enough_gems" => "Not enough gems",
+            "squads_out" => "Bring every squad home first (rallies too)",
+            "edge" or "near_castle" or "near_site" => "That spot is taken",
+            _ => "Could not teleport on the server",
+        };
+        var me = local.Player;
+        me.x = x; me.y = y;
+        local.Save();
+        _ = RefreshShardAsync(); // honor and gems were spent on the server
+        _ = SaveSync.SyncWalletAsync();
+        return null;
+    }
     public int HealCost() => local.HealCost();
     public string HealAll() => local.HealAll();
 
@@ -260,117 +280,63 @@ public sealed class OnlineWorldService : IWorldService
             local.SyncCastleStatsFromServer(Shard.castle.honor, Shard.castle.defencePoints);
         if (UseServerMarches)
         {
-            SyncCastlesToServer();
-            SyncSitesToServer();
-            SyncBuildingsToServer();
-            SyncBossesToServer();
+            var map = await WorldServer.GetWorldMapAsync();
+            if (map != null) ApplyServerMap(map);
             PullMarchesFromServer();
         }
         return true;
     }
 
-    public void SyncCastlesToServer()
+    /// <summary>The server owns the map: replace the device's castles and sites with the shard's (local-only extras such as
+    /// building garrison teams and castle avatars are kept by id).</summary>
+    void ApplyServerMap(WorldServer.WorldMapReply map)
     {
-        if (!UseServerMarches) return;
-        var shard = string.IsNullOrEmpty(Shard.shardId) ? "dev-1" : Shard.shardId;
-        var entries = local.State.castles
-            .Where(c => !c.isPlayer)
-            .Select(c => new WorldServer.CastleSyncEntry
-            {
-                id = c.id,
-                name = c.name,
-                power = c.power,
-                x = c.x,
-                y = c.y,
-                tag = c.tag ?? "",
-                shieldUntilUtc = c.shieldUntil > 0
-                    ? new DateTime(c.shieldUntil, DateTimeKind.Utc).ToString("O")
-                    : "",
-                hitsJson = "[]",
-                isPlayer = false,
-            }).ToArray();
-        WorldServer.SyncCastles(shard, entries);
-    }
+        var st = local.State;
+        var me = local.Player;
+        if (Shard.castle.x >= 0) { me.x = Shard.castle.x; me.y = Shard.castle.y; }
 
-    public void SyncSitesToServer()
-    {
-        if (!UseServerMarches) return;
-        var shard = string.IsNullOrEmpty(Shard.shardId) ? "dev-1" : Shard.shardId;
-        var entries = local.State.sites
-            .Where(s => s.kind == SiteKind.Beast || s.kind == SiteKind.CoinPoint)
-            .Select(s => new WorldServer.SiteSyncEntry
-            {
-                id = s.id,
-                kind = s.kind == SiteKind.Beast ? 0 : 1,
-                name = s.name ?? "",
-                level = s.level,
-                x = s.x,
-                y = s.y,
-                look = s.look ?? "",
-                spawn = s.spawn,
-                respawnUntilUtc = s.respawnAt > 0
-                    ? new DateTime(s.respawnAt, DateTimeKind.Utc).ToString("O")
-                    : "",
-            }).ToArray();
-        WorldServer.SyncSites(shard, entries);
-    }
+        var oldCastles = st.castles.Where(c => !c.isPlayer).ToDictionary(c => c.id);
+        var heroes = GameCatalog.Instance != null ? GameCatalog.Instance.heroes.Where(h => h != null).Select(h => h.name).ToList() : new List<string>();
+        st.castles = new List<MapCastle> { me };
+        foreach (var w in map.castles ?? Array.Empty<WorldServer.CastleSyncEntry>())
+        {
+            var c = oldCastles.TryGetValue(w.id, out var had) ? had : new MapCastle { id = w.id };
+            c.name = w.name; c.tag = w.tag ?? ""; c.power = w.power; c.x = w.x; c.y = w.y;
+            c.shieldUntil = WorldMarchMapper.Ticks(w.shieldUntilUtc);
+            if (string.IsNullOrEmpty(c.avatar) && heroes.Count > 0) c.avatar = heroes[(w.id.GetHashCode() & 0x7fffffff) % heroes.Count];
+            st.castles.Add(c);
+        }
 
-    public void SyncBuildingsToServer()
-    {
-        if (!UseServerMarches) return;
-        var shard = string.IsNullOrEmpty(Shard.shardId) ? "dev-1" : Shard.shardId;
-        var entries = local.State.sites
-            .Where(s => s.kind == SiteKind.Building)
-            .Select(s =>
-            {
-                local.Defenders(s);
-                return new WorldServer.BuildingSyncEntry
-                {
-                    id = s.id,
-                    name = s.name ?? "",
-                    size = (int)s.size,
-                    x = s.x,
-                    y = s.y,
-                    ownerTag = s.owner ?? "",
-                    shieldUntilUtc = s.shieldUntil > 0
-                        ? new DateTime(s.shieldUntil, DateTimeKind.Utc).ToString("O")
-                        : "",
-                    lockUntilUtc = s.lockUntil > 0
-                        ? new DateTime(s.lockUntil, DateTimeKind.Utc).ToString("O")
-                        : "",
-                    attackerTag = s.attacker ?? "",
-                    playerBeat = s.playerBeat,
-                    defendersJson = LocalWorldService.SerializeBuildingDefenders(s.defenders),
-                };
-            }).ToArray();
-        WorldServer.SyncBuildings(shard, entries);
-    }
-
-    public void SyncBossesToServer()
-    {
-        if (!UseServerMarches) return;
-        var shard = string.IsNullOrEmpty(Shard.shardId) ? "dev-1" : Shard.shardId;
-        var entries = local.State.sites
-            .Where(s => s.kind == SiteKind.Boss)
-            .Select(s => new WorldServer.BossSyncEntry
-            {
-                id = s.id,
-                name = s.name ?? "",
-                level = s.level,
-                x = s.x,
-                y = s.y,
-                look = s.look ?? "",
-                spawn = s.spawn,
-                hp = s.hp,
-                maxHp = s.maxHp,
-                leaveUntilUtc = s.leaveAt > 0
-                    ? new DateTime(s.leaveAt, DateTimeKind.Utc).ToString("O")
-                    : "",
-                respawnUntilUtc = s.respawnAt > 0
-                    ? new DateTime(s.respawnAt, DateTimeKind.Utc).ToString("O")
-                    : "",
-            }).ToArray();
-        WorldServer.SyncBosses(shard, entries);
+        var oldSites = st.sites.ToDictionary(x => x.id);
+        MapSite Keep(string id, SiteKind kind) =>
+            oldSites.TryGetValue(id, out var had) && had.kind == kind ? had : new MapSite { id = id, kind = kind };
+        st.sites = new List<MapSite>();
+        foreach (var w in map.sites ?? Array.Empty<WorldServer.SiteSyncEntry>())
+        {
+            var x = Keep(w.id, w.kind == 0 ? SiteKind.Beast : SiteKind.CoinPoint);
+            x.name = w.name; x.level = w.level; x.x = w.x; x.y = w.y; x.look = w.look; x.spawn = w.spawn;
+            x.respawnAt = WorldMarchMapper.Ticks(w.respawnUntilUtc);
+            st.sites.Add(x);
+        }
+        foreach (var w in map.buildings ?? Array.Empty<WorldServer.BuildingSyncEntry>())
+        {
+            var x = Keep(w.id, SiteKind.Building);
+            x.name = w.name; x.size = (BuildingSize)w.size; x.x = w.x; x.y = w.y; x.level = 10 + 10 * w.size;
+            x.owner = w.ownerTag ?? ""; x.attacker = w.attackerTag ?? ""; x.playerBeat = w.playerBeat;
+            x.shieldUntil = WorldMarchMapper.Ticks(w.shieldUntilUtc);
+            x.lockUntil = WorldMarchMapper.Ticks(w.lockUntilUtc);
+            st.sites.Add(x);
+        }
+        foreach (var w in map.bosses ?? Array.Empty<WorldServer.BossSyncEntry>())
+        {
+            var x = Keep(w.id, SiteKind.Boss);
+            x.name = w.name; x.level = w.level; x.x = w.x; x.y = w.y; x.look = w.look; x.spawn = w.spawn;
+            x.hp = w.hp; x.maxHp = w.maxHp;
+            x.leaveAt = WorldMarchMapper.Ticks(w.leaveUntilUtc);
+            x.respawnAt = WorldMarchMapper.Ticks(w.respawnUntilUtc);
+            st.sites.Add(x);
+        }
+        local.Save();
     }
 }
 

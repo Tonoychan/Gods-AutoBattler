@@ -53,5 +53,29 @@ partial class GameDatabase
         cmd.ExecuteNonQuery();
     }
 
+    /// <summary>Row ids of one shard's map table. table/idColumn are compile-time names from WorldMapService, never input.</summary>
+    public List<string> ListMapIds(string table, string idColumn, string shardId)
+    {
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = $"SELECT {idColumn} FROM {table} WHERE shard_id = $sh";
+        SetParam(cmd, "$sh", shardId);
+        using var r = cmd.ExecuteReader();
+        var ids = new List<string>();
+        while (r.Read()) ids.Add(r.GetString(0));
+        return ids;
+    }
+
+    public List<(int x, int y)> ListPlayerCastlePositions()
+    {
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "SELECT x, y FROM world_player_castle WHERE x >= 0 AND y >= 0";
+        using var r = cmd.ExecuteReader();
+        var list = new List<(int, int)>();
+        while (r.Read()) list.Add((r.GetInt32(0), r.GetInt32(1)));
+        return list;
+    }
+
     public readonly record struct WorldCastleRow(string ShardId, int Honor, int DefencePoints, int X, int Y);
 }

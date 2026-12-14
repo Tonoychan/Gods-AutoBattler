@@ -26,7 +26,7 @@ public static class WorldMarchMapper
         };
     }
 
-    static long Ticks(string iso)
+    public static long Ticks(string iso)
     {
         if (string.IsNullOrEmpty(iso)) return 0;
         return DateTime.Parse(iso, null, DateTimeStyles.RoundtripKind).ToUniversalTime().Ticks;

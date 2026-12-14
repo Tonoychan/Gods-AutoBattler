@@ -97,6 +97,20 @@ partial class GameDatabase
         cmd.ExecuteNonQuery();
     }
 
+    /// <summary>Takes Honor only if the player has enough; false = not enough.</summary>
+    public bool SpendPlayerHonor(string playerId, int honor)
+    {
+        if (honor <= 0) return false;
+        EnsureWorldCastleRow(playerId);
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "UPDATE world_player_castle SET honor = honor - $h, updated_utc = $utc WHERE player_id = $id AND honor >= $h";
+        SetParam(cmd, "$h", honor);
+        SetParam(cmd, "$utc", DateTime.UtcNow.ToString("O"));
+        SetParam(cmd, "$id", playerId);
+        return cmd.ExecuteNonQuery() == 1;
+    }
+
     public void AddPlayerHonor(string playerId, int honor)
     {
         if (honor == 0) return;

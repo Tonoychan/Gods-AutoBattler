@@ -13,6 +13,13 @@ if (args.Contains("migrate-sqlite-to-postgres", StringComparer.OrdinalIgnoreCase
     SqliteToPostgresMigrator.Run(builder.Configuration);
     return;
 }
+if (args.Contains("selfcheck-map", StringComparer.OrdinalIgnoreCase))
+{
+    bool ok = WorldMapService.SelfCheck();
+    Console.WriteLine(ok ? "map self-check OK" : "map self-check FAILED");
+    Environment.ExitCode = ok ? 0 : 1;
+    return;
+}
 var ugs = builder.Configuration.GetSection("Ugs");
 string projectId = ugs["ProjectId"]!;
 var keys = new UgsKeys(ugs["JwksUrl"]!);
@@ -49,6 +56,7 @@ builder.Services.AddSingleton<WorldPveFightService>();
 builder.Services.AddSingleton<WorldBuildingFightService>();
 builder.Services.AddSingleton<WorldRallyFightService>();
 builder.Services.AddSingleton<WorldChatService>();
+builder.Services.AddSingleton<WorldMapService>();
 builder.Services.AddSingleton<WorldMarchService>();
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
 {
@@ -243,11 +251,11 @@ app.MapPost("/heroes/star-up", (ClaimsPrincipal user, GameDatabase db, HeroIdBod
 }).RequireAuthorization();
 
 // Step 5.1 stub — real shard state comes in later slices (Docs/BattleSim.md).
-app.MapGet("/world/shard", (ClaimsPrincipal user, GameDatabase db) =>
+app.MapGet("/world/shard", (ClaimsPrincipal user, GameDatabase db, WorldMapService map) =>
 {
     string? id = PlayerId(user);
     if (id == null) return Results.Unauthorized();
-    db.EnsureWorldCastleRow(id);
+    map.EnsurePlayerCastle(id, GameDatabase.DefaultShardId);
     var castle = db.GetWorldCastle(id);
     return Results.Ok(new
     {
@@ -263,6 +271,22 @@ app.MapGet("/world/shard", (ClaimsPrincipal user, GameDatabase db) =>
             y = castle?.Y ?? -1,
         },
     });
+}).RequireAuthorization();
+
+app.MapGet("/world/map", (ClaimsPrincipal user, WorldMapService map) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    map.EnsurePlayerCastle(id, GameDatabase.DefaultShardId);
+    return Results.Ok(map.Map(GameDatabase.DefaultShardId));
+}).RequireAuthorization();
+
+app.MapPost("/world/teleport", (ClaimsPrincipal user, WorldMapService map, TeleportBody body) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    var error = map.Teleport(id, GameDatabase.DefaultShardId, body.x, body.y, body.index);
+    return error == null ? Results.Ok(new { ok = true, body.x, body.y }) : Results.BadRequest(new { error });
 }).RequireAuthorization();
 
 app.MapGet("/world/chat", (ClaimsPrincipal user, WorldChatService chat, string? shardId, string? channel, string? allianceTag, long sinceId) =>
@@ -292,46 +316,6 @@ app.MapPost("/world/tick", (ClaimsPrincipal user, WorldMarchService marches) =>
     string? id = PlayerId(user);
     if (id == null) return Results.Unauthorized();
     return Results.Ok(marches.Tick(id));
-}).RequireAuthorization();
-
-app.MapPost("/world/bosses/sync", (ClaimsPrincipal user, GameDatabase db, BossSyncBody body) =>
-{
-    string? id = PlayerId(user);
-    if (id == null) return Results.Unauthorized();
-    if (body.bosses == null || body.bosses.Count == 0) return Results.BadRequest(new { error = "empty" });
-    string shard = string.IsNullOrWhiteSpace(body.shardId) ? GameDatabase.DefaultShardId : body.shardId.Trim();
-    db.UpsertMapBosses(shard, body.bosses);
-    return Results.Ok(new { ok = true, count = body.bosses.Count });
-}).RequireAuthorization();
-
-app.MapPost("/world/buildings/sync", (ClaimsPrincipal user, GameDatabase db, BuildingSyncBody body) =>
-{
-    string? id = PlayerId(user);
-    if (id == null) return Results.Unauthorized();
-    if (body.buildings == null || body.buildings.Count == 0) return Results.BadRequest(new { error = "empty" });
-    string shard = string.IsNullOrWhiteSpace(body.shardId) ? GameDatabase.DefaultShardId : body.shardId.Trim();
-    db.UpsertMapBuildings(shard, body.buildings);
-    return Results.Ok(new { ok = true, count = body.buildings.Count });
-}).RequireAuthorization();
-
-app.MapPost("/world/sites/sync", (ClaimsPrincipal user, GameDatabase db, SiteSyncBody body) =>
-{
-    string? id = PlayerId(user);
-    if (id == null) return Results.Unauthorized();
-    if (body.sites == null || body.sites.Count == 0) return Results.BadRequest(new { error = "empty" });
-    string shard = string.IsNullOrWhiteSpace(body.shardId) ? GameDatabase.DefaultShardId : body.shardId.Trim();
-    db.UpsertMapSites(shard, body.sites);
-    return Results.Ok(new { ok = true, count = body.sites.Count });
-}).RequireAuthorization();
-
-app.MapPost("/world/castles/sync", (ClaimsPrincipal user, GameDatabase db, CastleSyncBody body) =>
-{
-    string? id = PlayerId(user);
-    if (id == null) return Results.Unauthorized();
-    if (body.castles == null || body.castles.Count == 0) return Results.BadRequest(new { error = "empty" });
-    string shard = string.IsNullOrWhiteSpace(body.shardId) ? GameDatabase.DefaultShardId : body.shardId.Trim();
-    db.UpsertMapCastles(shard, body.castles);
-    return Results.Ok(new { ok = true, count = body.castles.Count });
 }).RequireAuthorization();
 
 app.MapPost("/world/march/start", (ClaimsPrincipal user, WorldMarchService marches, MarchStartRequest body) =>
@@ -467,10 +451,6 @@ record HeroShardBody(string heroId, int count);
 record HeroXpBody(string heroId, int amount);
 record GachaSummonBody(int pulls, int coinCost, int shrineLevel, string? forcedHero, string? forcedHeroShards, string? forcedSkillShards);
 record ProgressPushBody(int highestCleared, int selectedLevel, string stars, string buildings, string research, string quests);
-record CastleSyncBody(string? shardId, List<MapCastleSnap> castles);
-record SiteSyncBody(string? shardId, List<MapSiteSnap> sites);
-record BuildingSyncBody(string? shardId, List<MapBuildingSnap> buildings);
-record BossSyncBody(string? shardId, List<MapBossSnap> bosses);
 record MeleeSimBody(int seed, int maxRounds, bool decideByHealth, string? targeting, bool keepLog, List<MeleeUnitBody>? left, List<MeleeUnitBody>? right);
 record MeleeUnitBody(string id, int column, int hp, int maxHp, int shield, int attack, int defense, int speed, int armour, int intelligence, int luck,
     float reflectPercent, float lifestealPercent, float counterChancePercent, float counterPower, float shareDamagePercent,
@@ -497,3 +477,4 @@ sealed class UgsKeys(string url)
         }
     }
 }
+record TeleportBody(int x, int y, int index);

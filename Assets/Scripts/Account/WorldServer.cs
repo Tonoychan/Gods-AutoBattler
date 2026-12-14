@@ -362,64 +362,42 @@ public static class WorldServer
     [System.Serializable] class HeroShardWire { public string heroId; public int count; }
     [System.Serializable] class HeroXpWire { public string heroId; public int amount; }
 
-    public static bool SyncSites(string shardId, SiteSyncEntry[] sites)
+    /// <summary><c>GET /world/map</c>: the shard's map as the server holds it (the server generates it).</summary>
+    public static async Task<WorldMapReply> GetWorldMapAsync()
     {
-        if (!Account.SignedIn || sites == null || sites.Length == 0) return false;
-        var body = new SiteSyncBody { shardId = shardId, sites = sites };
-        using var req = AuthPost("/world/sites/sync", JsonUtility.ToJson(body));
+        if (!Account.SignedIn) return null;
+        using var req = AuthGet("/world/map");
         var op = req.SendWebRequest();
-        while (!op.isDone) { }
+        while (!op.isDone) await Task.Yield();
         if (req.result != UnityWebRequest.Result.Success)
         {
-            Debug.LogWarning($"WorldServer: sites sync failed ({req.responseCode} {req.error})");
-            return false;
+            Debug.LogWarning($"WorldServer: GET /world/map failed ({req.responseCode} {req.error})");
+            return null;
         }
-        return true;
+        return JsonUtility.FromJson<WorldMapReply>(req.downloadHandler.text);
     }
 
-    public static bool SyncBosses(string shardId, BossSyncEntry[] bosses)
+    /// <summary><c>POST /world/teleport</c>, paid on the server. Returns the server's error code, or null.</summary>
+    public static string Teleport(int x, int y, int index)
     {
-        if (!Account.SignedIn || bosses == null || bosses.Length == 0) return false;
-        var body = new BossSyncBody { shardId = shardId, bosses = bosses };
-        using var req = AuthPost("/world/bosses/sync", JsonUtility.ToJson(body));
+        if (!Account.SignedIn) return "not_signed_in";
+        using var req = AuthPost("/world/teleport", JsonUtility.ToJson(new TeleportWire { x = x, y = y, index = index }));
         var op = req.SendWebRequest();
         while (!op.isDone) { }
-        if (req.result != UnityWebRequest.Result.Success)
-        {
-            Debug.LogWarning($"WorldServer: bosses sync failed ({req.responseCode} {req.error})");
-            return false;
-        }
-        return true;
+        if (req.result == UnityWebRequest.Result.Success) return null;
+        return TryError(req.downloadHandler.text) ?? req.error ?? "failed";
     }
 
-    public static bool SyncBuildings(string shardId, BuildingSyncEntry[] buildings)
-    {
-        if (!Account.SignedIn || buildings == null || buildings.Length == 0) return false;
-        var body = new BuildingSyncBody { shardId = shardId, buildings = buildings };
-        using var req = AuthPost("/world/buildings/sync", JsonUtility.ToJson(body));
-        var op = req.SendWebRequest();
-        while (!op.isDone) { }
-        if (req.result != UnityWebRequest.Result.Success)
-        {
-            Debug.LogWarning($"WorldServer: buildings sync failed ({req.responseCode} {req.error})");
-            return false;
-        }
-        return true;
-    }
+    [System.Serializable] class TeleportWire { public int x, y, index; }
 
-    public static bool SyncCastles(string shardId, CastleSyncEntry[] castles)
+    [System.Serializable]
+    public class WorldMapReply
     {
-        if (!Account.SignedIn || castles == null || castles.Length == 0) return false;
-        var body = new CastleSyncBody { shardId = shardId, castles = castles };
-        using var req = AuthPost("/world/castles/sync", JsonUtility.ToJson(body));
-        var op = req.SendWebRequest();
-        while (!op.isDone) { }
-        if (req.result != UnityWebRequest.Result.Success)
-        {
-            Debug.LogWarning($"WorldServer: castles sync failed ({req.responseCode} {req.error})");
-            return false;
-        }
-        return true;
+        public string shardId;
+        public CastleSyncEntry[] castles;
+        public SiteSyncEntry[] sites;
+        public BuildingSyncEntry[] buildings;
+        public BossSyncEntry[] bosses;
     }
 
     /// <summary>Non-blocking world tick (yield while waiting so taps/UI stay responsive).</summary>
@@ -620,13 +598,6 @@ public static class WorldServer
     }
 
     [System.Serializable]
-    public class SiteSyncBody
-    {
-        public string shardId;
-        public SiteSyncEntry[] sites;
-    }
-
-    [System.Serializable]
     public class SiteSyncEntry
     {
         public string id;
@@ -638,13 +609,6 @@ public static class WorldServer
         public string look;
         public int spawn;
         public string respawnUntilUtc;
-    }
-
-    [System.Serializable]
-    public class BossSyncBody
-    {
-        public string shardId;
-        public BossSyncEntry[] bosses;
     }
 
     [System.Serializable]
@@ -664,13 +628,6 @@ public static class WorldServer
     }
 
     [System.Serializable]
-    public class BuildingSyncBody
-    {
-        public string shardId;
-        public BuildingSyncEntry[] buildings;
-    }
-
-    [System.Serializable]
     public class BuildingSyncEntry
     {
         public string id;
@@ -684,13 +641,6 @@ public static class WorldServer
         public string attackerTag;
         public bool playerBeat;
         public string defendersJson;
-    }
-
-    [System.Serializable]
-    public class CastleSyncBody
-    {
-        public string shardId;
-        public CastleSyncEntry[] castles;
     }
 
     [System.Serializable]

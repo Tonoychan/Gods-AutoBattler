@@ -58,10 +58,6 @@ public class WorldMapController : MonoBehaviour
         if (World.Online != null)
         {
             await World.Online.RefreshShardAsync();
-            World.Online.SyncCastlesToServer();
-            World.Online.SyncSitesToServer();
-            World.Online.SyncBuildingsToServer();
-            World.Online.SyncBossesToServer();
         }
         World.Service.Refresh();
         var w = World.Service.State;
