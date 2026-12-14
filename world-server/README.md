@@ -90,3 +90,9 @@ Run golden tests: `dotnet test battle-sim-tests/BattleSim.Tests.csproj` (from re
 - **Rally bosses (5.7):** `POST /world/bosses/sync` for `r*` bosses; rally marches send `joinedJson`; on arrive squads fight in power order with boss HP carrying via sim `rightHp`; returns `rallyFights[]` on tick.
 - **Shard chat (5.8):** `GET /world/chat?channel=global|alliance`, `POST /world/chat/send` (280 chars); alliance channel keyed by tag.
 - **Unity online policy (5.9):** `WorldServerSettings.useOnlineWorld` + `connectivityMode`; map stays local, fights/marches use this server when reachable (`World.AuthoritativeWorld`).
+
+## Multi-player tests (local only)
+`python -I tools/server-tests/test_<name>.py` from the repo root. Each test starts its own server on port 5081 with a
+fresh SQLite file in a temp folder (your `data/game.db` is never touched) and plays as several fake players. That
+works through `DevAuth`: only in the Development environment with `--DevAuth=true`, the header `X-Dev-Player: <name>`
+signs a request in as player `dev-<name>` without a UGS token. Never set DevAuth on a hosted server.

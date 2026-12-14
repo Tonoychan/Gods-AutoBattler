@@ -69,6 +69,16 @@ var app = builder.Build();
 app.UseForwardedHeaders();
 if (app.Configuration.GetValue("DevHttpTrace", false) || app.Environment.IsDevelopment())
     app.UseMiddleware<DevHttpTraceMiddleware>();
+// Local multi-player tests only (tools/server-tests): in Development with DevAuth=true, "X-Dev-Player: <name>" signs the
+// request in as player "dev-<name>" without a UGS token. Never on in Production.
+if (app.Environment.IsDevelopment() && app.Configuration.GetValue("DevAuth", false))
+    app.Use((ctx, next) =>
+    {
+        string? who = ctx.Request.Headers["X-Dev-Player"].FirstOrDefault();
+        if (!string.IsNullOrWhiteSpace(who))
+            ctx.User = new ClaimsPrincipal(new ClaimsIdentity(new[] { new Claim("sub", "dev-" + who) }, "Dev"));
+        return next(ctx);
+    });
 app.UseAuthentication();
 app.UseAuthorization();
 
