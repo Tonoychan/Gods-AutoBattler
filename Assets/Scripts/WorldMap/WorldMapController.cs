@@ -321,7 +321,7 @@ public class WorldMapController : MonoBehaviour
             }
             else if (now < m.arrive)
             {
-                feet = Vector3.Lerp(home, stand, Mathf.InverseLerp(m.start, m.arrive, now));
+                feet = Vector3.Lerp(home, stand, Progress(m.start, m.arrive, now));
                 toward = target;
                 mode = MarchSquadView.Mode.Run;
                 clock = $"{(m.rally ? "Rally" : $"Squad {i + 1}")} · {Clock(m.arrive - now)}";
@@ -336,7 +336,7 @@ public class WorldMapController : MonoBehaviour
             }
             else
             {
-                feet = Vector3.Lerp(stand, home, Mathf.InverseLerp(m.arrive + fightTicks, m.back, now));
+                feet = Vector3.Lerp(stand, home, Progress(m.arrive + fightTicks, m.back, now));
                 toward = home;
                 mode = MarchSquadView.Mode.Run;
                 clock = $"Coming back · {Clock(m.back - now)}";
@@ -350,6 +350,9 @@ public class WorldMapController : MonoBehaviour
             mk.path.SetPosition(1, toward == home ? home : stand);
         }
     }
+
+    /// <summary>0..1 of the way from tick a to tick b. Not Mathf.InverseLerp: a float can't tell ticks (~6e17) apart closer than hours.</summary>
+    static float Progress(long a, long b, long now) => b <= a ? 1f : Mathf.Clamp01((float)((double)(now - a) / (b - a)));
 
     static void EnterTown() => SceneTransition.Load(GameScenes.Town);
 
