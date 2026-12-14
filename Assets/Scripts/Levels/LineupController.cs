@@ -44,6 +44,7 @@ public class LineupController : MonoBehaviour
     readonly Dictionary<Vector2Int, string> shownHero = new Dictionary<Vector2Int, string>();   // to pop a cell when its hero changes
 
     SkillPicker picker;
+    SkillPopup popup;
     OnboardingOverlay onboarding;
 
     void Start()
@@ -79,7 +80,8 @@ public class LineupController : MonoBehaviour
         BuildRoster();
         BuildDetails();
         var pickerSkills = pvp ? Pvp.LegalSkills() : PlayerInventory.Current.OwnedSkills(cat);
-        picker = new SkillPicker(ui, canvasRoot, pickerSkills);   // only skills you own (Gacha); Pvp also keeps the season list
+        picker = new SkillPicker(ui, canvasRoot, pickerSkills);
+        popup = new SkillPopup(ui, canvasRoot);   // the signature skill's details, as on the Heroes screen   // only skills you own (Gacha); Pvp also keeps the season list
         SafeAreaLayout.Apply(canvasRoot);   // panels pinned to the edges stay clear of notches
         Refresh();
 
@@ -330,7 +332,7 @@ public class LineupController : MonoBehaviour
         {
             var hero = Selected != null ? cat.Hero(Selected.hero) : held;
             var s = hero != null && hero.skills != null ? hero.skills.unique : null;
-            if (s != null) Say(s.description, row.transform);
+            if (s != null) popup.Show(s, "Signature", hero.displayName, null, null, m => Say(m, v.skillsList));
             return;
         }
         if (Selected == null) { if (held != null) Say($"Place {held.displayName} first", row.transform); return; }
