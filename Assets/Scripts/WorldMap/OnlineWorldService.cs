@@ -41,7 +41,37 @@ public sealed class OnlineWorldService : IWorldService
     public string RemoveDefender(string siteId, int index) => local.RemoveDefender(siteId, index);
     public string DefendingAt => local.DefendingAt;
     public void Refresh() => local.Refresh();
-    public string Buy(int index, List<RewardItem> got) => local.Buy(index, got);
+    public string Buy(int index, List<RewardItem> got)
+    {
+        if (!UseServerMarches) return local.Buy(index, got);
+        var (res, err) = WorldServer.ShopBuy(index);
+        if (res == null) return ShopError(err);
+        var me = local.Player;
+        if (!string.IsNullOrEmpty(res.shieldUntilUtc)) me.shieldUntil = WorldMarchMapper.Ticks(res.shieldUntilUtc);
+        if (res.shards > 0)
+        {
+            var hero = GameCatalog.Instance.Hero(res.heroId);
+            if (hero != null) got.Add(RewardItem.HeroShards(hero, res.shards));
+            _ = SaveSync.SyncHeroesAsync();
+        }
+        if (res.coins > 0) got.Add(RewardItem.Coins(res.coins));
+        _ = SaveSync.SyncWalletAsync();
+        local.SyncCastleStatsFromServer(res.honor, local.DefencePoints);
+        local.Save();
+        return null;
+    }
+
+    static string ShopError(string err) => err switch
+    {
+        "not_enough_honor" => "Not enough Honor. Beat Player-Castles to earn it",
+        "not_enough_gems" => "Not enough gems",
+        "no_heroes" => "You don't own any heroes yet",
+        "squads_out" => "Bring every squad home first (rallies too)",
+        "none_down" => "No heroes are down",
+        "use_teleport" => "Pick a spot on the map first",
+        "edge" or "near_castle" or "near_site" => "That spot is taken",
+        _ => "The server said no (" + err + ")",
+    };
     public string CanTeleport() => local.CanTeleport();
     public string CanPlace(int x, int y) => local.CanPlace(x, y);
     public string TeleportTo(int x, int y, int index)
@@ -50,14 +80,7 @@ public sealed class OnlineWorldService : IWorldService
         var why = local.CanTeleport() ?? local.CanPlace(x, y);
         if (why != null) return why;
         var err = WorldServer.Teleport(x, y, index);
-        if (err != null) return err switch
-        {
-            "not_enough_honor" => "Not enough Honor",
-            "not_enough_gems" => "Not enough gems",
-            "squads_out" => "Bring every squad home first (rallies too)",
-            "edge" or "near_castle" or "near_site" => "That spot is taken",
-            _ => "Could not teleport on the server",
-        };
+        if (err != null) return ShopError(err);
         var me = local.Player;
         me.x = x; me.y = y;
         local.Save();
@@ -66,7 +89,16 @@ public sealed class OnlineWorldService : IWorldService
         return null;
     }
     public int HealCost() => local.HealCost();
-    public string HealAll() => local.HealAll();
+    public string HealAll()
+    {
+        if (!UseServerMarches) return local.HealAll();
+        var err = WorldServer.Heal();
+        if (err != null) return ShopError(err);
+        local.State.down.Clear();
+        local.Save();
+        _ = SaveSync.SyncWalletAsync();
+        return null;
+    }
 
     public string StartMarch(int squad, string siteId)
     {
@@ -244,6 +276,8 @@ public sealed class OnlineWorldService : IWorldService
         "squad_busy" => "That squad is already marching",
         "no_march_slots" => "No free march slots",
         "empty_squad" => "Every hero in this squad is down",
+        "hero_down" => "A hero in this squad is down",
+        "hero_busy" => "A hero in this squad is already marching",
         "invalid_target" => "Nothing there",
         _ => "Could not start march on the server",
     };
@@ -277,7 +311,14 @@ public sealed class OnlineWorldService : IWorldService
         };
         LastShardFetchUtc = DateTime.UtcNow;
         if (UseServerMarches)
+        {
             local.SyncCastleStatsFromServer(Shard.castle.honor, Shard.castle.defencePoints);
+            // the server decides who is down and the castle shield
+            local.Player.shieldUntil = WorldMarchMapper.Ticks(reply.castle?.shieldUntilUtc);
+            local.State.down = (reply.down ?? Array.Empty<WorldServer.DownHeroWire>())
+                .Select(d => new DownHero { hero = d.hero, until = WorldMarchMapper.Ticks(d.untilUtc) }).ToList();
+            local.Save();
+        }
         if (UseServerMarches)
         {
             var map = await WorldServer.GetWorldMapAsync();

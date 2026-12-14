@@ -390,6 +390,39 @@ public static class WorldServer
 
     [System.Serializable] class TeleportWire { public int x, y, index; }
 
+    [System.Serializable] class ShopBuyWire { public int index; }
+
+    [System.Serializable]
+    public class ShopBuyReply
+    {
+        public int honor;
+        public string shieldUntilUtc;
+        public string heroId;
+        public int shards;
+        public int coins;
+    }
+
+    /// <summary><c>POST /world/shop/buy</c>: an Honor-shop item paid and given on the server.</summary>
+    public static (ShopBuyReply reply, string error) ShopBuy(int index)
+    {
+        if (!Account.SignedIn) return (null, "not_signed_in");
+        using var req = AuthPost("/world/shop/buy", JsonUtility.ToJson(new ShopBuyWire { index = index }));
+        var op = req.SendWebRequest();
+        while (!op.isDone) { }
+        if (req.result != UnityWebRequest.Result.Success) return (null, TryError(req.downloadHandler.text) ?? req.error ?? "failed");
+        return (JsonUtility.FromJson<ShopBuyReply>(req.downloadHandler.text), null);
+    }
+
+    /// <summary><c>POST /world/heal</c>: gems for every down hero, on the server. Returns the error code or null.</summary>
+    public static string Heal()
+    {
+        if (!Account.SignedIn) return "not_signed_in";
+        using var req = AuthPost("/world/heal", "{}");
+        var op = req.SendWebRequest();
+        while (!op.isDone) { }
+        return req.result == UnityWebRequest.Result.Success ? null : TryError(req.downloadHandler.text) ?? req.error ?? "failed";
+    }
+
     [System.Serializable]
     public class WorldMapReply
     {
@@ -747,7 +780,10 @@ public static class WorldServer
         public string playerId;
         public bool online;
         public WorldShardCastleWire castle;
+        public DownHeroWire[] down;
     }
+
+    [System.Serializable] public class DownHeroWire { public string hero; public string untilUtc; }
 
     [System.Serializable]
     public class WorldShardCastleWire
@@ -756,6 +792,7 @@ public static class WorldServer
         public int defencePoints;
         public int x;
         public int y;
+        public string shieldUntilUtc;
     }
 
     [System.Serializable] class MeReply { public string playerId; }

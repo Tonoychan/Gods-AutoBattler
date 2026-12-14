@@ -70,8 +70,12 @@ below that disagrees with it is older history.
     (`/world/shard`), serves `GET /world/map`; `POST /world/teleport` pays Honor/gems on the server. The old
     `/world/*/sync` upload endpoints are deleted; the client applies the server map in
     `OnlineWorldService.ApplyServerMap`. Self-check: `dotnet run -- selfcheck-map`.
-  - **Still client-trusted / local (next):** rest of the Honor shop (shield, shards, coins) and gem heal are local;
-    `squadPower`; progress push stored as sent; skill levels; lineups / castle defence; other real players' castles
+  - **Honor shop + down heroes on the server** (`world-server/WorldShopService.cs`, `GameDatabase.WorldShop.cs`):
+    `POST /world/shop/buy {index}` (shield / shards / coins; prices in `WorldShopRules`, same order as Unity
+    `HonorShop.Items`), `POST /world/heal`. Lost server fights write `world_hero_down` (15 min); march start refuses
+    down heroes (`hero_down`); attacking a castle clears the player's `shield_until_utc`. `/world/shard` returns
+    `castle.shieldUntilUtc` and `down[]`, which the client applies on refresh.
+  - **Still client-trusted / local (next):** `squadPower`; progress push stored as sent; skill levels; lineups / castle defence; other real players' castles
     are not on the map yet (only bots); the local bot sim still moves bots and captures on the device.
     Golden fixtures are server self-baselines, not Unity-recorded, so Unity/server fight parity is unproven.
 - **1b.2+:** full `QuickBattle` parity (skills, status, BattleManager loop) — see Docs/BattleSim.md table.

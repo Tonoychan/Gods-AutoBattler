@@ -41,6 +41,8 @@ sealed class WorldMarchService
         var marching = active.SelectMany(m => JsonSerializer.Deserialize<List<string>>(m.HeroesJson) ?? [])
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         if (req.heroes.Any(marching.Contains)) return (false, null, "hero_busy");
+        var down = db.HeroesDown(playerId, DateTime.UtcNow);
+        if (req.heroes.Any(down.ContainsKey)) return (false, null, "hero_down");
         var loadout = MarchLoadoutJson.Parse(req.heroesLoadout);
         if (loadout != null && db.GetSkills(playerId) != null && loadout
                 .SelectMany(l => l.Equipped ?? [])
@@ -87,8 +89,14 @@ sealed class WorldMarchService
             }),
         };
         db.InsertMarch(row);
+        if (row.TargetId.StartsWith('c')) db.SetCastleShield(playerId, null); // attacking breaks your own shield
         log.LogInformation("March {MarchId} started for {Player} squad {Squad} -> {Target}", row.Id, playerId, req.squad, row.TargetId);
         return (true, ToDto(row), null);
+    }
+
+    void PutDown(string playerId, List<string>? heroes)
+    {
+        if (heroes is { Count: > 0 }) db.SetHeroesDown(playerId, heroes, DateTime.UtcNow.AddMinutes(WorldCastleRules.DownMinutes));
     }
 
     (int x, int y)? TargetPosition(string id)
@@ -135,6 +143,7 @@ sealed class WorldMarchService
                 var castleFight = castleFightSvc.TryResolveOnArrive(playerId, m, meta);
                 if (castleFight != null)
                 {
+                    PutDown(playerId, castleFight.downHeroes);
                     castleFights.Add(castleFight);
                     events.Add(new WorldMarchEventDto
                     {
@@ -150,6 +159,7 @@ sealed class WorldMarchService
                 var pveFight = pveFightSvc.TryResolveOnArrive(playerId, m, meta);
                 if (pveFight != null)
                 {
+                    PutDown(playerId, pveFight.downHeroes);
                     pveFights.Add(pveFight);
                     events.Add(new WorldMarchEventDto
                     {
@@ -165,6 +175,7 @@ sealed class WorldMarchService
                 var buildingFight = buildingFightSvc.TryResolveOnArrive(playerId, m, meta);
                 if (buildingFight != null)
                 {
+                    PutDown(playerId, buildingFight.downHeroes);
                     buildingFights.Add(buildingFight);
                     events.Add(new WorldMarchEventDto
                     {
@@ -180,6 +191,7 @@ sealed class WorldMarchService
                 var rallyFight = rallyFightSvc.TryResolveOnArrive(playerId, m, meta);
                 if (rallyFight != null)
                 {
+                    PutDown(playerId, rallyFight.downHeroes);
                     rallyFights.Add(rallyFight);
                     events.Add(new WorldMarchEventDto
                     {

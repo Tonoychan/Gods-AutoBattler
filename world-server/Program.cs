@@ -57,6 +57,7 @@ builder.Services.AddSingleton<WorldBuildingFightService>();
 builder.Services.AddSingleton<WorldRallyFightService>();
 builder.Services.AddSingleton<WorldChatService>();
 builder.Services.AddSingleton<WorldMapService>();
+builder.Services.AddSingleton<WorldShopService>();
 builder.Services.AddSingleton<WorldMarchService>();
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
 {
@@ -269,7 +270,9 @@ app.MapGet("/world/shard", (ClaimsPrincipal user, GameDatabase db, WorldMapServi
             defencePoints = castle?.DefencePoints ?? 0,
             x = castle?.X ?? -1,
             y = castle?.Y ?? -1,
+            shieldUntilUtc = db.CastleShieldUntil(id)?.ToString("O") ?? "",
         },
+        down = db.HeroesDown(id, DateTime.UtcNow).Select(d => new { hero = d.Key, untilUtc = d.Value.ToString("O") }),
     });
 }).RequireAuthorization();
 
@@ -287,6 +290,22 @@ app.MapPost("/world/teleport", (ClaimsPrincipal user, WorldMapService map, Telep
     if (id == null) return Results.Unauthorized();
     var error = map.Teleport(id, GameDatabase.DefaultShardId, body.x, body.y, body.index);
     return error == null ? Results.Ok(new { ok = true, body.x, body.y }) : Results.BadRequest(new { error });
+}).RequireAuthorization();
+
+app.MapPost("/world/shop/buy", (ClaimsPrincipal user, WorldShopService shop, ShopBuyBody body) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    var res = shop.Buy(id, body.index);
+    return res.error == null ? Results.Ok(res) : Results.BadRequest(new { res.error });
+}).RequireAuthorization();
+
+app.MapPost("/world/heal", (ClaimsPrincipal user, WorldShopService shop) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    var error = shop.HealAll(id);
+    return error == null ? Results.Ok(new { ok = true }) : Results.BadRequest(new { error });
 }).RequireAuthorization();
 
 app.MapGet("/world/chat", (ClaimsPrincipal user, WorldChatService chat, string? shardId, string? channel, string? allianceTag, long sinceId) =>
@@ -478,3 +497,4 @@ sealed class UgsKeys(string url)
     }
 }
 record TeleportBody(int x, int y, int index);
+record ShopBuyBody(int index);

@@ -62,11 +62,11 @@ sealed class WorldMapService
         }
     }
 
-    /// <summary>Honor-shop teleport, paid on the server: index 2 = 40 Honor, 3 = 120 gems (same as Unity HonorShop.Items).</summary>
+    /// <summary>Honor-shop teleport, paid on the server (prices in WorldShopRules).</summary>
     public string? Teleport(string playerId, string shard, int x, int y, int index)
     {
-        (string kind, int price) = index switch { 2 => ("honor", 40), 3 => ("gems", 120), _ => ("", 0) };
-        if (price == 0) return "not_a_teleport";
+        if (WorldShopRules.Item(index) is not { Kind: WorldShopRules.Kind.Teleport } item) return "not_a_teleport";
+        (string kind, int price) = item.Honor > 0 ? ("honor", item.Honor) : ("gems", item.Gems);
         if (db.ListMarches(playerId).Count > 0) return "squads_out";
         var me = EnsurePlayerCastle(playerId, shard);
         lock (gate)
