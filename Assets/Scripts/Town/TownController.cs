@@ -784,6 +784,7 @@ public class TownController : MonoBehaviour
             summon = Gate(Onboarding.Done, () => { CloseScreens(); OpenGacha(); }),
             chat = () => { CloseScreens(); chatScreen.Open(); },
             research = () => { CloseScreens(); OpenBuildingScreen(Buildings.Academy); },
+            helpAsked = () => Toast("Your allies have been asked for help"),
             events = Gate(Onboarding.Done, OpenEvents),
             quests = OpenQuests,
             deals = Gate(Onboarding.Done, () => Toggle(dealsScreen.IsOpen, dealsScreen.Open)),

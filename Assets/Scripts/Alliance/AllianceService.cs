@@ -39,6 +39,11 @@ public interface IAllianceService
     /// <summary>Asks the alliance to help with every running build and research that has no request yet.
     /// Returns how many requests were posted.</summary>
     int AskForHelp();
+    /// <summary>True when this build ("build", building id) or research ("research", research id) is running and the
+    /// player is in an alliance that hasn't been asked about it yet.</summary>
+    bool CanAskForHelp(string kind, string target);
+    /// <summary>Asks the alliance to help with one running build or research. False when <see cref="CanAskForHelp"/> isn't.</summary>
+    bool AskForHelp(string kind, string target);
     string Help(string requestId);
     int HelpAll();
     int HelpsLeftToday { get; }

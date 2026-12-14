@@ -76,7 +76,7 @@ public static partial class HyperCasualKit
         Ref("coinStore", plus);
 
         // ---------------------------------------------------------------- upgrading tracker (left)
-        var jobs = PImage(root.transform, "Upgrading", "Pill_Dark", TL, new Vector2(24f, -176f), new Vector2(480f, 100f));
+        var jobs = PImage(root.transform, "Upgrading", "Pill_Dark", TL, new Vector2(24f, -176f), new Vector2(540f, 100f));
         var vl = VList(jobs.gameObject, 10f);
         vl.padding = new RectOffset(18, 18, 14, 18);
         vl.childControlWidth = vl.childControlHeight = true;
@@ -239,12 +239,20 @@ public static partial class HyperCasualKit
         row.icon = AddImage(ic, null, false);
         row.icon.raycastTarget = false;
         row.title = PText(go.transform, "Title", "Town Hall → II", 22, Color.white, TextAlignmentOptions.Left, PFont.Black);
-        Stretch(row.title.rectTransform, 70, 0, 110, 24);
+        Stretch(row.title.rectTransform, 70, 0, 170, 24);
         row.title.overflowMode = TextOverflowModes.Ellipsis;
         row.bar = PBar(go.transform, "Bar", "Bar_Fill_Green", 3f);
-        BottomStrip((RectTransform)row.bar.transform, 70, 4, 110, 16);
+        BottomStrip((RectTransform)row.bar.transform, 70, 4, 170, 16);
         row.time = PText(go.transform, "Time", "00:00", 21, ParchmentKit.Hex("BFE9FF"), TextAlignmentOptions.Right, PFont.Black);
-        Stretch(row.time.rectTransform, 340, 0, 0, 0);
+        Stretch(row.time.rectTransform, 340, 0, 62, 0);
+        // ask the alliance for help with this job (the alliance banner on a teal button)
+        var help = PImage(go.transform, "Help", "Button_Teal", MR, Vector2.zero, new Vector2(52f, 52f), true);
+        var hi = NewUI("Icon", help.transform);
+        Stretch((RectTransform)hi.transform, 7, 9, 7, 5);
+        var hImg = AddImage(hi, GameIcon("Nav_Alliance"), false);
+        hImg.preserveAspect = true;
+        hImg.raycastTarget = false;
+        row.help = PTap(help.gameObject, help, null, 1.1f);
         row.button = PTap(go, hit, null, 1.02f);
         return row;
     }

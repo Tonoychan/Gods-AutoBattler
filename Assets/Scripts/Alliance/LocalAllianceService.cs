@@ -186,24 +186,38 @@ public partial class LocalAllianceService : IAllianceService
 
     public int AskForHelp()
     {
-        if (!s.inAlliance) return 0;
-        var a = s.mine;
-        int posted = 0, max = Alliance.MaxHelps(TowerLevel);
-        var pb = PlayerBuildings.Current;
-        foreach (var id in Buildings.All)
-        {
-            if (!pb.IsBuilding(id) || HasRequest("build", id)) continue;
-            a.requests.Add(NewRequest(PlayerMemberId, "build", id, $"{Buildings.Name(id)} {Buildings.Roman(pb.Level(id) + 1)}", max));
-            posted++;
-        }
+        int posted = 0;
+        foreach (var id in Buildings.All) if (Post("build", id)) posted++;
         var pr = PlayerResearch.Current;
-        if (pr.IsBusy && !HasRequest("research", pr.busy))
-        {
-            a.requests.Add(NewRequest(PlayerMemberId, "research", pr.busy, $"Research: {Research.Get(pr.busy)?.name}", max));
-            posted++;
-        }
+        if (pr.IsBusy && Post("research", pr.busy)) posted++;
         if (posted > 0) Save();
         return posted;
+    }
+
+    public bool CanAskForHelp(string kind, string target)
+    {
+        if (!s.inAlliance || string.IsNullOrEmpty(target) || HasRequest(kind, target)) return false;
+        if (kind == "build") return PlayerBuildings.Current.IsBuilding(target);
+        if (kind == "research") { var pr = PlayerResearch.Current; return pr.IsBusy && pr.busy == target; }
+        return false;
+    }
+
+    public bool AskForHelp(string kind, string target)
+    {
+        if (!Post(kind, target)) return false;
+        Save();
+        return true;
+    }
+
+    /// <summary>Adds the request (no save); false when it can't be asked.</summary>
+    bool Post(string kind, string target)
+    {
+        if (!CanAskForHelp(kind, target)) return false;
+        string label = kind == "build"
+            ? $"{Buildings.Name(target)} {Buildings.Roman(PlayerBuildings.Current.Level(target) + 1)}"
+            : $"Research: {Research.Get(target)?.name}";
+        s.mine.requests.Add(NewRequest(PlayerMemberId, kind, target, label, Alliance.MaxHelps(TowerLevel)));
+        return true;
     }
 
     bool HasRequest(string kind, string target) =>

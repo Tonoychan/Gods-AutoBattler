@@ -20,6 +20,8 @@ public class TownHudView : MonoBehaviour
         public Action profile, store, coinStore, fight, heroes, skills, backpack, lineup, alliance, summon, chat, research, events, deals, mail, quests, worldMap;
         /// <summary>A building line in the tracker was tapped.</summary>
         public Action<string> building;
+        /// <summary>A tracker line's help button asked the alliance (for a toast).</summary>
+        public Action helpAsked;
         /// <summary>The town's picture of a building (for the tracker), or null.</summary>
         public Func<string, Sprite> buildingSprite;
     }
@@ -271,6 +273,7 @@ public class TownHudView : MonoBehaviour
             var row = NewRow(act.buildingSprite?.Invoke(id), b.IsRuined(id) ? $"Rebuilding {Buildings.Name(id)}" : $"{Buildings.Name(id)} → {Buildings.Roman(b.Level(id) + 1)}");
             string building = id;
             row.button.onClick.AddListener(() => act.building?.Invoke(building));
+            WireHelp(row, "build", id);
             rows.Add((row, id));
         }
         var research = PlayerResearch.Current;
@@ -279,12 +282,26 @@ public class TownHudView : MonoBehaviour
             var node = Research.Get(research.busy);
             var row = NewRow(researchIcon, $"Research: {(node != null ? node.name : research.busy)} {Buildings.Roman(research.Level(research.busy) + 1)}");
             row.button.onClick.AddListener(() => act.research?.Invoke());
+            WireHelp(row, "research", research.busy);
             rows.Add((row, null));
         }
 
         if (jobs != null) jobs.SetActive(rows.Count > 0);
         if (jobsCount != null) jobsCount.text = rows.Count.ToString();
         UpdateTimers();
+    }
+
+    /// <summary>The row's alliance help button: shown while this job can be asked about; asking hides it.</summary>
+    void WireHelp(TownJobRowView row, string kind, string target)
+    {
+        if (row.help == null) return;
+        row.help.gameObject.SetActive(Alliance.Service.CanAskForHelp(kind, target));
+        row.help.onClick.RemoveAllListeners();
+        row.help.onClick.AddListener(() =>
+        {
+            if (Alliance.Service.AskForHelp(kind, target)) act.helpAsked?.Invoke();
+            row.help.gameObject.SetActive(Alliance.Service.CanAskForHelp(kind, target));
+        });
     }
 
     TownJobRowView NewRow(Sprite icon, string title)
