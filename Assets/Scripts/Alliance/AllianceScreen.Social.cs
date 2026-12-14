@@ -261,11 +261,13 @@ public partial class AllianceScreen
                 ShowBar(row, rq.got / (float)rq.max, Gold);
                 Show(row.sub2, $"{rq.got} / {rq.max}  ·  you have {have}", have > 0 ? Green : Muted);
                 string id = rq.id;
-                RowButton(row, have > 0 ? "DONATE 1" : "NONE SPARE", St.green, have > 0 && S.DonationsLeftToday > 0,
+                double wait = S.DonateCooldown;
+                RowButton(row, have <= 0 ? "NONE SPARE" : wait > 0 ? Buildings.Duration(wait) : "DONATE 1", St.green, have > 0 && wait <= 0,
                           () => Act(S.Donate(id), $"Donated: +{Alliance.CoinsPerDonation} alliance coins"), 210f, 64f);
             }
             if (others.Count == 0) Note(shardList, "No one is asking for shards right now.");
-            shardFooter.text = $"Donations left today: {S.DonationsLeftToday} / {Alliance.DonationsPerDay}  ·  each donation: +{Alliance.CoinsPerDonation} alliance coins, +{Alliance.PointsPerDonation} points  ·  one request every {Alliance.ShardRequestHours:0} hours";
+            double next = S.DonateCooldown;
+            shardFooter.text = $"{(next > 0 ? $"Next donation in {Buildings.Duration(next)}" : "You can donate 1 shard now")} (1 every {Alliance.DonateHours:0} hours)  ·  each donation: +{Alliance.CoinsPerDonation} alliance coins, +{Alliance.PointsPerDonation} points  ·  one request every {Alliance.ShardRequestHours:0} hours";
             return;
         }
 

@@ -10,8 +10,7 @@ public partial class LocalAllianceService
     partial class State
     {
         public long lastShardRequest;
-        public string donateDay = "";
-        public int donationsToday;
+        public long lastDonation;
         public string shopDay = "";
         public List<AllianceShopItem> shop = new List<AllianceShopItem>();
         public string lent = "";
@@ -131,7 +130,7 @@ public partial class LocalAllianceService
     // ================================================================ shard requests and donations
 
     public double ShardRequestCooldown => Math.Max(0, (new DateTime(s.lastShardRequest).AddHours(Alliance.ShardRequestHours) - Now).TotalSeconds);
-    public int DonationsLeftToday => Alliance.DonationsPerDay - (s.donateDay == Today ? s.donationsToday : 0);
+    public double DonateCooldown => Math.Max(0, (new DateTime(s.lastDonation).AddHours(Alliance.DonateHours) - Now).TotalSeconds);
 
     public string RequestShards(string item, bool skill)
     {
@@ -156,12 +155,11 @@ public partial class LocalAllianceService
         if (r == null) return "That request is gone";
         if (r.memberId == PlayerMemberId) return "That's your own request";
         if (r.got >= r.max) return "That request is complete";
-        if (DonationsLeftToday <= 0) return "No donations left today";
+        if (DonateCooldown > 0) return $"Next donation in {Buildings.Duration(DonateCooldown)}";
         var inv = PlayerInventory.Current;
         bool paid = r.skill ? inv.SpendSkillShards(r.item, 1) : inv.SpendHeroShards(r.item, 1);
         if (!paid) return "You have no shards of that to spare";
-        if (s.donateDay != Today) { s.donateDay = Today; s.donationsToday = 0; }
-        s.donationsToday++;
+        s.lastDonation = Now.Ticks;
         r.got++;
         r.donors.Add(PlayerMemberId);
         s.coins += Alliance.CoinsPerDonation;

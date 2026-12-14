@@ -60,7 +60,8 @@ public interface IAllianceService
     double ShardRequestCooldown { get; }
     string RequestShards(string item, bool skill);
     string Donate(string requestId);
-    int DonationsLeftToday { get; }
+    /// <summary>Seconds until the player may donate another shard (0 = now): one every <see cref="Alliance.DonateHours"/>.</summary>
+    double DonateCooldown { get; }
 
     // ---- alliance shop
     IReadOnlyList<AllianceShopItem> Shop();
@@ -190,7 +191,9 @@ public static class Alliance
 
     // ---- shards
     public const double ShardRequestHours = 8;
-    public const int ShardRequestSize = 10, DonationsPerDay = 10, CoinsPerDonation = 15, PointsPerDonation = 20;
+    /// <summary>One shard donation every 8 hours (3 a day).</summary>
+    public const double DonateHours = 8;
+    public const int ShardRequestSize = 10, CoinsPerDonation = 15, PointsPerDonation = 20;
 
     // ---- lending
     public const int LendCoins = 10, LendUsesPerDay = 5, BorrowsPerDay = 2;
