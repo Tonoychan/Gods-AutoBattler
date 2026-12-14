@@ -127,12 +127,23 @@ public static class PlayerCardPopup
     {
         var v = view;
         var info = d.info ?? new PlayerCardInfo();
-        v.title.text = d.name;
+        v.playerName.text = d.name;
         v.avatar.Show(d.avatar, true, string.IsNullOrEmpty(d.name) ? "?" : d.name.Substring(0, 1));
         v.level.text = info.level.ToString();
         bool hasTag = !string.IsNullOrEmpty(d.tag);
         v.tagChip.SetActive(hasTag);
-        if (hasTag) v.tagText.text = string.IsNullOrEmpty(info.allianceName) ? $"[{d.tag}]" : $"[{d.tag}] {info.allianceName}";
+        if (hasTag)
+        {
+            v.tagText.text = string.IsNullOrEmpty(info.allianceName) ? $"[{d.tag}]" : $"[{d.tag}] {info.allianceName}";
+            // the chip sits right after the name, as wide as its text
+            var n = v.playerName.rectTransform;
+            var chip = (RectTransform)v.tagChip.transform;
+            float nameW = Mathf.Min(v.playerName.GetPreferredValues(d.name).x, n.sizeDelta.x);
+            float chipW = Mathf.Min(v.tagText.GetPreferredValues(v.tagText.text).x + 66f, 560f);
+            float x = n.anchoredPosition.x + nameW + 18f;
+            chip.sizeDelta = new Vector2(Mathf.Min(chipW, 1338f - x), chip.sizeDelta.y);   // stays inside the 1368 px panel
+            chip.anchoredPosition = new Vector2(x, chip.anchoredPosition.y);
+        }
         v.sub.text = $"Town Hall {Buildings.Roman(Mathf.Max(1, info.townHall))}";   // the level is the badge on the avatar
         v.status.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(d.status));   // no castle known: no status
         v.status.text = d.status ?? "";

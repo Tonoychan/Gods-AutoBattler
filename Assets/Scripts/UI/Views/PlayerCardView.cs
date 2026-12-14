@@ -22,7 +22,7 @@ public class PlayerCardView : MonoBehaviour
     public Button close, message, invite, scout, attack;
     public TextMeshProUGUI title;
     public AvatarIconView avatar;
-    public TMP_Text level, sub, status, power, honor, arena, vsTitle, vsRecord, vsLast, heroesEmpty;
+    public TMP_Text playerName, level, sub, status, power, honor, arena, vsTitle, vsRecord, vsLast, heroesEmpty;
     public GameObject tagChip;
     public TMP_Text tagText;
     public Image statusDot;

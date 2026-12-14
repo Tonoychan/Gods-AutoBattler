@@ -41,7 +41,7 @@ public static partial class HyperCasualKit
         var root = NewUI("PlayerCard");
         Stretch((RectTransform)root.transform, 0, 0, 0, 0);
         var v = root.AddComponent<PlayerCardView>();
-        var p = PModal(root, new Vector2(1400f, 900f), "Player", out _, out v.close, out v.title);
+        var p = PModal(root, new Vector2(1400f, 900f), "Player profile", out _, out v.close, out v.title);
         v.star = ParchmentKit.S("Star");
         v.starOff = ParchmentKit.S("Star_Off");
 
@@ -51,7 +51,11 @@ public static partial class HyperCasualKit
         v.avatar = av.GetComponent<AvatarIconView>();
         v.level = PLevelBadge(av.transform, BR, new Vector2(14f, -14f), 64f);
 
-        var chip = PImage(p, "Alliance", "Button_Square", TL, new Vector2(264f, -36f), new Vector2(620f, 54f));
+        // name big beside the face, the alliance chip right after it (placed at runtime), as on the design board
+        v.playerName = PText(p, "Name", "Player", 52, ParchmentKit.Ink, TextAlignmentOptions.MidlineLeft, PFont.Title, TL, new Vector2(264f, -26f), new Vector2(560f, 66f));
+        v.playerName.textWrappingMode = TextWrappingModes.NoWrap;
+        v.playerName.overflowMode = TextOverflowModes.Ellipsis;
+        var chip = PImage(p, "Alliance", "Button_Square", TL, new Vector2(600f, -32f), new Vector2(460f, 54f));
         var chipIcon = NewUI("Icon", chip.transform);
         Pin((RectTransform)chipIcon.transform, ML, new Vector2(14f, 2f), new Vector2(22f, 24f));
         var chipImg = AddImage(chipIcon, HudIcon("Shield"), false);
