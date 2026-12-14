@@ -153,67 +153,102 @@ public partial class LocalWorldService
     }
 
     /// <summary>
-    /// Bots attack the player now and then (also for the time the game was closed, up to a cap). One summary report.
-    /// shortcut: bot attacks land at once with no visible march; show incoming marches when bots march for real (server).
+    /// Bots attack the player now and then (also for the time the game was closed, up to a cap). An attack that would still
+    /// be on its way marches on the map and fights when it arrives; older ones (game closed) are fought at once. One summary report.
+    /// Bots never attack each other.
     /// </summary>
     WorldReport SimulateBots(long now)
     {
         long minute = TimeSpan.FromMinutes(1).Ticks;
         if (s.lastSim == 0 || s.lastSim > now) s.lastSim = now;
         long from = Math.Max(s.lastSim, now - TimeSpan.FromHours(WorldRules.OfflineAttackHours).Ticks);
-        if (now - from < minute) return null;
         var me = Player;
-        int held = 0, lost = 0, coinsLost = 0;
-        bool moved = false;
-        for (long t = from + minute; t <= now; t += minute)
+        var tally = new BotTally();
+        if (now - from >= minute)
         {
-            var rng = new System.Random(unchecked((int)(t / minute)) ^ s.seed);
-            if (me.Shielded(t) || rng.NextDouble() >= WorldRules.BotAttacksPerMinute) continue;
-            var foes = s.castles.Where(c => !c.isPlayer && !IsAlly(c) && !c.Shielded(t)).ToList();
-            if (foes.Count == 0) continue;
-            var foe = foes[rng.Next(foes.Count)];
-            var defence = Defence();
-            bool won;
-            QuickBattle.Result res = null;
-            if (defence.Count == 0) won = false;   // nobody home: the castle falls without a fight
-            else
+            for (long t = from + minute; t <= now; t += minute)
             {
-                res = QuickBattle.Run(new CustomBattle.Request { playerTeam = defence, enemies = CastleTeam(foe), enemyName = foe.name, maxRounds = 30 }, rng.Next());
-                won = res.LeftWon;
+                var rng = new System.Random(unchecked((int)(t / minute)) ^ s.seed);
+                if (me.Shielded(t) || rng.NextDouble() >= WorldRules.BotAttacksPerMinute) continue;
+                var foes = s.castles.Where(c => !c.isPlayer && !IsAlly(c) && !c.Shielded(t)).ToList();
+                if (foes.Count == 0) continue;
+                var foe = foes[rng.Next(foes.Count)];
+                int seed = rng.Next();
+                long trip = Trip(foe.x, foe.y, me.x, me.y);
+                if (t + trip > now)
+                {
+                    s.botMarches.Add(new March
+                    {
+                        marchId = $"{foe.id}@{t}", target = me.id, fromX = foe.x, fromY = foe.y, toX = me.x, toY = me.y,
+                        start = t, arrive = t + trip, back = t + 2 * trip, heroes = CastleTeam(foe).Select(u => u.hero).ToList(),
+                        owner = foe.name, ownerTag = foe.tag ?? "", hostile = true, squad = seed,   // squad holds the fight's seed
+                    });
+                    continue;
+                }
+                BotAttack(foe, t, seed, tally);
             }
-            var report = new MailReport
-            {
-                mode = "World Map", outcome = won ? MailReport.Outcome.DefenceHeld : MailReport.Outcome.DefenceLost, opponent = foe.name,
-                opponentHero = foe.avatar, round = res?.rounds ?? 0, maxRounds = 30, simulated = true,
-                mine = new ReportSide { name = me.name, power = Pvp.LineupPower(defence), heroes = defence.Select(e => new ReportHero { hero = e.hero, level = PlayerHeroes.Current.Level(e.hero) }).ToList() },
-                theirs = new ReportSide { name = foe.name, power = foe.power, heroes = CastleTeam(foe).Select(u => new ReportHero { hero = u.hero, level = u.level }).ToList() },
-            };
-            if (won)
-            {
-                held++;
-                s.defencePoints += WorldRules.DefencePointsPerHold;
-                report.delta = $"+{WorldRules.DefencePointsPerHold} defence points";
-            }
-            else
-            {
-                lost++;
-                var inv = PlayerInventory.Current;
-                int take = Mathf.Min(WorldRules.CastleCoinCap, Mathf.RoundToInt(inv.coins * WorldRules.CastleCoinSlice));
-                inv.AddCoins(-take);
-                coinsLost += take;
-                PutDown(defence.Select(e => e.hero), t);
-                report.delta = $"-{take:N0} coins";
-            }
-            PlayerMail.SendReport(won ? $"{foe.name} attacked you: defence held" : $"{foe.name} beat your defence", report);
-            moved |= Hit(me, t);
+            s.lastSim = now;
         }
-        s.lastSim = now;
-        if (held + lost == 0) return null;
-        var rep = new WorldReport { noFight = true, title = held + lost == 1 ? (held == 1 ? "Your castle held an attack" : "Your castle was beaten") : $"Your castle was attacked {held + lost} times" };
+        foreach (var m in s.botMarches.Where(m => !m.fought && m.arrive <= now).OrderBy(m => m.arrive).ToList())
+        {
+            m.fought = true;
+            var foe = Castle(m.marchId.Split('@')[0]);
+            if (foe == null || me.Shielded(m.arrive) || me.x != m.toX || me.y != m.toY) { tally.missed.Add(m.owner); continue; }
+            BotAttack(foe, m.arrive, m.squad, tally);
+        }
+        s.botMarches.RemoveAll(m => m.fought && m.back <= now);
+        if (tally.held + tally.lost == 0 && tally.missed.Count == 0)
+            return null;
+        var rep = new WorldReport { noFight = true };
+        if (tally.held + tally.lost == 0) { rep.title = $"{string.Join(", ", tally.missed)} found your castle out of reach"; rep.lines.Add("Your shield or teleport stopped the attack"); return rep; }
+        int held = tally.held, lost = tally.lost;
+        rep.title = held + lost == 1 ? (held == 1 ? "Your castle held an attack" : "Your castle was beaten") : $"Your castle was attacked {held + lost} times";
         if (held > 1 || (held > 0 && lost > 0)) rep.lines.Add($"{held} held");
-        if (lost > 0) rep.lines.Add($"{lost} lost, -{coinsLost:N0} coins");
-        if (moved) rep.lines.Add($"Too many attacks: your castle teleported away with an {WorldRules.ShieldHours} h shield");
+        if (lost > 0) rep.lines.Add($"{lost} lost, -{tally.coinsLost:N0} coins");
+        if (tally.moved) rep.lines.Add($"Too many attacks: your castle teleported away with an {WorldRules.ShieldHours} h shield");
         rep.lines.Add("Reports are in your Mail");
         return rep;
+    }
+
+    class BotTally { public int held, lost, coinsLost; public bool moved; public List<string> missed = new List<string>(); }
+
+    /// <summary>One bot attack on the player's castle at time t: the fight, its Mail report, and coins or defence points.</summary>
+    void BotAttack(MapCastle foe, long t, int seed, BotTally tally)
+    {
+        var me = Player;
+        var defence = Defence();
+        bool won;
+        QuickBattle.Result res = null;
+        if (defence.Count == 0) won = false;   // nobody home: the castle falls without a fight
+        else
+        {
+            res = QuickBattle.Run(new CustomBattle.Request { playerTeam = defence, enemies = CastleTeam(foe), enemyName = foe.name, maxRounds = 30 }, seed);
+            won = res.LeftWon;
+        }
+        var report = new MailReport
+        {
+            mode = "World Map", outcome = won ? MailReport.Outcome.DefenceHeld : MailReport.Outcome.DefenceLost, opponent = foe.name,
+            opponentHero = foe.avatar, round = res?.rounds ?? 0, maxRounds = 30, simulated = true,
+            mine = new ReportSide { name = me.name, power = Pvp.LineupPower(defence), heroes = defence.Select(e => new ReportHero { hero = e.hero, level = PlayerHeroes.Current.Level(e.hero) }).ToList() },
+            theirs = new ReportSide { name = foe.name, power = foe.power, heroes = CastleTeam(foe).Select(u => new ReportHero { hero = u.hero, level = u.level }).ToList() },
+        };
+        if (won)
+        {
+            tally.held++;
+            s.defencePoints += WorldRules.DefencePointsPerHold;
+            report.delta = $"+{WorldRules.DefencePointsPerHold} defence points";
+        }
+        else
+        {
+            tally.lost++;
+            var inv = PlayerInventory.Current;
+            int take = Mathf.Min(WorldRules.CastleCoinCap, Mathf.RoundToInt(inv.coins * WorldRules.CastleCoinSlice));
+            inv.AddCoins(-take);
+            tally.coinsLost += take;
+            PutDown(defence.Select(e => e.hero), t);
+            report.delta = $"-{take:N0} coins";
+        }
+        PlayerMail.SendReport(won ? $"{foe.name} attacked you: defence held" : $"{foe.name} beat your defence", report);
+        tally.moved |= Hit(me, t);
     }
 }

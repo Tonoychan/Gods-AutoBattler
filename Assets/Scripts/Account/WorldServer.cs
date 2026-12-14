@@ -592,6 +592,15 @@ public static class WorldServer
         public WorldPveFightWire[] pveFights;
         public WorldBuildingFightWire[] buildingFights;
         public WorldRallyFightWire[] rallyFights;
+        public WorldOtherMarchWire[] others;
+    }
+
+    [System.Serializable]
+    public class WorldOtherMarchWire
+    {
+        public WorldMarchWire march;
+        public string owner, ownerTag;
+        public bool hostile;
     }
 
     [System.Serializable]

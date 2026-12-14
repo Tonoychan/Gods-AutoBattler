@@ -226,7 +226,23 @@ sealed class WorldMarchService
             pveFights = pveFights,
             buildingFights = buildingFights,
             rallyFights = rallyFights,
+            others = OtherMarches(playerId, now),
         };
+    }
+
+    /// <summary>Other players' marches, so everyone sees squads moving on the map; hostile = heading for this player's castle.</summary>
+    List<WorldOtherMarchDto> OtherMarches(string playerId, DateTime now)
+    {
+        var owners = db.ListPlayerCastles().ToDictionary(p => p.PlayerId);
+        string myCastle = WorldCastleFightService.PlayerCastlePrefix + playerId;
+        return db.ListOtherActiveMarches(playerId, now).Select(r =>
+        {
+            owners.TryGetValue(r.PlayerId, out var o);
+            return new WorldOtherMarchDto
+            {
+                march = ToDto(r), owner = o?.Name ?? "Player", ownerTag = o?.Tag ?? "", hostile = r.TargetId == myCastle,
+            };
+        }).ToList();
     }
 
     static WorldMarchDto ToDto(WorldMarchRow r) => new()
@@ -320,6 +336,15 @@ sealed class WorldTickResult
     public List<WorldPveFightDto> pveFights { get; set; } = [];
     public List<WorldBuildingFightDto> buildingFights { get; set; } = [];
     public List<WorldRallyFightDto> rallyFights { get; set; } = [];
+    public List<WorldOtherMarchDto> others { get; set; } = [];
+}
+
+sealed class WorldOtherMarchDto
+{
+    public WorldMarchDto march { get; set; } = new();
+    public string owner { get; set; } = "";
+    public string ownerTag { get; set; } = "";
+    public bool hostile { get; set; }
 }
 
 sealed class WorldMarchDto

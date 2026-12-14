@@ -97,6 +97,12 @@ public partial class LocalWorldService
 
     public March MarchOf(int squad) => s.marches.FirstOrDefault(m => m.squad == squad);
 
+    public IEnumerable<March> OtherMarches => s.botMarches;
+
+    /// <summary>Travel time between two tiles (the same for everyone).</summary>
+    static long Trip(int fx, int fy, int tx, int ty) =>
+        TimeSpan.FromSeconds(Mathf.Clamp(Vector2.Distance(new Vector2(fx, fy), new Vector2(tx, ty)) * WorldRules.SecondsPerTile, 3f, WorldRules.MaxTripSeconds)).Ticks;
+
     public string StartMarch(int squad, string siteId)
     {
         var gate = ValidateMarchStart(squad, siteId);

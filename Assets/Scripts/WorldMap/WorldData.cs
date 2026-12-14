@@ -117,6 +117,10 @@ public class March
     /// <summary>A rally on a boss: the squad waits at the castle until start (the gather), allies join meanwhile.</summary>
     public bool rally;
     public List<RallyMember> joined = new List<RallyMember>();
+    /// <summary>Someone else's march (a bot or another player): its owner's name and alliance tag. Empty = the player's.</summary>
+    public string owner = "", ownerTag = "";
+    /// <summary>Heading for the player's castle.</summary>
+    public bool hostile;
 }
 
 /// <summary>A hero that lost a fight and is down until a time.</summary>
@@ -148,6 +152,8 @@ public class WorldState
     /// <summary>Building coin income has been paid up to this UTC tick.</summary>
     public long lastIncome;
     public List<March> marches = new List<March>();
+    /// <summary>Bots marching on the player's castle; the fight happens when they arrive.</summary>
+    public List<March> botMarches = new List<March>();
     public List<DownHero> down = new List<DownHero>();
     /// <summary>Earned by beating Player-Castles; spent in the Honor shop (later).</summary>
     public int honor;

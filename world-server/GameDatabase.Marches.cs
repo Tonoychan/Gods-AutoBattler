@@ -66,6 +66,24 @@ partial class GameDatabase
         return list;
     }
 
+    /// <summary>Every other player's march still on the map (not yet home), for drawing.</summary>
+    // shortcut: all players' marches, no shard filter (one shard today); filter by shard when there are several.
+    public List<WorldMarchRow> ListOtherActiveMarches(string playerId, DateTime now)
+    {
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = """
+            SELECT id, player_id, squad, target_id, from_x, from_y, to_x, to_y,
+                   start_utc, arrive_utc, back_utc, fought, rally, heroes_json, joined_json, meta_json
+            FROM world_march WHERE player_id <> $id
+            """;
+        SetParam(cmd, "$id", playerId);
+        using var r = cmd.ExecuteReader();
+        var list = new List<WorldMarchRow>();
+        while (r.Read()) { var m = ReadMarch(r); if (m.BackUtc > now) list.Add(m); }
+        return list;
+    }
+
     static WorldMarchRow ReadMarch(System.Data.Common.DbDataReader r) => new()
     {
         Id = r.GetString(0),

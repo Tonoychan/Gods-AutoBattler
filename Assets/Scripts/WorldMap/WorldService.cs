@@ -19,6 +19,8 @@ public interface IWorldService
     System.Collections.Generic.List<LineupEntry> Ready(int index);
     int SquadPower(int index);
     March MarchOf(int squad);
+    /// <summary>Other castles' marches to draw on the map (bots on the player, other players online).</summary>
+    System.Collections.Generic.IEnumerable<March> OtherMarches { get; }
     /// <summary>UTC ticks until the hero is back up (0 = not down).</summary>
     long DownUntil(string hero);
     /// <summary>Sends a squad at a beast or coin point; returns why not, or null.</summary>

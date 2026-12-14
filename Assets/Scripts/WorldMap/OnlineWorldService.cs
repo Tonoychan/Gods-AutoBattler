@@ -48,6 +48,10 @@ public sealed class OnlineWorldService : IWorldService
     public List<LineupEntry> Ready(int index) => local.Ready(index);
     public int SquadPower(int index) => local.SquadPower(index);
     public March MarchOf(int squad) => local.MarchOf(squad);
+
+    /// <summary>Other players' marches from the last server tick (not saved).</summary>
+    List<March> serverOthers = new List<March>();
+    public IEnumerable<March> OtherMarches => local.OtherMarches.Concat(serverOthers);
     public long DownUntil(string hero) => local.DownUntil(hero);
     public List<CustomBattle.Unit> Enemies(MapSite site) => local.Enemies(site);
     public int Honor => local.Honor;
@@ -324,6 +328,15 @@ public sealed class OnlineWorldService : IWorldService
 
     void ApplyServerMarches(WorldServer.WorldTickReply tick)
     {
+        if (tick?.others != null)
+            serverOthers = tick.others.Where(o => o?.march != null).Select(o =>
+            {
+                var m = WorldMarchMapper.ToMarch(o.march);
+                if (m == null) return null;
+                m.owner = o.owner; m.ownerTag = o.ownerTag ?? ""; m.hostile = o.hostile;
+                m.fought = true;   // their fight is resolved on their side; here it only shows for a moment at arrival
+                return m;
+            }).Where(m => m != null).ToList();
         if (tick?.marches == null) return;
         var list = new List<March>();
         foreach (var w in tick.marches)
