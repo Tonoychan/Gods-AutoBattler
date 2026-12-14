@@ -26,6 +26,13 @@ below that disagrees with it is older history.
   playing are real marches in `WorldState.botMarches` that fight on arrival (shield/teleport turns them away; closed
   time still resolves at once; bots never attack each other); `/world/tick` returns `others` (other players' active
   marches, hostile = aimed at you). Restart world-server after pulling.
+- **Scouting + site cards (2026-12-14):** beasts/bosses open `SiteCardView` (rewards, Scout, Attack/Rally, Share).
+  Scout (castle, beast, boss, building cards) = `IWorldService.StartScout`: one Hamsa at a time, free, 5x march speed
+  (`WorldRules.ScoutSpeed`), snapshot on arrival (`LocalWorldService.Scout.cs`), `PlayerMail.SendScout` on return,
+  shown by `ScoutReportView` in Mail (Go to / Attack via `World.GoTo`). Online castles (`u:`) are snapshotted by
+  `POST /world/scout`, which also leaves the target a `world_notice` (delivered as `notices` on `/world/tick`).
+  The Hamsa sprite comes from `GameCatalog.scout`. Gaps: server castle defence has no cells (heroes laid out by
+  order); beasts/bosses/bots/buildings are scouted from device data; building holders aren't notified.
 - **Step 1a** (seeded instant battles, `QuickBattle`) done. Step 1b (pure C# BattleSim port) deferred to just before
   step 5.
 - **Step 2, offline World Map with bots: DONE.** Scene `Assets/Scenes/WorldMap.unity` (World button on the Town
