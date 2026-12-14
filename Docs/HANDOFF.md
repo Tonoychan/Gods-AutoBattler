@@ -20,6 +20,10 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **World Map performance (2026-12-15):** stress test = every bot castle marching 4 squads (393 marches). Editor numbers
+  after the fix: main thread 2.1 ms (default zoom) / 2.9 ms (fully zoomed out), ~21 KB garbage a frame (was 5.0 / 5.3 ms
+  and 148 KB). Off-screen marches skip animation and labels; labels rebuild every 6 frames. Re-run with the csharp-exec
+  helpers in `.ai-game-dev/snippets/perf` (`StressMarches.Add()`, `await PerfProbe.Measure(label)`, include ["perf"]).
 - **Alliance temples = World Map temples (2026-12-15):** the Alliance screen's Temples tab lists the World Map's medium
   Neutral-Buildings ("Temple of ..."): holder, buff, lineups, fight/shield state, and a coordinates button
   (`World.GoTo(id)`). The old alliance-temple system (`IAllianceService.Temples`, `StartTempleChallenge`, `TempleBonus`)

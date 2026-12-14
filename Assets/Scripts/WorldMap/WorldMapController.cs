@@ -344,18 +344,33 @@ public class WorldMapController : MonoBehaviour
     /// <summary>Until when each squad's "a hero is down" callout shows (unscaled time).</summary>
     readonly float[] calloutUntil = new float[WorldRules.MaxSquads];
 
+    // per-frame march bookkeeping, kept between frames so hundreds of marches allocate nothing
+    readonly HashSet<string> live = new HashSet<string>();
+    readonly List<string> gone = new List<string>();
+    readonly Dictionary<string, string> otherKeys = new Dictionary<string, string>();
+    static readonly string[] SquadKeys = Enumerable.Range(0, WorldRules.MaxSquads).Select(i => "s" + i).ToArray();
+    /// <summary>What the camera sees this frame, with a margin: marches outside it skip their animation and label.</summary>
+    Rect view;
+
     /// <summary>Every march on the map: the player's squads, bots marching on the player, other players online.</summary>
     void MoveMarkers()
     {
         var w = World.Service;
         long now = System.DateTime.UtcNow.Ticks;
-        var live = new HashSet<string>();
+        live.Clear();
+        var cam = Camera.main;
+        if (cam != null)
+        {
+            float h = cam.orthographicSize + 2f, wd = cam.orthographicSize * cam.aspect + 2f;
+            var c = cam.transform.position;
+            view = new Rect(c.x - wd, c.y - h, 2f * wd, 2f * h);
+        }
         for (int i = 0; i < WorldRules.MaxSquads; i++)
         {
             var m = w.MarchOf(i);
             if (m == null) continue;
-            live.Add($"s{i}");
-            DrawMarch($"s{i}", m, m.rally ? "Rally" : $"Squad {i + 1}", Mine, now);
+            live.Add(SquadKeys[i]);
+            DrawMarch(SquadKeys[i], m, m.rally ? "Rally" : $"Squad {i + 1}", Mine, now);
         }
         // allies walking over to your castle to join your rally (on arrival they become part of it)
         var rally = MyRally();
@@ -382,12 +397,12 @@ public class WorldMapController : MonoBehaviour
         foreach (var m in w.OtherMarches)
         {
             if (m.fought && m.back <= now) continue;
-            string key = "o" + m.marchId;
+            if (!otherKeys.TryGetValue(m.marchId ?? "", out var key)) otherKeys[m.marchId ?? ""] = key = "o" + m.marchId;
             live.Add(key);
             bool ally = myTag != "" && m.ownerTag == myTag;
             if (m.hostile && warned.Add(key) && now < m.arrive)
                 hud.Toast($"{m.owner} is marching on your castle! Arrives in {Clock(m.arrive - now)}");
-            DrawMarch(key, m, (m.ownerTag != "" ? $"[{m.ownerTag}] " : "") + m.owner, m.hostile ? Hostile : ally ? Ally : Neutral, now);
+            DrawMarch(key, m, null, m.hostile ? Hostile : ally ? Ally : Neutral, now);   // null: "[TAG] owner", built only when the label changes
         }
         var scout = w.Scout;
         if (scout.Out && now < scout.back)
@@ -395,12 +410,15 @@ public class WorldMapController : MonoBehaviour
             live.Add("hamsa");
             DrawScout(scout, now);
         }
-        foreach (var key in markers.Keys.Where(k => !live.Contains(k)).ToList())
+        gone.Clear();
+        foreach (var key in markers.Keys) if (!live.Contains(key)) gone.Add(key);
+        foreach (var key in gone)
         {
             var mk = markers[key];
             Destroy(mk.marker.gameObject);
             Destroy(mk.path.gameObject);
             markers.Remove(key);
+            if (key.Length > 1 && key[0] == 'o') otherKeys.Remove(key.Substring(1));
         }
     }
 
@@ -499,20 +517,25 @@ public class WorldMapController : MonoBehaviour
         }
         Vector3 feet, toward;
         MarchSquadView.Mode mode;
-        string clock;
+        string clock = null;
+        // the label's text is rebuilt a few times a second (the clock shows whole seconds), staggered across marches
+        // (only on screen: the last frame's spot tells, a march moves a hair a frame)
+        bool label = view.Contains(mk.marker.position)
+            && (mk.label.text.Length == 0 || ((key.GetHashCode() & 0x7fffffff) + Time.frameCount) % LabelEvery == 0);
+        if (label && who == null) who = (m.ownerTag != "" ? $"[{m.ownerTag}] " : "") + m.owner;
         if (m.rally && now < m.start)
         {
             feet = home + (target - home).normalized * 1.8f;   // a gathering rally waits just outside the castle, clear of its name
             toward = target;
             mode = MarchSquadView.Mode.Wait;
-            clock = $"Rally · {1 + m.joined.Count(j => j.joinAt <= now)} squads · sets off {Clock(m.start - now)}";
+            if (label) clock = $"Rally · {1 + m.joined.Count(j => j.joinAt <= now)} squads · sets off {Clock(m.start - now)}";
         }
         else if (now < m.arrive)
         {
             feet = Vector3.Lerp(home, stand, Progress(m.start, m.arrive, now));
             toward = target;
             mode = MarchSquadView.Mode.Run;
-            clock = $"{who} · {Clock(m.arrive - now)}";
+            if (label) clock = $"{who} · {Clock(m.arrive - now)}";
         }
         else if (now < m.arrive + fightTicks + dieTicks || !m.fought)
         {
@@ -521,7 +544,7 @@ public class WorldMapController : MonoBehaviour
             toward = target;
             // after the fight it stands and watches the foe fall
             mode = now < m.arrive + fightTicks || !m.fought ? MarchSquadView.Mode.Fight : MarchSquadView.Mode.Wait;
-            clock = m.owner != "" ? $"{who} · Fighting!" : "Fighting!";
+            if (label) clock = m.owner != "" ? $"{who} · Fighting!" : "Fighting!";
         }
         else if (now < m.back - (m.arrive - m.start))
         {
@@ -529,20 +552,24 @@ public class WorldMapController : MonoBehaviour
             feet = stand;
             toward = target;
             mode = MarchSquadView.Mode.Wait;
-            clock = m.owner != "" ? $"{who} · holding" : $"Holding · {Clock(m.back - (m.arrive - m.start) - now)}";
+            if (label) clock = m.owner != "" ? $"{who} · holding" : $"Holding · {Clock(m.back - (m.arrive - m.start) - now)}";
         }
         else
         {
             feet = Vector3.Lerp(stand, home, Progress(System.Math.Max(m.arrive + fightTicks + dieTicks, m.back - (m.arrive - m.start)), m.back, now));
             toward = home;
             mode = MarchSquadView.Mode.Run;
-            clock = m.owner != "" ? $"{who} · going home" : $"Coming back · {Clock(m.back - now)}";
+            if (label) clock = m.owner != "" ? $"{who} · going home" : $"Coming back · {Clock(m.back - now)}";
         }
         mk.marker.position = feet;
+        if (!view.Contains(feet)) return;   // off screen: no animation or label work (picked up again when it comes into view)
         mk.label.transform.position = feet + Vector3.down * 0.55f;
         mk.squad.Tick(feet, toward.x < feet.x, mode, 29500);
-        mk.label.text = clock;
+        if (clock != null) mk.label.text = clock;
     }
+
+    /// <summary>Frames between a march label's text updates.</summary>
+    const int LabelEvery = 6;
 
     /// <summary>0..1 of the way from tick a to tick b. Not Mathf.InverseLerp: a float can't tell ticks (~6e17) apart closer than hours.</summary>
     static float Progress(long a, long b, long now) => b <= a ? 1f : Mathf.Clamp01((float)((double)(now - a) / (b - a)));
