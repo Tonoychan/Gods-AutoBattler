@@ -20,6 +20,19 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **Step 6 alliances online, slice 6.1 DONE (2026-12-15): membership.** Server `WorldAllianceService` +
+  `GameDatabase.Alliances.cs` (tables alliance, alliance_member, alliance_application, alliance_left); endpoints
+  `/alliance`, `/alliance/browse`, `/alliance/create|join|leave|settings|accept|reject|promote|demote|kick`. The
+  server alone sets each player's map tag (`world_player_castle.tag`); march alliance and alliance chat use it
+  (`db.AllianceTagOf`), the client's tag claims are ignored. Game: `OnlineAllianceService` (subclass of
+  `LocalAllianceService`, `Alliance.Service`) routes membership to the server when `WorldOnlinePolicy.UseAuthoritativeWorld`,
+  polls every 15 s from the Town tick (also pushes the castle profile once), and `LocalAllianceService.ApplyServer`
+  copies the result in. Once the server owned the membership (`ServerOwned`), bots and bot alliances are off for good
+  and membership changes wait for the server. NOT online yet (device copy, next slices): help, shard requests and
+  donations, alliance coins/shop, boss, quests, expedition, research, gifts, lending, wars; the Alliance screen's chat
+  tile still reads the device chat (the Chat screen's alliance tab is the server's).
+  Also: the castle profile no longer fails on an unowned equipped skill (the server drops that skill).
+  Tests: `python -I tools/server-tests/test_alliances.py` / `test_building_window.py` (own server on :5081, DevAuth).
 - **World Map performance (2026-12-15):** stress test = every bot castle marching 4 squads (393 marches). Editor numbers
   after the fix: main thread 2.1 ms (default zoom) / 2.9 ms (fully zoomed out), ~21 KB garbage a frame (was 5.0 / 5.3 ms
   and 148 KB). Off-screen marches skip animation and labels; labels rebuild every 6 frames. Re-run with the csharp-exec

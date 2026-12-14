@@ -25,7 +25,7 @@ public partial class LocalAllianceService
 
     public AllianceRank MyRank => s.inAlliance ? s.mine.Member(PlayerMemberId)?.rank ?? AllianceRank.Member : AllianceRank.Member;
 
-    public string UpdateSettings(string notice, int emblem, int color, bool approval, int minPower)
+    public virtual string UpdateSettings(string notice, int emblem, int color, bool approval, int minPower)
     {
         if (!s.inAlliance) return "You are not in an alliance";
         if (MyRank == AllianceRank.Member) return "Only the leader and officers can change settings";
@@ -44,7 +44,7 @@ public partial class LocalAllianceService
         return null;
     }
 
-    public string Accept(string applicantId)
+    public virtual string Accept(string applicantId)
     {
         if (MyRank == AllianceRank.Member) return "Only the leader and officers can accept members";
         var a = s.mine;
@@ -61,7 +61,7 @@ public partial class LocalAllianceService
         return null;
     }
 
-    public string Reject(string applicantId)
+    public virtual string Reject(string applicantId)
     {
         if (MyRank == AllianceRank.Member) return "Only the leader and officers can reject applications";
         if (s.mine.applicants.RemoveAll(m => m.id == applicantId) == 0) return "That application is gone";
@@ -78,7 +78,7 @@ public partial class LocalAllianceService
         return null;
     }
 
-    public string Promote(string memberId)
+    public virtual string Promote(string memberId)
     {
         var err = CanManage(memberId, out var m);
         if (err != null) return err;
@@ -100,7 +100,7 @@ public partial class LocalAllianceService
         return null;
     }
 
-    public string Demote(string memberId)
+    public virtual string Demote(string memberId)
     {
         var err = CanManage(memberId, out var m);
         if (err != null) return err;
@@ -112,7 +112,7 @@ public partial class LocalAllianceService
         return null;
     }
 
-    public string Kick(string memberId)
+    public virtual string Kick(string memberId)
     {
         var err = CanManage(memberId, out var m);
         if (err != null) return err;

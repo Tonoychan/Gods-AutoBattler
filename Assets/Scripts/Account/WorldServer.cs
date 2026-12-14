@@ -8,7 +8,7 @@ using UnityEngine.Networking;
 /// Talks to the World Map server (world-server/, run with "dotnet run"). Every call carries the UGS access token,
 /// which the server checks against Unity's keys.
 /// </summary>
-public static class WorldServer
+public static partial class WorldServer
 {
     public static string Url => WorldServerSettings.Instance != null
         ? WorldServerSettings.Instance.BaseUrl

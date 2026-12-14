@@ -31,6 +31,7 @@ public partial class LocalAllianceService : IAllianceService
         public long lastSim;
         public int nextId = 1;
         public int growTo;              // an alliance the player created grows to this many members
+        public bool serverOwned;        // step 6: membership comes from the world-server; no bot members or bot alliances
     }
 
     State s;
@@ -95,7 +96,7 @@ public partial class LocalAllianceService : IAllianceService
         return null;
     }
 
-    public string Join(string allianceId)
+    public virtual string Join(string allianceId)
     {
         var err = CanJoin();
         if (err != null) return err;
@@ -131,7 +132,7 @@ public partial class LocalAllianceService : IAllianceService
         Save();
     }
 
-    public string Create(string name, string tag, int emblem, int color, string notice, bool approval, int minPower)
+    public virtual string Create(string name, string tag, int emblem, int color, string notice, bool approval, int minPower)
     {
         var err = CanJoin();
         if (err != null) return err;
@@ -157,7 +158,7 @@ public partial class LocalAllianceService : IAllianceService
         return null;
     }
 
-    public string Leave()
+    public virtual string Leave()
     {
         if (!s.inAlliance) return "You are not in an alliance";
         var a = s.mine;
@@ -181,6 +182,48 @@ public partial class LocalAllianceService : IAllianceService
         id = PlayerMemberId, isPlayer = true, rank = rank, name = PlayerProfile.Name,
         hero = PlayerAvatar.Current()?.name ?? "", power = PlayerPower.Total(), lastSeen = Now.Ticks, activity = 1f,
     };
+
+    // ================================================================ online (step 6)
+
+    /// <summary>True once the world-server has owned the player's membership: bots stay off, even offline.</summary>
+    public bool ServerOwned => s.serverOwned;
+
+    /// <summary>
+    /// The server's word on membership: its alliance (null = none) with real members, the player's rank, the wait
+    /// after leaving and a pending application. The device keeps the alliance's other parts (help, boss, quests...)
+    /// while the alliance stays the same. `me` is the player's server id (their own entry becomes "player").
+    /// </summary>
+    public void ApplyServer(AllianceInfo server, string me, AllianceRank rank, double joinCooldown, string pending, List<AllianceInfo> browse)
+    {
+        s.serverOwned = true;
+        s.growTo = 0;
+        s.leftAt = joinCooldown > 0 ? Now.AddHours(-Alliance.LeaveCooldownHours).AddSeconds(joinCooldown).Ticks : 0;
+        s.pending = pending ?? "";
+        if (browse != null) s.browse = browse;
+        if (server == null)
+        {
+            if (s.inAlliance) s.mine = new AllianceInfo();
+            s.inAlliance = false;
+        }
+        else
+        {
+            if (!s.inAlliance || s.mine.id != server.id) { s.mine = server; s.inAlliance = true; }
+            var a = s.mine;
+            a.name = server.name; a.tag = server.tag; a.motto = server.motto; a.notice = server.notice;
+            a.emblem = server.emblem; a.color = server.color; a.level = server.level; a.xp = server.xp;
+            a.approval = server.approval; a.minPower = server.minPower;
+            var points = a.members.ToDictionary(m => m.id, m => m.weeklyPoints);
+            a.members = server.members;
+            a.applicants = server.applicants;
+            foreach (var m in a.members)
+            {
+                if (m.id == me) { m.id = PlayerMemberId; m.isPlayer = true; m.rank = rank; }
+                m.weeklyPoints = points.TryGetValue(m.id, out var p) ? p : 0;
+            }
+            a.requests.RemoveAll(r => a.Member(r.memberId) == null);
+        }
+        Save();
+    }
 
     // ================================================================ help
 
@@ -329,12 +372,12 @@ public partial class LocalAllianceService : IAllianceService
 
     // ================================================================ time: bots
 
-    public void Tick()
+    public virtual void Tick()
     {
         bool changed = false;
 
         // an application is accepted after a short wait
-        if (!string.IsNullOrEmpty(s.pending) && (Now - new DateTime(s.pendingAt)).TotalSeconds >= ApplicationSeconds)
+        if (!s.serverOwned && !string.IsNullOrEmpty(s.pending) && (Now - new DateTime(s.pendingAt)).TotalSeconds >= ApplicationSeconds)
         {
             var a = s.browse.Find(x => x.id == s.pending);
             if (a != null && !s.inAlliance && a.members.Count < a.MaxMembers) Enter(a);
@@ -375,7 +418,7 @@ public partial class LocalAllianceService : IAllianceService
         if (steps > 0)
         {
             s.lastSim = Math.Max(s.lastSim + steps * minute, Now.Ticks - MaxCatchUpMinutes * minute);
-            if (s.inAlliance) for (int i = 0; i < steps; i++) SimulateMinute(new DateTime(s.lastSim - (steps - 1 - i) * minute));
+            if (s.inAlliance && !s.serverOwned) for (int i = 0; i < steps; i++) SimulateMinute(new DateTime(s.lastSim - (steps - 1 - i) * minute));
             changed = true;
         }
 

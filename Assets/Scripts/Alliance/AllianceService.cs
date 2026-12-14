@@ -153,7 +153,7 @@ public class Temple
 public static class Alliance
 {
     static IAllianceService service;
-    public static IAllianceService Service => service ??= new LocalAllianceService();
+    public static IAllianceService Service => service ??= new OnlineAllianceService();
 
     /// <summary>Debug: forget every alliance and start the service fresh.</summary>
     public static void Reset()

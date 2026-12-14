@@ -32,13 +32,14 @@ sealed class WorldAllianceService(GameDatabase db, ILogger<WorldAllianceService>
         };
     }
 
-    public List<AllianceWireDto> Browse(string playerId)
+    /// <summary>Every other alliance on the shard with its members (the browse list shows them); applicants stay private.</summary>
+    public AllianceBrowseDto Browse(string playerId)
     {
         string mine = db.GetAllianceMember(playerId)?.AllianceId ?? "";
-        return db.ListAlliances(Shard).Where(a => a.Id != mine).Select(a => Wire(a, full: false)).ToList();
+        return new AllianceBrowseDto { alliances = db.ListAlliances(Shard).Where(a => a.Id != mine).Select(a => Wire(a, full: true, applicants: false)).ToList() };
     }
 
-    AllianceWireDto Wire(GameDatabase.AllianceRow a, bool full)
+    AllianceWireDto Wire(GameDatabase.AllianceRow a, bool full, bool applicants = true)
     {
         var castles = db.ListPlayerCastles().ToDictionary(p => p.PlayerId);
         AllianceMemberWireDto Person(string id, int rank, string lastSeen)
@@ -53,7 +54,7 @@ sealed class WorldAllianceService(GameDatabase db, ILogger<WorldAllianceService>
             level = a.Level, xp = a.Xp, approval = a.Approval, minPower = a.MinPower, memberCount = members.Count,
             totalPower = members.Sum(x => castles.TryGetValue(x.PlayerId, out var p) ? p.Power : 0),
             members = full ? members.Select(x => Person(x.PlayerId, x.Rank, x.LastSeenUtc)).OrderByDescending(x => x.rank).ThenByDescending(x => x.power).ToList() : [],
-            applicants = full ? db.ListAllianceApplicants(a.Id).Select(id => Person(id, Member, "")).ToList() : [],
+            applicants = full && applicants ? db.ListAllianceApplicants(a.Id).Select(id => Person(id, Member, "")).ToList() : [],
         };
     }
 
@@ -61,7 +62,7 @@ sealed class WorldAllianceService(GameDatabase db, ILogger<WorldAllianceService>
 
     string? CanJoin(string playerId)
     {
-        if (db.GetPlayerCastle(playerId) == null) return "Open the World Map once first";
+        if (db.GetPlayerCastle(playerId) == null) return "Still connecting to the server: try again in a moment";   // the game sends the castle profile on its first alliance poll
         if (db.GetAllianceMember(playerId) != null) return "You are already in an alliance";
         var left = db.AllianceLeftAt(playerId);
         if (left != null && left.Value.AddHours(LeaveCooldownHours) > DateTime.UtcNow)
@@ -294,6 +295,11 @@ sealed class AlliancePlayerBody
 {
     public string? playerId { get; set; }
     public string? allianceId { get; set; }
+}
+
+sealed class AllianceBrowseDto
+{
+    public List<AllianceWireDto> alliances { get; set; } = [];
 }
 
 sealed class AllianceStateDto

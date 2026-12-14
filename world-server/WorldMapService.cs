@@ -127,15 +127,17 @@ sealed class WorldMapService
         return null;
     }
 
-    /// <summary>A defence lineup the player may set: each hero once, at most a squad, owned heroes and skills only.</summary>
+    /// <summary>A defence lineup the player may set: each hero once, at most a squad, owned heroes only (unowned skills are dropped).</summary>
     public static string? CleanLineup(GameDatabase db, string playerId, List<SquadHeroLoadout>? input, out List<SquadHeroLoadout> clean)
     {
         clean = (input ?? []).Where(d => !string.IsNullOrWhiteSpace(d.Hero))
             .GroupBy(d => d.Hero.Trim(), StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
         if (clean.Count > WorldMarchRules.SquadSize) return "squad_too_big";
         if (db.PlayerHeroesSeededPublic(playerId) && clean.Any(d => !db.OwnsHero(playerId, d.Hero.Trim()))) return "hero_not_owned";
-        if (db.GetSkills(playerId) != null && clean.SelectMany(d => d.Equipped ?? [])
-                .Any(sk => !string.IsNullOrWhiteSpace(sk) && !db.OwnsSkill(playerId, sk!))) return "skill_not_owned";
+        // a skill the server says isn't owned leaves its slot empty: refusing the whole lineup would hide the castle
+        if (db.GetSkills(playerId) != null)
+            foreach (var d in clean)
+                d.Equipped = (d.Equipped ?? []).Select(sk => string.IsNullOrWhiteSpace(sk) || db.OwnsSkill(playerId, sk!) ? sk : null).ToArray();
         return null;
     }
 
