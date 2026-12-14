@@ -42,9 +42,9 @@ public class TownCamera : MonoBehaviour
         lastH = Screen.height;
         // the largest view that still lies inside the art: fit the tighter of height and width
         cam.orthographicSize = Mathf.Min(world.extents.y, world.extents.x / Mathf.Max(0.01f, cam.aspect));
-        // start with the art's bottom edge on the bar's top edge, so the bottom buildings' names are clear of the bar
-        // (the strip lost at the top is under the HUD's top row anyway); Clamp keeps it inside the allowed range
-        if (recentre) transform.position = new Vector3(world.center.x, world.min.y + cam.orthographicSize * (1f - 2f * BottomCover), transform.position.z);
+        // start centred on the art: Summon Shrine, Town Hall, Alliance Tower and Coin Mine in view, the Academy a drag away.
+        // Clamp keeps it inside the allowed range
+        if (recentre) transform.position = new Vector3(world.center.x, world.center.y, transform.position.z);
         Clamp();
         threshold = Mathf.Max(EventSystem.current != null ? EventSystem.current.pixelDragThreshold : 10, Screen.dpi > 0 ? Screen.dpi * 0.08f : 12f);
     }
