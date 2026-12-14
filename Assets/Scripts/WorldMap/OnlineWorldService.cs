@@ -41,6 +41,7 @@ public sealed class OnlineWorldService : IWorldService
             avatar = PlayerAvatar.Current()?.name ?? "",
             tag = Alliance.Service.Mine?.tag ?? "",
             power = PlayerPower.Total(),
+            card = PlayerCardInfo.Mine(),
             defence = local.Squad(WorldRules.CastleDefence).team
                 .Select(e => new WorldServer.CastleDefenceWire { hero = e.hero, equipped = e.equipped }).ToArray(),
         });
@@ -444,6 +445,7 @@ public sealed class OnlineWorldService : IWorldService
             c.name = w.name; c.tag = w.tag ?? ""; c.power = w.power; c.x = w.x; c.y = w.y;
             c.shieldUntil = WorldMarchMapper.Ticks(w.shieldUntilUtc);
             c.honor = w.honor;
+            c.cardJson = w.cardJson ?? "";
             if (!string.IsNullOrEmpty(w.avatar)) c.avatar = w.avatar;
             if (string.IsNullOrEmpty(c.avatar) && heroes.Count > 0) c.avatar = heroes[(w.id.GetHashCode() & 0x7fffffff) % heroes.Count];
             st.castles.Add(c);

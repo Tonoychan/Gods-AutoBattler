@@ -25,6 +25,8 @@ partial class GameDatabase
         AddCastleColumn(c, "power", "INTEGER NOT NULL DEFAULT 0");
         AddCastleColumn(c, "defence_json", "TEXT NOT NULL DEFAULT '[]'");
         AddCastleColumn(c, "hits_json", "TEXT NOT NULL DEFAULT '[]'");
+        // the Player card others see (level, Town Hall, most used heroes...), as the client sent it
+        AddCastleColumn(c, "card_json", "TEXT NOT NULL DEFAULT ''");
     }
 
     void AddCastleColumn(DbConnection c, string column, string type)
@@ -37,13 +39,13 @@ partial class GameDatabase
         alter.ExecuteNonQuery();
     }
 
-    public void SaveCastleProfile(string playerId, string name, string avatar, string tag, int power, string defenceJson)
+    public void SaveCastleProfile(string playerId, string name, string avatar, string tag, int power, string defenceJson, string cardJson)
     {
         EnsureWorldCastleRow(playerId);
         using var c = Open();
         using var cmd = c.CreateCommand();
         cmd.CommandText = """
-            UPDATE world_player_castle SET name = $n, avatar = $a, tag = $t, power = $pw, defence_json = $d, updated_utc = $u
+            UPDATE world_player_castle SET name = $n, avatar = $a, tag = $t, power = $pw, defence_json = $d, card_json = $cj, updated_utc = $u
             WHERE player_id = $p
             """;
         SetParam(cmd, "$n", name);
@@ -51,13 +53,14 @@ partial class GameDatabase
         SetParam(cmd, "$t", tag);
         SetParam(cmd, "$pw", power);
         SetParam(cmd, "$d", defenceJson);
+        SetParam(cmd, "$cj", cardJson);
         SetParam(cmd, "$u", DateTime.UtcNow.ToString("O"));
         SetParam(cmd, "$p", playerId);
         cmd.ExecuteNonQuery();
     }
 
     public sealed record PlayerCastle(string PlayerId, string Name, string Avatar, string Tag, int Power, int X, int Y,
-        DateTime? ShieldUntil, string DefenceJson, string HitsJson, int Honor);
+        DateTime? ShieldUntil, string DefenceJson, string HitsJson, int Honor, string CardJson);
 
     /// <summary>Real players' castles that have a place on the map (named ones only: a player shows up once they sent a profile).</summary>
     public List<PlayerCastle> ListPlayerCastles(string? onlyPlayerId = null)
@@ -65,7 +68,7 @@ partial class GameDatabase
         using var c = Open();
         using var cmd = c.CreateCommand();
         cmd.CommandText = """
-            SELECT player_id, name, avatar, tag, power, x, y, shield_until_utc, defence_json, hits_json, honor
+            SELECT player_id, name, avatar, tag, power, x, y, shield_until_utc, defence_json, hits_json, honor, card_json
             FROM world_player_castle WHERE x >= 0 AND y >= 0 AND name <> ''
             """ + (onlyPlayerId != null ? " AND player_id = $p" : "");
         if (onlyPlayerId != null) SetParam(cmd, "$p", onlyPlayerId);
@@ -75,7 +78,7 @@ partial class GameDatabase
             list.Add(new PlayerCastle(r.GetString(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetInt32(4),
                 r.GetInt32(5), r.GetInt32(6),
                 r.IsDBNull(7) || r.GetString(7).Length == 0 ? null : DateTime.Parse(r.GetString(7), null, DateTimeStyles.RoundtripKind).ToUniversalTime(),
-                r.GetString(8), r.GetString(9), r.GetInt32(10)));
+                r.GetString(8), r.GetString(9), r.GetInt32(10), r.GetString(11)));
         return list;
     }
 

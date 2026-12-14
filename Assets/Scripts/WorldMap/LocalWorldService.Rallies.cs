@@ -214,6 +214,7 @@ public partial class LocalWorldService
         int xp = Mathf.RoundToInt(boss.level * RallyRules.XpPerTier * (rep.won ? 1f : WorldRules.LossXp));
         foreach (var e in squad) PlayerHeroes.Current.AddXp(e.hero, xp, false);
         PlayerHeroes.Current.Save();
+        HeroFights.Count(squad.Select(e => e.hero));
         if (rep.won)
         {
             Kill(boss, m.arrive);

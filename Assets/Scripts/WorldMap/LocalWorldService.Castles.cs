@@ -90,6 +90,7 @@ public partial class LocalWorldService
             foreach (var rw in fight.rewards)
                 if (rw.kind == "coins" && rw.amount > 0) rep.rewards.Add(RewardItem.Coins(rw.amount));
 
+        if (!fight.noFight) HeroFights.RecordFight(fight.targetId, fight.won);
         if (!fight.noFight && fight.won)
         {
             s.honor += fight.honor;
@@ -119,6 +120,7 @@ public partial class LocalWorldService
         int seed = unchecked((int)(m.arrive ^ (m.arrive >> 32)) ^ target.id.GetHashCode());
         var res = QuickBattle.Run(new CustomBattle.Request { enemies = CastleTeam(target), playerTeam = squad, enemyName = target.name, maxRounds = 30 }, seed);
         rep.won = res.LeftWon;
+        HeroFights.RecordFight(target.id, rep.won);
         rep.title = (rep.won ? "Victory · " : "Defeat · ") + target.name;
         if (rep.won)
         {
@@ -138,6 +140,7 @@ public partial class LocalWorldService
         int xp = Mathf.RoundToInt(WorldRules.CastleXp * (rep.won ? 1f : WorldRules.LossXp));
         foreach (var e in squad) PlayerHeroes.Current.AddXp(e.hero, xp, false);
         PlayerHeroes.Current.Save();
+        HeroFights.Count(squad.Select(e => e.hero));
         rep.lines.Add($"+{xp} XP to each hero");
         return rep;
     }
@@ -224,7 +227,9 @@ public partial class LocalWorldService
         {
             res = QuickBattle.Run(new CustomBattle.Request { playerTeam = defence, enemies = CastleTeam(foe), enemyName = foe.name, maxRounds = 30 }, seed);
             won = res.LeftWon;
+            HeroFights.Count(defence.Select(e => e.hero));
         }
+        HeroFights.RecordFight(foe.id, won);
         var report = new MailReport
         {
             mode = "World Map", outcome = won ? MailReport.Outcome.DefenceHeld : MailReport.Outcome.DefenceLost, opponent = foe.name,

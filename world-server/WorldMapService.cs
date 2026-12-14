@@ -118,8 +118,11 @@ sealed class WorldMapService
         var bad = CleanLineup(db, playerId, body.defence, out var defence);
         if (bad != null) return bad;
         // shortcut: power is the client's number, shown only (fights and Honor use server-built teams); compute it on the server when power matters for rules
+        // shortcut: the card is the client's own numbers, shown only; check them on the server once it owns the save (step 4)
+        var card = body.card is { ValueKind: JsonValueKind.Object } cj ? cj.GetRawText() : "";
+        if (card.Length > 4096) return "card_too_big";
         db.SaveCastleProfile(playerId, name, (body.avatar ?? "").Trim(), (body.tag ?? "").Trim(), Math.Max(0, body.power),
-            JsonSerializer.Serialize(defence));
+            JsonSerializer.Serialize(defence), card);
         return null;
     }
 
@@ -149,12 +152,12 @@ sealed class WorldMapService
             {
                 id = c!.Id, name = c.Name, power = c.Power, x = c.X, y = c.Y, tag = c.Tag,
                 shieldUntilUtc = c.ShieldUntilUtc ?? "", hitsJson = c.HitsJson, isPlayer = false, avatar = "", realPlayer = false,
-                honor = WorldCastleRules.BotHonor(c.Power),
+                honor = WorldCastleRules.BotHonor(c.Power), cardJson = "",
             }).Concat(db.ListPlayerCastles().Where(p => p.PlayerId != viewerId).Select(p => new
             {
                 id = WorldCastleFightService.PlayerCastlePrefix + p.PlayerId, name = p.Name, power = p.Power, x = p.X, y = p.Y,
                 tag = p.Tag, shieldUntilUtc = p.ShieldUntil?.ToString("O") ?? "", hitsJson = p.HitsJson, isPlayer = false,
-                avatar = p.Avatar, realPlayer = true, honor = p.Honor,
+                avatar = p.Avatar, realPlayer = true, honor = p.Honor, cardJson = p.CardJson,
             })),
             sites = sites.Select(s => new
             {
@@ -319,4 +322,5 @@ sealed class CastleProfileBody
     public string? tag { get; set; }
     public int power { get; set; }
     public List<SquadHeroLoadout>? defence { get; set; }
+    public JsonElement? card { get; set; }
 }

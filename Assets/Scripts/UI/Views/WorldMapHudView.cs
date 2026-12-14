@@ -38,7 +38,8 @@ public class WorldMapHudView : MonoBehaviour
     [SerializeField] TMP_Text castleName, castleTag, castleCoords, castlePower, castleHonor, castleDefence, castleStatus, castleActionLabel, shareTitle;
     [SerializeField] RectTransform castlePowerPill, castleHonorPill, castleDefencePill;
     [SerializeField] Image castleStatusDot;
-    [SerializeField] Button castleScout, castleDefenceLineup, castleAction, castleShare, castleClose, shareGlobal, shareAlliance;
+    [SerializeField] Button castleScout, castleDefenceLineup, castleAction, castleShare, castleClose, shareGlobal, shareAlliance, castleProfile;
+    [SerializeField] TMP_Text castleLevel;
 
     /// <summary>What the castle card shows. defencePoints &lt; 0 hides that pill; a null action hides its button.</summary>
     public struct CastleCard
@@ -47,9 +48,10 @@ public class WorldMapHudView : MonoBehaviour
         public bool mine;
         public string name, tag, coords, status;
         public Color statusColor;
-        public int power, honor, defencePoints;
+        public int power, honor, defencePoints, level;
         public string actionLabel;
-        public Action action, scout, defenceLineup, shareGlobal, shareAlliance;
+        /// <summary>profile: tapping the avatar (another player's Player card, or your Profile).</summary>
+        public Action action, scout, defenceLineup, shareGlobal, shareAlliance, profile;
     }
 
     [Header("Beast / rally boss card")]
@@ -291,6 +293,8 @@ public class WorldMapHudView : MonoBehaviour
         sharePanel.SetActive(false);
         castleAvatar.Show(c.avatar, true, string.IsNullOrEmpty(c.name) ? "?" : c.name.Substring(0, 1));
         castleYou.SetActive(c.mine);
+        if (castleLevel != null) castleLevel.text = Mathf.Max(1, c.level).ToString();
+        Wire(castleProfile, c.profile);
         castleCoords.text = c.coords;
         castleName.text = c.name;
         bool hasTag = !string.IsNullOrEmpty(c.tag);

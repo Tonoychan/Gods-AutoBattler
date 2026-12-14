@@ -306,6 +306,7 @@ public partial class LocalWorldService
             int xp = Mathf.RoundToInt(site.level * WorldRules.BeastXpPerLevel * (rep.won ? 1f : WorldRules.LossXp));
             foreach (var e in squad) heroes.AddXp(e.hero, xp, false);
             heroes.Save();
+            HeroFights.Count(squad.Select(e => e.hero));
             rep.lines.Add($"+{xp} XP to each hero");
             if (rep.won) rep.rewards.Add(RewardItem.HeroXp(xp));
         }

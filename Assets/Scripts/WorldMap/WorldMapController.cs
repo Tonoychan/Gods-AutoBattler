@@ -57,7 +57,6 @@ public class WorldMapController : MonoBehaviour
     float nextTick;
     float nextServerPoll;
     bool serverPollBusy;
-    Material lineMat;
     bool mapReady;
 
     async void Start()
@@ -89,6 +88,7 @@ public class WorldMapController : MonoBehaviour
         // the same Profile, Mail and Store as in the Town (made after the HUD so they draw over it)
         mailScreen = new MailScreen(canvasRoot);
         storeScreen = new StoreScreen(canvasRoot);
+        chatScreen = new ChatScreen(canvasRoot, _ => EnterTown());
         profileScreen = new ProfileScreen(null, canvasRoot, () => namePrompt.OpenRename(PlayerProfile.Name));
         namePrompt = new PlayerNamePrompt(null, canvasRoot, _ => { hud.Refresh(); profileScreen.Refresh(); });
         if (World.EditingSquad >= 0) World.EditingSquad = -1;
@@ -413,12 +413,7 @@ public class WorldMapController : MonoBehaviour
         if (mk.marker == null)
         {
             var tr = Place("Hamsa", null, t.fromX, t.fromY, 1f, "", Color.white);
-            var path = new GameObject("HamsaPath").AddComponent<LineRenderer>();
-            path.positionCount = 2;
-            path.widthMultiplier = 0.08f;
-            path.material = lineMat ??= new Material(Shader.Find("Sprites/Default"));
-            path.startColor = path.endColor = new Color(1f, 1f, 1f, 0.75f);
-            path.sortingOrder = 29000;
+            var path = DottedPath("HamsaPath", home, over, 0.1f, new Color(1f, 1f, 1f, 0.8f));
             mk = (tr, path, tr.GetComponentInChildren<TMP_Text>(), MarchSquadView.Create(tr, new List<string> { "Hamsa" }));
             markers["hamsa"] = mk;
         }
@@ -430,9 +425,36 @@ public class WorldMapController : MonoBehaviour
         mk.label.transform.position = at + Vector3.down * 0.55f;
         mk.squad.Tick(at, toward.x < at.x, MarchSquadView.Mode.Wait, 29600, bob);
         mk.label.text = going ? $"Hamsa · scouting · {Clock(t.arrive - now)}" : $"Hamsa · coming back · {Clock(t.back - now)}";
-        mk.path.enabled = true;
-        mk.path.SetPosition(0, at);
-        mk.path.SetPosition(1, toward);
+    }
+
+    Material dotMat;
+
+    /// <summary>A fixed dotted line from a march's start to its end: drawn once, the squad walks along it.</summary>
+    LineRenderer DottedPath(string name, Vector3 from, Vector3 to, float width, Color color)
+    {
+        if (dotMat == null)
+        {
+            // one round dot then a gap, tiled along the line (each tile is as long as the line is wide)
+            var tex = new Texture2D(32, 16, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear };
+            for (int y = 0; y < 16; y++)
+                for (int x = 0; x < 32; x++)
+                {
+                    float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(8f, 8f));
+                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(7f - d)));
+                }
+            tex.Apply();
+            dotMat = new Material(Shader.Find("Sprites/Default")) { mainTexture = tex };
+        }
+        var path = new GameObject(name).AddComponent<LineRenderer>();
+        path.positionCount = 2;
+        path.widthMultiplier = width;
+        path.material = dotMat;
+        path.textureMode = LineTextureMode.Tile;
+        path.startColor = path.endColor = color;
+        path.sortingOrder = 29000;
+        path.SetPosition(0, from);
+        path.SetPosition(1, to);
+        return path;
     }
 
     /// <summary>Sends the Hamsa; says why not, or that it flew off.</summary>
@@ -471,12 +493,7 @@ public class WorldMapController : MonoBehaviour
         if (mk.marker == null)
         {
             var t = Place($"March {key}", null, m.fromX, m.fromY, 1f, "", color);
-            var path = new GameObject($"MarchPath {key}").AddComponent<LineRenderer>();
-            path.positionCount = 2;
-            path.widthMultiplier = 0.12f;
-            path.material = lineMat ??= new Material(Shader.Find("Sprites/Default"));
-            path.startColor = path.endColor = new Color(color.r, color.g, color.b, 0.7f);
-            path.sortingOrder = 29000;
+            var path = DottedPath($"MarchPath {key}", home, stand, 0.14f, new Color(color.r, color.g, color.b, 0.85f));
             mk = (t, path, t.GetComponentInChildren<TMP_Text>(), MarchSquadView.Create(t, m.heroes));
             markers[key] = mk;
         }
@@ -525,9 +542,6 @@ public class WorldMapController : MonoBehaviour
         mk.label.transform.position = feet + Vector3.down * 0.55f;
         mk.squad.Tick(feet, toward.x < feet.x, mode, 29500);
         mk.label.text = clock;
-        mk.path.enabled = mode == MarchSquadView.Mode.Run;
-        mk.path.SetPosition(0, feet);
-        mk.path.SetPosition(1, toward == home ? home : stand);
     }
 
     /// <summary>0..1 of the way from tick a to tick b. Not Mathf.InverseLerp: a float can't tell ticks (~6e17) apart closer than hours.</summary>
@@ -537,6 +551,7 @@ public class WorldMapController : MonoBehaviour
 
     MailScreen mailScreen;
     StoreScreen storeScreen;
+    ChatScreen chatScreen;
     ProfileScreen profileScreen;
     PlayerNamePrompt namePrompt;
 
@@ -544,6 +559,7 @@ public class WorldMapController : MonoBehaviour
     {
         mailScreen?.Dispose();
         storeScreen?.Dispose();
+        chatScreen?.Dispose();
     }
 
     // ------------------------------------------------------------------ drawing
@@ -896,6 +912,8 @@ public class WorldMapController : MonoBehaviour
         if (c.isPlayer)
         {
             card.mine = true;
+            card.level = PlayerXp.Level;
+            card.profile = () => profileScreen.Open();
             card.avatar = PlayerAvatar.Current();
             card.power = PlayerPower.Total();
             card.honor = w.Honor;
@@ -912,6 +930,9 @@ public class WorldMapController : MonoBehaviour
         card.honor = c.honor >= 0 ? c.honor : WorldRules.BotHonor(c.power);
         card.defencePoints = -1;
         (card.status, card.statusColor) = CastleStatus(c, w, now);
+        var info = PlayerCardInfo.Of(c, w);
+        card.level = info.level;
+        card.profile = () => OpenPlayerCard(c, info, card);
         if (!w.IsAlly(c))
         {
             card.scout = () => StartScout(c.id);
@@ -922,6 +943,29 @@ public class WorldMapController : MonoBehaviour
             }
         }
         hud.ShowCastleCard(card);
+    }
+
+    /// <summary>The Player card of another castle (from its avatar on the castle card).</summary>
+    void OpenPlayerCard(MapCastle c, PlayerCardInfo info, WorldMapHudView.CastleCard castle)
+    {
+        var person = new ChatPerson { id = c.id, name = c.name, hero = c.avatar, tag = c.tag ?? "" };
+        var mine = Alliance.Service.Mine;
+        bool canInvite = mine != null && Alliance.Service.MyRank != AllianceRank.Member && string.IsNullOrEmpty(c.tag);
+        PlayerCardPopup.Open(canvasRoot, new PlayerCardPopup.Data
+        {
+            id = c.id, name = c.name, tag = c.tag, status = castle.status, statusColor = castle.statusColor,
+            avatar = castle.avatar, power = castle.power, honor = castle.honor, info = info,
+            message = () => chatScreen.OpenPrivate(person),
+            invite = canInvite ? () =>
+            {
+                GameChat.Open(person);
+                GameChat.SendPrivate(person.id, $"Join my alliance {mine.name} [{mine.tag}]!");
+                hud.Toast($"Invite sent to {c.name} in chat");
+            } : (Action)null,
+            scout = castle.scout,
+            // the castle card's action is Attack for an unshielded enemy (else none)
+            attack = castle.actionLabel == "Attack" ? castle.action : null,
+        });
     }
 
     static (string, Color) CastleStatus(MapCastle c, IWorldService w, long now)

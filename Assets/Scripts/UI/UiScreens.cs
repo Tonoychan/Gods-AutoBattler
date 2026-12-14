@@ -33,6 +33,8 @@ public class UiScreens : ScriptableObject
     public RewardsPopupView rewardsPopup;
     public RewardTileView rewardTile;
     public CurrencyRefillView currencyRefill;
+    [Tooltip("Another player's card (Tools > UI > Parchment > Rebuild Player Card).")]
+    public PlayerCardView playerCard;
 
     [Header("Quests")]
     public QuestsView quests;

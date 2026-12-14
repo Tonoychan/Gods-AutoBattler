@@ -166,6 +166,10 @@ public static partial class HyperCasualKit
         var ccAv = NestItem(AvatarIconPrefab(), cc.transform, "Avatar");
         Pin((RectTransform)ccAv.transform, TL, new Vector2(34f, -30f), new Vector2(168f, 168f));
         Ref("castleAvatar", ccAv.GetComponent<AvatarIconView>());
+        var ccHit = ccAv.GetComponent<Image>();
+        ccHit.raycastTarget = true;
+        Ref("castleProfile", PTap(ccAv, ccHit, null, 1.04f));   // opens the Player card (yours: the Profile)
+        Ref("castleLevel", PLevelBadge(ccAv.transform, TR, new Vector2(14f, 14f), 56f));
         var you = PImage(cc.transform, "You", "Button_Teal", TL, new Vector2(72f, -180f), new Vector2(92f, 36f));
         PText(you.transform, "Label", "YOU", 20, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, MC, new Vector2(0f, 2f), new Vector2(92f, 30f));
         Ref("castleYou", you.gameObject);

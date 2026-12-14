@@ -806,6 +806,8 @@ public static class WorldServer
         /// <summary>Another real player's castle (id "u:" + their player id).</summary>
         public bool realPlayer;
         public int honor;
+        /// <summary>Their Player card (level, Town Hall, most used heroes...) as JSON; empty for bots.</summary>
+        public string cardJson;
     }
 
     [System.Serializable]
@@ -814,6 +816,7 @@ public static class WorldServer
         public string name, avatar, tag;
         public int power;
         public CastleDefenceWire[] defence;
+        public PlayerCardInfo card;
     }
 
     [System.Serializable] public class CastleDefenceWire { public string hero; public string[] equipped; }

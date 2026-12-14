@@ -298,6 +298,7 @@ public class LevelBattleController : MonoBehaviour
     {
         var outcome = battle.LastOutcome;
         bool won = outcome == BattleManager.Outcome.LeftWon;
+        HeroFights.Count(left.Where(c => c != null && !c.IsSummon && c.Hero.Definition != null).Select(c => c.Hero.Definition.name));
         if (custom != null)
         {
             var res = new CustomBattle.Result { won = won, neutral = !won && outcome != BattleManager.Outcome.RightWon, teamSize = left.Count, survivors = left.Count(c => !c.Health.IsDead) };

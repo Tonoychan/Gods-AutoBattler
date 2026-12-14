@@ -26,6 +26,8 @@ public class MapCastle
     public List<long> hits = new List<long>();
     /// <summary>Honor it holds (from the server; -1 = not known, bots show WorldRules.BotHonor).</summary>
     public int honor = -1;
+    /// <summary>A real player's <see cref="PlayerCardInfo"/> as JSON (from the server); empty = a bot (made up on open).</summary>
+    public string cardJson = "";
     public bool Shielded(long now) => shieldUntil > now;
 }
 
