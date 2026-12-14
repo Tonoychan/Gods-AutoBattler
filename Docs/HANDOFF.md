@@ -20,6 +20,13 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **Player card (2026-12-14):** tapping another castle's avatar on the castle card opens `PlayerCardPopup`
+  (prefab `PlayerCard`, Tools > UI > Parchment > Rebuild Player Card; canvas board "Player card"). Data: `PlayerCardInfo`
+  (real players send it with the castle profile, server column `card_json` -> map `cardJson`; bots are made up from
+  `CastleTeam`). Fight counts per hero and your record per opponent: `HeroFights` (own PlayerPrefs keys, not in the
+  server sync). NOT wired yet: chat, alliance, Arena/PvP and Mail avatars; online fights don't count hero fights.
+  World Map also has Profile (avatar), Mail button, and `StoreLink` "+" on every coin/gem pill. March/Hamsa paths are
+  static dotted lines (`WorldMapController.DottedPath`).
 - **2026-12-14 additions (feature/world-map):** signature skills level with their hero (`Progression.SignatureLevel` =
   1 + level/6, max 11; player heroes, PvP/Arena opponents, server march fights; monsters stay 1). Other castles'
   marches show on the map (`IWorldService.OtherMarches`, `WorldMapController.DrawMarch`): bot attacks rolled while
