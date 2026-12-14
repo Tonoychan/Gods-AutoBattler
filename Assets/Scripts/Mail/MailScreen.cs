@@ -285,7 +285,9 @@ public class MailScreen
         ShowSide(r.mine, v.mineName, v.minePower, v.mineFaces, "You");
         ShowSide(r.theirs, v.theirName, v.theirPower, v.theirFaces, r.opponent);
         v.reportNote.text = r.simulated
-            ? "This fight ran while you were away, so only the lineups are known."
+            ? (r.outcome == MailReport.Outcome.Win || r.outcome == MailReport.Outcome.Loss
+                ? "Your squad fought at their castle, so only the lineups are known."
+                : "This fight ran while you were away, so only the lineups are known.")
             : r.round > 0 ? $"The fight ended in round {r.round} of {r.maxRounds}. Tap Details for each hero's damage." : "";
         v.details.gameObject.SetActive(!r.simulated);
         var del = (RectTransform)v.reportDelete.transform;

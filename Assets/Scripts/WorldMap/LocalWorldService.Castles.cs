@@ -90,7 +90,14 @@ public partial class LocalWorldService
             foreach (var rw in fight.rewards)
                 if (rw.kind == "coins" && rw.amount > 0) rep.rewards.Add(RewardItem.Coins(rw.amount));
 
-        if (!fight.noFight) HeroFights.RecordFight(fight.targetId, fight.won);
+        if (!fight.noFight)
+        {
+            HeroFights.RecordFight(fight.targetId, fight.won);
+            // shortcut: the server sends no rounds; the squad comes from our copy of the march (else the downed heroes)
+            var march = s.marches.FirstOrDefault(x => !string.IsNullOrEmpty(fight.marchId) && x.marchId == fight.marchId);
+            AttackReport(Castle(fight.targetId), fight.won, march?.heroes ?? (IEnumerable<string>)fight.downHeroes, 0,
+                fight.won ? $"+{fight.coins:N0} coins" : "Squad down");
+        }
         if (!fight.noFight && fight.won)
         {
             s.honor += fight.honor;
@@ -142,7 +149,25 @@ public partial class LocalWorldService
         PlayerHeroes.Current.Save();
         HeroFights.Count(squad.Select(e => e.hero));
         rep.lines.Add($"+{xp} XP to each hero");
+        AttackReport(target, rep.won, squad.Select(e => e.hero), res.rounds,
+            rep.won ? $"+{rep.rewards[0].amount:N0} coins" : "Squad down");
         return rep;
+    }
+
+    /// <summary>Your attack on a castle, as a Mail report (Reports tab), like the ones for attacks on you.</summary>
+    void AttackReport(MapCastle target, bool won, IEnumerable<string> heroes, int rounds, string delta)
+    {
+        if (target == null) return;
+        var squad = (heroes ?? Enumerable.Empty<string>()).Where(h => !string.IsNullOrEmpty(h))
+            .Select(h => new LineupEntry { hero = h }).ToList();
+        var report = new MailReport
+        {
+            mode = "World Map", outcome = won ? MailReport.Outcome.Win : MailReport.Outcome.Loss, opponent = target.name,
+            opponentHero = target.avatar, round = rounds, maxRounds = 30, simulated = true, delta = delta,
+            mine = new ReportSide { name = Player.name, power = Pvp.LineupPower(squad), heroes = squad.Select(e => new ReportHero { hero = e.hero, level = PlayerHeroes.Current.Level(e.hero) }).ToList() },
+            theirs = new ReportSide { name = target.name, power = target.power, heroes = CastleTeam(target).Select(u => new ReportHero { hero = u.hero, level = u.level }).ToList() },
+        };
+        PlayerMail.SendReport(won ? $"You beat {target.name}" : $"{target.name} beat your attack", report);
     }
 
     void PutDown(IEnumerable<string> heroes, long from)
