@@ -1,4 +1,6 @@
+using System.Collections.Concurrent;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using UnityEngine;
 
 namespace BattleSim;
@@ -34,14 +36,63 @@ public sealed class SkillCombatCatalog
         return effectsById.TryGetValue(effectId.Trim(), out effect!);
     }
 
-    public static SkillCombatCatalog Load(string path)
+    string? sourceJson;
+    readonly ConcurrentDictionary<int, SkillCombatCatalog> levels = new();
+
+    /// <summary>
+    /// The same skills at a skill level, as Unity's SkillScaler makes them: chances x SkillChanceFactor,
+    /// effect values x SkillPowerFactor, status effects scaled the same way. Level 1 is this catalog. Cached.
+    /// </summary>
+    public SkillCombatCatalog AtLevel(int level)
+    {
+        level = Math.Clamp(level, 1, Progression.MaxSkillLevel);
+        if (level <= 1 || sourceJson == null) return this;
+        return levels.GetOrAdd(level, l =>
+        {
+            var root = JsonNode.Parse(sourceJson)!;
+            float chance = Progression.SkillChanceFactor(l), power = Progression.SkillPowerFactor(l);
+            ScaleNode(root["effects"], chance, power);
+            ScaleNode(root["skills"], chance, power);
+            return FromJson(root.ToJsonString());
+        });
+    }
+
+    static readonly HashSet<string> ChanceFields = ["chancePercent", "strikeAgainChancePercent", "critChance", "dodgeChance"];
+    static readonly HashSet<string> PowerFields = ["multiplier", "percent", "healPercent", "healthPercentOfCaster", "maxHealthPercent",
+        "bonusPercent", "fallbackMagicalPower", "armourPenetrationPercent", "power", "critDamage"];
+
+    // Mirrors SkillScaler.Walk field by field (float maths included, so the numbers match Unity's).
+    static void ScaleNode(JsonNode? node, float chance, float power)
+    {
+        if (node is JsonArray arr) { foreach (var item in arr) ScaleNode(item, chance, power); return; }
+        if (node is not JsonObject obj) return;
+        foreach (var (key, child) in obj.ToList())
+        {
+            if (child is JsonValue v && v.TryGetValue<double>(out var d))
+            {
+                float f = (float)d;
+                if (ChanceFields.Contains(key) && f > 0f && f < 100f) obj[key] = Math.Min(100f, f * chance);
+                else if (PowerFields.Contains(key) && f != 0f)
+                {
+                    float sc = f * power;
+                    if (key.EndsWith("ercent")) sc = Math.Clamp(sc, -100f, Math.Max(100f, f));
+                    obj[key] = sc;
+                }
+                else if (key == "flat") obj[key] = (int)Math.Round((int)d * power, MidpointRounding.ToEven);
+            }
+            else ScaleNode(child, chance, power);
+        }
+    }
+
+    public static SkillCombatCatalog Load(string path) =>
+        File.Exists(path) ? FromJson(File.ReadAllText(path)) : FromJson("{}");
+
+    static SkillCombatCatalog FromJson(string json)
     {
         var effects = new Dictionary<string, StatusEffectDefinition>(StringComparer.OrdinalIgnoreCase);
         var skills = new Dictionary<string, SkillDefinition>(StringComparer.OrdinalIgnoreCase);
-        if (!File.Exists(path))
-            return new SkillCombatCatalog(effects, skills);
 
-        using var doc = JsonDocument.Parse(File.ReadAllText(path));
+        using var doc = JsonDocument.Parse(json);
         var root = doc.RootElement;
         var effectElements = new List<JsonElement>();
         if (root.TryGetProperty("effects", out var effectsEl) && effectsEl.ValueKind == JsonValueKind.Array)
@@ -65,7 +116,7 @@ public sealed class SkillCombatCatalog
                 AddSkill(skills, effects, s);
         }
 
-        return new SkillCombatCatalog(effects, skills);
+        return new SkillCombatCatalog(effects, skills) { sourceJson = json };
     }
 
     public static string ResolveDefaultDataPath()
@@ -122,6 +173,7 @@ public sealed class SkillCombatCatalog
             maxUsesPerBattle = Math.Max(0, ReadInt(s, "maxUsesPerBattle")),
             resetsEachCycle = !s.TryGetProperty("resetsEachCycle", out var rc) || rc.ValueKind != JsonValueKind.False,
             delivery = (SkillDelivery)ReadInt(s, "delivery"),
+            vfx = new SkillVfx { style = (SkillVfxStyle)ReadInt(s, "vfxStyle") },
             targeting = ReadTargeting(s),
             trigger = ReadTrigger(s) ?? new ChanceTrigger(),
         };
@@ -242,6 +294,8 @@ public sealed class SkillCombatCatalog
             },
             "SummonAction" => new SummonAction
             {
+                // the summon's hero id; the battle builds it from hero-combat.json
+                prefab = ReadString(a, "prefabId") is { Length: > 0 } pid ? new GameObject { name = pid } : null,
                 healthPercentOfCaster = ReadFloat(a, "healthPercentOfCaster", 20f),
                 lifetimeRounds = ReadInt(a, "lifetimeRounds"),
                 onlyOneAtATime = !a.TryGetProperty("onlyOneAtATime", out var one) || one.ValueKind != JsonValueKind.False,

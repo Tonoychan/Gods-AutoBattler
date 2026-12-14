@@ -1,0 +1,68 @@
+{
+    "id": "duel-3",
+    "seed": 1003,
+    "maxRounds": 30,
+    "decideByHealth": true,
+    "targeting": "FrontLine",
+    "left": [
+        {
+            "id": "Sita",
+            "heroId": "Sita",
+            "level": 14,
+            "rarity": 2,
+            "column": 2,
+            "row": 1,
+            "skillLevel": 1,
+            "useUnique": false,
+            "equippedSkillIds": []
+        }
+    ],
+    "right": [
+        {
+            "id": "Rukmini",
+            "heroId": "Rukmini",
+            "level": 57,
+            "rarity": 2,
+            "column": 0,
+            "row": 3,
+            "skillLevel": 1,
+            "useUnique": false,
+            "equippedSkillIds": []
+        }
+    ],
+    "expected": {
+        "outcome": "RightWon",
+        "rounds": 6,
+        "leftAlive": 0,
+        "rightAlive": 1,
+        "rightHp": 365,
+        "log": [
+            "",
+            "<b>══════ Fight #1 · 1v1 ══════</b>",
+            "<color=#FFB84C><b>Left</b></color> <color=#9aa4b5>(Sita)</color>",
+            "  <color=#FFB84C>Sita</color> <color=#9aa4b5>HP 198 · ATK 20 · DEF 10 · SPD 20 · ARM 10 · INT 20 · LUK 10</color>",
+            "<color=#80BFFF><b>Right</b></color> <color=#9aa4b5>(Rukmini)</color>",
+            "  <color=#80BFFF>Rukmini</color> <color=#9aa4b5>HP 421 · ATK 42 · DEF 21 · SPD 42 · ARM 21 · INT 42 · LUK 21</color>",
+            "<color=#9aa4b5>Attack: melee only · Targets: front line first</color>",
+            "<b>Round 1</b> <color=#9aa4b5>· cycle 1, round 1/10</color>",
+            "  <color=#80BFFF>Rukmini</color> strikes <color=#FFB84C>Sita</color> for <color=#ffb020><b>56 CRIT!</b></color> physical damage <color=#9aa4b5>(142/198 HP left)</color>",
+            "  <color=#FFB84C>Sita</color> strikes <color=#80BFFF>Rukmini</color> for <b>14</b> physical damage <color=#9aa4b5>(407/421 HP left)</color>",
+            "<b>Round 2</b> <color=#9aa4b5>· cycle 1, round 2/10</color>",
+            "  <color=#80BFFF>Rukmini</color> strikes <color=#FFB84C>Sita</color> for <b>35</b> physical damage <color=#9aa4b5>(107/198 HP left)</color>",
+            "  <color=#FFB84C>Sita</color> strikes <color=#80BFFF>Rukmini</color>… <color=#b0b0b0>dodged!</color>",
+            "<b>Round 3</b> <color=#9aa4b5>· cycle 1, round 3/10</color>",
+            "  <color=#80BFFF>Rukmini</color> strikes <color=#FFB84C>Sita</color> for <b>35</b> physical damage <color=#9aa4b5>(72/198 HP left)</color>",
+            "  <color=#FFB84C>Sita</color> strikes <color=#80BFFF>Rukmini</color> for <b>14</b> physical damage <color=#9aa4b5>(393/421 HP left)</color>",
+            "<b>Round 4</b> <color=#9aa4b5>· cycle 1, round 4/10</color>",
+            "  <color=#80BFFF>Rukmini</color> strikes <color=#FFB84C>Sita</color> for <b>35</b> physical damage <color=#9aa4b5>(37/198 HP left)</color>",
+            "  <color=#FFB84C>Sita</color> strikes <color=#80BFFF>Rukmini</color> for <b>14</b> physical damage <color=#9aa4b5>(379/421 HP left)</color>",
+            "<b>Round 5</b> <color=#9aa4b5>· cycle 1, round 5/10</color>",
+            "  <color=#80BFFF>Rukmini</color> strikes <color=#FFB84C>Sita</color> for <b>35</b> physical damage <color=#9aa4b5>(2/198 HP left)</color>",
+            "  <color=#FFB84C>Sita</color> strikes <color=#80BFFF>Rukmini</color> for <b>14</b> physical damage <color=#9aa4b5>(365/421 HP left)</color>",
+            "<b>Round 6</b> <color=#9aa4b5>· cycle 1, round 6/10</color>",
+            "  <color=#80BFFF>Rukmini</color> strikes <color=#FFB84C>Sita</color> for <b>35</b> physical damage <color=#9aa4b5>(0/198 HP left)</color>",
+            "  <b><color=#FFB84C>Sita</color> is defeated!</b> <color=#9aa4b5>(by <color=#80BFFF>Rukmini</color>)</color>",
+            "<b><color=#80BFFF><b>Right</b></color> <color=#9aa4b5>(Rukmini)</color> wins</b> in 6 rounds. Still standing: <color=#80BFFF>Rukmini</color> 365/421"
+        ]
+    }
+}

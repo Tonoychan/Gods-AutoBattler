@@ -57,14 +57,20 @@ public sealed class SimBattleRunner : IBattle
         SimRng.Current = new Random(Seed);
         res.Seed = Seed;
         extraAttacks.Clear();
+        pendingSkills.Clear();
         turnsTaken.Clear();
         announcedDead.Clear();
         summons.Clear();
         Round = 0;
         LastOutcome = Outcome.Draw;
 
-        foreach (var c in Everyone) c.ResetForBattle();
-        foreach (var c in Everyone) ApplyPassiveEffects(c);
+        foreach (var c in Everyone)
+        {
+            if (c.OnGrid) PlaceOnGrid(c, left.Contains(c));
+            c.ResetForBattle();
+            var hero = c;
+            c.Health.LethalDamageInterceptor = _ => TrySaveFromDeath(hero);
+        }
 
         Log("");
         Log($"<b>══════ Fight · {left.Count}v{right.Count} ══════</b>");
@@ -119,14 +125,16 @@ public sealed class SimBattleRunner : IBattle
 
             RoundEndSkills(order);
             if ((leftWon = Winner()) != null) break;
-            TickEffectsEndOfRound();
-            AnnounceDeaths();
-            if ((leftWon = Winner()) != null) break;
-            ResolveReactions();
-            AnnounceDeaths();
-            if ((leftWon = Winner()) != null) break;
-            AgeSummons();
-            AnnounceDeaths();
+            if (TickEffectsEndOfRound())
+            {
+                AnnounceDeaths();
+                AgeSummons();
+                AnnounceDeaths();
+                if ((leftWon = Winner()) != null) break;
+                ResolveReactions();
+                AnnounceDeaths();
+                leftWon = Winner();
+            }
         }
 
         if (leftWon != null)
@@ -153,7 +161,7 @@ public sealed class SimBattleRunner : IBattle
         res.Rounds = Round;
         res.LeftAlive = left.Count(c => !c.Health.IsDead && !c.IsSummon);
         res.RightAlive = right.Count(c => !c.Health.IsDead && !c.IsSummon);
-        res.RightHp = right.Where(c => !c.Health.IsDead).Sum(c => (long)c.Health.Current);
+        res.RightHp = right.Where(c => !c.Health.IsDead && !c.IsSummon).Sum(c => (long)c.Health.Current);   // as Unity: summons don't count
         return res;
     }
 
@@ -168,15 +176,22 @@ public sealed class SimBattleRunner : IBattle
                 var trigger = state.Definition.trigger;
                 if (trigger == null || !state.IsReady(Round)) continue;
                 if (!trigger.CheckOnTurn(state, this, SimRng.Current, out var source)) continue;
-                if (TryUseSkill(attacker, state, source, null))
+                if (!TryUseSkill(attacker, state, source, null)) continue;
+                AnnounceDeaths();
+                ResolveReactions();
+                if (trigger.ReplacesAttack)
                 {
-                    if (trigger.ReplacesAttack) return;
+                    skills.AttacksMade++;   // a replaced attack still counts for "every Nth attack"
+                    return;
                 }
             }
         }
 
         NormalAttack(attacker);
     }
+
+    /// <summary>A Mirror / With Attack skill rolled before the attack: it lands on the same hit.</summary>
+    sealed record MirrorStrike(SkillState State, SkillContext Ctx, List<HeroCombatant> Targets);
 
     void NormalAttack(HeroCombatant attacker)
     {
@@ -187,49 +202,102 @@ public sealed class SimBattleRunner : IBattle
             return;
         }
 
+        var skills = attacker.Skills;
+        bool silenced = attacker.Effects.IsSilenced;
         var defender = PickTarget(attacker);
         if (defender == null) return;
-        attacker.Skills.AttacksMade++;
-        BasicAttack(attacker, defender);
+        // a confused hit on its own side carries no skills
+        if (!EnemiesOf(attacker).Contains(defender)) { skills.AttacksMade++; BasicAttack(attacker, defender, null); return; }
 
-        if (attacker.Effects.IsSilenced) return;
-        foreach (var state in attacker.Skills.States.ToList())
+        skills.AttacksMade++;
+        var mirrors = new List<MirrorStrike>();
+        if (!silenced)
+            foreach (var state in skills.States)
+            {
+                var trigger = state.Definition.trigger;
+                if ((state.Definition.delivery != SkillDelivery.Mirror && state.Definition.delivery != SkillDelivery.WithAttack) || trigger == null || !state.IsReady(Round)) continue;
+                if (!trigger.CheckAfterAttack(state, this, SimRng.Current, defender, out var source)) continue;
+                var ctx = NewContext(attacker, state, source, defender);
+                var targets = state.Definition.targeting.Resolve(ctx);
+                if (targets.Count == 0 || state.Definition.actions.Any(a => a != null && !a.CanExecute(ctx))) continue;
+                mirrors.Add(new MirrorStrike(state, ctx, targets));
+            }
+
+        BasicAttack(attacker, defender, mirrors);
+        AnnounceDeaths();
+        if (mirrors.Count > 0) ResolveReactions();
+        AnswerAttack(defender, attacker);
+        if (silenced) return;
+
+        foreach (var state in skills.States.ToList())
         {
             if (attacker.Health.IsDead || Winner() != null) return;
+            if (mirrors.Any(m => m.State == state)) continue;
             var trigger = state.Definition.trigger;
             if (trigger == null || !state.IsReady(Round)) continue;
             if (!trigger.CheckAfterAttack(state, this, SimRng.Current, defender, out var source)) continue;
             TryUseSkill(attacker, state, source, defender);
+            AnnounceDeaths();
         }
     }
 
-    void BasicAttack(HeroCombatant attacker, HeroCombatant defender)
+    /// <summary>The attacked hero's "When Attacked" skills answer the attacker at once.</summary>
+    void AnswerAttack(HeroCombatant defender, HeroCombatant attacker)
+    {
+        if (defender.Health.IsDead || defender.Effects.IsSilenced) return;
+        foreach (var state in defender.Skills.States.ToList())
+        {
+            if (defender.Health.IsDead || attacker.Health.IsDead || Winner() != null) return;
+            var trigger = state.Definition.trigger;
+            if (trigger == null || !state.IsReady(Round)) continue;
+            if (!trigger.CheckAttacked(state, this, SimRng.Current, attacker, out var source)) continue;
+            TryUseSkill(defender, state, source, attacker);
+            AnnounceDeaths();
+        }
+    }
+
+    void BasicAttack(HeroCombatant attacker, HeroCombatant defender, List<MirrorStrike>? mirrors)
     {
         bool beam = UsesBeam(attacker, defender);
-        var type = beam ? DamageType.Magical : DamageType.Physical;
-        float raw = CombatFormulas.RawDamage(attacker.Hero.Stats, type) * (beam ? BeamPower : MeleePower);
+        bool arrow = beam && attacker.ArrowShot;   // an archer's arrow: physical, like a melee swing
+        bool magic = beam && !arrow;
+        var type = magic ? DamageType.Magical : DamageType.Physical;
+        float raw = CombatFormulas.RawDamage(attacker.Hero.Stats, type) * (magic ? BeamPower : MeleePower);
         Log($"  {NameOf(attacker)} attacks {NameOf(defender)}");
         bool sureCrit = attacker.Effects.HasGuaranteedCrit;
         attacker.Effects.ConsumeOnAttack(this);
+        if (mirrors != null)
+            foreach (var m in mirrors) attacker.Skills.MarkUsed(m.State, Round, m.Ctx.TriggerSource);
         var spec = HitSpec.Normal(type);
         spec.rng = SimRng.Current;
         spec.forceCrit = sureCrit;
         spec.onApplied = r => Combat.LogDamage(this, defender, r, "    ");
         Combat.Hit(this, attacker, defender, raw, spec);
+        if (mirrors == null) return;
+        foreach (var m in mirrors)
+        {
+            var skill = m.State.Definition;
+            Log($"  {NameOf(attacker)} uses <color=#{ColorUtility.ToHtmlStringRGB(skill.color)}><b>{skill.DisplayName}</b></color>");
+            foreach (var t in m.Targets)
+                foreach (var action in skill.actions)
+                    action?.Execute(m.Ctx, t);
+        }
     }
+
+    SkillContext NewContext(HeroCombatant caster, SkillState state, HeroCombatant? source, HeroCombatant? attackTarget) => new()
+    {
+        Battle = this,
+        Caster = caster,
+        Skill = state.Definition,
+        TriggerSource = source,
+        AttackTarget = attackTarget,
+        State = state,
+        Rng = SimRng.Current,
+    };
 
     bool TryUseSkill(HeroCombatant caster, SkillState state, HeroCombatant? source, HeroCombatant? attackTarget)
     {
-        var ctx = new SkillContext
-        {
-            Battle = this,
-            Caster = caster,
-            Skill = state.Definition,
-            TriggerSource = source,
-            AttackTarget = attackTarget,
-            State = state,
-            Rng = SimRng.Current,
-        };
+        var ctx = NewContext(caster, state, source, attackTarget);
         var targets = state.Definition.targeting.Resolve(ctx);
         if (targets.Count == 0 || state.Definition.actions.Any(a => a != null && !a.CanExecute(ctx)))
         {
@@ -247,9 +315,15 @@ public sealed class SimBattleRunner : IBattle
         }
 
         Log($"  {NameOf(caster)} uses <color=#{ColorUtility.ToHtmlStringRGB(state.Definition.color)}><b>{state.Definition.DisplayName}</b></color>");
+        // Unity UseSkill: a skill cast on the spot whose bolt travels hits its targets in chain order
+        var def = state.Definition;
+        bool dashes = def.delivery is SkillDelivery.Melee or SkillDelivery.Mirror or SkillDelivery.WithAttack;
+        bool moves = def.delivery != SkillDelivery.Instant && targets[0] != caster && !(dashes && !EnemiesOf(caster).Contains(targets[0]));
+        if (!moves && def.vfx != null && SkillVfxPlayer.Travels(def.vfx.style)) targets = SkillVfxPlayer.ChainOrder(caster, targets);
         foreach (var t in targets)
             foreach (var action in state.Definition.actions)
                 action?.Execute(ctx, t);
+        if (state.Definition.actions.Any(a => a != null && a.DealsDamage)) caster.Effects.ConsumeOnAttack(this);
         return true;
     }
 
@@ -361,16 +435,15 @@ public sealed class SimBattleRunner : IBattle
             foreach (var s in h.Skills.States)
             {
                 var trigger = s.Definition.trigger;
-                if (trigger == null || !s.IsReady(Round) || h.Effects.IsSilenced) continue;
-                if (!trigger.CheckDeath(s, this, fallen, killer, out var source)) continue;
-                if (TryUseSkill(h, s, source, null))
-                {
-                    AnnounceDeaths();
-                    ResolveReactions();
-                }
+                if (trigger == null || !s.IsReady(Round)) continue;
+                // queued as Unity: they go off at the next ResolveReactions, not in the middle of the hit
+                if (trigger.CheckDeath(s, this, fallen, killer, out var source))
+                    pendingSkills.Add((h, s, source));
             }
         }
     }
+
+    readonly List<(HeroCombatant hero, SkillState state, HeroCombatant? source)> pendingSkills = new();
 
     void RemoveSummonUnit(HeroCombatant unit)
     {
@@ -380,6 +453,16 @@ public sealed class SimBattleRunner : IBattle
 
     void ResolveReactions()
     {
+        // skills set off by a hero falling (Bloodlust, Vengeful Spirits)
+        while (pendingSkills.Count > 0 && Winner() == null)
+        {
+            var p = pendingSkills[0];
+            pendingSkills.RemoveAt(0);
+            if (p.hero.Health.IsDead || p.hero.Effects.IsSilenced || !p.state.IsReady(Round)) continue;
+            TryUseSkill(p.hero, p.state, p.source, null);
+            AnnounceDeaths();
+        }
+
         for (int guard = 0; guard < 20 && Winner() == null; guard++)
         {
             var reactors = Everyone.Where(c => !c.Health.IsDead && !c.IsSummon && !c.IsDummy && !c.Effects.IsSilenced && !c.Effects.IsTurnBlocked)
@@ -389,22 +472,59 @@ public sealed class SimBattleRunner : IBattle
             {
                 var state = c.Skills.ChooseReaction(this, out var source);
                 if (state == null) continue;
-                if (!TryUseSkill(c, state, source, null))
-                    c.Skills.MarkUsed(state, Round, source);
-                else
-                    reacted = true;
-                if (reacted) break;
+                if (!TryUseSkill(c, state, source, null)) { c.Skills.MarkUsed(state, Round, source); continue; }
+                AnnounceDeaths();
+                reacted = true;
+                break;
             }
             if (!reacted) break;
         }
     }
 
-    void TickEffectsEndOfRound()
+    bool TickEffectsEndOfRound()
     {
-        if (!Everyone.Any(c => c.Effects.Active.Count > 0) && summons.Count == 0) return;
+        if (!Everyone.Any(c => c.Effects.Active.Count > 0) && summons.Count == 0) return false;
         Log($"<color=#9aa4b5>End of round {Round}</color>");
         foreach (var c in Everyone.ToList())
             if (!c.Health.IsDead) c.Effects.TickRoundEnd(this);
+        return true;
+    }
+
+    // Unity BattleSetup.CellPosition: world spot of a grid cell (nearest picks and chain order use it)
+    const float FrontX = 2.2f, ColumnSpacing = 2.2f, TopLaneY = -0.6f, LaneSpacing = 1.5f, LaneSkew = 0.3f;
+    const int GridRows = 4;
+
+    static void PlaceOnGrid(HeroCombatant c, bool isLeft)
+    {
+        float outward = FrontX + c.GridCell.x * ColumnSpacing + (GridRows - 1 - c.GridCell.y) * LaneSkew;
+        c.PositionX = isLeft ? -outward : outward;
+        c.PositionY = TopLaneY - c.GridCell.y * LaneSpacing;
+    }
+
+    /// <summary>Unity BattleManager.TrySaveFromDeath: a ready "Ally Would Die" skill keeps the hero at 1 HP.</summary>
+    Action? TrySaveFromDeath(HeroCombatant dying)
+    {
+        foreach (var saver in TeamOf(dying).Where(c => !c.Health.IsDead && !c.IsSummon && !c.IsDummy && !c.Effects.IsSilenced).ToList())
+        {
+            foreach (var state in saver.Skills.States)
+            {
+                var trigger = state.Definition.trigger;
+                if (trigger == null || !state.IsReady(Round) || !trigger.WouldSave(state, this, dying)) continue;
+                var ctx = NewContext(saver, state, dying, null);
+                return () =>
+                {
+                    var targets = state.Definition.targeting.Resolve(ctx);
+                    if (targets.Count == 0) targets.Add(dying);
+                    saver.Skills.MarkUsed(state, Round, dying);
+                    var skill = state.Definition;
+                    Log($"  {NameOf(saver)} uses <color=#{ColorUtility.ToHtmlStringRGB(skill.color)}><b>{skill.DisplayName}</b></color> <color=#9aa4b5>— {NameOf(dying)} would have died</color>");
+                    foreach (var t in targets)
+                        foreach (var action in skill.actions)
+                            action?.Execute(ctx, t);
+                };
+            }
+        }
+        return null;
     }
 
     readonly List<SummonTrack> summons = new();
@@ -462,11 +582,15 @@ public sealed class SimBattleRunner : IBattle
             float roll = (float)SimRng.Current.NextDouble();
             if (roll < confuse)
             {
-                var pool = attacker.Effects.ConfuseHitsOwnSide
-                    ? TeamOf(attacker).Where(c => !c.Health.IsDead).ToList()
-                    : Everyone.Where(c => c != attacker && !c.Health.IsDead).ToList();
+                bool ownSide = attacker.Effects.ConfuseHitsOwnSide;
+                var pool = (ownSide ? TeamOf(attacker) : Everyone).Where(c => c != attacker && !c.Health.IsDead && !c.IsSummon).ToList();
+                if (ownSide && pool.Count == 0)
+                {
+                    Log($"  {NameOf(attacker)} is confused and, with no ally to hit, strikes itself!");
+                    return attacker;
+                }
                 if (pool.Count > 0)
-                    return pool[SimRng.Current.Next(pool.Count)];
+                    return pool[BattleRandom.Range(0, pool.Count)];
             }
         }
 
@@ -513,6 +637,8 @@ public sealed class SimBattleRunner : IBattle
     {
         turnsTaken.TryGetValue(attacker, out int n);
         turnsTaken[attacker] = n + 1;
+        if (attacker.AttackStyle == 1) return true;    // ranged only (an archer)
+        if (attacker.AttackStyle == 2) return false;   // melee only
         return Attacks switch
         {
             AttackMode.Ranged => true,
@@ -568,7 +694,6 @@ public sealed class SimBattleRunner : IBattle
 
     public HeroCombatant? Summon(HeroCombatant owner, GameObject prefab, int maxHealth, int lifetimeRounds, Vector2 offset)
     {
-        _ = offset;
         string id = prefab != null ? prefab.name : "Summon";
         bool isLeft = left.Contains(owner);
         var stats = new HeroStats(10, 5, 10, 0, 5, 5);
@@ -580,10 +705,17 @@ public sealed class SimBattleRunner : IBattle
             display = string.IsNullOrEmpty(entry.DisplayName) ? entry.Id : entry.DisplayName;
         }
 
+        // as Unity: in front of the team's front line, at the caster's height; off the grid
+        float dir = isLeft ? 1f : -1f;
+        var line = (isLeft ? left : right).Select(c => c.PositionX).DefaultIfEmpty(owner.PositionX);
         var unit = new HeroCombatant(display, stats, hp, hp, owner.GridCell.x + 1)
         {
             IsSummon = true,
             SummonOwner = owner,
+            GridCell = new Vector2Int(-1, -1),
+            Row = FormationRow.Front,
+            PositionX = (isLeft ? line.Max() : line.Min()) + offset.x * dir,
+            PositionY = owner.PositionY + offset.y,
         };
         unit.Hero.StatModifier = baseStats => unit.Effects.ModifyStats(baseStats);
         unit.Hero.StatModifierTarget = unit.Effects;

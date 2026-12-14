@@ -15,7 +15,7 @@ logged, skill-complete). Unity keeps visuals; rules live in **shared or ported**
 - **1b.8:** Full **status effect** port (`HeroStatusEffects`, effect `components` in JSON + export); round-end DoT/HoT; stun/bind/silence/disarm/confuse in turn loop
 - **1b.9:** **Summons** in `SimBattleRunner` (lifetime, catalog stats by prefab/hero id, one-at-a-time); death clears summon slots and auras
 - **1b.10:** Online marches send **squad skill loadouts** (`heroesLoadout` on `/world/march/start`); server `BuildAttackers` applies equipped skills in map fights
-- **Not parity yet**: every skill edge case vs Unity `QuickBattle` (mirror saves, full `WouldDie` chain, all VFX)
+- **1b.11 Unity parity (2026-12-14):** 24 fights recorded in Unity replay hit for hit on the server (see *Unity parity*).
 - `POST /battle/simulate` on world-server (auth): dev endpoint for melee sim JSON
 - **5.1:** Unity `OnlineWorldService` wraps `LocalWorldService`; `GET /world/shard` returns stub metadata (coords −1 until server map)
 
@@ -60,6 +60,28 @@ $env:RECORD_GOLDEN="1"; dotnet test battle-sim-tests/BattleSim.Tests.csproj --fi
 ```
 Unity: **Tools → Gods → Export Battle Golden Fixture** writes QuickBattle log + metadata; fill `left`/`right` stats from a report (see `Fixtures/fast-vs-slow.json`).
 
-## Unity parity (ongoing)
-1. `QuickBattle.SelfCheck(request, seed)` — same seed twice in Unity.
-2. When server matches Unity, fixture `expected.log` can be copied from export; until then golden tests lock **server** behavior.
+## Unity parity
+`battle-sim-tests/Fixtures/Parity/*.json` are real Unity fights: **Tools → Gods → Export Battle Parity Fixtures** (run it
+in **Play mode**: heroes need Awake; back up the save first) plays 24 fixed matchups through `QuickBattle.Run` (duels,
+3v3, 5v5, equipped skills at level 1 and 5, random 4x4 cells) and writes teams + Unity's outcome, rounds, survivors,
+HP and log. `UnityParityTests` replays them on `SimBattleRunner` and checks the results plus the **HP trail** (every
+`(hp/max HP` in the log, in order; the two logs are worded differently). 24/24 match.
+```bash
+dotnet test battle-sim-tests --filter Category=Parity
+PARITY_DUMP=<dir> dotnet test battle-sim-tests --filter Category=Parity   # writes both logs per fight for diffing
+```
+After changing battle rules or skill/hero data in Unity: re-export **Hero Combat** + **Skill Combat** JSON, re-record the
+parity fixtures, and run the tests. A failure names the first hit that differs.
+
+What the parity work fixed on the server (2026-12-14): `hero-combat.json` had no unique skills (now exported, with
+`attackStyle`/`rangedShot` and summon heroes like Hamsa); skill levels (`SkillCombatCatalog.AtLevel`, same scaling as
+`SkillScaler`; `FightUnit.EquippedSkillLevels`); Mirror / With Attack skills land on the attack; the defender's "when
+attacked" answers; a replaced attack counts for "every Nth attack"; confusion as Unity; "ally would die" saves
+(`HeroHealth.LethalDamageInterceptor`); damaging skills consume on-attack buffs; passives applied once; end of round
+order; summons placed and actually summoned (prefab id was dropped); grid positions (nearest picks, chain order of
+travelling bolts, `vfxStyle` exported); effect flags `countsTurns` / `endsWhenCasterFalls` exported; fall triggers
+(Bloodlust) queued; summons not counted in `RightHp`; stat growth in explicit double maths in **both** Unity and the
+server (Mono computes float in double, IL2CPP/.NET don't: 10 x 3.15 rounded to 32 in the editor, 31 elsewhere).
+
+Not covered by the fixtures: Unity's other attack modes (fights use melee + front line), research bonuses (server
+has none yet), skills a matchup never rolled. Add matchups to `BattleParityExport` when new skills land.

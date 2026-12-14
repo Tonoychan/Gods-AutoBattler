@@ -1,0 +1,80 @@
+{
+    "id": "duel-0",
+    "seed": 1000,
+    "maxRounds": 30,
+    "decideByHealth": true,
+    "targeting": "FrontLine",
+    "left": [
+        {
+            "id": "Saraswati",
+            "heroId": "Saraswati",
+            "level": 20,
+            "rarity": 1,
+            "column": 0,
+            "row": 2,
+            "skillLevel": 1,
+            "useUnique": false,
+            "equippedSkillIds": []
+        }
+    ],
+    "right": [
+        {
+            "id": "Annapurna",
+            "heroId": "Annapurna",
+            "level": 33,
+            "rarity": 3,
+            "column": 2,
+            "row": 1,
+            "skillLevel": 1,
+            "useUnique": false,
+            "equippedSkillIds": []
+        }
+    ],
+    "expected": {
+        "outcome": "RightWon",
+        "rounds": 10,
+        "leftAlive": 0,
+        "rightAlive": 1,
+        "rightHp": 196,
+        "log": [
+            "",
+            "<b>══════ Fight #1 · 1v1 ══════</b>",
+            "<color=#FFB84C><b>Left</b></color> <color=#9aa4b5>(Saraswati)</color>",
+            "  <color=#FFB84C>Saraswati</color> <color=#9aa4b5>HP 202 · ATK 20 · DEF 10 · SPD 20 · ARM 10 · INT 20 · LUK 10</color>",
+            "<color=#80BFFF><b>Right</b></color> <color=#9aa4b5>(Annapurna)</color>",
+            "  <color=#80BFFF>Annapurna</color> <color=#9aa4b5>HP 331 · ATK 33 · DEF 17 · SPD 33 · ARM 17 · INT 33 · LUK 17</color>",
+            "<color=#9aa4b5>Attack: melee only · Targets: front line first</color>",
+            "<b>Round 1</b> <color=#9aa4b5>· cycle 1, round 1/10</color>",
+            "  <color=#80BFFF>Annapurna</color> strikes <color=#FFB84C>Saraswati</color>… <color=#b0b0b0>dodged!</color>",
+            "  <color=#FFB84C>Saraswati</color> strikes <color=#80BFFF>Annapurna</color> for <b>15</b> physical damage <color=#9aa4b5>(316/331 HP left)</color>",
+            "<b>Round 2</b> <color=#9aa4b5>· cycle 1, round 2/10</color>",
+            "  <color=#80BFFF>Annapurna</color> strikes <color=#FFB84C>Saraswati</color>… <color=#b0b0b0>dodged!</color>",
+            "  <color=#FFB84C>Saraswati</color> strikes <color=#80BFFF>Annapurna</color> for <b>15</b> physical damage <color=#9aa4b5>(301/331 HP left)</color>",
+            "<b>Round 3</b> <color=#9aa4b5>· cycle 1, round 3/10</color>",
+            "  <color=#80BFFF>Annapurna</color> strikes <color=#FFB84C>Saraswati</color> for <b>27</b> physical damage <color=#9aa4b5>(175/202 HP left)</color>",
+            "  <color=#FFB84C>Saraswati</color> strikes <color=#80BFFF>Annapurna</color> for <b>15</b> physical damage <color=#9aa4b5>(286/331 HP left)</color>",
+            "<b>Round 4</b> <color=#9aa4b5>· cycle 1, round 4/10</color>",
+            "  <color=#80BFFF>Annapurna</color> strikes <color=#FFB84C>Saraswati</color> for <b>27</b> physical damage <color=#9aa4b5>(148/202 HP left)</color>",
+            "  <color=#FFB84C>Saraswati</color> strikes <color=#80BFFF>Annapurna</color> for <b>15</b> physical damage <color=#9aa4b5>(271/331 HP left)</color>",
+            "<b>Round 5</b> <color=#9aa4b5>· cycle 1, round 5/10</color>",
+            "  <color=#80BFFF>Annapurna</color> strikes <color=#FFB84C>Saraswati</color> for <b>27</b> physical damage <color=#9aa4b5>(121/202 HP left)</color>",
+            "  <color=#FFB84C>Saraswati</color> strikes <color=#80BFFF>Annapurna</color> for <b>15</b> physical damage <color=#9aa4b5>(256/331 HP left)</color>",
+            "<b>Round 6</b> <color=#9aa4b5>· cycle 1, round 6/10</color>",
+            "  <color=#80BFFF>Annapurna</color> strikes <color=#FFB84C>Saraswati</color> for <b>27</b> physical damage <color=#9aa4b5>(94/202 HP left)</color>",
+            "  <color=#FFB84C>Saraswati</color> strikes <color=#80BFFF>Annapurna</color> for <b>15</b> physical damage <color=#9aa4b5>(241/331 HP left)</color>",
+            "<b>Round 7</b> <color=#9aa4b5>· cycle 1, round 7/10</color>",
+            "  <color=#80BFFF>Annapurna</color> strikes <color=#FFB84C>Saraswati</color> for <b>27</b> physical damage <color=#9aa4b5>(67/202 HP left)</color>",
+            "  <color=#FFB84C>Saraswati</color> strikes <color=#80BFFF>Annapurna</color> for <b>15</b> physical damage <color=#9aa4b5>(226/331 HP left)</color>",
+            "<b>Round 8</b> <color=#9aa4b5>· cycle 1, round 8/10</color>",
+            "  <color=#80BFFF>Annapurna</color> strikes <color=#FFB84C>Saraswati</color> for <b>27</b> physical damage <color=#9aa4b5>(40/202 HP left)</color>",
+            "  <color=#FFB84C>Saraswati</color> strikes <color=#80BFFF>Annapurna</color> for <b>15</b> physical damage <color=#9aa4b5>(211/331 HP left)</color>",
+            "<b>Round 9</b> <color=#9aa4b5>· cycle 1, round 9/10</color>",
+            "  <color=#80BFFF>Annapurna</color> strikes <color=#FFB84C>Saraswati</color> for <b>27</b> physical damage <color=#9aa4b5>(13/202 HP left)</color>",
+            "  <color=#FFB84C>Saraswati</color> strikes <color=#80BFFF>Annapurna</color> for <b>15</b> physical damage <color=#9aa4b5>(196/331 HP left)</color>",
+            "<b>Round 10</b> <color=#9aa4b5>· cycle 1, round 10/10</color>",
+            "  <color=#80BFFF>Annapurna</color> strikes <color=#FFB84C>Saraswati</color> for <b>27</b> physical damage <color=#9aa4b5>(0/202 HP left)</color>",
+            "  <b><color=#FFB84C>Saraswati</color> is defeated!</b> <color=#9aa4b5>(by <color=#80BFFF>Annapurna</color>)</color>",
+            "<b><color=#80BFFF><b>Right</b></color> <color=#9aa4b5>(Annapurna)</color> wins</b> in 10 rounds. Still standing: <color=#80BFFF>Annapurna</color> 196/331"
+        ]
+    }
+}

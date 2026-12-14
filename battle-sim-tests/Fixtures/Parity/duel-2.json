@@ -1,0 +1,80 @@
+{
+    "id": "duel-2",
+    "seed": 1002,
+    "maxRounds": 30,
+    "decideByHealth": true,
+    "targeting": "FrontLine",
+    "left": [
+        {
+            "id": "Kartik",
+            "heroId": "Kartik",
+            "level": 43,
+            "rarity": 3,
+            "column": 1,
+            "row": 0,
+            "skillLevel": 1,
+            "useUnique": false,
+            "equippedSkillIds": []
+        }
+    ],
+    "right": [
+        {
+            "id": "Radha",
+            "heroId": "Radha",
+            "level": 58,
+            "rarity": 5,
+            "column": 3,
+            "row": 2,
+            "skillLevel": 1,
+            "useUnique": false,
+            "equippedSkillIds": []
+        }
+    ],
+    "expected": {
+        "outcome": "RightWon",
+        "rounds": 10,
+        "leftAlive": 0,
+        "rightAlive": 1,
+        "rightHp": 339,
+        "log": [
+            "",
+            "<b>══════ Fight #1 · 1v1 ══════</b>",
+            "<color=#FFB84C><b>Left</b></color> <color=#9aa4b5>(Kartikeya)</color>",
+            "  <color=#FFB84C>Kartikeya</color> <color=#9aa4b5>HP 389 · ATK 39 · DEF 19 · SPD 39 · ARM 19 · INT 39 · LUK 19</color>",
+            "<color=#80BFFF><b>Right</b></color> <color=#9aa4b5>(Radha)</color>",
+            "  <color=#80BFFF>Radha</color> <color=#9aa4b5>HP 574 · ATK 57 · DEF 29 · SPD 57 · ARM 29 · INT 57 · LUK 29</color>",
+            "<color=#9aa4b5>Attack: melee only · Targets: front line first</color>",
+            "<b>Round 1</b> <color=#9aa4b5>· cycle 1, round 1/10</color>",
+            "  <color=#80BFFF>Radha</color> strikes <color=#FFB84C>Kartikeya</color> for <b>40</b> physical damage <color=#9aa4b5>(349/389 HP left)</color>",
+            "  <color=#FFB84C>Kartikeya</color> strikes <color=#80BFFF>Radha</color> for <color=#ffb020><b>37 CRIT!</b></color> physical damage <color=#9aa4b5>(537/574 HP left)</color>",
+            "<b>Round 2</b> <color=#9aa4b5>· cycle 1, round 2/10</color>",
+            "  <color=#80BFFF>Radha</color> strikes <color=#FFB84C>Kartikeya</color> for <b>40</b> physical damage <color=#9aa4b5>(309/389 HP left)</color>",
+            "  <color=#FFB84C>Kartikeya</color> strikes <color=#80BFFF>Radha</color> for <b>23</b> physical damage <color=#9aa4b5>(514/574 HP left)</color>",
+            "<b>Round 3</b> <color=#9aa4b5>· cycle 1, round 3/10</color>",
+            "  <color=#80BFFF>Radha</color> strikes <color=#FFB84C>Kartikeya</color> for <b>40</b> physical damage <color=#9aa4b5>(269/389 HP left)</color>",
+            "  <color=#FFB84C>Kartikeya</color> strikes <color=#80BFFF>Radha</color> for <color=#ffb020><b>37 CRIT!</b></color> physical damage <color=#9aa4b5>(477/574 HP left)</color>",
+            "<b>Round 4</b> <color=#9aa4b5>· cycle 1, round 4/10</color>",
+            "  <color=#80BFFF>Radha</color> strikes <color=#FFB84C>Kartikeya</color> for <b>40</b> physical damage <color=#9aa4b5>(229/389 HP left)</color>",
+            "  <color=#FFB84C>Kartikeya</color> strikes <color=#80BFFF>Radha</color> for <b>23</b> physical damage <color=#9aa4b5>(454/574 HP left)</color>",
+            "<b>Round 5</b> <color=#9aa4b5>· cycle 1, round 5/10</color>",
+            "  <color=#80BFFF>Radha</color> strikes <color=#FFB84C>Kartikeya</color> for <color=#ffb020><b>66 CRIT!</b></color> physical damage <color=#9aa4b5>(163/389 HP left)</color>",
+            "  <color=#FFB84C>Kartikeya</color> strikes <color=#80BFFF>Radha</color> for <b>23</b> physical damage <color=#9aa4b5>(431/574 HP left)</color>",
+            "<b>Round 6</b> <color=#9aa4b5>· cycle 1, round 6/10</color>",
+            "  <color=#80BFFF>Radha</color> strikes <color=#FFB84C>Kartikeya</color> for <b>40</b> physical damage <color=#9aa4b5>(123/389 HP left)</color>",
+            "  <color=#FFB84C>Kartikeya</color> strikes <color=#80BFFF>Radha</color> for <b>23</b> physical damage <color=#9aa4b5>(408/574 HP left)</color>",
+            "<b>Round 7</b> <color=#9aa4b5>· cycle 1, round 7/10</color>",
+            "  <color=#80BFFF>Radha</color> strikes <color=#FFB84C>Kartikeya</color> for <b>40</b> physical damage <color=#9aa4b5>(83/389 HP left)</color>",
+            "  <color=#FFB84C>Kartikeya</color> strikes <color=#80BFFF>Radha</color> for <b>23</b> physical damage <color=#9aa4b5>(385/574 HP left)</color>",
+            "<b>Round 8</b> <color=#9aa4b5>· cycle 1, round 8/10</color>",
+            "  <color=#80BFFF>Radha</color> strikes <color=#FFB84C>Kartikeya</color> for <b>40</b> physical damage <color=#9aa4b5>(43/389 HP left)</color>",
+            "  <color=#FFB84C>Kartikeya</color> strikes <color=#80BFFF>Radha</color> for <b>23</b> physical damage <color=#9aa4b5>(362/574 HP left)</color>",
+            "<b>Round 9</b> <color=#9aa4b5>· cycle 1, round 9/10</color>",
+            "  <color=#80BFFF>Radha</color> strikes <color=#FFB84C>Kartikeya</color> for <b>40</b> physical damage <color=#9aa4b5>(3/389 HP left)</color>",
+            "  <color=#FFB84C>Kartikeya</color> strikes <color=#80BFFF>Radha</color> for <b>23</b> physical damage <color=#9aa4b5>(339/574 HP left)</color>",
+            "<b>Round 10</b> <color=#9aa4b5>· cycle 1, round 10/10</color>",
+            "  <color=#80BFFF>Radha</color> strikes <color=#FFB84C>Kartikeya</color> for <b>40</b> physical damage <color=#9aa4b5>(0/389 HP left)</color>",
+            "  <b><color=#FFB84C>Kartikeya</color> is defeated!</b> <color=#9aa4b5>(by <color=#80BFFF>Radha</color>)</color>",
+            "<b><color=#80BFFF><b>Right</b></color> <color=#9aa4b5>(Radha)</color> wins</b> in 10 rounds. Still standing: <color=#80BFFF>Radha</color> 339/574"
+        ]
+    }
+}

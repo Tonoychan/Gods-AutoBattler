@@ -1,0 +1,79 @@
+{
+    "id": "duel-unique-0",
+    "seed": 1004,
+    "maxRounds": 30,
+    "decideByHealth": true,
+    "targeting": "FrontLine",
+    "left": [
+        {
+            "id": "Saraswati",
+            "heroId": "Saraswati",
+            "level": 2,
+            "rarity": 1,
+            "column": 1,
+            "row": 1,
+            "skillLevel": 1,
+            "useUnique": true,
+            "equippedSkillIds": []
+        }
+    ],
+    "right": [
+        {
+            "id": "Yamuna",
+            "heroId": "Yamuna",
+            "level": 23,
+            "rarity": 2,
+            "column": 3,
+            "row": 0,
+            "skillLevel": 1,
+            "useUnique": true,
+            "equippedSkillIds": []
+        }
+    ],
+    "expected": {
+        "outcome": "RightWon",
+        "rounds": 6,
+        "leftAlive": 0,
+        "rightAlive": 1,
+        "rightHp": 194,
+        "log": [
+            "",
+            "<b>══════ Fight #1 · 1v1 ══════</b>",
+            "<color=#FFB84C><b>Left</b></color> <color=#9aa4b5>(Saraswati)</color>",
+            "  <color=#FFB84C>Saraswati</color> <color=#9aa4b5>HP 120 · ATK 12 · DEF 6 · SPD 12 · ARM 6 · INT 12 · LUK 6</color> <color=#9aa4b5>· Skills:</color> <color=#8C99FF>Veena of Wisdom</color>",
+            "<color=#80BFFF><b>Right</b></color> <color=#9aa4b5>(Yamuna)</color>",
+            "  <color=#80BFFF>Yamuna</color> <color=#9aa4b5>HP 244 · ATK 24 · DEF 12 · SPD 24 · ARM 12 · INT 24 · LUK 12</color> <color=#9aa4b5>· Skills:</color> <color=#3A3F8F>Dark Current</color>",
+            "<color=#9aa4b5>Attack: melee only · Targets: front line first</color>",
+            "<b>Round 1</b> <color=#9aa4b5>· cycle 1, round 1/10</color>",
+            "  <color=#80BFFF>Yamuna</color> strikes <color=#FFB84C>Saraswati</color> for <b>21</b> physical damage <color=#9aa4b5>(99/120 HP left)</color>",
+            "  <color=#FFB84C>Saraswati</color> strikes <color=#80BFFF>Yamuna</color> for <b>10</b> physical damage <color=#9aa4b5>(234/244 HP left)</color>",
+            "<b>Round 2</b> <color=#9aa4b5>· cycle 1, round 2/10</color>",
+            "  <color=#80BFFF>Yamuna</color> strikes <color=#FFB84C>Saraswati</color> for <b>21</b> physical damage <color=#9aa4b5>(78/120 HP left)</color>",
+            "  <color=#80BFFF>Yamuna</color> uses <color=#3A3F8F><b>Dark Current</b></color>",
+            "    <color=#FFB84C>Saraswati</color> gets <color=#3A3F8F>Dark Current</color> <color=#9aa4b5>(2 rounds)</color>",
+            "  <color=#FFB84C>Saraswati</color> strikes <color=#80BFFF>Yamuna</color> for <b>10</b> physical damage <color=#9aa4b5>(224/244 HP left)</color>",
+            "<color=#9aa4b5>End of round 2</color>",
+            "<b>Round 3</b> <color=#9aa4b5>· cycle 1, round 3/10</color>",
+            "  <color=#80BFFF>Yamuna</color> strikes <color=#FFB84C>Saraswati</color> for <b>21</b> physical damage <color=#9aa4b5>(57/120 HP left)</color>",
+            "  <color=#80BFFF>Yamuna</color> uses <color=#3A3F8F><b>Dark Current</b></color>",
+            "    <color=#FFB84C>Saraswati</color>'s <color=#3A3F8F>Dark Current</color> is refreshed <color=#9aa4b5>(2 rounds)</color>",
+            "  <color=#FFB84C>Saraswati</color> strikes <color=#80BFFF>Yamuna</color> for <b>10</b> physical damage <color=#9aa4b5>(214/244 HP left)</color>",
+            "<color=#9aa4b5>End of round 3</color>",
+            "<b>Round 4</b> <color=#9aa4b5>· cycle 1, round 4/10</color>",
+            "  <color=#80BFFF>Yamuna</color> strikes <color=#FFB84C>Saraswati</color> for <b>21</b> physical damage <color=#9aa4b5>(36/120 HP left)</color>",
+            "  <color=#FFB84C>Saraswati</color> strikes <color=#80BFFF>Yamuna</color> for <b>10</b> physical damage <color=#9aa4b5>(204/244 HP left)</color>",
+            "<color=#9aa4b5>End of round 4</color>",
+            "  <color=#FFB84C>Saraswati</color>'s <color=#3A3F8F>Dark Current</color> wears off",
+            "<b>Round 5</b> <color=#9aa4b5>· cycle 1, round 5/10</color>",
+            "  <color=#80BFFF>Yamuna</color> strikes <color=#FFB84C>Saraswati</color> for <b>21</b> physical damage <color=#9aa4b5>(15/120 HP left)</color>",
+            "  <color=#80BFFF>Yamuna</color> uses <color=#3A3F8F><b>Dark Current</b></color>",
+            "    <color=#FFB84C>Saraswati</color> gets <color=#3A3F8F>Dark Current</color> <color=#9aa4b5>(2 rounds)</color>",
+            "  <color=#FFB84C>Saraswati</color> strikes <color=#80BFFF>Yamuna</color> for <b>10</b> physical damage <color=#9aa4b5>(194/244 HP left)</color>",
+            "<color=#9aa4b5>End of round 5</color>",
+            "<b>Round 6</b> <color=#9aa4b5>· cycle 1, round 6/10</color>",
+            "  <color=#80BFFF>Yamuna</color> strikes <color=#FFB84C>Saraswati</color> for <b>21</b> physical damage <color=#9aa4b5>(0/120 HP left)</color>",
+            "  <b><color=#FFB84C>Saraswati</color> is defeated!</b> <color=#9aa4b5>(by <color=#80BFFF>Yamuna</color>)</color>",
+            "<b><color=#80BFFF><b>Right</b></color> <color=#9aa4b5>(Yamuna)</color> wins</b> in 6 rounds. Still standing: <color=#80BFFF>Yamuna</color> 194/244"
+        ]
+    }
+}

@@ -12,9 +12,9 @@ public static class SkillCombatBlueprintExport
     const string DefaultPath = "server/skill-combat.json";
 
     [MenuItem("Tools/Gods/Export Skill Combat Blueprint (server JSON)")]
-    public static void ExportFromMenu() => Export();
+    public static void ExportFromMenu() => Export(reveal: true);
 
-    public static void Export()
+    public static void Export(bool reveal = false)
     {
         var effects = AssetDatabase.FindAssets("t:StatusEffectDefinition")
             .Select(g => AssetDatabase.LoadAssetAtPath<StatusEffectDefinition>(AssetDatabase.GUIDToAssetPath(g)))
@@ -53,7 +53,7 @@ public static class SkillCombatBlueprintExport
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, sb.ToString(), Encoding.UTF8);
         Debug.Log($"Wrote {effects.Count} effects and {skills.Count} skills to {path}");
-        EditorUtility.RevealInFinder(path);
+        if (reveal) EditorUtility.RevealInFinder(path);
     }
 
     static string SerializeEffect(StatusEffectDefinition e)
@@ -75,6 +75,10 @@ public static class SkillCombatBlueprintExport
         sb.Append(JsonKv("isControl", e.isControl));
         sb.Append(',');
         sb.Append(JsonKv("removable", e.removable));
+        sb.Append(',');
+        sb.Append(JsonKv("countsTurns", e.countsTurns));
+        sb.Append(',');
+        sb.Append(JsonKv("endsWhenCasterFalls", e.endsWhenCasterFalls));
         sb.Append(',');
         sb.Append("\"color\":").Append(SerializeColor(e.color));
         if (e.components != null && e.components.Count > 0)
@@ -172,6 +176,8 @@ public static class SkillCombatBlueprintExport
         sb.Append(JsonKv("resetsEachCycle", s.resetsEachCycle));
         sb.Append(',');
         sb.Append(JsonKv("delivery", (int)s.delivery));
+        sb.Append(',');
+        sb.Append(JsonKv("vfxStyle", s.vfx != null ? (int)s.vfx.style : 0));   // the sim hits travelling bolts in chain order
         sb.Append(',');
         sb.Append("\"targeting\":").Append(SerializeTargeting(s.targeting));
         sb.Append(',');

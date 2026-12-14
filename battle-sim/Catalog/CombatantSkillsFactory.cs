@@ -9,6 +9,11 @@ public static class CombatantSkillsFactory
         HeroCombatEntry? heroEntry,
         SkillCombatCatalog skills)
     {
+        if (heroEntry != null)
+        {
+            combatant.AttackStyle = heroEntry.AttackStyle;
+            combatant.ArrowShot = heroEntry.ArrowShot;
+        }
         string? uniqueId = unit.UniqueSkillId;
         if (string.IsNullOrWhiteSpace(uniqueId) && unit.UseUnique && heroEntry != null)
             uniqueId = heroEntry.UniqueSkillId;
@@ -22,7 +27,8 @@ public static class CombatantSkillsFactory
         {
             var id = unit.EquippedSkillIds[i];
             if (string.IsNullOrWhiteSpace(id)) continue;
-            if (skills.TryGetSkill(id, out var eq))
+            int level = unit.EquippedSkillLevels is { } lv && i < lv.Length ? lv[i] : 1;
+            if (skills.AtLevel(level).TryGetSkill(id, out var eq))
                 combatant.Skills.Equip(i, eq);
         }
     }

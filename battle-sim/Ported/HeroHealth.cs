@@ -9,6 +9,8 @@ public sealed class HeroHealth
     int max;
 
     public Func<float>? HealingModifier { get; set; }
+    /// <summary>Asked before a hit would kill the hero: an action saves it at 1 HP (Unity HeroHealth.LethalDamageInterceptor).</summary>
+    public Func<DamageResult, Action?>? LethalDamageInterceptor { get; set; }
 
     public int Max => hero != null ? hero.MaxHealth : Math.Max(1, max);
     public int Current => current;
@@ -33,6 +35,7 @@ public sealed class HeroHealth
     public DamageResult TakeDamage(DamageResult result)
     {
         if (IsDead) return result;
+        Action? saved = null;
         if (!result.dodged)
         {
             int toHealth = result.amount;
@@ -42,8 +45,10 @@ public sealed class HeroHealth
                 shield -= result.absorbed;
                 toHealth -= result.absorbed;
             }
-            current = Math.Max(0, current - toHealth);
+            if (current - toHealth <= 0 && LethalDamageInterceptor != null) saved = LethalDamageInterceptor(result);
+            current = saved != null ? 1 : Math.Max(0, current - toHealth);
         }
+        saved?.Invoke();
         return result;
     }
 

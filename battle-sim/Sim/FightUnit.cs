@@ -15,6 +15,8 @@ public sealed class FightUnit
     public bool UseUnique { get; set; } = true;
     public string? UniqueSkillId { get; set; }
     public string?[]? EquippedSkillIds { get; set; }
+    /// <summary>Level of each equipped skill (same order); missing or 0 = level 1. The unique skill has no level.</summary>
+    public int[]? EquippedSkillLevels { get; set; }
 
     public SimHealth Health { get; private set; } = new SimHealth(1);
     public SimHitEffects Effects { get; } = new SimHitEffects();

@@ -217,10 +217,11 @@ public class PlayerResearch
     /// <summary>Base stats x the level/rarity factor x (1 + research %), rounded once so small bonuses still count.</summary>
     public HeroStats Stats(HeroStats b, float factor)
     {
-        int S(int v, ResearchStat st) => Mathf.RoundToInt(v * factor * (1f + Percent(st) / 100f));
+        // double maths as Progression.Stats (same result in the editor, on phones and on the server)
+        int S(int v, ResearchStat st) => Mathf.RoundToInt((float)(v * (double)factor * (1.0 + (double)Percent(st) / 100.0)));
         return new HeroStats(S(b.attack, ResearchStat.Attack), S(b.defense, ResearchStat.Defense), S(b.speed, ResearchStat.Speed),
                              S(b.armour, ResearchStat.Armour), S(b.intelligence, ResearchStat.Intelligence), S(b.luck, ResearchStat.Luck));
     }
 
-    public int Hp(int baseHp, float factor) => Mathf.RoundToInt(baseHp * factor * (1f + Percent(ResearchStat.HP) / 100f));
+    public int Hp(int baseHp, float factor) => Mathf.RoundToInt((float)(baseHp * (double)factor * (1.0 + (double)Percent(ResearchStat.HP) / 100.0)));
 }

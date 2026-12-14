@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 using UnityEditor;
 using UnityEngine;
@@ -10,19 +11,29 @@ public static class HeroCombatBlueprintExport
     const string DefaultPath = "server/hero-combat.json";
 
     [MenuItem("Tools/Gods/Export Hero Combat Blueprint (server JSON)")]
-    static void Export()
+    static void ExportFromMenu()
+    {
+        var path = Export();
+        if (path != null) EditorUtility.RevealInFinder(path);
+    }
+
+    /// <summary>Writes the file; returns its path, or null when the catalog is empty.</summary>
+    public static string Export()
     {
         var cat = GameCatalog.Instance;
         if (cat == null || cat.heroes == null || cat.heroes.Count == 0)
         {
             EditorUtility.DisplayDialog("Hero combat export", "GameCatalog has no heroes. Run Tools > Levels > Refresh Game Catalog.", "OK");
-            return;
+            return null;
         }
 
         var heroes = new List<HeroJson>();
-        foreach (var def in cat.heroes)
+        // every hero definition, summons (Hamsa) included: the server builds summons from this file too
+        var defs = AssetDatabase.FindAssets("t:HeroDefinition")
+            .Select(g => AssetDatabase.LoadAssetAtPath<HeroDefinition>(AssetDatabase.GUIDToAssetPath(g)))
+            .Where(d => d != null).GroupBy(d => d.name).Select(g => g.First());
+        foreach (var def in defs)
         {
-            if (def == null) continue;
             heroes.Add(new HeroJson
             {
                 id = def.name,
@@ -30,6 +41,8 @@ public static class HeroCombatBlueprintExport
                 maxHealth = def.maxHealth,
                 baseStats = StatsJson.From(def.baseStats),
                 uniqueSkillId = def.skills.unique != null ? def.skills.unique.name : "",
+                attackStyle = (int)def.attackStyle,
+                rangedShot = (int)def.rangedShot,
             });
         }
 
@@ -40,7 +53,7 @@ public static class HeroCombatBlueprintExport
         var root = new RootJson { schemaVersion = 1, heroes = heroes };
         File.WriteAllText(path, JsonUtility.ToJson(root, true), Encoding.UTF8);
         Debug.Log($"Wrote {heroes.Count} heroes to {path}");
-        EditorUtility.RevealInFinder(path);
+        return path;
     }
 
     [System.Serializable]
@@ -58,6 +71,8 @@ public static class HeroCombatBlueprintExport
         public int maxHealth;
         public StatsJson baseStats = new();
         public string uniqueSkillId = "";
+        public int attackStyle;
+        public int rangedShot;
     }
 
     [System.Serializable]

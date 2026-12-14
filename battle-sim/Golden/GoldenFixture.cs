@@ -1,3 +1,4 @@
+using UnityEngine;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -40,6 +41,7 @@ public sealed class GoldenFixture
             MaxRounds = maxRounds,
             DecideByHealth = decideByHealth,
             Targeting = ParseTargeting(targeting),
+            HeroCatalog = catalog,
         };
         var res = battle.Run(seed);
         res.Log = lines;
@@ -104,6 +106,8 @@ public sealed class GoldenUnit
     public int level { get; set; } = 1;
     public int rarity { get; set; }
     public int column { get; set; }
+    /// <summary>Grid lane (0 = top), for positions (nearest / chain order).</summary>
+    public int row { get; set; }
     public int hp { get; set; }
     public int maxHp { get; set; }
     public int shield { get; set; }
@@ -118,6 +122,8 @@ public sealed class GoldenUnit
     public bool useUnique { get; set; } = true;
     public string? uniqueSkillId { get; set; }
     public string?[]? equippedSkillIds { get; set; }
+    /// <summary>Level of every equipped skill (Unity export); 0 or 1 = unscaled.</summary>
+    public int skillLevel { get; set; } = 1;
 
     public HeroCombatant ToCombatant(bool isLeft, HeroCombatCatalog catalog, SkillCombatCatalog skills)
     {
@@ -133,7 +139,7 @@ public sealed class GoldenUnit
             max = Math.Max(1, max);
             cur = Math.Max(1, cur);
             string combatId = id is "?" or "" ? entry.Id : id;
-            var c = new HeroCombatant(combatId, stats, max, cur, column);
+            var c = new HeroCombatant(combatId, stats, max, cur, column) { GridCell = new Vector2Int(column, row) };
             if (shield > 0) c.Health.Reset(max, cur, shield);
             var fx = c.Effects.Modifiers;
             fx.reflectPercent = reflectPercent;
@@ -165,6 +171,7 @@ public sealed class GoldenUnit
             UseUnique = useUnique,
             UniqueSkillId = uniqueSkillId ?? entry?.UniqueSkillId,
             EquippedSkillIds = equippedSkillIds,
+            EquippedSkillLevels = equippedSkillIds?.Select(_ => skillLevel).ToArray(),
         };
         CombatantSkillsFactory.ApplyLoadout(unit, c, entry, skills);
     }

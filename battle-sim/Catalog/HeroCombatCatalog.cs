@@ -10,6 +10,10 @@ public sealed class HeroCombatEntry
     public HeroStats BaseStats { get; init; }
     /// <summary>Hero signature skill asset name (from Unity export).</summary>
     public string? UniqueSkillId { get; init; }
+    /// <summary>Unity HeroAttackStyle: 0 battle default, 1 ranged only, 2 melee only.</summary>
+    public int AttackStyle { get; init; }
+    /// <summary>Ranged attacks shoot an arrow (physical) instead of the beam.</summary>
+    public bool ArrowShot { get; init; }
 }
 
 /// <summary>Server-side hero combat data (exported from Unity HeroDefinition assets).</summary>
@@ -97,6 +101,8 @@ public sealed class HeroCombatCatalog
             MaxHealth = maxHp,
             BaseStats = baseStats,
             UniqueSkillId = uniqueSkill,
+            AttackStyle = h.TryGetProperty("attackStyle", out var st) ? st.GetInt32() : 0,
+            ArrowShot = h.TryGetProperty("rangedShot", out var rs) && rs.GetInt32() == 1,
         };
     }
 

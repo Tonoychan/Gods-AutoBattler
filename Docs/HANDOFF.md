@@ -82,9 +82,12 @@ below that disagrees with it is older history.
     marching heroes (`WorldCastleFightService.ResolvePlayerCastle`): win = 3% of their coins (cap 15k) moves to the
     attacker + Honor, their defence heroes go down; 3 hits/hour teleports them (new free tile, 8 h shield); loss =
     attacker heroes down, defender +5 defence points. The defender gets no report yet (sees it on next refresh).
-  - **Still client-trusted / local (next):** `squadPower`; progress push stored as sent; skill levels; building-defence lineups; defender battle reports; the local bot sim still moves bots and captures on the device.
-    Golden fixtures are server self-baselines, not Unity-recorded, so Unity/server fight parity is unproven.
-- **1b.2+:** full `QuickBattle` parity (skills, status, BattleManager loop) — see Docs/BattleSim.md table.
+  - **Still client-trusted / local (next):** `squadPower`; progress push stored as sent; skill levels (the sim supports
+    them now, `FightUnit.EquippedSkillLevels`, but marches don't send or check them yet); building-defence lineups;
+    defender battle reports; the local bot sim still moves bots and captures on the device.
+- **Fight parity DONE (2026-12-14):** 24 fights recorded in Unity replay hit for hit on the server
+  (`dotnet test battle-sim-tests --filter Category=Parity`). How to re-record and what was fixed: Docs/BattleSim.md
+  "Unity parity". After changing battle rules or skill/hero data: re-export both combat JSON files and re-record.
 - **Step 4** server save — DONE (2026-12-13).
 Goal: the server holds the real copy of the player's progress, keyed by UGS player id, so edited device saves can't
 enter the shared world. All local: SQLite file `world-server/data/game.db` (no install; NuGet

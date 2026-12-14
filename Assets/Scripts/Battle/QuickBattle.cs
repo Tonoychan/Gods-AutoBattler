@@ -25,8 +25,8 @@ public static class QuickBattle
     public static Result Run(CustomBattle.Request request, int seed, bool keepLog = false) => Run(request, null, seed, keepLog);
 
     /// <summary>Two generated teams (bot against bot): <paramref name="left"/> takes the player's side of the field.</summary>
-    public static Result Run(List<CustomBattle.Unit> left, List<CustomBattle.Unit> right, int seed, string leftName = "Attackers", string rightName = "Defenders") =>
-        Run(new CustomBattle.Request { enemies = right, enemyName = rightName, maxRounds = 30 }, left, seed, false, leftName);
+    public static Result Run(List<CustomBattle.Unit> left, List<CustomBattle.Unit> right, int seed, string leftName = "Attackers", string rightName = "Defenders", bool keepLog = false) =>
+        Run(new CustomBattle.Request { enemies = right, enemyName = rightName, maxRounds = 30 }, left, seed, keepLog, leftName);
 
     static Result Run(CustomBattle.Request request, List<CustomBattle.Unit> leftUnits, int seed, bool keepLog, string leftName = "Your team")
     {

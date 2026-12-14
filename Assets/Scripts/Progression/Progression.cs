@@ -27,16 +27,19 @@ public static class Progression
     /// <summary>Stat growth: each level +4%, each rarity step +15% (a star-up is worth about four levels).</summary>
     public const float PerLevel = 0.04f, PerRarity = 0.15f;
 
-    public static float StatFactor(int level, Rarity r) => (1f + PerLevel * (Mathf.Max(1, level) - 1)) * (1f + PerRarity * (int)r);
+    // Explicit double maths, rounded to float once: Mono (editor) does float maths in double, IL2CPP (phones) and the
+    // .NET server in float, so without the casts a stat like 10 x 3.15 = 31.5 rounds to 32 in one and 31 in another.
+    public static float StatFactor(int level, Rarity r) =>
+        (float)((1.0 + (double)PerLevel * (Mathf.Max(1, level) - 1)) * (1.0 + (double)PerRarity * (int)r));
 
     public static HeroStats Stats(HeroStats b, int level, Rarity r)
     {
         float f = StatFactor(level, r);
-        int S(int v) => Mathf.RoundToInt(v * f);
+        int S(int v) => Mathf.RoundToInt((float)(v * (double)f));
         return new HeroStats(S(b.attack), S(b.defense), S(b.speed), S(b.armour), S(b.intelligence), S(b.luck));
     }
 
-    public static int MaxHealth(int baseHp, int level, Rarity r) => Mathf.RoundToInt(baseHp * StatFactor(level, r));
+    public static int MaxHealth(int baseHp, int level, Rarity r) => Mathf.RoundToInt((float)(baseHp * (double)StatFactor(level, r)));
 
     public static string RarityName(Rarity r) => r.ToString();
 

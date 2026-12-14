@@ -12,8 +12,27 @@ public static class SkillVfxPlayer
     public static void Play(SkillVfx vfx, Color color, HeroCombatant caster, IList<HeroCombatant> targets, float hitAt) { }
     public static float LeadTime(SkillVfx vfx) => 0.15f;
     public static float HopTime(SkillVfxStyle style) => 0.1f;
-    public static bool Travels(SkillVfxStyle style) => false;
-    public static IList<HeroCombatant> ChainOrder(HeroCombatant caster, IList<HeroCombatant> targets) => targets;
+    public static bool Travels(SkillVfxStyle style) => style == SkillVfxStyle.ChainLightning || style == SkillVfxStyle.Chakra;
+
+    /// <summary>Unity SkillVfxPlayer.ChainOrder: from the caster to the nearest target, then the nearest not hit yet.</summary>
+    public static List<HeroCombatant> ChainOrder(HeroCombatant caster, IList<HeroCombatant> targets)
+    {
+        var left = new List<HeroCombatant>();
+        foreach (var t in targets) if (t != null && !left.Contains(t)) left.Add(t);
+        var order = new List<HeroCombatant>();
+        float fx = caster.PositionX, fy = caster.PositionY;
+        float Dist(HeroCombatant t) => (t.PositionX - fx) * (t.PositionX - fx) + (t.PositionY - fy) * (t.PositionY - fy);
+        while (left.Count > 0)
+        {
+            var next = left[0];
+            foreach (var t in left)
+                if (Dist(t) < Dist(next)) next = t;
+            order.Add(next);
+            left.Remove(next);
+            fx = next.PositionX; fy = next.PositionY;
+        }
+        return order;
+    }
     public static Bounds BoundsOf(HeroCombatant hero) => new Bounds(Vector3.zero, Vector3.one);
 }
 

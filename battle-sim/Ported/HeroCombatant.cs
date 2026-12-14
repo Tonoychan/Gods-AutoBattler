@@ -10,8 +10,12 @@ public sealed class HeroCombatant
     public HeroStatusEffects Effects { get; }
     public HeroSkills Skills { get; }
     public FormationRow Row { get; set; } = FormationRow.Front;
+    /// <summary>Unity HeroDefinition.attackStyle: 0 battle default, 1 ranged only, 2 melee only.</summary>
+    public int AttackStyle { get; set; }
+    public bool ArrowShot { get; set; }
     /// <summary>Formation X for Nearest targeting (grid column or lane index).</summary>
     public float PositionX { get; set; }
+    public float PositionY { get; set; }
     public Vector2Int GridCell { get; set; } = new(-1, -1);
     public bool IsSummon { get; set; }
     public HeroCombatant? SummonOwner { get; set; }
@@ -53,5 +57,5 @@ public sealed class BattleTransform
 {
     readonly HeroCombatant owner;
     public BattleTransform(HeroCombatant owner) => this.owner = owner;
-    public Vector3 position => new Vector3(owner.PositionX, 0f, 0f);
+    public Vector3 position => new Vector3(owner.PositionX, owner.PositionY, 0f);
 }
