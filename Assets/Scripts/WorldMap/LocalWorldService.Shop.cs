@@ -116,6 +116,22 @@ public partial class LocalWorldService
         return s.down.Where(d => d.until > now).Sum(d => HonorShop.HealGems(d.until - now));
     }
 
+    public int HealCost(string hero)
+    {
+        long now = Now;
+        return s.down.Where(d => d.hero == hero && d.until > now).Sum(d => HonorShop.HealGems(d.until - now));
+    }
+
+    public string HealHero(string hero)
+    {
+        int cost = HealCost(hero);
+        if (cost == 0) return "That hero is not down";
+        if (!PlayerInventory.Current.SpendGems(cost)) return "Not enough gems";
+        s.down.RemoveAll(d => d.hero == hero);
+        Save();
+        return null;
+    }
+
     public string HealAll()
     {
         int cost = HealCost();

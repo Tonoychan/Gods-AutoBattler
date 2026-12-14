@@ -11,6 +11,8 @@ public static class WorldRules
     public const int CastleDefence = 10, BuildingDefence = 11;
     /// <summary>The Honor a bot castle holds (shown on its card; the server uses the same rule).</summary>
     public static int BotHonor(int power) => power / 10;
+    /// <summary>A squad with a down hero stays home until it is healed or back up.</summary>
+    public const string DownHeroMessage = "This squad has a down hero. Heal it on its tile to march.";
     /// <summary>March slots: 1, +1 at Town Hall IV, VII and X.</summary>
     public static int MarchSlots(int townHall) => Mathf.Clamp(1 + (townHall - 1) / 3, 1, MaxSquads);
     /// <summary>Seconds a squad needs per tile (march speed research will lower it).</summary>
@@ -223,6 +225,7 @@ public partial class LocalWorldService
             else if (site.Gone(Now)) return "It's gone. Wait for it to come back";
         }
         if (Squad(squad).team.Count == 0) return "This squad has no heroes. Tap Edit";
+        if (Squad(squad).team.Any(e => DownUntil(e.hero) > 0)) return WorldRules.DownHeroMessage;
         if (Ready(squad).Count == 0) return "Every hero in this squad is down";
         return null;
     }

@@ -54,6 +54,9 @@ public interface IWorldService
     /// <summary>Gems to bring every down hero back now.</summary>
     int HealCost();
     string HealAll();
+    /// <summary>Gems to bring one down hero back now (0 if it is up).</summary>
+    int HealCost(string hero);
+    string HealHero(string hero);
 }
 
 public static class World

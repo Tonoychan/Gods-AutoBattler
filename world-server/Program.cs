@@ -369,11 +369,11 @@ app.MapPost("/world/shop/buy", (ClaimsPrincipal user, WorldShopService shop, Sho
     return res.error == null ? Results.Ok(res) : Results.BadRequest(new { res.error });
 }).RequireAuthorization();
 
-app.MapPost("/world/heal", (ClaimsPrincipal user, WorldShopService shop) =>
+app.MapPost("/world/heal", (ClaimsPrincipal user, WorldShopService shop, HealBody body) =>
 {
     string? id = PlayerId(user);
     if (id == null) return Results.Unauthorized();
-    var error = shop.HealAll(id);
+    var error = shop.HealAll(id, string.IsNullOrWhiteSpace(body.hero) ? null : body.hero);
     return error == null ? Results.Ok(new { ok = true }) : Results.BadRequest(new { error });
 }).RequireAuthorization();
 
@@ -574,3 +574,5 @@ record TeleportBody(int x, int y, int index);
 record BuildingDefendBody(string buildingId, List<SquadHeroLoadout>? lineup, int power);
 record BuildingRemoveBody(string buildingId, int index);
 record ShopBuyBody(int index);
+/// <summary>No hero = heal every down hero.</summary>
+record HealBody(string? hero);

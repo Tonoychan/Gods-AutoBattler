@@ -76,11 +76,9 @@ public class WorldMapController : MonoBehaviour
             town = EnterTown,
             myCastle = () => mapCamera.LookAt(World.TileToWorld(me.x, me.y)),
             squads = () => OpenSquads(null, null),
-            castleDefence = () => EditLineup(WorldRules.CastleDefence),
             honorShop = OpenShop,
             heal = () => { var err = World.Service.HealAll(); hud.Toast(err ?? "Your heroes are back on their feet"); hud.Refresh(); FillSquads(); },
             cardClosed = StopPlacing,
-            buildingDefence = () => EditLineup(WorldRules.BuildingDefence),
         });
         if (World.EditingSquad >= 0) World.EditingSquad = -1;
         SafeAreaLayout.Apply(canvasRoot);
@@ -224,21 +222,34 @@ public class WorldMapController : MonoBehaviour
     {
         var w = World.Service;
         int healCost = w.HealCost();
-        hud.SetHeal(healCost > 0 ? $"Heal all down · {healCost} gems" : "No heroes down", healCost > 0);
+        hud.SetHeal(healCost > 0 ? $"Heal all down · {healCost}" : "No heroes down", healCost > 0);
         var cat = GameCatalog.Instance;
         long now = System.DateTime.UtcNow.Ticks;
         var rows = hud.SquadRows;
+        float y = -136f;
         for (int i = 0; i < rows.Length; i++)
         {
             int index = i;
             var row = rows[i];
             bool open = i < w.MarchSlots;
+
+            // open rows 150 tall, locked ones a single 90-tall line, stacked under the hint
+            var rt = (RectTransform)row.transform;
+            float h = open ? 150f : 90f;
+            rt.sizeDelta = new Vector2(rt.sizeDelta.x, h);
+            rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, y);
+            y -= h + 14f;
+            row.title.rectTransform.anchoredPosition = new Vector2(24f, open ? -14f : -25f);
+            row.GetComponent<UnityEngine.UI.Image>().color = open ? Color.white : new Color(0.86f, 0.82f, 0.76f, 0.85f);
+            row.content.SetActive(open);
             row.locked.SetActive(!open);
             if (!open)
             {
                 int th = 1 + 3 * i;   // WorldRules.MarchSlots: one more at IV, VII and X
                 row.lockedText.text = $"Unlocks at Town Hall {Buildings.Roman(th)}";
+                continue;
             }
+
             var team = w.Squad(i).team;
             int down = 0;
             long backUp = 0;
@@ -250,14 +261,26 @@ public class WorldMapController : MonoBehaviour
                 if (until > 0) { down++; backUp = backUp == 0 ? until : System.Math.Min(backUp, until); }
                 row.faces[f].Show(def, until == 0, "+");
                 if (row.faces[f].lockIcon != null) row.faces[f].lockIcon.SetActive(false);
+                row.downMarks[f].SetActive(until > 0);
+                if (until <= 0) continue;
+                string hero = e.hero;
+                row.downTimers[f].text = Clock(until - now);
+                row.healCosts[f].text = w.HealCost(hero).ToString();
+                row.heals[f].onClick.RemoveAllListeners();
+                row.heals[f].onClick.AddListener(() =>
+                {
+                    var err = w.HealHero(hero);
+                    hud.Toast(err ?? $"{cat.Hero(hero)?.displayName ?? hero} is back on their feet");
+                    hud.Refresh();
+                    FillSquads();
+                });
             }
-            row.power.text = $"Power {w.SquadPower(i):N0}";
+            row.power.text = w.SquadPower(i).ToString("N0");
             var m = w.MarchOf(i);
-            string status = team.Count == 0 ? "No heroes yet"
+            row.status.text = team.Count == 0 ? "No heroes yet"
                 : m != null ? (m.fought ? $"Coming back · {Clock(m.back - now)}" : m.rally && now < m.start ? $"Rally gathering · {Clock(m.start - now)}" : $"Marching · {Clock(m.arrive - now)}")
                 : down == team.Count ? $"All down · {Clock(backUp - now)}"
-                : down > 0 ? $"{down} down · {Clock(backUp - now)}" : "Ready";
-            row.status.text = status;
+                : down > 0 ? $"{down} down · {team.Count - down} ready" : "Ready";
             row.edit.onClick.RemoveAllListeners();
             row.edit.onClick.AddListener(() =>
             {
@@ -265,11 +288,17 @@ public class WorldMapController : MonoBehaviour
                 World.EditingSquad = index;
                 SceneTransition.Load(GameScenes.Lineup);
             });
+
+            // March: grey while a hero is down or the squad is out; tapping it then explains why
+            bool blocked = down > 0 || m != null;
             row.march.gameObject.SetActive(marchTarget != null);
+            row.march.image.color = blocked ? new Color(0.55f, 0.55f, 0.55f, 0.75f) : Color.white;
+            row.marchCallout.SetActive(marchTarget != null && down > 0 && Time.unscaledTime < calloutUntil[i]);
             row.march.onClick.RemoveAllListeners();
             row.march.onClick.AddListener(() =>
             {
                 if (marchTarget == null) return;
+                if (w.Squad(index).team.Any(e => w.DownUntil(e.hero) > 0)) { calloutUntil[index] = Time.unscaledTime + 3f; FillSquads(); return; }
                 var err = w.StartMarch(index, marchTarget);
                 if (err != null) { hud.Toast(err); return; }
                 hud.HideSquads();
@@ -278,6 +307,9 @@ public class WorldMapController : MonoBehaviour
             });
         }
     }
+
+    /// <summary>Until when each squad's "a hero is down" callout shows (unscaled time).</summary>
+    readonly float[] calloutUntil = new float[WorldRules.MaxSquads];
 
     /// <summary>The squad's heroes running to the target, fighting there, and running home, with a path and a timer.</summary>
     void MoveMarkers()

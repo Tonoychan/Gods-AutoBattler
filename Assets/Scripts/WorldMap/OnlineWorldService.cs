@@ -154,6 +154,18 @@ public sealed class OnlineWorldService : IWorldService
         return null;
     }
 
+    public int HealCost(string hero) => local.HealCost(hero);
+    public string HealHero(string hero)
+    {
+        if (!UseServerMarches) return local.HealHero(hero);
+        var err = WorldServer.Heal(hero);
+        if (err != null) return ShopError(err);
+        local.State.down.RemoveAll(d => d.hero == hero);
+        local.Save();
+        _ = SaveSync.SyncWalletAsync();
+        return null;
+    }
+
     public string StartMarch(int squad, string siteId)
     {
         var gate = local.ValidateMarchStart(squad, siteId);

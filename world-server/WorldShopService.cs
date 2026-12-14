@@ -84,13 +84,16 @@ sealed class WorldShopService
         return db.HeroesDown(playerId, now).Values.Sum(u => WorldShopRules.HealGems(u - now));
     }
 
-    /// <summary>Brings every down hero back for gems; returns an error code or null.</summary>
-    public string? HealAll(string playerId)
+    /// <summary>Brings every down hero back for gems, or only <paramref name="hero"/>; returns an error code or null.</summary>
+    public string? HealAll(string playerId, string? hero = null)
     {
-        int cost = HealCost(playerId);
+        var now = DateTime.UtcNow;
+        int cost = db.HeroesDown(playerId, now)
+            .Where(d => hero == null || string.Equals(d.Key, hero, StringComparison.OrdinalIgnoreCase))
+            .Sum(d => WorldShopRules.HealGems(d.Value - now));
         if (cost == 0) return "none_down";
         if (!db.Spend(playerId, "gems", cost).ok) return "not_enough_gems";
-        db.ClearHeroesDown(playerId);
+        db.ClearHeroesDown(playerId, hero);
         return null;
     }
 }

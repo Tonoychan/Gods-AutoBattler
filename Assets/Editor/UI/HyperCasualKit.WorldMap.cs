@@ -255,13 +255,15 @@ public static partial class HyperCasualKit
         rowsProp.arraySize = WorldRules.MaxSquads;
         for (int i = 0; i < WorldRules.MaxSquads; i++)
             rowsProp.GetArrayElementAtIndex(i).objectReferenceValue = MakeSquadRow(panel.transform, i, new Vector2(0f, -136f - i * 164f));
-        (var cd, _) = PButton(panel.transform, "CastleDefence", "Button_Square", "Castle Defence", 28, BC, new Vector2(-420f, 26f), new Vector2(380f, 84f));
-        (var bd, _) = PButton(panel.transform, "BuildingDefence", "Button_Square", "Building Defence", 28, BC, new Vector2(0f, 26f), new Vector2(380f, 84f));
-        (var heal, var healLabel) = PButton(panel.transform, "Heal", "Button_Gold", "No heroes down", 26, BC, new Vector2(420f, 26f), new Vector2(380f, 84f));
+        (var heal, var healLabel) = PButton(panel.transform, "Heal", "Button_Gold", "No heroes down", 28, BC, new Vector2(0f, 26f), new Vector2(440f, 84f));
+        healLabel.rectTransform.offsetMin = new Vector2(70f, healLabel.rectTransform.offsetMin.y);
+        var hg = NewUI("Gem", heal.transform);
+        Pin((RectTransform)hg.transform, ML, new Vector2(26f, 3f), new Vector2(46f, 46f));
+        var hgi = AddImage(hg, GameIcon("GemPile"), false);
+        hgi.preserveAspect = true;
+        hgi.raycastTarget = false;
         Ref("healButton", heal);
         Ref("healLabel", healLabel);
-        Ref("castleDefenceButton", cd);
-        Ref("buildingDefenceButton", bd);
 
         // ---------------------------------------------------------------- Honor shop (middle)
         var sp = PImage(root.transform, "HonorShop", "Panel", MC, Vector2.zero, new Vector2(1340f, 800f), true);
@@ -346,24 +348,82 @@ public static partial class HyperCasualKit
         var bg = PImage(parent, "Squad" + (index + 1), "Card_Outlined", TC, pos, new Vector2(1260f, 150f));
         var row = bg.gameObject.AddComponent<SquadRowView>();
         row.title = PText(bg.transform, "Title", $"Squad {index + 1}", 32, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Title, TL, new Vector2(24f, -14f), new Vector2(220f, 40f));
-        row.power = PText(bg.transform, "Power", "0", 24, ParchmentKit.Hex("2E6DA4"), TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(24f, -58f), new Vector2(220f, 32f));
-        row.status = PText(bg.transform, "Status", "Ready", 22, ParchmentKit.Hex("8A5A2B"), TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(24f, -96f), new Vector2(240f, 40f));
-        row.status.textWrappingMode = TextWrappingModes.Normal;
+        var body = NewUI("Content", bg.transform);
+        Stretch((RectTransform)body.transform, 0, 0, 0, 0);
+        row.content = body;
+        var bt = body.transform;
+
+        // power in the dark pill with the bolt, like the castle card
+        var pp = PImage(bt, "Power", "Pill_Dark", TL, new Vector2(24f, -58f), new Vector2(210f, 42f));
+        pp.color = ParchmentKit.Hex("6E5A48");
+        var bolt = NewUI("Icon", pp.transform);
+        Pin((RectTransform)bolt.transform, ML, new Vector2(12f, 1f), new Vector2(24f, 24f));
+        var bi = AddImage(bolt, HudIcon("Bolt"), false);
+        bi.color = ParchmentKit.Hex("9FE0FF");
+        bi.preserveAspect = true;
+        bi.raycastTarget = false;
+        row.power = PText(pp.transform, "Value", "0", 24, Color.white, TextAlignmentOptions.MidlineLeft, PFont.Black);
+        Stretch(row.power.rectTransform, 44, 0, 8, 3);
+        row.status = PText(bt, "Status", "Ready", 21, ParchmentKit.Hex("8A5A2B"), TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(24f, -106f), new Vector2(240f, 34f));
+
         row.faces = new AvatarIconView[5];
+        row.downMarks = new GameObject[5];
+        row.downTimers = new TMP_Text[5];
+        row.healCosts = new TMP_Text[5];
+        row.heals = new Button[5];
         for (int f = 0; f < 5; f++)
         {
-            var face = NestItem(AvatarIconPrefab(), bg.transform, "Hero" + (f + 1));
-            Pin((RectTransform)face.transform, ML, new Vector2(270f + f * 108f, 0f), new Vector2(98f, 98f));
+            var face = NestItem(AvatarIconPrefab(), bt, "Hero" + (f + 1));
+            Pin((RectTransform)face.transform, ML, new Vector2(270f + f * 108f, 4f), new Vector2(98f, 98f));
             face.GetComponent<Image>().raycastTarget = false;
             row.faces[f] = face.GetComponent<AvatarIconView>();
+
+            // a down hero: red DOWN ribbon, the time left, and a gold button that heals just this hero
+            // a sibling over the face, not a child: the avatar icon clips its children, and the heal button hangs below it
+            var dm = NewUI("Down" + (f + 1), bt);
+            Pin((RectTransform)dm.transform, ML, new Vector2(270f + f * 108f, 4f), new Vector2(98f, 98f));
+            row.downMarks[f] = dm;
+            var rib = PImage(dm.transform, "Ribbon", "Pill_Dark", TC, new Vector2(0f, -8f), new Vector2(86f, 30f));
+            rib.color = ParchmentKit.Hex("D64545");
+            rib.rectTransform.localEulerAngles = new Vector3(0f, 0f, 8f);
+            var rt = PText(rib.transform, "Text", "DOWN", 18, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined);
+            Stretch(rt.rectTransform, 0, 0, 0, 2);
+            row.downTimers[f] = PText(dm.transform, "Time", "0:00", 20, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, MC, new Vector2(0f, -2f), new Vector2(98f, 28f));
+            (row.heals[f], row.healCosts[f]) = PButton(dm.transform, "Heal", "Button_Gold", "0", 20, BC, new Vector2(0f, -22f), new Vector2(94f, 42f));
+            row.healCosts[f].rectTransform.offsetMin = new Vector2(38f, row.healCosts[f].rectTransform.offsetMin.y);
+            row.healCosts[f].alignment = TextAlignmentOptions.MidlineLeft;
+            var g = NewUI("Gem", row.heals[f].transform);
+            Pin((RectTransform)g.transform, ML, new Vector2(10f, 2f), new Vector2(26f, 26f));
+            var gi = AddImage(g, GameIcon("GemPile"), false);
+            gi.preserveAspect = true;
+            gi.raycastTarget = false;
+            dm.SetActive(false);
         }
-        (row.edit, _) = PButton(bg.transform, "Edit", "Button_Square", "Edit", 28, MR, new Vector2(-236f, 0f), new Vector2(150f, 84f));
-        (row.march, row.marchLabel) = PButton(bg.transform, "March", "Button_Teal", "March", 28, MR, new Vector2(-24f, 0f), new Vector2(196f, 84f));
-        var lk = PImage(bg.transform, "Locked", "Pill_Dark", MC, Vector2.zero, new Vector2(1260f, 150f), true);
-        var lc = lk.color; lc.a = 0.85f; lk.color = lc;
-        row.lockedText = PText(lk.transform, "Text", "Unlocks at Town Hall IV", 30, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined);
-        Stretch(row.lockedText.rectTransform, 20, 0, 20, 0);
-        row.locked = lk.gameObject;
+        (row.edit, _) = PButton(bt, "Edit", "Button_Square", "Edit", 28, MR, new Vector2(-236f, 0f), new Vector2(150f, 84f));
+        (row.march, row.marchLabel) = PButton(bt, "March", "Button_Teal", "March", 30, MR, new Vector2(-24f, 0f), new Vector2(196f, 84f));
+
+        // tapped March with a down hero in the squad: a callout over the button
+        var co = PImage(bt, "MarchCallout", "Pill_Dark", MR, new Vector2(-8f, 92f), new Vector2(330f, 78f));
+        co.color = ParchmentKit.Hex("3B2A1E");
+        var ct = PText(co.transform, "Text", WorldRules.DownHeroMessage, 19, Color.white, TextAlignmentOptions.Center, PFont.Black);
+        ct.textWrappingMode = TextWrappingModes.Normal;
+        Stretch(ct.rectTransform, 18, 6, 18, 8);
+        row.marchCallout = co.gameObject;
+        co.gameObject.SetActive(false);
+
+        // a locked slot: one short line with a lock (the row shrinks; see WorldMapController.FillSquads)
+        var lk = NewUI("Locked", bg.transform);
+        Pin((RectTransform)lk.transform, ML, new Vector2(270f, 0f), new Vector2(700f, 50f));
+        var li = NewUI("Lock", lk.transform);
+        Pin((RectTransform)li.transform, ML, new Vector2(0f, 0f), new Vector2(34f, 34f));
+        var lim = AddImage(li, HudIcon("Lock"), false);
+        lim.color = ParchmentKit.Hex("8A5A2B");
+        lim.preserveAspect = true;
+        lim.raycastTarget = false;
+        row.lockedText = PText(lk.transform, "Text", "Unlocks at Town Hall IV", 26, ParchmentKit.Hex("8A5A2B"), TextAlignmentOptions.MidlineLeft, PFont.Black);
+        Stretch(row.lockedText.rectTransform, 48, 0, 0, 0);
+        row.locked = lk;
+        lk.SetActive(false);
         return row;
     }
 

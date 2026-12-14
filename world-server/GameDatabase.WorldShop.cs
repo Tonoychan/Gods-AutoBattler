@@ -138,12 +138,13 @@ partial class GameDatabase
         return down;
     }
 
-    public void ClearHeroesDown(string playerId)
+    public void ClearHeroesDown(string playerId, string? hero = null)
     {
         using var c = Open();
         using var cmd = c.CreateCommand();
-        cmd.CommandText = "DELETE FROM world_hero_down WHERE player_id = $p";
+        cmd.CommandText = "DELETE FROM world_hero_down WHERE player_id = $p" + (hero == null ? "" : " AND lower(hero_id) = lower($h)");
         SetParam(cmd, "$p", playerId);
+        if (hero != null) SetParam(cmd, "$h", hero.Trim());
         cmd.ExecuteNonQuery();
     }
 

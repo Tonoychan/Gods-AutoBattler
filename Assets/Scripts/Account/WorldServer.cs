@@ -494,12 +494,13 @@ public static class WorldServer
     [System.Serializable] public class BuildingDefendersReply { public BuildingDefenderWire[] defenders; }
     [System.Serializable] class BuildingDefendWire { public string buildingId; public CastleDefenceWire[] lineup; public int power; }
     [System.Serializable] class BuildingRemoveWire { public string buildingId; public int index; }
+    [System.Serializable] class HealWire { public string hero; }
 
-    /// <summary><c>POST /world/heal</c>: gems for every down hero, on the server. Returns the error code or null.</summary>
-    public static string Heal()
+    /// <summary><c>POST /world/heal</c>: gems for every down hero (or just <paramref name="hero"/>), on the server. Returns the error code or null.</summary>
+    public static string Heal(string hero = null)
     {
         if (!Account.SignedIn) return "not_signed_in";
-        using var req = AuthPost("/world/heal", "{}");
+        using var req = AuthPost("/world/heal", hero == null ? "{}" : JsonUtility.ToJson(new HealWire { hero = hero }));
         var op = req.SendWebRequest();
         while (!op.isDone) { }
         return req.result == UnityWebRequest.Result.Success ? null : TryError(req.downloadHandler.text) ?? req.error ?? "failed";

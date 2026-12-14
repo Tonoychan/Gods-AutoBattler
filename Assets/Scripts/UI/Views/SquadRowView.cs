@@ -2,14 +2,22 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>One World Map squad in the HUD's Squads panel: name, heroes, power, what it is doing, Edit and March.</summary>
+/// <summary>One World Map squad in the HUD's Squads panel: name, power, heroes (down ones with a heal button), Edit and March.</summary>
 public class SquadRowView : MonoBehaviour
 {
     public TMP_Text title, power, status;
     public AvatarIconView[] faces;
+    [Tooltip("Per face: the DOWN ribbon, the time left, and the gold button that heals that hero.")]
+    public GameObject[] downMarks;
+    public TMP_Text[] downTimers, healCosts;
+    public Button[] heals;
     public Button edit, march;
     public TMP_Text marchLabel;
-    [Tooltip("Covers the row while the march slot is locked.")]
+    [Tooltip("Shown a few seconds when March is tapped on a squad with a down hero.")]
+    public GameObject marchCallout;
+    [Tooltip("Everything but the title: hidden while the march slot is locked.")]
+    public GameObject content;
+    [Tooltip("Lock icon and text, shown while the march slot is locked.")]
     public GameObject locked;
     public TMP_Text lockedText;
 }

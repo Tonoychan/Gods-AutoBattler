@@ -13,7 +13,7 @@ public class WorldMapHudView : MonoBehaviour
 {
     public struct Actions
     {
-        public Action town, myCastle, profile, squads, castleDefence, buildingDefence, honorShop, heal;
+        public Action town, myCastle, profile, squads, honorShop, heal;
         /// <summary>The player closed the card with its X.</summary>
         public Action cardClosed;
     }
@@ -55,7 +55,7 @@ public class WorldMapHudView : MonoBehaviour
     [SerializeField] TMP_Text squadsHint;
     [SerializeField] Button squadsClose;
     [SerializeField] SquadRowView[] squadRows;
-    [SerializeField] Button castleDefenceButton, buildingDefenceButton, healButton, honorButton;
+    [SerializeField] Button healButton, honorButton;
     [SerializeField] TMP_Text healLabel;
 
     [Header("Honor shop")]
@@ -131,8 +131,6 @@ public class WorldMapHudView : MonoBehaviour
         Wire(profile, a.profile);
         Wire(squadsButton, a.squads);
         Wire(squadsClose, HideSquads);
-        Wire(castleDefenceButton, a.castleDefence);
-        Wire(buildingDefenceButton, a.buildingDefence);
         Wire(buildingClose, HideBuilding);
         Wire(cardClose, () => { HideCard(); a.cardClosed?.Invoke(); });
         Wire(castleClose, () => { HideCard(); a.cardClosed?.Invoke(); });
