@@ -33,6 +33,11 @@ below that disagrees with it is older history.
   `POST /world/scout`, which also leaves the target a `world_notice` (delivered as `notices` on `/world/tick`).
   The Hamsa sprite comes from `GameCatalog.scout`. Gaps: server castle defence has no cells (heroes laid out by
   order); beasts/bosses/bots/buildings are scouted from device data; building holders aren't notified.
+- **Rallies, bosses, creatures (2026-12-14):** rally pill on the HUD (`WorldMapHudView.SetRally`), joiners walk in
+  from their castles (`RallyMember.fromX/Y`; server marches return `joinedJson`), a rally nobody joined by set-off is
+  cancelled (`LocalWorldService.RallyCancelled`, server `WorldRallyFightService.CancelIfAlone`). Bosses never heal; a
+  kill moves them to a free spot (`Kill` / `WorldMapService.FreeSpot`). Beasts/bosses are `MarchSquadView` creatures:
+  Idle, Attack while fought, Death 1 s (`Mode.Die`), then a CFXR smoke poof. Wins list `RewardKind.HeroXp`.
 - **Step 1a** (seeded instant battles, `QuickBattle`) done. Step 1b (pure C# BattleSim port) deferred to just before
   step 5.
 - **Step 2, offline World Map with bots: DONE.** Scene `Assets/Scenes/WorldMap.unity` (World button on the Town
