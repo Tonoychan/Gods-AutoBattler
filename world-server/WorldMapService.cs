@@ -50,7 +50,7 @@ sealed class WorldMapService
             var row = db.GetWorldCastle(playerId)!.Value;
             if (row.X >= 0 && row.Y >= 0) return (row.X, row.Y);
             var taken = TakenTiles(shard);
-            var rng = new Random(playerId.GetHashCode());
+            var rng = Random.Shared;
             for (int t = 0; t < 4000; t++)
             {
                 int x = rng.Next(4, MapSize - 4), y = rng.Next(4, MapSize - 4);
@@ -99,7 +99,24 @@ sealed class WorldMapService
     }
 
     /// <summary>Everything on the shard, shaped like the client's map wire types.</summary>
-    public object Map(string shard)
+    /// <summary>Saves how the player's castle looks to others and its defence lineup (owned heroes and skills only).</summary>
+    public string? SaveProfile(string playerId, CastleProfileBody body)
+    {
+        var name = (body.name ?? "").Trim();
+        if (name.Length == 0 || name.Length > 24) return "bad_name";
+        var defence = (body.defence ?? []).Where(d => !string.IsNullOrWhiteSpace(d.Hero))
+            .GroupBy(d => d.Hero.Trim(), StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
+        if (defence.Count > WorldMarchRules.SquadSize) return "squad_too_big";
+        if (db.PlayerHeroesSeededPublic(playerId) && defence.Any(d => !db.OwnsHero(playerId, d.Hero.Trim()))) return "hero_not_owned";
+        if (db.GetSkills(playerId) != null && defence.SelectMany(d => d.Equipped ?? [])
+                .Any(sk => !string.IsNullOrWhiteSpace(sk) && !db.OwnsSkill(playerId, sk!))) return "skill_not_owned";
+        // shortcut: power is the client's number, shown only (fights and Honor use server-built teams); compute it on the server when power matters for rules
+        db.SaveCastleProfile(playerId, name, (body.avatar ?? "").Trim(), (body.tag ?? "").Trim(), Math.Max(0, body.power),
+            JsonSerializer.Serialize(defence));
+        return null;
+    }
+
+    public object Map(string shard, string? viewerId = null)
     {
         // shortcut: one query per row (~250 rows), fine for SQLite on localhost; batch it when the shard is hosted.
         var castles = db.ListMapIds("world_map_castle", "castle_id", shard).Select(id => db.GetMapCastle(shard, id)).Where(c => c != null);
@@ -112,8 +129,13 @@ sealed class WorldMapService
             castles = castles.Select(c => new
             {
                 id = c!.Id, name = c.Name, power = c.Power, x = c.X, y = c.Y, tag = c.Tag,
-                shieldUntilUtc = c.ShieldUntilUtc ?? "", hitsJson = c.HitsJson, isPlayer = false,
-            }),
+                shieldUntilUtc = c.ShieldUntilUtc ?? "", hitsJson = c.HitsJson, isPlayer = false, avatar = "", realPlayer = false,
+            }).Concat(db.ListPlayerCastles().Where(p => p.PlayerId != viewerId).Select(p => new
+            {
+                id = WorldCastleFightService.PlayerCastlePrefix + p.PlayerId, name = p.Name, power = p.Power, x = p.X, y = p.Y,
+                tag = p.Tag, shieldUntilUtc = p.ShieldUntil?.ToString("O") ?? "", hitsJson = p.HitsJson, isPlayer = false,
+                avatar = p.Avatar, realPlayer = true,
+            })),
             sites = sites.Select(s => new
             {
                 id = s!.Id, kind = (int)s.Kind, name = s.Name, level = s.Level, x = s.X, y = s.Y, look = s.Look,
@@ -269,4 +291,13 @@ sealed class WorldMapService
             && m.Bosses.Count == Bosses && tiles.Distinct().Count() == tiles.Count
             && tiles.All(t => t.X >= 0 && t.Y >= 0 && t.X < MapSize && t.Y < MapSize);
     }
+}
+
+sealed class CastleProfileBody
+{
+    public string? name { get; set; }
+    public string? avatar { get; set; }
+    public string? tag { get; set; }
+    public int power { get; set; }
+    public List<SquadHeroLoadout>? defence { get; set; }
 }

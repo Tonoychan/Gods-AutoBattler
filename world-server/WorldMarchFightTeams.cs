@@ -7,7 +7,8 @@ static class WorldMarchFightTeams
         HeroCombatCatalog catalog,
         string playerId,
         List<string> heroIds,
-        List<SquadHeroLoadout>? loadout = null)
+        List<SquadHeroLoadout>? loadout = null,
+        bool isLeft = true)
     {
         var snap = db.GetHeroes(playerId);
         var units = new List<FightUnit>();
@@ -34,7 +35,7 @@ static class WorldMarchFightTeams
                 Rarity = rarity,
                 Column = col++,
                 EquippedSkillIds = equipped,
-            }, isLeft: true, out var unit, out _))
+            }, isLeft, out var unit, out _))
                 continue;
             units.Add(unit);
         }

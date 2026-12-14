@@ -281,7 +281,16 @@ app.MapGet("/world/map", (ClaimsPrincipal user, WorldMapService map) =>
     string? id = PlayerId(user);
     if (id == null) return Results.Unauthorized();
     map.EnsurePlayerCastle(id, GameDatabase.DefaultShardId);
-    return Results.Ok(map.Map(GameDatabase.DefaultShardId));
+    return Results.Ok(map.Map(GameDatabase.DefaultShardId, id));
+}).RequireAuthorization();
+
+app.MapPost("/world/castle/profile", (ClaimsPrincipal user, WorldMapService map, CastleProfileBody body) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    map.EnsurePlayerCastle(id, GameDatabase.DefaultShardId);
+    var error = map.SaveProfile(id, body);
+    return error == null ? Results.Ok(new { ok = true }) : Results.BadRequest(new { error });
 }).RequireAuthorization();
 
 app.MapPost("/world/teleport", (ClaimsPrincipal user, WorldMapService map, TeleportBody body) =>

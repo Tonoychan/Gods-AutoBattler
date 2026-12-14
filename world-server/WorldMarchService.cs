@@ -89,7 +89,7 @@ sealed class WorldMarchService
             }),
         };
         db.InsertMarch(row);
-        if (row.TargetId.StartsWith('c')) db.SetCastleShield(playerId, null); // attacking breaks your own shield
+        if (row.TargetId.StartsWith('c') || row.TargetId.StartsWith(WorldCastleFightService.PlayerCastlePrefix)) db.SetCastleShield(playerId, null); // attacking breaks your own shield
         log.LogInformation("March {MarchId} started for {Player} squad {Squad} -> {Target}", row.Id, playerId, req.squad, row.TargetId);
         return (true, ToDto(row), null);
     }
@@ -106,6 +106,8 @@ sealed class WorldMarchService
         if (db.GetMapSite(sh, id) is { } s) return (s.X, s.Y);
         if (db.GetMapBuilding(sh, id) is { } b) return (b.X, b.Y);
         if (db.GetMapBoss(sh, id) is { } r) return (r.X, r.Y);
+        if (id.StartsWith(WorldCastleFightService.PlayerCastlePrefix, StringComparison.Ordinal)
+            && db.GetPlayerCastle(id[WorldCastleFightService.PlayerCastlePrefix.Length..]) is { } p) return (p.X, p.Y);
         return null;
     }
 

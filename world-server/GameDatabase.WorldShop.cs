@@ -17,18 +17,88 @@ partial class GameDatabase
             """;
         cmd.ExecuteNonQuery();
 
-        if (provider == GameDbProvider.Sqlite && !ColumnExists(c, "world_player_castle", "shield_until_utc"))
-        {
-            using var alter = c.CreateCommand();
-            alter.CommandText = "ALTER TABLE world_player_castle ADD COLUMN shield_until_utc TEXT";
-            alter.ExecuteNonQuery();
-        }
-        else if (provider == GameDbProvider.Postgres)
-        {
-            using var alter = c.CreateCommand();
-            alter.CommandText = "ALTER TABLE world_player_castle ADD COLUMN IF NOT EXISTS shield_until_utc TEXT";
-            alter.ExecuteNonQuery();
-        }
+        AddCastleColumn(c, "shield_until_utc", "TEXT");
+        // the castle as other players see it, and its defence lineup (hero + equipped skills, JSON)
+        AddCastleColumn(c, "name", "TEXT NOT NULL DEFAULT ''");
+        AddCastleColumn(c, "avatar", "TEXT NOT NULL DEFAULT ''");
+        AddCastleColumn(c, "tag", "TEXT NOT NULL DEFAULT ''");
+        AddCastleColumn(c, "power", "INTEGER NOT NULL DEFAULT 0");
+        AddCastleColumn(c, "defence_json", "TEXT NOT NULL DEFAULT '[]'");
+        AddCastleColumn(c, "hits_json", "TEXT NOT NULL DEFAULT '[]'");
+    }
+
+    void AddCastleColumn(DbConnection c, string column, string type)
+    {
+        if (provider == GameDbProvider.Sqlite && ColumnExists(c, "world_player_castle", column)) return;
+        using var alter = c.CreateCommand();
+        alter.CommandText = provider == GameDbProvider.Postgres
+            ? $"ALTER TABLE world_player_castle ADD COLUMN IF NOT EXISTS {column} {type}"
+            : $"ALTER TABLE world_player_castle ADD COLUMN {column} {type}";
+        alter.ExecuteNonQuery();
+    }
+
+    public void SaveCastleProfile(string playerId, string name, string avatar, string tag, int power, string defenceJson)
+    {
+        EnsureWorldCastleRow(playerId);
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = """
+            UPDATE world_player_castle SET name = $n, avatar = $a, tag = $t, power = $pw, defence_json = $d, updated_utc = $u
+            WHERE player_id = $p
+            """;
+        SetParam(cmd, "$n", name);
+        SetParam(cmd, "$a", avatar);
+        SetParam(cmd, "$t", tag);
+        SetParam(cmd, "$pw", power);
+        SetParam(cmd, "$d", defenceJson);
+        SetParam(cmd, "$u", DateTime.UtcNow.ToString("O"));
+        SetParam(cmd, "$p", playerId);
+        cmd.ExecuteNonQuery();
+    }
+
+    public sealed record PlayerCastle(string PlayerId, string Name, string Avatar, string Tag, int Power, int X, int Y,
+        DateTime? ShieldUntil, string DefenceJson, string HitsJson);
+
+    /// <summary>Real players' castles that have a place on the map (named ones only: a player shows up once they sent a profile).</summary>
+    public List<PlayerCastle> ListPlayerCastles(string? onlyPlayerId = null)
+    {
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = """
+            SELECT player_id, name, avatar, tag, power, x, y, shield_until_utc, defence_json, hits_json
+            FROM world_player_castle WHERE x >= 0 AND y >= 0 AND name <> ''
+            """ + (onlyPlayerId != null ? " AND player_id = $p" : "");
+        if (onlyPlayerId != null) SetParam(cmd, "$p", onlyPlayerId);
+        using var r = cmd.ExecuteReader();
+        var list = new List<PlayerCastle>();
+        while (r.Read())
+            list.Add(new PlayerCastle(r.GetString(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetInt32(4),
+                r.GetInt32(5), r.GetInt32(6),
+                r.IsDBNull(7) || r.GetString(7).Length == 0 ? null : DateTime.Parse(r.GetString(7), null, DateTimeStyles.RoundtripKind).ToUniversalTime(),
+                r.GetString(8), r.GetString(9)));
+        return list;
+    }
+
+    public PlayerCastle? GetPlayerCastle(string playerId) => ListPlayerCastles(playerId).FirstOrDefault();
+
+    public void SetCastleHits(string playerId, string hitsJson)
+    {
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "UPDATE world_player_castle SET hits_json = $h WHERE player_id = $p";
+        SetParam(cmd, "$h", hitsJson);
+        SetParam(cmd, "$p", playerId);
+        cmd.ExecuteNonQuery();
+    }
+
+    public void AddDefencePoints(string playerId, int points)
+    {
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "UPDATE world_player_castle SET defence_points = defence_points + $d WHERE player_id = $p";
+        SetParam(cmd, "$d", points);
+        SetParam(cmd, "$p", playerId);
+        cmd.ExecuteNonQuery();
     }
 
     public void SetHeroesDown(string playerId, IEnumerable<string> heroes, DateTime untilUtc)

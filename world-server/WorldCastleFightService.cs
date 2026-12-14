@@ -7,9 +7,12 @@ sealed class WorldCastleFightService
     readonly HeroCombatCatalog catalog;
     readonly ILogger<WorldCastleFightService> log;
 
-    public WorldCastleFightService(GameDatabase db, HeroCombatData heroData, ILogger<WorldCastleFightService> log)
+    readonly Func<WorldMapService> map;
+
+    public WorldCastleFightService(GameDatabase db, HeroCombatData heroData, ILogger<WorldCastleFightService> log, IServiceProvider services)
     {
         this.db = db;
+        map = () => services.GetRequiredService<WorldMapService>();
         catalog = heroData.Catalog;
         this.log = log;
     }
@@ -18,8 +21,12 @@ sealed class WorldCastleFightService
         !string.IsNullOrWhiteSpace(targetId)
         && targetId.StartsWith("c", StringComparison.OrdinalIgnoreCase);
 
+    public const string PlayerCastlePrefix = "u:";
+
     public WorldCastleFightDto? TryResolveOnArrive(string playerId, WorldMarchRow march, MarchMeta? meta)
     {
+        if (march.TargetId.StartsWith(PlayerCastlePrefix, StringComparison.Ordinal))
+            return ResolvePlayerCastle(playerId, march, meta);
         if (!IsBotCastleTarget(march.TargetId)) return null;
 
         var rep = new WorldCastleFightDto { marchId = march.Id, targetId = march.TargetId, resolvedOnServer = true };
@@ -101,6 +108,121 @@ sealed class WorldCastleFightService
         rep.lines.Add($"+{rep.xpPerHero} XP to each hero");
         log.LogInformation("Castle fight {Target}: {Outcome} for {Player}", march.TargetId, rep.won ? "win" : "loss", playerId);
         return rep;
+    }
+
+    /// <summary>A march on a real player's castle: their saved defence lineup, minus heroes that are down or out marching.</summary>
+    WorldCastleFightDto ResolvePlayerCastle(string playerId, WorldMarchRow march, MarchMeta? meta)
+    {
+        var rep = new WorldCastleFightDto { marchId = march.Id, targetId = march.TargetId, resolvedOnServer = true };
+        string defenderId = march.TargetId[PlayerCastlePrefix.Length..];
+        var castle = db.GetPlayerCastle(defenderId);
+        if (castle == null || defenderId == playerId)
+        {
+            rep.noFight = true;
+            rep.title = "Nobody there";
+            rep.lines.Add("Your squad is coming back.");
+            return rep;
+        }
+        if (castle.X != march.ToX || castle.Y != march.ToY)
+        {
+            rep.noFight = true;
+            rep.title = $"{castle.Name} moved away";
+            rep.lines.Add("Your squad is coming back.");
+            return rep;
+        }
+        if (castle.ShieldUntil > march.ArriveUtc)
+        {
+            rep.noFight = true;
+            rep.title = $"{castle.Name} is shielded";
+            rep.lines.Add("Your squad is coming back.");
+            return rep;
+        }
+
+        var heroes = JsonSerializer.Deserialize<List<string>>(march.HeroesJson) ?? [];
+        var attackers = WorldMarchFightTeams.BuildAttackers(db, catalog, playerId, heroes, meta?.SquadLoadout);
+        if (attackers.Count == 0)
+        {
+            rep.noFight = true;
+            rep.title = "Empty squad";
+            rep.lines.Add("Your squad is coming back.");
+            return rep;
+        }
+
+        // the defence lineup sits out its down and marching heroes (it may end up empty)
+        var defence = JsonSerializer.Deserialize<List<SquadHeroLoadout>>(castle.DefenceJson, JsonOpts) ?? [];
+        var down = db.HeroesDown(defenderId, march.ArriveUtc);
+        var away = db.ListMarches(defenderId).SelectMany(m => JsonSerializer.Deserialize<List<string>>(m.HeroesJson) ?? [])
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var defHeroes = defence.Select(d => d.Hero).Where(h => !down.ContainsKey(h) && !away.Contains(h)).ToList();
+        var defenders = WorldMarchFightTeams.BuildAttackers(db, catalog, defenderId, defHeroes, defence, isLeft: false);
+
+        if (defenders.Count == 0) rep.won = true;
+        else
+        {
+            long arriveTicks = march.ArriveUtc.ToUniversalTime().Ticks;
+            int seed = unchecked((int)(arriveTicks ^ (arriveTicks >> 32)) ^ march.TargetId.GetHashCode());
+            var sim = QuickBattleSim.RunMelee(attackers, defenders, new MeleeSimRequest { Seed = seed, MaxRounds = 30 });
+            rep.won = sim.Outcome == SimBattleRunner.Outcome.LeftWon;
+        }
+        rep.title = (rep.won ? "Victory · " : "Defeat · ") + castle.Name;
+        int defPower = defenders.Sum(u => WorldCastleRules.UnitPower(u.Stats, u.MaxHp));
+
+        if (rep.won)
+        {
+            // a slice of the defender's coins moves to the winner
+            int theirCoins = db.GetWallet(defenderId)?.Coins ?? 0;
+            int slice = Math.Min(WorldCastleRules.CastleCoinCap, (int)MathF.Round(theirCoins * WorldCastleRules.CastleCoinSlice));
+            if (slice > 0 && db.Spend(defenderId, "coins", slice).ok) db.Grant(playerId, "coins", slice);
+            else slice = 0;
+            rep.coins = slice;
+            rep.honor = WorldCastleRules.HonorPerWin + defPower / WorldCastleRules.PowerPerExtraHonor;
+            db.AddPlayerHonor(playerId, rep.honor);
+            rep.lines.Add($"+{rep.honor} Honor");
+            if (defHeroes.Count > 0)
+                db.SetHeroesDown(defenderId, defHeroes, march.ArriveUtc.AddMinutes(WorldCastleRules.DownMinutes));
+            if (RecordPlayerHit(defenderId, castle, march.ArriveUtc, out var nx, out var ny))
+            {
+                rep.targetTeleported = true;
+                rep.targetX = nx;
+                rep.targetY = ny;
+                rep.lines.Add($"{castle.Name} was hit {WorldCastleRules.HitsToTeleport} times this hour and teleported away.");
+            }
+            if (slice > 0) rep.rewards.Add(new RewardLineDto { kind = "coins", amount = slice });
+        }
+        else
+        {
+            db.AddDefencePoints(defenderId, WorldCastleRules.DefencePointsPerWin);
+            rep.downHeroes = heroes;
+            rep.lines.Add($"Your {heroes.Count} hero{(heroes.Count == 1 ? "" : "es")} are down for {WorldCastleRules.DownMinutes} min.");
+        }
+
+        rep.xpPerHero = (int)MathF.Round(WorldCastleRules.CastleXp * (rep.won ? 1f : WorldCastleRules.LossXp));
+        foreach (var h in heroes)
+            db.AddXp(playerId, h, rep.xpPerHero);
+        rep.lines.Add($"+{rep.xpPerHero} XP to each hero");
+        log.LogInformation("Player castle fight {Target}: {Outcome} for {Player}", march.TargetId, rep.won ? "win" : "loss", playerId);
+        return rep;
+    }
+
+    static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };
+
+    /// <summary>3 hits within an hour: the castle moves to a free tile with an 8 h shield.</summary>
+    bool RecordPlayerHit(string defenderId, GameDatabase.PlayerCastle castle, DateTime at, out int x, out int y)
+    {
+        x = castle.X; y = castle.Y;
+        var hits = JsonSerializer.Deserialize<List<DateTime>>(castle.HitsJson) ?? [];
+        hits.RemoveAll(h => h < at.AddHours(-1));
+        hits.Add(at);
+        if (hits.Count < WorldCastleRules.HitsToTeleport)
+        {
+            db.SetCastleHits(defenderId, JsonSerializer.Serialize(hits));
+            return false;
+        }
+        db.SetCastleHits(defenderId, "[]");
+        db.UpdateCastlePosition(defenderId, -1, -1);   // EnsurePlayerCastle picks a new free tile
+        (x, y) = map().EnsurePlayerCastle(defenderId, GameDatabase.DefaultShardId);
+        db.SetCastleShield(defenderId, at.AddHours(WorldCastleRules.ShieldHours));
+        return true;
     }
 
     static bool RecordHit(MapCastleRow castle, DateTime at)

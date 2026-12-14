@@ -11,6 +11,7 @@ static class WorldCastleRules
     public const int DownMinutes = 15;
     public const int HitsToTeleport = 3;
     public const int ShieldHours = 8;
+    public const int DefencePointsPerWin = 5;  // Unity WorldRules.DefencePointsPerHold
     public const int HeroStatWeight = 4;
     public const int MaxSimHeroes = 5;
 

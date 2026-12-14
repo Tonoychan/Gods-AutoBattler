@@ -75,8 +75,13 @@ below that disagrees with it is older history.
     `HonorShop.Items`), `POST /world/heal`. Lost server fights write `world_hero_down` (15 min); march start refuses
     down heroes (`hero_down`); attacking a castle clears the player's `shield_until_utc`. `/world/shard` returns
     `castle.shieldUntilUtc` and `down[]`, which the client applies on refresh.
-  - **Still client-trusted / local (next):** `squadPower`; progress push stored as sent; skill levels; lineups / castle defence; other real players' castles
-    are not on the map yet (only bots); the local bot sim still moves bots and captures on the device.
+  - **Real players on the map**: `POST /world/castle/profile` (name, avatar, tag, display power, castle defence
+    lineup; owned heroes/skills only) is sent on map open and when Castle Defence is saved. `/world/map` lists other
+    players as castles with id `u:<playerId>` (`realPlayer`). Marching on one fights their defence minus down and
+    marching heroes (`WorldCastleFightService.ResolvePlayerCastle`): win = 3% of their coins (cap 15k) moves to the
+    attacker + Honor, their defence heroes go down; 3 hits/hour teleports them (new free tile, 8 h shield); loss =
+    attacker heroes down, defender +5 defence points. The defender gets no report yet (sees it on next refresh).
+  - **Still client-trusted / local (next):** `squadPower`; progress push stored as sent; skill levels; building-defence lineups; defender battle reports; the local bot sim still moves bots and captures on the device.
     Golden fixtures are server self-baselines, not Unity-recorded, so Unity/server fight parity is unproven.
 - **1b.2+:** full `QuickBattle` parity (skills, status, BattleManager loop) — see Docs/BattleSim.md table.
 - **Step 4** server save — DONE (2026-12-13).

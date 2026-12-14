@@ -24,7 +24,25 @@ public sealed class OnlineWorldService : IWorldService
     public MapSite Site(string id) => local.Site(id);
     public int MarchSlots => local.MarchSlots;
     public Squad Squad(int index) => local.Squad(index);
-    public void SaveSquad(int index, PlayerLineup lineup) => local.SaveSquad(index, lineup);
+    public void SaveSquad(int index, PlayerLineup lineup)
+    {
+        local.SaveSquad(index, lineup);
+        if (index == WorldRules.CastleDefence && UseServerMarches) _ = PushCastleProfileAsync();
+    }
+
+    /// <summary>Sends the castle's name, face, alliance tag, power and defence lineup to the server (others see and attack it).</summary>
+    public Task<string> PushCastleProfileAsync()
+    {
+        return WorldServer.PushCastleProfileAsync(new WorldServer.CastleProfileWire
+        {
+            name = string.IsNullOrWhiteSpace(PlayerProfile.Name) ? "Player" : PlayerProfile.Name,
+            avatar = PlayerAvatar.Current()?.name ?? "",
+            tag = Alliance.Service.Mine?.tag ?? "",
+            power = PlayerPower.Total(),
+            defence = local.Squad(WorldRules.CastleDefence).team
+                .Select(e => new WorldServer.CastleDefenceWire { hero = e.hero, equipped = e.equipped }).ToArray(),
+        });
+    }
     public List<LineupEntry> Ready(int index) => local.Ready(index);
     public int SquadPower(int index) => local.SquadPower(index);
     public March MarchOf(int squad) => local.MarchOf(squad);
@@ -321,6 +339,7 @@ public sealed class OnlineWorldService : IWorldService
         }
         if (UseServerMarches)
         {
+            await PushCastleProfileAsync();
             var map = await WorldServer.GetWorldMapAsync();
             if (map != null) ApplyServerMap(map);
             PullMarchesFromServer();
@@ -344,6 +363,7 @@ public sealed class OnlineWorldService : IWorldService
             var c = oldCastles.TryGetValue(w.id, out var had) ? had : new MapCastle { id = w.id };
             c.name = w.name; c.tag = w.tag ?? ""; c.power = w.power; c.x = w.x; c.y = w.y;
             c.shieldUntil = WorldMarchMapper.Ticks(w.shieldUntilUtc);
+            if (!string.IsNullOrEmpty(w.avatar)) c.avatar = w.avatar;
             if (string.IsNullOrEmpty(c.avatar) && heroes.Count > 0) c.avatar = heroes[(w.id.GetHashCode() & 0x7fffffff) % heroes.Count];
             st.castles.Add(c);
         }

@@ -688,6 +688,32 @@ public static class WorldServer
         public string shieldUntilUtc;
         public string hitsJson;
         public bool isPlayer;
+        public string avatar;
+        /// <summary>Another real player's castle (id "u:" + their player id).</summary>
+        public bool realPlayer;
+    }
+
+    [System.Serializable]
+    public class CastleProfileWire
+    {
+        public string name, avatar, tag;
+        public int power;
+        public CastleDefenceWire[] defence;
+    }
+
+    [System.Serializable] public class CastleDefenceWire { public string hero; public string[] equipped; }
+
+    /// <summary><c>POST /world/castle/profile</c>: how other players see the castle, and its defence lineup.</summary>
+    public static async Task<string> PushCastleProfileAsync(CastleProfileWire body)
+    {
+        if (!Account.SignedIn) return "not_signed_in";
+        using var req = AuthPost("/world/castle/profile", JsonUtility.ToJson(body));
+        var op = req.SendWebRequest();
+        while (!op.isDone) await Task.Yield();
+        if (req.result == UnityWebRequest.Result.Success) return null;
+        var err = TryError(req.downloadHandler.text) ?? req.error ?? "failed";
+        Debug.LogWarning($"WorldServer: castle profile refused ({err})");
+        return err;
     }
 
     [System.Serializable] class ErrorWire { public string error; }
