@@ -67,22 +67,42 @@ beasts, raids coin points, rallies on giant bosses and captures Neutral-Building
   one. 21 x 5 lineups = 105 > 100 players, so the map can never all be defended at once.
 - The Throne works like the Rise of Kingdoms King: titles and buffs.
 - All open on day 1. Keep this a setting (staged opening may come later).
-- **First capture**: beat the 5-squad bot garrison.
-- **On capture**: the building gets a 1-day shield. Players who beat at least one defending lineup get the exclusive
-  capture rewards. Every alliance member gets small rewards plus the building's buffs and coin income.
-- **Defence**: up to 5 lineups, each from a different member, as saved snapshots (like the current Alliance Wars
-  defence), so those heroes stay free to do anything.
-  - Any member can set a lineup; only the Leader/Officers can remove one.
-  - A member can hold only ONE building defence lineup across all buildings.
-  - An unfilled slot stays empty (no bot fill).
-- **Attack**: attackable 24/7 except during the 1-day shield after an owner change.
-  - The first attack on any lineup locks all 5 for 2 h: defenders can't change them.
-  - During the lock, attackers can attack any number of times, but one player beats at most 2 lineups per lock
-    (anti-whale cap, confirmed), so a capture needs 3+ players. Beaten lineups stay beaten.
-  - All 5 beaten: the building changes hands, with a new 1-day shield.
-  - If the 2 h lock ends first, defender health and lineups reset.
-  - Losing attackers get the 15-minute down penalty.
-  - Outside a lock, defenders can set or change lineups any time.
+- **Who sits inside**: a held building only ever holds lineups from its holder's alliance, or nobody. A member who
+  leaves or changes alliance has their building lineup sent home. (Fixes 2026-12-14: a lineup stayed in a building
+  after its owner changed alliance, so the player could attack their own lineup.)
+- **Defence lineups**: up to 5 slots, one per member, as saved snapshots (heroes stay free).
+  - A player can have ONE defence lineup in ONE building on the whole map. While it's there, they can't defend any
+    other building, but they can still attack other buildings.
+  - Any member can set one; only the Leader/Officers can remove another member's. Unfilled slots stay empty.
+  - Outside a fight window, members can set or change lineups any time.
+- **The fight window** (agreed 2026-12-14): the first hit on a building starts a fixed 2 h window.
+  - Attackable 24/7 except during the 1-day shield.
+  - Any number of alliances and players can take part.
+  - A squad that reaches the building fights the first lineup in it that isn't from its own alliance; it never
+    fights its own alliance. If every slot is its own alliance's, it can't attack.
+  - Winning that fight frees the slot and the winning squad stays in it (it does not walk home). It counts as one of
+    the player's 4 squads out until the window ends.
+  - A squad that reaches an empty slot takes it without a fight.
+  - A squad sitting in a slot can be attacked like any lineup. If it loses, it walks home and its heroes are down
+    for 15 minutes, as after any lost fight.
+  - One slot per player per building. A player can't march into a building where they already hold a slot (as
+    defender or attacker), but a player defending a different building can still help capture this one.
+  - Any member of any alliance can march into an open slot during the window, holders included.
+  - Anti-whale cap (kept): one player beats at most 2 lineups per window. Lost fights don't count towards it.
+- **At the 2 h mark**: count the lineups in the building by alliance. Most lineups wins the building.
+  - Any tie for the most (2-2 with a slot open, or 2-2 with the holder on 1) keeps the current holder.
+  - An unowned building (bot guards) with a tie goes to the tied alliance with the most hold time: the total time its
+    lineups sat in slots during the window.
+  - Then every lineup inside goes home (both sides, winner included) and the building starts a 1-day shield, empty.
+    The winner's members put their defence lineups back in during the shield.
+  - After the shield, an empty building is taken by marching in: that starts a new window.
+  - Everyone who took part gets a mail with the result and the final count; both alliances get a toast.
+  - Rewards stay as now for the winner (exclusive gems for members who beat a lineup, coins for every member, coins per
+    fight, hourly income, stat buff); to be revisited later.
+- **Unowned buildings**: start with a 5-lineup bot guard and follow the same window rules. If nobody wins it, the guard
+  returns at full strength.
+- **Bots** (offline): bot alliances contest buildings under the same rules.
+- **Build**: device (offline) and world-server together, as for rallies.
 - Honor Points are spent in an Honor shop.
 
 ## Still open (ask the user)
