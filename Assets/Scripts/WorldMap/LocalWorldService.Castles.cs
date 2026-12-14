@@ -158,16 +158,23 @@ public partial class LocalWorldService
     void AttackReport(MapCastle target, bool won, IEnumerable<string> heroes, int rounds, string delta)
     {
         if (target == null) return;
+        AttackReport(target.name, target.avatar, CastleTeam(target), target.power, won, heroes, rounds, delta, false);
+    }
+
+    /// <summary>Your attack on anything (castle, beast, Coin Point) as a Mail report; <paramref name="pve"/>: not a player (no Player card).</summary>
+    void AttackReport(string name, string face, List<CustomBattle.Unit> team, int power, bool won, IEnumerable<string> heroes,
+        int rounds, string delta, bool pve)
+    {
         var squad = (heroes ?? Enumerable.Empty<string>()).Where(h => !string.IsNullOrEmpty(h))
             .Select(h => new LineupEntry { hero = h }).ToList();
         var report = new MailReport
         {
-            mode = "World Map", outcome = won ? MailReport.Outcome.Win : MailReport.Outcome.Loss, opponent = target.name,
-            opponentHero = target.avatar, round = rounds, maxRounds = 30, simulated = true, delta = delta,
+            mode = "World Map", outcome = won ? MailReport.Outcome.Win : MailReport.Outcome.Loss, opponent = name, pve = pve,
+            opponentHero = face, round = rounds, maxRounds = 30, simulated = true, delta = delta,
             mine = new ReportSide { name = Player.name, power = Pvp.LineupPower(squad), heroes = squad.Select(e => new ReportHero { hero = e.hero, level = PlayerHeroes.Current.Level(e.hero) }).ToList() },
-            theirs = new ReportSide { name = target.name, power = target.power, heroes = CastleTeam(target).Select(u => new ReportHero { hero = u.hero, level = u.level }).ToList() },
+            theirs = new ReportSide { name = name, power = power, heroes = team.Select(u => new ReportHero { hero = u.hero, level = u.level }).ToList() },
         };
-        PlayerMail.SendReport(won ? $"You beat {target.name}" : $"{target.name} beat your attack", report);
+        PlayerMail.SendReport(won ? $"You beat {name}" : $"{name} beat your attack", report);
     }
 
     void PutDown(IEnumerable<string> heroes, long from)

@@ -61,6 +61,7 @@ public class MailReport
     public Outcome outcome;
     public string opponent;
     public string opponentHero;  // the face on the row
+    public bool pve;             // a beast or Coin Point, not a player: its face opens no Player card
     public string delta;         // "+5", "-14 ELO"
     public int round, maxRounds;
     public bool simulated;

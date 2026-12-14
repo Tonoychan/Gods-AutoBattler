@@ -216,8 +216,25 @@ public partial class LocalWorldService
         if (!fight.noFight && !fight.won && fight.downHeroes != null && fight.downHeroes.Length > 0)
             PutDown(fight.downHeroes, DateTime.UtcNow.Ticks);
 
+        if (!fight.noFight && site != null)
+        {
+            // shortcut: the server sends no rounds or team; the team is ours rebuilt (matches unless it respawned since)
+            var march = s.marches.FirstOrDefault(x => !string.IsNullOrEmpty(fight.marchId) && x.marchId == fight.marchId);
+            string name = site.kind == SiteKind.Beast ? $"Lv {site.level} {site.name}" : $"Lv {site.level} Coin Point";
+            PveReport(site, name, Enemies(site), rep, march?.heroes ?? (IEnumerable<string>)fight.downHeroes, 0);
+        }
+
         Save();
         return rep;
+    }
+
+    /// <summary>A beast or Coin Point fight in Mail › Reports (delta = coins won, or the squad down).</summary>
+    void PveReport(MapSite site, string name, List<CustomBattle.Unit> foes, WorldReport rep, IEnumerable<string> heroes, int rounds)
+    {
+        var coins = rep.rewards.FirstOrDefault(r => r.kind == RewardKind.Coins);
+        string face = !string.IsNullOrEmpty(site.look) ? site.look : foes.Count > 0 ? foes[0].hero : null;   // as on its map card
+        AttackReport(name, face, foes, EnemyPower(foes), rep.won, heroes, rounds,
+            rep.won ? (coins != null ? $"+{coins.amount:N0} coins" : "Won") : "Squad down", true);
     }
 
     /// <summary>Local-only march rules (hero down, shields, site gates). Returns null when ok.</summary>
@@ -267,7 +284,8 @@ public partial class LocalWorldService
         bool beast = site.kind == SiteKind.Beast;
         string name = beast ? $"Lv {site.level} {site.name}" : $"Lv {site.level} Coin Point";
         int seed = unchecked((int)(m.arrive ^ (m.arrive >> 32)) ^ m.target.GetHashCode());
-        var res = QuickBattle.Run(new CustomBattle.Request { enemies = Enemies(site), playerTeam = squad, enemyName = name, maxRounds = 30 }, seed);
+        var foes = Enemies(site);
+        var res = QuickBattle.Run(new CustomBattle.Request { enemies = foes, playerTeam = squad, enemyName = name, maxRounds = 30 }, seed);
         rep.won = res.LeftWon;
         rep.title = (rep.won ? "Victory · " : "Defeat · ") + name;
         var rng = new System.Random(seed);
@@ -310,6 +328,7 @@ public partial class LocalWorldService
             rep.lines.Add($"+{xp} XP to each hero");
             if (rep.won) rep.rewards.Add(RewardItem.HeroXp(xp));
         }
+        PveReport(site, name, foes, rep, squad.Select(e => e.hero), res.rounds);
         return rep;
     }
 

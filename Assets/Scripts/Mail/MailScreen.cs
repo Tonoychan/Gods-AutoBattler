@@ -196,7 +196,7 @@ public class MailScreen
         {
             r.face.Show(GameCatalog.Instance != null ? GameCatalog.Instance.Hero(rep.opponentHero) : null, true, Initial(rep.opponent));
             var theirs = rep.theirs;
-            PlayerCardPopup.TapPerson(r.face, false, rep.opponent, rep.opponent, rep.opponentHero, "", theirs?.power ?? 0,
+            PlayerCardPopup.TapPerson(r.face, rep.pve, rep.opponent, rep.opponent, rep.opponentHero, "", theirs?.power ?? 0,
                 theirs?.heroes?.Select(h => new HeroUse { hero = h.hero, level = h.level }));
             r.sub.text = $"{Chip(rep).text} · {rep.mode} · {PlayerMail.Ago(m.Sent)}";
             r.delta.text = rep.delta;
@@ -286,7 +286,7 @@ public class MailScreen
         ShowSide(r.theirs, v.theirName, v.theirPower, v.theirFaces, r.opponent);
         v.reportNote.text = r.simulated
             ? (r.outcome == MailReport.Outcome.Win || r.outcome == MailReport.Outcome.Loss
-                ? "Your squad fought at their castle, so only the lineups are known."
+                ? (r.pve ? "Your squad fought out on the map, so only the lineups are known." : "Your squad fought at their castle, so only the lineups are known.")
                 : "This fight ran while you were away, so only the lineups are known.")
             : r.round > 0 ? $"The fight ended in round {r.round} of {r.maxRounds}. Tap Details for each hero's damage." : "";
         v.details.gameObject.SetActive(!r.simulated);

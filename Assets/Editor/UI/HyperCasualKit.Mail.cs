@@ -284,12 +284,16 @@ public static partial class HyperCasualKit
         v.face = PvFace(go.transform, "Face", ML, new Vector2(14f, 0f), 80f);
 
         v.title = PText(go.transform, "Title", "Arena weekly rewards", 30, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Black);
-        TopStrip(v.title.rectTransform, 110, 14, 150, 44);
+        TopStrip(v.title.rectTransform, 110, 14, 206, 44);   // stops before the delta (right 44..194)
         v.title.overflowMode = TextOverflowModes.Ellipsis;
         v.sub = PText(go.transform, "Sub", "System · today", 22, ParchmentKit.Hex("8A6A4C"), TextAlignmentOptions.Left, PFont.Black);
         TopStrip(v.sub.rectTransform, 110, 60, 150, 34);
         v.sub.overflowMode = TextOverflowModes.Ellipsis;
         v.delta = PText(go.transform, "Delta", "+5", 28, ParchmentKit.Hex("3E9B4F"), TextAlignmentOptions.Right, PFont.Black, MR, new Vector2(-44f, 0f), new Vector2(150f, 44f));
+        v.delta.enableAutoSizing = true;   // "+5 defence points" shrinks to fit instead of running into the title
+        v.delta.fontSizeMin = 16f;
+        v.delta.fontSizeMax = 28f;
+        v.delta.textWrappingMode = TextWrappingModes.NoWrap;
 
         var coin = NewUI("Reward", go.transform);
         Pin((RectTransform)coin.transform, MR, new Vector2(-48f, 0f), new Vector2(44f, 44f));
