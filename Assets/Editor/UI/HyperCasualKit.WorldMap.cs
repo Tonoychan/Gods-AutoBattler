@@ -104,7 +104,7 @@ public static partial class HyperCasualKit
         Ref("town", PTap(town.gameObject, town, null, 1.05f));
 
         // ---------------------------------------------------------------- info card (bottom middle)
-        var card = PImage(root.transform, "Card", "Panel", BC, new Vector2(0f, 24f), new Vector2(760f, 268f), true);
+        var card = PImage(root.transform, "Card", "Panel", BC, new Vector2(0f, 24f), new Vector2(760f, 300f), true);
         Ref("card", card.gameObject);
         var pic = PImage(card.transform, "IconBack", "Card", ML, new Vector2(26f, 6f), new Vector2(190f, 190f));
         CornerRadius(pic, 18f);
@@ -133,8 +133,7 @@ public static partial class HyperCasualKit
         var close = Kit("IconButton_Close", card.transform);
         close.name = "Close";
         Pin((RectTransform)close.transform, TR, new Vector2(-8f, -8f), new Vector2(56f, 56f));
-        var closeImg = close.GetComponent<Image>();
-        Ref("cardClose", PTap(close, closeImg, null, 1.06f));
+        Ref("cardClose", close.GetComponent<Button>());
 
         // ---------------------------------------------------------------- Squads button (left of My Castle)
         var sq = PImage(root.transform, "Squads", "Button_Square", BR, new Vector2(-376f, 24f), new Vector2(132f, 132f), true);

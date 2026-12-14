@@ -593,7 +593,7 @@ public class WorldMapController : MonoBehaviour
         {
             string playerBody = $"Power {ArmyPower(w):N0}\nTotal power {PlayerPower.Total():N0}\n"
                 + $"Current status: {PlayerCastleStatus(c, w, now)}\n"
-                + $"X {c.x} · Y {c.y} · Honor {w.Honor:N0} · Defence points {w.DefencePoints:N0}";
+                + $"X {c.x} · Y {c.y}\nHonor {w.Honor:N0} · Defence points {w.DefencePoints:N0}";
             hud.ShowCard(castleSprite, PlayerAvatar.Current(), CastleTitle(c.name, tag), "Your Player-Castle",
                 playerBody, "Enter Town", EnterTown);
             return;
