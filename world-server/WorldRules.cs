@@ -2,6 +2,7 @@
 static class WorldMarchRules
 {
     public const int MaxSquads = 4;
+    public const int SquadSize = 5;
     public const float SecondsPerTile = 3f;
     public const float MinTripSeconds = 3f;
     public const int RallyGatherSeconds = 60;

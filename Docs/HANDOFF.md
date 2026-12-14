@@ -62,6 +62,13 @@ below that disagrees with it is older history.
 - **5.7 done:** Rally bosses (`r*`); `/world/bosses/sync`; march `joinedJson`; `rallyFights` on tick (HP carry, kill rewards).
 - **5.8 done:** Shard chat `GET/POST /world/chat` (global + alliance tag); `ShardChatSync` polls when server reachable.
 - **5.9 done:** `WorldOnlinePolicy` + `WorldServerSettings.connectivityMode` (Auto / OfflineOnly / OnlineRequired); authoritative marches/fights without local double-resolve; honor from shard when online.
+- **Audit 2026-12-14** (plan vs code). Steps 1-5 match Docs/WorldMap.md. Fixed: `/world/march/start` now refuses
+  heroes the server save doesn't own, >5 heroes, a hero already marching, unowned equipped skills, and takes the
+  Town Hall level from the server's progress copy. **Still client-trusted (fix before real players):**
+  castle coords (`fromX/fromY`, teleport is local only), `squadPower`, progress push (buildings/campaign JSON is
+  stored as sent), skill levels, and the map itself (the client seeds castles/sites/buildings/bosses via the
+  `/world/*/sync` endpoints; a shared shard needs the server to generate it). Golden fixtures are server
+  self-baselines, not Unity-recorded, so Unity/server fight parity is still unproven.
 - **1b.2+:** full `QuickBattle` parity (skills, status, BattleManager loop) — see Docs/BattleSim.md table.
 - **Step 4** server save — DONE (2026-12-13).
 Goal: the server holds the real copy of the player's progress, keyed by UGS player id, so edited device saves can't

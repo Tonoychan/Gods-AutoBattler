@@ -22,14 +22,30 @@ sealed class WorldMarchService
 
     public (bool ok, WorldMarchDto? march, string? error) Start(string playerId, MarchStartRequest req)
     {
-        int slots = WorldMarchRules.MarchSlots(req.townHallLevel);
+        int slots = WorldMarchRules.MarchSlots(ServerTownHallLevel(playerId) ?? req.townHallLevel);
         if (req.squad < 0 || req.squad >= slots) return (false, null, "march_slot_locked");
         if (string.IsNullOrWhiteSpace(req.targetId)) return (false, null, "invalid_target");
         if (req.heroes == null || req.heroes.Count == 0) return (false, null, "empty_squad");
+        req.heroes = req.heroes.Where(h => !string.IsNullOrWhiteSpace(h)).Select(h => h.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (req.heroes.Count == 0) return (false, null, "empty_squad");
+        if (req.heroes.Count > WorldMarchRules.SquadSize) return (false, null, "squad_too_big");
 
         var active = db.ListMarches(playerId);
         if (active.Any(m => m.Squad == req.squad)) return (false, null, "squad_busy");
         if (active.Count >= slots) return (false, null, "no_march_slots");
+
+        // The server's save decides what the player owns, so an edited device save can't march with it.
+        if (db.PlayerHeroesSeededPublic(playerId) && req.heroes.Any(h => !db.OwnsHero(playerId, h)))
+            return (false, null, "hero_not_owned");
+        var marching = active.SelectMany(m => JsonSerializer.Deserialize<List<string>>(m.HeroesJson) ?? [])
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (req.heroes.Any(marching.Contains)) return (false, null, "hero_busy");
+        var loadout = MarchLoadoutJson.Parse(req.heroesLoadout);
+        if (loadout != null && db.GetSkills(playerId) != null && loadout
+                .SelectMany(l => l.Equipped ?? [])
+                .Any(s => !string.IsNullOrWhiteSpace(s) && !db.OwnsSkill(playerId, s!)))
+            return (false, null, "skill_not_owned");
 
         var now = DateTime.UtcNow;
         bool rally = req.rally;
@@ -67,6 +83,23 @@ sealed class WorldMarchService
         db.UpdateCastlePosition(playerId, req.fromX, req.fromY);
         log.LogInformation("March {MarchId} started for {Player} squad {Squad} -> {Target}", row.Id, playerId, req.squad, row.TargetId);
         return (true, ToDto(row), null);
+    }
+
+    /// <summary>Town Hall level from the server's progress copy (Unity PlayerBuildings JSON); null = not synced yet.</summary>
+    int? ServerTownHallLevel(string playerId)
+    {
+        var p = db.GetProgress(playerId);
+        if (p == null) return null;
+        try
+        {
+            using var doc = JsonDocument.Parse(p.Value.BuildingsJson);
+            if (!doc.RootElement.TryGetProperty("entries", out var entries)) return null;
+            foreach (var e in entries.EnumerateArray())
+                if (e.TryGetProperty("id", out var id) && id.GetString() == "TownHall")
+                    return e.TryGetProperty("level", out var lv) ? lv.GetInt32() : 1;
+        }
+        catch (JsonException) { }
+        return null;
     }
 
     public WorldTickResult Tick(string playerId)
