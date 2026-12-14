@@ -20,6 +20,12 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **2026-12-14 additions (feature/world-map):** signature skills level with their hero (`Progression.SignatureLevel` =
+  1 + level/6, max 11; player heroes, PvP/Arena opponents, server march fights; monsters stay 1). Other castles'
+  marches show on the map (`IWorldService.OtherMarches`, `WorldMapController.DrawMarch`): bot attacks rolled while
+  playing are real marches in `WorldState.botMarches` that fight on arrival (shield/teleport turns them away; closed
+  time still resolves at once; bots never attack each other); `/world/tick` returns `others` (other players' active
+  marches, hostile = aimed at you). Restart world-server after pulling.
 - **Step 1a** (seeded instant battles, `QuickBattle`) done. Step 1b (pure C# BattleSim port) deferred to just before
   step 5.
 - **Step 2, offline World Map with bots: DONE.** Scene `Assets/Scenes/WorldMap.unity` (World button on the Town
