@@ -30,6 +30,26 @@ public class WorldMapHudView : MonoBehaviour
     [SerializeField] Image cardIcon;
     [SerializeField] AvatarIconView cardAvatar;
 
+    [Header("Castle card")]
+    [SerializeField] GameObject castleCard, castleYou, castleTagChip, sharePanel;
+    [SerializeField] AvatarIconView castleAvatar;
+    [SerializeField] TMP_Text castleName, castleTag, castleCoords, castlePower, castleHonor, castleDefence, castleStatus, castleActionLabel, shareTitle;
+    [SerializeField] RectTransform castlePowerPill, castleHonorPill, castleDefencePill;
+    [SerializeField] Image castleStatusDot;
+    [SerializeField] Button castleScout, castleAction, castleShare, castleClose, shareGlobal, shareAlliance;
+
+    /// <summary>What the castle card shows. defencePoints &lt; 0 hides that pill; a null action hides its button.</summary>
+    public struct CastleCard
+    {
+        public HeroDefinition avatar;
+        public bool mine;
+        public string name, tag, coords, status;
+        public Color statusColor;
+        public int power, honor, defencePoints;
+        public string actionLabel;
+        public Action action, scout, shareGlobal, shareAlliance;
+    }
+
     [Header("Squads panel")]
     [SerializeField] GameObject squads;
     [SerializeField] TMP_Text squadsHint;
@@ -115,6 +135,8 @@ public class WorldMapHudView : MonoBehaviour
         Wire(buildingDefenceButton, a.buildingDefence);
         Wire(buildingClose, HideBuilding);
         Wire(cardClose, () => { HideCard(); a.cardClosed?.Invoke(); });
+        Wire(castleClose, () => { HideCard(); a.cardClosed?.Invoke(); });
+        Wire(castleShare, () => sharePanel.SetActive(!sharePanel.activeSelf));
         Wire(healButton, a.heal);
         Wire(honorButton, a.honorShop);
         Wire(shopClose, HideShop);
@@ -182,6 +204,7 @@ public class WorldMapHudView : MonoBehaviour
         HideSquads();
         HideBuilding();
         HideShop();
+        if (castleCard != null) castleCard.SetActive(false);
         card.SetActive(true);
         SetCardPortrait(icon, heroAvatar);
         cardTitle.text = title;
@@ -192,6 +215,60 @@ public class WorldMapHudView : MonoBehaviour
         if (actionLabel != null) cardActionLabel.text = actionLabel;
     }
 
-    public void HideCard() { if (card != null) card.SetActive(false); }
-    public bool CardOpen => card != null && card.activeSelf;
+    public void HideCard()
+    {
+        if (card != null) card.SetActive(false);
+        if (castleCard != null) castleCard.SetActive(false);
+    }
+    public bool CardOpen => (card != null && card.activeSelf) || (castleCard != null && castleCard.activeSelf);
+
+    /// <summary>A Player-Castle's card: face, X/Y, name and alliance, power and Honor, status, Scout/Attack, Share.</summary>
+    public void ShowCastleCard(CastleCard c)
+    {
+        HideSquads();
+        HideBuilding();
+        HideShop();
+        card.SetActive(false);
+        castleCard.SetActive(true);
+        sharePanel.SetActive(false);
+        castleAvatar.Show(c.avatar, true, string.IsNullOrEmpty(c.name) ? "?" : c.name.Substring(0, 1));
+        castleYou.SetActive(c.mine);
+        castleCoords.text = c.coords;
+        castleName.text = c.name;
+        bool hasTag = !string.IsNullOrEmpty(c.tag);
+        castleTagChip.SetActive(hasTag);
+        if (hasTag)
+        {
+            castleTag.text = $"[{c.tag}]";
+            // the chip sits right after the name
+            var n = castleName.rectTransform;
+            float w = Mathf.Min(castleName.GetPreferredValues(c.name).x, n.sizeDelta.x);
+            var chip = (RectTransform)castleTagChip.transform;
+            chip.anchoredPosition = new Vector2(n.anchoredPosition.x + w + 14f, chip.anchoredPosition.y);
+        }
+        castlePower.text = c.power.ToString("N0");
+        castleHonor.text = c.honor.ToString("N0");
+        bool three = c.defencePoints >= 0;
+        castleDefencePill.gameObject.SetActive(three);
+        if (three) castleDefence.text = c.defencePoints.ToString("N0");
+        // two pills share the row, or three
+        float x0 = castlePowerPill.anchoredPosition.x, gap = 10f, width = three ? 166f : 255f;
+        RectTransform[] pills = { castlePowerPill, castleHonorPill, castleDefencePill };
+        for (int i = 0; i < pills.Length; i++)
+        {
+            pills[i].anchoredPosition = new Vector2(x0 + i * (width + gap), pills[i].anchoredPosition.y);
+            pills[i].sizeDelta = new Vector2(width, pills[i].sizeDelta.y);
+        }
+        castleStatus.text = $"Status  <color=#{ColorUtility.ToHtmlStringRGB(c.statusColor)}>{c.status}</color>";
+        castleStatusDot.color = c.statusColor;
+        castleScout.gameObject.SetActive(c.scout != null);
+        Wire(castleScout, c.scout);
+        castleAction.gameObject.SetActive(c.action != null);
+        if (c.action != null) castleActionLabel.text = c.actionLabel;
+        Wire(castleAction, c.action);
+        shareTitle.text = $"Share {c.coords} to";
+        Wire(shareGlobal, () => { sharePanel.SetActive(false); c.shareGlobal?.Invoke(); });
+        shareAlliance.interactable = c.shareAlliance != null;
+        Wire(shareAlliance, () => { sharePanel.SetActive(false); c.shareAlliance?.Invoke(); });
+    }
 }

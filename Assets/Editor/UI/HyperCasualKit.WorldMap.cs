@@ -135,6 +135,104 @@ public static partial class HyperCasualKit
         Pin((RectTransform)close.transform, TR, new Vector2(-8f, -8f), new Vector2(56f, 56f));
         Ref("cardClose", close.GetComponent<Button>());
 
+        // ---------------------------------------------------------------- castle card (a Player-Castle: yours or another player's)
+        var cc = PImage(root.transform, "CastleCard", "Panel", BC, new Vector2(0f, 24f), new Vector2(780f, 340f), true);
+        Ref("castleCard", cc.gameObject);
+        var ccAv = NestItem(AvatarIconPrefab(), cc.transform, "Avatar");
+        Pin((RectTransform)ccAv.transform, TL, new Vector2(34f, -30f), new Vector2(168f, 168f));
+        Ref("castleAvatar", ccAv.GetComponent<AvatarIconView>());
+        var you = PImage(cc.transform, "You", "Button_Teal", TL, new Vector2(72f, -180f), new Vector2(92f, 36f));
+        PText(you.transform, "Label", "YOU", 20, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, MC, new Vector2(0f, 2f), new Vector2(92f, 30f));
+        Ref("castleYou", you.gameObject);
+        var cpill = PImage(cc.transform, "Coords", "Pill_Dark", TL, new Vector2(26f, -226f), new Vector2(184f, 50f));
+        cpill.color = ParchmentKit.Hex("6E5A48");
+        var ccoords = PText(cpill.transform, "Text", "X 0 · Y 0", 24, Color.white, TextAlignmentOptions.Center, PFont.Black);
+        Stretch(ccoords.rectTransform, 8, 0, 8, 3);
+        Ref("castleCoords", ccoords);
+
+        var cname = PText(cc.transform, "Name", "Name", 40, ParchmentKit.Ink, TextAlignmentOptions.MidlineLeft, PFont.Title, TL, new Vector2(226f, -30f), new Vector2(360f, 56f));
+        cname.textWrappingMode = TextWrappingModes.NoWrap;
+        cname.overflowMode = TextOverflowModes.Ellipsis;
+        Ref("castleName", cname);
+        var chip = PImage(cc.transform, "Tag", "Button_Square", TL, new Vector2(420f, -36f), new Vector2(124f, 44f));
+        var chipIcon = NewUI("Icon", chip.transform);
+        Pin((RectTransform)chipIcon.transform, ML, new Vector2(12f, 2f), new Vector2(20f, 22f));
+        var chipImg = AddImage(chipIcon, HudIcon("Shield"), false);
+        chipImg.color = ParchmentKit.Hex("8A5A2B");
+        chipImg.raycastTarget = false;
+        var chipText = PText(chip.transform, "Text", "[TAG]", 22, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Black);
+        Stretch(chipText.rectTransform, 34, 0, 8, 5);
+        Ref("castleTagChip", chip.gameObject);
+        Ref("castleTag", chipText);
+
+        TextMeshProUGUI StatPill(string name, string icon, string tint, float x, string label)
+        {
+            var p = PImage(cc.transform, name, "Pill_Dark", TL, new Vector2(x, -92f), new Vector2(255f, 54f));
+            p.color = ParchmentKit.Hex("6E5A48");   // darker on the cream panel than on the map
+            var ic = NewUI("Icon", p.transform);
+            Pin((RectTransform)ic.transform, ML, new Vector2(16f, 1f), new Vector2(30f, 30f));
+            var im = AddImage(ic, HudIcon(icon), false);
+            im.color = ParchmentKit.Hex(tint);
+            im.preserveAspect = true;
+            im.raycastTarget = false;
+            var v = PText(p.transform, "Value", "0", 28, Color.white, TextAlignmentOptions.MidlineLeft, PFont.Black);
+            Stretch(v.rectTransform, 56, 0, 10, 3);
+            PText(p.transform, "Label", label, 16, ParchmentKit.InkSoft, TextAlignmentOptions.Center, PFont.Black, BC, new Vector2(0f, -22f), new Vector2(200f, 20f));
+            Ref(name == "Power" ? "castlePowerPill" : name == "Honor" ? "castleHonorPill" : "castleDefencePill", p.rectTransform);
+            return v;
+        }
+        Ref("castlePower", StatPill("Power", "Bolt", "9FE0FF", 226f, "POWER"));
+        Ref("castleHonor", StatPill("Honor", "Swords", "FFD36B", 491f, "HONOR"));
+        Ref("castleDefence", StatPill("Defence", "Shield", "B9E58C", 580f, "DEFENCE PTS"));
+
+        var st = PImage(cc.transform, "Status", "Card_Outlined", TL, new Vector2(226f, -172f), new Vector2(300f, 46f));
+        var dot = PImage(st.transform, "Dot", "Circle", ML, new Vector2(16f, 1f), new Vector2(14f, 14f));
+        dot.type = Image.Type.Simple;
+        Ref("castleStatusDot", dot);
+        var stText = PText(st.transform, "Text", "Status", 22, ParchmentKit.InkSoft, TextAlignmentOptions.MidlineLeft, PFont.Black);
+        Stretch(stText.rectTransform, 40, 0, 10, 3);
+        stText.textWrappingMode = TextWrappingModes.NoWrap;
+        Ref("castleStatus", stText);
+
+        (var cAct, var cActLabel) = PButton(cc.transform, "Action", "Button_Teal", "Attack", 32, BR, new Vector2(-30f, 28f), new Vector2(210f, 84f));
+        Ref("castleAction", cAct);
+        Ref("castleActionLabel", cActLabel);
+        (var scout, var scoutLabel) = PButton(cc.transform, "Scout", "Button_Gold", "Scout", 30, BR, new Vector2(-256f, 28f), new Vector2(180f, 84f));
+        scoutLabel.rectTransform.offsetMin = new Vector2(52f, scoutLabel.rectTransform.offsetMin.y);
+        var eye = NewUI("Eye", scout.transform);
+        Pin((RectTransform)eye.transform, ML, new Vector2(18f, 4f), new Vector2(40f, 26f));
+        var eyeImg = AddImage(eye, HudIcon("Eye"), false);
+        eyeImg.preserveAspect = true;
+        eyeImg.raycastTarget = false;
+        Ref("castleScout", scout);
+
+        var cClose = Kit("IconButton_Close", cc.transform);
+        cClose.name = "Close";
+        Pin((RectTransform)cClose.transform, TR, new Vector2(-8f, -8f), new Vector2(60f, 60f));
+        Ref("castleClose", cClose.GetComponent<Button>());
+        var share = NewUI("Share", cc.transform);
+        Pin((RectTransform)share.transform, TR, new Vector2(-76f, -8f), new Vector2(60f, 60f));
+        var shareImg = AddImage(share, AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Hyper_Casual_UI/Sprites/Icons/Share.png"), false);
+        Ref("castleShare", PTap(share, shareImg, null, 1.06f));
+
+        var shp = PImage(cc.transform, "SharePanel", "Panel", TR, new Vector2(-8f, -74f), new Vector2(300f, 214f), true);
+        Ref("sharePanel", shp.gameObject);
+        var shpShadow = shp.gameObject.AddComponent<Shadow>();
+        shpShadow.effectColor = new Color(0f, 0f, 0f, 0.3f);
+        shpShadow.effectDistance = new Vector2(0f, -8f);
+        var spTitle = PText(shp.transform, "Title", "Share to", 20, ParchmentKit.InkSoft, TextAlignmentOptions.MidlineLeft, PFont.Black, TL, new Vector2(24f, -18f), new Vector2(252f, 30f));
+        Ref("shareTitle", spTitle);
+        Button ShareRow(string name, string text, float y)
+        {
+            var r = PImage(shp.transform, name, "Card_Outlined", TL, new Vector2(20f, y), new Vector2(260f, 58f), true);
+            var l = PText(r.transform, "Label", text, 24, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Black);
+            Stretch(l.rectTransform, 10, 0, 10, 3);
+            return PTap(r.gameObject, r, l, 1.03f);
+        }
+        Ref("shareGlobal", ShareRow("Global", "Global chat", -58f));
+        Ref("shareAlliance", ShareRow("Alliance", "Alliance chat", -126f));
+        cc.gameObject.SetActive(false);
+
         // ---------------------------------------------------------------- Squads button (left of My Castle)
         var sq = PImage(root.transform, "Squads", "Button_Square", BR, new Vector2(-376f, 24f), new Vector2(132f, 132f), true);
         var si = NewUI("Icon", sq.transform);

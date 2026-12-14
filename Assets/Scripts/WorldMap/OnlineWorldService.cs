@@ -399,6 +399,7 @@ public sealed class OnlineWorldService : IWorldService
             var c = oldCastles.TryGetValue(w.id, out var had) ? had : new MapCastle { id = w.id };
             c.name = w.name; c.tag = w.tag ?? ""; c.power = w.power; c.x = w.x; c.y = w.y;
             c.shieldUntil = WorldMarchMapper.Ticks(w.shieldUntilUtc);
+            c.honor = w.honor;
             if (!string.IsNullOrEmpty(w.avatar)) c.avatar = w.avatar;
             if (string.IsNullOrEmpty(c.avatar) && heroes.Count > 0) c.avatar = heroes[(w.id.GetHashCode() & 0x7fffffff) % heroes.Count];
             st.castles.Add(c);

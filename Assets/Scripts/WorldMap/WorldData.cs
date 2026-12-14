@@ -24,6 +24,8 @@ public class MapCastle
     public long shieldUntil;
     /// <summary>When it was attacked lately (UTC ticks): enough hits in an hour teleport it away under a shield.</summary>
     public List<long> hits = new List<long>();
+    /// <summary>Honor it holds (from the server; -1 = not known, bots show WorldRules.BotHonor).</summary>
+    public int honor = -1;
     public bool Shielded(long now) => shieldUntil > now;
 }
 

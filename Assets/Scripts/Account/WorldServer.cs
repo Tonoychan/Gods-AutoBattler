@@ -773,6 +773,7 @@ public static class WorldServer
         public string avatar;
         /// <summary>Another real player's castle (id "u:" + their player id).</summary>
         public bool realPlayer;
+        public int honor;
     }
 
     [System.Serializable]

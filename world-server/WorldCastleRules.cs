@@ -7,6 +7,8 @@ static class WorldCastleRules
     public const int CastleXp = 300;
     public const float LossXp = 0.25f;
     public const int HonorPerWin = 10;
+    /// <summary>The Honor a bot castle holds (shown on its card; Unity WorldRules.BotHonor).</summary>
+    public static int BotHonor(int power) => power / 10;
     public const int PowerPerExtraHonor = 1000;
     public const int DownMinutes = 15;
     public const int HitsToTeleport = 3;

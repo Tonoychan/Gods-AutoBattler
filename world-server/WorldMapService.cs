@@ -138,11 +138,12 @@ sealed class WorldMapService
             {
                 id = c!.Id, name = c.Name, power = c.Power, x = c.X, y = c.Y, tag = c.Tag,
                 shieldUntilUtc = c.ShieldUntilUtc ?? "", hitsJson = c.HitsJson, isPlayer = false, avatar = "", realPlayer = false,
+                honor = WorldCastleRules.BotHonor(c.Power),
             }).Concat(db.ListPlayerCastles().Where(p => p.PlayerId != viewerId).Select(p => new
             {
                 id = WorldCastleFightService.PlayerCastlePrefix + p.PlayerId, name = p.Name, power = p.Power, x = p.X, y = p.Y,
                 tag = p.Tag, shieldUntilUtc = p.ShieldUntil?.ToString("O") ?? "", hitsJson = p.HitsJson, isPlayer = false,
-                avatar = p.Avatar, realPlayer = true,
+                avatar = p.Avatar, realPlayer = true, honor = p.Honor,
             })),
             sites = sites.Select(s => new
             {

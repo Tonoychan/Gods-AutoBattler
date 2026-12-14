@@ -9,6 +9,8 @@ public static class WorldRules
     public const int MaxSquads = 4;
     /// <summary>Lineup-scene ids for the two defence lineups (march squads are 0..MaxSquads-1).</summary>
     public const int CastleDefence = 10, BuildingDefence = 11;
+    /// <summary>The Honor a bot castle holds (shown on its card; the server uses the same rule).</summary>
+    public static int BotHonor(int power) => power / 10;
     /// <summary>March slots: 1, +1 at Town Hall IV, VII and X.</summary>
     public static int MarchSlots(int townHall) => Mathf.Clamp(1 + (townHall - 1) / 3, 1, MaxSquads);
     /// <summary>Seconds a squad needs per tile (march speed research will lower it).</summary>

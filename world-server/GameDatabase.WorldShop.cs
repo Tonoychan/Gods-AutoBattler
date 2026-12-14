@@ -57,7 +57,7 @@ partial class GameDatabase
     }
 
     public sealed record PlayerCastle(string PlayerId, string Name, string Avatar, string Tag, int Power, int X, int Y,
-        DateTime? ShieldUntil, string DefenceJson, string HitsJson);
+        DateTime? ShieldUntil, string DefenceJson, string HitsJson, int Honor);
 
     /// <summary>Real players' castles that have a place on the map (named ones only: a player shows up once they sent a profile).</summary>
     public List<PlayerCastle> ListPlayerCastles(string? onlyPlayerId = null)
@@ -65,7 +65,7 @@ partial class GameDatabase
         using var c = Open();
         using var cmd = c.CreateCommand();
         cmd.CommandText = """
-            SELECT player_id, name, avatar, tag, power, x, y, shield_until_utc, defence_json, hits_json
+            SELECT player_id, name, avatar, tag, power, x, y, shield_until_utc, defence_json, hits_json, honor
             FROM world_player_castle WHERE x >= 0 AND y >= 0 AND name <> ''
             """ + (onlyPlayerId != null ? " AND player_id = $p" : "");
         if (onlyPlayerId != null) SetParam(cmd, "$p", onlyPlayerId);
@@ -75,7 +75,7 @@ partial class GameDatabase
             list.Add(new PlayerCastle(r.GetString(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetInt32(4),
                 r.GetInt32(5), r.GetInt32(6),
                 r.IsDBNull(7) || r.GetString(7).Length == 0 ? null : DateTime.Parse(r.GetString(7), null, DateTimeStyles.RoundtripKind).ToUniversalTime(),
-                r.GetString(8), r.GetString(9)));
+                r.GetString(8), r.GetString(9), r.GetInt32(10)));
         return list;
     }
 

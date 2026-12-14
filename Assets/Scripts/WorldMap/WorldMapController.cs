@@ -555,16 +555,6 @@ public class WorldMapController : MonoBehaviour
         if (ghost != null) Destroy(ghost);
     }
 
-    static string CastleTitle(string name, string tag) =>
-        string.IsNullOrEmpty(tag) ? name : $"{name} [{tag}]";
-
-    static int ArmyPower(IWorldService w)
-    {
-        int sum = 0;
-        for (int i = 0; i < WorldRules.MaxSquads; i++) sum += w.SquadPower(i);
-        return sum;
-    }
-
     static string PlayerCastleStatus(MapCastle c, IWorldService w, long now)
     {
         if (c.Shielded(now)) return $"Shielded · {Clock(c.shieldUntil - now)}";
@@ -583,22 +573,61 @@ public class WorldMapController : MonoBehaviour
         var w = World.Service;
         long now = DateTime.UtcNow.Ticks;
         string tag = c.tag ?? "";
-        string tagLabel = string.IsNullOrEmpty(tag) ? "No alliance" : $"[{tag}]";
-        string shield = c.Shielded(now) ? $"Shielded · {Clock(c.shieldUntil - now)}" : null;
+        string place = $"X {c.x} · Y {c.y}";
+        string shareText = (string.IsNullOrEmpty(tag) ? c.name : $"{c.name} [{tag}]") + " · " + place;
+        var card = new WorldMapHudView.CastleCard
+        {
+            name = c.name, tag = tag, coords = place,
+            shareGlobal = () => { GameChat.SendWorld(shareText); hud.Toast("Shared in Global chat"); },
+            shareAlliance = Alliance.Service.Mine != null
+                ? () => { Alliance.Service.SendChat(shareText); hud.Toast("Shared in Alliance chat"); } : (Action)null,
+        };
         if (c.isPlayer)
         {
-            string playerBody = $"Power {ArmyPower(w):N0}\nTotal power {PlayerPower.Total():N0}\n"
-                + $"Current status: {PlayerCastleStatus(c, w, now)}\n"
-                + $"X {c.x} · Y {c.y}\nHonor {w.Honor:N0} · Defence points {w.DefencePoints:N0}";
-            hud.ShowCard(castleSprite, PlayerAvatar.Current(), CastleTitle(c.name, tag), "Your Player-Castle",
-                playerBody, "Enter Town", EnterTown);
+            card.mine = true;
+            card.avatar = PlayerAvatar.Current();
+            card.power = PlayerPower.Total();
+            card.honor = w.Honor;
+            card.defencePoints = w.DefencePoints;
+            (card.status, card.statusColor) = StatusLook(PlayerCastleStatus(c, w, now));
+            card.actionLabel = "Enter Town";
+            card.action = EnterTown;
+            hud.ShowCastleCard(card);
             return;
         }
-        string body = $"Power {c.power:N0} · Defence {LocalWorldService.EnemyPower(w.CastleTeam(c)):N0}\nX {c.x} · Y {c.y} · ";
-        if (w.IsAlly(c)) { hud.ShowCard(castleSprite, c.name, $"Ally · {tag}", body + "A member of your alliance."); return; }
-        if (shield != null) { hud.ShowCard(castleSprite, c.name, $"Player-Castle · {tag}", body + shield + ". It can't be attacked."); return; }
-        hud.ShowCard(castleSprite, c.name, $"Player-Castle · {tag}", body + "Win: coins, Honor, XP. Breaks your shield.",
-            "Attack", () => OpenSquads(c.id, c.name));
+        card.avatar = GameCatalog.Instance.Hero(c.avatar);
+        card.power = c.power;
+        card.honor = c.honor >= 0 ? c.honor : WorldRules.BotHonor(c.power);
+        card.defencePoints = -1;
+        long hourAgo = now - TimeSpan.FromHours(1).Ticks;
+        (card.status, card.statusColor) = StatusLook(c.Shielded(now) ? $"Shielded · {Clock(c.shieldUntil - now)}"
+            : c.hits != null && c.hits.Any(h => h >= hourAgo) ? "Burning" : "Peaceful");
+        if (!w.IsAlly(c))
+        {
+            card.scout = () => Scout(c);
+            if (!c.Shielded(now))
+            {
+                card.actionLabel = "Attack";
+                card.action = () => OpenSquads(c.id, c.name);
+            }
+        }
+        hud.ShowCastleCard(card);
+    }
+
+    static (string, Color) StatusLook(string status) => (status,
+        status.StartsWith("Shielded") ? new Color(0.18f, 0.5f, 0.82f)
+        : status == "Burning" ? new Color(0.88f, 0.27f, 0.23f)
+        : status == "Attacking" ? new Color(0.96f, 0.65f, 0.14f)
+        : new Color(0.24f, 0.6f, 0.16f));
+
+    /// <summary>Shows the castle's defence heroes.</summary>
+    // shortcut: the lineup comes from the local estimate (CastleTeam); real players' saved lineups need a server scout call
+    void Scout(MapCastle c)
+    {
+        var team = World.Service.CastleTeam(c);
+        var cat = GameCatalog.Instance;
+        hud.Toast(team.Count == 0 ? $"{c.name}: no defenders"
+            : $"{c.name} defends with " + string.Join(", ", team.Select(u => $"{cat.Hero(u.hero)?.displayName ?? u.hero} Lv {u.level}")));
     }
 
     void EditLineup(int index)
