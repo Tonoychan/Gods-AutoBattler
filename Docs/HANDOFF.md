@@ -55,6 +55,7 @@ below that disagrees with it is older history.
 - **1b.10 done:** `heroesLoadout` on server march start; online fights use squad equipped skills.
 - **5.1 done:** `GET /world/shard`, `OnlineWorldService` + `World.UseOnlineStub`, map scene calls `RefreshShardAsync`.
 - **5.2 done:** Postgres provider + `world_player_castle`; Docker/`Dockerfile`; `dotnet run -- migrate-sqlite-to-postgres`; Unity `Resources/WorldServerSettings` for HTTPS URL.
+- **March time** capped at 60 s one way (`MaxTripSeconds`, Unity WorldRules + world-server WorldMarchRules; 3 s per tile below that).
 - **5.3 done:** Server `world_march` + `/world/march/start` + `/world/tick`; `OnlineWorldService` uses server march timers when `SaveSync.ServerReachable` (map/fights still local until 5.4+).
 - **5.4 done:** Bot castle attacks via `QuickBattleSim` on arrive; server grants coins/honor/XP; client applies map/honor/down from `castle_fight` events.
 - **5.5 done:** Beast (`m*`) / coin (`p*`) PvE on server; `pveFights` on tick (coins, gems, shards, respawn state).

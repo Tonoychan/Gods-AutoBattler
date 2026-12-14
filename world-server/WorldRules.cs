@@ -5,6 +5,7 @@ static class WorldMarchRules
     public const int SquadSize = 5;
     public const float SecondsPerTile = 3f;
     public const float MinTripSeconds = 3f;
+    public const float MaxTripSeconds = 60f;  // Unity WorldRules.MaxTripSeconds
     public const int RallyGatherSeconds = 60;
 
     public static int MarchSlots(int townHallLevel) =>
@@ -15,6 +16,6 @@ static class WorldMarchRules
         double dx = toX - fromX;
         double dy = toY - fromY;
         double tiles = Math.Sqrt(dx * dx + dy * dy);
-        return Math.Max(MinTripSeconds, tiles * SecondsPerTile);
+        return Math.Clamp(tiles * SecondsPerTile, MinTripSeconds, MaxTripSeconds);
     }
 }

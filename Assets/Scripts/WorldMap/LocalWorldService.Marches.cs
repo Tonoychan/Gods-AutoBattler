@@ -13,6 +13,8 @@ public static class WorldRules
     public static int MarchSlots(int townHall) => Mathf.Clamp(1 + (townHall - 1) / 3, 1, MaxSquads);
     /// <summary>Seconds a squad needs per tile (march speed research will lower it).</summary>
     public const float SecondsPerTile = 3f;
+    /// <summary>Longest one-way trip, so far targets don't take minutes (match world-server WorldMarchRules).</summary>
+    public const float MaxTripSeconds = 60f;
     public const int DownMinutes = 15;
     public const int BeastRespawnMinutes = 10, CoinPointRespawnMinutes = 5;
     public const int BeastCoinsPerLevel = 200, CoinPointCoinsPerLevel = 500;
@@ -103,7 +105,7 @@ public partial class LocalWorldService
         else { toX = site.x; toY = site.y; }
         var ready = Ready(squad);
         float tiles = Vector2.Distance(new Vector2(me.x, me.y), new Vector2(toX, toY));
-        long trip = TimeSpan.FromSeconds(Mathf.Max(3f, tiles * WorldRules.SecondsPerTile)).Ticks;
+        long trip = TimeSpan.FromSeconds(Mathf.Clamp(tiles * WorldRules.SecondsPerTile, 3f, WorldRules.MaxTripSeconds)).Ticks;
         long now = Now;
         bool rally = site != null && site.kind == SiteKind.Boss;
         long setOff = rally ? now + TimeSpan.FromSeconds(RallyRules.GatherSeconds).Ticks : now;   // a rally gathers at your castle first
