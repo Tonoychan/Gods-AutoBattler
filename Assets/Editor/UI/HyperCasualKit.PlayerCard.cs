@@ -22,7 +22,13 @@ public static partial class HyperCasualKit
     /// <summary>The blue round player-level badge (Town HUD look) on a corner of an avatar; returns its number.</summary>
     static TextMeshProUGUI PLevelBadge(Transform parent, Vector2 anchor, Vector2 pos, float size)
     {
-        var ring = PImage(parent, "LevelBadge", "Circle", anchor, pos, new Vector2(size, size));
+        // the avatar is a Mask: the badge goes on a same-size frame laid over it (next sibling), so it isn't clipped
+        var av = (RectTransform)parent;
+        var over = (RectTransform)NewUI(parent.name + "Badge", av.parent).transform;
+        over.anchorMin = av.anchorMin; over.anchorMax = av.anchorMax; over.pivot = av.pivot;
+        over.anchoredPosition = av.anchoredPosition; over.sizeDelta = av.sizeDelta;
+        over.SetSiblingIndex(av.GetSiblingIndex() + 1);
+        var ring = PImage(over, "LevelBadge", "Circle", anchor, pos, new Vector2(size, size));
         ring.type = Image.Type.Simple;
         ring.color = ParchmentKit.Ink;
         ring.raycastTarget = false;
