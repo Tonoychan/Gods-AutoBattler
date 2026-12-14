@@ -28,6 +28,7 @@ public class WorldMapHudView : MonoBehaviour
     [SerializeField] Button cardAction, cardClose;
     [SerializeField] TMP_Text cardActionLabel;
     [SerializeField] Image cardIcon;
+    [SerializeField] AvatarIconView cardAvatar;
 
     [Header("Squads panel")]
     [SerializeField] GameObject squads;
@@ -148,16 +149,41 @@ public class WorldMapHudView : MonoBehaviour
 
     public void SetCoords(int server, Vector2Int tile) { if (coords != null) coords.text = $"Server #{server} · X {tile.x} · Y {tile.y}"; }
 
+    void SetCardPortrait(Sprite sprite, HeroDefinition heroAvatar)
+    {
+        bool useAvatar = heroAvatar != null;
+        if (cardAvatar != null)
+        {
+            cardAvatar.gameObject.SetActive(useAvatar);
+            if (useAvatar)
+            {
+                var n = PlayerProfile.Name;
+                cardAvatar.Show(heroAvatar, true, string.IsNullOrEmpty(n) ? "?" : n.Substring(0, 1));
+            }
+        }
+        if (cardIcon != null)
+        {
+            cardIcon.gameObject.SetActive(!useAvatar);
+            cardIcon.sprite = sprite;
+            cardIcon.enabled = !useAvatar && sprite != null;
+            cardIcon.preserveAspect = true;
+        }
+    }
+
     /// <summary>Shows the tapped thing's card. actionLabel null = no action button.</summary>
     public void ShowCard(Sprite icon, string title, string sub, string body, string actionLabel = null, Action action = null)
+    {
+        ShowCard(icon, null, title, sub, body, actionLabel, action);
+    }
+
+    /// <summary>Pass <paramref name="heroAvatar"/> for the player's face on the card (null = <paramref name="icon"/>).</summary>
+    public void ShowCard(Sprite icon, HeroDefinition heroAvatar, string title, string sub, string body, string actionLabel = null, Action action = null)
     {
         HideSquads();
         HideBuilding();
         HideShop();
         card.SetActive(true);
-        cardIcon.sprite = icon;
-        cardIcon.enabled = icon != null;
-        cardIcon.preserveAspect = true;
+        SetCardPortrait(icon, heroAvatar);
         cardTitle.text = title;
         cardSub.text = sub;
         cardBody.text = body;

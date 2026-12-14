@@ -104,7 +104,7 @@ public static partial class HyperCasualKit
         Ref("town", PTap(town.gameObject, town, null, 1.05f));
 
         // ---------------------------------------------------------------- info card (bottom middle)
-        var card = PImage(root.transform, "Card", "Panel", BC, new Vector2(0f, 24f), new Vector2(760f, 250f), true);
+        var card = PImage(root.transform, "Card", "Panel", BC, new Vector2(0f, 24f), new Vector2(760f, 268f), true);
         Ref("card", card.gameObject);
         var pic = PImage(card.transform, "IconBack", "Card", ML, new Vector2(26f, 6f), new Vector2(190f, 190f));
         CornerRadius(pic, 18f);
@@ -113,6 +113,10 @@ public static partial class HyperCasualKit
         var cardIcon = AddImage(picIcon, null, false);
         cardIcon.raycastTarget = false;
         Ref("cardIcon", cardIcon);
+        var cardAv = NestItem(AvatarIconPrefab(), pic.transform, "Avatar");
+        Stretch((RectTransform)cardAv.transform, 10, 10, 10, 10);
+        cardAv.SetActive(false);
+        Ref("cardAvatar", cardAv.GetComponent<AvatarIconView>());
         var title = PText(card.transform, "Title", "Name", 36, ParchmentKit.Ink, TextAlignmentOptions.TopLeft, PFont.Title);
         Stretch(title.rectTransform, 236, 26, 80, 180);
         Ref("cardTitle", title);
@@ -120,17 +124,17 @@ public static partial class HyperCasualKit
         Stretch(sub.rectTransform, 236, 72, 30, 146);
         Ref("cardSub", sub);
         var body = PText(card.transform, "Body", "Details", 23, ParchmentKit.Ink, TextAlignmentOptions.TopLeft, PFont.Body);
-        Stretch(body.rectTransform, 236, 108, 240, 20);
+        Stretch(body.rectTransform, 236, 108, 232, 28);
         body.textWrappingMode = TextWrappingModes.Normal;
         Ref("cardBody", body);
         (var act, var actLabel) = PButton(card.transform, "Action", "Button_Teal", "Enter", 30, BR, new Vector2(-28f, 30f), new Vector2(200f, 84f));
         Ref("cardAction", act);
         Ref("cardActionLabel", actLabel);
-        var close = PImage(card.transform, "Close", "Button_Square", TR, new Vector2(-14f, -14f), new Vector2(60f, 60f), true);
-        var ci = NewUI("Icon", close.transform);
-        Stretch((RectTransform)ci.transform, 14, 14, 14, 14);
-        AddImage(ci, t.closeIcon, false).raycastTarget = false;
-        Ref("cardClose", PTap(close.gameObject, close, null, 1.06f));
+        var close = Kit("IconButton_Close", card.transform);
+        close.name = "Close";
+        Pin((RectTransform)close.transform, TR, new Vector2(-8f, -8f), new Vector2(56f, 56f));
+        var closeImg = close.GetComponent<Image>();
+        Ref("cardClose", PTap(close, closeImg, null, 1.06f));
 
         // ---------------------------------------------------------------- Squads button (left of My Castle)
         var sq = PImage(root.transform, "Squads", "Button_Square", BR, new Vector2(-376f, 24f), new Vector2(132f, 132f), true);

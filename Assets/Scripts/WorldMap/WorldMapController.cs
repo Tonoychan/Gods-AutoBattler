@@ -1,5 +1,8 @@
+using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 
@@ -40,7 +43,13 @@ public class WorldMapController : MonoBehaviour
     bool reportOpen;
     /// <summary>The castle or site the Squads panel will march on (null = just looking at squads), and its name.</summary>
     string marchTarget, marchName;
+    const float VisualTickSec = 0.25f;
+    const float ServerPollIdleSec = 1f;
+    const float ServerPollMarchSec = 0.45f;
+
     float nextTick;
+    float nextServerPoll;
+    bool serverPollBusy;
     Material lineMat;
     bool mapReady;
 
@@ -83,15 +92,58 @@ public class WorldMapController : MonoBehaviour
         mapCamera.Tapped += OnTap;
         mapCamera.Init(bounds, World.TileToWorld(me.x, me.y));
         mapReady = true;
+        nextServerPoll = 0f;
         Tick();
     }
 
     void Update()
     {
         if (!mapReady || hud == null) return;
-        if (Time.unscaledTime < nextTick) { MoveMarkers(); return; }
-        nextTick = Time.unscaledTime + 0.25f;
+        TryStartServerPoll();
+        if (Time.unscaledTime < nextTick)
+        {
+            MoveMarkers();
+            return;
+        }
+        nextTick = Time.unscaledTime + VisualTickSec;
         Tick();
+    }
+
+    void TryStartServerPoll()
+    {
+        if (!World.AuthoritativeWorld || serverPollBusy) return;
+        if (World.Online != null && World.Online.ConsumePollRequest())
+            nextServerPoll = 0f;
+        if (Time.unscaledTime < nextServerPoll) return;
+        nextServerPoll = Time.unscaledTime + (HasActiveMarch() ? ServerPollMarchSec : ServerPollIdleSec);
+        StartCoroutine(PollServerTick());
+    }
+
+    bool HasActiveMarch()
+    {
+        long now = System.DateTime.UtcNow.Ticks;
+        foreach (var m in World.Service.State.marches)
+        {
+            if (!m.fought && m.arrive > now) return true;
+            if (m.fought && m.back > now) return true;
+        }
+        return false;
+    }
+
+    IEnumerator PollServerTick()
+    {
+        serverPollBusy = true;
+        Task<WorldServer.WorldTickReply?> task = WorldServer.TickWorldAsync();
+        while (!task.IsCompleted) yield return null;
+        serverPollBusy = false;
+        if (World.Online != null)
+        {
+            foreach (var r in World.Online.ApplyServerTick(task.Result))
+                reports.Enqueue(r);
+            if (hud.SquadsOpen) FillSquads();
+            MoveMarkers();
+            ShowNextReport();
+        }
     }
 
     /// <summary>Resolves arrivals, shows their reports, keeps the map's beasts, markers and Squads panel current.</summary>
@@ -507,18 +559,43 @@ public class WorldMapController : MonoBehaviour
         if (ghost != null) Destroy(ghost);
     }
 
+    static string CastleTitle(string name, string tag) =>
+        string.IsNullOrEmpty(tag) ? name : $"{name} [{tag}]";
+
+    static int ArmyPower(IWorldService w)
+    {
+        int sum = 0;
+        for (int i = 0; i < WorldRules.MaxSquads; i++) sum += w.SquadPower(i);
+        return sum;
+    }
+
+    static string PlayerCastleStatus(MapCastle c, IWorldService w, long now)
+    {
+        if (c.Shielded(now)) return $"Shielded · {Clock(c.shieldUntil - now)}";
+        long hourAgo = now - TimeSpan.FromHours(1).Ticks;
+        if (c.hits != null && c.hits.Any(h => h >= hourAgo)) return "Burning";
+        foreach (var m in w.State.marches)
+        {
+            if (!m.fought && m.arrive > now && !string.IsNullOrEmpty(m.target) && m.target.StartsWith("c", StringComparison.Ordinal))
+                return "Attacking";
+        }
+        return "Peaceful";
+    }
+
     void OpenCastle(MapCastle c)
     {
         var w = World.Service;
-        long now = System.DateTime.UtcNow.Ticks;
-        string tag = string.IsNullOrEmpty(c.tag) ? "No alliance" : $"[{c.tag}]";
+        long now = DateTime.UtcNow.Ticks;
+        string tag = c.tag ?? "";
+        string tagLabel = string.IsNullOrEmpty(tag) ? "No alliance" : $"[{tag}]";
         string shield = c.Shielded(now) ? $"Shielded · {Clock(c.shieldUntil - now)}" : null;
         if (c.isPlayer)
         {
-            var defence = w.Defence();
-            hud.ShowCard(castleSprite, c.name, $"Your Player-Castle · {tag}",
-                $"Defence: {defence.Count} heroes, power {Pvp.LineupPower(defence):N0} (Squads > Castle Defence; down or marching heroes sit out)\n"
-                + (shield ?? $"X {c.x} · Y {c.y} · Honor {w.Honor:N0} · Defence points {w.DefencePoints:N0}"), "Enter Town", EnterTown);
+            string playerBody = $"Power {ArmyPower(w):N0}\nTotal power {PlayerPower.Total():N0}\n"
+                + $"Current status: {PlayerCastleStatus(c, w, now)}\n"
+                + $"X {c.x} · Y {c.y} · Honor {w.Honor:N0} · Defence points {w.DefencePoints:N0}";
+            hud.ShowCard(castleSprite, PlayerAvatar.Current(), CastleTitle(c.name, tag), "Your Player-Castle",
+                playerBody, "Enter Town", EnterTown);
             return;
         }
         string body = $"Power {c.power:N0} · Defence {LocalWorldService.EnemyPower(w.CastleTeam(c)):N0}\nX {c.x} · Y {c.y} · ";

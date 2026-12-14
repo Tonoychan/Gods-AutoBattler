@@ -422,12 +422,13 @@ public static class WorldServer
         return true;
     }
 
-    public static WorldTickReply? TickWorld()
+    /// <summary>Non-blocking world tick (yield while waiting so taps/UI stay responsive).</summary>
+    public static async Task<WorldTickReply?> TickWorldAsync()
     {
         if (!Account.SignedIn) return null;
         using var req = AuthPost("/world/tick", "{}");
         var op = req.SendWebRequest();
-        while (!op.isDone) { }
+        while (!op.isDone) await Task.Yield();
         if (req.result != UnityWebRequest.Result.Success)
         {
             Debug.LogWarning($"WorldServer: POST /world/tick failed ({req.responseCode} {req.error})");

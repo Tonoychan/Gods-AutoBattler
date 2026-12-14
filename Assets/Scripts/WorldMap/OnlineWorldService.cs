@@ -11,6 +11,7 @@ public sealed class OnlineWorldService : IWorldService
 {
     readonly LocalWorldService local = new LocalWorldService();
     readonly HashSet<string> resolvedServerFights = new HashSet<string>();
+    bool requestServerPoll;
 
     public WorldShardInfo Shard { get; private set; }
     public DateTime? LastShardFetchUtc { get; private set; }
@@ -99,25 +100,42 @@ public sealed class OnlineWorldService : IWorldService
         }
 
         if (castle != null) me.shieldUntil = 0;
-        PullMarchesFromServer();
+        requestServerPoll = true;
         return null;
     }
 
+    /// <summary>WorldMapController should poll the server on a timer; call <see cref="ApplyServerTick"/> with the result.</summary>
+    public bool ConsumePollRequest()
+    {
+        if (!requestServerPoll) return false;
+        requestServerPoll = false;
+        return true;
+    }
+
+    public void RequestServerPoll() => requestServerPoll = true;
+
+    /// <summary>Local sim only (bots, respawns). Server marches are applied via <see cref="ApplyServerTick"/>.</summary>
     public List<WorldReport> Tick()
     {
         bool serverMarches = UseServerMarches;
-        var reports = local.Tick(simulateMarches: !serverMarches);
-        if (!serverMarches) return reports;
+        return local.Tick(simulateMarches: !serverMarches);
+    }
 
-        var tick = WorldServer.TickWorld();
+    /// <summary>Apply authoritative tick JSON from <c>POST /world/tick</c> (call from a coroutine/async poll, not every visual frame).</summary>
+    public List<WorldReport> ApplyServerTick(WorldServer.WorldTickReply? tick)
+    {
+        var reports = new List<WorldReport>();
+        if (!UseServerMarches) return reports;
+
         if (tick == null)
         {
             SaveSync.MarkServerUnreachable();
             if (!WorldOnlinePolicy.AllowOfflineFallback)
                 return reports;
-            return reports.Concat(local.Tick(simulateMarches: true)).ToList();
+            return local.Tick(simulateMarches: true);
         }
 
+        SaveSync.MarkServerReachable();
         ApplyServerMarches(tick);
         if (tick.castleFights != null)
         {
@@ -184,11 +202,7 @@ public sealed class OnlineWorldService : IWorldService
         return reports;
     }
 
-    void PullMarchesFromServer()
-    {
-        var tick = WorldServer.TickWorld();
-        if (tick != null) ApplyServerMarches(tick);
-    }
+    public void PullMarchesFromServer() => requestServerPoll = true;
 
     void ApplyServerMarches(WorldServer.WorldTickReply tick)
     {
