@@ -80,6 +80,17 @@ sealed class WorldMapService
         }
     }
 
+    /// <summary>A random free tile (same footprint rules as a castle), e.g. where a killed rally boss comes back; null if none found.</summary>
+    public (int x, int y)? FreeSpot(string shard, Random rng)
+    {
+        for (int t = 0; t < 200; t++)
+        {
+            int x = 3 + rng.Next(MapSize - 6), y = 3 + rng.Next(MapSize - 6);
+            if (CanPlace(shard, x, y, (-1, -1)) == null) return (x, y);
+        }
+        return null;
+    }
+
     /// <summary>Same footprint rules as Unity LocalWorldService.CanPlace.</summary>
     string? CanPlace(string shard, int x, int y, (int x, int y) me)
     {
@@ -275,7 +286,6 @@ sealed class WorldMapService
         }
 
         // rally bosses: tier 1-5, tougher towards the middle
-        var leave = DateTime.UtcNow.AddHours(WorldRallyRules.StayHours).ToString("O");
         for (int i = 0; i < Bosses; i++)
         {
             var p = Spot(1, Anywhere);
@@ -284,7 +294,7 @@ sealed class WorldMapService
             bosses.Add(new MapBossSnap
             {
                 Id = "r" + i, Name = BossNames[(tier - 1) % BossNames.Length], Level = tier, X = p.x, Y = p.y,
-                Look = RandomHero(), Hp = hp, MaxHp = hp, LeaveUntilUtc = leave,
+                Look = RandomHero(), Hp = hp, MaxHp = hp,
             });
         }
         return new GeneratedMap(castles, sites, buildings, bosses);

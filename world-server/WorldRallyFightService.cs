@@ -7,10 +7,12 @@ sealed class WorldRallyFightService
     readonly GameDatabase db;
     readonly HeroCombatCatalog catalog;
     readonly ILogger<WorldRallyFightService> log;
+    readonly WorldMapService map;
 
-    public WorldRallyFightService(GameDatabase db, HeroCombatData heroData, ILogger<WorldRallyFightService> log)
+    public WorldRallyFightService(GameDatabase db, HeroCombatData heroData, ILogger<WorldRallyFightService> log, WorldMapService map)
     {
         this.db = db;
+        this.map = map;
         catalog = heroData.Catalog;
         this.log = log;
     }
@@ -73,18 +75,12 @@ sealed class WorldRallyFightService
             return rep;
         }
 
-        var joiners = ParseJoined(march.JoinedJson);
         var fighters = new List<RallyFighter>
         {
             new("Your squad", meta?.SquadPower ?? 0, true, heroes),
         };
-        foreach (var j in joiners)
-        {
-            if (string.IsNullOrEmpty(j.joinAtUtc)) continue;
-            var joinAt = DateTime.Parse(j.joinAtUtc, null, DateTimeStyles.RoundtripKind).ToUniversalTime();
-            if (joinAt > march.StartUtc) continue;
+        foreach (var j in JoinedBySetOff(march))
             fighters.Add(new RallyFighter(j.name ?? "Ally", Math.Max(0, j.power), false, []));
-        }
         fighters = fighters.OrderByDescending(f => f.Power).ToList();
 
         int seed = unchecked((int)(march.ArriveUtc.Ticks ^ (march.ArriveUtc.Ticks >> 32)) ^ boss.Id.GetHashCode());
@@ -124,6 +120,8 @@ sealed class WorldRallyFightService
             boss.Spawn++;
             boss.RespawnUntilUtc = march.ArriveUtc.AddMinutes(WorldRallyRules.RespawnMinutes).ToString("O");
             boss.Hp = 0;
+            // it comes back somewhere else (hidden until then, so it can move now)
+            if (map.FreeSpot(shard, new Random(seed ^ boss.Spawn)) is { } spot) { boss.X = spot.x; boss.Y = spot.y; }
             rep.respawnUntilUtc = boss.RespawnUntilUtc;
             rep.coins = boss.Level * WorldRallyRules.CoinsPerTier;
             rep.gems = boss.Level * WorldRallyRules.GemsPerTier;
@@ -141,7 +139,7 @@ sealed class WorldRallyFightService
         else
         {
             rep.downHeroes = heroes;
-            rep.lines.Add($"{boss.Hp:N0} HP left: it stays hurt until it heals. Your heroes are down for {WorldRallyRules.DownMinutes} min.");
+            rep.lines.Add($"{boss.Hp:N0} HP left: it stays hurt until someone finishes it. Your heroes are down for {WorldRallyRules.DownMinutes} min.");
         }
 
         db.SaveMapBoss(boss, shard);
@@ -150,6 +148,25 @@ sealed class WorldRallyFightService
     }
 
     readonly record struct RallyFighter(string Name, int Power, bool IsPlayer, List<string> HeroIds);
+
+    /// <summary>Joiners who were in before the rally set off.</summary>
+    static IEnumerable<RallyMemberSnap> JoinedBySetOff(WorldMarchRow march) =>
+        ParseJoined(march.JoinedJson).Where(j => !string.IsNullOrEmpty(j.joinAtUtc)
+            && DateTime.Parse(j.joinAtUtc, null, DateTimeStyles.RoundtripKind).ToUniversalTime() <= march.StartUtc);
+
+    /// <summary>A rally needs more than one squad: one nobody joined by set-off doesn't go. Returns its report, or null if it goes.</summary>
+    public WorldRallyFightDto? CancelIfAlone(WorldMarchRow march, DateTime now)
+    {
+        if (!march.Rally || march.Fought || march.StartUtc > now || JoinedBySetOff(march).Any()) return null;
+        var boss = db.GetMapBoss(GameDatabase.DefaultShardId, march.TargetId);
+        var rep = new WorldRallyFightDto
+        {
+            marchId = march.Id, targetId = march.TargetId, resolvedOnServer = true, noFight = true,
+            title = "Rally cancelled · " + (boss != null ? $"T{boss.Level} {boss.Name}" : "boss"),
+        };
+        rep.lines.Add("Nobody joined before it set off. Your squad stayed home.");
+        return rep;
+    }
 
     static List<RallyMemberSnap> ParseJoined(string? json)
     {

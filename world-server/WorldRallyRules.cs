@@ -2,7 +2,6 @@
 static class WorldRallyRules
 {
     public const int GatherSeconds = 60;
-    public const int StayHours = 6;
     public const int RespawnMinutes = 60;
     public const int CoinsPerTier = 3000;
     public const int GemsPerTier = 10;

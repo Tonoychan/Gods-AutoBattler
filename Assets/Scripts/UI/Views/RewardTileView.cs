@@ -42,7 +42,7 @@ public class RewardTileView : MonoBehaviour
         RewardKind.AllianceCoins => allianceCoins,
         RewardKind.HeroShards or RewardKind.Hero => r.hero != null && HeroMenuArt.Face(r.hero) != null ? HeroMenuArt.Face(r.hero) : heroShard,
         RewardKind.SkillShards or RewardKind.Skill => r.skill != null && r.skill.icon != null ? r.skill.icon : skillShard,
-        RewardKind.XpScroll => xpScroll,
+        RewardKind.XpScroll or RewardKind.HeroXp => xpScroll,
         RewardKind.UpgradeStone => upgradeStone,
         _ => coins,
     };

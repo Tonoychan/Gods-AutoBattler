@@ -90,6 +90,8 @@ public class RallyMember
     public string name;
     public int power;
     public long joinAt;
+    /// <summary>The ally's castle, where their squad walks from to join.</summary>
+    public int fromX, fromY;
     public List<CustomBattle.Unit> team = new List<CustomBattle.Unit>();
 }
 

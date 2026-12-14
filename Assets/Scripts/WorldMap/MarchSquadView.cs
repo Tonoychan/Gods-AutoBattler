@@ -9,18 +9,21 @@ using UnityEngine;
 public class MarchSquadView : MonoBehaviour
 {
     public const float HeroHeight = 1.15f;
-    public enum Mode { Run, Fight, Wait }
+    /// <summary>Die plays the Death animation once (from when the mode began) and holds its last frame.</summary>
+    public enum Mode { Run, Fight, Wait, Die }
 
     class Body
     {
         public Transform root, body;
         public SpriteRenderer sprite, shadow;
-        public HeroAnimationFrames run, idle, attack;
+        public HeroAnimationFrames run, idle, attack, death;
         public bool hop;
         public float baseX, baseY, phase;
     }
 
     readonly List<Body> bodies = new List<Body>();
+    Mode lastMode;
+    float modeSince;
     static Material shadowMat;
 
     public static MarchSquadView Create(Transform parent, IReadOnlyList<string> heroIds)
@@ -43,6 +46,7 @@ public class MarchSquadView : MonoBehaviour
             run = hero.Has(HeroAnimation.Run) ? hero.GetAnimation(HeroAnimation.Run) : hero.Has(HeroAnimation.Walk) ? hero.GetAnimation(HeroAnimation.Walk) : null,
             idle = hero.GetAnimation(HeroAnimation.Idle),
             attack = hero.Has(HeroAnimation.Attack) ? hero.GetAnimation(HeroAnimation.Attack) : null,
+            death = hero.Has(HeroAnimation.Death) ? hero.GetAnimation(HeroAnimation.Death) : null,
             phase = index * 0.37f,
         };
         b.hop = b.run == null;
@@ -79,6 +83,7 @@ public class MarchSquadView : MonoBehaviour
     {
         transform.position = feet;
         float t = Time.time, back = faceLeft ? 1f : -1f;
+        if (mode != lastMode) { lastMode = mode; modeSince = t; }
         for (int i = 0; i < bodies.Count; i++)
         {
             var b = bodies[i];
@@ -90,13 +95,19 @@ public class MarchSquadView : MonoBehaviour
                 : new Vector2(back * row * 0.55f, side * 0.26f);
             b.root.localPosition = slot;
 
-            var anim = mode == Mode.Run ? b.run ?? b.idle : mode == Mode.Fight ? b.attack ?? b.idle : b.idle;
+            var anim = mode == Mode.Run ? b.run ?? b.idle : mode == Mode.Fight ? b.attack ?? b.idle : mode == Mode.Die ? b.death ?? b.idle : b.idle;
             float time = t + b.phase;
             if (anim != null && anim.HasFrames && anim.Duration > 0f)
             {
-                var sprite = anim.frames[anim.FrameAtTick(Mathf.FloorToInt(time * anim.fps) % Mathf.Max(1, anim.TotalTicks))].sprite;
+                int tick = mode == Mode.Die ? Mathf.Min(Mathf.FloorToInt((t - modeSince) * anim.fps), anim.TotalTicks - 1)
+                                            : Mathf.FloorToInt(time * anim.fps) % Mathf.Max(1, anim.TotalTicks);
+                var sprite = anim.frames[anim.FrameAtTick(tick)].sprite;
                 if (sprite != null) b.sprite.sprite = sprite;
             }
+            // no Death art: sink and fade instead
+            var col = b.sprite.color;
+            col.a = mode == Mode.Die && b.death == null ? Mathf.Clamp01(1f - (t - modeSince)) : 1f;
+            b.sprite.color = col;
             b.sprite.flipX = faceLeft;   // art faces right
 
             // a hop for heroes without a run cycle; a lunge for heroes without an attack
@@ -109,6 +120,12 @@ public class MarchSquadView : MonoBehaviour
             b.sprite.sortingOrder = o;
             b.shadow.sortingOrder = o - 1;
         }
+    }
+
+    /// <summary>Colours every body (e.g. a rally boss's red tint).</summary>
+    public void Tint(Color c)
+    {
+        foreach (var b in bodies) b.sprite.color = c;
     }
 
     static Material ShadowMaterial()

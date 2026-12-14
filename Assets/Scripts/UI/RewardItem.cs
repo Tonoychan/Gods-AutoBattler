@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>What kind of thing a reward is: picks its tile's icon and colour in the Rewards popup.</summary>
-public enum RewardKind { Coins, Gems, AllianceCoins, HeroShards, SkillShards, Hero, Skill, XpScroll, UpgradeStone }
+public enum RewardKind { Coins, Gems, AllianceCoins, HeroShards, SkillShards, Hero, Skill, XpScroll, UpgradeStone, HeroXp }
 
 /// <summary>One reward to show in the "Rewards Obtained" popup (RewardsPopup.Show). Only describes it: the game
 /// has already given it to the player.</summary>
@@ -15,6 +15,8 @@ public class RewardItem
 
     public static RewardItem Coins(int n) => new RewardItem { kind = RewardKind.Coins, amount = n };
     public static RewardItem Gems(int n) => new RewardItem { kind = RewardKind.Gems, amount = n };
+    /// <summary>XP every hero of the squad got (shown only: it is already added).</summary>
+    public static RewardItem HeroXp(int n) => new RewardItem { kind = RewardKind.HeroXp, amount = n };
     public static RewardItem AllianceCoins(int n) => new RewardItem { kind = RewardKind.AllianceCoins, amount = n };
     public static RewardItem HeroShards(HeroDefinition h, int n) => new RewardItem { kind = RewardKind.HeroShards, hero = h, amount = n };
     public static RewardItem SkillShards(SkillDefinition s, int n) => new RewardItem { kind = RewardKind.SkillShards, skill = s, amount = n };
@@ -33,11 +35,12 @@ public class RewardItem
         RewardKind.Skill => skill != null ? skill.DisplayName : "Skill",
         RewardKind.XpScroll => "XP scroll",
         RewardKind.UpgradeStone => "Stone",
+        RewardKind.HeroXp => "XP each hero",
         _ => kind.ToString(),
     };
 
     /// <summary>The count in the tile's corner: "12K" for currencies, "x10" for items.</summary>
-    public string Quantity => kind is RewardKind.Coins or RewardKind.Gems or RewardKind.AllianceCoins ? Short(amount) : $"x{amount}";
+    public string Quantity => kind is RewardKind.Coins or RewardKind.Gems or RewardKind.AllianceCoins or RewardKind.HeroXp ? Short(amount) : $"x{amount}";
 
     /// <summary>The tile colour, by how special the reward is.</summary>
     public Rarity Tier => kind switch
@@ -48,7 +51,7 @@ public class RewardItem
         RewardKind.SkillShards => Rarity.Epic,
         RewardKind.Gems => Rarity.Epic,
         RewardKind.AllianceCoins => Rarity.Rare,
-        RewardKind.XpScroll => Rarity.Uncommon,
+        RewardKind.XpScroll or RewardKind.HeroXp => Rarity.Uncommon,
         _ => Rarity.Common,
     };
 

@@ -8,7 +8,6 @@ public static class RallyRules
 {
     public const int Bosses = 6;
     public const int GatherSeconds = 60;          // shortcut: 1 min gather for the prototype, RoK uses 5 min+; tune with the server blueprint
-    public const int StayHours = 6;               // an unbeaten boss heals back to full after this
     public const int RespawnMinutes = 60;
     public const int CoinsPerTier = 3000, GemsPerTier = 10, ShardsPerTier = 2, XpPerTier = 150;
     public const double BotHitPerMinute = 1.0 / 45.0;   // other alliances chip at bosses (kill steals allowed)
@@ -30,6 +29,8 @@ class RallyJoinedSyncEntry
     public string name;
     public int power;
     public string joinAtUtc;
+    public int x, y;
+    public string[] heroes;
 }
 
 public partial class LocalWorldService
@@ -47,6 +48,8 @@ public partial class LocalWorldService
             name = j.name ?? "",
             power = j.power,
             joinAtUtc = new DateTime(j.joinAt, DateTimeKind.Utc).ToString("O"),
+            x = j.fromX, y = j.fromY,
+            heroes = j.team.Select(u => u.hero).ToArray(),
         }).ToArray();
         return JsonUtility.ToJson(new RallyJoinedSyncJson { members = members });
     }
@@ -76,8 +79,10 @@ public partial class LocalWorldService
             }
         }
 
+        if (fight.won && fight.xpPerHero > 0) rep.rewards.Add(RewardItem.HeroXp(fight.xpPerHero));
+
         var boss = Site(fight.targetId);
-        if (boss != null && boss.kind == SiteKind.Boss)
+        if (boss != null && boss.kind == SiteKind.Boss && !fight.noFight)   // no fight = the server didn't touch the boss
         {
             boss.hp = fight.bossHp;
             if (fight.bossMaxHp > 0) boss.maxHp = fight.bossMaxHp;
@@ -117,11 +122,28 @@ public partial class LocalWorldService
         Save();
     }
 
-    static void Heal(MapSite boss, long now)
+    static void Heal(MapSite boss, long now) => boss.hp = boss.maxHp = RallyRules.Hp(boss.level);
+
+    /// <summary>A boss at 0 HP dies: hidden until it respawns at full HP somewhere else (it moves now, while hidden).</summary>
+    void Kill(MapSite boss, long at)
     {
-        boss.hp = boss.maxHp = RallyRules.Hp(boss.level);
-        boss.leaveAt = now + TimeSpan.FromHours(RallyRules.StayHours).Ticks;
+        boss.hp = 0;
+        boss.spawn++;
+        boss.respawnAt = at + TimeSpan.FromMinutes(RallyRules.RespawnMinutes).Ticks;
+        var spot = FreeSpot(s.seed ^ boss.id.GetHashCode() ^ boss.spawn);
+        boss.x = spot.x; boss.y = spot.y;
     }
+
+    /// <summary>A rally needs more than one squad: one that nobody joined by set-off doesn't go (the squad stays home).</summary>
+    WorldReport RallyCancelled(March m)
+    {
+        var boss = Site(m.target);
+        var rep = new WorldReport { noFight = true, title = "Rally cancelled · " + (boss != null ? $"T{boss.level} {boss.name}" : "boss") };
+        rep.lines.Add("Nobody joined before it set off. Your squad stayed home.");
+        return rep;
+    }
+
+    static bool Alone(March m) => !m.joined.Any(j => j.joinAt <= m.start);
 
     static List<CustomBattle.Unit> BossTeam(MapSite boss, long hp) => new List<CustomBattle.Unit>
     {
@@ -152,7 +174,7 @@ public partial class LocalWorldService
         return allies.Take(count).Select(c =>
         {
             var team = TeamOfPower(c.id + "r" + boss.spawn, Mathf.RoundToInt(c.power * share));
-            return new RallyMember { name = c.name, team = team, power = TeamPower(team), joinAt = now + (long)((setOff - now) * rng.NextDouble()) };
+            return new RallyMember { name = c.name, team = team, power = TeamPower(team), joinAt = now + (long)((setOff - now) * rng.NextDouble()), fromX = c.x, fromY = c.y };
         }).ToList();
     }
 
@@ -194,8 +216,7 @@ public partial class LocalWorldService
         PlayerHeroes.Current.Save();
         if (rep.won)
         {
-            boss.spawn++;
-            boss.respawnAt = m.arrive + TimeSpan.FromMinutes(RallyRules.RespawnMinutes).Ticks;
+            Kill(boss, m.arrive);
             var inv = PlayerInventory.Current;
             int coins = boss.level * RallyRules.CoinsPerTier, gems = boss.level * RallyRules.GemsPerTier, shards = boss.level * RallyRules.ShardsPerTier;
             var lucky = GameCatalog.Instance.Hero(squad[new System.Random(seed).Next(squad.Count)].hero);
@@ -205,23 +226,23 @@ public partial class LocalWorldService
             rep.rewards.Add(RewardItem.Coins(coins));
             rep.rewards.Add(RewardItem.Gems(gems));
             rep.rewards.Add(RewardItem.HeroShards(lucky, shards));
+            rep.rewards.Add(RewardItem.HeroXp(xp));
             rep.lines.Add($"Every squad in the rally gets the same rewards. +{xp} XP to each hero");
         }
         else
         {
             PutDown(squad.Select(e => e.hero), m.arrive);
-            rep.lines.Add($"{boss.hp:N0} HP left: it stays hurt until it heals. Your heroes are down for {WorldRules.DownMinutes} min. +{xp} XP to each hero");
+            rep.lines.Add($"{boss.hp:N0} HP left: it stays hurt until someone finishes it. Your heroes are down for {WorldRules.DownMinutes} min. +{xp} XP to each hero");
         }
         return rep;
     }
 
-    /// <summary>Bosses heal when their stay ends and come back after a kill; other alliances chip at them now and then.</summary>
+    /// <summary>Bosses never heal; a killed one comes back at full HP somewhere else. Other alliances chip at them now and then.</summary>
     void SimulateBosses(long from, long now)
     {
         foreach (var b in s.sites.Where(x => x.kind == SiteKind.Boss))
         {
             if (b.respawnAt != 0 && b.respawnAt <= now) { b.respawnAt = 0; Heal(b, now); }
-            else if (!b.Gone(now) && b.leaveAt <= now) Heal(b, now);
         }
         long minute = TimeSpan.FromMinutes(1).Ticks;
         for (long t = from + minute; t <= now; t += minute)
@@ -232,7 +253,7 @@ public partial class LocalWorldService
             if (alive.Count == 0) continue;
             var b = alive[rng.Next(alive.Count)];
             b.hp -= (long)(b.maxHp * (0.15 + 0.3 * rng.NextDouble()));
-            if (b.hp <= 0) { b.hp = 0; b.spawn++; b.respawnAt = t + TimeSpan.FromMinutes(RallyRules.RespawnMinutes).Ticks; }
+            if (b.hp <= 0) Kill(b, t);
         }
     }
 }

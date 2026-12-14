@@ -138,6 +138,14 @@ sealed class WorldMarchService
         var rallyFights = new List<WorldRallyFightDto>();
         foreach (var m in db.ListMarches(playerId))
         {
+            var cancelled = rallyFightSvc.CancelIfAlone(m, now);
+            if (cancelled != null)
+            {
+                db.DeleteMarch(m.Id);
+                rallyFights.Add(cancelled);
+                events.Add(new WorldMarchEventDto { kind = "rally_fight", marchId = m.Id, targetId = m.TargetId, squad = m.Squad, rallyFight = cancelled });
+                continue;
+            }
             if (!m.Fought && m.ArriveUtc <= now)
             {
                 db.SetMarchFought(m.Id, fought: true);
@@ -261,6 +269,7 @@ sealed class WorldMarchService
         fought = r.Fought,
         rally = r.Rally,
         heroes = JsonSerializer.Deserialize<List<string>>(r.HeroesJson) ?? [],
+        joinedJson = r.Rally ? r.JoinedJson : "",
     };
 }
 
@@ -371,6 +380,8 @@ sealed class WorldMarchDto
     public bool fought { get; set; }
     public bool rally { get; set; }
     public List<string> heroes { get; set; } = [];
+    /// <summary>A rally's joiners as the client sent them (name, power, joinAtUtc, castle x/y, heroes).</summary>
+    public string joinedJson { get; set; } = "";
 }
 
 sealed class WorldMarchEventDto

@@ -38,6 +38,10 @@ public class WorldMapController : MonoBehaviour
     /// <summary>The building whose panel is open.</summary>
     MapSite openBuilding;
     readonly Dictionary<string, GameObject> siteObjects = new Dictionary<string, GameObject>();
+    /// <summary>Beasts and rally bosses: animated (Idle, Attack while fought, Death when beaten, then a poof).</summary>
+    class Creature { public MapSite site; public Transform root; public MarchSquadView view; public bool shown = true, dying; public Vector3 at; }
+    readonly Dictionary<string, Creature> creatures = new Dictionary<string, Creature>();
+    const float DieSec = 1f;
     readonly Dictionary<string, (Transform marker, LineRenderer path, TMP_Text label, MarchSquadView squad)> markers = new Dictionary<string, (Transform, LineRenderer, TMP_Text, MarchSquadView)>();
     /// <summary>Seconds a squad fights at its target before heading home; reports wait for it.</summary>
     const float FightSec = 2.5f;
@@ -169,11 +173,11 @@ public class WorldMapController : MonoBehaviour
         foreach (var r in World.Service.Tick())
         {
             reports.Enqueue(r);
-            reportsHoldUntil = Time.unscaledTime + FightSec;   // let the squad's fight play out first
+            reportsHoldUntil = Time.unscaledTime + FightSec + DieSec + 0.6f;   // let the fight, a beaten foe's death and its poof play out first
         }
         long now = System.DateTime.UtcNow.Ticks;
         foreach (var t in tappables)
-            if (t.site != null && siteObjects.TryGetValue(t.site.id, out var go)) go.SetActive(!t.site.Gone(now));
+            if (t.site != null && !creatures.ContainsKey(t.site.id) && siteObjects.TryGetValue(t.site.id, out var go)) go.SetActive(!t.site.Gone(now));
         foreach (var c in World.Service.State.castles)
         {
             if (!castleObjects.TryGetValue(c.id, out var o)) continue;
@@ -196,6 +200,7 @@ public class WorldMapController : MonoBehaviour
                 bl.text = $"T{b.level} {b.name}\n<size=80%>HP {Mathf.CeilToInt(100f * b.hp / System.Math.Max(1, b.maxHp))}%</size>";
         if (hud.BuildingOpen && openBuilding != null) OpenBuilding(openBuilding); else openBuilding = null;
         TickSiteCard(now);
+        hud.SetRally(RallyStatus(MyRally(), now));
         if (hamsaOut && !World.Service.Scout.Out) { hamsaOut = false; hud.Toast("Your Hamsa is back. The scout report is in Mail."); }
         else if (World.Service.Scout.Out) hamsaOut = true;
         if (hud.CastleCardOpen && openCastle != null) { var (st, col) = CastleStatus(openCastle, World.Service, now); hud.SetCastleStatus(st, col); }
@@ -345,6 +350,27 @@ public class WorldMapController : MonoBehaviour
             live.Add($"s{i}");
             DrawMarch($"s{i}", m, m.rally ? "Rally" : $"Squad {i + 1}", Mine, now);
         }
+        // allies walking over to your castle to join your rally (on arrival they become part of it)
+        var rally = MyRally();
+        if (rally != null && now < rally.start)
+        {
+            long created = rally.start - System.TimeSpan.FromSeconds(RallyRules.GatherSeconds).Ticks;
+            foreach (var j in rally.joined)
+            {
+                if (now >= j.joinAt || (j.fromX == 0 && j.fromY == 0)) continue;
+                long trip = LocalWorldService.Trip(j.fromX, j.fromY, rally.fromX, rally.fromY);
+                var walk = new March
+                {
+                    fromX = j.fromX, fromY = j.fromY, toX = rally.fromX, toY = rally.fromY,
+                    start = System.Math.Max(created, j.joinAt - trip), arrive = j.joinAt, back = j.joinAt,
+                    heroes = j.team.Select(u => u.hero).ToList(), owner = j.name,
+                };
+                string key = "j" + j.name;
+                live.Add(key);
+                DrawMarch(key, walk, $"{j.name} · joining your rally", Ally, now);
+            }
+        }
+        AnimateCreatures(now);
         string myTag = w.Player.tag ?? "";
         foreach (var m in w.OtherMarches)
         {
@@ -430,7 +456,7 @@ public class WorldMapController : MonoBehaviour
     /// <summary>One march: its heroes run to the target, fight there, and run home, with a path and a timer.</summary>
     void DrawMarch(string key, March m, string who, Color color, long now)
     {
-        long fightTicks = System.TimeSpan.FromSeconds(FightSec).Ticks;
+        long fightTicks = System.TimeSpan.FromSeconds(FightSec).Ticks, dieTicks = System.TimeSpan.FromSeconds(DieSec).Ticks;
         markers.TryGetValue(key, out var mk);
         Vector3 home = World.TileToWorld(m.fromX, m.fromY), target = World.TileToWorld(m.toX, m.toY);
         // the squad stops in front of the target, not on top of it
@@ -464,17 +490,18 @@ public class WorldMapController : MonoBehaviour
             mode = MarchSquadView.Mode.Run;
             clock = $"{who} · {Clock(m.arrive - now)}";
         }
-        else if (now < m.arrive + fightTicks || !m.fought)
+        else if (now < m.arrive + fightTicks + dieTicks || !m.fought)
         {
             // the fight is decided at arrival; this is its show (also while the server's answer is on the way)
             feet = stand;
             toward = target;
-            mode = MarchSquadView.Mode.Fight;
+            // after the fight it stands and watches the foe fall
+            mode = now < m.arrive + fightTicks || !m.fought ? MarchSquadView.Mode.Fight : MarchSquadView.Mode.Wait;
             clock = m.owner != "" ? $"{who} · Fighting!" : "Fighting!";
         }
         else
         {
-            feet = Vector3.Lerp(stand, home, Progress(m.arrive + fightTicks, m.back, now));
+            feet = Vector3.Lerp(stand, home, Progress(m.arrive + fightTicks + dieTicks, m.back, now));
             toward = home;
             mode = MarchSquadView.Mode.Run;
             clock = m.owner != "" ? $"{who} · going home" : $"Coming back · {Clock(m.back - now)}";
@@ -622,19 +649,98 @@ public class WorldMapController : MonoBehaviour
                 tappables.Add((() => new Vector2(s.x, s.y), 1.2f, () => OpenCoinPoint(s), s));
                 break;
             case SiteKind.Boss:
-                var look = GameCatalog.Instance != null ? GameCatalog.Instance.Hero(s.look) : null;
-                var bossT = Place("Boss_" + s.name, look != null ? look.PreviewSprite : null, s.x, s.y, 2.4f, "", Other, flip: true);
-                bossT.GetComponent<SpriteRenderer>().color = new Color(1f, 0.72f, 0.72f);
-                siteObjects[s.id] = bossT.gameObject;
+                var bossT = AddCreature(s, "Boss_", "", 1.6f);
+                creatures[s.id].view.Tint(new Color(1f, 0.72f, 0.72f));
                 bossLabels[s.id] = bossT.GetComponentInChildren<TMP_Text>();
                 tappables.Add((() => new Vector2(s.x, s.y), 1.6f, () => OpenBoss(s), s));
                 break;
             default:
-                var def = GameCatalog.Instance != null ? GameCatalog.Instance.Hero(s.look) : null;
-                siteObjects[s.id] = Place("Beast_" + s.name, def != null ? def.PreviewSprite : null, s.x, s.y, 1.5f, $"Lv {s.level} {s.name}", Other, flip: true).gameObject;
+                AddCreature(s, "Beast_", $"Lv {s.level} {s.name}", 1.2f);
                 tappables.Add((() => new Vector2(s.x, s.y), 1.2f, () => OpenBeast(s), s));
                 break;
         }
+    }
+
+    Transform AddCreature(MapSite s, string prefix, string label, float scale)
+    {
+        var root = Place(prefix + s.name, null, s.x, s.y, 1f, label, Other);
+        var view = MarchSquadView.Create(root, new[] { s.look });
+        view.transform.localScale = Vector3.one * scale;
+        siteObjects[s.id] = root.gameObject;
+        creatures[s.id] = new Creature { site = s, root = root, view = view, at = root.position };
+        return root;
+    }
+
+    /// <summary>
+    /// Every frame: each beast and boss idles where it stands; while a squad fights it, it attacks back (facing the squad);
+    /// if it lost, it plays its Death for <see cref="DieSec"/>, then vanishes in a poof. Gone ones stay hidden until they respawn.
+    /// </summary>
+    void AnimateCreatures(long now)
+    {
+        var w = World.Service;
+        long fightTicks = System.TimeSpan.FromSeconds(FightSec).Ticks, dieTicks = System.TimeSpan.FromSeconds(DieSec).Ticks;
+        var fights = new Dictionary<string, March>();
+        void Consider(March m)
+        {
+            if (m == null || string.IsNullOrEmpty(m.target) || now < m.arrive || (m.fought && now >= m.arrive + fightTicks + dieTicks)) return;
+            if (!fights.TryGetValue(m.target, out var had) || had.arrive < m.arrive) fights[m.target] = m;
+        }
+        for (int i = 0; i < WorldRules.MaxSquads; i++) Consider(w.MarchOf(i));
+        foreach (var m in w.OtherMarches) Consider(m);
+
+        foreach (var c in creatures.Values)
+        {
+            var s = c.site;
+            bool dead = s.Gone(now) || (s.kind == SiteKind.Boss && s.hp <= 0);
+            fights.TryGetValue(s.id, out var f);
+            var mode = MarchSquadView.Mode.Wait;
+            bool faceLeft = true, show = !dead;
+            if (f != null)
+            {
+                // where the fight happened: a killed boss has already moved to its next spot
+                c.at = World.TileToWorld(f.toX, f.toY);
+                faceLeft = World.TileToWorld(f.fromX, f.fromY).x < c.at.x;   // face the squad
+                bool fighting = now < f.arrive + fightTicks || !f.fought;
+                mode = fighting ? MarchSquadView.Mode.Fight : dead ? MarchSquadView.Mode.Die : MarchSquadView.Mode.Wait;
+                show = true;
+            }
+            else c.at = World.TileToWorld(s.x, s.y);
+
+            if (c.dying && !show && BattleFxLibrary.Instance != null)
+            {
+                // a puff of smoke where it fell
+                BattleFx.Spawn(BattleFxLibrary.Instance.koDust, c.at + Vector3.up * 0.4f, 1.2f, 31000);
+                BattleFx.Spawn(BattleFxLibrary.Instance.koMagicPoof, c.at + Vector3.up * 0.5f, 0.9f, 31001);
+            }
+            c.dying = show && mode == MarchSquadView.Mode.Die;
+            if (show != c.shown) { c.shown = show; c.root.gameObject.SetActive(show); }
+            if (!show) continue;
+            c.root.position = c.at;
+            c.view.Tick(c.at, faceLeft, mode, Mathf.RoundToInt(-c.at.y * 20f));
+        }
+    }
+
+    /// <summary>The player's rally that hasn't fought yet, or null.</summary>
+    March MyRally()
+    {
+        for (int i = 0; i < WorldRules.MaxSquads; i++)
+        {
+            var m = World.Service.MarchOf(i);
+            if (m != null && m.rally && !m.fought) return m;
+        }
+        return null;
+    }
+
+    /// <summary>The rally pill under the coords: how many joined and when it sets off (it needs at least one ally to go).</summary>
+    string RallyStatus(March m, long now)
+    {
+        if (m == null || now >= m.arrive) return null;
+        var boss = World.Service.State.sites.FirstOrDefault(x => x.id == m.target);
+        string name = boss != null ? $"T{boss.level} {boss.name}" : "boss";
+        int joined = m.joined.Count(j => j.joinAt <= System.Math.Min(now, m.start));
+        if (now >= m.start) return $"Rally on {name} · {1 + joined} squads\n<size=85%>Marching · arrives in {Clock(m.arrive - now)}</size>";
+        string who = joined == 0 ? "Nobody joined yet · needs at least 1 ally" : $"You + {joined} {(joined == 1 ? "ally" : "allies")} joined";
+        return $"Rally on {name} · {1 + joined} {(joined == 0 ? "squad" : "squads")}\n<size=85%>{who} · sets off in {Clock(m.start - now)}</size>";
     }
 
     // ------------------------------------------------------------------ taps and cards
@@ -927,7 +1033,7 @@ public class WorldMapController : MonoBehaviour
         return d;
     }
 
-    static string BossHpLine(MapSite s, long now) => $"HP {s.hp:N0} / {s.maxHp:N0} · heals in {Clock(s.leaveAt - now)}";
+    static string BossHpLine(MapSite s, long now) => $"HP {s.hp:N0} / {s.maxHp:N0}";
 
     /// <summary>Keeps an open beast/boss card current (boss HP and heal timer, Scout greyed while the Hamsa is out).</summary>
     void TickSiteCard(long now)

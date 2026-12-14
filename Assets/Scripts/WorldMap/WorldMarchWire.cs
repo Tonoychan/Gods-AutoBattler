@@ -23,7 +23,24 @@ public static class WorldMarchMapper
             fought = dto.fought,
             rally = dto.rally,
             heroes = dto.heroes != null ? new List<string>(dto.heroes) : new List<string>(),
+            joined = Joined(dto.joinedJson),
         };
+    }
+
+    /// <summary>A rally's joiners, from the JSON the client sent when it started (see LocalWorldService.BuildRallyJoinedJson).</summary>
+    static List<RallyMember> Joined(string json)
+    {
+        var list = new List<RallyMember>();
+        if (string.IsNullOrEmpty(json) || json[0] != '{') return list;
+        var root = UnityEngine.JsonUtility.FromJson<RallyJoinedSyncJson>(json);
+        if (root?.members == null) return list;
+        foreach (var j in root.members)
+        {
+            var m = new RallyMember { name = j.name, power = j.power, joinAt = Ticks(j.joinAtUtc), fromX = j.x, fromY = j.y };
+            foreach (var h in j.heroes ?? new string[0]) m.team.Add(new CustomBattle.Unit { hero = h });
+            list.Add(m);
+        }
+        return list;
     }
 
     public static long Ticks(string iso)

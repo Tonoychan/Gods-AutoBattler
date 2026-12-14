@@ -185,6 +185,16 @@ public class WorldMapHudView : MonoBehaviour
         if (honor != null) honor.text = World.Service.Honor.ToString("N0");
     }
 
+    [SerializeField] GameObject rallyPill;
+    [SerializeField] TMP_Text rallyText;
+    /// <summary>The player's rally status under the coords; null hides it.</summary>
+    public void SetRally(string text)
+    {
+        if (rallyPill == null) return;
+        rallyPill.SetActive(text != null);
+        if (text != null) rallyText.text = text;
+    }
+
     public void SetCoords(int server, Vector2Int tile) { if (coords != null) coords.text = $"Server #{server} · X {tile.x} · Y {tile.y}"; }
 
     void SetCardPortrait(Sprite sprite, HeroDefinition heroAvatar)

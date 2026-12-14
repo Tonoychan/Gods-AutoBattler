@@ -102,7 +102,7 @@ public partial class LocalWorldService
     public IEnumerable<March> OtherMarches => s.botMarches;
 
     /// <summary>Travel time between two tiles (the same for everyone).</summary>
-    static long Trip(int fx, int fy, int tx, int ty) =>
+    public static long Trip(int fx, int fy, int tx, int ty) =>
         TimeSpan.FromSeconds(Mathf.Clamp(Vector2.Distance(new Vector2(fx, fy), new Vector2(tx, ty)) * WorldRules.SecondsPerTile, 3f, WorldRules.MaxTripSeconds)).Ticks;
 
     public string StartMarch(int squad, string siteId)
@@ -152,6 +152,12 @@ public partial class LocalWorldService
         changed |= s.lastSim == now;
         if (simulateMarches)
         {
+            foreach (var m in s.marches.Where(m => m.rally && !m.fought && m.start <= now && Alone(m)).ToList())
+            {
+                s.marches.Remove(m);
+                reports.Add(RallyCancelled(m));
+                changed = true;
+            }
             foreach (var m in s.marches.Where(m => !m.fought && m.arrive <= now).OrderBy(m => m.arrive).ToList())
             {
                 m.fought = true;
@@ -198,6 +204,8 @@ public partial class LocalWorldService
                 }
             }
         }
+
+        if (fight.won && fight.xpPerHero > 0) rep.rewards.Add(RewardItem.HeroXp(fight.xpPerHero));
 
         if (site != null && fight.won && !string.IsNullOrEmpty(fight.respawnUntilUtc))
         {
@@ -299,6 +307,7 @@ public partial class LocalWorldService
             foreach (var e in squad) heroes.AddXp(e.hero, xp, false);
             heroes.Save();
             rep.lines.Add($"+{xp} XP to each hero");
+            if (rep.won) rep.rewards.Add(RewardItem.HeroXp(xp));
         }
         return rep;
     }

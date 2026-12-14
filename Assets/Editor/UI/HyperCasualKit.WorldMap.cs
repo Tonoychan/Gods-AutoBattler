@@ -74,6 +74,16 @@ public static partial class HyperCasualKit
         Stretch(coords.rectTransform, 12, 0, 12, 3);
         Ref("coords", coords);
 
+        // ---------------------------------------------------------------- your rally: who joined, when it sets off (under the coords)
+        var rallyPill = PImage(root.transform, "Rally", "Pill_Dark", TC, new Vector2(0f, -88f), new Vector2(640f, 84f));
+        rallyPill.color = ParchmentKit.Hex("8A3A2A");
+        var rallyText = PText(rallyPill.transform, "Text", "Rally", 24, Color.white, TextAlignmentOptions.Center, PFont.Black);
+        Stretch(rallyText.rectTransform, 16, 4, 16, 6);
+        rallyText.raycastTarget = false;
+        rallyPill.gameObject.SetActive(false);
+        Ref("rallyPill", rallyPill.gameObject);
+        Ref("rallyText", rallyText);
+
         // ---------------------------------------------------------------- gems + coins (top right)
         void Currency(string field, string label, Sprite sprite, float x)
         {

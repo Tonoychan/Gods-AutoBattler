@@ -600,6 +600,7 @@ public static class WorldServer
         public string start, arrive, back;
         public bool fought, rally;
         public string[] heroes;
+        public string joinedJson;
     }
 
     [System.Serializable]
