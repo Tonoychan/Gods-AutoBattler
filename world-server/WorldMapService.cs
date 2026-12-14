@@ -104,15 +104,23 @@ sealed class WorldMapService
     {
         var name = (body.name ?? "").Trim();
         if (name.Length == 0 || name.Length > 24) return "bad_name";
-        var defence = (body.defence ?? []).Where(d => !string.IsNullOrWhiteSpace(d.Hero))
-            .GroupBy(d => d.Hero.Trim(), StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
-        if (defence.Count > WorldMarchRules.SquadSize) return "squad_too_big";
-        if (db.PlayerHeroesSeededPublic(playerId) && defence.Any(d => !db.OwnsHero(playerId, d.Hero.Trim()))) return "hero_not_owned";
-        if (db.GetSkills(playerId) != null && defence.SelectMany(d => d.Equipped ?? [])
-                .Any(sk => !string.IsNullOrWhiteSpace(sk) && !db.OwnsSkill(playerId, sk!))) return "skill_not_owned";
+        var bad = CleanLineup(db, playerId, body.defence, out var defence);
+        if (bad != null) return bad;
         // shortcut: power is the client's number, shown only (fights and Honor use server-built teams); compute it on the server when power matters for rules
         db.SaveCastleProfile(playerId, name, (body.avatar ?? "").Trim(), (body.tag ?? "").Trim(), Math.Max(0, body.power),
             JsonSerializer.Serialize(defence));
+        return null;
+    }
+
+    /// <summary>A defence lineup the player may set: each hero once, at most a squad, owned heroes and skills only.</summary>
+    public static string? CleanLineup(GameDatabase db, string playerId, List<SquadHeroLoadout>? input, out List<SquadHeroLoadout> clean)
+    {
+        clean = (input ?? []).Where(d => !string.IsNullOrWhiteSpace(d.Hero))
+            .GroupBy(d => d.Hero.Trim(), StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
+        if (clean.Count > WorldMarchRules.SquadSize) return "squad_too_big";
+        if (db.PlayerHeroesSeededPublic(playerId) && clean.Any(d => !db.OwnsHero(playerId, d.Hero.Trim()))) return "hero_not_owned";
+        if (db.GetSkills(playerId) != null && clean.SelectMany(d => d.Equipped ?? [])
+                .Any(sk => !string.IsNullOrWhiteSpace(sk) && !db.OwnsSkill(playerId, sk!))) return "skill_not_owned";
         return null;
     }
 
@@ -146,7 +154,7 @@ sealed class WorldMapService
                 id = b!.Id, name = b.Name, size = (int)b.Size, x = b.X, y = b.Y, ownerTag = b.OwnerTag,
                 shieldUntilUtc = b.ShieldUntilUtc ?? "", lockUntilUtc = b.LockUntilUtc ?? "", attackerTag = b.AttackerTag,
                 playerBeat = b.PlayerBeat,
-                defendersJson = JsonSerializer.Serialize(new { defenders = b.Defenders.Select(d => new { name = d.Name, isPlayer = d.IsPlayer, power = d.Power, beaten = d.Beaten, beatenBy = d.BeatenBy }) }),
+                defendersJson = JsonSerializer.Serialize(new { defenders = WorldBuildingFightService.DefendersWire(b, viewerId ?? "") }),
             }),
             bosses = bosses.Select(b => new
             {

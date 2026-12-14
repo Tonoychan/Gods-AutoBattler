@@ -28,6 +28,8 @@ public sealed class OnlineWorldService : IWorldService
     {
         local.SaveSquad(index, lineup);
         if (index == WorldRules.CastleDefence && UseServerMarches) _ = PushCastleProfileAsync();
+        // a placed building lineup is a copy on the server: send the edit there too
+        if (index == WorldRules.BuildingDefence && UseServerMarches && local.DefendingAt != "") DefendBuilding(local.DefendingAt);
     }
 
     /// <summary>Sends the castle's name, face, alliance tag, power and defence lineup to the server (others see and attack it).</summary>
@@ -54,9 +56,43 @@ public sealed class OnlineWorldService : IWorldService
     public bool IsAlly(MapCastle c) => local.IsAlly(c);
     public List<CustomBattle.Unit> CastleTeam(MapCastle c) => local.CastleTeam(c);
     public List<BuildingDefender> Defenders(MapSite building) => local.Defenders(building);
-    public string DefendBuilding(string siteId) => local.DefendBuilding(siteId);
+    public string DefendBuilding(string siteId)
+    {
+        if (!UseServerMarches) return local.DefendBuilding(siteId);
+        var team = local.Squad(WorldRules.BuildingDefence).team;
+        if (team.Count == 0) return "EMPTY";
+        var (res, err) = WorldServer.BuildingDefend(siteId,
+            team.Select(e => new WorldServer.CastleDefenceWire { hero = e.hero, equipped = e.equipped }).ToArray(), Pvp.LineupPower(team));
+        if (res == null) return BuildingError(err);
+        var old = local.Site(local.DefendingAt);
+        if (old != null && old.id != siteId) old.defenders.RemoveAll(d => d.isPlayer);
+        local.ApplyServerDefenders(local.Site(siteId), res.defenders);
+        local.Save();
+        return null;
+    }
     public bool CanRemove(MapSite building, int index) => local.CanRemove(building, index);
-    public string RemoveDefender(string siteId, int index) => local.RemoveDefender(siteId, index);
+    public string RemoveDefender(string siteId, int index)
+    {
+        if (!UseServerMarches) return local.RemoveDefender(siteId, index);
+        var b = local.Site(siteId);
+        if (!local.CanRemove(b, index)) return "You can't remove that lineup";
+        var (res, err) = WorldServer.BuildingRemove(siteId, index);
+        if (res == null) return BuildingError(err);
+        local.ApplyServerDefenders(b, res.defenders);
+        local.Save();
+        return null;
+    }
+
+    static string BuildingError(string err) => err switch
+    {
+        "empty" => "EMPTY",
+        "not_your_alliance" => "Only your alliance's buildings can be defended",
+        "locked" => "It's under attack. Wait for the lock to end",
+        "old_locked" => "Your lineup is in a locked fight at another building",
+        "full" => "All 5 slots are taken",
+        "hero_not_owned" or "skill_not_owned" => "The server doesn't have those heroes or skills yet. Try again in a moment",
+        _ => "The server said no (" + err + ")",
+    };
     public string DefendingAt => local.DefendingAt;
     public void Refresh() => local.Refresh();
     public string Buy(int index, List<RewardItem> got)
@@ -386,6 +422,9 @@ public sealed class OnlineWorldService : IWorldService
             x.owner = w.ownerTag ?? ""; x.attacker = w.attackerTag ?? ""; x.playerBeat = w.playerBeat;
             x.shieldUntil = WorldMarchMapper.Ticks(w.shieldUntilUtc);
             x.lockUntil = WorldMarchMapper.Ticks(w.lockUntilUtc);
+            // the server's lineups; an untouched building keeps the local garrison preview (the server makes its garrison on the first hit)
+            var defs = string.IsNullOrEmpty(w.defendersJson) ? null : JsonUtility.FromJson<WorldServer.BuildingDefendersReply>(w.defendersJson)?.defenders;
+            if (x.owner != "" || (defs != null && defs.Length > 0)) local.ApplyServerDefenders(x, defs);
             st.sites.Add(x);
         }
         foreach (var w in map.bosses ?? Array.Empty<WorldServer.BossSyncEntry>())

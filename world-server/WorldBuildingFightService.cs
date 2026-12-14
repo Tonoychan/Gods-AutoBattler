@@ -15,6 +15,9 @@ sealed class WorldBuildingFightService
         this.log = log;
     }
 
+    // building rows are read, changed and written whole: one writer at a time (fights, placing and removing lineups)
+    internal static readonly object BuildingLock = new();
+
     public static bool IsBuildingTarget(string targetId) =>
         !string.IsNullOrWhiteSpace(targetId)
         && targetId.StartsWith("b", StringComparison.OrdinalIgnoreCase);
@@ -22,6 +25,11 @@ sealed class WorldBuildingFightService
     public WorldBuildingFightDto? TryResolveOnArrive(string playerId, WorldMarchRow march, MarchMeta? meta)
     {
         if (!IsBuildingTarget(march.TargetId)) return null;
+        lock (BuildingLock) return Resolve(playerId, march, meta);
+    }
+
+    WorldBuildingFightDto Resolve(string playerId, WorldMarchRow march, MarchMeta? meta)
+    {
 
         var rep = new WorldBuildingFightDto { marchId = march.Id, targetId = march.TargetId, resolvedOnServer = true };
         string shard = GameDatabase.DefaultShardId;
@@ -76,7 +84,7 @@ sealed class WorldBuildingFightService
 
         if (building.Locked(march.ArriveUtc)
             && building.AttackerTag == allianceTag
-            && DefeatsByMe(building) >= WorldBuildingRules.MaxDefeatsPerLock)
+            && DefeatsBy(building, playerId) >= WorldBuildingRules.MaxDefeatsPerLock)
         {
             rep.noFight = true;
             rep.title = building.Name;
@@ -110,19 +118,28 @@ sealed class WorldBuildingFightService
             rep.captured = true;
             rep.title = $"Captured · {building.Name}";
             ApplyCapture(building, allianceTag, march.ArriveUtc, playerId, building.PlayerBeat, rep);
-            CopyBuildingState(rep, building);
+            CopyBuildingState(rep, building, playerId);
             db.SaveMapBuilding(building, shard);
             return rep;
         }
 
         int defIndex = building.Defenders.IndexOf(next);
-        int defPower = Math.Max(100, next.Power);
-        var defenders = BotTeamGenerator.TeamOfPower(catalog, $"{building.Id}:{defIndex}:{next.Name}", defPower);
+        List<FightUnit> defenders;
+        if (!string.IsNullOrEmpty(next.PlayerId))
+        {
+            // a real player's lineup: their server heroes, minus the ones down or out marching (it may end up empty)
+            var down = db.HeroesDown(next.PlayerId, march.ArriveUtc);
+            var away = db.ListMarches(next.PlayerId).SelectMany(m => JsonSerializer.Deserialize<List<string>>(m.HeroesJson) ?? [])
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var defHeroes = next.Lineup.Select(d => d.Hero).Where(h => !down.ContainsKey(h) && !away.Contains(h)).ToList();
+            defenders = WorldMarchFightTeams.BuildAttackers(db, catalog, next.PlayerId, defHeroes, next.Lineup, isLeft: false);
+        }
+        else
+            defenders = BotTeamGenerator.TeamOfPower(catalog, $"{building.Id}:{defIndex}:{next.Name}", Math.Max(100, next.Power));
         long arriveTicks = march.ArriveUtc.ToUniversalTime().Ticks;
         int seed = unchecked((int)(arriveTicks ^ (arriveTicks >> 32)) ^ building.Id.GetHashCode() ^ defIndex);
-        var sim = QuickBattleSim.RunMelee(attackers, defenders, new MeleeSimRequest { Seed = seed, MaxRounds = 30 });
-
-        rep.won = sim.Outcome == SimBattleRunner.Outcome.LeftWon;
+        rep.won = defenders.Count == 0
+            || QuickBattleSim.RunMelee(attackers, defenders, new MeleeSimRequest { Seed = seed, MaxRounds = 30 }).Outcome == SimBattleRunner.Outcome.LeftWon;
         rep.title = (rep.won ? "Beat " : "Lost to ") + $"{next.Name} · {building.Name}";
 
         rep.xpPerHero = (int)MathF.Round(WorldCastleRules.CastleXp * (rep.won ? 1f : WorldCastleRules.LossXp));
@@ -134,13 +151,13 @@ sealed class WorldBuildingFightService
         {
             rep.downHeroes = heroes;
             rep.lines.Add($"Your {heroes.Count} hero{(heroes.Count == 1 ? "" : "es")} are down for {WorldPveRules.DownMinutes} min.");
-            CopyBuildingState(rep, building);
+            CopyBuildingState(rep, building, playerId);
             db.SaveMapBuilding(building, shard);
             return rep;
         }
 
         next.Beaten = true;
-        next.BeatenBy = "me";
+        next.BeatenBy = playerId;
         building.PlayerBeat = true;
         rep.coins = WorldBuildingRules.FightCoins[size];
         if (db.Grant(playerId, "coins", rep.coins) == null)
@@ -150,13 +167,13 @@ sealed class WorldBuildingFightService
         int left = building.Defenders.Count(d => !d.Beaten);
         if (left > 0)
         {
-            int mine = DefeatsByMe(building);
+            int mine = DefeatsBy(building, playerId);
             rep.lineupsLeft = left;
             rep.lines.Add($"{left} lineup{(left == 1 ? "" : "s")} left. Beaten lineups stay beaten until the lock ends."
                 + (mine >= WorldBuildingRules.MaxDefeatsPerLock
                     ? " You've beaten your 2 for this lock: allies will attack it too."
                     : $" You can beat {WorldBuildingRules.MaxDefeatsPerLock - mine} more."));
-            CopyBuildingState(rep, building);
+            CopyBuildingState(rep, building, playerId);
             db.SaveMapBuilding(building, shard);
             log.LogInformation("Building {Id} lineup beat by {Player}, {Left} left", building.Id, playerId, left);
             return rep;
@@ -165,13 +182,84 @@ sealed class WorldBuildingFightService
         rep.captured = true;
         rep.title = $"Captured · {building.Name}";
         ApplyCapture(building, allianceTag, march.ArriveUtc, playerId, building.PlayerBeat, rep);
-        CopyBuildingState(rep, building);
+        CopyBuildingState(rep, building, playerId);
         db.SaveMapBuilding(building, shard);
         log.LogInformation("Building {Id} captured by [{Tag}] ({Player})", building.Id, allianceTag, playerId);
         return rep;
     }
 
-    static int DefeatsByMe(MapBuildingRow b) => b.Defenders.Count(d => d.Beaten && d.BeatenBy == "me");
+    static int DefeatsBy(MapBuildingRow b, string playerId) => b.Defenders.Count(d => d.Beaten && d.BeatenBy == playerId);
+
+    /// <summary>Defenders as one viewer sees them: isPlayer = their own lineup, beatenBy "me" = beaten by them.</summary>
+    public static List<BuildingDefenderWireDto> DefendersWire(MapBuildingRow b, string viewerId) =>
+        b.Defenders.Select(d => new BuildingDefenderWireDto
+        {
+            name = d.Name,
+            isPlayer = d.PlayerId.Length > 0 && d.PlayerId == viewerId,
+            power = d.Power,
+            beaten = d.Beaten,
+            beatenBy = d.BeatenBy.Length > 0 && d.BeatenBy == viewerId ? "me" : d.BeatenBy.Length > 0 ? "ally" : "",
+        }).ToList();
+
+    /// <summary>Places the player's Building Defence lineup on a building their alliance holds (moving it from another one).</summary>
+    public (string? error, List<BuildingDefenderWireDto>? defenders) Defend(string playerId, string buildingId, List<SquadHeroLoadout>? lineup, int power)
+    {
+        var bad = WorldMapService.CleanLineup(db, playerId, lineup, out var clean);
+        if (bad != null) return (bad, null);
+        if (clean.Count == 0) return ("empty", null);
+        string tag = db.GetPlayerCastle(playerId)?.Tag?.Trim() ?? "";
+        string shard = GameDatabase.DefaultShardId;
+        var now = DateTime.UtcNow;
+        lock (BuildingLock)
+        {
+            var b = db.GetMapBuilding(shard, buildingId);
+            if (b == null) return ("not_found", null);
+            if (tag.Length == 0 || b.OwnerTag != tag) return ("not_your_alliance", null);
+            if (b.Locked(now)) return ("locked", null);
+            var old = FindPlacement(shard, playerId);
+            if (old != null && old.Id != b.Id && old.Locked(now)) return ("old_locked", null);
+            var mine = b.Defenders.FirstOrDefault(d => d.PlayerId == playerId);
+            if (mine == null && b.Defenders.Count >= WorldBuildingRules.Slots) return ("full", null);
+            if (old != null && old.Id != b.Id)
+            {
+                old.Defenders.RemoveAll(d => d.PlayerId == playerId);
+                db.SaveMapBuilding(old, shard);
+            }
+            string name = db.GetPlayerCastle(playerId)?.Name ?? "Player";
+            // shortcut: power is the client's number, shown only (the fight builds the real heroes); compute it here when power drives rules
+            if (mine == null) b.Defenders.Add(mine = new BuildingDefenderSnap { PlayerId = playerId });
+            mine.Name = name;
+            mine.IsPlayer = true;
+            mine.Power = Math.Max(0, power);
+            mine.Lineup = clean;
+            db.SaveMapBuilding(b, shard);
+            return (null, DefendersWire(b, playerId));
+        }
+    }
+
+    /// <summary>Takes a lineup off a building the player's alliance holds: their own, or (shortcut below) a member's.</summary>
+    public (string? error, List<BuildingDefenderWireDto>? defenders) RemoveDefender(string playerId, string buildingId, int index)
+    {
+        string tag = db.GetPlayerCastle(playerId)?.Tag?.Trim() ?? "";
+        string shard = GameDatabase.DefaultShardId;
+        lock (BuildingLock)
+        {
+            var b = db.GetMapBuilding(shard, buildingId);
+            if (b == null) return ("not_found", null);
+            if (tag.Length == 0 || b.OwnerTag != tag) return ("not_your_alliance", null);
+            if (b.Locked(DateTime.UtcNow)) return ("locked", null);
+            if (index < 0 || index >= b.Defenders.Count) return ("bad_index", null);
+            // shortcut: any member may remove another member's lineup (ranks live on the device until alliances are online, step 6)
+            b.Defenders.RemoveAt(index);
+            db.SaveMapBuilding(b, shard);
+            return (null, DefendersWire(b, playerId));
+        }
+    }
+
+    /// <summary>The building holding this player's lineup, if any (one at a time).</summary>
+    MapBuildingRow? FindPlacement(string shard, string playerId) =>
+        db.ListMapIds("world_map_building", "building_id", shard).Select(id => db.GetMapBuilding(shard, id))
+            .FirstOrDefault(x => x != null && x.Defenders.Any(d => d.PlayerId == playerId));
 
     static void EndLock(MapBuildingRow b)
     {
@@ -215,21 +303,14 @@ sealed class WorldBuildingFightService
         rep.lines.Add($"Shielded for {WorldBuildingRules.ShieldHours} h. Member capture coins granted.");
     }
 
-    static void CopyBuildingState(WorldBuildingFightDto rep, MapBuildingRow b)
+    static void CopyBuildingState(WorldBuildingFightDto rep, MapBuildingRow b, string viewerId)
     {
         rep.ownerTag = b.OwnerTag;
         rep.shieldUntilUtc = b.ShieldUntilUtc ?? "";
         rep.lockUntilUtc = b.LockUntilUtc ?? "";
         rep.attackerTag = b.AttackerTag;
         rep.playerBeat = b.PlayerBeat;
-        rep.defenders = b.Defenders.Select(d => new BuildingDefenderWireDto
-        {
-            name = d.Name,
-            isPlayer = d.IsPlayer,
-            power = d.Power,
-            beaten = d.Beaten,
-            beatenBy = d.BeatenBy,
-        }).ToList();
+        rep.defenders = DefendersWire(b, viewerId);
     }
 }
 

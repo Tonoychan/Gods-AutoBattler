@@ -87,9 +87,16 @@ below that disagrees with it is older history.
     shard spends now sync as queued ops like heroes (`skill_*` ops in the hero queue, `SaveSync.ReplaySkillOp`).
     Accounts seeded earlier send their levels once (`/skills/bootstrap-levels`, `skill_levels_seeded`). Map fights
     (attackers and player castle defence, `WorldMarchFightTeams.BuildAttackers`) use the server's levels only.
-  - **Still client-trusted / local (next):** `squadPower`; progress push stored as sent; skill/hero *grants* are
-    trusted claims (as before); building-defence lineups; defender battle reports; the local bot sim still moves bots
-    and captures on the device.
+  - **Building-defence lineups on the server (2026-12-14):** `POST /world/building/defend` / `/world/building/remove`
+    (`WorldBuildingFightService.Defend/RemoveDefender`, one lineup per player, alliance tag from the castle profile).
+    The lineup is stored on the building (`BuildingDefenderSnap.PlayerId/Lineup`); a fight against it builds that
+    player's server heroes (minus down / marching ones). `BeatenBy` is now a player id (was "me" for everyone); the
+    wire maps it per viewer. The map sync applies the server's lineups to owned buildings; captured buildings no longer
+    get local bot members (the server has none). Shortcut: any member may remove another's lineup (ranks are local
+    until step 6).
+  - **Still client-trusted / local (next):** `squadPower` and lineup power (display only); progress push stored as
+    sent; skill/hero *grants* are trusted claims (as before); defender battle reports; the local bot sim still moves
+    bots and captures on the device.
 - **Fight parity DONE (2026-12-14):** 24 fights recorded in Unity replay hit for hit on the server
   (`dotnet test battle-sim-tests --filter Category=Parity`). How to re-record and what was fixed: Docs/BattleSim.md
   "Unity parity". After changing battle rules or skill/hero data: re-export both combat JSON files and re-record.

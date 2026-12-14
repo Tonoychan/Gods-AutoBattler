@@ -157,7 +157,11 @@ public sealed class BuildingDefenderSnap
     public bool IsPlayer { get; set; }
     public int Power { get; set; }
     public bool Beaten { get; set; }
+    /// <summary>Player id of who beat it this lock.</summary>
     public string BeatenBy { get; set; } = "";
+    /// <summary>A real player's lineup: their id and heroes (built from the server's hero progress at fight time). Empty for garrisons.</summary>
+    public string PlayerId { get; set; } = "";
+    public List<SquadHeroLoadout> Lineup { get; set; } = [];
 }
 
 public sealed class MapBuildingRow

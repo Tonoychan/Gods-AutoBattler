@@ -249,7 +249,7 @@ sealed class MarchMeta
     public List<SquadHeroLoadout>? SquadLoadout { get; set; }
 }
 
-sealed class SquadHeroLoadout
+public sealed class SquadHeroLoadout
 {
     public string Hero { get; set; } = "";
     public string?[] Equipped { get; set; } = [];

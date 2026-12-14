@@ -473,6 +473,28 @@ public static class WorldServer
         return (JsonUtility.FromJson<ShopBuyReply>(req.downloadHandler.text), null);
     }
 
+    /// <summary><c>POST /world/building/defend</c>: places the Building Defence lineup; returns the building's lineups or the error code.</summary>
+    public static (BuildingDefendersReply reply, string error) BuildingDefend(string buildingId, CastleDefenceWire[] lineup, int power) =>
+        PostDefenders("/world/building/defend", JsonUtility.ToJson(new BuildingDefendWire { buildingId = buildingId, lineup = lineup, power = power }));
+
+    /// <summary><c>POST /world/building/remove</c>: takes a lineup off the alliance's building.</summary>
+    public static (BuildingDefendersReply reply, string error) BuildingRemove(string buildingId, int index) =>
+        PostDefenders("/world/building/remove", JsonUtility.ToJson(new BuildingRemoveWire { buildingId = buildingId, index = index }));
+
+    static (BuildingDefendersReply, string) PostDefenders(string path, string json)
+    {
+        if (!Account.SignedIn) return (null, "not_signed_in");
+        using var req = AuthPost(path, json);
+        var op = req.SendWebRequest();
+        while (!op.isDone) { }
+        if (req.result != UnityWebRequest.Result.Success) return (null, TryError(req.downloadHandler.text) ?? req.error ?? "failed");
+        return (JsonUtility.FromJson<BuildingDefendersReply>(req.downloadHandler.text), null);
+    }
+
+    [System.Serializable] public class BuildingDefendersReply { public BuildingDefenderWire[] defenders; }
+    [System.Serializable] class BuildingDefendWire { public string buildingId; public CastleDefenceWire[] lineup; public int power; }
+    [System.Serializable] class BuildingRemoveWire { public string buildingId; public int index; }
+
     /// <summary><c>POST /world/heal</c>: gems for every down hero, on the server. Returns the error code or null.</summary>
     public static string Heal()
     {

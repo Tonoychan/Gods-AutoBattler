@@ -125,9 +125,8 @@ public partial class LocalWorldService
                 site.shieldUntil = DateTime.Parse(fight.shieldUntilUtc, null, System.Globalization.DateTimeStyles.RoundtripKind).ToUniversalTime().Ticks;
             if (fight.captured)
             {
-                site.defenders.Clear();
+                site.defenders.Clear();   // the server keeps no bot members: allies place their own lineups
                 site.lockUntil = 0;
-                if (site.owner == MyTag) FillWithMembers(site, MyTag, unchecked((int)Now), 2);
                 if (s.defendingAt == site.id) s.defendingAt = "";
                 UpdateBuffs();
             }
@@ -165,6 +164,15 @@ public partial class LocalWorldService
         }
         while (site.defenders.Count > wire.Length)
             site.defenders.RemoveAt(site.defenders.Count - 1);
+    }
+
+    /// <summary>The server's lineups for a building (online): replace the local copy; the player's own placement follows them.</summary>
+    internal void ApplyServerDefenders(MapSite site, WorldServer.BuildingDefenderWire[] wire)
+    {
+        site.defenders.Clear();
+        ApplyDefenderWire(site, wire);
+        if (site.defenders.Any(d => d.isPlayer)) s.defendingAt = site.id;
+        else if (s.defendingAt == site.id) s.defendingAt = "";
     }
 
     public string DefendingAt => s.defendingAt ?? "";

@@ -345,6 +345,22 @@ app.MapPost("/world/teleport", (ClaimsPrincipal user, WorldMapService map, Telep
     return error == null ? Results.Ok(new { ok = true, body.x, body.y }) : Results.BadRequest(new { error });
 }).RequireAuthorization();
 
+app.MapPost("/world/building/defend", (ClaimsPrincipal user, WorldBuildingFightService buildings, BuildingDefendBody body) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    var (error, defenders) = buildings.Defend(id, body.buildingId, body.lineup, body.power);
+    return error == null ? Results.Ok(new { defenders }) : Results.BadRequest(new { error });
+}).RequireAuthorization();
+
+app.MapPost("/world/building/remove", (ClaimsPrincipal user, WorldBuildingFightService buildings, BuildingRemoveBody body) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    var (error, defenders) = buildings.RemoveDefender(id, body.buildingId, body.index);
+    return error == null ? Results.Ok(new { defenders }) : Results.BadRequest(new { error });
+}).RequireAuthorization();
+
 app.MapPost("/world/shop/buy", (ClaimsPrincipal user, WorldShopService shop, ShopBuyBody body) =>
 {
     string? id = PlayerId(user);
@@ -555,4 +571,6 @@ sealed class UgsKeys(string url)
     }
 }
 record TeleportBody(int x, int y, int index);
+record BuildingDefendBody(string buildingId, List<SquadHeroLoadout>? lineup, int power);
+record BuildingRemoveBody(string buildingId, int index);
 record ShopBuyBody(int index);
