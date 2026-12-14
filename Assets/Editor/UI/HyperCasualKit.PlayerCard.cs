@@ -55,6 +55,9 @@ public static partial class HyperCasualKit
         v.playerName = PText(p, "Name", "Player", 52, ParchmentKit.Ink, TextAlignmentOptions.MidlineLeft, PFont.Title, TL, new Vector2(264f, -26f), new Vector2(560f, 66f));
         v.playerName.textWrappingMode = TextWrappingModes.NoWrap;
         v.playerName.overflowMode = TextOverflowModes.Ellipsis;
+        v.playerName.enableAutoSizing = true;   // a long name shrinks (to 36) before it is cut
+        v.playerName.fontSizeMin = 36f;
+        v.playerName.fontSizeMax = 52f;
         var chip = PImage(p, "Alliance", "Button_Square", TL, new Vector2(600f, -32f), new Vector2(460f, 54f));
         var chipIcon = NewUI("Icon", chip.transform);
         Pin((RectTransform)chipIcon.transform, ML, new Vector2(14f, 2f), new Vector2(22f, 24f));

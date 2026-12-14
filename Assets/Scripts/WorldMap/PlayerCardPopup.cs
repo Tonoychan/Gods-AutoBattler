@@ -138,7 +138,8 @@ public static class PlayerCardPopup
             // the chip sits right after the name, as wide as its text
             var n = v.playerName.rectTransform;
             var chip = (RectTransform)v.tagChip.transform;
-            float nameW = Mathf.Min(v.playerName.GetPreferredValues(d.name).x, n.sizeDelta.x);
+            v.playerName.ForceMeshUpdate();   // auto-sizing: the width it is drawn at, not at full size
+            float nameW = Mathf.Min(v.playerName.textBounds.size.x, n.sizeDelta.x);
             float chipW = Mathf.Min(v.tagText.GetPreferredValues(v.tagText.text).x + 66f, 560f);
             float x = n.anchoredPosition.x + nameW + 18f;
             chip.sizeDelta = new Vector2(Mathf.Min(chipW, 1338f - x), chip.sizeDelta.y);   // stays inside the 1368 px panel
