@@ -26,11 +26,14 @@ public class ChatScreen
     public bool IsOpen => v.gameObject.activeSelf;
 
     static IAllianceService A => Alliance.Service;
+    readonly RectTransform canvasRoot;
 
     /// <param name="goAlliance">A rally card's Go: opens the Alliance screen on that feature ("boss", "wars", ...).</param>
     public ChatScreen(RectTransform canvasRoot, Action<string> goAlliance)
     {
         this.goAlliance = goAlliance;
+        this.canvasRoot = canvasRoot;
+        PlayerCardPopup.OpenChat = OpenPrivate;   // the Player card's Message button
         v = UnityEngine.Object.Instantiate(UiScreens.Instance.chat, canvasRoot, false);
         v.name = "ChatScreen";
         UiKit.Stretch((RectTransform)v.transform);
@@ -342,8 +345,10 @@ public class ChatScreen
         row.avatarButton.interactable = !me && who != null;
         if (!me && who != null)
         {
+            // their Player card (Message on it opens the private chat)
             var target = who;
-            row.avatarButton.onClick.AddListener(() => OpenPrivate(target));
+            int power = tab == ChatTab.Alliance && mine != null ? mine.Member(e.from)?.power ?? 0 : 0;
+            row.avatarButton.onClick.AddListener(() => PlayerCardPopup.OpenPerson(canvasRoot, target.id, target.name, target.hero, target.tag, power));
         }
     }
 

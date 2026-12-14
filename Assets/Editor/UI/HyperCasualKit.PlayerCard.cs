@@ -63,7 +63,7 @@ public static partial class HyperCasualKit
         v.tagText.overflowMode = TextOverflowModes.Ellipsis;
         v.tagChip = chip.gameObject;
 
-        v.sub = PText(p, "Sub", "Player level 1 · Town Hall I", 28, ParchmentKit.InkSoft, TextAlignmentOptions.MidlineLeft, PFont.Black, TL, new Vector2(264f, -104f), new Vector2(800f, 40f));
+        v.sub = PText(p, "Sub", "Town Hall I", 28, ParchmentKit.InkSoft, TextAlignmentOptions.MidlineLeft, PFont.Black, TL, new Vector2(264f, -104f), new Vector2(800f, 40f));
 
         var st = PImage(p, "Status", "Card_Outlined", TL, new Vector2(264f, -160f), new Vector2(440f, 54f));
         v.statusDot = PImage(st.transform, "Dot", "Circle", ML, new Vector2(18f, 1f), new Vector2(16f, 16f));

@@ -24,7 +24,10 @@ below that disagrees with it is older history.
   (prefab `PlayerCard`, Tools > UI > Parchment > Rebuild Player Card; canvas board "Player card"). Data: `PlayerCardInfo`
   (real players send it with the castle profile, server column `card_json` -> map `cardJson`; bots are made up from
   `CastleTeam`). Fight counts per hero and your record per opponent: `HeroFights` (own PlayerPrefs keys, not in the
-  server sync). NOT wired yet: chat, alliance, Arena/PvP and Mail avatars; online fights don't count hero fights.
+  server sync). Also opens from chat avatars, the alliance member panel face, Arena rivals/ranking/podium, the PvP
+  ladder and Mail report rows (`PlayerCardPopup.OpenPerson` / `TapPerson`: uses their World Map castle when the id or
+  name matches, else a made-up card; Message = `PlayerCardPopup.OpenChat`, set by each ChatScreen). Online fights
+  don't count hero fights yet.
   World Map also has Profile (avatar), Mail button, and `StoreLink` "+" on every coin/gem pill. March/Hamsa paths are
   static dotted lines (`WorldMapController.DottedPath`).
 - **2026-12-14 additions (feature/world-map):** signature skills level with their hero (`Progression.SignatureLevel` =

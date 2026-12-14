@@ -43,6 +43,7 @@ public partial class AllianceScreen
 
     // join
     readonly RectTransform joinList;
+    readonly RectTransform canvasRoot;   // the Player card opens here
     readonly List<Chip> filterChips = new List<Chip>();
     int filter;
 
@@ -85,6 +86,7 @@ public partial class AllianceScreen
     {
         this.ui = ui;
         this.toast = toast;
+        this.canvasRoot = canvasRoot;
         var view = UnityEngine.Object.Instantiate(UiScreens.Instance.alliance, canvasRoot, false);
         view.name = "AllianceScreen";
         var r = (RectTransform)view.transform;

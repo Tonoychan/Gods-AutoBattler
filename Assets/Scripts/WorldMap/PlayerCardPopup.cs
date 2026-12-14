@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
@@ -21,6 +22,86 @@ public static class PlayerCardPopup
     }
 
     static PlayerCardView view;
+
+    /// <summary>Opens a private chat with someone; set by the scene that has a chat screen (Town, World Map).</summary>
+    public static Action<ChatPerson> OpenChat;
+
+    /// <summary>
+    /// The card of a player met anywhere (chat, alliance, Arena, PvP, Mail). If they have a castle on the World Map
+    /// (same id or name), the card uses it: status, honor, their real card, and Attack (which goes to the map).
+    /// Otherwise a made-up card from what the caller knows (power &lt;= 0: near your own).
+    /// </summary>
+    public static void OpenPerson(RectTransform canvas, string id, string name, string hero, string tag, int power,
+        IEnumerable<HeroUse> team = null)
+    {
+        if (string.IsNullOrEmpty(name)) return;
+        var w = World.Service;
+        var c = w.State.castles.FirstOrDefault(x => !x.isPlayer && (x.id == id || x.name == name));
+        var person = new ChatPerson { id = c != null ? c.id : id, name = name, hero = c != null ? c.avatar : hero, tag = c != null ? c.tag ?? "" : tag ?? "" };
+        var d = new Data
+        {
+            id = person.id, name = name, tag = person.tag,
+            avatar = GameCatalog.Instance.Hero(person.hero),
+            message = OpenChat != null ? () => OpenChat(person) : (Action)null,
+        };
+        if (c != null)
+        {
+            long now = DateTime.UtcNow.Ticks;
+            bool shielded = c.Shielded(now);
+            d.info = PlayerCardInfo.Of(c, w);
+            d.power = c.power;
+            d.honor = c.honor >= 0 ? c.honor : WorldRules.BotHonor(c.power);
+            d.status = shielded ? "Shielded" : "Peaceful";
+            d.statusColor = shielded ? new Color(0.18f, 0.5f, 0.82f) : new Color(0.24f, 0.6f, 0.16f);
+            if (!w.IsAlly(c))
+            {
+                string castleId = c.id;
+                d.scout = () => World.GoTo(castleId, false);   // the map opens on their castle card, Scout is there
+                if (!shielded) d.attack = () => World.GoTo(castleId, true);
+            }
+        }
+        else
+        {
+            if (power <= 0) power = Mathf.Max(100, Mathf.RoundToInt(PlayerPower.Total() * (0.6f + (PlayerCardInfo.Hash(id ?? name) % 80) / 100f)));
+            d.power = power;
+            d.honor = -1;
+            d.info = PlayerCardInfo.Made(id ?? name, power, tag, team);
+        }
+        Open(canvas, d);
+    }
+
+    /// <summary>A face that opens this player's card (on the face's canvas); <paramref name="me"/> = your own face, not tappable.</summary>
+    public static void TapPerson(AvatarIconView face, bool me, string id, string name, string hero, string tag, int power,
+        IEnumerable<HeroUse> team = null)
+    {
+        if (face == null) return;
+        Tap(face, me ? (Action)null : () =>
+        {
+            var canvas = face.GetComponentInParent<Canvas>();
+            if (canvas != null) OpenPerson((RectTransform)canvas.rootCanvas.transform, id, name, hero, tag, power, team);
+        });
+    }
+
+    /// <summary>Makes a face tappable (it gets a Button if it has none) to open a player's card.</summary>
+    public static void Tap(AvatarIconView face, Action open)
+    {
+        if (face == null) return;
+        var b = face.GetComponent<UnityEngine.UI.Button>();
+        if (b == null)
+        {
+            var img = face.GetComponent<UnityEngine.UI.Image>();
+            if (img == null) return;
+            img.raycastTarget = true;
+            b = face.gameObject.AddComponent<UnityEngine.UI.Button>();
+            b.targetGraphic = img;
+            b.transition = UnityEngine.UI.Selectable.Transition.None;
+        }
+        b.onClick.RemoveAllListeners();
+        b.interactable = open != null;
+        // a Button this added (Transition.None): with nothing to open, let taps through to the row under the face
+        if (b.transition == UnityEngine.UI.Selectable.Transition.None && b.targetGraphic != null) b.targetGraphic.raycastTarget = open != null;
+        if (open != null) b.onClick.AddListener(() => open());
+    }
 
     public static bool IsOpen => view != null && view.gameObject.activeSelf;
 
@@ -52,11 +133,12 @@ public static class PlayerCardPopup
         bool hasTag = !string.IsNullOrEmpty(d.tag);
         v.tagChip.SetActive(hasTag);
         if (hasTag) v.tagText.text = string.IsNullOrEmpty(info.allianceName) ? $"[{d.tag}]" : $"[{d.tag}] {info.allianceName}";
-        v.sub.text = $"Player level {info.level} · Town Hall {Buildings.Roman(Mathf.Max(1, info.townHall))}";
-        v.status.text = d.status;
+        v.sub.text = $"Town Hall {Buildings.Roman(Mathf.Max(1, info.townHall))}";   // the level is the badge on the avatar
+        v.status.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(d.status));   // no castle known: no status
+        v.status.text = d.status ?? "";
         v.statusDot.color = d.statusColor;
         v.power.text = d.power.ToString("N0");
-        v.honor.text = d.honor.ToString("N0");
+        v.honor.text = d.honor >= 0 ? d.honor.ToString("N0") : "-";
         v.arena.text = info.arenaRank > 0 ? $"#{info.arenaRank}" : "-";
 
         var used = (info.heroes ?? new System.Collections.Generic.List<HeroUse>()).Where(h => h != null && !string.IsNullOrEmpty(h.hero)).ToList();

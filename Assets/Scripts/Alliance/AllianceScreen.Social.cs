@@ -211,6 +211,8 @@ public partial class AllianceScreen
         var m = a?.Member(memberId);
         if (m == null) { memberPanel.overlay.SetActive(false); return; }
         memberFace.Show(Hero(m.hero));
+        string cardId = "m:" + a.id + ":" + m.id;   // the same id their chat lines use
+        PlayerCardPopup.Tap(memberFace, m.isPlayer ? (Action)null : () => PlayerCardPopup.OpenPerson(canvasRoot, cardId, m.name, m.hero, a.tag, m.power));
         memberName.text = m.name;
         memberInfo.text = $"{m.rank}  ·  Power {m.power:N0}  ·  {m.weeklyPoints:N0} pts this week\n{Seen(m)}";
         var me = S.MyRank;

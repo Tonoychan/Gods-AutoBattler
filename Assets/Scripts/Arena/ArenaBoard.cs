@@ -88,6 +88,7 @@ public class ArenaBoard
             if (f == null) { shown[i] = null; continue; }
             int rank = board.IndexOf(f) + 1;
             card.face.Show(cat != null ? cat.Hero(f.hero) : null, true, PvpUi.Initial(f.name));
+            PlayerCardPopup.TapPerson(card.face, f.player, f.id, f.name, f.hero, "", f.power, Arena.Uses(f));
             card.title.text = f.name;
             card.sub.text = $"Rank #{rank} · {f.points} pts";
             card.power.text = "Power " + PvpUi.Short(f.power);
@@ -102,11 +103,13 @@ public class ArenaBoard
 
         // ranking
         int skip = PvpUi.FillPodium(v.podium, board.Count, i => (board[i].name, board[i].hero, board[i].player, board[i].points + " pts"));
+        for (int i = 0; i < skip; i++) PlayerCardPopup.TapPerson(v.podium[i].face, board[i].player, board[i].id, board[i].name, board[i].hero, "", board[i].power, Arena.Uses(board[i]));
         PvpUi.Pool(rows, v.rowTemplate, board.Count - skip);
         for (int i = skip; i < board.Count; i++)
         {
             var f = board[i];
             PvpUi.FillRow(rows[i - skip], i + 1, f.name, f.hero, f.player, f.points + " pts");
+            PlayerCardPopup.TapPerson(rows[i - skip].face, f.player, f.id, f.name, f.hero, "", f.power, Arena.Uses(f));
         }
         if (!scrolled)
         {

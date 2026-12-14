@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Globalization;
 using UnityEngine;
 
@@ -274,6 +275,15 @@ public static class Arena
         int rank = PlayerRank();
         mine = rank <= 0 ? -1 : System.Array.FindIndex(top, t => rank <= t);
         return tiers;
+    }
+
+    /// <summary>Someone's place in this week's ranking (1 = top), or 0 when they are not on it.</summary>
+    public static int RankOf(string id)
+    {
+        if (string.IsNullOrEmpty(id)) return 0;
+        var board = Ranked();
+        for (int i = 0; i < board.Count; i++) if (board[i] != null && board[i].id == id) return i + 1;
+        return 0;
     }
 
     /// <summary>The player's place in this week's ranking (1 = top), or 0 when not on it.</summary>
@@ -892,6 +902,10 @@ public static class Arena
         public bool singleLineup;
         public List<Fighter> fighters = new List<Fighter>();
     }
+
+    /// <summary>A fighter's Arena team as "most used heroes" for the Player card.</summary>
+    public static IEnumerable<HeroUse> Uses(Fighter f) =>
+        f?.team == null ? null : f.team.Select(u => new HeroUse { hero = u.hero, level = u.level, rarity = u.rarity });
 
     [Serializable]
     public class Fighter

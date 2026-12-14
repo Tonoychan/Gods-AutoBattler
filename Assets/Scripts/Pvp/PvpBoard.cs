@@ -135,6 +135,7 @@ public class PvpBoard
             v.eloRank.text = me >= 0 ? $"Rank #{me + 1:N0} of {board.Count:N0} · {board[me].wins} wins" : "";
             var b = board;
             skip = PvpUi.FillPodium(v.podium, b.Count, i => (b[i].name, b[i].hero, b[i].player, b[i].elo + " ELO · " + PvpUi.Short(b[i].power)));
+            for (int i = 0; i < skip; i++) PlayerCardPopup.TapPerson(v.podium[i].face, b[i].player, b[i].id, b[i].name, b[i].hero, "", b[i].power);
             FillLadder();
             if (!scrolled)
             {
@@ -171,6 +172,7 @@ public class PvpBoard
             var f = board[i];
             var row = rows[k];
             PvpUi.FillRow(row, i + 1, f.name, f.hero, f.player, f.elo.ToString());
+            PlayerCardPopup.TapPerson(row.face, f.player, f.id, f.name, f.hero, "", f.power);
             row.power.text = PvpUi.Short(f.power);
             row.wins.text = f.wins.ToString();
         }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -188,11 +189,15 @@ public class MailScreen
             r.face.gameObject.SetActive(true);
             r.iconBack.gameObject.SetActive(false);
             r.face.Show(GameCatalog.Instance != null ? GameCatalog.Instance.Hero("Hamsa") : null, true, "H");
+            PlayerCardPopup.Tap(r.face, null);
             r.sub.text = $"SCOUT · {m.scout.kind} · {PlayerMail.Ago(m.Sent)}";
         }
         else if (isReport)
         {
             r.face.Show(GameCatalog.Instance != null ? GameCatalog.Instance.Hero(rep.opponentHero) : null, true, Initial(rep.opponent));
+            var theirs = rep.theirs;
+            PlayerCardPopup.TapPerson(r.face, false, rep.opponent, rep.opponent, rep.opponentHero, "", theirs?.power ?? 0,
+                theirs?.heroes?.Select(h => new HeroUse { hero = h.hero, level = h.level }));
             r.sub.text = $"{Chip(rep).text} · {rep.mode} · {PlayerMail.Ago(m.Sent)}";
             r.delta.text = rep.delta;
             r.delta.color = rep.Good ? Green : rep.outcome == MailReport.Outcome.Draw ? Grey : Red;
