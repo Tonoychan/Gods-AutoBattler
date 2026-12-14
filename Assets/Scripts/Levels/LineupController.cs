@@ -332,7 +332,7 @@ public class LineupController : MonoBehaviour
         {
             var hero = Selected != null ? cat.Hero(Selected.hero) : held;
             var s = hero != null && hero.skills != null ? hero.skills.unique : null;
-            if (s != null) popup.Show(s, "Signature", hero.displayName, null, null, m => Say(m, v.skillsList));
+            if (s != null) popup.Show(s, "Signature", hero.displayName, null, null, null);   // no say: signature skills have no levels (no bar, no Upgrade)
             return;
         }
         if (Selected == null) { if (held != null) Say($"Place {held.displayName} first", row.transform); return; }
