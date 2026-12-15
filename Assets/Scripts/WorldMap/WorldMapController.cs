@@ -80,7 +80,13 @@ public class WorldMapController : MonoBehaviour
             myCastle = () => mapCamera.LookAt(World.TileToWorld(me.x, me.y)),
             squads = () => OpenSquads(null, null),
             honorShop = OpenShop,
-            heal = () => { var err = World.Service.HealAll(); hud.Toast(err ?? "Your heroes are back on their feet"); hud.Refresh(); FillSquads(); },
+            heal = async () =>
+            {
+                if (!Begin()) return;
+                var err = await World.Service.HealAllAsync();
+                if (!End()) return;
+                hud.Toast(err ?? "Your heroes are back on their feet"); hud.Refresh(); FillSquads();
+            },
             cardClosed = StopPlacing,
             profile = () => profileScreen.Open(),
             mail = () => { if (mailScreen.IsOpen) mailScreen.Close(); else mailScreen.Open(); },
@@ -307,9 +313,11 @@ public class WorldMapController : MonoBehaviour
                 row.downTimers[f].text = Clock(until - now);
                 row.healCosts[f].text = w.HealCost(hero).ToString();
                 row.heals[f].onClick.RemoveAllListeners();
-                row.heals[f].onClick.AddListener(() =>
+                row.heals[f].onClick.AddListener(async () =>
                 {
-                    var err = w.HealHero(hero);
+                    if (!Begin()) return;
+                    var err = await w.HealHeroAsync(hero);
+                    if (!End()) return;
                     hud.Toast(err ?? $"{cat.Hero(hero)?.displayName ?? hero} is back on their feet");
                     hud.Refresh();
                     FillSquads();
@@ -335,11 +343,13 @@ public class WorldMapController : MonoBehaviour
             row.march.image.color = blocked ? new Color(0.55f, 0.55f, 0.55f, 0.75f) : Color.white;
             row.marchCallout.SetActive(marchTarget != null && down > 0 && Time.unscaledTime < calloutUntil[i]);
             row.march.onClick.RemoveAllListeners();
-            row.march.onClick.AddListener(() =>
+            row.march.onClick.AddListener(async () =>
             {
                 if (marchTarget == null) return;
                 if (w.Squad(index).team.Any(e => w.DownUntil(e.hero) > 0)) { calloutUntil[index] = Time.unscaledTime + 3f; FillSquads(); return; }
-                var err = w.StartMarch(index, marchTarget);
+                if (!Begin()) return;
+                var err = await w.StartMarchAsync(index, marchTarget);
+                if (!End()) return;
                 if (err != null) { hud.Toast(err); return; }
                 hud.HideSquads();
                 marchTarget = null;
@@ -347,6 +357,12 @@ public class WorldMapController : MonoBehaviour
             });
         }
     }
+
+    /// <summary>A server action is on its way: other action taps wait (no double sends). The map keeps running meanwhile.</summary>
+    bool acting;
+    bool Begin() { if (acting) { hud.Toast("One moment…"); return false; } acting = true; return true; }
+    /// <summary>After the await: false when the map was closed meanwhile (nothing left to update).</summary>
+    bool End() { acting = false; return this != null && hud != null; }
 
     /// <summary>Until when each squad's "a hero is down" callout shows (unscaled time).</summary>
     readonly float[] calloutUntil = new float[WorldRules.MaxSquads];
@@ -867,7 +883,7 @@ public class WorldMapController : MonoBehaviour
         }
     }
 
-    void BuyItem(int index)
+    async void BuyItem(int index)
     {
         var w = World.Service;
         var it = HonorShop.Items[index];
@@ -881,7 +897,9 @@ public class WorldMapController : MonoBehaviour
             return;
         }
         var got = new List<RewardItem>();
-        var err = w.Buy(index, got);
+        if (!Begin()) return;
+        var err = await w.BuyAsync(index, got);
+        if (!End()) return;
         if (err != null) { hud.Toast(err); return; }
         hud.Refresh();
         OpenShop();   // new Honor total
@@ -900,9 +918,11 @@ public class WorldMapController : MonoBehaviour
         ghost = Place("TeleportGhost", castleSprite, x, y, 2.6f, "", Mine).gameObject;
         ghost.GetComponent<SpriteRenderer>().color = new Color(1f, 1f, 1f, 0.55f);
         var it = HonorShop.Items[placing];
-        hud.ShowCard(castleSprite, "Move your castle here?", $"X {x} · Y {y} · {it.Price}", "Tap another spot to change it. Your shield stays up.", "Move", () =>
+        hud.ShowCard(castleSprite, "Move your castle here?", $"X {x} · Y {y} · {it.Price}", "Tap another spot to change it. Your shield stays up.", "Move", async () =>
         {
-            var err = w.TeleportTo(x, y, placing);
+            if (!Begin()) return;
+            var err = await w.TeleportToAsync(x, y, placing);
+            if (!End()) return;
             if (err != null) { hud.Toast(err); return; }
             StopPlacing();
             hud.HideCard();
@@ -1051,10 +1071,12 @@ public class WorldMapController : MonoBehaviour
         hud.ShowBuilding(s.name, $"{size} · {held}{state}", info,
             canAttack ? () => { if (attackWhy != null) hud.Toast(attackWhy); else OpenSquads(s.id, s.name); } : null,
             w.DefendingAt == s.id ? "Edit my lineup" : "Place my lineup",
-            canPlace ? () =>
+            canPlace ? async () =>
             {
                 if (w.DefendingAt == s.id) { EditLineup(WorldRules.BuildingDefence); return; }
-                var err = w.DefendBuilding(s.id);
+                if (!Begin()) return;
+                var err = await w.DefendBuildingAsync(s.id);
+                if (!End()) return;
                 if (err == "EMPTY") { hud.Toast("Set up your Building Defence lineup first"); EditLineup(WorldRules.BuildingDefence); return; }
                 hud.Toast(err ?? "Your lineup now defends " + s.name + ". You can hold one building lineup at a time.");
             } : null,
@@ -1074,7 +1096,12 @@ public class WorldMapController : MonoBehaviour
             bool canRemove = d != null && w.CanRemove(s, i);
             row.remove.gameObject.SetActive(canRemove);
             row.remove.onClick.RemoveAllListeners();
-            if (canRemove) row.remove.onClick.AddListener(() => { var err = w.RemoveDefender(s.id, index); if (err != null) hud.Toast(err); });
+            if (canRemove) row.remove.onClick.AddListener(async () =>
+            {
+                if (!Begin()) return;
+                var err = await w.RemoveDefenderAsync(s.id, index);
+                if (End() && err != null) hud.Toast(err);
+            });
         }
     }
 

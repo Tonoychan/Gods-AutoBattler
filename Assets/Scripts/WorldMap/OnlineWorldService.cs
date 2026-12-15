@@ -29,7 +29,7 @@ public sealed class OnlineWorldService : IWorldService
         local.SaveSquad(index, lineup);
         if (index == WorldRules.CastleDefence && UseServerMarches) _ = PushCastleProfileAsync();
         // a placed building lineup is a copy on the server: send the edit there too
-        if (index == WorldRules.BuildingDefence && UseServerMarches && local.DefendingAt != "") DefendBuilding(local.DefendingAt);
+        if (index == WorldRules.BuildingDefence && UseServerMarches && local.DefendingAt != "") _ = DefendBuildingAsync(local.DefendingAt);
     }
 
     /// <summary>Sends the castle's name, face, alliance tag, power and defence lineup to the server (others see and attack it).</summary>
@@ -77,12 +77,13 @@ public sealed class OnlineWorldService : IWorldService
     public bool IsAlly(MapCastle c) => local.IsAlly(c);
     public List<CustomBattle.Unit> CastleTeam(MapCastle c) => local.CastleTeam(c);
     public List<BuildingDefender> Defenders(MapSite building) => local.Defenders(building);
-    public string DefendBuilding(string siteId)
+    public string DefendBuilding(string siteId) => UseServerMarches ? "Please wait" : local.DefendBuilding(siteId);
+    public async Task<string> DefendBuildingAsync(string siteId)
     {
         if (!UseServerMarches) return local.DefendBuilding(siteId);
         var team = local.Squad(WorldRules.BuildingDefence).team;
         if (team.Count == 0) return "EMPTY";
-        var (res, err) = WorldServer.BuildingDefend(siteId,
+        var (res, err) = await WorldServer.BuildingDefendAsync(siteId,
             team.Select(e => new WorldServer.CastleDefenceWire { hero = e.hero, equipped = e.equipped }).ToArray(), Pvp.LineupPower(team));
         if (res == null) return BuildingError(err);
         var old = local.Site(local.DefendingAt);
@@ -92,12 +93,13 @@ public sealed class OnlineWorldService : IWorldService
         return null;
     }
     public bool CanRemove(MapSite building, int index) => local.CanRemove(building, index);
-    public string RemoveDefender(string siteId, int index)
+    public string RemoveDefender(string siteId, int index) => UseServerMarches ? "Please wait" : local.RemoveDefender(siteId, index);
+    public async Task<string> RemoveDefenderAsync(string siteId, int index)
     {
         if (!UseServerMarches) return local.RemoveDefender(siteId, index);
         var b = local.Site(siteId);
         if (!local.CanRemove(b, index)) return "You can't remove that lineup";
-        var (res, err) = WorldServer.BuildingRemove(siteId, index);
+        var (res, err) = await WorldServer.BuildingRemoveAsync(siteId, index);
         if (res == null) return BuildingError(err);
         local.ApplyServerDefenders(b, res.defenders);
         local.Save();
@@ -116,10 +118,11 @@ public sealed class OnlineWorldService : IWorldService
     };
     public string DefendingAt => local.DefendingAt;
     public void Refresh() => local.Refresh();
-    public string Buy(int index, List<RewardItem> got)
+    public string Buy(int index, List<RewardItem> got) => UseServerMarches ? "Please wait" : local.Buy(index, got);
+    public async Task<string> BuyAsync(int index, List<RewardItem> got)
     {
         if (!UseServerMarches) return local.Buy(index, got);
-        var (res, err) = WorldServer.ShopBuy(index);
+        var (res, err) = await WorldServer.ShopBuyAsync(index);
         if (res == null) return ShopError(err);
         var me = local.Player;
         if (!string.IsNullOrEmpty(res.shieldUntilUtc)) me.shieldUntil = WorldMarchMapper.Ticks(res.shieldUntilUtc);
@@ -149,12 +152,13 @@ public sealed class OnlineWorldService : IWorldService
     };
     public string CanTeleport() => local.CanTeleport();
     public string CanPlace(int x, int y) => local.CanPlace(x, y);
-    public string TeleportTo(int x, int y, int index)
+    public string TeleportTo(int x, int y, int index) => UseServerMarches ? "Please wait" : local.TeleportTo(x, y, index);
+    public async Task<string> TeleportToAsync(int x, int y, int index)
     {
         if (!UseServerMarches) return local.TeleportTo(x, y, index);
         var why = local.CanTeleport() ?? local.CanPlace(x, y);
         if (why != null) return why;
-        var err = WorldServer.Teleport(x, y, index);
+        var err = await WorldServer.TeleportAsync(x, y, index);
         if (err != null) return ShopError(err);
         var me = local.Player;
         me.x = x; me.y = y;
@@ -164,10 +168,11 @@ public sealed class OnlineWorldService : IWorldService
         return null;
     }
     public int HealCost() => local.HealCost();
-    public string HealAll()
+    public string HealAll() => UseServerMarches ? "Please wait" : local.HealAll();
+    public async Task<string> HealAllAsync()
     {
         if (!UseServerMarches) return local.HealAll();
-        var err = WorldServer.Heal();
+        var err = await WorldServer.HealAsync();
         if (err != null) return ShopError(err);
         local.State.down.Clear();
         local.Save();
@@ -176,10 +181,11 @@ public sealed class OnlineWorldService : IWorldService
     }
 
     public int HealCost(string hero) => local.HealCost(hero);
-    public string HealHero(string hero)
+    public string HealHero(string hero) => UseServerMarches ? "Please wait" : local.HealHero(hero);
+    public async Task<string> HealHeroAsync(string hero)
     {
         if (!UseServerMarches) return local.HealHero(hero);
-        var err = WorldServer.Heal(hero);
+        var err = await WorldServer.HealAsync(hero);
         if (err != null) return ShopError(err);
         local.State.down.RemoveAll(d => d.hero == hero);
         local.Save();
@@ -187,7 +193,8 @@ public sealed class OnlineWorldService : IWorldService
         return null;
     }
 
-    public string StartMarch(int squad, string siteId)
+    public string StartMarch(int squad, string siteId) => UseServerMarches ? "Please wait" : StartMarchAsync(squad, siteId).Result;
+    public async Task<string> StartMarchAsync(int squad, string siteId)
     {
         var gate = local.ValidateMarchStart(squad, siteId);
         if (gate != null) return gate;
@@ -231,7 +238,7 @@ public sealed class OnlineWorldService : IWorldService
                 }).ToArray(),
             }),
         };
-        var (wire, err) = WorldServer.StartMarch(body);
+        var (wire, err) = await WorldServer.StartMarchAsync(body);
         if (wire == null)
         {
             if (err == "not_signed_in") return local.StartMarch(squad, siteId);

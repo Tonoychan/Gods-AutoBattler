@@ -63,6 +63,16 @@ public interface IWorldService
     /// <summary>Gems to bring one down hero back now (0 if it is up).</summary>
     int HealCost(string hero);
     string HealHero(string hero);
+
+    // ---- the same actions without blocking the game: the screens await these. The offline map answers at once
+    // (the defaults call the methods above); the online one waits for the server in the background.
+    System.Threading.Tasks.Task<string> StartMarchAsync(int squad, string siteId) => System.Threading.Tasks.Task.FromResult(StartMarch(squad, siteId));
+    System.Threading.Tasks.Task<string> DefendBuildingAsync(string siteId) => System.Threading.Tasks.Task.FromResult(DefendBuilding(siteId));
+    System.Threading.Tasks.Task<string> RemoveDefenderAsync(string siteId, int index) => System.Threading.Tasks.Task.FromResult(RemoveDefender(siteId, index));
+    System.Threading.Tasks.Task<string> BuyAsync(int index, System.Collections.Generic.List<RewardItem> got) => System.Threading.Tasks.Task.FromResult(Buy(index, got));
+    System.Threading.Tasks.Task<string> TeleportToAsync(int x, int y, int index) => System.Threading.Tasks.Task.FromResult(TeleportTo(x, y, index));
+    System.Threading.Tasks.Task<string> HealAllAsync() => System.Threading.Tasks.Task.FromResult(HealAll());
+    System.Threading.Tasks.Task<string> HealHeroAsync(string hero) => System.Threading.Tasks.Task.FromResult(HealHero(hero));
 }
 
 public static class World

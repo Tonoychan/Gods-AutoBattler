@@ -342,12 +342,12 @@ public static partial class WorldServer
     }
 
     /// <summary><c>POST /world/teleport</c>, paid on the server. Returns the server's error code, or null.</summary>
-    public static string Teleport(int x, int y, int index)
+    public static async Task<string> TeleportAsync(int x, int y, int index)
     {
         if (!Account.SignedIn) return "not_signed_in";
         using var req = AuthPost("/world/teleport", JsonUtility.ToJson(new TeleportWire { x = x, y = y, index = index }));
         var op = req.SendWebRequest();
-        while (!op.isDone) { }
+        while (!op.isDone) await Task.Yield();
         if (req.result == UnityWebRequest.Result.Success) return null;
         return TryError(req.downloadHandler.text) ?? req.error ?? "failed";
     }
@@ -367,30 +367,30 @@ public static partial class WorldServer
     }
 
     /// <summary><c>POST /world/shop/buy</c>: an Honor-shop item paid and given on the server.</summary>
-    public static (ShopBuyReply reply, string error) ShopBuy(int index)
+    public static async Task<(ShopBuyReply reply, string error)> ShopBuyAsync(int index)
     {
         if (!Account.SignedIn) return (null, "not_signed_in");
         using var req = AuthPost("/world/shop/buy", JsonUtility.ToJson(new ShopBuyWire { index = index }));
         var op = req.SendWebRequest();
-        while (!op.isDone) { }
+        while (!op.isDone) await Task.Yield();
         if (req.result != UnityWebRequest.Result.Success) return (null, TryError(req.downloadHandler.text) ?? req.error ?? "failed");
         return (JsonUtility.FromJson<ShopBuyReply>(req.downloadHandler.text), null);
     }
 
     /// <summary><c>POST /world/building/defend</c>: places the Building Defence lineup; returns the building's lineups or the error code.</summary>
-    public static (BuildingDefendersReply reply, string error) BuildingDefend(string buildingId, CastleDefenceWire[] lineup, int power) =>
-        PostDefenders("/world/building/defend", JsonUtility.ToJson(new BuildingDefendWire { buildingId = buildingId, lineup = lineup, power = power }));
+    public static Task<(BuildingDefendersReply reply, string error)> BuildingDefendAsync(string buildingId, CastleDefenceWire[] lineup, int power) =>
+        PostDefendersAsync("/world/building/defend", JsonUtility.ToJson(new BuildingDefendWire { buildingId = buildingId, lineup = lineup, power = power }));
 
     /// <summary><c>POST /world/building/remove</c>: takes a lineup off the alliance's building.</summary>
-    public static (BuildingDefendersReply reply, string error) BuildingRemove(string buildingId, int index) =>
-        PostDefenders("/world/building/remove", JsonUtility.ToJson(new BuildingRemoveWire { buildingId = buildingId, index = index }));
+    public static Task<(BuildingDefendersReply reply, string error)> BuildingRemoveAsync(string buildingId, int index) =>
+        PostDefendersAsync("/world/building/remove", JsonUtility.ToJson(new BuildingRemoveWire { buildingId = buildingId, index = index }));
 
-    static (BuildingDefendersReply, string) PostDefenders(string path, string json)
+    static async Task<(BuildingDefendersReply, string)> PostDefendersAsync(string path, string json)
     {
         if (!Account.SignedIn) return (null, "not_signed_in");
         using var req = AuthPost(path, json);
         var op = req.SendWebRequest();
-        while (!op.isDone) { }
+        while (!op.isDone) await Task.Yield();
         if (req.result != UnityWebRequest.Result.Success) return (null, TryError(req.downloadHandler.text) ?? req.error ?? "failed");
         return (JsonUtility.FromJson<BuildingDefendersReply>(req.downloadHandler.text), null);
     }
@@ -401,12 +401,12 @@ public static partial class WorldServer
     [System.Serializable] class HealWire { public string hero; }
 
     /// <summary><c>POST /world/heal</c>: gems for every down hero (or just <paramref name="hero"/>), on the server. Returns the error code or null.</summary>
-    public static string Heal(string hero = null)
+    public static async Task<string> HealAsync(string hero = null)
     {
         if (!Account.SignedIn) return "not_signed_in";
         using var req = AuthPost("/world/heal", hero == null ? "{}" : JsonUtility.ToJson(new HealWire { hero = hero }));
         var op = req.SendWebRequest();
-        while (!op.isDone) { }
+        while (!op.isDone) await Task.Yield();
         return req.result == UnityWebRequest.Result.Success ? null : TryError(req.downloadHandler.text) ?? req.error ?? "failed";
     }
 
@@ -455,13 +455,13 @@ public static partial class WorldServer
     [System.Serializable] public class WorldScoutReply { public string name, tag; public WorldScoutUnitWire[] units; }
     [System.Serializable] public class WorldNoticeWire { public string title, body, createdUtc; }
 
-    public static (WorldMarchWire march, string error) StartMarch(WorldMarchStartBody body)
+    public static async Task<(WorldMarchWire march, string error)> StartMarchAsync(WorldMarchStartBody body)
     {
         if (!Account.SignedIn) return (null, "not_signed_in");
         string json = JsonUtility.ToJson(body);
         using var req = AuthPost("/world/march/start", json);
         var op = req.SendWebRequest();
-        while (!op.isDone) { }
+        while (!op.isDone) await Task.Yield();
         if (req.result != UnityWebRequest.Result.Success)
         {
             var err = TryError(req.downloadHandler.text) ?? req.error ?? "failed";
