@@ -62,14 +62,15 @@ partial class GameDatabase
     public sealed record PlayerCastle(string PlayerId, string Name, string Avatar, string Tag, int Power, int X, int Y,
         DateTime? ShieldUntil, string DefenceJson, string HitsJson, int Honor, string CardJson);
 
-    /// <summary>Real players' castles that have a place on the map (named ones only: a player shows up once they sent a profile).</summary>
+    /// <summary>Real players' castles: named ones (a player shows up once they sent a profile), placed on the map or not yet
+    /// (a castle is placed when its player first opens the World Map; the map itself lists placed ones only).</summary>
     public List<PlayerCastle> ListPlayerCastles(string? onlyPlayerId = null)
     {
         using var c = Open();
         using var cmd = c.CreateCommand();
         cmd.CommandText = """
             SELECT player_id, name, avatar, tag, power, x, y, shield_until_utc, defence_json, hits_json, honor, card_json
-            FROM world_player_castle WHERE x >= 0 AND y >= 0 AND name <> ''
+            FROM world_player_castle WHERE name <> ''
             """ + (onlyPlayerId != null ? " AND player_id = $p" : "");
         if (onlyPlayerId != null) SetParam(cmd, "$p", onlyPlayerId);
         using var r = cmd.ExecuteReader();

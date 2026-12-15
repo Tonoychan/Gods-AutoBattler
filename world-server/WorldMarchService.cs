@@ -107,7 +107,7 @@ sealed class WorldMarchService
         if (db.GetMapBuilding(sh, id) is { } b) return (b.X, b.Y);
         if (db.GetMapBoss(sh, id) is { } r) return (r.X, r.Y);
         if (id.StartsWith(WorldCastleFightService.PlayerCastlePrefix, StringComparison.Ordinal)
-            && db.GetPlayerCastle(id[WorldCastleFightService.PlayerCastlePrefix.Length..]) is { } p) return (p.X, p.Y);
+            && db.GetPlayerCastle(id[WorldCastleFightService.PlayerCastlePrefix.Length..]) is { X: >= 0, Y: >= 0 } p) return (p.X, p.Y);   // not yet on the map: no target
         return null;
     }
 

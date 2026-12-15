@@ -26,6 +26,15 @@ def test(server):
     p.post("/debug/reset-me")
     check(server.sql("SELECT COUNT(*) FROM shard_chat WHERE player_id = ?", (p.id,))[0][0] == 0, "the reset deletes the player's chat lines")
 
+    # a player who never opened the World Map (profile sent from the Town, castle not placed) can still join
+    q = Player("townonly")
+    q.post("/world/castle/profile", {"name": "TownOnly", "avatar": "", "power": 100, "defence": []})
+    check(server.sql("SELECT x FROM world_player_castle WHERE player_id = ?", (q.id,))[0][0] == -1, "profile alone leaves the castle unplaced")
+    q.post("/alliance/join", {"allianceId": bot["id"]})
+    mine = q.get("/alliance").get("mine")
+    check(mine is not None and mine["tag"] == bot["tag"], "they joined without opening the map")
+    check(any(m["name"] == "TownOnly" for m in mine["members"]), "and show by name in the member list")
+
 
 if __name__ == "__main__":
     run(test)
