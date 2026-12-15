@@ -185,10 +185,31 @@ public partial class TownController : MonoBehaviour
         if (!PlayerNamePrompt.HasName) namePrompt.Open();
         else RunOnboarding();
 
+        GrantStartingResources();
         SafeAreaLayout.Apply(canvasRoot);   // every screen built above stays clear of notches
         if (loading != null) Destroy(loading.gameObject);
         booted = true;
     }
+
+    /// <summary>Building upgrades and research now cost Food, Wood and Stone: an existing player gets a one-time start
+    /// (with a Mail saying why); a new game starts with enough to rebuild its first ruins.</summary>
+    static void GrantStartingResources()
+    {
+        if (PlayerPrefs.GetInt(ResourcesWelcomeKey, 0) == 1) return;
+        PlayerPrefs.SetInt(ResourcesWelcomeKey, 1);
+        PlayerPrefs.Save();
+        var inv = PlayerInventory.Current;
+        if (Onboarding.IsDone)
+        {
+            inv.Grant(new ResourceCost(5000, 5000, 2000), "welcome_resources");
+            PlayerMail.Send(MailKind.System, "Food, Wood and Stone",
+                "Buildings and research are now paid with Food, Wood and Stone instead of coins. Here are 5,000 Food, 5,000 Wood and 2,000 Stone to start. Farms, mills and quarries are on their way.",
+                "Vishvakarma");
+        }
+        else inv.Grant(new ResourceCost(1000, 1000), "starting_resources");
+    }
+
+    public const string ResourcesWelcomeKey = "town.resourcesWelcome";
 
     static IEnumerator FetchBlueprint(ServerBlueprintSettings s, System.Action done)
     {

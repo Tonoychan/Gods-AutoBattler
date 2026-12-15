@@ -251,9 +251,9 @@ public partial class LocalAllianceService
             I("heroShards", "", "Hero shards x5", "A random hero", 5, 300, 2),
             I("skillShards", "", "Skill shards x5", "A random skill", 5, 250, 2),
             I("heroShards", hero.name, $"{hero.displayName} shard", "A hero you're collecting", 1, 120, 3),
-            I("coins", "", "2,000 coins", "Coins for upgrades", 2000, 100, 5),
+            I("coins", "", "2,000 coins", "Coins for summons and skills", 2000, 100, 5),
             I("skillShards", skill.name, $"{skill.displayName} shard", "A skill you're collecting", 1, 150, 3),
-            I("coins", "", "5,000 coins", "Coins for upgrades", 5000, 220, 3),
+            I("coins", "", "5,000 coins", "Coins for summons and skills", 5000, 220, 3),
             I("heroShards", hero.name, $"{hero.displayName} shards x5", "A hero you're collecting", 5, 550, 1),
             I("heroShards", "", "Hero shards x15", "A random hero", 15, 800, 1),
         };

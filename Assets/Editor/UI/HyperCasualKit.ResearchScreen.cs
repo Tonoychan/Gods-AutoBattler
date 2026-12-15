@@ -169,6 +169,9 @@ public static partial class HyperCasualKit
         v.time = PText(time.transform, "Text", "1m", 30, ParchmentKit.Ink, TextAlignmentOptions.Right, PFont.Title, MR, new Vector2(-24f, 0f), new Vector2(IW - 400f, 50f));
 
         v.research = PUpgradeButton(d, BL, new Vector2(P, 32f), new Vector2(IW, 124f), out v.researchImage, out var label, out v.costRow, out var cost);
+        EnsureResourceIcons();
+        v.costChips = ResourceCostChips(v.costRow);   // Food / Wood / Stone (Docs/TownResources.md)
+        cost = null;
         label.text = "Research";
         v.researchLabel = label;
         v.cost = cost;

@@ -291,11 +291,8 @@ public class ResearchScreen
         else
         {
             shownBusy = null;
-            int cost = max ? 0 : Research.Cost(n, lv + 1, academy);
-            int disc = Buildings.ResearchDiscount(academy);
             v.costRow.SetActive(!max);
-            v.cost.text = disc > 0 ? $"{cost:N0} <size=75%>(-{disc}%)</size>" : cost.ToString("N0");
-            v.cost.color = PlayerInventory.Current.coins >= cost ? Color.white : new Color(1f, 0.62f, 0.55f);
+            if (!max) v.costChips.Show(Research.Cost(n, lv + 1, academy));   // the Academy discount is already in it
             v.researchLabel.text = max ? "Maxed" : s == State.Locked ? "Locked" : pr.IsBusy ? "Slot busy" : "Research";
             v.researchImage.sprite = pr.Blocker(n) == null ? v.researchSprite : v.disabledSprite;
         }

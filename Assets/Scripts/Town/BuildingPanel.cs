@@ -105,9 +105,7 @@ public class BuildingPanel
         v.costRow.SetActive(!max);
         if (!max)
         {
-            int cost = Buildings.UpgradeCost(id, level + 1);
-            v.costText.text = cost.ToString("N0");
-            v.costText.color = PlayerInventory.Current.coins >= cost ? Color.white : new Color(1f, 0.62f, 0.55f);
+            v.costChips.Show(Buildings.UpgradeCost(id, level + 1));
         }
         if (building)
         {

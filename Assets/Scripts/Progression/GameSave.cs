@@ -40,6 +40,7 @@ public static class GameSave
         PlayerPrefs.DeleteKey(Onboarding.Key);
         PlayerPrefs.DeleteKey(Onboarding.QuestsTutorialKey);
         PlayerPrefs.DeleteKey(Onboarding.TownHall3TutorialKey);
+        PlayerPrefs.DeleteKey(TownController.ResourcesWelcomeKey);
         CampaignScreen.ReopenArea = -1;
         CampaignScreen.JustCleared = -1;
         if (serverPending) PlayerPrefs.SetInt(ServerResetPendingKey, 1);

@@ -129,7 +129,7 @@ public class BackpackScreen
             var c = Card(used++, "coins");
             ShowIcon(c, UiTheme.Instance.coinIcon);
             c.cardName.text = "Coins";
-            c.sub.text = "Summons and upgrades";
+            c.sub.text = "Summons and skill upgrades";
             c.countRoot.SetActive(true);
             c.countText.text = inv.coins.ToString("N0");
             var g = Card(used++, "gems");   // gems were missing from the list

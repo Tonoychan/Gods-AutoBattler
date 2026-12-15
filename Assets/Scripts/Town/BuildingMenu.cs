@@ -60,10 +60,10 @@ public class BuildingMenu
             string feature = TownFeatures.ForBuilding(id);
             bool locked = feature != null && !TownFeatures.IsUnlocked(feature);
             bool rebuilding = pb.IsBuilding(id);
-            v.upgrade.image.sprite = !locked && !rebuilding && pb.BuilderBusy(id) == null && PlayerInventory.Current.coins >= PlayerBuildings.RebuildCost(id) ? v.upgradeSprite : v.offSprite;
+            v.upgrade.image.sprite = !locked && !rebuilding && pb.BuilderBusy(id) == null && PlayerInventory.Current.CanAfford(PlayerBuildings.RebuildCost(id)) ? v.upgradeSprite : v.offSprite;
             v.upgradeIcon.sprite = locked ? HudIcons.Lock : rebuilding ? HudIcons.Clock : HudIcons.Up;
             v.upgradeLabel.text = locked ? $"Town Hall {Buildings.Roman(TownFeatures.RequiredTownHall(feature))}"
-                                : rebuilding ? Buildings.Duration(pb.BuildSecondsLeft(id)) : $"Rebuild {PlayerBuildings.RebuildCost(id):N0}";
+                                : rebuilding ? Buildings.Duration(pb.BuildSecondsLeft(id)) : "Rebuild";
             v.readyDot.SetActive(false);
         }
         else Fill(pb, id);

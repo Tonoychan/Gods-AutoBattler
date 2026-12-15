@@ -17,12 +17,15 @@ public static class Buildings
 
     // ---------------------------------------------------------------- upgrade cost and time
 
-    /// <summary>Coins to upgrade a building to <paramref name="toLevel"/> (2..11). The Town Hall costs 50% more.</summary>
-    public static int UpgradeCost(string id, int toLevel)
+    /// <summary>
+    /// Food, Wood and Stone to upgrade a building to <paramref name="toLevel"/> (Docs/TownResources.md, draft numbers):
+    /// Food = Wood = 500 x 1.33^(level - 2), Stone = 400 x 1.33^(level - 2) from level V; the Town Hall costs 50% more.
+    /// </summary>
+    public static ResourceCost UpgradeCost(string id, int toLevel)
     {
-        float c = 300f * Mathf.Pow(1.6f, Mathf.Max(0, toLevel - 2));
-        if (id == TownHall) c *= 1.5f;
-        return Mathf.RoundToInt(c / 10f) * 10;
+        float k = Mathf.Pow(1.33f, Mathf.Max(0, toLevel - 2)) * (id == TownHall ? 1.5f : 1f);
+        int Round(float v) => Mathf.RoundToInt(v / 10f) * 10;
+        return new ResourceCost(Round(500f * k), Round(500f * k), toLevel >= 5 ? Round(400f * k) : 0);
     }
 
     /// <summary>Build time to reach <paramref name="toLevel"/>: 1 min for II, doubling each level (about 8.5 h for XI).</summary>
@@ -196,8 +199,8 @@ public class PlayerBuildings
     public bool IsBuilding(string id) => Get(id).buildEnds > 0;
     public bool IsRuined(string id) => Get(id).ruined;
 
-    /// <summary>Coins to rebuild a ruined building.</summary>
-    public static int RebuildCost(string id) => Buildings.UpgradeCost(id, 2);
+    /// <summary>Food and Wood to rebuild a ruined building (the level II bundle without the Town Hall's extra).</summary>
+    public static ResourceCost RebuildCost(string id) => new ResourceCost(500, 500);
     public const int RebuildSeconds = 5;
 
     /// <summary>Rebuilds a ruined building at level I. Returns an error message, or null on success.</summary>
@@ -208,7 +211,7 @@ public class PlayerBuildings
         if (e.buildEnds > 0) return "Already rebuilding";
         var block = LockedOrBusy(id);
         if (block != null) return block;
-        if (!free && !PlayerInventory.Current.SpendCoins(RebuildCost(id))) return $"Not enough coins: needs {RebuildCost(id):N0}";
+        if (!free && !PlayerInventory.Current.Spend(RebuildCost(id), "rebuild")) return NotEnough(RebuildCost(id));
         e.buildEnds = Now.AddSeconds(RebuildSeconds).Ticks;   // stays a ruin until the build finishes (Complete)
         Save();
         return null;
@@ -251,7 +254,17 @@ public class PlayerBuildings
         return null;
     }
 
-    public bool CanAfford(string id) => PlayerInventory.Current.coins >= Buildings.UpgradeCost(id, Level(id) + 1);
+    public bool CanAfford(string id) => PlayerInventory.Current.CanAfford(Buildings.UpgradeCost(id, Level(id) + 1));
+
+    /// <summary>"Not enough Wood: needs 1,200 more" for the first resource the bundle is short of.</summary>
+    public static string NotEnough(ResourceCost cost)
+    {
+        var inv = PlayerInventory.Current;
+        var c = inv.Short(cost);
+        if (c == null) return null;
+        int need = c == SaveSync.Currency.Food ? cost.food : c == SaveSync.Currency.Wood ? cost.wood : cost.stone;
+        return $"Not enough {c}: needs {need - inv.Amount(c.Value):N0} more";
+    }
 
     /// <summary>True when an upgrade can start right now (the green arrow).</summary>
     public bool CanUpgrade(string id) => Blocker(id) == null && CanAfford(id);
@@ -261,8 +274,8 @@ public class PlayerBuildings
     {
         var block = Blocker(id);
         if (block != null) return block;
-        int cost = Buildings.UpgradeCost(id, Level(id) + 1);
-        if (!PlayerInventory.Current.SpendCoins(cost)) return $"Not enough coins: needs {cost:N0}";
+        var cost = Buildings.UpgradeCost(id, Level(id) + 1);
+        if (!PlayerInventory.Current.Spend(cost, "upgrade")) return NotEnough(cost);
         Get(id).buildEnds = Now.AddSeconds(Buildings.UpgradeSeconds(Level(id) + 1)).Ticks;
         Save();
         Quests.Report(Quests.Upgrade);

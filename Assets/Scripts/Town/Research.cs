@@ -65,8 +65,13 @@ public static class Research
     };
 
     /// <summary>Coins for the next level (base 300 x row x level, less the Academy's discount).</summary>
-    public static int Cost(Node n, int toLevel, int academyLevel) =>
-        Mathf.RoundToInt(300f * n.tier * toLevel * (1f - Buildings.ResearchDiscount(academyLevel) / 100f));
+    /// <summary>Food = Wood = 300 x row x level, Stone = 250 x row x level from row V; less the Academy discount.</summary>
+    public static ResourceCost Cost(Node n, int toLevel, int academyLevel)
+    {
+        float k = n.tier * toLevel * (1f - Buildings.ResearchDiscount(academyLevel) / 100f);
+        int Round(float v) => Mathf.RoundToInt(v / 10f) * 10;
+        return new ResourceCost(Round(300f * k), Round(300f * k), n.tier >= 5 ? Round(250f * k) : 0);
+    }
 
     /// <summary>Seconds for the next level: 10 minutes x row x level.</summary>
     public static int Seconds(Node n, int toLevel) => 600 * n.tier * toLevel;
@@ -150,7 +155,8 @@ public class PlayerResearch
         if (p != null) return $"Needs {p.name} at max level";
         if (busy == n.id) return "Already researching";
         if (IsBusy) return $"The research slot is busy ({Research.Get(busy)?.name})";
-        if (PlayerInventory.Current.coins < Research.Cost(n, Level(n.id) + 1, Academy)) return "Not enough coins";
+        var need = Research.Cost(n, Level(n.id) + 1, Academy);
+        if (!PlayerInventory.Current.CanAfford(need)) return PlayerBuildings.NotEnough(need);
         return null;
     }
 
@@ -160,7 +166,8 @@ public class PlayerResearch
         var err = Blocker(n);
         if (err != null) return err;
         int to = Level(n.id) + 1;
-        if (!PlayerInventory.Current.SpendCoins(Research.Cost(n, to, Academy))) return "Not enough coins";
+        var cost = Research.Cost(n, to, Academy);
+        if (!PlayerInventory.Current.Spend(cost, "research")) return PlayerBuildings.NotEnough(cost);
         busy = n.id;
         busyStart = Now.Ticks;
         busyEnds = Now.AddSeconds(Research.Seconds(n, to)).Ticks;

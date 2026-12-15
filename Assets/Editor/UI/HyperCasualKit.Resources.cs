@@ -93,6 +93,39 @@ public static partial class HyperCasualKit
         return Block(0.68f, 0.38f, 0.17f, 0.14f, new Color32(0xa6, 0xa2, 0x9a, 255));
     }
 
+    /// <summary>
+    /// Turns an Upgrade button's cost row (coin + number, from PUpgradeButton) into three resource chips: Food, Wood,
+    /// Stone (icon + short amount). Returns the view the screen fills.
+    /// </summary>
+    static ResourceCostView ResourceCostChips(GameObject costRow)
+    {
+        for (int i = costRow.transform.childCount - 1; i >= 0; i--) Object.DestroyImmediate(costRow.transform.GetChild(i).gameObject);
+        costRow.GetComponent<HorizontalLayoutGroup>().spacing = 14f;
+        var v = costRow.AddComponent<ResourceCostView>();
+        var t = UiTheme.Instance;
+        Sprite[] icons = { t.foodIcon, t.woodIcon, t.stoneIcon };
+        string[] names = { "Food", "Wood", "Stone" };
+        v.chips = new GameObject[3];
+        v.amounts = new TMP_Text[3];
+        for (int i = 0; i < 3; i++)
+        {
+            var chip = NewUI(names[i], costRow.transform);
+            var h = HRow(chip, 3f, TextAnchor.MiddleCenter);
+            h.childForceExpandHeight = false;
+            var ic = NewUI("Icon", chip.transform);
+            var le = ic.AddComponent<LayoutElement>();
+            le.preferredWidth = le.preferredHeight = 30f;
+            var img = AddImage(ic, icons[i], false);
+            img.preserveAspect = true;
+            img.raycastTarget = false;
+            var txt = PText(chip.transform, "Amount", "0", 26, Color.white, TextAlignmentOptions.Left, PFont.TitleOutlined);
+            txt.gameObject.AddComponent<LayoutElement>();
+            v.chips[i] = chip;
+            v.amounts[i] = txt;
+        }
+        return v;
+    }
+
     /// <summary>A small Town HUD pill: resource icon and amount (no "+" until the Store's resource packs).</summary>
     static TMP_Text ResourcePill(Transform root, string name, Sprite icon, float x)
     {

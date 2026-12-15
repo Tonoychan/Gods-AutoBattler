@@ -238,6 +238,9 @@ public static partial class HyperCasualKit
 
         // bottom: gold Upgrade with its cost, or the build's progress
         v.upgrade = PUpgradeButton(r, BC, Vector2.zero, new Vector2(RightW, 124f), out v.upgradeImage, out var upLabel, out v.costRow, out var cost);
+        EnsureResourceIcons();
+        v.costChips = ResourceCostChips(v.costRow);   // Food / Wood / Stone (Docs/TownResources.md)
+        cost = null;
         v.upgradeLabel = upLabel;
         v.costText = cost;
         v.upgradeSprite = ParchmentKit.S("Button_Gold");

@@ -22,6 +22,7 @@ public class BuildingPanelView : MonoBehaviour
     public Image upgradeImage;
     public TMP_Text upgradeLabel, costText;
     public GameObject costRow;
+    [Tooltip("Food / Wood / Stone chips in the cost row.")] public ResourceCostView costChips;
     public Sprite upgradeSprite, disabledSprite;
     public GameObject buildGroup;
     public TMP_Text buildLabel, buildLeft;

@@ -25,6 +25,7 @@ public class ResearchView : MonoBehaviour
     public Image researchImage;
     public TMP_Text researchLabel, cost;
     public GameObject costRow;
+    [Tooltip("Food / Wood / Stone chips in the cost row.")] public ResourceCostView costChips;
     public Sprite researchSprite, disabledSprite;
     public GameObject busy;
     public TMP_Text busyLabel, busyLeft;
