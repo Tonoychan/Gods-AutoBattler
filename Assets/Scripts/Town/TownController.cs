@@ -11,7 +11,7 @@ using UnityEngine.UI;
 /// Backpack and Lineup). Tap the Summon Shrine to open the gacha. Keys: B opens the Backpack,
 /// H / S the Heroes / Skills screens. Space x3 opens the hidden debug menu (cheats, Lineup, reset).
 /// </summary>
-public class TownController : MonoBehaviour
+public partial class TownController : MonoBehaviour
 {
     [SerializeField] RectTransform canvasRoot;
     [SerializeField] TownBuilding summonShrine;
@@ -437,6 +437,7 @@ public class TownController : MonoBehaviour
         GameChat.Tick();           // World players talk, private messages get answers (prototype)
         ShardChatSync.Tick();      // shard global / alliance (step 5.8)
         allianceScreen?.Tick();
+        TickQuestsTutorial();
         var researched = PlayerResearch.Current.Tick();   // the research slot finishes (also while away)
         if (researched != null) Toast($"{researched.name} reached level {PlayerResearch.Current.Level(researched.id)}!");
         if (toast != null && toast.text.Length > 0 && Time.unscaledTime > toastUntil) toast.text = "";

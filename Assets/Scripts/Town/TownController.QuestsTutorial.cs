@@ -1,0 +1,60 @@
+using UnityEngine;
+
+/// <summary>
+/// The Quests tutorial: once, after the main tutorial, when the Town Hall reaches level II (Daily Quests unlock) and the
+/// player is on the home screen with nothing open. Vishvakarma opens Quests and walks through Daily, Weekly and Story.
+/// </summary>
+public partial class TownController
+{
+    const string QuestsTutorialKey = "tutorial.quests";
+    float questsTutorialCheck;
+
+    static bool QuestsTutorialSeen => PlayerPrefs.GetInt(QuestsTutorialKey, 0) == 1;
+
+    void TickQuestsTutorial()
+    {
+        if (QuestsTutorialSeen || Time.unscaledTime < questsTutorialCheck) return;
+        questsTutorialCheck = Time.unscaledTime + 0.5f;
+        if (!Onboarding.IsDone || !TownFeatures.IsUnlocked(TownFeatures.DailyQuests) || !AtHome()) return;
+        PlayerPrefs.SetInt(QuestsTutorialKey, 1);   // shown once, even if the app closes halfway
+        PlayerPrefs.Save();
+        QuestsTutorial();
+    }
+
+    /// <summary>The home screen with nothing on top: no screen, panel, popup or other tutorial step.</summary>
+    bool AtHome() =>
+        hud != null && hud.isActiveAndEnabled && onboarding != null && !onboarding.IsOpen
+        && !(debugMenu != null && debugMenu.IsOpen) && !(namePrompt != null && namePrompt.IsOpen)
+        && !backpack.IsOpen && !heroes.IsOpen && !skills.IsOpen && !campaign.IsOpen && !quests.IsOpen && !events.IsOpen
+        && !mailScreen.IsOpen && !dealsScreen.IsOpen && !storeScreen.IsOpen && !(chatScreen != null && chatScreen.IsOpen)
+        && !(gacha != null && gacha.IsOpen) && !(buildingPanel != null && buildingPanel.IsOpen) && !(buildingMenu != null && buildingMenu.IsOpen)
+        && !townHallScreen.IsOpen && !coinMineScreen.IsOpen && !researchScreen.IsOpen && !allianceScreen.IsOpen
+        && !(profileScreen != null && profileScreen.IsOpen) && FindFirstObjectByType<RewardsPopupView>() == null;
+
+    void QuestsTutorial()
+    {
+        string R(string text) => $"<color=#B0442E>{text}</color>";
+        void Say(string text, System.Action next) => onboarding.Show(text, null, next);
+        void Point(RectTransform at, string text, System.Action tap) => onboarding.Show(text, () => onboarding.RectOf(at), tap);
+
+        Say($"Your Town Hall has grown! {R("Quests")} are now open. Come, let us explore them.", () =>
+        Point(hud.Tab("quests"), $"Tap {R("Quests")}.", () =>
+        {
+            CloseScreens();
+            quests.Open();
+            quests.ShowTab(QuestTab.Daily);
+            Say($"These are {R("Daily quests")}. Complete these tasks every day to earn rewards.", () =>
+            Point(quests.TabRect(QuestTab.Weekly), $"Now tap {R("Weekly")}.", () =>
+            {
+                quests.ShowTab(QuestTab.Weekly);
+                Say($"{R("Weekly quests")} give even greater rewards. They need a little grind, so keep at them all week.", () =>
+                Point(quests.TabRect(QuestTab.Story), $"Now tap {R("Story")}.", () =>
+                {
+                    quests.ShowTab(QuestTab.Story);
+                    Say($"{R("Story quests")} get completed as you progress through the {R("Campaign")}.", () =>
+                    Say("Good luck, hero. We shall meet again!", () => onboarding.Hide()));
+                }));
+            }));
+        }));
+    }
+}

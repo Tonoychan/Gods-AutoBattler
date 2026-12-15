@@ -76,6 +76,10 @@ public class QuestsScreen
         v.gameObject.SetActive(false);
     }
 
+    /// <summary>For the Quests tutorial: a tab button, and switching to a tab as if it was tapped.</summary>
+    public RectTransform TabRect(QuestTab t) => (RectTransform)v.tabs[(int)t].transform;
+    public void ShowTab(QuestTab t) => PickTab(t);
+
     void PickTab(QuestTab t)
     {
         if (t == tab) return;

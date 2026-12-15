@@ -49,7 +49,7 @@ public class TownHudView : MonoBehaviour
     /// <summary>A bottom-bar tab, for the tutorial to point at.</summary>
     public RectTransform Tab(string name) => (RectTransform)(name switch
     {
-        "heroes" => heroes, "skills" => skills, "backpack" => backpack, "lineup" => lineup, "fight" => fight, _ => alliance,
+        "heroes" => heroes, "skills" => skills, "backpack" => backpack, "lineup" => lineup, "fight" => fight, "quests" => quests, _ => alliance,
     }).transform;
     [SerializeField] TMP_Text mailCount;
 
