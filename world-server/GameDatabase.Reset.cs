@@ -1,0 +1,24 @@
+/// <summary>Development only: forget one player (the game's "Reset all game data" debug button wipes the device; this
+/// wipes the same player on the server, so an old alliance, castle or heroes don't come back).</summary>
+partial class GameDatabase
+{
+    static readonly (string table, string column)[] PlayerRows =
+    {
+        ("alliance_player", "player_id"), ("alliance_help", "player_id"), ("alliance_help_by", "helper_id"),
+        ("alliance_shard_request", "player_id"), ("alliance_shard_donor", "donor_id"), ("alliance_clock", "player_id"),
+        ("alliance_member", "player_id"), ("alliance_application", "player_id"), ("alliance_left", "player_id"),
+        ("hero_owned", "player_id"), ("hero_shards", "player_id"), ("hero_progress", "player_id"),
+        ("skill_owned", "player_id"), ("skill_shards", "player_id"), ("skill_level", "player_id"),
+        ("world_march", "player_id"), ("world_notice", "player_id"), ("world_player_castle", "player_id"),
+        ("world_hero_down", "player_id"), ("player_progress", "player_id"), ("players", "id"),
+    };
+
+    /// <summary>Deletes every row of this player (call after they left their alliance). Returns rows deleted.</summary>
+    public int ResetPlayer(string playerId)
+    {
+        int n = 0;
+        foreach (var (table, column) in PlayerRows)
+            n += Exec($"DELETE FROM {table} WHERE {column} = $p", ("$p", playerId));
+        return n;
+    }
+}

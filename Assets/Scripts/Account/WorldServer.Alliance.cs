@@ -110,6 +110,9 @@ public static partial class WorldServer
     }
 
     /// <summary>An alliance action nobody waits for (closing a finished help request during a poll).</summary>
+    /// <summary>Debug "Reset all game data": the server (development builds) forgets this player too. Null when done.</summary>
+    public static string ResetMyServerData() => AllianceAction("/debug/reset-me", null).error;
+
     public static async Task AllianceActionAsync(string path, object body)
     {
         if (!Account.SignedIn) return;
