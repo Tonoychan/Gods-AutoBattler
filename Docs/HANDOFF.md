@@ -40,8 +40,11 @@ below that disagrees with it is older history.
   donation moves the shard between server inventories. Build timers stay in the device save, so the requester's game
   cuts its own timer by the new helps it sees in each poll (`LocalAllianceService.ApplyServerRequests`) and closes
   finished requests; a full request stays visible to its owner only. Alliance coins, points and quests stay on the
-  device (`RewardHelps` / `RewardDonation`). Test: `test_alliance_help.py` (37 checks). PLAY-MODE CHECK NOT DONE YET
-  (Unity MCP was disconnected): ask help from the Town HUD, a fake player helps (timer drops), donate both ways.
+  device (`RewardHelps` / `RewardDonation`). Test: `test_alliance_help.py` (37 checks). Checked in Play mode
+  2026-12-15 (server on :5080 with `--DevAuth=true`, fake player via `X-Dev-Player`): ask help, the fake player's
+  help cut the Town Hall timer by 120 s on the next poll, the finished request closed; the game helped back (alliance
+  coins +10, helps left -1); Kali shard donated to the game and Agni from it, server and device inventories agree.
+  Not clicked through the UI (calls made on `Alliance.Service`).
 - **World Map performance (2026-12-15):** stress test = every bot castle marching 4 squads (393 marches). Editor numbers
   after the fix: main thread 2.1 ms (default zoom) / 2.9 ms (fully zoomed out), ~21 KB garbage a frame (was 5.0 / 5.3 ms
   and 148 KB). Off-screen marches skip animation and labels; labels rebuild every 6 frames. Re-run with the csharp-exec
