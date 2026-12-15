@@ -92,6 +92,7 @@ public class OnboardingOverlay
         var both = Rect.MinMaxRect(Mathf.Min(r1.xMin, r2.xMin), Mathf.Min(r1.yMin, r2.yMin), Mathf.Max(r1.xMax, r2.xMax), Mathf.Max(r1.yMax, r2.yMax));
         Apply(message, both, tap, true);
         PlaceGuide(null);   // the joined spot covers both sides; on the left the bubble stays clear of the right-hand mark
+        v.bubble.anchoredPosition += new Vector2(-120f, 200f);   // up and left, off a building low in the middle (Academy)
         Mark(v.ring.rectTransform, v.pointer, r1, out pointerHome, out pointerBob);
         if (ring2 == null)
         {
