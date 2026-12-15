@@ -75,6 +75,7 @@ public class LineupController : MonoBehaviour
             c.anchoredPosition = new Vector2(Mathf.Max(c.anchoredPosition.x, title.rectTransform.anchoredPosition.x + title.preferredWidth + 28f), c.anchoredPosition.y);
         }
         v.copyCampaign.onClick.AddListener(CopyCampaign);
+        WireModes();
 
         BuildGrid();
         BuildRoster();
@@ -171,6 +172,49 @@ public class LineupController : MonoBehaviour
 
     void Say(string msg, Transform at) => v.callout.Say(msg, (RectTransform)at);
 
+    // ================================================================ which team (Campaign / Unranked / Ranked / Arena)
+
+    /// <summary>Where Back goes after switching teams with the chips: the team the Lineup was first opened on.</summary>
+    static int openedFrom = -1;
+    static bool switchingMode;
+
+    int Mode => arena ? 3 : pvpMode == Pvp.Mode.Ranked ? 2 : pvpMode == Pvp.Mode.Unranked ? 1 : 0;
+
+    void WireModes()
+    {
+        if (!switchingMode) openedFrom = Mode;
+        switchingMode = false;
+        if (v.modes == null || v.modes.Length == 0) return;
+        // World Map squads and the tutorial keep their own screen
+        v.modes[0].transform.parent.gameObject.SetActive(!World && Onboarding.IsDone);
+        for (int i = 0; i < v.modes.Length; i++)
+        {
+            var b = v.modes[i];
+            bool on = i == Mode;
+            ((UnityEngine.UI.Image)b.targetGraphic).sprite = on ? v.chipOn : v.chipOff;
+            var label = b.GetComponentInChildren<TMPro.TMP_Text>();
+            if (label != null) label.color = on ? new Color(0.231f, 0.165f, 0.118f) : new Color(0.91f, 0.84f, 0.73f);
+            int m = i;
+            b.onClick.AddListener(() => SwitchMode(m, b.transform));
+        }
+    }
+
+    void SwitchMode(int m, Transform at)
+    {
+        if (m == Mode) return;
+        string feature = m == 1 ? TownFeatures.UnrankedPvp : m == 2 ? TownFeatures.RankedPvp : null;
+        if (feature != null && !TownFeatures.IsUnlocked(feature))
+        {
+            Say($"{TownFeatures.Get(feature).name} unlocks at Town Hall {Buildings.Roman(TownFeatures.RequiredTownHall(feature))}", at);
+            return;
+        }
+        Save();
+        Arena.Editing = m == 3 ? Arena.Team.Lineup : Arena.Team.None;
+        Pvp.Editing = m == 1 ? Pvp.Mode.Unranked : m == 2 ? Pvp.Mode.Ranked : Pvp.Mode.None;
+        switchingMode = true;
+        SceneTransition.Load(GameScenes.Lineup);
+    }
+
     void Leave()
     {
         if (World)
@@ -179,6 +223,18 @@ public class LineupController : MonoBehaviour
             SceneTransition.Load(GameScenes.WorldMap);
             return;
         }
+        // switched teams with the chips: back to where the Lineup was opened (the Town, or Events on Arena / PvP)
+        if (openedFrom >= 0 && openedFrom != Mode)
+        {
+            Arena.Editing = Arena.Team.None;
+            Pvp.Editing = Pvp.Mode.None;
+            if (openedFrom == 3) CustomBattle.ReturnToArena = true;
+            else if (openedFrom > 0) Pvp.Reopen = openedFrom == 2 ? Pvp.Mode.Ranked : Pvp.Mode.Unranked;
+            openedFrom = -1;
+            SceneTransition.Load(GameScenes.Town);
+            return;
+        }
+        openedFrom = -1;
         if (arena)
         {
             Arena.Editing = Arena.Team.None;

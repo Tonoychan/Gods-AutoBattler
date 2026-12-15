@@ -76,6 +76,24 @@ public static partial class HyperCasualKit
         v.count = PText(root.transform, "Count", "0 / 5 heroes", 28, PCream, TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(370f, -36f), new Vector2(420f, 48f));
         (v.copyCampaign, _) = PButton(root.transform, "CopyCampaign", "Button_Teal", "Copy campaign", 28, TR, new Vector2(-24f, -14f), new Vector2(300f, 72f));   // Arena / PvP teams only
 
+        // which team: chips like the Heroes screen's filters, left of Copy campaign
+        v.chipOn = ParchmentKit.S("Card_Highlight");
+        v.chipOff = ParchmentKit.S("Bar_Track");
+        var chips = NewUI("Modes", root.transform);
+        Pin((RectTransform)chips.transform, TR, new Vector2(-344f, -18f), new Vector2(720f, 64f));
+        var ch = HRow(chips, 12f, TextAnchor.MiddleRight);
+        ch.childControlWidth = ch.childControlHeight = false;
+        string[] modeNames = { "Campaign", "Unranked", "Ranked", "Arena" };
+        v.modes = new Button[modeNames.Length];
+        for (int i = 0; i < modeNames.Length; i++)
+        {
+            var chip = PImage(chips.transform, modeNames[i], "Bar_Track", true);
+            chip.rectTransform.sizeDelta = new Vector2(i == 0 ? 180f : 160f, 64f);
+            var label = PText(chip.transform, "Label", modeNames[i], 26, PCream, TextAlignmentOptions.Center, PFont.Black);
+            label.rectTransform.Fill();
+            v.modes[i] = PTap(chip.gameObject, chip);
+        }
+
         const float top = 116f, rosterH = 214f, bottom = 24f + rosterH + 18f;
         float grid = 4 * LineupCellSize + 3 * LineupCellGap;
 

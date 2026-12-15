@@ -8,6 +8,8 @@ public class LineupView : MonoBehaviour
     public Button back;
     public TMP_Text count;
     [Tooltip("Arena / PvP only: copies the campaign team.")] public Button copyCampaign;
+    [Tooltip("Which team is edited: Campaign, Unranked, Ranked, Arena (hidden for World Map squads).")] public Button[] modes;
+    public Sprite chipOn, chipOff;
     [Tooltip("Speech-bubble messages, placed next to what was tapped.")] public CalloutView callout;
     [Tooltip("The 4x4 formation cells are placed here.")] public RectTransform grid;
     public Sprite cellNormal, cellSelected;

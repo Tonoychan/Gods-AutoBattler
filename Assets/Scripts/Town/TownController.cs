@@ -1043,6 +1043,12 @@ public class TownController : MonoBehaviour
             Toast($"{Buildings.Name(id)} opens at Town Hall {Buildings.Roman(TownFeatures.RequiredTownHall(feature))}");
             return;
         }
+        // a building in ruins has nothing inside until it is rebuilt (tapping the ruin itself offers the rebuild)
+        if (id != Buildings.TownHall && PlayerBuildings.Current.IsRuined(id))
+        {
+            Toast($"Rebuild the {Buildings.Name(id)} first");
+            return;
+        }
         switch (id)
         {
             case Buildings.SummonShrine: OpenGacha(); break;
