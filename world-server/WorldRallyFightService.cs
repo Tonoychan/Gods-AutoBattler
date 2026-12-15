@@ -121,7 +121,8 @@ sealed class WorldRallyFightService
             boss.RespawnUntilUtc = march.ArriveUtc.AddMinutes(WorldRallyRules.RespawnMinutes).ToString("O");
             boss.Hp = 0;
             // it comes back somewhere else (hidden until then, so it can move now)
-            if (map.FreeSpot(shard, new Random(seed ^ boss.Spawn)) is { } spot) { boss.X = spot.x; boss.Y = spot.y; }
+            // ...in its own zone, so each tier stays spread over the map
+            if (map.FreeSpot(shard, new Random(seed ^ boss.Spawn), WorldMapService.ZoneOf(boss.X, boss.Y)) is { } spot) { boss.X = spot.x; boss.Y = spot.y; }
             rep.respawnUntilUtc = boss.RespawnUntilUtc;
             rep.coins = boss.Level * WorldRallyRules.CoinsPerTier;
             rep.gems = boss.Level * WorldRallyRules.GemsPerTier;

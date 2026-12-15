@@ -73,6 +73,13 @@ below that disagrees with it is older history.
   Go returns to the Town). `SafeAreaLayout`: a strip with its own Image stretched across the screen (bottom bar,
   header) is no longer inset past a notch, only what sits on it is, so backgrounds reach the screen edges on phones
   (checked with `SafeAreaLayout.DebugInset`; not yet on a device).
+- **Bigger World Map + Find (2026-12-15):** 240x240 in 3x3 zones (`LocalWorldService.ZoneOf`, server `WorldMapService.ZoneOf`):
+  360 beasts / 160 coin points (every level 1-30 / 1-10 in every zone, extras lean higher toward the Throne), 30 High
+  Beasts (6 per tier, one zone each, tiers 4-5 central; killed ones respawn in their zone), 41 buildings, 100 castles.
+  The server regenerates an older map on first request (`ClearShardMap`: map rows, marches, bot alliances). Find panel
+  (approved design: https://claude.ai/artifact/VqpyhpWyt5bVaQamnKPFow) = `FindPanelView` built by `HyperCasualKit.WorldFind`
+  in the World Map HUD prefab, logic in `WorldMapController.Find.cs`. Rebuild the HUD prefab alone if the Town scene has
+  unsaved changes (`RebuildWorldMap` also rebuilds the scene with a new empty scene).
 - **No blocking server calls (2026-12-15):** never wait on a UnityWebRequest on the main thread (`while (!op.isDone) { }`)
   or `Task.Result`/`GetResult` - it froze the game. Wallet/hero/skill/progress changes apply on the device and queue
   (`SaveSync`, sent in order in the background; `WorldServer.SendAsync` tells Ok / Refused / Offline). A refusal shows

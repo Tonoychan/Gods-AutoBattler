@@ -78,4 +78,15 @@ partial class GameDatabase
     }
 
     public readonly record struct WorldCastleRow(string ShardId, int Honor, int DefencePoints, int X, int Y);
+
+    /// <summary>Drops a shard's generated map (an older, smaller one) so it is made again: its castles, sites, buildings,
+    /// bosses, the marches on it and the bot alliances built from its tags. Player castles stay where they are.</summary>
+    public void ClearShardMap(string shard)
+    {
+        foreach (var table in new[] { "world_map_castle", "world_map_site", "world_map_building", "world_map_boss" })
+            Exec($"DELETE FROM {table} WHERE shard_id = $s", ("$s", shard));
+        Exec("DELETE FROM world_march");   // shortcut: one shard today; filter by shard when there are more
+        Exec("DELETE FROM alliance_member WHERE alliance_id LIKE 'bot%'");
+        Exec("DELETE FROM alliance WHERE id LIKE 'bot%'");
+    }
 }

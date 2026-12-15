@@ -145,7 +145,18 @@ public static class World
 public partial class LocalWorldService : IWorldService
 {
     const string Key = "world.state";
-    public const int MapSize = 120, Players = 100, Beasts = 90, CoinPoints = 40;
+    // 240 x 240 in 3 x 3 zones: every zone holds every beast level 1-30 and every coin point level 1-10 (Find always has
+    // one); the extras lean higher toward the Throne. Keep in step with world-server WorldMapService.
+    public const int MapSize = 240, Players = 100, Beasts = 360, CoinPoints = 160, Zones = 3;
+    public const int SmallBuildings = 20, MediumBuildings = 12, BigBuildings = 8;
+    public const int BeastLevels = 30, CoinLevels = 10;
+
+    /// <summary>The zone (0-8, row by row) a tile is in.</summary>
+    public static int ZoneOf(int x, int y)
+    {
+        int z = MapSize / Zones;
+        return Mathf.Clamp(x / z, 0, Zones - 1) + Zones * Mathf.Clamp(y / z, 0, Zones - 1);
+    }
 
     WorldState s;
     public WorldState State => s;
@@ -158,7 +169,7 @@ public partial class LocalWorldService : IWorldService
         var json = PlayerPrefs.GetString(Key, "");
         if (json.Length > 0)
             try { s = JsonUtility.FromJson<WorldState>(json); } catch { s = null; }
-        if (s == null || s.castles.Count == 0)
+        if (s == null || s.castles.Count == 0 || s.size != MapSize)   // none yet, or an older (smaller) map
         {
             s = Generate(Environment.TickCount);
             Save();
@@ -241,6 +252,8 @@ public partial class LocalWorldService : IWorldService
             throw new InvalidOperationException("World Map: no room left");
         }
         Vector2Int Anywhere() => new Vector2Int(rng.Next(MapSize), rng.Next(MapSize));
+        int zs = MapSize / Zones;
+        Vector2Int InZone(int zone) => new Vector2Int(zone % Zones * zs + rng.Next(zs), zone / Zones * zs + rng.Next(zs));
         Vector2Int Ring(float radius) =>
             new Vector2Int(Mathf.RoundToInt(c + Mathf.Cos((float)rng.NextDouble() * 6.283f) * radius * (0.9f + 0.2f * (float)rng.NextDouble())),
                            Mathf.RoundToInt(c + Mathf.Sin((float)rng.NextDouble() * 6.283f) * radius * (0.9f + 0.2f * (float)rng.NextDouble())));
@@ -253,9 +266,9 @@ public partial class LocalWorldService : IWorldService
             w.sites.Add(new MapSite { id = "b" + n++, kind = SiteKind.Building, size = size, name = name, x = p.x, y = p.y, level = 10 + 10 * (int)size });
         Take(c, c, 4);
         Building(BuildingSize.Throne, "Throne of Indra", new Vector2Int(c, c));
-        for (int i = 0; i < 4; i++) Building(BuildingSize.Big, $"Fortress of {gods[i % gods.Count]}", Spot(3, () => Ring(16f)));
-        for (int i = 0; i < 6; i++) Building(BuildingSize.Medium, $"Temple of {gods[(i + 4) % gods.Count]}", Spot(2, () => Ring(30f)));
-        for (int i = 0; i < 10; i++) Building(BuildingSize.Small, $"Shrine of {gods[(i + 2) % gods.Count]}", Spot(2, () => Ring(44f)));
+        for (int i = 0; i < BigBuildings; i++) Building(BuildingSize.Big, $"Fortress of {gods[i % gods.Count]}", Spot(3, () => Ring(32f)));
+        for (int i = 0; i < MediumBuildings; i++) Building(BuildingSize.Medium, $"Temple of {gods[(i + 4) % gods.Count]}", Spot(2, () => Ring(60f)));
+        for (int i = 0; i < SmallBuildings; i++) Building(BuildingSize.Small, $"Shrine of {gods[(i + 2) % gods.Count]}", Spot(2, () => Ring(88f)));
 
         // Player-Castles: the player, the members of their alliance, then bot alliances and loners
         var heroes = GameCatalog.Instance != null ? GameCatalog.Instance.heroes.Where(h => h != null).Select(h => h.name).ToList() : new System.Collections.Generic.List<string>();
@@ -291,18 +304,21 @@ public partial class LocalWorldService : IWorldService
             for (int i = 0, count = 12 + rng.Next(7); i < count && w.castles.Count < Players; i++) Bot(BotName(), tag);
         while (w.castles.Count < Players) Bot(BotName(), "");
 
-        // beasts: tougher towards the middle; coin points anywhere
-        for (int i = 0; i < Beasts; i++)
+        // beasts and coin points: every level in every zone, then extras anywhere, tougher toward the middle
+        int Lean(Vector2Int p, int max, int spread) => Mathf.Clamp(Mathf.RoundToInt((1f - FromCentre(p)) * max) + rng.Next(-spread, spread + 1), 1, max);
+        int mi = 0, pi = 0;
+        void Beast(Vector2Int p, int level) =>
+            w.sites.Add(new MapSite { id = "m" + mi++, kind = SiteKind.Beast, name = BeastNames[rng.Next(BeastNames.Length)], level = level, x = p.x, y = p.y, look = RandomHero() });
+        void Coin(Vector2Int p, int level) =>
+            w.sites.Add(new MapSite { id = "p" + pi++, kind = SiteKind.CoinPoint, name = "Coin Point", level = level, x = p.x, y = p.y });
+        for (int z = 0; z < Zones * Zones; z++)
         {
-            var p = Spot(1, Anywhere);
-            int level = Mathf.Clamp(Mathf.RoundToInt((1f - FromCentre(p)) * 30f) + rng.Next(-2, 3), 1, 30);
-            w.sites.Add(new MapSite { id = "m" + i, kind = SiteKind.Beast, name = BeastNames[rng.Next(BeastNames.Length)], level = level, x = p.x, y = p.y, look = RandomHero() });
+            int zz = z;
+            for (int lv = 1; lv <= BeastLevels; lv++) Beast(Spot(1, () => InZone(zz)), lv);
+            for (int lv = 1; lv <= CoinLevels; lv++) Coin(Spot(1, () => InZone(zz)), lv);
         }
-        for (int i = 0; i < CoinPoints; i++)
-        {
-            var p = Spot(1, Anywhere);
-            w.sites.Add(new MapSite { id = "p" + i, kind = SiteKind.CoinPoint, name = "Coin Point", level = 1 + rng.Next(10), x = p.x, y = p.y });
-        }
+        while (mi < Beasts) { var p = Spot(1, Anywhere); Beast(p, Lean(p, BeastLevels, 2)); }
+        while (pi < CoinPoints) { var p = Spot(1, Anywhere); Coin(p, Lean(p, CoinLevels, 1)); }
         return w;
     }
 }

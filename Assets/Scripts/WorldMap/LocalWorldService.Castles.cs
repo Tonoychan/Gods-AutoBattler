@@ -63,12 +63,14 @@ public partial class LocalWorldService
     }
 
     /// <summary>A random tile more than 4 tiles from every castle (but <paramref name="except"/>) and site.</summary>
-    Vector2Int FreeSpot(int seed, MapCastle except = null)
+    Vector2Int FreeSpot(int seed, MapCastle except = null, int zone = -1)
     {
         var rng = new System.Random(seed);
+        int zs = s.size / Zones;
         for (int t = 0; t < 2000; t++)
         {
             int x = 3 + rng.Next(s.size - 6), y = 3 + rng.Next(s.size - 6);
+            if (zone >= 0) { x = Mathf.Clamp(zone % Zones * zs + rng.Next(zs), 3, s.size - 4); y = Mathf.Clamp(zone / Zones * zs + rng.Next(zs), 3, s.size - 4); }
             bool Near(int ox, int oy) => Mathf.Abs(ox - x) <= 4 && Mathf.Abs(oy - y) <= 4;
             if (s.castles.Any(o => o != except && Near(o.x, o.y)) || s.sites.Any(o => Near(o.x, o.y))) continue;
             return new Vector2Int(x, y);

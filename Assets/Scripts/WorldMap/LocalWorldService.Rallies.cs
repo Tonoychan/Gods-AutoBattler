@@ -6,7 +6,7 @@ using UnityEngine;
 /// <summary>Rally boss numbers. A boss's tier (1-5) grows towards the middle of the map.</summary>
 public static class RallyRules
 {
-    public const int Bosses = 6;
+    public const int Bosses = 30, Tiers = 5;   // 6 of each tier, each in a different zone (world-server: same)
     public const int GatherSeconds = 60;          // shortcut: 1 min gather for the prototype, RoK uses 5 min+; tune with the server blueprint
     public const int RespawnMinutes = 60;
     public const int CoinsPerTier = 3000, GemsPerTier = 10, ShardsPerTier = 2, XpPerTier = 150;
@@ -107,19 +107,29 @@ public partial class LocalWorldService
         if (s.sites.Any(x => x.kind == SiteKind.Boss)) return;
         var rng = new System.Random(s.seed ^ 0x6a55);
         var heroes = GameCatalog.Instance.heroes.Where(h => h != null).ToList();
-        for (int i = 0; i < RallyRules.Bosses; i++)
+        int i = 0;
+        for (int tier = 1; tier <= RallyRules.Tiers; tier++)
+        foreach (var zone in TierZones(tier, rng))
         {
-            var boss = new MapSite { id = "r" + i, kind = SiteKind.Boss };
-            var spot = FreeSpot(rng.Next());
+            var boss = new MapSite { id = "r" + i++, kind = SiteKind.Boss };
+            var spot = FreeSpot(rng.Next(), null, zone);
             boss.x = spot.x; boss.y = spot.y;
-            float fromCentre = Vector2.Distance(spot, new Vector2(s.size / 2f, s.size / 2f)) / (s.size * 0.5f);
-            boss.level = Mathf.Clamp(1 + (int)((1f - fromCentre) * 5f), 1, 5);
+            boss.level = tier;
             boss.name = Alliance.BossNames[(boss.level - 1) % Alliance.BossNames.Length];
             boss.look = heroes[rng.Next(heroes.Count)].name;
             Heal(boss, Now);
             s.sites.Add(boss);
         }
         Save();
+    }
+
+    /// <summary>Zones for one tier: 6 different ones; tiers 4-5 take the middle and its 4 sides first.</summary>
+    static System.Collections.Generic.List<int> TierZones(int tier, System.Random rng)
+    {
+        int zones = LocalWorldService.Zones * LocalWorldService.Zones;
+        var all = Enumerable.Range(0, zones).OrderBy(_ => rng.Next()).ToList();
+        if (tier >= 4) all = all.OrderBy(z => z == 4 ? 0 : z % 2 == 1 ? 1 : 2).ToList();   // centre, sides, corners
+        return all.Take(RallyRules.Bosses / RallyRules.Tiers).ToList();
     }
 
     static void Heal(MapSite boss, long now) => boss.hp = boss.maxHp = RallyRules.Hp(boss.level);
@@ -130,7 +140,7 @@ public partial class LocalWorldService
         boss.hp = 0;
         boss.spawn++;
         boss.respawnAt = at + TimeSpan.FromMinutes(RallyRules.RespawnMinutes).Ticks;
-        var spot = FreeSpot(s.seed ^ boss.id.GetHashCode() ^ boss.spawn);
+        var spot = FreeSpot(s.seed ^ boss.id.GetHashCode() ^ boss.spawn, null, LocalWorldService.ZoneOf(boss.x, boss.y));   // same zone
         boss.x = spot.x; boss.y = spot.y;
     }
 

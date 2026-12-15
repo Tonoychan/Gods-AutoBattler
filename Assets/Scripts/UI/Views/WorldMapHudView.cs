@@ -13,12 +13,13 @@ public class WorldMapHudView : MonoBehaviour
 {
     public struct Actions
     {
-        public Action town, myCastle, profile, mail, quests, events, deals, chat, squads, honorShop, heal;
+        public Action town, myCastle, profile, mail, quests, events, deals, chat, squads, honorShop, heal, find;
         /// <summary>The player closed the card with its X.</summary>
         public Action cardClosed;
     }
 
-    [SerializeField] Button town, myCastle, profile, mail, quests, events, deals, chat, squadsButton;
+    [SerializeField] Button town, myCastle, profile, mail, quests, events, deals, chat, squadsButton, find;
+    [Tooltip("Find beasts, High Beasts and resource points by level.")] public FindPanelView findPanel;
     [SerializeField] GameObject mailDot, questsDot, eventsDot, dealsDot;
     [SerializeField] TMP_Text mailCount, questsCount;
     [SerializeField] AvatarIconView avatarIcon;
@@ -155,6 +156,7 @@ public class WorldMapHudView : MonoBehaviour
         Wire(quests, a.quests);
         Wire(events, a.events);
         Wire(deals, a.deals);
+        Wire(find, a.find);
         Wire(squadsButton, a.squads);
         Wire(squadsClose, HideSquads);
         Wire(buildingClose, HideBuilding);

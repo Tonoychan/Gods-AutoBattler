@@ -7,7 +7,27 @@ using System.Text.Json;
 /// </summary>
 sealed class WorldMapService
 {
-    public const int MapSize = 120, BotCastles = 99, Beasts = 90, CoinPoints = 40, Bosses = 6;
+    // 240 x 240, cut into 3 x 3 zones: every zone holds every beast level 1-30 and every coin point level 1-10; the
+    // extras lean higher toward the Throne. 6 High Beasts per tier, never two of a tier in one zone, tiers 4-5 nearer the
+    // middle. Keep in step with Unity WorldService.cs / LocalWorldService.Rallies.cs.
+    public const int MapSize = 240, BotCastles = 99, Beasts = 360, CoinPoints = 160, Bosses = 30, Zones = 3;
+    public const int SmallBuildings = 20, MediumBuildings = 12, BigBuildings = 8, Buildings = SmallBuildings + MediumBuildings + BigBuildings + 1;
+    const int BeastLevels = 30, CoinLevels = 10, Tiers = 5;
+
+    /// <summary>The zone (0-8, row by row) a tile is in.</summary>
+    public static int ZoneOf(int x, int y)
+    {
+        int z = MapSize / Zones;
+        return Math.Clamp(x / z, 0, Zones - 1) + Zones * Math.Clamp(y / z, 0, Zones - 1);
+    }
+
+    /// <summary>Zones for one High Beast tier: 6 different ones; tiers 4-5 take the middle and its 4 sides first.</summary>
+    static List<int> TierZones(int tier, Random rng)
+    {
+        var all = Enumerable.Range(0, Zones * Zones).OrderBy(_ => rng.Next()).ToList();
+        if (tier >= 4) all = all.OrderBy(z => z == 4 ? 0 : z % 2 == 1 ? 1 : 2).ToList();   // centre, then sides (1,3,5,7), then corners
+        return all.Take(Bosses / Tiers).ToList();
+    }
 
     static readonly string[] Gods = { "Surya", "Chandra", "Vayu", "Agni", "Varuna", "Kubera", "Yama", "Indra", "Ganga", "Lakshmi", "Saraswati", "Kartik" };
     static readonly string[] BeastNames = { "Rakshasa", "Asura", "Naga", "Vetala", "Pishacha", "Danava" };
@@ -31,7 +51,10 @@ sealed class WorldMapService
     {
         lock (gate)
         {
-            if (db.ListMapIds("world_map_castle", "castle_id", shard).Count > 0) return;
+            var siteCount = db.ListMapIds("world_map_site", "site_id", shard).Count;
+            if (siteCount == Beasts + CoinPoints) return;
+            // none yet, or an older (smaller) map: make the new one. Player castles keep their tiles (still on the map)
+            if (siteCount > 0) db.ClearShardMap(shard);
             var m = Generate(Random.Shared.Next(), heroes.Catalog.ListHeroIds().ToList());
             db.UpsertMapCastles(shard, m.Castles);
             db.UpsertMapSites(shard, m.Sites);
@@ -87,11 +110,13 @@ sealed class WorldMapService
     }
 
     /// <summary>A random free tile (same footprint rules as a castle), e.g. where a killed rally boss comes back; null if none found.</summary>
-    public (int x, int y)? FreeSpot(string shard, Random rng)
+    public (int x, int y)? FreeSpot(string shard, Random rng, int zone = -1)
     {
+        int z = MapSize / Zones;
         for (int t = 0; t < 200; t++)
         {
             int x = 3 + rng.Next(MapSize - 6), y = 3 + rng.Next(MapSize - 6);
+            if (zone >= 0) { x = Math.Clamp(zone % Zones * z + rng.Next(z), 3, MapSize - 4); y = Math.Clamp(zone / Zones * z + rng.Next(z), 3, MapSize - 4); }
             if (CanPlace(shard, x, y, (-1, -1)) == null) return (x, y);
         }
         return null;
@@ -242,6 +267,8 @@ sealed class WorldMapService
             throw new InvalidOperationException("World map: no room left");
         }
         (int, int) Anywhere() => (rng.Next(MapSize), rng.Next(MapSize));
+        int zs = MapSize / Zones;
+        (int, int) InZone(int zone) => (zone % Zones * zs + rng.Next(zs), zone / Zones * zs + rng.Next(zs));
         (int, int) Ring(double radius) =>
             ((int)Math.Round(c + Math.Cos(rng.NextDouble() * 6.283) * radius * (0.9 + 0.2 * rng.NextDouble())),
              (int)Math.Round(c + Math.Sin(rng.NextDouble() * 6.283) * radius * (0.9 + 0.2 * rng.NextDouble())));
@@ -255,9 +282,9 @@ sealed class WorldMapService
             buildings.Add(new MapBuildingSnap { Id = "b" + n++, Size = size, Name = name, X = p.x, Y = p.y });
         Take(c, c, 4);
         Building(MapBuildingSize.Throne, "Throne of Indra", (c, c));
-        for (int i = 0; i < 4; i++) Building(MapBuildingSize.Big, $"Fortress of {gods[i % gods.Count]}", Spot(3, () => Ring(16)));
-        for (int i = 0; i < 6; i++) Building(MapBuildingSize.Medium, $"Temple of {gods[(i + 4) % gods.Count]}", Spot(2, () => Ring(30)));
-        for (int i = 0; i < 10; i++) Building(MapBuildingSize.Small, $"Shrine of {gods[(i + 2) % gods.Count]}", Spot(2, () => Ring(44)));
+        for (int i = 0; i < BigBuildings; i++) Building(MapBuildingSize.Big, $"Fortress of {gods[i % gods.Count]}", Spot(3, () => Ring(32)));
+        for (int i = 0; i < MediumBuildings; i++) Building(MapBuildingSize.Medium, $"Temple of {gods[(i + 4) % gods.Count]}", Spot(2, () => Ring(60)));
+        for (int i = 0; i < SmallBuildings; i++) Building(MapBuildingSize.Small, $"Shrine of {gods[(i + 2) % gods.Count]}", Spot(2, () => Ring(88)));
 
         // bot castles: bot alliances, then loners (real players get theirs from EnsurePlayerCastle)
         const int basePower = 1000; // shortcut: bots scale from a fixed base, not each player's power; tune with the blueprint
@@ -284,24 +311,28 @@ sealed class WorldMapService
             for (int i = 0, count = 12 + rng.Next(7); i < count && castles.Count < BotCastles; i++) Bot(BotName(), tag);
         while (castles.Count < BotCastles) Bot(BotName(), "");
 
-        // beasts: tougher towards the middle; coin points anywhere
-        for (int i = 0; i < Beasts; i++)
+        // beasts and coin points: every level in every zone, then extras anywhere, tougher toward the middle
+        int LeanLevel(int x, int y, int max, int spread) => Math.Clamp((int)Math.Round((1 - FromCentre(x, y)) * max) + rng.Next(-spread, spread + 1), 1, max);
+        int mi = 0, pi = 0;
+        void Beast((int x, int y) p, int level) =>
+            sites.Add(new MapSiteSnap { Id = "m" + mi++, Kind = MapSiteKind.Beast, Name = BeastNames[rng.Next(BeastNames.Length)], Level = level, X = p.x, Y = p.y, Look = RandomHero() });
+        void Coin((int x, int y) p, int level) =>
+            sites.Add(new MapSiteSnap { Id = "p" + pi++, Kind = MapSiteKind.CoinPoint, Name = "Coin Point", Level = level, X = p.x, Y = p.y });
+        for (int z = 0; z < Zones * Zones; z++)
         {
-            var p = Spot(1, Anywhere);
-            int level = Math.Clamp((int)Math.Round((1 - FromCentre(p.x, p.y)) * 30) + rng.Next(-2, 3), 1, 30);
-            sites.Add(new MapSiteSnap { Id = "m" + i, Kind = MapSiteKind.Beast, Name = BeastNames[rng.Next(BeastNames.Length)], Level = level, X = p.x, Y = p.y, Look = RandomHero() });
+            for (int lv = 1; lv <= BeastLevels; lv++) { int zz = z; Beast(Spot(1, () => InZone(zz)), lv); }
+            for (int lv = 1; lv <= CoinLevels; lv++) { int zz = z; Coin(Spot(1, () => InZone(zz)), lv); }
         }
-        for (int i = 0; i < CoinPoints; i++)
-        {
-            var p = Spot(1, Anywhere);
-            sites.Add(new MapSiteSnap { Id = "p" + i, Kind = MapSiteKind.CoinPoint, Name = "Coin Point", Level = 1 + rng.Next(10), X = p.x, Y = p.y });
-        }
+        while (mi < Beasts) { var p = Spot(1, Anywhere); Beast(p, LeanLevel(p.x, p.y, BeastLevels, 2)); }
+        while (pi < CoinPoints) { var p = Spot(1, Anywhere); Coin(p, LeanLevel(p.x, p.y, CoinLevels, 1)); }
 
-        // rally bosses: tier 1-5, tougher towards the middle
-        for (int i = 0; i < Bosses; i++)
+        // High Beasts (rally bosses): 6 of each tier, each in a different zone
+        int bi = 0;
+        for (int tier = 1; tier <= Tiers; tier++)
+        foreach (var zone in TierZones(tier, rng))
         {
-            var p = Spot(1, Anywhere);
-            int tier = Math.Clamp(1 + (int)((1 - FromCentre(p.x, p.y)) * 5), 1, 5);
+            int i = bi++;
+            var p = Spot(1, () => InZone(zone));
             long hp = WorldRallyRules.Hp(tier);
             bosses.Add(new MapBossSnap
             {
@@ -318,8 +349,18 @@ sealed class WorldMapService
         var m = Generate(1234, ["Agni", "Rama"]);
         var tiles = m.Castles.Select(c => (c.X, c.Y)).Concat(m.Sites.Select(s => (s.X, s.Y)))
             .Concat(m.Buildings.Select(b => (b.X, b.Y))).Concat(m.Bosses.Select(b => (b.X, b.Y))).ToList();
-        return m.Castles.Count == BotCastles && m.Sites.Count == Beasts + CoinPoints && m.Buildings.Count == 21
-            && m.Bosses.Count == Bosses && tiles.Distinct().Count() == tiles.Count
+        var beasts = m.Sites.Where(s => s.Kind == MapSiteKind.Beast).ToList();
+        var coins = m.Sites.Where(s => s.Kind == MapSiteKind.CoinPoint).ToList();
+        bool everyZone = Enumerable.Range(0, Zones * Zones).All(z =>
+            Enumerable.Range(1, BeastLevels).All(lv => beasts.Any(b => b.Level == lv && ZoneOf(b.X, b.Y) == z))
+            && Enumerable.Range(1, CoinLevels).All(lv => coins.Any(c => c.Level == lv && ZoneOf(c.X, c.Y) == z)));
+        bool tiersSpread = Enumerable.Range(1, Tiers).All(t =>
+        {
+            var zones = m.Bosses.Where(b => b.Level == t).Select(b => ZoneOf(b.X, b.Y)).ToList();
+            return zones.Count == Bosses / Tiers && zones.Distinct().Count() == zones.Count;
+        });
+        return m.Castles.Count == BotCastles && beasts.Count == Beasts && coins.Count == CoinPoints && m.Buildings.Count == Buildings
+            && m.Bosses.Count == Bosses && everyZone && tiersSpread && tiles.Distinct().Count() == tiles.Count
             && tiles.All(t => t.X >= 0 && t.Y >= 0 && t.X < MapSize && t.Y < MapSize);
     }
 }

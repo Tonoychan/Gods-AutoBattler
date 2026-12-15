@@ -117,7 +117,7 @@ public static partial class HyperCasualKit
                 Ref(field + "Count", n);
                 dot.SetActive(false);
             }
-            else
+            else if (field == "events" || field == "deals")
             {
                 var dot = PDot(b.transform, TR, new Vector2(8f, 8f), 34f);   // today's sign-in / a deal is waiting
                 Ref(field + "Dot", dot);
@@ -128,6 +128,8 @@ public static partial class HyperCasualKit
         Side("quests", "Quests", "Tile_Quests", -258f);
         Side("events", "Events", "Nav_Events", -404f);
         Side("deals", "Deals", "Tile_Gifts", -550f);
+        EnsureFindIcon();
+        Side("find", "Find", "Find", -696f);   // beasts, High Beasts and resource points by level
 
         // chat strip bottom left, as on the Town HUD
         Ref("chat", ChatTicker(root.transform, new Vector2(24f, 24f)).GetComponent<Button>());
@@ -371,6 +373,8 @@ public static partial class HyperCasualKit
         Ref("defendLabel", defLabel);
 
         // ---------------------------------------------------------------- toast (over the map, under the coords)
+        Ref("findPanel", MakeFindPanel(root.transform));   // over the chat strip and corner buttons, under the toast
+
         var toast = PText(root.transform, "Toast", "Message", 34, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, TC, new Vector2(0f, -110f), new Vector2(1400f, 50f));
         toast.raycastTarget = false;
         Ref("toast", toast);

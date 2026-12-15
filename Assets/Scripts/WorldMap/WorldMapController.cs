@@ -11,7 +11,7 @@ using UnityEngine;
 /// beast and coin point from <see cref="World.Service"/>, and the HUD. Tapping something opens its card; the
 /// player's castle leads back into the Town.
 /// </summary>
-public class WorldMapController : MonoBehaviour
+public partial class WorldMapController : MonoBehaviour
 {
     [SerializeField] RectTransform canvasRoot;
     [SerializeField] WorldMapHudView hudPrefab;
@@ -80,6 +80,7 @@ public class WorldMapController : MonoBehaviour
             myCastle = () => mapCamera.LookAt(World.TileToWorld(me.x, me.y)),
             squads = () => OpenSquads(null, null),
             honorShop = OpenShop,
+            find = ToggleFind,
             heal = async () =>
             {
                 if (!Begin()) return;
