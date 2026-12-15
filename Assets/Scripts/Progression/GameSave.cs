@@ -3,9 +3,18 @@ using UnityEngine;
 /// <summary>Debug and first-launch helpers that touch every local save bucket.</summary>
 public static class GameSave
 {
-    /// <summary>Wipes all player progress and meta on this device (debug). Does not change audio / display settings.</summary>
+    /// <summary>Set by a reset made while signed out (the editor's Reset menu): the server forgets the player at the next sign-in.</summary>
+    const string ServerResetPendingKey = "debug.serverResetPending";
+
+    /// <summary>
+    /// Wipes all player progress and meta on this device (debug). Does not change audio / display settings.
+    /// On the Dev stage the World server forgets the player too (alliance, castle, heroes), now when signed in,
+    /// otherwise at the next sign-in, so old server data doesn't come back into the fresh game.
+    /// </summary>
     public static void ResetAll()
     {
+        bool serverPending = GameEnvironment.Stage == GameStage.Dev
+                             && !(Account.SignedIn && WorldServer.ResetMyServerData() == null);
         PlayerInventory.ResetAll();
         PlayerLineup.ResetAll();
         PlayerProgress.ResetAll();
@@ -29,6 +38,19 @@ public static class GameSave
         PlayerPrefs.DeleteKey(Onboarding.Key);
         CampaignScreen.ReopenArea = -1;
         CampaignScreen.JustCleared = -1;
+        if (serverPending) PlayerPrefs.SetInt(ServerResetPendingKey, 1);
         PlayerPrefs.Save();
+    }
+
+    /// <summary>At sign-in, before syncing: finish a server reset left pending by a signed-out reset.</summary>
+    public static void FinishPendingServerReset()
+    {
+        if (PlayerPrefs.GetInt(ServerResetPendingKey, 0) != 1) return;
+        if (GameEnvironment.Stage != GameStage.Dev) { PlayerPrefs.DeleteKey(ServerResetPendingKey); return; }
+        var err = WorldServer.ResetMyServerData();
+        if (err != null) { Debug.LogWarning($"GameSave: server reset still pending ({err})"); return; }   // retried next sign-in
+        PlayerPrefs.DeleteKey(ServerResetPendingKey);
+        PlayerPrefs.Save();
+        Debug.Log("GameSave: the server forgot this player (reset made while signed out)");
     }
 }

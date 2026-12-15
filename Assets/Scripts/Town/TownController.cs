@@ -900,12 +900,9 @@ public partial class TownController : MonoBehaviour
         });
         debugMenu.Add("RESET ALL GAME DATA", ui.Orange, () =>
         {
-            // the server keeps the alliance, castle and heroes per account: forget them there too, or they come back
-            // (dev stage only: the endpoint exists only on a development server)
-            string serverErr = Account.SignedIn && GameEnvironment.Stage == GameStage.Dev ? WorldServer.ResetMyServerData() : null;
-            GameSave.ResetAll();
+            GameSave.ResetAll();   // also the server (Dev stage), now or at the next sign-in
             SceneTransition.Load(GameScenes.Town);
-            return serverErr == null ? "All saves wiped — reloading Town" : $"Device wiped; server not reset ({serverErr}) — reloading Town";
+            return "All saves wiped — reloading Town";
         });
     }
 
