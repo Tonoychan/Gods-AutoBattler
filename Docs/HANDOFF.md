@@ -175,7 +175,11 @@ below that disagrees with it is older history.
   `/me`. Game side: `Assets/Scripts/Account/WorldServer.cs` (`WorldServer.Me()`). See `world-server/README.md`.
 - The older Node "blueprint server" in `server/` (hero/skill/quest data, admin UI on :3000) is separate and stays.
 
-### NEXT: polish online world / step 6+ — see Docs/WorldMap.md. BattleSim **1b.8–1b.10** done (status, summons, march loadouts); re-export skill JSON from Unity when assets change.
+### NEXT (agreed 2026-12-16): Town resources (Food, Wood, Stone) + 9 new Town buildings
+Plan, numbers and build slices: Docs/TownResources.md. Art prompts (buildings, bigger background, resource icons):
+Docs/Art/TownBuildingPrompts.md. Town only: the World Map is not touched in this step.
+
+### Earlier NEXT: polish online world / step 6+ — see Docs/WorldMap.md. BattleSim **1b.8–1b.10** done (status, summons, march loadouts); re-export skill JSON from Unity when assets change.
 - **1b.1 done:** `battle-sim/` library, melee `MeleeSimulator`, `POST /battle/simulate`.
 - **1b.2 done:** `SimHealth`, `CombatHit` (shields + lifesteal/thorns/counter/share); melee sim uses shared hit pipeline.
 - **1b.3 done:** POCO `HeroCombatant`, linked Unity `SkillActions.cs`, `SkillExecutor` / `SimInstantBattle` for instant skills.
