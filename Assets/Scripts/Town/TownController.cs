@@ -91,11 +91,14 @@ public partial class TownController : MonoBehaviour
 
         // the camera fills any screen shape with the town art (no side bars on wide phones) and drags to pan
         var bg = GameObject.Find("Background");
+        ApplyLayout(bg);
         var cam = Camera.main;
         if (bg != null && cam != null && bg.TryGetComponent<SpriteRenderer>(out var bgArt))
         {
             if (!cam.TryGetComponent<TownCamera>(out var townCam)) townCam = cam.gameObject.AddComponent<TownCamera>();
-            townCam.Init(bgArt);
+            // start on the Town Hall (the middle of the garden on the bigger map)
+            var hall = FindObjectsByType<TownBuilding>(FindObjectsSortMode.None).FirstOrDefault(b => b.id == Buildings.TownHall);
+            townCam.Init(bgArt, hall != null ? (Vector2)hall.transform.position : (Vector2?)null);
         }
 
         BuildHud();
@@ -210,6 +213,21 @@ public partial class TownController : MonoBehaviour
     }
 
     public const string ResourcesWelcomeKey = "town.resourcesWelcome";
+
+    /// <summary>The bigger Town map (Resources/TownLayout): its background and each building on its plot. The scene
+    /// keeps the old art and places, so without a layout nothing changes.</summary>
+    static void ApplyLayout(GameObject bg)
+    {
+        var layout = TownLayout.Instance;
+        if (layout == null || layout.background == null || bg == null || !bg.TryGetComponent<SpriteRenderer>(out var art)) return;
+        art.sprite = layout.background;
+        foreach (var b in FindObjectsByType<TownBuilding>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (layout.TryGetPlot(b.id, out var at))
+            {
+                var p = TownLayout.ToWorld(at, art.bounds);
+                b.transform.position = new Vector3(p.x, p.y, b.transform.position.z);
+            }
+    }
 
     static IEnumerator FetchBlueprint(ServerBlueprintSettings s, System.Action done)
     {

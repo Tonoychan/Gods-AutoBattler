@@ -36,6 +36,17 @@ public class TownWalkers : MonoBehaviour
         public float pauseUntil, animTime, hopPhase, speed;
     }
 
+    /// <summary>The Town's layout (bigger background) brings its own path graph: used instead of the scene's points.</summary>
+    void Awake()
+    {
+        var layout = TownLayout.Instance;
+        var bg = GameObject.Find("Background");
+        if (layout == null || layout.background == null || layout.pathPoints.Count < 2 || bg == null) return;
+        var art = new Bounds(bg.transform.position, new Vector3(layout.background.bounds.size.x, layout.background.bounds.size.y, 1f));
+        points = layout.pathPoints.Select(f => TownLayout.ToWorld(f, art)).ToList();
+        links = new List<Vector2Int>(layout.pathLinks);
+    }
+
     void Start()
     {
         next = new List<int>[points.Count];

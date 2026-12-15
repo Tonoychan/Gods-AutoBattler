@@ -28,23 +28,38 @@ public class TownCamera : MonoBehaviour
     float threshold;
     static readonly List<RaycastResult> hits = new List<RaycastResult>();
 
-    /// <summary>Starts fitting to the given background (its bounds are what may be shown).</summary>
-    public void Init(SpriteRenderer background)
+    Vector2? focus;
+
+    /// <summary>Starts fitting to the given background (its bounds are what may be shown), looking at
+    /// <paramref name="lookAt"/> (default: the art's centre).</summary>
+    public void Init(SpriteRenderer background, Vector2? lookAt = null)
     {
         cam = GetComponent<Camera>();
         world = background.bounds;
+        focus = lookAt;
         Fit(true);
     }
+
+    /// <summary>The usual view: half the screen height in world units (the old Town's whole map); zoom goes from
+    /// <see cref="CloseView"/> out to the whole art.</summary>
+    public const float NormalView = 7.5f, CloseView = 4f;   // 7.5: the five middle buildings fit between the HUD bars
+
+    /// <summary>The widest view that still lies inside the art.</summary>
+    float FarView => Mathf.Min(world.extents.y, world.extents.x / Mathf.Max(0.01f, cam.aspect));
 
     void Fit(bool recentre)
     {
         lastW = Screen.width;
         lastH = Screen.height;
-        // the largest view that still lies inside the art: fit the tighter of height and width
-        cam.orthographicSize = Mathf.Min(world.extents.y, world.extents.x / Mathf.Max(0.01f, cam.aspect));
+        cam.orthographicSize = recentre ? Mathf.Min(NormalView, FarView) : Mathf.Clamp(cam.orthographicSize, Mathf.Min(CloseView, FarView), FarView);
         // start centred on the art: Summon Shrine, Town Hall, Alliance Tower and Coin Mine in view, the Academy a drag away.
         // Clamp keeps it inside the allowed range
-        if (recentre) transform.position = new Vector3(world.center.x, world.center.y, transform.position.z);
+        if (recentre)
+        {
+            // the bottom bar is taller than the top HUD: look a little below the focus so it sits mid-way between them
+            Vector2 f = focus ?? (Vector2)world.center;
+            transform.position = new Vector3(f.x, f.y - cam.orthographicSize * 0.08f, transform.position.z);
+        }
         Clamp();
         threshold = Mathf.Max(EventSystem.current != null ? EventSystem.current.pixelDragThreshold : 10, Screen.dpi > 0 ? Screen.dpi * 0.08f : 12f);
     }
@@ -64,6 +79,7 @@ public class TownCamera : MonoBehaviour
         if (cam == null) return;
         if (Screen.width != lastW || Screen.height != lastH) Fit(false);   // rotation, window resize
 
+        Zoom();
         var pointer = Pointer.current;
         if (pointer == null) return;
         Vector2 pos = pointer.position.ReadValue();
@@ -90,6 +106,35 @@ public class TownCamera : MonoBehaviour
             Clamp();
             lastPos = pos;
         }
+    }
+
+    float pinchStart, sizeAtPinch;
+
+    /// <summary>Two fingers pinch, or the mouse wheel: between a close view and the whole town (not over the HUD).</summary>
+    void Zoom()
+    {
+        float size = cam.orthographicSize;
+        var touches = Touchscreen.current;
+        if (touches != null && touches.touches.Count >= 2 && touches.touches[0].isInProgress && touches.touches[1].isInProgress)
+        {
+            float d = (touches.touches[0].position.ReadValue() - touches.touches[1].position.ReadValue()).magnitude;
+            if (pinchStart <= 0f) { pinchStart = d; sizeAtPinch = size; }
+            else size = sizeAtPinch * pinchStart / Mathf.Max(1f, d);
+            pressing = dragging = false;   // a pinch is no drag and no tap
+            Dragged = true;
+        }
+        else
+        {
+            pinchStart = 0f;
+            var mouse = Mouse.current;
+            if (mouse != null && !OverUi(mouse.position.ReadValue()))
+            {
+                float wheel = mouse.scroll.ReadValue().y;
+                if (Mathf.Abs(wheel) > 0.01f) size *= wheel > 0 ? 0.9f : 1.1f;
+            }
+        }
+        size = Mathf.Clamp(size, Mathf.Min(CloseView, FarView), FarView);
+        if (!Mathf.Approximately(size, cam.orthographicSize)) { cam.orthographicSize = size; Clamp(); }
     }
 
     static bool OverUi(Vector2 pos)
