@@ -382,8 +382,8 @@ public static partial class HyperCasualKit
         sh.childAlignment = TextAnchor.MiddleCenter;
         sh.childControlWidth = sh.childControlHeight = false;
         v.stars = stars;
-        v.starImages = new Image[3];
-        for (int i = 0; i < 3; i++)
+        v.starImages = new Image[6];   // wars show 3; a hero's rarity up to 6 (AllianceRowView.ShowStars)
+        for (int i = 0; i < 6; i++)
         {
             var s = PImage(stars.transform, "Star" + i, "Star");
             s.type = Image.Type.Simple;

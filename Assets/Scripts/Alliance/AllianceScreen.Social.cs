@@ -319,7 +319,7 @@ public partial class AllianceScreen
         var cat = GameCatalog.Instance;
         var inv = PlayerInventory.Current;
         var items = inv.OwnedHeroes(cat)
-            .Select(h => { var e = PlayerHeroes.Current.Hero(h.name); return new PickItem { id = h.name, label = h.displayName, sub = $"Lv {e.level} {e.rarity}", enabled = true }; })
+            .Select(h => { var e = PlayerHeroes.Current.Hero(h.name); return new PickItem { id = h.name, label = h.displayName, sub = $"Lv {e.level}  ·  {e.rarity}", stars = (int)e.rarity + 1, enabled = true }; })
             .ToList();
         if (items.Count == 0) { toast?.Invoke("You have no heroes to lend yet"); return; }
         OpenPicker("LEND A HERO", "Allies can borrow this hero for one battle at a time.", items, id => Act(S.Lend(id), "Hero lent"));

@@ -83,6 +83,21 @@ public class AllianceRowView : MonoBehaviour
         }
     }
 
+    /// <summary>The first <paramref name="count"/> stars (the rest hidden), the first <paramref name="lit"/> of them white.</summary>
+    public void ShowStars(int count, int lit, Color faint, float size = 34f)
+    {
+        Use(stars);
+        count = Mathf.Clamp(count, 0, starImages.Length);
+        for (int i = 0; i < starImages.Length; i++)
+        {
+            var img = starImages[i];
+            img.gameObject.SetActive(i < count);
+            img.rectTransform.sizeDelta = new Vector2(size, size);
+            img.color = i < lit ? Color.white : faint;
+        }
+        Size(stars.transform, count * size + (count - 1) * 6f, 36f);
+    }
+
     public static void Size(Component c, float w, float h)
     {
         var le = c.GetComponent<LayoutElement>();
@@ -92,7 +107,7 @@ public class AllianceRowView : MonoBehaviour
 
     public static TMP_Text Show(TMP_Text t, string text, Color? color = null)
     {
-        var row = t.GetComponentInParent<AllianceRowView>();
+        var row = t.GetComponentInParent<AllianceRowView>(true);
         if (row != null) row.Use(t.gameObject);
         else t.gameObject.SetActive(true);
         t.text = text;

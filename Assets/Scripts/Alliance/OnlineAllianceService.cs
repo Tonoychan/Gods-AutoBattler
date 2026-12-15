@@ -111,6 +111,7 @@ public class OnlineAllianceService : LocalAllianceService
         if (state != null) Apply(state, null);
         PollSoon();   // the browse list too
         if (error == "offline") { Alliance.RaiseRefused("The server didn't answer. Try again in a moment."); return Offline; }
+        if (error != null && error.StartsWith("Still connecting")) profileSent = false;   // the server has no castle profile: send it again
         if (error != null) { Alliance.RaiseRefused(error); return error; }
         try { ok?.Invoke(); } catch (Exception e) { Debug.LogException(e); }
         return null;

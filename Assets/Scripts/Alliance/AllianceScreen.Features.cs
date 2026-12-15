@@ -119,7 +119,7 @@ public partial class AllianceScreen
     RectTransform pickerList;
     TMP_Text pickerHint, pickerTitle;
 
-    public struct PickItem { public string id, label, sub; public bool skill, enabled; }
+    public struct PickItem { public string id, label, sub; public bool skill, enabled; public int stars; }   // stars: a hero's rarity (0 = none)
 
     void BuildPicker(RectTransform r)
     {
@@ -140,6 +140,7 @@ public partial class AllianceScreen
             ItemIcon(row, it.id, it.skill, 58f);
             Show(row.title, it.label, it.enabled ? Ink : LockedInk);
             Show(row.sub, it.sub);
+            if (it.stars > 0) row.ShowStars(it.stars, it.stars, Faint, 24f);
             if (!it.enabled) continue;
             string id = it.id;
             RowButton(row, "CHOOSE", St.orange, true, () => { pickerPanel.overlay.SetActive(false); onPick(id); }, 170f, 58f);

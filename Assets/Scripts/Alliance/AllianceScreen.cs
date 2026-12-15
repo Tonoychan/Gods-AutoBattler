@@ -685,7 +685,7 @@ public partial class AllianceScreen
 
     static Button SetButton(Button b, TMP_Text label, string text, Sprite look, bool on, UnityAction onClick, float w, float h)
     {
-        var row = b.GetComponentInParent<AllianceRowView>();
+        var row = b.GetComponentInParent<AllianceRowView>(true);
         if (row != null) row.Use(b.gameObject);
         else b.gameObject.SetActive(true);
         label.text = text;
@@ -700,7 +700,7 @@ public partial class AllianceScreen
 
     static void Face(AvatarIconView a, string hero, float size)
     {
-        var row = a.GetComponentInParent<AllianceRowView>();
+        var row = a.GetComponentInParent<AllianceRowView>(true);
         if (row != null) row.Use(a.gameObject);
         else a.gameObject.SetActive(true);
         AllianceRowView.Size(a, size, size);

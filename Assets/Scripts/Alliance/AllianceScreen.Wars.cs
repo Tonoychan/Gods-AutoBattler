@@ -88,8 +88,7 @@ public partial class AllianceScreen
             Show(row.title, d.name);
             var u = d.team.FirstOrDefault();
             Show(row.sub, $"Power {d.power:N0}  ·  {d.team.Count} heroes  ·  Lv {u?.level ?? 1} {(Rarity)(u?.rarity ?? 0)}");
-            row.Use(row.stars);
-            for (int i = 0; i < row.starImages.Length; i++) row.starImages[i].color = i < d.starsLost ? Color.white : Faint;
+            row.ShowStars(3, d.starsLost, Faint);
             string id = d.memberId;
             RowButton(row, "ATTACK", St.red, battle && S.WarAttacksLeft > 0 && d.starsLost < 3, () =>
             {

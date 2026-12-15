@@ -146,7 +146,7 @@ sealed class WorldMapService
     {
         var name = (body.name ?? "").Trim();
         if (name.Length == 0 || name.Length > 24) return "bad_name";
-        var bad = CleanLineup(db, playerId, body.defence, out var defence);
+        var bad = CleanLineup(db, playerId, body.defence, out var defence, dropUnowned: true);
         if (bad != null) return bad;
         // shortcut: power is the client's number, shown only (fights and Honor use server-built teams); compute it on the server when power matters for rules
         // shortcut: the card is the client's own numbers, shown only; check them on the server once it owns the save (step 4)
@@ -159,12 +159,18 @@ sealed class WorldMapService
     }
 
     /// <summary>A defence lineup the player may set: each hero once, at most a squad, owned heroes only (unowned skills are dropped).</summary>
-    public static string? CleanLineup(GameDatabase db, string playerId, List<SquadHeroLoadout>? input, out List<SquadHeroLoadout> clean)
+    /// <param name="dropUnowned">The castle profile: heroes the server says aren't owned are left out instead of refusing it
+    /// (a refused profile kept the player out of alliances). Marches keep refusing them.</param>
+    public static string? CleanLineup(GameDatabase db, string playerId, List<SquadHeroLoadout>? input, out List<SquadHeroLoadout> clean, bool dropUnowned = false)
     {
         clean = (input ?? []).Where(d => !string.IsNullOrWhiteSpace(d.Hero))
             .GroupBy(d => d.Hero.Trim(), StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
         if (clean.Count > WorldMarchRules.SquadSize) return "squad_too_big";
-        if (db.PlayerHeroesSeededPublic(playerId) && clean.Any(d => !db.OwnsHero(playerId, d.Hero.Trim()))) return "hero_not_owned";
+        if (db.PlayerHeroesSeededPublic(playerId))
+        {
+            if (dropUnowned) clean.RemoveAll(d => !db.OwnsHero(playerId, d.Hero.Trim()));
+            else if (clean.Any(d => !db.OwnsHero(playerId, d.Hero.Trim()))) return "hero_not_owned";
+        }
         // a skill the server says isn't owned leaves its slot empty: refusing the whole lineup would hide the castle
         if (db.GetSkills(playerId) != null)
             foreach (var d in clean)
