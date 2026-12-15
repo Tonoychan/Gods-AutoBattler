@@ -33,6 +33,15 @@ below that disagrees with it is older history.
   tile still reads the device chat (the Chat screen's alliance tab is the server's).
   Also: the castle profile no longer fails on an unowned equipped skill (the server drops that skill).
   Tests: `python -I tools/server-tests/test_alliances.py` / `test_building_window.py` (own server on :5081, DevAuth).
+- **Step 6 slice 6.2 (2026-12-15): help requests and shard donations on the server.** `WorldAllianceService.Help.cs` +
+  `GameDatabase.AllianceHelp.cs` (alliance_help, alliance_help_by, alliance_shard_request, alliance_shard_donor,
+  alliance_clock); endpoints `/alliance/help/ask|all|close`, `/alliance/help`, `/alliance/shards/ask|donate`. Helps per
+  day, one help per request, 8 h request / donation clocks, alliance xp +5 per help/donation are server rules; a
+  donation moves the shard between server inventories. Build timers stay in the device save, so the requester's game
+  cuts its own timer by the new helps it sees in each poll (`LocalAllianceService.ApplyServerRequests`) and closes
+  finished requests; a full request stays visible to its owner only. Alliance coins, points and quests stay on the
+  device (`RewardHelps` / `RewardDonation`). Test: `test_alliance_help.py` (37 checks). PLAY-MODE CHECK NOT DONE YET
+  (Unity MCP was disconnected): ask help from the Town HUD, a fake player helps (timer drops), donate both ways.
 - **World Map performance (2026-12-15):** stress test = every bot castle marching 4 squads (393 marches). Editor numbers
   after the fix: main thread 2.1 ms (default zoom) / 2.9 ms (fully zoomed out), ~21 KB garbage a frame (was 5.0 / 5.3 ms
   and 148 KB). Off-screen marches skip animation and labels; labels rebuild every 6 frames. Re-run with the csharp-exec

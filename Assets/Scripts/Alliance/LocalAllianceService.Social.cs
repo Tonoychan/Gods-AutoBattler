@@ -132,7 +132,7 @@ public partial class LocalAllianceService
     public double ShardRequestCooldown => Math.Max(0, (new DateTime(s.lastShardRequest).AddHours(Alliance.ShardRequestHours) - Now).TotalSeconds);
     public double DonateCooldown => Math.Max(0, (new DateTime(s.lastDonation).AddHours(Alliance.DonateHours) - Now).TotalSeconds);
 
-    public string RequestShards(string item, bool skill)
+    public virtual string RequestShards(string item, bool skill)
     {
         if (!s.inAlliance) return "You are not in an alliance";
         if (ShardRequestCooldown > 0) return $"Next request in {Buildings.Duration(ShardRequestCooldown)}";
@@ -148,7 +148,7 @@ public partial class LocalAllianceService
         return null;
     }
 
-    public string Donate(string requestId)
+    public virtual string Donate(string requestId)
     {
         if (!s.inAlliance) return "You are not in an alliance";
         var r = s.mine.shardRequests.Find(x => x.id == requestId);
@@ -159,17 +159,23 @@ public partial class LocalAllianceService
         var inv = PlayerInventory.Current;
         bool paid = r.skill ? inv.SpendSkillShards(r.item, 1) : inv.SpendHeroShards(r.item, 1);
         if (!paid) return "You have no shards of that to spare";
-        s.lastDonation = Now.Ticks;
         r.got++;
         r.donors.Add(PlayerMemberId);
+        if (r.got >= r.max) s.mine.shardRequests.Remove(r);
+        RewardDonation();
+        return null;
+    }
+
+    /// <summary>The device side of one donation: the clock, alliance coins, points, xp and the quest.</summary>
+    protected void RewardDonation()
+    {
+        s.lastDonation = Now.Ticks;
         s.coins += Alliance.CoinsPerDonation;
         var me = s.mine.Member(PlayerMemberId);
         if (me != null) me.weeklyPoints += Alliance.PointsPerDonation;
-        AddXp(5);
+        if (!s.serverOwned) AddXp(5);   // online the server counts alliance xp
         QuestProgress("donations", 1);
-        if (r.got >= r.max) s.mine.shardRequests.Remove(r);
         Save();
-        return null;
     }
 
     /// <summary>Bots donate to the player's request and post requests of their own.</summary>

@@ -4,7 +4,7 @@
 /// Leader > Officer > Member. The player's map tag (world_player_castle.tag) follows their membership.
 /// Errors are player-facing sentences (the game shows them as they are).
 /// </summary>
-sealed class WorldAllianceService(GameDatabase db, ILogger<WorldAllianceService> log)
+sealed partial class WorldAllianceService(GameDatabase db, ILogger<WorldAllianceService> log)
 {
     public const int CreateCost = 1000;          // Unity Alliance.CreateCost
     public const double LeaveCooldownHours = 1;  // Unity Alliance.LeaveCooldownHours
@@ -25,10 +25,13 @@ sealed class WorldAllianceService(GameDatabase db, ILogger<WorldAllianceService>
         var left = db.AllianceLeftAt(playerId);
         return new AllianceStateDto
         {
-            mine = a == null ? null : Wire(a, full: true),
+            mine = a == null ? null : WithRequests(Wire(a, full: true), playerId),
             rank = m?.Rank ?? Member,
             joinCooldown = left == null ? 0 : Math.Max(0, (left.Value.AddHours(LeaveCooldownHours) - DateTime.UtcNow).TotalSeconds),
             pending = db.GetAllianceApplication(playerId)?.allianceId ?? "",
+            helpsLeft = a == null ? 0 : HelpsLeft(playerId, a.Level),
+            shardRequestCooldown = ClockWait(db.GetAllianceClock(playerId).LastRequestUtc, ShardRequestHours),
+            donateCooldown = ClockWait(db.GetAllianceClock(playerId).LastDonationUtc, DonateHours),
         };
     }
 
@@ -128,6 +131,7 @@ sealed class WorldAllianceService(GameDatabase db, ILogger<WorldAllianceService>
             var m = db.GetAllianceMember(playerId);
             if (m == null) return "You are not in an alliance";
             db.RemoveAllianceMember(playerId, cooldown: true);
+            db.DeletePlayerRequests(playerId);
             var rest = db.ListAllianceMembers(m.AllianceId);
             if (rest.Count == 0) { db.DeleteAlliance(m.AllianceId); return null; }
             if (m.Rank == Leader)
@@ -251,6 +255,7 @@ sealed class WorldAllianceService(GameDatabase db, ILogger<WorldAllianceService>
             var err = CanManage(playerId, memberId, out _, out _, out var a);
             if (err != null) return err;
             db.RemoveAllianceMember(memberId, cooldown: false);
+            db.DeletePlayerRequests(memberId);
             db.AddNotice(memberId, $"You were removed from [{a!.Tag}] {a.Name}", "You can join another alliance right away.");
             return null;
         }
@@ -308,6 +313,9 @@ sealed class AllianceStateDto
     public int rank { get; set; }
     public double joinCooldown { get; set; }
     public string pending { get; set; } = "";
+    public int helpsLeft { get; set; }
+    public double shardRequestCooldown { get; set; }
+    public double donateCooldown { get; set; }
 }
 
 sealed class AllianceWireDto
@@ -327,6 +335,8 @@ sealed class AllianceWireDto
     public int totalPower { get; set; }
     public List<AllianceMemberWireDto> members { get; set; } = [];
     public List<AllianceMemberWireDto> applicants { get; set; } = [];
+    public List<HelpWireDto> requests { get; set; } = [];
+    public List<ShardRequestWireDto> shardRequests { get; set; } = [];
 }
 
 sealed class AllianceMemberWireDto

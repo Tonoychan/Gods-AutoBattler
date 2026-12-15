@@ -13,13 +13,18 @@ public static partial class WorldServer
         public int emblem, color, level, xp, minPower, memberCount, totalPower;
         public bool approval;
         public AllianceMemberWire[] members, applicants;
+        public HelpRequest[] requests;          // step 6.2: only on the player's own alliance
+        public ShardRequest[] shardRequests;
     }
-    [System.Serializable] public class AllianceStateWire { public AllianceWire mine; public int rank; public double joinCooldown; public string pending; }
+    [System.Serializable] public class AllianceStateWire { public AllianceWire mine; public int rank, helpsLeft; public double joinCooldown, shardRequestCooldown, donateCooldown; public string pending; }
     [System.Serializable] public class AllianceBrowseWire { public AllianceWire[] alliances; }
     [System.Serializable] class AllianceErrorWire { public string error; public AllianceStateWire state; }
     [System.Serializable] public class AllianceCreateBody { public string name, tag, notice; public int emblem, color, minPower; public bool approval; }
     [System.Serializable] public class AllianceSettingsBody { public string notice; public int emblem, color, minPower; public bool approval; }
     [System.Serializable] public class AlliancePlayerBody { public string playerId, allianceId; }
+    [System.Serializable] public class AllianceHelpAskBody { public string kind, target, label; public int maxHelps; }
+    [System.Serializable] public class AllianceShardAskBody { public string item; public bool skill; }
+    [System.Serializable] public class AllianceRequestBody { public string id; }
 
     public static async Task<AllianceStateWire> GetAllianceAsync() => await GetJson<AllianceStateWire>("/alliance");
     public static async Task<AllianceBrowseWire> BrowseAlliancesAsync() => await GetJson<AllianceBrowseWire>("/alliance/browse");
@@ -60,5 +65,16 @@ public static partial class WorldServer
             return (null, "offline");
         }
         return (JsonUtility.FromJson<AllianceStateWire>(text), null);
+    }
+
+    /// <summary>An alliance action nobody waits for (closing a finished help request during a poll).</summary>
+    public static async Task AllianceActionAsync(string path, object body)
+    {
+        if (!Account.SignedIn) return;
+        using var req = AuthPost(path, body == null ? "{}" : JsonUtility.ToJson(body));
+        var op = req.SendWebRequest();
+        while (!op.isDone) await Task.Yield();
+        if (req.result != UnityWebRequest.Result.Success && req.responseCode != 400)
+            Debug.LogWarning($"WorldServer: POST {path} failed ({req.responseCode} {req.error})");
     }
 }

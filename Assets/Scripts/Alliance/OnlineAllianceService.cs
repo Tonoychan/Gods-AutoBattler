@@ -6,8 +6,8 @@ using UnityEngine;
 
 /// <summary>
 /// Step 6.1: when the world-server is reachable it owns who is in which alliance (create, join, apply, leave,
-/// ranks, settings). Everything else (help, shards, shop, boss, quests, wars) still runs on the device copy of the
-/// alliance until later slices. Once the server has owned the membership, the device's bot alliances are gone
+/// ranks, settings). Step 6.2: help requests and shard requests / donations too. Everything else (shop, boss,
+/// quests, wars) still runs on the device copy of the alliance until later slices. Once the server has owned the membership, the device's bot alliances are gone
 /// for good and membership changes wait for the server. Never online at all = the offline bot prototype.
 /// </summary>
 public class OnlineAllianceService : LocalAllianceService
@@ -52,9 +52,17 @@ public class OnlineAllianceService : LocalAllianceService
 
     void Apply(WorldServer.AllianceStateWire st, WorldServer.AllianceBrowseWire browse)
     {
-        ApplyServer(Info(st.mine), Account.PlayerId, (AllianceRank)st.rank, st.joinCooldown, st.pending,
+        string me = Account.PlayerId;
+        ApplyServer(Info(st.mine), me, (AllianceRank)st.rank, st.joinCooldown, st.pending,
             browse?.alliances?.Select(Info).Where(a => a != null).ToList());
+        var close = new List<string>();
+        bool shards = ApplyServerRequests((st.mine?.requests ?? new HelpRequest[0]).ToList(), (st.mine?.shardRequests ?? new ShardRequest[0]).ToList(),
+            me, st.helpsLeft, st.shardRequestCooldown, st.donateCooldown, close);
+        foreach (var id in close) _ = WorldServer.AllianceActionAsync("/alliance/help/close", new WorldServer.AllianceRequestBody { id = id });
+        if (shards) PullShards();   // allies donated: the shards are on the server
     }
+
+    static void PullShards() { _ = SaveSync.SyncHeroesAsync(); _ = SaveSync.SyncSkillsAsync(); }
 
     /// <summary>JsonUtility fills a missing object with an empty one: no id = no alliance.</summary>
     static AllianceInfo Info(WorldServer.AllianceWire w)
@@ -116,6 +124,58 @@ public class OnlineAllianceService : LocalAllianceService
     public override string Promote(string id) => Route(() => Act("/alliance/promote", Who(id)), () => base.Promote(id));
     public override string Demote(string id) => Route(() => Act("/alliance/demote", Who(id)), () => base.Demote(id));
     public override string Kick(string id) => Route(() => Act("/alliance/kick", Who(id)), () => base.Kick(id));
+
+    // ---------------------------------------------------------------- step 6.2: help and shards
+
+    public override bool AskForHelp(string kind, string target)
+    {
+        if (!Online) return !ServerOwned && base.AskForHelp(kind, target);
+        if (!CanAskForHelp(kind, target)) return false;
+        return Act("/alliance/help/ask", new WorldServer.AllianceHelpAskBody
+            { kind = kind, target = target, label = HelpLabel(kind, target), maxHelps = Alliance.MaxHelps(TowerLevel) }) == null;
+    }
+
+    public override int AskForHelp()
+    {
+        if (!Online) return ServerOwned ? 0 : base.AskForHelp();
+        int n = 0;
+        foreach (var id in Buildings.All) if (CanAskForHelp("build", id) && AskForHelp("build", id)) n++;
+        var pr = PlayerResearch.Current;
+        if (pr.IsBusy && AskForHelp("research", pr.busy)) n++;
+        return n;
+    }
+
+    public override string Help(string requestId) => Route(() =>
+    {
+        var err = Act("/alliance/help", new WorldServer.AllianceRequestBody { id = requestId });
+        if (err == null) RewardHelps(1);
+        return err;
+    }, () => base.Help(requestId));
+
+    public override int HelpAll()
+    {
+        if (!Online) return ServerOwned ? 0 : base.HelpAll();
+        if (Mine == null) return 0;
+        int before = HelpsLeftToday;
+        Act("/alliance/help/all", null);
+        int n = Math.Max(0, before - HelpsLeftToday);
+        RewardHelps(n);
+        return n;
+    }
+
+    public override string RequestShards(string item, bool skill) => Route(() =>
+    {
+        var cat = GameCatalog.Instance;
+        if (skill ? cat.Skill(item) == null : cat.Hero(item) == null) return "Unknown item";
+        return Act("/alliance/shards/ask", new WorldServer.AllianceShardAskBody { item = item, skill = skill });
+    }, () => base.RequestShards(item, skill));
+
+    public override string Donate(string requestId) => Route(() =>
+    {
+        var err = Act("/alliance/shards/donate", new WorldServer.AllianceRequestBody { id = requestId });
+        if (err == null) { RewardDonation(); PullShards(); }   // the server moved the shard
+        return err;
+    }, () => base.Donate(requestId));
 
     static WorldServer.AlliancePlayerBody Who(string memberId) => new WorldServer.AlliancePlayerBody { playerId = ServerId(memberId) };
 }

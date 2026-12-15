@@ -457,6 +457,19 @@ app.MapPost("/alliance/demote", (ClaimsPrincipal user, WorldAllianceService al, 
     AllianceReply(user, al, id => al.Demote(id, body.playerId ?? ""))).RequireAuthorization();
 app.MapPost("/alliance/kick", (ClaimsPrincipal user, WorldAllianceService al, AlliancePlayerBody body) =>
     AllianceReply(user, al, id => al.Kick(id, body.playerId ?? ""))).RequireAuthorization();
+// Step 6.2: help requests and shard donations.
+app.MapPost("/alliance/help/ask", (ClaimsPrincipal user, WorldAllianceService al, AllianceHelpAskBody body) =>
+    AllianceReply(user, al, id => al.AskHelp(id, body))).RequireAuthorization();
+app.MapPost("/alliance/help", (ClaimsPrincipal user, WorldAllianceService al, AllianceRequestBody body) =>
+    AllianceReply(user, al, id => al.Help(id, body.id ?? ""))).RequireAuthorization();
+app.MapPost("/alliance/help/all", (ClaimsPrincipal user, WorldAllianceService al) =>
+    AllianceReply(user, al, id => al.HelpAll(id, out _))).RequireAuthorization();
+app.MapPost("/alliance/help/close", (ClaimsPrincipal user, WorldAllianceService al, AllianceRequestBody body) =>
+    AllianceReply(user, al, id => al.CloseHelp(id, body.id ?? ""))).RequireAuthorization();
+app.MapPost("/alliance/shards/ask", (ClaimsPrincipal user, WorldAllianceService al, AllianceShardAskBody body) =>
+    AllianceReply(user, al, id => al.RequestShards(id, body))).RequireAuthorization();
+app.MapPost("/alliance/shards/donate", (ClaimsPrincipal user, WorldAllianceService al, AllianceRequestBody body) =>
+    AllianceReply(user, al, id => al.Donate(id, body.id ?? ""))).RequireAuthorization();
 
 // Every alliance action answers with the player's new alliance state, or 400 { error, state }.
 static IResult AllianceReply(ClaimsPrincipal user, WorldAllianceService al, Func<string, string?> act)

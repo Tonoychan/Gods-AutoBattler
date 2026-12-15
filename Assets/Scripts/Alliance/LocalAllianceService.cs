@@ -84,7 +84,7 @@ public partial class LocalAllianceService : IAllianceService
     public bool CheckedInToday => s.checkInDay == Today;
     public int HelpsLeftToday => Math.Max(0, Alliance.HelpsPerDay(s.inAlliance ? s.mine.level : 1) - (s.helpDay == Today ? s.helpsToday : 0));
 
-    static int TowerLevel => PlayerBuildings.Current.Level(Buildings.AllianceTower);
+    protected static int TowerLevel => PlayerBuildings.Current.Level(Buildings.AllianceTower);
 
     // ================================================================ joining
 
@@ -227,7 +227,7 @@ public partial class LocalAllianceService : IAllianceService
 
     // ================================================================ help
 
-    public int AskForHelp()
+    public virtual int AskForHelp()
     {
         int posted = 0;
         foreach (var id in Buildings.All) if (Post("build", id)) posted++;
@@ -245,7 +245,7 @@ public partial class LocalAllianceService : IAllianceService
         return false;
     }
 
-    public bool AskForHelp(string kind, string target)
+    public virtual bool AskForHelp(string kind, string target)
     {
         if (!Post(kind, target)) return false;
         Save();
@@ -256,12 +256,13 @@ public partial class LocalAllianceService : IAllianceService
     bool Post(string kind, string target)
     {
         if (!CanAskForHelp(kind, target)) return false;
-        string label = kind == "build"
-            ? $"{Buildings.Name(target)} {Buildings.Roman(PlayerBuildings.Current.Level(target) + 1)}"
-            : $"Research: {Research.Get(target)?.name}";
-        s.mine.requests.Add(NewRequest(PlayerMemberId, kind, target, label, Alliance.MaxHelps(TowerLevel)));
+        s.mine.requests.Add(NewRequest(PlayerMemberId, kind, target, HelpLabel(kind, target), Alliance.MaxHelps(TowerLevel)));
         return true;
     }
+
+    protected static string HelpLabel(string kind, string target) => kind == "build"
+        ? $"{Buildings.Name(target)} {Buildings.Roman(PlayerBuildings.Current.Level(target) + 1)}"
+        : $"Research: {Research.Get(target)?.name}";
 
     bool HasRequest(string kind, string target) =>
         s.mine.requests.Any(r => r.memberId == PlayerMemberId && r.kind == kind && r.target == target);
@@ -271,14 +272,14 @@ public partial class LocalAllianceService : IAllianceService
         id = "r" + s.nextId++, memberId = member, kind = kind, target = target, label = label, maxHelps = max, created = Now.Ticks,
     };
 
-    public string Help(string requestId)
+    public virtual string Help(string requestId)
     {
         var err = HelpOne(requestId);
         if (err == null) { Save(); Quests.Report(Quests.Help); }
         return err;
     }
 
-    public int HelpAll()
+    public virtual int HelpAll()
     {
         if (!s.inAlliance) return 0;
         int n = 0;
@@ -303,6 +304,56 @@ public partial class LocalAllianceService : IAllianceService
         if (me != null) me.weeklyPoints += Alliance.PointsPerHelp;
         AddHelp(r, PlayerMemberId);
         return null;
+    }
+
+    /// <summary>Step 6.2: the device side of helps the server counted (alliance coins, points and quests stay on the device).</summary>
+    protected void RewardHelps(int n)
+    {
+        if (n <= 0) return;
+        s.coins += n * Alliance.CoinsPerHelp;
+        var me = s.mine.Member(PlayerMemberId);
+        if (me != null) me.weeklyPoints += n * Alliance.PointsPerHelp;
+        QuestProgress("helps", n);
+        Save();
+        Quests.Report(Quests.Help, n);
+    }
+
+    /// <summary>Step 6.2: the server's help and shard requests and clocks. The player's own requests cut their build or
+    /// research timer by the helps that came in since the last poll; finished ones go into <paramref name="toClose"/>.
+    /// True when the player's own shard request changed (shards arrived on the server).</summary>
+    protected bool ApplyServerRequests(List<HelpRequest> helps, List<ShardRequest> shards, string me, int helpsLeft,
+        double shardWait, double donateWait, List<string> toClose)
+    {
+        s.helpDay = Today;
+        s.helpsToday = Math.Max(0, Alliance.HelpsPerDay(s.inAlliance ? s.mine.level : 1) - helpsLeft);
+        s.lastShardRequest = shardWait > 0 ? Now.AddHours(-Alliance.ShardRequestHours).AddSeconds(shardWait).Ticks : 0;
+        s.lastDonation = donateWait > 0 ? Now.AddHours(-Alliance.DonateHours).AddSeconds(donateWait).Ticks : 0;
+        bool shardsChanged = false;
+        if (s.inAlliance)
+        {
+            string Local(string id) => id == me ? PlayerMemberId : id;
+            foreach (var r in helps) { r.memberId = Local(r.memberId); r.helpers = (r.helpers ?? new List<string>()).Select(Local).ToList(); }
+            foreach (var r in shards) { r.memberId = Local(r.memberId); r.donors = (r.donors ?? new List<string>()).Select(Local).ToList(); }
+            foreach (var r in helps.Where(x => x.memberId == PlayerMemberId).ToList())
+            {
+                // shortcut: a request first seen with helps (e.g. after a reinstall) cuts the timer again; track counted helps on the server if that matters
+                int fresh = r.helps - (s.mine.requests.Find(x => x.id == r.id)?.helps ?? 0);
+                bool running = r.kind == "build" ? PlayerBuildings.Current.IsBuilding(r.target) : PlayerResearch.Current.busy == r.target;
+                if (running && fresh > 0)
+                {
+                    int secs = fresh * Alliance.HelpSeconds(TowerLevel);
+                    running = r.kind == "build" ? PlayerBuildings.Current.SpeedUp(r.target, secs) : PlayerResearch.Current.SpeedUp(r.target, secs);
+                }
+                if (!running || r.helps >= r.maxHelps) { toClose.Add(r.id); helps.Remove(r); }
+            }
+            var oldMine = s.mine.shardRequests.Find(x => x.memberId == PlayerMemberId);
+            var newMine = shards.Find(x => x.memberId == PlayerMemberId);
+            shardsChanged = oldMine != null && (newMine == null || newMine.got != oldMine.got);
+            s.mine.requests = helps;
+            s.mine.shardRequests = shards;
+        }
+        Save();
+        return shardsChanged;
     }
 
     /// <summary>Counts one help; on the player's own request it also cuts the build or research timer.</summary>
