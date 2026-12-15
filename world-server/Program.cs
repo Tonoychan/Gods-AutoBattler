@@ -342,11 +342,11 @@ app.MapGet("/world/map", (ClaimsPrincipal user, WorldMapService map) =>
     return Results.Ok(map.Map(GameDatabase.DefaultShardId, id));
 }).RequireAuthorization();
 
-app.MapPost("/world/castle/profile", (ClaimsPrincipal user, WorldMapService map, CastleProfileBody body) =>
+app.MapPost("/world/castle/profile", (ClaimsPrincipal user, WorldMapService map, GameDatabase db, CastleProfileBody body) =>
 {
     string? id = PlayerId(user);
     if (id == null) return Results.Unauthorized();
-    map.EnsurePlayerCastle(id, GameDatabase.DefaultShardId);
+    db.EnsureWorldCastleRow(id);   // the profile only: the castle is placed when the player first opens the World Map
     var error = map.SaveProfile(id, body);
     return error == null ? Results.Ok(new { ok = true }) : Results.BadRequest(new { error });
 }).RequireAuthorization();

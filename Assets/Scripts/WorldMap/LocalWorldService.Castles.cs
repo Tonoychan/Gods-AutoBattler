@@ -235,7 +235,14 @@ public partial class LocalWorldService
         if (tally.held + tally.lost == 0 && tally.missed.Count == 0)
             return null;
         var rep = new WorldReport { noFight = true };
-        if (tally.held + tally.lost == 0) { rep.title = $"{string.Join(", ", tally.missed)} found your castle out of reach"; rep.lines.Add("Your shield or teleport stopped the attack"); return rep; }
+        if (tally.held + tally.lost == 0)
+        {
+            rep.title = $"{string.Join(", ", tally.missed)} found your castle out of reach";
+            rep.lines.Add("Your shield or teleport stopped the attack");
+            // also in Mail: the map only shows this while it is open
+            PlayerMail.Send(MailKind.System, "Attack stopped", $"{string.Join(", ", tally.missed)} marched on your castle, but your shield or teleport stopped the attack. Nothing was lost.", "World Map");
+            return rep;
+        }
         int held = tally.held, lost = tally.lost;
         rep.title = held + lost == 1 ? (held == 1 ? "Your castle held an attack" : "Your castle was beaten") : $"Your castle was attacked {held + lost} times";
         if (held > 1 || (held > 0 && lost > 0)) rep.lines.Add($"{held} held");

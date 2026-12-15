@@ -40,6 +40,9 @@ sealed class WorldMapService
         }
     }
 
+    /// <summary>Unity WorldRules.NewcomerShieldHours: a new castle is shielded this long.</summary>
+    public const int NewcomerShieldHours = 24;
+
     /// <summary>Gives the player's castle a free tile the first time they enter the shard; returns its position.</summary>
     public (int x, int y) EnsurePlayerCastle(string playerId, string shard)
     {
@@ -56,6 +59,9 @@ sealed class WorldMapService
                 int x = rng.Next(4, MapSize - 4), y = rng.Next(4, MapSize - 4);
                 if (!Free(taken, x, y, 2)) continue;
                 db.UpdateCastlePosition(playerId, x, y);
+                // joining the map: a newcomer shield (a castle moved after a defeat already has its own)
+                if (!(db.CastleShieldUntil(playerId) > DateTime.UtcNow))
+                    db.SetCastleShield(playerId, DateTime.UtcNow.AddHours(NewcomerShieldHours));
                 return (x, y);
             }
             throw new InvalidOperationException("World map: no room for a new castle");
@@ -156,7 +162,7 @@ sealed class WorldMapService
                 id = c!.Id, name = c.Name, power = c.Power, x = c.X, y = c.Y, tag = c.Tag,
                 shieldUntilUtc = c.ShieldUntilUtc ?? "", hitsJson = c.HitsJson, isPlayer = false, avatar = "", realPlayer = false,
                 honor = WorldCastleRules.BotHonor(c.Power), cardJson = "",
-            }).Concat(db.ListPlayerCastles().Where(p => p.PlayerId != viewerId).Select(p => new
+            }).Concat(db.ListPlayerCastles().Where(p => p.PlayerId != viewerId && p.X >= 0 && p.Y >= 0).Select(p => new   // not on the map until they open it
             {
                 id = WorldCastleFightService.PlayerCastlePrefix + p.PlayerId, name = p.Name, power = p.Power, x = p.X, y = p.Y,
                 tag = p.Tag, shieldUntilUtc = p.ShieldUntil?.ToString("O") ?? "", hitsJson = p.HitsJson, isPlayer = false,
