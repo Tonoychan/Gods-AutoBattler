@@ -63,7 +63,8 @@ public partial class TownController : MonoBehaviour
             Debug.LogWarning("Server Driven Data: missing Resources/ServerBlueprintSettings — all heroes treated as live. Create the asset or pull latest from repo.");
         if (canvasRoot == null) canvasRoot = (RectTransform)FindFirstObjectByType<Canvas>().transform;
         LoadingView loading = null;
-        if (blueprintSettings != null && blueprintSettings.fetchOnPlay && !skipBlueprintFetch)
+        if (Bootstrap.Done) { }   // the Boot scene already fetched the game data
+        else if (blueprintSettings != null && blueprintSettings.fetchOnPlay && !skipBlueprintFetch)
         {
             if (UiScreens.Instance.loading != null)
             {

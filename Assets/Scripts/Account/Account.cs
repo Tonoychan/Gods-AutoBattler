@@ -19,6 +19,8 @@ public static class Account
     public static event Action Changed;
 
     static Task signing;
+    /// <summary>The save sync started by the last sign-in (the Boot scene waits for it), or null.</summary>
+    public static Task Syncing { get; private set; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Boot() => _ = SignIn();
@@ -43,7 +45,7 @@ public static class Account
             Error = null;
             Debug.Log($"Account: signed in as {PlayerId}");
             await GameSave.FinishPendingServerResetAsync();   // before syncing, so the old server data doesn't come back
-            _ = SaveSync.SyncAllAsync();
+            Syncing = SaveSync.SyncAllAsync();
         }
         catch (Exception e)   // no network, services down: play offline, retry later
         {

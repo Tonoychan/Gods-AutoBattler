@@ -73,6 +73,10 @@ below that disagrees with it is older history.
   Go returns to the Town). `SafeAreaLayout`: a strip with its own Image stretched across the screen (bottom bar,
   header) is no longer inset past a notch, only what sits on it is, so backgrounds reach the screen edges on phones
   (checked with `SafeAreaLayout.DebugInset`; not yet on a device).
+- **Boot scene (2026-12-15):** `Assets/Scenes/Boot.unity` is first in the build (`Tools > Gods > Build Boot Scene`
+  rebuilds it). `Bootstrap` shows the Loading prefab while it fetches the blueprint, signs in (incl. a pending server
+  reset) and waits up to 10 s for the save sync, then loads the Town; the Town skips its own fetch once
+  `Bootstrap.Done`. In the editor, Play with the Town open starts from Boot (`BootSceneSetup`); other scenes play alone.
 - **Arena lock (2026-12-15):** the Arena opens at Town Hall III (`TownFeatures.Arena`). Until then `Arena.Wait` keeps
   the bots paused (no fights, log or weekly chest; locked days count as resolved) and the player is left out of the
   ranking / fight pool. The Arena is device-only (bots); when a server Arena with real players is built, it must
