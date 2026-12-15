@@ -1,11 +1,14 @@
 using System.Threading.Tasks;
+using Unity.Services.Authentication;
 using UnityEngine;
 using UnityEngine.Networking;
 
 /// <summary>Step 6.1: the alliance endpoints (world-server WorldAllianceService). Errors come back as sentences for the player.</summary>
 public static partial class WorldServer
 {
-    [System.Serializable] public class AllianceMemberWire { public string id, name, hero, lastSeenUtc; public int rank, power; }
+    static readonly System.Net.Http.HttpClient Http = new System.Net.Http.HttpClient();
+
+    [System.Serializable] public class AllianceMemberWire { public string id, name, hero, lastSeenUtc; public int rank, power, weeklyPoints; }
     [System.Serializable]
     public class AllianceWire
     {
@@ -15,8 +18,28 @@ public static partial class WorldServer
         public AllianceMemberWire[] members, applicants;
         public HelpRequest[] requests;          // step 6.2: only on the player's own alliance
         public ShardRequest[] shardRequests;
+        // steps 6.3-6.5: shared state on the player's own alliance; ranking totals on every alliance
+        public AllianceQuest[] quests;
+        public string questWeek;
+        public AllianceBoss boss;
+        public AllianceResearchLevel[] research;
+        public int expeditionStage, expeditionWins;
+        public AllianceWar war;
+        public LoanOffer[] loans;
+        public long bossDamageTotal;
+        public int warWins, warLosses;
     }
-    [System.Serializable] public class AllianceStateWire { public AllianceWire mine; public int rank, helpsLeft; public double joinCooldown, shardRequestCooldown, donateCooldown; public string pending; }
+    /// <summary>The player's part (LocalAllianceService.State fields of the same names).</summary>
+    [System.Serializable] public class AllianceMeWire
+    {
+        public int coins, bossAttacks, lendUses, borrowsToday, warAttacks;
+        public string checkInDay, questClaimWeek, shopDay, expeditionDay, bossDay, lent, lendDay, borrowDay;
+        public int[] questClaimed;
+        public AllianceShopItem[] shop;
+        public AllianceGift[] gifts;
+    }
+    [System.Serializable] public class AllianceRewardWire { public string kind, item; public int amount; }
+    [System.Serializable] public class AllianceStateWire { public AllianceWire mine; public AllianceMeWire me; public AllianceRewardWire reward; public int rank, helpsLeft; public double joinCooldown, shardRequestCooldown, donateCooldown; public string pending; }
     [System.Serializable] public class AllianceBrowseWire { public AllianceWire[] alliances; }
     [System.Serializable] class AllianceErrorWire { public string error; public AllianceStateWire state; }
     [System.Serializable] public class AllianceCreateBody { public string name, tag, notice; public int emblem, color, minPower; public bool approval; }
@@ -25,6 +48,8 @@ public static partial class WorldServer
     [System.Serializable] public class AllianceHelpAskBody { public string kind, target, label; public int maxHelps; }
     [System.Serializable] public class AllianceShardAskBody { public string item; public bool skill; }
     [System.Serializable] public class AllianceRequestBody { public string id; }
+    [System.Serializable] public class AllianceAmountBody { public string id; public int index, coins; }
+    [System.Serializable] public class AllianceFightBody { public long damage; public bool won; public int stars; public string id; }
 
     public static async Task<AllianceStateWire> GetAllianceAsync() => await GetJson<AllianceStateWire>("/alliance");
     public static async Task<AllianceBrowseWire> BrowseAlliancesAsync() => await GetJson<AllianceBrowseWire>("/alliance/browse");
@@ -50,18 +75,35 @@ public static partial class WorldServer
     public static (AllianceStateWire state, string error) AllianceAction(string path, object body)
     {
         if (!Account.SignedIn) return (null, "offline");
-        using var req = AuthPost(path, body == null ? "{}" : JsonUtility.ToJson(body));
-        var op = req.SendWebRequest();
-        while (!op.isDone) { }
-        string text = req.downloadHandler?.text ?? "";
-        if (req.responseCode == 400 && text.Length > 0)
+        string url = Url + path, json = body == null ? "{}" : JsonUtility.ToJson(body), token = AuthenticationService.Instance.AccessToken;
+        int status;
+        string text;
+        try
+        {
+            // HttpClient on a worker thread: spinning on a UnityWebRequest stalled whenever another request was in flight
+            (status, text) = Task.Run(async () =>
+            {
+                using var cts = new System.Threading.CancellationTokenSource(System.TimeSpan.FromSeconds(TimeoutSec));
+                using var msg = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Post, url)
+                    { Content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json") };
+                msg.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+                using var res = await Http.SendAsync(msg, cts.Token).ConfigureAwait(false);
+                return ((int)res.StatusCode, await res.Content.ReadAsStringAsync().ConfigureAwait(false));
+            }).GetAwaiter().GetResult();
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogWarning($"WorldServer: POST {path} failed ({e.GetBaseException().Message})");
+            return (null, "offline");
+        }
+        if (status == 400 && text.Length > 0)
         {
             var e = JsonUtility.FromJson<AllianceErrorWire>(text);
             return (e.state, string.IsNullOrEmpty(e.error) ? "Refused" : e.error);
         }
-        if (req.result != UnityWebRequest.Result.Success)
+        if (status < 200 || status >= 300)
         {
-            Debug.LogWarning($"WorldServer: POST {path} failed ({req.responseCode} {req.error})");
+            Debug.LogWarning($"WorldServer: POST {path} failed ({status})");
             return (null, "offline");
         }
         return (JsonUtility.FromJson<AllianceStateWire>(text), null);

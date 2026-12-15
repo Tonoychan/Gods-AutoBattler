@@ -148,3 +148,5 @@ blueprint.
 5. **Online world**: an authoritative world server that runs marches, timers, battles (shares the BattleSim source,
    so it is .NET) and chat.
 6. **Alliances online** (replace `LocalAllianceService`). Then server merges, then Steam.
+   Alliances online **done 2026-12-15** (slices 6.1-6.5: membership, help and shards, economy, boss / expedition /
+   lending, wars; see Docs/HANDOFF.md). Server merges and Steam are still to do.

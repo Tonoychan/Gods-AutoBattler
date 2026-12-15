@@ -6,9 +6,10 @@ using UnityEngine;
 
 /// <summary>
 /// Step 6.1: when the world-server is reachable it owns who is in which alliance (create, join, apply, leave,
-/// ranks, settings). Step 6.2: help requests and shard requests / donations too. Everything else (shop, boss,
-/// quests, wars) still runs on the device copy of the alliance until later slices. Once the server has owned the membership, the device's bot alliances are gone
-/// for good and membership changes wait for the server. Never online at all = the offline bot prototype.
+/// ranks, settings). Step 6.2: help requests and shard requests / donations. Steps 6.3-6.5: alliance coins, check-in,
+/// shop, quests, research, gifts, boss, expedition, lending and wars (fights run here and report their result once).
+/// Once the server has owned the membership, the device's bot alliances are gone for good and every alliance action
+/// waits for the server. Never online at all = the offline bot prototype.
 /// </summary>
 public class OnlineAllianceService : LocalAllianceService
 {
@@ -18,6 +19,7 @@ public class OnlineAllianceService : LocalAllianceService
     static bool Online => WorldOnlinePolicy.UseAuthoritativeWorld;
     float nextPoll;
     bool polling, profileSent;
+    List<LoanOffer> loans = new List<LoanOffer>();
 
     public override void Tick()
     {
@@ -60,6 +62,8 @@ public class OnlineAllianceService : LocalAllianceService
             me, st.helpsLeft, st.shardRequestCooldown, st.donateCooldown, close);
         foreach (var id in close) _ = WorldServer.AllianceActionAsync("/alliance/help/close", new WorldServer.AllianceRequestBody { id = id });
         if (shards) PullShards();   // allies donated: the shards are on the server
+        loans = (st.mine?.loans ?? new LoanOffer[0]).ToList();
+        ApplyServerMe(st.me);
     }
 
     static void PullShards() { _ = SaveSync.SyncHeroesAsync(); _ = SaveSync.SyncSkillsAsync(); }
@@ -74,12 +78,19 @@ public class OnlineAllianceService : LocalAllianceService
             level = Math.Max(1, w.level), xp = w.xp, approval = w.approval, minPower = w.minPower,
             members = (w.members ?? new WorldServer.AllianceMemberWire[0]).Select(Member).ToList(),
             applicants = (w.applicants ?? new WorldServer.AllianceMemberWire[0]).Select(Member).ToList(),
+            quests = (w.quests ?? new AllianceQuest[0]).ToList(), questWeek = w.questWeek ?? "",
+            research = (w.research ?? new AllianceResearchLevel[0]).ToList(),
+            expeditionStage = Math.Max(1, w.expeditionStage), expeditionWins = w.expeditionWins,
+            boss = w.boss ?? new AllianceBoss(), bossDamageTotal = w.bossDamageTotal,
+            war = WithRecord(w.war ?? new AllianceWar(), w.warWins, w.warLosses),
         };
     }
 
+    static AllianceWar WithRecord(AllianceWar war, int wins, int losses) { war.wins = wins; war.losses = losses; return war; }
+
     static AllianceMember Member(WorldServer.AllianceMemberWire m) => new AllianceMember
     {
-        id = m.id, name = m.name, hero = m.hero, rank = (AllianceRank)m.rank, power = m.power, activity = 0f,
+        id = m.id, name = m.name, hero = m.hero, rank = (AllianceRank)m.rank, power = m.power, activity = 0f, weeklyPoints = m.weeklyPoints,
         lastSeen = DateTime.TryParse(m.lastSeenUtc, null, System.Globalization.DateTimeStyles.RoundtripKind, out var t) ? t.ToUniversalTime().Ticks : 0,
     };
 
@@ -148,7 +159,7 @@ public class OnlineAllianceService : LocalAllianceService
     public override string Help(string requestId) => Route(() =>
     {
         var err = Act("/alliance/help", new WorldServer.AllianceRequestBody { id = requestId });
-        if (err == null) RewardHelps(1);
+        if (err == null) Quests.Report(Quests.Help);   // alliance coins and points come from the server
         return err;
     }, () => base.Help(requestId));
 
@@ -159,7 +170,7 @@ public class OnlineAllianceService : LocalAllianceService
         int before = HelpsLeftToday;
         Act("/alliance/help/all", null);
         int n = Math.Max(0, before - HelpsLeftToday);
-        RewardHelps(n);
+        if (n > 0) Quests.Report(Quests.Help, n);
         return n;
     }
 
@@ -173,9 +184,146 @@ public class OnlineAllianceService : LocalAllianceService
     public override string Donate(string requestId) => Route(() =>
     {
         var err = Act("/alliance/shards/donate", new WorldServer.AllianceRequestBody { id = requestId });
-        if (err == null) { RewardDonation(); PullShards(); }   // the server moved the shard
+        if (err == null) PullShards();   // the server moved the shard and paid the alliance coins
         return err;
     }, () => base.Donate(requestId));
+
+    // ---------------------------------------------------------------- steps 6.3-6.5: economy, fights, lending
+
+    public override string CheckIn() => Route(() => Act("/alliance/checkin", null), () => base.CheckIn());
+
+    public override void ReportCampaignWin()
+    {
+        if (Online) _ = WorldServer.AllianceActionAsync("/alliance/win", null);
+        else if (!ServerOwned) base.ReportCampaignWin();
+    }
+
+    public override string ClaimQuest(int index) =>
+        Route(() => Act("/alliance/quest/claim", new WorldServer.AllianceAmountBody { index = index }), () => base.ClaimQuest(index));
+
+    public override string FundResearch(string id, int coins) =>
+        Route(() => Act("/alliance/research/fund", new WorldServer.AllianceAmountBody { id = id, coins = coins }), () => base.FundResearch(id, coins));
+
+    /// <summary>Online the server rolls the shop each day; the device shows what it sent.</summary>
+    public override IReadOnlyList<AllianceShopItem> Shop() => ServerOwned || Online ? ServerShop() : base.Shop();
+
+    public override string Buy(string itemId) => Route(() =>
+    {
+        var err = Act("/alliance/shop/buy", new WorldServer.AllianceAmountBody { id = itemId });
+        if (err == null) { _ = SaveSync.SyncWalletAsync(); PullShards(); }   // the reward is on the server
+        return err;
+    }, () => base.Buy(itemId));
+
+    public override string OpenGift(string giftId, out RewardItem reward)
+    {
+        reward = null;
+        if (!Online) return ServerOwned ? Offline : base.OpenGift(giftId, out reward);
+        var (state, error) = WorldServer.AllianceAction("/alliance/gift/open", new WorldServer.AllianceAmountBody { id = giftId });
+        if (error == "offline") return Offline;
+        if (state != null) Apply(state, null);
+        if (error != null) return error;
+        var r = state.reward;
+        switch (r?.kind)
+        {
+            case "coins": reward = RewardItem.Coins(r.amount); _ = SaveSync.SyncWalletAsync(); break;
+            case "allianceCoins": reward = RewardItem.AllianceCoins(r.amount); break;
+            case "heroShards":
+                var h = GameCatalog.Instance.Hero(r.item);
+                if (h != null) reward = RewardItem.HeroShards(h, r.amount);
+                PullShards();
+                break;
+        }
+        return null;
+    }
+
+    public override string Lend(string hero) =>
+        Route(() => Act("/alliance/lend", new WorldServer.AllianceAmountBody { id = hero }), () => base.Lend(hero));
+
+    public override IReadOnlyList<LoanOffer> LoanOffers() => ServerOwned || Online ? loans : base.LoanOffers();
+
+    public override string Borrow(string memberId) => Route(() =>
+    {
+        var offer = loans.Find(o => o.memberId == memberId);
+        if (offer == null) return "That hero isn't available";
+        var err = Act("/alliance/borrow", new WorldServer.AlliancePlayerBody { playerId = memberId });
+        if (err == null) SetBorrowed(offer);
+        return err;
+    }, () => base.Borrow(memberId));
+
+    /// <summary>Online, wars fight the World Map Castle Defence lineup (the server has it).</summary>
+    public override IReadOnlyList<DefenceUnit> Defence => ServerOwned || Online ? CastleDefence() : base.Defence;
+
+    public override string SaveDefence() => ServerOwned || Online
+        ? "Online, other alliances fight your Castle Defence lineup: change it on the World Map"
+        : base.SaveDefence();
+
+    static List<DefenceUnit> CastleDefence()
+    {
+        var ph = PlayerHeroes.Current;
+        return World.Service.Defence().Where(e => !string.IsNullOrEmpty(e.hero)).Select(e => new DefenceUnit
+        {
+            hero = e.hero, cell = e.cell, level = ph.Level(e.hero), rarity = (int)ph.RarityOf(e.hero),
+            skills = (e.equipped ?? new string[0]).Where(x => !string.IsNullOrEmpty(x)).ToArray(),
+        }).ToList();
+    }
+
+    public override string StartBossAttack() => Route(() =>
+    {
+        if (PlayerLineup.Load().entries.Count == 0) return "Set up your Lineup first";
+        var err = Act("/alliance/boss/start", null);
+        if (err != null) return err;
+        var boss = Mine.boss;
+        CustomBattle.Pending = BossRequest(boss.tier, boss.hp, res =>
+        {
+            int coins = Coins, tier = boss.tier;
+            var e = Act("/alliance/boss/report", new WorldServer.AllianceFightBody { damage = res.damage });
+            if (e != null || Mine == null) { res.lines.Add(e ?? "You left the alliance"); return; }
+            if (Mine.boss.tier > tier) res.lines.Add($"<color=#8dff9a>You defeated it! +{Coins - coins} alliance coins. Tier {Mine.boss.tier} is next.</color>");
+            else res.lines.Add($"+{Coins - coins} alliance coins  ·  {Mine.boss.hp:N0} HP left  ·  attacks left today: {BossAttacksLeft}");
+        });
+        return null;
+    }, () => base.StartBossAttack());
+
+    public override string StartExpedition() => Route(() =>
+    {
+        if (PlayerLineup.Load().entries.Count == 0) return "Set up your Lineup first";
+        var err = Act("/alliance/expedition/start", null);
+        if (err != null) return err;
+        int stage = Mine.expeditionStage;
+        CustomBattle.Pending = ExpeditionRequest(stage, res =>
+        {
+            int coins = Coins;
+            var e = Act("/alliance/expedition/report", new WorldServer.AllianceFightBody { won = res.won });
+            if (e != null || Mine == null) { res.lines.Add(e ?? "You left the alliance"); return; }
+            res.lines.Add($"+{Coins - coins} alliance coins");
+            if (!res.won) res.lines.Add("No win this time. Try again tomorrow.");
+            else if (Mine.expeditionStage > stage) res.lines.Add($"<color=#8dff9a>Stage {stage} cleared! Everyone gets a gift chest.</color>");
+            else res.lines.Add($"Stage {stage}: {Mine.expeditionWins} / {Alliance.ExpeditionWinsPerStage} wins");
+        });
+        return null;
+    }, () => base.StartExpedition());
+
+    public override string StartWarAttack(string defenderId) => Route(() =>
+    {
+        if (PlayerLineup.Load().entries.Count == 0) return "Set up your Lineup first";
+        var err = Act("/alliance/war/start", new WorldServer.AllianceFightBody { id = defenderId });
+        if (err != null) return err;
+        var d = Mine.war.enemies.Find(x => x.memberId == defenderId);
+        if (d == null) return "That defender is gone";
+        CustomBattle.Pending = WarRequest(d, Mine.war.enemyTag, res =>
+        {
+            int before = Mine?.war.ourStars ?? 0;
+            var e = Act("/alliance/war/report", new WorldServer.AllianceFightBody { stars = res.won ? res.stars : 0 });
+            if (e != null || Mine == null) { res.lines.Add(e ?? "You left the alliance"); return; }
+            var w = Mine.war;
+            int gained = w.ourStars - before;
+            res.lines.Add(!res.won ? $"No stars this time  ·  {w.ourStars} to {w.theirStars}"
+                : gained > 0 ? $"+{gained} star{(gained == 1 ? "" : "s")} for the alliance  ·  {w.ourStars} to {w.theirStars}"
+                : $"No new stars on {d.name}  ·  {w.ourStars} to {w.theirStars}");
+            res.lines.Add($"Attacks left in this war: {WarAttacksLeft}");
+        });
+        return null;
+    }, () => base.StartWarAttack(defenderId));
 
     static WorldServer.AlliancePlayerBody Who(string memberId) => new WorldServer.AlliancePlayerBody { playerId = ServerId(memberId) };
 }

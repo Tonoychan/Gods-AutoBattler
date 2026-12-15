@@ -409,10 +409,13 @@ public partial class AllianceScreen
             if (on.Count > faces.Count) Avatar(onlineFaces, null, 88f, $"+{on.Count - faces.Count}");
         }
 
-        var said = a.chat.Where(c => !string.IsNullOrEmpty(c.memberId)).ToList();
+        // online the alliance chat is the server's (the same feed as the Chat screen's alliance tab)
+        var said = ShardChatSync.Active
+            ? ShardChatSync.Alliance.Select(c => $"<color={GoldHex}>{c.senderName}:</color> {c.text}").ToList()
+            : a.chat.Where(c => !string.IsNullOrEmpty(c.memberId)).Select(c => ChatLine(a, c)).ToList();
         var last = said.Skip(Math.Max(0, said.Count - 2)).ToList();
-        chat1.text = last.Count > 0 ? ChatLine(a, last[0]) : "No messages yet. Say hello!";
-        chat2.text = last.Count > 1 ? ChatLine(a, last[1]) : "";
+        chat1.text = last.Count > 0 ? last[0] : "No messages yet. Say hello!";
+        chat2.text = last.Count > 1 ? last[1] : "";
 
         bool done = S.CheckedInToday;
         Look(checkBtn, St.green, !done);

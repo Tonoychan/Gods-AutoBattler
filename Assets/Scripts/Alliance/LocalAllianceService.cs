@@ -212,16 +212,45 @@ public partial class LocalAllianceService : IAllianceService
             a.name = server.name; a.tag = server.tag; a.motto = server.motto; a.notice = server.notice;
             a.emblem = server.emblem; a.color = server.color; a.level = server.level; a.xp = server.xp;
             a.approval = server.approval; a.minPower = server.minPower;
-            var points = a.members.ToDictionary(m => m.id, m => m.weeklyPoints);
             a.members = server.members;
             a.applicants = server.applicants;
             foreach (var m in a.members)
-            {
                 if (m.id == me) { m.id = PlayerMemberId; m.isPlayer = true; m.rank = rank; }
-                m.weeklyPoints = points.TryGetValue(m.id, out var p) ? p : 0;
-            }
             a.requests.RemoveAll(r => a.Member(r.memberId) == null);
+            // steps 6.3-6.5: the alliance's shared state
+            a.quests = server.quests; a.questWeek = server.questWeek; a.research = server.research;
+            a.expeditionStage = server.expeditionStage; a.expeditionWins = server.expeditionWins;
+            a.boss = server.boss; a.war = server.war; a.bossDamageTotal = server.bossDamageTotal;
+            foreach (var h in a.boss.hits) if (h.memberId == me) h.memberId = PlayerMemberId;
         }
+        Save();
+    }
+
+    /// <summary>Steps 6.3-6.5: the player's part of the alliance as the server has it (alliance coins, clocks, shop, gifts, lending).</summary>
+    protected void ApplyServerMe(WorldServer.AllianceMeWire m)
+    {
+        if (m == null) return;
+        s.coins = m.coins;
+        s.checkInDay = m.checkInDay ?? "";
+        s.questClaimWeek = m.questClaimWeek ?? "";
+        s.questClaimed = (m.questClaimed ?? new int[0]).ToList();
+        s.shopDay = m.shopDay ?? "";
+        s.shop = (m.shop ?? new AllianceShopItem[0]).ToList();
+        foreach (var it in s.shop)   // the server names chosen items by id
+        {
+            if (string.IsNullOrEmpty(it.item)) continue;
+            string shown = it.kind == "skillShards" ? GameCatalog.Instance.Skill(it.item)?.displayName : GameCatalog.Instance.Hero(it.item)?.displayName;
+            if (!string.IsNullOrEmpty(shown)) it.name = it.name.Replace(it.item, shown);
+        }
+        s.gifts = (m.gifts ?? new AllianceGift[0]).ToList();
+        s.expeditionDay = m.expeditionDay ?? "";
+        s.bossDay = m.bossDay ?? "";
+        s.bossAttacks = m.bossAttacks;
+        s.lent = m.lent ?? "";
+        s.lendDay = m.lendDay ?? "";
+        s.lendUses = m.lendUses;
+        s.borrowDay = m.borrowDay ?? "";
+        s.borrowsToday = m.borrowsToday;
         Save();
     }
 
@@ -304,18 +333,6 @@ public partial class LocalAllianceService : IAllianceService
         if (me != null) me.weeklyPoints += Alliance.PointsPerHelp;
         AddHelp(r, PlayerMemberId);
         return null;
-    }
-
-    /// <summary>Step 6.2: the device side of helps the server counted (alliance coins, points and quests stay on the device).</summary>
-    protected void RewardHelps(int n)
-    {
-        if (n <= 0) return;
-        s.coins += n * Alliance.CoinsPerHelp;
-        var me = s.mine.Member(PlayerMemberId);
-        if (me != null) me.weeklyPoints += n * Alliance.PointsPerHelp;
-        QuestProgress("helps", n);
-        Save();
-        Quests.Report(Quests.Help, n);
     }
 
     /// <summary>Step 6.2: the server's help and shard requests and clocks. The player's own requests cut their build or
@@ -407,7 +424,7 @@ public partial class LocalAllianceService : IAllianceService
         if (s.mine.chat.Count > 60) s.mine.chat.RemoveRange(0, s.mine.chat.Count - 60);
     }
 
-    public string CheckIn()
+    public virtual string CheckIn()
     {
         if (!s.inAlliance) return "You are not in an alliance";
         if (CheckedInToday) return "Already checked in today";
@@ -461,7 +478,8 @@ public partial class LocalAllianceService : IAllianceService
             changed |= s.mine.requests.Count != before;
         }
 
-        if (s.inAlliance) { Upkeep2(ref changed); Upkeep3(ref changed); Upkeep4(ref changed); Upkeep5(ref changed); }
+        // online the server runs the weekly quests, the boss and the wars
+        if (s.inAlliance && !s.serverOwned) { Upkeep2(ref changed); Upkeep3(ref changed); Upkeep4(ref changed); Upkeep5(ref changed); }
 
         // the bots, one simulated minute at a time
         long minute = TimeSpan.TicksPerMinute;

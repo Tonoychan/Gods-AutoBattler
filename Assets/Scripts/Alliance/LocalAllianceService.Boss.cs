@@ -41,7 +41,7 @@ public partial class LocalAllianceService
     public static string BossName(int tier) => $"{Alliance.BossNames[(tier - 1) % Alliance.BossNames.Length]} · Tier {tier}";
     public static string BossLook(int tier) => Alliance.BossLooks[(tier - 1) % Alliance.BossLooks.Length];
 
-    public string StartBossAttack()
+    public virtual string StartBossAttack()
     {
         if (!s.inAlliance) return "You are not in an alliance";
         var a = s.mine;
@@ -56,28 +56,29 @@ public partial class LocalAllianceService
         hit.attacks++;
         Save();
 
-        int tier = a.boss.tier;
-        CustomBattle.Pending = new CustomBattle.Request
-        {
-            kind = "boss",
-            title = BossName(tier),
-            enemyName = Alliance.BossNames[(tier - 1) % Alliance.BossNames.Length],
-            maxRounds = Alliance.BossRounds,
-            damageMode = true,
-            backdropLevel = 39 + 10 * ((tier - 1) % 5),
-            enemies = new List<CustomBattle.Unit>
-            {
-                new CustomBattle.Unit
-                {
-                    hero = BossLook(tier), cell = new Vector2Int(1, 1), level = Alliance.BossLevelFor(tier), rarity = Mathf.Min(5, tier / 2),
-                    displayName = Alliance.BossNames[(tier - 1) % Alliance.BossNames.Length], hp = (int)Math.Min(int.MaxValue, a.boss.hp),
-                    power = 1.6f, scale = 1.45f, tint = new Color(1f, 0.72f, 0.72f), skillLevel = Mathf.Min(11, tier * 2),
-                },
-            },
-            onDone = res => BossAttackDone(res),
-        };
+        CustomBattle.Pending = BossRequest(a.boss.tier, a.boss.hp, BossAttackDone);
         return null;
     }
+
+    protected static CustomBattle.Request BossRequest(int tier, long hp, Action<CustomBattle.Result> onDone) => new CustomBattle.Request
+    {
+        kind = "boss",
+        title = BossName(tier),
+        enemyName = Alliance.BossNames[(tier - 1) % Alliance.BossNames.Length],
+        maxRounds = Alliance.BossRounds,
+        damageMode = true,
+        backdropLevel = 39 + 10 * ((tier - 1) % 5),
+        enemies = new List<CustomBattle.Unit>
+        {
+            new CustomBattle.Unit
+            {
+                hero = BossLook(tier), cell = new Vector2Int(1, 1), level = Alliance.BossLevelFor(tier), rarity = Mathf.Min(5, tier / 2),
+                displayName = Alliance.BossNames[(tier - 1) % Alliance.BossNames.Length], hp = (int)Math.Min(int.MaxValue, hp),
+                power = 1.6f, scale = 1.45f, tint = new Color(1f, 0.72f, 0.72f), skillLevel = Mathf.Min(11, tier * 2),
+            },
+        },
+        onDone = onDone,
+    };
 
     void BossAttackDone(CustomBattle.Result res)
     {

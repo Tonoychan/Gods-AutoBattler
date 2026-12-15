@@ -6,25 +6,23 @@ using Random = UnityEngine.Random;
 
 /// <summary>
 /// Async PvP for alliances: saved defence teams, alliance wars (stars against another alliance's defences),
-/// temples held by alliances for bonuses, and alliance rankings. Every fight is a real battle against a saved team.
+/// and alliance rankings (temples are the World Map's Neutral-Buildings). Every fight is a real battle against a saved team.
 /// </summary>
 public partial class LocalAllianceService
 {
     partial class State
     {
         public List<DefenceUnit> defence = new List<DefenceUnit>();
-        public List<Temple> temples = new List<Temple>();
-        public string templeDay = "";
     }
 
     static readonly Vector2Int[] DefenceCells = { new Vector2Int(0, 1), new Vector2Int(0, 3), new Vector2Int(1, 0), new Vector2Int(1, 2), new Vector2Int(2, 1) };
 
     // ================================================================ defence teams
 
-    public IReadOnlyList<DefenceUnit> Defence => s.defence;
+    public virtual IReadOnlyList<DefenceUnit> Defence => s.defence;
 
     /// <summary>Saves the player's current Lineup (heroes, places, levels, rarities, skills) as their defence.</summary>
-    public string SaveDefence()
+    public virtual string SaveDefence()
     {
         var lineup = PlayerLineup.Load();
         if (lineup.entries.Count == 0) return "Set up your Lineup first";
@@ -109,7 +107,6 @@ public partial class LocalAllianceService
                 changed = true;
             }
         }
-        if (s.temples.Count == 0) { SeedTemples(); changed = true; }
     }
 
     void SettleWar(AllianceInfo a)
@@ -132,9 +129,9 @@ public partial class LocalAllianceService
                                 : "You didn't attack this time, so there's no share of the spoils."));
     }
 
-    public int WarAttacksLeft => Alliance.WarAttacks - s.mine.war.attacksUsed;
+    public int WarAttacksLeft => s.inAlliance ? Alliance.WarAttacks - s.mine.war.attacksUsed : 0;
 
-    public string StartWarAttack(string defenderId)
+    public virtual string StartWarAttack(string defenderId)
     {
         if (!s.inAlliance) return "You are not in an alliance";
         var a = s.mine;
@@ -147,11 +144,7 @@ public partial class LocalAllianceService
         if (d == null) return "That defender is gone";
         w.attacksUsed++;
         Save();
-        CustomBattle.Pending = new CustomBattle.Request
-        {
-            kind = "war", title = $"War · {d.name} [{w.enemyTag}]", enemyName = d.name, enemies = CustomBattle.FromDefence(d.team),
-            maxRounds = 30, backdropLevel = 49,
-            onDone = res =>
+        CustomBattle.Pending = WarRequest(d, w.enemyTag, res =>
             {
                 if (!s.inAlliance) return;
                 int gained = Math.Max(0, res.stars - d.starsLost);
@@ -163,10 +156,15 @@ public partial class LocalAllianceService
                                           : $"No new stars (best on {d.name} was already {d.starsLost})  ·  {a.war.ourStars} to {a.war.theirStars}");
                 res.lines.Add($"Attacks left in this war: {WarAttacksLeft}");
                 Save();
-            },
-        };
+            });
         return null;
     }
+
+    protected static CustomBattle.Request WarRequest(Defender d, string enemyTag, Action<CustomBattle.Result> onDone) => new CustomBattle.Request
+    {
+        kind = "war", title = $"War · {d.name} [{enemyTag}]", enemyName = d.name, enemies = CustomBattle.FromDefence(d.team),
+        maxRounds = 30, backdropLevel = 49, onDone = onDone,
+    };
 
     /// <summary>Stars a bot attack wins: likelier the stronger the attacker is than the defence.</summary>
     static int BotStars(int attacker, int defender)
@@ -204,107 +202,6 @@ public partial class LocalAllianceService
         }
     }
 
-    // ================================================================ temples
-
-    void SeedTemples()
-    {
-        s.temples.Clear();
-        var holders = s.browse.OrderByDescending(x => x.TotalPower).ToList();
-        for (int i = 0; i < Alliance.TempleList.Length; i++)
-        {
-            var def = Alliance.TempleList[i];
-            var t = new Temple { id = def.id, name = def.name, bonus = def.bonus };
-            if (holders.Count > 0) Hold(t, holders[i % holders.Count], Now.AddHours(-Random.Range(2, 48)));
-            s.temples.Add(t);
-        }
-    }
-
-    void Hold(Temple t, AllianceInfo by, DateTime since)
-    {
-        t.holderId = by.id;
-        t.holderName = $"[{by.tag}] {by.name}";
-        t.heldSince = since.Ticks;
-        t.defenders = by.members.Where(m => !m.isPlayer).OrderByDescending(m => m.power).Take(1).Select(ToDefender).ToList();
-        if (by.id == s.mine.id && s.inAlliance)
-        {
-            // the player's alliance guards with the player's defence (when saved), else its strongest bot
-            if (s.defence.Count > 0)
-                t.defenders = new List<Defender> { new Defender { memberId = PlayerMemberId, name = PlayerProfile.Name, hero = PlayerAvatar.Current()?.name ?? "", power = PlayerPower.Total(), team = s.defence.ToList() } };
-        }
-    }
-
-    public IReadOnlyList<Temple> Temples => s.temples;
-    public bool TempleFoughtToday => s.templeDay == Today;
-
-    public string StartTempleChallenge(string templeId)
-    {
-        if (!s.inAlliance) return "You are not in an alliance";
-        var a = s.mine;
-        if (a.level < Alliance.TempleLevel) return $"Temples open at alliance level {Alliance.TempleLevel}";
-        var t = s.temples.Find(x => x.id == templeId);
-        if (t == null) return "Unknown temple";
-        if (t.holderId == a.id) return "Your alliance already holds it";
-        if (TempleFoughtToday) return "You already challenged a temple today";
-        if (PlayerLineup.Load().entries.Count == 0) return "Set up your Lineup first";
-        var guard = t.defenders.FirstOrDefault();
-        if (guard == null) return "Nobody guards it: try again soon";
-        s.templeDay = Today;
-        Save();
-        CustomBattle.Pending = new CustomBattle.Request
-        {
-            kind = "temple", title = $"Temple of {t.name}", enemyName = $"{guard.name} ({t.holderName})",
-            enemies = CustomBattle.FromDefence(guard.team), maxRounds = 30, backdropLevel = 89,
-            onDone = res =>
-            {
-                if (!s.inAlliance) return;
-                if (res.stars >= 2)
-                {
-                    Hold(t, s.mine, Now);
-                    Post("", $"{PlayerProfile.Name} captured the Temple of {t.name}!", "temples");
-                    AddXp(200);
-                    res.lines.Add($"<color=#8dff9a>The Temple of {t.name} is yours: {t.bonus}.</color>");
-                }
-                else res.lines.Add(res.won ? "You won, but it takes 2 stars (half your team standing) to capture a temple." : "The guardian holds. Try again tomorrow.");
-                Save();
-            },
-        };
-        return null;
-    }
-
-    /// <summary>The bonus percent the player's alliance gets from held temples for a stat (HP, ATK) or the mine (All).</summary>
-    public float TempleBonus(ResearchStat stat)
-    {
-        if (!s.inAlliance) return 0f;
-        float p = 0f;
-        foreach (var def in Alliance.TempleList)
-        {
-            var t = s.temples.Find(x => x.id == def.id);
-            if (t != null && t.holderId == s.mine.id && def.stat == stat) p += def.percent;
-        }
-        return p;
-    }
-
-    void SimulateTemples(DateTime t)
-    {
-        foreach (var temple in s.temples)
-        {
-            bool ours = s.inAlliance && temple.holderId == s.mine.id;
-            // a temple changes hands now and then: about once every 2 days, less often when held under 12 hours
-            float held = (float)(t - new DateTime(temple.heldSince)).TotalHours;
-            if (held < 12f || Random.value >= 0.00035f) continue;
-            var challengers = s.browse.Where(x => x.id != temple.holderId).ToList();
-            if (s.inAlliance && !ours && s.mine.level >= Alliance.TempleLevel && Random.value < 0.25f) challengers = new List<AllianceInfo> { s.mine };
-            if (challengers.Count == 0) continue;
-            var by = challengers[Random.Range(0, challengers.Count)];
-            var guardPower = temple.defenders.FirstOrDefault()?.power ?? 0;
-            int attacker = by.members.Where(m => !m.isPlayer).Select(m => m.power).DefaultIfEmpty(0).Max();
-            if (BotStars(attacker, guardPower) < 2) continue;
-            if (ours) Post("", $"[{by.tag}] {by.name} took the Temple of {temple.name}!", "temples");
-            else if (by == s.mine) Post("", $"Our alliance captured the Temple of {temple.name}!", "temples");
-            Hold(temple, by, t);
-        }
-    }
-
     // ================================================================ rankings
 
     public IEnumerable<AllianceInfo> AllAlliances() => s.inAlliance ? s.browse.Where(x => x.id != s.mine.id).Append(s.mine) : s.browse;
@@ -312,7 +209,6 @@ public partial class LocalAllianceService
     partial void SimulatePhase5(DateTime t, AllianceInfo a, List<AllianceMember> bots)
     {
         if (a.level >= Alliance.WarLevel) SimulateWar(t, a, bots);
-        SimulateTemples(t);
         // the other alliances keep fighting their own bosses and wars, for the rankings
         foreach (var x in s.browse)
         {

@@ -28,9 +28,7 @@ below that disagrees with it is older history.
   `LocalAllianceService`, `Alliance.Service`) routes membership to the server when `WorldOnlinePolicy.UseAuthoritativeWorld`,
   polls every 15 s from the Town tick (also pushes the castle profile once), and `LocalAllianceService.ApplyServer`
   copies the result in. Once the server owned the membership (`ServerOwned`), bots and bot alliances are off for good
-  and membership changes wait for the server. NOT online yet (device copy, next slices): help, shard requests and
-  donations, alliance coins/shop, boss, quests, expedition, research, gifts, lending, wars; the Alliance screen's chat
-  tile still reads the device chat (the Chat screen's alliance tab is the server's).
+  and membership changes wait for the server. Everything else moved online in slices 6.2-6.5 (below).
   Also: the castle profile no longer fails on an unowned equipped skill (the server drops that skill).
   Tests: `python -I tools/server-tests/test_alliances.py` / `test_building_window.py` (own server on :5081, DevAuth).
 - **Step 6 slice 6.2 (2026-12-15): help requests and shard donations on the server.** `WorldAllianceService.Help.cs` +
@@ -45,6 +43,29 @@ below that disagrees with it is older history.
   help cut the Town Hall timer by 120 s on the next poll, the finished request closed; the game helped back (alliance
   coins +10, helps left -1); Kali shard donated to the game and Agni from it, server and device inventories agree.
   Not clicked through the UI (calls made on `Alliance.Service`).
+- **Step 6 slices 6.3-6.5 DONE (2026-12-15): the rest of the alliance is on the server.** Server files
+  `WorldAllianceService.Economy.cs` (alliance coins, weekly points, check-in, weekly quests, daily shop per player,
+  research, gift chests), `.Activities.cs` (boss, expedition, lending), `.Wars.cs` (async wars), storage
+  `GameDatabase.AllianceEconomy.cs`: one JSON row per player (`alliance_player`) and per alliance (`alliance_shared`).
+  Endpoints `/alliance/checkin|win|quest/claim|shop/buy|research/fund|gift/open|boss/start|boss/report|expedition/start|
+  expedition/report|lend|borrow|war/start|war/report`; `/alliance` now also returns `me` (the player's part) and the
+  alliance's quests, boss, research, expedition, war, loans, member weekly points; browse carries ranking totals.
+  Helps and donations pay alliance coins on the server. Shop / gift rewards land in the server wallet and inventories
+  (the game re-syncs). Fights still run on the device: `start` spends the attack, the battle's `onDone` reports once
+  (boss damage capped at 5x castle power; expedition win and war stars trusted: `shortcut:` comments, move to
+  battle-sim later). Wars: from alliance level 5, 20 h prep + 24 h battle against the real alliance closest in power
+  (its members' Castle Defence lineups at server levels), else a map bot alliance; the enemy's attacks on us are rolled
+  minute by minute; attackers get coins + a gift. Online, the war defence IS the World Map Castle Defence (the
+  Alliance screen's Save Defence says so). Game: `OnlineAllianceService` overrides each action, `ApplyServerMe` copies
+  the player's part, `LocalAllianceService` skips its own quest / boss / war upkeep once `ServerOwned`; fight setups
+  are shared builders (`BossRequest`, `ExpeditionRequest`, `WarRequest`). The old alliance-temple system is deleted.
+  The Alliance screen's chat tile reads the server feed (`ShardChatSync.Alliance`) when online.
+  `WorldServer.AllianceAction` now waits on HttpClient on a worker thread: the old spin on a UnityWebRequest stalled
+  8 s (then "can't be reached", though the server had done it) whenever another request was in flight.
+  `StartMarch` and other blocking calls still use that spin.
+  Tests: `test_alliance_economy.py` (58 checks). Checked in Play mode: check-in, shop (coins and shards arrive), research,
+  lend / borrow, boss (report, defeat, gift), gift open, expedition, war attack (3 stars), chat tile, Alliance screen.
+  `test_building_window.py` is flaky (random fights; failed 1 run in 4, also before these changes).
 - **World Map performance (2026-12-15):** stress test = every bot castle marching 4 squads (393 marches). Editor numbers
   after the fix: main thread 2.1 ms (default zoom) / 2.9 ms (fully zoomed out), ~21 KB garbage a frame (was 5.0 / 5.3 ms
   and 148 KB). Off-screen marches skip animation and labels; labels rebuild every 6 frames. Re-run with the csharp-exec

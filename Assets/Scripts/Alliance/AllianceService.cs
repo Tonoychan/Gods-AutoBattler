@@ -95,17 +95,12 @@ public interface IAllianceService
     IReadOnlyList<AllianceGift> Gifts { get; }
     string OpenGift(string giftId, out RewardItem reward);
 
-    // ---- async PvP: defence team, wars, temples, rankings
+    // ---- async PvP: defence team, wars, rankings (temples are the World Map's Neutral-Buildings)
     IReadOnlyList<DefenceUnit> Defence { get; }
     /// <summary>Saves the current Lineup as the defence other alliances fight.</summary>
     string SaveDefence();
     int WarAttacksLeft { get; }
     string StartWarAttack(string defenderId);
-    IReadOnlyList<Temple> Temples { get; }
-    bool TempleFoughtToday { get; }
-    string StartTempleChallenge(string templeId);
-    /// <summary>Percent bonus from temples the player's alliance holds (HP, ATK, or All = Coin Mine).</summary>
-    float TempleBonus(ResearchStat stat);
     IEnumerable<AllianceInfo> AllAlliances();
 
     /// <summary>Called every frame by the Town: runs time-based work (bots, accepted applications).</summary>
@@ -137,16 +132,6 @@ public class AllianceGift
 {
     public string id, from, reason;
     public long time;
-}
-
-/// <summary>A temple on the alliance map: held by one alliance, it gives that alliance a bonus.</summary>
-[Serializable]
-public class Temple
-{
-    public string id, name, bonus;
-    public string holderId, holderName;
-    public List<Defender> defenders = new List<Defender>();
-    public long heldSince;
 }
 
 /// <summary>The one alliance service the game uses, and the alliance rules.</summary>
@@ -225,14 +210,8 @@ public static class Alliance
     };
     public static int ResearchCost(int toLevel) => 1000 * toLevel;
 
-    // ---- wars and temples
+    // ---- wars
     public const int WarAttacks = 2;
     public const double WarPrepHours = 20, WarBattleHours = 24;
     public const int WarWinCoins = 600, WarLossCoins = 150;
-    public static readonly (string id, string name, string bonus, ResearchStat stat, float percent)[] TempleList =
-    {
-        ("kailash", "Kailash", "+5% HP for every hero", ResearchStat.HP, 5f),
-        ("vaikuntha", "Vaikuntha", "+5% ATK for every hero", ResearchStat.Attack, 5f),
-        ("kashi", "Kashi", "+10% Coin Mine output", ResearchStat.All, 10f),
-    };
 }

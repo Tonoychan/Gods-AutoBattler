@@ -52,7 +52,7 @@ public partial class LocalAllianceService
             if (q.kind == kind) q.progress = (int)Math.Min(q.goal, (long)q.progress + amount);
     }
 
-    public void ReportCampaignWin()
+    public virtual void ReportCampaignWin()
     {
         if (!s.inAlliance) return;
         QuestProgress("wins", 1);
@@ -61,7 +61,7 @@ public partial class LocalAllianceService
 
     public bool QuestClaimed(int index) => s.questClaimWeek == Week && s.questClaimed.Contains(index);
 
-    public string ClaimQuest(int index)
+    public virtual string ClaimQuest(int index)
     {
         if (!s.inAlliance) return "You are not in an alliance";
         var qs = s.mine.quests;
@@ -96,7 +96,7 @@ public partial class LocalAllianceService
         return list;
     }
 
-    public string StartExpedition()
+    public virtual string StartExpedition()
     {
         if (!s.inAlliance) return "You are not in an alliance";
         var a = s.mine;
@@ -107,11 +107,7 @@ public partial class LocalAllianceService
         s.expeditionDay = Today;
         Save();
         int stage = a.expeditionStage;
-        CustomBattle.Pending = new CustomBattle.Request
-        {
-            kind = "expedition", title = $"Expedition · Stage {stage}", enemyName = $"Stage {stage}",
-            enemies = ExpeditionTeam(stage), maxRounds = 30, backdropLevel = Mathf.Min(99, (stage - 1) * 10 + 4),
-            onDone = res =>
+        CustomBattle.Pending = ExpeditionRequest(stage, res =>
             {
                 if (!s.inAlliance) return;
                 int coins = res.won ? 60 : 20;
@@ -122,10 +118,15 @@ public partial class LocalAllianceService
                     : $"Stage {stage}: {s.mine.expeditionWins} / {Alliance.ExpeditionWinsPerStage} wins");
                 else res.lines.Add("No win this time. Try again tomorrow.");
                 Save();
-            },
-        };
+            });
         return null;
     }
+
+    protected static CustomBattle.Request ExpeditionRequest(int stage, Action<CustomBattle.Result> onDone) => new CustomBattle.Request
+    {
+        kind = "expedition", title = $"Expedition · Stage {stage}", enemyName = $"Stage {stage}",
+        enemies = ExpeditionTeam(stage), maxRounds = 30, backdropLevel = Mathf.Min(99, (stage - 1) * 10 + 4), onDone = onDone,
+    };
 
     /// <summary>Counts a win on the current stage; returns true when it cleared the stage.</summary>
     bool ExpeditionWin(string by)
@@ -144,7 +145,7 @@ public partial class LocalAllianceService
 
     // ================================================================ alliance research
 
-    public string FundResearch(string id, int coins)
+    public virtual string FundResearch(string id, int coins)
     {
         if (!s.inAlliance) return "You are not in an alliance";
         var a = s.mine;
@@ -190,7 +191,7 @@ public partial class LocalAllianceService
 
     partial void BossDefeatedGift(string bossName) => AddGift("The alliance", $"{bossName} defeated");
 
-    public string OpenGift(string giftId, out RewardItem reward)
+    public virtual string OpenGift(string giftId, out RewardItem reward)
     {
         reward = null;
         var g = s.gifts.Find(x => x.id == giftId);

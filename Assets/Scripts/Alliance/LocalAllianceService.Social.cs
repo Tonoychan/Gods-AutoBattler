@@ -225,7 +225,7 @@ public partial class LocalAllianceService
 
     // ================================================================ alliance shop
 
-    public IReadOnlyList<AllianceShopItem> Shop()
+    public virtual IReadOnlyList<AllianceShopItem> Shop()
     {
         if (!s.inAlliance) return new List<AllianceShopItem>();
         if (s.shopDay != Today) RollShop();
@@ -233,6 +233,8 @@ public partial class LocalAllianceService
         return s.shop.Select((x, i) => { x.unlockLevel = i < 4 ? 1 : i < 6 ? Alliance.ExpeditionLevel : Alliance.TempleLevel; return x; })
                      .Take(8).ToList();
     }
+
+    protected IReadOnlyList<AllianceShopItem> ServerShop() => s.inAlliance ? s.shop : new List<AllianceShopItem>();
 
     void RollShop()
     {
@@ -258,7 +260,7 @@ public partial class LocalAllianceService
         Save(false);
     }
 
-    public string Buy(string itemId)
+    public virtual string Buy(string itemId)
     {
         if (!s.inAlliance) return "You are not in an alliance";
         var it = Shop().FirstOrDefault(x => x.id == itemId);
@@ -295,7 +297,7 @@ public partial class LocalAllianceService
     public int BorrowsLeftToday => Alliance.BorrowsPerDay - (s.borrowDay == Today ? s.borrowsToday : 0);
     public LoanOffer Borrowed => string.IsNullOrEmpty(s.borrowed?.hero) ? null : s.borrowed;
 
-    public string Lend(string hero)
+    public virtual string Lend(string hero)
     {
         if (!s.inAlliance) return "You are not in an alliance";
         if (!PlayerInventory.Current.OwnsHero(hero)) return "You don't own that hero";
@@ -304,7 +306,7 @@ public partial class LocalAllianceService
         return null;
     }
 
-    public IReadOnlyList<LoanOffer> LoanOffers()
+    public virtual IReadOnlyList<LoanOffer> LoanOffers()
     {
         if (!s.inAlliance) return new List<LoanOffer>();
         // each ally lends their avatar hero, at a level that matches their power
@@ -318,7 +320,7 @@ public partial class LocalAllianceService
             }).ToList();
     }
 
-    public string Borrow(string memberId)
+    public virtual string Borrow(string memberId)
     {
         if (!s.inAlliance) return "You are not in an alliance";
         if (BorrowsLeftToday <= 0) return "No borrows left today";
@@ -326,10 +328,11 @@ public partial class LocalAllianceService
         if (offer == null) return "That hero isn't available";
         if (s.borrowDay != Today) { s.borrowDay = Today; s.borrowsToday = 0; }
         s.borrowsToday++;
-        s.borrowed = offer;
-        Save();
+        SetBorrowed(offer);
         return null;
     }
+
+    protected void SetBorrowed(LoanOffer offer) { s.borrowed = offer; Save(); }
 
     public LoanOffer TakeBorrowed()
     {
