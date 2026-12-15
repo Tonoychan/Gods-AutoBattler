@@ -73,6 +73,13 @@ below that disagrees with it is older history.
   Go returns to the Town). `SafeAreaLayout`: a strip with its own Image stretched across the screen (bottom bar,
   header) is no longer inset past a notch, only what sits on it is, so backgrounds reach the screen edges on phones
   (checked with `SafeAreaLayout.DebugInset`; not yet on a device).
+- **No blocking server calls (2026-12-15):** never wait on a UnityWebRequest on the main thread (`while (!op.isDone) { }`)
+  or `Task.Result`/`GetResult` - it froze the game. Wallet/hero/skill/progress changes apply on the device and queue
+  (`SaveSync`, sent in order in the background; `WorldServer.SendAsync` tells Ok / Refused / Offline). A refusal shows
+  `ServerErrorPopup` (Restart = drop the queues, reload via Boot). Summons, World Map actions (`IWorldService.*Async`)
+  and alliance actions (`OnlineAllianceService.Act` = fire and forget, refusal -> `Alliance.Refused` toast; battle reports
+  via `CustomBattle.Result.pending`) are awaited. Dev server: bot alliances from the map's tags (`WorldAllianceService.Bots`).
+  The World Map is joined on first open (24 h newcomer shield, server-side too); Reset All clears `world.state`.
 - **Boot scene (2026-12-15):** `Assets/Scenes/Boot.unity` is first in the build (`Tools > Gods > Build Boot Scene`
   rebuilds it). `Bootstrap` shows the Loading prefab while it fetches the blueprint, signs in (incl. a pending server
   reset) and waits up to 10 s for the save sync, then loads the Town; the Town skips its own fetch once
