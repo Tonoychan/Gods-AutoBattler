@@ -47,6 +47,10 @@ public class OnboardingOverlay
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(right ? 1f : 0f, 0f);
             rt.anchoredPosition = new Vector2(right ? -pos.x : pos.x, pos.y);
         }
+        // on the right he is mirrored so he still faces his bubble; the flip turns him about the pivot (his right
+        // edge), so slide him back by his width
+        g.localScale = new Vector3(right ? -1f : 1f, 1f, 1f);
+        if (right) g.anchoredPosition -= new Vector2(g.sizeDelta.x, 0f);
     }
 
     /// <summary>
