@@ -59,6 +59,14 @@ public class SafeAreaLayout : MonoBehaviour
                     items.Add(new Base { rt = c, pos = c.anchoredPosition, offMin = c.offsetMin, offMax = c.offsetMax });
                 continue;
             }
+            // a bar's own art stretched across the screen (bottom bar, header strip) stays edge to edge: only what
+            // sits on it moves in (insetting the strip itself showed the game behind it past a notch)
+            bool across = (c.anchorMin.x <= 0.001f && c.anchorMax.x >= 0.999f) || (c.anchorMin.y <= 0.001f && c.anchorMax.y >= 0.999f);
+            if (across && c.TryGetComponent<UnityEngine.UI.Image>(out _))
+            {
+                if (c.childCount > 0) Collect(c, depth + 1);
+                continue;
+            }
             bool pinned = c.anchorMax.x <= 0.001f || c.anchorMin.x >= 0.999f || c.anchorMax.y <= 0.001f || c.anchorMin.y >= 0.999f
                           || (c.anchorMin.x <= 0.001f && c.anchorMax.x >= 0.999f) || (c.anchorMin.y <= 0.001f && c.anchorMax.y >= 0.999f);
             if (pinned) items.Add(new Base { rt = c, pos = c.anchoredPosition, offMin = c.offsetMin, offMax = c.offsetMax });

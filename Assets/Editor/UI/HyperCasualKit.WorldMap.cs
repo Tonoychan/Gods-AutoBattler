@@ -99,19 +99,35 @@ public static partial class HyperCasualKit
         Currency("gems", "Gems", t.gemIcon != null ? t.gemIcon : GameIcon("GemPile"), -24f);
         Currency("coins", "Coins", t.coinIcon, -286f);
 
-        // ---------------------------------------------------------------- Mail (under the gems, as on the Town HUD)
-        var mail = PImage(root.transform, "Mail", "Button_Square", TR, new Vector2(-32f, -112f), new Vector2(104f, 104f), true);
-        var mli = NewUI("Icon", mail.transform);
-        Pin((RectTransform)mli.transform, MC, new Vector2(0f, 4f), new Vector2(82f, 82f));
-        AddImage(mli, GameIcon("Nav_Mail"), false).raycastTarget = false;
-        PText(mail.transform, "Label", "Mail", 26, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, BC, new Vector2(0f, -34f), new Vector2(180f, 38f));
-        Ref("mail", PTap(mail.gameObject, mail, null, 1.05f));
-        var mailDot = PDot(mail.transform, TR, new Vector2(12f, 12f), 46f);
-        var mailCount = PText(mailDot.transform, "Count", "1", 24, Color.white, TextAlignmentOptions.Center, PFont.Black);
-        Stretch(mailCount.rectTransform, 0, 0, 0, 3);
-        Ref("mailDot", mailDot);
-        Ref("mailCount", mailCount);
-        mailDot.SetActive(false);
+        // ---------------------------------------------------------------- Mail, Quests, Events, Deals (right, as on the Town HUD)
+        void Side(string field, string label, string icon, float y)
+        {
+            var b = PImage(root.transform, label, "Button_Square", TR, new Vector2(-32f, y), new Vector2(104f, 104f), true);
+            var ic = NewUI("Icon", b.transform);
+            Pin((RectTransform)ic.transform, MC, new Vector2(0f, 4f), new Vector2(82f, 82f));
+            AddImage(ic, GameIcon(icon), false).raycastTarget = false;
+            PText(b.transform, "Label", label, 26, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, BC, new Vector2(0f, -34f), new Vector2(180f, 38f));
+            Ref(field, PTap(b.gameObject, b, null, 1.05f));
+            if (field == "mail" || field == "quests")
+            {
+                var dot = PDot(b.transform, TR, new Vector2(12f, 12f), 46f);
+                var n = PText(dot.transform, "Count", "1", 24, Color.white, TextAlignmentOptions.Center, PFont.Black);
+                Stretch(n.rectTransform, 0, 0, 0, 3);
+                Ref(field + "Dot", dot);
+                Ref(field + "Count", n);
+                dot.SetActive(false);
+            }
+            else
+            {
+                var dot = PDot(b.transform, TR, new Vector2(8f, 8f), 34f);   // today's sign-in / a deal is waiting
+                Ref(field + "Dot", dot);
+                dot.SetActive(false);
+            }
+        }
+        Side("mail", "Mail", "Nav_Mail", -112f);
+        Side("quests", "Quests", "Tile_Quests", -258f);
+        Side("events", "Events", "Nav_Events", -404f);
+        Side("deals", "Deals", "Tile_Gifts", -550f);
 
         // ---------------------------------------------------------------- My Castle + Town (bottom right)
         var mine = PImage(root.transform, "MyCastle", "Button_Square", BR, new Vector2(-226f, 24f), new Vector2(132f, 132f), true);

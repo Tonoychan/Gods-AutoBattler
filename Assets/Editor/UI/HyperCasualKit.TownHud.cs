@@ -97,7 +97,7 @@ public static partial class HyperCasualKit
         // ---------------------------------------------------------------- side buttons (right)
         void Side(string field, string label, string icon, float y)
         {
-            // five buttons above the Campaign button: 104 px squares, 146 px apart, labels just under each
+            // five buttons above the World button: 104 px squares, 146 px apart, labels just under each
             var b = PImage(root.transform, label, "Button_Square", TR, new Vector2(-32f, y), new Vector2(104f, 104f), true);
             var ic = NewUI("Icon", b.transform);
             Pin((RectTransform)ic.transform, MC, new Vector2(0f, 4f), new Vector2(82f, 82f));
@@ -142,21 +142,23 @@ public static partial class HyperCasualKit
         Side("mail", "Mail", "Nav_Mail", -566f);   // no Summon here: the Summon Shrine is one tap away on the map
 
         // ---------------------------------------------------------------- chat ticker (above the bar)
-        var chat = PImage(root.transform, "Chat", "Pill_Dark", BL, new Vector2(24f, 150f), new Vector2(780f, 92f), true);
+        var chat = PImage(root.transform, "Chat", "Pill_Dark", BL, new Vector2(302f, 150f), new Vector2(780f, 92f), true);   // right of the Campaign button
         var lines = PText(chat.transform, "Lines", "[Alliance] Hello", 22, Color.white, TextAlignmentOptions.Left, PFont.Black);
         Stretch(lines.rectTransform, 20, 10, 20, 12);
         lines.textWrappingMode = TextWrappingModes.NoWrap;
         lines.overflowMode = TextOverflowModes.Ellipsis;
         Ref("chat", PTap(chat.gameObject, chat, null, 1.01f));
         Ref("chatLines", lines);
-
-        // ---------------------------------------------------------------- World Map (above the chat ticker)
-        var world = PImage(root.transform, "WorldMap", "Button_Square", BL, new Vector2(24f, 262f), new Vector2(132f, 132f), true);
-        var worldIcon = NewUI("Icon", world.transform);
-        Pin((RectTransform)worldIcon.transform, MC, new Vector2(0f, 12f), new Vector2(92f, 92f));
-        AddImage(worldIcon, GameIcon("Tile_Expedition"), false).raycastTarget = false;
-        PText(world.transform, "Label", "World", 28, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, BC, new Vector2(0f, 4f), new Vector2(160f, 36f));
-        Ref("worldMap", PTap(world.gameObject, world, null, 1.05f));
+        // World / Alliance tabs on top of the ticker: which chat it shows (and which tab the Chat screen opens on)
+        void ChatTab(string field, string label, float x)
+        {
+            var tab = PImage(chat.transform, label + "Tab", "Button_Gold", TL, new Vector2(x, 50f), new Vector2(160f, 50f), true);
+            var tl = PText(tab.transform, "Label", label, 24, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined);
+            Stretch(tl.rectTransform, 0, 0, 0, 3);
+            Ref(field, PTap(tab.gameObject, tab, null, 1.04f));
+        }
+        ChatTab("chatWorldTab", "World", 12f);
+        ChatTab("chatAllianceTab", "Alliance", 180f);
 
         // ---------------------------------------------------------------- bottom bar
         const float barH = 128f, bigW = 260f;
@@ -165,7 +167,7 @@ public static partial class HyperCasualKit
         var edge = PSolid(root.transform, "BarEdge", ParchmentKit.Hex("8A6A4C"));
         BottomStrip(edge.rectTransform, 0, barH - 2, 0, 6);
         var tabs = NewUI("Tabs", root.transform);
-        BottomStrip((RectTransform)tabs.transform, 0, 0, bigW + 20, barH - 4);
+        BottomStrip((RectTransform)tabs.transform, bigW + 20, 0, bigW + 20, barH - 4);
         var hl = HRow(tabs, 0f, TextAnchor.MiddleCenter);
         hl.childControlWidth = hl.childControlHeight = true;
         hl.childForceExpandWidth = hl.childForceExpandHeight = true;
@@ -179,7 +181,7 @@ public static partial class HyperCasualKit
         };
         // the dividers sit on their own layer behind the tabs: a tab grows on hover, its neighbours' dividers don't
         var seps = NewUI("Separators", root.transform);
-        BottomStrip((RectTransform)seps.transform, 0, 0, bigW + 20, barH - 4);
+        BottomStrip((RectTransform)seps.transform, bigW + 20, 0, bigW + 20, barH - 4);
         seps.transform.SetSiblingIndex(tabs.transform.GetSiblingIndex());
         for (int i = 0; i < items.Length; i++)
         {
@@ -207,8 +209,8 @@ public static partial class HyperCasualKit
             Ref(it.field, PTap(tab, hit, null, 1.06f));
         }
 
-        // the big Campaign button (bottom right)
-        var big = PImage(root.transform, "Campaign", "Button_Gold", BR, new Vector2(-22f, 14f), new Vector2(bigW, 204f), true);
+        // the big Campaign button (bottom left)
+        var big = PImage(root.transform, "Campaign", "Button_Gold", BL, new Vector2(22f, 14f), new Vector2(bigW, 204f), true);
         var map = NewUI("Icon", big.transform);
         Pin((RectTransform)map.transform, TC, new Vector2(0f, -6f), new Vector2(112f, 104f));
         AddImage(map, GameIcon("Nav_Campaign"), false).raycastTarget = false;
@@ -220,6 +222,14 @@ public static partial class HyperCasualKit
         fxo.ApplyModifiedPropertiesWithoutUndo();
         Ref("fight", fightBtn);
         Ref("fightLevel", lvl);
+
+        // the big World Map button (bottom right, where Campaign was)
+        var world = PImage(root.transform, "WorldMap", "Button_Square", BR, new Vector2(-22f, 14f), new Vector2(bigW, 204f), true);
+        var worldIcon = NewUI("Icon", world.transform);
+        Pin((RectTransform)worldIcon.transform, TC, new Vector2(0f, -10f), new Vector2(120f, 120f));
+        AddImage(worldIcon, GameIcon("Tile_Expedition"), false).raycastTarget = false;
+        PText(world.transform, "Label", "World", 40, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, BC, new Vector2(0f, 30f), new Vector2(bigW, 48f));
+        Ref("worldMap", PTap(world.gameObject, world, null, 1.05f));
 
         so.ApplyModifiedPropertiesWithoutUndo();
         return root;

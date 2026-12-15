@@ -782,7 +782,7 @@ public class TownController : MonoBehaviour
             lineup = Gate(Onboarding.OpenLineup, () => SceneTransition.Load(GameScenes.Lineup)),
             alliance = () => { CloseScreens(); OpenBuildingScreen(Buildings.AllianceTower); },
             summon = Gate(Onboarding.Done, () => { CloseScreens(); OpenGacha(); }),
-            chat = () => { CloseScreens(); chatScreen.Open(); },
+            chat = () => { CloseScreens(); chatScreen.Open(hud.ChatOnAlliance && Alliance.Service.Mine != null ? ChatTab.Alliance : ChatTab.World); },
             research = () => { CloseScreens(); OpenBuildingScreen(Buildings.Academy); },
             helpAsked = () => Toast("Your allies have been asked for help"),
             events = Gate(Onboarding.Done, OpenEvents),

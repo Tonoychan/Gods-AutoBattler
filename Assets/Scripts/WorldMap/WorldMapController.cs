@@ -84,9 +84,15 @@ public class WorldMapController : MonoBehaviour
             cardClosed = StopPlacing,
             profile = () => profileScreen.Open(),
             mail = () => { if (mailScreen.IsOpen) mailScreen.Close(); else mailScreen.Open(); },
+            quests = () => { if (questsScreen.IsOpen) questsScreen.Close(); else questsScreen.Open(); },
+            events = () => { if (eventsScreen.IsOpen) eventsScreen.Close(); else eventsScreen.Open(); },
+            deals = () => { if (dealsScreen.IsOpen) dealsScreen.Close(); else dealsScreen.Open(); },
         });
-        // the same Profile, Mail and Store as in the Town (made after the HUD so they draw over it)
+        // the same Profile, Mail, Quests, Events, Deals and Store as in the Town (made after the HUD so they draw over it)
         mailScreen = new MailScreen(canvasRoot);
+        questsScreen = new QuestsScreen(canvasRoot, _ => EnterTown());   // a quest's Go leads to the Town
+        eventsScreen = new EventsScreen(canvasRoot);
+        dealsScreen = new DealsScreen(canvasRoot);
         storeScreen = new StoreScreen(canvasRoot);
         chatScreen = new ChatScreen(canvasRoot, _ => EnterTown());
         profileScreen = new ProfileScreen(null, canvasRoot, () => namePrompt.OpenRename(PlayerProfile.Name));
@@ -577,6 +583,9 @@ public class WorldMapController : MonoBehaviour
     static void EnterTown() => SceneTransition.Load(GameScenes.Town);
 
     MailScreen mailScreen;
+    QuestsScreen questsScreen;
+    EventsScreen eventsScreen;
+    DealsScreen dealsScreen;
     StoreScreen storeScreen;
     ChatScreen chatScreen;
     ProfileScreen profileScreen;
@@ -585,6 +594,9 @@ public class WorldMapController : MonoBehaviour
     void OnDestroy()
     {
         mailScreen?.Dispose();
+        questsScreen?.Dispose();
+        eventsScreen?.Dispose();
+        dealsScreen?.Dispose();
         storeScreen?.Dispose();
         chatScreen?.Dispose();
     }

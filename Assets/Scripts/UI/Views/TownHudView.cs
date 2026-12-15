@@ -62,6 +62,11 @@ public class TownHudView : MonoBehaviour
 
     [Header("Chat ticker")]
     [SerializeField] TMP_Text chatLines;
+    [SerializeField] Button chatWorldTab, chatAllianceTab;
+
+    const string ChatTabKey = "hud.chatTab";
+    /// <summary>The ticker's tab: the alliance's chat (true) or the world's. Remembered; the alliance's by default.</summary>
+    public bool ChatOnAlliance => PlayerPrefs.GetInt(ChatTabKey, 1) == 1;
 
     Actions act;
     bool bound, refreshing, gemsBuilt;
@@ -85,6 +90,8 @@ public class TownHudView : MonoBehaviour
         Wire(alliance, a.alliance);
         Wire(summon, a.summon);
         Wire(chat, a.chat);
+        Wire(chatWorldTab, () => { PlayerPrefs.SetInt(ChatTabKey, 0); RefreshChat(); });
+        Wire(chatAllianceTab, () => { PlayerPrefs.SetInt(ChatTabKey, 1); RefreshChat(); });
         Wire(events, a.events);
         Wire(deals, a.deals);
         Wire(mail, a.mail);
@@ -337,20 +344,26 @@ public class TownHudView : MonoBehaviour
     void RefreshChat()
     {
         if (chatLines == null) return;
-        var mine = Alliance.Service.Mine;
+        bool onAlliance = ChatOnAlliance;
+        TabLook(chatWorldTab, !onAlliance);
+        TabLook(chatAllianceTab, onAlliance);
         List<string> shown;
-        if (mine != null && mine.chat != null && mine.chat.Count > 0)
+        if (onAlliance)
         {
-            // your alliance's latest lines
-            shown = mine.chat.Skip(Math.Max(0, mine.chat.Count - 2)).Select(m =>
+            var mine = Alliance.Service.Mine;
+            if (mine == null) shown = new List<string> { "<color=#F2D27A>[Alliance]</color> Join an alliance to chat with it." };
+            else
             {
-                var who = string.IsNullOrEmpty(m.memberId) ? "" : mine.Member(m.memberId)?.name ?? "";
-                return who.Length > 0 ? $"<color=#F2D27A>[Alliance] {who}:</color> {m.text}" : $"<color=#F2D27A>[Alliance]</color> {m.text}";
-            }).ToList();
+                // online: the server's alliance chat (the Chat screen's alliance tab); offline: the device's
+                var lines = ShardChatSync.Active
+                    ? ShardChatSync.Alliance.Select(l => (who: l.playerId == Account.PlayerId ? PlayerProfile.Name : l.senderName, l.text)).ToList()
+                    : mine.chat.Select(m => (who: string.IsNullOrEmpty(m.memberId) ? "" : mine.Member(m.memberId)?.name ?? "", m.text)).ToList();
+                shown = lines.Skip(Math.Max(0, lines.Count - 2)).Select(l => l.who.Length > 0
+                    ? $"<color=#F2D27A>[Alliance] {l.who}:</color> {l.text}" : $"<color=#F2D27A>[Alliance]</color> {l.text}").ToList();
+            }
         }
         else
         {
-            // not in an alliance: the world's latest lines
             IEnumerable<(string who, string text)> worldLines;
             if (ShardChatSync.Active)
             {
@@ -369,11 +382,21 @@ public class TownHudView : MonoBehaviour
             shown = list.Skip(Math.Max(0, list.Count - 2)).Select(l =>
                 $"<color=#9FE3DE>[World] {l.who}:</color> {l.text}").ToList();
         }
+        if (shown.Count == 0) shown.Add("No messages yet. Say hello!");
         // the chat comes with the Alliance Tower: nothing until it is rebuilt
-        bool show = shown.Count > 0 && !PlayerBuildings.Current.IsRuined(Buildings.AllianceTower);
+        bool show = !PlayerBuildings.Current.IsRuined(Buildings.AllianceTower);
         (chat != null ? chat.gameObject : chatLines.gameObject).SetActive(show);
         if (!show) return;
         chatLines.text = string.Join("\n", shown);
+    }
+
+    /// <summary>The chosen chat tab is bright, the other dimmed.</summary>
+    static void TabLook(Button tab, bool on)
+    {
+        if (tab == null) return;
+        if (tab.targetGraphic != null) tab.targetGraphic.color = on ? Color.white : new Color(0.5f, 0.45f, 0.4f);
+        var label = tab.GetComponentInChildren<TMP_Text>();
+        if (label != null) label.color = on ? Color.white : new Color(0.85f, 0.85f, 0.85f);
     }
 
     /// <summary>Older TownHud prefabs only had coins; clone the pill so gems sit on the right.</summary>

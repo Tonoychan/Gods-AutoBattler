@@ -66,6 +66,13 @@ below that disagrees with it is older history.
   Tests: `test_alliance_economy.py` (58 checks). Checked in Play mode: check-in, shop (coins and shards arrive), research,
   lend / borrow, boss (report, defeat, gift), gift open, expedition, war attack (3 stars), chat tile, Alliance screen.
   `test_building_window.py` is flaky (random fights; failed 1 run in 4, also before these changes).
+- **HUD changes (2026-12-15):** Town HUD: Campaign is the big button bottom LEFT, World the big button bottom RIGHT
+  (same size), the chat ticker sits right of Campaign with World / Alliance tabs on it (`TownHudView.ChatOnAlliance`,
+  PlayerPrefs `hud.chatTab`; the ticker's tap opens the Chat screen on that tab; online alliance lines come from
+  `ShardChatSync.Alliance`). World Map HUD: Quests, Events and Deals under Mail (same screens as the Town; a quest's
+  Go returns to the Town). `SafeAreaLayout`: a strip with its own Image stretched across the screen (bottom bar,
+  header) is no longer inset past a notch, only what sits on it is, so backgrounds reach the screen edges on phones
+  (checked with `SafeAreaLayout.DebugInset`; not yet on a device).
 - **World Map performance (2026-12-15):** stress test = every bot castle marching 4 squads (393 marches). Editor numbers
   after the fix: main thread 2.1 ms (default zoom) / 2.9 ms (fully zoomed out), ~21 KB garbage a frame (was 5.0 / 5.3 ms
   and 148 KB). Off-screen marches skip animation and labels; labels rebuild every 6 frames. Re-run with the csharp-exec

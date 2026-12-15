@@ -13,14 +13,14 @@ public class WorldMapHudView : MonoBehaviour
 {
     public struct Actions
     {
-        public Action town, myCastle, profile, mail, squads, honorShop, heal;
+        public Action town, myCastle, profile, mail, quests, events, deals, squads, honorShop, heal;
         /// <summary>The player closed the card with its X.</summary>
         public Action cardClosed;
     }
 
-    [SerializeField] Button town, myCastle, profile, mail, squadsButton;
-    [SerializeField] GameObject mailDot;
-    [SerializeField] TMP_Text mailCount;
+    [SerializeField] Button town, myCastle, profile, mail, quests, events, deals, squadsButton;
+    [SerializeField] GameObject mailDot, questsDot, eventsDot, dealsDot;
+    [SerializeField] TMP_Text mailCount, questsCount;
     [SerializeField] AvatarIconView avatarIcon;
     [SerializeField] TMP_Text playerName, power, coins, gems, coords, honor;
 
@@ -151,6 +151,9 @@ public class WorldMapHudView : MonoBehaviour
         Wire(myCastle, a.myCastle);
         Wire(profile, a.profile);
         Wire(mail, a.mail);
+        Wire(quests, a.quests);
+        Wire(events, a.events);
+        Wire(deals, a.deals);
         Wire(squadsButton, a.squads);
         Wire(squadsClose, HideSquads);
         Wire(buildingClose, HideBuilding);
@@ -194,6 +197,16 @@ public class WorldMapHudView : MonoBehaviour
             mailDot.SetActive(waiting > 0);
             mailCount.text = waiting > 99 ? "99" : waiting.ToString();
         }
+        bool questsOpen = TownFeatures.IsUnlocked(TownFeatures.DailyQuests);
+        if (quests != null) quests.gameObject.SetActive(questsOpen);
+        if (questsDot != null)
+        {
+            int ready = questsOpen ? PlayerQuests.Current.ReadyCount() : 0;
+            questsDot.SetActive(ready > 0);
+            if (questsCount != null) questsCount.text = ready.ToString();
+        }
+        if (eventsDot != null) eventsDot.SetActive(PlayerSignIn.Current.CanClaimToday);
+        if (dealsDot != null) dealsDot.SetActive(PlayerDeals.Current.AnythingReady);
     }
 
     [SerializeField] GameObject rallyPill;
