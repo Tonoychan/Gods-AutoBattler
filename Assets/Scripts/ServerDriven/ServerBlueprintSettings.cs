@@ -25,8 +25,13 @@ public class ServerBlueprintSettings : ScriptableObject
 
     [Min(1)] public int timeoutSeconds = 8;
 
+    /// <summary>The environment and server of the build's stage (GameEnvironment); the fields above when it has none.</summary>
+    BlueprintEnvironment Environment => GameEnvironment.Instance != null ? GameEnvironment.Blueprint : environment;
+    string BaseUrl => GameEnvironment.BlueprintServerUrl.Length > 0 ? GameEnvironment.BlueprintServerUrl : baseUrl.TrimEnd('/');
+
     public string ResolvedVersionLabel()
     {
+        var environment = Environment;
         if (environment == BlueprintEnvironment.Production)
             return "Production";
         var v = blueprintVersion?.Trim();
@@ -35,7 +40,8 @@ public class ServerBlueprintSettings : ScriptableObject
 
     public string BuildBlueprintUrl()
     {
-        var url = baseUrl.TrimEnd('/') + "/blueprint?environment=" + UnityWebRequest.EscapeURL(environment.ToString());
+        var environment = Environment;
+        var url = BaseUrl + "/blueprint?environment=" + UnityWebRequest.EscapeURL(environment.ToString());
         var v = blueprintVersion?.Trim();
         if (environment != BlueprintEnvironment.Production || !string.IsNullOrEmpty(v))
         {

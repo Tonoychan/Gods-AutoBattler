@@ -98,7 +98,7 @@ public class TownController : MonoBehaviour
         }
 
         BuildHud();
-        if (debugTools) BuildDebugMenu();
+        if (debugTools && GameEnvironment.Cheats) BuildDebugMenu();
 
         var banner = GachaBanner.Standard;
         if (banner == null) Debug.LogError($"TownController: no gacha banner at Resources/{GachaBanner.DefaultPath}.");
@@ -900,7 +900,8 @@ public class TownController : MonoBehaviour
         debugMenu.Add("RESET ALL GAME DATA", ui.Orange, () =>
         {
             // the server keeps the alliance, castle and heroes per account: forget them there too, or they come back
-            string serverErr = Account.SignedIn ? WorldServer.ResetMyServerData() : null;
+            // (dev stage only: the endpoint exists only on a development server)
+            string serverErr = Account.SignedIn && GameEnvironment.Stage == GameStage.Dev ? WorldServer.ResetMyServerData() : null;
             GameSave.ResetAll();
             SceneTransition.Load(GameScenes.Town);
             return serverErr == null ? "All saves wiped — reloading Town" : $"Device wiped; server not reset ({serverErr}) — reloading Town";

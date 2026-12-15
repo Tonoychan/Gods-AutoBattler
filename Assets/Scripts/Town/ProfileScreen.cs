@@ -93,7 +93,8 @@ public class ProfileScreen
             ? $"  ·  Blueprint {LiveGameData.Workspace} rev{LiveGameData.BlueprintVersion}"
             : "";
         string account = Account.SignedIn ? $"Guest account {Account.PlayerId}" : $"Player ID {GameSettings.PlayerId} (offline)";
-        v.info.text = $"Version {Application.version}  ·  {account}{bp}";
+        string stage = GameEnvironment.Stage == GameStage.Production ? "" : $" ({GameEnvironment.Stage})";
+        v.info.text = $"Version {Application.version}{stage}  ·  {account}{bp}";
     }
 
     public void Refresh()

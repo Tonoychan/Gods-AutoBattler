@@ -128,6 +128,7 @@ public class StoreScreen
     void Buy(int i)
     {
         var p = Packs[i];
+        if (!GameEnvironment.MockPurchases) { v.callout.Say(GameEnvironment.NoPurchases, (RectTransform)v.packs[i].buy.transform); return; }
         var got = PlayerStore.Current.Buy(p);   // MOCK: real billing goes here
         RewardsPopup.Show(canvasRoot, got, p.gems ? "Gems" : "Coins");
     }

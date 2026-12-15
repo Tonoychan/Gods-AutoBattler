@@ -73,6 +73,12 @@ below that disagrees with it is older history.
   Go returns to the Town). `SafeAreaLayout`: a strip with its own Image stretched across the screen (bottom bar,
   header) is no longer inset past a notch, only what sits on it is, so backgrounds reach the screen edges on phones
   (checked with `SafeAreaLayout.DebugInset`; not yet on a device).
+- **Environments (2026-12-15):** `Resources/GameEnvironment` (Tools > Environment > Dev / Staging / Production, or
+  Select Settings for the inspector) picks the build's stage. Per stage: World server URL, blueprint server URL, UGS
+  environment name (sign-in), cheats (Town debug menu, server reset) and mock purchases (Store / Deals buy at once;
+  off = "Purchases aren't available yet"). Empty URL / UGS name = the old settings. Dev ticks Development Build; a
+  Production build with cheats or mock purchases on fails. The stage shows next to the version (not on Production).
+  Staging / Production URLs and UGS environments are not set yet.
 - **Chat strip + World Map unlock (2026-12-15):** the chat strip (last two lines, World / Alliance tabs) is
   `ChatTickerView`, built by `HyperCasualKit.ChatTicker` on both the Town HUD and the World Map HUD (bottom left);
   the tab is shared (PlayerPrefs `hud.chatTab`) and a tap opens the Chat screen on it. The World Map is a Town Hall

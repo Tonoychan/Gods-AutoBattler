@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using Unity.Services.Authentication;
 using Unity.Services.Core;
+using Unity.Services.Core.Environments;
 using UnityEngine;
 
 /// <summary>
@@ -29,7 +30,13 @@ public static class Account
     {
         try
         {
-            if (UnityServices.State != ServicesInitializationState.Initialized) await UnityServices.InitializeAsync();
+            if (UnityServices.State != ServicesInitializationState.Initialized)
+            {
+                // the build's stage picks the UGS environment (players, cloud save) unless it is left empty
+                var options = new InitializationOptions();
+                if (GameEnvironment.UgsEnvironment.Length > 0) options.SetEnvironmentName(GameEnvironment.UgsEnvironment);
+                await UnityServices.InitializeAsync(options);
+            }
             var auth = AuthenticationService.Instance;
             if (!auth.IsSignedIn) await auth.SignInAnonymouslyAsync();
             PlayerId = auth.PlayerId;

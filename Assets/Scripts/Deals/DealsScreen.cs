@@ -368,6 +368,7 @@ public class DealsScreen
     void BuyBundle(int i)
     {
         var b = PlayerDeals.Bundles[i];
+        if (!GameEnvironment.MockPurchases) { Say(GameEnvironment.NoPurchases, bundles[i].buy); return; }
         var items = PlayerDeals.Current.BuyBundle(b);
         if (items == null) { Say("Sold out until the next offer", bundles[i].buy); return; }
         Reward(items, b.name);
@@ -390,12 +391,14 @@ public class DealsScreen
             Say(g.townHall > 0 ? $"Unlocks at Town Hall {Buildings.Roman(g.townHall)}" : $"Unlocks at player level {g.playerLevel}", growth[i].buy);
             return;
         }
+        if (!GameEnvironment.MockPurchases) { Say(GameEnvironment.NoPurchases, growth[i].buy); return; }
         Reward(d.BuyGrowth(g), "Growth pack");
     }
 
     void BuyPack(int i)
     {
         var p = (tab == TabHeroes ? PlayerDeals.OwnedHeroPacks : PlayerDeals.OwnedSkillPacks)[i];
+        if (!GameEnvironment.MockPurchases) { Say(GameEnvironment.NoPurchases, (tab == TabHeroes ? heroPacks : skillPacks)[i].buy); return; }
         Reward(PlayerDeals.Current.BuyPack(p), p.hero != null ? p.hero.displayName + " pack" : p.skill.DisplayName + " pack");
     }
 
@@ -403,7 +406,12 @@ public class DealsScreen
     {
         var c = PlayerDeals.Cards[i];
         var d = PlayerDeals.Current;
-        if (!d.CardActive(c)) { Reward(d.BuyCard(c), c.name); return; }
+        if (!d.CardActive(c))
+        {
+            if (!GameEnvironment.MockPurchases) { Say(GameEnvironment.NoPurchases, v.cards[i].button); return; }
+            Reward(d.BuyCard(c), c.name);
+            return;
+        }
         var items = d.CollectCard(c);
         if (items == null) { Say("Already collected today", v.cards[i].button); return; }
         Reward(items, c.name);

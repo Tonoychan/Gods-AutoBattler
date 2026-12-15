@@ -1,0 +1,58 @@
+using System;
+using UnityEngine;
+
+public enum GameStage { Dev, Staging, Production }
+
+/// <summary>
+/// Which stage this build talks to (Resources/GameEnvironment; switch it from Tools > Environment or the asset's
+/// inspector). Each stage has its own servers, Unity Gaming Services environment (sign-in, cloud save), purchases and
+/// cheats. An empty URL or environment name keeps the old setting (WorldServerSettings / ServerBlueprintSettings /
+/// the project's default UGS environment).
+/// </summary>
+[CreateAssetMenu(fileName = "GameEnvironment", menuName = "Gods/Game Environment")]
+public class GameEnvironment : ScriptableObject
+{
+    public const string ResourcePath = "GameEnvironment";
+
+    [Serializable]
+    public class Profile
+    {
+        [Tooltip("World Map server root, no trailing slash. Empty: WorldServerSettings.")]
+        public string worldServerUrl = "";
+        [Tooltip("Blueprint (game data) server root. Empty: ServerBlueprintSettings.")]
+        public string blueprintServerUrl = "";
+        [Tooltip("Unity Gaming Services environment for sign-in (must exist in the Unity dashboard). Empty: the project's default.")]
+        public string ugsEnvironment = "";
+        [Tooltip("The debug menu (Space x3 in the Town) and other cheats.")]
+        public bool cheats;
+        [Tooltip("Store / Deals give their contents without real billing. Off: purchases are refused until billing is wired.")]
+        public bool mockPurchases;
+    }
+
+    public GameStage stage = GameStage.Dev;
+    public Profile dev = new Profile { cheats = true, mockPurchases = true };
+    public Profile staging = new Profile { cheats = true, mockPurchases = true };
+    public Profile production = new Profile();
+
+    public Profile Of(GameStage s) => s == GameStage.Production ? production : s == GameStage.Staging ? staging : dev;
+
+    static GameEnvironment instance;
+    public static GameEnvironment Instance => instance != null ? instance : instance = Resources.Load<GameEnvironment>(ResourcePath);
+
+    /// <summary>The active stage (Dev when the asset is missing).</summary>
+    public static GameStage Stage => Instance != null ? Instance.stage : GameStage.Dev;
+    static Profile Current => Instance != null ? Instance.Of(Instance.stage) : new Profile { cheats = true, mockPurchases = true };
+
+    public static bool Cheats => Current.cheats;
+    public static bool MockPurchases => Current.mockPurchases;
+    public static string WorldServerUrl => Current.worldServerUrl?.Trim().TrimEnd('/') ?? "";
+    public static string BlueprintServerUrl => Current.blueprintServerUrl?.Trim().TrimEnd('/') ?? "";
+    public static string UgsEnvironment => Current.ugsEnvironment?.Trim() ?? "";
+
+    /// <summary>Said instead of buying when this stage has no billing yet.</summary>
+    public const string NoPurchases = "Purchases aren't available yet";
+
+    /// <summary>The blueprint server's environment for this stage.</summary>
+    public static BlueprintEnvironment Blueprint => Stage == GameStage.Production ? BlueprintEnvironment.Production
+        : Stage == GameStage.Staging ? BlueprintEnvironment.Staging : BlueprintEnvironment.Development;
+}

@@ -10,8 +10,8 @@ using UnityEngine.Networking;
 /// </summary>
 public static partial class WorldServer
 {
-    public static string Url => WorldServerSettings.Instance != null
-        ? WorldServerSettings.Instance.BaseUrl
+    public static string Url => GameEnvironment.WorldServerUrl.Length > 0 ? GameEnvironment.WorldServerUrl
+        : WorldServerSettings.Instance != null ? WorldServerSettings.Instance.BaseUrl
         : "http://localhost:5080";
 
     static int TimeoutSec => WorldServerSettings.Instance != null
