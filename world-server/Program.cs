@@ -471,6 +471,43 @@ app.MapPost("/alliance/shards/ask", (ClaimsPrincipal user, WorldAllianceService 
 app.MapPost("/alliance/shards/donate", (ClaimsPrincipal user, WorldAllianceService al, AllianceRequestBody body) =>
     AllianceReply(user, al, id => al.Donate(id, body.id ?? ""))).RequireAuthorization();
 
+// Steps 6.3-6.5: alliance economy, boss, expedition, lending, wars.
+app.MapPost("/alliance/checkin", (ClaimsPrincipal user, WorldAllianceService al) =>
+    AllianceReply(user, al, id => al.CheckIn(id))).RequireAuthorization();
+app.MapPost("/alliance/win", (ClaimsPrincipal user, WorldAllianceService al) =>
+    AllianceReply(user, al, id => al.ReportWin(id))).RequireAuthorization();
+app.MapPost("/alliance/quest/claim", (ClaimsPrincipal user, WorldAllianceService al, AllianceAmountBody body) =>
+    AllianceReply(user, al, id => al.ClaimQuest(id, body.index))).RequireAuthorization();
+app.MapPost("/alliance/shop/buy", (ClaimsPrincipal user, WorldAllianceService al, AllianceAmountBody body) =>
+    AllianceReply(user, al, id => al.Buy(id, body.id ?? ""))).RequireAuthorization();
+app.MapPost("/alliance/research/fund", (ClaimsPrincipal user, WorldAllianceService al, AllianceAmountBody body) =>
+    AllianceReply(user, al, id => al.FundResearch(id, body.id ?? "", body.coins))).RequireAuthorization();
+app.MapPost("/alliance/gift/open", (ClaimsPrincipal user, WorldAllianceService al, AllianceAmountBody body) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    var error = al.OpenGift(id, body.id ?? "", out var reward);
+    var state = al.State(id);
+    state.reward = reward;
+    return error == null ? Results.Ok(state) : Results.BadRequest(new { error, state });
+}).RequireAuthorization();
+app.MapPost("/alliance/boss/start", (ClaimsPrincipal user, WorldAllianceService al) =>
+    AllianceReply(user, al, id => al.StartBoss(id))).RequireAuthorization();
+app.MapPost("/alliance/boss/report", (ClaimsPrincipal user, WorldAllianceService al, AllianceFightBody body) =>
+    AllianceReply(user, al, id => al.ReportBoss(id, body.damage))).RequireAuthorization();
+app.MapPost("/alliance/expedition/start", (ClaimsPrincipal user, WorldAllianceService al) =>
+    AllianceReply(user, al, id => al.StartExpedition(id))).RequireAuthorization();
+app.MapPost("/alliance/expedition/report", (ClaimsPrincipal user, WorldAllianceService al, AllianceFightBody body) =>
+    AllianceReply(user, al, id => al.ReportExpedition(id, body.won))).RequireAuthorization();
+app.MapPost("/alliance/lend", (ClaimsPrincipal user, WorldAllianceService al, AllianceAmountBody body) =>
+    AllianceReply(user, al, id => al.Lend(id, body.id ?? ""))).RequireAuthorization();
+app.MapPost("/alliance/borrow", (ClaimsPrincipal user, WorldAllianceService al, AlliancePlayerBody body) =>
+    AllianceReply(user, al, id => al.Borrow(id, body.playerId ?? ""))).RequireAuthorization();
+app.MapPost("/alliance/war/start", (ClaimsPrincipal user, WorldAllianceService al, AllianceFightBody body) =>
+    AllianceReply(user, al, id => al.StartWarAttack(id, body.id ?? ""))).RequireAuthorization();
+app.MapPost("/alliance/war/report", (ClaimsPrincipal user, WorldAllianceService al, AllianceFightBody body) =>
+    AllianceReply(user, al, id => al.ReportWar(id, body.stars))).RequireAuthorization();
+
 // Every alliance action answers with the player's new alliance state, or 400 { error, state }.
 static IResult AllianceReply(ClaimsPrincipal user, WorldAllianceService al, Func<string, string?> act)
 {

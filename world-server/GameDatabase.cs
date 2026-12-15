@@ -50,6 +50,7 @@ partial class GameDatabase
         InitWorldShopSchema(c);
         InitAllianceSchema(c);
         InitAllianceHelpSchema(c);
+        InitAllianceEconomySchema(c);
     }
 
     void InitPlayersSchema(DbConnection c)

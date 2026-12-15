@@ -4,7 +4,7 @@
 /// Leader > Officer > Member. The player's map tag (world_player_castle.tag) follows their membership.
 /// Errors are player-facing sentences (the game shows them as they are).
 /// </summary>
-sealed partial class WorldAllianceService(GameDatabase db, ILogger<WorldAllianceService> log)
+sealed partial class WorldAllianceService(GameDatabase db, GachaPool pool, ILogger<WorldAllianceService> log)
 {
     public const int CreateCost = 1000;          // Unity Alliance.CreateCost
     public const double LeaveCooldownHours = 1;  // Unity Alliance.LeaveCooldownHours
@@ -19,13 +19,30 @@ sealed partial class WorldAllianceService(GameDatabase db, ILogger<WorldAlliance
     /// <summary>The player's alliance with members and applicants, their rank, join cooldown and pending application.</summary>
     public AllianceStateDto State(string playerId)
     {
+        lock (Lock) return StateLocked(playerId);   // reading runs the weekly resets and the war clock
+    }
+
+    AllianceStateDto StateLocked(string playerId)
+    {
         var m = db.GetAllianceMember(playerId);
         if (m != null) db.TouchAllianceMember(playerId);
         var a = m == null ? null : db.GetAlliance(m.AllianceId);
         var left = db.AllianceLeftAt(playerId);
+        var sh = a == null ? null : Shared(a);
+        var me = Me(playerId, a, sh);
+        AllianceWireDto? mine = null;
+        if (a != null)
+        {
+            mine = WithRequests(Wire(a, full: true), playerId);
+            mine.quests = sh!.quests; mine.questWeek = sh.questWeek; mine.boss = sh.boss; mine.research = sh.research;
+            mine.expeditionStage = sh.expeditionStage; mine.expeditionWins = sh.expeditionWins;
+            mine.war = sh.war; sh.war.attacksUsed = me.warAttacks;
+            mine.loans = Loans(a, playerId);
+        }
         return new AllianceStateDto
         {
-            mine = a == null ? null : WithRequests(Wire(a, full: true), playerId),
+            mine = mine,
+            me = me,
             rank = m?.Rank ?? Member,
             joinCooldown = left == null ? 0 : Math.Max(0, (left.Value.AddHours(LeaveCooldownHours) - DateTime.UtcNow).TotalSeconds),
             pending = db.GetAllianceApplication(playerId)?.allianceId ?? "",
@@ -48,11 +65,15 @@ sealed partial class WorldAllianceService(GameDatabase db, ILogger<WorldAlliance
         AllianceMemberWireDto Person(string id, int rank, string lastSeen)
         {
             castles.TryGetValue(id, out var p);
-            return new AllianceMemberWireDto { id = id, name = p?.Name ?? "Player", hero = p?.Avatar ?? "", rank = rank, power = p?.Power ?? 0, lastSeenUtc = lastSeen };
+            var ap = db.GetAlliancePlayer(id);
+            return new AllianceMemberWireDto { id = id, name = p?.Name ?? "Player", hero = p?.Avatar ?? "", rank = rank, power = p?.Power ?? 0, lastSeenUtc = lastSeen,
+                weeklyPoints = ap.week == Week ? ap.weeklyPoints : 0 };
         }
         var members = db.ListAllianceMembers(a.Id);
+        var shared = db.GetAllianceShared(a.Id);
         return new AllianceWireDto
         {
+            bossDamageTotal = shared.bossDamageTotal, warWins = shared.war.wins, warLosses = shared.war.losses,
             id = a.Id, name = a.Name, tag = a.Tag, motto = a.Motto, notice = a.Notice, emblem = a.Emblem, color = a.Color,
             level = a.Level, xp = a.Xp, approval = a.Approval, minPower = a.MinPower, memberCount = members.Count,
             totalPower = members.Sum(x => castles.TryGetValue(x.PlayerId, out var p) ? p.Power : 0),
@@ -313,6 +334,8 @@ sealed class AllianceStateDto
     public int rank { get; set; }
     public double joinCooldown { get; set; }
     public string pending { get; set; } = "";
+    public AllianceMeDto? me { get; set; }
+    public AllianceRewardDto? reward { get; set; }
     public int helpsLeft { get; set; }
     public double shardRequestCooldown { get; set; }
     public double donateCooldown { get; set; }
@@ -337,6 +360,18 @@ sealed class AllianceWireDto
     public List<AllianceMemberWireDto> applicants { get; set; } = [];
     public List<HelpWireDto> requests { get; set; } = [];
     public List<ShardRequestWireDto> shardRequests { get; set; } = [];
+    // step 6.3+: shared state, only on the player's own alliance (rankings totals on every alliance)
+    public List<AllianceQuestDto> quests { get; set; } = [];
+    public string questWeek { get; set; } = "";
+    public AllianceBossDto? boss { get; set; }
+    public List<AllianceResearchDto> research { get; set; } = [];
+    public int expeditionStage { get; set; } = 1;
+    public int expeditionWins { get; set; }
+    public AllianceWarDto? war { get; set; }
+    public List<LoanOfferDto> loans { get; set; } = [];
+    public long bossDamageTotal { get; set; }
+    public int warWins { get; set; }
+    public int warLosses { get; set; }
 }
 
 sealed class AllianceMemberWireDto
@@ -347,4 +382,5 @@ sealed class AllianceMemberWireDto
     public int rank { get; set; }
     public int power { get; set; }
     public string lastSeenUtc { get; set; } = "";
+    public int weeklyPoints { get; set; }
 }

@@ -114,6 +114,8 @@ sealed partial class WorldAllianceService
         var k = db.GetAllianceClock(playerId);
         db.SetAllianceClock(playerId, k with { HelpDay = Today, HelpsToday = (k.HelpDay == Today ? k.HelpsToday : 0) + 1 });
         db.AddHelper(h.Id, playerId);
+        Pay(playerId, CoinsPerHelp, PointsPerHelp);
+        Quest(a, "helps", 1);
         AddXp(a, XpPerHelp);
         return null;
     }
@@ -172,6 +174,8 @@ sealed partial class WorldAllianceService
             if (r.Skill) db.GrantSkillShards(r.PlayerId, r.Item, 1); else db.GrantShards(r.PlayerId, r.Item, 1);
             db.AddShardDonor(r.Id, playerId);
             db.SetAllianceClock(playerId, k with { LastDonationUtc = DateTime.UtcNow.ToString("O") });
+            Pay(playerId, CoinsPerDonation, PointsPerDonation);
+            Quest(a, "donations", 1);
             AddXp(a, XpPerHelp);
             if (r.Got + 1 >= r.Max) db.DeleteShardRequest(r.Id);
             return null;

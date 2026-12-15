@@ -129,6 +129,7 @@ partial class GameDatabase
     {
         Exec("DELETE FROM alliance WHERE id = $a", ("$a", id));
         Exec("DELETE FROM alliance_application WHERE alliance_id = $a", ("$a", id));
+        Exec("DELETE FROM alliance_shared WHERE alliance_id = $a", ("$a", id));
     }
 
     public AllianceMemberRow? GetAllianceMember(string playerId) => QueryMembers("WHERE player_id = $p", ("$p", playerId)).FirstOrDefault();
