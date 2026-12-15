@@ -16,6 +16,9 @@ public class Bootstrap : MonoBehaviour
     /// <summary>True once the Boot scene has set things up: the Town then skips its own blueprint fetch.</summary>
     public static bool Done { get; private set; }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics() => Done = false;   // the editor keeps statics between Plays (domain reload is off)
+
     LoadingView loading;
     float shown;   // the bar only moves forward
 

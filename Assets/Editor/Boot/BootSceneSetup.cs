@@ -7,18 +7,32 @@ using UnityEngine.UI;
 /// <summary>
 /// Builds the Boot scene (camera, canvas, Bootstrap) and puts it first in the build. In the editor, pressing Play with
 /// the Town open starts from Boot, the same way a build starts; other scenes still play on their own.
+/// Tools > Gods > Start Game (Ctrl+Shift+Alt+P) starts from Boot whatever scene is open.
 /// </summary>
 [InitializeOnLoad]
 public static class BootSceneSetup
 {
     const string Path = "Assets/Scenes/" + Bootstrap.Scene + ".unity";
 
+    static bool startGame;   // set by Start Game for the next Play only
+
     static BootSceneSetup() => EditorApplication.playModeStateChanged += s =>
     {
         if (s != PlayModeStateChange.ExitingEditMode) return;
-        bool fromTown = EditorSceneManager.GetActiveScene().name == GameScenes.Town;
-        EditorSceneManager.playModeStartScene = fromTown ? AssetDatabase.LoadAssetAtPath<SceneAsset>(Path) : null;
+        bool fromBoot = startGame || EditorSceneManager.GetActiveScene().name == GameScenes.Town;
+        startGame = false;
+        EditorSceneManager.playModeStartScene = fromBoot ? AssetDatabase.LoadAssetAtPath<SceneAsset>(Path) : null;
     };
+
+    /// <summary>Plays the game the way a build starts (Boot, then the Town), whatever scene is open; the open scenes stay as they are.</summary>
+    [MenuItem("Tools/Gods/Start Game %#&p", false, 0)]
+    static void StartGame()
+    {
+        if (EditorApplication.isPlaying) { EditorApplication.isPlaying = false; return; }   // the same item stops it
+        if (AssetDatabase.LoadAssetAtPath<SceneAsset>(Path) == null) Build();
+        startGame = true;
+        EditorApplication.isPlaying = true;
+    }
 
     [MenuItem("Tools/Gods/Build Boot Scene")]
     public static void Build()
