@@ -72,6 +72,7 @@ public class BattleManager : MonoBehaviour, IBattle
     [SerializeField] BattleLog log;
 
     static readonly float[] Speeds = { 1f, 2f, 4f, 8f };
+    const string SpeedKey = "battle.speed";   // the last speed picked: the next battle starts at it
     int speedIndex;
     int fights, leftWins, rightWins, draws;
     bool fighting;
@@ -160,6 +161,7 @@ public class BattleManager : MonoBehaviour, IBattle
 
     void Awake()
     {
+        speedIndex = Mathf.Clamp(PlayerPrefs.GetInt(SpeedKey, 0), 0, Speeds.Length - 1);
         if (fightButton != null) fightButton.onClick.AddListener(Fight);
         if (speedButton != null) speedButton.onClick.AddListener(CycleSpeed);
         if (clearLogButton != null && log != null) clearLogButton.onClick.AddListener(log.Clear);
@@ -247,6 +249,8 @@ public class BattleManager : MonoBehaviour, IBattle
     public void CycleSpeed()
     {
         speedIndex = (speedIndex + 1) % Speeds.Length;
+        PlayerPrefs.SetInt(SpeedKey, speedIndex);
+        PlayerPrefs.Save();
         ApplySpeed();
     }
 
