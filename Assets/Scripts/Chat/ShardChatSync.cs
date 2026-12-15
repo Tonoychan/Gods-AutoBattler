@@ -37,14 +37,24 @@ public static class ShardChatSync
         if (!Account.SignedIn) return;
         if (Time.unscaledTime < nextPoll) return;
         nextPoll = Time.unscaledTime + 5f;
-        Poll();
+        _ = Poll();
     }
 
-    public static void Poll()
+    static bool polling;
+
+    /// <summary>Fetches new lines in the background (a blocking fetch froze the game every few seconds).</summary>
+    public static async System.Threading.Tasks.Task Poll()
     {
-        if (!Account.SignedIn) return;
+        if (!Account.SignedIn || polling) return;
+        polling = true;
+        try { await PollNow(); }
+        finally { polling = false; }
+    }
+
+    static async System.Threading.Tasks.Task PollNow()
+    {
         bool changed = false;
-        changed |= Pull("global", "", globalLines, GlobalSinceKey);
+        changed |= await Pull("global", "", globalLines, GlobalSinceKey);
         string tag = global::Alliance.Service.Mine?.tag ?? "";
         if (!string.IsNullOrEmpty(tag))
         {
@@ -53,7 +63,7 @@ public static class ShardChatSync
                 lastAllianceTag = tag;
                 allianceLines.Clear();
             }
-            changed |= Pull("alliance", tag, allianceLines, AllianceSincePrefix + tag);
+            changed |= await Pull("alliance", tag, allianceLines, AllianceSincePrefix + tag);
         }
         if (changed)
         {
@@ -63,10 +73,10 @@ public static class ShardChatSync
         }
     }
 
-    static bool Pull(string channel, string allianceTag, List<ShardChatLine> target, string sinceKey)
+    static async System.Threading.Tasks.Task<bool> Pull(string channel, string allianceTag, List<ShardChatLine> target, string sinceKey)
     {
         long since = long.Parse(PlayerPrefs.GetString(sinceKey, "0"));
-        var feed = WorldServer.GetShardChat(ShardId, channel, allianceTag, since);
+        var feed = await WorldServer.GetShardChatAsync(ShardId, channel, allianceTag, since);
         if (feed == null) return false;
         SaveSync.MarkServerReachable();
         if (feed.messages == null || feed.messages.Length == 0) return false;
@@ -102,23 +112,24 @@ public static class ShardChatSync
     public static bool TrySendGlobal(string text)
     {
         if (!Active || string.IsNullOrWhiteSpace(text)) return false;
-        var msg = WorldServer.SendShardChat(ShardId, "global", "", PlayerProfile.Name, text.Trim());
-        if (msg == null) return false;
-        MergeSent(globalLines, msg);
-        Changed?.Invoke();
-        GameChat.NotifyShardChanged();
+        _ = Send("global", "", globalLines, text.Trim());   // shows when the server has it; the game doesn't wait
         return true;
     }
 
     public static bool TrySendAlliance(string tag, string text)
     {
         if (!Active || string.IsNullOrWhiteSpace(tag) || string.IsNullOrWhiteSpace(text)) return false;
-        var msg = WorldServer.SendShardChat(ShardId, "alliance", tag, PlayerProfile.Name, text.Trim());
-        if (msg == null) return false;
-        MergeSent(allianceLines, msg);
+        _ = Send("alliance", tag, allianceLines, text.Trim());
+        return true;
+    }
+
+    static async System.Threading.Tasks.Task Send(string channel, string tag, List<ShardChatLine> target, string text)
+    {
+        var msg = await WorldServer.SendShardChatAsync(ShardId, channel, tag, PlayerProfile.Name, text);
+        if (msg == null) return;   // logged by WorldServer
+        MergeSent(target, msg);
         Changed?.Invoke();
         GameChat.NotifyShardChanged();
-        return true;
     }
 
     static void MergeSent(List<ShardChatLine> target, WorldServer.ShardChatMessageWire msg)

@@ -87,43 +87,12 @@ public static partial class SaveSync
         }
 
         if (!ApplyLocal(currency, delta)) return false;
-
-        string kind = currency == Currency.Coins ? "coins" : "gems";
-        if (delta > 0)
-        {
-            if (Account.SignedIn && ServerReachable)
-            {
-                var after = WorldServer.GrantWallet(kind, delta, reason);
-                if (after == null)
-                {
-                    Enqueue(true, kind, delta, reason);
-                    ServerReachable = false;
-                }
-                else
-                    ApplyFromServer(after.Value.coins, after.Value.gems);
-            }
-            else
-                Enqueue(true, kind, delta, reason);
-        }
-        else
-        {
-            int spend = -delta;
-            if (Account.SignedIn && ServerReachable)
-            {
-                var after = WorldServer.SpendWallet(kind, spend, reason);
-                if (after == null)
-                {
-                    ApplyLocal(currency, -delta); // revert
-                    inv.Save();
-                    return false;
-                }
-                ApplyFromServer(after.Value.coins, after.Value.gems);
-            }
-            else
-                Enqueue(false, kind, spend, reason);
-        }
-
         inv.Save();
+
+        // the device has it now; the server checks it in the background (a refusal shows the error popup)
+        string kind = currency == Currency.Coins ? "coins" : "gems";
+        Enqueue(delta > 0, kind, Mathf.Abs(delta), reason);
+        if (Account.SignedIn && ServerReachable) _ = FlushQueueAsync();
         return true;
     }
 
@@ -176,35 +145,54 @@ public static partial class SaveSync
         PlayerPrefs.Save();
     }
 
+    /// <summary>Sends the queued wallet changes in order. The server's totals are applied once nothing is waiting,
+    /// so they never undo a change still on its way.</summary>
     static async Task FlushQueueAsync()
     {
         if (flushing || !Account.SignedIn) return;
         flushing = true;
         try
         {
-            var list = LoadQueue();
-            for (int i = 0; i < list.ops.Count;)
+            WorldServer.WalletReply? last = null;
+            while (true)
             {
-                var op = list.ops[i];
-                WorldServer.WalletReply? after = op.grant
-                    ? WorldServer.GrantWallet(op.kind, op.amount, op.reason)
-                    : WorldServer.SpendWallet(op.kind, op.amount, op.reason);
-                if (after == null)
-                {
-                    ServerReachable = false;
-                    break;
-                }
-                ApplyFromServer(after.Value.coins, after.Value.gems);
-                list.ops.RemoveAt(i);
+                var list = LoadQueue();
+                if (list.ops.Count == 0) break;
+                var op = list.ops[0];
+                var (sent, text) = await WorldServer.WalletChangeAsync(op.grant, op.kind, op.amount, op.reason);
+                if (sent == WorldServer.Sent.Offline) { ServerReachable = false; return; }
+                if (sent == WorldServer.Sent.Refused) { Rejected($"{(op.grant ? "grant" : "spend")} {op.amount} {op.kind}"); return; }
+                last = JsonUtility.FromJson<WorldServer.WalletReply>(text);
+                list = LoadQueue();   // more may have been queued while this one was on its way
+                if (list.ops.Count > 0) list.ops.RemoveAt(0);
+                SaveQueue(list);
             }
-            SaveQueue(list);
+            if (last != null) ApplyFromServer(last.Value.coins, last.Value.gems);
         }
         finally
         {
             flushing = false;
         }
+    }
 
-        await Task.CompletedTask;
+    internal static bool WalletQueueEmpty => LoadQueue().ops.Count == 0;
+
+    /// <summary>
+    /// The server refused a change the device already made: the two disagree. The error popup offers a restart, which
+    /// drops the device's unsent changes and loads the server's data again (through the Boot scene).
+    /// </summary>
+    static void Rejected(string what)
+    {
+        Debug.LogWarning($"SaveSync: the server refused {what}; the game restarts with the server's data");
+        ServerErrorPopup.Show(RestartFromServer);
+    }
+
+    public static void RestartFromServer()
+    {
+        ClearQueueForDebug();   // the unsent changes are what the server disagreed with
+        pendingHeroOps.Clear();
+        pendingProgressPush = false;
+        UnityEngine.SceneManagement.SceneManager.LoadScene(Bootstrap.Scene);   // Boot signs in again and syncs from the server
     }
 
     public static void ClearQueueForDebug()

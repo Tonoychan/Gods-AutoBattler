@@ -82,73 +82,52 @@ public static partial class SaveSync
         pendingHeroOps.Add(new HeroOp { op = op, heroId = heroId, amount = amount });
     }
 
-    /// <summary>Call from PlayerInventory.Save / PlayerHeroes.Save when a batch ends.</summary>
+    /// <summary>Call from PlayerInventory.Save / PlayerHeroes.Save when a batch ends: queues the batch and sends it
+    /// in the background.</summary>
     public static void FlushPendingHeroOps()
     {
         if (applyingFromServer || DeferHeroServer > 0 || pendingHeroOps.Count == 0) return;
-        if (!Account.SignedIn || !ServerReachable)
-        {
-            PersistHeroQueue(pendingHeroOps);
-            pendingHeroOps.Clear();
-            return;
-        }
-
-        while (pendingHeroOps.Count > 0)
-        {
-            if (!ReplayHeroOp(pendingHeroOps[0], online: true))
-            {
-                PersistHeroQueue(pendingHeroOps);
-                pendingHeroOps.Clear();
-                return;
-            }
-            pendingHeroOps.RemoveAt(0);
-        }
+        PersistHeroQueue(pendingHeroOps);
+        pendingHeroOps.Clear();
+        if (Account.SignedIn && ServerReachable) _ = FlushHeroQueuesAsync();
     }
 
+    /// <summary>Sends the queued hero and skill changes in order; the server's state is applied once nothing is waiting.</summary>
     static async Task FlushHeroQueuesAsync()
     {
         if (flushingHeroes || !Account.SignedIn || !ServerReachable) return;
         flushingHeroes = true;
         try
         {
-            var list = LoadHeroQueue();
-            for (int i = 0; i < list.ops.Count;)
+            string heroes = null, skills = null;
+            while (true)
             {
-                if (!ReplayHeroOp(list.ops[i], online: true))
-                    break;
-                list.ops.RemoveAt(i);
+                var list = LoadHeroQueue();
+                if (list.ops.Count == 0) break;
+                var op = list.ops[0];
+                var (sent, text) = await WorldServer.HeroOpAsync(op.op, op.heroId, op.amount);
+                if (sent == WorldServer.Sent.Offline) { ServerReachable = false; return; }
+                if (sent == WorldServer.Sent.Refused) { Rejected($"{op.op} {op.heroId} {op.amount}"); return; }
+                if (op.op == SkillOpUpgrade)
+                {
+                    var up = JsonUtility.FromJson<WorldServer.SkillUpgradeReply>(text);
+                    if (up?.skills == null || !up.skills.seeded) return;   // the server isn't set up for this player yet: keep it queued
+                    skills = JsonUtility.ToJson(up.skills);
+                    if (WalletQueueEmpty) ApplyFromServer(up.wallet.coins, up.wallet.gems);
+                }
+                else if (op.op.StartsWith("skill_")) skills = text;
+                else heroes = text;
+                list = LoadHeroQueue();   // more may have been queued while this one was on its way
+                if (list.ops.Count > 0) list.ops.RemoveAt(0);
+                SaveHeroQueue(list);
             }
-            SaveHeroQueue(list);
+            if (heroes != null) ApplyHeroesFromServer(JsonUtility.FromJson<WorldServer.HeroesReply>(heroes));
+            if (skills != null) ApplySkillsFromServer(JsonUtility.FromJson<WorldServer.SkillsReply>(skills));
         }
         finally
         {
             flushingHeroes = false;
         }
-
-        await Task.CompletedTask;
-    }
-
-    static bool ReplayHeroOp(HeroOp op, bool online)
-    {
-        if (op.op.StartsWith("skill_")) return ReplaySkillOp(op, online);
-        WorldServer.HeroesReply? after = op.op switch
-        {
-            HeroOpGrant => WorldServer.HeroGrant(op.heroId),
-            HeroOpGrantShards => WorldServer.HeroGrantShards(op.heroId, op.amount),
-            HeroOpSpendShards => WorldServer.HeroSpendShards(op.heroId, op.amount),
-            HeroOpCombine => WorldServer.HeroCombine(op.heroId),
-            HeroOpAddXp => WorldServer.HeroAddXp(op.heroId, op.amount),
-            HeroOpStarUp => WorldServer.HeroStarUp(op.heroId),
-            _ => null
-        };
-
-        if (after == null)
-        {
-            if (online) ServerReachable = false;
-            return false;
-        }
-        ApplyHeroesFromServer(after);
-        return true;
     }
 
     public static void ApplyHeroesFromServer(WorldServer.HeroesReply snap)

@@ -22,7 +22,7 @@ public static partial class SaveSync
         }
 
         ApplyProgressFromServer(got);
-        FlushQueuedProgress();
+        await FlushQueuedProgressAsync();
     }
 
     public static void ScheduleProgressPush()
@@ -31,35 +31,37 @@ public static partial class SaveSync
         pendingProgressPush = true;
     }
 
+    /// <summary>Saves the latest progress snapshot and sends it in the background (only the newest one matters).</summary>
     public static void FlushProgressPush()
     {
         if (!pendingProgressPush || applyingFromServer) return;
         pendingProgressPush = false;
-
-        var snap = CaptureProgress();
-        if (Account.SignedIn && ServerReachable)
-        {
-            if (WorldServer.PushProgress(snap) == null)
-            {
-                PlayerPrefs.SetString(ProgressQueueKey, JsonUtility.ToJson(snap));
-                PlayerPrefs.Save();
-                ServerReachable = false;
-            }
-        }
-        else
-        {
-            PlayerPrefs.SetString(ProgressQueueKey, JsonUtility.ToJson(snap));
-            PlayerPrefs.Save();
-        }
+        PlayerPrefs.SetString(ProgressQueueKey, JsonUtility.ToJson(CaptureProgress()));
+        PlayerPrefs.Save();
+        if (Account.SignedIn && ServerReachable) _ = FlushQueuedProgressAsync();
     }
 
-    static void FlushQueuedProgress()
+    static bool pushingProgress;
+
+    static async Task FlushQueuedProgressAsync()
     {
-        var json = PlayerPrefs.GetString(ProgressQueueKey, "");
-        if (string.IsNullOrEmpty(json) || !Account.SignedIn || !ServerReachable) return;
-        var snap = JsonUtility.FromJson<WorldServer.ProgressSnapWire>(json);
-        if (snap != null && WorldServer.PushProgress(snap) != null)
-            PlayerPrefs.DeleteKey(ProgressQueueKey);
+        if (pushingProgress || !Account.SignedIn || !ServerReachable) return;
+        pushingProgress = true;
+        try
+        {
+            while (true)
+            {
+                var json = PlayerPrefs.GetString(ProgressQueueKey, "");
+                if (string.IsNullOrEmpty(json)) return;
+                var snap = JsonUtility.FromJson<WorldServer.ProgressSnapWire>(json);
+                var (sent, _) = await WorldServer.PushProgressAsync(snap);
+                if (sent == WorldServer.Sent.Offline) { ServerReachable = false; return; }
+                if (sent == WorldServer.Sent.Refused) { Rejected("progress"); return; }
+                if (PlayerPrefs.GetString(ProgressQueueKey, "") == json) { PlayerPrefs.DeleteKey(ProgressQueueKey); PlayerPrefs.Save(); return; }
+                // a newer snapshot was saved while this one was on its way: send that too
+            }
+        }
+        finally { pushingProgress = false; }
     }
 
     public static WorldServer.ProgressSnapWire CaptureProgress() => new WorldServer.ProgressSnapWire

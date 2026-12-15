@@ -25,6 +25,9 @@ public static class Account
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Boot() => _ = SignIn();
 
+    /// <summary>Already signed in (a restart after a server error): pull the server's data again.</summary>
+    public static Task Resync() => Syncing = SignedIn ? SaveSync.SyncAllAsync() : Task.CompletedTask;
+
     /// <summary>Signs in as a Guest (the session is remembered on the device, so it is the same account each launch). Safe to call again to retry.</summary>
     public static Task SignIn() => signing != null && !signing.IsCompleted ? signing : signing = DoSignIn();
 

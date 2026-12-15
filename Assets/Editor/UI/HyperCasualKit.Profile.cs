@@ -34,6 +34,32 @@ public static partial class HyperCasualKit
         Debug.Log("Loading screen rebuilt.");
     }
 
+    [MenuItem("Tools/UI/Parchment/Rebuild Server Error Popup", priority = 50)]
+    public static void RebuildServerError()
+    {
+        var reg = Screens();
+        reg.serverError = SavePrefab<ServerErrorView>(MakeServerError(), ScreenDir, "ServerError", true);
+        EditorUtility.SetDirty(reg);
+        AssetDatabase.SaveAssets();
+        Debug.Log("Server error popup rebuilt.");
+    }
+
+    /// <summary>Parchment modal: title, message, one Restart button (no close: the game must reload the server's data).</summary>
+    static GameObject MakeServerError()
+    {
+        var root = NewUI("ServerError");
+        Stretch((RectTransform)root.transform, 0, 0, 0, 0);
+        var v = root.AddComponent<ServerErrorView>();
+        var p = PModal(root, new Vector2(1000f, 560f), "Something went wrong", out var dim, out var close, out var title);
+        if (dim != null) dim.interactable = false;
+        if (close != null) close.gameObject.SetActive(false);
+        v.title = title;
+        v.message = PText(p, "Message", "Your game and the server got out of step.\nRestart to load your latest saved progress.", 34, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Black);
+        TopStrip(v.message.rectTransform, 60, 60, 60, 200);
+        (v.restart, _) = PButton(p, "Restart", "Button_Gold", "Restart", 40, BC, new Vector2(0f, 40f), new Vector2(380f, 110f));
+        return root;
+    }
+
     /// <summary>Black screen: game title, a green bar and a status line.</summary>
     static GameObject MakeLoading()
     {

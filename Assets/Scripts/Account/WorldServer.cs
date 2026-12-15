@@ -67,34 +67,6 @@ public static partial class WorldServer
         return JsonUtility.FromJson<WalletReply>(req.downloadHandler.text);
     }
 
-    /// <summary>Server must accept the spend. Blocks the calling thread briefly.</summary>
-    public static WalletReply? SpendWallet(string kind, int amount, string reason)
-    {
-        using var req = AuthPost("/wallet/spend", JsonUtility.ToJson(new WalletChangeBody { kind = kind, amount = amount, reason = reason ?? "" }));
-        var op = req.SendWebRequest();
-        while (!op.isDone) { }
-        if (req.result != UnityWebRequest.Result.Success)
-        {
-            if (req.responseCode == 409) return null;
-            Debug.LogWarning($"WorldServer: spend failed ({req.responseCode} {req.error})");
-            return null;
-        }
-        return JsonUtility.FromJson<WalletReply>(req.downloadHandler.text);
-    }
-
-    public static WalletReply? GrantWallet(string kind, int amount, string reason)
-    {
-        using var req = AuthPost("/wallet/grant", JsonUtility.ToJson(new WalletChangeBody { kind = kind, amount = amount, reason = reason ?? "" }));
-        var op = req.SendWebRequest();
-        while (!op.isDone) { }
-        if (req.result != UnityWebRequest.Result.Success)
-        {
-            Debug.LogWarning($"WorldServer: grant failed ({req.responseCode} {req.error})");
-            return null;
-        }
-        return JsonUtility.FromJson<WalletReply>(req.downloadHandler.text);
-    }
-
     static UnityWebRequest AuthGet(string path)
     {
         var req = UnityWebRequest.Get(Url + path);
@@ -147,24 +119,6 @@ public static partial class WorldServer
         if (req.responseCode == 409 || req.result != UnityWebRequest.Result.Success)
             Debug.LogWarning($"WorldServer: heroes bootstrap ({req.responseCode} {req.error})");
     }
-
-    public static HeroesReply? HeroGrant(string heroId) =>
-        PostHeroes("/heroes/grant", JsonUtility.ToJson(new HeroIdWire { heroId = heroId }));
-
-    public static HeroesReply? HeroGrantShards(string heroId, int count) =>
-        PostHeroes("/heroes/grant-shards", JsonUtility.ToJson(new HeroShardWire { heroId = heroId, count = count }));
-
-    public static HeroesReply? HeroSpendShards(string heroId, int count) =>
-        PostHeroes("/heroes/spend-shards", JsonUtility.ToJson(new HeroShardWire { heroId = heroId, count = count }));
-
-    public static HeroesReply? HeroCombine(string heroId) =>
-        PostHeroes("/heroes/combine", JsonUtility.ToJson(new HeroIdWire { heroId = heroId }));
-
-    public static HeroesReply? HeroAddXp(string heroId, int amount) =>
-        PostHeroes("/heroes/add-xp", JsonUtility.ToJson(new HeroXpWire { heroId = heroId, amount = amount }));
-
-    public static HeroesReply? HeroStarUp(string heroId) =>
-        PostHeroes("/heroes/star-up", JsonUtility.ToJson(new HeroIdWire { heroId = heroId }));
 
     public static async Task<SkillsReply?> GetSkillsAsync()
     {
@@ -219,16 +173,6 @@ public static partial class WorldServer
             Debug.LogWarning($"WorldServer: progress bootstrap ({req.responseCode} {req.error})");
     }
 
-    public static ProgressReply? PushProgress(ProgressSnapWire body)
-    {
-        if (!Account.SignedIn) return null;
-        using var req = AuthPost("/progress/push", JsonUtility.ToJson(body));
-        var op = req.SendWebRequest();
-        while (!op.isDone) { }
-        if (req.result != UnityWebRequest.Result.Success) return null;
-        return JsonUtility.FromJson<ProgressReply>(req.downloadHandler.text);
-    }
-
     [System.Serializable]
     public class ProgressReply
     {
@@ -276,42 +220,12 @@ public static partial class WorldServer
         return JsonUtility.FromJson<GachaSummonReply>(req.downloadHandler.text);
     }
 
-    public static SkillsReply? SkillGrant(string skillId) =>
-        PostSkills("/skills/grant", JsonUtility.ToJson(new SkillShardWire { skillId = skillId }));
-
-    public static SkillsReply? SkillGrantShards(string skillId, int count) =>
-        PostSkills("/skills/grant-shards", JsonUtility.ToJson(new SkillShardWire { skillId = skillId, count = count }));
-
-    public static SkillsReply? SkillSpendShards(string skillId, int count) =>
-        PostSkills("/skills/spend-shards", JsonUtility.ToJson(new SkillShardWire { skillId = skillId, count = count }));
-
-    /// <summary>The server pays the shards and coins and raises the level. Null when unreachable; a refusal comes back
-    /// with an error and the server's skills and wallet (the truth to apply).</summary>
-    public static SkillUpgradeReply SkillUpgrade(string skillId)
-    {
-        using var req = AuthPost("/skills/upgrade", JsonUtility.ToJson(new SkillShardWire { skillId = skillId }));
-        var op = req.SendWebRequest();
-        while (!op.isDone) { }
-        if (req.responseCode != 200 && req.responseCode != 409) return null;
-        return JsonUtility.FromJson<SkillUpgradeReply>(req.downloadHandler.text);
-    }
-
     public static async Task<SkillsReply> BootstrapSkillLevelsAsync(List<SkillLevelWire> levels)
     {
         using var req = AuthPost("/skills/bootstrap-levels", JsonUtility.ToJson(new SkillLevelsBody { levels = levels }));
         var op = req.SendWebRequest();
         while (!op.isDone) await Task.Yield();
         if (req.result != UnityWebRequest.Result.Success) return null;
-        return JsonUtility.FromJson<SkillsReply>(req.downloadHandler.text);
-    }
-
-    static SkillsReply PostSkills(string path, string json)
-    {
-        using var req = AuthPost(path, json);
-        var op = req.SendWebRequest();
-        while (!op.isDone) { }
-        if (req.responseCode == 409 || req.result != UnityWebRequest.Result.Success)
-            return null;
         return JsonUtility.FromJson<SkillsReply>(req.downloadHandler.text);
     }
 
@@ -331,16 +245,6 @@ public static partial class WorldServer
         public string error;
         public SkillsReply skills;
         public WalletReply wallet;
-    }
-
-    static HeroesReply? PostHeroes(string path, string json)
-    {
-        using var req = AuthPost(path, json);
-        var op = req.SendWebRequest();
-        while (!op.isDone) { }
-        if (req.responseCode == 409 || req.result != UnityWebRequest.Result.Success)
-            return null;
-        return JsonUtility.FromJson<HeroesReply>(req.downloadHandler.text);
     }
 
     [System.Serializable]
@@ -836,7 +740,7 @@ public static partial class WorldServer
 
     [System.Serializable] class ErrorWire { public string error; }
 
-    public static ShardChatFeedWire? GetShardChat(string shardId, string channel, string allianceTag, long sinceId)
+    public static async Task<ShardChatFeedWire?> GetShardChatAsync(string shardId, string channel, string allianceTag, long sinceId)
     {
         if (!Account.SignedIn) return null;
         string q = $"/world/chat?shardId={UnityWebRequest.EscapeURL(shardId ?? "dev-1")}&channel={UnityWebRequest.EscapeURL(channel ?? "global")}&sinceId={sinceId}";
@@ -844,7 +748,7 @@ public static partial class WorldServer
             q += $"&allianceTag={UnityWebRequest.EscapeURL(allianceTag)}";
         using var req = AuthGet(q);
         var op = req.SendWebRequest();
-        while (!op.isDone) { }
+        while (!op.isDone) await Task.Yield();
         if (req.result != UnityWebRequest.Result.Success)
         {
             Debug.LogWarning($"WorldServer: GET /world/chat failed ({req.responseCode} {req.error})");
@@ -853,7 +757,7 @@ public static partial class WorldServer
         return JsonUtility.FromJson<ShardChatFeedWire>(req.downloadHandler.text);
     }
 
-    public static ShardChatMessageWire? SendShardChat(string shardId, string channel, string allianceTag, string senderName, string text)
+    public static async Task<ShardChatMessageWire?> SendShardChatAsync(string shardId, string channel, string allianceTag, string senderName, string text)
     {
         if (!Account.SignedIn) return null;
         var body = new ShardChatSendBody
@@ -866,7 +770,7 @@ public static partial class WorldServer
         };
         using var req = AuthPost("/world/chat/send", JsonUtility.ToJson(body));
         var op = req.SendWebRequest();
-        while (!op.isDone) { }
+        while (!op.isDone) await Task.Yield();
         if (req.result != UnityWebRequest.Result.Success)
         {
             Debug.LogWarning($"WorldServer: POST /world/chat/send failed ({req.responseCode} {req.error})");

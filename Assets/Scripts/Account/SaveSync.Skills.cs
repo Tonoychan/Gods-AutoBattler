@@ -36,31 +36,6 @@ public static partial class SaveSync
         PlayerHeroes.Current.skills.Where(s => s != null && s.level > 1)
             .Select(s => new WorldServer.SkillLevelWire { id = s.skill, level = s.level }).ToList();
 
-    static bool ReplaySkillOp(HeroOp op, bool online)
-    {
-        if (op.op == SkillOpUpgrade)
-        {
-            var up = WorldServer.SkillUpgrade(op.heroId);
-            if (up == null) { if (online) ServerReachable = false; return false; }
-            if (up.skills == null || !up.skills.seeded) return false;   // server not set up for this player yet: keep it queued
-            // done or refused: either way the server's skills and wallet are the truth (a refusal undoes the local level-up)
-            ApplySkillsFromServer(up.skills);
-            ApplyFromServer(up.wallet.coins, up.wallet.gems);
-            if (!string.IsNullOrEmpty(up.error)) Debug.LogWarning($"SaveSync: skill upgrade {op.heroId} refused ({up.error})");
-            return true;
-        }
-        var after = op.op switch
-        {
-            SkillOpGrant => WorldServer.SkillGrant(op.heroId),
-            SkillOpGrantShards => WorldServer.SkillGrantShards(op.heroId, op.amount),
-            SkillOpSpendShards => WorldServer.SkillSpendShards(op.heroId, op.amount),
-            _ => null
-        };
-        if (after == null) { if (online) ServerReachable = false; return false; }
-        ApplySkillsFromServer(after);
-        return true;
-    }
-
     public static void ApplySkillsFromServer(WorldServer.SkillsReply snap)
     {
         applyingFromServer = true;
