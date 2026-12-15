@@ -301,7 +301,21 @@ public static partial class HyperCasualKit
         (v.rewards, _) = PButton(right, "Rewards", "Button_Brown", "Rewards", 24, TR, new Vector2(-14f, -12f), new Vector2(150f, 60f));
         v.podium = PvPodium(right, 80f, 330f);
         v.boardContent = PvBoard(right, 418, false, out v.boardScroll, out v.rowTemplate);
+        (v.lockedCover, v.lockedText) = LockedCover(page);
         return v;
+    }
+
+    /// <summary>A page locked until a Town Hall level: dark cover with a lock and the level (text set at runtime).</summary>
+    static (GameObject, TMP_Text) LockedCover(Transform page)
+    {
+        var cover = NewUI("Locked", page);
+        Stretch((RectTransform)cover.transform, 0, 0, 0, 0);
+        var dark = cover.AddComponent<Image>();   // plain (the Card sprite is mostly see-through); swallows taps
+        dark.color = new Color(0.03f, 0.02f, 0.01f, 0.92f);
+        PIcon(cover.transform, "Lock", Baked("Hud_Lock", HudIcons.Lock), MC, new Vector2(0f, 60f), 120f, Color.white);
+        var text = PText(cover.transform, "Text", "", 44, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, MC, new Vector2(0f, -50f), new Vector2(1200f, 70f));
+        cover.SetActive(false);
+        return (cover, text);
     }
 
     // ================================================================ Unranked / Ranked
@@ -480,15 +494,8 @@ public static partial class HyperCasualKit
             pop.SetActive(false);
         }
 
-        // locked until the Town Hall level: dark cover with a lock and the level
-        var cover = NewUI("Locked", page);
-        Stretch((RectTransform)cover.transform, 0, 0, 0, 0);
-        var dark = cover.AddComponent<Image>();   // plain (the Card sprite is mostly see-through); swallows taps
-        dark.color = new Color(0.03f, 0.02f, 0.01f, 0.92f);
-        PIcon(cover.transform, "Lock", Baked("Hud_Lock", HudIcons.Lock), MC, new Vector2(0f, 60f), 120f, Color.white);
-        v.lockedText = PText(cover.transform, "Text", "", 44, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, MC, new Vector2(0f, -50f), new Vector2(1200f, 70f));
-        v.lockedCover = cover;
-        cover.SetActive(false);
+        // locked until the Town Hall level
+        (v.lockedCover, v.lockedText) = LockedCover(page);
         return v;
     }
 

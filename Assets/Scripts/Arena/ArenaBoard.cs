@@ -38,7 +38,13 @@ public class ArenaBoard
 
     public void Refresh()
     {
-        var chest = Arena.ClaimChest();
+        bool locked = !TownFeatures.IsUnlocked(TownFeatures.Arena);
+        if (v.lockedCover != null)
+        {
+            v.lockedCover.SetActive(locked);
+            v.lockedText.text = $"Arena unlocks at Town Hall {Buildings.Roman(TownFeatures.RequiredTownHall(TownFeatures.Arena))}";
+        }
+        var chest = locked ? null : Arena.ClaimChest();   // no weekly rewards before the Arena opens
         if (chest != null && chest.Count > 0 && popupRoot != null)
             RewardsPopup.Show(popupRoot, RewardItem.Merge(chest), "Arena rewards");
 

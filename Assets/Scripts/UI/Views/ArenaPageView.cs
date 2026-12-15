@@ -7,6 +7,8 @@ public class ArenaPageView : MonoBehaviour
 {
     [Header("You")]
     public AvatarIconView you;
+    [Tooltip("Shown until the Town Hall unlocks the Arena.")] public GameObject lockedCover;
+    public TMP_Text lockedText;
     public TMP_Text youName, youRank;
     public Image[] attackPips;
     [Header("Defence")]

@@ -116,7 +116,7 @@ public class EventsScreen
         if (tab == EventsTab.Unranked) unranked?.Refresh();
         if (tab == EventsTab.Ranked) ranked?.Refresh();
         if (v.tabBadges != null && v.tabBadges.Length > (int)EventsTab.Arena && v.tabBadges[(int)EventsTab.Arena] != null)
-            v.tabBadges[(int)EventsTab.Arena].SetActive(Arena.HasBadge());
+            v.tabBadges[(int)EventsTab.Arena].SetActive(TownFeatures.IsUnlocked(TownFeatures.Arena) && Arena.HasBadge());
         if (v.tabBadges != null && v.tabBadges.Length > (int)EventsTab.Unranked && v.tabBadges[(int)EventsTab.Unranked] != null)
             v.tabBadges[(int)EventsTab.Unranked].SetActive(Pvp.TournamentOpen(false));
         if (v.tabBadges != null && v.tabBadges.Length > (int)EventsTab.Ranked && v.tabBadges[(int)EventsTab.Ranked] != null)
@@ -231,7 +231,7 @@ public class EventsScreen
         {
             board?.Refresh();
             if (v.tabBadges != null && v.tabBadges.Length > (int)EventsTab.Arena && v.tabBadges[(int)EventsTab.Arena] != null)
-                v.tabBadges[(int)EventsTab.Arena].SetActive(Arena.HasBadge());
+                v.tabBadges[(int)EventsTab.Arena].SetActive(TownFeatures.IsUnlocked(TownFeatures.Arena) && Arena.HasBadge());
             return;
         }
         if (tab == EventsTab.Unranked || tab == EventsTab.Ranked)
