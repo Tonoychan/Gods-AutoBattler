@@ -47,10 +47,15 @@ public partial class AllianceScreen
         giftsView = q.Go("giftsView");
         giftHead = q.Text("giftHead");
         openAllBtn = q.Button("openAll");
-        openAllBtn.onClick.AddListener(() =>
+        openAllBtn.onClick.AddListener(async () =>
         {
             var rewards = new List<RewardItem>();
-            foreach (var g in S.Gifts.ToList()) if (S.OpenGift(g.id, out var rw) == null) rewards.Add(rw);
+            foreach (var g in S.Gifts.ToList())
+            {
+                var (e, rw) = await S.OpenGiftAsync(g.id);   // the server opens them in the background
+                if (e == null && rw != null) rewards.Add(rw);
+            }
+            if (root == null) return;
             if (rewards.Count == 0) { Act(null, "No gifts to open"); return; }
             Act(null);
             RewardsPopup.Show(root.transform, RewardItem.Merge(rewards), rewards.Count == 1 ? "Gift Chest" : $"{rewards.Count} Gift Chests");
@@ -118,11 +123,12 @@ public partial class AllianceScreen
                 Show(row.title, $"From {g.from}");
                 Show(row.sub, g.reason);
                 string id = g.id;
-                RowButton(row, "OPEN", St.green, true, () =>
+                RowButton(row, "OPEN", St.green, true, async () =>
                 {
-                    var err = S.OpenGift(id, out var rw);
+                    var (err, rw) = await S.OpenGiftAsync(id);
+                    if (root == null) return;
                     Act(err);
-                    if (err == null) RewardsPopup.Show(root.transform, rw, "Gift Chest");
+                    if (err == null && rw != null) RewardsPopup.Show(root.transform, rw, "Gift Chest");
                 }, 160f, 60f);
             }
         }

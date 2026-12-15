@@ -191,6 +191,12 @@ public partial class LocalAllianceService
 
     partial void BossDefeatedGift(string bossName) => AddGift("The alliance", $"{bossName} defeated");
 
+    public virtual System.Threading.Tasks.Task<(string error, RewardItem reward)> OpenGiftAsync(string giftId)
+    {
+        var e = OpenGift(giftId, out var r);
+        return System.Threading.Tasks.Task.FromResult((e, r));
+    }
+
     public virtual string OpenGift(string giftId, out RewardItem reward)
     {
         reward = null;

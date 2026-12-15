@@ -13,8 +13,9 @@ public static class GameSave
     /// </summary>
     public static void ResetAll()
     {
-        bool serverPending = GameEnvironment.Stage == GameStage.Dev
-                             && !(Account.SignedIn && WorldServer.ResetMyServerData() == null);
+        // the server's part is sent in the background (it used to block): noted first, so it is retried at the next
+        // sign-in if it doesn't get through now
+        bool serverPending = GameEnvironment.Stage == GameStage.Dev;
         PlayerInventory.ResetAll();
         PlayerLineup.ResetAll();
         PlayerProgress.ResetAll();
@@ -43,6 +44,7 @@ public static class GameSave
         CampaignScreen.JustCleared = -1;
         if (serverPending) PlayerPrefs.SetInt(ServerResetPendingKey, 1);
         PlayerPrefs.Save();
+        if (serverPending && Account.SignedIn) _ = FinishPendingServerResetAsync();
     }
 
     /// <summary>At sign-in, before syncing: finish a server reset left pending by a signed-out reset.</summary>

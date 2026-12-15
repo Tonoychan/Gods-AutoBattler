@@ -94,6 +94,8 @@ public interface IAllianceService
     string FundResearch(string id, int coins);
     IReadOnlyList<AllianceGift> Gifts { get; }
     string OpenGift(string giftId, out RewardItem reward);
+    /// <summary>The same without blocking (online it waits for the server in the background).</summary>
+    System.Threading.Tasks.Task<(string error, RewardItem reward)> OpenGiftAsync(string giftId);
 
     // ---- async PvP: defence team, wars, rankings (temples are the World Map's Neutral-Buildings)
     IReadOnlyList<DefenceUnit> Defence { get; }
@@ -137,6 +139,10 @@ public class AllianceGift
 /// <summary>The one alliance service the game uses, and the alliance rules.</summary>
 public static class Alliance
 {
+    /// <summary>The server said no to an alliance action sent in the background (the sentence to show).</summary>
+    public static event Action<string> Refused;
+    public static void RaiseRefused(string why) => Refused?.Invoke(why);
+
     static IAllianceService service;
     public static IAllianceService Service => service ??= new OnlineAllianceService();
 

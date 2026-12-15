@@ -6,7 +6,6 @@ using UnityEngine.Networking;
 /// <summary>Step 6.1: the alliance endpoints (world-server WorldAllianceService). Errors come back as sentences for the player.</summary>
 public static partial class WorldServer
 {
-    static readonly System.Net.Http.HttpClient Http = new System.Net.Http.HttpClient();
 
     [System.Serializable] public class AllianceMemberWire { public string id, name, hero, lastSeenUtc; public int rank, power, weeklyPoints; }
     [System.Serializable]
@@ -69,33 +68,17 @@ public static partial class WorldServer
     }
 
     /// <summary>
-    /// One alliance action, waited for (a tap the player expects an answer to, like <see cref="StartMarch"/>).
-    /// Returns the player's alliance state after it, and the refusal sentence or "offline" when the server didn't answer.
+    /// One alliance action, awaited in the background (the blocking version froze the game on every tap): the
+    /// player's alliance state after it, and the refusal sentence or "offline" when the server didn't answer.
     /// </summary>
-    public static (AllianceStateWire state, string error) AllianceAction(string path, object body)
+    public static async Task<(AllianceStateWire state, string error)> AllianceCallAsync(string path, object body)
     {
         if (!Account.SignedIn) return (null, "offline");
-        string url = Url + path, json = body == null ? "{}" : JsonUtility.ToJson(body), token = AuthenticationService.Instance.AccessToken;
-        int status;
-        string text;
-        try
-        {
-            // HttpClient on a worker thread: spinning on a UnityWebRequest stalled whenever another request was in flight
-            (status, text) = Task.Run(async () =>
-            {
-                using var cts = new System.Threading.CancellationTokenSource(System.TimeSpan.FromSeconds(TimeoutSec));
-                using var msg = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Post, url)
-                    { Content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json") };
-                msg.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
-                using var res = await Http.SendAsync(msg, cts.Token).ConfigureAwait(false);
-                return ((int)res.StatusCode, await res.Content.ReadAsStringAsync().ConfigureAwait(false));
-            }).GetAwaiter().GetResult();
-        }
-        catch (System.Exception e)
-        {
-            Debug.LogWarning($"WorldServer: POST {path} failed ({e.GetBaseException().Message})");
-            return (null, "offline");
-        }
+        using var req = AuthPost(path, body == null ? "{}" : JsonUtility.ToJson(body));
+        var op = req.SendWebRequest();
+        while (!op.isDone) await Task.Yield();
+        long status = req.responseCode;
+        string text = req.downloadHandler?.text ?? "";
         if (status == 400 && text.Length > 0)
         {
             var e = JsonUtility.FromJson<AllianceErrorWire>(text);
@@ -103,7 +86,7 @@ public static partial class WorldServer
         }
         if (status < 200 || status >= 300)
         {
-            Debug.LogWarning($"WorldServer: POST {path} failed ({status})");
+            Debug.LogWarning($"WorldServer: POST {path} failed ({status} {req.error})");
             return (null, "offline");
         }
         return (JsonUtility.FromJson<AllianceStateWire>(text), null);
@@ -111,7 +94,6 @@ public static partial class WorldServer
 
     /// <summary>An alliance action nobody waits for (closing a finished help request during a poll).</summary>
     /// <summary>Debug "Reset all game data": the server (development builds) forgets this player too. Null when done.</summary>
-    public static string ResetMyServerData() => AllianceAction("/debug/reset-me", null).error;
 
     /// <summary>The same without blocking (sign-in): null when done, else why not.</summary>
     public static async Task<string> ResetMyServerDataAsync()

@@ -401,6 +401,8 @@ public class LevelBattleController : MonoBehaviour
     IEnumerator ShowCustomResult(CustomBattle.Result res)
     {
         yield return new WaitForSecondsRealtime(1.2f);
+        // lines that come from the server (alliance boss, expedition, war): wait for them without freezing the game
+        for (float t = 0f; res.pending != null && !res.pending.IsCompleted && t < 8f; t += Time.unscaledDeltaTime) yield return null;
         if (canvasRoot == null) yield break;
         var r = NewResult();
         if (custom.damageMode) SetHead(r, $"{res.damage:N0} DAMAGE", 2);

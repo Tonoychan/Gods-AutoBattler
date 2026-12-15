@@ -82,8 +82,18 @@ public partial class AllianceScreen
     class Chip { public Image bg; public TMP_Text label; public bool tab; }
     class Panel { public GameObject overlay; public RectTransform win; public UiRefs r; }
 
+    // the server's refusals of actions sent in the background: shown by the Town's toast (one live screen per Town)
+    static AllianceScreen live;
+    static AllianceScreen() => Alliance.Refused += why =>
+    {
+        if (live == null || live.root == null) return;
+        live.toast?.Invoke(why);
+        live.dirty = true;
+    };
+
     public AllianceScreen(UiKit ui, RectTransform canvasRoot, Action<string> toast)
     {
+        live = this;
         this.ui = ui;
         this.toast = toast;
         this.canvasRoot = canvasRoot;

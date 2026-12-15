@@ -61,6 +61,8 @@ public static class CustomBattle
         public int maxRounds = 30;
         /// <summary>The fight ended in a draw or was stopped: neither side won.</summary>
         public bool neutral;
+        /// <summary>Set by onDone when its lines come from a server answer: the result panel waits for it (a few seconds at most).</summary>
+        public System.Threading.Tasks.Task pending;
         /// <summary>Lines for the result panel (rewards and so on), filled by onDone.</summary>
         public List<string> lines = new List<string>();
         /// <summary>Each hero on both sides, for battle reports in the mail.</summary>
