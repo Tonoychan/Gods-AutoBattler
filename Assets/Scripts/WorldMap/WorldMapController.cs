@@ -641,14 +641,20 @@ public partial class WorldMapController : MonoBehaviour
             }
         tex.SetPixels32(px);
         tex.Apply();
-        var sprite = Sprite.Create(tex, new Rect(0, 0, W, H), new Vector2(0.5f, 0.5f), W / (2f * World.HalfW), 0, SpriteMeshType.FullRect);
-
-        var ground = new GameObject("Ground").AddComponent<SpriteRenderer>();
-        ground.sprite = sprite;
-        ground.drawMode = SpriteDrawMode.Tiled;
-        ground.size = new Vector2(size * 2f * World.HalfW + 8f, size * 2f * World.HalfH + 4f);
-        ground.transform.position = World.TileToWorld((size - 1) * 0.5f, (size - 1) * 0.5f);
+        // one quad whose texture repeats (a tiled sprite needs a vertex set per tile: too many for a 240-tile map)
+        float w = size * 2f * World.HalfW + 8f, h = size * 2f * World.HalfH + 4f;
+        float tilesX = w / (2f * World.HalfW), tilesY = h / (2f * World.HalfH);   // one texture = one diamond tile
+        var mesh = new Mesh { name = "Ground" };
+        mesh.vertices = new[] { new Vector3(-w / 2f, -h / 2f), new Vector3(w / 2f, -h / 2f), new Vector3(-w / 2f, h / 2f), new Vector3(w / 2f, h / 2f) };
+        mesh.uv = new[] { Vector2.zero, new Vector2(tilesX, 0f), new Vector2(0f, tilesY), new Vector2(tilesX, tilesY) };
+        mesh.triangles = new[] { 0, 2, 1, 2, 3, 1 };
+        mesh.RecalculateBounds();
+        var groundGo = new GameObject("Ground");
+        groundGo.AddComponent<MeshFilter>().sharedMesh = mesh;
+        var ground = groundGo.AddComponent<MeshRenderer>();
+        ground.sharedMaterial = new Material(Shader.Find("Sprites/Default")) { mainTexture = tex };
         ground.sortingOrder = -32000;
+        groundGo.transform.position = World.TileToWorld((size - 1) * 0.5f, (size - 1) * 0.5f);
 
         var edge = new GameObject("MapEdge").AddComponent<LineRenderer>();
         edge.useWorldSpace = true;
