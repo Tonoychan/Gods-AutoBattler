@@ -438,6 +438,7 @@ public partial class TownController : MonoBehaviour
         ShardChatSync.Tick();      // shard global / alliance (step 5.8)
         allianceScreen?.Tick();
         TickQuestsTutorial();
+        TickTownHall3Tutorial();
         var researched = PlayerResearch.Current.Tick();   // the research slot finishes (also while away)
         if (researched != null) Toast($"{researched.name} reached level {PlayerResearch.Current.Level(researched.id)}!");
         if (toast != null && toast.text.Length > 0 && Time.unscaledTime > toastUntil) toast.text = "";

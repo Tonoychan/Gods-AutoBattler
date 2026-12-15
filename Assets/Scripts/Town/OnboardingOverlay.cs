@@ -13,8 +13,9 @@ public class OnboardingOverlay
     readonly OnboardingView v;
     Action onTap;
     int shown;   // bumps on every Show / Block / Hide: a delayed step that is no longer current doesn't appear
-    Vector2 pointerHome;
-    float pointerBob = 1f;            // +1: arrow above the target pointing down; -1: below it pointing up
+    Vector2 pointerHome, pointerHome2;
+    float pointerBob = 1f, pointerBob2 = 1f;   // +1: arrow above the target pointing down; -1: below it pointing up
+    RectTransform ring2, pointer2;             // a second mark, made on first use (ShowBoth)
     readonly Vector2 guidePos, bubblePos;
 
     public bool IsOpen => v.gameObject.activeSelf;
@@ -72,6 +73,50 @@ public class OnboardingOverlay
         Apply(message, target?.Invoke(), tap, tapAnywhere);
     }
 
+    /// <summary>Points at two things at once (both rings lit, both pointers); any tap continues.</summary>
+    public void ShowBoth(string message, Func<Rect?> a, Func<Rect?> b, Action tap)
+    {
+        Block();
+        int id = shown;
+        v.StartCoroutine(ShowBothLater(id, message, a, b, tap));
+    }
+
+    IEnumerator ShowBothLater(int id, string message, Func<Rect?> a, Func<Rect?> b, Action tap)
+    {
+        if (v.stepDelay > 0f) yield return new WaitForSecondsRealtime(v.stepDelay);
+        if (id != shown) yield break;
+        Canvas.ForceUpdateCanvases();
+        Rect? ra = a?.Invoke(), rb = b?.Invoke();
+        if (ra is not Rect r1 || rb is not Rect r2) { Apply(message, ra ?? rb, tap, true); yield break; }
+        // the dim's one hole covers both; the second ring and pointer copy the first
+        var both = Rect.MinMaxRect(Mathf.Min(r1.xMin, r2.xMin), Mathf.Min(r1.yMin, r2.yMin), Mathf.Max(r1.xMax, r2.xMax), Mathf.Max(r1.yMax, r2.yMax));
+        Apply(message, both, tap, true);
+        PlaceGuide(null);   // the joined spot covers both sides; on the left the bubble stays clear of the right-hand mark
+        Mark(v.ring.rectTransform, v.pointer, r1, out pointerHome, out pointerBob);
+        if (ring2 == null)
+        {
+            ring2 = (RectTransform)UnityEngine.Object.Instantiate(v.ring.gameObject, v.ring.transform.parent, false).transform;
+            pointer2 = (RectTransform)UnityEngine.Object.Instantiate(v.pointer.gameObject, v.pointer.transform.parent, false).transform;
+            ring2.SetSiblingIndex(v.ring.transform.GetSiblingIndex() + 1);
+        }
+        Mark(ring2, pointer2, r2, out pointerHome2, out pointerBob2);
+        v.pointer.gameObject.SetActive(true);
+        ring2.gameObject.SetActive(true);
+        pointer2.gameObject.SetActive(true);
+        Tick();
+    }
+
+    void Mark(RectTransform ring, RectTransform pointer, Rect t, out Vector2 home, out float bob)
+    {
+        ring.anchorMin = ring.anchorMax = pointer.anchorMin = pointer.anchorMax = Vector2.zero;
+        ring.anchoredPosition = t.center;
+        ring.sizeDelta = t.size * 1.15f * 1.1f;
+        bool nearTop = t.yMax + 150f > canvasRoot.rect.height;
+        bob = nearTop ? -1f : 1f;
+        home = new Vector2(t.center.x, nearTop ? t.yMin - 70f : t.yMax + 70f);
+        pointer.localEulerAngles = new Vector3(0f, 0f, nearTop ? -90f : 90f);
+    }
+
     /// <summary>Only blocks taps: nothing drawn (a fight the player just watches).</summary>
     public void Block()
     {
@@ -86,6 +131,7 @@ public class OnboardingOverlay
     {
         foreach (var go in new GameObject[] { v.dim.gameObject, v.ring.gameObject, v.pointer.gameObject, v.catcher.gameObject, v.guide.gameObject, v.bubble.gameObject })
             go.SetActive(on);
+        if (ring2 != null) { ring2.gameObject.SetActive(false); pointer2.gameObject.SetActive(false); }   // only ShowBoth lights them
     }
 
     void Apply(string message, Rect? target, Action tap, bool tapAnywhere)
@@ -150,6 +196,11 @@ public class OnboardingOverlay
         v.ring.color = new Color(1f, 0.83f, 0.42f, 0.65f + 0.35f * s);
         v.pointer.anchorMin = v.pointer.anchorMax = Vector2.zero;
         v.pointer.anchoredPosition = pointerHome + new Vector2(0f, 14f * pointerBob * Mathf.Abs(s));
+        if (ring2 != null && ring2.gameObject.activeSelf)
+        {
+            ring2.GetComponent<UnityEngine.UI.Image>().color = v.ring.color;
+            pointer2.anchoredPosition = pointerHome2 + new Vector2(0f, 14f * pointerBob2 * Mathf.Abs(s));
+        }
     }
 
     /// <summary>A UI element's rect in canvas units.</summary>

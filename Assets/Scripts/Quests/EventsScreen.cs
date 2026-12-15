@@ -77,6 +77,9 @@ public class EventsScreen
         ranked?.Opened();
     }
 
+    public RectTransform TabRect(EventsTab t) => (RectTransform)v.tabs[(int)t].transform;
+    public void ShowTab(EventsTab t) => PickTab(t);
+
     void PickTab(EventsTab t)
     {
         if (t == tab) return;
