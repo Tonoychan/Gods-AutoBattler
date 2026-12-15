@@ -51,10 +51,10 @@ public static partial class WorldServer
         return JsonUtility.FromJson<WalletReply>(req.downloadHandler.text);
     }
 
-    public static async Task<WalletReply?> BootstrapWalletAsync(int coins, int gems)
+    public static async Task<WalletReply?> BootstrapWalletAsync(int coins, int gems, int food = 0, int wood = 0, int stone = 0)
     {
         if (!Account.SignedIn) return null;
-        using var req = AuthPost("/wallet/bootstrap", JsonUtility.ToJson(new WalletBootstrapBody { coins = coins, gems = gems }));
+        using var req = AuthPost("/wallet/bootstrap", JsonUtility.ToJson(new WalletBootstrapBody { coins = coins, gems = gems, food = food, wood = wood, stone = stone }));
         var op = req.SendWebRequest();
         while (!op.isDone) await Task.Yield();
         if (req.responseCode == 409)
@@ -92,6 +92,9 @@ public static partial class WorldServer
         public int coins;
         public int gems;
         public bool seeded;
+        public int food, wood, stone;
+        /// <summary>The server knows Food / Wood / Stone (an older one leaves them out: the game keeps its own).</summary>
+        public bool resources;
     }
 
     public static async Task<HeroesReply?> GetHeroesAsync()
@@ -844,6 +847,6 @@ public static partial class WorldServer
     }
 
     [System.Serializable] class MeReply { public string playerId; }
-    [System.Serializable] class WalletBootstrapBody { public int coins; public int gems; }
+    [System.Serializable] class WalletBootstrapBody { public int coins; public int gems; public int food, wood, stone; }
     [System.Serializable] class WalletChangeBody { public string kind; public int amount; public string reason; }
 }

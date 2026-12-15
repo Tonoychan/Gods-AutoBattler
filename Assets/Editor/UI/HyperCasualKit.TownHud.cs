@@ -75,6 +75,14 @@ public static partial class HyperCasualKit
         (var plus, _) = PButton(coinPill.transform, "More", "Bar_Fill_Green", "+", 40, MR, new Vector2(-8f, 0f), new Vector2(48f, 48f));
         Ref("coinStore", plus);
 
+        // Town resources left of the coins: Food, Wood, then Stone (hidden until the Quarry opens, so no gap)
+        EnsureResourceIcons();
+        Ref("food", ResourcePill(root.transform, "Food", t.foodIcon, -644f));
+        Ref("wood", ResourcePill(root.transform, "Wood", t.woodIcon, -864f));
+        var stoneText = ResourcePill(root.transform, "Stone", t.stoneIcon, -1084f);
+        Ref("stone", stoneText);
+        Ref("stonePill", stoneText.transform.parent.gameObject);
+
         // ---------------------------------------------------------------- upgrading tracker (left)
         var jobs = PImage(root.transform, "Upgrading", "Pill_Dark", TL, new Vector2(24f, -176f), new Vector2(540f, 100f));
         var vl = VList(jobs.gameObject, 10f);

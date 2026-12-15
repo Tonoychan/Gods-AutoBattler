@@ -106,7 +106,7 @@ app.MapPost("/wallet/bootstrap", (ClaimsPrincipal user, GameDatabase db, WalletB
 {
     string? id = PlayerId(user);
     if (id == null) return Results.Unauthorized();
-    var (ok, wallet, error) = db.Bootstrap(id, body.coins, body.gems);
+    var (ok, wallet, error) = db.Bootstrap(id, body.coins, body.gems, body.food, body.wood, body.stone);
     if (!ok) return Results.Conflict(new { error, wallet = wallet == null ? null : WalletJson(wallet.Value) });
     return Results.Ok(WalletJson(wallet!.Value));
 }).RequireAuthorization();
@@ -115,7 +115,7 @@ app.MapPost("/wallet/spend", (ClaimsPrincipal user, GameDatabase db, WalletChang
 {
     string? id = PlayerId(user);
     if (id == null) return Results.Unauthorized();
-    if (body.amount <= 0 || (body.kind != "coins" && body.kind != "gems"))
+    if (body.amount <= 0 || !WalletRules.Kinds.Contains(body.kind))
         return Results.BadRequest(new { error = "invalid_body" });
     var (ok, wallet) = db.Spend(id, body.kind, body.amount);
     return ok
@@ -127,7 +127,7 @@ app.MapPost("/wallet/grant", (ClaimsPrincipal user, GameDatabase db, WalletChang
 {
     string? id = PlayerId(user);
     if (id == null) return Results.Unauthorized();
-    if (body.amount <= 0 || (body.kind != "coins" && body.kind != "gems"))
+    if (body.amount <= 0 || !WalletRules.Kinds.Contains(body.kind))
         return Results.BadRequest(new { error = "invalid_body" });
     var wallet = db.Grant(id, body.kind, body.amount);
     return wallet == null ? Results.NotFound() : Results.Ok(WalletJson(wallet.Value));
@@ -600,7 +600,8 @@ static MeleeUnitDesc ToDesc(MeleeUnitBody u) => new()
     EquippedSkillIds = u.equippedSkillIds,
 };
 
-static object WalletJson(GameDatabase.WalletRow w) => new { coins = w.Coins, gems = w.Gems, seeded = w.Seeded };
+// resources = true: this server knows Food / Wood / Stone (an older one leaves them out, and the game keeps its own)
+static object WalletJson(GameDatabase.WalletRow w) => new { coins = w.Coins, gems = w.Gems, seeded = w.Seeded, food = w.Food, wood = w.Wood, stone = w.Stone, resources = true };
 
 static object HeroesJson(GameDatabase.HeroesSnapshot h) => new
 {
@@ -649,7 +650,9 @@ static object GachaSummonJson(GachaService.GachaSummonResponse r) => new
     }),
 };
 
-record WalletBootstrap(int coins, int gems);
+/// <summary>What the wallet holds: coins, gems and the Town resources (Docs/TownResources.md).</summary>
+static class WalletRules { public static readonly HashSet<string> Kinds = ["coins", "gems", "food", "wood", "stone"]; }
+record WalletBootstrap(int coins, int gems, int food = 0, int wood = 0, int stone = 0);
 record WalletChange(string kind, int amount, string? reason);
 record HeroIdBody(string heroId);
 record SkillIdBody(string skillId);

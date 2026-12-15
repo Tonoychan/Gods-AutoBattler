@@ -30,6 +30,14 @@ public class UiTheme : ScriptableObject
     [Header("Icons")]
     public Sprite coinIcon;
     public Sprite gemIcon;
+    [Tooltip("Town resources (placeholders drawn by HyperCasualKit until the art arrives).")]
+    public Sprite foodIcon, woodIcon, stoneIcon;
+
+    public Sprite ResourceIcon(SaveSync.Currency c) => c switch
+    {
+        SaveSync.Currency.Food => foodIcon, SaveSync.Currency.Wood => woodIcon, SaveSync.Currency.Stone => stoneIcon,
+        SaveSync.Currency.Gems => gemIcon, _ => coinIcon,
+    };
     public Sprite settingsIcon, storeIcon, backIcon, closeIcon, lockIcon, starIcon, infoIcon;
 
     [Header("Fonts")]

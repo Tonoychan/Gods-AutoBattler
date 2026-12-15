@@ -812,6 +812,12 @@ public partial class TownController : MonoBehaviour
             PlayerInventory.Current.AddCoins(10000);
             return $"+10,000 coins (now {PlayerInventory.Current.coins:N0})";
         });
+        debugMenu.Add("+10,000 FOOD/WOOD/STONE", ui.Green, () =>
+        {
+            PlayerInventory.Current.Grant(new ResourceCost(10000, 10000, 10000), "debug");
+            var inv = PlayerInventory.Current;
+            return $"+10,000 of each (now {inv.food:N0} Food, {inv.wood:N0} Wood, {inv.stone:N0} Stone)";
+        });
         debugMenu.Add("FINISH ALL BUILDS", ui.Orange, () =>
         {
             int n = PlayerBuildings.Current.FinishAll();

@@ -6,6 +6,7 @@ using System.Linq;
 /// </summary>
 public static class TownFeatures
 {
+    public const string Quarry = "Quarry";   // Stone (and the Quarry building) open at Town Hall IV
     public const string DailyQuests = "DailyQuests", Research = "Research",
                         Alliances = "Alliances", WorldMap = "WorldMap", Arena = "Arena", UnrankedPvp = "UnrankedPvp", RankedPvp = "RankedPvp";
 
@@ -23,6 +24,7 @@ public static class TownFeatures
         new Feature { id = Alliances, name = "Alliances", townHall = 3, built = true, description = "Join other players, help each other build faster." },
         new Feature { id = Arena, name = "Arena", townHall = 3, built = true, description = "Weekly battles against other players' defence teams." },
         new Feature { id = WorldMap, name = "World Map", townHall = 3, built = true, description = "March your squads on a map shared with other players." },
+        new Feature { id = Quarry, name = "Quarry", townHall = 4, built = false, description = "Stone, for buildings from level V and deeper research." },
         new Feature { id = UnrankedPvp, name = "Unranked PvP", townHall = 4, built = true, description = "Battle other players' teams for practice." },
         new Feature { id = RankedPvp, name = "Ranked PvP", townHall = 4, built = true, description = "Climb the ranks against other players." },
     };

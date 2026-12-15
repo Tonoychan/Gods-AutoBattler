@@ -27,6 +27,8 @@ public class PlayerInventory
     public int coins;
     /// <summary>Premium currency: rewards, IAP, top-tier PvP / Arena, chapter clears; store packs and currency refills.</summary>
     public int gems;
+    /// <summary>Town resources: building upgrades, rebuilds and research cost these (Docs/TownResources.md).</summary>
+    public int food, wood, stone;
     public List<string> heroes = new List<string>();
     public List<string> skills = new List<string>();
     public List<ItemCount> heroShards = new List<ItemCount>();
@@ -77,6 +79,43 @@ public class PlayerInventory
     {
         if (amount < 0) return false;
         return SaveSync.ChangeWallet(SaveSync.Currency.Gems, -amount, "spend_gems");
+    }
+
+    // ---------------------------------------------------------------- Town resources
+
+    public int Amount(SaveSync.Currency c) => c switch
+    {
+        SaveSync.Currency.Coins => coins, SaveSync.Currency.Gems => gems,
+        SaveSync.Currency.Food => food, SaveSync.Currency.Wood => wood, _ => stone,
+    };
+
+    public void AddResource(SaveSync.Currency c, int amount, string reason = "resource")
+    {
+        if (amount > 0) SaveSync.ChangeWallet(c, amount, reason);
+    }
+
+    public bool CanAfford(ResourceCost cost) => food >= cost.food && wood >= cost.wood && stone >= cost.stone;
+
+    /// <summary>The first resource the bundle needs more of than the player has, or null when it is affordable.</summary>
+    public SaveSync.Currency? Short(ResourceCost cost) =>
+        food < cost.food ? SaveSync.Currency.Food : wood < cost.wood ? SaveSync.Currency.Wood : stone < cost.stone ? SaveSync.Currency.Stone : (SaveSync.Currency?)null;
+
+    /// <summary>Spends the whole bundle, or nothing when any part is short.</summary>
+    public bool Spend(ResourceCost cost, string reason = "spend_resources")
+    {
+        if (!CanAfford(cost)) return false;
+        if (cost.food > 0) SaveSync.ChangeWallet(SaveSync.Currency.Food, -cost.food, reason);
+        if (cost.wood > 0) SaveSync.ChangeWallet(SaveSync.Currency.Wood, -cost.wood, reason);
+        if (cost.stone > 0) SaveSync.ChangeWallet(SaveSync.Currency.Stone, -cost.stone, reason);
+        return true;
+    }
+
+    /// <summary>Gives the whole bundle (a refund, a reward, a Store pack).</summary>
+    public void Grant(ResourceCost r, string reason = "resources")
+    {
+        AddResource(SaveSync.Currency.Food, r.food, reason);
+        AddResource(SaveSync.Currency.Wood, r.wood, reason);
+        AddResource(SaveSync.Currency.Stone, r.stone, reason);
     }
 
     /// <summary>Uses spare shards of a hero you own (star-up).</summary>

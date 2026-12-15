@@ -9,7 +9,10 @@ using UnityEngine;
 /// </summary>
 public static partial class SaveSync
 {
-    public enum Currency { Coins, Gems }
+    public enum Currency { Coins, Gems, Food, Wood, Stone }
+
+    /// <summary>The server's name for a wallet entry ("coins", "food", ...).</summary>
+    public static string Kind(Currency c) => c.ToString().ToLowerInvariant();
 
     const string QueueKey = "saveSync.walletQueue";
 
@@ -63,12 +66,12 @@ public static partial class SaveSync
 
         if (!got.Value.seeded)
         {
-            await WorldServer.BootstrapWalletAsync(inv.coins, inv.gems);
+            await WorldServer.BootstrapWalletAsync(inv.coins, inv.gems, inv.food, inv.wood, inv.stone);
             got = await WorldServer.GetWalletAsync();
             if (got == null || !got.Value.seeded) return;
         }
 
-        ApplyFromServer(got.Value.coins, got.Value.gems);
+        ApplyFromServer(got.Value);
         await FlushQueueAsync();
     }
 
@@ -80,18 +83,13 @@ public static partial class SaveSync
             return ApplyLocal(currency, delta);
 
         var inv = PlayerInventory.Current;
-        if (delta < 0)
-        {
-            int spend = -delta;
-            if ((currency == Currency.Coins ? inv.coins : inv.gems) < spend) return false;
-        }
+        if (delta < 0 && inv.Amount(currency) < -delta) return false;
 
         if (!ApplyLocal(currency, delta)) return false;
         inv.Save();
 
         // the device has it now; the server checks it in the background (a refusal shows the error popup)
-        string kind = currency == Currency.Coins ? "coins" : "gems";
-        Enqueue(delta > 0, kind, Mathf.Abs(delta), reason);
+        Enqueue(delta > 0, Kind(currency), Mathf.Abs(delta), reason);
         if (Account.SignedIn && ServerReachable) _ = FlushQueueAsync();
         return true;
     }
@@ -99,25 +97,39 @@ public static partial class SaveSync
     static bool ApplyLocal(Currency currency, int delta)
     {
         var inv = PlayerInventory.Current;
-        if (currency == Currency.Coins)
+        int have = inv.Amount(currency);
+        if (delta < 0 && have < -delta) return false;
+        int now = Mathf.Max(0, have + delta);
+        switch (currency)
         {
-            if (delta < 0 && inv.coins < -delta) return false;
-            inv.coins = Mathf.Max(0, inv.coins + delta);
-        }
-        else
-        {
-            if (delta < 0 && inv.gems < -delta) return false;
-            inv.gems = Mathf.Max(0, inv.gems + delta);
+            case Currency.Coins: inv.coins = now; break;
+            case Currency.Gems: inv.gems = now; break;
+            case Currency.Food: inv.food = now; break;
+            case Currency.Wood: inv.wood = now; break;
+            default: inv.stone = now; break;
         }
         return true;
     }
 
+    /// <summary>Coins and gems from a reply that carries only those (a summon, a skill upgrade): resources stay as they are.</summary>
     static void ApplyFromServer(int coins, int gems)
     {
         applyingFromServer = true;
         var inv = PlayerInventory.Current;
         inv.coins = coins;
         inv.gems = gems;
+        inv.Save();
+        applyingFromServer = false;
+    }
+
+    /// <summary>A whole wallet reply: coins, gems, and Food / Wood / Stone when the server has them (an older server doesn't).</summary>
+    static void ApplyFromServer(WorldServer.WalletReply w)
+    {
+        applyingFromServer = true;
+        var inv = PlayerInventory.Current;
+        inv.coins = w.coins;
+        inv.gems = w.gems;
+        if (w.resources) { inv.food = w.food; inv.wood = w.wood; inv.stone = w.stone; }
         inv.Save();
         applyingFromServer = false;
     }
@@ -167,7 +179,7 @@ public static partial class SaveSync
                 if (list.ops.Count > 0) list.ops.RemoveAt(0);
                 SaveQueue(list);
             }
-            if (last != null) ApplyFromServer(last.Value.coins, last.Value.gems);
+            if (last != null) ApplyFromServer(last.Value);
         }
         finally
         {

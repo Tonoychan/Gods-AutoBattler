@@ -91,24 +91,43 @@ partial class GameDatabase
             EnsurePlayersColumn(c, "skills_seeded", "ALTER TABLE players ADD COLUMN skills_seeded INTEGER NOT NULL DEFAULT 0");
             EnsurePlayersColumn(c, "progress_seeded", "ALTER TABLE players ADD COLUMN progress_seeded INTEGER NOT NULL DEFAULT 0");
         }
+        // Town resources (Docs/TownResources.md): spent on building upgrades and research
+        foreach (var col in ResourceColumns)
+        {
+            if (provider == GameDbProvider.Sqlite) EnsurePlayersColumn(c, col, $"ALTER TABLE players ADD COLUMN {col} INTEGER NOT NULL DEFAULT 0");
+            else { using var alter = c.CreateCommand(); alter.CommandText = $"ALTER TABLE players ADD COLUMN IF NOT EXISTS {col} INTEGER NOT NULL DEFAULT 0"; alter.ExecuteNonQuery(); }
+        }
     }
+
+    static readonly string[] ResourceColumns = { "food", "wood", "stone" };
+    const string WalletCols = "coins, gems, wallet_seeded, food, wood, stone";
+
+    /// <summary>The wallet column a change names, or null for an unknown kind (refused).</summary>
+    static string? WalletColumn(string? kind) => kind switch
+    {
+        "coins" => "coins", "gems" => "gems", "food" => "food", "wood" => "wood", "stone" => "stone", _ => null,
+    };
+
+    static WalletRow ReadWallet(DbDataReader r) =>
+        new(r.GetInt32(0), r.GetInt32(1), SeedFlag(r.GetValue(2)), r.GetInt32(3), r.GetInt32(4), r.GetInt32(5));
 
     public WalletRow? GetWallet(string playerId)
     {
         using var c = Open();
         using var cmd = c.CreateCommand();
-        cmd.CommandText = "SELECT coins, gems, wallet_seeded FROM players WHERE id = $id";
+        cmd.CommandText = $"SELECT {WalletCols} FROM players WHERE id = $id";
         SetParam(cmd, "$id", playerId);
         using var r = cmd.ExecuteReader();
         if (!r.Read()) return null;
-        return new WalletRow(r.GetInt32(0), r.GetInt32(1), SeedFlag(r.GetValue(2)));
+        return ReadWallet(r);
     }
 
     /// <summary>One-time copy from the device save. Fails if this player already seeded.</summary>
-    public (bool ok, WalletRow? wallet, string? error) Bootstrap(string playerId, int coins, int gems)
+    public (bool ok, WalletRow? wallet, string? error) Bootstrap(string playerId, int coins, int gems, int food = 0, int wood = 0, int stone = 0)
     {
         coins = Math.Max(0, coins);
         gems = Math.Max(0, gems);
+        food = Math.Max(0, food); wood = Math.Max(0, wood); stone = Math.Max(0, stone);
         var now = DateTime.UtcNow.ToString("O");
         using var c = Open();
         using var tx = c.BeginTransaction();
@@ -128,11 +147,14 @@ partial class GameDatabase
         {
             cmd.Transaction = tx;
             cmd.CommandText = """
-                INSERT INTO players (id, coins, gems, wallet_seeded, updated_utc)
-                VALUES ($id, $coins, $gems, 1, $utc)
+                INSERT INTO players (id, coins, gems, food, wood, stone, wallet_seeded, updated_utc)
+                VALUES ($id, $coins, $gems, $food, $wood, $stone, 1, $utc)
                 ON CONFLICT(id) DO UPDATE SET
                     coins = excluded.coins,
                     gems = excluded.gems,
+                    food = excluded.food,
+                    wood = excluded.wood,
+                    stone = excluded.stone,
                     wallet_seeded = 1,
                     updated_utc = excluded.updated_utc
                 WHERE wallet_seeded = 0;
@@ -140,6 +162,9 @@ partial class GameDatabase
             SetParam(cmd, "$id", playerId);
             SetParam(cmd, "$coins", coins);
             SetParam(cmd, "$gems", gems);
+            SetParam(cmd, "$food", food);
+            SetParam(cmd, "$wood", wood);
+            SetParam(cmd, "$stone", stone);
             SetParam(cmd, "$utc", now);
             if (cmd.ExecuteNonQuery() == 0)
             {
@@ -156,8 +181,8 @@ partial class GameDatabase
 
     public (bool ok, WalletRow? wallet) Spend(string playerId, string kind, int amount)
     {
-        if (amount <= 0) return (false, GetWallet(playerId));
-        string col = kind == "gems" ? "gems" : "coins";
+        string? col = WalletColumn(kind);
+        if (amount <= 0 || col == null) return (false, GetWallet(playerId));
         var now = DateTime.UtcNow.ToString("O");
         using var c = Open();
         using var tx = c.BeginTransaction();
@@ -181,8 +206,8 @@ partial class GameDatabase
 
     public WalletRow? Grant(string playerId, string kind, int amount)
     {
-        if (amount <= 0) return GetWallet(playerId);
-        string col = kind == "gems" ? "gems" : "coins";
+        string? col = WalletColumn(kind);
+        if (amount <= 0 || col == null) return GetWallet(playerId);
         var now = DateTime.UtcNow.ToString("O");
         using var c = Open();
         using var cmd = c.CreateCommand();
@@ -201,12 +226,12 @@ partial class GameDatabase
     {
         using var cmd = c.CreateCommand();
         cmd.Transaction = tx;
-        cmd.CommandText = "SELECT coins, gems, wallet_seeded FROM players WHERE id = $id";
+        cmd.CommandText = $"SELECT {WalletCols} FROM players WHERE id = $id";
         SetParam(cmd, "$id", playerId);
         using var r = cmd.ExecuteReader();
         if (!r.Read()) return null;
-        return new WalletRow(r.GetInt32(0), r.GetInt32(1), SeedFlag(r.GetValue(2)));
+        return ReadWallet(r);
     }
 
-    public readonly record struct WalletRow(int Coins, int Gems, bool Seeded);
+    public readonly record struct WalletRow(int Coins, int Gems, bool Seeded, int Food = 0, int Wood = 0, int Stone = 0);
 }

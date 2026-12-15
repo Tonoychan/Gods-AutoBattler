@@ -35,6 +35,8 @@ public class TownHudView : MonoBehaviour
     [SerializeField] TMP_Text avatarInitial;
     [SerializeField] AvatarIconView avatarIcon;
     [SerializeField] TMP_Text playerName, power, coins, gems, fightLevel;
+    [SerializeField] TMP_Text food, wood, stone;
+    [Tooltip("Hidden until the Quarry opens (Town Hall IV).")] [SerializeField] GameObject stonePill;
     [Tooltip("Account player level, a plain number next to the blue star (the XP bar is on the Profile).")]
     [SerializeField] TMP_Text playerLevel;
     int shownLevel = -1;
@@ -196,6 +198,10 @@ public class TownHudView : MonoBehaviour
         if (power != null) power.text = PlayerPower.Total().ToString("N0");
         if (coins != null) coins.text = inv.coins.ToString("N0");
         if (gems != null) gems.text = inv.gems.ToString("N0");
+        if (food != null) food.text = inv.food.ToString("N0");
+        if (wood != null) wood.text = inv.wood.ToString("N0");
+        if (stone != null) stone.text = inv.stone.ToString("N0");
+        if (stonePill != null) stonePill.SetActive(TownFeatures.IsUnlocked(TownFeatures.Quarry));
 
         if (fightLevel != null)
         {
