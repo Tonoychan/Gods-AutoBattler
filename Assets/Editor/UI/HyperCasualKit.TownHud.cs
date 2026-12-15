@@ -142,23 +142,9 @@ public static partial class HyperCasualKit
         Side("mail", "Mail", "Nav_Mail", -566f);   // no Summon here: the Summon Shrine is one tap away on the map
 
         // ---------------------------------------------------------------- chat ticker (above the bar)
-        var chat = PImage(root.transform, "Chat", "Pill_Dark", BL, new Vector2(302f, 150f), new Vector2(780f, 92f), true);   // right of the Campaign button
-        var lines = PText(chat.transform, "Lines", "[Alliance] Hello", 22, Color.white, TextAlignmentOptions.Left, PFont.Black);
-        Stretch(lines.rectTransform, 20, 10, 20, 12);
-        lines.textWrappingMode = TextWrappingModes.NoWrap;
-        lines.overflowMode = TextOverflowModes.Ellipsis;
-        Ref("chat", PTap(chat.gameObject, chat, null, 1.01f));
-        Ref("chatLines", lines);
-        // World / Alliance tabs on top of the ticker: which chat it shows (and which tab the Chat screen opens on)
-        void ChatTab(string field, string label, float x)
-        {
-            var tab = PImage(chat.transform, label + "Tab", "Button_Gold", TL, new Vector2(x, 50f), new Vector2(160f, 50f), true);
-            var tl = PText(tab.transform, "Label", label, 24, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined);
-            Stretch(tl.rectTransform, 0, 0, 0, 3);
-            Ref(field, PTap(tab.gameObject, tab, null, 1.04f));
-        }
-        ChatTab("chatWorldTab", "World", 12f);
-        ChatTab("chatAllianceTab", "Alliance", 180f);
+        var ticker = ChatTicker(root.transform, new Vector2(302f, 150f));   // right of the Campaign button
+        Ref("chat", ticker.GetComponent<Button>());
+        Ref("ticker", ticker);
 
         // ---------------------------------------------------------------- bottom bar
         const float barH = 128f, bigW = 260f;
@@ -229,6 +215,7 @@ public static partial class HyperCasualKit
         Pin((RectTransform)worldIcon.transform, TC, new Vector2(0f, -10f), new Vector2(120f, 120f));
         AddImage(worldIcon, GameIcon("Tile_Expedition"), false).raycastTarget = false;
         PText(world.transform, "Label", "World", 40, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, BC, new Vector2(0f, 30f), new Vector2(bigW, 48f));
+        HudLock(world.transform, "worldMap", 0f);   // the World Map opens with the Town Hall (TownFeatures.WorldMap)
         Ref("worldMap", PTap(world.gameObject, world, null, 1.05f));
 
         so.ApplyModifiedPropertiesWithoutUndo();
@@ -265,5 +252,30 @@ public static partial class HyperCasualKit
         row.help = PTap(help.gameObject, help, null, 1.1f);
         row.button = PTap(go, hit, null, 1.02f);
         return row;
+    }
+
+    /// <summary>The chat strip (last two lines) with World / Alliance tabs on top, pinned bottom left at pos. Town and World Map HUDs.</summary>
+    static ChatTickerView ChatTicker(Transform root, Vector2 pos)
+    {
+        var chat = PImage(root, "Chat", "Pill_Dark", BL, pos, new Vector2(780f, 92f), true);
+        var lines = PText(chat.transform, "Lines", "[Alliance] Hello", 22, Color.white, TextAlignmentOptions.Left, PFont.Black);
+        Stretch(lines.rectTransform, 20, 10, 20, 12);
+        lines.textWrappingMode = TextWrappingModes.NoWrap;
+        lines.overflowMode = TextOverflowModes.Ellipsis;
+        PTap(chat.gameObject, chat, null, 1.01f);
+        var view = chat.gameObject.AddComponent<ChatTickerView>();
+        var so = new SerializedObject(view);
+        so.FindProperty("lines").objectReferenceValue = lines;
+        void Tab(string field, string label, float x)
+        {
+            var tab = PImage(chat.transform, label + "Tab", "Button_Gold", TL, new Vector2(x, 50f), new Vector2(160f, 50f), true);
+            var tl = PText(tab.transform, "Label", label, 24, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined);
+            Stretch(tl.rectTransform, 0, 0, 0, 3);
+            so.FindProperty(field).objectReferenceValue = PTap(tab.gameObject, tab, null, 1.04f);
+        }
+        Tab("worldTab", "World", 12f);
+        Tab("allianceTab", "Alliance", 180f);
+        so.ApplyModifiedPropertiesWithoutUndo();
+        return view;
     }
 }

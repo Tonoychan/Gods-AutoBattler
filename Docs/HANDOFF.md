@@ -73,6 +73,11 @@ below that disagrees with it is older history.
   Go returns to the Town). `SafeAreaLayout`: a strip with its own Image stretched across the screen (bottom bar,
   header) is no longer inset past a notch, only what sits on it is, so backgrounds reach the screen edges on phones
   (checked with `SafeAreaLayout.DebugInset`; not yet on a device).
+- **Chat strip + World Map unlock (2026-12-15):** the chat strip (last two lines, World / Alliance tabs) is
+  `ChatTickerView`, built by `HyperCasualKit.ChatTicker` on both the Town HUD and the World Map HUD (bottom left);
+  the tab is shared (PlayerPrefs `hud.chatTab`) and a tap opens the Chat screen on it. The World Map is a Town Hall
+  feature (`TownFeatures.WorldMap`, Town Hall III): the World button is locked below that. Fixed: alliance chat
+  messages never appeared because `Post(member, text)` resolved to the help-request overload (now `AddRequest`).
 - **World Map performance (2026-12-15):** stress test = every bot castle marching 4 squads (393 marches). Editor numbers
   after the fix: main thread 2.1 ms (default zoom) / 2.9 ms (fully zoomed out), ~21 KB garbage a frame (was 5.0 / 5.3 ms
   and 148 KB). Off-screen marches skip animation and labels; labels rebuild every 6 frames. Re-run with the csharp-exec

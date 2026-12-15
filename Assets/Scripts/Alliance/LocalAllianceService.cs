@@ -259,9 +259,9 @@ public partial class LocalAllianceService : IAllianceService
     public virtual int AskForHelp()
     {
         int posted = 0;
-        foreach (var id in Buildings.All) if (Post("build", id)) posted++;
+        foreach (var id in Buildings.All) if (AddRequest("build", id)) posted++;
         var pr = PlayerResearch.Current;
-        if (pr.IsBusy && Post("research", pr.busy)) posted++;
+        if (pr.IsBusy && AddRequest("research", pr.busy)) posted++;
         if (posted > 0) Save();
         return posted;
     }
@@ -276,13 +276,13 @@ public partial class LocalAllianceService : IAllianceService
 
     public virtual bool AskForHelp(string kind, string target)
     {
-        if (!Post(kind, target)) return false;
+        if (!AddRequest(kind, target)) return false;
         Save();
         return true;
     }
 
     /// <summary>Adds the request (no save); false when it can't be asked.</summary>
-    bool Post(string kind, string target)
+    bool AddRequest(string kind, string target)
     {
         if (!CanAskForHelp(kind, target)) return false;
         s.mine.requests.Add(NewRequest(PlayerMemberId, kind, target, HelpLabel(kind, target), Alliance.MaxHelps(TowerLevel)));

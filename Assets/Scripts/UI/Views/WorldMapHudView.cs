@@ -13,12 +13,12 @@ public class WorldMapHudView : MonoBehaviour
 {
     public struct Actions
     {
-        public Action town, myCastle, profile, mail, quests, events, deals, squads, honorShop, heal;
+        public Action town, myCastle, profile, mail, quests, events, deals, chat, squads, honorShop, heal;
         /// <summary>The player closed the card with its X.</summary>
         public Action cardClosed;
     }
 
-    [SerializeField] Button town, myCastle, profile, mail, quests, events, deals, squadsButton;
+    [SerializeField] Button town, myCastle, profile, mail, quests, events, deals, chat, squadsButton;
     [SerializeField] GameObject mailDot, questsDot, eventsDot, dealsDot;
     [SerializeField] TMP_Text mailCount, questsCount;
     [SerializeField] AvatarIconView avatarIcon;
@@ -151,6 +151,7 @@ public class WorldMapHudView : MonoBehaviour
         Wire(myCastle, a.myCastle);
         Wire(profile, a.profile);
         Wire(mail, a.mail);
+        Wire(chat, a.chat);
         Wire(quests, a.quests);
         Wire(events, a.events);
         Wire(deals, a.deals);

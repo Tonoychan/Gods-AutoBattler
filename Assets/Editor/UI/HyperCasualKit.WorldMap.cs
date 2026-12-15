@@ -129,6 +129,9 @@ public static partial class HyperCasualKit
         Side("events", "Events", "Nav_Events", -404f);
         Side("deals", "Deals", "Tile_Gifts", -550f);
 
+        // chat strip bottom left, as on the Town HUD
+        Ref("chat", ChatTicker(root.transform, new Vector2(24f, 24f)).GetComponent<Button>());
+
         // ---------------------------------------------------------------- My Castle + Town (bottom right)
         var mine = PImage(root.transform, "MyCastle", "Button_Square", BR, new Vector2(-226f, 24f), new Vector2(132f, 132f), true);
         var mi = NewUI("Icon", mine.transform);

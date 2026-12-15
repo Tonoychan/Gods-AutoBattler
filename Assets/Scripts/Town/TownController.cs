@@ -782,14 +782,18 @@ public class TownController : MonoBehaviour
             lineup = Gate(Onboarding.OpenLineup, () => SceneTransition.Load(GameScenes.Lineup)),
             alliance = () => { CloseScreens(); OpenBuildingScreen(Buildings.AllianceTower); },
             summon = Gate(Onboarding.Done, () => { CloseScreens(); OpenGacha(); }),
-            chat = () => { CloseScreens(); chatScreen.Open(hud.ChatOnAlliance && Alliance.Service.Mine != null ? ChatTab.Alliance : ChatTab.World); },
+            chat = () => { CloseScreens(); chatScreen.Open(ChatTickerView.Tab); },
             research = () => { CloseScreens(); OpenBuildingScreen(Buildings.Academy); },
             helpAsked = () => Toast("Your allies have been asked for help"),
             events = Gate(Onboarding.Done, OpenEvents),
             quests = OpenQuests,
             deals = Gate(Onboarding.Done, () => Toggle(dealsScreen.IsOpen, dealsScreen.Open)),
             mail = Gate(Onboarding.Done, () => Toggle(mailScreen.IsOpen, mailScreen.Open)),
-            worldMap = Gate(Onboarding.Done, () => SceneTransition.Load(GameScenes.WorldMap)),
+            worldMap = Gate(Onboarding.Done, () =>
+            {
+                if (TownFeatures.IsUnlocked(TownFeatures.WorldMap)) SceneTransition.Load(GameScenes.WorldMap);
+                else Toast($"The World Map opens at Town Hall {Buildings.Roman(TownFeatures.RequiredTownHall(TownFeatures.WorldMap))}");
+            }),
             building = id => { CloseScreens(); OpenBuilding(id); },
             buildingSprite = id => FindObjectsByType<TownBuilding>(FindObjectsSortMode.None).FirstOrDefault(x => x.id == id)?.GetComponent<SpriteRenderer>()?.sprite,
         });

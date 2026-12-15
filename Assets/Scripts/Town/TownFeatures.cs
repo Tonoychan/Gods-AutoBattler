@@ -7,7 +7,7 @@ using System.Linq;
 public static class TownFeatures
 {
     public const string DailyQuests = "DailyQuests", Research = "Research",
-                        Alliances = "Alliances", UnrankedPvp = "UnrankedPvp", RankedPvp = "RankedPvp";
+                        Alliances = "Alliances", WorldMap = "WorldMap", UnrankedPvp = "UnrankedPvp", RankedPvp = "RankedPvp";
 
     public class Feature
     {
@@ -21,6 +21,7 @@ public static class TownFeatures
         new Feature { id = DailyQuests, name = "Daily Quests", townHall = 2, built = true, description = "Fresh tasks every day and week, with activity chests." },
         new Feature { id = Research, name = "Research", townHall = 3, built = true, description = "Academy research that raises your heroes' stats." },
         new Feature { id = Alliances, name = "Alliances", townHall = 3, built = true, description = "Join other players, help each other build faster." },
+        new Feature { id = WorldMap, name = "World Map", townHall = 3, built = true, description = "March your squads on a map shared with other players." },
         new Feature { id = UnrankedPvp, name = "Unranked PvP", townHall = 4, built = true, description = "Battle other players' teams for practice." },
         new Feature { id = RankedPvp, name = "Ranked PvP", townHall = 4, built = true, description = "Climb the ranks against other players." },
     };
