@@ -36,6 +36,7 @@ public static class GameSave
         SaveSync.ClearQueueForDebug();
         PlayerPrefs.DeleteKey(PlayerNamePrompt.Key);
         PlayerPrefs.DeleteKey(Onboarding.Key);
+        PlayerPrefs.DeleteKey(Onboarding.QuestsTutorialKey);
         CampaignScreen.ReopenArea = -1;
         CampaignScreen.JustCleared = -1;
         if (serverPending) PlayerPrefs.SetInt(ServerResetPendingKey, 1);

@@ -3,21 +3,22 @@ using UnityEngine;
 /// <summary>
 /// The Quests tutorial: once, after the main tutorial, when the Town Hall reaches level II (Daily Quests unlock) and the
 /// player is on the home screen with nothing open. Vishvakarma opens Quests and walks through Daily, Weekly and Story.
+/// Seen only once it is finished: left halfway (game closed), it starts over the next time the player is home.
 /// </summary>
 public partial class TownController
 {
-    const string QuestsTutorialKey = "tutorial.quests";
+    const string QuestsTutorialKey = Onboarding.QuestsTutorialKey;
     float questsTutorialCheck;
+    bool questsTutorialRunning;
 
     static bool QuestsTutorialSeen => PlayerPrefs.GetInt(QuestsTutorialKey, 0) == 1;
 
     void TickQuestsTutorial()
     {
-        if (QuestsTutorialSeen || Time.unscaledTime < questsTutorialCheck) return;
+        if (QuestsTutorialSeen || questsTutorialRunning || Time.unscaledTime < questsTutorialCheck) return;
         questsTutorialCheck = Time.unscaledTime + 0.5f;
         if (!Onboarding.IsDone || !TownFeatures.IsUnlocked(TownFeatures.DailyQuests) || !AtHome()) return;
-        PlayerPrefs.SetInt(QuestsTutorialKey, 1);   // shown once, even if the app closes halfway
-        PlayerPrefs.Save();
+        questsTutorialRunning = true;   // marked seen only at the end: closing the game halfway starts it again next time
         QuestsTutorial();
     }
 
@@ -52,7 +53,13 @@ public partial class TownController
                 {
                     quests.ShowTab(QuestTab.Story);
                     Say($"{R("Story quests")} get completed as you progress through the {R("Campaign")}.", () =>
-                    Say("Good luck, hero. We shall meet again!", () => onboarding.Hide()));
+                    Say("Good luck, hero. We shall meet again!", () =>
+                    {
+                        onboarding.Hide();
+                        questsTutorialRunning = false;
+                        PlayerPrefs.SetInt(QuestsTutorialKey, 1);
+                        PlayerPrefs.Save();
+                    }));
                 }));
             }));
         }));

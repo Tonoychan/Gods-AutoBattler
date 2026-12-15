@@ -9,6 +9,8 @@ using UnityEngine;
 public static class Onboarding
 {
     public const string Key = "onboarding.step";
+    /// <summary>The Quests tutorial (Town Hall II) has been shown; cleared by Reset All Game Data.</summary>
+    public const string QuestsTutorialKey = "tutorial.quests";
     public const int RebuildShrine = 0, GotCoins = 1, SummonOnce = 2, FirstHero = 3, LeaveSummon = 4,
                      OpenHeroes = 5, HeroesIntro = 6, HeroesToSummon = 7, SummonTenHero = 8, SummonTenSkill = 9, LeaveSummon2 = 10,
                      OpenSkills = 11, CombineSkill = 12, LeaveSkills = 13,
