@@ -50,6 +50,7 @@ public static class Arena
         try
         {
             string today = DayKey(DateTime.Now);
+            if (!Open) { Wait(today); return; }
             if (state.season != SeasonKey()) Roll();
             else
             {
@@ -66,6 +67,35 @@ public static class Arena
             TouchPlayer();
         }
         finally { busy = false; }
+    }
+
+    /// <summary>The Arena opens with the Town Hall (TownFeatures.Arena). Until then the bots wait and the player isn't in the pool.</summary>
+    public static bool Open => TownFeatures.IsUnlocked(TownFeatures.Arena);
+
+    /// <summary>
+    /// Locked: no bot fights, no log, no weekly chest; a new week starts quietly. Days pass as already resolved, so the
+    /// player joins on the day the Arena opens without losses for the days before.
+    /// </summary>
+    static void Wait(string today)
+    {
+        string yesterday = DayKey(DateTime.Now.Date.AddDays(-1));
+        bool changed = false;
+        if (state.season != SeasonKey())
+        {
+            var lineup = state.lineup;
+            state = new ArenaState();
+            Normalize();
+            state.lineup = lineup ?? new List<LineupEntry>();
+            state.singleLineup = true;
+            state.log = new List<string>();
+            state.season = SeasonKey();
+            state.featured = PickFeatured();
+            state.fighters = MakePool();
+            changed = true;
+        }
+        if (state.day != today) { state.day = today; state.attacksUsed = 0; state.fought.Clear(); changed = true; }
+        if (state.simulatedDay != yesterday) { state.simulatedDay = yesterday; changed = true; }
+        if (changed) Save();
     }
 
     public static int AttacksLeft()
@@ -149,7 +179,9 @@ public static class Arena
     {
         Ensure();
         var board = new List<Fighter>();
-        if (state != null && state.fighters != null) board.AddRange(state.fighters);
+        if (state != null && state.fighters != null)
+            foreach (var f in state.fighters)
+                if (f != null && (Open || !f.player)) board.Add(f);   // not in the pool before the Arena opens
         board.Sort(Compare);
         return board;
     }
