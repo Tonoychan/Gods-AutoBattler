@@ -40,6 +40,8 @@ public static class WorldRules
     public const int DefencePointsPerHold = 5;
     public const int HitsToTeleport = 3;
     public const int ShieldHours = 8;
+    /// <summary>A new player's castle is shielded this long from the moment they first open the World Map.</summary>
+    public const int NewcomerShieldHours = 24;
     /// <summary>Chance each minute that some bot attacks the player.</summary>
     public const double BotAttacksPerMinute = 1.0 / 30.0;
     /// <summary>Bot attacks are caught up for at most this long after the game was closed.</summary>
@@ -141,6 +143,16 @@ public partial class LocalWorldService
     {
         var reports = new List<WorldReport>();
         long now = Now;
+        // the World Map only ticks while it is open, so the first tick is the player joining: nothing that happened
+        // before counts against them, and their castle starts under a newcomer shield
+        if (s.joined == 0)
+        {
+            s.joined = now;
+            s.lastSim = now;
+            s.botMarches.Clear();
+            Player.shieldUntil = Math.Max(Player.shieldUntil, now + TimeSpan.FromHours(WorldRules.NewcomerShieldHours).Ticks);
+            Save();
+        }
         bool changed = s.down.RemoveAll(d => d.until <= now) > 0;
         long simFrom = Math.Max(s.lastSim == 0 || s.lastSim > now ? now : s.lastSim, now - TimeSpan.FromHours(WorldRules.OfflineAttackHours).Ticks);
         var buildings = SimulateBuildings(simFrom, now, simulateMarches);

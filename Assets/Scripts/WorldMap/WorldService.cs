@@ -107,6 +107,13 @@ public static class World
     /// <summary>Clears cached service (e.g. after changing WorldServerSettings in the Editor).</summary>
     public static void ResetService() => service = null;
 
+    /// <summary>Reset all game data: forget the saved map and the service holding it.</summary>
+    public static void ResetAll()
+    {
+        LocalWorldService.ResetAll();
+        service = null;
+    }
+
     public static OnlineWorldService Online => Service as OnlineWorldService;
     /// <summary>The World Map squad the Lineup scene is editing (-1 = none).</summary>
     public static int EditingSquad = -1;
@@ -148,6 +155,13 @@ public partial class LocalWorldService : IWorldService
         }
         Refresh();
         EnsureBosses();
+    }
+
+    /// <summary>Reset all game data: a new map is generated next time (the player hasn't joined it yet).</summary>
+    public static void ResetAll()
+    {
+        PlayerPrefs.DeleteKey(Key);
+        WorldBonus.ResetAll();
     }
 
     public void Save()

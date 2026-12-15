@@ -37,7 +37,8 @@ public static class BuildingRules
 /// </summary>
 public static class WorldBonus
 {
-    const string Key = "world.buffs";
+    const string Key = BuffsKey;
+    internal const string BuffsKey = "world.buffs";
     static int[] cache;
 
     public static int StatPercent(ResearchStat stat)
@@ -45,6 +46,13 @@ public static class WorldBonus
         if (stat == ResearchStat.All) return 0;
         cache ??= Parse(PlayerPrefs.GetString(Key, ""));
         return cache[(int)stat] + cache[(int)ResearchStat.All];
+    }
+
+    /// <summary>Reset all game data: no buffs held.</summary>
+    public static void ResetAll()
+    {
+        cache = null;
+        PlayerPrefs.DeleteKey(Key);
     }
 
     public static void Set(int[] perStat)

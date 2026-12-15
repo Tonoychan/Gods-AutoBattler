@@ -225,4 +225,6 @@ public class WorldState
     public int defencePoints;
     /// <summary>Bot attacks have been simulated up to this UTC tick.</summary>
     public long lastSim;
+    /// <summary>When the player first opened the World Map (UTC ticks), 0 before: no attacks until then.</summary>
+    public long joined;
 }

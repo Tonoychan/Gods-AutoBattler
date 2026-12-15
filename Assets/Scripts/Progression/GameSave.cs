@@ -28,6 +28,7 @@ public static class GameSave
         PlayerSignIn.ResetAll();
         PlayerXp.Reset();
         Alliance.Reset();
+        World.ResetAll();
         Arena.ResetAll();
         Pvp.ResetAll();
         GameChat.ResetAll();
