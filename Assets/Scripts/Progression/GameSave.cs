@@ -45,11 +45,11 @@ public static class GameSave
     }
 
     /// <summary>At sign-in, before syncing: finish a server reset left pending by a signed-out reset.</summary>
-    public static void FinishPendingServerReset()
+    public static async System.Threading.Tasks.Task FinishPendingServerResetAsync()
     {
         if (PlayerPrefs.GetInt(ServerResetPendingKey, 0) != 1) return;
         if (GameEnvironment.Stage != GameStage.Dev) { PlayerPrefs.DeleteKey(ServerResetPendingKey); return; }
-        var err = WorldServer.ResetMyServerData();
+        var err = await WorldServer.ResetMyServerDataAsync();   // not blocking: a server that is down froze the editor here
         if (err != null) { Debug.LogWarning($"GameSave: server reset still pending ({err})"); return; }   // retried next sign-in
         PlayerPrefs.DeleteKey(ServerResetPendingKey);
         PlayerPrefs.Save();

@@ -113,6 +113,18 @@ public static partial class WorldServer
     /// <summary>Debug "Reset all game data": the server (development builds) forgets this player too. Null when done.</summary>
     public static string ResetMyServerData() => AllianceAction("/debug/reset-me", null).error;
 
+    /// <summary>The same without blocking (sign-in): null when done, else why not.</summary>
+    public static async Task<string> ResetMyServerDataAsync()
+    {
+        if (!Account.SignedIn) return "offline";
+        using var req = AuthPost("/debug/reset-me", "{}");
+        var op = req.SendWebRequest();
+        while (!op.isDone) await Task.Yield();
+        if (req.result == UnityWebRequest.Result.Success) return null;
+        Debug.LogWarning($"WorldServer: POST /debug/reset-me failed ({req.responseCode} {req.error})");
+        return "offline";
+    }
+
     public static async Task AllianceActionAsync(string path, object body)
     {
         if (!Account.SignedIn) return;

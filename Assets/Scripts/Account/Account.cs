@@ -42,7 +42,7 @@ public static class Account
             PlayerId = auth.PlayerId;
             Error = null;
             Debug.Log($"Account: signed in as {PlayerId}");
-            GameSave.FinishPendingServerReset();   // before syncing, so the old server data doesn't come back
+            await GameSave.FinishPendingServerResetAsync();   // before syncing, so the old server data doesn't come back
             _ = SaveSync.SyncAllAsync();
         }
         catch (Exception e)   // no network, services down: play offline, retry later
