@@ -154,7 +154,8 @@ below that disagrees with it is older history.
   Google / Apple sign-in ON HOLD: the user has no Google Play Console or Apple developer account yet (link them to
   the guest account later; UGS keeps progress).
 - **World Map server:** `world-server/` (ASP.NET, .NET 10 SDK installed on the user's PC). User decision: it runs on
-  this PC (localhost) until step 5, when paid hosting is picked. Run: `cd world-server && dotnet run` ->
+  this PC (localhost) until step 5, when paid hosting is picked. Run: `cd world-server && dotnet run` (Development via
+  `Properties/launchSettings.json`: the Reset-all `/debug/reset-me` endpoint only exists in Development) ->
   http://localhost:5080. It validates the UGS access token (Unity JWKS, issuer
   https://player-auth.services.api.unity.com, audience `upid:<project id>`, player id = `sub`). Endpoints: `/health`,
   `/me`. Game side: `Assets/Scripts/Account/WorldServer.cs` (`WorldServer.Me()`). See `world-server/README.md`.
