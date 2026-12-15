@@ -744,10 +744,17 @@ public partial class TownController : MonoBehaviour
             bool ruined = pb.IsRuined(b.id);
             var sr = b.GetComponent<SpriteRenderer>();
             if (t.built == null) t.built = sr.sprite;
-            var art = ruined && UiScreens.Instance.ruinedBuilding != null ? UiScreens.Instance.ruinedBuilding : t.built;
-            if (sr.sprite != art) sr.sprite = art;
-            t.plaque.gameObject.SetActive(!ruined);
             int level = pb.Level(b.id);
+            var tier = TownBuildingArt.Instance != null ? TownBuildingArt.Instance.For(b.id, level) : null;
+            bool tierArt = tier != null && tier.sprite != null;
+            var art = ruined && UiScreens.Instance.ruinedBuilding != null ? UiScreens.Instance.ruinedBuilding : tierArt ? tier.sprite : t.built;
+            if (sr.sprite != art)
+            {
+                sr.sprite = art;
+                FitCollider(b, art);
+                if ((ruined || tierArt) && b.TryGetComponent<TownBuildingFx>(out var fx)) fx.Show(ruined ? null : tier);
+            }
+            t.plaque.gameObject.SetActive(!ruined);
             if (level != t.shownLevel) { if (t.shownLevel > 0) t.popAt = Time.unscaledTime; t.level.text = Buildings.Roman(level); t.shownLevel = level; }
             float pop = Time.unscaledTime - t.popAt;   // I → II: grows past full size and settles
             t.plaque.localScale = Vector3.one * (pop < 0.4f ? 1f + Mathf.Sin(pop / 0.4f * Mathf.PI) * 0.45f : 1f);
@@ -792,6 +799,16 @@ public partial class TownController : MonoBehaviour
                 }
             }
         }
+    }
+
+    static readonly System.Collections.Generic.List<Vector2> shapePoints = new System.Collections.Generic.List<Vector2>();
+
+    /// <summary>The tap area follows the new sprite's outline (a PolygonCollider2D keeps its old shape otherwise).</summary>
+    static void FitCollider(Component building, Sprite s)
+    {
+        if (s == null || !building.TryGetComponent<PolygonCollider2D>(out var poly) || s.GetPhysicsShapeCount() == 0) return;
+        poly.pathCount = s.GetPhysicsShapeCount();
+        for (int i = 0; i < poly.pathCount; i++) { s.GetPhysicsShape(i, shapePoints); poly.SetPath(i, shapePoints); }
     }
 
     // ================================================================ layout
@@ -851,11 +868,11 @@ public partial class TownController : MonoBehaviour
             PlayerInventory.Current.AddCoins(10000);
             return $"+10,000 coins (now {PlayerInventory.Current.coins:N0})";
         });
-        debugMenu.Add("+10,000 FOOD/WOOD/STONE", ui.Green, () =>
+        debugMenu.Add("+1M FOOD/WOOD/STONE", ui.Green, () =>
         {
-            PlayerInventory.Current.Grant(new ResourceCost(10000, 10000, 10000), "debug");
+            PlayerInventory.Current.Grant(new ResourceCost(1000000, 1000000, 1000000), "debug");
             var inv = PlayerInventory.Current;
-            return $"+10,000 of each (now {inv.food:N0} Food, {inv.wood:N0} Wood, {inv.stone:N0} Stone)";
+            return $"+1,000,000 of each (now {inv.food:N0} Food, {inv.wood:N0} Wood, {inv.stone:N0} Stone)";
         });
         debugMenu.Add("FINISH ALL BUILDS", ui.Orange, () =>
         {

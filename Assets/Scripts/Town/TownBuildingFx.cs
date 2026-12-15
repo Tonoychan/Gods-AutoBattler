@@ -51,14 +51,40 @@ public class TownBuildingFx : MonoBehaviour
 
     SpriteRenderer body;
     readonly List<Action<float>> animate = new List<Action<float>>();
+    readonly List<GameObject> spawned = new List<GameObject>();
     MaterialPropertyBlock block;
+    Material plainMaterial;
+    bool started;
 
     void Start()
     {
         body = GetComponent<SpriteRenderer>();
+        plainMaterial = body.sharedMaterial;
+        started = true;
+        BuildAll();
+    }
+
+    /// <summary>The building's sprite was just swapped (a new look tier): its animations move to the new art.</summary>
+    public void Show(TownBuildingArt.Tier tier)
+    {
+        effects = tier != null ? tier.effects : new List<Effect>();
+        cloth = tier != null ? tier.cloth : new List<Cloth>();
+        if (started) BuildAll();
+    }
+
+    void BuildAll()
+    {
+        foreach (var g in spawned) if (g != null) Destroy(g);
+        spawned.Clear();
+        animate.Clear();
+        body.sharedMaterial = plainMaterial;
+        body.SetPropertyBlock(null);
         if (body.sprite == null) return;
         SkillVfxPlayer.BuildAssets();
+        var before = new HashSet<Transform>();
+        foreach (Transform c in transform) before.Add(c);
         foreach (var e in effects) Build(e);
+        foreach (Transform c in transform) if (!before.Contains(c)) spawned.Add(c.gameObject);
         SetupCloth();
     }
 

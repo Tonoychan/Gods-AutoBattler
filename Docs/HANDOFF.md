@@ -176,6 +176,13 @@ below that disagrees with it is older history.
 - The older Node "blueprint server" in `server/` (hero/skill/quest data, admin UI on :3000) is separate and stays.
 
 ### NEXT (agreed 2026-12-16): Town resources (Food, Wood, Stone) + 9 new Town buildings
+- **Building tier art (2026-12-16):** the 70 drawn tiers (`Assets/Art/Buildings/<Id>/<Id>_T1_Source.png` ...) are cut
+  out to `<Id>_T1.png` ... (1024 px import, pivot / size from the platform's widest row) into
+  `Resources/TownBuildingArt` by Tools > Gods > Town Building Art (`TownBuildingArtSetup`; each tier's animations
+  are placed there by eye, for the 5 buildings in the Town today; the 9 new ones get theirs when they are added).
+  `TownController.PlaceNameTags` swaps the sprite by level (tier = (level-1)/5), refits the collider and moves the
+  `TownBuildingFx` animations (`Show`). With max level XI only tiers 1-3 are reachable until step 5. The debug
+  resource cheat now gives 1,000,000 of each. Checked in Play mode: all 5 buildings I -> XI, tiers 4-5 forced.
 Plan, numbers and build slices: Docs/TownResources.md. Art prompts (buildings, bigger background, resource icons):
 Docs/Art/TownBuildingPrompts.md. Town only: the World Map is not touched in this step.
 
