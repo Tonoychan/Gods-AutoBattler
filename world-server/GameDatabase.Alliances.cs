@@ -148,6 +148,15 @@ partial class GameDatabase
     }
 
     /// <summary>Puts the player in the alliance (or changes nothing but the rank if already in it) and sets their map tag.</summary>
+    /// <summary>A bot castle in a bot alliance: a member row only (no player castle, no map tag change).</summary>
+    public void AddBotAllianceMember(string castleId, string allianceId, int rank)
+    {
+        string now = DateTime.UtcNow.ToString("O");
+        Exec("DELETE FROM alliance_member WHERE player_id = $p", ("$p", castleId));
+        Exec("INSERT INTO alliance_member (player_id, alliance_id, rank, joined_utc, last_seen_utc) VALUES ($p, $a, $r, $u, $u)",
+            ("$p", castleId), ("$a", allianceId), ("$r", rank), ("$u", now));
+    }
+
     public void SetAllianceMember(string playerId, string allianceId, int rank, string tag)
     {
         string now = DateTime.UtcNow.ToString("O");

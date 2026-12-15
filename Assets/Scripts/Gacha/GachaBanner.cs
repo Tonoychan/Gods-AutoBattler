@@ -76,7 +76,7 @@ public class GachaBanner : ScriptableObject
     /// Spends the coins and pulls; the rewards are added to the inventory (and saved). Returns null when the player
     /// can't afford it or there is nothing to summon.
     /// </summary>
-    public List<GachaReward> Summon(int pulls, PlayerInventory inv, GameCatalog cat)
+    public async System.Threading.Tasks.Task<List<GachaReward>> SummonAsync(int pulls, PlayerInventory inv, GameCatalog cat)
     {
         var heroes = LiveGameData.FilterSummon(cat.heroes.Where(h => h != null)).ToList();
         var skills = LiveGameData.FilterSummonSkills(cat.equipSkills.Where(s => s != null)).ToList();
@@ -86,7 +86,8 @@ public class GachaBanner : ScriptableObject
         if (Account.SignedIn && SaveSync.ServerReachable)
         {
             int shrine = PlayerBuildings.Current.Level(Buildings.SummonShrine);
-            var reply = WorldServer.GachaSummon(pulls, cost, shrine, ForcedHero, ForcedHeroShards, ForcedSkillShards);
+            await SaveSync.DrainAsync();   // the reply replaces the inventory: it must already include earlier changes
+            var reply = await WorldServer.GachaSummonAsync(pulls, cost, shrine, ForcedHero, ForcedHeroShards, ForcedSkillShards);
             if (reply != null)
             {
                 ForcedHero = ForcedHeroShards = ForcedSkillShards = null;

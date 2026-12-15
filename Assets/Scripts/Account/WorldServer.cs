@@ -196,7 +196,7 @@ public static partial class WorldServer
         public string quests;
     }
 
-    public static GachaSummonReply? GachaSummon(int pulls, int coinCost, int shrineLevel,
+    public static async Task<GachaSummonReply?> GachaSummonAsync(int pulls, int coinCost, int shrineLevel,
         string forcedHero, string forcedHeroShards, string forcedSkillShards)
     {
         if (!Account.SignedIn) return null;
@@ -211,7 +211,7 @@ public static partial class WorldServer
         };
         using var req = AuthPost("/gacha/summon", JsonUtility.ToJson(body));
         var op = req.SendWebRequest();
-        while (!op.isDone) { }
+        while (!op.isDone) await Task.Yield();   // not blocking: the portal animation covers the wait
         if (req.result != UnityWebRequest.Result.Success)
         {
             Debug.LogWarning($"WorldServer: gacha summon failed ({req.responseCode} {req.error})");

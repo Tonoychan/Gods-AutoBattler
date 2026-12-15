@@ -68,6 +68,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(o =>
 
 var app = builder.Build();
 app.UseForwardedHeaders();
+WorldAllianceService.BotAlliances = app.Environment.IsDevelopment();   // the map's bot alliances are joinable on Dev only
 // request tracing only when asked for (--DevHttpTrace=true): on in all of Development it flooded the log and slowed replies
 if (app.Configuration.GetValue("DevHttpTrace", false))
     app.UseMiddleware<DevHttpTraceMiddleware>();

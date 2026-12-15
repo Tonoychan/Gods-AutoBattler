@@ -178,6 +178,24 @@ public static partial class SaveSync
     internal static bool WalletQueueEmpty => LoadQueue().ops.Count == 0;
 
     /// <summary>
+    /// Sends everything still queued and waits for it (a few seconds at most): for a server call whose reply replaces
+    /// the whole inventory (a summon), so the reply already includes the changes the device made before it.
+    /// </summary>
+    public static async Task DrainAsync(float maxSeconds = 5f)
+    {
+        FlushPendingHeroOps();
+        float until = Time.realtimeSinceStartup + maxSeconds;
+        while (Account.SignedIn && ServerReachable && Time.realtimeSinceStartup < until)
+        {
+            bool idle = !flushing && !flushingHeroes;
+            if (idle && WalletQueueEmpty && LoadHeroQueue().ops.Count == 0) return;
+            if (!flushing && !WalletQueueEmpty) _ = FlushQueueAsync();
+            if (!flushingHeroes && LoadHeroQueue().ops.Count > 0) _ = FlushHeroQueuesAsync();
+            await Task.Yield();
+        }
+    }
+
+    /// <summary>
     /// The server refused a change the device already made: the two disagree. The error popup offers a restart, which
     /// drops the device's unsent changes and loads the server's data again (through the Boot scene).
     /// </summary>

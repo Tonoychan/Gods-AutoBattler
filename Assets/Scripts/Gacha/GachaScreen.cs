@@ -170,16 +170,14 @@ public class GachaScreen
             }
             return;
         }
-        var results = banner.Summon(pulls, inv, GameCatalog.Instance);
-        if (results == null) { Say("Nothing to summon."); return; }
-        SummonLog.Current.Add(banner, pulls, cost, results);
+        // the server's answer comes while the portal opens: the game never waits on it
+        var summon = banner.SummonAsync(pulls, inv, GameCatalog.Instance);
         lastPulls = pulls;
         portal.Burst();
-        reveal = host.StartCoroutine(Reveal(results));
-        Refresh();
+        reveal = host.StartCoroutine(Reveal(summon, pulls, cost));
     }
 
-    IEnumerator Reveal(List<GachaReward> results)
+    IEnumerator Reveal(System.Threading.Tasks.Task<List<GachaReward>> summon, int pulls, int cost)
     {
         // the portal opens over the altar and flares; then the results fly out of it
         v.mainView.SetActive(false);
@@ -189,6 +187,18 @@ public class GachaScreen
         portal.Open();
         portal.Burst();
         yield return new WaitForSecondsRealtime(wasOpen ? 0.35f : 0.75f);
+        while (!summon.IsCompleted) yield return null;
+        var results = summon.IsFaulted ? null : summon.Result;
+        if (results == null)
+        {
+            if (summon.IsFaulted) Debug.LogException(summon.Exception);
+            reveal = null;
+            ShowMain();
+            Say("The summon didn't go through. Try again.");
+            yield break;
+        }
+        SummonLog.Current.Add(banner, pulls, cost, results);
+        Refresh();
 
         v.resultsView.SetActive(true);
         v.resultsTitle.text = $"Summon x{results.Count}";

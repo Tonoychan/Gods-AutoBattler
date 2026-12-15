@@ -74,7 +74,8 @@ def test(server):
     check(err(lead, "/alliance/leave") is None, "leader leaves")
     check(late.get("/alliance")["rank"] == 2, "the last member becomes Leader")
     check(err(late, "/alliance/leave") is None and not server.sql("select 1 from alliance where id=?", (aid,)), "empty alliance is deleted")
-    check(late.get("/alliance/browse")["alliances"] == [], "browse is empty again")
+    check([a for a in late.get("/alliance/browse")["alliances"] if not a["id"].startswith("bot")] == [],
+          "browse has no real alliance again (the map's bot alliances stay)")
 
 
 run(test)

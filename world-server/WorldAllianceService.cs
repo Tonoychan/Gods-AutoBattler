@@ -55,6 +55,7 @@ sealed partial class WorldAllianceService(GameDatabase db, GachaPool pool, ILogg
     /// <summary>Every other alliance on the shard with its members (the browse list shows them); applicants stay private.</summary>
     public AllianceBrowseDto Browse(string playerId)
     {
+        lock (Lock) EnsureBotAlliances();
         string mine = db.GetAllianceMember(playerId)?.AllianceId ?? "";
         return new AllianceBrowseDto { alliances = db.ListAlliances(Shard).Where(a => a.Id != mine).Select(a => Wire(a, full: true, applicants: false)).ToList() };
     }
@@ -65,8 +66,9 @@ sealed partial class WorldAllianceService(GameDatabase db, GachaPool pool, ILogg
         AllianceMemberWireDto Person(string id, int rank, string lastSeen)
         {
             castles.TryGetValue(id, out var p);
+            var bot = p == null ? db.GetMapCastle(Shard, id) : null;   // a bot alliance's member is a bot castle
             var ap = db.GetAlliancePlayer(id);
-            return new AllianceMemberWireDto { id = id, name = p?.Name ?? "Player", hero = p?.Avatar ?? "", rank = rank, power = p?.Power ?? 0, lastSeenUtc = lastSeen,
+            return new AllianceMemberWireDto { id = id, name = p?.Name ?? bot?.Name ?? "Player", hero = p?.Avatar ?? "", rank = rank, power = p?.Power ?? bot?.Power ?? 0, lastSeenUtc = lastSeen,
                 weeklyPoints = ap.week == Week ? ap.weeklyPoints : 0 };
         }
         var members = db.ListAllianceMembers(a.Id);
