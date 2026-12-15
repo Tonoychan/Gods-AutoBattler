@@ -125,13 +125,19 @@ public class BackpackScreen
 
         if (tab == Tab.Resources)
         {
-            v.caption.text = "Earn coins from battles and the Coin Mine · spend them on summons and upgrades";
+            v.caption.text = "Earn coins from battles and the Coin Mine · gems from deals, quests and events";
             var c = Card(used++, "coins");
             ShowIcon(c, UiTheme.Instance.coinIcon);
             c.cardName.text = "Coins";
             c.sub.text = "Summons and upgrades";
             c.countRoot.SetActive(true);
             c.countText.text = inv.coins.ToString("N0");
+            var g = Card(used++, "gems");   // gems were missing from the list
+            ShowIcon(g, UiTheme.Instance.gemIcon);
+            g.cardName.text = "Gems";
+            g.sub.text = "Coins, speed-ups and shields";
+            g.countRoot.SetActive(true);
+            g.countText.text = inv.gems.ToString("N0");
             HideRest(used);
             return;
         }

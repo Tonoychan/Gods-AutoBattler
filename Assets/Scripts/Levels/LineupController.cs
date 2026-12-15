@@ -524,7 +524,7 @@ public class LineupController : MonoBehaviour
         stats[2].Set("DEF", "Defense", st.defense, new Color(0.25f, 0.55f, 0.85f));
         stats[3].Set("SPD", "Speed", st.speed, new Color(0.3f, 0.7f, 0.4f));
         stats[4].Set("ARM", "Armour", st.armour, new Color(0.47f, 0.52f, 0.58f));
-        stats[5].Set("INT", "Intelligence", st.intelligence, new Color(0.55f, 0.38f, 0.85f));
+        stats[5].Set("INT", "Intellect", st.intelligence, new Color(0.55f, 0.38f, 0.85f));
         stats[6].Set("LCK", "Luck", st.luck, new Color(0.85f, 0.65f, 0.1f));
 
         int sig = Progression.SignatureLevel(PlayerHeroes.Current.Level(def.name));

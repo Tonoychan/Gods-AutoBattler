@@ -342,6 +342,9 @@ public class LevelBattleController : MonoBehaviour
         UiKit.Stretch((RectTransform)r.transform);
         resultPanel = r.gameObject;
         if (header != null) header.gameObject.SetActive(false);   // the result screen has its own banner
+        // the fighters' health bars (a small canvas over each) showed through over the result's title
+        foreach (var c in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+            if (c.renderMode == RenderMode.WorldSpace) c.gameObject.SetActive(false);
         r.endNote.gameObject.SetActive(false);
         r.levelUps.gameObject.SetActive(false);
         return r;
@@ -526,7 +529,9 @@ public class LevelBattleController : MonoBehaviour
             if (rewards.heroes.Count > 0) lines.Add($"+{rewards.xp} XP for each hero you own");
             if (playerXpLine != null) lines.Add(playerXpLine);
             if (borrowedNote != null) lines.Add(borrowedNote);
-            foreach (var g in rewards.heroes) if (g.atCap) lines.Add($"<color=#B04A3A>{g.hero.displayName} is at max level: star up</color>");
+            foreach (var g in rewards.heroes)   // the top rarity can't star up: no hint for those
+                if (g.atCap && PlayerHeroes.Current.RarityOf(g.hero.name) < Progression.TopRarity)
+                    lines.Add($"<color=#B04A3A>{g.hero.displayName} is at max level: star up</color>");
             r.rewards.text = string.Join("\n", lines);
         }
         if (won && !hasNext)

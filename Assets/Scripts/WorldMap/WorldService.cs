@@ -171,7 +171,19 @@ public partial class LocalWorldService : IWorldService
             try { s = JsonUtility.FromJson<WorldState>(json); } catch { s = null; }
         if (s == null || s.castles.Count == 0 || s.size != MapSize)   // none yet, or an older (smaller) map
         {
+            var old = s;
             s = Generate(Environment.TickCount);
+            if (old != null && old.castles.Count > 0)
+            {
+                // the player's own things outlive the old map: squads, defence lineups, Honor, points, downed heroes
+                s.squads = old.squads;
+                s.castleDefence = old.castleDefence;
+                s.buildingDefence = old.buildingDefence;
+                s.honor = old.honor;
+                s.defencePoints = old.defencePoints;
+                s.down = old.down;
+                s.joined = old.joined;
+            }
             Save();
         }
         Refresh();

@@ -64,8 +64,8 @@ public static partial class HyperCasualKit
         }
 
         // ---------------------------------------------------------------- coins and gems
-        v.gems = CurrencyPill(root.transform, "Gems", v.gemIcon, -24f, 236f);
-        v.coins = CurrencyPill(root.transform, "Coins", v.coinIcon, -276f, 236f);
+        v.gems = CurrencyPill(root.transform, "Gems", v.gemIcon, -24f, 270f);
+        v.coins = CurrencyPill(root.transform, "Coins", v.coinIcon, -310f, 270f);   // room for 7 digits next to the "+"
 
         var panel = PImage(root.transform, "Panel", "Card");
         CornerRadius(panel, 26f);
@@ -105,6 +105,9 @@ public static partial class HyperCasualKit
         img.raycastTarget = false;
         var t = PText(pill.transform, "Value", "0", 30, Color.white, TextAlignmentOptions.Left, PFont.Black);
         Stretch(t.rectTransform, 66, 0, 66, 3);
+        t.enableAutoSizing = true;   // a long amount shrinks instead of running under the "+"
+        t.fontSizeMin = 18f;
+        t.fontSizeMax = 30f;
         PStorePlus(pill.transform, name == "Coins");
         return t;
     }

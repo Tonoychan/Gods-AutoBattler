@@ -10,6 +10,13 @@ sealed partial class WorldAllianceService
 
     static readonly string[] BotNames = { "Warband", "Legion", "Guard", "Order", "Clan", "Host", "Pact", "Circle" };
 
+    /// <summary>A bot member's face: a hero picked from its id (stable between restarts; string.GetHashCode is not).</summary>
+    string BotFace(string id)
+    {
+        var heroes = pool.Heroes;
+        return heroes.Count == 0 ? "" : heroes[(id.Aggregate(7, (h, ch) => unchecked(h * 31 + ch)) & int.MaxValue) % heroes.Count];
+    }
+
     void EnsureBotAlliances()
     {
         if (!BotAlliances) return;

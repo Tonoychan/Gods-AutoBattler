@@ -292,7 +292,9 @@ public class HeroesScreen
         bool atCap = prog.level >= cap;
         v.level.text = prog.level.ToString();
         v.exp.text = atCap
-            ? $"Level {prog.level} / {cap} · <color=#{Alert}>max: star up</color>"
+            ? (prog.rarity >= Progression.TopRarity
+                ? $"Level {prog.level} / {cap} · max level"   // the top rarity: nothing left to star up
+                : $"Level {prog.level} / {cap} · <color=#{Alert}>max: star up</color>")
             : $"Level {prog.level} / {cap} · EXP {prog.xp} / {need}";
         // the bars slide only for the same hero's progress; paging to another hero just shows theirs
         bool sameHero = barsHero == h.name;
@@ -306,7 +308,7 @@ public class HeroesScreen
         Stat("DEF", "Defense", s.defense, new Color(0.25f, 0.55f, 0.85f));
         Stat("SPD", "Speed", s.speed, new Color(0.3f, 0.7f, 0.4f));
         Stat("ARM", "Armour", s.armour, new Color(0.47f, 0.52f, 0.58f));
-        Stat("INT", "Intelligence", s.intelligence, new Color(0.55f, 0.38f, 0.85f));
+        Stat("INT", "Intellect", s.intelligence, new Color(0.55f, 0.38f, 0.85f));
         Stat("LCK", "Luck", s.luck, new Color(0.85f, 0.65f, 0.1f));
 
         SkillRow(h.skills != null ? SkillScaler.Scaled(h.skills.unique, Progression.SignatureLevel(PlayerHeroes.Current.Level(h.name))) : null, -1, h, owned);

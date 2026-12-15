@@ -150,7 +150,7 @@ public static partial class HyperCasualKit
         g.spacing = new Vector2(20f, 20f);
         g.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
         g.constraintCount = 7;
-        g.childAlignment = TextAnchor.UpperLeft;
+        g.childAlignment = TextAnchor.UpperCenter;   // whole columns centred
         g.padding = new RectOffset(6, 6, 6, 12);
         v.empty = PText(panel.transform, "Empty", "", 30, ParchmentKit.InkSoft, TextAlignmentOptions.Center, PFont.Black);
         Stretch(v.empty.rectTransform, 60, 140, 60, 140);

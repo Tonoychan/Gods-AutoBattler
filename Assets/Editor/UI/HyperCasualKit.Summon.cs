@@ -216,6 +216,9 @@ public static partial class HyperCasualKit
         v.info = PTap(info.gameObject, info, null, 1.08f);
 
         v.message = PText(main.transform, "Message", "", 28, ParchmentKit.Hex("FFE7B0"), TextAlignmentOptions.Center, PFont.TitleOutlined, BC, new Vector2(0f, 372f), new Vector2(1400f, 40f));
+        // a dark pill behind the coins line: it sits over the altar's lamps and was hard to read
+        var hintBack = PImage(main.transform, "HintBack", "Pill_Dark", BC, new Vector2(0f, 216f), new Vector2(680f, 44f));
+        hintBack.raycastTarget = false;
         v.hint = PText(main.transform, "Hint", "", 22, ParchmentKit.Hex("FFF3D6"), TextAlignmentOptions.Center, PFont.Black, BC, new Vector2(0f, 222f), new Vector2(1000f, 32f));
         var hs = v.hint.gameObject.AddComponent<Shadow>();
         hs.effectColor = new Color(0f, 0f, 0f, 0.6f);

@@ -192,7 +192,7 @@ public static partial class HyperCasualKit
         var grid = v.rosterContent.gameObject.AddComponent<GridLayoutGroup>();
         grid.cellSize = new Vector2(CardW, CardH);
         grid.spacing = new Vector2(20f, 20f);
-        grid.childAlignment = TextAnchor.UpperLeft;
+        grid.childAlignment = TextAnchor.UpperCenter;   // whole columns centred: no empty band on wide screens
         grid.padding = new RectOffset(0, 0, 4, 24);
 
         var line = PSolid(panel.transform, "FooterLine", ParchmentKit.Line);
