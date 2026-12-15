@@ -44,15 +44,17 @@ public partial class TownController
             {
                 events.ShowTab(EventsTab.Arena);
                 Say($"The {R("Arena")} is now open! Compete with all players for rewards.", () =>
-                Point(events.ArenaLineupButton, $"Set your Arena team here with {R("Set lineup")}.", () =>
-                Say($"Your Arena lineup attacks, and the same lineup also {R("defends")} you when other players attack.", () =>
                 Say($"You get {R(Arena.AttacksPerDay + " fights")} every day. Use them all to climb the ranking.", () =>
                 Say($"Each Arena season runs for {R("7 days")}. Rewards are given out on the last day, by your rank.", () =>
+                Say($"Your Arena lineup attacks, and the same lineup also {R("defends")} you when other players attack.", () =>
+                Point(events.ArenaLineupButton, $"Tap {R("Set lineup")} to choose your Arena team.", () =>
                 {
+                    // last step: the Lineup is another scene, so the tutorial ends here
                     onboarding.Hide();
                     townHall3Running = false;
                     PlayerPrefs.SetInt(Onboarding.TownHall3TutorialKey, 1);
                     PlayerPrefs.Save();
+                    events.PressArenaLineup();
                 })))));
             });
         })));

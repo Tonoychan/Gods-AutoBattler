@@ -80,6 +80,7 @@ public class EventsScreen
     public RectTransform TabRect(EventsTab t) => (RectTransform)v.tabs[(int)t].transform;
     public void ShowTab(EventsTab t) => PickTab(t);
     public RectTransform ArenaLineupButton => (RectTransform)v.arena.setLineup.transform;
+    public void PressArenaLineup() => v.arena.setLineup.onClick.Invoke();
 
     void PickTab(EventsTab t)
     {
