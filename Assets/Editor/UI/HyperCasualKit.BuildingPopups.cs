@@ -294,7 +294,7 @@ public static partial class HyperCasualKit
         float iw = W - 32f - 80f;   // panel width minus 40 each side
 
         var rate = PImage(w, "Rate", "Card_Outlined", TC, new Vector2(0f, -84f), new Vector2(iw, 120f));
-        PIcon(rate.transform, "Coin", UiTheme.Instance.coinIcon, ML, new Vector2(26f, 0f), 72f, Color.white);
+        v.icon = PIcon(rate.transform, "Coin", UiTheme.Instance.coinIcon, ML, new Vector2(26f, 0f), 72f, Color.white);
         v.rate = PText(rate.transform, "Text", "0 coins / hour", 44, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Title, ML, new Vector2(118f, 0f), new Vector2(iw - 140f, 64f));
 
         PText(w, "StoredLabel", "Stored", 30, ParchmentKit.InkSoft, TextAlignmentOptions.Left, PFont.Title, TL, new Vector2(40f, -232f), new Vector2(300f, 44f));

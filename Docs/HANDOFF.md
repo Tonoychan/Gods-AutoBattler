@@ -191,6 +191,15 @@ below that disagrees with it is older history.
   `TownController.ApplyLayout` makes them on their `TownLayout` plots at boot (plot id `Market` renamed
   `KuberaMarket`); it also re-sorts every building by its new height. OPEN on them says "coming soon" until their
   slice (Docs/TownResources.md build plan 3-9). Checked in Play mode at Town Hall IV and XI.
+- **Producers, step 3 DONE (2026-12-16):** Coin Mine, Farm, Lumber Mill and Quarry share one producer
+  (`Buildings.Producers` / `ProduceRate` / `Capacity`, `PlayerBuildings.Stored / Ready / Full / Collect`); each run is
+  kept on the building's own entry (`since`, `banked`); an older save's `mineSince` / `mineBanked` move onto the Coin
+  Mine's entry when loaded (`MoveMine`). Store = rate x the Storehouse's hours (12 h at I or ruined, +0.5 h a level,
+  so the Storehouse already works). One popup for all four (`ProducerScreen`, the CoinMine prefab, its new `icon`),
+  a collect bubble over each producer, rewards `RewardKind.Food / Wood / Stone`, debug "FILL MINE, FARM, MILL, QUARRY".
+  Outer plots moved onto the art's 9 lawns (`TownLayoutSetup`). The Resources icon sheet is cut
+  (`IconSheetImporter`: Food, Wood, Stone, the three packs, Blessing, Training in Assets/UI/Icons/Game); Town HUD,
+  Buildings and Research prefabs rebuilt to pick them up. Checked in Play mode on the user's own save.
 Plan, numbers and build slices: Docs/TownResources.md. Art prompts (buildings, bigger background, resource icons):
 Docs/Art/TownBuildingPrompts.md. Town only: the World Map is not touched in this step.
 

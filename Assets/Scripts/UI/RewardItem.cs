@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>What kind of thing a reward is: picks its tile's icon and colour in the Rewards popup.</summary>
-public enum RewardKind { Coins, Gems, AllianceCoins, HeroShards, SkillShards, Hero, Skill, XpScroll, UpgradeStone, HeroXp }
+public enum RewardKind { Coins, Gems, AllianceCoins, HeroShards, SkillShards, Hero, Skill, XpScroll, UpgradeStone, HeroXp, Food, Wood, Stone }
 
 /// <summary>One reward to show in the "Rewards Obtained" popup (RewardsPopup.Show). Only describes it: the game
 /// has already given it to the player.</summary>
@@ -15,6 +15,16 @@ public class RewardItem
 
     public static RewardItem Coins(int n) => new RewardItem { kind = RewardKind.Coins, amount = n };
     public static RewardItem Gems(int n) => new RewardItem { kind = RewardKind.Gems, amount = n };
+    /// <summary>A wallet amount as a reward: coins, gems, Food, Wood or Stone.</summary>
+    public static RewardItem Of(SaveSync.Currency c, int n) => new RewardItem
+    {
+        kind = c switch
+        {
+            SaveSync.Currency.Gems => RewardKind.Gems, SaveSync.Currency.Food => RewardKind.Food,
+            SaveSync.Currency.Wood => RewardKind.Wood, SaveSync.Currency.Stone => RewardKind.Stone, _ => RewardKind.Coins,
+        },
+        amount = n,
+    };
     /// <summary>XP every hero of the squad got (shown only: it is already added).</summary>
     public static RewardItem HeroXp(int n) => new RewardItem { kind = RewardKind.HeroXp, amount = n };
     public static RewardItem AllianceCoins(int n) => new RewardItem { kind = RewardKind.AllianceCoins, amount = n };
@@ -40,7 +50,7 @@ public class RewardItem
     };
 
     /// <summary>The count in the tile's corner: "12K" for currencies, "x10" for items.</summary>
-    public string Quantity => kind is RewardKind.Coins or RewardKind.Gems or RewardKind.AllianceCoins or RewardKind.HeroXp ? Short(amount) : $"x{amount}";
+    public string Quantity => kind is RewardKind.Coins or RewardKind.Gems or RewardKind.AllianceCoins or RewardKind.HeroXp or RewardKind.Food or RewardKind.Wood or RewardKind.Stone ? Short(amount) : $"x{amount}";
 
     /// <summary>The tile colour, by how special the reward is.</summary>
     public Rarity Tier => kind switch

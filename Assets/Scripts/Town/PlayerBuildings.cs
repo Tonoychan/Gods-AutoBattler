@@ -46,10 +46,26 @@ public static class Buildings
 
     /// <summary>Coin Mine output: 120 coins/h at I up to 1200/h at XI.</summary>
     public static int MineRate(int level) => Mathf.RoundToInt((120 + 108 * (Mathf.Clamp(level, 1, MaxLevel) - 1)) * AllianceBonus.MineFactor);
-    public const float MineStoreHours = 12f;
-    public static int MineCapacity(int level) => Mathf.RoundToInt(MineRate(level) * MineStoreHours);
-    /// <summary>The coin bubble shows once 10 minutes' worth is waiting.</summary>
-    public static int MineReadyAmount(int level) => Mathf.Max(1, MineRate(level) / 6);
+
+    // ---------------------------------------------------------------- producers (Coin Mine, Farm, Lumber Mill, Quarry)
+
+    public static readonly string[] Producers = { CoinMine, Farm, LumberMill, Quarry };
+    public static bool IsProducer(string id) => Array.IndexOf(Producers, id) >= 0;
+    public static SaveSync.Currency Produces(string id) => id switch
+    {
+        Farm => SaveSync.Currency.Food, LumberMill => SaveSync.Currency.Wood, Quarry => SaveSync.Currency.Stone, _ => SaveSync.Currency.Coins,
+    };
+    /// <summary>"coins", "Food"...: what a producer makes, for its texts.</summary>
+    public static string Product(string id) => IsProducer(id) && id != CoinMine ? Produces(id).ToString() : "coins";
+    public static int ProduceRate(string id, int level) => id switch
+    {
+        Farm => FoodRate(level), LumberMill => WoodRate(level), Quarry => StoneRate(level), _ => MineRate(level),
+    };
+    /// <summary>A producer holds this many hours of output (the Storehouse's level; 12 h without it).</summary>
+    public static float ProducerHours => PlayerBuildings.Current.IsRuined(Storehouse) ? 12f : StoreHours(PlayerBuildings.Current.Level(Storehouse));
+    public static int Capacity(string id, int level) => Mathf.RoundToInt(ProduceRate(id, level) * ProducerHours);
+    /// <summary>The bubble over a producer shows once 10 minutes' worth is waiting.</summary>
+    public static int ReadyAmount(string id, int level) => Mathf.Max(1, ProduceRate(id, level) / 6);
 
     /// <summary>One research runs at a time; the Academy's level is the highest research row (tier) that is open.</summary>
     public const int ResearchSlots = 1;
@@ -98,11 +114,11 @@ public static class Buildings
         CoinMine => "Produces coins over time, even while you're away. Collect from its screen or the coin above it. Upgrading it digs faster and stores more.",
         Academy => "Research upgrades for all your heroes' stats. One research at a time; upgrading it opens more research and makes it cheaper. Opens at Town Hall II.",
         AllianceTower => "Your alliance's meeting place. Upgrading it makes your allies' help count for more. Opens at Town Hall III.",
-        Farm => "Grows Food over time, for buildings, research and training. Upgrading it grows more. (Harvest coming soon.)",
-        LumberMill => "Cuts Wood over time, for buildings and research. Upgrading it cuts more. (Harvest coming soon.)",
-        Quarry => "Cuts Stone over time, for buildings from level V and deeper research. Opens at Town Hall IV. (Harvest coming soon.)",
+        Farm => "Grows Food over time, even while you're away, for buildings and research. Collect from its screen or the bubble above it. Upgrading it grows more.",
+        LumberMill => "Cuts Wood over time, even while you're away, for buildings and research. Collect from its screen or the bubble above it. Upgrading it cuts more.",
+        Quarry => "Cuts Stone over time, even while you're away, for buildings from level V and deeper research. Opens at Town Hall IV. Upgrading it cuts more.",
         Workshop => "Vishvakarma's craftsmen speed up every build and research. Opens at Town Hall II. (Coming soon.)",
-        Storehouse => "Lets your mine, farm, mill and quarry hold more before they're full. Opens at Town Hall II. (Coming soon.)",
+        Storehouse => "Lets your Coin Mine, Farm, Lumber Mill and Quarry hold more before they're full. Opens at Town Hall II.",
         KuberaMarket => "Trade one resource for another, or buy them with gems. Opens at Town Hall IV. (Coming soon.)",
         Gurukul => "Train heroes for XP while you're away. Opens at Town Hall III. (Coming soon.)",
         YagnaAltar => "Offer resources for timed blessings. Opens at Town Hall V. (Coming soon.)",
@@ -115,12 +131,10 @@ public static class Buildings
     {
         TownHall => $"Other buildings up to level {Roman(level)}",
         SummonShrine => $"Summon: {SummonCost(level)} coins  ·  x10: {SummonCost(level) * 10}",
-        CoinMine => $"{MineRate(level):N0} coins/hour  ·  stores {MineCapacity(level):N0}",
+        CoinMine => $"{MineRate(level):N0} coins/hour  ·  stores {Capacity(id, level):N0}",
         Academy => $"Research rows I-{Roman(ResearchTier(level))} open  ·  research -{ResearchDiscount(level)}% cost",
         AllianceTower => $"Each ally's help: -{HelpMinutes(level)} min build time",
-        Farm => $"{FoodRate(level):N0} Food/hour",
-        LumberMill => $"{WoodRate(level):N0} Wood/hour",
-        Quarry => $"{StoneRate(level):N0} Stone/hour",
+        Farm or LumberMill or Quarry => $"{ProduceRate(id, level):N0} {Product(id)}/hour  ·  stores {Capacity(id, level):N0}",
         Workshop => $"Build and research time -{WorkshopCut(level)}%",
         Storehouse => $"Producers store {StoreHours(level):0.#} h",
         KuberaMarket => $"Trades give {MarketBack(level)}% back  ·  {MarketLimit(level):N0} a day",
@@ -143,7 +157,7 @@ public static class Buildings
         CoinMine => new[]
         {
             ("Coins per hour", $"{MineRate(level):N0}"),
-            ("Storage", $"{MineCapacity(level):N0}"),
+            ("Storage", $"{Capacity(id, level):N0}"),
         },
         Academy => new[]
         {
@@ -151,9 +165,11 @@ public static class Buildings
             ("Research discount", ResearchDiscount(level) == 0 ? "0%" : $"-{ResearchDiscount(level)}%"),
         },
         AllianceTower => new[] { ("Help per ally", $"-{HelpMinutes(level)} min") },
-        Farm => new[] { ("Food per hour", $"{FoodRate(level):N0}") },
-        LumberMill => new[] { ("Wood per hour", $"{WoodRate(level):N0}") },
-        Quarry => new[] { ("Stone per hour", $"{StoneRate(level):N0}") },
+        Farm or LumberMill or Quarry => new[]
+        {
+            ($"{Product(id)} per hour", $"{ProduceRate(id, level):N0}"),
+            ("Storage", $"{Capacity(id, level):N0}"),
+        },
         Workshop => new[] { ("Build and research time", WorkshopCut(level) == 0 ? "0%" : $"-{WorkshopCut(level)}%") },
         Storehouse => new[] { ("Producer storage", $"{StoreHours(level):0.#} h") },
         KuberaMarket => new[] { ("Trade rate", $"{MarketBack(level)}%"), ("Daily limit", $"{MarketLimit(level):N0}") },
@@ -189,11 +205,14 @@ public class PlayerBuildings
         public int level = 1;
         public long buildEnds;      // UTC ticks when the build finishes; 0 = not building
         public bool ruined;         // a new game starts with every building but the Town Hall in ruins
+        public long since;          // producers: UTC ticks the current run started (at the current level)
+        public float banked;        // producers: what was made before the last level change
     }
 
     public List<Entry> entries = new List<Entry>();
-    public long mineSince;          // UTC ticks the mine's current run started (at its current level)
-    public float mineBanked;        // coins already mined before the last level change
+    // older saves kept the Coin Mine's run here; moved onto its entry (since / banked) when loaded
+    public long mineSince;
+    public float mineBanked;
 
     /// <summary>Raised after any change (an upgrade started or finished, coins collected).</summary>
     public static event Action Changed;
@@ -216,8 +235,17 @@ public class PlayerBuildings
         foreach (var id in Buildings.All)
             if (p.entries.All(e => e.id != id))
                 p.entries.Add(new Entry { id = id, ruined = id != Buildings.TownHall && (fresh || !Buildings.IsOriginal(id)) });
-        if (p.mineSince == 0) p.mineSince = Now.Ticks;
+        p.MoveMine();
         return p;
+    }
+
+    /// <summary>An older save's Coin Mine run moves onto its entry; a producer without a run starts one now.</summary>
+    void MoveMine()
+    {
+        var mine = Get(Buildings.CoinMine);
+        if (mine.since == 0 && mineSince != 0) { mine.since = mineSince; mine.banked = mineBanked; }
+        mineSince = 0; mineBanked = 0f;
+        foreach (var id in Buildings.Producers) { var e = Get(id); if (e.since == 0) e.since = Now.Ticks; }
     }
 
     public void Save()
@@ -235,6 +263,7 @@ public class PlayerBuildings
         try
         {
             current = JsonUtility.FromJson<PlayerBuildings>(json) ?? new PlayerBuildings();
+            current.MoveMine();
             PlayerPrefs.SetString(Key, json);
             PlayerPrefs.Save();
             Changed?.Invoke();
@@ -380,55 +409,68 @@ public class PlayerBuildings
         if (e.ruined)
         {
             e.ruined = false;   // rebuilt at level I
-            if (e.id == Buildings.CoinMine) { mineBanked = 0f; mineSince = Now.Ticks; }   // mining starts now
+            if (Buildings.IsProducer(e.id)) { e.banked = 0f; e.since = Now.Ticks; }   // producing starts now
             return;
         }
-        if (e.id == Buildings.CoinMine) BankMine();   // keep what was mined at the old rate
+        if (Buildings.IsProducer(e.id)) Bank(e);   // keep what was made at the old rate
         e.level = Mathf.Min(Buildings.MaxLevel, e.level + 1);
         PlayerXp.Add(PlayerXp.Building(e.level));
     }
 
-    // ---------------------------------------------------------------- Coin Mine
+    // ---------------------------------------------------------------- producers (Coin Mine, Farm, Lumber Mill, Quarry)
 
-    /// <summary>Coins waiting in the mine (capped by its store).</summary>
-    public int MineStored
+    /// <summary>What is waiting in a producer (capped by its store).</summary>
+    public int Stored(string id)
     {
-        get
+        if (!Buildings.IsProducer(id) || IsRuined(id)) return 0;
+        var e = Get(id);
+        int level = Level(id);
+        double hours = e.since == 0 ? 0 : Math.Max(0, (Now - new DateTime(e.since)).TotalHours);
+        double total = e.banked + hours * Buildings.ProduceRate(id, level);
+        return (int)Math.Min(Buildings.Capacity(id, level), Math.Floor(total));
+    }
+
+    public bool Ready(string id) => Stored(id) >= Buildings.ReadyAmount(id, Level(id));
+    public bool Full(string id) => Stored(id) >= Buildings.Capacity(id, Level(id));
+
+    void Bank(Entry e)
+    {
+        e.banked = Stored(e.id);
+        e.since = Now.Ticks;
+    }
+
+    /// <summary>Moves what a producer made into the wallet. Returns how much.</summary>
+    public int Collect(string id)
+    {
+        int n = Stored(id);
+        var e = Get(id);
+        e.banked = 0f;
+        e.since = Now.Ticks;
+        if (n > 0)
         {
-            if (IsRuined(Buildings.CoinMine)) return 0;
-            int level = Level(Buildings.CoinMine);
-            double hours = Math.Max(0, (Now - new DateTime(mineSince)).TotalHours);
-            double total = mineBanked + hours * Buildings.MineRate(level);
-            return (int)Math.Min(Buildings.MineCapacity(level), Math.Floor(total));
+            var inv = PlayerInventory.Current;
+            switch (Buildings.Produces(id))
+            {
+                case SaveSync.Currency.Food: inv.Grant(new ResourceCost(n, 0), "harvest"); break;
+                case SaveSync.Currency.Wood: inv.Grant(new ResourceCost(0, n), "harvest"); break;
+                case SaveSync.Currency.Stone: inv.Grant(new ResourceCost(0, 0, n), "harvest"); break;
+                default: inv.AddCoins(n); break;
+            }
         }
-    }
-
-    public bool MineReady => MineStored >= Buildings.MineReadyAmount(Level(Buildings.CoinMine));
-    public bool MineFull => MineStored >= Buildings.MineCapacity(Level(Buildings.CoinMine));
-
-    void BankMine()
-    {
-        mineBanked = MineStored;
-        mineSince = Now.Ticks;
-    }
-
-    /// <summary>Moves the mined coins into the wallet. Returns how many.</summary>
-    public int CollectMine()
-    {
-        int n = MineStored;
-        mineBanked = 0f;
-        mineSince = Now.Ticks;
-        if (n > 0) PlayerInventory.Current.AddCoins(n);
         Save();
-        if (n > 0) Quests.Report(Quests.Mine);
+        if (n > 0 && id == Buildings.CoinMine) Quests.Report(Quests.Mine);
         return n;
     }
 
-    /// <summary>Debug: fills the mine's store.</summary>
-    public void FillMine()
+    /// <summary>Debug: fills every producer's store.</summary>
+    public void FillProducers()
     {
-        mineBanked = Buildings.MineCapacity(Level(Buildings.CoinMine));
-        mineSince = Now.Ticks;
+        foreach (var id in Buildings.Producers)
+        {
+            var e = Get(id);
+            e.banked = Buildings.Capacity(id, Level(id));
+            e.since = Now.Ticks;
+        }
         Save();
     }
 }

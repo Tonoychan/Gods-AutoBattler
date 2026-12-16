@@ -37,7 +37,7 @@ public partial class TownController : MonoBehaviour
     BuildingPanel buildingPanel;
     BuildingMenu buildingMenu;
     TownHallScreen townHallScreen;
-    CoinMineScreen coinMineScreen;
+    ProducerScreen producerScreen;
     ResearchScreen researchScreen;
     AllianceScreen allianceScreen;
     ChatScreen chatScreen;
@@ -127,7 +127,7 @@ public partial class TownController : MonoBehaviour
         // every building: a name tag (level, upgrade arrow, build timer); tapping opens its panel
         buildingPanel = new BuildingPanel(ui, canvasRoot, Toast);
         townHallScreen = new TownHallScreen(ui, canvasRoot);
-        coinMineScreen = new CoinMineScreen(ui, canvasRoot, Toast);
+        producerScreen = new ProducerScreen(ui, canvasRoot, Toast);
         researchScreen = new ResearchScreen(ui, canvasRoot, Toast);
         allianceScreen = new AllianceScreen(ui, canvasRoot, Toast);
         chatScreen = new ChatScreen(canvasRoot, OpenAllianceFeature);
@@ -494,7 +494,7 @@ public partial class TownController : MonoBehaviour
         buildingPanel?.Tick();
         buildingMenu?.Tick();
         townHallScreen?.Tick();
-        coinMineScreen?.Tick();
+        producerScreen?.Tick();
         researchScreen?.Tick();
         Alliance.Service.Tick();   // bots help, chat and ask (prototype)
         Arena.Tick();              // daily attacks reset, bots take their Arena fights (prototype)
@@ -554,7 +554,7 @@ public partial class TownController : MonoBehaviour
             if (t.tag != null) t.tag.gameObject.SetActive(visible);
             if (t.plaque != null) t.plaque.gameObject.SetActive(visible);
         }
-        if (!visible && coinBubble != null) coinBubble.gameObject.SetActive(false);   // shown again by the label pass when coins are ready
+        if (!visible) foreach (var bu in bubbles) bu.rect.gameObject.SetActive(false);   // shown again by the label pass when ready
         worldHidden = !visible;
     }
 
@@ -572,8 +572,6 @@ public partial class TownController : MonoBehaviour
     }
 
     Canvas rootCanvas;
-    Collider2D coinMineCol;
-    float nextBubbleText;
 
     /// <summary>
     /// Where each building's wooden level plaque hangs, as a point in its outline (0-1 from the bottom-left of the
@@ -636,9 +634,16 @@ public partial class TownController : MonoBehaviour
     }
 
     readonly System.Collections.Generic.List<NameTag> nameTags = new System.Collections.Generic.List<NameTag>();
-    TownBuilding coinMine;
-    RectTransform coinBubble;
-    TMP_Text coinBubbleText;
+    /// <summary>The bubble over a producer (coins, Food, Wood, Stone): shows once enough is waiting; tap to collect.</summary>
+    class Bubble
+    {
+        public TownBuilding building;
+        public RectTransform rect;
+        public TMP_Text text;
+        public Collider2D col;
+        public float nextText;   // a string a frame adds up: the count refreshes 4 times a second
+    }
+    readonly System.Collections.Generic.List<Bubble> bubbles = new System.Collections.Generic.List<Bubble>();
 
     /// <summary>
     /// A name plate at the front of each building's footprint (with a build timer under it while upgrading), and a
@@ -708,7 +713,7 @@ public partial class TownController : MonoBehaviour
 
         if (b.GetComponent<BuildFx>() == null) b.gameObject.AddComponent<BuildFx>();   // rebuild / upgrade effect
         nameTags.Add(new NameTag { building = b, tag = tag, label = label, plaque = plaque, level = level, arrow = arrow, timer = timer, timerFill = fill, timerText = tt });
-        if (b.id == Buildings.CoinMine) { coinMine = b; BuildCoinBubble(); }
+        if (Buildings.IsProducer(b.id)) BuildBubble(b);
     }
 
     /// <summary>The town map's label font (Lilita One, outlined) when the theme has one.</summary>
@@ -720,32 +725,35 @@ public partial class TownController : MonoBehaviour
         if (theme.labelMaterial != null) t.fontSharedMaterial = theme.labelMaterial;
     }
 
-    /// <summary>The coin over the Coin Mine: shows once enough is ready; tap to collect.</summary>
-    void BuildCoinBubble()
+    void BuildBubble(TownBuilding b)
     {
-        coinBubble = UiKit.Make("MineCoins", canvasRoot);
-        coinBubble.SetSiblingIndex(0);
-        coinBubble.anchorMin = coinBubble.anchorMax = Vector2.zero;
-        coinBubble.pivot = new Vector2(0.5f, 0f);
-        coinBubble.sizeDelta = new Vector2(96f, 110f);
-        CollectionUi.Rounded(coinBubble, new Color(0.1f, 0.05f, 0.22f, 0.92f), 40f);
-        CollectionUi.Frame(coinBubble, new Color(1f, 0.82f, 0.48f, 0.9f), 40f);
-        CollectionUi.Clickable(coinBubble, CollectMine, 1.12f);
-        var icon = SummonArt.Deco(coinBubble, "Coin", UiTheme.Instance.coinIcon != null ? UiTheme.Instance.coinIcon : HudIcons.Coin, Color.white, new Vector2(58f, 58f), new Vector2(0f, 14f));
+        var rt = UiKit.Make(b.id + "Bubble", canvasRoot);
+        rt.SetSiblingIndex(0);
+        rt.anchorMin = rt.anchorMax = Vector2.zero;
+        rt.pivot = new Vector2(0.5f, 0f);
+        rt.sizeDelta = new Vector2(96f, 110f);
+        CollectionUi.Rounded(rt, new Color(0.1f, 0.05f, 0.22f, 0.92f), 40f);
+        CollectionUi.Frame(rt, new Color(1f, 0.82f, 0.48f, 0.9f), 40f);
+        string id = b.id;
+        CollectionUi.Clickable(rt, () => Collect(id), 1.12f);
+        var kind = Buildings.Produces(id);
+        var art = kind == SaveSync.Currency.Coins ? (UiTheme.Instance.coinIcon != null ? UiTheme.Instance.coinIcon : HudIcons.Coin) : UiTheme.Instance.ResourceIcon(kind);
+        var icon = SummonArt.Deco(rt, "Icon", art, Color.white, new Vector2(58f, 58f), new Vector2(0f, 14f));
         icon.raycastTarget = false;
-        coinBubbleText = ui.Text(coinBubble, "", 20, Color.white, TextAlignmentOptions.Center, true);
-        CollectionUi.At(coinBubbleText.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 8f), new Vector2(92f, 28f));
-        LabelFont(coinBubbleText);
-        coinBubbleText.outlineWidth = 0.25f;
-        coinBubbleText.outlineColor = new Color(0.08f, 0.03f, 0.18f);
-        coinBubbleText.raycastTarget = false;
-        coinBubble.gameObject.SetActive(false);
+        var text = ui.Text(rt, "", 20, Color.white, TextAlignmentOptions.Center, true);
+        CollectionUi.At(text.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 8f), new Vector2(92f, 28f));
+        LabelFont(text);
+        text.outlineWidth = 0.25f;
+        text.outlineColor = new Color(0.08f, 0.03f, 0.18f);
+        text.raycastTarget = false;
+        rt.gameObject.SetActive(false);
+        bubbles.Add(new Bubble { building = b, rect = rt, text = text });
     }
 
-    void CollectMine()
+    void Collect(string id)
     {
-        int n = PlayerBuildings.Current.CollectMine();
-        if (n > 0) Toast($"+{n:N0} coins from the Coin Mine");
+        int n = PlayerBuildings.Current.Collect(id);
+        if (n > 0) Toast($"+{n:N0} {Buildings.Product(id)} from the {Buildings.Name(id)}");
     }
 
     void PlaceNameTags()
@@ -804,24 +812,24 @@ public partial class TownController : MonoBehaviour
             }
         }
 
-        if (coinMine != null && coinBubble != null)
+        foreach (var bu in bubbles)
         {
-            bool ready = pb.MineReady;
-            coinBubble.gameObject.SetActive(ready);
-            if (ready)
+            string id = bu.building.id;
+            bool ready = pb.Ready(id);
+            bu.rect.gameObject.SetActive(ready);
+            if (!ready) continue;
+            // over the building itself (the middle of its outline)
+            if (bu.col == null) bu.col = bu.building.GetComponent<Collider2D>();
+            var c = bu.col != null ? bu.col.bounds.center : bu.building.transform.position;
+            Vector2 s = cam.WorldToScreenPoint(new Vector3(c.x, c.y, 0f));
+            float bob = Mathf.Sin(Time.unscaledTime * 3f) * 6f;
+            bu.rect.anchoredPosition = s / scale + new Vector2(0f, 10f + bob);
+            if (Time.unscaledTime >= bu.nextText)
             {
-                // over the mine itself (its top is close to the Summon Shrine's name tag)
-                if (coinMineCol == null) coinMineCol = coinMine.GetComponent<Collider2D>();
-                var c = coinMineCol != null ? coinMineCol.bounds.center : coinMine.transform.position;
-                Vector2 s = cam.WorldToScreenPoint(new Vector3(c.x, c.y, 0f));
-                float bob = Mathf.Sin(Time.unscaledTime * 3f) * 6f;
-                coinBubble.anchoredPosition = s / scale + new Vector2(0f, 10f + bob);
-                if (Time.unscaledTime >= nextBubbleText)   // a string a frame adds up: refresh the count 4 times a second
-                {
-                    nextBubbleText = Time.unscaledTime + 0.25f;
-                    coinBubbleText.text = pb.MineFull ? "FULL" : pb.MineStored.ToString("N0");
-                    coinBubbleText.color = pb.MineFull ? new Color(1f, 0.6f, 0.5f) : Color.white;
-                }
+                bu.nextText = Time.unscaledTime + 0.25f;
+                bool full = pb.Full(id);
+                bu.text.text = full ? "FULL" : pb.Stored(id).ToString("N0");
+                bu.text.color = full ? new Color(1f, 0.6f, 0.5f) : Color.white;
             }
         }
     }
@@ -898,6 +906,11 @@ public partial class TownController : MonoBehaviour
             PlayerInventory.Current.Grant(new ResourceCost(1000000, 1000000, 1000000), "debug");
             var inv = PlayerInventory.Current;
             return $"+1,000,000 of each (now {inv.food:N0} Food, {inv.wood:N0} Wood, {inv.stone:N0} Stone)";
+        });
+        debugMenu.Add("FILL MINE, FARM, MILL, QUARRY", ui.Green, () =>
+        {
+            PlayerBuildings.Current.FillProducers();
+            return "Every producer is full";
         });
         debugMenu.Add("FINISH ALL BUILDS", ui.Orange, () =>
         {
@@ -1003,9 +1016,9 @@ public partial class TownController : MonoBehaviour
         if (onboarding != null && onboarding.IsOpen) return;   // the tutorial takes one tap at a time
         if (chatScreen != null && chatScreen.IsOpen) { if (kb.escapeKey.wasPressedThisFrame) chatScreen.Close(); return; }
         if (buildingMenu != null && buildingMenu.IsOpen) { if (kb.escapeKey.wasPressedThisFrame) buildingMenu.Close(); return; }
-        if (townHallScreen.IsOpen || coinMineScreen.IsOpen || researchScreen.IsOpen || allianceScreen.IsOpen || (profileScreen != null && profileScreen.IsOpen))
+        if (townHallScreen.IsOpen || producerScreen.IsOpen || researchScreen.IsOpen || allianceScreen.IsOpen || (profileScreen != null && profileScreen.IsOpen))
         {
-            if (kb.escapeKey.wasPressedThisFrame) { if (allianceScreen.IsOpen) allianceScreen.Back(); else { townHallScreen.Close(); coinMineScreen.Close(); researchScreen.Close(); profileScreen?.Close(); } }
+            if (kb.escapeKey.wasPressedThisFrame) { if (allianceScreen.IsOpen) allianceScreen.Back(); else { townHallScreen.Close(); producerScreen.Close(); researchScreen.Close(); profileScreen?.Close(); } }
             return;
         }
         if (buildingPanel != null && buildingPanel.IsOpen)
@@ -1118,7 +1131,7 @@ public partial class TownController : MonoBehaviour
     {
         if (buildingPanel == null || buildingPanel.IsOpen || buildingMenu.IsOpen) return;
         if ((gacha != null && gacha.IsOpen) || backpack.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen || quests.IsOpen || events.IsOpen || mailScreen.IsOpen || dealsScreen.IsOpen || storeScreen.IsOpen) return;
-        if (townHallScreen.IsOpen || coinMineScreen.IsOpen || researchScreen.IsOpen || allianceScreen.IsOpen || (profileScreen != null && profileScreen.IsOpen)) return;
+        if (townHallScreen.IsOpen || producerScreen.IsOpen || researchScreen.IsOpen || allianceScreen.IsOpen || (profileScreen != null && profileScreen.IsOpen)) return;
         if (debugMenu != null && debugMenu.IsOpen) return;
         var b = FindObjectsByType<TownBuilding>(FindObjectsSortMode.None).FirstOrDefault(x => x.id == id);
         if (b != null) buildingMenu.Open(b);
@@ -1143,7 +1156,10 @@ public partial class TownController : MonoBehaviour
         {
             case Buildings.SummonShrine: OpenGacha(); break;
             case Buildings.TownHall: townHallScreen.Open(); break;
-            case Buildings.CoinMine: coinMineScreen.Open(); break;
+            case Buildings.CoinMine:
+            case Buildings.Farm:
+            case Buildings.LumberMill:
+            case Buildings.Quarry: producerScreen.Open(id); break;
             case Buildings.Academy: researchScreen.Open(); break;
             case Buildings.AllianceTower: allianceScreen.Open(); break;
             default: Toast($"{Buildings.Name(id)}: coming soon"); break;
