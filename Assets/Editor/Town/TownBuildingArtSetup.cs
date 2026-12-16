@@ -16,7 +16,7 @@ public static class TownBuildingArtSetup
     const string AssetPath = "Assets/Resources/TownBuildingArt.asset";
     const int ImportSize = 1024;
 
-    /// <summary>How wide each building's platform is in the town, in units (the old art's sizes; new ones 3.6).</summary>
+    /// <summary>How wide each building's platform is in the town, in units (the old art's sizes; new ones 4.4).</summary>
     static readonly Dictionary<string, float> Width = new Dictionary<string, float>
     {
         { "TownHall", 5.6f }, { "SummonShrine", 3.6f }, { "CoinMine", 3.6f }, { "Academy", 4.0f }, { "AllianceTower", 2.8f },
@@ -43,7 +43,7 @@ public static class TownBuildingArtSetup
                 if (!File.Exists(src)) continue;
                 EditorUtility.DisplayProgressBar("Town Building Art", dst, done++ / 70f);
                 if (!File.Exists(dst)) TownSceneBuilder.CutOutWhite(src, dst);
-                var tier = new TownBuildingArt.Tier { sprite = Import(dst, Width.TryGetValue(id, out var w) ? w : 3.6f) };
+                var tier = new TownBuildingArt.Tier { sprite = Import(dst, Width.TryGetValue(id, out var w) ? w : 4.4f) };
                 Fx(id, t, tier);
                 b.tiers[t] = tier;
             }

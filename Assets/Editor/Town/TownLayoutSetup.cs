@@ -38,7 +38,7 @@ public static class TownLayoutSetup
             P("Quarry", 0.790f, 0.220f),         // by the rocks (top right)
             P("Workshop", 0.530f, 0.140f),       // top
             P("Storehouse", 0.665f, 0.185f),     // top right, inside the wall
-            P("Market", 0.860f, 0.405f),         // right, by the flowers
+            P("KuberaMarket", 0.860f, 0.405f),         // right, by the flowers
             P("Gurukul", 0.305f, 0.745f),        // bottom left
             P("YagnaAltar", 0.700f, 0.835f),     // bottom right
             P("TirthaHall", 0.200f, 0.585f),     // left, by the wall's corner tower

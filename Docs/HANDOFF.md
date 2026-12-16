@@ -183,6 +183,14 @@ below that disagrees with it is older history.
   `TownController.PlaceNameTags` swaps the sprite by level (tier = (level-1)/5), refits the collider and moves the
   `TownBuildingFx` animations (`Show`). With max level XI only tiers 1-3 are reachable until step 5. The debug
   resource cheat now gives 1,000,000 of each. Checked in Play mode: all 5 buildings I -> XI, tiers 4-5 forced.
+- **The 9 new buildings are in the Town (2026-12-16):** ids in `Buildings.All` (Farm, LumberMill, Quarry, Workshop,
+  Storehouse, KuberaMarket, Gurukul, YagnaAltar, TirthaHall), names, descriptions and the doc's planned numbers in the
+  upgrade panel (`Buildings.FoodRate` ...; shown only, nothing produced yet). They start as ruins in every save
+  (`PlayerBuildings.AddEntry`), rebuild / upgrade like the others, locked by Town Hall level through `TownFeatures`
+  (one "coming soon" feature each; the list is sorted by Town Hall level). The scene doesn't have them:
+  `TownController.ApplyLayout` makes them on their `TownLayout` plots at boot (plot id `Market` renamed
+  `KuberaMarket`); it also re-sorts every building by its new height. OPEN on them says "coming soon" until their
+  slice (Docs/TownResources.md build plan 3-9). Checked in Play mode at Town Hall IV and XI.
 Plan, numbers and build slices: Docs/TownResources.md. Art prompts (buildings, bigger background, resource icons):
 Docs/Art/TownBuildingPrompts.md. Town only: the World Map is not touched in this step.
 

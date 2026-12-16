@@ -7,6 +7,9 @@ using System.Linq;
 public static class TownFeatures
 {
     public const string Quarry = "Quarry";   // Stone (and the Quarry building) open at Town Hall IV
+    // the new buildings' features share their building ids
+    public const string Storehouse = Buildings.Storehouse, Workshop = Buildings.Workshop, Gurukul = Buildings.Gurukul,
+                        Market = Buildings.KuberaMarket, Yagna = Buildings.YagnaAltar, Tirtha = Buildings.TirthaHall;
     public const string DailyQuests = "DailyQuests", Research = "Research",
                         Alliances = "Alliances", WorldMap = "WorldMap", Arena = "Arena", UnrankedPvp = "UnrankedPvp", RankedPvp = "RankedPvp";
 
@@ -17,17 +20,23 @@ public static class TownFeatures
         public bool built;      // false = coming soon
     }
 
-    public static readonly Feature[] All =
+    public static readonly Feature[] All = new[]
     {
         new Feature { id = DailyQuests, name = "Daily Quests", townHall = 2, built = true, description = "Fresh tasks every day and week, with activity chests." },
         new Feature { id = Research, name = "Research", townHall = 3, built = true, description = "Academy research that raises your heroes' stats." },
         new Feature { id = Alliances, name = "Alliances", townHall = 3, built = true, description = "Join other players, help each other build faster." },
         new Feature { id = Arena, name = "Arena", townHall = 3, built = true, description = "Weekly battles against other players' defence teams." },
         new Feature { id = WorldMap, name = "World Map", townHall = 3, built = true, description = "March your squads on a map shared with other players." },
+        new Feature { id = Storehouse, name = "Storehouse", townHall = 2, built = false, description = "Producers hold more before they're full." },
+        new Feature { id = Workshop, name = "Vishvakarma's Workshop", townHall = 2, built = false, description = "Faster builds and research." },
+        new Feature { id = Gurukul, name = "Gurukul", townHall = 3, built = false, description = "Train heroes for XP while you're away." },
         new Feature { id = Quarry, name = "Quarry", townHall = 4, built = false, description = "Stone, for buildings from level V and deeper research." },
+        new Feature { id = Market, name = "Kubera's Market", townHall = 4, built = false, description = "Trade resources, or buy them with gems." },
+        new Feature { id = Yagna, name = "Yagna Altar", townHall = 5, built = false, description = "Timed blessings bought with resources." },
+        new Feature { id = Tirtha, name = "Tirtha Hall", townHall = 5, built = false, description = "Daily pilgrimages for rewards." },
         new Feature { id = UnrankedPvp, name = "Unranked PvP", townHall = 4, built = true, description = "Battle other players' teams for practice." },
         new Feature { id = RankedPvp, name = "Ranked PvP", townHall = 4, built = true, description = "Climb the ranks against other players." },
-    };
+    }.OrderBy(f => f.townHall).ToArray();   // the Town Hall's list reads in unlock order (OrderBy keeps ties in place)
 
     public static Feature Get(string id) => All.FirstOrDefault(f => f.id == id);
 
@@ -47,6 +56,9 @@ public static class TownFeatures
     {
         Buildings.Academy => Research,
         Buildings.AllianceTower => Alliances,
+        Buildings.Quarry => Quarry,
+        Buildings.Storehouse or Buildings.Workshop or Buildings.Gurukul or Buildings.KuberaMarket
+            or Buildings.YagnaAltar or Buildings.TirthaHall => buildingId,
         _ => null,
     };
 }

@@ -11,7 +11,15 @@ public static class Buildings
 {
     public const string TownHall = "TownHall", SummonShrine = "SummonShrine", CoinMine = "CoinMine",
                         Academy = "Academy", AllianceTower = "AllianceTower";
-    public static readonly string[] All = { TownHall, SummonShrine, CoinMine, Academy, AllianceTower };
+    // the 9 new buildings (Docs/TownResources.md): in the Town and upgradable; what they do comes slice by slice
+    public const string Farm = "Farm", LumberMill = "LumberMill", Quarry = "Quarry", Workshop = "Workshop",
+                        Storehouse = "Storehouse", KuberaMarket = "KuberaMarket", Gurukul = "Gurukul",
+                        YagnaAltar = "YagnaAltar", TirthaHall = "TirthaHall";
+    public static readonly string[] All = { TownHall, SummonShrine, CoinMine, Academy, AllianceTower,
+                                            Farm, LumberMill, Quarry, Workshop, Storehouse, KuberaMarket, Gurukul, YagnaAltar, TirthaHall };
+    /// <summary>The 5 buildings from before the update: older saves already have them built.</summary>
+    public static readonly string[] Original = { TownHall, SummonShrine, CoinMine, Academy, AllianceTower };
+    public static bool IsOriginal(string id) => Array.IndexOf(Original, id) >= 0;
 
     public const int MaxLevel = 11;
 
@@ -51,6 +59,19 @@ public static class Buildings
     /// <summary>Alliance Tower (placeholder): minutes each ally's help takes off a build.</summary>
     public static int HelpMinutes(int level) => Mathf.Clamp(level, 1, MaxLevel);
 
+    /// <summary>The planned XXV-level numbers (Docs/TownResources.md) read at a level: <paramref name="from"/> at I,
+    /// <paramref name="to"/> at XXV.</summary>
+    static int Span(int level, float from, float to) => Mathf.RoundToInt(from + (to - from) * (Mathf.Max(1, level) - 1) / 24f);
+    public static int FoodRate(int level) => Span(level, 300, 10000);
+    public static int WoodRate(int level) => Span(level, 300, 10000);
+    public static int StoneRate(int level) => Span(level, 200, 8000);
+    public static float StoreHours(int level) => 12f + 0.5f * (Mathf.Max(1, level) - 1);
+    public static int WorkshopCut(int level) => Mathf.Max(1, level) - 1;
+    public static int MarketBack(int level) => Span(level, 50, 75);
+    public static int MarketLimit(int level) => Span(level, 5000, 100000);
+    public static int GurukulSlots(int level) => 1 + (level >= 8 ? 1 : 0) + (level >= 15 ? 1 : 0) + (level >= 22 ? 1 : 0);
+    public static int TirthaOffers(int level) => 3 + (level >= 9 ? 1 : 0) + (level >= 17 ? 1 : 0) + (level >= 25 ? 1 : 0);
+
     public static string Name(string id) => id switch
     {
         TownHall => "Town Hall",
@@ -58,6 +79,15 @@ public static class Buildings
         CoinMine => "Coin Mine",
         Academy => "Academy",
         AllianceTower => "Alliance Tower",
+        Farm => "Farm",
+        LumberMill => "Lumber Mill",
+        Quarry => "Quarry",
+        Workshop => "Vishvakarma's Workshop",
+        Storehouse => "Storehouse",
+        KuberaMarket => "Kubera's Market",
+        Gurukul => "Gurukul",
+        YagnaAltar => "Yagna Altar",
+        TirthaHall => "Tirtha Hall",
         _ => id,
     };
 
@@ -68,6 +98,15 @@ public static class Buildings
         CoinMine => "Produces coins over time, even while you're away. Collect from its screen or the coin above it. Upgrading it digs faster and stores more.",
         Academy => "Research upgrades for all your heroes' stats. One research at a time; upgrading it opens more research and makes it cheaper. Opens at Town Hall II.",
         AllianceTower => "Your alliance's meeting place. Upgrading it makes your allies' help count for more. Opens at Town Hall III.",
+        Farm => "Grows Food over time, for buildings, research and training. Upgrading it grows more. (Harvest coming soon.)",
+        LumberMill => "Cuts Wood over time, for buildings and research. Upgrading it cuts more. (Harvest coming soon.)",
+        Quarry => "Cuts Stone over time, for buildings from level V and deeper research. Opens at Town Hall IV. (Harvest coming soon.)",
+        Workshop => "Vishvakarma's craftsmen speed up every build and research. Opens at Town Hall II. (Coming soon.)",
+        Storehouse => "Lets your mine, farm, mill and quarry hold more before they're full. Opens at Town Hall II. (Coming soon.)",
+        KuberaMarket => "Trade one resource for another, or buy them with gems. Opens at Town Hall IV. (Coming soon.)",
+        Gurukul => "Train heroes for XP while you're away. Opens at Town Hall III. (Coming soon.)",
+        YagnaAltar => "Offer resources for timed blessings. Opens at Town Hall V. (Coming soon.)",
+        TirthaHall => "Send pilgrimages for rewards each day. Opens at Town Hall V. (Coming soon.)",
         _ => "",
     };
 
@@ -79,6 +118,15 @@ public static class Buildings
         CoinMine => $"{MineRate(level):N0} coins/hour  ·  stores {MineCapacity(level):N0}",
         Academy => $"Research rows I-{Roman(ResearchTier(level))} open  ·  research -{ResearchDiscount(level)}% cost",
         AllianceTower => $"Each ally's help: -{HelpMinutes(level)} min build time",
+        Farm => $"{FoodRate(level):N0} Food/hour",
+        LumberMill => $"{WoodRate(level):N0} Wood/hour",
+        Quarry => $"{StoneRate(level):N0} Stone/hour",
+        Workshop => $"Build and research time -{WorkshopCut(level)}%",
+        Storehouse => $"Producers store {StoreHours(level):0.#} h",
+        KuberaMarket => $"Trades give {MarketBack(level)}% back  ·  {MarketLimit(level):N0} a day",
+        Gurukul => $"{GurukulSlots(level)} training slot{(GurukulSlots(level) == 1 ? "" : "s")}  ·  +{5 * (Mathf.Max(1, level) - 1)}% XP",
+        YagnaAltar => $"Blessings at strength {Roman(level)}",
+        TirthaHall => $"{TirthaOffers(level)} pilgrimages a day",
         _ => "",
     };
 
@@ -103,6 +151,15 @@ public static class Buildings
             ("Research discount", ResearchDiscount(level) == 0 ? "0%" : $"-{ResearchDiscount(level)}%"),
         },
         AllianceTower => new[] { ("Help per ally", $"-{HelpMinutes(level)} min") },
+        Farm => new[] { ("Food per hour", $"{FoodRate(level):N0}") },
+        LumberMill => new[] { ("Wood per hour", $"{WoodRate(level):N0}") },
+        Quarry => new[] { ("Stone per hour", $"{StoneRate(level):N0}") },
+        Workshop => new[] { ("Build and research time", WorkshopCut(level) == 0 ? "0%" : $"-{WorkshopCut(level)}%") },
+        Storehouse => new[] { ("Producer storage", $"{StoreHours(level):0.#} h") },
+        KuberaMarket => new[] { ("Trade rate", $"{MarketBack(level)}%"), ("Daily limit", $"{MarketLimit(level):N0}") },
+        Gurukul => new[] { ("Training slots", $"{GurukulSlots(level)}"), ("XP bonus", $"+{5 * (Mathf.Max(1, level) - 1)}%") },
+        YagnaAltar => new[] { ("Blessing strength", Roman(level)) },
+        TirthaHall => new[] { ("Pilgrimages a day", $"{TirthaOffers(level)}") },
         _ => new (string, string)[0],
     };
 
@@ -157,7 +214,8 @@ public class PlayerBuildings
         bool fresh = p == null;
         p ??= new PlayerBuildings();
         foreach (var id in Buildings.All)
-            if (p.entries.All(e => e.id != id)) p.entries.Add(new Entry { id = id, ruined = fresh && id != Buildings.TownHall });
+            if (p.entries.All(e => e.id != id))
+                p.entries.Add(new Entry { id = id, ruined = id != Buildings.TownHall && (fresh || !Buildings.IsOriginal(id)) });
         if (p.mineSince == 0) p.mineSince = Now.Ticks;
         return p;
     }
@@ -193,7 +251,8 @@ public class PlayerBuildings
     }
 
     Entry Get(string id) => entries.FirstOrDefault(e => e.id == id) ?? AddEntry(id);
-    Entry AddEntry(string id) { var e = new Entry { id = id }; entries.Add(e); return e; }
+    // a save from before the 9 new buildings (also the server's copy) gets them as ruins
+    Entry AddEntry(string id) { var e = new Entry { id = id, ruined = !Buildings.IsOriginal(id) }; entries.Add(e); return e; }
 
     public int Level(string id) => Mathf.Clamp(Get(id).level, 1, Buildings.MaxLevel);
     public bool IsBuilding(string id) => Get(id).buildEnds > 0;

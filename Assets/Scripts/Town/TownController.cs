@@ -221,12 +221,37 @@ public partial class TownController : MonoBehaviour
         var layout = TownLayout.Instance;
         if (layout == null || layout.background == null || bg == null || !bg.TryGetComponent<SpriteRenderer>(out var art)) return;
         art.sprite = layout.background;
-        foreach (var b in FindObjectsByType<TownBuilding>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        var placed = FindObjectsByType<TownBuilding>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        foreach (var b in placed)
             if (layout.TryGetPlot(b.id, out var at))
             {
                 var p = TownLayout.ToWorld(at, art.bounds);
                 b.transform.position = new Vector3(p.x, p.y, b.transform.position.z);
+                b.GetComponent<SpriteRenderer>().sortingOrder = Mathf.RoundToInt(-p.y * 10f);   // lower on screen draws in front
             }
+        // the buildings the scene doesn't have yet (the 9 new ones) are made here, on their plots
+        var model = placed.FirstOrDefault();
+        var tierArt = TownBuildingArt.Instance;
+        foreach (var id in Buildings.All)
+        {
+            if (placed.Any(b => b.id == id) || !layout.TryGetPlot(id, out var at) || tierArt == null) continue;
+            var tier = tierArt.For(id, 1);
+            if (tier == null || tier.sprite == null) continue;
+            var p = TownLayout.ToWorld(at, art.bounds);
+            var go = new GameObject(id);
+            if (model != null) go.transform.SetParent(model.transform.parent);
+            go.transform.position = new Vector3(p.x, p.y, 0f);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = tier.sprite;
+            sr.sortingOrder = Mathf.RoundToInt(-p.y * 10f);
+            go.AddComponent<PolygonCollider2D>().isTrigger = true;   // follows the sprite's outline
+            var building = go.AddComponent<TownBuilding>();
+            building.id = id;
+            building.displayName = Buildings.Name(id);
+            var fx = go.AddComponent<TownBuildingFx>();
+            if (model != null && model.TryGetComponent<TownBuildingFx>(out var mfx)) fx.swayMaterial = mfx.swayMaterial;
+            fx.Show(tier);
+        }
     }
 
     static IEnumerator FetchBlueprint(ServerBlueprintSettings s, System.Action done)
