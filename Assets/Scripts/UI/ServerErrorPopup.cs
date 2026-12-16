@@ -24,7 +24,8 @@ public static class ServerErrorPopup
         scaler.referenceResolution = new Vector2(1920f, 1080f);
         scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
         if (Object.FindFirstObjectByType<UnityEngine.EventSystems.EventSystem>() == null)
-            shown.AddComponent<UnityEngine.EventSystems.EventSystem>().gameObject.AddComponent<UnityEngine.EventSystems.StandaloneInputModule>();
+            // the Input System's module: the project has the old Input API switched off (StandaloneInputModule throws there)
+            shown.AddComponent<UnityEngine.EventSystems.EventSystem>().gameObject.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
 
         var v = Object.Instantiate(prefab, shown.transform, false);
         UiKit.Stretch((RectTransform)v.transform);
