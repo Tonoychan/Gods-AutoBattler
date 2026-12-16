@@ -45,8 +45,7 @@ public class BuildingPanel
     {
         bool other = buildingId != id;
         id = buildingId;
-        v.artImage.sprite = picture;
-        v.artImage.enabled = picture != null;
+        picture0 = picture;
         shownLevel = -1;
         v.callout.Hide();
         v.gameObject.SetActive(true);
@@ -56,6 +55,18 @@ public class BuildingPanel
     }
 
     public void Close() => v.gameObject.SetActive(false);
+
+    Sprite picture0;   // the building's sprite in the Town: used when it has no tier art
+
+    /// <summary>The picture: how the building looks at the next level (its own level at max).</summary>
+    void ShowArt(int level, bool max)
+    {
+        var art = TownBuildingArt.Instance;
+        var tier = art != null ? art.For(id, max ? level : level + 1) : null;
+        var s = tier != null && tier.sprite != null ? tier.sprite : picture0;
+        v.artImage.sprite = s;
+        v.artImage.enabled = s != null;
+    }
 
     /// <summary>Call every frame: the glow and bob, the timer.</summary>
     public void Tick()
@@ -76,14 +87,14 @@ public class BuildingPanel
         int level = pb.Level(id);
         bool max = level >= Buildings.MaxLevel, building = pb.IsBuilding(id);
 
-        if (level != shownLevel) { FillRows(level, max); shownLevel = level; }
+        if (level != shownLevel) { FillRows(level, max); ShowArt(level, max); shownLevel = level; }
 
         v.title.text = Buildings.Name(id);
         v.levelPill.text = $"Level {Buildings.Roman(level)}";
         v.description.text = Buildings.Description(id);
 
         // the picture's badges
-        v.artTag.text = max ? "Max level" : "Next look";
+        v.artTag.text = max ? "Max level" : TownBuildingArt.TierOf(level + 1) != TownBuildingArt.TierOf(level) ? "New look!" : "Next look";
         v.fromLevel.text = Buildings.Roman(level);
         v.toLevel.text = max ? "" : Buildings.Roman(level + 1);
         v.toBadge.SetActive(!max);
