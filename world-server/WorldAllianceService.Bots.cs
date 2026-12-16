@@ -1,6 +1,6 @@
 /// <summary>
 /// The map's bot alliances (the tags on bot castles) as real alliances a player can join: one per tag, its bot castles
-/// as members (the strongest leads), open to join. Bots never act; they fill the member list. Made once per tag, when
+/// as members (the strongest leads), open to join. Bots only help requests (BotsHelp). Made once per tag, when
 /// the alliance list is first asked for after the map has its castles.
 /// </summary>
 sealed partial class WorldAllianceService
@@ -15,6 +15,29 @@ sealed partial class WorldAllianceService
     {
         var heroes = pool.Heroes;
         return heroes.Count == 0 ? "" : heroes[(id.Aggregate(7, (h, ch) => unchecked(h * 31 + ch)) & int.MaxValue) % heroes.Count];
+    }
+
+    /// <summary>A bot member helps a request once it has waited this long per help it already has.</summary>
+    public const double BotHelpSeconds = 20;
+
+    /// <summary>
+    /// The bot members (map castles) of an alliance help its open requests, as the offline bots did: one more help
+    /// each 20 s of the request's age, each bot once per request. Runs on every alliance poll (the game polls each 15 s).
+    /// </summary>
+    void BotsHelp(string allianceId)
+    {
+        if (!BotAlliances) return;
+        var bots = db.ListAllianceMembers(allianceId).Select(m => m.PlayerId).Where(id => db.GetMapCastle(Shard, id) != null).ToList();
+        if (bots.Count == 0) return;
+        foreach (var h in db.ListHelps(allianceId))
+        {
+            if (h.Helps >= h.MaxHelps || Expired(h.CreatedUtc)) continue;
+            double age = (DateTime.UtcNow - new DateTime(Ticks(h.CreatedUtc), DateTimeKind.Utc)).TotalSeconds;
+            if (age < BotHelpSeconds * (h.Helps + 1)) continue;
+            var helpers = db.ListHelpers(h.Id);
+            var bot = bots.FirstOrDefault(b => b != h.PlayerId && !helpers.Contains(b));
+            if (bot != null) db.AddHelper(h.Id, bot);
+        }
     }
 
     void EnsureBotAlliances()

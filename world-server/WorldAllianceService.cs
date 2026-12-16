@@ -33,6 +33,7 @@ sealed partial class WorldAllianceService(GameDatabase db, GachaPool pool, ILogg
         AllianceWireDto? mine = null;
         if (a != null)
         {
+            BotsHelp(a.Id);
             mine = WithRequests(Wire(a, full: true), playerId);
             mine.quests = sh!.quests; mine.questWeek = sh.questWeek; mine.boss = sh.boss; mine.research = sh.research;
             mine.expeditionStage = sh.expeditionStage; mine.expeditionWins = sh.expeditionWins;

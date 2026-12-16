@@ -200,6 +200,12 @@ below that disagrees with it is older history.
   Outer plots moved onto the art's 9 lawns (`TownLayoutSetup`). The Resources icon sheet is cut
   (`IconSheetImporter`: Food, Wood, Stone, the three packs, Blessing, Training in Assets/UI/Icons/Game); Town HUD,
   Buildings and Research prefabs rebuilt to pick them up. Checked in Play mode on the user's own save.
+- **Bot alliance members help (2026-12-16):** in the Dev server's bot alliances nobody ever helped (bot castles only
+  filled the member list, and the device bots are off once the server owns the alliance). `WorldAllianceService.BotsHelp`
+  runs on every `/alliance` poll: each open request gets one more bot help per 20 s of its age, each bot once
+  (Dev only, `BotAlliances`). Test: `test_bot_alliances.py`. Checked in Play mode: a bot's help cut a build by 2 min.
+  Help needs the world-server running (`dotnet run` in world-server/); offline, requests stay on the device.
+  Note for testing in the editor: with Unity in the background Play mode runs no frames, so polls stop.
 Plan, numbers and build slices: Docs/TownResources.md. Art prompts (buildings, bigger background, resource icons):
 Docs/Art/TownBuildingPrompts.md. Town only: the World Map is not touched in this step.
 
