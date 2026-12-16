@@ -52,7 +52,16 @@ public partial class TownController : MonoBehaviour
     /// <summary>True once the Town is built (after the blueprint fetch); the scene transition waits for it.</summary>
     public bool Booted => booted;
 
-    void Start() => StartCoroutine(BootTown());
+    SimulationMode2D physicsMode;
+
+    void Start()
+    {
+        // the Town has no physics, only tap outlines: stepping 2D physics rebuilt every breathing building's polygon
+        // collider every step (60+ ms a frame with 14 buildings). Shapes are synced by hand after they move.
+        physicsMode = Physics2D.simulationMode;
+        Physics2D.simulationMode = SimulationMode2D.Script;
+        StartCoroutine(BootTown());
+    }
 
     IEnumerator BootTown()
     {
@@ -92,6 +101,7 @@ public partial class TownController : MonoBehaviour
         // the camera fills any screen shape with the town art (no side bars on wide phones) and drags to pan
         var bg = GameObject.Find("Background");
         ApplyLayout(bg);
+        Physics2D.SyncTransforms();   // the tap outlines follow the buildings to their plots
         var cam = Camera.main;
         if (bg != null && cam != null && bg.TryGetComponent<SpriteRenderer>(out var bgArt))
         {
@@ -449,6 +459,7 @@ public partial class TownController : MonoBehaviour
 
     void OnDestroy()
     {
+        Physics2D.simulationMode = physicsMode;
         gacha?.Dispose();
         backpack?.Dispose();
         heroes?.Dispose();
