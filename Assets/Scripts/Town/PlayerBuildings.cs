@@ -126,7 +126,7 @@ public static class Buildings
         Workshop => "Vishvakarma's craftsmen speed up every build and research you start. Opens at Town Hall II.",
         Storehouse => "Lets your Coin Mine, Farm, Lumber Mill and Quarry hold more before they're full. Opens at Town Hall II.",
         KuberaMarket => "Trade one resource for another, or buy them with gems. Opens at Town Hall IV.",
-        Gurukul => "Train heroes for XP while you're away. Opens at Town Hall III. (Coming soon.)",
+        Gurukul => "Train heroes for XP while you're away; they can still fight. Opens at Town Hall III.",
         YagnaAltar => "Offer resources for timed blessings. Opens at Town Hall V. (Coming soon.)",
         TirthaHall => "Send pilgrimages for rewards each day. Opens at Town Hall V. (Coming soon.)",
         _ => "",

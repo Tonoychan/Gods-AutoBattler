@@ -43,6 +43,8 @@ public class UiScreens : ScriptableObject
     public StoreView store;
     [Tooltip("Kubera's Market (Tools > UI > Parchment > Rebuild Market).")]
     public MarketView market;
+    [Tooltip("The Gurukul (Tools > UI > Parchment > Rebuild Gurukul).")]
+    public GurukulView gurukul;
 
     [Header("Events")]
     public EventsView events;

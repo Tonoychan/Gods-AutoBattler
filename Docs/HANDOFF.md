@@ -211,7 +211,14 @@ below that disagrees with it is older history.
   open), `MarketScreen` + `MarketView` built by `HyperCasualKit.Market` (Tools > UI > Parchment > Rebuild Market,
   `UiScreens.market`). OPEN on the Market opens it. Trades and buys go through the wallet queue like other spends.
   `TownController.BuildingScreenOpen` = any new building screen open (extend it for Gurukul / Yagna / Tirtha).
-  Next: Gurukul, Yagna Altar, Tirtha Hall
+- **Gurukul, step 7 DONE (2026-12-17):** `PlayerGurukul` (device save `player.gurukul`; 1h / 4h / 8h for 900 Food an
+  hour, XP fixed at start = 10% of the hero's next level an hour x (1 + 5% a Gurukul level past I); heroes not locked;
+  one slot per hero; a capped hero can't train), `GurukulScreen` + `GurukulView` (`HyperCasualKit.Gurukul`, Tools > UI >
+  Parchment > Rebuild Gurukul) with the shared `BuildingInfoCard` / `HeroBox` builder helpers. No bubble over the
+  building yet when training is ready.
+  TESTING GOTCHA: `reg import` of a save backup does NOT delete keys added since (e.g. `player.gurukul`): restore with
+  `reg delete <key> /f` first, then `reg import`.
+  Next: Yagna Altar, Tirtha Hall
   (user comment 2026-12-17 on "Tirtha Hall: choose heroes": allow ANY heroes, no conditions).
 - **Bot alliance members help (2026-12-16):** in the Dev server's bot alliances nobody ever helped (bot castles only
   filled the member list, and the device bots are off once the server owns the alliance). `WorldAllianceService.BotsHelp`
