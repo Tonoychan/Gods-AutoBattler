@@ -94,7 +94,7 @@ public partial class LocalWorldService
     {
         var copy = new PlayerLineup { entries = Squad(index).team.ToList() };
         copy.Sanitize();   // heroes sold or skills lost since the squad was saved
-        return copy.entries.Where(e => DownUntil(e.hero) == 0).ToList();
+        return copy.entries.Where(e => DownUntil(e.hero) == 0 && !HeroDuties.IsBusy(e.hero)).ToList();
     }
 
     public int SquadPower(int index) => Pvp.LineupPower(Squad(index).team);
@@ -272,6 +272,8 @@ public partial class LocalWorldService
         }
         if (Squad(squad).team.Count == 0) return "This squad has no heroes. Tap Edit";
         if (Squad(squad).team.Any(e => DownUntil(e.hero) > 0)) return WorldRules.DownHeroMessage;
+        var busy = Squad(squad).team.FirstOrDefault(e => HeroDuties.IsBusy(e.hero));
+        if (busy != null) return $"{GameCatalog.Instance.Hero(busy.hero)?.displayName ?? busy.hero} is away: {HeroDuties.Busy(busy.hero)}";
         if (Ready(squad).Count == 0) return "Every hero in this squad is down";
         return null;
     }

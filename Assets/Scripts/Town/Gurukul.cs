@@ -6,7 +6,7 @@ using UnityEngine;
 /// <summary>
 /// The Gurukul (Docs/TownResources.md): heroes train for XP while you're away. Pick a hero and 1 / 4 / 8 hours, pay Food
 /// up front, claim the XP when it ends. Slots: 1, +1 at VIII, XV, XXII. The hero is NOT locked (it can still fight).
-/// XP per hour (placeholder) = 10% of the hero's next level at its level when training starts, x the Gurukul bonus
+/// XP per hour: a fixed 250 (user 2026-12-17: a share of the next level felt too small), x the Gurukul bonus
 /// (+5% a level past I) and the Yagna Teacher blessing. Saved on the device ("player.gurukul").
 /// </summary>
 [Serializable]
@@ -17,6 +17,8 @@ public class PlayerGurukul
     /// <summary>Placeholder (board note): Food per training hour.</summary>
     public const int FoodPerHour = 900;
     public const int MaxSlots = 4;
+    /// <summary>XP per training hour before bonuses (8 h at Gurukul I = 2,000 XP).</summary>
+    public const int XpPerHour = 250;
 
     [Serializable]
     public class Slot
@@ -60,9 +62,8 @@ public class PlayerGurukul
     /// <summary>XP a hero would get from <paramref name="hours"/> of training started now.</summary>
     public static int XpFor(string hero, int hours)
     {
-        int lv = PlayerHeroes.Current.Level(hero);
-        float rate = 0.10f * (1f + BonusPercent(Level) / 100f) * YagnaBlessings.TeacherFactor;
-        return Mathf.RoundToInt(Progression.XpToNext(lv) * rate * hours);
+        float rate = XpPerHour * (1f + BonusPercent(Level) / 100f) * YagnaBlessings.TeacherFactor;
+        return Mathf.RoundToInt(rate * hours);
     }
 
     public static int Cost(int hours) => FoodPerHour * hours;
@@ -85,6 +86,7 @@ public class PlayerGurukul
         if (slots[i].Busy) return "This slot is busy";
         if (!PlayerInventory.Current.OwnsHero(hero)) return "You don't own this hero";
         if (IsTraining(hero)) return "Already training";
+        if (PlayerTirtha.Current.IsAway(hero)) return "On a pilgrimage";
         if (PlayerHeroes.Current.AtCap(hero)) return "Already at max level: star it up first";
         var cost = new ResourceCost(Cost(hours), 0, 0);
         if (!PlayerInventory.Current.Spend(cost, "gurukul")) return PlayerBuildings.NotEnough(cost);

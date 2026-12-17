@@ -73,6 +73,7 @@ public class LevelBattleController : MonoBehaviour
 
         foreach (var e in lineup.entries)
         {
+            if (custom == null && HeroDuties.IsBusy(e.hero)) continue;   // training or on a pilgrimage: sits the campaign out
             var c = BattleSetup.SpawnPlayerHero(e, TeamParent(true));
             if (c == null) continue;
             left.Add(c);

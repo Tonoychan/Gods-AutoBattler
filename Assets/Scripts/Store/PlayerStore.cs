@@ -15,8 +15,10 @@ public class StorePack
     public bool builder;
     /// <summary>Card text instead of the amount ("30,000 each", "2nd builder").</summary>
     public string label;
-    /// <summary>The card's picture: 0 Food, 1 Wood, 2 Stone, 3 bundle, 4 builder (StoreView.resourceIcons).</summary>
+    /// <summary>The card's picture: 0 Food, 1 Wood, 2 Stone, 3 bundle, 4 builder (DealsView.resourceIcons).</summary>
     public int icon;
+    /// <summary>Coins and gems that come with a resource or builder pack, as a gift.</summary>
+    public int giftCoins, giftGems;
     public bool IsResources => !resources.IsFree;
 }
 
@@ -58,15 +60,24 @@ public class PlayerStore
         new StorePack { id = "c6", amount = 150000, price = "$99.99", firstX2 = true, extraPercent = 50, tag = "+50%", iconScale = 1f },
     };
 
-    // Resources tab (placeholder prices): one pack of each resource, two mixed bundles, the builder pack
+    // Deals > Resources (placeholder prices; user 2026-12-17): small / medium / large of each resource, a big bundle and
+    // the builder pack, each with coins and gems as a gift; first buy x2 on the small packs. The Deals grid fills two
+    // rows of six: Food then Stone on top, Wood then the bundle and the builder underneath
+    static StorePack Res(string id, int icon, string size, ResourceCost r, int amount, string price, int coins, int gems, bool first = false, string tag = null) =>
+        new StorePack { id = id, icon = icon, label = size, resources = r, amount = amount, price = price, giftCoins = coins, giftGems = gems, firstX2 = first, tag = tag };
     public static readonly StorePack[] ResourcePacks =
     {
-        new StorePack { id = "r_food", resources = new ResourceCost(10000, 0, 0), amount = 10000, price = "$0.99", firstX2 = true, icon = 0, iconScale = 0.8f },
-        new StorePack { id = "r_wood", resources = new ResourceCost(0, 10000, 0), amount = 10000, price = "$0.99", firstX2 = true, icon = 1, iconScale = 0.8f },
-        new StorePack { id = "r_stone", resources = new ResourceCost(0, 0, 8000), amount = 8000, price = "$0.99", firstX2 = true, icon = 2, iconScale = 0.8f },
-        new StorePack { id = "r_bundle", resources = new ResourceCost(30000, 30000, 24000), amount = 30000, label = "30,000 each", price = "$4.99", tag = "+10%", extraPercent = 10, icon = 3, iconScale = 0.9f },
-        new StorePack { id = "r_bundle2", resources = new ResourceCost(130000, 130000, 104000), amount = 130000, label = "130,000 each", price = "$19.99", tag = "BEST", best = true, extraPercent = 30, icon = 3, iconScale = 1f },
-        new StorePack { id = "builder", builder = true, label = "2nd builder", price = "$4.99", icon = 4, iconScale = 1f },
+        Res("r_food_s", 0, "Small", new ResourceCost(10000, 0, 0), 10000, "$0.99", 500, 10, true),
+        Res("r_food_m", 0, "Medium", new ResourceCost(55000, 0, 0), 55000, "$4.99", 3000, 60, tag: "+10%"),
+        Res("r_food_l", 0, "Large", new ResourceCost(120000, 0, 0), 120000, "$9.99", 7000, 150, tag: "+20%"),
+        Res("r_stone_s", 2, "Small", new ResourceCost(0, 0, 8000), 8000, "$0.99", 500, 10, true),
+        Res("r_stone_m", 2, "Medium", new ResourceCost(0, 0, 44000), 44000, "$4.99", 3000, 60, tag: "+10%"),
+        Res("r_stone_l", 2, "Large", new ResourceCost(0, 0, 96000), 96000, "$9.99", 7000, 150, tag: "+20%"),
+        Res("r_wood_s", 1, "Small", new ResourceCost(0, 10000, 0), 10000, "$0.99", 500, 10, true),
+        Res("r_wood_m", 1, "Medium", new ResourceCost(0, 55000, 0), 55000, "$4.99", 3000, 60, tag: "+10%"),
+        Res("r_wood_l", 1, "Large", new ResourceCost(0, 120000, 0), 120000, "$9.99", 7000, 150, tag: "+20%"),
+        Res("r_bundle", 3, "Builder's bundle", new ResourceCost(130000, 130000, 104000), 130000, "$19.99", 15000, 400, tag: "BEST"),
+        new StorePack { id = "builder", builder = true, icon = 4, label = "2nd builder", price = "$4.99", giftGems = 100 },
     };
 
     /// <summary>True once the builder pack can't be bought again (both builders owned).</summary>
@@ -100,6 +111,9 @@ public class PlayerStore
             if (p.gems) Gems.GrantFromPurchase(n, p.id); else inv.AddCoins(n);
             got.Add(p.gems ? RewardItem.Gems(n) : RewardItem.Coins(n));
         }
+        // the gift that comes with a resource or builder pack
+        if (p.giftCoins > 0) { inv.AddCoins(p.giftCoins); got.Add(RewardItem.Coins(p.giftCoins)); }
+        if (p.giftGems > 0) { Gems.GrantFromPurchase(p.giftGems, p.id); got.Add(RewardItem.Gems(p.giftGems)); }
         Save();
         return got;
     }

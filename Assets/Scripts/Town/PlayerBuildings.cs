@@ -93,6 +93,19 @@ public static class Buildings
     public static int WoodRate(int level) => Span(level, 300, 10000);
     public static int StoneRate(int level) => Span(level, 200, 8000);
     public static float StoreHours(int level) => 12f + 0.5f * (Mathf.Max(1, level) - 1);
+
+    /// <summary>Raid-safe: this much of a resource can never be taken by a World Map raid (Storehouse level; 0 = ruined
+    /// or not built = level I's amount). Food / Wood 10,000 at I up to 600,000 at XXV, Stone 8,000 up to 480,000.
+    /// Same numbers on the server (world-server WorldCastleRules.RaidSafe).</summary>
+    public static int RaidSafe(SaveSync.Currency c, int storehouseLevel) => c == SaveSync.Currency.Stone
+        ? Span(storehouseLevel, 8000, 480000) : Span(storehouseLevel, 10000, 600000);
+    /// <summary>A raid takes this share of what is above the raid-safe amount, up to RaidCap of each resource.</summary>
+    public const float RaidSlice = 0.05f;
+    public const int RaidCap = 50000;
+    public static int StorehouseLevel => PlayerBuildings.Current.IsRuined(Storehouse) ? 1 : PlayerBuildings.Current.Level(Storehouse);
+    /// <summary>What a raid would take of a resource now.</summary>
+    public static int RaidTake(SaveSync.Currency c, int have) =>
+        Mathf.Min(RaidCap, Mathf.RoundToInt(Mathf.Max(0, have - RaidSafe(c, StorehouseLevel)) * RaidSlice));
     public static int WorkshopCut(int level) => Mathf.Max(0, level - 1);
     public static int MarketBack(int level) => Span(level, 50, 75);
     public static int MarketLimit(int level) => Span(level, 5000, 100000);
@@ -129,7 +142,7 @@ public static class Buildings
         LumberMill => "Cuts Wood over time, even while you're away, for buildings and research. Collect from its screen or the bubble above it. Upgrading it cuts more.",
         Quarry => "Cuts Stone over time, even while you're away, for buildings from level V and deeper research. Opens at Town Hall IV. Upgrading it cuts more.",
         Workshop => "Vishvakarma's craftsmen speed up every build and research you start. Opens at Town Hall II.",
-        Storehouse => "Lets your Coin Mine, Farm, Lumber Mill and Quarry hold more before they're full. Opens at Town Hall II.",
+        Storehouse => "Lets your Coin Mine, Farm, Lumber Mill and Quarry hold more, and keeps some of your Food, Wood and Stone safe from raids. Opens at Town Hall II.",
         KuberaMarket => "Trade one resource for another, or buy them with gems. Opens at Town Hall IV.",
         Gurukul => "Train heroes for XP while you're away; they can still fight. Opens at Town Hall III.",
         YagnaAltar => "Offer resources to the sacred fire for a timed blessing. Opens at Town Hall V.",
@@ -210,6 +223,8 @@ public static class Buildings
         if (pb.Level(Farm) == pb.Level(LumberMill)) rows.Add(("Farm and Lumber Mill hold", Holds(Farm)));
         else { rows.Add(("Farm holds", Holds(Farm))); rows.Add(("Lumber Mill holds", Holds(LumberMill))); }
         if (TownFeatures.IsUnlocked(TownFeatures.Quarry)) rows.Add(("Quarry holds", Holds(Quarry)));
+        rows.Add(("Raid-safe Food and Wood", $"{RaidSafe(SaveSync.Currency.Food, level):N0}"));
+        rows.Add(("Raid-safe Stone", $"{RaidSafe(SaveSync.Currency.Stone, level):N0}"));
         return rows.ToArray();
     }
 

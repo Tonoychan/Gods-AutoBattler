@@ -72,7 +72,7 @@ public class BattleManager : MonoBehaviour, IBattle
     [SerializeField] BattleLog log;
 
     static readonly float[] Speeds = { 1f, 2f, 4f, 8f };
-    const string SpeedKey = "battle.speed";   // the last speed picked: the next battle starts at it
+    public const string SpeedKey = "battle.speed";   // the last speed picked: the next battle starts at it
     int speedIndex;
     int fights, leftWins, rightWins, draws;
     bool fighting;

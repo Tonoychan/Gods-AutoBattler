@@ -28,10 +28,6 @@ public static partial class HyperCasualKit
         var theme = UiTheme.Instance;
         v.coinIcon = GameIcon("CoinStack");
         v.gemIcon = theme != null && theme.gemIcon != null ? theme.gemIcon : GameIcon("GemPile");
-        var townArt = TownBuildingArt.Instance;
-        v.resourceIcons = new[] { GameIcon("FoodPack"), GameIcon("WoodPack"), GameIcon("StonePack"),
-            townArt != null ? townArt.For(Buildings.Storehouse, 1)?.sprite : null,      // the bundle: a full storehouse
-            townArt != null ? townArt.For(Buildings.Workshop, 1)?.sprite : null };      // the builder: Vishvakarma's Workshop
         v.cardColor = ParchmentKit.Hex("FBF6EC");
         v.edgeColor = ParchmentKit.Hex("D8C4A4");
         v.bestColor = ParchmentKit.Hex("FFF1CF");
@@ -44,13 +40,13 @@ public static partial class HyperCasualKit
         header.title.rectTransform.sizeDelta = new Vector2(220f, 76f);
 
         // ---------------------------------------------------------------- tabs
-        string[] names = { "Gems", "Coins", "Resources" };
-        v.tabs = new Button[3];
-        v.tabImages = new Image[3];
-        v.tabLabels = new TMP_Text[3];
+        string[] names = { "Gems", "Coins" };
+        v.tabs = new Button[2];
+        v.tabImages = new Image[2];
+        v.tabLabels = new TMP_Text[2];
         v.tabOn = ParchmentKit.S("Tab_Active");
         v.tabOff = ParchmentKit.S("Tab_Inactive");
-        for (int i = 0; i < names.Length; i++)
+        for (int i = 0; i < 2; i++)
         {
             var t = PImage(root.transform, "Tab" + i, i == 0 ? "Tab_Active" : "Tab_Inactive", TL, new Vector2(296f + i * 240f, -(head - 84f)), new Vector2(230f, 84f), true);
             v.tabImages[i] = t;

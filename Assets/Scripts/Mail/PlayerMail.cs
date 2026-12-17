@@ -104,7 +104,7 @@ public class PlayerMail
     const string Key = "player.mail";
     public const int KeepDays = 30;
     public const int MaxReports = 50;
-    public const int WelcomeCoins = 1000;
+    public const int WelcomeCoins = 1000, WelcomeResources = 1000;
 
     public List<MailItem> mail = new List<MailItem>();
     public bool welcomed;
@@ -157,7 +157,7 @@ public class PlayerMail
         box.welcomed = true;
         Send(MailKind.System, "Welcome to Gods AutoBattler",
              "Welcome, " + PlayerProfile.Name + "! Rewards from the Arena, seasons and events arrive here. Here is a small gift to start.",
-             null, new List<RewardItem> { RewardItem.Coins(WelcomeCoins) });
+             null, new List<RewardItem> { RewardItem.Coins(WelcomeCoins), RewardItem.Of(SaveSync.Currency.Food, WelcomeResources), RewardItem.Of(SaveSync.Currency.Wood, WelcomeResources) });
     }
 
     void Add(MailItem m)
@@ -240,6 +240,9 @@ public class PlayerMail
             {
                 case RewardKind.Coins: inv.AddCoins(a.amount); break;
                 case RewardKind.Gems: inv.AddGems(a.amount); break;
+                case RewardKind.Food: inv.AddResource(SaveSync.Currency.Food, a.amount, "mail"); break;
+                case RewardKind.Wood: inv.AddResource(SaveSync.Currency.Wood, a.amount, "mail"); break;
+                case RewardKind.Stone: inv.AddResource(SaveSync.Currency.Stone, a.amount, "mail"); break;
                 case RewardKind.HeroShards: if (item.hero != null) inv.AddHeroShards(item.hero.name, a.amount); break;
                 case RewardKind.SkillShards: if (item.skill != null) inv.AddSkillShards(item.skill.name, a.amount); break;
                 case RewardKind.Hero:

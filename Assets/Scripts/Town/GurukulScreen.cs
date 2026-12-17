@@ -198,13 +198,13 @@ public class GurukulScreen
 
     List<HeroDefinition> Candidates() => HeroPickTiles.Owned();
 
-    bool CanTrain(string id) => !PlayerGurukul.Current.IsTraining(id) && !PlayerHeroes.Current.AtCap(id);
+    bool CanTrain(string id) => !HeroDuties.IsBusy(id) && !PlayerHeroes.Current.AtCap(id);
 
     void RefreshPick()
     {
         var list = Candidates();
         if (hero == null || !CanTrain(hero)) hero = list.FirstOrDefault(h => CanTrain(h.name))?.name;
-        tiles.Show(list, id => CanTrain(id) ? null : PlayerGurukul.Current.IsTraining(id) ? "TRAINING" : "MAX LEVEL", id => id == hero);
+        tiles.Show(list, id => CanTrain(id) ? null : PlayerGurukul.Current.IsTraining(id) ? "TRAINING" : PlayerTirtha.Current.IsAway(id) ? "AWAY" : "MAX LEVEL", id => id == hero);
 
         for (int i = 0; i < v.times.Length; i++)
         {
@@ -254,7 +254,7 @@ public class GurukulScreen
     {
         if (!CanTrain(id))
         {
-            v.callout.Say(PlayerGurukul.Current.IsTraining(id) ? "Already training" : "At max level: star it up first", (RectTransform)t.transform);
+            v.callout.Say(HeroDuties.Busy(id) ?? "At max level: star it up first", (RectTransform)t.transform);
             return;
         }
         hero = id;

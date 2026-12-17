@@ -251,6 +251,20 @@ below that disagrees with it is older history.
   to 100); "collect" quests count every producer. Debug menu: FINISH TRAINING + PILGRIMAGES. Note: when the Node
   blueprint server sends its own daily / weekly lists they replace these (add the new quests to its catalog then).
   Still open: research redesign (Academy XII-XXV), coin retune, a UI pass at 2400 wide, the placeholder numbers.
+- **User feedback batch (2026-12-17):** Reset All also clears the battle speed (`BattleManager.SpeedKey`). Red "!"
+  beside a ruin's name while it can be rebuilt (unlocked, builder free). Tutorial end gives 2,000 Food + Wood
+  (`TownController.TutorialGift`); the welcome mail adds 1,000 Food + Wood (mail can carry Food / Wood / Stone).
+  Resource packs moved from the Store to **Deals > Resources** (`PlayerStore.ResourcePacks`: S / M / L of each
+  resource + bundle + builder pack, each with coins and gems as a gift); the HUD resource pills' "+" and the builder
+  "+" open it; the Store is back to Gems / Coins. Building power rises per level (`PlayerPower.BuildingPower`:
+  300, +60 a level, Town Hall x2; ruins 0). Storehouse raid-safe (`Buildings.RaidSafe`, server
+  `WorldCastleRules.RaidSafe`): a raid takes 5% (cap 50k) of Food / Wood / Stone above it, on server player raids
+  and offline bot raids (bot raids also really take coins now: `AddCoins(-x)` did nothing). HUD: Research pill under
+  the Builders pill (once the Academy stands). Gurukul XP is 250 an hour (x bonuses). Heroes training or on a
+  pilgrimage are locked (`HeroDuties`): no campaign battle, march, castle defence, Lineup placement (campaign /
+  World squads) or the other duty. Tirtha rewards up (700 + 80 a level per hour). "Training x/y" under the
+  Gurukul's name. The 2nd-level pennants are off (read as notification arrows). Restart the world-server to pick up
+  the raid change.
   (user comment 2026-12-17 on "Tirtha Hall: choose heroes": allow ANY heroes, no conditions).
 - **Bot alliance members help (2026-12-16):** in the Dev server's bot alliances nobody ever helped (bot castles only
   filled the member list, and the device bots are off once the server owns the alliance). `WorldAllianceService.BotsHelp`

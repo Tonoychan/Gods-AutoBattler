@@ -233,6 +233,8 @@ public partial class TownController : MonoBehaviour
     }
 
     public const string ResourcesWelcomeKey = "town.resourcesWelcome";
+    /// <summary>Food and Wood given when the intro tutorial ends.</summary>
+    public const int TutorialGift = 2000;
 
     /// <summary>The bigger Town map (Resources/TownLayout): its background and each building on its plot. The scene
     /// keeps the old art and places, so without a layout nothing changes.</summary>
@@ -452,8 +454,17 @@ public partial class TownController : MonoBehaviour
                     () => { Onboarding.Step = Onboarding.InLineup; onboarding.Hide(); SceneTransition.Load(GameScenes.Lineup); });
                 break;
             case Onboarding.GoodLuck:
-                At(null, $"Well fought, {R(PlayerProfile.Name)}! Events, deals and mail are open now. Good luck on your journey: I will come back when something new unlocks.",
-                    () => { Onboarding.Step = Onboarding.Done; onboarding.Hide(); hud?.Refresh(); });
+                At(null, $"Well fought, {R(PlayerProfile.Name)}! Events, deals and mail are open now. Take {R("2,000 Food and Wood")} and start rebuilding: tap a ruin with the {R("!")} sign. Good luck on your journey!",
+                    () =>
+                    {
+                        Onboarding.Step = Onboarding.Done;
+                        onboarding.Hide();
+                        // the tutorial's gift: enough to rebuild and upgrade at once (user request 2026-12-17)
+                        var gift = new ResourceCost(TutorialGift, TutorialGift);
+                        PlayerInventory.Current.Grant(gift, "tutorial_gift");
+                        RewardsPopup.Show(canvasRoot, new[] { RewardItem.Of(SaveSync.Currency.Food, TutorialGift), RewardItem.Of(SaveSync.Currency.Wood, TutorialGift) }, "Tutorial complete");
+                        hud?.Refresh();
+                    });
                 break;
             default:
                 if (step < Onboarding.TapLevel0)   // left the Lineup mid-tutorial (or restarted): build the team again
@@ -592,8 +603,8 @@ public partial class TownController : MonoBehaviour
     class NameTag
     {
         public TownBuilding building;
-        public RectTransform tag, plaque, arrow, timer, timerFill;
-        public TMP_Text label, level, timerText;
+        public RectTransform tag, plaque, arrow, timer, timerFill, rebuild;
+        public TMP_Text label, level, timerText, status;
         public Collider2D col;                   // cached: looked up once, not every frame
         public int shownLevel = -1;
         public Sprite built;                     // the building's own art, swapped for the ruins while it's ruined
@@ -743,9 +754,30 @@ public partial class TownController : MonoBehaviour
         tt.outlineColor = new Color(0.05f, 0.15f, 0.05f);
         tt.raycastTarget = false;
 
+        // "!" on the name plate's left while a ruin can be rebuilt now (unlocked, a builder free)
+        var rebuild = UiKit.Make("Rebuild", tag);
+        CollectionUi.At(rebuild, new Vector2(0f, 0.5f), new Vector2(-4f, 0f), new Vector2(38f, 38f));
+        rebuild.pivot = new Vector2(0.5f, 0.5f);
+        CollectionUi.Rounded(rebuild, new Color(0.86f, 0.2f, 0.16f), 19f).raycastTarget = false;
+        CollectionUi.Frame(rebuild, new Color(1f, 1f, 1f, 0.9f), 19f);
+        var bang = ui.Text(rebuild, "!", 28, Color.white, TextAlignmentOptions.Center, true);
+        UiKit.Stretch(bang.rectTransform, 0, 0, 0, 2);
+        LabelFont(bang);
+        bang.raycastTarget = false;
+        rebuild.gameObject.SetActive(false);
+
+        // a status line under the plate when idle ("Training 1/2" at the Gurukul)
+        var status = ui.Text(tag, "", 20, new Color(1f, 0.93f, 0.74f), TextAlignmentOptions.Center, true);
+        CollectionUi.At(status.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, -4f), new Vector2(220f, 26f));
+        status.rectTransform.pivot = new Vector2(0.5f, 1f);
+        LabelFont(status);
+        status.outlineWidth = 0.25f;
+        status.outlineColor = new Color(0.08f, 0.03f, 0.18f);
+        status.raycastTarget = false;
+
         if (b.GetComponent<BuildFx>() == null) b.gameObject.AddComponent<BuildFx>();   // rebuild / upgrade effect
         if (b.GetComponent<TownLevelTouches>() == null) b.gameObject.AddComponent<TownLevelTouches>();   // pennants, garlands... by level
-        nameTags.Add(new NameTag { building = b, tag = tag, label = label, plaque = plaque, level = level, arrow = arrow, timer = timer, timerFill = fill, timerText = tt });
+        nameTags.Add(new NameTag { building = b, tag = tag, label = label, plaque = plaque, level = level, arrow = arrow, timer = timer, timerFill = fill, timerText = tt, rebuild = rebuild, status = status });
         if (Buildings.IsProducer(b.id)) BuildBubble(b);
         else if (b.id == Buildings.Gurukul)
             BuildBubble(b, UiTheme.Instance.trainingIcon, () => OpenBuildingScreen(Buildings.Gurukul),
@@ -795,6 +827,15 @@ public partial class TownController : MonoBehaviour
         var bubble = new Bubble { building = b, rect = rt, text = text, ready = ready, label = label };
         bubbles.Add(bubble);
         return bubble;
+    }
+
+    /// <summary>The line under an idle building's name: the Gurukul's busy slots.</summary>
+    static string StatusLine(string id)
+    {
+        if (id != Buildings.Gurukul) return "";
+        int open = PlayerGurukul.OpenSlots;
+        int busy = PlayerGurukul.Current.slots.Take(open).Count(s => s.Busy);
+        return $"Training {busy}/{open}";
     }
 
     void Collect(string id)
@@ -849,6 +890,11 @@ public partial class TownController : MonoBehaviour
             bool building = pb.IsBuilding(b.id);
             t.arrow.gameObject.SetActive(!building && pb.CanUpgrade(b.id));
             t.timer.gameObject.SetActive(building);
+            bool canRebuild = ruined && !building && pb.LockedOrBusy(b.id) == null;
+            if (t.rebuild.gameObject.activeSelf != canRebuild) t.rebuild.gameObject.SetActive(canRebuild);
+            if (canRebuild) t.rebuild.localScale = Vector3.one * (1f + 0.12f * Mathf.Sin(Time.unscaledTime * 5f));   // a gentle pulse
+            string status = building || ruined ? "" : StatusLine(b.id);
+            if (t.status.text != status) t.status.text = status;
             if (building)
             {
                 t.timerFill.anchorMax = new Vector2(Mathf.Max(0.06f, pb.BuildProgress(b.id)), 1f);
@@ -914,7 +960,8 @@ public partial class TownController : MonoBehaviour
             profile = () => profileScreen?.Open(),   // avatar and name
             store = () => Toggle(storeScreen.IsOpen, () => storeScreen.Open()),
             coinStore = () => Toggle(storeScreen.IsOpen, () => storeScreen.Open(coins: true)),
-            builders = () => Toggle(storeScreen.IsOpen, storeScreen.OpenResources),
+            builders = () => Toggle(dealsScreen.IsOpen, dealsScreen.OpenResources),
+            resources = () => Toggle(dealsScreen.IsOpen, dealsScreen.OpenResources),
             fight = Gate(Onboarding.TapLevel0, Fight),
             heroes = Gate(Onboarding.OpenHeroes, () => Toggle(heroes.IsOpen, heroes.Open)),
             skills = Gate(Onboarding.OpenSkills, () => Toggle(skills.IsOpen, skills.Open)),

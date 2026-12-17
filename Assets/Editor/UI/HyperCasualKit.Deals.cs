@@ -34,14 +34,18 @@ public static partial class HyperCasualKit
         var theme = UiTheme.Instance;
         v.coinIcon = theme != null && theme.coinIcon != null ? theme.coinIcon : GameIcon("Coin");
         v.gemIcon = theme != null && theme.gemIcon != null ? theme.gemIcon : GameIcon("GemPile");
+        var townArt = TownBuildingArt.Instance;
+        v.resourceIcons = new[] { GameIcon("FoodPack"), GameIcon("WoodPack"), GameIcon("StonePack"),
+            townArt != null ? townArt.For(Buildings.Storehouse, 1)?.sprite : null,      // the bundle: a full storehouse
+            townArt != null ? townArt.For(Buildings.Workshop, 1)?.sprite : null };      // the builder: Vishvakarma's Workshop
 
         var header = PHeader(root.transform, "Deals");
         v.back = header.back;
         header.title.rectTransform.sizeDelta = new Vector2(220f, 76f);
 
         // ---------------------------------------------------------------- tabs
-        // six tabs between the title and the coin / gem pills (narrower tabs, labels shrink to fit)
-        string[] names = { "Bundles", "Daily gift", "Growth", "Monthly card", "Hero Packs", "Skill Packs" };
+        // seven tabs between the title and the coin / gem pills (narrower tabs, labels shrink to fit)
+        string[] names = { "Bundles", "Daily gift", "Growth", "Monthly card", "Hero Packs", "Skill Packs", "Resources" };
         int n = names.Length;
         v.tabs = new Button[n];
         v.tabImages = new Image[n];
@@ -51,11 +55,11 @@ public static partial class HyperCasualKit
         v.tabOff = ParchmentKit.S("Tab_Inactive");
         for (int i = 0; i < n; i++)
         {
-            var t = PImage(root.transform, "Tab" + i, i == 0 ? "Tab_Active" : "Tab_Inactive", TL, new Vector2(300f + i * 178f, -(head - 84f)), new Vector2(172f, 84f), true);
+            var t = PImage(root.transform, "Tab" + i, i == 0 ? "Tab_Active" : "Tab_Inactive", TL, new Vector2(290f + i * 148f, -(head - 84f)), new Vector2(144f, 84f), true);
             v.tabImages[i] = t;
             v.tabLabels[i] = PText(t.transform, "Label", names[i], 28, i == 0 ? v.tabOnText : v.tabOffText, TextAlignmentOptions.Center, PFont.Title);
             v.tabLabels[i].enableAutoSizing = true;
-            v.tabLabels[i].fontSizeMin = 20f;
+            v.tabLabels[i].fontSizeMin = 16f;
             v.tabLabels[i].fontSizeMax = 28f;
             Stretch(v.tabLabels[i].rectTransform, 6, 0, 6, 6);
             v.tabs[i] = PTap(t.gameObject, t, null, 1.03f);
@@ -88,6 +92,7 @@ public static partial class HyperCasualKit
         MakeCardsPage(v, Page(3, "Monthly"));
         v.heroPackTemplate = MakePacksPage(Page(4, "HeroPacks"), "Hero packs", "Packs for the heroes you have · buy as many as you like", true);
         v.skillPackTemplate = MakePacksPage(Page(5, "SkillPacks"), "Skill packs", "Packs for the skills you have · buy as many as you like", false);
+        v.resourcePackTemplate = MakePacksPage(Page(6, "Resources"), "Resources", "Food, Wood and Stone with coins and gems as a gift · and a 2nd builder", false);
 
         MakeGiftHeroChooser(v, root.transform);
         v.callout = PCallout(root.transform);

@@ -17,7 +17,7 @@ public class TownHudView : MonoBehaviour
 {
     public struct Actions
     {
-        public Action profile, store, coinStore, builders, fight, heroes, skills, backpack, lineup, alliance, summon, chat, research, events, deals, mail, quests, worldMap;
+        public Action profile, store, coinStore, builders, resources, fight, heroes, skills, backpack, lineup, alliance, summon, chat, research, events, deals, mail, quests, worldMap;
         /// <summary>A building line in the tracker was tapped.</summary>
         public Action<string> building;
         /// <summary>A tracker line's help button asked the alliance (for a toast).</summary>
@@ -37,6 +37,7 @@ public class TownHudView : MonoBehaviour
     [SerializeField] TMP_Text playerName, power, coins, gems, fightLevel;
     [SerializeField] TMP_Text food, wood, stone;
     [Tooltip("Hidden until the Quarry opens (Town Hall IV).")] [SerializeField] GameObject stonePill;
+    [Tooltip("The resource pills' \"+\": Deals > Resources.")] [SerializeField] Button foodStore, woodStore, stoneStore;
     [Tooltip("Account player level, a plain number next to the blue star (the XP bar is on the Profile).")]
     [SerializeField] TMP_Text playerLevel;
     int shownLevel = -1;
@@ -62,6 +63,10 @@ public class TownHudView : MonoBehaviour
     [SerializeField] TMP_Text jobsTitle;
     [SerializeField] Button buildersPlus;
     [SerializeField] RectTransform jobsList;
+    [Tooltip("The research pill beside the builders: shown once the Academy stands, \"Research busy/slots\".")]
+    [SerializeField] GameObject researchJobs;
+    [SerializeField] TMP_Text researchCount;
+    [SerializeField] RectTransform researchList;
     [SerializeField] TownJobRowView jobTemplate;
     [SerializeField] Sprite researchIcon;
 
@@ -96,6 +101,9 @@ public class TownHudView : MonoBehaviour
         Wire(quests, a.quests);
         Wire(worldMap, a.worldMap);
         Wire(buildersPlus, a.builders);
+        Wire(foodStore, a.resources);
+        Wire(woodStore, a.resources);
+        Wire(stoneStore, a.resources);
 
         if (!bound)
         {
@@ -291,7 +299,7 @@ public class TownHudView : MonoBehaviour
         if (research.IsBusy)
         {
             var node = Research.Get(research.busy);
-            var row = NewRow(researchIcon, $"Research: {(node != null ? node.name : research.busy)} {Buildings.Roman(research.Level(research.busy) + 1)}");
+            var row = NewRow(researchIcon, $"{(node != null ? node.name : research.busy)} {Buildings.Roman(research.Level(research.busy) + 1)}", researchList != null ? researchList : jobsList);
             row.button.onClick.AddListener(() => act.research?.Invoke());
             WireHelp(row, "research", research.busy);
             rows.Add((row, null));
@@ -302,6 +310,9 @@ public class TownHudView : MonoBehaviour
         if (jobsTitle != null) jobsTitle.text = "Builders";
         if (jobsCount != null) jobsCount.text = $"{b.BusyBuilders}/{Mathf.Max(1, b.builders)}";
         if (buildersPlus != null) buildersPlus.gameObject.SetActive(b.builders < PlayerBuildings.MaxBuilders);
+        bool academy = !b.IsRuined(Buildings.Academy) && TownFeatures.IsUnlocked(TownFeatures.Research);
+        if (researchJobs != null) researchJobs.SetActive(academy);
+        if (researchCount != null) researchCount.text = $"{(research.IsBusy ? 1 : 0)}/{Buildings.ResearchSlots}";
         UpdateTimers();
     }
 
@@ -318,9 +329,9 @@ public class TownHudView : MonoBehaviour
         });
     }
 
-    TownJobRowView NewRow(Sprite icon, string title)
+    TownJobRowView NewRow(Sprite icon, string title, RectTransform list = null)
     {
-        var row = Instantiate(jobTemplate, jobsList, false);
+        var row = Instantiate(jobTemplate, list != null ? list : jobsList, false);
         row.gameObject.SetActive(true);
         row.icon.sprite = icon;
         row.icon.enabled = icon != null;

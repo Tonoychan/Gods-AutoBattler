@@ -188,6 +188,17 @@ sealed class WorldCastleFightService
                 rep.lines.Add($"{castle.Name} was hit {WorldCastleRules.HitsToTeleport} times this hour and teleported away.");
             }
             if (slice > 0) rep.rewards.Add(new RewardLineDto { kind = "coins", amount = slice });
+            // Food, Wood and Stone above the defender's Storehouse raid-safe amount
+            var wallet = db.GetWallet(defenderId);
+            int storehouse = WorldCastleRules.BuildingLevel(db.GetProgress(defenderId)?.BuildingsJson, "Storehouse");
+            foreach (var (kind, have) in new[] { ("food", wallet?.Food ?? 0), ("wood", wallet?.Wood ?? 0), ("stone", wallet?.Stone ?? 0) })
+            {
+                int take = Math.Min(WorldCastleRules.RaidCap, (int)MathF.Round(Math.Max(0, have - WorldCastleRules.RaidSafe(kind, storehouse)) * WorldCastleRules.RaidSlice));
+                if (take <= 0 || !db.Spend(defenderId, kind, take).ok) continue;
+                db.Grant(playerId, kind, take);
+                rep.rewards.Add(new RewardLineDto { kind = kind, amount = take });
+                rep.lines.Add($"+{take:N0} {char.ToUpper(kind[0]) + kind[1..]}");
+            }
         }
         else
         {

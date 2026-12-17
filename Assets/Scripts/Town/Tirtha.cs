@@ -86,18 +86,18 @@ public class PlayerTirtha
             heroes = 1 + rng.Next(3),
             hours = HourChoices[rng.Next(HourChoices.Length)],
         };
-        // per hour: 400 of a resource at I, +50 a level (about 9,000 for 8 h at XV); two kinds; coins and shards sometimes
-        int perHour = 400 + 50 * (Mathf.Max(1, level) - 1);
+        // per hour: 700 of a resource at I, +80 a level (bumped 2026-12-17); two kinds; coins and shards sometimes
+        int perHour = 700 + 80 * (Mathf.Max(1, level) - 1);
         int Round(float v) => Mathf.RoundToInt(v / 100f) * 100;
         var kinds = new List<RewardKind> { RewardKind.Food, RewardKind.Wood };
         if (TownFeatures.IsUnlocked(TownFeatures.Quarry)) kinds.Add(RewardKind.Stone);
         foreach (var k in kinds.OrderBy(_ => rng.Next()).Take(2))
             o.rewards.Add(new Reward { kind = k, amount = Round(perHour * o.hours * (k == RewardKind.Stone ? 0.7f : 1f)) });
-        if (rng.Next(2) == 0) o.rewards.Add(new Reward { kind = RewardKind.Coins, amount = Round(100 * o.hours * (1f + 0.1f * (level - 1))) });
+        if (rng.Next(2) == 0) o.rewards.Add(new Reward { kind = RewardKind.Coins, amount = Round(200 * o.hours * (1f + 0.1f * (level - 1))) });
         else if (o.hours >= 6)
         {
             var heroes = GameCatalog.Instance != null ? GameCatalog.Instance.heroes.Where(h => h != null).ToList() : new List<HeroDefinition>();
-            if (heroes.Count > 0) o.rewards.Add(new Reward { kind = RewardKind.HeroShards, amount = o.hours >= 8 ? 2 : 1, id = heroes[rng.Next(heroes.Count)].name });
+            if (heroes.Count > 0) o.rewards.Add(new Reward { kind = RewardKind.HeroShards, amount = o.hours >= 8 ? 3 : 2, id = heroes[rng.Next(heroes.Count)].name });
         }
         return o;
     }
@@ -118,6 +118,7 @@ public class PlayerTirtha
         if (heroes.Distinct().Count() != heroes.Count) return "Each hero can go once";
         if (heroes.Any(h => !PlayerInventory.Current.OwnsHero(h))) return "You don't own this hero";
         if (heroes.Any(IsAway)) return "A hero is already on a pilgrimage";
+        if (heroes.Any(PlayerGurukul.Current.IsTraining)) return "A hero is training at the Gurukul";
         o.sent = heroes.ToList();
         o.starts = Now.Ticks;
         o.ends = Now.AddHours(o.hours).Ticks;

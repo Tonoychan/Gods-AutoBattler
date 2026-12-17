@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// The Deals screen (prefab built by Tools > UI > Parchment > Rebuild Deals): Bundles / Daily gift / Growth / Monthly
-/// card tabs, each its own page. Driven by DealsScreen.
+/// card / Hero Packs / Skill Packs / Resources tabs, each its own page. Driven by DealsScreen.
 /// </summary>
 public class DealsView : MonoBehaviour
 {
@@ -46,6 +46,10 @@ public class DealsView : MonoBehaviour
 
     [Header("Hero / skill packs (scroll; cards pooled)")]
     public DealPackView heroPackTemplate, skillPackTemplate;
+
+    [Header("Resources: Food / Wood / Stone packs, the bundle and the builder pack (scroll; cards pooled)")]
+    public DealPackView resourcePackTemplate;
+    [Tooltip("Food, Wood, Stone, bundle, builder (StorePack.icon).")] public Sprite[] resourceIcons;
 
     [Header("Monthly cards")]
     public DealCardView[] cards;

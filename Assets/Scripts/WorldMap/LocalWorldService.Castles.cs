@@ -24,7 +24,7 @@ public partial class LocalWorldService
         var away = new HashSet<string>(s.marches.SelectMany(m => m.heroes));
         var copy = new PlayerLineup { entries = s.castleDefence.team.ToList() };
         copy.Sanitize();
-        return copy.entries.Where(e => DownUntil(e.hero) == 0 && !away.Contains(e.hero)).ToList();
+        return copy.entries.Where(e => DownUntil(e.hero) == 0 && !away.Contains(e.hero) && !HeroDuties.IsBusy(e.hero)).ToList();
     }
 
     public bool IsAlly(MapCastle c) => !c.isPlayer && !string.IsNullOrEmpty(c.tag) && c.tag == Player.tag;
@@ -90,7 +90,15 @@ public partial class LocalWorldService
         if (fight.lines != null) rep.lines.AddRange(fight.lines);
         if (fight.rewards != null)
             foreach (var rw in fight.rewards)
-                if (rw.kind == "coins" && rw.amount > 0) rep.rewards.Add(RewardItem.Coins(rw.amount));
+            {
+                if (rw.amount <= 0) continue;
+                if (rw.kind == "coins") rep.rewards.Add(RewardItem.Coins(rw.amount));
+                else if (rw.kind is "food" or "wood" or "stone")
+                {
+                    rep.rewards.Add(RewardItem.Of(rw.kind == "food" ? SaveSync.Currency.Food : rw.kind == "wood" ? SaveSync.Currency.Wood : SaveSync.Currency.Stone, rw.amount));
+                    _ = SaveSync.SyncWalletAsync();   // the server moved them: pick up the new wallet
+                }
+            }
 
         if (!fight.noFight)
         {
@@ -289,10 +297,18 @@ public partial class LocalWorldService
             tally.lost++;
             var inv = PlayerInventory.Current;
             int take = Mathf.Min(WorldRules.CastleCoinCap, Mathf.RoundToInt(inv.coins * WorldRules.CastleCoinSlice));
-            inv.AddCoins(-take);
+            if (take > 0) SaveSync.ChangeWallet(SaveSync.Currency.Coins, -take, "raided");   // AddCoins ignores a negative amount
             tally.coinsLost += take;
             PutDown(defence.Select(e => e.hero), t);
             report.delta = $"-{take:N0} coins";
+            // Food, Wood and Stone above the Storehouse's raid-safe amount
+            foreach (var c in KuberaMarket.Resources)
+            {
+                int lose = Buildings.RaidTake(c, inv.Amount(c));
+                if (lose <= 0) continue;
+                SaveSync.ChangeWallet(c, -lose, "raided");
+                report.delta += $", -{lose:N0} {c}";
+            }
         }
         PlayerMail.SendReport(won ? $"{foe.name} attacked you: defence held" : $"{foe.name} beat your defence", report);
         tally.moved |= Hit(me, t);

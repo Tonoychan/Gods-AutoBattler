@@ -351,6 +351,9 @@ public class LineupController : MonoBehaviour
     void OnRosterClicked(HeroDefinition def, RosterCardView card)
     {
         var placed = lineup.Of(def.name);
+        // campaign team and World Map squads: a hero away on a Town duty can't be placed (Arena / PvP teams can)
+        string busy = placed == null && !arena && pvpMode == Pvp.Mode.None ? HeroDuties.Busy(def.name) : null;
+        if (busy != null) { Say($"{def.displayName} is away: {busy}", card.transform); return; }
         if (placed != null) { held = null; selected = placed.cell; Refresh(); return; }
         held = held == def ? null : def;
         selected = null;

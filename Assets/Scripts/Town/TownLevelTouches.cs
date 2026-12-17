@@ -4,7 +4,7 @@ using UnityEngine;
 
 /// <summary>
 /// The small per-level touches inside a look tier (Docs/TownResources.md, "Building looks"), so every one of the 25
-/// levels looks a bit different: the 2nd level of a tier adds pennants, the 3rd marigold garlands, the 4th lamps, the
+/// levels looks a bit different: the 3rd level of a tier adds marigold garlands, the 4th lamps, the
 /// 5th a soft glow with sparkles (each keeps the ones before it). Placed by the sprite's bounds on any building.
 /// shortcut: drawn shapes, placed by proportion; swap in drawn pieces and per-building anchor points when the art exists.
 /// </summary>
@@ -15,7 +15,7 @@ public class TownLevelTouches : MonoBehaviour
     Sprite shownSprite;
     readonly List<GameObject> parts = new List<GameObject>();
     readonly List<Action<float>> animate = new List<Action<float>>();
-    static Sprite flag, disc;
+    static Sprite disc;
     static Material plain;
 
     /// <summary>0 = the tier's first level (nothing extra) ... 4 = its fifth; -1 hides everything (a ruin).</summary>
@@ -42,15 +42,7 @@ public class TownLevelTouches : MonoBehaviour
         Vector3 At(float x, float y) => new Vector3(Mathf.Lerp(b.min.x, b.max.x, x), Mathf.Lerp(b.min.y, b.max.y, y), 0f);
         float unit = b.size.x;
 
-        if (step >= 1)   // pennants on the two upper corners
-            foreach (var (x, y, c) in new[] { (0.3f, 0.7f, new Color(1f, 0.55f, 0.1f)), (0.7f, 0.7f, new Color(0.85f, 0.15f, 0.15f)) })
-            {
-                var r = Make("Pennant", flag, c, 3);
-                r.transform.localPosition = At(x, y);
-                r.transform.localScale = Vector3.one * unit * 0.09f;
-                float phase = UnityEngine.Random.value * 6f;
-                animate.Add(t => r.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * 2.4f + phase) * 8f));
-            }
+        // (the 2nd level's pennants are off: they read as notification arrows (user, 2026-12-17); back with drawn art)
         if (step >= 2)   // a marigold garland sagging across the front
             for (int i = 0; i < 9; i++)
             {
@@ -122,11 +114,9 @@ public class TownLevelTouches : MonoBehaviour
     static void Assets()
     {
         SkillVfxPlayer.BuildAssets();
-        if (flag != null) return;
+        if (disc != null) return;
         var shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
         if (shader != null) plain = new Material(shader);
-        // a pole on the left with a triangle flying right from its top
-        flag = Shape(32, new Vector2(0.12f, 0f), (x, y) => (x >= 0.1f && x <= 0.15f) || (x > 0.15f && Mathf.Abs(y - 0.76f) < 0.2f * (1f - (x - 0.15f) / 0.85f)));
         disc = Shape(32, new Vector2(0.5f, 0.5f), (x, y) => (x - 0.5f) * (x - 0.5f) + (y - 0.5f) * (y - 0.5f) < 0.2f);
     }
 

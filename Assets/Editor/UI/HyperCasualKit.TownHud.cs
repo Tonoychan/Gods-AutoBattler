@@ -77,20 +77,30 @@ public static partial class HyperCasualKit
 
         // Town resources left of the coins: Food, Wood, then Stone (hidden until the Quarry opens, so no gap)
         EnsureResourceIcons();
-        Ref("food", ResourcePill(root.transform, "Food", t.foodIcon, -644f));
-        Ref("wood", ResourcePill(root.transform, "Wood", t.woodIcon, -864f));
-        var stoneText = ResourcePill(root.transform, "Stone", t.stoneIcon, -1084f);
+        var foodText = ResourcePill(root.transform, "Food", t.foodIcon, -644f, true);
+        var woodText = ResourcePill(root.transform, "Wood", t.woodIcon, -864f, true);
+        Ref("food", foodText);
+        Ref("wood", woodText);
+        var stoneText = ResourcePill(root.transform, "Stone", t.stoneIcon, -1084f, true);
+        Button More(TMP_Text pillText) => pillText.transform.parent.Find("More").GetComponent<Button>();
+        Ref("foodStore", More(foodText));
+        Ref("woodStore", More(woodText));
+        Ref("stoneStore", More(stoneText));
         Ref("stone", stoneText);
         Ref("stonePill", stoneText.transform.parent.gameObject);
 
         // ---------------------------------------------------------------- upgrading tracker (left)
-        var jobs = PImage(root.transform, "Upgrading", "Pill_Dark", TL, new Vector2(24f, -176f), new Vector2(540f, 100f));
+        // a column at the top left: the builder pill, the research pill under it (each grows with its rows)
+        var column = NewUI("Trackers", root.transform);
+        Pin((RectTransform)column.transform, TL, new Vector2(24f, -176f), new Vector2(540f, 100f));
+        VList(column, 12f);
+        column.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        var jobs = PImage(column.transform, "Upgrading", "Pill_Dark");
         var vl = VList(jobs.gameObject, 10f);
         vl.padding = new RectOffset(18, 18, 14, 18);
         vl.childControlWidth = vl.childControlHeight = true;
         vl.childForceExpandWidth = true;
         vl.childForceExpandHeight = false;
-        jobs.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
         var head = NewUI("Header", jobs.transform);
         head.AddComponent<LayoutElement>().preferredHeight = 34f;
         var jobsTitle = PText(head.transform, "Title", "Builders", 26, Color.white, TextAlignmentOptions.Left, PFont.Black);
@@ -106,6 +116,22 @@ public static partial class HyperCasualKit
         Ref("jobsList", jobs.rectTransform);
         Ref("jobTemplate", MakeJobRow(jobs.transform));
         Ref("researchIcon", GameIcon("SkillBook"));
+
+        // the research pill under it: "Research 0/1" once the Academy stands, the research's timer under it
+        var rj = PImage(column.transform, "Researching", "Pill_Dark");
+        var rvl = VList(rj.gameObject, 10f);
+        rvl.padding = new RectOffset(18, 18, 14, 18);
+        rvl.childControlWidth = rvl.childControlHeight = true;
+        rvl.childForceExpandWidth = true;
+        rvl.childForceExpandHeight = false;
+        var rhead = NewUI("Header", rj.transform);
+        rhead.AddComponent<LayoutElement>().preferredHeight = 34f;
+        PText(rhead.transform, "Title", "Research", 26, Color.white, TextAlignmentOptions.Left, PFont.Black).rectTransform.Fill();
+        var rcount = PText(rhead.transform, "Count", "0/1", 26, ParchmentKit.Hex("F2D27A"), TextAlignmentOptions.Right, PFont.Black);
+        rcount.rectTransform.Fill();
+        Ref("researchJobs", rj.gameObject);
+        Ref("researchCount", rcount);
+        Ref("researchList", rj.rectTransform);
 
         // ---------------------------------------------------------------- side buttons (right)
         void Side(string field, string label, string icon, float y)

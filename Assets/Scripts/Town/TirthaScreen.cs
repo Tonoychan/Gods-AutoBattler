@@ -213,12 +213,12 @@ public class TirthaScreen
         ShowRewards(o, v.sendRewards, v.sendRewardIcons, v.sendRewardAmounts);
         v.hint.text = Full ? $"All slots filled. Back in {o.hours}h." : $"Choose any hero for slot {at + 1}";
         v.sendImage.sprite = Full ? v.goldSprite : v.disabledSprite;
-        tiles.Show(HeroPickTiles.Owned(), id => PlayerTirtha.Current.IsAway(id) ? "AWAY" : team.Contains(id) ? "CHOSEN" : null, id => team.Contains(id));
+        tiles.Show(HeroPickTiles.Owned(), id => PlayerTirtha.Current.IsAway(id) ? "AWAY" : PlayerGurukul.Current.IsTraining(id) ? "TRAINING" : team.Contains(id) ? "CHOSEN" : null, id => team.Contains(id));
     }
 
     void Pick(string id, HeroTileView t)
     {
-        if (PlayerTirtha.Current.IsAway(id)) { v.callout.Say("Already on a pilgrimage", (RectTransform)t.transform); return; }
+        if (HeroDuties.Busy(id) is string busy) { v.callout.Say(busy, (RectTransform)t.transform); return; }
         int mine = System.Array.IndexOf(team, id);
         if (mine >= 0) { team[mine] = null; at = mine; RefreshSend(); return; }   // tap a chosen hero again: take it out
         if (Full) { v.callout.Say("All slots are filled: tap a slot to change it", (RectTransform)t.transform); return; }
