@@ -162,7 +162,8 @@ public static class Alliance
     public const double LeaveCooldownHours = 1;
 
     // ---- levels and perks
-    public const int BossLevel = 2, ExpeditionLevel = 3, ResearchLevel = 4, WarLevel = 5, TempleLevel = 6;
+    // every feature opens at alliance level 1 (user 2026-12-18; was boss 2, expedition 3, research 4, wars 5, temples 6)
+    public const int BossLevel = 1, ExpeditionLevel = 1, ResearchLevel = 1, WarLevel = 1, TempleLevel = 1;
     public static int MaxMembers(int level) => Math.Min(30, 18 + level * 2);
     public static int HelpsPerDay(int level) => 20 + 2 * Math.Max(0, level - 6);
     public static int ShopSlots(int level) => level >= TempleLevel ? 8 : level >= ExpeditionLevel ? 6 : 4;

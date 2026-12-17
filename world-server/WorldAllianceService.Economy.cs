@@ -11,7 +11,8 @@ sealed partial class WorldAllianceService
     // Unity Alliance constants
     public const int CoinsPerHelp = 10, PointsPerHelp = 10, CheckInCoins = 50, CheckInPoints = 50;
     public const int CoinsPerDonation = 15, PointsPerDonation = 20, QuestCoins = 200, QuestPoints = 100;
-    public const int BossLevel = 2, ExpeditionLevel = 3, ResearchLevel = 4, WarLevel = 5, TempleLevel = 6;
+    // every feature opens at alliance level 1 (user 2026-12-18; was boss 2, expedition 3, research 4, wars 5, temples 6)
+    public const int BossLevel = 1, ExpeditionLevel = 1, ResearchLevel = 1, WarLevel = 1, TempleLevel = 1;
     public const int WinsPerDay = 40;   // campaign wins the quest counts from one player a day (the game reports them)
     static readonly (string id, string name, int maxLevel)[] Researches =
         { ("might", "United Might", 5), ("vitality", "United Vitality", 5), ("guard", "United Guard", 5), ("swift", "Swift Hands", 5), ("veins", "Golden Veins", 5) };
