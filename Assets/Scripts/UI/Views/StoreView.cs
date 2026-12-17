@@ -24,6 +24,7 @@ public class StoreView : MonoBehaviour
 
     [Header("Look")]
     public Sprite coinIcon, gemIcon;
+    [Tooltip("Resources tab pictures: Food, Wood, Stone, bundle, builder (StorePack.icon).")] public Sprite[] resourceIcons;
     public Color cardColor = Color.white, bestColor = Color.white, edgeColor = Color.white, bestEdgeColor = Color.white;
     public Color firstInk = Color.red, extraInk = Color.green;
 

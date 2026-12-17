@@ -17,7 +17,7 @@ public class TownHudView : MonoBehaviour
 {
     public struct Actions
     {
-        public Action profile, store, coinStore, fight, heroes, skills, backpack, lineup, alliance, summon, chat, research, events, deals, mail, quests, worldMap;
+        public Action profile, store, coinStore, builders, fight, heroes, skills, backpack, lineup, alliance, summon, chat, research, events, deals, mail, quests, worldMap;
         /// <summary>A building line in the tracker was tapped.</summary>
         public Action<string> building;
         /// <summary>A tracker line's help button asked the alliance (for a toast).</summary>
@@ -58,6 +58,9 @@ public class TownHudView : MonoBehaviour
     [Header("Upgrading tracker")]
     [SerializeField] GameObject jobs;
     [SerializeField] TMP_Text jobsCount;
+    [Tooltip("The tracker's header: \"Builders\" and busy / owned; the \"+\" opens the builder pack while there's one to buy.")]
+    [SerializeField] TMP_Text jobsTitle;
+    [SerializeField] Button buildersPlus;
     [SerializeField] RectTransform jobsList;
     [SerializeField] TownJobRowView jobTemplate;
     [SerializeField] Sprite researchIcon;
@@ -92,6 +95,7 @@ public class TownHudView : MonoBehaviour
         Wire(mail, a.mail);
         Wire(quests, a.quests);
         Wire(worldMap, a.worldMap);
+        Wire(buildersPlus, a.builders);
 
         if (!bound)
         {
@@ -293,8 +297,11 @@ public class TownHudView : MonoBehaviour
             rows.Add((row, null));
         }
 
-        if (jobs != null) jobs.SetActive(rows.Count > 0);
-        if (jobsCount != null) jobsCount.text = rows.Count.ToString();
+        // the builder pill: always shown, busy / owned builders, the builds' timers under it
+        if (jobs != null) jobs.SetActive(true);
+        if (jobsTitle != null) jobsTitle.text = "Builders";
+        if (jobsCount != null) jobsCount.text = $"{b.BusyBuilders}/{Mathf.Max(1, b.builders)}";
+        if (buildersPlus != null) buildersPlus.gameObject.SetActive(b.builders < PlayerBuildings.MaxBuilders);
         UpdateTimers();
     }
 

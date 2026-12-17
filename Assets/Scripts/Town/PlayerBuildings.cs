@@ -247,6 +247,10 @@ public class PlayerBuildings
     }
 
     public List<Entry> entries = new List<Entry>();
+    /// <summary>Builders owned: 1 free, a 2nd from the Store's builder pack (Docs/TownResources.md, "Builders").
+    /// shortcut: kept in this save, which the server only copies; check the purchase on the server when billing is real.</summary>
+    public int builders = 1;
+    public const int MaxBuilders = 2;
     // older saves kept the Coin Mine's run here; moved onto its entry (since / banked) when loaded
     public long mineSince;
     public float mineBanked;
@@ -342,11 +346,22 @@ public class PlayerBuildings
         Save();
         return null;
     }
-    /// <summary>One builder: while any other building is being built or rebuilt, nothing else can start.</summary>
+    /// <summary>Builds (and rebuilds) running now.</summary>
+    public int BusyBuilders => entries.Count(e => e.buildEnds > 0);
+
+    /// <summary>As many builds at once as builders owned: null when one is free for this building.</summary>
     public string BuilderBusy(string id)
     {
-        var other = entries.FirstOrDefault(e => e.id != id && e.buildEnds > 0);
-        return other != null ? $"The builder is busy with the {Buildings.Name(other.id)}" : null;
+        var others = entries.Where(e => e.id != id && e.buildEnds > 0).ToList();
+        if (others.Count < Mathf.Max(1, builders)) return null;
+        return builders <= 1 ? $"The builder is busy with the {Buildings.Name(others[0].id)}" : "Both builders are busy";
+    }
+
+    /// <summary>The Store's builder pack: one more builder, for good.</summary>
+    public void AddBuilder()
+    {
+        builders = Mathf.Min(MaxBuilders, Mathf.Max(1, builders) + 1);
+        Save();
     }
 
     /// <summary>A ruin can't be rebuilt before the Town Hall unlocks what it holds, or while the builder is busy.</summary>

@@ -28,6 +28,10 @@ public static partial class HyperCasualKit
         var theme = UiTheme.Instance;
         v.coinIcon = GameIcon("CoinStack");
         v.gemIcon = theme != null && theme.gemIcon != null ? theme.gemIcon : GameIcon("GemPile");
+        var townArt = TownBuildingArt.Instance;
+        v.resourceIcons = new[] { GameIcon("FoodPack"), GameIcon("WoodPack"), GameIcon("StonePack"),
+            townArt != null ? townArt.For(Buildings.Storehouse, 1)?.sprite : null,      // the bundle: a full storehouse
+            townArt != null ? townArt.For(Buildings.Workshop, 1)?.sprite : null };      // the builder: Vishvakarma's Workshop
         v.cardColor = ParchmentKit.Hex("FBF6EC");
         v.edgeColor = ParchmentKit.Hex("D8C4A4");
         v.bestColor = ParchmentKit.Hex("FFF1CF");
@@ -40,13 +44,13 @@ public static partial class HyperCasualKit
         header.title.rectTransform.sizeDelta = new Vector2(220f, 76f);
 
         // ---------------------------------------------------------------- tabs
-        string[] names = { "Gems", "Coins" };
-        v.tabs = new Button[2];
-        v.tabImages = new Image[2];
-        v.tabLabels = new TMP_Text[2];
+        string[] names = { "Gems", "Coins", "Resources" };
+        v.tabs = new Button[3];
+        v.tabImages = new Image[3];
+        v.tabLabels = new TMP_Text[3];
         v.tabOn = ParchmentKit.S("Tab_Active");
         v.tabOff = ParchmentKit.S("Tab_Inactive");
-        for (int i = 0; i < 2; i++)
+        for (int i = 0; i < names.Length; i++)
         {
             var t = PImage(root.transform, "Tab" + i, i == 0 ? "Tab_Active" : "Tab_Inactive", TL, new Vector2(296f + i * 240f, -(head - 84f)), new Vector2(230f, 84f), true);
             v.tabImages[i] = t;
@@ -138,7 +142,7 @@ public static partial class HyperCasualKit
         var note = PImage(page, "Note", "Card", BL, new Vector2(0f, 6f), new Vector2(1060f, 56f));
         CornerRadius(note, 14f);
         note.color = ParchmentKit.Hex("E9DCC6");
-        var nt = PText(note.transform, "Text", "Test prices · in the editor a purchase is faked and simply adds the gems or coins", 22, ParchmentKit.InkSoft, TextAlignmentOptions.Center, PFont.Black);
+        var nt = PText(note.transform, "Text", "Test prices · in the editor a purchase is faked and simply adds what you bought", 22, ParchmentKit.InkSoft, TextAlignmentOptions.Center, PFont.Black);
         Stretch(nt.rectTransform, 14, 0, 14, 2);
 
         var restore = PImage(page, "Restore", "Card", BR, new Vector2(0f, 6f), new Vector2(300f, 56f), true);

@@ -239,7 +239,14 @@ below that disagrees with it is older history.
   past XI raise only the building. Tier 4-5 art shows from XVI / XXI. Per-level touches: `TownLevelTouches` (drawn
   placeholder pennants / marigolds / diyas / glow, placed by the tap collider's bounds). The bigger background and
   camera pan / zoom were already in (TownLayout + TownCamera).
-  Next: step 10 (Store resource / builder packs), then the smaller gaps.
+- **Store packs and builders, step 10 DONE (2026-12-17):** Store Resources tab (`PlayerStore.ResourcePacks`: Food 10k,
+  Wood 10k, Stone 8k, two bundles, the builder pack; mock buying, first-buy x2 on the single packs; one pack per
+  resource instead of the doc's three sizes, so the 6-card grid holds them). `PlayerBuildings.builders` (1 free,
+  max 2; `BuilderBusy` allows as many builds as builders; kept in the buildings save, shortcut: the server only
+  copies it). The Town HUD's top-left tracker is the builder pill: "Builders busy/owned", each build's timer, a "+"
+  to the builder pack while one builder (`StoreScreen.OpenResources`). Town Hall feature list already lists the new
+  buildings. Not done: a full UI pass at 2400 wide.
+  Next: the smaller gaps (quests for training / blessings / pilgrimages, debug finish buttons).
   (user comment 2026-12-17 on "Tirtha Hall: choose heroes": allow ANY heroes, no conditions).
 - **Bot alliance members help (2026-12-16):** in the Dev server's bot alliances nobody ever helped (bot castles only
   filled the member list, and the device bots are off once the server owns the alliance). `WorldAllianceService.BotsHelp`

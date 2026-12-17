@@ -914,6 +914,7 @@ public partial class TownController : MonoBehaviour
             profile = () => profileScreen?.Open(),   // avatar and name
             store = () => Toggle(storeScreen.IsOpen, () => storeScreen.Open()),
             coinStore = () => Toggle(storeScreen.IsOpen, () => storeScreen.Open(coins: true)),
+            builders = () => Toggle(storeScreen.IsOpen, storeScreen.OpenResources),
             fight = Gate(Onboarding.TapLevel0, Fight),
             heroes = Gate(Onboarding.OpenHeroes, () => Toggle(heroes.IsOpen, heroes.Open)),
             skills = Gate(Onboarding.OpenSkills, () => Toggle(skills.IsOpen, skills.Open)),

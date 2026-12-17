@@ -93,9 +93,14 @@ public static partial class HyperCasualKit
         jobs.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
         var head = NewUI("Header", jobs.transform);
         head.AddComponent<LayoutElement>().preferredHeight = 34f;
-        PText(head.transform, "Title", "Upgrading", 26, Color.white, TextAlignmentOptions.Left, PFont.Black).rectTransform.Fill();
-        var count = PText(head.transform, "Count", "0", 26, ParchmentKit.Hex("F2D27A"), TextAlignmentOptions.Right, PFont.Black);
+        var jobsTitle = PText(head.transform, "Title", "Builders", 26, Color.white, TextAlignmentOptions.Left, PFont.Black);
+        jobsTitle.rectTransform.Fill();
+        Ref("jobsTitle", jobsTitle);
+        var count = PText(head.transform, "Count", "0/1", 26, ParchmentKit.Hex("F2D27A"), TextAlignmentOptions.Right, PFont.Black);
         count.rectTransform.Fill();
+        count.rectTransform.offsetMax = new Vector2(-54f, 0f);   // room for the "+"
+        (var buildersPlus, _) = PButton(head.transform, "More", "Bar_Fill_Green", "+", 34, MR, Vector2.zero, new Vector2(42f, 42f));
+        Ref("buildersPlus", buildersPlus);
         Ref("jobs", jobs.gameObject);
         Ref("jobsCount", count);
         Ref("jobsList", jobs.rectTransform);
