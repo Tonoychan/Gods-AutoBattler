@@ -32,7 +32,7 @@ public static class BeastTypes
 
     public static readonly Boss[] Bosses =
     {
-        new Boss { name = "Mahishasura", look = "Kali", tint = new Color(1f, 0.7f, 0.62f), coinFactor = 2, twist = "Double coins" },
+        new Boss { name = "Mahishasura", look = "Cerberus", coinFactor = 2, twist = "Double coins" },
         new Boss { name = "Ravana", look = "Brahma", tint = new Color(0.8f, 0.78f, 1f), gemFactor = 2, twist = "Double gems" },
         new Boss { name = "Kumbhakarna", look = "Ganesha", tint = new Color(0.78f, 0.95f, 0.72f), shardFactor = 2, twist = "Double hero shards" },
     };

@@ -484,7 +484,7 @@ public sealed class OnlineWorldService : IWorldService
         foreach (var w in map.bosses ?? Array.Empty<WorldServer.BossSyncEntry>())
         {
             var x = Keep(w.id, SiteKind.Boss);
-            x.name = w.name; x.level = w.level; x.x = w.x; x.y = w.y; x.look = w.look; x.spawn = w.spawn;
+            x.name = w.name; x.level = w.level; x.x = w.x; x.y = w.y; x.look = BeastTypes.BossOf(w.name).look; x.spawn = w.spawn;
             x.hp = w.hp; x.maxHp = w.maxHp;
             x.leaveAt = WorldMarchMapper.Ticks(w.leaveUntilUtc);
             x.respawnAt = WorldMarchMapper.Ticks(w.respawnUntilUtc);

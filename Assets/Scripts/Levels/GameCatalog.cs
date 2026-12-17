@@ -18,13 +18,16 @@ public class GameCatalog : ScriptableObject
     public List<SkillDefinition> equipSkills = new List<SkillDefinition>();
     [Tooltip("The Hamsa that scouts on the World Map (a summon, not a playable hero).")]
     public HeroDefinition scout;
+    [Tooltip("High Beast art (Assets/Heroes/Beasts): looks for World Map bosses, never playable or summoned.")]
+    public List<HeroDefinition> beasts = new List<HeroDefinition>();
 
     static GameCatalog instance;
     public static GameCatalog Instance => instance != null ? instance : instance = Resources.Load<GameCatalog>(ResourcePath);
 
     public HeroDefinition Hero(string assetName) =>
         string.IsNullOrEmpty(assetName) ? null
-        : heroes.FirstOrDefault(h => h != null && h.name == assetName) ?? (scout != null && scout.name == assetName ? scout : null);
+        : heroes.FirstOrDefault(h => h != null && h.name == assetName) ?? beasts.FirstOrDefault(h => h != null && h.name == assetName)
+          ?? (scout != null && scout.name == assetName ? scout : null);
 
     public SkillDefinition Skill(string assetName) =>
         string.IsNullOrEmpty(assetName) ? null : equipSkills.FirstOrDefault(s => s != null && s.name == assetName);

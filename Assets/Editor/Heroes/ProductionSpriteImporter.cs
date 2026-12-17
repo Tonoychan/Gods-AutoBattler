@@ -35,6 +35,9 @@ public static class ProductionSpriteImporter
     public const string Root = "Assets/SpriteSheets/Production";
     public const string OutFolder = "Assets/SpriteSheets/Heroes";
     const string DefFolder = "Assets/Heroes/Definitions";
+    /// <summary>High Beast art: same import, definitions kept out of the heroes folder (the blueprint sync lists that one).</summary>
+    public const string BeastRoot = "Assets/SpriteSheets/HighBeasts";
+    public const string BeastDefFolder = "Assets/Heroes/Beasts";
 
     /// <summary>Idle body height in the atlas (pixels). The battle shows heroes about 280 px tall on a 1080p phone.</summary>
     public const float TargetBodyPx = 340f;
@@ -53,6 +56,11 @@ public static class ProductionSpriteImporter
         /// <summary>Take the frames from another animation's image (e.g. RangedAttack built from the Cast art).</summary>
         public HeroAnimation? source;
         public HeroAnimation Image => source ?? anim;
+        /// <summary>The image's own name when it isn't an animation name (beast art: Stagger, Special1, ...).</summary>
+        public string file;
+        public string ImageFile => file ?? Image.ToString();
+        /// <summary>The art faces left: every frame is mirrored so it faces right like the heroes.</summary>
+        public bool flip;
         /// <summary>Set by hand in import.txt (units from the feet) when the weapon tip can't be found.</summary>
         public Vector2? firePoint;
         public List<int> frames;
@@ -129,6 +137,9 @@ public static class ProductionSpriteImporter
                 case "fps": spec.fps = float.Parse(val, CultureInfo.InvariantCulture); break;
                 case "rest": spec.rest = int.Parse(val); break;
                 case "rows": spec.rows = int.Parse(val); break;   // e.g. a Hit image drawn as a 4x2 grid
+                case "cols": spec.cols = int.Parse(val); break;
+                case "file": spec.file = val; break;               // Hit.file = Stagger
+                case "flip": spec.flip = val == "1" || val.Equals("true", StringComparison.OrdinalIgnoreCase); break;
                 case "firepoint":
                     var xy = val.Split(',');
                     spec.firePoint = new Vector2(float.Parse(xy[0], CultureInfo.InvariantCulture), float.Parse(xy[1], CultureInfo.InvariantCulture));
@@ -147,6 +158,13 @@ public static class ProductionSpriteImporter
     }
 
     // ================================================================== menu
+
+    [MenuItem("Tools/Heroes/Import High Beast Sprites")]
+    static void ImportBeastsMenu()
+    {
+        foreach (var folder in AssetDatabase.GetSubFolders(BeastRoot).Select(Path.GetFileName))
+            Debug.Log(Import(folder, null, BeastRoot));
+    }
 
     [MenuItem("Tools/Heroes/Import Production Sprites")]
     static void ImportAllMenu()
@@ -198,9 +216,10 @@ public static class ProductionSpriteImporter
     }
 
     /// <summary>Imports one hero folder. previewPath: optional PNG with every animation on a ground line, to check.</summary>
-    public static string Import(string folder, string previewPath = null)
+    public static string Import(string folder, string previewPath = null, string root = Root)
     {
-        string dir = $"{Root}/{folder}";
+        string dir = $"{root}/{folder}";
+        string defFolder = root == BeastRoot ? BeastDefFolder : DefFolder;
         string hero = ParseFolder(folder).hero;
         var log = new List<string> { folder == hero ? $"{hero}:" : $"{hero} (from {folder}):" };
         var specs = DefaultSpecs();
@@ -217,7 +236,7 @@ public static class ProductionSpriteImporter
             log.Add("  RangedAttack: no image, built from the Cast art");
         }
         ApplyOverrides($"{dir}/import.txt", specs, log);
-        specs = specs.Where(s => File.Exists($"{dir}/{hero}_{s.Image}.png")).ToList();
+        specs = specs.Where(s => File.Exists($"{dir}/{hero}_{s.ImageFile}.png")).ToList();
         if (!specs.Any(s => s.anim == HeroAnimation.Idle)) return $"{hero}: no {hero}_Idle.png, nothing imported";
 
         var outs = new List<Out>();
@@ -230,7 +249,7 @@ public static class ProductionSpriteImporter
             foreach (var spec in specs.OrderBy(s => s.anim == HeroAnimation.Idle ? 0 : 1))
             {
                 EditorUtility.DisplayProgressBar("Production sprites", $"{hero} {spec.anim}", outs.Count / 90f);
-                var list = ProcessImage($"{dir}/{hero}_{spec.Image}.png", spec, ref idleHeight, log, out var tip);
+                var list = ProcessImage($"{dir}/{hero}_{spec.ImageFile}.png", spec, ref idleHeight, log, out var tip);
                 if (list == null) continue;
                 if (tip.HasValue) firePoint = tip;
                 if (spec.firePoint.HasValue) firePoint = spec.firePoint;
@@ -260,8 +279,8 @@ public static class ProductionSpriteImporter
 
         // ---- the hero's animations
         var sprites = AssetDatabase.LoadAllAssetsAtPath(atlasPath).OfType<Sprite>().ToDictionary(s => s.name);
-        var def = AssetDatabase.LoadAssetAtPath<HeroDefinition>($"{DefFolder}/{hero}.asset");
-        if (def == null) log.Add($"  ⚠ no {DefFolder}/{hero}.asset: atlas made, definition not updated");
+        var def = AssetDatabase.LoadAssetAtPath<HeroDefinition>($"{defFolder}/{hero}.asset");
+        if (def == null) log.Add($"  ⚠ no {defFolder}/{hero}.asset: atlas made, definition not updated");
         else
         {
             Undo.RecordObject(def, "Import production sprites");
@@ -311,7 +330,7 @@ public static class ProductionSpriteImporter
     static void WriteMenuArt(string dir, string hero, Spec idle, List<string> log)
     {
         float height = 0f;
-        var frames = ProcessImage($"{dir}/{hero}_{idle.Image}.png", idle, ref height, new List<string>(), out _, TargetBodyPx * 2f);
+        var frames = ProcessImage($"{dir}/{hero}_{idle.ImageFile}.png", idle, ref height, new List<string>(), out _, TargetBodyPx * 2f);
         if (frames == null || frames.Count == 0) return;
         if (!AssetDatabase.IsValidFolder("Assets/Resources")) AssetDatabase.CreateFolder("Assets", "Resources");
         if (!AssetDatabase.IsValidFolder(MenuArtFolder)) AssetDatabase.CreateFolder("Assets/Resources", HeroMenuArt.Folder);
@@ -554,6 +573,13 @@ public static class ProductionSpriteImporter
                 if (!fr.hasTip) log.Add($"  {spec.anim}: no crystal weapon found, the shot leaves from the top of the pose");
             }
         }
+        if (spec.flip)
+            foreach (var o in list)
+            {
+                for (int y = 0; y < o.h; y++) Array.Reverse(o.px, y * o.w, o.w);
+                o.pivot.x = o.w - o.pivot.x;
+            }
+        if (spec.flip && firePoint.HasValue) firePoint = new Vector2(-firePoint.Value.x, firePoint.Value.y);
         string scaleNote = Mathf.Abs(k * idleHeight / bodyPx - 1f) > 0.02f ? $" (×{k * idleHeight / bodyPx:0.00} vs Idle)" : "";
         log.Add($"  read {spec.anim}: {list.Count} frames{scaleNote}");
         return list;
