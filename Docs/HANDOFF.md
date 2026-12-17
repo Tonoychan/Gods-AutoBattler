@@ -205,7 +205,13 @@ below that disagrees with it is older history.
   build and research times 1% a level past I (`Buildings.WorkshopFactor`, in `UpgradeSeconds` and `Research.Seconds`,
   0 while ruined); the time chip shows "Workshop -N%" (`BuildingPanelView.timeTag`). Benefit rows as on the boards
   (Storehouse: hours + what Farm/Mill and Quarry hold at their levels). OPEN on both shows the upgrade panel.
-  Next: step 6 Kubera's Market (boards "Kubera's Market: Trade / Buy with gems"), then Gurukul, Yagna Altar, Tirtha Hall
+- **Kubera's Market, step 6 DONE (2026-12-17):** `KuberaMarket` (rules: rate / limit from `Buildings.MarketBack /
+  MarketLimit`, received-today on the device `player.market`, resets at local midnight with the daily quests; gem packs
+  10 / 50 / 200 gems = 1,000 / 5,000 / 20,000 Food or Wood, 800 / 4,000 / 16,000 Stone; Stone only once the Quarry is
+  open), `MarketScreen` + `MarketView` built by `HyperCasualKit.Market` (Tools > UI > Parchment > Rebuild Market,
+  `UiScreens.market`). OPEN on the Market opens it. Trades and buys go through the wallet queue like other spends.
+  `TownController.BuildingScreenOpen` = any new building screen open (extend it for Gurukul / Yagna / Tirtha).
+  Next: Gurukul, Yagna Altar, Tirtha Hall
   (user comment 2026-12-17 on "Tirtha Hall: choose heroes": allow ANY heroes, no conditions).
 - **Bot alliance members help (2026-12-16):** in the Dev server's bot alliances nobody ever helped (bot castles only
   filled the member list, and the device bots are off once the server owns the alliance). `WorldAllianceService.BotsHelp`

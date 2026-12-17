@@ -29,7 +29,7 @@ public partial class TownController
         && !backpack.IsOpen && !heroes.IsOpen && !skills.IsOpen && !campaign.IsOpen && !quests.IsOpen && !events.IsOpen
         && !mailScreen.IsOpen && !dealsScreen.IsOpen && !storeScreen.IsOpen && !(chatScreen != null && chatScreen.IsOpen)
         && !(gacha != null && gacha.IsOpen) && !(buildingPanel != null && buildingPanel.IsOpen) && !(buildingMenu != null && buildingMenu.IsOpen)
-        && !townHallScreen.IsOpen && !producerScreen.IsOpen && !researchScreen.IsOpen && !allianceScreen.IsOpen
+        && !townHallScreen.IsOpen && !producerScreen.IsOpen && !researchScreen.IsOpen && !allianceScreen.IsOpen && !BuildingScreenOpen
         && !(profileScreen != null && profileScreen.IsOpen) && FindFirstObjectByType<RewardsPopupView>() == null;
 
     void QuestsTutorial()

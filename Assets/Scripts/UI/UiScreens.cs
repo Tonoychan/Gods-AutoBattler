@@ -41,6 +41,8 @@ public class UiScreens : ScriptableObject
     public MailView mail;
     public DealsView deals;
     public StoreView store;
+    [Tooltip("Kubera's Market (Tools > UI > Parchment > Rebuild Market).")]
+    public MarketView market;
 
     [Header("Events")]
     public EventsView events;

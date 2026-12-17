@@ -32,6 +32,9 @@ public partial class TownController : MonoBehaviour
     MailScreen mailScreen;
     DealsScreen dealsScreen;
     StoreScreen storeScreen;
+    MarketScreen market;
+    /// <summary>A new building's own full screen is open (Kubera's Market...).</summary>
+    bool BuildingScreenOpen => market != null && market.IsOpen;
     EventsScreen events;
     DebugMenu debugMenu;
     BuildingPanel buildingPanel;
@@ -131,6 +134,7 @@ public partial class TownController : MonoBehaviour
         mailScreen = new MailScreen(canvasRoot);
         dealsScreen = new DealsScreen(canvasRoot);
         storeScreen = new StoreScreen(canvasRoot);
+        market = new MarketScreen(canvasRoot);
         PlayerMail.Welcome();
         events = new EventsScreen(canvasRoot);
 
@@ -469,6 +473,7 @@ public partial class TownController : MonoBehaviour
         mailScreen?.Dispose();
         dealsScreen?.Dispose();
         storeScreen?.Dispose();
+        market?.Dispose();
         events?.Dispose();
         researchScreen?.Dispose();
         allianceScreen?.Dispose();
@@ -513,6 +518,7 @@ public partial class TownController : MonoBehaviour
         GameChat.Tick();           // World players talk, private messages get answers (prototype)
         ShardChatSync.Tick();      // shard global / alliance (step 5.8)
         allianceScreen?.Tick();
+        market?.Tick();
         TickQuestsTutorial();
         TickTownHall3Tutorial();
         var researched = PlayerResearch.Current.Tick();   // the research slot finishes (also while away)
@@ -521,7 +527,7 @@ public partial class TownController : MonoBehaviour
 
         // a full-screen screen hides the town completely: stop drawing the world under it (GPU and battery on phones)
         bool covered = backpack.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen || quests.IsOpen || events.IsOpen || mailScreen.IsOpen || dealsScreen.IsOpen || storeScreen.IsOpen || (gacha != null && gacha.IsOpen)
-                       || researchScreen.IsOpen || allianceScreen.IsOpen;
+                       || researchScreen.IsOpen || allianceScreen.IsOpen || BuildingScreenOpen;
         SetWorldVisible(!covered);
         if (!covered) PlaceNameTags();
     }
@@ -1047,6 +1053,7 @@ public partial class TownController : MonoBehaviour
             if (campaign.IsOpen) campaign.Back();
             else if (dealsScreen.IsOpen) dealsScreen.Close();
             else if (storeScreen.IsOpen) storeScreen.Close();
+            else if (market.IsOpen) market.Close();
             else if (mailScreen.IsOpen) { if (mailScreen.PopupOpen) mailScreen.CloseDetails(); else mailScreen.Close(); }
             else if (quests.IsOpen) quests.Close();
             else if (events.IsOpen) events.Close();
@@ -1074,6 +1081,7 @@ public partial class TownController : MonoBehaviour
         mailScreen.Close();
         dealsScreen.Close();
         storeScreen.Close();
+        market.Close();
         chatScreen?.Close();
     }
 
@@ -1142,7 +1150,7 @@ public partial class TownController : MonoBehaviour
     {
         if (buildingPanel == null || buildingPanel.IsOpen || buildingMenu.IsOpen) return;
         if ((gacha != null && gacha.IsOpen) || backpack.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen || quests.IsOpen || events.IsOpen || mailScreen.IsOpen || dealsScreen.IsOpen || storeScreen.IsOpen) return;
-        if (townHallScreen.IsOpen || producerScreen.IsOpen || researchScreen.IsOpen || allianceScreen.IsOpen || (profileScreen != null && profileScreen.IsOpen)) return;
+        if (townHallScreen.IsOpen || producerScreen.IsOpen || researchScreen.IsOpen || allianceScreen.IsOpen || (profileScreen != null && profileScreen.IsOpen) || BuildingScreenOpen) return;
         if (debugMenu != null && debugMenu.IsOpen) return;
         var b = FindObjectsByType<TownBuilding>(FindObjectsSortMode.None).FirstOrDefault(x => x.id == id);
         if (b != null) buildingMenu.Open(b);
@@ -1175,6 +1183,7 @@ public partial class TownController : MonoBehaviour
             case Buildings.AllianceTower: allianceScreen.Open(); break;
             case Buildings.Storehouse:
             case Buildings.Workshop: UpgradeBuilding(id); break;   // their benefit table is their screen
+            case Buildings.KuberaMarket: market.Open(); break;
             default: Toast($"{Buildings.Name(id)}: coming soon"); break;
         }
     }

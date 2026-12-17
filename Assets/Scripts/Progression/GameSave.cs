@@ -25,6 +25,7 @@ public static class GameSave
         PlayerStore.ResetAll();
         PlayerBuildings.ResetAll();
         PlayerResearch.ResetAll();
+        KuberaMarket.ResetAll();
         PlayerQuests.ResetAll();
         PlayerSignIn.ResetAll();
         PlayerXp.Reset();

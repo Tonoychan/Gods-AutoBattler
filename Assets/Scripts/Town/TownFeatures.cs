@@ -31,7 +31,7 @@ public static class TownFeatures
         new Feature { id = Workshop, name = "Vishvakarma's Workshop", townHall = 2, built = true, description = "Faster builds and research." },
         new Feature { id = Gurukul, name = "Gurukul", townHall = 3, built = false, description = "Train heroes for XP while you're away." },
         new Feature { id = Quarry, name = "Quarry", townHall = 4, built = true, description = "Stone, for buildings from level V and deeper research." },
-        new Feature { id = Market, name = "Kubera's Market", townHall = 4, built = false, description = "Trade resources, or buy them with gems." },
+        new Feature { id = Market, name = "Kubera's Market", townHall = 4, built = true, description = "Trade resources, or buy them with gems." },
         new Feature { id = Yagna, name = "Yagna Altar", townHall = 5, built = false, description = "Timed blessings bought with resources." },
         new Feature { id = Tirtha, name = "Tirtha Hall", townHall = 5, built = false, description = "Daily pilgrimages for rewards." },
         new Feature { id = UnrankedPvp, name = "Unranked PvP", townHall = 4, built = true, description = "Battle other players' teams for practice." },
