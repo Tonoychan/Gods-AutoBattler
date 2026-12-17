@@ -38,7 +38,7 @@ public static class Buildings
 
     /// <summary>Build time to reach <paramref name="toLevel"/>: 1 min for II, doubling each level (about 8.5 h for XI),
     /// less the alliance's and the Workshop's cuts.</summary>
-    public static int UpgradeSeconds(int toLevel) => Mathf.RoundToInt(60 * (1 << Mathf.Clamp(toLevel - 2, 0, 9)) * AllianceBonus.BuildTimeFactor * WorkshopFactor);
+    public static int UpgradeSeconds(int toLevel) => Mathf.RoundToInt(60 * (1 << Mathf.Clamp(toLevel - 2, 0, 9)) * AllianceBonus.BuildTimeFactor * WorkshopFactor * YagnaBlessings.BuildFactor);
 
     /// <summary>The Workshop's level now (0 while it's a ruin): its cut applies to builds and research started now.</summary>
     public static int WorkshopLevel => PlayerBuildings.Current.IsRuined(Workshop) ? 0 : PlayerBuildings.Current.Level(Workshop);
@@ -127,7 +127,7 @@ public static class Buildings
         Storehouse => "Lets your Coin Mine, Farm, Lumber Mill and Quarry hold more before they're full. Opens at Town Hall II.",
         KuberaMarket => "Trade one resource for another, or buy them with gems. Opens at Town Hall IV.",
         Gurukul => "Train heroes for XP while you're away; they can still fight. Opens at Town Hall III.",
-        YagnaAltar => "Offer resources for timed blessings. Opens at Town Hall V. (Coming soon.)",
+        YagnaAltar => "Offer resources to the sacred fire for a timed blessing. Opens at Town Hall V.",
         TirthaHall => "Send pilgrimages for rewards each day. Opens at Town Hall V. (Coming soon.)",
         _ => "",
     };
@@ -145,7 +145,7 @@ public static class Buildings
         Storehouse => $"Producers store {StoreHours(level):0.#} h",
         KuberaMarket => $"Trades give {MarketBack(level)}% back  ·  {MarketLimit(level):N0} a day",
         Gurukul => $"{GurukulSlots(level)} training slot{(GurukulSlots(level) == 1 ? "" : "s")}  ·  +{5 * (Mathf.Max(1, level) - 1)}% XP",
-        YagnaAltar => $"Blessings at strength {Roman(level)}",
+        YagnaAltar => $"Blessings last {Duration(60 * YagnaBlessings.Minutes(level))}  ·  strength +{Mathf.RoundToInt((YagnaBlessings.Strength(level) - 1f) * 100f)}%",
         TirthaHall => $"{TirthaOffers(level)} pilgrimages a day",
         _ => "",
     };
@@ -185,7 +185,11 @@ public static class Buildings
         Storehouse => StoreRows(level),
         KuberaMarket => new[] { ("Trade rate", $"{MarketBack(level)}%"), ("Daily limit", $"{MarketLimit(level):N0}") },
         Gurukul => new[] { ("Training slots", $"{GurukulSlots(level)}"), ("XP bonus", $"+{5 * (Mathf.Max(1, level) - 1)}%") },
-        YagnaAltar => new[] { ("Blessing strength", Roman(level)) },
+        YagnaAltar => new[]
+        {
+            ("Blessing length", Duration(60 * YagnaBlessings.Minutes(level))),
+            ("Strength", $"+{Mathf.RoundToInt((YagnaBlessings.Strength(level) - 1f) * 1000f) / 10f}%"),
+        },
         TirthaHall => new[] { ("Pilgrimages a day", $"{TirthaOffers(level)}") },
         _ => new (string, string)[0],
     };
@@ -229,6 +233,7 @@ public class PlayerBuildings
         public string id;
         public int level = 1;
         public long buildEnds;      // UTC ticks when the build finishes; 0 = not building
+        public long buildStarts;    // UTC ticks the build started (0 in older saves: progress is worked out from the level)
         public bool ruined;         // a new game starts with every building but the Town Hall in ruins
         public long since;          // producers: UTC ticks the current run started (at the current level)
         public float banked;        // producers: what was made before the last level change
@@ -326,6 +331,7 @@ public class PlayerBuildings
         if (block != null) return block;
         if (!free && !PlayerInventory.Current.Spend(RebuildCost(id), "rebuild")) return NotEnough(RebuildCost(id));
         e.buildEnds = Now.AddSeconds(RebuildSeconds).Ticks;   // stays a ruin until the build finishes (Complete)
+        e.buildStarts = Now.Ticks;
         Save();
         return null;
     }
@@ -349,6 +355,10 @@ public class PlayerBuildings
     public float BuildProgress(string id)
     {
         if (!IsBuilding(id)) return 0f;
+        var b = Get(id);
+        // the build's own start and end: a time cut that changes later (a blessing ending) doesn't move the bar
+        if (b.buildStarts > 0 && b.buildEnds > b.buildStarts)
+            return Mathf.Clamp01((float)((Now.Ticks - b.buildStarts) / (double)(b.buildEnds - b.buildStarts)));
         float total = IsRuined(id) ? RebuildSeconds : Buildings.UpgradeSeconds(Level(id) + 1);
         return Mathf.Clamp01(1f - (float)BuildSecondsLeft(id) / total);
     }
@@ -390,6 +400,7 @@ public class PlayerBuildings
         var cost = Buildings.UpgradeCost(id, Level(id) + 1);
         if (!PlayerInventory.Current.Spend(cost, "upgrade")) return NotEnough(cost);
         Get(id).buildEnds = Now.AddSeconds(Buildings.UpgradeSeconds(Level(id) + 1)).Ticks;
+        Get(id).buildStarts = Now.Ticks;
         Save();
         Quests.Report(Quests.Upgrade);
         return null;
@@ -431,6 +442,7 @@ public class PlayerBuildings
     void Complete(Entry e)
     {
         e.buildEnds = 0;
+        e.buildStarts = 0;
         if (e.ruined)
         {
             e.ruined = false;   // rebuilt at level I
@@ -451,7 +463,8 @@ public class PlayerBuildings
         var e = Get(id);
         int level = Level(id);
         double hours = e.since == 0 ? 0 : Math.Max(0, (Now - new DateTime(e.since)).TotalHours);
-        double total = e.banked + hours * Buildings.ProduceRate(id, level);
+        int rate = Buildings.ProduceRate(id, level);
+        double total = e.banked + hours * rate + (e.since == 0 ? 0 : YagnaBlessings.ExtraOutput(id, e.since, Now.Ticks, rate));
         return (int)Math.Min(Buildings.Capacity(id, level), Math.Floor(total));
     }
 
@@ -462,6 +475,13 @@ public class PlayerBuildings
     {
         e.banked = Stored(e.id);
         e.since = Now.Ticks;
+    }
+
+    /// <summary>Banks every producer's run so far (before a Harvest / Fortune blessing is replaced).</summary>
+    public void BankProducers()
+    {
+        foreach (var id in Buildings.Producers) if (!IsRuined(id)) Bank(Get(id));
+        Save();
     }
 
     /// <summary>Moves what a producer made into the wallet. Returns how much.</summary>

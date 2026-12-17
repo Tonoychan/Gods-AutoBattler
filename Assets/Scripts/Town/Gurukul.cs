@@ -61,7 +61,7 @@ public class PlayerGurukul
     public static int XpFor(string hero, int hours)
     {
         int lv = PlayerHeroes.Current.Level(hero);
-        float rate = 0.10f * (1f + BonusPercent(Level) / 100f);
+        float rate = 0.10f * (1f + BonusPercent(Level) / 100f) * YagnaBlessings.TeacherFactor;
         return Mathf.RoundToInt(Progression.XpToNext(lv) * rate * hours);
     }
 

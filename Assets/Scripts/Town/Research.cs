@@ -74,7 +74,7 @@ public static class Research
     }
 
     /// <summary>Seconds for the next level: 10 minutes x row x level, less the Workshop's cut.</summary>
-    public static int Seconds(Node n, int toLevel) => Mathf.RoundToInt(600 * n.tier * toLevel * Buildings.WorkshopFactor);
+    public static int Seconds(Node n, int toLevel) => Mathf.RoundToInt(600 * n.tier * toLevel * Buildings.WorkshopFactor * YagnaBlessings.ResearchFactor);
 }
 
 /// <summary>The player's research, saved on the device: each research's level and the one in progress (one slot).</summary>

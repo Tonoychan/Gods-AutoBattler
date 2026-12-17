@@ -34,8 +34,9 @@ public partial class TownController : MonoBehaviour
     StoreScreen storeScreen;
     MarketScreen market;
     GurukulScreen gurukul;
+    YagnaScreen yagna;
     /// <summary>A new building's own full screen is open (Kubera's Market...).</summary>
-    bool BuildingScreenOpen => (market != null && market.IsOpen) || (gurukul != null && gurukul.IsOpen);
+    bool BuildingScreenOpen => (market != null && market.IsOpen) || (gurukul != null && gurukul.IsOpen) || (yagna != null && yagna.IsOpen);
     EventsScreen events;
     DebugMenu debugMenu;
     BuildingPanel buildingPanel;
@@ -137,6 +138,7 @@ public partial class TownController : MonoBehaviour
         storeScreen = new StoreScreen(canvasRoot);
         market = new MarketScreen(canvasRoot);
         gurukul = new GurukulScreen(canvasRoot);
+        yagna = new YagnaScreen(canvasRoot);
         PlayerMail.Welcome();
         events = new EventsScreen(canvasRoot);
 
@@ -477,6 +479,7 @@ public partial class TownController : MonoBehaviour
         storeScreen?.Dispose();
         market?.Dispose();
         gurukul?.Dispose();
+        yagna?.Dispose();
         events?.Dispose();
         researchScreen?.Dispose();
         allianceScreen?.Dispose();
@@ -523,6 +526,7 @@ public partial class TownController : MonoBehaviour
         allianceScreen?.Tick();
         market?.Tick();
         gurukul?.Tick();
+        yagna?.Tick();
         TickQuestsTutorial();
         TickTownHall3Tutorial();
         var researched = PlayerResearch.Current.Tick();   // the research slot finishes (also while away)
@@ -1059,6 +1063,7 @@ public partial class TownController : MonoBehaviour
             else if (storeScreen.IsOpen) storeScreen.Close();
             else if (market.IsOpen) market.Close();
             else if (gurukul.IsOpen) gurukul.Back();
+            else if (yagna.IsOpen) yagna.Close();
             else if (mailScreen.IsOpen) { if (mailScreen.PopupOpen) mailScreen.CloseDetails(); else mailScreen.Close(); }
             else if (quests.IsOpen) quests.Close();
             else if (events.IsOpen) events.Close();
@@ -1088,6 +1093,7 @@ public partial class TownController : MonoBehaviour
         storeScreen.Close();
         market.Close();
         gurukul.Close();
+        yagna.Close();
         chatScreen?.Close();
     }
 
@@ -1191,6 +1197,7 @@ public partial class TownController : MonoBehaviour
             case Buildings.Workshop: UpgradeBuilding(id); break;   // their benefit table is their screen
             case Buildings.KuberaMarket: market.Open(); break;
             case Buildings.Gurukul: gurukul.Open(); break;
+            case Buildings.YagnaAltar: yagna.Open(); break;
             default: Toast($"{Buildings.Name(id)}: coming soon"); break;
         }
     }

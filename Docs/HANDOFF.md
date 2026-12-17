@@ -218,7 +218,13 @@ below that disagrees with it is older history.
   building yet when training is ready.
   TESTING GOTCHA: `reg import` of a save backup does NOT delete keys added since (e.g. `player.gurukul`): restore with
   `reg delete <key> /f` first, then `reg import`.
-  Next: Yagna Altar, Tirtha Hall
+- **Yagna Altar, step 8 DONE (2026-12-17):** `YagnaBlessings` (device save `player.yagna`; effect and end fixed when
+  offered; cost placeholder Food = Wood = 400 x level, Stone 2/3). Builder in `Buildings.UpgradeSeconds`, Scholar in
+  `Research.Seconds`, Teacher in `PlayerGurukul.XpFor`, Harvest / Fortune in `PlayerBuildings.Stored` (extra = rate x
+  effect for the hours the blessing overlapped the run; producers are banked before a blessing is replaced). Builds now
+  save `buildStarts` so the bar doesn't jump when a time cut changes. `YagnaScreen` + `YagnaView`
+  (`HyperCasualKit.Yagna`, Tools > UI > Parchment > Rebuild Yagna Altar).
+  Next: Tirtha Hall
   (user comment 2026-12-17 on "Tirtha Hall: choose heroes": allow ANY heroes, no conditions).
 - **Bot alliance members help (2026-12-16):** in the Dev server's bot alliances nobody ever helped (bot castles only
   filled the member list, and the device bots are off once the server owns the alliance). `WorldAllianceService.BotsHelp`
