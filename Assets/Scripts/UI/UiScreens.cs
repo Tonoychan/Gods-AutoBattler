@@ -47,6 +47,8 @@ public class UiScreens : ScriptableObject
     public GurukulView gurukul;
     [Tooltip("The Yagna Altar (Tools > UI > Parchment > Rebuild Yagna Altar).")]
     public YagnaView yagna;
+    [Tooltip("Tirtha Hall (Tools > UI > Parchment > Rebuild Tirtha Hall).")]
+    public TirthaView tirtha;
 
     [Header("Events")]
     public EventsView events;

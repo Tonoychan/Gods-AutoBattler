@@ -28,6 +28,7 @@ public static class GameSave
         KuberaMarket.ResetAll();
         PlayerGurukul.ResetAll();
         YagnaBlessings.ResetAll();
+        PlayerTirtha.ResetAll();
         PlayerQuests.ResetAll();
         PlayerSignIn.ResetAll();
         PlayerXp.Reset();

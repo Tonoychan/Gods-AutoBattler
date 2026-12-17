@@ -10,7 +10,7 @@ public class GurukulScreen
 {
     readonly GurukulView v;
     readonly RectTransform canvasRoot;
-    readonly List<(HeroTileView tile, string hero)> tiles = new List<(HeroTileView, string)>();
+    readonly HeroPickTiles tiles;
     int slot = -1;          // the slot being filled on the Train page (-1 = slots page)
     string hero;
     int hours = 1;          // index into PlayerGurukul.Hours
@@ -33,6 +33,7 @@ public class GurukulScreen
         }
         for (int i = 0; i < v.times.Length; i++) { int k = i; v.times[i].onClick.AddListener(() => { hours = k; RefreshPick(); }); }
         v.start.onClick.AddListener(StartTraining);
+        tiles = new HeroPickTiles(v.grid, PickHero);
         PlayerInventory.Changed += OnChanged;
         PlayerGurukul.Changed += OnChanged;
         v.gameObject.SetActive(false);
@@ -161,14 +162,7 @@ public class GurukulScreen
         }
     }
 
-    void ShowHero(UnityEngine.UI.Image frame, UnityEngine.UI.Image face, HeroDefinition def, string id)
-    {
-        var frames = UiScreens.Instance.heroes != null ? UiScreens.Instance.heroes.rarityFrames : null;
-        int r = (int)PlayerHeroes.Current.RarityOf(id);
-        frame.sprite = frames != null && r < frames.Length ? frames[r] : null;
-        face.sprite = def != null ? HeroMenuArt.Portrait(def) : null;
-        face.enabled = face.sprite != null;
-    }
+    static void ShowHero(UnityEngine.UI.Image frame, UnityEngine.UI.Image face, HeroDefinition def, string id) => HeroPickTiles.ShowHero(frame, face, id);
 
     /// <summary>The level a hero would reach with <paramref name="xp"/> more (up to its rarity cap).</summary>
     static int LevelAfter(string id, int xp)
@@ -202,9 +196,7 @@ public class GurukulScreen
 
     // ================================================================ train page
 
-    /// <summary>Heroes that can train: owned, not training now; at max level shown but greyed.</summary>
-    List<HeroDefinition> Candidates() => PlayerInventory.Current.OwnedHeroes(GameCatalog.Instance)
-        .OrderByDescending(h => (int)PlayerHeroes.Current.RarityOf(h.name)).ThenByDescending(h => PlayerHeroes.Current.Level(h.name)).ToList();
+    List<HeroDefinition> Candidates() => HeroPickTiles.Owned();
 
     bool CanTrain(string id) => !PlayerGurukul.Current.IsTraining(id) && !PlayerHeroes.Current.AtCap(id);
 
@@ -212,16 +204,7 @@ public class GurukulScreen
     {
         var list = Candidates();
         if (hero == null || !CanTrain(hero)) hero = list.FirstOrDefault(h => CanTrain(h.name))?.name;
-        BuildTiles(list);
-        foreach (var (t, id) in tiles)
-        {
-            bool can = CanTrain(id);
-            t.face.color = can ? Color.white : new Color(1f, 1f, 1f, 0.4f);
-            t.lockedTag.SetActive(!can);
-            t.lockedText.text = PlayerGurukul.Current.IsTraining(id) ? "TRAINING" : "MAX LEVEL";
-            if (t.selection != null) t.selection.SetActive(id == hero);
-            else Ring(t, id == hero);
-        }
+        tiles.Show(list, id => CanTrain(id) ? null : PlayerGurukul.Current.IsTraining(id) ? "TRAINING" : "MAX LEVEL", id => id == hero);
 
         for (int i = 0; i < v.times.Length; i++)
         {
@@ -259,49 +242,12 @@ public class GurukulScreen
         v.barAdd.anchorMax = new Vector2(Mathf.Max(now, end), 1f);
     }
 
-    /// <summary>The picked tile's orange ring (the HeroTile prefab has no selection of its own).</summary>
-    static void Ring(HeroTileView t, bool on)
-    {
-        var o = t.frame.GetComponent<UnityEngine.UI.Outline>();
-        if (o == null) o = t.frame.gameObject.AddComponent<UnityEngine.UI.Outline>();
-        o.effectColor = new Color(0.88f, 0.54f, 0.07f);
-        o.effectDistance = new Vector2(7f, -7f);
-        o.enabled = on;
-    }
-
     static int Remainder(string id, int xp)
     {
         var e = PlayerHeroes.Current.Hero(id);
         int lv = e.level, cap = Progression.LevelCap(e.rarity), at = e.xp + xp;
         while (lv < cap && at >= Progression.XpToNext(lv)) { at -= Progression.XpToNext(lv); lv++; }
         return at;
-    }
-
-    void BuildTiles(List<HeroDefinition> list)
-    {
-        if (tiles.Count == list.Count && tiles.Select(t => t.hero).SequenceEqual(list.Select(h => h.name))) return;
-        foreach (var (t, _) in tiles) Object.Destroy(t.gameObject);
-        tiles.Clear();
-        var hv = UiScreens.Instance.heroes;
-        foreach (var h in list)
-        {
-            var t = Object.Instantiate(UiScreens.Instance.heroTile, v.grid, false);
-            t.name = h.name;
-            string id = h.name;
-            t.button.onClick.AddListener(() => PickHero(id, t));
-            int r = (int)PlayerHeroes.Current.RarityOf(id);
-            if (t.frame != null && hv != null && hv.rarityFrames != null && r < hv.rarityFrames.Length) t.frame.sprite = hv.rarityFrames[r];
-            t.face.sprite = HeroMenuArt.Portrait(h);
-            if (t.backdrop != null) t.backdrop.gameObject.SetActive(false);
-            t.heroName.text = LiveGameData.DisplayName(h);
-            if (t.level != null) t.level.text = $"Lv.{PlayerHeroes.Current.Level(id)}";
-            if (t.stars != null && hv != null)
-                for (int i = 0; i < t.stars.Length; i++) t.stars[i].sprite = i <= r ? hv.star : hv.starOff;
-            if (t.upBadge != null) t.upBadge.SetActive(false);
-            if (t.dot != null) t.dot.SetActive(false);
-            t.inTeam.SetActive(false);
-            tiles.Add((t, id));
-        }
     }
 
     void PickHero(string id, HeroTileView t)

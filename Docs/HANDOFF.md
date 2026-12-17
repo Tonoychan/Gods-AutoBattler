@@ -224,7 +224,14 @@ below that disagrees with it is older history.
   effect for the hours the blessing overlapped the run; producers are banked before a blessing is replaced). Builds now
   save `buildStarts` so the bar doesn't jump when a time cut changes. `YagnaScreen` + `YagnaView`
   (`HyperCasualKit.Yagna`, Tools > UI > Parchment > Rebuild Yagna Altar).
-  Next: Tirtha Hall
+- **Tirtha Hall, step 9 DONE (2026-12-17):** `PlayerTirtha` (device save `player.tirtha`; the day's list made from the
+  date, `made` counts today's so a claimed one isn't replaced until midnight; 1-3 heroes, ANY heroes (user decision on
+  the board), 1-8 h; rewards: two resources at 400 + 50 a Hall level per hour, plus coins or (6 h+) hero shards).
+  `TirthaScreen` + `TirthaView` (`HyperCasualKit.Tirtha`, Tools > UI > Parchment > Rebuild Tirtha Hall). Hero grids of
+  Gurukul and Tirtha share `HeroPickTiles`. Not done yet: bubbles over Gurukul / Tirtha when something is ready,
+  quests for training / blessings / pilgrimages, the debug finish-now buttons (`PlayerGurukul.FinishAll`,
+  `PlayerTirtha.ReturnAll` exist, not on the debug menu).
+  Next in Docs/TownResources.md: step 5 (bigger Town, levels to XXV) and step 10 (Store resource / builder packs).
   (user comment 2026-12-17 on "Tirtha Hall: choose heroes": allow ANY heroes, no conditions).
 - **Bot alliance members help (2026-12-16):** in the Dev server's bot alliances nobody ever helped (bot castles only
   filled the member list, and the device bots are off once the server owns the alliance). `WorldAllianceService.BotsHelp`

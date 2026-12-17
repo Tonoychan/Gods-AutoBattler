@@ -111,7 +111,7 @@ A list of pilgrimage offers, refreshed once a day (3 at I, +1 at IX, XVII, XXV -
 (Kashi, Haridwar, Rameswaram, Puri, Kedarnath...), 1-3 hero slots with a condition ("a Fire hero", "rarity 3+",
 "level 20+"), a length (1-8 h) and rewards (Food, Wood, Stone, coins, sometimes hero or skill shards; better with
 Hall level). Heroes are **not locked** (same reason as the Gurukul); a hero can be on one pilgrimage at a time.
-Claim when it ends. Like the bounty boards of AFK-style games and Kingshot's dispatches.
+Claim when it ends. **User decision 2026-12-17: no hero conditions, any heroes can go.** Like the bounty boards of AFK-style games and Kingshot's dispatches.
 
 ## Costs
 

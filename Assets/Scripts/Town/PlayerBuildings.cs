@@ -128,7 +128,7 @@ public static class Buildings
         KuberaMarket => "Trade one resource for another, or buy them with gems. Opens at Town Hall IV.",
         Gurukul => "Train heroes for XP while you're away; they can still fight. Opens at Town Hall III.",
         YagnaAltar => "Offer resources to the sacred fire for a timed blessing. Opens at Town Hall V.",
-        TirthaHall => "Send pilgrimages for rewards each day. Opens at Town Hall V. (Coming soon.)",
+        TirthaHall => "Send heroes to holy places for rewards each day; they can still fight. Opens at Town Hall V.",
         _ => "",
     };
 
