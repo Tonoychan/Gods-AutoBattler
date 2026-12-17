@@ -106,6 +106,7 @@ public class PlayerTirtha
     public bool Returned(int i) => offers[i].Sent && Now.Ticks >= offers[i].ends;
     public double SecondsLeft(int i) => Math.Max(0, (new DateTime(offers[i].ends) - Now).TotalSeconds);
     public float Progress(int i) => offers[i].Sent ? Mathf.Clamp01((float)((Now.Ticks - offers[i].starts) / (double)Math.Max(1, offers[i].ends - offers[i].starts))) : 0f;
+    public bool AnyReturned => Enumerable.Range(0, offers.Count).Any(Returned);
     public bool IsAway(string hero) => offers.Any(o => o.Sent && o.sent.Contains(hero));
 
     /// <summary>Sends heroes on pilgrimage <paramref name="i"/>. Returns an error, or null.</summary>

@@ -663,10 +663,13 @@ public partial class TownController : MonoBehaviour
     }
 
     readonly System.Collections.Generic.List<NameTag> nameTags = new System.Collections.Generic.List<NameTag>();
-    /// <summary>The bubble over a producer (coins, Food, Wood, Stone): shows once enough is waiting; tap to collect.</summary>
+    /// <summary>A bubble over a building: a producer's (coins, Food, Wood, Stone; tap to collect) or a "ready" one
+    /// (Gurukul training done, Tirtha Hall pilgrims back; tap opens the building).</summary>
     class Bubble
     {
         public TownBuilding building;
+        public System.Func<bool> ready;
+        public System.Func<string> label;
         public RectTransform rect;
         public TMP_Text text;
         public Collider2D col;
@@ -743,6 +746,12 @@ public partial class TownController : MonoBehaviour
         if (b.GetComponent<BuildFx>() == null) b.gameObject.AddComponent<BuildFx>();   // rebuild / upgrade effect
         nameTags.Add(new NameTag { building = b, tag = tag, label = label, plaque = plaque, level = level, arrow = arrow, timer = timer, timerFill = fill, timerText = tt });
         if (Buildings.IsProducer(b.id)) BuildBubble(b);
+        else if (b.id == Buildings.Gurukul)
+            BuildBubble(b, UiTheme.Instance.trainingIcon, () => OpenBuildingScreen(Buildings.Gurukul),
+                () => !PlayerBuildings.Current.IsRuined(Buildings.Gurukul) && PlayerGurukul.Current.AnyReady, () => "READY");
+        else if (b.id == Buildings.TirthaHall)
+            BuildBubble(b, UiTheme.Instance.pilgrimageIcon, () => OpenBuildingScreen(Buildings.TirthaHall),
+                () => !PlayerBuildings.Current.IsRuined(Buildings.TirthaHall) && TownFeatures.IsUnlocked(TownFeatures.Tirtha) && PlayerTirtha.Current.AnyReturned, () => "READY");
     }
 
     /// <summary>The town map's label font (Lilita One, outlined) when the theme has one.</summary>
@@ -756,6 +765,15 @@ public partial class TownController : MonoBehaviour
 
     void BuildBubble(TownBuilding b)
     {
+        string pid = b.id;
+        var kind = Buildings.Produces(pid);
+        var art = kind == SaveSync.Currency.Coins ? (UiTheme.Instance.coinIcon != null ? UiTheme.Instance.coinIcon : HudIcons.Coin) : UiTheme.Instance.ResourceIcon(kind);
+        var pb = PlayerBuildings.Current;
+        BuildBubble(b, art, () => Collect(pid), () => pb.Ready(pid), () => pb.Full(pid) ? "FULL" : pb.Stored(pid).ToString("N0"));
+    }
+
+    Bubble BuildBubble(TownBuilding b, Sprite art, System.Action tap, System.Func<bool> ready, System.Func<string> label)
+    {
         var rt = UiKit.Make(b.id + "Bubble", canvasRoot);
         rt.SetSiblingIndex(0);
         rt.anchorMin = rt.anchorMax = Vector2.zero;
@@ -763,10 +781,7 @@ public partial class TownController : MonoBehaviour
         rt.sizeDelta = new Vector2(96f, 110f);
         CollectionUi.Rounded(rt, new Color(0.1f, 0.05f, 0.22f, 0.92f), 40f);
         CollectionUi.Frame(rt, new Color(1f, 0.82f, 0.48f, 0.9f), 40f);
-        string id = b.id;
-        CollectionUi.Clickable(rt, () => Collect(id), 1.12f);
-        var kind = Buildings.Produces(id);
-        var art = kind == SaveSync.Currency.Coins ? (UiTheme.Instance.coinIcon != null ? UiTheme.Instance.coinIcon : HudIcons.Coin) : UiTheme.Instance.ResourceIcon(kind);
+        CollectionUi.Clickable(rt, () => tap(), 1.12f);
         var icon = SummonArt.Deco(rt, "Icon", art, Color.white, new Vector2(58f, 58f), new Vector2(0f, 14f));
         icon.raycastTarget = false;
         var text = ui.Text(rt, "", 20, Color.white, TextAlignmentOptions.Center, true);
@@ -776,7 +791,9 @@ public partial class TownController : MonoBehaviour
         text.outlineColor = new Color(0.08f, 0.03f, 0.18f);
         text.raycastTarget = false;
         rt.gameObject.SetActive(false);
-        bubbles.Add(new Bubble { building = b, rect = rt, text = text });
+        var bubble = new Bubble { building = b, rect = rt, text = text, ready = ready, label = label };
+        bubbles.Add(bubble);
+        return bubble;
     }
 
     void Collect(string id)
@@ -843,8 +860,7 @@ public partial class TownController : MonoBehaviour
 
         foreach (var bu in bubbles)
         {
-            string id = bu.building.id;
-            bool ready = pb.Ready(id);
+            bool ready = bu.ready();
             bu.rect.gameObject.SetActive(ready);
             if (!ready) continue;
             // over the building itself (the middle of its outline)
@@ -856,9 +872,9 @@ public partial class TownController : MonoBehaviour
             if (Time.unscaledTime >= bu.nextText)
             {
                 bu.nextText = Time.unscaledTime + 0.25f;
-                bool full = pb.Full(id);
-                bu.text.text = full ? "FULL" : pb.Stored(id).ToString("N0");
-                bu.text.color = full ? new Color(1f, 0.6f, 0.5f) : Color.white;
+                string label = bu.label();
+                bu.text.text = label;
+                bu.text.color = label == "FULL" ? new Color(1f, 0.6f, 0.5f) : Color.white;
             }
         }
     }

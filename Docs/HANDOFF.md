@@ -228,7 +228,8 @@ below that disagrees with it is older history.
   date, `made` counts today's so a claimed one isn't replaced until midnight; 1-3 heroes, ANY heroes (user decision on
   the board), 1-8 h; rewards: two resources at 400 + 50 a Hall level per hour, plus coins or (6 h+) hero shards).
   `TirthaScreen` + `TirthaView` (`HyperCasualKit.Tirtha`, Tools > UI > Parchment > Rebuild Tirtha Hall). Hero grids of
-  Gurukul and Tirtha share `HeroPickTiles`. Not done yet: bubbles over Gurukul / Tirtha when something is ready,
+  Gurukul and Tirtha share `HeroPickTiles`. READY bubbles over both (2026-12-17; the producer bubble made generic in
+  `TownController.BuildBubble`, icons `UiTheme.trainingIcon / pilgrimageIcon`; tap opens the building). Not done yet:
   quests for training / blessings / pilgrimages, the debug finish-now buttons (`PlayerGurukul.FinishAll`,
   `PlayerTirtha.ReturnAll` exist, not on the debug menu).
   Next in Docs/TownResources.md: step 5 (bigger Town, levels to XXV) and step 10 (Store resource / builder packs).

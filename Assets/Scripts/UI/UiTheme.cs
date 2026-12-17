@@ -32,6 +32,8 @@ public class UiTheme : ScriptableObject
     public Sprite gemIcon;
     [Tooltip("Town resources (placeholders drawn by HyperCasualKit until the art arrives).")]
     public Sprite foodIcon, woodIcon, stoneIcon;
+    [Tooltip("Ready bubbles over the Gurukul (training done) and Tirtha Hall (pilgrims back).")]
+    public Sprite trainingIcon, pilgrimageIcon;
 
     public Sprite ResourceIcon(SaveSync.Currency c) => c switch
     {
