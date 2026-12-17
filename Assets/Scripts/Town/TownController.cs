@@ -11,7 +11,7 @@ using UnityEngine.UI;
 /// Backpack and Lineup). Tap the Summon Shrine to open the gacha. Keys: B opens the Backpack,
 /// H / S the Heroes / Skills screens. Space x3 opens the hidden debug menu (cheats, Lineup, reset).
 /// </summary>
-public partial class TownController : MonoBehaviour
+public partial class TownController : MonoBehaviour, ISceneReady
 {
     [SerializeField] RectTransform canvasRoot;
     [SerializeField] TownBuilding summonShrine;
@@ -57,6 +57,7 @@ public partial class TownController : MonoBehaviour
     bool booted;   // BootTown waits for the blueprint before it builds the screens; Update must wait too
     /// <summary>True once the Town is built (after the blueprint fetch); the scene transition waits for it.</summary>
     public bool Booted => booted;
+    public bool SceneReady => booted;
 
     SimulationMode2D physicsMode;
 

@@ -11,6 +11,10 @@ sealed class WorldMapService
     // extras lean higher toward the Throne. 6 High Beasts per tier, never two of a tier in one zone, tiers 4-5 nearer the
     // middle. Keep in step with Unity WorldService.cs / LocalWorldService.Rallies.cs.
     public const int MapSize = 240, BotCastles = 99, Beasts = 360, CoinPoints = 160, Bosses = 30, Zones = 3;
+    /// <summary>Food, Wood and Stone points: every level of each in every zone (3 x 10 x 9). They are coin points
+    /// (kind, "p" ids, fights) whose Look names the resource; Unity LocalWorldService makes the same.</summary>
+    public const int ResourcePoints = 3 * 10 * Zones * Zones;
+    public static readonly string[] Resources = { "food", "wood", "stone" };
     public const int SmallBuildings = 20, MediumBuildings = 12, BigBuildings = 8, Buildings = SmallBuildings + MediumBuildings + BigBuildings + 1;
     const int BeastLevels = 30, CoinLevels = 10, Tiers = 5;
 
@@ -52,7 +56,7 @@ sealed class WorldMapService
         lock (gate)
         {
             var siteCount = db.ListMapIds("world_map_site", "site_id", shard).Count;
-            if (siteCount == Beasts + CoinPoints) return;
+            if (siteCount == Beasts + CoinPoints + ResourcePoints) return;
             // none yet, or an older (smaller) map: make the new one. Player castles keep their tiles (still on the map)
             if (siteCount > 0) db.ClearShardMap(shard);
             var m = Generate(Random.Shared.Next(), heroes.Catalog.ListHeroIds().ToList());
@@ -331,6 +335,15 @@ sealed class WorldMapService
         }
         while (mi < Beasts) { var p = Spot(1, Anywhere); Beast(p, LeanLevel(p.x, p.y, BeastLevels, 2)); }
         while (pi < CoinPoints) { var p = Spot(1, Anywhere); Coin(p, LeanLevel(p.x, p.y, CoinLevels, 1)); }
+        // Food, Wood and Stone points (after the rest, so the older pieces keep their places for a seed)
+        for (int z = 0; z < Zones * Zones; z++)
+            foreach (var res in Resources)
+                for (int lv = 1; lv <= CoinLevels; lv++)
+                {
+                    int zz = z;
+                    var p = Spot(1, () => InZone(zz));
+                    sites.Add(new MapSiteSnap { Id = "p" + pi++, Kind = MapSiteKind.CoinPoint, Name = WorldPveRules.ResourceName(res) + " Point", Level = lv, X = p.x, Y = p.y, Look = res });
+                }
 
         // High Beasts (rally bosses): 6 of each tier, each in a different zone
         int bi = 0;
@@ -365,7 +378,7 @@ sealed class WorldMapService
             var zones = m.Bosses.Where(b => b.Level == t).Select(b => ZoneOf(b.X, b.Y)).ToList();
             return zones.Count == Bosses / Tiers && zones.Distinct().Count() == zones.Count;
         });
-        return m.Castles.Count == BotCastles && beasts.Count == Beasts && coins.Count == CoinPoints && m.Buildings.Count == Buildings
+        return m.Castles.Count == BotCastles && beasts.Count == Beasts && coins.Count == CoinPoints + ResourcePoints && m.Buildings.Count == Buildings
             && m.Bosses.Count == Bosses && everyZone && tiersSpread && tiles.Distinct().Count() == tiles.Count
             && tiles.All(t => t.X >= 0 && t.Y >= 0 && t.X < MapSize && t.Y < MapSize);
     }

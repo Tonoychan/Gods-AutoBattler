@@ -3,14 +3,23 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+/// <summary>A scene's controller that needs time after loading (a server fetch, building the map): the loading clouds
+/// stay closed until <see cref="SceneReady"/> is true.</summary>
+public interface ISceneReady
+{
+    bool SceneReady { get; }
+}
+
 /// <summary>
 /// Every scene change goes through <see cref="Load"/>: clouds slide in from both sides, the scene loads behind them
 /// ("Loading...." + a random hero running, bottom-right), then the clouds slide back out. They stay closed until the new
-/// scene is ready, including the Town's blueprint fetch. Lives across scenes; falls back to a plain load without its prefab.
+/// scene is ready (its <see cref="ISceneReady"/>: the Town's blueprint fetch, the World Map's build). Lives across scenes; falls back to a plain load without its prefab.
 /// </summary>
 public class SceneTransition : MonoBehaviour
 {
     const float Slide = 0.45f, MinHold = 0.4f;
+    /// <summary>Never hold longer than this for a scene that doesn't get ready (a failed fetch): open the clouds anyway.</summary>
+    const float MaxHold = 20f;
 
     static SceneTransition inst;
     SceneTransitionView v;
@@ -45,13 +54,20 @@ public class SceneTransition : MonoBehaviour
         v.loading.SetActive(true);
         float t0 = Time.unscaledTime;
         var op = SceneManager.LoadSceneAsync(scene);
-        TownController town = null;
-        while (!op.isDone || Time.unscaledTime - t0 < MinHold || (town != null && !town.Booted))
+        ISceneReady scene0 = null;
+        bool looked = false;
+        while (!op.isDone || Time.unscaledTime - t0 < MinHold || (scene0 != null && !scene0.SceneReady && Time.unscaledTime - t0 < MaxHold))
         {
-            if (op.isDone && town == null) town = FindFirstObjectByType<TownController>();
+            if (op.isDone && !looked)
+            {
+                looked = true;
+                scene0 = FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).OfType<ISceneReady>().FirstOrDefault();
+            }
             Tick(run, Time.unscaledTime - t0);
             yield return null;
         }
+        // a few frames for the first full picture (labels, sprites placed in Update) before the clouds open
+        for (int i = 0; i < 3; i++) { Tick(run, Time.unscaledTime - t0); yield return null; }
         v.loading.SetActive(false);
         yield return SlideClouds(0f, w, false);
         v.canvas.enabled = false;

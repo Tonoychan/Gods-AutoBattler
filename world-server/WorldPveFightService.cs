@@ -65,7 +65,8 @@ sealed class WorldPveFightService
         var sim = QuickBattleSim.RunMelee(attackers, defenders, new MeleeSimRequest { Seed = seed, MaxRounds = 30 });
 
         bool beast = site.Kind == MapSiteKind.Beast;
-        string label = beast ? $"Lv {site.Level} {site.Name}" : $"Lv {site.Level} Coin Point";
+        bool resource = !beast && WorldPveRules.IsResource(site.Look);
+        string label = beast || resource ? $"Lv {site.Level} {site.Name}" : $"Lv {site.Level} Coin Point";
         rep.siteKind = beast ? "beast" : "coin";
         rep.won = sim.Outcome == SimBattleRunner.Outcome.LeftWon;
         rep.title = (rep.won ? "Victory · " : "Defeat · ") + label;
@@ -79,11 +80,22 @@ sealed class WorldPveFightService
             rep.siteSpawn = site.Spawn;
             rep.respawnUntilUtc = site.RespawnUntilUtc;
 
-            int coins = site.Level * (beast ? WorldPveRules.BeastCoinsPerLevel : WorldPveRules.CoinPointCoinsPerLevel);
-            rep.coins = coins;
-            if (db.Grant(playerId, "coins", coins) == null)
-                log.LogWarning("PVE coin grant failed for {Player}", playerId);
-            rep.rewards.Add(new RewardLineDto { kind = "coins", amount = coins });
+            if (resource)
+            {
+                // a Food / Wood / Stone point pays its resource instead of coins
+                int amount = site.Level * WorldPveRules.ResourcePerLevel(site.Look);
+                if (db.Grant(playerId, site.Look, amount) == null)
+                    log.LogWarning("PVE {Kind} grant failed for {Player}", site.Look, playerId);
+                rep.rewards.Add(new RewardLineDto { kind = site.Look, amount = amount });
+            }
+            else
+            {
+                int coins = site.Level * (beast ? WorldPveRules.BeastCoinsPerLevel : WorldPveRules.CoinPointCoinsPerLevel);
+                rep.coins = coins;
+                if (db.Grant(playerId, "coins", coins) == null)
+                    log.LogWarning("PVE coin grant failed for {Player}", playerId);
+                rep.rewards.Add(new RewardLineDto { kind = "coins", amount = coins });
+            }
 
             if (beast)
             {

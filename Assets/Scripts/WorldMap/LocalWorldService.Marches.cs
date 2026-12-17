@@ -24,6 +24,16 @@ public static class WorldRules
     public const int DownMinutes = 15;
     public const int BeastRespawnMinutes = 10, CoinPointRespawnMinutes = 5;
     public const int BeastCoinsPerLevel = 200, CoinPointCoinsPerLevel = 500;
+
+    // Food / Wood / Stone points: coin points whose look names the resource (world-server WorldPveRules, same numbers)
+    public static readonly string[] Resources = { "food", "wood", "stone" };
+    public static bool IsResource(string look) => look is "food" or "wood" or "stone";
+    public static int ResourcePerLevel(string look) => look == "stone" ? 1200 : 1500;
+    public static string ResourceName(string look) => look == "food" ? "Food" : look == "wood" ? "Wood" : "Stone";
+    public static SaveSync.Currency ResourceCurrency(string look) =>
+        look == "food" ? SaveSync.Currency.Food : look == "wood" ? SaveSync.Currency.Wood : SaveSync.Currency.Stone;
+    /// <summary>The site's label word: "Coin Point", "Food Point"...</summary>
+    public static string PointName(MapSite s) => IsResource(s.look) ? ResourceName(s.look) + " Point" : "Coin Point";
     public const int BeastXpPerLevel = 40;
     /// <summary>A lost fight still gives this share of the XP (as in the campaign).</summary>
     public const float LossXp = 0.25f;
@@ -209,6 +219,11 @@ public partial class LocalWorldService
             {
                 if (rw.kind == "coins" && rw.amount > 0) rep.rewards.Add(RewardItem.Coins(rw.amount));
                 else if (rw.kind == "gems" && rw.amount > 0) rep.rewards.Add(RewardItem.Gems(rw.amount));
+                else if (WorldRules.IsResource(rw.kind) && rw.amount > 0)
+                {
+                    rep.rewards.Add(RewardItem.Of(WorldRules.ResourceCurrency(rw.kind), rw.amount));
+                    _ = SaveSync.SyncWalletAsync();   // the server paid it into the wallet
+                }
                 else if (rw.kind == "hero_shards" && rw.amount > 0 && !string.IsNullOrEmpty(rw.heroId))
                 {
                     var def = GameCatalog.Instance?.Hero(rw.heroId);
@@ -311,9 +326,19 @@ public partial class LocalWorldService
         {
             site.spawn++;
             site.respawnAt = m.arrive + TimeSpan.FromMinutes(beast ? WorldRules.BeastRespawnMinutes : WorldRules.CoinPointRespawnMinutes).Ticks;
-            int coins = site.level * (beast ? WorldRules.BeastCoinsPerLevel : WorldRules.CoinPointCoinsPerLevel);
-            inv.AddCoins(coins);
-            rep.rewards.Add(RewardItem.Coins(coins));
+            if (!beast && WorldRules.IsResource(site.look))
+            {
+                // a Food / Wood / Stone point pays its resource instead of coins
+                int amount = site.level * WorldRules.ResourcePerLevel(site.look);
+                inv.AddResource(WorldRules.ResourceCurrency(site.look), amount, "world_point");
+                rep.rewards.Add(RewardItem.Of(WorldRules.ResourceCurrency(site.look), amount));
+            }
+            else
+            {
+                int coins = site.level * (beast ? WorldRules.BeastCoinsPerLevel : WorldRules.CoinPointCoinsPerLevel);
+                inv.AddCoins(coins);
+                rep.rewards.Add(RewardItem.Coins(coins));
+            }
             if (beast)
             {
                 if (rng.NextDouble() < WorldRules.BeastGemChance)

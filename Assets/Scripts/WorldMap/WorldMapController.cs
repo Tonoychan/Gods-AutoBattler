@@ -11,7 +11,7 @@ using UnityEngine;
 /// beast and coin point from <see cref="World.Service"/>, and the HUD. Tapping something opens its card; the
 /// player's castle leads back into the Town.
 /// </summary>
-public partial class WorldMapController : MonoBehaviour
+public partial class WorldMapController : MonoBehaviour, ISceneReady
 {
     [SerializeField] RectTransform canvasRoot;
     [SerializeField] WorldMapHudView hudPrefab;
@@ -58,6 +58,8 @@ public partial class WorldMapController : MonoBehaviour
     float nextServerPoll;
     bool serverPollBusy;
     bool mapReady;
+    /// <summary>The loading clouds stay closed until the map, its sites and the HUD are built.</summary>
+    public bool SceneReady => mapReady;
 
     async void Start()
     {
@@ -750,7 +752,7 @@ public partial class WorldMapController : MonoBehaviour
                 tappables.Add((() => new Vector2(s.x, s.y), s.size == BuildingSize.Throne ? 3.5f : 2.2f, () => OpenBuilding(s), null));
                 break;
             case SiteKind.CoinPoint:
-                siteObjects[s.id] = Place("CoinPoint", coinPointSprite, s.x, s.y, 1.9f, $"Lv {s.level} Coin Point", Gold).gameObject;
+                siteObjects[s.id] = Place(WorldRules.IsResource(s.look) ? "ResourcePoint" : "CoinPoint", PointSprite(s), s.x, s.y, 1.9f, $"Lv {s.level} {WorldRules.PointName(s)}", Gold).gameObject;
                 tappables.Add((() => new Vector2(s.x, s.y), 1.2f, () => OpenCoinPoint(s), s));
                 break;
             case SiteKind.Boss:
@@ -1112,9 +1114,22 @@ public partial class WorldMapController : MonoBehaviour
         }
     }
 
-    void OpenCoinPoint(MapSite s) =>
-        hud.ShowCard(coinPointSprite, $"Coin Point · Lv {s.level}", "One fight, coins paid at once",
-            $"Power {LocalWorldService.EnemyPower(World.Service.Enemies(s)):N0} · X {s.x} · Y {s.y}\nWin: {s.level * WorldRules.CoinPointCoinsPerLevel:N0} coins.", "Raid", () => OpenSquads(s.id, $"Lv {s.level} Coin Point"));
+    void OpenCoinPoint(MapSite s)
+    {
+        bool res = WorldRules.IsResource(s.look);
+        string win = res ? $"{s.level * WorldRules.ResourcePerLevel(s.look):N0} {WorldRules.ResourceName(s.look)}" : $"{s.level * WorldRules.CoinPointCoinsPerLevel:N0} coins";
+        hud.ShowCard(PointSprite(s), $"{WorldRules.PointName(s)} · Lv {s.level}", res ? $"One fight, {WorldRules.ResourceName(s.look)} paid at once" : "One fight, coins paid at once",
+            $"Power {LocalWorldService.EnemyPower(World.Service.Enemies(s)):N0} · X {s.x} · Y {s.y}\nWin: {win}.", "Raid", () => OpenSquads(s.id, $"Lv {s.level} {WorldRules.PointName(s)}"));
+    }
+
+    /// <summary>A coin point's picture, or a resource point's: the Town's Farm, Lumber Mill or Quarry art.</summary>
+    Sprite PointSprite(MapSite s)
+    {
+        if (!WorldRules.IsResource(s.look)) return coinPointSprite;
+        string building = s.look == "food" ? Buildings.Farm : s.look == "wood" ? Buildings.LumberMill : Buildings.Quarry;
+        var art = TownBuildingArt.Instance != null ? TownBuildingArt.Instance.For(building, 1) : null;
+        return art != null && art.sprite != null ? art.sprite : coinPointSprite;
+    }
 
     /// <summary>The beast or rally boss whose card is open, so its HP and the Scout button stay current.</summary>
     MapSite openSite;

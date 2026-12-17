@@ -169,7 +169,8 @@ public partial class LocalWorldService : IWorldService
         var json = PlayerPrefs.GetString(Key, "");
         if (json.Length > 0)
             try { s = JsonUtility.FromJson<WorldState>(json); } catch { s = null; }
-        if (s == null || s.castles.Count == 0 || s.size != MapSize)   // none yet, or an older (smaller) map
+        // none yet, an older (smaller) map, or one from before the Food / Wood / Stone points
+        if (s == null || s.castles.Count == 0 || s.size != MapSize || !s.sites.Any(x => WorldRules.IsResource(x.look)))
         {
             var old = s;
             s = Generate(Environment.TickCount);
@@ -331,6 +332,15 @@ public partial class LocalWorldService : IWorldService
         }
         while (mi < Beasts) { var p = Spot(1, Anywhere); Beast(p, Lean(p, BeastLevels, 2)); }
         while (pi < CoinPoints) { var p = Spot(1, Anywhere); Coin(p, Lean(p, CoinLevels, 1)); }
+        // Food, Wood and Stone points: every level of each in every zone (world-server WorldMapService does the same)
+        for (int z = 0; z < Zones * Zones; z++)
+            foreach (var res in WorldRules.Resources)
+                for (int lv = 1; lv <= CoinLevels; lv++)
+                {
+                    int zz = z;
+                    var p = Spot(1, () => InZone(zz));
+                    w.sites.Add(new MapSite { id = "p" + pi++, kind = SiteKind.CoinPoint, name = WorldRules.ResourceName(res) + " Point", level = lv, x = p.x, y = p.y, look = res });
+                }
         return w;
     }
 }

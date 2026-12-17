@@ -265,6 +265,14 @@ below that disagrees with it is older history.
   World squads) or the other duty. Tirtha rewards up (700 + 80 a level per hour). "Training x/y" under the
   Gurukul's name. The 2nd-level pennants are off (read as notification arrows). Restart the world-server to pick up
   the raid change.
+- **World Map: loading + resource points (2026-12-17):** scene loads hold the clouds until the scene's `ISceneReady`
+  says so (Town: booted; World Map: built), plus 3 frames, max 20 s. Food / Wood / Stone points: coin points (kind
+  CoinPoint, "p" ids) whose `look` is "food" / "wood" / "stone" (no schema change), every level 1-10 of each in every
+  zone (270, added after the old pieces in both generators: world-server `WorldMapService.ResourcePoints`, Unity
+  `LocalWorldService.Generate`). A win pays level x 1,500 Food / Wood (1,200 Stone) (`WorldPveRules.ResourcePerLevel`
+  / `WorldRules.ResourcePerLevel`). Map art = the Farm / Lumber Mill / Quarry tier-1 sprites (`WorldMapController.PointSprite`);
+  Find panel Resource tab lists Food / Wood / Stone Point. The bigger site count makes the server regenerate the map
+  once (clears marches and bot alliances, so players in a bot alliance leave it).
   (user comment 2026-12-17 on "Tirtha Hall: choose heroes": allow ANY heroes, no conditions).
 - **Bot alliance members help (2026-12-16):** in the Dev server's bot alliances nobody ever helped (bot castles only
   filled the member list, and the device bots are off once the server owns the alliance). `WorldAllianceService.BotsHelp`
