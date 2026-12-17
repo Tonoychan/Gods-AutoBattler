@@ -744,6 +744,7 @@ public partial class TownController : MonoBehaviour
         tt.raycastTarget = false;
 
         if (b.GetComponent<BuildFx>() == null) b.gameObject.AddComponent<BuildFx>();   // rebuild / upgrade effect
+        if (b.GetComponent<TownLevelTouches>() == null) b.gameObject.AddComponent<TownLevelTouches>();   // pennants, garlands... by level
         nameTags.Add(new NameTag { building = b, tag = tag, label = label, plaque = plaque, level = level, arrow = arrow, timer = timer, timerFill = fill, timerText = tt });
         if (Buildings.IsProducer(b.id)) BuildBubble(b);
         else if (b.id == Buildings.Gurukul)
@@ -833,6 +834,7 @@ public partial class TownController : MonoBehaviour
                 FitCollider(b, art);
                 if ((ruined || tierArt) && b.TryGetComponent<TownBuildingFx>(out var fx)) fx.Show(ruined ? null : tier);
             }
+            if (b.TryGetComponent<TownLevelTouches>(out var touches)) touches.Show(ruined ? -1 : (level - 1) % 5);
             t.plaque.gameObject.SetActive(!ruined);
             if (level != t.shownLevel) { if (t.shownLevel > 0) t.popAt = Time.unscaledTime; t.level.text = Buildings.Roman(level); t.shownLevel = level; }
             float pop = Time.unscaledTime - t.popAt;   // I → II: grows past full size and settles

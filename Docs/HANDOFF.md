@@ -232,7 +232,14 @@ below that disagrees with it is older history.
   `TownController.BuildBubble`, icons `UiTheme.trainingIcon / pilgrimageIcon`; tap opens the building). Not done yet:
   quests for training / blessings / pilgrimages, the debug finish-now buttons (`PlayerGurukul.FinishAll`,
   `PlayerTirtha.ReturnAll` exist, not on the debug menu).
-  Next in Docs/TownResources.md: step 5 (bigger Town, levels to XXV) and step 10 (Store resource / builder packs).
+- **Levels to XXV, step 5 DONE (2026-12-17):** `Buildings.MaxLevel` = 25, Roman numerals to XXV, build time
+  60 s x 1.507^(level - 2) (XII 1 h, XXV ~8 d 16 h; `Duration` shows days), Summon Shrine 1.25% a level (140 coins at
+  XXV), Coin Mine +108/h a level (to retune), Alliance Tower help minutes and max helps up to XXV (server
+  `MaxHelpsCap` 29). Research rows stay I-XI (`Buildings.ResearchRows`) until the research redesign: Academy levels
+  past XI raise only the building. Tier 4-5 art shows from XVI / XXI. Per-level touches: `TownLevelTouches` (drawn
+  placeholder pennants / marigolds / diyas / glow, placed by the tap collider's bounds). The bigger background and
+  camera pan / zoom were already in (TownLayout + TownCamera).
+  Next: step 10 (Store resource / builder packs), then the smaller gaps.
   (user comment 2026-12-17 on "Tirtha Hall: choose heroes": allow ANY heroes, no conditions).
 - **Bot alliance members help (2026-12-16):** in the Dev server's bot alliances nobody ever helped (bot castles only
   filled the member list, and the device bots are off once the server owns the alliance). `WorldAllianceService.BotsHelp`

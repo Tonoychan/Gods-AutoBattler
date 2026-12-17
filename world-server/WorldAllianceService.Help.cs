@@ -7,7 +7,7 @@
 sealed partial class WorldAllianceService
 {
     public const double ShardRequestHours = 8, DonateHours = 8, RequestLifeHours = 24;   // Unity Alliance.ShardRequestHours / DonateHours
-    public const int ShardRequestSize = 10, MaxHelpsCap = 15, XpPerHelp = 5;             // MaxHelps(tower XI) = 4 + 11
+    public const int ShardRequestSize = 10, MaxHelpsCap = 29, XpPerHelp = 5;             // MaxHelps(tower XXV) = 4 + 25
 
     public static int HelpsPerDay(int level) => 20 + 2 * Math.Max(0, level - 6);         // Unity Alliance.HelpsPerDay
     static string Today => DateTime.UtcNow.ToString("yyyy-MM-dd");

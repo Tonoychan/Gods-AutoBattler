@@ -54,8 +54,8 @@ public class ResearchScreen
         for (int c = 0; c < 3; c++) colX[c] = LabelW + (treeW - LabelW - 40f) * (c + 0.5f) / 3f;
 
         var content = v.treeContent;
-        content.sizeDelta = new Vector2(0f, TopPad * 2f + RowH * Buildings.MaxLevel);
-        for (int t = 1; t <= Buildings.MaxLevel; t++)
+        content.sizeDelta = new Vector2(0f, TopPad * 2f + RowH * Buildings.ResearchRows);
+        for (int t = 1; t <= Buildings.ResearchRows; t++)
         {
             var band = UiKit.Make("Row" + t, content);
             band.anchorMin = new Vector2(0f, 1f);

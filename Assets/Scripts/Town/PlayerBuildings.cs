@@ -21,7 +21,10 @@ public static class Buildings
     public static readonly string[] Original = { TownHall, SummonShrine, CoinMine, Academy, AllianceTower };
     public static bool IsOriginal(string id) => Array.IndexOf(Original, id) >= 0;
 
-    public const int MaxLevel = 11;
+    public const int MaxLevel = 25;
+    /// <summary>Research rows stop at XI until the research redesign (Docs/TownResources.md, "Still open"): Academy
+    /// levels past XI only count as a building level for now.</summary>
+    public const int ResearchRows = 11;
 
     // ---------------------------------------------------------------- upgrade cost and time
 
@@ -36,9 +39,10 @@ public static class Buildings
         return new ResourceCost(Round(500f * k), Round(500f * k), toLevel >= 5 ? Round(400f * k) : 0);
     }
 
-    /// <summary>Build time to reach <paramref name="toLevel"/>: 1 min for II, doubling each level (about 8.5 h for XI),
-    /// less the alliance's and the Workshop's cuts.</summary>
-    public static int UpgradeSeconds(int toLevel) => Mathf.RoundToInt(60 * (1 << Mathf.Clamp(toLevel - 2, 0, 9)) * AllianceBonus.BuildTimeFactor * WorkshopFactor * YagnaBlessings.BuildFactor);
+    /// <summary>Build time to reach <paramref name="toLevel"/>: 60 s x 1.507^(level - 2): 1 min for II, about 1 h for XII,
+    /// 8 d 15 h for XXV (Docs/TownResources.md), less the alliance's, the Workshop's and the Builder blessing's cuts.</summary>
+    public static int UpgradeSeconds(int toLevel) =>
+        Mathf.RoundToInt((float)(60.0 * System.Math.Pow(1.507, Mathf.Max(0, toLevel - 2))) * AllianceBonus.BuildTimeFactor * WorkshopFactor * YagnaBlessings.BuildFactor);
 
     /// <summary>The Workshop's level now (0 while it's a ruin): its cut applies to builds and research started now.</summary>
     public static int WorkshopLevel => PlayerBuildings.Current.IsRuined(Workshop) ? 0 : PlayerBuildings.Current.Level(Workshop);
@@ -47,10 +51,11 @@ public static class Buildings
 
     // ---------------------------------------------------------------- what each building does
 
-    /// <summary>Coins per single summon at a Summon Shrine level: 200 at I, 3% less each level (140 at XI).</summary>
-    public static int SummonCost(int level) => Mathf.RoundToInt(200f * (1f - 0.03f * (Mathf.Clamp(level, 1, MaxLevel) - 1)));
+    /// <summary>Coins per single summon at a Summon Shrine level: 200 at I, 1.25% less each level (140 at XXV).</summary>
+    public static int SummonCost(int level) => Mathf.RoundToInt(200f * (1f - ShrineCut(level) / 100f));
+    public static float ShrineCut(int level) => 1.25f * (Mathf.Clamp(level, 1, MaxLevel) - 1);
 
-    /// <summary>Coin Mine output: 120 coins/h at I up to 1200/h at XI.</summary>
+    /// <summary>Coin Mine output: 120 coins/h at I, +108 a level (2,712/h at XXV; to retune, Docs/TownResources.md "Coins").</summary>
     public static int MineRate(int level) => Mathf.RoundToInt((120 + 108 * (Mathf.Clamp(level, 1, MaxLevel) - 1)) * AllianceBonus.MineFactor);
 
     // ---------------------------------------------------------------- producers (Coin Mine, Farm, Lumber Mill, Quarry)
@@ -75,8 +80,8 @@ public static class Buildings
 
     /// <summary>One research runs at a time; the Academy's level is the highest research row (tier) that is open.</summary>
     public const int ResearchSlots = 1;
-    public static int ResearchTier(int level) => Mathf.Clamp(level, 1, MaxLevel);
-    public static int ResearchDiscount(int level) => 3 * (Mathf.Clamp(level, 1, MaxLevel) - 1);
+    public static int ResearchTier(int level) => Mathf.Clamp(level, 1, ResearchRows);
+    public static int ResearchDiscount(int level) => 3 * (Mathf.Clamp(level, 1, ResearchRows) - 1);
 
     /// <summary>Alliance Tower (placeholder): minutes each ally's help takes off a build.</summary>
     public static int HelpMinutes(int level) => Mathf.Clamp(level, 1, MaxLevel);
@@ -158,7 +163,7 @@ public static class Buildings
         {
             ("Summon x1", $"{SummonCost(level):N0}"),
             ("Summon x10", $"{SummonCost(level) * 10:N0}"),
-            ("Discount", level <= 1 ? "0%" : $"-{3 * (Mathf.Clamp(level, 1, MaxLevel) - 1)}%"),
+            ("Discount", level <= 1 ? "0%" : $"-{ShrineCut(level):0.##}%"),
         },
         CoinMine => new[]
         {
@@ -208,16 +213,18 @@ public static class Buildings
         return rows.ToArray();
     }
 
-    static readonly string[] Numerals = { "", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI" };
+    static readonly string[] Numerals = { "", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII",
+        "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX", "XXI", "XXII", "XXIII", "XXIV", "XXV" };
     public static string Roman(int level) => level >= 1 && level < Numerals.Length ? Numerals[level] : level.ToString();
 
-    /// <summary>"45s", "12m 05s", "3h 20m".</summary>
+    /// <summary>"45s", "12m 05s", "3h 20m", "2d 12h".</summary>
     public static string Duration(double seconds)
     {
         var s = Math.Max(0, (int)Math.Ceiling(seconds));
         if (s < 60) return $"{s}s";
         if (s < 3600) return $"{s / 60}m {s % 60:00}s";
-        return $"{s / 3600}h {s / 60 % 60:00}m";
+        if (s < 86400) return $"{s / 3600}h {s / 60 % 60:00}m";
+        return $"{s / 86400}d {s / 3600 % 24}h";
     }
 }
 
