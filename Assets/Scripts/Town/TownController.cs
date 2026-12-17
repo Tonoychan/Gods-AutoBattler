@@ -1173,6 +1173,8 @@ public partial class TownController : MonoBehaviour
             case Buildings.Quarry: producerScreen.Open(id); break;
             case Buildings.Academy: researchScreen.Open(); break;
             case Buildings.AllianceTower: allianceScreen.Open(); break;
+            case Buildings.Storehouse:
+            case Buildings.Workshop: UpgradeBuilding(id); break;   // their benefit table is their screen
             default: Toast($"{Buildings.Name(id)}: coming soon"); break;
         }
     }

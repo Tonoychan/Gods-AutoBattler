@@ -235,6 +235,7 @@ public static partial class HyperCasualKit
         var time = ChipBox("Time", cw + 20f);
         PIcon(time.transform, "Clock", Baked("Hud_Clock", HudIcons.Clock), ML, new Vector2(22f, 0f), 40f, ParchmentKit.InkSoft);
         v.timeText = PText(time.transform, "Text", "1m", 28, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Title, ML, new Vector2(76f, 0f), new Vector2(cw - 92f, 60f));
+        v.timeTag = PText(time.transform, "Workshop", "Workshop -14%", 20, BGreen, TextAlignmentOptions.Right, PFont.Title, MR, new Vector2(-18f, 0f), new Vector2(cw * 0.5f, 50f));
 
         // bottom: gold Upgrade with its cost, or the build's progress
         v.upgrade = PUpgradeButton(r, BC, Vector2.zero, new Vector2(RightW, 124f), out v.upgradeImage, out var upLabel, out v.costRow, out var cost);

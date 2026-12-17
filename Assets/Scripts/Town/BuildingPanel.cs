@@ -106,6 +106,8 @@ public class BuildingPanel
         else if (id == Buildings.TownHall) SetReq(true, "No requirement");
         else SetReq(!needsHall, $"Town Hall {Buildings.Roman(level + 1)}");
         v.timeText.text = max ? "—" : Buildings.Duration(Buildings.UpgradeSeconds(level + 1));
+        int cut = Buildings.WorkshopCut(Buildings.WorkshopLevel);
+        if (v.timeTag != null) v.timeTag.text = max || cut == 0 ? "" : $"Workshop -{cut}%";
 
         // bottom: upgrade with its cost, or the build's progress
         v.upgrade.gameObject.SetActive(!building);

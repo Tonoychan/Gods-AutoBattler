@@ -18,6 +18,7 @@ public class BuildingPanelView : MonoBehaviour
     public RectTransform benefitBox, benefitRows, chips;
     public Image reqIcon;
     public TMP_Text reqText, timeText;
+    [Tooltip("\"Workshop -14%\" at the time chip's right end (empty without a Workshop cut).")] public TMP_Text timeTag;
     [Tooltip("Gold Upgrade button with its coin cost.")] public Button upgrade;
     public Image upgradeImage;
     public TMP_Text upgradeLabel, costText;

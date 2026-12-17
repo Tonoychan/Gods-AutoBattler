@@ -200,6 +200,13 @@ below that disagrees with it is older history.
   Outer plots moved onto the art's 9 lawns (`TownLayoutSetup`). The Resources icon sheet is cut
   (`IconSheetImporter`: Food, Wood, Stone, the three packs, Blessing, Training in Assets/UI/Icons/Game); Town HUD,
   Buildings and Research prefabs rebuilt to pick them up. Checked in Play mode on the user's own save.
+- **Storehouse and Workshop, step 4 DONE (2026-12-17):** approved canvas boards "Storehouse: upgrade panel" and
+  "Vishvakarma's Workshop: upgrade panel" (https://claude.ai/artifact/ENVQ8kJi8b7xgDCLYaAXb5). The Workshop now cuts
+  build and research times 1% a level past I (`Buildings.WorkshopFactor`, in `UpgradeSeconds` and `Research.Seconds`,
+  0 while ruined); the time chip shows "Workshop -N%" (`BuildingPanelView.timeTag`). Benefit rows as on the boards
+  (Storehouse: hours + what Farm/Mill and Quarry hold at their levels). OPEN on both shows the upgrade panel.
+  Next: step 6 Kubera's Market (boards "Kubera's Market: Trade / Buy with gems"), then Gurukul, Yagna Altar, Tirtha Hall
+  (user comment 2026-12-17 on "Tirtha Hall: choose heroes": allow ANY heroes, no conditions).
 - **Bot alliance members help (2026-12-16):** in the Dev server's bot alliances nobody ever helped (bot castles only
   filled the member list, and the device bots are off once the server owns the alliance). `WorldAllianceService.BotsHelp`
   runs on every `/alliance` poll: each open request gets one more bot help per 20 s of its age, each bot once

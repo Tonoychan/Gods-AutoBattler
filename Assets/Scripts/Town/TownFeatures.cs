@@ -28,7 +28,7 @@ public static class TownFeatures
         new Feature { id = Arena, name = "Arena", townHall = 3, built = true, description = "Weekly battles against other players' defence teams." },
         new Feature { id = WorldMap, name = "World Map", townHall = 3, built = true, description = "March your squads on a map shared with other players." },
         new Feature { id = Storehouse, name = "Storehouse", townHall = 2, built = true, description = "Producers hold more before they're full." },
-        new Feature { id = Workshop, name = "Vishvakarma's Workshop", townHall = 2, built = false, description = "Faster builds and research." },
+        new Feature { id = Workshop, name = "Vishvakarma's Workshop", townHall = 2, built = true, description = "Faster builds and research." },
         new Feature { id = Gurukul, name = "Gurukul", townHall = 3, built = false, description = "Train heroes for XP while you're away." },
         new Feature { id = Quarry, name = "Quarry", townHall = 4, built = true, description = "Stone, for buildings from level V and deeper research." },
         new Feature { id = Market, name = "Kubera's Market", townHall = 4, built = false, description = "Trade resources, or buy them with gems." },

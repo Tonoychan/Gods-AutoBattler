@@ -36,8 +36,14 @@ public static class Buildings
         return new ResourceCost(Round(500f * k), Round(500f * k), toLevel >= 5 ? Round(400f * k) : 0);
     }
 
-    /// <summary>Build time to reach <paramref name="toLevel"/>: 1 min for II, doubling each level (about 8.5 h for XI).</summary>
-    public static int UpgradeSeconds(int toLevel) => Mathf.RoundToInt(60 * (1 << Mathf.Clamp(toLevel - 2, 0, 9)) * AllianceBonus.BuildTimeFactor);
+    /// <summary>Build time to reach <paramref name="toLevel"/>: 1 min for II, doubling each level (about 8.5 h for XI),
+    /// less the alliance's and the Workshop's cuts.</summary>
+    public static int UpgradeSeconds(int toLevel) => Mathf.RoundToInt(60 * (1 << Mathf.Clamp(toLevel - 2, 0, 9)) * AllianceBonus.BuildTimeFactor * WorkshopFactor);
+
+    /// <summary>The Workshop's level now (0 while it's a ruin): its cut applies to builds and research started now.</summary>
+    public static int WorkshopLevel => PlayerBuildings.Current.IsRuined(Workshop) ? 0 : PlayerBuildings.Current.Level(Workshop);
+    /// <summary>Multiplies build and research times: 1% less a Workshop level past I.</summary>
+    public static float WorkshopFactor => 1f - WorkshopCut(WorkshopLevel) / 100f;
 
     // ---------------------------------------------------------------- what each building does
 
@@ -82,7 +88,7 @@ public static class Buildings
     public static int WoodRate(int level) => Span(level, 300, 10000);
     public static int StoneRate(int level) => Span(level, 200, 8000);
     public static float StoreHours(int level) => 12f + 0.5f * (Mathf.Max(1, level) - 1);
-    public static int WorkshopCut(int level) => Mathf.Max(1, level) - 1;
+    public static int WorkshopCut(int level) => Mathf.Max(0, level - 1);
     public static int MarketBack(int level) => Span(level, 50, 75);
     public static int MarketLimit(int level) => Span(level, 5000, 100000);
     public static int GurukulSlots(int level) => 1 + (level >= 8 ? 1 : 0) + (level >= 15 ? 1 : 0) + (level >= 22 ? 1 : 0);
@@ -117,7 +123,7 @@ public static class Buildings
         Farm => "Grows Food over time, even while you're away, for buildings and research. Collect from its screen or the bubble above it. Upgrading it grows more.",
         LumberMill => "Cuts Wood over time, even while you're away, for buildings and research. Collect from its screen or the bubble above it. Upgrading it cuts more.",
         Quarry => "Cuts Stone over time, even while you're away, for buildings from level V and deeper research. Opens at Town Hall IV. Upgrading it cuts more.",
-        Workshop => "Vishvakarma's craftsmen speed up every build and research. Opens at Town Hall II. (Coming soon.)",
+        Workshop => "Vishvakarma's craftsmen speed up every build and research you start. Opens at Town Hall II.",
         Storehouse => "Lets your Coin Mine, Farm, Lumber Mill and Quarry hold more before they're full. Opens at Town Hall II.",
         KuberaMarket => "Trade one resource for another, or buy them with gems. Opens at Town Hall IV. (Coming soon.)",
         Gurukul => "Train heroes for XP while you're away. Opens at Town Hall III. (Coming soon.)",
@@ -170,14 +176,33 @@ public static class Buildings
             ($"{Product(id)} per hour", $"{ProduceRate(id, level):N0}"),
             ("Storage", $"{Capacity(id, level):N0}"),
         },
-        Workshop => new[] { ("Build and research time", WorkshopCut(level) == 0 ? "0%" : $"-{WorkshopCut(level)}%") },
-        Storehouse => new[] { ("Producer storage", $"{StoreHours(level):0.#} h") },
+        Workshop => new[]
+        {
+            ("Build time", Percent(-WorkshopCut(level))),
+            ("Research time", Percent(-WorkshopCut(level))),
+            ("A 10h build takes", Duration(36000 * (1f - WorkshopCut(level) / 100f))),
+        },
+        Storehouse => StoreRows(level),
         KuberaMarket => new[] { ("Trade rate", $"{MarketBack(level)}%"), ("Daily limit", $"{MarketLimit(level):N0}") },
         Gurukul => new[] { ("Training slots", $"{GurukulSlots(level)}"), ("XP bonus", $"+{5 * (Mathf.Max(1, level) - 1)}%") },
         YagnaAltar => new[] { ("Blessing strength", Roman(level)) },
         TirthaHall => new[] { ("Pilgrimages a day", $"{TirthaOffers(level)}") },
         _ => new (string, string)[0],
     };
+
+    static string Percent(int p) => p == 0 ? "0%" : $"{p}%";
+
+    /// <summary>The Storehouse's rows: its hours, then what the producers hold at that many hours (their levels now).</summary>
+    static (string, string)[] StoreRows(int level)
+    {
+        var pb = PlayerBuildings.Current;
+        string Holds(string id) => $"{Mathf.RoundToInt(ProduceRate(id, pb.Level(id)) * StoreHours(level)):N0}";
+        var rows = new List<(string, string)> { ("Storage time", $"{StoreHours(level):0.#}h") };
+        if (pb.Level(Farm) == pb.Level(LumberMill)) rows.Add(("Farm and Lumber Mill hold", Holds(Farm)));
+        else { rows.Add(("Farm holds", Holds(Farm))); rows.Add(("Lumber Mill holds", Holds(LumberMill))); }
+        if (TownFeatures.IsUnlocked(TownFeatures.Quarry)) rows.Add(("Quarry holds", Holds(Quarry)));
+        return rows.ToArray();
+    }
 
     static readonly string[] Numerals = { "", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI" };
     public static string Roman(int level) => level >= 1 && level < Numerals.Length ? Numerals[level] : level.ToString();
