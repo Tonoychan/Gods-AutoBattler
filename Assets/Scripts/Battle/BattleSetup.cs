@@ -72,7 +72,8 @@ public static class BattleSetup
             c.Skills.Equip(i, SkillScaler.Scaled(cat.Skill(u.skills[i]), u.skillLevel));
         if (u.scale != 1f) c.transform.localScale *= u.scale;
         var sr = c.Hero.Visual != null ? c.Hero.Visual.GetComponent<SpriteRenderer>() : null;
-        if (sr != null && u.tint != Color.white) sr.color = u.tint;
+        // the tint marks a hero stand-in as a boss; real beast art keeps its own colours (red turns a green Hydra black)
+        if (sr != null && u.tint != Color.white && !cat.beasts.Contains(def)) sr.color = u.tint;
         return c;
     }
 }
