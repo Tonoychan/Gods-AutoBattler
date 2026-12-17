@@ -400,17 +400,24 @@ public static class ProductionSpriteImporter
         bool Dark(Color32 p) => Math.Max(p.r, Math.Max(p.g, p.b)) < 90 || (Math.Max(p.r, p.b) < 50 && p.g <= 190);
         bool LineEdge(Color32 p) => Math.Max(p.r, p.b) < 90 && (p.g < 90 || p.g - Math.Max(p.r, p.b) > 40);
         var lineCols = new List<int>(); var lineRows = new List<int>();
+        // only where a grid line can be (the cell borders and the image edges): a dark body spanning both rows
+        // (Cerberus) has mostly-dark columns too, and keying those cut see-through lines through it
+        static bool NearBorder(int v, int size, int cells)
+        {
+            float cell = size / (float)cells, off = v % cell;
+            return Math.Min(off, cell - off) < size * 0.02f;
+        }
         for (int x = 0; x < W; x++)
         {
             int n = 0;
             for (int y = 0; y < H; y++) if (Dark(src[y * W + x])) n++;
-            if (n > H * 0.6f) lineCols.Add(x);
+            if (n > H * 0.6f && NearBorder(x, W, spec.cols)) lineCols.Add(x);
         }
         for (int y = 0; y < H; y++)
         {
             int n = 0;
             for (int x = 0; x < W; x++) if (Dark(src[y * W + x])) n++;
-            if (n > W * 0.6f) lineRows.Add(y);
+            if (n > W * 0.6f && NearBorder(y, H, spec.rows)) lineRows.Add(y);
         }
         foreach (int lx in lineCols)
             for (int x = Math.Max(0, lx - 2); x <= Math.Min(W - 1, lx + 2); x++)
