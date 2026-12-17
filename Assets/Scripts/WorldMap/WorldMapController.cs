@@ -757,12 +757,13 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
                 break;
             case SiteKind.Boss:
                 var bossT = AddCreature(s, "Boss_", "", 1.6f);
-                creatures[s.id].view.Tint(new Color(1f, 0.72f, 0.72f));
+                creatures[s.id].view.Tint(BeastTypes.BossOf(s.name).tint);
                 bossLabels[s.id] = bossT.GetComponentInChildren<TMP_Text>();
                 tappables.Add((() => new Vector2(s.x, s.y), 1.6f, () => OpenBoss(s), s));
                 break;
             default:
                 AddCreature(s, "Beast_", $"Lv {s.level} {s.name}", 1.2f);
+                creatures[s.id].view.Tint(BeastTypes.BeastOf(s.name).tint);
                 tappables.Add((() => new Vector2(s.x, s.y), 1.2f, () => OpenBeast(s), s));
                 break;
         }
@@ -1168,11 +1169,12 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         {
             d.hp = s.maxHp > 0 ? (float)s.hp / s.maxHp : 0f;
             d.hpText = BossHpLine(s, now);
-            d.rewardsLabel = "KILL REWARDS (EVERY SQUAD IN THE RALLY)";
-            Add(RewardKind.Coins, (s.level * RallyRules.CoinsPerTier).ToString("N0"));
-            Add(RewardKind.Gems, (s.level * RallyRules.GemsPerTier).ToString("N0"));
+            var type = BeastTypes.BossOf(s.name);
+            d.rewardsLabel = $"KILL REWARDS (EVERY SQUAD) · {type.twist.ToUpperInvariant()}";
+            Add(RewardKind.Coins, (s.level * RallyRules.CoinsPerTier * type.coinFactor).ToString("N0"), type.coinFactor > 1 ? "x2" : null);
+            Add(RewardKind.Gems, (s.level * RallyRules.GemsPerTier * type.gemFactor).ToString("N0"), type.gemFactor > 1 ? "x2" : null);
             Add(RewardKind.XpScroll, (s.level * RallyRules.XpPerTier).ToString("N0"), "each");
-            Add(RewardKind.HeroShards, (s.level * RallyRules.ShardsPerTier).ToString("N0"));
+            Add(RewardKind.HeroShards, (s.level * RallyRules.ShardsPerTier * type.shardFactor).ToString("N0"), type.shardFactor > 1 ? "x2" : null);
             var mine = w.State.marches.FirstOrDefault(m => m.rally && !m.fought && m.target == s.id);
             if (mine == null) { d.actionLabel = "Rally"; d.action = () => OpenSquads(s.id, label); }
             else
@@ -1185,12 +1187,14 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         }
         else
         {
-            d.rewardsLabel = "WIN REWARDS";
-            int shardsMin = 1 + s.level / 10;
-            Add(RewardKind.Coins, (s.level * WorldRules.BeastCoinsPerLevel).ToString("N0"));
+            var type = BeastTypes.BeastOf(s.name);
+            d.rewardsLabel = $"WIN REWARDS · {type.twist.ToUpperInvariant()}";
+            int shardsMin = 1 + s.level / 10 + type.shardBonus;
+            Add(RewardKind.Coins, Mathf.RoundToInt(s.level * WorldRules.BeastCoinsPerLevel * type.coinFactor).ToString("N0"), type.coinFactor > 1f ? "x2" : null);
             Add(RewardKind.XpScroll, (s.level * WorldRules.BeastXpPerLevel).ToString("N0"), "each");
-            Add(RewardKind.HeroShards, $"{shardsMin}-{shardsMin + 1}");
-            Add(RewardKind.Gems, "5-10", $"{Mathf.RoundToInt(WorldRules.BeastGemChance * 100f)}%");
+            Add(RewardKind.HeroShards, $"{shardsMin}-{shardsMin + 1}", type.shardBonus > 0 ? $"+{type.shardBonus}" : null);
+            if (type.foodPerLevel > 0) Add(RewardKind.Food, (s.level * type.foodPerLevel).ToString("N0"));
+            else Add(RewardKind.Gems, "5-10", $"{Mathf.RoundToInt(type.gemChance * 100f)}%");
             d.actionLabel = "Attack";
             d.action = () => OpenSquads(s.id, label);
         }

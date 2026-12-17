@@ -273,6 +273,13 @@ below that disagrees with it is older history.
   / `WorldRules.ResourcePerLevel`). Map art = the Farm / Lumber Mill / Quarry tier-1 sprites (`WorldMapController.PointSprite`);
   Find panel Resource tab lists Food / Wood / Stone Point. The bigger site count makes the server regenerate the map
   once (clears marches and bot alliances, so players in a bot alliance leave it).
+- **Beast and High Beast types (2026-12-17):** one table each side (`Assets/Scripts/WorldMap/BeastTypes.cs`,
+  `world-server/BeastTypes.cs`, keep in step); a site's name is its type, its look the type's hero stand-in (tinted
+  in the game). Beasts: Rakshasa (Yama; Food level x 300 instead of the gem chance), Asura (Kubera; double coins),
+  Naga (Varuna; 60% gems), Vetala (Shiva; +2 shards). High Beasts, two of each per tier: Mahishasura (Kali; double
+  coins), Ravana (Brahma; double gems), Kumbhakarna (Ganesha; double shards). Cards show the twist; the Find panel
+  lists each type. The server regenerates a map whose beasts are untyped (checks site m0); old names fall back to a
+  type by name.
   (user comment 2026-12-17 on "Tirtha Hall: choose heroes": allow ANY heroes, no conditions).
 - **Bot alliance members help (2026-12-16):** in the Dev server's bot alliances nobody ever helped (bot castles only
   filled the member list, and the device bots are off once the server owns the alliance). `WorldAllianceService.BotsHelp`

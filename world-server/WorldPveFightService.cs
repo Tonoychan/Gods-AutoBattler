@@ -91,6 +91,7 @@ sealed class WorldPveFightService
             else
             {
                 int coins = site.Level * (beast ? WorldPveRules.BeastCoinsPerLevel : WorldPveRules.CoinPointCoinsPerLevel);
+                if (beast) coins = (int)MathF.Round(coins * BeastTypes.BeastOf(site.Name).CoinFactor);   // Asura: double
                 rep.coins = coins;
                 if (db.Grant(playerId, "coins", coins) == null)
                     log.LogWarning("PVE coin grant failed for {Player}", playerId);
@@ -99,7 +100,14 @@ sealed class WorldPveFightService
 
             if (beast)
             {
-                if (rng.NextDouble() < WorldPveRules.BeastGemChance)
+                var type = BeastTypes.BeastOf(site.Name);
+                if (type.FoodPerLevel > 0)
+                {
+                    int food = site.Level * type.FoodPerLevel;   // Rakshasa: Food
+                    db.Grant(playerId, "food", food);
+                    rep.rewards.Add(new RewardLineDto { kind = "food", amount = food });
+                }
+                if (rng.NextDouble() < type.GemChance)
                 {
                     rep.gems = 5 + rng.Next(6);
                     db.Grant(playerId, "gems", rep.gems);
@@ -107,7 +115,7 @@ sealed class WorldPveFightService
                 }
                 string lucky = heroes[rng.Next(heroes.Count)];
                 rep.shardHeroId = lucky;
-                rep.shardCount = 1 + site.Level / 10 + rng.Next(2);
+                rep.shardCount = 1 + site.Level / 10 + rng.Next(2) + type.ShardBonus;   // Vetala: +2
                 db.GrantShards(playerId, lucky, rep.shardCount);
                 rep.rewards.Add(new RewardLineDto { kind = "hero_shards", amount = rep.shardCount, heroId = lucky });
 

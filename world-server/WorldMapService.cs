@@ -34,8 +34,6 @@ sealed class WorldMapService
     }
 
     static readonly string[] Gods = { "Surya", "Chandra", "Vayu", "Agni", "Varuna", "Kubera", "Yama", "Indra", "Ganga", "Lakshmi", "Saraswati", "Kartik" };
-    static readonly string[] BeastNames = { "Rakshasa", "Asura", "Naga", "Vetala", "Pishacha", "Danava" };
-    static readonly string[] BossNames = { "Mahishasura", "Ravana", "Hiranyakashipu", "Kumbhakarna", "Tarakasura" };
     static readonly string[] BotTags = { "ASR", "VED", "DEV", "NAG", "YKS" };
     static readonly string[] NameA = { "Arjun", "Bhima", "Kavi", "Dhruv", "Ravi", "Indu", "Mira", "Tara", "Veer", "Ananya", "Rudra", "Kiran", "Nila", "Aditi", "Surya", "Dev", "Ishan", "Leela", "Om", "Priya" };
     static readonly string[] NameB = { "", "_X", "77", "Raj", "King", "Pro", "99", "_IN", "Star", "Ji", "07", "Bolt" };
@@ -56,7 +54,8 @@ sealed class WorldMapService
         lock (gate)
         {
             var siteCount = db.ListMapIds("world_map_site", "site_id", shard).Count;
-            if (siteCount == Beasts + CoinPoints + ResourcePoints) return;
+            // the right size and beasts already typed (Rakshasa / Asura / Naga / Vetala): nothing to do
+            if (siteCount == Beasts + CoinPoints + ResourcePoints && BeastTypes.IsBeast(db.GetMapSite(shard, "m0")?.Name)) return;
             // none yet, or an older (smaller) map: make the new one. Player castles keep their tiles (still on the map)
             if (siteCount > 0) db.ClearShardMap(shard);
             var m = Generate(Random.Shared.Next(), heroes.Catalog.ListHeroIds().ToList());
@@ -324,8 +323,11 @@ sealed class WorldMapService
         // beasts and coin points: every level in every zone, then extras anywhere, tougher toward the middle
         int LeanLevel(int x, int y, int max, int spread) => Math.Clamp((int)Math.Round((1 - FromCentre(x, y)) * max) + rng.Next(-spread, spread + 1), 1, max);
         int mi = 0, pi = 0;
-        void Beast((int x, int y) p, int level) =>
-            sites.Add(new MapSiteSnap { Id = "m" + mi++, Kind = MapSiteKind.Beast, Name = BeastNames[rng.Next(BeastNames.Length)], Level = level, X = p.x, Y = p.y, Look = RandomHero() });
+        void Beast((int x, int y) p, int level)
+        {
+            var type = BeastTypes.Beasts[rng.Next(BeastTypes.Beasts.Length)];   // each type keeps one look
+            sites.Add(new MapSiteSnap { Id = "m" + mi++, Kind = MapSiteKind.Beast, Name = type.Name, Level = level, X = p.x, Y = p.y, Look = type.Look });
+        }
         void Coin((int x, int y) p, int level) =>
             sites.Add(new MapSiteSnap { Id = "p" + pi++, Kind = MapSiteKind.CoinPoint, Name = "Coin Point", Level = level, X = p.x, Y = p.y });
         for (int z = 0; z < Zones * Zones; z++)
@@ -355,8 +357,9 @@ sealed class WorldMapService
             long hp = WorldRallyRules.Hp(tier);
             bosses.Add(new MapBossSnap
             {
-                Id = "r" + i, Name = BossNames[(tier - 1) % BossNames.Length], Level = tier, X = p.x, Y = p.y,
-                Look = RandomHero(), Hp = hp, MaxHp = hp,
+                // the tier's 6 High Beasts: two of each type
+                Id = "r" + i, Name = BeastTypes.Bosses[i % BeastTypes.Bosses.Length].Name, Level = tier, X = p.x, Y = p.y,
+                Look = BeastTypes.Bosses[i % BeastTypes.Bosses.Length].Look, Hp = hp, MaxHp = hp,
             });
         }
         return new GeneratedMap(castles, sites, buildings, bosses);

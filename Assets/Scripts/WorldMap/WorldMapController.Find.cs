@@ -15,7 +15,11 @@ public partial class WorldMapController
         public SiteKind kind;
         /// <summary>Resource tab: "" = coin points, "food" / "wood" / "stone" = that resource's points.</summary>
         public string resource;   // null or "" = coin points
-        public bool Matches(MapSite s) => s.kind == kind && (kind != SiteKind.CoinPoint || (WorldRules.IsResource(s.look) ? s.look : "") == (resource ?? ""));
+        /// <summary>Beasts / High Beasts: the type (its name), e.g. "Naga".</summary>
+        public string type;
+        public bool Matches(MapSite s) => s.kind == kind
+            && (kind != SiteKind.CoinPoint || (WorldRules.IsResource(s.look) ? s.look : "") == (resource ?? ""))
+            && (string.IsNullOrEmpty(type) || s.name == type);
         public int tab, min, max;
         public string Range => (kind == SiteKind.Boss ? "Tier " : "Level ") + min + "–" + max;
         public string Tag(int level) => (kind == SiteKind.Boss ? "Tier " : "Lv ") + level + " " + name;
@@ -23,8 +27,13 @@ public partial class WorldMapController
 
     static readonly FindKind[] FindKinds =
     {
-        new FindKind { name = "Beast", levelWord = "Beast level", typeWord = "BEAST TYPE", action = "March", kind = SiteKind.Beast, tab = 0, min = 1, max = LocalWorldService.BeastLevels },
-        new FindKind { name = "High Beast", levelWord = "High Beast tier", typeWord = "HIGH BEAST TYPE", action = "Start a rally", kind = SiteKind.Boss, tab = 1, min = 1, max = RallyRules.Tiers },
+        new FindKind { name = "Rakshasa", type = "Rakshasa", levelWord = "Rakshasa level", typeWord = "BEAST TYPE", action = "March", kind = SiteKind.Beast, tab = 0, min = 1, max = LocalWorldService.BeastLevels },
+        new FindKind { name = "Asura", type = "Asura", levelWord = "Asura level", typeWord = "BEAST TYPE", action = "March", kind = SiteKind.Beast, tab = 0, min = 1, max = LocalWorldService.BeastLevels },
+        new FindKind { name = "Naga", type = "Naga", levelWord = "Naga level", typeWord = "BEAST TYPE", action = "March", kind = SiteKind.Beast, tab = 0, min = 1, max = LocalWorldService.BeastLevels },
+        new FindKind { name = "Vetala", type = "Vetala", levelWord = "Vetala level", typeWord = "BEAST TYPE", action = "March", kind = SiteKind.Beast, tab = 0, min = 1, max = LocalWorldService.BeastLevels },
+        new FindKind { name = "Mahishasura", type = "Mahishasura", levelWord = "Mahishasura tier", typeWord = "HIGH BEAST TYPE", action = "Start a rally", kind = SiteKind.Boss, tab = 1, min = 1, max = RallyRules.Tiers },
+        new FindKind { name = "Ravana", type = "Ravana", levelWord = "Ravana tier", typeWord = "HIGH BEAST TYPE", action = "Start a rally", kind = SiteKind.Boss, tab = 1, min = 1, max = RallyRules.Tiers },
+        new FindKind { name = "Kumbhakarna", type = "Kumbhakarna", levelWord = "Kumbhakarna tier", typeWord = "HIGH BEAST TYPE", action = "Start a rally", kind = SiteKind.Boss, tab = 1, min = 1, max = RallyRules.Tiers },
         new FindKind { name = "Coin Depot", levelWord = "Coin Depot level", typeWord = "RESOURCE TYPE", action = "Gather", kind = SiteKind.CoinPoint, tab = 2, min = 1, max = LocalWorldService.CoinLevels },
         new FindKind { name = "Food Point", levelWord = "Food Point level", typeWord = "RESOURCE TYPE", action = "Gather", kind = SiteKind.CoinPoint, resource = "food", tab = 2, min = 1, max = LocalWorldService.CoinLevels },
         new FindKind { name = "Wood Point", levelWord = "Wood Point level", typeWord = "RESOURCE TYPE", action = "Gather", kind = SiteKind.CoinPoint, resource = "wood", tab = 2, min = 1, max = LocalWorldService.CoinLevels },
@@ -120,7 +129,14 @@ public partial class WorldMapController
             row.gameObject.SetActive(true);
             row.title.text = FindKinds[i].name;
             row.range.text = FindKinds[i].Range;
-            if (v.typeIcons != null && i < v.typeIcons.Length && v.typeIcons[i] != null) row.icon.sprite = v.typeIcons[i];
+            if (!string.IsNullOrEmpty(FindKinds[i].type))
+            {
+                // the type's look: its hero stand-in's face
+                string look = FindKinds[i].kind == SiteKind.Boss ? BeastTypes.BossOf(FindKinds[i].type).look : BeastTypes.BeastOf(FindKinds[i].type).look;
+                var def = GameCatalog.Instance != null ? GameCatalog.Instance.Hero(look) : null;
+                if (def != null && HeroMenuArt.Face(def) != null) row.icon.sprite = HeroMenuArt.Face(def);
+            }
+            else if (v.typeIcons != null && v.typeIcons.Length > 2 && v.typeIcons[2] != null && string.IsNullOrEmpty(FindKinds[i].resource)) row.icon.sprite = v.typeIcons[2];
             else if (!string.IsNullOrEmpty(FindKinds[i].resource)) row.icon.sprite = PointSprite(new MapSite { kind = SiteKind.CoinPoint, look = FindKinds[i].resource });
             row.back.color = i == findKind ? new Color(1f, 0.86f, 0.5f) : Color.white;
             row.button.onClick.AddListener(() => { findKind = kind; ClearFind(); });

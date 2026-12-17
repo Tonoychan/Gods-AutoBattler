@@ -170,7 +170,8 @@ public partial class LocalWorldService : IWorldService
         if (json.Length > 0)
             try { s = JsonUtility.FromJson<WorldState>(json); } catch { s = null; }
         // none yet, an older (smaller) map, or one from before the Food / Wood / Stone points
-        if (s == null || s.castles.Count == 0 || s.size != MapSize || !s.sites.Any(x => WorldRules.IsResource(x.look)))
+        if (s == null || s.castles.Count == 0 || s.size != MapSize || !s.sites.Any(x => WorldRules.IsResource(x.look))
+            || s.sites.Any(x => x.kind == SiteKind.Beast && !BeastTypes.IsBeast(x.name)))
         {
             var old = s;
             s = Generate(Environment.TickCount);
@@ -228,7 +229,6 @@ public partial class LocalWorldService : IWorldService
     // ------------------------------------------------------------------ generation
 
     static readonly string[] Gods = { "Surya", "Chandra", "Vayu", "Agni", "Varuna", "Kubera", "Yama", "Indra", "Ganga", "Lakshmi", "Saraswati", "Kartik" };
-    static readonly string[] BeastNames = { "Rakshasa", "Asura", "Naga", "Vetala", "Pishacha", "Danava" };
     static readonly string[] BotTags = { "ASR", "VED", "DEV", "NAG", "YKS" };
     static readonly string[] NameA = { "Arjun", "Bhima", "Kavi", "Dhruv", "Ravi", "Indu", "Mira", "Tara", "Veer", "Ananya", "Rudra", "Kiran", "Nila", "Aditi", "Surya", "Dev", "Ishan", "Leela", "Om", "Priya" };
     static readonly string[] NameB = { "", "_X", "77", "Raj", "King", "Pro", "99", "_IN", "Star", "Ji", "07", "Bolt" };
@@ -320,8 +320,11 @@ public partial class LocalWorldService : IWorldService
         // beasts and coin points: every level in every zone, then extras anywhere, tougher toward the middle
         int Lean(Vector2Int p, int max, int spread) => Mathf.Clamp(Mathf.RoundToInt((1f - FromCentre(p)) * max) + rng.Next(-spread, spread + 1), 1, max);
         int mi = 0, pi = 0;
-        void Beast(Vector2Int p, int level) =>
-            w.sites.Add(new MapSite { id = "m" + mi++, kind = SiteKind.Beast, name = BeastNames[rng.Next(BeastNames.Length)], level = level, x = p.x, y = p.y, look = RandomHero() });
+        void Beast(Vector2Int p, int level)
+        {
+            var type = BeastTypes.Beasts[rng.Next(BeastTypes.Beasts.Length)];   // each type keeps one look
+            w.sites.Add(new MapSite { id = "m" + mi++, kind = SiteKind.Beast, name = type.name, level = level, x = p.x, y = p.y, look = type.look });
+        }
         void Coin(Vector2Int p, int level) =>
             w.sites.Add(new MapSite { id = "p" + pi++, kind = SiteKind.CoinPoint, name = "Coin Point", level = level, x = p.x, y = p.y });
         for (int z = 0; z < Zones * Zones; z++)

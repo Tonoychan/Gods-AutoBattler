@@ -336,19 +336,27 @@ public partial class LocalWorldService
             else
             {
                 int coins = site.level * (beast ? WorldRules.BeastCoinsPerLevel : WorldRules.CoinPointCoinsPerLevel);
+                if (beast) coins = Mathf.RoundToInt(coins * BeastTypes.BeastOf(site.name).coinFactor);   // Asura: double
                 inv.AddCoins(coins);
                 rep.rewards.Add(RewardItem.Coins(coins));
             }
             if (beast)
             {
-                if (rng.NextDouble() < WorldRules.BeastGemChance)
+                var type = BeastTypes.BeastOf(site.name);
+                if (type.foodPerLevel > 0)
+                {
+                    int food = site.level * type.foodPerLevel;   // Rakshasa: Food
+                    inv.AddResource(SaveSync.Currency.Food, food, "beast");
+                    rep.rewards.Add(RewardItem.Of(SaveSync.Currency.Food, food));
+                }
+                if (rng.NextDouble() < type.gemChance)
                 {
                     int gems = 5 + rng.Next(6);
                     inv.AddGems(gems);
                     rep.rewards.Add(RewardItem.Gems(gems));
                 }
                 var lucky = cat.Hero(squad[rng.Next(squad.Count)].hero);
-                int shards = 1 + site.level / 10 + rng.Next(2);
+                int shards = 1 + site.level / 10 + rng.Next(2) + type.shardBonus;   // Vetala: +2
                 inv.AddHeroShards(lucky.name, shards);
                 rep.rewards.Add(RewardItem.HeroShards(lucky, shards));
             }
