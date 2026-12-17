@@ -34,7 +34,7 @@ public static class BeastTypes
     {
         new Boss { name = "Mahishasura", look = "Cerberus", coinFactor = 2, twist = "Double coins" },
         new Boss { name = "Ravana", look = "Hydra", gemFactor = 2, twist = "Double gems" },
-        new Boss { name = "Kumbhakarna", look = "Ganesha", tint = new Color(0.78f, 0.95f, 0.72f), shardFactor = 2, twist = "Double hero shards" },
+        new Boss { name = "Kumbhakarna", look = "Fenrir", shardFactor = 2, twist = "Double hero shards" },
     };
 
     public static bool IsBeast(string name) => Beasts.Any(b => b.name == name);
