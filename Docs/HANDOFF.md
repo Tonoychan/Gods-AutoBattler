@@ -246,7 +246,11 @@ below that disagrees with it is older history.
   copies it). The Town HUD's top-left tracker is the builder pill: "Builders busy/owned", each build's timer, a "+"
   to the builder pack while one builder (`StoreScreen.OpenResources`). Town Hall feature list already lists the new
   buildings. Not done: a full UI pass at 2400 wide.
-  Next: the smaller gaps (quests for training / blessings / pilgrimages, debug finish buttons).
+- **Smaller gaps (2026-12-17):** weekly quests "Train heroes at the Gurukul 3 times", "Offer for a blessing",
+  "Send 3 pilgrimages" (kinds `train` / `bless` / `pilgrim`, Go buttons open the buildings; weekly points rebalanced
+  to 100); "collect" quests count every producer. Debug menu: FINISH TRAINING + PILGRIMAGES. Note: when the Node
+  blueprint server sends its own daily / weekly lists they replace these (add the new quests to its catalog then).
+  Still open: research redesign (Academy XII-XXV), coin retune, a UI pass at 2400 wide, the placeholder numbers.
   (user comment 2026-12-17 on "Tirtha Hall: choose heroes": allow ANY heroes, no conditions).
 - **Bot alliance members help (2026-12-16):** in the Dev server's bot alliances nobody ever helped (bot castles only
   filled the member list, and the device bots are off once the server owns the alliance). `WorldAllianceService.BotsHelp`

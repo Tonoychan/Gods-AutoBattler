@@ -525,7 +525,7 @@ public class PlayerBuildings
             }
         }
         Save();
-        if (n > 0 && id == Buildings.CoinMine) Quests.Report(Quests.Mine);
+        if (n > 0) Quests.Report(Quests.Mine);   // any producer counts ("Collect from a producer")
         return n;
     }
 

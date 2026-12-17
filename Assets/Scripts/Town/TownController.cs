@@ -1038,6 +1038,12 @@ public partial class TownController : MonoBehaviour
             var n = PlayerResearch.Current.FinishNow();
             return n != null ? $"{n.name} reached level {PlayerResearch.Current.Level(n.id)}" : "Nothing is being researched";
         });
+        debugMenu.Add("FINISH TRAINING + PILGRIMAGES", ui.Orange, () =>
+        {
+            PlayerGurukul.Current.FinishAll();
+            PlayerTirtha.Current.ReturnAll();
+            return "Gurukul trainings done, pilgrims back: claim them";
+        });
         debugMenu.Add("RESET RESEARCH", ui.Violet, () =>
         {
             PlayerResearch.ResetAll();
@@ -1162,6 +1168,9 @@ public partial class TownController : MonoBehaviour
                 break;
             case QuestGo.Academy: OpenBuildingScreen(Buildings.Academy); break;
             case QuestGo.Alliance: OpenBuildingScreen(Buildings.AllianceTower); break;
+            case QuestGo.Gurukul: OpenBuildingScreen(Buildings.Gurukul); break;
+            case QuestGo.Yagna: OpenBuildingScreen(Buildings.YagnaAltar); break;
+            case QuestGo.Tirtha: OpenBuildingScreen(Buildings.TirthaHall); break;
         }
     }
 

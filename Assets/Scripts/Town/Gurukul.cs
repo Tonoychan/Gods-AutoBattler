@@ -90,6 +90,7 @@ public class PlayerGurukul
         if (!PlayerInventory.Current.Spend(cost, "gurukul")) return PlayerBuildings.NotEnough(cost);
         slots[i] = new Slot { hero = hero, hours = hours, starts = Now.Ticks, ends = Now.AddHours(hours).Ticks, xp = XpFor(hero, hours) };
         Save();
+        Quests.Report(Quests.Train);
         return null;
     }
 

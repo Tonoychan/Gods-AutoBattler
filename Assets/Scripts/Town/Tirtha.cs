@@ -122,6 +122,7 @@ public class PlayerTirtha
         o.starts = Now.Ticks;
         o.ends = Now.AddHours(o.hours).Ticks;
         Save();
+        Quests.Report(Quests.Pilgrim);
         return null;
     }
 

@@ -87,6 +87,7 @@ public class YagnaBlessings
         active.RemoveAll(a => a.kind == k);
         active.Add(new Active { kind = k, starts = Now.Ticks, ends = Now.AddMinutes(Minutes(level)).Ticks, effect = Effect(k, level) });
         Save();
+        Quests.Report(Quests.Bless);
         return null;
     }
 

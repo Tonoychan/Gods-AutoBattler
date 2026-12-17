@@ -9,7 +9,7 @@ using Random = UnityEngine.Random;
 public enum QuestTab { Daily, Weekly, Story }
 
 /// <summary>Where a quest's Go button takes the player.</summary>
-public enum QuestGo { Campaign, Summon, Heroes, CoinMine, Buildings, Academy, Alliance }
+public enum QuestGo { Campaign, Summon, Heroes, CoinMine, Buildings, Academy, Alliance, Gurukul, Yagna, Tirtha }
 
 /// <summary>One quest: count <see cref="kind"/> events up to <see cref="goal"/>, then claim for activity points.</summary>
 public class QuestDef
@@ -32,7 +32,8 @@ public static class Quests
 {
     // what the game reports (Quests.Report(kind, n))
     public const string Win = "win", Battle = "battle", Summon = "summon", HeroLevel = "heroLevel", Mine = "mine",
-                        Upgrade = "upgrade", Research = "research", Help = "help", Spend = "spend";
+                        Upgrade = "upgrade", Research = "research", Help = "help", Spend = "spend",
+                        Train = "train", Bless = "bless", Pilgrim = "pilgrim";
 
     static Color C(string hex) => ColorUtility.TryParseHtmlString("#" + hex, out var c) ? c : Color.grey;
 
@@ -42,7 +43,7 @@ public static class Quests
         new QuestDef { id = "d_win", text = "Win 3 campaign battles", kind = Win, goal = 3, points = 20, go = QuestGo.Campaign, color = C("C0504A") },
         new QuestDef { id = "d_summon", text = "Summon 2 times", kind = Summon, goal = 2, points = 15, go = QuestGo.Summon, color = C("7A4FC8") },
         new QuestDef { id = "d_level", text = "Level up any hero", kind = HeroLevel, goal = 1, points = 10, go = QuestGo.Campaign, color = C("3D9A5A") },
-        new QuestDef { id = "d_mine", text = "Collect from the Coin Mine", kind = Mine, goal = 1, points = 10, go = QuestGo.CoinMine, color = C("C9A020") },
+        new QuestDef { id = "d_mine", text = "Collect from a producer", kind = Mine, goal = 1, points = 10, go = QuestGo.CoinMine, color = C("C9A020") },
         new QuestDef { id = "d_upgrade", text = "Start a building upgrade", kind = Upgrade, goal = 1, points = 15, go = QuestGo.Buildings, color = C("B07A3A") },
         new QuestDef { id = "d_battle", text = "Fight 5 battles", kind = Battle, goal = 5, points = 10, go = QuestGo.Campaign, color = C("3F6FB0") },
         new QuestDef { id = "d_help", text = "Help an alliance member", kind = Help, goal = 1, points = 10, go = QuestGo.Alliance, color = C("D0505F") },
@@ -52,13 +53,17 @@ public static class Quests
     public static readonly QuestDef[] Weekly =
     {
         new QuestDef { id = "w_win", text = "Win 20 campaign battles", kind = Win, goal = 20, points = 15, go = QuestGo.Campaign, color = C("C0504A") },
-        new QuestDef { id = "w_summon", text = "Summon 15 times", kind = Summon, goal = 15, points = 15, go = QuestGo.Summon, color = C("7A4FC8") },
-        new QuestDef { id = "w_level", text = "Level up heroes 10 times", kind = HeroLevel, goal = 10, points = 15, go = QuestGo.Campaign, color = C("3D9A5A") },
-        new QuestDef { id = "w_mine", text = "Collect from the Coin Mine 10 times", kind = Mine, goal = 10, points = 10, go = QuestGo.CoinMine, color = C("C9A020") },
+        new QuestDef { id = "w_summon", text = "Summon 15 times", kind = Summon, goal = 15, points = 10, go = QuestGo.Summon, color = C("7A4FC8") },
+        new QuestDef { id = "w_level", text = "Level up heroes 10 times", kind = HeroLevel, goal = 10, points = 10, go = QuestGo.Campaign, color = C("3D9A5A") },
+        new QuestDef { id = "w_mine", text = "Collect from producers 10 times", kind = Mine, goal = 10, points = 5, go = QuestGo.CoinMine, color = C("C9A020") },
         new QuestDef { id = "w_upgrade", text = "Start 3 building upgrades", kind = Upgrade, goal = 3, points = 15, go = QuestGo.Buildings, color = C("B07A3A") },
         new QuestDef { id = "w_research", text = "Start 2 research projects", kind = Research, goal = 2, points = 10, go = QuestGo.Academy, color = C("3F6FB0") },
         new QuestDef { id = "w_help", text = "Help alliance members 10 times", kind = Help, goal = 10, points = 10, go = QuestGo.Alliance, color = C("D0505F") },
-        new QuestDef { id = "w_spend", text = "Spend 20,000 coins", kind = Spend, goal = 20000, points = 10, go = QuestGo.Summon, color = C("3F8A5A") },
+        new QuestDef { id = "w_spend", text = "Spend 20,000 coins", kind = Spend, goal = 20000, points = 5, go = QuestGo.Summon, color = C("3F8A5A") },
+        // the new Town buildings (Gurukul from Town Hall III, Yagna Altar and Tirtha Hall from V)
+        new QuestDef { id = "w_train", text = "Train heroes at the Gurukul 3 times", kind = Train, goal = 3, points = 10, go = QuestGo.Gurukul, color = C("8A5AC0") },
+        new QuestDef { id = "w_bless", text = "Offer for a blessing at the Yagna Altar", kind = Bless, goal = 1, points = 5, go = QuestGo.Yagna, color = C("D0702A") },
+        new QuestDef { id = "w_pilgrim", text = "Send 3 pilgrimages", kind = Pilgrim, goal = 3, points = 5, go = QuestGo.Tirtha, color = C("2A8A8A") },
     };
 
     static QuestDef[] serverDaily;
