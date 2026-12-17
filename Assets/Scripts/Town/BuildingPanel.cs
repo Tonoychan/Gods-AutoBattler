@@ -14,7 +14,7 @@ public class BuildingPanel
     static readonly Color Green = new Color(0.24f, 0.61f, 0.31f);
     static readonly Color Bad = new Color(0.82f, 0.27f, 0.23f);
     static readonly Color Soft = new Color(0.42f, 0.32f, 0.25f);
-    const float RowH = 60f, HeadH = 56f;
+    const float RowH = 60f, RowH4 = 45f, HeadH = 56f;   // 4 rows: shorter, so the box stays clear of the chips
 
     readonly Action<string> toast;
     readonly BuildingPanelView v;
@@ -149,6 +149,9 @@ public class BuildingPanel
             bool on = i < now.Length;
             if (row.gameObject.activeSelf != on) row.gameObject.SetActive(on);
             if (!on) continue;
+            float h = now.Length > 3 ? RowH4 : RowH;
+            var le = row.GetComponent<UnityEngine.UI.LayoutElement>();
+            if (le != null) le.preferredHeight = le.minHeight = h;
             row.label.text = now[i].label;
             row.now.text = now[i].value;
             row.arrow.SetActive(next != null);
@@ -156,7 +159,7 @@ public class BuildingPanel
             row.next.color = next != null ? Green : Soft;
         }
         // the box hugs its rows; the chips sit just under it
-        float boxH = HeadH + now.Length * RowH + 14f;
+        float boxH = HeadH + now.Length * (now.Length > 3 ? RowH4 : RowH) + 14f;
         v.benefitBox.sizeDelta = new Vector2(v.benefitBox.sizeDelta.x, boxH);
         v.chips.anchoredPosition = new Vector2(v.chips.anchoredPosition.x, v.benefitBox.anchoredPosition.y - boxH - chipsGap);
     }

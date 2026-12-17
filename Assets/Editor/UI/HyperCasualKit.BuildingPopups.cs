@@ -68,6 +68,7 @@ public static partial class HyperCasualKit
         v.now = PText(go.transform, "Now", "0", 30, ParchmentKit.Ink, TextAlignmentOptions.Right, PFont.Title, ML, new Vector2(400f, 0f), new Vector2(170f, 56f));
         v.arrow = PArrow(go.transform, "Arrow", BGreen, 180f, ML, new Vector2(592f, 0f), new Vector2(30f, 30f)).gameObject;
         v.next = PText(go.transform, "Next", "0", 30, BGreen, TextAlignmentOptions.Right, PFont.Title, MR, Vector2.zero, new Vector2(196f, 56f));
+        foreach (var t in new[] { v.now, v.next }) { t.enableAutoSizing = true; t.fontSizeMin = 18; t.fontSizeMax = 30; }
         return go;
     }
 

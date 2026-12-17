@@ -223,8 +223,7 @@ public static class Buildings
         if (pb.Level(Farm) == pb.Level(LumberMill)) rows.Add(("Farm and Lumber Mill hold", Holds(Farm)));
         else { rows.Add(("Farm holds", Holds(Farm))); rows.Add(("Lumber Mill holds", Holds(LumberMill))); }
         if (TownFeatures.IsUnlocked(TownFeatures.Quarry)) rows.Add(("Quarry holds", Holds(Quarry)));
-        rows.Add(("Raid-safe Food and Wood", $"{RaidSafe(SaveSync.Currency.Food, level):N0}"));
-        rows.Add(("Raid-safe Stone", $"{RaidSafe(SaveSync.Currency.Stone, level):N0}"));
+        rows.Add(("Raid-safe Food & Wood / Stone", $"{RewardItem.Short(RaidSafe(SaveSync.Currency.Food, level))} / {RewardItem.Short(RaidSafe(SaveSync.Currency.Stone, level))}"));
         return rows.ToArray();
     }
 
