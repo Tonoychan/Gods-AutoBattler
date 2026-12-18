@@ -345,7 +345,11 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
                 var def = e != null ? cat.Hero(e.hero) : null;
                 long until = e != null ? w.DownUntil(e.hero) : 0;
                 if (until > 0) { down++; backUp = backUp == 0 ? until : System.Math.Min(backUp, until); }
+                string duty = until > 0 || e == null ? null : HeroDuties.Tag(e.hero);   // a down hero shows its Heal button instead
                 row.faces[f].Show(def, until == 0, "+");
+                if (duty != null) row.faces[f].Dim();
+                row.dutyTags[f].SetActive(duty != null);
+                if (duty != null) row.dutyTexts[f].text = duty;
                 if (row.faces[f].lockIcon != null) row.faces[f].lockIcon.SetActive(false);
                 row.downMarks[f].SetActive(until > 0);
                 if (until <= 0) continue;
@@ -366,9 +370,11 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
             row.power.text = w.SquadPower(i).ToString("N0");
             var m = w.MarchOf(i);
             var away = team.FirstOrDefault(e => HeroDuties.IsBusy(e.hero));   // on a pilgrimage or training
+            int awayCount = team.Count(e => HeroDuties.IsBusy(e.hero));
             row.status.text = team.Count == 0 ? "No heroes yet"
                 : m != null ? (m.fought ? (now < m.back - (m.arrive - m.start) ? $"{(World.TryTile(m.target, out _) ? "Camping" : "Holding a slot")} · {Clock(m.back - (m.arrive - m.start) - now)}" : $"Coming back · {Clock(m.back - now)}") : m.rally && now < m.start ? $"Rally gathering · {Clock(m.start - now)}" : $"Marching · {Clock(m.arrive - now)}")
                 : down == team.Count ? $"All down · {Clock(backUp - now)}"
+                : awayCount > 1 ? $"{awayCount} heroes away"
                 : away != null ? $"{cat.Hero(away.hero)?.displayName ?? away.hero}: {HeroDuties.Busy(away.hero)}"
                 : down > 0 ? $"{down} down · {team.Count - down} ready" : "Ready";
             row.edit.onClick.RemoveAllListeners();

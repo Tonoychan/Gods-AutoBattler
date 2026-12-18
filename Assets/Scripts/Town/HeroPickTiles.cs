@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -22,8 +23,10 @@ public class HeroPickTiles
     public void Show(List<HeroDefinition> list, Func<string, string> tag, Func<string, bool> ring)
     {
         Build(list);
+        var teams = HeroDuties.Teams();
         foreach (var (t, id) in tiles)
         {
+            ShowTeams(t, teams.TryGetValue(id, out var inTeams) ? inTeams : null);
             string why = tag(id);
             t.face.color = why == null || ring(id) ? Color.white : new Color(1f, 1f, 1f, 0.4f);   // picked ones stay bright
             t.lockedTag.SetActive(why != null);
@@ -54,9 +57,18 @@ public class HeroPickTiles
                 for (int i = 0; i < t.stars.Length; i++) t.stars[i].sprite = i <= r ? hv.star : hv.starOff;
             if (t.upBadge != null) t.upBadge.SetActive(false);
             if (t.dot != null) t.dot.SetActive(false);
-            t.inTeam.SetActive(false);
             tiles.Add((t, id));
         }
+    }
+
+    /// <summary>The corner badge names the teams the hero is in, one a line; it can still be picked.</summary>
+    static void ShowTeams(HeroTileView t, string teams)
+    {
+        t.inTeam.SetActive(teams != null);
+        if (teams == null) return;
+        var text = t.inTeam.GetComponentInChildren<TMP_Text>(true);
+        text.text = teams;
+        ((RectTransform)t.inTeam.transform).sizeDelta = text.GetPreferredValues(teams) + new Vector2(28f, 12f);
     }
 
     /// <summary>The picked tile's orange ring (the HeroTile prefab has no selection of its own).</summary>

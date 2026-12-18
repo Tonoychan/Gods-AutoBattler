@@ -601,6 +601,8 @@ public static partial class HyperCasualKit
 
         row.faces = new AvatarIconView[5];
         row.downMarks = new GameObject[5];
+        row.dutyTags = new GameObject[5];
+        row.dutyTexts = new TMP_Text[5];
         row.downTimers = new TMP_Text[5];
         row.healCosts = new TMP_Text[5];
         row.heals = new Button[5];
@@ -611,6 +613,7 @@ public static partial class HyperCasualKit
             face.GetComponent<Image>().raycastTarget = false;
             row.faces[f] = face.GetComponent<AvatarIconView>();
 
+            (row.dutyTags[f], row.dutyTexts[f]) = DutyTag(bt, ML, new Vector2(270f + f * 108f, -30f), 98f);
             // a down hero: red DOWN ribbon, the time left, and a gold button that heals just this hero
             // a sibling over the face, not a child: the avatar icon clips its children, and the heal button hangs below it
             var dm = NewUI("Down" + (f + 1), bt);

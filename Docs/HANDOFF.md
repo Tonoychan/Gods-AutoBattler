@@ -296,6 +296,10 @@ below that disagrees with it is older history.
   castle's card; the hits still count toward the teleport. `LocalWorldService.Burning.cs` (device counts the loss, sent as
   wallet spends), `TownController.Burning.cs` (fire on every building), server `/world/castle/douse` + `dousedUtc`.
   Real players' hits reach the Town only when it loads. Rebuild World Map discards unsaved changes of the open scene.
+- **Who is busy where (2026-12-19):** the Lineup (campaign and World Map squads), its grid and the Squads panel grey a hero
+  that is training or on a pilgrimage under a TRAINING / AWAY tag (`HeroDuties.Tag`); heroes of another march squad show as
+  SQUAD n instead of being hidden. The Gurukul and Tirtha Hall pickers badge the teams a hero is in (`HeroDuties.Teams`:
+  LINEUP, SQUAD n, CASTLE, BUILDING); that hero can still be picked. Arena / PvP teams show no duties (they can fight there).
 - **Regular beast art (2026-12-19):** Rakshasa, Naga, Cyclops, Minotaur, Draugr, Troll, Ammit, Scorpion Man, Oni have
   their own art (`Assets/SpriteSheets/Beasts/<Beast>`, Tools > Heroes > Import Beast Sprites; definitions in
   `Assets/Heroes/Beasts`). World Map beast types = those 9 (the Asura / Vetala placeholders are gone); the server fights each with

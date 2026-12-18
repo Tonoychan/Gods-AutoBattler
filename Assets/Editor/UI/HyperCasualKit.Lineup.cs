@@ -41,7 +41,19 @@ public static partial class HyperCasualKit
         var icon = NestItem(AvatarIconPrefab(), go.transform, "Avatar");
         Stretch((RectTransform)icon.transform, 8, 8, 8, 8);
         v.avatar = icon.GetComponent<AvatarIconView>();
+        (v.dutyTag, v.dutyText) = DutyTag(go.transform, BC, new Vector2(0f, 14f), 124f);
         return go;
+    }
+
+    /// <summary>"TRAINING" / "AWAY" / "SQUAD 2" over a hero's face.</summary>
+    static (GameObject, TMP_Text) DutyTag(Transform parent, Vector2 anchor, Vector2 pos, float width)
+    {
+        var pill = PImage(parent, "Duty", "Role_Badge", anchor, pos, new Vector2(width, 30f));
+        pill.color = ParchmentKit.Hex("E08A1E");
+        var text = PText(pill.transform, "Text", "TRAINING", 18, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined);
+        Stretch(text.rectTransform, 4, 0, 4, 2);
+        pill.gameObject.SetActive(false);
+        return (pill.gameObject, text);
     }
 
     static GameObject MakeRosterCard()
@@ -59,6 +71,7 @@ public static partial class HyperCasualKit
         v.heroName.enableAutoSizing = true;
         v.heroName.fontSizeMin = 12;
         v.heroName.fontSizeMax = 21;
+        (v.dutyTag, v.dutyText) = DutyTag(go.transform, TC, new Vector2(0f, -100f), 116f);
         var tag = PImage(go.transform, "CellTag", "Pill_Dark", TR, new Vector2(-6f, -6f), new Vector2(64f, 38f));
         v.cellTag = tag.gameObject;
         v.cellText = PText(tag.transform, "Text", "B2", 22, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined);

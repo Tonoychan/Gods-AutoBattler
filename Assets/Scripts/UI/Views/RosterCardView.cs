@@ -8,6 +8,9 @@ public class RosterCardView : MonoBehaviour
     public Button button;
     public Image background;
     public AvatarIconView avatar;
+    [Tooltip("Over the face: the hero is training, on a pilgrimage or in another squad.")]
+    public GameObject dutyTag;
+    public TMP_Text dutyText;
     public TMP_Text heroName;
     public GameObject cellTag;
     public TMP_Text cellText;

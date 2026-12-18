@@ -300,7 +300,7 @@ public class LineupController : MonoBehaviour
         // only heroes you own (summoned at the Town's shrine), strongest first
         var prog = PlayerHeroes.Current;
         var owned = PlayerInventory.Current.OwnedHeroes(cat)
-            .Where(h => h != null && (!pvp || Pvp.HeroLegal(h.name)) && (!World || !InOtherSquad(h.name)))
+            .Where(h => h != null && (!pvp || Pvp.HeroLegal(h.name)))
             .OrderByDescending(h => prog.RarityOf(h.name)).ThenByDescending(h => prog.Level(h.name)).ThenBy(h => h.displayName).ToList();
         v.rosterEmpty.SetActive(owned.Count == 0);
         foreach (var hero in owned)
@@ -315,13 +315,25 @@ public class LineupController : MonoBehaviour
         }
     }
 
-    /// <summary>World Map: a hero is in one squad only.</summary>
-    bool InOtherSquad(string hero)
+    /// <summary>Why a hero can't join this team: a tag for its face and a sentence; nulls when it can.
+    /// Arena / PvP teams take heroes on a Town duty.</summary>
+    (string tag, string why) Duty(HeroDefinition def)
     {
-        if (worldSquad >= WorldRules.MaxSquads) return false;   // the defence lineups are separate setups
-        for (int i = 0; i < WorldRules.MaxSquads; i++)
-            if (i != worldSquad && global::World.Service.Squad(i).team.Any(e => e.hero == hero)) return true;
-        return false;
+        if (arena || pvp) return (null, null);
+        if (HeroDuties.Busy(def.name) is string busy) return (HeroDuties.Tag(def.name), $"{def.displayName} is away: {busy}");
+        // World Map: a hero is in one march squad only (the defence lineups are separate setups)
+        for (int i = 0; World && worldSquad < WorldRules.MaxSquads && i < WorldRules.MaxSquads; i++)
+            if (i != worldSquad && global::World.Service.Squad(i).team.Any(e => e.hero == def.name)) return ($"SQUAD {i + 1}", $"{def.displayName} is in Squad {i + 1}");
+        return (null, null);
+    }
+
+    /// <summary>A face greyed under its duty tag, or as usual when the hero is free.</summary>
+    static void ShowDuty(AvatarIconView avatar, GameObject tag, TMPro.TMP_Text text, HeroDefinition def, string duty)
+    {
+        avatar.Show(def);
+        if (duty != null) avatar.Dim();
+        tag.SetActive(duty != null);
+        if (duty != null) text.text = duty;
     }
 
     void BuildDetails()
@@ -351,9 +363,7 @@ public class LineupController : MonoBehaviour
     void OnRosterClicked(HeroDefinition def, RosterCardView card)
     {
         var placed = lineup.Of(def.name);
-        // campaign team and World Map squads: a hero away on a Town duty can't be placed (Arena / PvP teams can)
-        string busy = placed == null && !arena && pvpMode == Pvp.Mode.None ? HeroDuties.Busy(def.name) : null;
-        if (busy != null) { Say($"{def.displayName} is away: {busy}", card.transform); return; }
+        if (placed == null && Duty(def).why is string why) { Say(why, card.transform); return; }
         if (placed != null) { held = null; selected = placed.cell; Refresh(); return; }
         held = held == def ? null : def;
         selected = null;
@@ -474,7 +484,8 @@ public class LineupController : MonoBehaviour
             var c = kv.Value;
             bool has = def != null, isSelected = selected == kv.Key;
             c.avatar.gameObject.SetActive(has);
-            if (has) { c.avatar.Show(def); c.avatar.SetPicked(isSelected); }
+            c.dutyTag.SetActive(false);
+            if (has) { ShowDuty(c.avatar, c.dutyTag, c.dutyText, def, Duty(def).tag); c.avatar.SetPicked(isSelected); }
             if (c.heroName != null) c.heroName.text = has ? def.displayName : "";
             c.cellLabel.gameObject.SetActive(!has);
             c.background.sprite = isSelected ? v.cellSelected : v.cellNormal;
@@ -494,6 +505,7 @@ public class LineupController : MonoBehaviour
         {
             var placed = lineup.Of(kv.Key.name);
             var card = kv.Value;
+            ShowDuty(card.avatar, card.dutyTag, card.dutyText, kv.Key, Duty(kv.Key).tag);
             card.cellTag.SetActive(placed != null);
             if (placed != null) card.cellText.text = FormationGrid.CellName(placed.cell);
             bool picked = held == kv.Key || (Selected != null && Selected.hero == kv.Key.name);

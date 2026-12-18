@@ -11,6 +11,9 @@ public class SquadRowView : MonoBehaviour
     public GameObject[] downMarks;
     public TMP_Text[] downTimers, healCosts;
     public Button[] heals;
+    [Tooltip("Per face: the hero is training or on a pilgrimage.")]
+    public GameObject[] dutyTags;
+    public TMP_Text[] dutyTexts;
     public Button edit, march;
     public TMP_Text marchLabel;
     [Tooltip("Shown a few seconds when March is tapped on a squad with a down hero.")]
