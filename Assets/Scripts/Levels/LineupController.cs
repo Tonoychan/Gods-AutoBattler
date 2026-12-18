@@ -205,7 +205,7 @@ public class LineupController : MonoBehaviour
         string feature = m == 1 ? TownFeatures.UnrankedPvp : m == 2 ? TownFeatures.RankedPvp : m == 3 ? TownFeatures.Arena : null;
         if (feature != null && !TownFeatures.IsUnlocked(feature))
         {
-            Say($"{TownFeatures.Get(feature).name} unlocks at Town Hall {Buildings.Roman(TownFeatures.RequiredTownHall(feature))}", at);
+            Say($"{TownFeatures.Get(feature).name} unlocks at Town Hall {TownFeatures.RequiredTownHall(feature)}", at);
             return;
         }
         Save();

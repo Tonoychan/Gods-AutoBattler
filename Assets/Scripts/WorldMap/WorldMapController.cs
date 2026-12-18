@@ -297,7 +297,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
             if (!open)
             {
                 int th = 1 + 3 * i;   // WorldRules.MarchSlots: one more at IV, VII and X
-                row.lockedText.text = $"Unlocks at Town Hall {Buildings.Roman(th)}";
+                row.lockedText.text = $"Unlocks at Town Hall {th}";
                 continue;
             }
 

@@ -95,7 +95,7 @@ public class TirthaScreen
     void RefreshList()
     {
         int level = PlayerTirtha.Level;
-        v.levelPill.text = $"Level {Buildings.Roman(level)}";
+        v.levelPill.text = $"Level {level}";
         var art = TownBuildingArt.Instance?.For(Buildings.TirthaHall, level);
         if (art != null && art.sprite != null) v.picture.sprite = art.sprite;
         v.picture.enabled = v.picture.sprite != null;
@@ -103,8 +103,8 @@ public class TirthaScreen
         v.newList.text = Buildings.Duration((PlayerTirtha.NewListAt - System.DateTime.Now).TotalSeconds);
         int nextAt = PlayerTirtha.NextOfferAt(level);
         v.next.text = level >= Buildings.MaxLevel ? "Max level"
-                    : nextAt > 0 && nextAt <= Buildings.MaxLevel ? $"Level {Buildings.Roman(nextAt)}: pilgrimage {Buildings.TirthaOffers(nextAt)}"
-                    : $"Level {Buildings.Roman(level + 1)}: better rewards";
+                    : nextAt > 0 && nextAt <= Buildings.MaxLevel ? $"Level {nextAt}: pilgrimage {Buildings.TirthaOffers(nextAt)}"
+                    : $"Level {level + 1}: better rewards";
 
         // two columns; the rows share the height (at least 430 each, then the list scrolls)
         var t = PlayerTirtha.Current;

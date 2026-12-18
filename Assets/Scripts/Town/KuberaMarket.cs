@@ -23,7 +23,7 @@ public static class KuberaMarket
 
     /// <summary>Stone can be traded or bought only once the Quarry is open.</summary>
     public static bool Open(SaveSync.Currency c) => c != SaveSync.Currency.Stone || TownFeatures.IsUnlocked(TownFeatures.Quarry);
-    public static string StoneLocked => $"Stone opens with the Quarry (Town Hall {Buildings.Roman(TownFeatures.RequiredTownHall(TownFeatures.Quarry))})";
+    public static string StoneLocked => $"Stone opens with the Quarry (Town Hall {TownFeatures.RequiredTownHall(TownFeatures.Quarry)})";
 
     [Serializable]
     class State { public long day; public int received; }

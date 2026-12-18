@@ -90,7 +90,7 @@ public partial class LocalAllianceService : IAllianceService
 
     string CanJoin()
     {
-        if (!TownFeatures.IsUnlocked(TownFeatures.Alliances)) return $"Alliances open at Town Hall {Buildings.Roman(TownFeatures.RequiredTownHall(TownFeatures.Alliances))}";
+        if (!TownFeatures.IsUnlocked(TownFeatures.Alliances)) return $"Alliances open at Town Hall {TownFeatures.RequiredTownHall(TownFeatures.Alliances)}";
         if (s.inAlliance) return "You are already in an alliance";
         if (JoinCooldown > 0) return $"You left an alliance recently: join again in {Buildings.Duration(JoinCooldown)}";
         return null;
@@ -290,7 +290,7 @@ public partial class LocalAllianceService : IAllianceService
     }
 
     protected static string HelpLabel(string kind, string target) => kind == "build"
-        ? $"{Buildings.Name(target)} {Buildings.Roman(PlayerBuildings.Current.Level(target) + 1)}"
+        ? $"{Buildings.Name(target)} {PlayerBuildings.Current.Level(target) + 1}"
         : $"Research: {Research.Get(target)?.name}";
 
     bool HasRequest(string kind, string target) =>
@@ -600,8 +600,8 @@ public partial class LocalAllianceService : IAllianceService
 
     static readonly string[] BotRequests =
     {
-        "Town Hall IV", "Town Hall V", "Town Hall VI", "Summon Shrine IV", "Coin Mine V", "Academy III", "Academy V", "Alliance Tower IV",
-        "Research: Might I", "Research: Vitality II", "Research: Guard I", "Research: Wisdom II", "Research: Blessing I", "Coin Mine VII",
+        "Town Hall 4", "Town Hall 5", "Town Hall 6", "Summon Shrine 4", "Coin Mine 5", "Academy 3", "Academy 5", "Alliance Tower 4",
+        "Research: Might I", "Research: Vitality II", "Research: Guard I", "Research: Wisdom II", "Research: Blessing I", "Coin Mine 7",
     };
 
     static readonly string[] BotLines =

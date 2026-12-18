@@ -199,7 +199,7 @@ public class TownHudView : MonoBehaviour
         }
 
         if (playerName != null)
-            playerName.text = $"{n} · Town Hall {Buildings.Roman(PlayerBuildings.Current.Level(Buildings.TownHall))}";
+            playerName.text = $"{n} · Town Hall {PlayerBuildings.Current.Level(Buildings.TownHall)}";
         if (playerLevel != null)
         {
             int lv = PlayerXp.Level;
@@ -289,7 +289,7 @@ public class TownHudView : MonoBehaviour
         var b = PlayerBuildings.Current;
         foreach (var id in Buildings.All.Where(b.IsBuilding))
         {
-            var row = NewRow(act.buildingSprite?.Invoke(id), b.IsRuined(id) ? $"Rebuilding {Buildings.Name(id)}" : $"{Buildings.Name(id)} → {Buildings.Roman(b.Level(id) + 1)}");
+            var row = NewRow(act.buildingSprite?.Invoke(id), b.IsRuined(id) ? $"Rebuilding {Buildings.Name(id)}" : $"{Buildings.Name(id)} → {b.Level(id) + 1}");
             string building = id;
             row.button.onClick.AddListener(() => act.building?.Invoke(building));
             WireHelp(row, "build", id);
@@ -299,7 +299,7 @@ public class TownHudView : MonoBehaviour
         if (research.IsBusy)
         {
             var node = Research.Get(research.busy);
-            var row = NewRow(researchIcon, $"{(node != null ? node.name : research.busy)} {Buildings.Roman(research.Level(research.busy) + 1)}", researchList != null ? researchList : jobsList);
+            var row = NewRow(researchIcon, $"{(node != null ? node.name : research.busy)} → {research.Level(research.busy) + 1}", researchList != null ? researchList : jobsList);
             row.button.onClick.AddListener(() => act.research?.Invoke());
             WireHelp(row, "research", research.busy);
             rows.Add((row, null));

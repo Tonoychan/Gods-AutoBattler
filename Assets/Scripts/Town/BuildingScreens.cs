@@ -60,7 +60,7 @@ public class TownHallScreen : BuildingScreen<TownHallView>
             var f = TownFeatures.All[i];
             var r = UnityEngine.Object.Instantiate(UiScreens.Instance.featureRow, v.list, false);
             r.name = f.id;
-            r.badgeText.text = $"TH {Buildings.Roman(f.townHall)}";
+            r.badgeText.text = $"TH {f.townHall}";
             r.featureName.text = f.name;
             r.description.text = f.description;
             rows[i] = (f, r);
@@ -72,8 +72,8 @@ public class TownHallScreen : BuildingScreen<TownHallView>
         int th = PlayerBuildings.Current.Level(Buildings.TownHall);
         int open = TownFeatures.UnlockedAt(th), all = TownFeatures.All.Length;
         v.subtitle.text = open >= all
-            ? $"Level {Buildings.Roman(th)} · all {all} features unlocked"
-            : $"Level {Buildings.Roman(th)} · {open} of {all} features unlocked · upgrade the Town Hall to unlock more";
+            ? $"Level {th} · all {all} features unlocked"
+            : $"Level {th} · {open} of {all} features unlocked · upgrade the Town Hall to unlock more";
         foreach (var (f, r) in rows)
         {
             bool on = th >= f.townHall;
@@ -83,7 +83,7 @@ public class TownHallScreen : BuildingScreen<TownHallView>
             r.icon.sprite = on ? HudIcons.Check : HudIcons.Lock;
             r.icon.color = on ? Green : Soft;
             r.status.color = on ? Green : Soft;
-            r.status.text = on ? (live ? "Unlocked" : "Unlocked\n<size=75%>coming soon</size>") : $"Town Hall {Buildings.Roman(f.townHall)}";
+            r.status.text = on ? (live ? "Unlocked" : "Unlocked\n<size=75%>coming soon</size>") : $"Town Hall {f.townHall}";
         }
     }
 }
@@ -116,7 +116,7 @@ public class ProducerScreen : BuildingScreen<CoinMineView>
         int lv = pb.Level(id);
         int cap = Buildings.Capacity(id, lv), n = pb.Stored(id), perHour = Buildings.ProduceRate(id, lv);
         string what = Buildings.Product(id);
-        v.subtitle.text = $"Level {Buildings.Roman(lv)} · keeps working while you're away";
+        v.subtitle.text = $"Level {lv} · keeps working while you're away";
         v.rate.text = $"{perHour:N0} {what} / hour";
         v.stored.text = $"{n:N0} / {cap:N0}";
         v.bar.Value = Mathf.Max(0.02f, cap > 0 ? (float)n / cap : 0f);

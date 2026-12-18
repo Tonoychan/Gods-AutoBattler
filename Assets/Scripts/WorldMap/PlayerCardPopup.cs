@@ -145,7 +145,7 @@ public static class PlayerCardPopup
             chip.sizeDelta = new Vector2(Mathf.Min(chipW, 1338f - x), chip.sizeDelta.y);   // stays inside the 1368 px panel
             chip.anchoredPosition = new Vector2(x, chip.anchoredPosition.y);
         }
-        v.sub.text = $"Town Hall {Buildings.Roman(Mathf.Max(1, info.townHall))}";   // the level is the badge on the avatar
+        v.sub.text = $"Town Hall {Mathf.Max(1, info.townHall)}";   // the level is the badge on the avatar
         v.status.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(d.status));   // no castle known: no status
         v.status.text = d.status ?? "";
         v.statusDot.color = d.statusColor;

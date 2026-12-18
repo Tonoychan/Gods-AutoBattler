@@ -104,14 +104,14 @@ public class MarketScreen
     {
         int level = KuberaMarket.Level;
         bool maxLevel = level >= Buildings.MaxLevel;
-        v.levelPill.text = $"Level {Buildings.Roman(level)}";
+        v.levelPill.text = $"Level {level}";
         var art = TownBuildingArt.Instance?.For(Buildings.KuberaMarket, level);
         if (art != null && art.sprite != null) v.picture.sprite = art.sprite;
         v.picture.enabled = v.picture.sprite != null;
         int limit = KuberaMarket.Limit(level);
         v.rate.text = $"{Buildings.MarketBack(level)}%";
         v.limit.text = limit.ToString("N0");
-        v.next.text = maxLevel ? "Max level" : $"Level {Buildings.Roman(level + 1)}: {Buildings.MarketBack(level + 1)}% rate, {KuberaMarket.Limit(level + 1):N0} a day";
+        v.next.text = maxLevel ? "Max level" : $"Level {level + 1}: {Buildings.MarketBack(level + 1)}% rate, {KuberaMarket.Limit(level + 1):N0} a day";
 
         int max = KuberaMarket.MaxGive(R(from), level);
         give = Mathf.Clamp(give, 0, max);
@@ -160,7 +160,7 @@ public class MarketScreen
         {
             var col = v.columns[c];
             bool open = KuberaMarket.Open(R(c));
-            col.own.text = open ? $"You have {inv.Amount(R(c)):N0}" : $"Opens at Town Hall {Buildings.Roman(TownFeatures.RequiredTownHall(TownFeatures.Quarry))}";
+            col.own.text = open ? $"You have {inv.Amount(R(c)):N0}" : $"Opens at Town Hall {TownFeatures.RequiredTownHall(TownFeatures.Quarry)}";
             for (int p = 0; p < 3; p++)
             {
                 col.amounts[p].text = KuberaMarket.PackAmount(R(c), p).ToString("N0");

@@ -148,9 +148,9 @@ public class PlayerResearch
     /// <summary>Why the next level can't start, or null if it can.</summary>
     public string Blocker(Research.Node n)
     {
-        if (!TownFeatures.IsUnlocked(TownFeatures.Research)) return $"Research opens at Town Hall {Buildings.Roman(TownFeatures.RequiredTownHall(TownFeatures.Research))}";
+        if (!TownFeatures.IsUnlocked(TownFeatures.Research)) return $"Research opens at Town Hall {TownFeatures.RequiredTownHall(TownFeatures.Research)}";
         if (IsMaxed(n)) return "Already at max level";
-        if (n.tier > Academy) return $"Needs Academy {Buildings.Roman(n.tier)}";
+        if (n.tier > Academy) return $"Needs Academy {n.tier}";
         var p = n.parents.Select(Research.Get).FirstOrDefault(x => !IsMaxed(x));
         if (p != null) return $"Needs {p.name} at max level";
         if (busy == n.id) return "Already researching";

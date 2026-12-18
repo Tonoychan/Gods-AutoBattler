@@ -90,13 +90,13 @@ public class BuildingPanel
         if (level != shownLevel) { FillRows(level, max); ShowArt(level, max); shownLevel = level; }
 
         v.title.text = Buildings.Name(id);
-        v.levelPill.text = $"Level {Buildings.Roman(level)}";
+        v.levelPill.text = $"Level {level}";
         v.description.text = Buildings.Description(id);
 
         // the picture's badges
         v.artTag.text = max ? "Max level" : TownBuildingArt.TierOf(level + 1) != TownBuildingArt.TierOf(level) ? "New look!" : "Next look";
-        v.fromLevel.text = Buildings.Roman(level);
-        v.toLevel.text = max ? "" : Buildings.Roman(level + 1);
+        v.fromLevel.text = level.ToString();
+        v.toLevel.text = max ? "" : (level + 1).ToString();
         v.toBadge.SetActive(!max);
         v.levelArrow.SetActive(!max);
 
@@ -104,7 +104,7 @@ public class BuildingPanel
         bool needsHall = !max && !building && id != Buildings.TownHall && level + 1 > pb.Level(Buildings.TownHall);
         if (max) SetReq(true, "Max level");
         else if (id == Buildings.TownHall) SetReq(true, "No requirement");
-        else SetReq(!needsHall, $"Town Hall {Buildings.Roman(level + 1)}");
+        else SetReq(!needsHall, $"Town Hall {level + 1}");
         v.timeText.text = max ? "—" : Buildings.Duration(Buildings.UpgradeSeconds(level + 1));
         int cut = Buildings.WorkshopCut(Buildings.WorkshopLevel);
         if (v.timeTag != null) v.timeTag.text = max || cut == 0 ? "" : $"Workshop -{cut}%";
@@ -122,7 +122,7 @@ public class BuildingPanel
         }
         if (building)
         {
-            v.buildLabel.text = $"Upgrading to level {Buildings.Roman(level + 1)}";
+            v.buildLabel.text = $"Upgrading to level {level + 1}";
             v.buildLeft.text = $"{Buildings.Duration(pb.BuildSecondsLeft(id))} left";
             v.buildBar.Value = Mathf.Max(0.04f, pb.BuildProgress(id));
         }
@@ -139,7 +139,7 @@ public class BuildingPanel
     /// <summary>One row per benefit: label, the value now, an arrow, the value at the next level (green). Rows are reused.</summary>
     void FillRows(int level, bool max)
     {
-        v.nextHead.text = max ? "" : $"Level {Buildings.Roman(level + 1)}";
+        v.nextHead.text = max ? "" : $"Level {level + 1}";
         var now = Buildings.Benefits(id, level);
         var next = max ? null : Buildings.Benefits(id, level + 1);
         while (rows.Count < now.Length) rows.Add(UnityEngine.Object.Instantiate(UiScreens.Instance.benefitRow, v.benefitRows, false));

@@ -30,7 +30,7 @@ public static class Buildings
 
     /// <summary>
     /// Food, Wood and Stone to upgrade a building to <paramref name="toLevel"/> (Docs/TownResources.md, draft numbers):
-    /// Food = Wood = 500 x 1.33^(level - 2), Stone = 400 x 1.33^(level - 2) from level V; the Town Hall costs 50% more.
+    /// Food = Wood = 500 x 1.33^(level - 2), Stone = 400 x 1.33^(level - 2) from level 5; the Town Hall costs 50% more.
     /// </summary>
     public static ResourceCost UpgradeCost(string id, int toLevel)
     {
@@ -136,27 +136,27 @@ public static class Buildings
         TownHall => "The heart of your town. No other building can be higher than the Town Hall, and each level unlocks new features.",
         SummonShrine => "Summon heroes, skills and their shards with coins. Upgrading it makes every summon cheaper.",
         CoinMine => "Produces coins over time, even while you're away. Collect from its screen or the coin above it. Upgrading it digs faster and stores more.",
-        Academy => "Research upgrades for all your heroes' stats. One research at a time; upgrading it opens more research and makes it cheaper. Opens at Town Hall II.",
-        AllianceTower => "Your alliance's meeting place. Upgrading it makes your allies' help count for more. Opens at Town Hall III.",
+        Academy => "Research upgrades for all your heroes' stats. One research at a time; upgrading it opens more research and makes it cheaper. Opens at Town Hall 2.",
+        AllianceTower => "Your alliance's meeting place. Upgrading it makes your allies' help count for more. Opens at Town Hall 3.",
         Farm => "Grows Food over time, even while you're away, for buildings and research. Collect from its screen or the bubble above it. Upgrading it grows more.",
         LumberMill => "Cuts Wood over time, even while you're away, for buildings and research. Collect from its screen or the bubble above it. Upgrading it cuts more.",
-        Quarry => "Cuts Stone over time, even while you're away, for buildings from level V and deeper research. Opens at Town Hall IV. Upgrading it cuts more.",
-        Workshop => "Vishvakarma's craftsmen speed up every build and research you start. Opens at Town Hall II.",
-        Storehouse => "Lets your Coin Mine, Farm, Lumber Mill and Quarry hold more, and keeps some of your Food, Wood and Stone safe from raids. Opens at Town Hall II.",
-        KuberaMarket => "Trade one resource for another, or buy them with gems. Opens at Town Hall IV.",
-        Gurukul => "Train heroes for XP while you're away; they can still fight. Opens at Town Hall III.",
-        YagnaAltar => "Offer resources to the sacred fire for a timed blessing. Opens at Town Hall V.",
-        TirthaHall => "Send heroes to holy places for rewards each day; they can still fight. Opens at Town Hall V.",
+        Quarry => "Cuts Stone over time, even while you're away, for buildings from level 5 and deeper research. Opens at Town Hall 4. Upgrading it cuts more.",
+        Workshop => "Vishvakarma's craftsmen speed up every build and research you start. Opens at Town Hall 2.",
+        Storehouse => "Lets your Coin Mine, Farm, Lumber Mill and Quarry hold more, and keeps some of your Food, Wood and Stone safe from raids. Opens at Town Hall 2.",
+        KuberaMarket => "Trade one resource for another, or buy them with gems. Opens at Town Hall 4.",
+        Gurukul => "Train heroes for XP while you're away; they can still fight. Opens at Town Hall 3.",
+        YagnaAltar => "Offer resources to the sacred fire for a timed blessing. Opens at Town Hall 5.",
+        TirthaHall => "Send heroes to holy places for rewards each day; they can still fight. Opens at Town Hall 5.",
         _ => "",
     };
 
     /// <summary>One line describing what the building does at a level.</summary>
     public static string Effect(string id, int level) => id switch
     {
-        TownHall => $"Other buildings up to level {Roman(level)}",
+        TownHall => $"Other buildings up to level {level}",
         SummonShrine => $"Summon: {SummonCost(level)} coins  ·  x10: {SummonCost(level) * 10}",
         CoinMine => $"{MineRate(level):N0} coins/hour  ·  stores {Capacity(id, level):N0}",
-        Academy => $"Research rows I-{Roman(ResearchTier(level))} open  ·  research -{ResearchDiscount(level)}% cost",
+        Academy => $"Research rows 1-{ResearchTier(level)} open  ·  research -{ResearchDiscount(level)}% cost",
         AllianceTower => $"Each ally's help: -{HelpMinutes(level)} min build time",
         Farm or LumberMill or Quarry => $"{ProduceRate(id, level):N0} {Product(id)}/hour  ·  stores {Capacity(id, level):N0}",
         Workshop => $"Build and research time -{WorkshopCut(level)}%",
@@ -171,7 +171,7 @@ public static class Buildings
     /// <summary>The rows of the upgrade panel's benefit table: a label and the value at a level.</summary>
     public static (string label, string value)[] Benefits(string id, int level) => id switch
     {
-        TownHall => new[] { ("Building level cap", Roman(level)), ("Features unlocked", $"{TownFeatures.UnlockedAt(level)} / {TownFeatures.All.Length}") },
+        TownHall => new[] { ("Building level cap", level.ToString()), ("Features unlocked", $"{TownFeatures.UnlockedAt(level)} / {TownFeatures.All.Length}") },
         SummonShrine => new[]
         {
             ("Summon x1", $"{SummonCost(level):N0}"),
@@ -185,7 +185,7 @@ public static class Buildings
         },
         Academy => new[]
         {
-            ("Research rows open", $"I-{Roman(ResearchTier(level))}"),
+            ("Research rows open", $"1-{ResearchTier(level)}"),
             ("Research discount", ResearchDiscount(level) == 0 ? "0%" : $"-{ResearchDiscount(level)}%"),
         },
         AllianceTower => new[] { ("Help per ally", $"-{HelpMinutes(level)} min") },
@@ -227,9 +227,6 @@ public static class Buildings
         return rows.ToArray();
     }
 
-    static readonly string[] Numerals = { "", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII",
-        "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX", "XXI", "XXII", "XXIII", "XXIV", "XXV" };
-    public static string Roman(int level) => level >= 1 && level < Numerals.Length ? Numerals[level] : level.ToString();
 
     /// <summary>"45s", "12m 05s", "3h 20m", "2d 12h".</summary>
     public static string Duration(double seconds)
@@ -382,7 +379,7 @@ public class PlayerBuildings
     public string LockedOrBusy(string id)
     {
         string feature = TownFeatures.ForBuilding(id);
-        if (feature != null && !TownFeatures.IsUnlocked(feature)) return $"Rebuild it at Town Hall {Buildings.Roman(TownFeatures.RequiredTownHall(feature))}";
+        if (feature != null && !TownFeatures.IsUnlocked(feature)) return $"Rebuild it at Town Hall {TownFeatures.RequiredTownHall(feature)}";
         return BuilderBusy(id);
     }
 
@@ -409,7 +406,7 @@ public class PlayerBuildings
         if (busy != null) return busy;
         if (level >= Buildings.MaxLevel) return "Max level";
         if (id != Buildings.TownHall && level + 1 > Level(Buildings.TownHall))
-            return $"Needs Town Hall {Buildings.Roman(level + 1)}";
+            return $"Needs Town Hall {level + 1}";
         return null;
     }
 

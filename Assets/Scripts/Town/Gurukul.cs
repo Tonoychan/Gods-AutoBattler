@@ -82,7 +82,7 @@ public class PlayerGurukul
     /// <summary>Pays and starts training in slot <paramref name="i"/>. Returns an error, or null.</summary>
     public string Start(int i, string hero, int hours)
     {
-        if (i < 0 || i >= OpenSlots) return $"Opens at Gurukul level {Buildings.Roman(SlotOpensAt(i))}";
+        if (i < 0 || i >= OpenSlots) return $"Opens at Gurukul level {SlotOpensAt(i)}";
         if (slots[i].Busy) return "This slot is busy";
         if (!PlayerInventory.Current.OwnsHero(hero)) return "You don't own this hero";
         if (IsTraining(hero)) return "Already training";

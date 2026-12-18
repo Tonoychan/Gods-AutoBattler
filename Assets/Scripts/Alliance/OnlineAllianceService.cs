@@ -125,13 +125,13 @@ public class OnlineAllianceService : LocalAllianceService
     public override string Join(string allianceId) =>
         Route(() => TownFeatures.IsUnlocked(TownFeatures.Alliances)
                 ? Act("/alliance/join", new WorldServer.AlliancePlayerBody { allianceId = allianceId })
-                : $"Alliances open at Town Hall {Buildings.Roman(TownFeatures.RequiredTownHall(TownFeatures.Alliances))}",
+                : $"Alliances open at Town Hall {TownFeatures.RequiredTownHall(TownFeatures.Alliances)}",
             () => base.Join(allianceId));
 
     public override string Create(string name, string tag, int emblem, int color, string notice, bool approval, int minPower) =>
         Route(() =>
         {
-            if (!TownFeatures.IsUnlocked(TownFeatures.Alliances)) return $"Alliances open at Town Hall {Buildings.Roman(TownFeatures.RequiredTownHall(TownFeatures.Alliances))}";
+            if (!TownFeatures.IsUnlocked(TownFeatures.Alliances)) return $"Alliances open at Town Hall {TownFeatures.RequiredTownHall(TownFeatures.Alliances)}";
             var err = Act("/alliance/create", new WorldServer.AllianceCreateBody { name = name, tag = tag, emblem = emblem, color = color, notice = notice, approval = approval, minPower = minPower });
             if (err == null) _ = SaveSync.SyncWalletAsync();   // the server took the coins: pull the wallet
             return err;

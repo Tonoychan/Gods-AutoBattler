@@ -526,7 +526,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
             foreach (var id in done)   // a finished rebuild stays at level I; upgrades reach II and up
             {
                 FindObjectsByType<BuildFx>(FindObjectsSortMode.None).FirstOrDefault(f => f.GetComponent<TownBuilding>().id == id)?.Finish();
-                Toast(PlayerBuildings.Current.Level(id) <= 1 ? $"{Buildings.Name(id)} rebuilt!" : $"{Buildings.Name(id)} reached level {Buildings.Roman(PlayerBuildings.Current.Level(id))}!");
+                Toast(PlayerBuildings.Current.Level(id) <= 1 ? $"{Buildings.Name(id)} rebuilt!" : $"{Buildings.Name(id)} reached level {PlayerBuildings.Current.Level(id)}!");
             }
         buildingPanel?.Tick();
         buildingMenu?.Tick();
@@ -692,7 +692,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
 
     /// <summary>
     /// A name plate at the front of each building's footprint (with a build timer under it while upgrading), and a
-    /// wooden plaque hung beside the building showing its level (I-XI), with a green up arrow when it can be upgraded.
+    /// wooden plaque hung beside the building showing its level, with a green up arrow when it can be upgraded.
     /// </summary>
     void AddNameTag(TownBuilding b)
     {
@@ -713,7 +713,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         plaque.SetSiblingIndex(0);
         plaque.anchorMin = plaque.anchorMax = Vector2.zero;
         plaque.pivot = new Vector2(0.5f, 0.5f);
-        plaque.sizeDelta = new Vector2(76f, 58f);
+        plaque.sizeDelta = new Vector2(68f, 56f);
         plaque.localScale = Vector3.one * PlaqueScale;   // drawn at full size, shown small
         var wood = plaque.gameObject.AddComponent<Image>();
         wood.sprite = Wood;
@@ -721,7 +721,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         var shadow = plaque.gameObject.AddComponent<Shadow>();
         shadow.effectColor = new Color(0f, 0f, 0f, 0.45f);
         shadow.effectDistance = new Vector2(2f, -3f);
-        var level = ui.Text(plaque, "I", 36, new Color(1f, 0.9f, 0.62f), TextAlignmentOptions.Center, true);
+        var level = ui.Text(plaque, "1", 42, new Color(1f, 0.9f, 0.62f), TextAlignmentOptions.Center, true);
         UiKit.Stretch(level.rectTransform, 4, 4, 4, 0);
         LabelFont(level);
         level.outlineWidth = 0.28f;
@@ -896,7 +896,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
             }
             if (b.TryGetComponent<TownLevelTouches>(out var touches)) touches.Show(ruined ? -1 : (level - 1) % 5);
             t.plaque.gameObject.SetActive(!ruined);
-            if (level != t.shownLevel) { if (t.shownLevel > 0) t.popAt = Time.unscaledTime; t.level.text = Buildings.Roman(level); t.shownLevel = level; }
+            if (level != t.shownLevel) { if (t.shownLevel > 0) t.popAt = Time.unscaledTime; t.level.text = level.ToString(); t.plaque.sizeDelta = new Vector2(level < 10 ? 54f : 68f, 56f); t.shownLevel = level; }
             float pop = Time.unscaledTime - t.popAt;   // I → II: grows past full size and settles
             t.plaque.localScale = Vector3.one * (pop < 0.4f ? 1f + Mathf.Sin(pop / 0.4f * Mathf.PI) * 0.45f : 1f);
             if (col != null)
@@ -932,7 +932,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
                 if (Time.unscaledTime >= t.nextTimerText)   // the countdown shows whole seconds: 4 updates a second is plenty
                 {
                     t.nextTimerText = Time.unscaledTime + 0.25f;
-                    t.timerText.text = $"{(ruined ? "Rebuilding" : "Lv " + Buildings.Roman(level + 1))}  ·  {Buildings.Duration(pb.BuildSecondsLeft(b.id))}";
+                    t.timerText.text = $"{(ruined ? "Rebuilding" : "Lv " + (level + 1))}  ·  {Buildings.Duration(pb.BuildSecondsLeft(b.id))}";
                 }
             }
         }
@@ -1010,7 +1010,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
             worldMap = Gate(Onboarding.Done, () =>
             {
                 if (TownFeatures.IsUnlocked(TownFeatures.WorldMap)) SceneTransition.Load(GameScenes.WorldMap);
-                else Toast($"The World Map opens at Town Hall {Buildings.Roman(TownFeatures.RequiredTownHall(TownFeatures.WorldMap))}");
+                else Toast($"The World Map opens at Town Hall {TownFeatures.RequiredTownHall(TownFeatures.WorldMap)}");
             }),
             building = id => { CloseScreens(); OpenBuilding(id); },
             buildingSprite = id => FindObjectsByType<TownBuilding>(FindObjectsSortMode.None).FirstOrDefault(x => x.id == id)?.GetComponent<SpriteRenderer>()?.sprite,
@@ -1046,7 +1046,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         debugMenu.Add("MAX ALL BUILDINGS (LV 25)", ui.Orange, () =>
         {
             int n = PlayerBuildings.Current.MaxAll();
-            return n > 0 ? $"{n} building{(n == 1 ? "" : "s")} now at level {Buildings.Roman(Buildings.MaxLevel)}" : "Every building is already at the max";
+            return n > 0 ? $"{n} building{(n == 1 ? "" : "s")} now at level {Buildings.MaxLevel}" : "Every building is already at the max";
         });
         debugMenu.Add("+5 RANDOM HEROES", ui.Orange, () =>
         {
@@ -1226,7 +1226,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
     {
         if (!TownFeatures.IsUnlocked(TownFeatures.DailyQuests))
         {
-            Toast($"Quests open at Town Hall {Buildings.Roman(TownFeatures.RequiredTownHall(TownFeatures.DailyQuests))}");
+            Toast($"Quests open at Town Hall {TownFeatures.RequiredTownHall(TownFeatures.DailyQuests)}");
             return;
         }
         bool wasOpen = quests.IsOpen;
@@ -1291,7 +1291,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         string feature = TownFeatures.ForBuilding(id);
         if (feature != null && !TownFeatures.IsUnlocked(feature))
         {
-            Toast($"{Buildings.Name(id)} opens at Town Hall {Buildings.Roman(TownFeatures.RequiredTownHall(feature))}");
+            Toast($"{Buildings.Name(id)} opens at Town Hall {TownFeatures.RequiredTownHall(feature)}");
             return;
         }
         // a building in ruins has nothing inside until it is rebuilt (tapping the ruin itself offers the rebuild)

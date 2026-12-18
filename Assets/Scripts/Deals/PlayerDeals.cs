@@ -275,7 +275,7 @@ public class PlayerDeals
         (g.townHall <= 0 || PlayerBuildings.Current.Level(Buildings.TownHall) >= g.townHall) &&
         (g.playerLevel <= 0 || global::PlayerXp.Level >= g.playerLevel);
 
-    public static string GrowthNeed(DealGrowth g) => g.townHall > 0 ? $"TH {Buildings.Roman(g.townHall)}" : $"Lv {g.playerLevel}";
+    public static string GrowthNeed(DealGrowth g) => g.townHall > 0 ? $"TH {g.townHall}" : $"Lv {g.playerLevel}";
 
     public List<RewardItem> BuyGrowth(DealGrowth g)
     {

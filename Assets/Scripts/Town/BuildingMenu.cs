@@ -62,7 +62,7 @@ public class BuildingMenu
             bool rebuilding = pb.IsBuilding(id);
             v.upgrade.image.sprite = !locked && !rebuilding && pb.BuilderBusy(id) == null && PlayerInventory.Current.CanAfford(PlayerBuildings.RebuildCost(id)) ? v.upgradeSprite : v.offSprite;
             v.upgradeIcon.sprite = locked ? HudIcons.Lock : rebuilding ? HudIcons.Clock : HudIcons.Up;
-            v.upgradeLabel.text = locked ? $"Town Hall {Buildings.Roman(TownFeatures.RequiredTownHall(feature))}"
+            v.upgradeLabel.text = locked ? $"Town Hall {TownFeatures.RequiredTownHall(feature)}"
                                 : rebuilding ? Buildings.Duration(pb.BuildSecondsLeft(id)) : "Rebuild";
             v.readyDot.SetActive(false);
         }
@@ -76,7 +76,7 @@ public class BuildingMenu
         bool locked = feature != null && !TownFeatures.IsUnlocked(feature);
         v.open.image.sprite = locked ? v.offSprite : v.openSprite;
         v.openIcon.sprite = locked ? HudIcons.Lock : HudIcons.Enter;
-        v.openLabel.text = locked ? $"Town Hall {Buildings.Roman(TownFeatures.RequiredTownHall(feature))}" : "Open";
+        v.openLabel.text = locked ? $"Town Hall {TownFeatures.RequiredTownHall(feature)}" : "Open";
 
         bool upgrading = pb.IsBuilding(id);
         bool max = pb.Level(id) >= Buildings.MaxLevel;

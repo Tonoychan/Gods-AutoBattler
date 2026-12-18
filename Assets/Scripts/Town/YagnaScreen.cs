@@ -57,7 +57,7 @@ public class YagnaScreen
         v.wood.text = inv.wood.ToString("N0");
         v.stone.text = inv.stone.ToString("N0");
         int level = YagnaBlessings.Level;
-        v.levelPill.text = $"Level {Buildings.Roman(level)}";
+        v.levelPill.text = $"Level {level}";
         var art = TownBuildingArt.Instance?.For(Buildings.YagnaAltar, level);
         if (art != null && art.sprite != null) v.picture.sprite = art.sprite;
         v.picture.enabled = v.picture.sprite != null;
@@ -68,7 +68,7 @@ public class YagnaScreen
         else
         {
             var n = Buildings.Benefits(Buildings.YagnaAltar, level + 1);
-            v.next.text = $"Level {Buildings.Roman(level + 1)}: {n[0].value}, strength {n[1].value}";
+            v.next.text = $"Level {level + 1}: {n[0].value}, strength {n[1].value}";
         }
 
         var cost = YagnaBlessings.Cost(level);

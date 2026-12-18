@@ -93,7 +93,7 @@ public class GurukulScreen
     void RefreshSlots()
     {
         int level = PlayerGurukul.Level, open = PlayerGurukul.OpenSlots;
-        v.levelPill.text = $"Level {Buildings.Roman(level)}";
+        v.levelPill.text = $"Level {level}";
         var art = TownBuildingArt.Instance?.For(Buildings.Gurukul, level);
         if (art != null && art.sprite != null) v.picture.sprite = art.sprite;
         v.picture.enabled = v.picture.sprite != null;
@@ -101,8 +101,8 @@ public class GurukulScreen
         v.bonus.text = $"+{PlayerGurukul.BonusPercent(level)}%";
         int nextSlot = open < PlayerGurukul.MaxSlots ? PlayerGurukul.SlotOpensAt(open) : 0;
         v.next.text = level >= Buildings.MaxLevel ? "Max level"
-                    : nextSlot > 0 && nextSlot <= Buildings.MaxLevel ? $"Level {Buildings.Roman(nextSlot)}: slot {open + 1}"
-                    : $"Level {Buildings.Roman(level + 1)}: +{PlayerGurukul.BonusPercent(level + 1)}% XP";
+                    : nextSlot > 0 && nextSlot <= Buildings.MaxLevel ? $"Level {nextSlot}: slot {open + 1}"
+                    : $"Level {level + 1}: +{PlayerGurukul.BonusPercent(level + 1)}% XP";
 
         var g = PlayerGurukul.Current;
         for (int i = 0; i < v.slots.Length; i++)
@@ -124,7 +124,7 @@ public class GurukulScreen
             if (locked)
             {
                 sv.heading.text = "Locked";
-                sv.line.text = $"Opens at Gurukul level {Buildings.Roman(PlayerGurukul.SlotOpensAt(i))}.";
+                sv.line.text = $"Opens at Gurukul level {PlayerGurukul.SlotOpensAt(i)}.";
                 sv.line.color = v.mutedInk;
                 continue;
             }

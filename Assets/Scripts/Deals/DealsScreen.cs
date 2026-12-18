@@ -451,7 +451,7 @@ public class DealsScreen
         if (d.GrowthBought(g)) { Say("Already bought", growth[i].buy); return; }
         if (!PlayerDeals.GrowthUnlocked(g))
         {
-            Say(g.townHall > 0 ? $"Unlocks at Town Hall {Buildings.Roman(g.townHall)}" : $"Unlocks at player level {g.playerLevel}", growth[i].buy);
+            Say(g.townHall > 0 ? $"Unlocks at Town Hall {g.townHall}" : $"Unlocks at player level {g.playerLevel}", growth[i].buy);
             return;
         }
         if (!GameEnvironment.MockPurchases) { Say(GameEnvironment.NoPurchases, growth[i].buy); return; }
