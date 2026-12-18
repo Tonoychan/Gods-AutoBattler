@@ -707,12 +707,20 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         return go.transform;
     }
 
+    /// <summary>A castle looks like its owner's Town Hall in their Town (a new look every 5 levels).</summary>
+    Sprite CastleSprite(MapCastle c)
+    {
+        int level = c.isPlayer ? PlayerBuildings.Current.Level(Buildings.TownHall) : PlayerCardInfo.Of(c, World.Service).townHall;
+        var look = TownBuildingArt.Instance != null ? TownBuildingArt.Instance.For(Buildings.TownHall, level) : null;
+        return look != null && look.sprite != null ? look.sprite : castleSprite;
+    }
+
     void Spawn(MapCastle c)
     {
         var me = World.Service.Player;
         bool ally = !c.isPlayer && !string.IsNullOrEmpty(c.tag) && c.tag == me.tag;
         string tag = string.IsNullOrEmpty(c.tag) ? "" : $"[{c.tag}] ";
-        var t = Place("Castle_" + c.name, castleSprite, c.x, c.y, c.isPlayer ? 3.4f : 2.8f, tag + c.name, c.isPlayer ? Mine : ally ? Ally : Other);
+        var t = Place("Castle_" + c.name, CastleSprite(c), c.x, c.y, c.isPlayer ? 3.4f : 2.8f, tag + c.name, c.isPlayer ? Mine : ally ? Ally : Other);
         var sh = Bubble(t, World.TileToWorld(c.x, c.y) + Vector3.up * 0.9f, c.isPlayer ? 1.05f : 0.9f, c.isPlayer ? 0.95f : 0.8f);
         if (!castleObjects.ContainsKey(c.id)) tappables.Add((() => new Vector2(c.x, c.y), 1.8f, () => OpenCastle(c), null));
         castleObjects[c.id] = (t.gameObject, new Vector2Int(c.x, c.y), sh);
@@ -913,7 +921,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
             if (why != null) { hud.Toast(why); return; }
             hud.HideShop();
             placing = index;
-            hud.ShowCard(castleSprite, "Teleport", $"Pay {it.Price} when you confirm", "Tap an empty spot on the map for your castle.");
+            hud.ShowCard(CastleSprite(World.Service.Player), "Teleport", $"Pay {it.Price} when you confirm", "Tap an empty spot on the map for your castle.");
             return;
         }
         var got = new List<RewardItem>();
@@ -935,10 +943,10 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         if (ghost != null) Destroy(ghost);
         var why = w.CanPlace(x, y);
         if (why != null) { hud.Toast(why); return; }
-        ghost = Place("TeleportGhost", castleSprite, x, y, 2.6f, "", Mine).gameObject;
+        ghost = Place("TeleportGhost", CastleSprite(World.Service.Player), x, y, 2.6f, "", Mine).gameObject;
         ghost.GetComponent<SpriteRenderer>().color = new Color(1f, 1f, 1f, 0.55f);
         var it = HonorShop.Items[placing];
-        hud.ShowCard(castleSprite, "Move your castle here?", $"X {x} · Y {y} · {it.Price}", "Tap another spot to change it. Your shield stays up.", "Move", async () =>
+        hud.ShowCard(CastleSprite(World.Service.Player), "Move your castle here?", $"X {x} · Y {y} · {it.Price}", "Tap another spot to change it. Your shield stays up.", "Move", async () =>
         {
             if (!Begin()) return;
             var err = await w.TeleportToAsync(x, y, placing);
