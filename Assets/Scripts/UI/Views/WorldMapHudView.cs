@@ -201,8 +201,8 @@ public class WorldMapHudView : MonoBehaviour
         if (playerName != null) playerName.text = n;
         if (power != null) power.text = PlayerPower.Total().ToString("N0");
         var inv = PlayerInventory.Current;
-        if (coins != null) coins.text = inv.coins.ToString("N0");
-        if (gems != null) gems.text = inv.gems.ToString("N0");
+        if (coins != null) coins.text = RewardItem.Short(inv.coins);
+        if (gems != null) gems.text = RewardItem.Short(inv.gems);
         if (honor != null) honor.text = World.Service.Honor.ToString("N0");
         if (mailDot != null)
         {

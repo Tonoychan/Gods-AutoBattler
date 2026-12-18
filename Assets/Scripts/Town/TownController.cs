@@ -803,7 +803,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         var kind = Buildings.Produces(pid);
         var art = kind == SaveSync.Currency.Coins ? (UiTheme.Instance.coinIcon != null ? UiTheme.Instance.coinIcon : HudIcons.Coin) : UiTheme.Instance.ResourceIcon(kind);
         var pb = PlayerBuildings.Current;
-        BuildBubble(b, art, () => Collect(pid), () => pb.Ready(pid), () => pb.Full(pid) ? "FULL" : pb.Stored(pid).ToString("N0"));
+        BuildBubble(b, art, () => Collect(pid), () => pb.Ready(pid), () => pb.Full(pid) ? "FULL" : RewardItem.Short(pb.Stored(pid)));
     }
 
     Bubble BuildBubble(TownBuilding b, Sprite art, System.Action tap, System.Func<bool> ready, System.Func<string> label)

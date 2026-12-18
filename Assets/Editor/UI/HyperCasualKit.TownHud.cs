@@ -97,7 +97,7 @@ public static partial class HyperCasualKit
         column.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
         var jobs = PImage(column.transform, "Upgrading", "Pill_Dark");
         var vl = VList(jobs.gameObject, 10f);
-        vl.padding = new RectOffset(18, 18, 14, 18);
+        vl.padding = new RectOffset(18, 18, 16, 16);
         vl.childControlWidth = vl.childControlHeight = true;
         vl.childForceExpandWidth = true;
         vl.childForceExpandHeight = false;
@@ -108,7 +108,6 @@ public static partial class HyperCasualKit
         Ref("jobsTitle", jobsTitle);
         var count = PText(head.transform, "Count", "0/1", 26, ParchmentKit.Hex("F2D27A"), TextAlignmentOptions.Right, PFont.Black);
         count.rectTransform.Fill();
-        count.rectTransform.offsetMax = new Vector2(-54f, 0f);   // room for the "+"
         (var buildersPlus, _) = PButton(head.transform, "More", "Bar_Fill_Green", "+", 34, MR, Vector2.zero, new Vector2(42f, 42f));
         Ref("buildersPlus", buildersPlus);
         Ref("jobs", jobs.gameObject);
@@ -120,7 +119,7 @@ public static partial class HyperCasualKit
         // the research pill under it: "Research 0/1" once the Academy stands, the research's timer under it
         var rj = PImage(column.transform, "Researching", "Pill_Dark");
         var rvl = VList(rj.gameObject, 10f);
-        rvl.padding = new RectOffset(18, 18, 14, 18);
+        rvl.padding = new RectOffset(18, 18, 16, 16);
         rvl.childControlWidth = rvl.childControlHeight = true;
         rvl.childForceExpandWidth = true;
         rvl.childForceExpandHeight = false;

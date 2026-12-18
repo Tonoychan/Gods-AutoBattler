@@ -208,11 +208,11 @@ public class TownHudView : MonoBehaviour
             shownLevel = lv;
         }
         if (power != null) power.text = PlayerPower.Total().ToString("N0");
-        if (coins != null) coins.text = inv.coins.ToString("N0");
-        if (gems != null) gems.text = inv.gems.ToString("N0");
-        if (food != null) food.text = inv.food.ToString("N0");
-        if (wood != null) wood.text = inv.wood.ToString("N0");
-        if (stone != null) stone.text = inv.stone.ToString("N0");
+        if (coins != null) coins.text = RewardItem.Short(inv.coins);
+        if (gems != null) gems.text = RewardItem.Short(inv.gems);
+        if (food != null) food.text = RewardItem.Short(inv.food);
+        if (wood != null) wood.text = RewardItem.Short(inv.wood);
+        if (stone != null) stone.text = RewardItem.Short(inv.stone);
         if (stonePill != null) stonePill.SetActive(TownFeatures.IsUnlocked(TownFeatures.Quarry));
 
         if (fightLevel != null)
@@ -309,7 +309,11 @@ public class TownHudView : MonoBehaviour
         if (jobs != null) jobs.SetActive(true);
         if (jobsTitle != null) jobsTitle.text = "Builders";
         if (jobsCount != null) jobsCount.text = $"{b.BusyBuilders}/{Mathf.Max(1, b.builders)}";
-        if (buildersPlus != null) buildersPlus.gameObject.SetActive(b.builders < PlayerBuildings.MaxBuilders);
+        bool plus = b.builders < PlayerBuildings.MaxBuilders;
+        if (buildersPlus != null) buildersPlus.gameObject.SetActive(plus);
+        // both counts end on one line: at the edge, or left of the "+" while it shows
+        foreach (var t in new[] { jobsCount, researchCount })
+            if (t != null) t.rectTransform.offsetMax = new Vector2(plus ? -54f : 0f, t.rectTransform.offsetMax.y);
         bool academy = !b.IsRuined(Buildings.Academy) && TownFeatures.IsUnlocked(TownFeatures.Research);
         if (researchJobs != null) researchJobs.SetActive(academy);
         if (researchCount != null) researchCount.text = $"{(research.IsBusy ? 1 : 0)}/{Buildings.ResearchSlots}";
