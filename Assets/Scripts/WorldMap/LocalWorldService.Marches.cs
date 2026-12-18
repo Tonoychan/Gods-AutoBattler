@@ -22,6 +22,8 @@ public static class WorldRules
     /// <summary>Longest one-way trip, so far targets don't take minutes (match world-server WorldMarchRules).</summary>
     public const float MaxTripSeconds = 60f;
     public const int DownMinutes = 15;
+    /// <summary>A squad sent to empty ground camps there this long, then walks home (world-server WorldMarchRules).</summary>
+    public const int CampMinutes = 5;
     public const int BeastRespawnMinutes = 10, CoinPointRespawnMinutes = 5;
     public const int BeastCoinsPerLevel = 200, CoinPointCoinsPerLevel = 500;
 
@@ -124,8 +126,10 @@ public partial class LocalWorldService
         var me = Player;
         var castle = Castle(siteId);
         var site = Site(siteId);
+        bool camp = World.TryTile(siteId, out var tile);
         int toX, toY;
-        if (castle != null) { toX = castle.x; toY = castle.y; }
+        if (camp) { toX = tile.x; toY = tile.y; }
+        else if (castle != null) { toX = castle.x; toY = castle.y; }
         else { toX = site.x; toY = site.y; }
         var ready = Ready(squad);
         float tiles = Vector2.Distance(new Vector2(me.x, me.y), new Vector2(toX, toY));
@@ -136,7 +140,7 @@ public partial class LocalWorldService
         s.marches.Add(new March
         {
             squad = squad, target = siteId, fromX = me.x, fromY = me.y, toX = toX, toY = toY,
-            start = setOff, arrive = setOff + trip, back = setOff + 2 * trip, heroes = ready.Select(e => e.hero).ToList(),
+            start = setOff, arrive = setOff + trip, back = setOff + 2 * trip + (camp ? TimeSpan.FromMinutes(WorldRules.CampMinutes).Ticks : 0), heroes = ready.Select(e => e.hero).ToList(),
             rally = rally, joined = rally ? Joiners(site, now, setOff) : new List<RallyMember>(),
         });
         if (castle != null) me.shieldUntil = 0;   // attacking a castle breaks your own shield
@@ -183,7 +187,7 @@ public partial class LocalWorldService
             foreach (var m in s.marches.Where(m => !m.fought && m.arrive <= now).OrderBy(m => m.arrive).ToList())
             {
                 m.fought = true;
-                reports.Add(Fight(m));
+                if (!World.TryTile(m.target, out _)) reports.Add(Fight(m));
                 changed = true;
             }
             changed |= s.marches.RemoveAll(m => m.fought && m.back <= now) > 0;
@@ -277,6 +281,10 @@ public partial class LocalWorldService
             if (castle.isPlayer) return "That's your own castle";
             if (IsAlly(castle)) return "You can't attack your own alliance";
             if (castle.Shielded(Now)) return "That castle is shielded";
+        }
+        else if (World.TryTile(siteId, out var tile))
+        {
+            if (tile.x < 0 || tile.y < 0 || tile.x >= s.size || tile.y >= s.size) return "That's off the map";
         }
         else
         {

@@ -136,6 +136,18 @@ public static class World
         new Vector2Int(Mathf.RoundToInt(p.x / (2f * HalfW) + p.y / (2f * HalfH)), Mathf.RoundToInt(p.y / (2f * HalfH) - p.x / (2f * HalfW)));
 
     public const float HalfW = 1f, HalfH = 0.5f;
+
+    /// <summary>A march target that is empty ground: the squad camps there, no fight ("t:114,42"; the server reads it too).</summary>
+    public static string TileId(int x, int y) => $"t:{x},{y}";
+    public static bool TryTile(string target, out Vector2Int tile)
+    {
+        tile = default;
+        if (target == null || !target.StartsWith("t:", StringComparison.Ordinal)) return false;
+        var p = target.Substring(2).Split(',');
+        if (p.Length != 2 || !int.TryParse(p[0], out int x) || !int.TryParse(p[1], out int y)) return false;
+        tile = new Vector2Int(x, y);
+        return true;
+    }
 }
 
 /// <summary>

@@ -142,6 +142,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         TryStartServerPoll();
         // Find was closed by another panel opening: its ring goes too
         if (findMarker != null && findMarker.gameObject.activeSelf && !hud.FindOpen) ClearFind();
+        TickSelect();
         if (Time.unscaledTime < nextTick)
         {
             MoveMarkers();
@@ -265,7 +266,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
     {
         marchTarget = targetId;
         marchName = targetName;
-        hud.ShowSquads(targetId == null ? "Tap Edit to set a squad's heroes. A hero is in one squad only." : $"Pick a squad to march on {targetName}");
+        hud.ShowSquads(targetId == null ? "Tap Edit to set a squad's heroes. A hero is in one squad only." : World.TryTile(targetId, out _) ? $"Pick a squad to camp at {targetName} for {WorldRules.CampMinutes} minutes" : $"Pick a squad to march on {targetName}");
         FillSquads();
     }
 
@@ -330,9 +331,11 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
             }
             row.power.text = w.SquadPower(i).ToString("N0");
             var m = w.MarchOf(i);
+            var away = team.FirstOrDefault(e => HeroDuties.IsBusy(e.hero));   // on a pilgrimage or training
             row.status.text = team.Count == 0 ? "No heroes yet"
-                : m != null ? (m.fought ? (now < m.back - (m.arrive - m.start) ? $"Holding a slot · {Clock(m.back - (m.arrive - m.start) - now)}" : $"Coming back · {Clock(m.back - now)}") : m.rally && now < m.start ? $"Rally gathering · {Clock(m.start - now)}" : $"Marching · {Clock(m.arrive - now)}")
+                : m != null ? (m.fought ? (now < m.back - (m.arrive - m.start) ? $"{(World.TryTile(m.target, out _) ? "Camping" : "Holding a slot")} · {Clock(m.back - (m.arrive - m.start) - now)}" : $"Coming back · {Clock(m.back - now)}") : m.rally && now < m.start ? $"Rally gathering · {Clock(m.start - now)}" : $"Marching · {Clock(m.arrive - now)}")
                 : down == team.Count ? $"All down · {Clock(backUp - now)}"
+                : away != null ? $"{cat.Hero(away.hero)?.displayName ?? away.hero}: {HeroDuties.Busy(away.hero)}"
                 : down > 0 ? $"{down} down · {team.Count - down} ready" : "Ready";
             row.edit.onClick.RemoveAllListeners();
             row.edit.onClick.AddListener(() =>
@@ -342,8 +345,8 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
                 SceneTransition.Load(GameScenes.Lineup);
             });
 
-            // March: grey while a hero is down or the squad is out; tapping it then explains why
-            bool blocked = down > 0 || m != null;
+            // March: grey while a hero is down or away, or the squad is out; tapping it then explains why
+            bool blocked = down > 0 || m != null || away != null;
             row.march.gameObject.SetActive(marchTarget != null);
             row.march.image.color = blocked ? new Color(0.55f, 0.55f, 0.55f, 0.75f) : Color.white;
             row.marchCallout.SetActive(marchTarget != null && down > 0 && Time.unscaledTime < calloutUntil[i]);
@@ -568,7 +571,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
             mode = MarchSquadView.Mode.Run;
             if (label) clock = $"{who} · {Clock(m.arrive - now)}";
         }
-        else if (now < m.arrive + fightTicks + dieTicks || !m.fought)
+        else if (!World.TryTile(m.target, out _) && (now < m.arrive + fightTicks + dieTicks || !m.fought))
         {
             // the fight is decided at arrival; this is its show (also while the server's answer is on the way)
             feet = stand;
@@ -583,7 +586,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
             feet = stand;
             toward = target;
             mode = MarchSquadView.Mode.Wait;
-            if (label) clock = m.owner != "" ? $"{who} · holding" : $"Holding · {Clock(m.back - (m.arrive - m.start) - now)}";
+            if (label) clock = m.owner != "" ? $"{who} · holding" : $"{(World.TryTile(m.target, out _) ? "Camping" : "Holding")} · {Clock(m.back - (m.arrive - m.start) - now)}";
         }
         else
         {
@@ -754,12 +757,14 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         return sh.gameObject;
     }
 
+    static float BuildingWidth(BuildingSize size) => size switch { BuildingSize.Small => 2.2f, BuildingSize.Medium => 3f, BuildingSize.Big => 4f, _ => 5.6f };
+
     void Spawn(MapSite s)
     {
         switch (s.kind)
         {
             case SiteKind.Building:
-                float width = s.size switch { BuildingSize.Small => 2.2f, BuildingSize.Medium => 3f, BuildingSize.Big => 4f, _ => 5.6f };
+                float width = BuildingWidth(s.size);
                 var bt = Place(s.name, buildingSprites[(int)s.size], s.x, s.y, width, s.name, s.size == BuildingSize.Throne ? Gold : Neutral);
                 buildingObjects[s.id] = (bt.GetComponentInChildren<TMP_Text>(), Bubble(bt, World.TileToWorld(s.x, s.y) + Vector3.up * width * 0.3f, width * 0.36f, width * 0.3f));
                 tappables.Add((() => new Vector2(s.x, s.y), s.size == BuildingSize.Throne ? 3.5f : 2.2f, () => OpenBuilding(s), null));
@@ -884,7 +889,8 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
             if (d <= t.reach && d < bestD) { best = t; bestD = d; }
         }
         if (best.open != null) best.open();
-        else { hud.HideCard(); hud.HideSquads(); hud.HideBuilding(); }
+        else if (!hud.TileCardOpen && (hud.CardOpen || hud.SquadsOpen || hud.BuildingOpen)) { hud.HideCard(); hud.HideSquads(); hud.HideBuilding(); }   // the first tap beside a card closes it
+        else OpenTile(p);
     }
 
     // ------------------------------------------------------------------ Honor shop and teleport
@@ -985,6 +991,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
     void OpenCastle(MapCastle c)
     {
         openCastle = c;
+        SelectBase(c.x, c.y, c.isPlayer ? 3.4f : 2.8f);
         var w = World.Service;
         long now = DateTime.UtcNow.Ticks;
         string tag = c.tag ?? "";
@@ -1080,6 +1087,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
     void OpenBuilding(MapSite s)
     {
         openBuilding = s;
+        Select(s.x, s.y, BuildingWidth(s.size) * 1.45f, BuildingWidth(s.size) * 0.1f);   // temples fill their picture to its edges
         var w = World.Service;
         long now = System.DateTime.UtcNow.Ticks;
         string myTag = w.Player.tag ?? "";
@@ -1135,6 +1143,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
 
     void OpenCoinPoint(MapSite s)
     {
+        SelectBase(s.x, s.y, 1.9f);
         bool res = WorldRules.IsResource(s.look);
         string win = res ? $"{s.level * WorldRules.ResourcePerLevel(s.look):N0} {WorldRules.ResourceName(s.look)}" : $"{s.level * WorldRules.CoinPointCoinsPerLevel:N0} coins";
         hud.ShowCard(PointSprite(s), $"{WorldRules.PointName(s)} · Lv {s.level}", res ? $"One fight, {WorldRules.ResourceName(s.look)} paid at once" : "One fight, coins paid at once",
@@ -1154,10 +1163,10 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
     MapSite openSite;
 
     /// <summary>A rally boss: shared HP and heal timer, power, what a kill pays, Scout, and Rally (or your rally's progress).</summary>
-    void OpenBoss(MapSite s) => hud.ShowSiteCard(SiteData(s));
+    void OpenBoss(MapSite s) { Select(s.x, s.y, 3.2f); hud.ShowSiteCard(SiteData(s)); }
 
     /// <summary>A beast: level, power, what a win pays, Scout and Attack.</summary>
-    void OpenBeast(MapSite s) => hud.ShowSiteCard(SiteData(s));
+    void OpenBeast(MapSite s) { Select(s.x, s.y, 2.5f); hud.ShowSiteCard(SiteData(s)); }
 
     SiteCardView.Data SiteData(MapSite s)
     {

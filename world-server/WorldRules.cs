@@ -7,6 +7,17 @@ static class WorldMarchRules
     public const float MinTripSeconds = 3f;
     public const float MaxTripSeconds = 60f;  // Unity WorldRules.MaxTripSeconds
     public const int RallyGatherSeconds = 60;
+    /// <summary>A squad sent to empty ground camps there this long, then walks home (Unity WorldRules.CampMinutes).</summary>
+    public const int CampMinutes = 5;
+
+    /// <summary>The tile of a "t:x,y" target (empty ground), or null for anything else or off the map.</summary>
+    public static (int x, int y)? Tile(string targetId)
+    {
+        if (!targetId.StartsWith("t:", StringComparison.Ordinal)) return null;
+        var p = targetId[2..].Split(',');
+        return p.Length == 2 && int.TryParse(p[0], out int x) && int.TryParse(p[1], out int y)
+            && x >= 0 && y >= 0 && x < WorldMapService.MapSize && y < WorldMapService.MapSize ? (x, y) : null;
+    }
 
     public static int MarchSlots(int townHallLevel) =>
         Math.Clamp(1 + (Math.Max(1, townHallLevel) - 1) / 3, 1, MaxSquads);

@@ -28,6 +28,31 @@ public static partial class HyperCasualKit
         BuildWorldMapScene(path);
     }
 
+    /// <summary>The card for a tapped empty spot (bottom middle): its coordinates over a row of buttons.</summary>
+    static TileCardView MakeTileCard(Transform root)
+    {
+        var card = PImage(root, "TileCard", "Panel", BC, new Vector2(0f, 24f), new Vector2(1010f, 210f), true);
+        var v = card.gameObject.AddComponent<TileCardView>();
+        v.title = PText(card.transform, "Place", "X 0 · Y 0", 36, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Title);
+        TopStrip(v.title.rectTransform, 80, 20, 80, 50);
+        var close = Kit("IconButton_Close", card.transform);
+        close.name = "Close";
+        Pin((RectTransform)close.transform, TR, new Vector2(-8f, -8f), new Vector2(56f, 56f));
+        v.close = close.GetComponent<Button>();
+        var row = NewUI("Buttons", card.transform);
+        BottomStrip((RectTransform)row.transform, 24, 28, 24, 84);
+        var h = row.AddComponent<HorizontalLayoutGroup>();
+        h.spacing = 16f;
+        h.childControlWidth = h.childControlHeight = true;
+        h.childForceExpandWidth = h.childForceExpandHeight = true;
+        (v.shareWorld, _) = PButton(row.transform, "ShareWorld", "Button_Teal", "Share: World", 27, MC, Vector2.zero, new Vector2(220f, 84f));
+        (v.shareAlliance, _) = PButton(row.transform, "ShareAlliance", "Button_Teal", "Share: Alliance", 27, MC, Vector2.zero, new Vector2(220f, 84f));
+        (v.troops, _) = PButton(row.transform, "Troops", "Button_Gold", "Send troops", 27, MC, Vector2.zero, new Vector2(220f, 84f));
+        (v.teleport, _) = PButton(row.transform, "Teleport", "Button_Gold", "Teleport", 27, MC, Vector2.zero, new Vector2(220f, 84f));
+        card.gameObject.SetActive(false);
+        return v;
+    }
+
     static GameObject MakeWorldMapHud()
     {
         var t = UiTheme.Instance;
@@ -296,6 +321,7 @@ public static partial class HyperCasualKit
         Ref("shareAlliance", ShareRow("Alliance", "Alliance chat", -126f));
         cc.gameObject.SetActive(false);
         Ref("siteCard", MakeSiteCard(root.transform));
+        Ref("tileCard", MakeTileCard(root.transform));
 
         // ---------------------------------------------------------------- Squads button (left of My Castle)
         var sq = PImage(root.transform, "Squads", "Button_Square", BR, new Vector2(-376f, 24f), new Vector2(132f, 132f), true);

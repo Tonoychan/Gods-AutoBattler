@@ -281,6 +281,12 @@ below that disagrees with it is older history.
   lists each type. The server regenerates a map whose beasts are untyped (checks site m0); old names fall back to a
   type by name.
   (user comment 2026-12-17 on "Tirtha Hall: choose heroes": allow ANY heroes, no conditions).
+- **World Map taps (2026-12-19):** whatever is selected gets a gold marker on the ground (`WorldMapController.Select.cs`,
+  gone when its card closes). Empty ground opens `TileCardView`: share its coordinates (World / Alliance), Send troops,
+  Teleport (Honor when there's enough, else gems). Send troops = a march to `World.TileId` ("t:x,y"): no fight, camps
+  `CampMinutes` (5), then home; server `WorldMarchRules.Tile`, test `test_camp_march.py`. Castles look like their
+  owner's Town Hall tier. OPEN: the user picks the castle shield and burning effects on
+  https://claude.ai/artifact/H4VFZCj6sjNxx7P2qHpYgu (made with `.ai-game-dev/snippets/VfxOptions.cs`; nothing in the game yet).
 - **Regular beast art (2026-12-19):** Rakshasa, Naga, Cyclops, Minotaur, Draugr, Troll, Ammit, Scorpion Man, Oni have
   their own art (`Assets/SpriteSheets/Beasts/<Beast>`, Tools > Heroes > Import Beast Sprites; definitions in
   `Assets/Heroes/Beasts`). World Map beast types = those 9 (the Asura / Vetala placeholders are gone); the server fights each with

@@ -59,6 +59,18 @@ public class WorldMapHudView : MonoBehaviour
     [SerializeField] SiteCardView siteCard;
     public SiteCardView SiteCard => siteCard;
 
+    [Header("Empty ground card")]
+    [SerializeField] TileCardView tileCard;
+    public bool TileCardOpen => tileCard != null && tileCard.Open;
+    void HideTileCard() { if (tileCard != null) tileCard.gameObject.SetActive(false); }
+
+    /// <summary>A tapped empty spot: share its coordinates, send a squad to camp there, or move the castle there.</summary>
+    public void ShowTileCard(string place, Action shareWorld, Action shareAlliance, Action troops, Action teleport)
+    {
+        HideCard(); HideSquads(); HideBuilding(); HideShop(); HideFind();
+        tileCard.Show(place, shareWorld, shareAlliance, troops, teleport);
+    }
+
     [Header("Squads panel")]
     [SerializeField] GameObject squads;
     [SerializeField] TMP_Text squadsHint;
@@ -178,6 +190,7 @@ public class WorldMapHudView : MonoBehaviour
         Wire(honorButton, a.honorShop);
         Wire(shopClose, HideShop);
         Wire(cardAction, () => onCardAction?.Invoke());
+        if (tileCard != null) Wire(tileCard.close, HideCard);
         HideCard();
         HideSquads();
         HideBuilding();
@@ -270,6 +283,7 @@ public class WorldMapHudView : MonoBehaviour
         HideFind();
         if (castleCard != null) castleCard.SetActive(false);
         if (siteCard != null) siteCard.Hide();
+        HideTileCard();
         card.SetActive(true);
         SetCardPortrait(icon, heroAvatar);
         cardTitle.text = title;
@@ -285,6 +299,7 @@ public class WorldMapHudView : MonoBehaviour
         if (card != null) card.SetActive(false);
         if (castleCard != null) castleCard.SetActive(false);
         if (siteCard != null) siteCard.Hide();
+        HideTileCard();
     }
     public bool CastleCardOpen => castleCard != null && castleCard.activeSelf;
 
@@ -295,7 +310,7 @@ public class WorldMapHudView : MonoBehaviour
         castleStatusDot.color = color;
     }
 
-    public bool CardOpen => (card != null && card.activeSelf) || (castleCard != null && castleCard.activeSelf) || (siteCard != null && siteCard.Open);
+    public bool CardOpen => (card != null && card.activeSelf) || (castleCard != null && castleCard.activeSelf) || (siteCard != null && siteCard.Open) || TileCardOpen;
 
     /// <summary>A beast's or rally boss's card.</summary>
     public void ShowSiteCard(SiteCardView.Data d)
@@ -306,6 +321,7 @@ public class WorldMapHudView : MonoBehaviour
         HideFind();
         card.SetActive(false);
         castleCard.SetActive(false);
+        HideTileCard();
         siteCard.Show(d);
     }
 
@@ -318,6 +334,7 @@ public class WorldMapHudView : MonoBehaviour
         HideFind();
         card.SetActive(false);
         if (siteCard != null) siteCard.Hide();
+        HideTileCard();
         castleCard.SetActive(true);
         sharePanel.SetActive(false);
         castleAvatar.Show(c.avatar, true, string.IsNullOrEmpty(c.name) ? "?" : c.name.Substring(0, 1));

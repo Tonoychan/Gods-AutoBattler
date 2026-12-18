@@ -209,8 +209,9 @@ public sealed class OnlineWorldService : IWorldService
         var me = Player;
         var castle = Castle(siteId);
         var site = Site(siteId);
-        int toX = castle != null ? castle.x : site.x;
-        int toY = castle != null ? castle.y : site.y;
+        bool camp = World.TryTile(siteId, out var tile);
+        int toX = camp ? tile.x : castle != null ? castle.x : site.x;
+        int toY = camp ? tile.y : castle != null ? castle.y : site.y;
         bool rally = site != null && site.kind == SiteKind.Boss;
         var ready = Ready(squad);
 
@@ -344,6 +345,7 @@ public sealed class OnlineWorldService : IWorldService
         foreach (var m in local.State.marches)
         {
             if (!m.fought || string.IsNullOrEmpty(m.marchId) || resolvedServerFights.Contains(m.marchId)) continue;
+            if (World.TryTile(m.target, out _)) continue;   // camping: nothing to fight
             if (WorldOnlinePolicy.WantsServerWorld && WorldFightTargets.IsServerResolved(m.target)) continue;
             reports.Add(local.ResolveMarchFight(m));
             resolvedServerFights.Add(m.marchId);
