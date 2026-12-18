@@ -895,6 +895,10 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         for (int i = 0; i < cards.Length && i < HonorShop.Items.Length; i++)
         {
             int index = i;
+            // an Honor price you can't pay yet is greyed (still tappable: buying then says why)
+            var it = HonorShop.Items[i];
+            bool cantAfford = it.honor > 0 && w.Honor < it.honor;
+            cards[i].button.image.color = cantAfford ? new Color(0.55f, 0.55f, 0.55f, 0.75f) : Color.white;
             cards[i].button.onClick.RemoveAllListeners();
             cards[i].button.onClick.AddListener(() => BuyItem(index));
         }

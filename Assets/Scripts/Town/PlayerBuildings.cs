@@ -475,6 +475,29 @@ public class PlayerBuildings
         return n;
     }
 
+    /// <summary>Debug: every building built (ruins rebuilt), no build running, at the max level. Returns how many changed.</summary>
+    public int MaxAll()
+    {
+        int n = 0;
+        foreach (var id in Buildings.All)
+        {
+            var e = Get(id);
+            if (!e.ruined && e.buildEnds == 0 && e.level >= Buildings.MaxLevel) continue;
+            if (Buildings.IsProducer(id))
+            {
+                if (e.ruined || e.since == 0) { e.banked = 0f; e.since = Now.Ticks; }
+                else Bank(e);   // keep what was made at the old rate
+            }
+            e.ruined = false;
+            e.buildEnds = 0;
+            e.buildStarts = 0;
+            e.level = Buildings.MaxLevel;
+            n++;
+        }
+        if (n > 0) Save();
+        return n;
+    }
+
     void Complete(Entry e)
     {
         e.buildEnds = 0;

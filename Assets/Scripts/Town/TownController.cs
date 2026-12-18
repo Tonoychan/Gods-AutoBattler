@@ -1013,6 +1013,11 @@ public partial class TownController : MonoBehaviour, ISceneReady
             int n = PlayerBuildings.Current.FinishAll();
             return n > 0 ? $"Finished {n} build{(n == 1 ? "" : "s")}" : "Nothing is being built";
         });
+        debugMenu.Add("MAX ALL BUILDINGS (LV 25)", ui.Orange, () =>
+        {
+            int n = PlayerBuildings.Current.MaxAll();
+            return n > 0 ? $"{n} building{(n == 1 ? "" : "s")} now at level {Buildings.Roman(Buildings.MaxLevel)}" : "Every building is already at the max";
+        });
         debugMenu.Add("+5 RANDOM HEROES", ui.Orange, () =>
         {
             // five random heroes you don't own yet, to test the Town walkers / Lineup without summoning
