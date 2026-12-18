@@ -140,6 +140,8 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
     {
         if (!mapReady || hud == null) return;
         TryStartServerPoll();
+        // Find was closed by another panel opening: its ring goes too
+        if (findMarker != null && findMarker.gameObject.activeSelf && !hud.FindOpen) ClearFind();
         if (Time.unscaledTime < nextTick)
         {
             MoveMarkers();
@@ -359,6 +361,9 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
                 MoveMarkers();
             });
         }
+        // the panel fits its rows (locked ones are short), the Heal button under the last (no empty band)
+        if (rows.Length > 0 && rows[0].transform.parent is RectTransform panel)
+            panel.sizeDelta = new Vector2(panel.sizeDelta.x, -y + 84f + 40f);
     }
 
     /// <summary>A server action is on its way: other action taps wait (no double sends). The map keeps running meanwhile.</summary>
@@ -857,6 +862,8 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
     {
         var p = World.WorldToTile(worldPos);
         if (placing >= 0) { PickSpot(p); return; }
+        // a tap on the map closes the Find panel (and still opens what was tapped, e.g. the found beast)
+        if (FindView != null && FindView.gameObject.activeSelf) CloseFind();
         // the art stands above its tile: a tap on a castle's roof is a tap on the castle, so also look a little lower
         var below = World.WorldToTile(worldPos + Vector3.down * 0.8f);
         (System.Func<Vector2> tile, float reach, System.Action open, MapSite site) best = default;

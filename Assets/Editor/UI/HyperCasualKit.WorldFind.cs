@@ -95,7 +95,7 @@ public static partial class HyperCasualKit
         var v = back.gameObject.AddComponent<FindTypeRowView>();
         v.back = back;
         var ic = NewUI("Icon", back.transform);
-        Pin((RectTransform)ic.transform, ML, new Vector2(12f, 2f), new Vector2(48f, 48f));
+        Pin((RectTransform)ic.transform, ML, new Vector2(16f, 1f), new Vector2(44f, 44f));   // inside the row's frame
         v.icon = AddImage(ic, GameIcon("Tile_War"), false);
         v.icon.preserveAspect = true;
         v.icon.raycastTarget = false;

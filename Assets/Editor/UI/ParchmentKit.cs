@@ -116,6 +116,8 @@ public static class ParchmentKit
         B("Card_Highlight", new Box { radius = 22, border = 4, top = Hex("FFF4D6"), bottom = Hex("FFF4D6"), borderColor = Hex("F2D27A") });
         B("Tile", new Box { radius = 28, border = 4, shadow = 8, top = Hex("F2D6AD"), bottom = Hex("E2B981"), borderColor = Hex("C9A57C"), shadowColor = Hex("B58A63") });
         B("Pill_Dark", new Box { radius = 30, w = 96, h = 64, top = new Color(0.16f, 0.12f, 0.09f, 0.8f), bottom = new Color(0.16f, 0.12f, 0.09f, 0.8f) });
+        // solid: for HUD pills over the World Map, where map labels behind would show through the 80% one
+        B("Pill_DarkSolid", new Box { radius = 30, w = 96, h = 64, top = new Color(0.16f, 0.12f, 0.09f, 1f), bottom = new Color(0.16f, 0.12f, 0.09f, 1f) });
         B("Chip", new Box { radius = 18, top = Hex("C2AB8C"), bottom = Hex("C2AB8C") });
         B("Input", new Box { radius = 20, border = 4, top = Card, bottom = Card, borderColor = Line });
 
