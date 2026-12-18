@@ -124,7 +124,7 @@ sealed class WorldRallyFightService
             // ...in its own zone, so each tier stays spread over the map
             if (map.FreeSpot(shard, new Random(seed ^ boss.Spawn), WorldMapService.ZoneOf(boss.X, boss.Y)) is { } spot) { boss.X = spot.x; boss.Y = spot.y; }
             rep.respawnUntilUtc = boss.RespawnUntilUtc;
-            var type = BeastTypes.BossOf(boss.Name);   // Mahishasura coins, Ravana gems, Kumbhakarna shards: double
+            var type = BeastTypes.BossOf(boss.Name);   // double coins, gems or hero shards
             rep.coins = boss.Level * WorldRallyRules.CoinsPerTier * type.CoinFactor;
             rep.gems = boss.Level * WorldRallyRules.GemsPerTier * type.GemFactor;
             rep.shardCount = boss.Level * WorldRallyRules.ShardsPerTier * type.ShardFactor;

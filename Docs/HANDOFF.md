@@ -281,6 +281,15 @@ below that disagrees with it is older history.
   lists each type. The server regenerates a map whose beasts are untyped (checks site m0); old names fall back to a
   type by name.
   (user comment 2026-12-17 on "Tirtha Hall: choose heroes": allow ANY heroes, no conditions).
+- **High Beast art (2026-12-18/19):** the six High Beasts are World Map bosses only (not alliance bosses), named and
+  drawn as themselves, one of each per tier: Cerberus, Jormungandr (double coins), Hydra, Orochi (double gems),
+  Fenrir, Vritra (double hero shards). Art: `Assets/SpriteSheets/HighBeasts/<Beast>` (3x2 left-facing sheets per pose;
+  `import.txt` maps the poses onto hero animations and holds the art chat's timing; Intro has no slot yet), imported by
+  Tools > Heroes > Import High Beast Sprites into `Assets/Heroes/Beasts` + `GameCatalog.beasts` (never playable or
+  summoned). The server fights each with a stand-in hero's stats (`BeastTypes.Boss.Stats`: Kali, Brahma or Ganesha,
+  the hero its Unity definition copied). Older Mahishasura / Ravana / Kumbhakarna bosses are renamed by id (`r<i>` is
+  type i mod 6) on server start and on the device. The importer undoes the Gemini sparkle (fitted per image size
+  across the beast folders) instead of keying it, so art under it survives.
 - **Bot alliance members help (2026-12-16):** in the Dev server's bot alliances nobody ever helped (bot castles only
   filled the member list, and the device bots are off once the server owns the alliance). `WorldAllianceService.BotsHelp`
   runs on every `/alliance` poll: each open request gets one more bot help per 20 s of its age, each bot once

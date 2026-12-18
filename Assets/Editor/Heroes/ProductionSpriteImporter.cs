@@ -253,7 +253,19 @@ public static class ProductionSpriteImporter
         var result = new Dictionary<HeroAnimation, (Spec spec, List<Out> frames)>();
         float idleHeight = 0f;
         Vector2? firePoint = null;
-        markFits = FitMarks(Directory.GetFiles(dir, "*.png"));
+        var ownFits = FitMarks(Directory.GetFiles(dir, "*.png"));
+        var ownCores = markCores;
+        // Gemini puts the same star in the same place on images of a size, so the other folders' Idle sheets of
+        // that size are asked too, and the fit that sees most of it wins (Vritra's tail covers most of its own)
+        {
+            var others = Directory.GetDirectories(root).Where(d => Path.GetFileName(d) != folder)
+                .SelectMany(d => Directory.GetFiles(d, "*_Idle.png")).ToArray();
+            var otherFits = FitMarks(others);
+            var otherCores = markCores;
+            foreach (var kv in otherFits)
+                if (!ownCores.TryGetValue(kv.Key, out int own) || otherCores[kv.Key] > own) ownFits[kv.Key] = kv.Value;
+        }
+        markFits = ownFits;
 
         try
         {
@@ -398,11 +410,12 @@ public static class ProductionSpriteImporter
     {
         float top = 0f;
         foreach (float v in shape) top = Math.Max(top, v);
-        var inside = new List<float>();
-        for (int i = 0; i < shape.Length; i++) if (shape[i] >= top * 0.97f && seen[i] > 0.1f) inside.Add(seen[i]);
-        if (top <= 0f || inside.Count < 10) return shape;
-        inside.Sort();
-        float k = inside[inside.Count / 2] / top;
+        // what shows of it against the shape there, wherever it shows (only its bottom point on Vritra's sheets)
+        var ratio = new List<float>();
+        for (int i = 0; i < shape.Length; i++) if (shape[i] >= top * 0.3f && seen[i] > 0.05f) ratio.Add(seen[i] / shape[i]);
+        if (top <= 0f || ratio.Count < 10) return shape;
+        ratio.Sort();
+        float k = ratio[ratio.Count / 2];
         var a = new float[shape.Length];
         for (int i = 0; i < a.Length; i++) a[i] = shape[i] * k;
         return a;

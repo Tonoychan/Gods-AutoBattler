@@ -6,7 +6,9 @@
 static class BeastTypes
 {
     public sealed record Beast(string Name, string Look, float CoinFactor, float GemChance, int ShardBonus, int FoodPerLevel);
-    public sealed record Boss(string Name, string Look, int CoinFactor, int GemFactor, int ShardFactor);
+    /// <summary>Stats: the hero whose combat stats the fight uses (the beast art has none here; Unity's beast
+    /// definition copied the same hero's).</summary>
+    public sealed record Boss(string Name, string Look, string Stats, int CoinFactor, int GemFactor, int ShardFactor);
 
     public static readonly Beast[] Beasts =
     {
@@ -18,12 +20,21 @@ static class BeastTypes
 
     public static readonly Boss[] Bosses =
     {
-        new("Mahishasura", "Kali", 2, 1, 1),         // double coins
-        new("Ravana", "Brahma", 1, 2, 1),            // double gems
-        new("Kumbhakarna", "Ganesha", 1, 1, 2),      // double hero shards
+        // the six High Beasts, one of each a tier (older Mahishasura / Ravana / Kumbhakarna rows renamed by id)
+        new("Cerberus", "Cerberus", "Kali", 2, 1, 1),            // double coins
+        new("Hydra", "Hydra", "Brahma", 1, 2, 1),                // double gems
+        new("Fenrir", "Fenrir", "Ganesha", 1, 1, 2),             // double hero shards
+        new("Jormungandr", "Jormungandr", "Kali", 2, 1, 1),      // double coins
+        new("Orochi", "Orochi", "Kali", 1, 2, 1),                // double gems
+        new("Vritra", "Vritra", "Kali", 1, 1, 2),                // double hero shards
     };
 
     public static bool IsBeast(string? name) => Beasts.Any(b => b.Name == name);
+    public static bool IsBoss(string? name) => Bosses.Any(b => b.Name == name);
+
+    /// <summary>The type a boss of this id has ("r7" → the 8th in the cycle).</summary>
+    public static Boss BossForId(string id) =>
+        int.TryParse(id.Length > 1 ? id[1..] : "", out int i) ? Bosses[i % Bosses.Length] : BossOf(id);
 
     /// <summary>A beast's type by name; an older name falls back to a type picked from it (stable across runtimes).</summary>
     public static Beast BeastOf(string? name) => Beasts.FirstOrDefault(b => b.Name == name) ?? Beasts[Stable(name) % Beasts.Length];

@@ -190,8 +190,12 @@ public partial class LocalWorldService : IWorldService
         }
         Refresh();
         EnsureBosses();
-        // a type's look can change (new beast art): saved bosses take their type's current one
-        foreach (var b in s.sites.Where(x => x.kind == SiteKind.Boss)) b.look = BeastTypes.BossOf(b.name).look;
+        // a type's look can change (new beast art), and older saves' bosses have old type names: rename by id
+        foreach (var b in s.sites.Where(x => x.kind == SiteKind.Boss))
+        {
+            if (!BeastTypes.IsBoss(b.name)) b.name = BeastTypes.BossForId(b.id).name;
+            b.look = BeastTypes.BossOf(b.name).look;
+        }
     }
 
     /// <summary>Reset all game data: a new map is generated next time (the player hasn't joined it yet).</summary>

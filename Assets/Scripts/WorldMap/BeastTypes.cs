@@ -32,9 +32,14 @@ public static class BeastTypes
 
     public static readonly Boss[] Bosses =
     {
-        new Boss { name = "Mahishasura", look = "Cerberus", coinFactor = 2, twist = "Double coins" },
-        new Boss { name = "Ravana", look = "Hydra", gemFactor = 2, twist = "Double gems" },
-        new Boss { name = "Kumbhakarna", look = "Fenrir", shardFactor = 2, twist = "Double hero shards" },
+        // the six High Beasts (real art, user 2026-12-19), only on the World Map; a tier's 6 bosses are one of each,
+        // so each twist comes twice a tier. Older saves' Mahishasura / Ravana / Kumbhakarna are renamed by their id.
+        new Boss { name = "Cerberus", look = "Cerberus", coinFactor = 2, twist = "Double coins" },
+        new Boss { name = "Hydra", look = "Hydra", gemFactor = 2, twist = "Double gems" },
+        new Boss { name = "Fenrir", look = "Fenrir", shardFactor = 2, twist = "Double hero shards" },
+        new Boss { name = "Jormungandr", look = "Jormungandr", coinFactor = 2, twist = "Double coins" },
+        new Boss { name = "Orochi", look = "Orochi", gemFactor = 2, twist = "Double gems" },
+        new Boss { name = "Vritra", look = "Vritra", shardFactor = 2, twist = "Double hero shards" },
     };
 
     public static bool IsBeast(string name) => Beasts.Any(b => b.name == name);
@@ -43,6 +48,10 @@ public static class BeastTypes
     /// <summary>A beast's type by name; an older name falls back to a type picked from it (same on the server).</summary>
     public static Beast BeastOf(string name) => Beasts.FirstOrDefault(b => b.name == name) ?? Beasts[Stable(name) % Beasts.Length];
     public static Boss BossOf(string name) => Bosses.FirstOrDefault(b => b.name == name) ?? Bosses[Stable(name) % Bosses.Length];
+
+    /// <summary>The type a boss of this id has ("r7" → the 8th in the cycle): renames an older save's bosses in place.</summary>
+    public static Boss BossForId(string id) =>
+        int.TryParse(id != null && id.Length > 1 ? id.Substring(1) : "", out int i) ? Bosses[i % Bosses.Length] : BossOf(id);
 
     static int Stable(string s) { int h = 0; foreach (char ch in s ?? "") h = unchecked(h * 31 + ch); return h & 0x7fffffff; }
 }

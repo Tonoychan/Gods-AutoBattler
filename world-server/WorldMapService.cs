@@ -55,7 +55,11 @@ sealed class WorldMapService
         {
             var siteCount = db.ListMapIds("world_map_site", "site_id", shard).Count;
             // the right size and beasts already typed (Rakshasa / Asura / Naga / Vetala): nothing to do
-            if (siteCount == Beasts + CoinPoints + ResourcePoints && BeastTypes.IsBeast(db.GetMapSite(shard, "m0")?.Name)) return;
+            if (siteCount == Beasts + CoinPoints + ResourcePoints && BeastTypes.IsBeast(db.GetMapSite(shard, "m0")?.Name))
+            {
+                RenameOldBosses(shard);
+                return;
+            }
             // none yet, or an older (smaller) map: make the new one. Player castles keep their tiles (still on the map)
             if (siteCount > 0) db.ClearShardMap(shard);
             var m = Generate(Random.Shared.Next(), heroes.Catalog.ListHeroIds().ToList());
@@ -63,6 +67,24 @@ sealed class WorldMapService
             db.UpsertMapSites(shard, m.Sites);
             db.UpsertMapBuildings(shard, m.Buildings);
             db.UpsertMapBosses(shard, m.Bosses);
+        }
+    }
+
+    readonly HashSet<string> bossesChecked = new();
+
+    /// <summary>Bosses saved under older type names (Mahishasura / Ravana / Kumbhakarna) take their id's High Beast,
+    /// keeping their place, HP and timers. Once per shard per run (EnsureShard runs on every request).</summary>
+    void RenameOldBosses(string shard)
+    {
+        if (!bossesChecked.Add(shard)) return;
+        for (int i = 0; i < Bosses; i++)
+        {
+            var row = db.GetMapBoss(shard, "r" + i);
+            if (row == null || BeastTypes.IsBoss(row.Name)) continue;
+            var type = BeastTypes.BossForId(row.Id);
+            row.Name = type.Name;
+            row.Look = type.Look;
+            db.SaveMapBoss(row, shard);
         }
     }
 
@@ -357,7 +379,7 @@ sealed class WorldMapService
             long hp = WorldRallyRules.Hp(tier);
             bosses.Add(new MapBossSnap
             {
-                // the tier's 6 High Beasts: two of each type
+                // the tier's 6 High Beasts: one of each type
                 Id = "r" + i, Name = BeastTypes.Bosses[i % BeastTypes.Bosses.Length].Name, Level = tier, X = p.x, Y = p.y,
                 Look = BeastTypes.Bosses[i % BeastTypes.Bosses.Length].Look, Hp = hp, MaxHp = hp,
             });
