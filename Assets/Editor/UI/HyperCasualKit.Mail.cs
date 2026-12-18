@@ -193,6 +193,18 @@ public static partial class HyperCasualKit
         v.reportNote = PText(rep.transform, "Note", "", 26, ParchmentKit.InkSoft, TextAlignmentOptions.TopLeft, PFont.Black);
         Stretch(v.reportNote.rectTransform, P + 4, 390, P + 4, 150);
         v.reportNote.textWrappingMode = TextWrappingModes.Normal;
+        v.reportLoot = MakeLoot(rep.transform, 4, new Vector2(190f, 64f), 12f, 46f, 30f);
+        TopStrip((RectTransform)v.reportLoot.transform, P, 390, P, 110);
+        PText(v.reportLoot.transform, "Label", "Lost in the raid", 26, ParchmentKit.InkSoft, TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(4f, 0f), new Vector2(500f, 36f));
+        foreach (var c in v.reportLoot.chips)
+        {
+            ((RectTransform)c.transform).anchoredPosition += new Vector2(0f, -44f);   // under the label
+            var back = AddImage(c, ParchmentKit.S("Card"), false);
+            back.color = ParchmentKit.Hex("F6E0DC");
+            back.preserveAspect = false;
+            back.type = Image.Type.Sliced;
+            CornerRadius(back, 16f);
+        }
         (v.details, _) = PButton(rep.transform, "Details", "Button_Teal", "Details", 40, BR, new Vector2(-P, P), new Vector2(320f, 100f));
         (v.reportDelete, _) = PButton(rep.transform, "Delete", "Button_Grey", "Delete", 36, BR, new Vector2(-P - 340f, P), new Vector2(220f, 100f));
         rep.SetActive(false);
@@ -295,6 +307,9 @@ public static partial class HyperCasualKit
         v.delta.fontSizeMax = 28f;
         v.delta.textWrappingMode = TextWrappingModes.NoWrap;
 
+        v.loot = MakeLoot(go.transform, 2, new Vector2(102f, 36f), 2f, 28f, 20f);
+        Pin((RectTransform)v.loot.transform, MR, new Vector2(-28f, 0f), new Vector2(206f, 74f));
+
         var coin = NewUI("Reward", go.transform);
         Pin((RectTransform)coin.transform, MR, new Vector2(-48f, 0f), new Vector2(44f, 44f));
         var ci = AddImage(coin, GameIcon("Chest_Rare"), false);
@@ -302,6 +317,36 @@ public static partial class HyperCasualKit
         ci.raycastTarget = false;
         v.reward = coin;
         v.unread = PDot(go.transform, MR, new Vector2(-12f, 0f), 24f);
+        return v;
+    }
+
+    /// <summary>Up to four icon + number chips, in rows of <paramref name="cols"/>.</summary>
+    static LootView MakeLoot(Transform parent, int cols, Vector2 chip, float gap, float icon, float font)
+    {
+        var go = NewUI("Loot", parent);
+        var v = go.AddComponent<LootView>();
+        v.chips = new GameObject[4];
+        v.icons = new Image[4];
+        v.amounts = new TMP_Text[4];
+        for (int i = 0; i < 4; i++)
+        {
+            var c = NewUI("Chip" + i, go.transform);
+            Pin((RectTransform)c.transform, TL, new Vector2((i % cols) * (chip.x + gap), -(i / cols) * (chip.y + gap)), chip);
+            float pad = (chip.y - icon) / 2f;
+            var ic = NewUI("Icon", c.transform);
+            Pin((RectTransform)ic.transform, ML, new Vector2(pad, 0f), new Vector2(icon, icon));
+            v.icons[i] = AddImage(ic, GameIcon("Coin"), false);
+            v.icons[i].preserveAspect = true;
+            v.icons[i].raycastTarget = false;
+            v.amounts[i] = PText(c.transform, "Amount", "-50K", font, ParchmentKit.Hex("C0392B"), TextAlignmentOptions.MidlineLeft, PFont.Black);
+            Stretch(v.amounts[i].rectTransform, icon + pad * 2f, 0, 0, 2);
+            v.amounts[i].enableAutoSizing = true;
+            v.amounts[i].fontSizeMin = 14f;
+            v.amounts[i].fontSizeMax = font;
+            v.amounts[i].textWrappingMode = TextWrappingModes.NoWrap;
+            v.chips[i] = c;
+        }
+        go.SetActive(false);
         return v;
     }
 
