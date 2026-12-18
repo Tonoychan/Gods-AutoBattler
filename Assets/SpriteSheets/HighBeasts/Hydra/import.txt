@@ -31,3 +31,14 @@ Victory.flip = 1
 Victory.loopFrom = 1
 # Intro has no slot in the hero animations yet
 # Idle is 2720x1530, the rest 2496x1664: sizes matched automatically on each first pose (all the Idle stance)
+# timing from the art chat (pose names map through the file lines above; Intro has no slot yet, skipped)
+Idle.holds     = 1:2
+Intro.holds    = 1:3,4:2
+Attack.holds   = 4:2
+Special1.holds = 4:3
+Special2.holds = 3:2,4:2,5:3
+Stagger.frames = 2-6
+Stagger.holds  = 2:2,3:2
+Enrage.frames  = 2-6
+Enrage.holds   = 3:2,4:3,5:2
+Death.holds    = 1:2,4:2,6:4

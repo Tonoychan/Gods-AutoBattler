@@ -37,3 +37,13 @@ Death.scale=1
 Cast.scale=1
 RangedAttack.scale=1
 Victory.scale=1
+# timing from the art chat (pose names map through the file lines above; Intro has no slot yet, skipped)
+Intro.frames    = 2-6
+Intro.holds     = 2:4,4:3
+Attack.holds    = 4:2
+Special1.holds  = 2:2,4:2
+Special1.anchor = sheet
+Special2.holds  = 3:3,4:2
+Stagger.holds   = 2:2,3:2
+Enrage.holds    = 4:3,5:2
+Death.holds     = 1:2,3:2,6:4
