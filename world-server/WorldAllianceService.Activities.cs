@@ -9,7 +9,7 @@ sealed partial class WorldAllianceService
     public const int LendCoins = 10, LendUsesPerDay = 5, BorrowsPerDay = 2;
     static long BossHp(int tier) => (long)(60000 * Math.Pow(1.6, tier - 1));    // Unity Alliance.BossHp
     static int BossCoins(long damage) => (int)Math.Min(300, 20 + damage / 10);  // Unity Alliance.BossCoins
-    static readonly string[] BossNames = { "Mahishasura", "Ravana", "Hiranyakashipu", "Kumbhakarna", "Tarakasura", "Rakshasa", "Naga", "Cyclops", "Minotaur", "Draugr", "Troll", "Ammit", "Scorpion Man", "Oni" };
+    static readonly string[] BossNames = { "Rakshasa", "Naga", "Cyclops", "Minotaur", "Draugr", "Troll", "Ammit", "Scorpion Man", "Oni" };
     static string BossName(int tier) => $"{BossNames[(tier - 1) % BossNames.Length]} · Tier {tier}";
 
     bool BossUpkeep(GameDatabase.AllianceRow a, AllianceSharedState sh)

@@ -195,9 +195,9 @@ public static class Alliance
 
     // ---- boss
     public const int BossAttacksPerDay = 3, BossRounds = 12;
-    public static readonly string[] BossNames = { "Mahishasura", "Ravana", "Hiranyakashipu", "Kumbhakarna", "Tarakasura", "Rakshasa", "Naga", "Cyclops", "Minotaur", "Draugr", "Troll", "Ammit", "Scorpion Man", "Oni" };
-    /// <summary>The hero art each boss borrows until bosses get their own.</summary>
-    public static readonly string[] BossLooks = { "Yama", "Kali", "Vishvakarma", "Hanuman", "Indra", "Rakshasa", "Naga", "Cyclops", "Minotaur", "Draugr", "Troll", "Ammit", "ScorpionMan", "Oni" };
+    public static readonly string[] BossNames = { "Rakshasa", "Naga", "Cyclops", "Minotaur", "Draugr", "Troll", "Ammit", "Scorpion Man", "Oni" };
+    /// <summary>Each boss's art (GameCatalog.beasts), in step with BossNames.</summary>
+    public static readonly string[] BossLooks = { "Rakshasa", "Naga", "Cyclops", "Minotaur", "Draugr", "Troll", "Ammit", "ScorpionMan", "Oni" };
     public static long BossHp(int tier) => (long)(60000 * Math.Pow(1.6, tier - 1));
     public static int BossLevelFor(int tier) => Math.Min(60, 10 + tier * 6);
     public static int BossCoins(long damage) => (int)Math.Min(300, 20 + damage / 10);
