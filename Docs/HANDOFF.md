@@ -285,8 +285,9 @@ below that disagrees with it is older history.
   their own art (`Assets/SpriteSheets/Beasts/<Beast>`, Tools > Heroes > Import Beast Sprites; definitions in
   `Assets/Heroes/Beasts`). World Map beast types = those 9 + Asura, Vetala (hero stand-ins); the server fights each with
   `Beast.Stats`. Older maps are retyped in place by site id. They are also alliance boss tiers 6-14 (after
-  Tarakasura). Campaign use NOT done. Sheets are 3x2 on green, except Ammit and Naga: 4x2 on magenta
-  (`background = magenta` in import.txt, no watermark removal there). Timing is guessed; the user is reviewing.
+  Tarakasura). Campaign use NOT done. Sheets are 4x2 (8 poses; the High Beasts are 3x2) on green, Ammit and Naga
+  on magenta (`background = magenta` in import.txt, no watermark removal there: frames it shows on are dropped).
+  Ammit's `faceRect` is set by hand (the generator crops its mane): set it again after a re-import. Timing is guessed; the user is reviewing.
 - **High Beast art (2026-12-18/19):** the six High Beasts are World Map bosses only (not alliance bosses), named and
   drawn as themselves, one of each per tier: Cerberus, Jormungandr (double coins), Hydra, Orochi (double gems),
   Fenrir, Vritra (double hero shards). Art: `Assets/SpriteSheets/HighBeasts/<Beast>` (3x2 left-facing sheets per pose;

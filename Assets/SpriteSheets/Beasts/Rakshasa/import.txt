@@ -1,25 +1,19 @@
-# Beast poses mapped onto hero animations, 3x2 sheets facing left (same convention as HighBeasts)
-# shortcut: timing guessed, no art-chat doc for these beasts; user reviews animations in Play mode and adjusts holds/fps
-Idle.cols = 3
+# Beast poses mapped onto hero animations, 4x2 sheets, facing left
+# shortcut: timing guessed, no art-chat doc for these beasts; the user reviews the animations and adjusts holds/fps
 Idle.flip = 1
-Walk.cols = 3
 Walk.flip = 1
-Attack.cols = 3
 Attack.flip = 1
-Attack.holds = 4:2
-Attack.Strike = 4
-Hit.cols = 3
+Attack.holds = 5:2
+Attack.Strike = 5
 Hit.rows = 2
 Hit.rest = 1
 Hit.flip = 1
-Death.cols = 3
 Death.flip = 1
-Death.holds = 6:3
+Death.holds = 8:3
 Cast.file = Skill
-Cast.cols = 3
 Cast.flip = 1
-Cast.holds = 4:3
-Cast.Cast = 4
+Cast.holds = 5:3
+Cast.Cast = 5
 Attack.scale = 1
 Hit.scale = 1
 Death.scale = 1
