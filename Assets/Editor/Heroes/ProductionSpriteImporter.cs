@@ -38,6 +38,8 @@ public static class ProductionSpriteImporter
     /// <summary>High Beast art: same import, definitions kept out of the heroes folder (the blueprint sync lists that one).</summary>
     public const string BeastRoot = "Assets/SpriteSheets/HighBeasts";
     public const string BeastDefFolder = "Assets/Heroes/Beasts";
+    /// <summary>Regular World Map beasts with their own art (not a hero tint): same import, same definitions folder.</summary>
+    public const string MobRoot = "Assets/SpriteSheets/Beasts";
 
     /// <summary>Idle body height in the atlas (pixels). The battle shows heroes about 280 px tall on a 1080p phone.</summary>
     public const float TargetBodyPx = 340f;
@@ -119,13 +121,18 @@ public static class ProductionSpriteImporter
         return list;
     }
 
+    /// <summary>import.txt "background = magenta": this folder's art is keyed on magenta instead of green.</summary>
+    static bool magentaBg;
+
     static void ApplyOverrides(string file, List<Spec> specs, List<string> log)
     {
+        magentaBg = false;
         if (!File.Exists(file)) return;
         foreach (var raw in File.ReadAllLines(file))
         {
             var line = raw.Split('#')[0].Trim();
             if (line.Length == 0) continue;
+            if (line.Replace(" ", "").Equals("background=magenta", StringComparison.OrdinalIgnoreCase)) { magentaBg = true; continue; }
             int eq = line.IndexOf('='), dot = line.IndexOf('.');
             if (eq < 0 || dot < 0 || dot > eq) { log.Add($"  ⚠ import.txt: can't read '{raw}'"); continue; }
             string animName = line.Substring(0, dot).Trim(), key = line.Substring(dot + 1, eq - dot - 1).Trim(), val = line.Substring(eq + 1).Trim();
@@ -174,6 +181,13 @@ public static class ProductionSpriteImporter
     {
         foreach (var folder in AssetDatabase.GetSubFolders(BeastRoot).Select(Path.GetFileName))
             Debug.Log(Import(folder, null, BeastRoot));
+    }
+
+    [MenuItem("Tools/Heroes/Import Beast Sprites")]
+    static void ImportMobsMenu()
+    {
+        foreach (var folder in AssetDatabase.GetSubFolders(MobRoot).Select(Path.GetFileName))
+            Debug.Log(Import(folder, null, MobRoot));
     }
 
     [MenuItem("Tools/Heroes/Import Production Sprites")]
@@ -229,7 +243,7 @@ public static class ProductionSpriteImporter
     public static string Import(string folder, string previewPath = null, string root = Root)
     {
         string dir = $"{root}/{folder}";
-        string defFolder = root == BeastRoot ? BeastDefFolder : DefFolder;
+        string defFolder = root == Root ? DefFolder : BeastDefFolder;
         string hero = ParseFolder(folder).hero;
         var log = new List<string> { folder == hero ? $"{hero}:" : $"{hero} (from {folder}):" };
         var specs = DefaultSpecs();
@@ -570,7 +584,8 @@ public static class ProductionSpriteImporter
         int W = tex.width, H = tex.height, N = W * H;
         var src = tex.GetPixels32();
         // the star's place and shape are the same in every image of the folder; only its strength differs
-        if (markFits.TryGetValue((W, H), out var markShape))
+        // shortcut: no watermark removal on magenta art (the fit reads it off the green screen); redraw on green if it shows
+        if (!magentaBg && markFits.TryGetValue((W, H), out var markShape))
         {
             MeasureWatermark(src, W, H);
             RemoveWatermark(src, W, H, Restrength(markShape, lastMarkSeen), W / spec.cols);
@@ -582,7 +597,9 @@ public static class ProductionSpriteImporter
         for (int i = 0; i < N; i++)
         {
             var p = src[i];
-            bg[i] = p.g > 190 && p.g - Math.Max(p.r, p.b) > 110;
+            bg[i] = magentaBg
+                ? Math.Min(p.r, p.b) > 190 && Math.Min(p.r, p.b) - p.g > 110
+                : p.g > 190 && p.g - Math.Max(p.r, p.b) > 110;
         }
         // dark grid lines between the cells (Gemini draws them now and then): a column or row that is mostly
         // dark is background too, or a weapon touching a line drags the whole grid into that frame
@@ -626,12 +643,13 @@ public static class ProductionSpriteImporter
             if (near[i])
             {
                 // p = a·F + (1-a)·green: a non-green foreground has no excess green, so the excess is the background share
-                float excess = Mathf.Max(0f, g - Mathf.Max(r, b));
+                float excess = Mathf.Max(0f, magentaBg ? Mathf.Min(r, b) - g : g - Mathf.Max(r, b));
                 a = Mathf.Clamp01(1f - excess);
                 if (a < 0.04f) continue;
-                r = Mathf.Clamp01(r / a);
-                b = Mathf.Clamp01(b / a);
-                g = Mathf.Clamp01((g - (1f - a)) / a);
+                float screen = 1f - a;
+                r = Mathf.Clamp01((magentaBg ? r - screen : r) / a);
+                b = Mathf.Clamp01((magentaBg ? b - screen : b) / a);
+                g = Mathf.Clamp01((magentaBg ? g : g - screen) / a);
             }
             R[i] = r; G[i] = g; B[i] = b; A[i] = a;
         }

@@ -281,6 +281,12 @@ below that disagrees with it is older history.
   lists each type. The server regenerates a map whose beasts are untyped (checks site m0); old names fall back to a
   type by name.
   (user comment 2026-12-17 on "Tirtha Hall: choose heroes": allow ANY heroes, no conditions).
+- **Regular beast art (2026-12-19):** Rakshasa, Naga, Cyclops, Minotaur, Draugr, Troll, Ammit, Scorpion Man, Oni have
+  their own art (`Assets/SpriteSheets/Beasts/<Beast>`, Tools > Heroes > Import Beast Sprites; definitions in
+  `Assets/Heroes/Beasts`). World Map beast types = those 9 + Asura, Vetala (hero stand-ins); the server fights each with
+  `Beast.Stats`. Older maps are retyped in place by site id. They are also alliance boss tiers 6-14 (after
+  Tarakasura). Campaign use NOT done. Sheets are 3x2 on green, except Ammit and Naga: 4x2 on magenta
+  (`background = magenta` in import.txt, no watermark removal there). Timing is guessed; the user is reviewing.
 - **High Beast art (2026-12-18/19):** the six High Beasts are World Map bosses only (not alliance bosses), named and
   drawn as themselves, one of each per tier: Cerberus, Jormungandr (double coins), Hydra, Orochi (double gems),
   Fenrir, Vritra (double hero shards). Art: `Assets/SpriteSheets/HighBeasts/<Beast>` (3x2 left-facing sheets per pose;

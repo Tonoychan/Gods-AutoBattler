@@ -57,7 +57,7 @@ sealed class WorldMapService
             // the right size and beasts already typed (Rakshasa / Asura / Naga / Vetala): nothing to do
             if (siteCount == Beasts + CoinPoints + ResourcePoints && BeastTypes.IsBeast(db.GetMapSite(shard, "m0")?.Name))
             {
-                RenameOldBosses(shard);
+                RetypeOld(shard);
                 return;
             }
             // none yet, or an older (smaller) map: make the new one. Player castles keep their tiles (still on the map)
@@ -72,11 +72,22 @@ sealed class WorldMapService
 
     readonly HashSet<string> bossesChecked = new();
 
-    /// <summary>Bosses saved under older type names (Mahishasura / Ravana / Kumbhakarna) take their id's High Beast,
+    /// <summary>Beasts from before the newest types are retyped by id; bosses saved under older type names (Mahishasura / Ravana / Kumbhakarna) take their id's High Beast,
     /// keeping their place, HP and timers. Once per shard per run (EnsureShard runs on every request).</summary>
-    void RenameOldBosses(string shard)
+    void RetypeOld(string shard)
     {
         if (!bossesChecked.Add(shard)) return;
+        var sites = Enumerable.Range(0, Beasts).Select(i => db.GetMapSite(shard, "m" + i)).ToList();
+        // a map with no site of the newest type predates it
+        if (sites.All(s => s?.Name != BeastTypes.Beasts[^1].Name))
+            for (int i = 0; i < sites.Count; i++)
+            {
+                if (sites[i] is not { } site) continue;
+                var beast = BeastTypes.Beasts[i % BeastTypes.Beasts.Length];
+                site.Name = beast.Name;
+                site.Look = beast.Look;
+                db.SaveMapSite(site, shard);
+            }
         for (int i = 0; i < Bosses; i++)
         {
             var row = db.GetMapBoss(shard, "r" + i);

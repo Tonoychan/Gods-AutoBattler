@@ -5,17 +5,24 @@
 /// </summary>
 static class BeastTypes
 {
-    public sealed record Beast(string Name, string Look, float CoinFactor, float GemChance, int ShardBonus, int FoodPerLevel);
+    public sealed record Beast(string Name, string Look, string Stats, float CoinFactor, float GemChance, int ShardBonus, int FoodPerLevel);
     /// <summary>Stats: the hero whose combat stats the fight uses (the beast art has none here; Unity's beast
     /// definition copied the same hero's).</summary>
     public sealed record Boss(string Name, string Look, string Stats, int CoinFactor, int GemFactor, int ShardFactor);
 
     public static readonly Beast[] Beasts =
     {
-        new("Rakshasa", "Yama", 1f, 0f, 0, 300),     // Food instead of the gem chance
-        new("Asura", "Kubera", 2f, 0.2f, 0, 0),      // double coins
-        new("Naga", "Varuna", 1f, 0.6f, 0, 0),       // gems more often
-        new("Vetala", "Shiva", 1f, 0.2f, 2, 0),      // more hero shards
+        new("Rakshasa", "Rakshasa", "Yama", 1f, 0f, 0, 300),     // Food instead of the gem chance
+        new("Asura", "Kubera", "Kubera", 2f, 0.2f, 0, 0),      // double coins
+        new("Naga", "Naga", "Varuna", 1f, 0.6f, 0, 0),       // gems more often
+        new("Vetala", "Shiva", "Shiva", 1f, 0.2f, 2, 0),      // more hero shards
+        new("Cyclops", "Cyclops", "Shiva", 2f, 0.2f, 0, 0),
+        new("Minotaur", "Minotaur", "Yama", 1f, 0.6f, 0, 0),
+        new("Draugr", "Draugr", "Kubera", 1f, 0.2f, 2, 0),
+        new("Troll", "Troll", "Varuna", 1f, 0f, 0, 300),
+        new("Ammit", "Ammit", "Shiva", 2f, 0.2f, 0, 0),
+        new("Scorpion Man", "ScorpionMan", "Yama", 1f, 0.6f, 0, 0),
+        new("Oni", "Oni", "Kubera", 1f, 0.2f, 2, 0),
     };
 
     public static readonly Boss[] Bosses =

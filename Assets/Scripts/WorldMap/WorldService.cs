@@ -190,6 +190,14 @@ public partial class LocalWorldService : IWorldService
         }
         Refresh();
         EnsureBosses();
+        // a map with no site of the newest beast type predates it: retype its beasts in place, by id
+        if (!s.sites.Any(x => x.name == BeastTypes.Beasts[BeastTypes.Beasts.Length - 1].name))
+            foreach (var m in s.sites.Where(x => x.kind == SiteKind.Beast))
+            {
+                var type = BeastTypes.Beasts[int.Parse(m.id.Substring(1)) % BeastTypes.Beasts.Length];
+                m.name = type.name;
+                m.look = type.look;
+            }
         // a type's look can change (new beast art), and older saves' bosses have old type names: rename by id
         foreach (var b in s.sites.Where(x => x.kind == SiteKind.Boss))
         {

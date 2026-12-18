@@ -2,8 +2,8 @@ using System.Linq;
 using UnityEngine;
 
 /// <summary>
-/// Beast and High Beast types (user 2026-12-17): each type always has the same look (a hero stand-in, tinted) and a
-/// small reward twist. Same table as the World server's BeastTypes.cs: keep the two in step. A site's name is its type.
+/// Beast and High Beast types (user 2026-12-17): each type always has the same look (its own art; Asura and Vetala
+/// are still hero stand-ins, tinted) and a small reward twist. Same table as the World server's BeastTypes.cs: keep the two in step. A site's name is its type.
 /// </summary>
 public static class BeastTypes
 {
@@ -24,10 +24,17 @@ public static class BeastTypes
 
     public static readonly Beast[] Beasts =
     {
-        new Beast { name = "Rakshasa", look = "Yama", tint = new Color(1f, 0.72f, 0.68f), gemChance = 0f, foodPerLevel = 300, twist = "Pays Food" },
+        new Beast { name = "Rakshasa", look = "Rakshasa", gemChance = 0f, foodPerLevel = 300, twist = "Pays Food" },
         new Beast { name = "Asura", look = "Kubera", tint = new Color(1f, 0.9f, 0.55f), coinFactor = 2f, twist = "Double coins" },
-        new Beast { name = "Naga", look = "Varuna", tint = new Color(0.7f, 1f, 0.75f), gemChance = 0.6f, twist = "Gems more often" },
+        new Beast { name = "Naga", look = "Naga", gemChance = 0.6f, twist = "Gems more often" },
         new Beast { name = "Vetala", look = "Shiva", tint = new Color(0.85f, 0.75f, 1f), shardBonus = 2, twist = "More hero shards" },
+        new Beast { name = "Cyclops", look = "Cyclops", coinFactor = 2f, twist = "Double coins" },
+        new Beast { name = "Minotaur", look = "Minotaur", gemChance = 0.6f, twist = "Gems more often" },
+        new Beast { name = "Draugr", look = "Draugr", shardBonus = 2, twist = "More hero shards" },
+        new Beast { name = "Troll", look = "Troll", gemChance = 0f, foodPerLevel = 300, twist = "Pays Food" },
+        new Beast { name = "Ammit", look = "Ammit", coinFactor = 2f, twist = "Double coins" },
+        new Beast { name = "Scorpion Man", look = "ScorpionMan", gemChance = 0.6f, twist = "Gems more often" },
+        new Beast { name = "Oni", look = "Oni", shardBonus = 2, twist = "More hero shards" },
     };
 
     public static readonly Boss[] Bosses =

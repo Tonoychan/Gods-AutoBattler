@@ -25,12 +25,10 @@ public partial class WorldMapController
         public string Tag(int level) => (kind == SiteKind.Boss ? "Tier " : "Lv ") + level + " " + name;
     }
 
-    static readonly FindKind[] FindKinds =
+    static readonly FindKind[] FindKinds = BeastTypes.Beasts
+        .Select(b => new FindKind { name = b.name, type = b.name, levelWord = b.name + " level", typeWord = "BEAST TYPE", action = "March", kind = SiteKind.Beast, tab = 0, min = 1, max = LocalWorldService.BeastLevels })
+        .Concat(new[]
     {
-        new FindKind { name = "Rakshasa", type = "Rakshasa", levelWord = "Rakshasa level", typeWord = "BEAST TYPE", action = "March", kind = SiteKind.Beast, tab = 0, min = 1, max = LocalWorldService.BeastLevels },
-        new FindKind { name = "Asura", type = "Asura", levelWord = "Asura level", typeWord = "BEAST TYPE", action = "March", kind = SiteKind.Beast, tab = 0, min = 1, max = LocalWorldService.BeastLevels },
-        new FindKind { name = "Naga", type = "Naga", levelWord = "Naga level", typeWord = "BEAST TYPE", action = "March", kind = SiteKind.Beast, tab = 0, min = 1, max = LocalWorldService.BeastLevels },
-        new FindKind { name = "Vetala", type = "Vetala", levelWord = "Vetala level", typeWord = "BEAST TYPE", action = "March", kind = SiteKind.Beast, tab = 0, min = 1, max = LocalWorldService.BeastLevels },
         new FindKind { name = "Cerberus", type = "Cerberus", levelWord = "Cerberus tier", typeWord = "HIGH BEAST TYPE", action = "Start a rally", kind = SiteKind.Boss, tab = 1, min = 1, max = RallyRules.Tiers },
         new FindKind { name = "Hydra", type = "Hydra", levelWord = "Hydra tier", typeWord = "HIGH BEAST TYPE", action = "Start a rally", kind = SiteKind.Boss, tab = 1, min = 1, max = RallyRules.Tiers },
         new FindKind { name = "Fenrir", type = "Fenrir", levelWord = "Fenrir tier", typeWord = "HIGH BEAST TYPE", action = "Start a rally", kind = SiteKind.Boss, tab = 1, min = 1, max = RallyRules.Tiers },
@@ -41,7 +39,7 @@ public partial class WorldMapController
         new FindKind { name = "Food Point", levelWord = "Food Point level", typeWord = "RESOURCE TYPE", action = "Gather", kind = SiteKind.CoinPoint, resource = "food", tab = 2, min = 1, max = LocalWorldService.CoinLevels },
         new FindKind { name = "Wood Point", levelWord = "Wood Point level", typeWord = "RESOURCE TYPE", action = "Gather", kind = SiteKind.CoinPoint, resource = "wood", tab = 2, min = 1, max = LocalWorldService.CoinLevels },
         new FindKind { name = "Stone Point", levelWord = "Stone Point level", typeWord = "RESOURCE TYPE", action = "Gather", kind = SiteKind.CoinPoint, resource = "stone", tab = 2, min = 1, max = LocalWorldService.CoinLevels },
-    };
+    }).ToArray();
 
     int findKind;
     readonly int[] findLevel = Enumerable.Repeat(1, FindKinds.Length).ToArray();
