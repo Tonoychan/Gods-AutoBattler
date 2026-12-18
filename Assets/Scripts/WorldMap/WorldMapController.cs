@@ -768,7 +768,6 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
                 break;
             default:
                 AddCreature(s, "Beast_", $"Lv {s.level} {s.name}", 1.2f);
-                creatures[s.id].view.Tint(BeastTypes.BeastOf(s.name).tint);
                 tappables.Add((() => new Vector2(s.x, s.y), 1.2f, () => OpenBeast(s), s));
                 break;
         }

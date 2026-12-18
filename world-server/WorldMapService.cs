@@ -54,8 +54,8 @@ sealed class WorldMapService
         lock (gate)
         {
             var siteCount = db.ListMapIds("world_map_site", "site_id", shard).Count;
-            // the right size and beasts already typed (Rakshasa / Asura / Naga / Vetala): nothing to do
-            if (siteCount == Beasts + CoinPoints + ResourcePoints && BeastTypes.IsBeast(db.GetMapSite(shard, "m0")?.Name))
+            // the right size: at most some beasts or bosses to retype
+            if (siteCount == Beasts + CoinPoints + ResourcePoints)
             {
                 RetypeOld(shard);
                 return;
@@ -72,22 +72,22 @@ sealed class WorldMapService
 
     readonly HashSet<string> bossesChecked = new();
 
-    /// <summary>Beasts from before the newest types are retyped by id; bosses saved under older type names (Mahishasura / Ravana / Kumbhakarna) take their id's High Beast,
+    /// <summary>Beasts of a removed type (all of them on a map that predates the newest type) are retyped by id; bosses saved under older type names (Mahishasura / Ravana / Kumbhakarna) take their id's High Beast,
     /// keeping their place, HP and timers. Once per shard per run (EnsureShard runs on every request).</summary>
     void RetypeOld(string shard)
     {
         if (!bossesChecked.Add(shard)) return;
         var sites = Enumerable.Range(0, Beasts).Select(i => db.GetMapSite(shard, "m" + i)).ToList();
         // a map with no site of the newest type predates it
-        if (sites.All(s => s?.Name != BeastTypes.Beasts[^1].Name))
-            for (int i = 0; i < sites.Count; i++)
-            {
-                if (sites[i] is not { } site) continue;
-                var beast = BeastTypes.Beasts[i % BeastTypes.Beasts.Length];
-                site.Name = beast.Name;
-                site.Look = beast.Look;
-                db.SaveMapSite(site, shard);
-            }
+        bool predates = sites.All(s => s?.Name != BeastTypes.Beasts[^1].Name);
+        for (int i = 0; i < sites.Count; i++)
+        {
+            if (sites[i] is not { } site || (!predates && BeastTypes.IsBeast(site.Name))) continue;
+            var beast = BeastTypes.Beasts[i % BeastTypes.Beasts.Length];
+            site.Name = beast.Name;
+            site.Look = beast.Look;
+            db.SaveMapSite(site, shard);
+        }
         for (int i = 0; i < Bosses; i++)
         {
             var row = db.GetMapBoss(shard, "r" + i);

@@ -170,8 +170,7 @@ public partial class LocalWorldService : IWorldService
         if (json.Length > 0)
             try { s = JsonUtility.FromJson<WorldState>(json); } catch { s = null; }
         // none yet, an older (smaller) map, or one from before the Food / Wood / Stone points
-        if (s == null || s.castles.Count == 0 || s.size != MapSize || !s.sites.Any(x => WorldRules.IsResource(x.look))
-            || s.sites.Any(x => x.kind == SiteKind.Beast && !BeastTypes.IsBeast(x.name)))
+        if (s == null || s.castles.Count == 0 || s.size != MapSize || !s.sites.Any(x => WorldRules.IsResource(x.look)))
         {
             var old = s;
             s = Generate(Environment.TickCount);
@@ -190,9 +189,10 @@ public partial class LocalWorldService : IWorldService
         }
         Refresh();
         EnsureBosses();
-        // a map with no site of the newest beast type predates it: retype its beasts in place, by id
-        if (!s.sites.Any(x => x.name == BeastTypes.Beasts[BeastTypes.Beasts.Length - 1].name))
-            foreach (var m in s.sites.Where(x => x.kind == SiteKind.Beast))
+        // retype beasts in place, by id: those of a removed type, or all on a map that predates the newest type
+        bool predates = !s.sites.Any(x => x.name == BeastTypes.Beasts[BeastTypes.Beasts.Length - 1].name);
+        foreach (var m in s.sites.Where(x => x.kind == SiteKind.Beast))
+            if (predates || !BeastTypes.IsBeast(m.name))
             {
                 var type = BeastTypes.Beasts[int.Parse(m.id.Substring(1)) % BeastTypes.Beasts.Length];
                 m.name = type.name;

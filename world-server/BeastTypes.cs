@@ -13,9 +13,7 @@ static class BeastTypes
     public static readonly Beast[] Beasts =
     {
         new("Rakshasa", "Rakshasa", "Yama", 1f, 0f, 0, 300),     // Food instead of the gem chance
-        new("Asura", "Kubera", "Kubera", 2f, 0.2f, 0, 0),      // double coins
         new("Naga", "Naga", "Varuna", 1f, 0.6f, 0, 0),       // gems more often
-        new("Vetala", "Shiva", "Shiva", 1f, 0.2f, 2, 0),      // more hero shards
         new("Cyclops", "Cyclops", "Shiva", 2f, 0.2f, 0, 0),
         new("Minotaur", "Minotaur", "Yama", 1f, 0.6f, 0, 0),
         new("Draugr", "Draugr", "Kubera", 1f, 0.2f, 2, 0),
