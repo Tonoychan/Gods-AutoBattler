@@ -89,6 +89,17 @@ public static partial class HyperCasualKit
         Ref("stone", stoneText);
         Ref("stonePill", stoneText.transform.parent.gameObject);
 
+        // ---------------------------------------------------------------- the castle burns (top middle, under the toast line)
+        var burn = PImage(root.transform, "Burning", "Pill_Dark", TC, new Vector2(0f, -170f), new Vector2(720f, 92f), true);
+        var burnText = PText(burn.transform, "Text", "Your town is burning · 59:59", 26, ParchmentKit.Hex("FF9A6B"), TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(30f, -12f), new Vector2(440f, 36f));
+        PText(burn.transform, "Sub", "It eats your Food, Wood and Stone", 20, Color.white, TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(30f, -48f), new Vector2(440f, 28f));
+        (var douse, var douseLabel) = DouseButton(burn.transform, MR, new Vector2(-16f, 0f), new Vector2(214f, 62f));
+        Ref("burning", burn.gameObject);
+        Ref("burningText", burnText);
+        Ref("douse", douse);
+        Ref("douseLabel", douseLabel);
+        burn.gameObject.SetActive(false);
+
         // ---------------------------------------------------------------- upgrading tracker (left)
         // a column at the top left: the builder pill, the research pill under it (each grows with its rows)
         var column = NewUI("Trackers", root.transform);
@@ -258,6 +269,19 @@ public static partial class HyperCasualKit
 
         so.ApplyModifiedPropertiesWithoutUndo();
         return root;
+    }
+
+    /// <summary>"Put out · 21" and a gem: the Town's burning banner and your castle's card on the World Map.</summary>
+    static (Button, TextMeshProUGUI) DouseButton(Transform parent, Vector2 anchor, Vector2 pos, Vector2 size)
+    {
+        (var b, var label) = PButton(parent, "Douse", "Button_Teal", "Put out · 30", 24, anchor, pos, size);
+        label.rectTransform.offsetMax = new Vector2(-48f, label.rectTransform.offsetMax.y);
+        var gem = NewUI("Gem", b.transform);
+        Pin((RectTransform)gem.transform, MR, new Vector2(-16f, 2f), new Vector2(34f, 34f));
+        var img = AddImage(gem, UiTheme.Instance.gemIcon, false);
+        img.preserveAspect = true;
+        img.raycastTarget = false;
+        return (b, label);
     }
 
     static TownJobRowView MakeJobRow(Transform parent)

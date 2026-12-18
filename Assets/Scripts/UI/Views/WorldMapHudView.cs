@@ -41,6 +41,9 @@ public class WorldMapHudView : MonoBehaviour
     [SerializeField] Image castleStatusDot;
     [SerializeField] Button castleScout, castleDefenceLineup, castleAction, castleShare, castleClose, shareGlobal, shareAlliance, castleProfile;
     [SerializeField] TMP_Text castleLevel;
+    [Tooltip("Your burning castle: puts the fire out for gems.")]
+    [SerializeField] Button castleDouse;
+    [SerializeField] TMP_Text castleDouseLabel;
 
     /// <summary>What the castle card shows. defencePoints &lt; 0 hides that pill; a null action hides its button.</summary>
     public struct CastleCard
@@ -49,10 +52,10 @@ public class WorldMapHudView : MonoBehaviour
         public bool mine;
         public string name, tag, coords, status;
         public Color statusColor;
-        public int power, honor, defencePoints, level;
+        public int power, honor, defencePoints, level, douseGems;
         public string actionLabel;
         /// <summary>profile: tapping the avatar (another player's Player card, or your Profile).</summary>
-        public Action action, scout, defenceLineup, shareGlobal, shareAlliance, profile;
+        public Action action, scout, defenceLineup, douse, shareGlobal, shareAlliance, profile;
     }
 
     [Header("Beast / rally boss card")]
@@ -310,6 +313,13 @@ public class WorldMapHudView : MonoBehaviour
         castleStatusDot.color = color;
     }
 
+    /// <summary>The "put the fire out" button's price; 0 hides it.</summary>
+    public void SetDouse(int gems)
+    {
+        castleDouse.gameObject.SetActive(gems > 0);
+        castleDouseLabel.text = $"Put out · {gems}";
+    }
+
     public bool CardOpen => (card != null && card.activeSelf) || (castleCard != null && castleCard.activeSelf) || (siteCard != null && siteCard.Open) || TileCardOpen;
 
     /// <summary>A beast's or rally boss's card.</summary>
@@ -368,6 +378,8 @@ public class WorldMapHudView : MonoBehaviour
             pills[i].sizeDelta = new Vector2(width, pills[i].sizeDelta.y);
         }
         SetCastleStatus(c.status, c.statusColor);
+        Wire(castleDouse, c.douse);
+        SetDouse(c.douseGems);
         castleScout.gameObject.SetActive(c.scout != null);
         Wire(castleScout, c.scout);
         castleDefenceLineup.gameObject.SetActive(c.defenceLineup != null);

@@ -290,6 +290,12 @@ below that disagrees with it is older history.
   Effects (`MapFxBuilder`), made only for what is shielded or burning. Camping is for positioning only (user).
   A march's fight ends with a comic WIN! / DEFEAT over the target (`MapFx.Outcome`, `WorldReport.march`); castle hits come
   from the server (`hitsJson` in /world/shard and /world/map, test `test_castle_hits.py`).
+- **Burning costs resources (2026-12-19, user's numbers, may change):** a burning castle loses 10% of its Food, Wood and Stone
+  over a full hour (`WorldRules.BurnPerHour`), minute by minute, also while the game is closed; the Storehouse does NOT
+  protect against it. Put out for 1 gem per 2 minutes left (`HonorShop.DouseGems`, max 30) from the Town banner or your
+  castle's card; the hits still count toward the teleport. `LocalWorldService.Burning.cs` (device counts the loss, sent as
+  wallet spends), `TownController.Burning.cs` (fire on every building), server `/world/castle/douse` + `dousedUtc`.
+  Real players' hits reach the Town only when it loads. Rebuild World Map discards unsaved changes of the open scene.
 - **Regular beast art (2026-12-19):** Rakshasa, Naga, Cyclops, Minotaur, Draugr, Troll, Ammit, Scorpion Man, Oni have
   their own art (`Assets/SpriteSheets/Beasts/<Beast>`, Tools > Heroes > Import Beast Sprites; definitions in
   `Assets/Heroes/Beasts`). World Map beast types = those 9 (the Asura / Vetala placeholders are gone); the server fights each with

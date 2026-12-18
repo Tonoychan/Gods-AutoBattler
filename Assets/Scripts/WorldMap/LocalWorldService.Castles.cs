@@ -46,6 +46,7 @@ public partial class LocalWorldService
     /// <summary>Notes an attack on a castle. Enough in an hour: it teleports to a random empty spot under a shield. True when it moved.</summary>
     bool Hit(MapCastle c, long at)
     {
+        if (c.isPlayer) BurnTo(at);   // older hits are dropped below: take their losses first
         c.hits.RemoveAll(h => h < at - TimeSpan.FromHours(1).Ticks);
         c.hits.Add(at);
         if (c.hits.Count < WorldRules.HitsToTeleport) return false;

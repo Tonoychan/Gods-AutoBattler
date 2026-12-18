@@ -212,6 +212,8 @@ public partial class TownController : MonoBehaviour, ISceneReady
         GrantStartingResources();
         SafeAreaLayout.Apply(canvasRoot);   // every screen built above stays clear of notches
         if (loading != null) Destroy(loading.gameObject);
+        // hits by real players since the last visit. shortcut: checked when the Town loads; poll if a raid must show while you stay in it
+        if (TownFeatures.IsUnlocked(TownFeatures.WorldMap)) _ = World.Online?.RefreshShardAsync();
         booted = true;
     }
 
@@ -554,6 +556,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
                        || researchScreen.IsOpen || allianceScreen.IsOpen || BuildingScreenOpen;
         SetWorldVisible(!covered);
         if (!covered) PlaceNameTags();
+        TickBurning(covered);
     }
 
     Camera worldCam;
@@ -610,6 +613,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         public Collider2D col;                   // cached: looked up once, not every frame
         public int shownLevel = -1;
         public Sprite built;                     // the building's own art, swapped for the ruins while it's ruined
+        public GameObject fire;                  // while the castle burns
         public float nextStatus, nextTimerText, popAt = -10f;   // popAt: the level plaque pops when the number changes
     }
 

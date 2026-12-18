@@ -227,12 +227,12 @@ sealed class WorldMapService
             castles = castles.Select(c => new
             {
                 id = c!.Id, name = c.Name, power = c.Power, x = c.X, y = c.Y, tag = c.Tag,
-                shieldUntilUtc = c.ShieldUntilUtc ?? "", hitsJson = c.HitsJson, isPlayer = false, avatar = "", realPlayer = false,
+                shieldUntilUtc = c.ShieldUntilUtc ?? "", hitsJson = c.HitsJson, dousedUtc = "", isPlayer = false, avatar = "", realPlayer = false,
                 honor = WorldCastleRules.BotHonor(c.Power), cardJson = "",
             }).Concat(db.ListPlayerCastles().Where(p => p.PlayerId != viewerId && p.X >= 0 && p.Y >= 0).Select(p => new   // not on the map until they open it
             {
                 id = WorldCastleFightService.PlayerCastlePrefix + p.PlayerId, name = p.Name, power = p.Power, x = p.X, y = p.Y,
-                tag = p.Tag, shieldUntilUtc = p.ShieldUntil?.ToString("O") ?? "", hitsJson = p.HitsJson, isPlayer = false,
+                tag = p.Tag, shieldUntilUtc = p.ShieldUntil?.ToString("O") ?? "", hitsJson = p.HitsJson, dousedUtc = p.DousedUtc, isPlayer = false,
                 avatar = p.Avatar, realPlayer = true, honor = p.Honor, cardJson = p.CardJson,
             })),
             sites = sites.Select(s => new

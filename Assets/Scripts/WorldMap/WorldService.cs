@@ -63,6 +63,11 @@ public interface IWorldService
     /// <summary>Gems to bring one down hero back now (0 if it is up).</summary>
     int HealCost(string hero);
     string HealHero(string hero);
+    /// <summary>Takes the Food, Wood and Stone the player's burning castle lost since the last call.</summary>
+    void Burn();
+    /// <summary>Gems to put the fire out now (0 = not burning).</summary>
+    int DouseCost();
+    string Douse();
 
     // ---- the same actions without blocking the game: the screens await these. The offline map answers at once
     // (the defaults call the methods above); the online one waits for the server in the background.

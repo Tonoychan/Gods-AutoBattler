@@ -167,6 +167,14 @@ public sealed class OnlineWorldService : IWorldService
         _ = SaveSync.SyncWalletAsync();
         return null;
     }
+    public void Burn() => local.Burn();
+    public int DouseCost() => local.DouseCost();
+    public string Douse()
+    {
+        var err = local.Douse();
+        if (err == null && UseServerMarches) _ = WorldServer.DouseAsync();   // others see the fire go out
+        return err;
+    }
     public int HealCost() => local.HealCost();
     public string HealAll() => UseServerMarches ? "Please wait" : local.HealAll();
     public async Task<string> HealAllAsync()
@@ -430,6 +438,9 @@ public sealed class OnlineWorldService : IWorldService
             local.Player.shieldUntil = WorldMarchMapper.Ticks(reply.castle?.shieldUntilUtc);
             // merged: bots attack on the device, the server doesn't know those hits
             local.Player.hits = local.Player.hits.Union(WorldMarchMapper.Hits(reply.castle?.hitsJson)).ToList();
+            long doused = WorldMarchMapper.Ticks(reply.castle?.dousedUtc);
+            if (local.Player.BurnLeft(DateTime.UtcNow.Ticks) == 0 && local.Player.doused > doused) _ = WorldServer.DouseAsync();   // put out while offline
+            local.Player.doused = Math.Max(local.Player.doused, doused);
             local.State.down = (reply.down ?? Array.Empty<WorldServer.DownHeroWire>())
                 .Select(d => new DownHero { hero = d.hero, until = WorldMarchMapper.Ticks(d.untilUtc) }).ToList();
             local.Save();
@@ -461,6 +472,7 @@ public sealed class OnlineWorldService : IWorldService
             c.name = w.name; c.tag = w.tag ?? ""; c.power = w.power; c.x = w.x; c.y = w.y;
             c.shieldUntil = WorldMarchMapper.Ticks(w.shieldUntilUtc);
             c.hits = WorldMarchMapper.Hits(w.hitsJson);
+            c.doused = WorldMarchMapper.Ticks(w.dousedUtc);
             c.honor = w.honor;
             c.cardJson = w.cardJson ?? "";
             if (!string.IsNullOrEmpty(w.avatar)) c.avatar = w.avatar;

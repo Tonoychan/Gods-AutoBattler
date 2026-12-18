@@ -11,6 +11,9 @@ public class MapFx : MonoBehaviour
     public Transform ground, ring;
     public SpriteRenderer ringArt, dome, glint;
 
+    /// <summary>The colour of art that burns.</summary>
+    public static readonly Color Scorched = new Color(0.86f, 0.74f, 0.68f);
+
     const float RingDegreesPerSecond = 11f;
 
     public static GameObject Shield(SpriteRenderer art, float width, float baseDrop, bool building) => Spawn(building ? "BuildingShield" : "CastleShield", art, width, baseDrop);

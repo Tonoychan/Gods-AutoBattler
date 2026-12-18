@@ -43,7 +43,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
             if (burning && fire == null) fire = MapFx.Fire(art, width, baseDrop);
             if (shield != null) shield.SetActive(shielded);
             if (fire != null) fire.SetActive(burning);
-            art.color = burning ? new Color(0.86f, 0.74f, 0.68f) : Color.white;   // scorched
+            art.color = burning ? MapFx.Scorched : Color.white;
         }
     }
     readonly Dictionary<string, Standing> castleObjects = new Dictionary<string, Standing>();
@@ -223,7 +223,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         {
             if (!castleObjects.TryGetValue(c.id, out var o)) continue;
             if (o.at != new Vector2Int(c.x, c.y)) { Destroy(o.art.gameObject); Spawn(c); o = castleObjects[c.id]; }
-            o.Show(c.Shielded(now), !c.Shielded(now) && BurnLeft(c, now) > 0);
+            o.Show(c.Shielded(now), c.BurnLeft(now) > 0);
         }
         string myTag = World.Service.Player.tag ?? "";
         foreach (var b in World.Service.State.sites)
@@ -244,7 +244,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         hud.SetRally(RallyStatus(MyRally(), now));
         if (hamsaOut && !World.Service.Scout.Out) { hamsaOut = false; hud.Toast("Your Hamsa is back. The scout report is in Mail."); }
         else if (World.Service.Scout.Out) hamsaOut = true;
-        if (hud.CastleCardOpen && openCastle != null) { var (st, col) = CastleStatus(openCastle, World.Service, now); hud.SetCastleStatus(st, col); }
+        if (hud.CastleCardOpen && openCastle != null) { var (st, col) = CastleStatus(openCastle, World.Service, now); hud.SetCastleStatus(st, col); hud.SetDouse(openCastle.isPlayer ? World.Service.DouseCost() : 0); }
         else openCastle = null;
         MoveMarkers();
         if (hud.SquadsOpen) FillSquads();
@@ -979,18 +979,10 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         if (ghost != null) Destroy(ghost);
     }
 
-    /// <summary>A castle burns for an hour after its latest hit: the ticks left, 0 = not burning.</summary>
-    static long BurnLeft(MapCastle c, long now)
-    {
-        long left = 0;
-        if (c.hits != null) foreach (long h in c.hits) left = Math.Max(left, h + TimeSpan.TicksPerHour - now);
-        return left;
-    }
-
     static string PlayerCastleStatus(MapCastle c, IWorldService w, long now)
     {
         if (c.Shielded(now)) return $"Shielded · {Clock(c.shieldUntil - now)}";
-        if (BurnLeft(c, now) > 0) return $"Burning · {Clock(BurnLeft(c, now))}";
+        if (c.BurnLeft(now) > 0) return $"Burning · {Clock(c.BurnLeft(now))}";
         foreach (var m in w.State.marches)
         {
             if (!m.fought && m.arrive > now && !string.IsNullOrEmpty(m.target) && m.target.StartsWith("c", StringComparison.Ordinal))
@@ -1031,6 +1023,8 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
             card.actionLabel = "Enter Town";
             card.action = EnterTown;
             card.defenceLineup = () => EditLineup(WorldRules.CastleDefence);
+            card.douseGems = w.DouseCost();
+            card.douse = () => { hud.Toast(w.Douse() ?? "The fire is out"); hud.Refresh(); OpenCastle(c); };
             hud.ShowCastleCard(card);
             return;
         }
@@ -1081,7 +1075,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
     {
         if (c.isPlayer) return StatusLook(PlayerCastleStatus(c, w, now));
         return StatusLook(c.Shielded(now) ? $"Shielded · {Clock(c.shieldUntil - now)}"
-            : BurnLeft(c, now) > 0 ? $"Burning · {Clock(BurnLeft(c, now))}" : "Peaceful");
+            : c.BurnLeft(now) > 0 ? $"Burning · {Clock(c.BurnLeft(now))}" : "Peaceful");
     }
 
     static (string, Color) StatusLook(string status) => (status,

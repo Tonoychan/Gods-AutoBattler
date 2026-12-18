@@ -47,6 +47,9 @@ public static class WorldRules
     public const int CastleCoinCap = 15000;
     /// <summary>Bots have no coin balance: they count as holding this many coins per point of power.</summary>
     public const int BotCoinsPerPower = 5;
+    /// <summary>A burning castle loses this share of its Food, Wood and Stone over a full hour, minute by minute.</summary>
+    public const float BurnPerHour = 0.1f;
+    public static int BurnLoss(int have, int minutes) => Mathf.RoundToInt(have * (1f - Mathf.Pow(1f - BurnPerHour, minutes / 60f)));
     public const int CastleXp = 300;
     public const int HonorPerWin = 10, PowerPerExtraHonor = 1000;
     public const int DefencePointsPerHold = 5;
@@ -177,6 +180,7 @@ public partial class LocalWorldService
         changed |= TickScout(now);
         var defence = SimulateBots(now);
         if (defence != null) { reports.Add(defence); changed = true; }
+        Burn();
         changed |= s.lastSim == now;
         if (simulateMarches)
         {

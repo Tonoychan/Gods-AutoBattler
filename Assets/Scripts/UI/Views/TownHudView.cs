@@ -73,6 +73,21 @@ public class TownHudView : MonoBehaviour
     [Header("Chat ticker")]
     [SerializeField] ChatTickerView ticker;
 
+    [Header("Burning banner")]
+    [SerializeField] GameObject burning;
+    [SerializeField] TMP_Text burningText, douseLabel;
+    [SerializeField] Button douse;
+
+    /// <summary>The castle burns: time left and the gems to put it out; 0 seconds hides the banner.</summary>
+    public void SetBurning(double secondsLeft, int gems, Action putOut)
+    {
+        burning.SetActive(secondsLeft > 0);
+        if (secondsLeft <= 0) return;
+        burningText.text = $"Your town is burning · {Clock(secondsLeft)}";
+        douseLabel.text = $"Put out · {gems}";
+        Wire(douse, putOut);
+    }
+
     Actions act;
     bool bound, refreshing, gemsBuilt;
     readonly List<(TownJobRowView row, string building)> rows = new List<(TownJobRowView, string)>();

@@ -273,6 +273,10 @@ public static partial class HyperCasualKit
         stText.textWrappingMode = TextWrappingModes.NoWrap;
         Ref("castleStatus", stText);
 
+        (var dz, var dzLabel) = DouseButton(cc.transform, TL, new Vector2(536f, -166f), new Vector2(214f, 58f));
+        Ref("castleDouse", dz);
+        Ref("castleDouseLabel", dzLabel);
+
         (var cAct, var cActLabel) = PButton(cc.transform, "Action", "Button_Teal", "Attack", 32, BR, new Vector2(-30f, 28f), new Vector2(210f, 84f));
         Ref("castleAction", cAct);
         Ref("castleActionLabel", cActLabel);
