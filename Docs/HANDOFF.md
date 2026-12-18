@@ -287,7 +287,9 @@ below that disagrees with it is older history.
   `Beast.Stats`. Older maps are retyped in place by site id. They are also the alliance bosses, tiers 1-9 then
   repeating (the old villains are gone). Campaign use NOT done. Sheets are 4x2 (8 poses; the High Beasts are 3x2) on green, Ammit and Naga
   on magenta (`background = magenta` in import.txt, no watermark removal there: frames it shows on are dropped).
-  Ammit's `faceRect` is set by hand (the generator crops its mane): set it again after a re-import. Timing is guessed; the user is reviewing.
+  Ammit's `faceRect` is set by hand (the generator crops its mane): set it again after a re-import.
+  Run = their Walk art (`Run.source = Walk`). **Bench:** `Assets/Scenes/FightTest.unity` lists every hero and beast; its top
+  strip loops any one animation (slow, or frame by frame), FIGHT runs a real 1v1 (`FightTestController`). Timing is guessed; the user is reviewing.
 - **High Beast art (2026-12-18/19):** the six High Beasts are World Map bosses only (not alliance bosses), named and
   drawn as themselves, one of each per tier: Cerberus, Jormungandr (double coins), Hydra, Orochi (double gems),
   Fenrir, Vritra (double hero shards). Art: `Assets/SpriteSheets/HighBeasts/<Beast>` (3x2 left-facing sheets per pose;

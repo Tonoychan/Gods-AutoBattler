@@ -19,3 +19,8 @@ Hit.scale = 1
 Death.scale = 1
 Cast.scale = 1
 Walk.scale = 1
+# in battle they walk up to the target (no run art)
+Run.source = Walk
+Run.flip = 1
+Run.scale = 1
+Run.fps = 14

@@ -21,3 +21,9 @@ Cast.scale = 1
 Walk.scale = 1
 # the last frame carries the Gemini watermark: dropped
 Walk.frames = 1-7
+# in battle they walk up to the target (no run art)
+Run.source = Walk
+Run.flip = 1
+Run.scale = 1
+Run.fps = 14
+Run.frames = 1-7
