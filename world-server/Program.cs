@@ -329,6 +329,7 @@ app.MapGet("/world/shard", (ClaimsPrincipal user, GameDatabase db, WorldMapServi
             x = castle?.X ?? -1,
             y = castle?.Y ?? -1,
             shieldUntilUtc = db.CastleShieldUntil(id)?.ToString("O") ?? "",
+            hitsJson = db.GetPlayerCastle(id)?.HitsJson ?? "[]",
         },
         down = db.HeroesDown(id, DateTime.UtcNow).Select(d => new { hero = d.Key, untilUtc = d.Value.ToString("O") }),
     });

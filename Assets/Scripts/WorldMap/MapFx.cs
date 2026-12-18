@@ -16,6 +16,10 @@ public class MapFx : MonoBehaviour
     public static GameObject Shield(SpriteRenderer art, float width, float baseDrop, bool building) => Spawn(building ? "BuildingShield" : "CastleShield", art, width, baseDrop);
     public static GameObject Fire(SpriteRenderer art, float width, float baseDrop) => Spawn("CastleFire", art, width, baseDrop);
 
+    /// <summary>A comic word over a fight's target, like the battle's POW: WIN! or DEFEAT.</summary>
+    public static void Outcome(Vector3 target, bool won) =>
+        BattleFx.Spawn(Resources.Load<GameObject>(won ? "Fx/WordWin" : "Fx/WordDefeat"), target + Vector3.up * 1.6f, 2.2f, 31010);
+
     /// <param name="width">How wide the art is drawn.</param>
     /// <param name="baseDrop">How far the middle of its base is under the middle of its picture.</param>
     static GameObject Spawn(string prefab, SpriteRenderer art, float width, float baseDrop)

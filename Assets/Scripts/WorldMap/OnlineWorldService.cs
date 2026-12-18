@@ -272,6 +272,11 @@ public sealed class OnlineWorldService : IWorldService
     public List<WorldReport> ApplyServerTick(WorldServer.WorldTickReply? tick)
     {
         var reports = new List<WorldReport>();
+        void Report(WorldReport rep, string marchId)
+        {
+            rep.march = local.State.marches.FirstOrDefault(m => !string.IsNullOrEmpty(marchId) && m.marchId == marchId);
+            reports.Add(rep);
+        }
         if (!UseServerMarches) return reports;
 
         if (tick == null)
@@ -292,7 +297,7 @@ public sealed class OnlineWorldService : IWorldService
             foreach (var cf in tick.castleFights)
             {
                 if (cf == null) continue;
-                reports.Add(local.ApplyServerCastleFight(cf));
+                Report(local.ApplyServerCastleFight(cf), cf.marchId);
                 if (!string.IsNullOrEmpty(cf.marchId)) resolvedServerFights.Add(cf.marchId);
             }
             if (tick.castleFights.Length > 0) _ = SaveSync.SyncWalletAsync();
@@ -303,7 +308,7 @@ public sealed class OnlineWorldService : IWorldService
             foreach (var pf in tick.pveFights)
             {
                 if (pf == null) continue;
-                reports.Add(local.ApplyServerPveFight(pf));
+                Report(local.ApplyServerPveFight(pf), pf.marchId);
                 if (!string.IsNullOrEmpty(pf.marchId)) resolvedServerFights.Add(pf.marchId);
             }
             if (tick.pveFights.Length > 0)
@@ -318,7 +323,7 @@ public sealed class OnlineWorldService : IWorldService
             foreach (var bf in tick.buildingFights)
             {
                 if (bf == null) continue;
-                reports.Add(local.ApplyServerBuildingFight(bf));
+                Report(local.ApplyServerBuildingFight(bf), bf.marchId);
                 if (!string.IsNullOrEmpty(bf.marchId)) resolvedServerFights.Add(bf.marchId);
             }
             if (tick.buildingFights.Length > 0)
@@ -333,7 +338,7 @@ public sealed class OnlineWorldService : IWorldService
             foreach (var rf in tick.rallyFights)
             {
                 if (rf == null) continue;
-                reports.Add(local.ApplyServerRallyFight(rf));
+                Report(local.ApplyServerRallyFight(rf), rf.marchId);
                 if (!string.IsNullOrEmpty(rf.marchId)) resolvedServerFights.Add(rf.marchId);
             }
             if (tick.rallyFights.Length > 0)
@@ -421,8 +426,10 @@ public sealed class OnlineWorldService : IWorldService
         if (UseServerMarches)
         {
             local.SyncCastleStatsFromServer(Shard.castle.honor, Shard.castle.defencePoints);
-            // the server decides who is down and the castle shield
+            // the server decides who is down, the castle shield and its latest hits (it burns)
             local.Player.shieldUntil = WorldMarchMapper.Ticks(reply.castle?.shieldUntilUtc);
+            // merged: bots attack on the device, the server doesn't know those hits
+            local.Player.hits = local.Player.hits.Union(WorldMarchMapper.Hits(reply.castle?.hitsJson)).ToList();
             local.State.down = (reply.down ?? Array.Empty<WorldServer.DownHeroWire>())
                 .Select(d => new DownHero { hero = d.hero, until = WorldMarchMapper.Ticks(d.untilUtc) }).ToList();
             local.Save();
@@ -453,6 +460,7 @@ public sealed class OnlineWorldService : IWorldService
             var c = oldCastles.TryGetValue(w.id, out var had) ? had : new MapCastle { id = w.id };
             c.name = w.name; c.tag = w.tag ?? ""; c.power = w.power; c.x = w.x; c.y = w.y;
             c.shieldUntil = WorldMarchMapper.Ticks(w.shieldUntilUtc);
+            c.hits = WorldMarchMapper.Hits(w.hitsJson);
             c.honor = w.honor;
             c.cardJson = w.cardJson ?? "";
             if (!string.IsNullOrEmpty(w.avatar)) c.avatar = w.avatar;

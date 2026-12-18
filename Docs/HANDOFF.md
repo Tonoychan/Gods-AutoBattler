@@ -286,8 +286,10 @@ below that disagrees with it is older history.
   Teleport (Honor when there's enough, else gems). Send troops = a march to `World.TileId` ("t:x,y"): no fight, camps
   `CampMinutes` (5), then home; server `WorldMarchRules.Tile`, test `test_camp_march.py`. Castles look like their
   owner's Town Hall tier. Shield = lotus dome (blue on castles, gold on Neutral-Buildings), a castle hit in the last hour
-  = ground fire + smoke (user's picks): `MapFx`, prefabs in `Resources/Fx` built by Tools > Gods > Build World Map
+  = ground fire + smoke, time left on its card ("Burning · 42:10") (user's picks): `MapFx`, prefabs in `Resources/Fx` built by Tools > Gods > Build World Map
   Effects (`MapFxBuilder`), made only for what is shielded or burning. Camping is for positioning only (user).
+  A march's fight ends with a comic WIN! / DEFEAT over the target (`MapFx.Outcome`, `WorldReport.march`); castle hits come
+  from the server (`hitsJson` in /world/shard and /world/map, test `test_castle_hits.py`).
 - **Regular beast art (2026-12-19):** Rakshasa, Naga, Cyclops, Minotaur, Draugr, Troll, Ammit, Scorpion Man, Oni have
   their own art (`Assets/SpriteSheets/Beasts/<Beast>`, Tools > Heroes > Import Beast Sprites; definitions in
   `Assets/Heroes/Beasts`). World Map beast types = those 9 (the Asura / Vetala placeholders are gone); the server fights each with

@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using CartoonFX;
 using UnityEditor;
 using UnityEngine;
 
@@ -9,7 +10,8 @@ using UnityEngine;
 /// </summary>
 public static class MapFxBuilder
 {
-    const string Dir = "Assets/Resources/Fx", GroundFire = "Assets/VFXPACK_FIRE_WALLCOEUR/Prefab/VFX_GroundFire_Circle.prefab";
+    const string Dir = "Assets/Resources/Fx", GroundFire = "Assets/VFXPACK_FIRE_WALLCOEUR/Prefab/VFX_GroundFire_Circle.prefab",
+        ComicWord = "Assets/JMO Assets/Cartoon FX Remaster/CFXR Prefabs/Texts/CFXR3 _WOW_.prefab";
     /// <summary>The colours of the shield being drawn.</summary>
     static Color Tint, Light;
 
@@ -19,6 +21,7 @@ public static class MapFxBuilder
         BuildShield("CastleShield", "", new Color(0.35f, 0.75f, 1f), new Color(0.85f, 0.97f, 1f));
         BuildShield("BuildingShield", "Gold", new Color(1f, 0.8f, 0.3f), new Color(1f, 0.95f, 0.7f));
         BuildFire();
+        BuildWords();
         AssetDatabase.SaveAssets();
     }
 
@@ -54,6 +57,21 @@ public static class MapFxBuilder
         }
         Smoke(fx.transform);
         Save(fx);
+    }
+
+    /// <summary>The outcome of a fight on the map, as the battle's comic words.</summary>
+    static void BuildWords()
+    {
+        BuildWord("WordWin", "WIN!", 1f, new Color(1f, 0.95f, 0.45f), new Color(1f, 0.6f, 0f), new Color(0.35f, 0.16f, 0f));
+        BuildWord("WordDefeat", "DEFEAT", 0.75f, new Color(1f, 0.45f, 0.35f), new Color(0.8f, 0.05f, 0.05f), new Color(0.2f, 0f, 0.02f));
+    }
+
+    static void BuildWord(string name, string word, float size, Color top, Color bottom, Color back)
+    {
+        var go = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(ComicWord));   // not linked to the prefab: its letters are replaced
+        go.GetComponentInChildren<CFXR_ParticleText>(true).UpdateText(word, size, top, bottom, back);
+        PrefabUtility.SaveAsPrefabAsset(go, $"{Dir}/{name}.prefab");
+        UnityEngine.Object.DestroyImmediate(go);
     }
 
     /// <summary>Soft dark puffs rising from the roof.</summary>

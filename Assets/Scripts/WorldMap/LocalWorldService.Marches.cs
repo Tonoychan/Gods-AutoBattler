@@ -65,6 +65,8 @@ public class WorldReport
 {
     public string title;
     public bool won, noFight;
+    /// <summary>The player's march that fought (its tile is where the outcome shows); null = not from a march.</summary>
+    public March march;
     public List<RewardItem> rewards = new List<RewardItem>();
     public List<string> lines = new List<string>();
 }
@@ -187,7 +189,7 @@ public partial class LocalWorldService
             foreach (var m in s.marches.Where(m => !m.fought && m.arrive <= now).OrderBy(m => m.arrive).ToList())
             {
                 m.fought = true;
-                if (!World.TryTile(m.target, out _)) reports.Add(Fight(m));
+                if (!World.TryTile(m.target, out _)) reports.Add(ResolveMarchFight(m));
                 changed = true;
             }
             changed |= s.marches.RemoveAll(m => m.fought && m.back <= now) > 0;
@@ -197,7 +199,12 @@ public partial class LocalWorldService
         return reports;
     }
 
-    public WorldReport ResolveMarchFight(March m) => Fight(m);
+    public WorldReport ResolveMarchFight(March m)
+    {
+        var rep = Fight(m);
+        rep.march = m;
+        return rep;
+    }
 
     public void ReplaceMarches(List<March> fromServer)
     {

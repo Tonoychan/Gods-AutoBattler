@@ -844,6 +844,7 @@ public static partial class WorldServer
         public int x;
         public int y;
         public string shieldUntilUtc;
+        public string hitsJson;
     }
 
     [System.Serializable] class MeReply { public string playerId; }

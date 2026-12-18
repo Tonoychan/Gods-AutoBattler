@@ -198,8 +198,8 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         {
             foreach (var r in World.Online.ApplyServerTick(task.Result))
             {
-                reports.Enqueue(r);
                 reportsHoldUntil = Time.unscaledTime + FightSec;
+                AddReport(r);
             }
             if (hud.SquadsOpen) FillSquads();
             MoveMarkers();
@@ -213,8 +213,8 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         if (!mapReady || hud == null) return;
         foreach (var r in World.Service.Tick())
         {
-            reports.Enqueue(r);
             reportsHoldUntil = Time.unscaledTime + FightSec + DieSec + 0.6f;   // let the fight, a beaten foe's death and its poof play out first
+            AddReport(r);
         }
         long now = System.DateTime.UtcNow.Ticks;
         foreach (var t in tappables)
@@ -223,7 +223,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         {
             if (!castleObjects.TryGetValue(c.id, out var o)) continue;
             if (o.at != new Vector2Int(c.x, c.y)) { Destroy(o.art.gameObject); Spawn(c); o = castleObjects[c.id]; }
-            o.Show(c.Shielded(now), !c.Shielded(now) && HitLately(c, now));
+            o.Show(c.Shielded(now), !c.Shielded(now) && BurnLeft(c, now) > 0);
         }
         string myTag = World.Service.Player.tag ?? "";
         foreach (var b in World.Service.State.sites)
@@ -249,6 +249,25 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         MoveMarkers();
         if (hud.SquadsOpen) FillSquads();
         ShowNextReport();
+    }
+
+    /// <summary>Queues a report; a march's fight first pops its outcome over the target, once the swinging ends.</summary>
+    void AddReport(WorldReport r)
+    {
+        reports.Enqueue(r);
+        if (r.march == null || r.noFight) return;
+        float wait = Mathf.Max(0f, FightSec - (float)TimeSpan.FromTicks(DateTime.UtcNow.Ticks - r.march.arrive).TotalSeconds);
+        reportsHoldUntil = Mathf.Max(reportsHoldUntil, Time.unscaledTime + wait + OutcomeSec);
+        StartCoroutine(ShowOutcome(World.TileToWorld(r.march.toX, r.march.toY), r.won, wait));
+    }
+
+    /// <summary>How long the outcome word is up before the report may cover it.</summary>
+    const float OutcomeSec = 1.6f;
+
+    static IEnumerator ShowOutcome(Vector3 target, bool won, float wait)
+    {
+        yield return new WaitForSecondsRealtime(wait);
+        MapFx.Outcome(target, won);
     }
 
     void ShowNextReport()
@@ -960,19 +979,18 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         if (ghost != null) Destroy(ghost);
     }
 
-    /// <summary>Attacked within the last hour: it burns.</summary>
-    static bool HitLately(MapCastle c, long now)
+    /// <summary>A castle burns for an hour after its latest hit: the ticks left, 0 = not burning.</summary>
+    static long BurnLeft(MapCastle c, long now)
     {
-        if (c.hits == null) return false;
-        long hourAgo = now - TimeSpan.TicksPerHour;
-        foreach (long h in c.hits) if (h >= hourAgo) return true;
-        return false;
+        long left = 0;
+        if (c.hits != null) foreach (long h in c.hits) left = Math.Max(left, h + TimeSpan.TicksPerHour - now);
+        return left;
     }
 
     static string PlayerCastleStatus(MapCastle c, IWorldService w, long now)
     {
         if (c.Shielded(now)) return $"Shielded · {Clock(c.shieldUntil - now)}";
-        if (HitLately(c, now)) return "Burning";
+        if (BurnLeft(c, now) > 0) return $"Burning · {Clock(BurnLeft(c, now))}";
         foreach (var m in w.State.marches)
         {
             if (!m.fought && m.arrive > now && !string.IsNullOrEmpty(m.target) && m.target.StartsWith("c", StringComparison.Ordinal))
@@ -981,7 +999,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         return "Peaceful";
     }
 
-    /// <summary>The castle whose card is open, so its status (shield timer) ticks.</summary>
+    /// <summary>The castle whose card is open, so its status (shield or burning timer) ticks.</summary>
     MapCastle openCastle;
 
     void OpenCastle(MapCastle c)
@@ -1063,12 +1081,12 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
     {
         if (c.isPlayer) return StatusLook(PlayerCastleStatus(c, w, now));
         return StatusLook(c.Shielded(now) ? $"Shielded · {Clock(c.shieldUntil - now)}"
-            : HitLately(c, now) ? "Burning" : "Peaceful");
+            : BurnLeft(c, now) > 0 ? $"Burning · {Clock(BurnLeft(c, now))}" : "Peaceful");
     }
 
     static (string, Color) StatusLook(string status) => (status,
         status.StartsWith("Shielded") ? new Color(0.18f, 0.5f, 0.82f)
-        : status == "Burning" ? new Color(0.88f, 0.27f, 0.23f)
+        : status.StartsWith("Burning") ? new Color(0.88f, 0.27f, 0.23f)
         : status == "Attacking" ? new Color(0.96f, 0.65f, 0.14f)
         : new Color(0.24f, 0.6f, 0.16f));
 
