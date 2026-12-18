@@ -57,7 +57,7 @@ public static partial class HyperCasualKit
 
         var row = NewUI("Blessings", page.transform);
         Stretch((RectTransform)row.transform, cardW + 24f, 0, 0, 0);
-        Sprite[] icons = { theme.foodIcon, Baked("Hud_Up", HudIcons.Up), GameIcon("SkillBook"), GameIcon("Training"), GameIcon("Coin") };
+        Sprite[] icons = { theme.foodIcon, AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Resources/Fx/Hammer.png"), GameIcon("Tile_Research"), GameIcon("XpScroll"), GameIcon("CoinPouch") };
         Sprite[] res = { theme.foodIcon, theme.woodIcon, theme.stoneIcon };
         v.cards = new YagnaCardView[YagnaBlessings.All.Length];
         for (int i = 0; i < v.cards.Length; i++)

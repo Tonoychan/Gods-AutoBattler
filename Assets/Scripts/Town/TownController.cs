@@ -776,11 +776,15 @@ public partial class TownController : MonoBehaviour, ISceneReady
         status.outlineWidth = 0.25f;
         status.outlineColor = new Color(0.08f, 0.03f, 0.18f);
         status.raycastTarget = false;
-        var statusIcon = UiKit.Make("Icon", status.rectTransform).gameObject.AddComponent<Image>();
-        CollectionUi.At(statusIcon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(34f, 34f));
+        var badge = UiKit.Make("Badge", status.rectTransform);   // a gold disc, as on the altar's cards
+        CollectionUi.At(badge, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(48f, 48f));
+        CollectionUi.Rounded(badge, new Color(1f, 0.8f, 0.32f), 24f).raycastTarget = false;
+        CollectionUi.Frame(badge, new Color(0.72f, 0.38f, 0.05f), 24f);
+        var statusIcon = UiKit.Make("Icon", badge).gameObject.AddComponent<Image>();
+        CollectionUi.At(statusIcon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(36f, 36f));
         statusIcon.preserveAspect = true;
         statusIcon.raycastTarget = false;
-        statusIcon.gameObject.SetActive(false);
+        badge.gameObject.SetActive(false);
 
         if (b.GetComponent<BuildFx>() == null) b.gameObject.AddComponent<BuildFx>();   // rebuild / upgrade effect
         if (b.GetComponent<TownLevelTouches>() == null) b.gameObject.AddComponent<TownLevelTouches>();   // pennants, garlands... by level
@@ -914,11 +918,12 @@ public partial class TownController : MonoBehaviour, ISceneReady
                 string status = building || ruined ? "" : StatusLine(b.id);
                 if (t.status.text != status) t.status.text = status;
                 var blessing = b.id == Buildings.YagnaAltar && status != "" ? YagnaBlessings.Current.Burning : null;
-                t.statusIcon.gameObject.SetActive(blessing != null);
+                var badge = (RectTransform)t.statusIcon.transform.parent;
+                badge.gameObject.SetActive(blessing != null);
                 if (blessing != null)
                 {
                     t.statusIcon.sprite = yagna.Icon(blessing.kind);
-                    t.statusIcon.rectTransform.anchoredPosition = new Vector2(-t.status.preferredWidth / 2f - 22f, 0f);
+                    badge.anchoredPosition = new Vector2(-t.status.preferredWidth / 2f - 32f, -10f);   // clear of the name plate
                 }
             }
             if (building)
