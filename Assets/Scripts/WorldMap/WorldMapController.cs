@@ -28,11 +28,26 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
 
     WorldMapHudView hud;
     readonly List<(System.Func<Vector2> tile, float reach, System.Action open, MapSite site)> tappables = new List<(System.Func<Vector2>, float, System.Action, MapSite)>();
-    /// <summary>Each castle's picture, the tile it was drawn on (it is redrawn after a teleport) and its shield bubble.</summary>
-    readonly Dictionary<string, (GameObject go, Vector2Int at, GameObject shield)> castleObjects = new Dictionary<string, (GameObject, Vector2Int, GameObject)>();
-    static Sprite bubble;
-    /// <summary>Each Neutral-Building's name tag (owner and lock shown on it) and shield bubble.</summary>
-    readonly Dictionary<string, (TMP_Text label, GameObject shield)> buildingObjects = new Dictionary<string, (TMP_Text, GameObject)>();
+    /// <summary>Something standing on the map that can be shielded or burn; the effects are made the first time they show.</summary>
+    class Standing
+    {
+        public SpriteRenderer art;
+        public float width, baseDrop;
+        public Vector2Int at;        // castles: the tile it was drawn on (it is redrawn after a teleport)
+        public TMP_Text label;       // buildings: owner and lock shown on it
+        GameObject shield, fire;
+
+        public void Show(bool shielded, bool burning)
+        {
+            if (shielded && shield == null) shield = MapFx.Shield(art, width, baseDrop, label != null);
+            if (burning && fire == null) fire = MapFx.Fire(art, width, baseDrop);
+            if (shield != null) shield.SetActive(shielded);
+            if (fire != null) fire.SetActive(burning);
+            art.color = burning ? new Color(0.86f, 0.74f, 0.68f) : Color.white;   // scorched
+        }
+    }
+    readonly Dictionary<string, Standing> castleObjects = new Dictionary<string, Standing>();
+    readonly Dictionary<string, Standing> buildingObjects = new Dictionary<string, Standing>();
     /// <summary>Each rally boss's name tag, which shows its HP.</summary>
     readonly Dictionary<string, TMP_Text> bossLabels = new Dictionary<string, TMP_Text>();
     /// <summary>The building whose panel is open.</summary>
@@ -207,14 +222,14 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         foreach (var c in World.Service.State.castles)
         {
             if (!castleObjects.TryGetValue(c.id, out var o)) continue;
-            if (o.at != new Vector2Int(c.x, c.y)) { Destroy(o.go); Spawn(c); o = castleObjects[c.id]; }
-            if (o.shield != null) o.shield.SetActive(c.Shielded(now));
+            if (o.at != new Vector2Int(c.x, c.y)) { Destroy(o.art.gameObject); Spawn(c); o = castleObjects[c.id]; }
+            o.Show(c.Shielded(now), !c.Shielded(now) && HitLately(c, now));
         }
         string myTag = World.Service.Player.tag ?? "";
         foreach (var b in World.Service.State.sites)
         {
             if (!buildingObjects.TryGetValue(b.id, out var o)) continue;
-            if (o.shield != null) o.shield.SetActive(b.Shielded(now));
+            o.Show(b.Shielded(now), false);
             if (o.label != null)
             {
                 o.label.text = (string.IsNullOrEmpty(b.owner) ? "" : $"[{b.owner}] ") + b.name + (b.Locked(now) ? $"\n<size=80%>Fight · {Clock(b.lockUntil - now)}</size>" : "");
@@ -724,37 +739,9 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         bool ally = !c.isPlayer && !string.IsNullOrEmpty(c.tag) && c.tag == me.tag;
         string tag = string.IsNullOrEmpty(c.tag) ? "" : $"[{c.tag}] ";
         var t = Place("Castle_" + c.name, CastleSprite(c), c.x, c.y, c.isPlayer ? 3.4f : 2.8f, tag + c.name, c.isPlayer ? Mine : ally ? Ally : Other);
-        var sh = Bubble(t, World.TileToWorld(c.x, c.y) + Vector3.up * 0.9f, c.isPlayer ? 1.05f : 0.9f, c.isPlayer ? 0.95f : 0.8f);
         if (!castleObjects.ContainsKey(c.id)) tappables.Add((() => new Vector2(c.x, c.y), 1.8f, () => OpenCastle(c), null));
-        castleObjects[c.id] = (t.gameObject, new Vector2Int(c.x, c.y), sh);
-    }
-
-    /// <summary>A shield: a soft blue bubble over a castle or building.</summary>
-    static GameObject Bubble(Transform over, Vector3 at, float sx, float sy)
-    {
-        if (bubble == null)
-        {
-            const int N = 128;
-            var tex = new Texture2D(N, N, TextureFormat.RGBA32, false);
-            var px = new Color32[N * N];
-            for (int y = 0; y < N; y++)
-                for (int x = 0; x < N; x++)
-                {
-                    float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(N / 2f, N / 2f)) / (N / 2f);
-                    float a = d > 1f ? 0f : Mathf.Lerp(0.12f, 0.55f, Mathf.Pow(d, 6f)) * Mathf.Clamp01((1f - d) * 30f);
-                    px[y * N + x] = new Color(0.55f, 0.85f, 1f, a);
-                }
-            tex.SetPixels32(px);
-            tex.Apply();
-            bubble = Sprite.Create(tex, new Rect(0, 0, N, N), new Vector2(0.5f, 0.5f), N / 4f);
-        }
-        var sh = new GameObject("Shield").AddComponent<SpriteRenderer>();
-        sh.sprite = bubble;
-        sh.sortingOrder = over.GetComponent<SpriteRenderer>().sortingOrder + 1;
-        sh.transform.position = at;
-        sh.transform.localScale = new Vector3(sx, sy, 1f);
-        sh.transform.SetParent(over, true);
-        return sh.gameObject;
+        float width = c.isPlayer ? 3.4f : 2.8f;
+        castleObjects[c.id] = new Standing { art = t.GetComponent<SpriteRenderer>(), width = width, baseDrop = width * 0.2f, at = new Vector2Int(c.x, c.y) };
     }
 
     static float BuildingWidth(BuildingSize size) => size switch { BuildingSize.Small => 2.2f, BuildingSize.Medium => 3f, BuildingSize.Big => 4f, _ => 5.6f };
@@ -766,7 +753,8 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
             case SiteKind.Building:
                 float width = BuildingWidth(s.size);
                 var bt = Place(s.name, buildingSprites[(int)s.size], s.x, s.y, width, s.name, s.size == BuildingSize.Throne ? Gold : Neutral);
-                buildingObjects[s.id] = (bt.GetComponentInChildren<TMP_Text>(), Bubble(bt, World.TileToWorld(s.x, s.y) + Vector3.up * width * 0.3f, width * 0.36f, width * 0.3f));
+                var art = bt.GetComponent<SpriteRenderer>();
+                buildingObjects[s.id] = new Standing { label = bt.GetComponentInChildren<TMP_Text>(), art = art, width = width, baseDrop = art.bounds.extents.y - width * 0.18f };
                 tappables.Add((() => new Vector2(s.x, s.y), s.size == BuildingSize.Throne ? 3.5f : 2.2f, () => OpenBuilding(s), null));
                 break;
             case SiteKind.CoinPoint:
@@ -972,11 +960,19 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         if (ghost != null) Destroy(ghost);
     }
 
+    /// <summary>Attacked within the last hour: it burns.</summary>
+    static bool HitLately(MapCastle c, long now)
+    {
+        if (c.hits == null) return false;
+        long hourAgo = now - TimeSpan.TicksPerHour;
+        foreach (long h in c.hits) if (h >= hourAgo) return true;
+        return false;
+    }
+
     static string PlayerCastleStatus(MapCastle c, IWorldService w, long now)
     {
         if (c.Shielded(now)) return $"Shielded · {Clock(c.shieldUntil - now)}";
-        long hourAgo = now - TimeSpan.FromHours(1).Ticks;
-        if (c.hits != null && c.hits.Any(h => h >= hourAgo)) return "Burning";
+        if (HitLately(c, now)) return "Burning";
         foreach (var m in w.State.marches)
         {
             if (!m.fought && m.arrive > now && !string.IsNullOrEmpty(m.target) && m.target.StartsWith("c", StringComparison.Ordinal))
@@ -1066,9 +1062,8 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
     static (string, Color) CastleStatus(MapCastle c, IWorldService w, long now)
     {
         if (c.isPlayer) return StatusLook(PlayerCastleStatus(c, w, now));
-        long hourAgo = now - TimeSpan.FromHours(1).Ticks;
         return StatusLook(c.Shielded(now) ? $"Shielded · {Clock(c.shieldUntil - now)}"
-            : c.hits != null && c.hits.Any(h => h >= hourAgo) ? "Burning" : "Peaceful");
+            : HitLately(c, now) ? "Burning" : "Peaceful");
     }
 
     static (string, Color) StatusLook(string status) => (status,
