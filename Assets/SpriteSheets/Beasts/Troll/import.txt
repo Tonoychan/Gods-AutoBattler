@@ -26,3 +26,8 @@ Run.source = Walk
 Run.flip = 1
 Run.scale = 1
 Run.fps = 14
+# the last frame's foot or hand is cut off in the source sheet: dropped
+Walk.frames = 1-7
+Run.frames = 1-7
+Attack.frames = 1-7
+Hit.frames = 1-7
