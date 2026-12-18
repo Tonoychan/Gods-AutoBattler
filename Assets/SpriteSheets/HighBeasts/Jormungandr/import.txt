@@ -1,0 +1,41 @@
+# Jormungandr: 3x2 sheets facing left; beast poses mapped onto the hero animations
+Idle.cols = 3
+Idle.flip = 1
+Attack.cols = 3
+Attack.flip = 1
+Attack.holds = 4:2
+Attack.Strike = 4
+Hit.file = Stagger
+Hit.cols = 3
+Hit.rows = 2
+Hit.rest = 1
+Hit.flip = 1
+Death.cols = 3
+Death.flip = 1
+Death.holds = 6:3
+Cast.file = Special1
+Cast.cols = 3
+Cast.flip = 1
+Cast.holds = 4:3
+Cast.Cast = 4
+RangedAttack.file = Special2
+RangedAttack.cols = 3
+RangedAttack.flip = 1
+RangedAttack.holds = 4:2
+RangedAttack.ChargeStart = 2
+RangedAttack.Fire = 4
+RangedAttack.EndBeam = 6
+Victory.file = Enrage
+Victory.cols = 3
+Victory.flip = 1
+Victory.loopFrom = 1
+# Intro has no slot in the hero animations yet
+# same drawing scale in every sheet: keep Idle's size (the first poses differ in height)
+Attack.scale=1
+Hit.scale=1
+Death.scale=1
+Cast.scale=1
+RangedAttack.scale=1
+Victory.scale=1
+# its cyan scales read as a crystal weapon tip near the ground: shots leave from the mouth
+RangedAttack.firePoint = 0.45,1.35
