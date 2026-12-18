@@ -93,7 +93,7 @@ is set against the campaign's hero XP curve when it is built (placeholder: 10% o
 current level, x the Gurukul bonus). Max level / star-up caps apply.
 
 ### Yagna Altar
-Blessings (one of each kind active at a time, any number of kinds together):
+Blessings (only one active at a time, user 2026-12-19):
 
 | Blessing | Effect | Length |
 |---|---|---|

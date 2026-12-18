@@ -606,10 +606,11 @@ public partial class TownController : MonoBehaviour, ISceneReady
         public TownBuilding building;
         public RectTransform tag, plaque, arrow, timer, timerFill, rebuild;
         public TMP_Text label, level, timerText, status;
+        public Image statusIcon;                 // left of the status text (the Yagna Altar's blessing)
         public Collider2D col;                   // cached: looked up once, not every frame
         public int shownLevel = -1;
         public Sprite built;                     // the building's own art, swapped for the ruins while it's ruined
-        public float nextTimerText, popAt = -10f;   // popAt: the level plaque pops when the number changes
+        public float nextStatus, nextTimerText, popAt = -10f;   // popAt: the level plaque pops when the number changes
     }
 
     Canvas rootCanvas;
@@ -775,10 +776,15 @@ public partial class TownController : MonoBehaviour, ISceneReady
         status.outlineWidth = 0.25f;
         status.outlineColor = new Color(0.08f, 0.03f, 0.18f);
         status.raycastTarget = false;
+        var statusIcon = UiKit.Make("Icon", status.rectTransform).gameObject.AddComponent<Image>();
+        CollectionUi.At(statusIcon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(34f, 34f));
+        statusIcon.preserveAspect = true;
+        statusIcon.raycastTarget = false;
+        statusIcon.gameObject.SetActive(false);
 
         if (b.GetComponent<BuildFx>() == null) b.gameObject.AddComponent<BuildFx>();   // rebuild / upgrade effect
         if (b.GetComponent<TownLevelTouches>() == null) b.gameObject.AddComponent<TownLevelTouches>();   // pennants, garlands... by level
-        nameTags.Add(new NameTag { building = b, tag = tag, label = label, plaque = plaque, level = level, arrow = arrow, timer = timer, timerFill = fill, timerText = tt, rebuild = rebuild, status = status });
+        nameTags.Add(new NameTag { building = b, tag = tag, label = label, plaque = plaque, level = level, arrow = arrow, timer = timer, timerFill = fill, timerText = tt, rebuild = rebuild, status = status, statusIcon = statusIcon });
         if (Buildings.IsProducer(b.id)) BuildBubble(b);
         else if (b.id == Buildings.Gurukul)
             BuildBubble(b, UiTheme.Instance.trainingIcon, () => OpenBuildingScreen(Buildings.Gurukul),
@@ -830,9 +836,17 @@ public partial class TownController : MonoBehaviour, ISceneReady
         return bubble;
     }
 
-    /// <summary>The line under an idle building's name: the Gurukul's busy slots.</summary>
+    /// <summary>The line under an idle building's name: the Gurukul's busy slots, the Tirtha Hall's pilgrimages sent
+    /// out of those on the list (nothing once the day's are all claimed), the Yagna Altar's time left on its blessing.</summary>
     static string StatusLine(string id)
     {
+        if (id == Buildings.TirthaHall)
+        {
+            var offers = PlayerTirtha.Current.offers;
+            return offers.Count == 0 ? "" : $"Pilgrimage {offers.Count(o => o.Sent)}/{offers.Count}";
+        }
+        if (id == Buildings.YagnaAltar)
+            return YagnaBlessings.Current.Burning is { } b ? Buildings.Duration(YagnaBlessings.Current.SecondsLeft(b.kind)) : "";
         if (id != Buildings.Gurukul) return "";
         int open = PlayerGurukul.OpenSlots;
         int busy = PlayerGurukul.Current.slots.Take(open).Count(s => s.Busy);
@@ -894,8 +908,19 @@ public partial class TownController : MonoBehaviour, ISceneReady
             bool canRebuild = ruined && !building && pb.LockedOrBusy(b.id) == null;
             if (t.rebuild.gameObject.activeSelf != canRebuild) t.rebuild.gameObject.SetActive(canRebuild);
             if (canRebuild) t.rebuild.localScale = Vector3.one * (1f + 0.12f * Mathf.Sin(Time.unscaledTime * 5f));   // a gentle pulse
-            string status = building || ruined ? "" : StatusLine(b.id);
-            if (t.status.text != status) t.status.text = status;
+            if (Time.unscaledTime >= t.nextStatus)   // 4 times a second, as the timers
+            {
+                t.nextStatus = Time.unscaledTime + 0.25f;
+                string status = building || ruined ? "" : StatusLine(b.id);
+                if (t.status.text != status) t.status.text = status;
+                var blessing = b.id == Buildings.YagnaAltar && status != "" ? YagnaBlessings.Current.Burning : null;
+                t.statusIcon.gameObject.SetActive(blessing != null);
+                if (blessing != null)
+                {
+                    t.statusIcon.sprite = yagna.Icon(blessing.kind);
+                    t.statusIcon.rectTransform.anchoredPosition = new Vector2(-t.status.preferredWidth / 2f - 22f, 0f);
+                }
+            }
             if (building)
             {
                 t.timerFill.anchorMax = new Vector2(Mathf.Max(0.06f, pb.BuildProgress(b.id)), 1f);

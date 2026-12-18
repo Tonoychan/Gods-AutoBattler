@@ -4,7 +4,8 @@ using System.Linq;
 using UnityEngine;
 
 /// <summary>
-/// The Yagna Altar's timed blessings (Docs/TownResources.md), one of each kind active at a time:
+/// The Yagna Altar's timed blessings (Docs/TownResources.md), only one active at a time (user 2026-12-19;
+/// a save from before that keeps the ones it has until they end):
 /// Harvest (+25% Food, Wood, Stone made), Builder (-15% on builds started), Scholar (-15% on research started),
 /// Teacher (+50% Gurukul XP on training started), Fortune (+25% Coin Mine output).
 /// Altar level: effect x (1 + 2.5% a level past I), length 4 h + 5 min a level past I. Cost grows with the level.
@@ -72,13 +73,15 @@ public class YagnaBlessings
 
     public Active Of(Kind k) => active.FirstOrDefault(a => a.kind == k && a.ends > Now.Ticks);
     public bool IsActive(Kind k) => Of(k) != null;
+    /// <summary>The blessing burning now (the longest-lasting, should an older save have several), or null.</summary>
+    public Active Burning => active.Where(a => a.ends > Now.Ticks).OrderByDescending(a => a.ends).FirstOrDefault();
     public double SecondsLeft(Kind k) { var a = Of(k); return a == null ? 0 : Math.Max(0, (new DateTime(a.ends) - Now).TotalSeconds); }
     public float Left01(Kind k) { var a = Of(k); return a == null ? 0f : (float)((a.ends - Now.Ticks) / (double)Math.Max(1, a.ends - a.starts)); }
 
     /// <summary>Pays and starts a blessing. Returns an error, or null.</summary>
     public string Offer(Kind k)
     {
-        if (IsActive(k)) return "Already active";
+        if (Burning is { } b) return b.kind == k ? "Already active" : $"One blessing at a time: {Name(b.kind)} lasts {Buildings.Duration(SecondsLeft(b.kind))} more";
         int level = Level;
         var cost = Cost(level);
         if (!PlayerInventory.Current.Spend(cost, "yagna")) return PlayerBuildings.NotEnough(cost);

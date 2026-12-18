@@ -17,5 +17,6 @@ public class YagnaView : MonoBehaviour
     public Color cardColor = Color.white, activeColor = Color.white, edgeColor = Color.white, activeEdge = Color.white;
     public Color discColor = Color.white, activeDisc = Color.white, rimColor = Color.white, activeRim = Color.white;
     public Color inkColor = Color.black, badInk = Color.red;
+    public Sprite goldSprite, disabledSprite;
     public CalloutView callout;
 }

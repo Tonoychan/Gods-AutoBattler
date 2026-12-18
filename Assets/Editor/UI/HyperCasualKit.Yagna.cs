@@ -114,6 +114,8 @@ public static partial class HyperCasualKit
             v.cards[i] = cv;
         }
 
+        v.goldSprite = ParchmentKit.S("Button_Gold");
+        v.disabledSprite = ParchmentKit.S("Button_Disabled");
         v.callout = PCallout(root.transform);
         return root;
     }

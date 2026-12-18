@@ -7,6 +7,8 @@ public class YagnaScreen
     float nextRefresh;
 
     public bool IsOpen => v.gameObject.activeSelf;
+    /// <summary>A blessing's picture, as on its card.</summary>
+    public Sprite Icon(YagnaBlessings.Kind k) => v.cards[(int)k].icon.sprite;
 
     public YagnaScreen(RectTransform canvasRoot)
     {
@@ -72,6 +74,7 @@ public class YagnaScreen
         var cost = YagnaBlessings.Cost(level);
         int[] amounts = { cost.food, cost.wood, cost.stone };
         var y = YagnaBlessings.Current;
+        bool burning = y.Burning != null;
         for (int i = 0; i < v.cards.Length; i++)
         {
             var c = v.cards[i];
@@ -84,6 +87,7 @@ public class YagnaScreen
             c.disc.color = on ? v.activeDisc : v.discColor;
             c.big.text = YagnaBlessings.Big(k, on ? a.effect : YagnaBlessings.Effect(k, level));
             c.offerGroup.SetActive(!on);
+            c.offer.image.sprite = burning ? v.disabledSprite : v.goldSprite;   // one at a time; a tap still says why
             c.activeGroup.SetActive(on);
             if (on)
             {
