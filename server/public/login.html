@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in — Blueprint Admin</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="auth-page">
+  <main class="auth-card">
+    <h1>Blueprint Admin</h1>
+    <p class="hint">Sign in with an approved account. New users must register and wait for admin approval.</p>
+    <div id="auth-error" class="auth-message error" hidden></div>
+    <form id="login-form" class="auth-form">
+      <label>
+        Email
+        <input type="email" id="login-email" required autocomplete="username" />
+      </label>
+      <label>
+        Password
+        <input type="password" id="login-password" required autocomplete="current-password" minlength="8" />
+      </label>
+      <button type="submit" class="btn-primary btn-block">Sign in</button>
+    </form>
+    <p class="auth-footer">
+      No account? <a href="register.html">Create one</a>
+    </p>
+  </main>
+  <script src="auth.js"></script>
+</body>
+</html>

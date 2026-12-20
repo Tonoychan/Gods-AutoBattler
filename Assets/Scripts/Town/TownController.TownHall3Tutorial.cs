@@ -15,9 +15,9 @@ public partial class TownController
 
     void TickTownHall3Tutorial()
     {
-        if (TownHall3Seen || townHall3Running || questsTutorialRunning || Time.unscaledTime < townHall3Check) return;
+        if (!LiveGameData.AllowTutorial || TownHall3Seen || townHall3Running || questsTutorialRunning || Time.unscaledTime < townHall3Check) return;
         townHall3Check = Time.unscaledTime + 0.5f;
-        if (!Onboarding.IsDone || !QuestsTutorialSeen || !TownFeatures.IsUnlocked(TownFeatures.Arena) || !AtHome()) return;
+        if (!BlueprintEvents.ArenaRunTownHallTutorial || !Onboarding.IsDone || !QuestsTutorialSeen || !TownFeatures.IsUnlocked(TownFeatures.Arena) || !AtHome()) return;
         townHall3Running = true;
         TownHall3Tutorial();
     }

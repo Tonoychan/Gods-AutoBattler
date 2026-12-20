@@ -40,9 +40,18 @@ public static class TownFeatures
 
     public static Feature Get(string id) => All.FirstOrDefault(f => f.id == id);
 
-    public static int RequiredTownHall(string id) => Get(id)?.townHall ?? 1;
+    public static int RequiredTownHall(string id) => id switch
+    {
+        Arena => BlueprintEvents.ArenaTownHall,
+        UnrankedPvp => BlueprintEvents.UnrankedTownHall,
+        RankedPvp => BlueprintEvents.RankedTownHall,
+        _ => BlueprintLiveOps.RequiredTownHall(id),
+    };
 
-    public static bool IsUnlocked(string id) => PlayerBuildings.Current.Level(Buildings.TownHall) >= RequiredTownHall(id);
+    public static int LegacyRequiredTownHall(string id) => Get(id)?.townHall ?? 1;
+
+    public static bool IsUnlocked(string id) =>
+        BlueprintLiveOps.FeatureLive(id) && PlayerBuildings.Current.Level(Buildings.TownHall) >= RequiredTownHall(id);
 
     /// <summary>How many features a Town Hall level has unlocked in all.</summary>
     public static int UnlockedAt(int townHallLevel) => All.Count(f => f.townHall <= townHallLevel);

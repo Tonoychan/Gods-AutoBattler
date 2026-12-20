@@ -53,7 +53,14 @@ public class GachaBanner : ScriptableObject
     static GachaBanner standard;
     public static GachaBanner Standard => standard != null ? standard : standard = Resources.Load<GachaBanner>(DefaultPath);
 
-    float Total => heroWeight + skillWeight + heroShardWeight + skillShardWeight;
+    float EffectiveHeroWeight => LiveGameData.LoadedFromServer ? BlueprintLiveOps.HeroWeight : heroWeight;
+    float EffectiveSkillWeight => LiveGameData.LoadedFromServer ? BlueprintLiveOps.SkillWeight : skillWeight;
+    float EffectiveHeroShardWeight => LiveGameData.LoadedFromServer ? BlueprintLiveOps.HeroShardWeight : heroShardWeight;
+    float EffectiveSkillShardWeight => LiveGameData.LoadedFromServer ? BlueprintLiveOps.SkillShardWeight : skillShardWeight;
+    int EffectiveShardsMin => LiveGameData.LoadedFromServer ? BlueprintLiveOps.ShardsMin : shardsMin;
+    int EffectiveShardsMax => LiveGameData.LoadedFromServer ? BlueprintLiveOps.ShardsMax : shardsMax;
+
+    float Total => EffectiveHeroWeight + EffectiveSkillWeight + EffectiveHeroShardWeight + EffectiveSkillShardWeight;
 
     public float Percent(GachaRewardKind kind)
     {
@@ -61,10 +68,10 @@ public class GachaBanner : ScriptableObject
         if (total <= 0f) return 0f;
         float w = kind switch
         {
-            GachaRewardKind.Hero => heroWeight,
-            GachaRewardKind.Skill => skillWeight,
-            GachaRewardKind.HeroShards => heroShardWeight,
-            _ => skillShardWeight,
+            GachaRewardKind.Hero => EffectiveHeroWeight,
+            GachaRewardKind.Skill => EffectiveSkillWeight,
+            GachaRewardKind.HeroShards => EffectiveHeroShardWeight,
+            _ => EffectiveSkillShardWeight,
         };
         return 100f * w / total;
     }
@@ -163,12 +170,12 @@ public class GachaBanner : ScriptableObject
                 break;
             case GachaRewardKind.HeroShards:
                 r.hero = heroes[Random.Range(0, heroes.Count)];
-                r.amount = Random.Range(shardsMin, Mathf.Max(shardsMin, shardsMax) + 1);
+                r.amount = Random.Range(EffectiveShardsMin, Mathf.Max(EffectiveShardsMin, EffectiveShardsMax) + 1);
                 inv.AddHeroShards(r.hero.name, r.amount, false);
                 break;
             default:
                 r.skill = skills[Random.Range(0, skills.Count)];
-                r.amount = Random.Range(shardsMin, Mathf.Max(shardsMin, shardsMax) + 1);
+                r.amount = Random.Range(EffectiveShardsMin, Mathf.Max(EffectiveShardsMin, EffectiveShardsMax) + 1);
                 inv.AddSkillShards(r.skill.name, r.amount, false);
                 break;
         }
@@ -177,8 +184,8 @@ public class GachaBanner : ScriptableObject
 
     GachaRewardKind RollKind(bool anyHero, bool anySkill)
     {
-        float h = anyHero ? heroWeight : 0f, s = anySkill ? skillWeight : 0f;
-        float hs = anyHero ? heroShardWeight : 0f, ss = anySkill ? skillShardWeight : 0f;
+        float h = anyHero ? EffectiveHeroWeight : 0f, s = anySkill ? EffectiveSkillWeight : 0f;
+        float hs = anyHero ? EffectiveHeroShardWeight : 0f, ss = anySkill ? EffectiveSkillShardWeight : 0f;
         float roll = Random.value * (h + s + hs + ss);
         if ((roll -= h) < 0f) return GachaRewardKind.Hero;
         if ((roll -= s) < 0f) return GachaRewardKind.Skill;

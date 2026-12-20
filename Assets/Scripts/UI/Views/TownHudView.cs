@@ -247,7 +247,6 @@ public class TownHudView : MonoBehaviour
             if (questsCount != null) questsCount.text = ready.ToString();
         }
         if (eventsDot != null) eventsDot.SetActive(PlayerSignIn.Current.CanClaimToday);
-        if (dealsDot != null) dealsDot.SetActive(PlayerDeals.Current.AnythingReady);
         if (mailDot != null)
         {
             int waiting = PlayerMail.Current.WaitingAll();
@@ -259,24 +258,36 @@ public class TownHudView : MonoBehaviour
         if (skillsDot != null)
             skillsDot.SetActive(cat.equipSkills.Any(s => s != null && PlayerHeroes.Current.CanUpgradeSkill(s.name)));
 
-        LayoutSide(TownFeatures.IsUnlocked(TownFeatures.DailyQuests), Onboarding.IsDone);
+        bool shopOpen = LiveGameData.AllowShop && Onboarding.Reached(BlueprintOnboarding.UnlockDeals);
+        if (dealsDot != null) dealsDot.SetActive(shopOpen && PlayerDeals.Current.AnythingReady);
+        SetDealsEntryPoints(shopOpen);
+        LayoutSide(TownFeatures.IsUnlocked(TownFeatures.DailyQuests),
+            Onboarding.Reached(BlueprintOnboarding.UnlockEvents),
+            shopOpen,
+            Onboarding.Reached(BlueprintOnboarding.UnlockMail));
         // Alliance opens with its Town Hall level and a rebuilt Alliance Tower
         Lock(allianceLock, null, !TownFeatures.IsUnlocked(TownFeatures.Alliances) || PlayerBuildings.Current.IsRuined(Buildings.AllianceTower));
-        Lock(worldMapLock, null, !Onboarding.IsDone || !TownFeatures.IsUnlocked(TownFeatures.WorldMap));
-        Lock(heroesLock, heroesDot, !Onboarding.Reached(Onboarding.OpenHeroes));
-        Lock(skillsLock, skillsDot, !Onboarding.Reached(Onboarding.OpenSkills));
-        Lock(backpackLock, backpackDot, !Onboarding.Reached(Onboarding.OpenSkills));
-        Lock(lineupLock, null, !Onboarding.Reached(Onboarding.OpenLineup));
+        Lock(worldMapLock, null, !LiveGameData.AllowWorldMap || !Onboarding.IsDone || !TownFeatures.IsUnlocked(TownFeatures.WorldMap));
+        Lock(heroesLock, heroesDot, !Onboarding.Reached(BlueprintOnboarding.UnlockHeroes));
+        Lock(skillsLock, skillsDot, !Onboarding.Reached(BlueprintOnboarding.UnlockSkills));
+        Lock(backpackLock, backpackDot, !Onboarding.Reached(BlueprintOnboarding.UnlockBackpack));
+        Lock(lineupLock, null, !Onboarding.Reached(BlueprintOnboarding.UnlockLineup));
 
         RefreshJobs();
         RefreshChat();
     }
 
+    void SetDealsEntryPoints(bool shopOpen)
+    {
+        foreach (var b in new[] { foodStore, woodStore, stoneStore })
+            if (b != null) b.gameObject.SetActive(shopOpen);
+    }
+
     /// <summary>The right-hand column: a locked button is hidden (not covered) and the ones left close up from the top.</summary>
-    void LayoutSide(bool questsOpen, bool tutorialDone)
+    void LayoutSide(bool questsOpen, bool eventsOpen, bool dealsOpen, bool mailOpen)
     {
         float y = -128f;   // HyperCasualKit.MakeTownHud: first button at -128, 146 apart
-        foreach (var (b, open) in new[] { (quests, questsOpen), (events, tutorialDone), (deals, tutorialDone), (mail, tutorialDone) })
+        foreach (var (b, open) in new[] { (quests, questsOpen), (events, eventsOpen), (deals, dealsOpen), (mail, mailOpen) })
         {
             if (b == null) continue;
             b.gameObject.SetActive(open);
@@ -324,7 +335,7 @@ public class TownHudView : MonoBehaviour
         if (jobs != null) jobs.SetActive(true);
         if (jobsTitle != null) jobsTitle.text = "Builders";
         if (jobsCount != null) jobsCount.text = $"{b.BusyBuilders}/{Mathf.Max(1, b.builders)}";
-        bool plus = b.builders < PlayerBuildings.MaxBuilders;
+        bool plus = LiveGameData.AllowShop && b.builders < PlayerBuildings.MaxBuilders;
         if (buildersPlus != null) buildersPlus.gameObject.SetActive(plus);
         // both counts end on one line: at the edge, or left of the "+" while it shows
         foreach (var t in new[] { jobsCount, researchCount })

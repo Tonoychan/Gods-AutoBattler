@@ -11,7 +11,7 @@ using UnityEngine;
 public class CampaignAreas : ScriptableObject
 {
     public const string ResourcePath = "Campaign/CampaignAreas";
-    public const int LevelsPerArea = 10;
+    public static int LevelsPerArea => BlueprintLiveOps.LevelsPerArea;
 
     [Serializable]
     public class Area

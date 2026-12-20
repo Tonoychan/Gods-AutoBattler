@@ -110,7 +110,12 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
             mail = () => { if (mailScreen.IsOpen) mailScreen.Close(); else mailScreen.Open(); },
             quests = () => { if (questsScreen.IsOpen) questsScreen.Close(); else questsScreen.Open(); },
             events = () => { if (eventsScreen.IsOpen) eventsScreen.Close(); else eventsScreen.Open(); },
-            deals = () => { if (dealsScreen.IsOpen) dealsScreen.Close(); else dealsScreen.Open(); },
+            deals = () =>
+            {
+                if (!LiveGameData.AllowShop) return;
+                if (dealsScreen.IsOpen) dealsScreen.Close();
+                else dealsScreen.Open();
+            },
             chat = () => chatScreen.Open(ChatTickerView.Tab),
         });
         // the same Profile, Mail, Quests, Events, Deals and Store as in the Town (made after the HUD so they draw over it)

@@ -5,7 +5,15 @@
   "featureFlags": {
     "maintenanceMode": false,
     "allowSummon": true,
-    "allowShop": true
+    "allowShop": true,
+    "allowTutorial": true,
+    "allowWorldMap": true,
+    "allowAlliances": true,
+    "allowArena": true,
+    "allowUnrankedPvp": true,
+    "allowRankedPvp": true,
+    "allowChat": true,
+    "allowRealMoneyIap": true
   },
   "heroes": [
     {
@@ -1570,6 +1578,286 @@
       "amount": 1,
       "heroId": "",
       "skillId": ""
+    },
+    {
+      "id": "arena_1_coins",
+      "type": "coins",
+      "amount": 5000,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "arena_1_gems",
+      "type": "gems",
+      "amount": 50,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "arena_1_heroshards",
+      "type": "heroShards",
+      "amount": 30,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "arena_1_skillshards",
+      "type": "skillShards",
+      "amount": 30,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "arena_1_featured_hero",
+      "type": "arenaFeaturedHero",
+      "amount": 1,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "arena_3_coins",
+      "type": "coins",
+      "amount": 3000,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "arena_3_gems",
+      "type": "gems",
+      "amount": 25,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "arena_3_heroshards",
+      "type": "heroShards",
+      "amount": 20,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "arena_3_skillshards",
+      "type": "skillShards",
+      "amount": 20,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "arena_3_featured_hero",
+      "type": "arenaFeaturedHero",
+      "amount": 1,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "arena_10_coins",
+      "type": "coins",
+      "amount": 2000,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "arena_10_heroshards",
+      "type": "heroShards",
+      "amount": 10,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "arena_10_skillshards",
+      "type": "skillShards",
+      "amount": 10,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "arena_10_featured_hero",
+      "type": "arenaFeaturedHero",
+      "amount": 1,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "arena_25_coins",
+      "type": "coins",
+      "amount": 1000,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "arena_25_heroshards",
+      "type": "heroShards",
+      "amount": 10,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "arena_25_skillshards",
+      "type": "skillShards",
+      "amount": 10,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "arena_50_coins",
+      "type": "coins",
+      "amount": 500,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "arena_50_heroshards",
+      "type": "heroShards",
+      "amount": 5,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "arena_50_skillshards",
+      "type": "skillShards",
+      "amount": 5,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "ranked_1_coins",
+      "type": "coins",
+      "amount": 10000,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "ranked_1_gems",
+      "type": "gems",
+      "amount": 100,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "ranked_1_heroshards",
+      "type": "heroShards",
+      "amount": 40,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "ranked_1_skillshards",
+      "type": "skillShards",
+      "amount": 40,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "ranked_3_coins",
+      "type": "coins",
+      "amount": 6000,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "ranked_3_gems",
+      "type": "gems",
+      "amount": 60,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "ranked_3_heroshards",
+      "type": "heroShards",
+      "amount": 25,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "ranked_3_skillshards",
+      "type": "skillShards",
+      "amount": 25,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "ranked_10_coins",
+      "type": "coins",
+      "amount": 4000,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "ranked_10_gems",
+      "type": "gems",
+      "amount": 40,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "ranked_10_heroshards",
+      "type": "heroShards",
+      "amount": 15,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "ranked_10_skillshards",
+      "type": "skillShards",
+      "amount": 15,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "ranked_50_coins",
+      "type": "coins",
+      "amount": 2000,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "ranked_50_gems",
+      "type": "gems",
+      "amount": 20,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "ranked_50_heroshards",
+      "type": "heroShards",
+      "amount": 10,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "ranked_50_skillshards",
+      "type": "skillShards",
+      "amount": 10,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "ranked_200_coins",
+      "type": "coins",
+      "amount": 1000,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "ranked_200_heroshards",
+      "type": "heroShards",
+      "amount": 5,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "ranked_200_skillshards",
+      "type": "skillShards",
+      "amount": 5,
+      "heroId": "",
+      "skillId": ""
+    },
+    {
+      "id": "ranked_1000_coins",
+      "type": "coins",
+      "amount": 500,
+      "heroId": "",
+      "skillId": ""
     }
   ],
   "signIn": {
@@ -1630,6 +1918,4117 @@
     "level0EnemyIds": [
       "Kubera",
       "Kamadeva"
+    ]
+  },
+  "townBuildings": {
+    "globals": {
+      "maxLevel": 25,
+      "researchRows": 11,
+      "rebuildSeconds": 5,
+      "rebuildFood": 500,
+      "rebuildWood": 500,
+      "maxBuilders": 2,
+      "upgradeCost": {
+        "foodWoodBase": 500,
+        "stoneBase": 400,
+        "powPerLevel": 1.33,
+        "roundTo": 10,
+        "townHallMultiplier": 1.5,
+        "stoneFromLevel": 5
+      },
+      "upgradeTime": {
+        "baseSeconds": 60,
+        "powPerLevel": 1.507
+      },
+      "summonCostAtShrineLevel1": 200,
+      "summonCostDropPerTwoShrineLevels": 5
+    },
+    "buildings": [
+      {
+        "id": "TownHall",
+        "displayName": "Town Hall",
+        "description": "The heart of your town. No other building can be higher than the Town Hall, and each level unlocks new features.",
+        "live": true,
+        "original": true,
+        "townHallRequired": 1,
+        "producer": false,
+        "producerCurrency": "",
+        "maxLevel": 25,
+        "spriteTiers": [
+          {
+            "tier": 1,
+            "levels": "1–5",
+            "sourceFile": "TownHall_T1_Source.png",
+            "spriteFile": "TownHall_T1.png",
+            "artFolder": "Assets/Art/Buildings/TownHall",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 2,
+            "levels": "6–10",
+            "sourceFile": "TownHall_T2_Source.png",
+            "spriteFile": "TownHall_T2.png",
+            "artFolder": "Assets/Art/Buildings/TownHall",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 3,
+            "levels": "11–15",
+            "sourceFile": "TownHall_T3_Source.png",
+            "spriteFile": "TownHall_T3.png",
+            "artFolder": "Assets/Art/Buildings/TownHall",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 4,
+            "levels": "16–20",
+            "sourceFile": "TownHall_T4_Source.png",
+            "spriteFile": "TownHall_T4.png",
+            "artFolder": "Assets/Art/Buildings/TownHall",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 5,
+            "levels": "21–25",
+            "sourceFile": "TownHall_T5_Source.png",
+            "spriteFile": "TownHall_T5.png",
+            "artFolder": "Assets/Art/Buildings/TownHall",
+            "hasSource": true,
+            "hasSprite": true
+          }
+        ],
+        "upgradeTable": [
+          {
+            "toLevel": 2,
+            "food": 750,
+            "wood": 750,
+            "stone": 0,
+            "seconds": 60
+          },
+          {
+            "toLevel": 3,
+            "food": 1000,
+            "wood": 1000,
+            "stone": 0,
+            "seconds": 90
+          },
+          {
+            "toLevel": 4,
+            "food": 1330,
+            "wood": 1330,
+            "stone": 0,
+            "seconds": 136
+          },
+          {
+            "toLevel": 5,
+            "food": 1760,
+            "wood": 1760,
+            "stone": 1410,
+            "seconds": 205
+          },
+          {
+            "toLevel": 6,
+            "food": 2350,
+            "wood": 2350,
+            "stone": 1880,
+            "seconds": 309
+          },
+          {
+            "toLevel": 7,
+            "food": 3120,
+            "wood": 3120,
+            "stone": 2500,
+            "seconds": 466
+          },
+          {
+            "toLevel": 8,
+            "food": 4150,
+            "wood": 4150,
+            "stone": 3320,
+            "seconds": 703
+          },
+          {
+            "toLevel": 9,
+            "food": 5520,
+            "wood": 5520,
+            "stone": 4420,
+            "seconds": 1059
+          },
+          {
+            "toLevel": 10,
+            "food": 7340,
+            "wood": 7340,
+            "stone": 5870,
+            "seconds": 1596
+          },
+          {
+            "toLevel": 11,
+            "food": 9770,
+            "wood": 9770,
+            "stone": 7810,
+            "seconds": 2405
+          },
+          {
+            "toLevel": 12,
+            "food": 12990,
+            "wood": 12990,
+            "stone": 10390,
+            "seconds": 3625
+          },
+          {
+            "toLevel": 13,
+            "food": 17280,
+            "wood": 17280,
+            "stone": 13820,
+            "seconds": 5463
+          },
+          {
+            "toLevel": 14,
+            "food": 22980,
+            "wood": 22980,
+            "stone": 18380,
+            "seconds": 8232
+          },
+          {
+            "toLevel": 15,
+            "food": 30560,
+            "wood": 30560,
+            "stone": 24450,
+            "seconds": 12406
+          },
+          {
+            "toLevel": 16,
+            "food": 40640,
+            "wood": 40640,
+            "stone": 32510,
+            "seconds": 18695
+          },
+          {
+            "toLevel": 17,
+            "food": 54060,
+            "wood": 54060,
+            "stone": 43240,
+            "seconds": 28174
+          },
+          {
+            "toLevel": 18,
+            "food": 71890,
+            "wood": 71890,
+            "stone": 57510,
+            "seconds": 42458
+          },
+          {
+            "toLevel": 19,
+            "food": 95620,
+            "wood": 95620,
+            "stone": 76490,
+            "seconds": 63985
+          },
+          {
+            "toLevel": 20,
+            "food": 127170,
+            "wood": 127170,
+            "stone": 101740,
+            "seconds": 96425
+          },
+          {
+            "toLevel": 21,
+            "food": 169140,
+            "wood": 169140,
+            "stone": 135310,
+            "seconds": 145313
+          },
+          {
+            "toLevel": 22,
+            "food": 224950,
+            "wood": 224950,
+            "stone": 179960,
+            "seconds": 218986
+          },
+          {
+            "toLevel": 23,
+            "food": 299190,
+            "wood": 299190,
+            "stone": 239350,
+            "seconds": 330012
+          },
+          {
+            "toLevel": 24,
+            "food": 397920,
+            "wood": 397920,
+            "stone": 318340,
+            "seconds": 497328
+          },
+          {
+            "toLevel": 25,
+            "food": 529240,
+            "wood": 529240,
+            "stone": 423390,
+            "seconds": 749473
+          }
+        ]
+      },
+      {
+        "id": "SummonShrine",
+        "displayName": "Summon Shrine",
+        "description": "Summon heroes, skills and their shards with coins. Upgrading it makes every summon cheaper.",
+        "live": true,
+        "original": true,
+        "townHallRequired": 1,
+        "producer": false,
+        "producerCurrency": "",
+        "maxLevel": 25,
+        "spriteTiers": [
+          {
+            "tier": 1,
+            "levels": "1–5",
+            "sourceFile": "SummonShrine_T1_Source.png",
+            "spriteFile": "SummonShrine_T1.png",
+            "artFolder": "Assets/Art/Buildings/SummonShrine",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 2,
+            "levels": "6–10",
+            "sourceFile": "SummonShrine_T2_Source.png",
+            "spriteFile": "SummonShrine_T2.png",
+            "artFolder": "Assets/Art/Buildings/SummonShrine",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 3,
+            "levels": "11–15",
+            "sourceFile": "SummonShrine_T3_Source.png",
+            "spriteFile": "SummonShrine_T3.png",
+            "artFolder": "Assets/Art/Buildings/SummonShrine",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 4,
+            "levels": "16–20",
+            "sourceFile": "SummonShrine_T4_Source.png",
+            "spriteFile": "SummonShrine_T4.png",
+            "artFolder": "Assets/Art/Buildings/SummonShrine",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 5,
+            "levels": "21–25",
+            "sourceFile": "SummonShrine_T5_Source.png",
+            "spriteFile": "SummonShrine_T5.png",
+            "artFolder": "Assets/Art/Buildings/SummonShrine",
+            "hasSource": true,
+            "hasSprite": true
+          }
+        ],
+        "upgradeTable": [
+          {
+            "toLevel": 2,
+            "food": 500,
+            "wood": 500,
+            "stone": 0,
+            "seconds": 60
+          },
+          {
+            "toLevel": 3,
+            "food": 670,
+            "wood": 670,
+            "stone": 0,
+            "seconds": 90
+          },
+          {
+            "toLevel": 4,
+            "food": 880,
+            "wood": 880,
+            "stone": 0,
+            "seconds": 136
+          },
+          {
+            "toLevel": 5,
+            "food": 1180,
+            "wood": 1180,
+            "stone": 940,
+            "seconds": 205
+          },
+          {
+            "toLevel": 6,
+            "food": 1560,
+            "wood": 1560,
+            "stone": 1250,
+            "seconds": 309
+          },
+          {
+            "toLevel": 7,
+            "food": 2080,
+            "wood": 2080,
+            "stone": 1660,
+            "seconds": 466
+          },
+          {
+            "toLevel": 8,
+            "food": 2770,
+            "wood": 2770,
+            "stone": 2210,
+            "seconds": 703
+          },
+          {
+            "toLevel": 9,
+            "food": 3680,
+            "wood": 3680,
+            "stone": 2940,
+            "seconds": 1059
+          },
+          {
+            "toLevel": 10,
+            "food": 4900,
+            "wood": 4900,
+            "stone": 3920,
+            "seconds": 1596
+          },
+          {
+            "toLevel": 11,
+            "food": 6510,
+            "wood": 6510,
+            "stone": 5210,
+            "seconds": 2405
+          },
+          {
+            "toLevel": 12,
+            "food": 8660,
+            "wood": 8660,
+            "stone": 6930,
+            "seconds": 3625
+          },
+          {
+            "toLevel": 13,
+            "food": 11520,
+            "wood": 11520,
+            "stone": 9210,
+            "seconds": 5463
+          },
+          {
+            "toLevel": 14,
+            "food": 15320,
+            "wood": 15320,
+            "stone": 12250,
+            "seconds": 8232
+          },
+          {
+            "toLevel": 15,
+            "food": 20370,
+            "wood": 20370,
+            "stone": 16300,
+            "seconds": 12406
+          },
+          {
+            "toLevel": 16,
+            "food": 27100,
+            "wood": 27100,
+            "stone": 21680,
+            "seconds": 18695
+          },
+          {
+            "toLevel": 17,
+            "food": 36040,
+            "wood": 36040,
+            "stone": 28830,
+            "seconds": 28174
+          },
+          {
+            "toLevel": 18,
+            "food": 47930,
+            "wood": 47930,
+            "stone": 38340,
+            "seconds": 42458
+          },
+          {
+            "toLevel": 19,
+            "food": 63750,
+            "wood": 63750,
+            "stone": 51000,
+            "seconds": 63985
+          },
+          {
+            "toLevel": 20,
+            "food": 84780,
+            "wood": 84780,
+            "stone": 67820,
+            "seconds": 96425
+          },
+          {
+            "toLevel": 21,
+            "food": 112760,
+            "wood": 112760,
+            "stone": 90210,
+            "seconds": 145313
+          },
+          {
+            "toLevel": 22,
+            "food": 149970,
+            "wood": 149970,
+            "stone": 119980,
+            "seconds": 218986
+          },
+          {
+            "toLevel": 23,
+            "food": 199460,
+            "wood": 199460,
+            "stone": 159570,
+            "seconds": 330012
+          },
+          {
+            "toLevel": 24,
+            "food": 265280,
+            "wood": 265280,
+            "stone": 212220,
+            "seconds": 497328
+          },
+          {
+            "toLevel": 25,
+            "food": 352820,
+            "wood": 352820,
+            "stone": 282260,
+            "seconds": 749473
+          }
+        ]
+      },
+      {
+        "id": "CoinMine",
+        "displayName": "Coin Mine",
+        "description": "Produces coins over time, even while you're away. Collect from its screen or the coin above it. Upgrading it digs faster and stores more.",
+        "live": true,
+        "original": true,
+        "townHallRequired": 1,
+        "producer": true,
+        "producerCurrency": "coins",
+        "maxLevel": 25,
+        "spriteTiers": [
+          {
+            "tier": 1,
+            "levels": "1–5",
+            "sourceFile": "CoinMine_T1_Source.png",
+            "spriteFile": "CoinMine_T1.png",
+            "artFolder": "Assets/Art/Buildings/CoinMine",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 2,
+            "levels": "6–10",
+            "sourceFile": "CoinMine_T2_Source.png",
+            "spriteFile": "CoinMine_T2.png",
+            "artFolder": "Assets/Art/Buildings/CoinMine",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 3,
+            "levels": "11–15",
+            "sourceFile": "CoinMine_T3_Source.png",
+            "spriteFile": "CoinMine_T3.png",
+            "artFolder": "Assets/Art/Buildings/CoinMine",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 4,
+            "levels": "16–20",
+            "sourceFile": "CoinMine_T4_Source.png",
+            "spriteFile": "CoinMine_T4.png",
+            "artFolder": "Assets/Art/Buildings/CoinMine",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 5,
+            "levels": "21–25",
+            "sourceFile": "CoinMine_T5_Source.png",
+            "spriteFile": "CoinMine_T5.png",
+            "artFolder": "Assets/Art/Buildings/CoinMine",
+            "hasSource": true,
+            "hasSprite": true
+          }
+        ],
+        "upgradeTable": [
+          {
+            "toLevel": 2,
+            "food": 500,
+            "wood": 500,
+            "stone": 0,
+            "seconds": 60
+          },
+          {
+            "toLevel": 3,
+            "food": 670,
+            "wood": 670,
+            "stone": 0,
+            "seconds": 90
+          },
+          {
+            "toLevel": 4,
+            "food": 880,
+            "wood": 880,
+            "stone": 0,
+            "seconds": 136
+          },
+          {
+            "toLevel": 5,
+            "food": 1180,
+            "wood": 1180,
+            "stone": 940,
+            "seconds": 205
+          },
+          {
+            "toLevel": 6,
+            "food": 1560,
+            "wood": 1560,
+            "stone": 1250,
+            "seconds": 309
+          },
+          {
+            "toLevel": 7,
+            "food": 2080,
+            "wood": 2080,
+            "stone": 1660,
+            "seconds": 466
+          },
+          {
+            "toLevel": 8,
+            "food": 2770,
+            "wood": 2770,
+            "stone": 2210,
+            "seconds": 703
+          },
+          {
+            "toLevel": 9,
+            "food": 3680,
+            "wood": 3680,
+            "stone": 2940,
+            "seconds": 1059
+          },
+          {
+            "toLevel": 10,
+            "food": 4900,
+            "wood": 4900,
+            "stone": 3920,
+            "seconds": 1596
+          },
+          {
+            "toLevel": 11,
+            "food": 6510,
+            "wood": 6510,
+            "stone": 5210,
+            "seconds": 2405
+          },
+          {
+            "toLevel": 12,
+            "food": 8660,
+            "wood": 8660,
+            "stone": 6930,
+            "seconds": 3625
+          },
+          {
+            "toLevel": 13,
+            "food": 11520,
+            "wood": 11520,
+            "stone": 9210,
+            "seconds": 5463
+          },
+          {
+            "toLevel": 14,
+            "food": 15320,
+            "wood": 15320,
+            "stone": 12250,
+            "seconds": 8232
+          },
+          {
+            "toLevel": 15,
+            "food": 20370,
+            "wood": 20370,
+            "stone": 16300,
+            "seconds": 12406
+          },
+          {
+            "toLevel": 16,
+            "food": 27100,
+            "wood": 27100,
+            "stone": 21680,
+            "seconds": 18695
+          },
+          {
+            "toLevel": 17,
+            "food": 36040,
+            "wood": 36040,
+            "stone": 28830,
+            "seconds": 28174
+          },
+          {
+            "toLevel": 18,
+            "food": 47930,
+            "wood": 47930,
+            "stone": 38340,
+            "seconds": 42458
+          },
+          {
+            "toLevel": 19,
+            "food": 63750,
+            "wood": 63750,
+            "stone": 51000,
+            "seconds": 63985
+          },
+          {
+            "toLevel": 20,
+            "food": 84780,
+            "wood": 84780,
+            "stone": 67820,
+            "seconds": 96425
+          },
+          {
+            "toLevel": 21,
+            "food": 112760,
+            "wood": 112760,
+            "stone": 90210,
+            "seconds": 145313
+          },
+          {
+            "toLevel": 22,
+            "food": 149970,
+            "wood": 149970,
+            "stone": 119980,
+            "seconds": 218986
+          },
+          {
+            "toLevel": 23,
+            "food": 199460,
+            "wood": 199460,
+            "stone": 159570,
+            "seconds": 330012
+          },
+          {
+            "toLevel": 24,
+            "food": 265280,
+            "wood": 265280,
+            "stone": 212220,
+            "seconds": 497328
+          },
+          {
+            "toLevel": 25,
+            "food": 352820,
+            "wood": 352820,
+            "stone": 282260,
+            "seconds": 749473
+          }
+        ]
+      },
+      {
+        "id": "Academy",
+        "displayName": "Academy",
+        "description": "Research upgrades for all your heroes' stats. One research at a time; upgrading it opens more research and makes it cheaper. Opens at Town Hall 2.",
+        "live": true,
+        "original": true,
+        "townHallRequired": 3,
+        "producer": false,
+        "producerCurrency": "",
+        "maxLevel": 25,
+        "spriteTiers": [
+          {
+            "tier": 1,
+            "levels": "1–5",
+            "sourceFile": "Academy_T1_Source.png",
+            "spriteFile": "Academy_T1.png",
+            "artFolder": "Assets/Art/Buildings/Academy",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 2,
+            "levels": "6–10",
+            "sourceFile": "Academy_T2_Source.png",
+            "spriteFile": "Academy_T2.png",
+            "artFolder": "Assets/Art/Buildings/Academy",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 3,
+            "levels": "11–15",
+            "sourceFile": "Academy_T3_Source.png",
+            "spriteFile": "Academy_T3.png",
+            "artFolder": "Assets/Art/Buildings/Academy",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 4,
+            "levels": "16–20",
+            "sourceFile": "Academy_T4_Source.png",
+            "spriteFile": "Academy_T4.png",
+            "artFolder": "Assets/Art/Buildings/Academy",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 5,
+            "levels": "21–25",
+            "sourceFile": "Academy_T5_Source.png",
+            "spriteFile": "Academy_T5.png",
+            "artFolder": "Assets/Art/Buildings/Academy",
+            "hasSource": true,
+            "hasSprite": true
+          }
+        ],
+        "upgradeTable": [
+          {
+            "toLevel": 2,
+            "food": 500,
+            "wood": 500,
+            "stone": 0,
+            "seconds": 60
+          },
+          {
+            "toLevel": 3,
+            "food": 670,
+            "wood": 670,
+            "stone": 0,
+            "seconds": 90
+          },
+          {
+            "toLevel": 4,
+            "food": 880,
+            "wood": 880,
+            "stone": 0,
+            "seconds": 136
+          },
+          {
+            "toLevel": 5,
+            "food": 1180,
+            "wood": 1180,
+            "stone": 940,
+            "seconds": 205
+          },
+          {
+            "toLevel": 6,
+            "food": 1560,
+            "wood": 1560,
+            "stone": 1250,
+            "seconds": 309
+          },
+          {
+            "toLevel": 7,
+            "food": 2080,
+            "wood": 2080,
+            "stone": 1660,
+            "seconds": 466
+          },
+          {
+            "toLevel": 8,
+            "food": 2770,
+            "wood": 2770,
+            "stone": 2210,
+            "seconds": 703
+          },
+          {
+            "toLevel": 9,
+            "food": 3680,
+            "wood": 3680,
+            "stone": 2940,
+            "seconds": 1059
+          },
+          {
+            "toLevel": 10,
+            "food": 4900,
+            "wood": 4900,
+            "stone": 3920,
+            "seconds": 1596
+          },
+          {
+            "toLevel": 11,
+            "food": 6510,
+            "wood": 6510,
+            "stone": 5210,
+            "seconds": 2405
+          },
+          {
+            "toLevel": 12,
+            "food": 8660,
+            "wood": 8660,
+            "stone": 6930,
+            "seconds": 3625
+          },
+          {
+            "toLevel": 13,
+            "food": 11520,
+            "wood": 11520,
+            "stone": 9210,
+            "seconds": 5463
+          },
+          {
+            "toLevel": 14,
+            "food": 15320,
+            "wood": 15320,
+            "stone": 12250,
+            "seconds": 8232
+          },
+          {
+            "toLevel": 15,
+            "food": 20370,
+            "wood": 20370,
+            "stone": 16300,
+            "seconds": 12406
+          },
+          {
+            "toLevel": 16,
+            "food": 27100,
+            "wood": 27100,
+            "stone": 21680,
+            "seconds": 18695
+          },
+          {
+            "toLevel": 17,
+            "food": 36040,
+            "wood": 36040,
+            "stone": 28830,
+            "seconds": 28174
+          },
+          {
+            "toLevel": 18,
+            "food": 47930,
+            "wood": 47930,
+            "stone": 38340,
+            "seconds": 42458
+          },
+          {
+            "toLevel": 19,
+            "food": 63750,
+            "wood": 63750,
+            "stone": 51000,
+            "seconds": 63985
+          },
+          {
+            "toLevel": 20,
+            "food": 84780,
+            "wood": 84780,
+            "stone": 67820,
+            "seconds": 96425
+          },
+          {
+            "toLevel": 21,
+            "food": 112760,
+            "wood": 112760,
+            "stone": 90210,
+            "seconds": 145313
+          },
+          {
+            "toLevel": 22,
+            "food": 149970,
+            "wood": 149970,
+            "stone": 119980,
+            "seconds": 218986
+          },
+          {
+            "toLevel": 23,
+            "food": 199460,
+            "wood": 199460,
+            "stone": 159570,
+            "seconds": 330012
+          },
+          {
+            "toLevel": 24,
+            "food": 265280,
+            "wood": 265280,
+            "stone": 212220,
+            "seconds": 497328
+          },
+          {
+            "toLevel": 25,
+            "food": 352820,
+            "wood": 352820,
+            "stone": 282260,
+            "seconds": 749473
+          }
+        ]
+      },
+      {
+        "id": "AllianceTower",
+        "displayName": "Alliance Tower",
+        "description": "Your alliance's meeting place. Upgrading it makes your allies' help count for more. Opens at Town Hall 3.",
+        "live": true,
+        "original": true,
+        "townHallRequired": 3,
+        "producer": false,
+        "producerCurrency": "",
+        "maxLevel": 25,
+        "spriteTiers": [
+          {
+            "tier": 1,
+            "levels": "1–5",
+            "sourceFile": "AllianceTower_T1_Source.png",
+            "spriteFile": "AllianceTower_T1.png",
+            "artFolder": "Assets/Art/Buildings/AllianceTower",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 2,
+            "levels": "6–10",
+            "sourceFile": "AllianceTower_T2_Source.png",
+            "spriteFile": "AllianceTower_T2.png",
+            "artFolder": "Assets/Art/Buildings/AllianceTower",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 3,
+            "levels": "11–15",
+            "sourceFile": "AllianceTower_T3_Source.png",
+            "spriteFile": "AllianceTower_T3.png",
+            "artFolder": "Assets/Art/Buildings/AllianceTower",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 4,
+            "levels": "16–20",
+            "sourceFile": "AllianceTower_T4_Source.png",
+            "spriteFile": "AllianceTower_T4.png",
+            "artFolder": "Assets/Art/Buildings/AllianceTower",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 5,
+            "levels": "21–25",
+            "sourceFile": "AllianceTower_T5_Source.png",
+            "spriteFile": "AllianceTower_T5.png",
+            "artFolder": "Assets/Art/Buildings/AllianceTower",
+            "hasSource": true,
+            "hasSprite": true
+          }
+        ],
+        "upgradeTable": [
+          {
+            "toLevel": 2,
+            "food": 500,
+            "wood": 500,
+            "stone": 0,
+            "seconds": 60
+          },
+          {
+            "toLevel": 3,
+            "food": 670,
+            "wood": 670,
+            "stone": 0,
+            "seconds": 90
+          },
+          {
+            "toLevel": 4,
+            "food": 880,
+            "wood": 880,
+            "stone": 0,
+            "seconds": 136
+          },
+          {
+            "toLevel": 5,
+            "food": 1180,
+            "wood": 1180,
+            "stone": 940,
+            "seconds": 205
+          },
+          {
+            "toLevel": 6,
+            "food": 1560,
+            "wood": 1560,
+            "stone": 1250,
+            "seconds": 309
+          },
+          {
+            "toLevel": 7,
+            "food": 2080,
+            "wood": 2080,
+            "stone": 1660,
+            "seconds": 466
+          },
+          {
+            "toLevel": 8,
+            "food": 2770,
+            "wood": 2770,
+            "stone": 2210,
+            "seconds": 703
+          },
+          {
+            "toLevel": 9,
+            "food": 3680,
+            "wood": 3680,
+            "stone": 2940,
+            "seconds": 1059
+          },
+          {
+            "toLevel": 10,
+            "food": 4900,
+            "wood": 4900,
+            "stone": 3920,
+            "seconds": 1596
+          },
+          {
+            "toLevel": 11,
+            "food": 6510,
+            "wood": 6510,
+            "stone": 5210,
+            "seconds": 2405
+          },
+          {
+            "toLevel": 12,
+            "food": 8660,
+            "wood": 8660,
+            "stone": 6930,
+            "seconds": 3625
+          },
+          {
+            "toLevel": 13,
+            "food": 11520,
+            "wood": 11520,
+            "stone": 9210,
+            "seconds": 5463
+          },
+          {
+            "toLevel": 14,
+            "food": 15320,
+            "wood": 15320,
+            "stone": 12250,
+            "seconds": 8232
+          },
+          {
+            "toLevel": 15,
+            "food": 20370,
+            "wood": 20370,
+            "stone": 16300,
+            "seconds": 12406
+          },
+          {
+            "toLevel": 16,
+            "food": 27100,
+            "wood": 27100,
+            "stone": 21680,
+            "seconds": 18695
+          },
+          {
+            "toLevel": 17,
+            "food": 36040,
+            "wood": 36040,
+            "stone": 28830,
+            "seconds": 28174
+          },
+          {
+            "toLevel": 18,
+            "food": 47930,
+            "wood": 47930,
+            "stone": 38340,
+            "seconds": 42458
+          },
+          {
+            "toLevel": 19,
+            "food": 63750,
+            "wood": 63750,
+            "stone": 51000,
+            "seconds": 63985
+          },
+          {
+            "toLevel": 20,
+            "food": 84780,
+            "wood": 84780,
+            "stone": 67820,
+            "seconds": 96425
+          },
+          {
+            "toLevel": 21,
+            "food": 112760,
+            "wood": 112760,
+            "stone": 90210,
+            "seconds": 145313
+          },
+          {
+            "toLevel": 22,
+            "food": 149970,
+            "wood": 149970,
+            "stone": 119980,
+            "seconds": 218986
+          },
+          {
+            "toLevel": 23,
+            "food": 199460,
+            "wood": 199460,
+            "stone": 159570,
+            "seconds": 330012
+          },
+          {
+            "toLevel": 24,
+            "food": 265280,
+            "wood": 265280,
+            "stone": 212220,
+            "seconds": 497328
+          },
+          {
+            "toLevel": 25,
+            "food": 352820,
+            "wood": 352820,
+            "stone": 282260,
+            "seconds": 749473
+          }
+        ]
+      },
+      {
+        "id": "Farm",
+        "displayName": "Farm",
+        "description": "Grows Food over time, even while you're away, for buildings and research. Collect from its screen or the bubble above it. Upgrading it grows more.",
+        "live": true,
+        "original": false,
+        "townHallRequired": 1,
+        "producer": true,
+        "producerCurrency": "food",
+        "maxLevel": 25,
+        "spriteTiers": [
+          {
+            "tier": 1,
+            "levels": "1–5",
+            "sourceFile": "Farm_T1_Source.png",
+            "spriteFile": "Farm_T1.png",
+            "artFolder": "Assets/Art/Buildings/Farm",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 2,
+            "levels": "6–10",
+            "sourceFile": "Farm_T2_Source.png",
+            "spriteFile": "Farm_T2.png",
+            "artFolder": "Assets/Art/Buildings/Farm",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 3,
+            "levels": "11–15",
+            "sourceFile": "Farm_T3_Source.png",
+            "spriteFile": "Farm_T3.png",
+            "artFolder": "Assets/Art/Buildings/Farm",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 4,
+            "levels": "16–20",
+            "sourceFile": "Farm_T4_Source.png",
+            "spriteFile": "Farm_T4.png",
+            "artFolder": "Assets/Art/Buildings/Farm",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 5,
+            "levels": "21–25",
+            "sourceFile": "Farm_T5_Source.png",
+            "spriteFile": "Farm_T5.png",
+            "artFolder": "Assets/Art/Buildings/Farm",
+            "hasSource": true,
+            "hasSprite": true
+          }
+        ],
+        "upgradeTable": [
+          {
+            "toLevel": 2,
+            "food": 500,
+            "wood": 500,
+            "stone": 0,
+            "seconds": 60
+          },
+          {
+            "toLevel": 3,
+            "food": 670,
+            "wood": 670,
+            "stone": 0,
+            "seconds": 90
+          },
+          {
+            "toLevel": 4,
+            "food": 880,
+            "wood": 880,
+            "stone": 0,
+            "seconds": 136
+          },
+          {
+            "toLevel": 5,
+            "food": 1180,
+            "wood": 1180,
+            "stone": 940,
+            "seconds": 205
+          },
+          {
+            "toLevel": 6,
+            "food": 1560,
+            "wood": 1560,
+            "stone": 1250,
+            "seconds": 309
+          },
+          {
+            "toLevel": 7,
+            "food": 2080,
+            "wood": 2080,
+            "stone": 1660,
+            "seconds": 466
+          },
+          {
+            "toLevel": 8,
+            "food": 2770,
+            "wood": 2770,
+            "stone": 2210,
+            "seconds": 703
+          },
+          {
+            "toLevel": 9,
+            "food": 3680,
+            "wood": 3680,
+            "stone": 2940,
+            "seconds": 1059
+          },
+          {
+            "toLevel": 10,
+            "food": 4900,
+            "wood": 4900,
+            "stone": 3920,
+            "seconds": 1596
+          },
+          {
+            "toLevel": 11,
+            "food": 6510,
+            "wood": 6510,
+            "stone": 5210,
+            "seconds": 2405
+          },
+          {
+            "toLevel": 12,
+            "food": 8660,
+            "wood": 8660,
+            "stone": 6930,
+            "seconds": 3625
+          },
+          {
+            "toLevel": 13,
+            "food": 11520,
+            "wood": 11520,
+            "stone": 9210,
+            "seconds": 5463
+          },
+          {
+            "toLevel": 14,
+            "food": 15320,
+            "wood": 15320,
+            "stone": 12250,
+            "seconds": 8232
+          },
+          {
+            "toLevel": 15,
+            "food": 20370,
+            "wood": 20370,
+            "stone": 16300,
+            "seconds": 12406
+          },
+          {
+            "toLevel": 16,
+            "food": 27100,
+            "wood": 27100,
+            "stone": 21680,
+            "seconds": 18695
+          },
+          {
+            "toLevel": 17,
+            "food": 36040,
+            "wood": 36040,
+            "stone": 28830,
+            "seconds": 28174
+          },
+          {
+            "toLevel": 18,
+            "food": 47930,
+            "wood": 47930,
+            "stone": 38340,
+            "seconds": 42458
+          },
+          {
+            "toLevel": 19,
+            "food": 63750,
+            "wood": 63750,
+            "stone": 51000,
+            "seconds": 63985
+          },
+          {
+            "toLevel": 20,
+            "food": 84780,
+            "wood": 84780,
+            "stone": 67820,
+            "seconds": 96425
+          },
+          {
+            "toLevel": 21,
+            "food": 112760,
+            "wood": 112760,
+            "stone": 90210,
+            "seconds": 145313
+          },
+          {
+            "toLevel": 22,
+            "food": 149970,
+            "wood": 149970,
+            "stone": 119980,
+            "seconds": 218986
+          },
+          {
+            "toLevel": 23,
+            "food": 199460,
+            "wood": 199460,
+            "stone": 159570,
+            "seconds": 330012
+          },
+          {
+            "toLevel": 24,
+            "food": 265280,
+            "wood": 265280,
+            "stone": 212220,
+            "seconds": 497328
+          },
+          {
+            "toLevel": 25,
+            "food": 352820,
+            "wood": 352820,
+            "stone": 282260,
+            "seconds": 749473
+          }
+        ]
+      },
+      {
+        "id": "LumberMill",
+        "displayName": "Lumber Mill",
+        "description": "Cuts Wood over time, even while you're away, for buildings and research. Collect from its screen or the bubble above it. Upgrading it cuts more.",
+        "live": true,
+        "original": false,
+        "townHallRequired": 1,
+        "producer": true,
+        "producerCurrency": "wood",
+        "maxLevel": 25,
+        "spriteTiers": [
+          {
+            "tier": 1,
+            "levels": "1–5",
+            "sourceFile": "LumberMill_T1_Source.png",
+            "spriteFile": "LumberMill_T1.png",
+            "artFolder": "Assets/Art/Buildings/LumberMill",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 2,
+            "levels": "6–10",
+            "sourceFile": "LumberMill_T2_Source.png",
+            "spriteFile": "LumberMill_T2.png",
+            "artFolder": "Assets/Art/Buildings/LumberMill",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 3,
+            "levels": "11–15",
+            "sourceFile": "LumberMill_T3_Source.png",
+            "spriteFile": "LumberMill_T3.png",
+            "artFolder": "Assets/Art/Buildings/LumberMill",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 4,
+            "levels": "16–20",
+            "sourceFile": "LumberMill_T4_Source.png",
+            "spriteFile": "LumberMill_T4.png",
+            "artFolder": "Assets/Art/Buildings/LumberMill",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 5,
+            "levels": "21–25",
+            "sourceFile": "LumberMill_T5_Source.png",
+            "spriteFile": "LumberMill_T5.png",
+            "artFolder": "Assets/Art/Buildings/LumberMill",
+            "hasSource": true,
+            "hasSprite": true
+          }
+        ],
+        "upgradeTable": [
+          {
+            "toLevel": 2,
+            "food": 500,
+            "wood": 500,
+            "stone": 0,
+            "seconds": 60
+          },
+          {
+            "toLevel": 3,
+            "food": 670,
+            "wood": 670,
+            "stone": 0,
+            "seconds": 90
+          },
+          {
+            "toLevel": 4,
+            "food": 880,
+            "wood": 880,
+            "stone": 0,
+            "seconds": 136
+          },
+          {
+            "toLevel": 5,
+            "food": 1180,
+            "wood": 1180,
+            "stone": 940,
+            "seconds": 205
+          },
+          {
+            "toLevel": 6,
+            "food": 1560,
+            "wood": 1560,
+            "stone": 1250,
+            "seconds": 309
+          },
+          {
+            "toLevel": 7,
+            "food": 2080,
+            "wood": 2080,
+            "stone": 1660,
+            "seconds": 466
+          },
+          {
+            "toLevel": 8,
+            "food": 2770,
+            "wood": 2770,
+            "stone": 2210,
+            "seconds": 703
+          },
+          {
+            "toLevel": 9,
+            "food": 3680,
+            "wood": 3680,
+            "stone": 2940,
+            "seconds": 1059
+          },
+          {
+            "toLevel": 10,
+            "food": 4900,
+            "wood": 4900,
+            "stone": 3920,
+            "seconds": 1596
+          },
+          {
+            "toLevel": 11,
+            "food": 6510,
+            "wood": 6510,
+            "stone": 5210,
+            "seconds": 2405
+          },
+          {
+            "toLevel": 12,
+            "food": 8660,
+            "wood": 8660,
+            "stone": 6930,
+            "seconds": 3625
+          },
+          {
+            "toLevel": 13,
+            "food": 11520,
+            "wood": 11520,
+            "stone": 9210,
+            "seconds": 5463
+          },
+          {
+            "toLevel": 14,
+            "food": 15320,
+            "wood": 15320,
+            "stone": 12250,
+            "seconds": 8232
+          },
+          {
+            "toLevel": 15,
+            "food": 20370,
+            "wood": 20370,
+            "stone": 16300,
+            "seconds": 12406
+          },
+          {
+            "toLevel": 16,
+            "food": 27100,
+            "wood": 27100,
+            "stone": 21680,
+            "seconds": 18695
+          },
+          {
+            "toLevel": 17,
+            "food": 36040,
+            "wood": 36040,
+            "stone": 28830,
+            "seconds": 28174
+          },
+          {
+            "toLevel": 18,
+            "food": 47930,
+            "wood": 47930,
+            "stone": 38340,
+            "seconds": 42458
+          },
+          {
+            "toLevel": 19,
+            "food": 63750,
+            "wood": 63750,
+            "stone": 51000,
+            "seconds": 63985
+          },
+          {
+            "toLevel": 20,
+            "food": 84780,
+            "wood": 84780,
+            "stone": 67820,
+            "seconds": 96425
+          },
+          {
+            "toLevel": 21,
+            "food": 112760,
+            "wood": 112760,
+            "stone": 90210,
+            "seconds": 145313
+          },
+          {
+            "toLevel": 22,
+            "food": 149970,
+            "wood": 149970,
+            "stone": 119980,
+            "seconds": 218986
+          },
+          {
+            "toLevel": 23,
+            "food": 199460,
+            "wood": 199460,
+            "stone": 159570,
+            "seconds": 330012
+          },
+          {
+            "toLevel": 24,
+            "food": 265280,
+            "wood": 265280,
+            "stone": 212220,
+            "seconds": 497328
+          },
+          {
+            "toLevel": 25,
+            "food": 352820,
+            "wood": 352820,
+            "stone": 282260,
+            "seconds": 749473
+          }
+        ]
+      },
+      {
+        "id": "Quarry",
+        "displayName": "Quarry",
+        "description": "Cuts Stone over time, even while you're away, for buildings from level 5 and deeper research. Opens at Town Hall 4. Upgrading it cuts more.",
+        "live": true,
+        "original": false,
+        "townHallRequired": 4,
+        "producer": true,
+        "producerCurrency": "stone",
+        "maxLevel": 25,
+        "spriteTiers": [
+          {
+            "tier": 1,
+            "levels": "1–5",
+            "sourceFile": "Quarry_T1_Source.png",
+            "spriteFile": "Quarry_T1.png",
+            "artFolder": "Assets/Art/Buildings/Quarry",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 2,
+            "levels": "6–10",
+            "sourceFile": "Quarry_T2_Source.png",
+            "spriteFile": "Quarry_T2.png",
+            "artFolder": "Assets/Art/Buildings/Quarry",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 3,
+            "levels": "11–15",
+            "sourceFile": "Quarry_T3_Source.png",
+            "spriteFile": "Quarry_T3.png",
+            "artFolder": "Assets/Art/Buildings/Quarry",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 4,
+            "levels": "16–20",
+            "sourceFile": "Quarry_T4_Source.png",
+            "spriteFile": "Quarry_T4.png",
+            "artFolder": "Assets/Art/Buildings/Quarry",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 5,
+            "levels": "21–25",
+            "sourceFile": "Quarry_T5_Source.png",
+            "spriteFile": "Quarry_T5.png",
+            "artFolder": "Assets/Art/Buildings/Quarry",
+            "hasSource": true,
+            "hasSprite": true
+          }
+        ],
+        "upgradeTable": [
+          {
+            "toLevel": 2,
+            "food": 500,
+            "wood": 500,
+            "stone": 0,
+            "seconds": 60
+          },
+          {
+            "toLevel": 3,
+            "food": 670,
+            "wood": 670,
+            "stone": 0,
+            "seconds": 90
+          },
+          {
+            "toLevel": 4,
+            "food": 880,
+            "wood": 880,
+            "stone": 0,
+            "seconds": 136
+          },
+          {
+            "toLevel": 5,
+            "food": 1180,
+            "wood": 1180,
+            "stone": 940,
+            "seconds": 205
+          },
+          {
+            "toLevel": 6,
+            "food": 1560,
+            "wood": 1560,
+            "stone": 1250,
+            "seconds": 309
+          },
+          {
+            "toLevel": 7,
+            "food": 2080,
+            "wood": 2080,
+            "stone": 1660,
+            "seconds": 466
+          },
+          {
+            "toLevel": 8,
+            "food": 2770,
+            "wood": 2770,
+            "stone": 2210,
+            "seconds": 703
+          },
+          {
+            "toLevel": 9,
+            "food": 3680,
+            "wood": 3680,
+            "stone": 2940,
+            "seconds": 1059
+          },
+          {
+            "toLevel": 10,
+            "food": 4900,
+            "wood": 4900,
+            "stone": 3920,
+            "seconds": 1596
+          },
+          {
+            "toLevel": 11,
+            "food": 6510,
+            "wood": 6510,
+            "stone": 5210,
+            "seconds": 2405
+          },
+          {
+            "toLevel": 12,
+            "food": 8660,
+            "wood": 8660,
+            "stone": 6930,
+            "seconds": 3625
+          },
+          {
+            "toLevel": 13,
+            "food": 11520,
+            "wood": 11520,
+            "stone": 9210,
+            "seconds": 5463
+          },
+          {
+            "toLevel": 14,
+            "food": 15320,
+            "wood": 15320,
+            "stone": 12250,
+            "seconds": 8232
+          },
+          {
+            "toLevel": 15,
+            "food": 20370,
+            "wood": 20370,
+            "stone": 16300,
+            "seconds": 12406
+          },
+          {
+            "toLevel": 16,
+            "food": 27100,
+            "wood": 27100,
+            "stone": 21680,
+            "seconds": 18695
+          },
+          {
+            "toLevel": 17,
+            "food": 36040,
+            "wood": 36040,
+            "stone": 28830,
+            "seconds": 28174
+          },
+          {
+            "toLevel": 18,
+            "food": 47930,
+            "wood": 47930,
+            "stone": 38340,
+            "seconds": 42458
+          },
+          {
+            "toLevel": 19,
+            "food": 63750,
+            "wood": 63750,
+            "stone": 51000,
+            "seconds": 63985
+          },
+          {
+            "toLevel": 20,
+            "food": 84780,
+            "wood": 84780,
+            "stone": 67820,
+            "seconds": 96425
+          },
+          {
+            "toLevel": 21,
+            "food": 112760,
+            "wood": 112760,
+            "stone": 90210,
+            "seconds": 145313
+          },
+          {
+            "toLevel": 22,
+            "food": 149970,
+            "wood": 149970,
+            "stone": 119980,
+            "seconds": 218986
+          },
+          {
+            "toLevel": 23,
+            "food": 199460,
+            "wood": 199460,
+            "stone": 159570,
+            "seconds": 330012
+          },
+          {
+            "toLevel": 24,
+            "food": 265280,
+            "wood": 265280,
+            "stone": 212220,
+            "seconds": 497328
+          },
+          {
+            "toLevel": 25,
+            "food": 352820,
+            "wood": 352820,
+            "stone": 282260,
+            "seconds": 749473
+          }
+        ]
+      },
+      {
+        "id": "Workshop",
+        "displayName": "Vishvakarma's Workshop",
+        "description": "Vishvakarma's craftsmen speed up every build and research you start. Opens at Town Hall 2.",
+        "live": true,
+        "original": false,
+        "townHallRequired": 2,
+        "producer": false,
+        "producerCurrency": "",
+        "maxLevel": 25,
+        "spriteTiers": [
+          {
+            "tier": 1,
+            "levels": "1–5",
+            "sourceFile": "Workshop_T1_Source.png",
+            "spriteFile": "Workshop_T1.png",
+            "artFolder": "Assets/Art/Buildings/Workshop",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 2,
+            "levels": "6–10",
+            "sourceFile": "Workshop_T2_Source.png",
+            "spriteFile": "Workshop_T2.png",
+            "artFolder": "Assets/Art/Buildings/Workshop",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 3,
+            "levels": "11–15",
+            "sourceFile": "Workshop_T3_Source.png",
+            "spriteFile": "Workshop_T3.png",
+            "artFolder": "Assets/Art/Buildings/Workshop",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 4,
+            "levels": "16–20",
+            "sourceFile": "Workshop_T4_Source.png",
+            "spriteFile": "Workshop_T4.png",
+            "artFolder": "Assets/Art/Buildings/Workshop",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 5,
+            "levels": "21–25",
+            "sourceFile": "Workshop_T5_Source.png",
+            "spriteFile": "Workshop_T5.png",
+            "artFolder": "Assets/Art/Buildings/Workshop",
+            "hasSource": true,
+            "hasSprite": true
+          }
+        ],
+        "upgradeTable": [
+          {
+            "toLevel": 2,
+            "food": 500,
+            "wood": 500,
+            "stone": 0,
+            "seconds": 60
+          },
+          {
+            "toLevel": 3,
+            "food": 670,
+            "wood": 670,
+            "stone": 0,
+            "seconds": 90
+          },
+          {
+            "toLevel": 4,
+            "food": 880,
+            "wood": 880,
+            "stone": 0,
+            "seconds": 136
+          },
+          {
+            "toLevel": 5,
+            "food": 1180,
+            "wood": 1180,
+            "stone": 940,
+            "seconds": 205
+          },
+          {
+            "toLevel": 6,
+            "food": 1560,
+            "wood": 1560,
+            "stone": 1250,
+            "seconds": 309
+          },
+          {
+            "toLevel": 7,
+            "food": 2080,
+            "wood": 2080,
+            "stone": 1660,
+            "seconds": 466
+          },
+          {
+            "toLevel": 8,
+            "food": 2770,
+            "wood": 2770,
+            "stone": 2210,
+            "seconds": 703
+          },
+          {
+            "toLevel": 9,
+            "food": 3680,
+            "wood": 3680,
+            "stone": 2940,
+            "seconds": 1059
+          },
+          {
+            "toLevel": 10,
+            "food": 4900,
+            "wood": 4900,
+            "stone": 3920,
+            "seconds": 1596
+          },
+          {
+            "toLevel": 11,
+            "food": 6510,
+            "wood": 6510,
+            "stone": 5210,
+            "seconds": 2405
+          },
+          {
+            "toLevel": 12,
+            "food": 8660,
+            "wood": 8660,
+            "stone": 6930,
+            "seconds": 3625
+          },
+          {
+            "toLevel": 13,
+            "food": 11520,
+            "wood": 11520,
+            "stone": 9210,
+            "seconds": 5463
+          },
+          {
+            "toLevel": 14,
+            "food": 15320,
+            "wood": 15320,
+            "stone": 12250,
+            "seconds": 8232
+          },
+          {
+            "toLevel": 15,
+            "food": 20370,
+            "wood": 20370,
+            "stone": 16300,
+            "seconds": 12406
+          },
+          {
+            "toLevel": 16,
+            "food": 27100,
+            "wood": 27100,
+            "stone": 21680,
+            "seconds": 18695
+          },
+          {
+            "toLevel": 17,
+            "food": 36040,
+            "wood": 36040,
+            "stone": 28830,
+            "seconds": 28174
+          },
+          {
+            "toLevel": 18,
+            "food": 47930,
+            "wood": 47930,
+            "stone": 38340,
+            "seconds": 42458
+          },
+          {
+            "toLevel": 19,
+            "food": 63750,
+            "wood": 63750,
+            "stone": 51000,
+            "seconds": 63985
+          },
+          {
+            "toLevel": 20,
+            "food": 84780,
+            "wood": 84780,
+            "stone": 67820,
+            "seconds": 96425
+          },
+          {
+            "toLevel": 21,
+            "food": 112760,
+            "wood": 112760,
+            "stone": 90210,
+            "seconds": 145313
+          },
+          {
+            "toLevel": 22,
+            "food": 149970,
+            "wood": 149970,
+            "stone": 119980,
+            "seconds": 218986
+          },
+          {
+            "toLevel": 23,
+            "food": 199460,
+            "wood": 199460,
+            "stone": 159570,
+            "seconds": 330012
+          },
+          {
+            "toLevel": 24,
+            "food": 265280,
+            "wood": 265280,
+            "stone": 212220,
+            "seconds": 497328
+          },
+          {
+            "toLevel": 25,
+            "food": 352820,
+            "wood": 352820,
+            "stone": 282260,
+            "seconds": 749473
+          }
+        ]
+      },
+      {
+        "id": "Storehouse",
+        "displayName": "Storehouse",
+        "description": "Lets your Coin Mine, Farm, Lumber Mill and Quarry hold more, and keeps some of your Food, Wood and Stone safe from raids. Opens at Town Hall 2.",
+        "live": true,
+        "original": false,
+        "townHallRequired": 2,
+        "producer": false,
+        "producerCurrency": "",
+        "maxLevel": 25,
+        "spriteTiers": [
+          {
+            "tier": 1,
+            "levels": "1–5",
+            "sourceFile": "Storehouse_T1_Source.png",
+            "spriteFile": "Storehouse_T1.png",
+            "artFolder": "Assets/Art/Buildings/Storehouse",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 2,
+            "levels": "6–10",
+            "sourceFile": "Storehouse_T2_Source.png",
+            "spriteFile": "Storehouse_T2.png",
+            "artFolder": "Assets/Art/Buildings/Storehouse",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 3,
+            "levels": "11–15",
+            "sourceFile": "Storehouse_T3_Source.png",
+            "spriteFile": "Storehouse_T3.png",
+            "artFolder": "Assets/Art/Buildings/Storehouse",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 4,
+            "levels": "16–20",
+            "sourceFile": "Storehouse_T4_Source.png",
+            "spriteFile": "Storehouse_T4.png",
+            "artFolder": "Assets/Art/Buildings/Storehouse",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 5,
+            "levels": "21–25",
+            "sourceFile": "Storehouse_T5_Source.png",
+            "spriteFile": "Storehouse_T5.png",
+            "artFolder": "Assets/Art/Buildings/Storehouse",
+            "hasSource": true,
+            "hasSprite": true
+          }
+        ],
+        "upgradeTable": [
+          {
+            "toLevel": 2,
+            "food": 500,
+            "wood": 500,
+            "stone": 0,
+            "seconds": 60
+          },
+          {
+            "toLevel": 3,
+            "food": 670,
+            "wood": 670,
+            "stone": 0,
+            "seconds": 90
+          },
+          {
+            "toLevel": 4,
+            "food": 880,
+            "wood": 880,
+            "stone": 0,
+            "seconds": 136
+          },
+          {
+            "toLevel": 5,
+            "food": 1180,
+            "wood": 1180,
+            "stone": 940,
+            "seconds": 205
+          },
+          {
+            "toLevel": 6,
+            "food": 1560,
+            "wood": 1560,
+            "stone": 1250,
+            "seconds": 309
+          },
+          {
+            "toLevel": 7,
+            "food": 2080,
+            "wood": 2080,
+            "stone": 1660,
+            "seconds": 466
+          },
+          {
+            "toLevel": 8,
+            "food": 2770,
+            "wood": 2770,
+            "stone": 2210,
+            "seconds": 703
+          },
+          {
+            "toLevel": 9,
+            "food": 3680,
+            "wood": 3680,
+            "stone": 2940,
+            "seconds": 1059
+          },
+          {
+            "toLevel": 10,
+            "food": 4900,
+            "wood": 4900,
+            "stone": 3920,
+            "seconds": 1596
+          },
+          {
+            "toLevel": 11,
+            "food": 6510,
+            "wood": 6510,
+            "stone": 5210,
+            "seconds": 2405
+          },
+          {
+            "toLevel": 12,
+            "food": 8660,
+            "wood": 8660,
+            "stone": 6930,
+            "seconds": 3625
+          },
+          {
+            "toLevel": 13,
+            "food": 11520,
+            "wood": 11520,
+            "stone": 9210,
+            "seconds": 5463
+          },
+          {
+            "toLevel": 14,
+            "food": 15320,
+            "wood": 15320,
+            "stone": 12250,
+            "seconds": 8232
+          },
+          {
+            "toLevel": 15,
+            "food": 20370,
+            "wood": 20370,
+            "stone": 16300,
+            "seconds": 12406
+          },
+          {
+            "toLevel": 16,
+            "food": 27100,
+            "wood": 27100,
+            "stone": 21680,
+            "seconds": 18695
+          },
+          {
+            "toLevel": 17,
+            "food": 36040,
+            "wood": 36040,
+            "stone": 28830,
+            "seconds": 28174
+          },
+          {
+            "toLevel": 18,
+            "food": 47930,
+            "wood": 47930,
+            "stone": 38340,
+            "seconds": 42458
+          },
+          {
+            "toLevel": 19,
+            "food": 63750,
+            "wood": 63750,
+            "stone": 51000,
+            "seconds": 63985
+          },
+          {
+            "toLevel": 20,
+            "food": 84780,
+            "wood": 84780,
+            "stone": 67820,
+            "seconds": 96425
+          },
+          {
+            "toLevel": 21,
+            "food": 112760,
+            "wood": 112760,
+            "stone": 90210,
+            "seconds": 145313
+          },
+          {
+            "toLevel": 22,
+            "food": 149970,
+            "wood": 149970,
+            "stone": 119980,
+            "seconds": 218986
+          },
+          {
+            "toLevel": 23,
+            "food": 199460,
+            "wood": 199460,
+            "stone": 159570,
+            "seconds": 330012
+          },
+          {
+            "toLevel": 24,
+            "food": 265280,
+            "wood": 265280,
+            "stone": 212220,
+            "seconds": 497328
+          },
+          {
+            "toLevel": 25,
+            "food": 352820,
+            "wood": 352820,
+            "stone": 282260,
+            "seconds": 749473
+          }
+        ]
+      },
+      {
+        "id": "KuberaMarket",
+        "displayName": "Kubera's Market",
+        "description": "Trade one resource for another, or buy them with gems. Opens at Town Hall 4.",
+        "live": true,
+        "original": false,
+        "townHallRequired": 4,
+        "producer": false,
+        "producerCurrency": "",
+        "maxLevel": 25,
+        "spriteTiers": [
+          {
+            "tier": 1,
+            "levels": "1–5",
+            "sourceFile": "KuberaMarket_T1_Source.png",
+            "spriteFile": "KuberaMarket_T1.png",
+            "artFolder": "Assets/Art/Buildings/KuberaMarket",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 2,
+            "levels": "6–10",
+            "sourceFile": "KuberaMarket_T2_Source.png",
+            "spriteFile": "KuberaMarket_T2.png",
+            "artFolder": "Assets/Art/Buildings/KuberaMarket",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 3,
+            "levels": "11–15",
+            "sourceFile": "KuberaMarket_T3_Source.png",
+            "spriteFile": "KuberaMarket_T3.png",
+            "artFolder": "Assets/Art/Buildings/KuberaMarket",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 4,
+            "levels": "16–20",
+            "sourceFile": "KuberaMarket_T4_Source.png",
+            "spriteFile": "KuberaMarket_T4.png",
+            "artFolder": "Assets/Art/Buildings/KuberaMarket",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 5,
+            "levels": "21–25",
+            "sourceFile": "KuberaMarket_T5_Source.png",
+            "spriteFile": "KuberaMarket_T5.png",
+            "artFolder": "Assets/Art/Buildings/KuberaMarket",
+            "hasSource": true,
+            "hasSprite": true
+          }
+        ],
+        "upgradeTable": [
+          {
+            "toLevel": 2,
+            "food": 500,
+            "wood": 500,
+            "stone": 0,
+            "seconds": 60
+          },
+          {
+            "toLevel": 3,
+            "food": 670,
+            "wood": 670,
+            "stone": 0,
+            "seconds": 90
+          },
+          {
+            "toLevel": 4,
+            "food": 880,
+            "wood": 880,
+            "stone": 0,
+            "seconds": 136
+          },
+          {
+            "toLevel": 5,
+            "food": 1180,
+            "wood": 1180,
+            "stone": 940,
+            "seconds": 205
+          },
+          {
+            "toLevel": 6,
+            "food": 1560,
+            "wood": 1560,
+            "stone": 1250,
+            "seconds": 309
+          },
+          {
+            "toLevel": 7,
+            "food": 2080,
+            "wood": 2080,
+            "stone": 1660,
+            "seconds": 466
+          },
+          {
+            "toLevel": 8,
+            "food": 2770,
+            "wood": 2770,
+            "stone": 2210,
+            "seconds": 703
+          },
+          {
+            "toLevel": 9,
+            "food": 3680,
+            "wood": 3680,
+            "stone": 2940,
+            "seconds": 1059
+          },
+          {
+            "toLevel": 10,
+            "food": 4900,
+            "wood": 4900,
+            "stone": 3920,
+            "seconds": 1596
+          },
+          {
+            "toLevel": 11,
+            "food": 6510,
+            "wood": 6510,
+            "stone": 5210,
+            "seconds": 2405
+          },
+          {
+            "toLevel": 12,
+            "food": 8660,
+            "wood": 8660,
+            "stone": 6930,
+            "seconds": 3625
+          },
+          {
+            "toLevel": 13,
+            "food": 11520,
+            "wood": 11520,
+            "stone": 9210,
+            "seconds": 5463
+          },
+          {
+            "toLevel": 14,
+            "food": 15320,
+            "wood": 15320,
+            "stone": 12250,
+            "seconds": 8232
+          },
+          {
+            "toLevel": 15,
+            "food": 20370,
+            "wood": 20370,
+            "stone": 16300,
+            "seconds": 12406
+          },
+          {
+            "toLevel": 16,
+            "food": 27100,
+            "wood": 27100,
+            "stone": 21680,
+            "seconds": 18695
+          },
+          {
+            "toLevel": 17,
+            "food": 36040,
+            "wood": 36040,
+            "stone": 28830,
+            "seconds": 28174
+          },
+          {
+            "toLevel": 18,
+            "food": 47930,
+            "wood": 47930,
+            "stone": 38340,
+            "seconds": 42458
+          },
+          {
+            "toLevel": 19,
+            "food": 63750,
+            "wood": 63750,
+            "stone": 51000,
+            "seconds": 63985
+          },
+          {
+            "toLevel": 20,
+            "food": 84780,
+            "wood": 84780,
+            "stone": 67820,
+            "seconds": 96425
+          },
+          {
+            "toLevel": 21,
+            "food": 112760,
+            "wood": 112760,
+            "stone": 90210,
+            "seconds": 145313
+          },
+          {
+            "toLevel": 22,
+            "food": 149970,
+            "wood": 149970,
+            "stone": 119980,
+            "seconds": 218986
+          },
+          {
+            "toLevel": 23,
+            "food": 199460,
+            "wood": 199460,
+            "stone": 159570,
+            "seconds": 330012
+          },
+          {
+            "toLevel": 24,
+            "food": 265280,
+            "wood": 265280,
+            "stone": 212220,
+            "seconds": 497328
+          },
+          {
+            "toLevel": 25,
+            "food": 352820,
+            "wood": 352820,
+            "stone": 282260,
+            "seconds": 749473
+          }
+        ]
+      },
+      {
+        "id": "Gurukul",
+        "displayName": "Gurukul",
+        "description": "Train heroes for XP while you're away; they can still fight. Opens at Town Hall 3.",
+        "live": true,
+        "original": false,
+        "townHallRequired": 3,
+        "producer": false,
+        "producerCurrency": "",
+        "maxLevel": 25,
+        "spriteTiers": [
+          {
+            "tier": 1,
+            "levels": "1–5",
+            "sourceFile": "Gurukul_T1_Source.png",
+            "spriteFile": "Gurukul_T1.png",
+            "artFolder": "Assets/Art/Buildings/Gurukul",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 2,
+            "levels": "6–10",
+            "sourceFile": "Gurukul_T2_Source.png",
+            "spriteFile": "Gurukul_T2.png",
+            "artFolder": "Assets/Art/Buildings/Gurukul",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 3,
+            "levels": "11–15",
+            "sourceFile": "Gurukul_T3_Source.png",
+            "spriteFile": "Gurukul_T3.png",
+            "artFolder": "Assets/Art/Buildings/Gurukul",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 4,
+            "levels": "16–20",
+            "sourceFile": "Gurukul_T4_Source.png",
+            "spriteFile": "Gurukul_T4.png",
+            "artFolder": "Assets/Art/Buildings/Gurukul",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 5,
+            "levels": "21–25",
+            "sourceFile": "Gurukul_T5_Source.png",
+            "spriteFile": "Gurukul_T5.png",
+            "artFolder": "Assets/Art/Buildings/Gurukul",
+            "hasSource": true,
+            "hasSprite": true
+          }
+        ],
+        "upgradeTable": [
+          {
+            "toLevel": 2,
+            "food": 500,
+            "wood": 500,
+            "stone": 0,
+            "seconds": 60
+          },
+          {
+            "toLevel": 3,
+            "food": 670,
+            "wood": 670,
+            "stone": 0,
+            "seconds": 90
+          },
+          {
+            "toLevel": 4,
+            "food": 880,
+            "wood": 880,
+            "stone": 0,
+            "seconds": 136
+          },
+          {
+            "toLevel": 5,
+            "food": 1180,
+            "wood": 1180,
+            "stone": 940,
+            "seconds": 205
+          },
+          {
+            "toLevel": 6,
+            "food": 1560,
+            "wood": 1560,
+            "stone": 1250,
+            "seconds": 309
+          },
+          {
+            "toLevel": 7,
+            "food": 2080,
+            "wood": 2080,
+            "stone": 1660,
+            "seconds": 466
+          },
+          {
+            "toLevel": 8,
+            "food": 2770,
+            "wood": 2770,
+            "stone": 2210,
+            "seconds": 703
+          },
+          {
+            "toLevel": 9,
+            "food": 3680,
+            "wood": 3680,
+            "stone": 2940,
+            "seconds": 1059
+          },
+          {
+            "toLevel": 10,
+            "food": 4900,
+            "wood": 4900,
+            "stone": 3920,
+            "seconds": 1596
+          },
+          {
+            "toLevel": 11,
+            "food": 6510,
+            "wood": 6510,
+            "stone": 5210,
+            "seconds": 2405
+          },
+          {
+            "toLevel": 12,
+            "food": 8660,
+            "wood": 8660,
+            "stone": 6930,
+            "seconds": 3625
+          },
+          {
+            "toLevel": 13,
+            "food": 11520,
+            "wood": 11520,
+            "stone": 9210,
+            "seconds": 5463
+          },
+          {
+            "toLevel": 14,
+            "food": 15320,
+            "wood": 15320,
+            "stone": 12250,
+            "seconds": 8232
+          },
+          {
+            "toLevel": 15,
+            "food": 20370,
+            "wood": 20370,
+            "stone": 16300,
+            "seconds": 12406
+          },
+          {
+            "toLevel": 16,
+            "food": 27100,
+            "wood": 27100,
+            "stone": 21680,
+            "seconds": 18695
+          },
+          {
+            "toLevel": 17,
+            "food": 36040,
+            "wood": 36040,
+            "stone": 28830,
+            "seconds": 28174
+          },
+          {
+            "toLevel": 18,
+            "food": 47930,
+            "wood": 47930,
+            "stone": 38340,
+            "seconds": 42458
+          },
+          {
+            "toLevel": 19,
+            "food": 63750,
+            "wood": 63750,
+            "stone": 51000,
+            "seconds": 63985
+          },
+          {
+            "toLevel": 20,
+            "food": 84780,
+            "wood": 84780,
+            "stone": 67820,
+            "seconds": 96425
+          },
+          {
+            "toLevel": 21,
+            "food": 112760,
+            "wood": 112760,
+            "stone": 90210,
+            "seconds": 145313
+          },
+          {
+            "toLevel": 22,
+            "food": 149970,
+            "wood": 149970,
+            "stone": 119980,
+            "seconds": 218986
+          },
+          {
+            "toLevel": 23,
+            "food": 199460,
+            "wood": 199460,
+            "stone": 159570,
+            "seconds": 330012
+          },
+          {
+            "toLevel": 24,
+            "food": 265280,
+            "wood": 265280,
+            "stone": 212220,
+            "seconds": 497328
+          },
+          {
+            "toLevel": 25,
+            "food": 352820,
+            "wood": 352820,
+            "stone": 282260,
+            "seconds": 749473
+          }
+        ]
+      },
+      {
+        "id": "YagnaAltar",
+        "displayName": "Yagna Altar",
+        "description": "Offer resources to the sacred fire for a timed blessing. Opens at Town Hall 5.",
+        "live": true,
+        "original": false,
+        "townHallRequired": 5,
+        "producer": false,
+        "producerCurrency": "",
+        "maxLevel": 25,
+        "spriteTiers": [
+          {
+            "tier": 1,
+            "levels": "1–5",
+            "sourceFile": "YagnaAltar_T1_Source.png",
+            "spriteFile": "YagnaAltar_T1.png",
+            "artFolder": "Assets/Art/Buildings/YagnaAltar",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 2,
+            "levels": "6–10",
+            "sourceFile": "YagnaAltar_T2_Source.png",
+            "spriteFile": "YagnaAltar_T2.png",
+            "artFolder": "Assets/Art/Buildings/YagnaAltar",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 3,
+            "levels": "11–15",
+            "sourceFile": "YagnaAltar_T3_Source.png",
+            "spriteFile": "YagnaAltar_T3.png",
+            "artFolder": "Assets/Art/Buildings/YagnaAltar",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 4,
+            "levels": "16–20",
+            "sourceFile": "YagnaAltar_T4_Source.png",
+            "spriteFile": "YagnaAltar_T4.png",
+            "artFolder": "Assets/Art/Buildings/YagnaAltar",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 5,
+            "levels": "21–25",
+            "sourceFile": "YagnaAltar_T5_Source.png",
+            "spriteFile": "YagnaAltar_T5.png",
+            "artFolder": "Assets/Art/Buildings/YagnaAltar",
+            "hasSource": true,
+            "hasSprite": true
+          }
+        ],
+        "upgradeTable": [
+          {
+            "toLevel": 2,
+            "food": 500,
+            "wood": 500,
+            "stone": 0,
+            "seconds": 60
+          },
+          {
+            "toLevel": 3,
+            "food": 670,
+            "wood": 670,
+            "stone": 0,
+            "seconds": 90
+          },
+          {
+            "toLevel": 4,
+            "food": 880,
+            "wood": 880,
+            "stone": 0,
+            "seconds": 136
+          },
+          {
+            "toLevel": 5,
+            "food": 1180,
+            "wood": 1180,
+            "stone": 940,
+            "seconds": 205
+          },
+          {
+            "toLevel": 6,
+            "food": 1560,
+            "wood": 1560,
+            "stone": 1250,
+            "seconds": 309
+          },
+          {
+            "toLevel": 7,
+            "food": 2080,
+            "wood": 2080,
+            "stone": 1660,
+            "seconds": 466
+          },
+          {
+            "toLevel": 8,
+            "food": 2770,
+            "wood": 2770,
+            "stone": 2210,
+            "seconds": 703
+          },
+          {
+            "toLevel": 9,
+            "food": 3680,
+            "wood": 3680,
+            "stone": 2940,
+            "seconds": 1059
+          },
+          {
+            "toLevel": 10,
+            "food": 4900,
+            "wood": 4900,
+            "stone": 3920,
+            "seconds": 1596
+          },
+          {
+            "toLevel": 11,
+            "food": 6510,
+            "wood": 6510,
+            "stone": 5210,
+            "seconds": 2405
+          },
+          {
+            "toLevel": 12,
+            "food": 8660,
+            "wood": 8660,
+            "stone": 6930,
+            "seconds": 3625
+          },
+          {
+            "toLevel": 13,
+            "food": 11520,
+            "wood": 11520,
+            "stone": 9210,
+            "seconds": 5463
+          },
+          {
+            "toLevel": 14,
+            "food": 15320,
+            "wood": 15320,
+            "stone": 12250,
+            "seconds": 8232
+          },
+          {
+            "toLevel": 15,
+            "food": 20370,
+            "wood": 20370,
+            "stone": 16300,
+            "seconds": 12406
+          },
+          {
+            "toLevel": 16,
+            "food": 27100,
+            "wood": 27100,
+            "stone": 21680,
+            "seconds": 18695
+          },
+          {
+            "toLevel": 17,
+            "food": 36040,
+            "wood": 36040,
+            "stone": 28830,
+            "seconds": 28174
+          },
+          {
+            "toLevel": 18,
+            "food": 47930,
+            "wood": 47930,
+            "stone": 38340,
+            "seconds": 42458
+          },
+          {
+            "toLevel": 19,
+            "food": 63750,
+            "wood": 63750,
+            "stone": 51000,
+            "seconds": 63985
+          },
+          {
+            "toLevel": 20,
+            "food": 84780,
+            "wood": 84780,
+            "stone": 67820,
+            "seconds": 96425
+          },
+          {
+            "toLevel": 21,
+            "food": 112760,
+            "wood": 112760,
+            "stone": 90210,
+            "seconds": 145313
+          },
+          {
+            "toLevel": 22,
+            "food": 149970,
+            "wood": 149970,
+            "stone": 119980,
+            "seconds": 218986
+          },
+          {
+            "toLevel": 23,
+            "food": 199460,
+            "wood": 199460,
+            "stone": 159570,
+            "seconds": 330012
+          },
+          {
+            "toLevel": 24,
+            "food": 265280,
+            "wood": 265280,
+            "stone": 212220,
+            "seconds": 497328
+          },
+          {
+            "toLevel": 25,
+            "food": 352820,
+            "wood": 352820,
+            "stone": 282260,
+            "seconds": 749473
+          }
+        ]
+      },
+      {
+        "id": "TirthaHall",
+        "displayName": "Tirtha Hall",
+        "description": "Send heroes to holy places for rewards each day; they can still fight. Opens at Town Hall 5.",
+        "live": true,
+        "original": false,
+        "townHallRequired": 5,
+        "producer": false,
+        "producerCurrency": "",
+        "maxLevel": 25,
+        "spriteTiers": [
+          {
+            "tier": 1,
+            "levels": "1–5",
+            "sourceFile": "TirthaHall_T1_Source.png",
+            "spriteFile": "TirthaHall_T1.png",
+            "artFolder": "Assets/Art/Buildings/TirthaHall",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 2,
+            "levels": "6–10",
+            "sourceFile": "TirthaHall_T2_Source.png",
+            "spriteFile": "TirthaHall_T2.png",
+            "artFolder": "Assets/Art/Buildings/TirthaHall",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 3,
+            "levels": "11–15",
+            "sourceFile": "TirthaHall_T3_Source.png",
+            "spriteFile": "TirthaHall_T3.png",
+            "artFolder": "Assets/Art/Buildings/TirthaHall",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 4,
+            "levels": "16–20",
+            "sourceFile": "TirthaHall_T4_Source.png",
+            "spriteFile": "TirthaHall_T4.png",
+            "artFolder": "Assets/Art/Buildings/TirthaHall",
+            "hasSource": true,
+            "hasSprite": true
+          },
+          {
+            "tier": 5,
+            "levels": "21–25",
+            "sourceFile": "TirthaHall_T5_Source.png",
+            "spriteFile": "TirthaHall_T5.png",
+            "artFolder": "Assets/Art/Buildings/TirthaHall",
+            "hasSource": true,
+            "hasSprite": true
+          }
+        ],
+        "upgradeTable": [
+          {
+            "toLevel": 2,
+            "food": 500,
+            "wood": 500,
+            "stone": 0,
+            "seconds": 60
+          },
+          {
+            "toLevel": 3,
+            "food": 670,
+            "wood": 670,
+            "stone": 0,
+            "seconds": 90
+          },
+          {
+            "toLevel": 4,
+            "food": 880,
+            "wood": 880,
+            "stone": 0,
+            "seconds": 136
+          },
+          {
+            "toLevel": 5,
+            "food": 1180,
+            "wood": 1180,
+            "stone": 940,
+            "seconds": 205
+          },
+          {
+            "toLevel": 6,
+            "food": 1560,
+            "wood": 1560,
+            "stone": 1250,
+            "seconds": 309
+          },
+          {
+            "toLevel": 7,
+            "food": 2080,
+            "wood": 2080,
+            "stone": 1660,
+            "seconds": 466
+          },
+          {
+            "toLevel": 8,
+            "food": 2770,
+            "wood": 2770,
+            "stone": 2210,
+            "seconds": 703
+          },
+          {
+            "toLevel": 9,
+            "food": 3680,
+            "wood": 3680,
+            "stone": 2940,
+            "seconds": 1059
+          },
+          {
+            "toLevel": 10,
+            "food": 4900,
+            "wood": 4900,
+            "stone": 3920,
+            "seconds": 1596
+          },
+          {
+            "toLevel": 11,
+            "food": 6510,
+            "wood": 6510,
+            "stone": 5210,
+            "seconds": 2405
+          },
+          {
+            "toLevel": 12,
+            "food": 8660,
+            "wood": 8660,
+            "stone": 6930,
+            "seconds": 3625
+          },
+          {
+            "toLevel": 13,
+            "food": 11520,
+            "wood": 11520,
+            "stone": 9210,
+            "seconds": 5463
+          },
+          {
+            "toLevel": 14,
+            "food": 15320,
+            "wood": 15320,
+            "stone": 12250,
+            "seconds": 8232
+          },
+          {
+            "toLevel": 15,
+            "food": 20370,
+            "wood": 20370,
+            "stone": 16300,
+            "seconds": 12406
+          },
+          {
+            "toLevel": 16,
+            "food": 27100,
+            "wood": 27100,
+            "stone": 21680,
+            "seconds": 18695
+          },
+          {
+            "toLevel": 17,
+            "food": 36040,
+            "wood": 36040,
+            "stone": 28830,
+            "seconds": 28174
+          },
+          {
+            "toLevel": 18,
+            "food": 47930,
+            "wood": 47930,
+            "stone": 38340,
+            "seconds": 42458
+          },
+          {
+            "toLevel": 19,
+            "food": 63750,
+            "wood": 63750,
+            "stone": 51000,
+            "seconds": 63985
+          },
+          {
+            "toLevel": 20,
+            "food": 84780,
+            "wood": 84780,
+            "stone": 67820,
+            "seconds": 96425
+          },
+          {
+            "toLevel": 21,
+            "food": 112760,
+            "wood": 112760,
+            "stone": 90210,
+            "seconds": 145313
+          },
+          {
+            "toLevel": 22,
+            "food": 149970,
+            "wood": 149970,
+            "stone": 119980,
+            "seconds": 218986
+          },
+          {
+            "toLevel": 23,
+            "food": 199460,
+            "wood": 199460,
+            "stone": 159570,
+            "seconds": 330012
+          },
+          {
+            "toLevel": 24,
+            "food": 265280,
+            "wood": 265280,
+            "stone": 212220,
+            "seconds": 497328
+          },
+          {
+            "toLevel": 25,
+            "food": 352820,
+            "wood": 352820,
+            "stone": 282260,
+            "seconds": 749473
+          }
+        ]
+      }
+    ]
+  },
+  "events": {
+    "arena": {
+      "live": true,
+      "townHallUnlock": 3,
+      "attacksPerDay": 5,
+      "rivalCount": 3,
+      "pointsPerFight": 5,
+      "rankWindow": 8,
+      "seasonDays": 7,
+      "runTownHallTutorial": true,
+      "featuredHeroId": "",
+      "allowExtraAttack": false,
+      "extraAttackGemCost": 50,
+      "rewardTiers": [
+        {
+          "rankUpTo": 1,
+          "label": "#1",
+          "chest": "podium",
+          "rewardIds": [
+            "arena_1_coins",
+            "arena_1_gems",
+            "arena_1_heroshards",
+            "arena_1_skillshards",
+            "arena_1_featured_hero"
+          ]
+        },
+        {
+          "rankUpTo": 3,
+          "label": "#2 – 3",
+          "chest": "gold",
+          "rewardIds": [
+            "arena_3_coins",
+            "arena_3_gems",
+            "arena_3_heroshards",
+            "arena_3_skillshards",
+            "arena_3_featured_hero"
+          ]
+        },
+        {
+          "rankUpTo": 10,
+          "label": "#4 – 10",
+          "chest": "silver",
+          "rewardIds": [
+            "arena_10_coins",
+            "arena_10_heroshards",
+            "arena_10_skillshards",
+            "arena_10_featured_hero"
+          ]
+        },
+        {
+          "rankUpTo": 25,
+          "label": "#11 – 25",
+          "chest": "wood",
+          "rewardIds": [
+            "arena_25_coins",
+            "arena_25_heroshards",
+            "arena_25_skillshards"
+          ]
+        },
+        {
+          "rankUpTo": 50,
+          "label": "#26 – 50",
+          "chest": "wood",
+          "rewardIds": [
+            "arena_50_coins",
+            "arena_50_heroshards",
+            "arena_50_skillshards"
+          ]
+        }
+      ]
+    },
+    "pvpSeason": {
+      "useCalendarRosterWindows": true,
+      "current": {
+        "startDate": "",
+        "endDate": "",
+        "heroIds": [],
+        "skillIds": []
+      },
+      "next": {
+        "startDate": "",
+        "endDate": "",
+        "heroIds": [],
+        "skillIds": []
+      }
+    },
+    "unranked": {
+      "live": true,
+      "townHallUnlock": 4,
+      "quickMatchEnabled": true,
+      "tournamentEnabled": true,
+      "heroXpPerWin": 25,
+      "heroXpPerLoss": 10,
+      "tournamentGemPrize": 15
+    },
+    "ranked": {
+      "live": true,
+      "townHallUnlock": 4,
+      "quickMatchEnabled": true,
+      "tournamentEnabled": true,
+      "ladderPlayers": 1000,
+      "eloWinMin": 5,
+      "eloWinMax": 10,
+      "eloLossMin": -7,
+      "eloLossMax": -1,
+      "coinsPerWin": 200,
+      "tournamentGemPrize": 40,
+      "rewardTiers": [
+        {
+          "rankUpTo": 1,
+          "label": "#1",
+          "chest": "podium",
+          "rewardIds": [
+            "ranked_1_coins",
+            "ranked_1_gems",
+            "ranked_1_heroshards",
+            "ranked_1_skillshards"
+          ]
+        },
+        {
+          "rankUpTo": 3,
+          "label": "#2 – 3",
+          "chest": "gold",
+          "rewardIds": [
+            "ranked_3_coins",
+            "ranked_3_gems",
+            "ranked_3_heroshards",
+            "ranked_3_skillshards"
+          ]
+        },
+        {
+          "rankUpTo": 10,
+          "label": "#4 – 10",
+          "chest": "silver",
+          "rewardIds": [
+            "ranked_10_coins",
+            "ranked_10_gems",
+            "ranked_10_heroshards",
+            "ranked_10_skillshards"
+          ]
+        },
+        {
+          "rankUpTo": 50,
+          "label": "#11 – 50",
+          "chest": "wood",
+          "rewardIds": [
+            "ranked_50_coins",
+            "ranked_50_gems",
+            "ranked_50_heroshards",
+            "ranked_50_skillshards"
+          ]
+        },
+        {
+          "rankUpTo": 200,
+          "label": "#51 – 200",
+          "chest": "wood",
+          "rewardIds": [
+            "ranked_200_coins",
+            "ranked_200_heroshards",
+            "ranked_200_skillshards"
+          ]
+        },
+        {
+          "rankUpTo": 1000,
+          "label": "#201+",
+          "chest": "wood",
+          "rewardIds": [
+            "ranked_1000_coins"
+          ]
+        }
+      ]
+    }
+  },
+  "shop": {
+    "bundles": [
+      {
+        "skuId": "com.gods.deals.bundle.durga",
+        "id": "durga",
+        "name": "Durga Starter",
+        "kicker": "LIMITED · MYTHIC",
+        "heroId": "Durga",
+        "priceLabel": "$4.99",
+        "valueLabel": "500% value",
+        "colorHex": "A63A6E",
+        "edgeHex": "FFE3A8",
+        "periodDays": 3,
+        "periodOffset": 0,
+        "limit": 1,
+        "live": true,
+        "rewardIds": []
+      },
+      {
+        "skuId": "com.gods.deals.bundle.warrior",
+        "id": "warrior",
+        "name": "Warrior Pack",
+        "kicker": "WEEKLY",
+        "heroId": "Hanuman",
+        "priceLabel": "$1.99",
+        "valueLabel": "300% value",
+        "colorHex": "C2672C",
+        "edgeHex": "FFE3A8",
+        "periodDays": 7,
+        "periodOffset": 3,
+        "limit": 2,
+        "live": true,
+        "rewardIds": []
+      },
+      {
+        "skuId": "com.gods.deals.bundle.arena",
+        "id": "arena",
+        "name": "Arena Champion",
+        "kicker": "SEASON",
+        "heroId": "Kartik",
+        "priceLabel": "$9.99",
+        "valueLabel": "400% value",
+        "colorHex": "2F67A8",
+        "edgeHex": "FFE3A8",
+        "periodDays": 7,
+        "periodOffset": 3,
+        "limit": 1,
+        "live": true,
+        "rewardIds": []
+      },
+      {
+        "skuId": "com.gods.deals.bundle.scholar",
+        "id": "scholar",
+        "name": "Scholar's Chest",
+        "kicker": "WEEKLY · SKILLS",
+        "heroId": "Saraswati",
+        "priceLabel": "$2.99",
+        "valueLabel": "350% value",
+        "colorHex": "2E7D5B",
+        "edgeHex": "FFE3A8",
+        "periodDays": 7,
+        "periodOffset": 3,
+        "limit": 3,
+        "live": true,
+        "rewardIds": []
+      }
+    ],
+    "growth": [
+      {
+        "skuId": "com.gods.deals.growth.th3",
+        "id": "th3",
+        "townHall": 3,
+        "playerLevel": 0,
+        "priceLabel": "$0.99",
+        "valueLabel": "600%",
+        "live": true,
+        "rewardIds": []
+      },
+      {
+        "skuId": "com.gods.deals.growth.th5",
+        "id": "th5",
+        "townHall": 5,
+        "playerLevel": 0,
+        "priceLabel": "$2.99",
+        "valueLabel": "500%",
+        "live": true,
+        "rewardIds": []
+      },
+      {
+        "skuId": "com.gods.deals.growth.lv20",
+        "id": "lv20",
+        "townHall": 0,
+        "playerLevel": 20,
+        "priceLabel": "$4.99",
+        "valueLabel": "500%",
+        "live": true,
+        "rewardIds": []
+      },
+      {
+        "skuId": "com.gods.deals.growth.th7",
+        "id": "th7",
+        "townHall": 7,
+        "playerLevel": 0,
+        "priceLabel": "$7.99",
+        "valueLabel": "450%",
+        "live": true,
+        "rewardIds": []
+      },
+      {
+        "skuId": "com.gods.deals.growth.lv40",
+        "id": "lv40",
+        "townHall": 0,
+        "playerLevel": 40,
+        "priceLabel": "$9.99",
+        "valueLabel": "400%",
+        "live": true,
+        "rewardIds": []
+      }
+    ],
+    "monthlyCards": [
+      {
+        "skuId": "com.gods.deals.card.small",
+        "id": "small",
+        "size": "Small",
+        "name": "Blessing of Hanuman",
+        "heroId": "Hanuman",
+        "priceLabel": "$0.99",
+        "colorHex": "B4592A",
+        "nowCoins": 300,
+        "nowGems": 0,
+        "dailyCoins": 100,
+        "dailyGems": 5,
+        "dailySkillShards": 0,
+        "weeklyGems": 0,
+        "extraText": "+ 5 gems a day",
+        "live": true
+      },
+      {
+        "skuId": "com.gods.deals.card.medium",
+        "id": "medium",
+        "size": "Medium",
+        "name": "Blessing of Lakshmi",
+        "heroId": "Lakshmi",
+        "priceLabel": "$4.99",
+        "colorHex": "553C9E",
+        "nowCoins": 2500,
+        "nowGems": 100,
+        "dailyCoins": 1000,
+        "dailyGems": 0,
+        "dailySkillShards": 0,
+        "weeklyGems": 100,
+        "extraText": "+ 100 gems every week",
+        "live": true
+      },
+      {
+        "skuId": "com.gods.deals.card.big",
+        "id": "big",
+        "size": "Big",
+        "name": "Blessing of Vishnu",
+        "heroId": "Vishnu",
+        "priceLabel": "$9.99",
+        "colorHex": "236AA6",
+        "nowCoins": 6000,
+        "nowGems": 300,
+        "dailyCoins": 2500,
+        "dailyGems": 20,
+        "dailySkillShards": 2,
+        "weeklyGems": 0,
+        "extraText": "+ 20 gems and 2 skill shards a day",
+        "live": true
+      }
+    ],
+    "heroPacks": {
+      "defaultSkuId": "com.gods.deals.pack.hero",
+      "priceLabel": "$4.99",
+      "valueLabel": "400% value",
+      "rewardIds": []
+    },
+    "skillPacks": {
+      "defaultSkuId": "com.gods.deals.pack.skill",
+      "priceLabel": "$2.99",
+      "valueLabel": "350% value",
+      "rewardIds": []
+    },
+    "gemPacks": [
+      {
+        "skuId": "com.gods.store.gems.g1",
+        "id": "g1",
+        "priceLabel": "$0.99",
+        "tag": "",
+        "live": true,
+        "gems": true,
+        "amount": 60,
+        "firstX2": true,
+        "iconScale": 0.6
+      },
+      {
+        "skuId": "com.gods.store.gems.g2",
+        "id": "g2",
+        "priceLabel": "$4.99",
+        "tag": "+10%",
+        "live": true,
+        "gems": true,
+        "amount": 330,
+        "firstX2": true,
+        "extraPercent": 10,
+        "iconScale": 0.7
+      },
+      {
+        "skuId": "com.gods.store.gems.g3",
+        "id": "g3",
+        "priceLabel": "$9.99",
+        "tag": "+20%",
+        "live": true,
+        "gems": true,
+        "amount": 720,
+        "extraPercent": 20,
+        "iconScale": 0.8
+      },
+      {
+        "skuId": "com.gods.store.gems.g4",
+        "id": "g4",
+        "priceLabel": "$19.99",
+        "tag": "+30%",
+        "live": true,
+        "gems": true,
+        "amount": 1560,
+        "firstX2": true,
+        "extraPercent": 30,
+        "iconScale": 0.88
+      },
+      {
+        "skuId": "com.gods.store.gems.g5",
+        "id": "g5",
+        "priceLabel": "$49.99",
+        "tag": "BEST",
+        "live": true,
+        "gems": true,
+        "amount": 4200,
+        "extraPercent": 40,
+        "best": true,
+        "iconScale": 0.95
+      },
+      {
+        "skuId": "com.gods.store.gems.g6",
+        "id": "g6",
+        "priceLabel": "$99.99",
+        "tag": "+50%",
+        "live": true,
+        "gems": true,
+        "amount": 9000,
+        "firstX2": true,
+        "extraPercent": 50,
+        "iconScale": 1
+      }
+    ],
+    "coinPacks": [
+      {
+        "skuId": "com.gods.store.coins.c1",
+        "id": "c1",
+        "priceLabel": "$0.99",
+        "tag": "",
+        "live": true,
+        "amount": 1000,
+        "firstX2": true,
+        "iconScale": 0.6
+      },
+      {
+        "skuId": "com.gods.store.coins.c2",
+        "id": "c2",
+        "priceLabel": "$4.99",
+        "tag": "+10%",
+        "live": true,
+        "amount": 5500,
+        "firstX2": true,
+        "extraPercent": 10,
+        "iconScale": 0.7
+      },
+      {
+        "skuId": "com.gods.store.coins.c3",
+        "id": "c3",
+        "priceLabel": "$9.99",
+        "tag": "+20%",
+        "live": true,
+        "amount": 12000,
+        "extraPercent": 20,
+        "iconScale": 0.8
+      },
+      {
+        "skuId": "com.gods.store.coins.c4",
+        "id": "c4",
+        "priceLabel": "$19.99",
+        "tag": "+30%",
+        "live": true,
+        "amount": 26000,
+        "firstX2": true,
+        "extraPercent": 30,
+        "iconScale": 0.88
+      },
+      {
+        "skuId": "com.gods.store.coins.c5",
+        "id": "c5",
+        "priceLabel": "$49.99",
+        "tag": "BEST",
+        "live": true,
+        "amount": 70000,
+        "extraPercent": 40,
+        "best": true,
+        "iconScale": 0.95
+      },
+      {
+        "skuId": "com.gods.store.coins.c6",
+        "id": "c6",
+        "priceLabel": "$99.99",
+        "tag": "+50%",
+        "live": true,
+        "amount": 150000,
+        "firstX2": true,
+        "extraPercent": 50,
+        "iconScale": 1
+      }
+    ],
+    "resourcePacks": [
+      {
+        "skuId": "com.gods.store.res.food_s",
+        "id": "r_food_s",
+        "priceLabel": "$0.99",
+        "tag": "",
+        "live": true,
+        "icon": 0,
+        "label": "Small",
+        "food": 10000,
+        "amount": 10000,
+        "giftCoins": 500,
+        "giftGems": 10,
+        "firstX2": true
+      },
+      {
+        "skuId": "com.gods.store.res.food_m",
+        "id": "r_food_m",
+        "priceLabel": "$4.99",
+        "tag": "+10%",
+        "live": true,
+        "icon": 0,
+        "label": "Medium",
+        "food": 55000,
+        "amount": 55000,
+        "giftCoins": 3000,
+        "giftGems": 60
+      },
+      {
+        "skuId": "com.gods.store.res.food_l",
+        "id": "r_food_l",
+        "priceLabel": "$9.99",
+        "tag": "+20%",
+        "live": true,
+        "icon": 0,
+        "label": "Large",
+        "food": 120000,
+        "amount": 120000,
+        "giftCoins": 7000,
+        "giftGems": 150
+      },
+      {
+        "skuId": "com.gods.store.res.stone_s",
+        "id": "r_stone_s",
+        "priceLabel": "$0.99",
+        "tag": "",
+        "live": true,
+        "icon": 2,
+        "label": "Small",
+        "stone": 8000,
+        "amount": 8000,
+        "giftCoins": 500,
+        "giftGems": 10,
+        "firstX2": true
+      },
+      {
+        "skuId": "com.gods.store.res.stone_m",
+        "id": "r_stone_m",
+        "priceLabel": "$4.99",
+        "tag": "+10%",
+        "live": true,
+        "icon": 2,
+        "label": "Medium",
+        "stone": 44000,
+        "amount": 44000,
+        "giftCoins": 3000,
+        "giftGems": 60
+      },
+      {
+        "skuId": "com.gods.store.res.stone_l",
+        "id": "r_stone_l",
+        "priceLabel": "$9.99",
+        "tag": "+20%",
+        "live": true,
+        "icon": 2,
+        "label": "Large",
+        "stone": 96000,
+        "amount": 96000,
+        "giftCoins": 7000,
+        "giftGems": 150
+      },
+      {
+        "skuId": "com.gods.store.res.wood_s",
+        "id": "r_wood_s",
+        "priceLabel": "$0.99",
+        "tag": "",
+        "live": true,
+        "icon": 1,
+        "label": "Small",
+        "wood": 10000,
+        "amount": 10000,
+        "giftCoins": 500,
+        "giftGems": 10,
+        "firstX2": true
+      },
+      {
+        "skuId": "com.gods.store.res.wood_m",
+        "id": "r_wood_m",
+        "priceLabel": "$4.99",
+        "tag": "+10%",
+        "live": true,
+        "icon": 1,
+        "label": "Medium",
+        "wood": 55000,
+        "amount": 55000,
+        "giftCoins": 3000,
+        "giftGems": 60
+      },
+      {
+        "skuId": "com.gods.store.res.wood_l",
+        "id": "r_wood_l",
+        "priceLabel": "$9.99",
+        "tag": "+20%",
+        "live": true,
+        "icon": 1,
+        "label": "Large",
+        "wood": 120000,
+        "amount": 120000,
+        "giftCoins": 7000,
+        "giftGems": 150
+      },
+      {
+        "skuId": "com.gods.store.res.bundle",
+        "id": "r_bundle",
+        "priceLabel": "$19.99",
+        "tag": "BEST",
+        "live": true,
+        "icon": 3,
+        "label": "Builder's bundle",
+        "food": 130000,
+        "wood": 130000,
+        "stone": 104000,
+        "amount": 130000,
+        "giftCoins": 15000,
+        "giftGems": 400
+      },
+      {
+        "skuId": "com.gods.store.builder",
+        "id": "builder",
+        "priceLabel": "$4.99",
+        "tag": "",
+        "live": true,
+        "builder": true,
+        "icon": 4,
+        "label": "2nd builder",
+        "giftGems": 100
+      }
+    ],
+    "heroPackSkus": {},
+    "skillPackSkus": {}
+  },
+  "gacha": {
+    "live": true,
+    "displayName": "Divine Summon",
+    "description": "Summon heroes, equip skills and their shards.",
+    "heroWeight": 1,
+    "skillWeight": 4,
+    "heroShardWeight": 45,
+    "skillShardWeight": 50,
+    "shardsMin": 1,
+    "shardsMax": 3,
+    "summonCostAtShrineLevel1": 200,
+    "summonCostDropPerTwoShrineLevels": 5
+  },
+  "campaign": {
+    "live": true,
+    "levelsPerArea": 10,
+    "levelFirstClearGems": 5,
+    "chapterBossGemBase": 10,
+    "chapterBossGemPerArea": 5,
+    "levelOverrides": []
+  },
+  "townFeatures": {
+    "features": [
+      {
+        "id": "DailyQuests",
+        "live": true,
+        "displayName": "Daily Quests",
+        "townHall": 2,
+        "built": true,
+        "description": ""
+      },
+      {
+        "id": "Research",
+        "live": true,
+        "displayName": "Research",
+        "townHall": 3,
+        "built": true,
+        "description": ""
+      },
+      {
+        "id": "Alliances",
+        "live": true,
+        "displayName": "Alliances",
+        "townHall": 3,
+        "built": true,
+        "description": ""
+      },
+      {
+        "id": "Arena",
+        "live": true,
+        "displayName": "Arena",
+        "townHall": 3,
+        "built": true,
+        "description": ""
+      },
+      {
+        "id": "WorldMap",
+        "live": true,
+        "displayName": "World Map",
+        "townHall": 3,
+        "built": true,
+        "description": ""
+      },
+      {
+        "id": "Storehouse",
+        "live": true,
+        "displayName": "Storehouse",
+        "townHall": 2,
+        "built": true,
+        "description": ""
+      },
+      {
+        "id": "Workshop",
+        "live": true,
+        "displayName": "Vishvakarma's Workshop",
+        "townHall": 2,
+        "built": true,
+        "description": ""
+      },
+      {
+        "id": "Gurukul",
+        "live": true,
+        "displayName": "Gurukul",
+        "townHall": 3,
+        "built": true,
+        "description": ""
+      },
+      {
+        "id": "Quarry",
+        "live": true,
+        "displayName": "Quarry",
+        "townHall": 4,
+        "built": true,
+        "description": ""
+      },
+      {
+        "id": "KuberaMarket",
+        "live": true,
+        "displayName": "Kubera's Market",
+        "townHall": 4,
+        "built": true,
+        "description": ""
+      },
+      {
+        "id": "YagnaAltar",
+        "live": true,
+        "displayName": "Yagna Altar",
+        "townHall": 5,
+        "built": true,
+        "description": ""
+      },
+      {
+        "id": "TirthaHall",
+        "live": true,
+        "displayName": "Tirtha Hall",
+        "townHall": 5,
+        "built": true,
+        "description": ""
+      },
+      {
+        "id": "UnrankedPvp",
+        "live": true,
+        "displayName": "Unranked PvP",
+        "townHall": 4,
+        "built": true,
+        "description": ""
+      },
+      {
+        "id": "RankedPvp",
+        "live": true,
+        "displayName": "Ranked PvP",
+        "townHall": 4,
+        "built": true,
+        "description": ""
+      }
+    ]
+  },
+  "townSystems": {
+    "coinMine": {
+      "live": true,
+      "rateBasePerHour": 120,
+      "ratePerLevel": 40,
+      "capacityBase": 5000,
+      "capacityPerLevel": 2000
+    },
+    "gurukul": {
+      "live": true,
+      "foodPerHour": 900,
+      "xpPerHour": 250,
+      "maxSlots": 4,
+      "trainingHours": [
+        1,
+        4,
+        8
+      ],
+      "bonusPercentPerLevel": 5
+    },
+    "kuberaMarket": {
+      "live": true,
+      "tradeBackPercentAtLevel1": 50,
+      "tradeBackPercentAtMaxLevel": 75,
+      "dailyLimitAtLevel1": 50000,
+      "dailyLimitAtMaxLevel": 200000,
+      "gemPackCosts": [
+        10,
+        50,
+        200
+      ],
+      "gemPackFoodWoodPer10Gems": 1000,
+      "gemPackStonePer10Gems": 800
+    },
+    "yagna": {
+      "live": true,
+      "baseDurationMinutes": 240,
+      "durationMinutesPerLevel": 5,
+      "strengthPercentPerLevel": 2.5,
+      "foodWoodCostPerLevel": 400,
+      "stoneCostFactor": 0.2,
+      "harvestBonus": 0.25,
+      "builderReduction": 0.15,
+      "scholarReduction": 0.15,
+      "teacherBonus": 0.5,
+      "fortuneBonus": 0.25
+    },
+    "tirtha": {
+      "live": true,
+      "offersPerDayAtLevel1": 3,
+      "extraOfferAtLevels": [
+        9,
+        17,
+        25
+      ],
+      "hourChoices": [
+        1,
+        2,
+        4,
+        6,
+        8
+      ]
+    }
+  },
+  "progression": {
+    "shardsPerUnit": 10,
+    "coinsPerGem": 500,
+    "starUpUsesRarityTable": true
+  },
+  "mail": {
+    "templates": [
+      {
+        "id": "arena_weekly",
+        "live": true,
+        "title": "Arena weekly rewards",
+        "body": "Your Arena ranking pays out this week.",
+        "rewardIds": []
+      },
+      {
+        "id": "ranked_season",
+        "live": true,
+        "title": "Ranked season rewards",
+        "body": "Season rewards for your ladder rank.",
+        "rewardIds": []
+      },
+      {
+        "id": "maintenance_gift",
+        "live": true,
+        "title": "Sorry for the downtime",
+        "body": "Please accept this gift.",
+        "rewardIds": []
+      }
+    ]
+  },
+  "strings": {
+    "entries": [
+      {
+        "key": "toast.shop_disabled",
+        "value": "Deals are unavailable"
+      },
+      {
+        "key": "toast.summon_disabled",
+        "value": "Summon is unavailable"
+      },
+      {
+        "key": "toast.tutorial_locked",
+        "value": "Follow the tutorial to unlock this"
+      }
     ]
   }
 }

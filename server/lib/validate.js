@@ -1,8 +1,26 @@
 "use strict";
 
+const { validateTownBuildings } = require("./townBuildings");
+
 // Server Driven Data blueprint validation (extend as new sections are added).
 
+/** In-place: legacy arena tier rows used type hero with empty heroId. */
+function normalizeRewardCatalog(data) {
+  if (!data || !Array.isArray(data.rewardCatalog)) return;
+  for (const r of data.rewardCatalog) {
+    if (!r || typeof r !== "object") continue;
+    if (
+      String(r.type || "").trim() === "hero" &&
+      !String(r.heroId || "").trim() &&
+      /_featured_hero$/i.test(String(r.id || ""))
+    ) {
+      r.type = "arenaFeaturedHero";
+    }
+  }
+}
+
 function validateBlueprint(data) {
+  normalizeRewardCatalog(data);
   const errors = [];
   const require = (cond, msg) => {
     if (!cond) errors.push(msg);
@@ -22,6 +40,7 @@ function validateBlueprint(data) {
     "rewardCatalog",
     "signIn",
     "onboarding",
+    "townBuildings",
   ];
 
   const REWARD_TYPES = new Set([
@@ -36,9 +55,22 @@ function validateBlueprint(data) {
     "monthHeroShards",
     "xpScroll",
     "upgradeStone",
+    "arenaFeaturedHero",
   ]);
   const SIGN_IN_MAX_DAYS = 31;
-  const topAllowed = new Set([...topRequired, "notes"]);
+  const topAllowed = new Set([
+    ...topRequired,
+    "notes",
+    "events",
+    "shop",
+    "gacha",
+    "campaign",
+    "townFeatures",
+    "townSystems",
+    "progression",
+    "mail",
+    "strings",
+  ]);
   const QUEST_GO = new Set([
     "Campaign",
     "Summon",
@@ -61,7 +93,19 @@ function validateBlueprint(data) {
   require(Number.isInteger(data?.version) && data.version >= 1, "version must be an integer >= 1");
 
   const flags = data?.featureFlags || {};
-  for (const f of ["maintenanceMode", "allowSummon", "allowShop"]) {
+  for (const f of [
+    "maintenanceMode",
+    "allowSummon",
+    "allowShop",
+    "allowTutorial",
+    "allowWorldMap",
+    "allowAlliances",
+    "allowArena",
+    "allowUnrankedPvp",
+    "allowRankedPvp",
+    "allowChat",
+    "allowRealMoneyIap",
+  ]) {
     require(flags[f] !== undefined, `featureFlags: missing '${f}'`);
     require(typeof flags[f] === "boolean", `featureFlags.${f}: must be a boolean`);
   }
@@ -174,6 +218,12 @@ function validateBlueprint(data) {
     }
     if (type === "hero") require(r.heroId.length > 0, `reward '${r.id}': heroId required for type hero`);
     if (type === "skill") require(r.skillId.length > 0, `reward '${r.id}': skillId required for type skill`);
+    if (type === "arenaFeaturedHero") {
+      require(
+        Number.isInteger(r.amount) && r.amount >= 1,
+        `reward '${r.id}': amount must be int >= 1`
+      );
+    }
   }
 
   const signIn = data?.signIn;
@@ -253,7 +303,223 @@ function validateBlueprint(data) {
     require(typeof eid === "string" && ids.has(eid), `onboarding.level0EnemyIds: unknown hero '${eid}'`);
   }
 
+  const GACHA_MODES = new Set([
+    "forcedHero",
+    "forcedHeroShards",
+    "forcedSkillShards",
+    "weightedHero",
+    "weightedHeroShards",
+    "weightedSkillShards",
+  ]);
+  if (ob.unlocks != null) {
+    require(typeof ob.unlocks === "object", "onboarding.unlocks: must be an object");
+    for (const k of [
+      "events",
+      "deals",
+      "mail",
+      "sidePanelExtras",
+      "heroes",
+      "skills",
+      "backpack",
+      "lineup",
+      "campaignLevel0",
+      "openSummon",
+    ]) {
+      if (ob.unlocks[k] !== undefined)
+        require(Number.isInteger(ob.unlocks[k]) && ob.unlocks[k] >= 0, `onboarding.unlocks.${k}: int >= 0`);
+    }
+  }
+  if (ob.skipRules != null) {
+    require(typeof ob.skipRules === "object", "onboarding.skipRules: must be an object");
+    if (ob.skipRules.skipIfShrineAlreadyBuilt !== undefined)
+      require(typeof ob.skipRules.skipIfShrineAlreadyBuilt === "boolean", "onboarding.skipRules.skipIfShrineAlreadyBuilt: boolean");
+    if (ob.skipRules.shrineBuiltStep !== undefined)
+      require(Number.isInteger(ob.skipRules.shrineBuiltStep), "onboarding.skipRules.shrineBuiltStep: int");
+  }
+  if (ob.gachaPulls != null) {
+    require(Array.isArray(ob.gachaPulls), "onboarding.gachaPulls: array");
+    for (const p of ob.gachaPulls) {
+      require(p && typeof p === "object", "onboarding.gachaPulls: each entry object");
+      require(Number.isInteger(p.stepId) && p.stepId >= 0 && p.stepId <= 44, "onboarding.gachaPulls.stepId: 0–44");
+      require(Number.isInteger(p.pulls) && p.pulls >= 1, "onboarding.gachaPulls.pulls: int >= 1");
+      require(typeof p.mode === "string" && GACHA_MODES.has(p.mode), `onboarding.gachaPulls.mode: ${p.mode}`);
+      if (p.mode.startsWith("forced")) {
+        if (p.mode.includes("Skill")) requireSkill("gachaPulls.forcedId", p.forcedId || "");
+        else requireHero("gachaPulls.forcedId", p.forcedId || "");
+      }
+      if (p.mode.startsWith("weighted")) {
+        require(Array.isArray(p.weights) && p.weights.length >= 1, "onboarding.gachaPulls.weights: required for weighted modes");
+        for (const w of p.weights) {
+          require(w && typeof w === "object", "onboarding.gachaPulls.weights: object");
+          require(typeof w.weight === "number" && w.weight > 0, "onboarding.gachaPulls.weights.weight > 0");
+          if (p.mode.includes("Skill")) requireSkill("gachaPulls.weights.id", w.id);
+          else requireHero("gachaPulls.weights.id", w.id);
+        }
+      }
+    }
+  }
+  if (ob.lineupHints != null) require(typeof ob.lineupHints === "object", "onboarding.lineupHints: object");
+  if (ob.steps != null) {
+    require(Array.isArray(ob.steps), "onboarding.steps: array");
+    require(ob.steps.length === 45, "onboarding.steps: need 45 rows (step ids 0–44)");
+    for (const s of ob.steps) {
+      require(s && typeof s === "object", "onboarding.steps: row object");
+      require(Number.isInteger(s.stepId) && s.stepId >= 0 && s.stepId <= 44, "onboarding.steps.stepId: 0–44");
+      if (s.message !== undefined) require(typeof s.message === "string", "onboarding.steps.message: string");
+      if (s.targetId !== undefined) require(typeof s.targetId === "string", "onboarding.steps.targetId: string");
+      if (s.tapAnywhere !== undefined) require(typeof s.tapAnywhere === "boolean", "onboarding.steps.tapAnywhere: boolean");
+    }
+  }
+
+  const ev = data?.events;
+  if (ev != null) {
+    require(ev && typeof ev === "object", "events: object");
+    function checkEventTiers(label, tiers) {
+      if (!tiers) return;
+      require(Array.isArray(tiers), `events.${label}.rewardTiers: array`);
+      for (const t of tiers) {
+        const ids = Array.isArray(t.rewardIds) ? t.rewardIds : [];
+        require(ids.length >= 1, `events.${label}: tier "${t.label}" needs rewardIds`);
+        for (const rid of ids) require(typeof rid === "string" && rewardIds.has(rid), `events.${label}: unknown reward id '${rid}'`);
+      }
+    }
+    checkEventTiers("arena", ev.arena?.rewardTiers);
+    checkEventTiers("ranked", ev.ranked?.rewardTiers);
+    if (ev.arena?.featuredHeroId)
+      requireHero("events.arena.featuredHeroId", ev.arena.featuredHeroId);
+    for (const block of [ev.pvpSeason?.current, ev.pvpSeason?.next]) {
+      if (!block) continue;
+      for (const id of block.heroIds || []) requireHero("events.pvpSeason.heroIds", id);
+      for (const id of block.skillIds || []) requireSkill("events.pvpSeason.skillIds", id);
+    }
+  }
+
+  validateTownBuildings(data?.townBuildings, errors, require);
+
+  const shop = data?.shop;
+  if (shop != null) {
+    require(shop && typeof shop === "object", "shop: object");
+    function checkOfferList(label, list) {
+      if (!list) return;
+      require(Array.isArray(list), `shop.${label}: array`);
+      const ids = new Set();
+      for (const o of list) {
+        require(o && typeof o === "object", `shop.${label}: row object`);
+        require(typeof o.id === "string" && o.id.length > 0, `shop.${label}: id required`);
+        require(!ids.has(o.id), `shop.${label}: duplicate id '${o.id}'`);
+        ids.add(o.id);
+        require(typeof o.skuId === "string" && o.skuId.trim().length > 0, `shop.${label} '${o.id}': skuId required`);
+        if (o.live !== undefined) require(typeof o.live === "boolean", `shop.${label} '${o.id}': live boolean`);
+        if (o.rewardIds) {
+          require(Array.isArray(o.rewardIds), `shop.${label} '${o.id}': rewardIds array`);
+          for (const rid of o.rewardIds) {
+            require(typeof rid === "string" && rewardIds.has(rid), `shop.${label} '${o.id}': unknown reward '${rid}'`);
+          }
+        }
+      }
+    }
+    checkOfferList("bundles", shop.bundles);
+    checkOfferList("growth", shop.growth);
+    checkOfferList("monthlyCards", shop.monthlyCards);
+    checkOfferList("gemPacks", shop.gemPacks);
+    checkOfferList("coinPacks", shop.coinPacks);
+    checkOfferList("resourcePacks", shop.resourcePacks);
+    checkOfferList("heroPackEntries", shop.heroPackEntries);
+    checkOfferList("skillPackEntries", shop.skillPackEntries);
+    for (const key of ["heroPacks", "skillPacks"]) {
+      const block = shop[key];
+      if (!block) continue;
+      require(typeof block === "object", `shop.${key}: object`);
+      if (block.defaultSkuId !== undefined) {
+        require(typeof block.defaultSkuId === "string" && block.defaultSkuId.trim().length > 0, `shop.${key}.defaultSkuId required`);
+      }
+      if (block.rewardIds) {
+        for (const rid of block.rewardIds) {
+          require(typeof rid === "string" && rewardIds.has(rid), `shop.${key}: unknown reward '${rid}'`);
+        }
+      }
+    }
+    if (shop.heroPackEntries) {
+      for (const e of shop.heroPackEntries) requireHero("shop.heroPackEntries.id", e.id);
+    }
+    if (shop.skillPackEntries) {
+      for (const e of shop.skillPackEntries) requireSkill("shop.skillPackEntries.id", e.id);
+    }
+    if (shop.bundles) {
+      for (const b of shop.bundles) {
+        if (b.heroId) requireHero("shop.bundles.heroId", b.heroId);
+      }
+    }
+    if (shop.monthlyCards) {
+      for (const c of shop.monthlyCards) {
+        if (c.heroId) requireHero("shop.monthlyCards.heroId", c.heroId);
+      }
+    }
+  }
+
+  function checkMailTemplates(templates) {
+    if (!templates) return;
+    require(Array.isArray(templates), "mail.templates: array");
+    const ids = new Set();
+    for (const t of templates) {
+      require(typeof t.id === "string" && t.id.length > 0, "mail.templates: id required");
+      require(!ids.has(t.id), `mail.templates: duplicate id '${t.id}'`);
+      ids.add(t.id);
+      if (t.rewardIds) {
+        for (const rid of t.rewardIds) {
+          require(typeof rid === "string" && rewardIds.has(rid), `mail '${t.id}': unknown reward '${rid}'`);
+        }
+      }
+    }
+  }
+
+  if (data?.gacha != null) {
+    const g = data.gacha;
+    require(typeof g.live === "boolean", "gacha.live: boolean");
+    require(g.heroWeight >= 0 && g.skillWeight >= 0, "gacha: weights >= 0");
+    require(g.shardsMin >= 1 && g.shardsMax >= g.shardsMin, "gacha: shard range");
+  }
+  if (data?.campaign != null) {
+    const c = data.campaign;
+    require(typeof c.live === "boolean", "campaign.live: boolean");
+    require(Number.isInteger(c.levelsPerArea) && c.levelsPerArea >= 1, "campaign.levelsPerArea");
+    if (c.levelOverrides) {
+      require(Array.isArray(c.levelOverrides), "campaign.levelOverrides: array");
+      for (const row of c.levelOverrides) {
+        require(typeof row.levelId === "string", "campaign.levelOverrides.levelId");
+        if (row.rewardIds) {
+          for (const rid of row.rewardIds) {
+            require(rewardIds.has(rid), `campaign override '${row.levelId}': unknown reward '${rid}'`);
+          }
+        }
+      }
+    }
+  }
+  if (data?.townFeatures?.features) {
+    require(Array.isArray(data.townFeatures.features), "townFeatures.features: array");
+    for (const f of data.townFeatures.features) {
+      require(typeof f.id === "string", "townFeatures: id");
+      require(Number.isInteger(f.townHall) && f.townHall >= 1, `townFeatures '${f.id}': townHall`);
+    }
+  }
+  if (data?.townSystems != null) require(typeof data.townSystems === "object", "townSystems: object");
+  if (data?.progression != null) {
+    const p = data.progression;
+    require(p.shardsPerUnit >= 1, "progression.shardsPerUnit");
+    require(p.coinsPerGem >= 1, "progression.coinsPerGem");
+  }
+  if (data?.mail != null) checkMailTemplates(data.mail.templates);
+  if (data?.strings?.entries != null) {
+    require(Array.isArray(data.strings.entries), "strings.entries: array");
+    const keys = new Set();
+    for (const e of data.strings.entries) {
+      require(typeof e.key === "string" && e.key.length > 0, "strings: key required");
+      require(!keys.has(e.key), `strings: duplicate key '${e.key}'`);
+      keys.add(e.key);
+    }
+  }
+
   return errors;
 }
 
-module.exports = { validateBlueprint };
+module.exports = { validateBlueprint, normalizeRewardCatalog };

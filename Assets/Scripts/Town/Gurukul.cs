@@ -15,10 +15,10 @@ public class PlayerGurukul
     const string Key = "player.gurukul";
     public static readonly int[] Hours = { 1, 4, 8 };
     /// <summary>Placeholder (board note): Food per training hour.</summary>
-    public const int FoodPerHour = 900;
+    public static int FoodPerHour => BlueprintLiveOps.Gurukul?.foodPerHour > 0 ? BlueprintLiveOps.Gurukul.foodPerHour : 900;
     public const int MaxSlots = 4;
     /// <summary>XP per training hour before bonuses (8 h at Gurukul I = 2,000 XP).</summary>
-    public const int XpPerHour = 250;
+    public static int XpPerHour => BlueprintLiveOps.Gurukul?.xpPerHour > 0 ? BlueprintLiveOps.Gurukul.xpPerHour : 250;
 
     [Serializable]
     public class Slot

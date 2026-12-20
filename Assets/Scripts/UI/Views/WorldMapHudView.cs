@@ -235,7 +235,9 @@ public class WorldMapHudView : MonoBehaviour
             if (questsCount != null) questsCount.text = ready.ToString();
         }
         if (eventsDot != null) eventsDot.SetActive(PlayerSignIn.Current.CanClaimToday);
-        if (dealsDot != null) dealsDot.SetActive(PlayerDeals.Current.AnythingReady);
+        bool shopOpen = LiveGameData.AllowShop;
+        if (deals != null) deals.gameObject.SetActive(shopOpen);
+        if (dealsDot != null) dealsDot.SetActive(shopOpen && PlayerDeals.Current.AnythingReady);
     }
 
     [SerializeField] GameObject rallyPill;

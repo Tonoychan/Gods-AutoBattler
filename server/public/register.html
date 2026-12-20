@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register — Blueprint Admin</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="auth-page">
+  <main class="auth-card">
+    <h1>Create account</h1>
+    <p class="hint">Anyone can register. An admin will approve or decline access before you can use the panel.</p>
+    <div id="auth-error" class="auth-message error" hidden></div>
+    <div id="auth-success" class="auth-message success" hidden></div>
+    <form id="register-form" class="auth-form">
+      <label>
+        Display name
+        <input type="text" id="register-name" maxlength="80" autocomplete="name" placeholder="Optional" />
+      </label>
+      <label>
+        Email
+        <input type="email" id="register-email" required autocomplete="email" />
+      </label>
+      <label>
+        Password
+        <input type="password" id="register-password" required autocomplete="new-password" minlength="8" />
+      </label>
+      <label>
+        Confirm password
+        <input type="password" id="register-password2" required autocomplete="new-password" minlength="8" />
+      </label>
+      <button type="submit" class="btn-primary btn-block">Register</button>
+    </form>
+    <p class="auth-footer">
+      Already have an account? <a href="login.html">Sign in</a>
+    </p>
+  </main>
+  <script src="auth.js"></script>
+</body>
+</html>

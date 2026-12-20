@@ -53,15 +53,25 @@ public static class Onboarding
         get
         {
             // decided once and saved: rebuilding the shrine mid-tutorial must not make it look "done"
-            if (!PlayerPrefs.HasKey(Key)) Step = PlayerBuildings.Current.IsRuined(Buildings.SummonShrine) ? RebuildShrine : Done;
+            if (!PlayerPrefs.HasKey(Key))
+            {
+                int initial;
+                if (PlayerBuildings.Current.IsRuined(Buildings.SummonShrine))
+                    initial = RebuildShrine;
+                else if (BlueprintOnboarding.SkipIfShrineAlreadyBuilt)
+                    initial = BlueprintOnboarding.ShrineBuiltSkipStep;
+                else
+                    initial = RebuildShrine;
+                Step = initial;
+            }
             return PlayerPrefs.GetInt(Key);
         }
         set { PlayerPrefs.SetInt(Key, value); PlayerPrefs.Save(); }
     }
 
-    public static bool IsDone => Step >= Done;
+    public static bool IsDone => !LiveGameData.AllowTutorial || Step >= Done;
     /// <summary>The tutorial has reached (or passed) this step: what it unlocks is open.</summary>
-    public static bool Reached(int step) => Step >= step;
+    public static bool Reached(int step) => !LiveGameData.AllowTutorial || Step >= step;
 
     /// <summary>Level 0: two weak heroes without skills against the player's lineup; a win gives the third hero, coins and hero XP.</summary>
     public static void StartLevel0()

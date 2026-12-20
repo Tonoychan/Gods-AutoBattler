@@ -54,6 +54,30 @@ function applyAdminEdits(config, edits) {
   if (edits.onboarding !== undefined) {
     config.onboarding = edits.onboarding;
   }
+  if (edits.events !== undefined) {
+    config.events = edits.events;
+  }
+  if (edits.shop !== undefined) {
+    config.shop = edits.shop;
+  }
+  if (edits.gacha !== undefined) config.gacha = edits.gacha;
+  if (edits.campaign !== undefined) config.campaign = edits.campaign;
+  if (edits.townFeatures !== undefined) config.townFeatures = edits.townFeatures;
+  if (edits.townSystems !== undefined) config.townSystems = edits.townSystems;
+  if (edits.progression !== undefined) config.progression = edits.progression;
+  if (edits.mail !== undefined) config.mail = edits.mail;
+  if (edits.strings !== undefined) config.strings = edits.strings;
+  if (edits.townBuildings !== undefined) {
+    const prevIds = new Set((config.townBuildings?.buildings || []).map((b) => b?.id));
+    const nextIds = new Set((edits.townBuildings.buildings || []).map((b) => b?.id));
+    if (prevIds.size !== nextIds.size || [...prevIds].some((id) => !nextIds.has(id))) {
+      throw new WorkspaceError(
+        400,
+        "Town building list must keep the same ids (use Sync town buildings from Unity to refresh art/tables)."
+      );
+    }
+    config.townBuildings = edits.townBuildings;
+  }
 
   const questIds = new Set((config.questCatalog || []).map((q) => q && q.id).filter(Boolean));
   config.dailyQuestIds = (config.dailyQuestIds || []).filter((id) => questIds.has(id));

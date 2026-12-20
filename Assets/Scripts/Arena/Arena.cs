@@ -14,10 +14,10 @@ public static class Arena
     public enum Team { None, Lineup }
 
     public const int PoolSize = 50;
-    public const int AttacksPerDay = 5;
-    public const int PointsPerFight = 5;
-    public const int RankWindow = 8;
-    public const int RivalCount = 3;
+    public static int AttacksPerDay => BlueprintEvents.ArenaAttacksPerDay;
+    public static int PointsPerFight => BlueprintEvents.ArenaPointsPerFight;
+    public static int RankWindow => BlueprintEvents.ArenaRankWindow;
+    public static int RivalCount => BlueprintEvents.ArenaRivalCount;
 
     /// <summary>Set while the Lineup scene is editing an Arena team. Cleared when that screen closes.</summary>
     public static Team Editing;
@@ -58,6 +58,7 @@ public static class Arena
                 {
                     state.day = today;
                     state.attacksUsed = 0;
+                    state.extraAttacksBoughtToday = 0;
                     state.fought.Clear();
                     Save();
                 }
@@ -70,7 +71,7 @@ public static class Arena
     }
 
     /// <summary>The Arena opens with the Town Hall (TownFeatures.Arena). Until then the bots wait and the player isn't in the pool.</summary>
-    public static bool Open => TownFeatures.IsUnlocked(TownFeatures.Arena);
+    public static bool Open => LiveGameData.AllowArena && BlueprintEvents.ArenaLive && TownFeatures.IsUnlocked(TownFeatures.Arena);
 
     /// <summary>
     /// Locked: no bot fights, no log, no weekly chest; a new week starts quietly. Days pass as already resolved, so the
@@ -93,7 +94,14 @@ public static class Arena
             state.fighters = MakePool();
             changed = true;
         }
-        if (state.day != today) { state.day = today; state.attacksUsed = 0; state.fought.Clear(); changed = true; }
+        if (state.day != today)
+        {
+            state.day = today;
+            state.attacksUsed = 0;
+            state.extraAttacksBoughtToday = 0;
+            state.fought.Clear();
+            changed = true;
+        }
         if (state.simulatedDay != yesterday) { state.simulatedDay = yesterday; changed = true; }
         if (changed) Save();
     }
@@ -101,7 +109,7 @@ public static class Arena
     public static int AttacksLeft()
     {
         Ensure();
-        return state == null ? 0 : Mathf.Max(0, AttacksPerDay - state.attacksUsed);
+        return state == null ? 0 : Mathf.Max(0, AttackBudget() - state.attacksUsed);
     }
 
     public static int PlayerPoints()
@@ -215,7 +223,13 @@ public static class Arena
         var me = PlayerFighter();
         var foe = Find(id);
         if (me == null || foe == null || foe.player) { error = "Pick an opponent."; return false; }
-        if (state.attacksUsed >= AttacksPerDay) { error = "No fights left today."; return false; }
+        if (state.attacksUsed >= AttackBudget())
+        {
+            error = BlueprintEvents.ArenaAllowExtraAttack && state.extraAttacksBoughtToday < 1
+                ? $"No fights left. Buy one more for {BlueprintEvents.ArenaExtraAttackGemCost} gems from a rival."
+                : "No fights left today.";
+            return false;
+        }
         if (Fought(id)) { error = "You already fought them today."; return false; }
         if (!Offered(id)) { error = "They're too far from your rank."; return false; }
         if (state.lineup == null || state.lineup.Count == 0) { error = "Set a lineup first."; return false; }
@@ -286,7 +300,9 @@ public static class Arena
 
     /// <summary>Grants a stored season chest once. Null when there is nothing to claim.</summary>
     /// <summary>The chest tiers for the Rewards panel: shards shown without a hero (each chest picks one when it's sent).</summary>
-    public static List<TierRewards.Tier> RewardTiers(out int mine)
+    public static List<TierRewards.Tier> RewardTiers(out int mine) => BlueprintEvents.ArenaRewardTiers(out mine);
+
+    internal static List<TierRewards.Tier> RewardTiersLegacy(out int mine)
     {
         var tiers = new List<TierRewards.Tier>();
         int[] top = { 1, 3, 10, 25, 50 };
@@ -307,6 +323,23 @@ public static class Arena
         int rank = PlayerRank();
         mine = rank <= 0 ? -1 : System.Array.FindIndex(top, t => rank <= t);
         return tiers;
+    }
+
+    static int AttackBudget() => AttacksPerDay + (state?.extraAttacksBoughtToday ?? 0);
+
+    /// <summary>Spend gems for one extra fight today (when blueprint allows).</summary>
+    public static bool TryBuyExtraAttack(out string error)
+    {
+        error = null;
+        Ensure();
+        if (!BlueprintEvents.ArenaAllowExtraAttack) { error = "Extra fights are disabled."; return false; }
+        if (state.extraAttacksBoughtToday >= 1) { error = "You already bought an extra fight today."; return false; }
+        if (state.attacksUsed < AttacksPerDay) { error = "You still have free fights left."; return false; }
+        int cost = BlueprintEvents.ArenaExtraAttackGemCost;
+        if (!PlayerInventory.Current.SpendGems(cost)) { error = $"Need {cost} gems."; return false; }
+        state.extraAttacksBoughtToday++;
+        Save();
+        return true;
     }
 
     /// <summary>Someone's place in this week's ranking (1 = top), or 0 when they are not on it.</summary>
@@ -349,7 +382,10 @@ public static class Arena
     }
 
     /// <summary>What a rank's chest holds, without giving it.</summary>
-    static List<RewardItem> ChestItems(int rank, string featuredId)
+    static List<RewardItem> ChestItems(int rank, string featuredId) =>
+        BlueprintEvents.ArenaChestItems(rank, featuredId);
+
+    internal static List<RewardItem> LegacyChestItems(int rank, string featuredHeroId = null)
     {
         var items = new List<RewardItem>();
         if (rank <= 0) return items;
@@ -365,8 +401,9 @@ public static class Arena
         if (shardSkill != null && skillShards > 0) items.Add(RewardItem.SkillShards(shardSkill, skillShards));
         if (heroReward && cat != null)
         {
+            var featuredId = !string.IsNullOrEmpty(featuredHeroId) ? featuredHeroId : state?.featured ?? PickFeatured();
             var hero = cat.Hero(featuredId);
-            if (hero != null) items.Add(RewardItem.NewHero(hero));   // shards instead if owned when claimed
+            if (hero != null) items.Add(RewardItem.NewHero(hero));
         }
         return items;
     }
@@ -750,6 +787,8 @@ public static class Arena
 
     static string PickFeatured()
     {
+        var forced = BlueprintEvents.ArenaFeaturedHeroId;
+        if (!string.IsNullOrEmpty(forced)) return forced;
         var heroes = Heroes();
         if (heroes.Count == 0) return "";
         return heroes[UnityEngine.Random.Range(0, heroes.Count)].name;
@@ -926,6 +965,7 @@ public static class Arena
         public int pendingRank;
         public string pendingFeatured;
         public int attacksUsed;
+        public int extraAttacksBoughtToday;
         public List<string> fought = new List<string>();
         public List<string> log = new List<string>();
         public List<LineupEntry> attack = new List<LineupEntry>();

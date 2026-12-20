@@ -55,12 +55,21 @@ public class PvpBoard
 
         // locked until the Town Hall level
         string feature = ranked ? TownFeatures.RankedPvp : TownFeatures.UnrankedPvp;
-        bool locked = !TownFeatures.IsUnlocked(feature);
+        bool modeLive = (ranked ? LiveGameData.AllowRankedPvp : LiveGameData.AllowUnrankedPvp) &&
+                        (ranked ? BlueprintEvents.RankedLive : BlueprintEvents.UnrankedLive);
+        bool locked = !modeLive || !TownFeatures.IsUnlocked(feature);
         if (v.lockedCover != null)
         {
             v.lockedCover.SetActive(locked);
-            v.lockedText.text = $"{TownFeatures.Get(feature).name} unlocks at Town Hall {TownFeatures.RequiredTownHall(feature)}";
+            v.lockedText.text = !modeLive
+                ? $"{TownFeatures.Get(feature).name} is offline."
+                : $"{TownFeatures.Get(feature).name} unlocks at Town Hall {TownFeatures.RequiredTownHall(feature)}";
         }
+
+        if (v.findMatch != null)
+            v.findMatch.gameObject.SetActive(!locked && (ranked ? BlueprintEvents.RankedQuickMatch : BlueprintEvents.UnrankedQuickMatch));
+        if (v.tournament != null)
+            v.tournament.gameObject.SetActive(!locked && (ranked ? BlueprintEvents.RankedTournament : BlueprintEvents.UnrankedTournament));
 
         // season roster (Unranked)
         var roster = Pvp.Roster();
@@ -111,7 +120,7 @@ public class PvpBoard
             v.lineupNote.color = team.Count == 0 ? PvpUi.Red : PvpUi.InkSoft;
             v.lineupNote.text = owned == 0 ? "None of the season heroes are yours yet."
                 : team.Count == 0 ? "Set a lineup from the season heroes you own."
-                : ranked ? "Season heroes and skills only. Fighters also earn Hero XP: +25 a win, +10 a loss."
+                : ranked ? $"Season heroes and skills only. Fighters also earn Hero XP: +{BlueprintEvents.UnrankedHeroXpPerWin} a win, +{BlueprintEvents.UnrankedHeroXpPerLoss} a loss."
                 : "Kept apart from your campaign lineup and its skills.";
         }
 

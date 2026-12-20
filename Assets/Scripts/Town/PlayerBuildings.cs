@@ -52,7 +52,7 @@ public static class Buildings
     // ---------------------------------------------------------------- what each building does
 
     /// <summary>Coins per single summon at a Summon Shrine level: 200 at I, 1.25% less each level (140 at XXV).</summary>
-    public static int SummonCost(int level) => 200 - 5 * (Mathf.Clamp(level, 1, MaxLevel) - 1) / 2;   // whole numbers: same as the server's SummonCost
+    public static int SummonCost(int level) => BlueprintLiveOps.SummonCost(level);
     public static float ShrineCut(int level) => 1.25f * (Mathf.Clamp(level, 1, MaxLevel) - 1);
 
     /// <summary>Coin Mine output: 120 coins/h at I, +108 a level (2,712/h at XXV; to retune, Docs/TownResources.md "Coins").</summary>

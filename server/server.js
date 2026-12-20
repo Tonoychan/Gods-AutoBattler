@@ -5,9 +5,12 @@ const fsp = fs.promises;
 const path = require("path");
 const { validateBlueprint } = require("./lib/validate");
 const { applyAdminEdits } = require("./lib/applyAdminEdits");
+const { normalizeFeatureFlags } = require("./lib/featureFlags");
 const unityCatalog = require("./lib/unityCatalog");
+const { mergeTownBuildings } = require("./lib/townBuildings");
 const workspaces = require("./lib/workspaces");
 const activeVersions = require("./lib/activeVersions");
+const adminAuth = require("./lib/adminAuth");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -24,6 +27,124 @@ app.use((req, res, next) => {
 app.get("/health", (req, res) => {
   res.json({ status: "ok", service: "gods-blueprint", timestamp: new Date().toISOString() });
 });
+
+app.post("/auth/register", async (req, res) => {
+  try {
+    const { email, password, displayName } = req.body || {};
+    const user = await adminAuth.register({ email, password, displayName });
+    res.status(201).json({
+      user,
+      message: "Account created. An admin must approve your access before you can sign in.",
+    });
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ error: err.message });
+    console.error("POST /auth/register failed:", err);
+    res.status(500).json({ error: "Registration failed" });
+  }
+});
+
+app.post("/auth/login", async (req, res) => {
+  try {
+    const { email, password } = req.body || {};
+    const user = await adminAuth.login({ email, password });
+    const token = adminAuth.createSession(user.id);
+    adminAuth.setSessionCookie(res, token);
+    res.json({ user: adminAuth.adminUsers.toPublicUser(user) });
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ error: err.message });
+    console.error("POST /auth/login failed:", err);
+    res.status(500).json({ error: "Login failed" });
+  }
+});
+
+app.post("/auth/logout", (req, res) => {
+  const cookies = adminAuth.parseCookies(req);
+  const token = cookies[adminAuth.SESSION_COOKIE];
+  adminAuth.destroySession(token);
+  adminAuth.clearSessionCookie(res);
+  res.json({ ok: true });
+});
+
+app.get("/auth/me", async (req, res) => {
+  const user = await adminAuth.getUserFromRequest(req);
+  if (!user) {
+    return res.status(401).json({ error: "Not signed in", code: "AUTH_REQUIRED" });
+  }
+  res.json({ user: adminAuth.adminUsers.toPublicUser(user) });
+});
+
+app.get("/auth/admin/notifications", adminAuth.requireApprovedAdmin, adminAuth.requireAdminRole, async (req, res) => {
+  try {
+    const pendingCount = await adminAuth.adminUsers.countPending();
+    res.json({ pendingCount });
+  } catch (err) {
+    console.error("GET /auth/admin/notifications failed:", err);
+    res.status(500).json({ error: "Failed to load notifications" });
+  }
+});
+
+app.get("/auth/admin/users", adminAuth.requireApprovedAdmin, adminAuth.requireAdminRole, async (req, res) => {
+  try {
+    const status = req.query.status ? String(req.query.status) : undefined;
+    const users = await adminAuth.adminUsers.listUsers({ status });
+    res.json({ users: users.map(adminAuth.adminUsers.toPublicUser) });
+  } catch (err) {
+    console.error("GET /auth/admin/users failed:", err);
+    res.status(500).json({ error: "Failed to list users" });
+  }
+});
+
+app.post(
+  "/auth/admin/users/:id/approve",
+  adminAuth.requireApprovedAdmin,
+  adminAuth.requireAdminRole,
+  async (req, res) => {
+    try {
+      const user = await adminAuth.adminUsers.findById(req.params.id);
+      if (!user) return res.status(404).json({ error: "User not found" });
+      if (user.status === "approved") {
+        return res.json({ user: adminAuth.adminUsers.toPublicUser(user) });
+      }
+      const updated = await adminAuth.adminUsers.updateUser(user.id, {
+        status: "approved",
+        reviewedAt: new Date().toISOString(),
+        reviewedBy: req.adminUser.id,
+      });
+      res.json({ user: adminAuth.adminUsers.toPublicUser(updated) });
+    } catch (err) {
+      if (err.status) return res.status(err.status).json({ error: err.message });
+      console.error("POST approve user failed:", err);
+      res.status(500).json({ error: "Failed to approve user" });
+    }
+  }
+);
+
+app.post(
+  "/auth/admin/users/:id/decline",
+  adminAuth.requireApprovedAdmin,
+  adminAuth.requireAdminRole,
+  async (req, res) => {
+    try {
+      const user = await adminAuth.adminUsers.findById(req.params.id);
+      if (!user) return res.status(404).json({ error: "User not found" });
+      if (user.role === "admin") {
+        return res.status(400).json({ error: "Cannot decline an admin account" });
+      }
+      const updated = await adminAuth.adminUsers.updateUser(user.id, {
+        status: "declined",
+        reviewedAt: new Date().toISOString(),
+        reviewedBy: req.adminUser.id,
+      });
+      res.json({ user: adminAuth.adminUsers.toPublicUser(updated) });
+    } catch (err) {
+      if (err.status) return res.status(err.status).json({ error: err.message });
+      console.error("POST decline user failed:", err);
+      res.status(500).json({ error: "Failed to decline user" });
+    }
+  }
+);
+
+app.use(adminAuth.requireApprovedAdmin);
 
 async function resolveVersionName(environment, versionQuery) {
   const env = workspaces.normalizeEnvironment(environment);
@@ -101,7 +222,7 @@ async function readActiveProductionSaved() {
 app.get("/blueprint", async (req, res) => {
   try {
     const target = await resolveTarget(req);
-    const blueprint = await readBlueprintForTarget(target);
+    const blueprint = normalizeFeatureFlags(await readBlueprintForTarget(target));
     res.json(blueprint);
   } catch (err) {
     if (err.status) return res.status(err.status).json({ error: err.message });
@@ -114,7 +235,19 @@ app.get("/blueprint", async (req, res) => {
 });
 
 app.put("/blueprint/featureFlags", async (req, res) => {
-  const keys = ["maintenanceMode", "allowSummon", "allowShop"];
+  const keys = [
+    "maintenanceMode",
+    "allowSummon",
+    "allowShop",
+    "allowTutorial",
+    "allowWorldMap",
+    "allowAlliances",
+    "allowArena",
+    "allowUnrankedPvp",
+    "allowRankedPvp",
+    "allowChat",
+    "allowRealMoneyIap",
+  ];
   const missing = keys.filter((k) => typeof req.body?.[k] !== "boolean");
   if (missing.length) {
     return res.status(400).json({ error: `Missing or non-boolean: ${missing.join(", ")}` });
@@ -553,6 +686,31 @@ app.post("/workspaces/:environment/:name/sync-unity-catalog", async (req, res) =
   }
 });
 
+app.post("/workspaces/:environment/:name/sync-town-buildings", async (req, res) => {
+  const { environment, name } = req.params;
+  try {
+    const meta = await workspaces.getWorkspaceMeta(environment, name);
+    if (!meta) return res.status(404).json({ error: `No version "${name}" in ${environment}` });
+
+    const config = await workspaces.readDraftConfig(environment, name);
+    config.townBuildings = mergeTownBuildings(config.townBuildings);
+    const errors = validateBlueprint(config);
+    if (errors.length > 0) {
+      return res.status(400).json({ error: "Draft would be invalid after sync", details: errors });
+    }
+    await workspaces.writeDraftConfig(environment, name, config);
+    res.json({
+      draft: true,
+      message: "Town buildings refreshed from Unity art folders + default tuning tables.",
+      buildings: config.townBuildings.buildings.length,
+    });
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ error: err.message });
+    console.error("POST sync-town-buildings failed:", err);
+    res.status(500).json({ error: "Failed to sync town buildings" });
+  }
+});
+
 app.get("/unity-catalog", (req, res) => {
   res.json({
     heroes: unityCatalog.listHeroIds(),
@@ -599,10 +757,19 @@ async function bootstrapProductionFromLegacyFile() {
   }
 }
 
+app.get(["/", "/index.html"], async (req, res) => {
+  const user = await adminAuth.getUserFromRequest(req);
+  if (!user || user.status !== "approved") {
+    return res.redirect("/login.html");
+  }
+  res.sendFile(path.join(__dirname, "public", "index.html"));
+});
+
 app.use(express.static(path.join(__dirname, "public")));
 
 async function runStartupMigrations() {
   try {
+    await adminAuth.ensureBootstrapAdmin();
     const added = await workspaces.syncIndexFromDisk();
     if (added > 0) {
       console.log(`  Rebuilt workspaces index: registered ${added} version file(s) from disk.`);

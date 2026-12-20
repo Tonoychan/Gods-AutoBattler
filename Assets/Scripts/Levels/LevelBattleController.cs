@@ -162,7 +162,7 @@ public class LevelBattleController : MonoBehaviour
     {
         yield return null;          // after BattleManager.Start, which shows the FIGHT-button hint of the test scenes
         battle.ClearStatus();
-        if (Tutorial && canvasRoot != null)
+        if (Tutorial && canvasRoot != null && LiveGameData.AllowTutorial)
         {
             // Level 0: the fight waits for the tutorial's explanations
             Onboarding.Step = Onboarding.BattleIntro;
@@ -454,40 +454,47 @@ public class LevelBattleController : MonoBehaviour
     /// <summary>Level 0's tutorial steps: before the fight, then on the result screen.</summary>
     void RunOnboarding()
     {
+        if (!LiveGameData.AllowTutorial)
+        {
+            onboarding?.Hide();
+            return;
+        }
         string R(string text) => $"<color=#B0442E>{text}</color>";
-        void At(Component target, string text, System.Action tap, bool anywhere = false) =>
-            onboarding.Show(text, () => target != null ? onboarding.RectOf((RectTransform)target.transform) : (Rect?)null, tap, anywhere);
+        void AtStep(int s, Component target, string defaultText, System.Action tap, bool defaultAnywhere = false) =>
+            onboarding.Show(BlueprintOnboarding.Message(s, defaultText),
+                () => target != null ? onboarding.RectOf((RectTransform)target.transform) : (Rect?)null, tap,
+                BlueprintOnboarding.TapAnywhere(s, defaultAnywhere));
         void Go(int next) { Onboarding.Step = next; RunOnboarding(); }
         var r = tutorialResult;
         switch (Onboarding.Step)
         {
             case Onboarding.BattleIntro:
-                At(null, $"Battles are {R("automatic")}: your heroes fight on their own for up to {R($"{battle.MaxRounds} rounds")}.", () => Go(Onboarding.BattleSkills));
+                AtStep(Onboarding.Step, null, $"Battles are {R("automatic")}: your heroes fight on their own for up to {R($"{battle.MaxRounds} rounds")}.", () => Go(Onboarding.BattleSkills));
                 break;
             case Onboarding.BattleSkills:
-                At(null, $"Each skill {R("triggers by its chance")} and does its own work: hitting, healing, shielding or weakening.", () => Go(Onboarding.BattleHp));
+                AtStep(Onboarding.Step, null, $"Each skill {R("triggers by its chance")} and does its own work: hitting, healing, shielding or weakening.", () => Go(Onboarding.BattleHp));
                 break;
             case Onboarding.BattleHp:
-                At(null, $"If neither team is defeated after {battle.MaxRounds} rounds, the team with the {R("most HP left")} wins.", () => Go(Onboarding.SpeedUp));
+                AtStep(Onboarding.Step, null, $"If neither team is defeated after {battle.MaxRounds} rounds, the team with the {R("most HP left")} wins.", () => Go(Onboarding.SpeedUp));
                 break;
             case Onboarding.SpeedUp:
                 // during the fight the overlay only blocks: no pause, speed or back while Level 0 plays
                 if (header == null || header.speed == null) { Onboarding.Step = Onboarding.Fighting; onboarding.Block(); break; }
-                At(header.speed, $"Tap the {R("speed")} button to watch it faster. Here we go!",
+                AtStep(Onboarding.Step, header.speed, $"Tap the {R("speed")} button to watch it faster. Here we go!",
                     () => { header.speed.onClick.Invoke(); Onboarding.Step = Onboarding.Fighting; onboarding.Block(); });
                 break;
             case Onboarding.TapLog:
                 if (r == null || !r.log.gameObject.activeSelf) { Go(Onboarding.BattleTown); break; }
-                At(r.log, tutorialWon ? $"{R("Victory!")} Tap {R("Battle Log")} to see how it went." : $"Not this time. Tap {R("Battle Log")} to see how it went.",
+                AtStep(Onboarding.Step, r.log, tutorialWon ? $"{R("Victory!")} Tap {R("Battle Log")} to see how it went." : $"Not this time. Tap {R("Battle Log")} to see how it went.",
                     () => { r.log.onClick.Invoke(); Go(Onboarding.LogInfo); });
                 break;
             case Onboarding.LogInfo:
-                At(logPanel != null ? logPanel.transform : null, $"The {R("battle log")} lists every attack, skill and effect, round by round: handy for working out why a fight went the way it did.",
+                AtStep(Onboarding.Step, logPanel != null ? logPanel.transform : null, $"The {R("battle log")} lists every attack, skill and effect, round by round: handy for working out why a fight went the way it did.",
                     () => Go(Onboarding.BattleTown), true);
                 break;
             default:   // BattleTown
                 if (r == null) { onboarding.Hide(); break; }
-                At(r.primary, $"Tap {R("Back to Town")}.", () => { onboarding.Hide(); r.primary.onClick.Invoke(); });
+                AtStep(Onboarding.Step, r.primary, $"Tap {R("Back to Town")}.", () => { onboarding.Hide(); r.primary.onClick.Invoke(); });
                 break;
         }
     }

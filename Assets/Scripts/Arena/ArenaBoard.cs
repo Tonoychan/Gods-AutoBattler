@@ -38,11 +38,13 @@ public class ArenaBoard
 
     public void Refresh()
     {
-        bool locked = !TownFeatures.IsUnlocked(TownFeatures.Arena);
+        bool locked = !BlueprintEvents.ArenaLive || !TownFeatures.IsUnlocked(TownFeatures.Arena);
         if (v.lockedCover != null)
         {
             v.lockedCover.SetActive(locked);
-            v.lockedText.text = $"Arena unlocks at Town Hall {TownFeatures.RequiredTownHall(TownFeatures.Arena)}";
+            v.lockedText.text = !BlueprintEvents.ArenaLive
+                ? "Arena is offline."
+                : $"Arena unlocks at Town Hall {TownFeatures.RequiredTownHall(TownFeatures.Arena)}";
         }
         var chest = locked ? null : Arena.ClaimChest();   // no weekly rewards before the Arena opens
         if (chest != null && chest.Count > 0 && popupRoot != null)
@@ -138,7 +140,19 @@ public class ArenaBoard
         string id = shown[k];
         if (string.IsNullOrEmpty(id)) return;
         var at = (RectTransform)v.rivals[k].button.transform;
-        if (Arena.AttacksLeft() <= 0) { Say("No attacks left today.", at); return; }
+        if (Arena.AttacksLeft() <= 0)
+        {
+            if (Arena.TryBuyExtraAttack(out string buyErr))
+                Say("Extra fight unlocked!", at);
+            else if (buyErr != null && buyErr.Contains("gems"))
+                Say(buyErr, at);
+            else
+            {
+                Say("No attacks left today.", at);
+                return;
+            }
+        }
+
         bool battle = Arena.BeginFight(id, out string error);
         if (error != null) { Say(error, at); return; }
         if (battle) SceneTransition.Load(GameScenes.Battle);

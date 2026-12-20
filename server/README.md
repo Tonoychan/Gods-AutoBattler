@@ -2,7 +2,7 @@
 
 Local Node/Express server for blueprint JSON, **Production / Staging / Development** versions, draft editing, and a browser admin UI.
 
-**Local development only** — no authentication. Do not expose on the public internet until login and HTTPS are added.
+**Admin UI is account-gated** (register → admin approval → sign-in). Unity/client `GET /blueprint` (saved configs only) stays public for local play. Use HTTPS and strong secrets before exposing on the internet.
 
 ## Requirements
 
@@ -17,7 +17,7 @@ npm install
 npm run dev
 ```
 
-Open **http://localhost:3000** for the admin UI.
+Open **http://localhost:3000** — you are redirected to sign-in. On first run the server creates a bootstrap admin (`admin@local` / `changeme` unless you set `ADMIN_BOOTSTRAP_EMAIL` and `ADMIN_BOOTSTRAP_PASSWORD`). Others register at **Register**, then an admin approves them under **Admin users**.
 
 ## Environments and versions
 
@@ -59,6 +59,7 @@ Profile shows loaded blueprint label when fetch succeeded.
 | Daily / Weekly | Quest order + activity chests (1–5, increasing points). |
 | Calendar | Sign-in: 1–31 days, add/remove rows, month hero + reward ids. |
 | Feature flags | Maintenance, summon, shop. |
+| Town buildings | All 14 town buildings: live flag, display copy, Town Hall unlock, max level, sprite tier file names (scanned from `Assets/Art/Buildings`), upgrade cost/time table per level. |
 
 All tabs save together via **Save Blueprint**.
 
@@ -69,7 +70,30 @@ npm run ensure-heroes   # merge Assets/Heroes/Definitions into all blueprint fil
 npm run ensure-skills   # merge Assets/Heroes/Skills/Equip
 npm run ensure-quests   # seed quest catalog + chest reward ids
 npm run ensure-signin   # seed sign-in rewards + day list (max 31)
+npm run ensure-buildings # seed townBuildings from Unity art folders + Buildings.cs formulas
+npm run ensure-events    # seed events (Arena / PvP) defaults
+npm run ensure-shop      # seed Shop IAP (Deals + Store, no daily gift)
+npm run ensure-liveops   # gacha, campaign, town features/systems, progression, mail, strings
 ```
+
+## Admin accounts
+
+- Data file: `data/admin/users.json` (gitignored with `data/`).
+- Session cookie: `gab_admin_session` (in-memory sessions; signing in again after server restart is required).
+- Env: `ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_BOOTSTRAP_PASSWORD`, `ADMIN_COOKIE_SECURE=1` behind HTTPS.
+
+| Method | Path | Purpose |
+|--------|------|---------|
+| POST | `/auth/register` | Public signup (status `pending`) |
+| POST | `/auth/login` | Approved users only |
+| POST | `/auth/logout` | Clear session |
+| GET | `/auth/me` | Current user |
+| GET | `/auth/admin/users` | List users (admin) |
+| GET | `/auth/admin/notifications` | `{ pendingCount }` (admin) |
+| POST | `/auth/admin/users/:id/approve` | Grant access |
+| POST | `/auth/admin/users/:id/decline` | Deny access |
+
+All blueprint edit/workspace routes require an approved session. **GET `/blueprint`** without `draft=1` stays public for Unity.
 
 ## API (summary)
 

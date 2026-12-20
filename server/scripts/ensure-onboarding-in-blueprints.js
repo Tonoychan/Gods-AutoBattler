@@ -3,12 +3,13 @@
 const fs = require("fs");
 const fsp = fs.promises;
 const path = require("path");
+const { mergeOnboarding } = require("../lib/onboardingDefaults");
 
 const SERVER_DIR = path.join(__dirname, "..");
 const BLUEPRINT_PATH = path.join(SERVER_DIR, "blueprint.json");
 const WORKSPACES_DIR = path.join(SERVER_DIR, "data", "workspaces");
 
-function defaultOnboarding() {
+function baseOnboarding() {
   return {
     enabled: true,
     guideHeroId: "Vishvakarma",
@@ -29,20 +30,9 @@ function defaultOnboarding() {
 }
 
 function ensureOnboarding(config) {
-  if (!config.onboarding || typeof config.onboarding !== "object") {
-    config.onboarding = defaultOnboarding();
-    return true;
-  }
-  const o = config.onboarding;
-  const def = defaultOnboarding();
-  let changed = false;
-  for (const k of Object.keys(def)) {
-    if (o[k] === undefined) {
-      o[k] = def[k];
-      changed = true;
-    }
-  }
-  return changed;
+  const snap = JSON.stringify(config.onboarding);
+  config.onboarding = mergeOnboarding(config.onboarding, baseOnboarding());
+  return JSON.stringify(config.onboarding) !== snap;
 }
 
 async function walkJson(dir) {
@@ -71,9 +61,7 @@ async function main() {
       const raw = await fsp.readFile(file, "utf8");
       const config = JSON.parse(raw);
       if (!config.heroes) continue;
-      const snap = JSON.stringify(config);
-      ensureOnboarding(config);
-      if (JSON.stringify(config) !== snap) {
+      if (ensureOnboarding(config)) {
         await fsp.writeFile(file, JSON.stringify(config, null, 2), "utf8");
         console.log("updated", path.relative(SERVER_DIR, file));
         n++;

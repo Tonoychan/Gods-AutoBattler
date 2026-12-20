@@ -9,6 +9,10 @@
 <body>
   <header>
     <h1>Gods Auto Battler — Blueprint Admin</h1>
+    <div id="header-user-bar">
+      <span class="user-meta" id="header-user-label"></span>
+      <button type="button" id="logout-btn" class="btn-secondary btn-sm" hidden>Sign out</button>
+    </div>
     <div id="status-banner" class="status-banner" hidden></div>
   </header>
 
@@ -33,85 +37,137 @@
   </div>
 
   <nav id="tabs">
-    <button type="button" class="tab-btn active" data-tab="heroes">Heroes</button>
-    <button type="button" class="tab-btn" data-tab="skills">Skills</button>
-    <button type="button" class="tab-btn" data-tab="quest-data">Quest data</button>
+    <button type="button" class="tab-btn active" data-tab="hero-skills">Hero and Skills</button>
+    <button type="button" class="tab-btn" data-tab="quests">Quests</button>
     <button type="button" class="tab-btn" data-tab="rewards">Rewards</button>
-    <button type="button" class="tab-btn" data-tab="quest-boards">Daily / Weekly</button>
+    <button type="button" class="tab-btn" data-tab="events">Events</button>
+    <button type="button" class="tab-btn" data-tab="shop">Shop</button>
     <button type="button" class="tab-btn" data-tab="calendar">Calendar</button>
     <button type="button" class="tab-btn" data-tab="tutorial">Tutorial</button>
+    <button type="button" class="tab-btn" data-tab="town-buildings">Town buildings</button>
+    <button type="button" class="tab-btn" data-tab="liveops">Live ops</button>
     <button type="button" class="tab-btn" data-tab="flags">Feature flags</button>
+    <button type="button" class="tab-btn" data-tab="admin-users" id="admin-users-tab-btn" hidden>
+      Admin users<span id="admin-pending-badge" class="admin-pending-badge" hidden></span>
+    </button>
   </nav>
 
   <main>
-    <section id="tab-heroes" class="tab-panel active">
-      <h2>Heroes</h2>
-      <p class="hint">Pick <strong>Environment</strong> + <strong>Version</strong>, edit any tab, then use <strong>Save Blueprint</strong> on the bar (all tabs are saved together).
-        Match Unity <code>ServerBlueprintSettings</code>, then Play. Tables scroll inside the box; drag <strong>↘</strong> to resize.
-        Hero ids come from <code>Assets/Heroes/Definitions</code> — add a hero in Unity, then sync the list.</p>
-      <button type="button" class="btn-secondary btn-sm" id="sync-heroes-catalog">Sync hero list from Unity</button>
-      <div class="table-wrap">
-        <table id="heroes-table">
-          <thead>
-            <tr>
-              <th>Id</th>
-              <th>Live</th>
-              <th>Summon</th>
-              <th>Deals</th>
-              <th>Roster</th>
-              <th>Display name</th>
-              <th>Signature skill</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
+    <section id="tab-hero-skills" class="tab-panel active">
+      <nav class="subtabs" aria-label="Hero and Skills sections">
+        <button type="button" class="subtab-btn active" data-subtab="heroes">Heroes</button>
+        <button type="button" class="subtab-btn" data-subtab="skills">Skills</button>
+      </nav>
+
+      <div id="subtab-heroes" class="subtab-panel active">
+        <h2>Heroes</h2>
+        <p class="hint">Pick <strong>Environment</strong> + <strong>Version</strong>, edit any tab, then use <strong>Save Blueprint</strong> on the bar (all tabs are saved together).
+          Match Unity <code>ServerBlueprintSettings</code>, then Play. Tables scroll inside the box; drag <strong>↘</strong> to resize.
+          Hero ids come from <code>Assets/Heroes/Definitions</code> — add a hero in Unity, then sync the list.</p>
+        <button type="button" class="btn-secondary btn-sm" id="sync-heroes-catalog">Sync hero list from Unity</button>
+        <div class="table-wrap">
+          <table id="heroes-table">
+            <thead>
+              <tr>
+                <th>Id</th>
+                <th>Live</th>
+                <th>Summon</th>
+                <th>Deals</th>
+                <th>Roster</th>
+                <th>Display name</th>
+                <th>Signature skill</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="subtab-skills" class="subtab-panel">
+        <h2>Equip skills</h2>
+        <p class="hint">Ids match <code>SkillDefinition</code> asset names under <code>Assets/Heroes/Skills/Equip</code>.
+          Add a skill in Unity, then sync the list.</p>
+        <button type="button" class="btn-secondary btn-sm" id="sync-skills-catalog">Sync skill list from Unity</button>
+        <div class="table-wrap">
+          <table id="skills-table">
+            <thead>
+              <tr>
+                <th>Id</th>
+                <th>Live</th>
+                <th>Summon</th>
+                <th>Deals</th>
+                <th>Skills UI</th>
+                <th>Display name</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
-    <section id="tab-skills" class="tab-panel">
-      <h2>Equip skills</h2>
-      <p class="hint">Ids match <code>SkillDefinition</code> asset names under <code>Assets/Heroes/Skills/Equip</code>.
-        Add a skill in Unity, then sync the list.</p>
-      <button type="button" class="btn-secondary btn-sm" id="sync-skills-catalog">Sync skill list from Unity</button>
-      <div class="table-wrap">
-        <table id="skills-table">
-          <thead>
-            <tr>
-              <th>Id</th>
-              <th>Live</th>
-              <th>Summon</th>
-              <th>Deals</th>
-              <th>Skills UI</th>
-              <th>Display name</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </section>
+    <section id="tab-quests" class="tab-panel">
+      <nav class="subtabs" aria-label="Quest sections">
+        <button type="button" class="subtab-btn active" data-quest-subtab="definitions">Quest</button>
+        <button type="button" class="subtab-btn" data-quest-subtab="daily">Daily</button>
+        <button type="button" class="subtab-btn" data-quest-subtab="weekly">Weekly</button>
+      </nav>
 
-    <section id="tab-quest-data" class="tab-panel">
-      <h2>Quest definitions</h2>
-      <p class="hint">Add or remove rows; save with <strong>Save Blueprint</strong>. Removed ids are dropped from Daily/Weekly on save.
-        Unique ids (e.g. <code>d_extra</code>). <strong>Goal</strong> = target; <strong>Points</strong> = activity reward.</p>
-      <button type="button" class="btn-secondary" id="add-quest-row">+ Add quest</button>
-      <div class="table-wrap">
-        <table id="quest-catalog-table">
-          <thead>
-            <tr>
-              <th>Id</th>
-              <th>Name</th>
-              <th>Kind</th>
-              <th>Goal</th>
-              <th>Points</th>
-              <th>Icon image</th>
-              <th>Go</th>
-              <th>Color</th>
-              <th></th>
-            </tr>
-          </thead>
+      <div id="quest-subtab-definitions" class="subtab-panel active">
+        <h2>Quest definitions</h2>
+        <p class="hint">Add or remove rows; save with <strong>Save Blueprint</strong>. Removed ids are dropped from Daily/Weekly on save.
+          Unique ids (e.g. <code>d_extra</code>). <strong>Goal</strong> = target; <strong>Points</strong> = activity reward.</p>
+        <button type="button" class="btn-secondary" id="add-quest-row">+ Add quest</button>
+        <div class="table-wrap">
+          <table id="quest-catalog-table">
+            <thead>
+              <tr>
+                <th>Id</th>
+                <th>Name</th>
+                <th>Kind</th>
+                <th>Goal</th>
+                <th>Points</th>
+                <th>Icon image</th>
+                <th>Go</th>
+                <th>Color</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="quest-subtab-daily" class="subtab-panel">
+        <h2>Daily board</h2>
+        <p class="hint">Quest order for the daily tab, plus activity chests (points threshold → reward catalog ids).</p>
+        <table id="daily-quests-table">
+          <thead><tr><th>#</th><th>Quest id</th><th></th></tr></thead>
           <tbody></tbody>
         </table>
+        <button type="button" class="btn-secondary btn-sm" id="add-daily-row">+ Add daily quest</button>
+        <h4 class="sub-heading">Daily chests</h4>
+        <table id="daily-chests-table">
+          <thead><tr><th>#</th><th>Points</th><th>Chest sprite</th><th>Reward ids</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <button type="button" class="btn-secondary btn-sm" id="add-daily-chest">+ Add daily chest</button>
+      </div>
+
+      <div id="quest-subtab-weekly" class="subtab-panel">
+        <h2>Weekly board</h2>
+        <p class="hint">Quest order for the weekly tab and weekly activity chests.</p>
+        <table id="weekly-quests-table">
+          <thead><tr><th>#</th><th>Quest id</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <button type="button" class="btn-secondary btn-sm" id="add-weekly-row">+ Add weekly quest</button>
+        <h4 class="sub-heading">Weekly chests</h4>
+        <table id="weekly-chests-table">
+          <thead><tr><th>#</th><th>Points</th><th>Chest sprite</th><th>Reward ids</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <button type="button" class="btn-secondary btn-sm" id="add-weekly-chest">+ Add weekly chest</button>
       </div>
     </section>
 
@@ -139,39 +195,42 @@
       </div>
     </section>
 
-    <section id="tab-quest-boards" class="tab-panel">
-      <h2>Daily &amp; weekly boards</h2>
-      <p class="hint">Quest order per tab, plus activity <strong>chests</strong>: points threshold and rewards (coins / hero shards / skill shards). Up to 5 chests; thresholds must increase.</p>
-      <div class="quest-boards-grid">
-        <div>
-          <h3>Daily</h3>
-          <table id="daily-quests-table">
-            <thead><tr><th>#</th><th>Quest id</th><th></th></tr></thead>
-            <tbody></tbody>
-          </table>
-          <button type="button" class="btn-secondary btn-sm" id="add-daily-row">+ Add daily quest</button>
-          <h4 class="sub-heading">Daily chests</h4>
-          <table id="daily-chests-table">
-            <thead><tr><th>#</th><th>Points</th><th>Chest sprite</th><th>Reward ids</th><th></th></tr></thead>
-            <tbody></tbody>
-          </table>
-          <button type="button" class="btn-secondary btn-sm" id="add-daily-chest">+ Add daily chest</button>
-        </div>
-        <div>
-          <h3>Weekly</h3>
-          <table id="weekly-quests-table">
-            <thead><tr><th>#</th><th>Quest id</th><th></th></tr></thead>
-            <tbody></tbody>
-          </table>
-          <button type="button" class="btn-secondary btn-sm" id="add-weekly-row">+ Add weekly quest</button>
-          <h4 class="sub-heading">Weekly chests</h4>
-          <table id="weekly-chests-table">
-            <thead><tr><th>#</th><th>Points</th><th>Chest sprite</th><th>Reward ids</th><th></th></tr></thead>
-            <tbody></tbody>
-          </table>
-          <button type="button" class="btn-secondary btn-sm" id="add-weekly-chest">+ Add weekly chest</button>
-        </div>
-      </div>
+    <section id="tab-events" class="tab-panel">
+      <nav class="subtabs" aria-label="Events modes">
+        <button type="button" class="subtab-btn active" data-events-subtab="arena">Arena</button>
+        <button type="button" class="subtab-btn" data-events-subtab="unranked">Unranked</button>
+        <button type="button" class="subtab-btn" data-events-subtab="ranked">Ranked</button>
+      </nav>
+      <p class="hint" id="events-intro">Arena + Unranked + Ranked tuning for the in-game Events screen. Save with <strong>Save Blueprint</strong>.
+        Run <code>npm run ensure-events</code> on older JSON. PvP season lists are <strong>shared</strong> between Unranked and Ranked (edit under Unranked).</p>
+
+      <div id="events-subtab-arena" class="subtab-panel active"></div>
+      <div id="events-subtab-unranked" class="subtab-panel"></div>
+      <div id="events-subtab-ranked" class="subtab-panel"></div>
+    </section>
+
+    <section id="tab-shop" class="tab-panel">
+      <nav class="subtabs" aria-label="Shop sections">
+        <button type="button" class="subtab-btn active" data-shop-subtab="bundles">Bundles</button>
+        <button type="button" class="subtab-btn" data-shop-subtab="growth">Growth</button>
+        <button type="button" class="subtab-btn" data-shop-subtab="monthly">Monthly cards</button>
+        <button type="button" class="subtab-btn" data-shop-subtab="hero-packs">Hero packs</button>
+        <button type="button" class="subtab-btn" data-shop-subtab="skill-packs">Skill packs</button>
+        <button type="button" class="subtab-btn" data-shop-subtab="gems">Gems</button>
+        <button type="button" class="subtab-btn" data-shop-subtab="coins">Coins</button>
+        <button type="button" class="subtab-btn" data-shop-subtab="resources">Resources</button>
+      </nav>
+      <p class="hint" id="shop-intro">In-game Deals + Store IAP (excludes the free <strong>Daily gift</strong> streak). Every row needs a <strong>SKU_ID</strong>.
+        Toggle <strong>Live</strong> to activate or deactivate an offer; use <strong>+</strong> / <strong>×</strong> to add or remove packs. Save with <strong>Save Blueprint</strong>.
+        Run <code>npm run ensure-shop</code> on older JSON.</p>
+      <div id="shop-subtab-bundles" class="subtab-panel active"></div>
+      <div id="shop-subtab-growth" class="subtab-panel"></div>
+      <div id="shop-subtab-monthly" class="subtab-panel"></div>
+      <div id="shop-subtab-hero-packs" class="subtab-panel"></div>
+      <div id="shop-subtab-skill-packs" class="subtab-panel"></div>
+      <div id="shop-subtab-gems" class="subtab-panel"></div>
+      <div id="shop-subtab-coins" class="subtab-panel"></div>
+      <div id="shop-subtab-resources" class="subtab-panel"></div>
     </section>
 
     <section id="tab-calendar" class="tab-panel">
@@ -221,19 +280,120 @@
           <input type="text" id="onboarding-level0-enemies" spellcheck="false" placeholder="Kubera, Kamadeva" />
         </label>
       </div>
+      <details class="tutorial-ext" open>
+        <summary>Unlock thresholds (tutorial step ≥ value)</summary>
+        <p class="hint">Step ids match <code>Onboarding.cs</code> (0–44, done = 99). Quests / Alliance still use Town Hall features.</p>
+        <div class="signin-settings" id="onboarding-unlocks-mount"></div>
+      </details>
+      <details class="tutorial-ext">
+        <summary>Skip rules</summary>
+        <div class="signin-settings" id="onboarding-skip-mount"></div>
+      </details>
+      <details class="tutorial-ext">
+        <summary>Gacha tutorial pulls</summary>
+        <p class="hint">Forced ids for steps 2 / 8 / 9 by default. Modes: <code>forcedHero</code>, <code>forcedHeroShards</code>, <code>forcedSkillShards</code>, or weighted variants with a <code>weights</code> array.</p>
+        <div id="onboarding-gacha-mount"></div>
+      </details>
+      <details class="tutorial-ext">
+        <summary>Lineup hints</summary>
+        <div class="signin-settings" id="onboarding-lineup-mount"></div>
+      </details>
+      <details class="tutorial-ext">
+        <summary>Per-step overrides (0–44)</summary>
+        <p class="hint">Leave message blank to keep client copy. Target ids: <code>shrine.map</code>, <code>hud.fight</code>, <code>hud.heroes</code>, <code>gacha.summon1</code>, <code>lineup.grid</code>, …</p>
+        <label class="tutorial-toggle"><input type="checkbox" id="onboarding-steps-only-custom" /> Show only steps with custom text or targets</label>
+        <div class="table-wrap table-wrap-tall" id="onboarding-steps-mount"></div>
+      </details>
       <details class="tutorial-future">
-        <summary>Future tutorial data ideas (not in blueprint yet)</summary>
+        <summary>Future ideas</summary>
         <ul>
-          <li><strong>Per-step text</strong> — message overrides keyed by step id (0–44)</li>
-          <li><strong>UI target ids</strong> — which button each step highlights (if flow becomes data-driven)</li>
-          <li><strong>Unlock thresholds</strong> — when Events / Quests / Alliance appear (today hard-coded step constants)</li>
-          <li><strong>Gacha fork tables</strong> — weighted tutorial pulls vs forced ids</li>
-          <li><strong>Lineup hints</strong> — default cells, required heroes, equip skill id for step 30</li>
-          <li><strong>Skip rules</strong> — auto-complete if shrine already built / returning players</li>
           <li><strong>Locales</strong> — translated strings per step</li>
           <li><strong>A/B variant id</strong> — pick among multiple tutorial configs</li>
         </ul>
       </details>
+    </section>
+
+    <section id="tab-town-buildings" class="tab-panel">
+      <h2>Town buildings</h2>
+      <p class="hint">Authoritative tuning still runs in Unity <code>Buildings.cs</code> today — this tab documents and edits the
+        <strong>blueprint</strong> copy for live flags, names, unlock level, art file names, and upgrade cost/time tables.
+        Match Unity <code>Assets/Art/Buildings/&lt;Id&gt;/</code> tier sprites (<code>Id_T1_Source.png</code> → <code>Id_T1.png</code>).</p>
+      <button type="button" class="btn-secondary btn-sm" id="sync-town-buildings">Sync town buildings from Unity</button>
+      <div class="form-stack" id="town-globals-mount"></div>
+      <h3>All buildings</h3>
+      <div class="table-wrap table-wrap-tall">
+        <table id="town-buildings-summary">
+          <thead>
+            <tr>
+              <th>Id</th>
+              <th>Live</th>
+              <th>Display name</th>
+              <th>TH unlock</th>
+              <th>Max lvl</th>
+              <th>Producer</th>
+              <th>Art tiers</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div id="town-building-detail" class="form-stack" hidden>
+        <h3 id="town-building-detail-title">Building detail</h3>
+        <label>Description<textarea id="town-building-description" rows="4"></textarea></label>
+        <h4>Visual tiers (sprites)</h4>
+        <div class="table-wrap">
+          <table id="town-building-sprites">
+            <thead>
+              <tr>
+                <th>Tier</th>
+                <th>Levels</th>
+                <th>Source file</th>
+                <th>Sprite file</th>
+                <th>On disk</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <h4>Upgrade steps (edit costs &amp; time per level; saved in blueprint)</h4>
+        <p class="hint">Changes are kept when you <strong>Save Blueprint</strong>. Sync from Unity only overwrites tables that were never hand-edited.
+          Alliance / Workshop / Yagna cuts still apply in-game on top of these baseline seconds.</p>
+        <button type="button" class="btn-secondary btn-sm" id="tb-recalc-building">Reset this building to formula</button>
+        <div class="table-wrap table-wrap-tall">
+          <table id="town-building-upgrades">
+            <thead>
+              <tr>
+                <th>To level</th>
+                <th>Food</th>
+                <th>Wood</th>
+                <th>Stone</th>
+                <th>Seconds</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-liveops" class="tab-panel">
+      <nav class="subtabs" aria-label="Live ops sections">
+        <button type="button" class="subtab-btn active" data-liveops-subtab="gacha">Gacha</button>
+        <button type="button" class="subtab-btn" data-liveops-subtab="campaign">Campaign</button>
+        <button type="button" class="subtab-btn" data-liveops-subtab="features">Town features</button>
+        <button type="button" class="subtab-btn" data-liveops-subtab="systems">Town systems</button>
+        <button type="button" class="subtab-btn" data-liveops-subtab="progression">Progression</button>
+        <button type="button" class="subtab-btn" data-liveops-subtab="mail">Mail</button>
+        <button type="button" class="subtab-btn" data-liveops-subtab="strings">Strings</button>
+      </nav>
+      <p class="hint">Economy tuning that was client-only. Save with <strong>Save Blueprint</strong>. Run <code>npm run ensure-liveops</code> on older JSON. Summon cost globals also live under <strong>Town buildings</strong>.</p>
+      <div id="liveops-subtab-gacha" class="subtab-panel active"></div>
+      <div id="liveops-subtab-campaign" class="subtab-panel"></div>
+      <div id="liveops-subtab-features" class="subtab-panel"></div>
+      <div id="liveops-subtab-systems" class="subtab-panel"></div>
+      <div id="liveops-subtab-progression" class="subtab-panel"></div>
+      <div id="liveops-subtab-mail" class="subtab-panel"></div>
+      <div id="liveops-subtab-strings" class="subtab-panel"></div>
     </section>
 
     <section id="tab-flags" class="tab-panel">
@@ -241,11 +401,40 @@
       <div class="form-stack">
         <label><input type="checkbox" id="flag-maintenance" /> Maintenance mode (block play — client must respect)</label>
         <label><input type="checkbox" id="flag-summon" /> Allow summon</label>
-        <label><input type="checkbox" id="flag-shop" /> Allow shop</label>
+        <label><input type="checkbox" id="flag-shop" /> Allow shop (Town/World Deals icon, resource “+”, builder pack)</label>
+        <label><input type="checkbox" id="flag-tutorial" /> Allow tutorial (onboarding, quests &amp; Town Hall III guides, battle/lineup tutorials)</label>
+        <label><input type="checkbox" id="flag-worldmap" /> Allow World Map</label>
+        <label><input type="checkbox" id="flag-alliances" /> Allow alliances</label>
+        <label><input type="checkbox" id="flag-arena" /> Allow Arena</label>
+        <label><input type="checkbox" id="flag-unranked" /> Allow Unranked PvP</label>
+        <label><input type="checkbox" id="flag-ranked" /> Allow Ranked PvP</label>
+        <label><input type="checkbox" id="flag-chat" /> Allow chat</label>
+        <label><input type="checkbox" id="flag-iap" /> Allow real-money IAP (client; mock purchases use Game Environment)</label>
+      </div>
+    </section>
+
+    <section id="tab-admin-users" class="tab-panel">
+      <h2>Admin access</h2>
+      <p class="hint">Approve or decline users who registered for the blueprint admin. Declined users cannot sign in.</p>
+      <div class="table-wrap">
+        <table id="admin-users-table">
+          <thead>
+            <tr>
+              <th>Email</th>
+              <th>Name</th>
+              <th>Status</th>
+              <th>Role</th>
+              <th>Registered</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
       </div>
     </section>
   </main>
 
+  <script src="liveOpsAdmin.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

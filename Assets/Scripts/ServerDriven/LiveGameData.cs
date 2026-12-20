@@ -19,7 +19,26 @@ public static class LiveGameData
         maintenanceMode = false,
         allowSummon = true,
         allowShop = true,
+        allowTutorial = true,
+        allowWorldMap = true,
+        allowAlliances = true,
+        allowArena = true,
+        allowUnrankedPvp = true,
+        allowRankedPvp = true,
+        allowChat = true,
+        allowRealMoneyIap = true,
     };
+
+    public static bool AllowShop => FeatureFlags.allowShop;
+    public static bool AllowTutorial => FeatureFlags.allowTutorial;
+    public static bool AllowSummon => FeatureFlags.allowSummon && BlueprintLiveOps.GachaLive;
+    public static bool AllowWorldMap => FeatureFlags.allowWorldMap;
+    public static bool AllowAlliances => FeatureFlags.allowAlliances;
+    public static bool AllowArena => FeatureFlags.allowArena;
+    public static bool AllowUnrankedPvp => FeatureFlags.allowUnrankedPvp;
+    public static bool AllowRankedPvp => FeatureFlags.allowRankedPvp;
+    public static bool AllowChat => FeatureFlags.allowChat;
+    public static bool AllowRealMoneyIap => FeatureFlags.allowRealMoneyIap;
 
     public static event Action Changed;
 
@@ -30,7 +49,20 @@ public static class LiveGameData
         BlueprintVersion = 0;
         Workspace = "offline";
         LoadedFromServer = false;
-        FeatureFlags = new ServerFeatureFlags { maintenanceMode = false, allowSummon = true, allowShop = true };
+        FeatureFlags = new ServerFeatureFlags
+        {
+            maintenanceMode = false,
+            allowSummon = true,
+            allowShop = true,
+            allowTutorial = true,
+            allowWorldMap = true,
+            allowAlliances = true,
+            allowArena = true,
+            allowUnrankedPvp = true,
+            allowRankedPvp = true,
+            allowChat = true,
+            allowRealMoneyIap = true,
+        };
         Quests.ClearServerQuests();
         BlueprintRewards.Clear();
         BlueprintSignIn.Clear();
@@ -71,6 +103,9 @@ public static class LiveGameData
         BlueprintRewards.SetCatalog(file?.rewardCatalog);
         BlueprintSignIn.SetConfig(file?.signIn);
         BlueprintOnboarding.SetConfig(file?.onboarding);
+        BlueprintEvents.SetConfig(file?.events);
+        BlueprintShop.SetConfig(file?.shop);
+        BlueprintLiveOps.SetConfig(file?.gacha, file?.campaign, file?.townFeatures, file?.townSystems, file?.progression, file?.mail, file?.strings);
         PlayerDeals.InvalidateCatalogCaches();
         PlayerQuests.NotifyBlueprintReloaded();
         Changed?.Invoke();

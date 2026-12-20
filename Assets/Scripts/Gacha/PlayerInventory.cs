@@ -21,7 +21,8 @@ public class ItemCount
 public class PlayerInventory
 {
     const string Key = "player.inventory";
-    public const int ShardsPerUnit = 10;
+    public const int LegacyShardsPerUnit = 10;
+    public static int ShardsPerUnit => BlueprintLiveOps.ShardsPerUnit;
 
     /// <summary>The in-game currency (the Coin Mine will produce it; debug menu for now).</summary>
     public int coins;

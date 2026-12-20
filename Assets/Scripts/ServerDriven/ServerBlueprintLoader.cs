@@ -39,6 +39,7 @@ public static class ServerBlueprintLoader
             yield break;
         }
 
+        NormalizeMissingFeatureFlags(file, json);
         var label = settings.ResolvedVersionLabel();
         LiveGameData.Apply(file, label);
         int roster = 0;
@@ -54,5 +55,13 @@ public static class ServerBlueprintLoader
                     skillUi++;
         }
         Debug.Log($"Server Driven Data: {label} revision={file.version} — {roster} heroes, {skillUi} skills in UI ({url})");
+    }
+
+    /// <summary>JsonUtility sets omitted booleans to false; keep tutorials on until blueprint includes allowTutorial.</summary>
+    static void NormalizeMissingFeatureFlags(ServerBlueprintFile file, string rawJson)
+    {
+        if (file?.featureFlags == null || string.IsNullOrEmpty(rawJson)) return;
+        if (rawJson.Contains("\"allowTutorial\"")) return;
+        file.featureFlags.allowTutorial = true;
     }
 }

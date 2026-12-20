@@ -1,0 +1,107 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>Live-ops tuning from blueprint (gacha, campaign gems, town features/systems, progression, strings).</summary>
+public static class BlueprintLiveOps
+{
+    static ServerGachaConfig gacha;
+    static ServerCampaignConfig campaign;
+    static ServerTownFeaturesConfig townFeatures;
+    static ServerTownSystemsConfig townSystems;
+    static ServerProgressionConfig progression;
+    static ServerMailTemplatesConfig mail;
+    static ServerStringsConfig strings;
+    static readonly Dictionary<string, string> stringMap = new Dictionary<string, string>();
+    static readonly Dictionary<string, ServerTownFeatureEntry> featureMap = new Dictionary<string, ServerTownFeatureEntry>();
+
+    public static void SetConfig(
+        ServerGachaConfig g,
+        ServerCampaignConfig c,
+        ServerTownFeaturesConfig tf,
+        ServerTownSystemsConfig ts,
+        ServerProgressionConfig p,
+        ServerMailTemplatesConfig m,
+        ServerStringsConfig s)
+    {
+        gacha = g;
+        campaign = c;
+        townFeatures = tf;
+        townSystems = ts;
+        progression = p;
+        mail = m;
+        strings = s;
+        featureMap.Clear();
+        stringMap.Clear();
+        if (tf?.features != null)
+        {
+            foreach (var f in tf.features)
+            {
+                if (f != null && !string.IsNullOrEmpty(f.id))
+                    featureMap[f.id] = f;
+            }
+        }
+        if (s?.entries != null)
+        {
+            foreach (var e in s.entries)
+            {
+                if (e != null && !string.IsNullOrEmpty(e.key))
+                    stringMap[e.key] = e.value ?? "";
+            }
+        }
+    }
+
+    public static bool GachaLive => gacha == null || gacha.live;
+    public static float HeroWeight => gacha?.heroWeight > 0 ? gacha.heroWeight : 1f;
+    public static float SkillWeight => gacha?.skillWeight > 0 ? gacha.skillWeight : 4f;
+    public static float HeroShardWeight => gacha?.heroShardWeight > 0 ? gacha.heroShardWeight : 45f;
+    public static float SkillShardWeight => gacha?.skillShardWeight > 0 ? gacha.skillShardWeight : 50f;
+    public static int ShardsMin => gacha != null && gacha.shardsMin > 0 ? gacha.shardsMin : 1;
+    public static int ShardsMax => gacha != null && gacha.shardsMax >= ShardsMin ? gacha.shardsMax : 3;
+
+    public static int SummonCost(int shrineLevel)
+    {
+        int baseCost = gacha?.summonCostAtShrineLevel1 > 0 ? gacha.summonCostAtShrineLevel1 : 200;
+        int drop = gacha?.summonCostDropPerTwoShrineLevels ?? 5;
+        int lvl = Mathf.Clamp(shrineLevel, 1, Buildings.MaxLevel);
+        return baseCost - drop * (lvl - 1) / 2;
+    }
+
+    public static int LevelsPerArea => campaign?.levelsPerArea > 0 ? campaign.levelsPerArea : 10;
+    public static int LevelFirstClearGems => campaign?.levelFirstClearGems >= 0 ? campaign.levelFirstClearGems : 5;
+    public static int ChapterBossGemBase => campaign?.chapterBossGemBase >= 0 ? campaign.chapterBossGemBase : 10;
+    public static int ChapterBossGemPerArea => campaign?.chapterBossGemPerArea >= 0 ? campaign.chapterBossGemPerArea : 5;
+    public static bool CampaignLive => campaign == null || campaign.live;
+
+    public static bool IsChapterBossLevel(int levelIndex) =>
+        levelIndex >= 0 && (levelIndex + 1) % LevelsPerArea == 0;
+
+    public static int ChapterFirstClearGems(int levelIndex)
+    {
+        if (levelIndex < 0) return 0;
+        if (!IsChapterBossLevel(levelIndex)) return LevelFirstClearGems;
+        int area = levelIndex / LevelsPerArea;
+        return ChapterBossGemBase + ChapterBossGemPerArea * area;
+    }
+
+    public static int RequiredTownHall(string featureId)
+    {
+        if (featureMap.TryGetValue(featureId, out var f) && f.live && f.townHall > 0)
+            return f.townHall;
+        return TownFeatures.LegacyRequiredTownHall(featureId);
+    }
+
+    public static bool FeatureLive(string featureId)
+    {
+        if (!featureMap.TryGetValue(featureId, out var f)) return true;
+        return f.live;
+    }
+
+    public static int ShardsPerUnit => progression?.shardsPerUnit > 0 ? progression.shardsPerUnit : PlayerInventory.ShardsPerUnit;
+    public static int CoinsPerGem => progression?.coinsPerGem > 0 ? progression.coinsPerGem : Gems.LegacyCoinsPerGem;
+
+    public static string StringOrDefault(string key, string fallback) =>
+        stringMap.TryGetValue(key, out var v) && !string.IsNullOrEmpty(v) ? v : fallback;
+
+    public static ServerGurukulConfig Gurukul => townSystems?.gurukul;
+    public static bool GurukulLive => townSystems?.gurukul == null || townSystems.gurukul.live;
+}

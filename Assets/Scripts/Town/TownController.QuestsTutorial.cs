@@ -15,7 +15,7 @@ public partial class TownController
 
     void TickQuestsTutorial()
     {
-        if (QuestsTutorialSeen || questsTutorialRunning || Time.unscaledTime < questsTutorialCheck) return;
+        if (!LiveGameData.AllowTutorial || QuestsTutorialSeen || questsTutorialRunning || Time.unscaledTime < questsTutorialCheck) return;
         questsTutorialCheck = Time.unscaledTime + 0.5f;
         if (!Onboarding.IsDone || !TownFeatures.IsUnlocked(TownFeatures.DailyQuests) || !AtHome()) return;
         questsTutorialRunning = true;   // marked seen only at the end: closing the game halfway starts it again next time

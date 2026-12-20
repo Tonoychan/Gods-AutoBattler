@@ -14,7 +14,7 @@ public static class Pvp
     public enum Mode { None, Unranked, Ranked }
 
     public const int BotCount = 49;
-    public const int LadderPlayers = 1000;   // everyone on the season ladder (the server's players later), bots included
+    public static int LadderPlayers => BlueprintEvents.RankedLadderPlayers;   // everyone on the season ladder (the server's players later), bots included
     public const int BotFightsPerDay = 8;
     public const int RosterHeroes = 10;
     public const int RosterSkills = 30;
@@ -348,6 +348,10 @@ public static class Pvp
 
     static int TierOf(int rank) => Mathf.Max(0, Array.FindIndex(RewardTop, t => rank <= t));
 
+    internal static int LegacyTierIndex(int rank) => TierOf(rank);
+
+    internal static List<RewardItem> LegacySeasonItems(int tier, HeroDefinition hero, SkillDefinition skill) => SeasonItems(tier, hero, skill);
+
     static List<RewardItem> SeasonItems(int tier, HeroDefinition hero, SkillDefinition skill)
     {
         var items = new List<RewardItem> { RewardItem.Coins(RewardCoins[tier]) };
@@ -361,7 +365,9 @@ public static class Pvp
     }
 
     /// <summary>The ladder reward tiers for the Rewards panel (shards shown without a hero: one is picked when it's sent).</summary>
-    public static List<TierRewards.Tier> SeasonTiers(out int mine)
+    public static List<TierRewards.Tier> SeasonTiers(out int mine) => BlueprintEvents.RankedSeasonTiers(out mine);
+
+    internal static List<TierRewards.Tier> SeasonTiersLegacy(out int mine)
     {
         var tiers = new List<TierRewards.Tier>();
         for (int i = 0; i < RewardTop.Length; i++)
@@ -380,12 +386,19 @@ public static class Pvp
         var hero = cat != null && state.heroes != null && state.heroes.Count > 0 ? cat.Hero(state.heroes[UnityEngine.Random.Range(0, state.heroes.Count)]) : null;
         var skill = cat != null && state.skills != null && state.skills.Count > 0 ? cat.Skill(state.skills[UnityEngine.Random.Range(0, state.skills.Count)]) : null;
         PlayerMail.Send(MailKind.System, "Ranked season rewards",
-            $"The season is over! You finished the ladder at rank #{rank} of {board.Count}. Your rewards are attached.", "Ranked", SeasonItems(tier, hero, skill));
+            $"The season is over! You finished the ladder at rank #{rank} of {board.Count}. Your rewards are attached.", "Ranked",
+            BlueprintEvents.RankedSeasonMailItems(rank));
     }
 
     public static bool Fight1v1(bool ranked, out string error)
     {
         error = null;
+        if (ranked ? !BlueprintEvents.RankedQuickMatch : !BlueprintEvents.UnrankedQuickMatch)
+        {
+            error = "Quick match is turned off.";
+            return false;
+        }
+
         Ensure();
         if (state != null && state.tourneyOpen) { error = "Finish or forfeit the tournament first."; return false; }
         if (!OwnsRosterHero()) { error = "You don't own a season hero yet."; return false; }
@@ -399,6 +412,12 @@ public static class Pvp
     public static bool OpenTournament(bool ranked, out string error)
     {
         error = null;
+        if (ranked ? !BlueprintEvents.RankedTournament : !BlueprintEvents.UnrankedTournament)
+        {
+            error = "Tournaments are turned off.";
+            return false;
+        }
+
         Ensure();
         if (state == null) { error = "PvP is not ready."; return false; }
         if (state.tourneyOpen && state.tourneyRanked != ranked)
@@ -552,9 +571,26 @@ public static class Pvp
 
     static void FillRoster(DateTime now, string key)
     {
-        int seed = now.Year * 1000 + now.Month * 10 + Window(now);
-        state.heroes = Pick(HeroNames(), RosterHeroes, seed);
-        state.skills = Pick(SkillNames(), RosterSkills, seed + 17);
+        if (BlueprintEvents.TryManualSeasonRoster(now, out var heroIds, out var skillIds))
+        {
+            state.heroes = new List<string>(heroIds);
+            state.skills = skillIds != null && skillIds.Length > 0
+                ? new List<string>(skillIds)
+                : Pick(SkillNames(), RosterSkills, now.Year * 1000);
+        }
+        else if (BlueprintEvents.PvpUseCalendarWindows)
+        {
+            int seed = now.Year * 1000 + now.Month * 10 + Window(now);
+            state.heroes = Pick(HeroNames(), RosterHeroes, seed);
+            state.skills = Pick(SkillNames(), RosterSkills, seed + 17);
+        }
+        else
+        {
+            int seed = now.Year * 1000 + now.Month * 10 + Window(now);
+            state.heroes = Pick(HeroNames(), RosterHeroes, seed);
+            state.skills = Pick(SkillNames(), RosterSkills, seed + 17);
+        }
+
         state.rosterKey = key;
         KeepLegal(state.unranked);
         KeepLegal(state.ranked);
@@ -817,7 +853,7 @@ public static class Pvp
             {
                 if (won)
                 {
-                    int gemPrize = ranked ? 40 : 15;
+                    int gemPrize = ranked ? BlueprintEvents.RankedTournamentGems : BlueprintEvents.UnrankedTournamentGems;
                     PlayerInventory.Current.AddGems(gemPrize);
                     Log(ranked, $"You won the tournament. +{gemPrize} gems");
                 }
@@ -831,7 +867,7 @@ public static class Pvp
     {
         int pxp = won ? global::PlayerXp.FightWin : global::PlayerXp.FightLoss;
         global::PlayerXp.Add(pxp);
-        int hxp = ranked ? (won ? 25 : 10) : 0;
+        int hxp = won ? BlueprintEvents.UnrankedHeroXpPerWin : BlueprintEvents.UnrankedHeroXpPerLoss;
         if (hxp > 0 && heroes != null)
         {
             var ph = PlayerHeroes.Current;
@@ -839,10 +875,10 @@ public static class Pvp
                 if (!string.IsNullOrEmpty(heroes[i])) ph.AddXp(heroes[i], hxp, false);
             if (heroes.Count > 0) ph.Save();
         }
-        if (ranked && won) PlayerInventory.Current.AddCoins(200);
+        if (ranked && won) PlayerInventory.Current.AddCoins(BlueprintEvents.RankedCoinsPerWin);
         if (res != null && res.lines != null)
         {
-            if (ranked && won) res.lines.Add("+200 coins");
+            if (ranked && won) res.lines.Add("+" + BlueprintEvents.RankedCoinsPerWin + " coins");
             if (hxp > 0) res.lines.Add($"+{hxp} Hero XP");
             res.lines.Add($"+{pxp} Player XP");
         }
@@ -860,7 +896,7 @@ public static class Pvp
         if (myPower <= 0) { if (theirPower > 0) score += 1; }
         else if (theirPower >= myPower * 5 / 4) score += 2;
         else if (theirPower >= myPower) score += 1;
-        return Mathf.Clamp(score, 5, 10);
+        return BlueprintEvents.ClampRankedWin(Mathf.Clamp(score, 5, 10));
     }
 
     static int LossAmount(int survivors, int team, int round, int maxRounds, int myPower, int theirPower)
@@ -873,7 +909,7 @@ public static class Pvp
         if (round <= third) score += 2;
         else if (round <= half) score += 1;
         if (myPower > theirPower) score += 2;
-        return -Mathf.Clamp(score, 1, 7);
+        return BlueprintEvents.ClampRankedLoss(-Mathf.Clamp(score, 1, 7));
     }
 
     static void GivePlayer(int delta)

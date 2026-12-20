@@ -23,28 +23,35 @@ public static class BlueprintRewards
 
     public static bool HasCatalog => Catalog.Count > 0;
 
-    public static List<RewardItem> Preview(string[] rewardIds)
+    public static List<RewardItem> Preview(string[] rewardIds, string arenaFeaturedHeroId = null) =>
+        CollectRewardItems(rewardIds, grant: false, arenaFeaturedHeroId);
+
+    public static List<RewardItem> Grant(string[] rewardIds, string arenaFeaturedHeroId = null) =>
+        CollectRewardItems(rewardIds, grant: true, arenaFeaturedHeroId);
+
+    static List<RewardItem> CollectRewardItems(string[] rewardIds, bool grant, string arenaFeaturedHeroId)
     {
         var list = new List<RewardItem>();
         if (rewardIds == null) return list;
         for (int i = 0; i < rewardIds.Length; i++)
         {
-            var item = ToRewardItem(rewardIds[i], grant: false);
+            var item = ToRewardItem(rewardIds[i], grant, arenaFeaturedHeroId);
             if (item != null) list.Add(item);
         }
         return RewardItem.Merge(list);
     }
 
-    public static List<RewardItem> Grant(string[] rewardIds)
+    static HeroDefinition ResolveArenaFeaturedHero(GameCatalog cat, string catalogHeroId, string seasonFeaturedId)
     {
-        var list = new List<RewardItem>();
-        if (rewardIds == null) return list;
-        for (int i = 0; i < rewardIds.Length; i++)
-        {
-            var item = ToRewardItem(rewardIds[i], grant: true);
-            if (item != null) list.Add(item);
-        }
-        return RewardItem.Merge(list);
+        if (cat == null) return null;
+        if (!string.IsNullOrWhiteSpace(catalogHeroId))
+            return cat.Hero(catalogHeroId.Trim());
+        if (!string.IsNullOrWhiteSpace(seasonFeaturedId))
+            return cat.Hero(seasonFeaturedId.Trim());
+        var forced = BlueprintEvents.ArenaFeaturedHeroId;
+        if (!string.IsNullOrWhiteSpace(forced))
+            return cat.Hero(forced);
+        return Arena.FeaturedHero();
     }
 
     static HeroDefinition ResolveHero(GameCatalog cat, string heroId)
@@ -65,7 +72,7 @@ public static class BlueprintRewards
         return skills.Count > 0 ? skills[Random.Range(0, skills.Count)] : null;
     }
 
-    static RewardItem ToRewardItem(string rewardId, bool grant)
+    static RewardItem ToRewardItem(string rewardId, bool grant, string arenaFeaturedHeroId = null)
     {
         if (string.IsNullOrEmpty(rewardId) || !Catalog.TryGetValue(rewardId, out var e))
             return null;
@@ -90,6 +97,11 @@ public static class BlueprintRewards
                 if (h == null) return null;
                 if (grant) inv.GrantHero(h.name, true);
                 return RewardItem.NewHero(h);
+            case "arenafeaturedhero":
+                var featured = ResolveArenaFeaturedHero(cat, e.heroId, arenaFeaturedHeroId);
+                if (featured == null) return null;
+                if (grant) inv.GrantHero(featured.name, true);
+                return RewardItem.NewHero(featured);
             case "skill":
                 var s = cat?.Skill(e.skillId);
                 if (s == null) return null;

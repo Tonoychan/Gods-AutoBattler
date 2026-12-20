@@ -7,7 +7,8 @@ using UnityEngine;
 public static class Gems
 {
     /// <summary>How many coins one gem buys when refilling a shortage.</summary>
-    public const int CoinsPerGem = 500;
+    public const int LegacyCoinsPerGem = 500;
+    public static int CoinsPerGem => BlueprintLiveOps.CoinsPerGem;
 
     /// <summary>Gems granted for IAP packs (call from the store when billing is wired).</summary>
     public static void GrantFromPurchase(int amount, string productId = null)
@@ -18,18 +19,11 @@ public static class Gems
 
     /// <summary>Gems on first clear of a chapter's final stage (area boss).</summary>
     /// <summary>Gems for the first clear of any level: a few on every level, more on an area's last (boss) level.</summary>
-    public static int ChapterFirstClearGems(int levelIndex)
-    {
-        if (levelIndex < 0) return 0;
-        if (!IsChapterBossLevel(levelIndex)) return LevelFirstClearGems;
-        int area = CampaignAreas.AreaOf(levelIndex);
-        return 10 + 5 * area;
-    }
+    public static int ChapterFirstClearGems(int levelIndex) => BlueprintLiveOps.ChapterFirstClearGems(levelIndex);
 
     public const int LevelFirstClearGems = 5;
 
-    public static bool IsChapterBossLevel(int levelIndex) =>
-        levelIndex >= 0 && (levelIndex + 1) % CampaignAreas.LevelsPerArea == 0;
+    public static bool IsChapterBossLevel(int levelIndex) => BlueprintLiveOps.IsChapterBossLevel(levelIndex);
 
     /// <summary>Gems needed to cover a coin shortfall (at least 1 gem when shortfall &gt; 0).</summary>
     public static int GemsForCoinShortfall(int shortfall) =>
