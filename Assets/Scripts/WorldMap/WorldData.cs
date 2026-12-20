@@ -29,6 +29,17 @@ public class MapCastle
     /// <summary>A real player's <see cref="PlayerCardInfo"/> as JSON (from the server); empty = a bot (made up on open).</summary>
     public string cardJson = "";
     public bool Shielded(long now) => shieldUntil > now;
+    /// <summary>When its owner last put the fire out (UTC ticks): hits before it don't burn.</summary>
+    public long doused;
+
+    /// <summary>A castle burns for an hour after its latest hit, unless shielded: the ticks left, 0 = not burning.</summary>
+    public long BurnLeft(long now)
+    {
+        long left = 0;
+        if (!Shielded(now))
+            foreach (long h in hits) if (h > doused && h <= now) left = Math.Max(left, h + TimeSpan.TicksPerHour - now);
+        return left;
+    }
 }
 
 /// <summary>A beast, coin point or Neutral-Building on the map.</summary>
@@ -227,4 +238,6 @@ public class WorldState
     public long lastSim;
     /// <summary>When the player first opened the World Map (UTC ticks), 0 before: no attacks until then.</summary>
     public long joined;
+    /// <summary>The fire's losses have been taken up to this UTC tick.</summary>
+    public long burnedTo;
 }

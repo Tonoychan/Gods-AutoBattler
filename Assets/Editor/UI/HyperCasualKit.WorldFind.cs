@@ -45,11 +45,13 @@ public static partial class HyperCasualKit
 
         // ---- left: the open tab's types
         v.typeWord = PText(p.transform, "TypeWord", "BEAST TYPE", 22, soft, TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(40f, -34f), new Vector2(340f, 30f));
-        var list = NewUI("Types", p.transform);
+        // the types scroll: the Resource tab has four (Coin Depot, Food, Wood, Stone)
+        var area = NewUI("TypesArea", p.transform);
+        Pin((RectTransform)area.transform, TL, new Vector2(40f, -72f), new Vector2(340f, 290f));
+        var list = VerticalScroll(area.transform, "Types", 0, 0, 0, 0, out _).gameObject;
         v.typeList = (RectTransform)list.transform;
-        Pin(v.typeList, TL, new Vector2(40f, -72f), new Vector2(340f, 290f));
         var vl = list.AddComponent<VerticalLayoutGroup>();
-        vl.spacing = 12f;
+        vl.spacing = 8f;
         vl.childControlWidth = true; vl.childControlHeight = false;
         vl.childForceExpandWidth = true; vl.childForceExpandHeight = false;
         v.typeTemplate = MakeFindTypeRow(list.transform);
@@ -89,16 +91,16 @@ public static partial class HyperCasualKit
     static FindTypeRowView MakeFindTypeRow(Transform parent)
     {
         var back = PImage(parent, "Type", "Button_Square", true);
-        ((RectTransform)back.transform).sizeDelta = new Vector2(340f, 86f);
+        ((RectTransform)back.transform).sizeDelta = new Vector2(340f, 64f);   // four fit the list (the Resource tab has four types)
         var v = back.gameObject.AddComponent<FindTypeRowView>();
         v.back = back;
         var ic = NewUI("Icon", back.transform);
-        Pin((RectTransform)ic.transform, ML, new Vector2(14f, 2f), new Vector2(62f, 62f));
+        Pin((RectTransform)ic.transform, ML, new Vector2(16f, 1f), new Vector2(44f, 44f));   // inside the row's frame
         v.icon = AddImage(ic, GameIcon("Tile_War"), false);
         v.icon.preserveAspect = true;
         v.icon.raycastTarget = false;
-        v.title = PText(back.transform, "Title", "Beast", 30, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Title, ML, new Vector2(90f, 12f), new Vector2(230f, 36f));
-        v.range = PText(back.transform, "Range", "Level 1–30", 20, ParchmentKit.Hex("8A5A2B"), TextAlignmentOptions.Left, PFont.Black, ML, new Vector2(90f, -18f), new Vector2(230f, 26f));
+        v.title = PText(back.transform, "Title", "Beast", 26, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Title, ML, new Vector2(72f, 10f), new Vector2(250f, 32f));
+        v.range = PText(back.transform, "Range", "Level 1–30", 18, ParchmentKit.Hex("8A5A2B"), TextAlignmentOptions.Left, PFont.Black, ML, new Vector2(72f, -14f), new Vector2(250f, 24f));
         v.button = PTap(back.gameObject, back, null, 1.03f);
         return v;
     }

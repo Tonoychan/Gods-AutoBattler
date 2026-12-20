@@ -42,7 +42,7 @@ public class StoreScreen
             v.packs[i].buy.onClick.AddListener(() => Buy(k));
         }
         v.restore.onClick.AddListener(() =>
-            v.callout.Say("Gem and coin packs are used up when bought, so there is nothing to restore.", (RectTransform)v.restore.transform));
+            v.callout.Say("Packs are used up when bought, so there is nothing to restore.", (RectTransform)v.restore.transform));
         PlayerStore.Changed += OnChanged;
         PlayerInventory.Changed += OnChanged;
         v.gameObject.SetActive(false);

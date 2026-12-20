@@ -13,20 +13,36 @@ public partial class WorldMapController
     {
         public string name, levelWord, typeWord, action;
         public SiteKind kind;
+        /// <summary>Resource tab: "" = coin points, "food" / "wood" / "stone" = that resource's points.</summary>
+        public string resource;   // null or "" = coin points
+        /// <summary>Beasts / High Beasts: the type (its name), e.g. "Naga".</summary>
+        public string type;
+        public bool Matches(MapSite s) => s.kind == kind
+            && (kind != SiteKind.CoinPoint || (WorldRules.IsResource(s.look) ? s.look : "") == (resource ?? ""))
+            && (string.IsNullOrEmpty(type) || s.name == type);
         public int tab, min, max;
         public string Range => (kind == SiteKind.Boss ? "Tier " : "Level ") + min + "–" + max;
         public string Tag(int level) => (kind == SiteKind.Boss ? "Tier " : "Lv ") + level + " " + name;
     }
 
-    static readonly FindKind[] FindKinds =
+    static readonly FindKind[] FindKinds = BeastTypes.Beasts
+        .Select(b => new FindKind { name = b.name, type = b.name, levelWord = b.name + " level", typeWord = "BEAST TYPE", action = "March", kind = SiteKind.Beast, tab = 0, min = 1, max = LocalWorldService.BeastLevels })
+        .Concat(new[]
     {
-        new FindKind { name = "Beast", levelWord = "Beast level", typeWord = "BEAST TYPE", action = "March", kind = SiteKind.Beast, tab = 0, min = 1, max = LocalWorldService.BeastLevels },
-        new FindKind { name = "High Beast", levelWord = "High Beast tier", typeWord = "HIGH BEAST TYPE", action = "Start a rally", kind = SiteKind.Boss, tab = 1, min = 1, max = RallyRules.Tiers },
+        new FindKind { name = "Cerberus", type = "Cerberus", levelWord = "Cerberus tier", typeWord = "HIGH BEAST TYPE", action = "Start a rally", kind = SiteKind.Boss, tab = 1, min = 1, max = RallyRules.Tiers },
+        new FindKind { name = "Hydra", type = "Hydra", levelWord = "Hydra tier", typeWord = "HIGH BEAST TYPE", action = "Start a rally", kind = SiteKind.Boss, tab = 1, min = 1, max = RallyRules.Tiers },
+        new FindKind { name = "Fenrir", type = "Fenrir", levelWord = "Fenrir tier", typeWord = "HIGH BEAST TYPE", action = "Start a rally", kind = SiteKind.Boss, tab = 1, min = 1, max = RallyRules.Tiers },
+        new FindKind { name = "Jormungandr", type = "Jormungandr", levelWord = "Jormungandr tier", typeWord = "HIGH BEAST TYPE", action = "Start a rally", kind = SiteKind.Boss, tab = 1, min = 1, max = RallyRules.Tiers },
+        new FindKind { name = "Orochi", type = "Orochi", levelWord = "Orochi tier", typeWord = "HIGH BEAST TYPE", action = "Start a rally", kind = SiteKind.Boss, tab = 1, min = 1, max = RallyRules.Tiers },
+        new FindKind { name = "Vritra", type = "Vritra", levelWord = "Vritra tier", typeWord = "HIGH BEAST TYPE", action = "Start a rally", kind = SiteKind.Boss, tab = 1, min = 1, max = RallyRules.Tiers },
         new FindKind { name = "Coin Depot", levelWord = "Coin Depot level", typeWord = "RESOURCE TYPE", action = "Gather", kind = SiteKind.CoinPoint, tab = 2, min = 1, max = LocalWorldService.CoinLevels },
-    };
+        new FindKind { name = "Food Point", levelWord = "Food Point level", typeWord = "RESOURCE TYPE", action = "Gather", kind = SiteKind.CoinPoint, resource = "food", tab = 2, min = 1, max = LocalWorldService.CoinLevels },
+        new FindKind { name = "Wood Point", levelWord = "Wood Point level", typeWord = "RESOURCE TYPE", action = "Gather", kind = SiteKind.CoinPoint, resource = "wood", tab = 2, min = 1, max = LocalWorldService.CoinLevels },
+        new FindKind { name = "Stone Point", levelWord = "Stone Point level", typeWord = "RESOURCE TYPE", action = "Gather", kind = SiteKind.CoinPoint, resource = "stone", tab = 2, min = 1, max = LocalWorldService.CoinLevels },
+    }).ToArray();
 
     int findKind;
-    readonly int[] findLevel = { 1, 1, 1 };
+    readonly int[] findLevel = Enumerable.Repeat(1, FindKinds.Length).ToArray();
     readonly List<MapSite> findResults = new List<MapSite>();
     int findIndex;
     Transform findMarker;
@@ -114,7 +130,15 @@ public partial class WorldMapController
             row.gameObject.SetActive(true);
             row.title.text = FindKinds[i].name;
             row.range.text = FindKinds[i].Range;
-            if (v.typeIcons != null && i < v.typeIcons.Length && v.typeIcons[i] != null) row.icon.sprite = v.typeIcons[i];
+            if (!string.IsNullOrEmpty(FindKinds[i].type))
+            {
+                // the type's look: its hero stand-in's face
+                string look = FindKinds[i].kind == SiteKind.Boss ? BeastTypes.BossOf(FindKinds[i].type).look : BeastTypes.BeastOf(FindKinds[i].type).look;
+                var def = GameCatalog.Instance != null ? GameCatalog.Instance.Hero(look) : null;
+                if (def != null && HeroMenuArt.Face(def) != null) row.icon.sprite = HeroMenuArt.Face(def);
+            }
+            else if (v.typeIcons != null && v.typeIcons.Length > 2 && v.typeIcons[2] != null && string.IsNullOrEmpty(FindKinds[i].resource)) row.icon.sprite = v.typeIcons[2];
+            else if (!string.IsNullOrEmpty(FindKinds[i].resource)) row.icon.sprite = PointSprite(new MapSite { kind = SiteKind.CoinPoint, look = FindKinds[i].resource });
             row.back.color = i == findKind ? new Color(1f, 0.86f, 0.5f) : Color.white;
             row.button.onClick.AddListener(() => { findKind = kind; ClearFind(); });
         }
@@ -124,7 +148,7 @@ public partial class WorldMapController
         v.min.text = k.min.ToString();
         v.max.text = k.max.ToString();
         v.bar.SetInstant(k.max > k.min ? (level - k.min) / (float)(k.max - k.min) : 1f);
-        int onMap = World.Service.State.sites.Count(s => s.kind == k.kind && s.level == level);
+        int onMap = World.Service.State.sites.Count(s => k.Matches(s) && s.level == level);
         v.onMap.text = $"{onMap} on the map";
         bool found = findResults.Count > 0;
         v.searchGroup.SetActive(!found);
@@ -146,7 +170,7 @@ public partial class WorldMapController
         var me = World.Service.Player;
         findResults.Clear();
         findResults.AddRange(World.Service.State.sites
-            .Where(s => s.kind == k.kind && s.level == level && !s.Gone(now) && (s.kind != SiteKind.Boss || s.hp > 0))
+            .Where(s => k.Matches(s) && s.level == level && !s.Gone(now) && (s.kind != SiteKind.Boss || s.hp > 0))
             .OrderBy(s => (s.x - me.x) * (s.x - me.x) + (s.y - me.y) * (s.y - me.y)));
         if (findResults.Count == 0)
         {

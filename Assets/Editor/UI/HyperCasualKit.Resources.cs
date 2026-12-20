@@ -126,8 +126,9 @@ public static partial class HyperCasualKit
         return v;
     }
 
-    /// <summary>A small Town HUD pill: resource icon and amount (no "+" until the Store's resource packs).</summary>
-    static TMP_Text ResourcePill(Transform root, string name, Sprite icon, float x)
+    /// <summary>A small Town HUD pill: resource icon and amount; <paramref name="plus"/> adds a green "+" (child "More")
+    /// that opens the resource packs.</summary>
+    static TMP_Text ResourcePill(Transform root, string name, Sprite icon, float x, bool plus = false)
     {
         var pill = PImage(root, name, "Pill_Dark", TR, new Vector2(x, -30f), new Vector2(210f, 62f));
         var ic = NewUI("Icon", pill.transform);
@@ -136,7 +137,8 @@ public static partial class HyperCasualKit
         img.preserveAspect = true;
         img.raycastTarget = false;
         var v = PText(pill.transform, "Value", "0", 28, Color.white, TextAlignmentOptions.Left, PFont.Black);
-        Stretch(v.rectTransform, 62, 0, 12, 3);
+        Stretch(v.rectTransform, 62, 0, plus ? 58 : 12, 3);
+        if (plus) PButton(pill.transform, "More", "Bar_Fill_Green", "+", 40, MR, new Vector2(-8f, 0f), new Vector2(44f, 44f));
         v.enableAutoSizing = true;
         v.fontSizeMin = 16f;
         v.fontSizeMax = 28f;

@@ -25,6 +25,7 @@ partial class GameDatabase
         AddCastleColumn(c, "power", "INTEGER NOT NULL DEFAULT 0");
         AddCastleColumn(c, "defence_json", "TEXT NOT NULL DEFAULT '[]'");
         AddCastleColumn(c, "hits_json", "TEXT NOT NULL DEFAULT '[]'");
+        AddCastleColumn(c, "doused_utc", "TEXT NOT NULL DEFAULT ''");   // hits before it no longer burn
         // the Player card others see (level, Town Hall, most used heroes...), as the client sent it
         AddCastleColumn(c, "card_json", "TEXT NOT NULL DEFAULT ''");
     }
@@ -60,7 +61,7 @@ partial class GameDatabase
     }
 
     public sealed record PlayerCastle(string PlayerId, string Name, string Avatar, string Tag, int Power, int X, int Y,
-        DateTime? ShieldUntil, string DefenceJson, string HitsJson, int Honor, string CardJson);
+        DateTime? ShieldUntil, string DefenceJson, string HitsJson, int Honor, string CardJson, string DousedUtc);
 
     /// <summary>Real players' castles: named ones (a player shows up once they sent a profile), placed on the map or not yet
     /// (a castle is placed when its player first opens the World Map; the map itself lists placed ones only).</summary>
@@ -69,7 +70,7 @@ partial class GameDatabase
         using var c = Open();
         using var cmd = c.CreateCommand();
         cmd.CommandText = """
-            SELECT player_id, name, avatar, tag, power, x, y, shield_until_utc, defence_json, hits_json, honor, card_json
+            SELECT player_id, name, avatar, tag, power, x, y, shield_until_utc, defence_json, hits_json, honor, card_json, doused_utc
             FROM world_player_castle WHERE name <> ''
             """ + (onlyPlayerId != null ? " AND player_id = $p" : "");
         if (onlyPlayerId != null) SetParam(cmd, "$p", onlyPlayerId);
@@ -79,7 +80,7 @@ partial class GameDatabase
             list.Add(new PlayerCastle(r.GetString(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetInt32(4),
                 r.GetInt32(5), r.GetInt32(6),
                 r.IsDBNull(7) || r.GetString(7).Length == 0 ? null : DateTime.Parse(r.GetString(7), null, DateTimeStyles.RoundtripKind).ToUniversalTime(),
-                r.GetString(8), r.GetString(9), r.GetInt32(10), r.GetString(11)));
+                r.GetString(8), r.GetString(9), r.GetInt32(10), r.GetString(11), r.GetString(12)));
         return list;
     }
 
@@ -91,6 +92,17 @@ partial class GameDatabase
         using var cmd = c.CreateCommand();
         cmd.CommandText = "UPDATE world_player_castle SET hits_json = $h WHERE player_id = $p";
         SetParam(cmd, "$h", hitsJson);
+        SetParam(cmd, "$p", playerId);
+        cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>The player put their castle's fire out.</summary>
+    public void SetCastleDoused(string playerId, DateTime atUtc)
+    {
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "UPDATE world_player_castle SET doused_utc = $d WHERE player_id = $p";
+        SetParam(cmd, "$d", atUtc.ToString("O"));
         SetParam(cmd, "$p", playerId);
         cmd.ExecuteNonQuery();
     }

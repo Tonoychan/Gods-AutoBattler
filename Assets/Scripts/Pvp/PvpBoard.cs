@@ -59,7 +59,7 @@ public class PvpBoard
         if (v.lockedCover != null)
         {
             v.lockedCover.SetActive(locked);
-            v.lockedText.text = $"{TownFeatures.Get(feature).name} unlocks at Town Hall {Buildings.Roman(TownFeatures.RequiredTownHall(feature))}";
+            v.lockedText.text = $"{TownFeatures.Get(feature).name} unlocks at Town Hall {TownFeatures.RequiredTownHall(feature)}";
         }
 
         // season roster (Unranked)

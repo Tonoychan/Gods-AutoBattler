@@ -183,7 +183,10 @@ public class MailScreen
         bool isReport = m.kind == MailKind.Report && rep != null;
         r.face.gameObject.SetActive(isReport);
         r.iconBack.gameObject.SetActive(!isReport);
-        r.delta.gameObject.SetActive(isReport && !m.IsScout && !string.IsNullOrEmpty(rep.delta));
+        bool loot = r.loot.Show(isReport && !m.IsScout ? rep.delta : "", isReport && rep.Good ? Green : Red);
+        r.title.rectTransform.offsetMax = new Vector2(loot ? -240f : -206f, r.title.rectTransform.offsetMax.y);   // the chips are wider than a delta
+        r.sub.rectTransform.offsetMax = new Vector2(loot ? -240f : -150f, r.sub.rectTransform.offsetMax.y);
+        r.delta.gameObject.SetActive(isReport && !m.IsScout && !loot && !string.IsNullOrEmpty(rep.delta));
         if (m.IsScout)
         {
             r.face.gameObject.SetActive(true);
@@ -282,6 +285,9 @@ public class MailScreen
         v.reportTitle.text = m.title;
         v.reportDelta.text = r.delta;
         v.reportDelta.color = r.Good ? Green : r.outcome == MailReport.Outcome.Draw ? Grey : Red;
+        bool loot = v.reportLoot.Show(r.delta, v.reportDelta.color);
+        v.reportDelta.gameObject.SetActive(!loot);
+        v.reportNote.rectTransform.offsetMax = new Vector2(v.reportNote.rectTransform.offsetMax.x, loot ? -524f : -390f);   // under the loot row
         ShowSide(r.mine, v.mineName, v.minePower, v.mineFaces, "You");
         ShowSide(r.theirs, v.theirName, v.theirPower, v.theirFaces, r.opponent);
         v.reportNote.text = r.simulated

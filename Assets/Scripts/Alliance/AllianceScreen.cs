@@ -323,7 +323,7 @@ public partial class AllianceScreen
             RefreshJoin();
             return;
         }
-        subtitle.text = $"Alliance Tower {Buildings.Roman(PlayerBuildings.Current.Level(Buildings.AllianceTower))}  ·  each help cuts {Buildings.HelpMinutes(PlayerBuildings.Current.Level(Buildings.AllianceTower))} min";
+        subtitle.text = $"Alliance Tower {PlayerBuildings.Current.Level(Buildings.AllianceTower)}  ·  each help cuts {Buildings.HelpMinutes(PlayerBuildings.Current.Level(Buildings.AllianceTower))} min";
         RefreshHub(a);
         if (helpPanel.overlay.activeSelf) RefreshHelp(a);
         if (membersPanel.overlay.activeSelf) RefreshMembers(a);
@@ -465,7 +465,7 @@ public partial class AllianceScreen
         if (allies.Count == 0) Note(allyRequests, "No one needs help right now.");
         int openCount = allies.Count(r => !r.helpers.Contains(S.PlayerId));
         Look(helpAllBtn, St.green, openCount > 0 && S.HelpsLeftToday > 0);
-        helpFooter.text = $"Helps left today: {S.HelpsLeftToday} / {Alliance.HelpsPerDay(a.level)}  ·  each help earns you {Alliance.CoinsPerHelp} alliance coins  ·  allies' helps cut {Buildings.HelpMinutes(tower)} min off yours (Alliance Tower {Buildings.Roman(tower)})";
+        helpFooter.text = $"Helps left today: {S.HelpsLeftToday} / {Alliance.HelpsPerDay(a.level)}  ·  each help earns you {Alliance.CoinsPerHelp} alliance coins  ·  allies' helps cut {Buildings.HelpMinutes(tower)} min off yours (Alliance Tower {tower})";
     }
 
     bool AnyRunningWithoutRequest(AllianceInfo a)

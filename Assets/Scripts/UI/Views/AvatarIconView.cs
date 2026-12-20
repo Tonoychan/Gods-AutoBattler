@@ -37,6 +37,9 @@ public class AvatarIconView : MonoBehaviour
         if (lockIcon != null) lockIcon.SetActive(has && !owned);
     }
 
+    /// <summary>After Show: greyed but still recognisable (a hero away on a duty).</summary>
+    public void Dim() => face.color = background.color = new Color(0.5f, 0.5f, 0.5f);
+
     /// <summary>Gold frame for the selected avatar, a soft white one otherwise.</summary>
     public void SetPicked(bool picked)
     {

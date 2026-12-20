@@ -47,6 +47,7 @@ public class MailView : MonoBehaviour
     [Tooltip("A Hamsa's scout report (Reports tab).")] public ScoutReportView scoutCard;
     public Image reportChip;
     public TMP_Text reportChipText, reportTitle, reportSub, reportDelta, reportNote;
+    [Tooltip("In place of the delta when a raid took several resources.")] public LootView reportLoot;
     public TMP_Text mineName, minePower, theirName, theirPower;
     public AvatarIconView[] mineFaces, theirFaces;
     public Button details, reportDelete;

@@ -68,6 +68,7 @@ public static partial class HyperCasualKit
         v.now = PText(go.transform, "Now", "0", 30, ParchmentKit.Ink, TextAlignmentOptions.Right, PFont.Title, ML, new Vector2(400f, 0f), new Vector2(170f, 56f));
         v.arrow = PArrow(go.transform, "Arrow", BGreen, 180f, ML, new Vector2(592f, 0f), new Vector2(30f, 30f)).gameObject;
         v.next = PText(go.transform, "Next", "0", 30, BGreen, TextAlignmentOptions.Right, PFont.Title, MR, Vector2.zero, new Vector2(196f, 56f));
+        foreach (var t in new[] { v.now, v.next }) { t.enableAutoSizing = true; t.fontSizeMin = 18; t.fontSizeMax = 30; }
         return go;
     }
 
@@ -235,6 +236,7 @@ public static partial class HyperCasualKit
         var time = ChipBox("Time", cw + 20f);
         PIcon(time.transform, "Clock", Baked("Hud_Clock", HudIcons.Clock), ML, new Vector2(22f, 0f), 40f, ParchmentKit.InkSoft);
         v.timeText = PText(time.transform, "Text", "1m", 28, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Title, ML, new Vector2(76f, 0f), new Vector2(cw - 92f, 60f));
+        v.timeTag = PText(time.transform, "Workshop", "Workshop -14%", 20, BGreen, TextAlignmentOptions.Right, PFont.Title, MR, new Vector2(-18f, 0f), new Vector2(cw * 0.5f, 50f));
 
         // bottom: gold Upgrade with its cost, or the build's progress
         v.upgrade = PUpgradeButton(r, BC, Vector2.zero, new Vector2(RightW, 124f), out v.upgradeImage, out var upLabel, out v.costRow, out var cost);
@@ -294,7 +296,7 @@ public static partial class HyperCasualKit
         float iw = W - 32f - 80f;   // panel width minus 40 each side
 
         var rate = PImage(w, "Rate", "Card_Outlined", TC, new Vector2(0f, -84f), new Vector2(iw, 120f));
-        PIcon(rate.transform, "Coin", UiTheme.Instance.coinIcon, ML, new Vector2(26f, 0f), 72f, Color.white);
+        v.icon = PIcon(rate.transform, "Coin", UiTheme.Instance.coinIcon, ML, new Vector2(26f, 0f), 72f, Color.white);
         v.rate = PText(rate.transform, "Text", "0 coins / hour", 44, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Title, ML, new Vector2(118f, 0f), new Vector2(iw - 140f, 64f));
 
         PText(w, "StoredLabel", "Stored", 30, ParchmentKit.InkSoft, TextAlignmentOptions.Left, PFont.Title, TL, new Vector2(40f, -232f), new Vector2(300f, 44f));

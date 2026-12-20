@@ -35,6 +35,11 @@ public static class ProductionSpriteImporter
     public const string Root = "Assets/SpriteSheets/Production";
     public const string OutFolder = "Assets/SpriteSheets/Heroes";
     const string DefFolder = "Assets/Heroes/Definitions";
+    /// <summary>High Beast art: same import, definitions kept out of the heroes folder (the blueprint sync lists that one).</summary>
+    public const string BeastRoot = "Assets/SpriteSheets/HighBeasts";
+    public const string BeastDefFolder = "Assets/Heroes/Beasts";
+    /// <summary>Regular World Map beasts with their own art (not a hero tint): same import, same definitions folder.</summary>
+    public const string MobRoot = "Assets/SpriteSheets/Beasts";
 
     /// <summary>Idle body height in the atlas (pixels). The battle shows heroes about 280 px tall on a 1080p phone.</summary>
     public const float TargetBodyPx = 340f;
@@ -53,6 +58,13 @@ public static class ProductionSpriteImporter
         /// <summary>Take the frames from another animation's image (e.g. RangedAttack built from the Cast art).</summary>
         public HeroAnimation? source;
         public HeroAnimation Image => source ?? anim;
+        /// <summary>The image's own name when it isn't an animation name (beast art: Stagger, Special1, ...).</summary>
+        public string file;
+        public string ImageFile => file ?? Image.ToString();
+        /// <summary>The art faces left: every frame is mirrored so it faces right like the heroes.</summary>
+        public bool flip;
+        /// <summary>mode = pingpong: the frames play forward, then back (1-6 → 1..6,5..2), looping smoothly.</summary>
+        public bool pingpong;
         /// <summary>Set by hand in import.txt (units from the feet) when the weapon tip can't be found.</summary>
         public Vector2? firePoint;
         public List<int> frames;
@@ -109,17 +121,24 @@ public static class ProductionSpriteImporter
         return list;
     }
 
+    /// <summary>import.txt "background = magenta": this folder's art is keyed on magenta instead of green.</summary>
+    static bool magentaBg;
+
     static void ApplyOverrides(string file, List<Spec> specs, List<string> log)
     {
+        magentaBg = false;
         if (!File.Exists(file)) return;
         foreach (var raw in File.ReadAllLines(file))
         {
             var line = raw.Split('#')[0].Trim();
             if (line.Length == 0) continue;
+            if (line.Replace(" ", "").Equals("background=magenta", StringComparison.OrdinalIgnoreCase)) { magentaBg = true; continue; }
             int eq = line.IndexOf('='), dot = line.IndexOf('.');
             if (eq < 0 || dot < 0 || dot > eq) { log.Add($"  ⚠ import.txt: can't read '{raw}'"); continue; }
             string animName = line.Substring(0, dot).Trim(), key = line.Substring(dot + 1, eq - dot - 1).Trim(), val = line.Substring(eq + 1).Trim();
-            var spec = specs.FirstOrDefault(s => s.anim.ToString().Equals(animName, StringComparison.OrdinalIgnoreCase));
+            // beast art: a line may name the image's own pose (Special1.holds) once a file line has mapped it
+            var spec = specs.FirstOrDefault(s => s.anim.ToString().Equals(animName, StringComparison.OrdinalIgnoreCase))
+                    ?? specs.FirstOrDefault(s => string.Equals(s.file, animName, StringComparison.OrdinalIgnoreCase));
             if (spec == null) { log.Add($"  ⚠ import.txt: unknown animation '{animName}'"); continue; }
             switch (key.ToLowerInvariant())
             {
@@ -129,11 +148,15 @@ public static class ProductionSpriteImporter
                 case "fps": spec.fps = float.Parse(val, CultureInfo.InvariantCulture); break;
                 case "rest": spec.rest = int.Parse(val); break;
                 case "rows": spec.rows = int.Parse(val); break;   // e.g. a Hit image drawn as a 4x2 grid
+                case "cols": spec.cols = int.Parse(val); break;
+                case "file": spec.file = val; break;               // Hit.file = Stagger
+                case "flip": spec.flip = val == "1" || val.Equals("true", StringComparison.OrdinalIgnoreCase); break;
                 case "firepoint":
                     var xy = val.Split(',');
                     spec.firePoint = new Vector2(float.Parse(xy[0], CultureInfo.InvariantCulture), float.Parse(xy[1], CultureInfo.InvariantCulture));
                     break;
                 case "loopfrom": spec.loopFrom = int.Parse(val); break;
+                case "mode": spec.pingpong = val.Equals("pingpong", StringComparison.OrdinalIgnoreCase); break;
                 case "source":
                     if (!Enum.TryParse(val, true, out HeroAnimation from)) { log.Add($"  ⚠ import.txt: unknown source '{val}'"); break; }
                     spec.source = from;
@@ -141,12 +164,31 @@ public static class ProductionSpriteImporter
                     var src = DefaultSpecs().First(s => s.anim == from);
                     spec.rows = src.rows; spec.cols = src.cols; spec.rest = src.rest;
                     break;
-                default: spec.events[key] = int.Parse(val); break;   // an event, e.g. Strike = 4
+                // frames already sit where their sheet cell puts them (rest pose's feet, not each frame's body)
+                case "anchor": if (!val.Equals("sheet", StringComparison.OrdinalIgnoreCase)) log.Add($"  ⚠ import.txt: only anchor = sheet is supported ('{raw}')"); break;
+                default:   // an event, e.g. Strike = 4
+                    if (int.TryParse(val, out int at)) spec.events[key] = at;
+                    else log.Add($"  ⚠ import.txt: unknown key '{key}' in '{raw}'");
+                    break;
             }
         }
     }
 
     // ================================================================== menu
+
+    [MenuItem("Tools/Heroes/Import High Beast Sprites")]
+    static void ImportBeastsMenu()
+    {
+        foreach (var folder in AssetDatabase.GetSubFolders(BeastRoot).Select(Path.GetFileName))
+            Debug.Log(Import(folder, null, BeastRoot));
+    }
+
+    [MenuItem("Tools/Heroes/Import Beast Sprites")]
+    static void ImportMobsMenu()
+    {
+        foreach (var folder in AssetDatabase.GetSubFolders(MobRoot).Select(Path.GetFileName))
+            Debug.Log(Import(folder, null, MobRoot));
+    }
 
     [MenuItem("Tools/Heroes/Import Production Sprites")]
     static void ImportAllMenu()
@@ -198,9 +240,10 @@ public static class ProductionSpriteImporter
     }
 
     /// <summary>Imports one hero folder. previewPath: optional PNG with every animation on a ground line, to check.</summary>
-    public static string Import(string folder, string previewPath = null)
+    public static string Import(string folder, string previewPath = null, string root = Root)
     {
-        string dir = $"{Root}/{folder}";
+        string dir = $"{root}/{folder}";
+        string defFolder = root == Root ? DefFolder : BeastDefFolder;
         string hero = ParseFolder(folder).hero;
         var log = new List<string> { folder == hero ? $"{hero}:" : $"{hero} (from {folder}):" };
         var specs = DefaultSpecs();
@@ -217,20 +260,33 @@ public static class ProductionSpriteImporter
             log.Add("  RangedAttack: no image, built from the Cast art");
         }
         ApplyOverrides($"{dir}/import.txt", specs, log);
-        specs = specs.Where(s => File.Exists($"{dir}/{hero}_{s.Image}.png")).ToList();
+        specs = specs.Where(s => File.Exists($"{dir}/{hero}_{s.ImageFile}.png")).ToList();
         if (!specs.Any(s => s.anim == HeroAnimation.Idle)) return $"{hero}: no {hero}_Idle.png, nothing imported";
 
         var outs = new List<Out>();
         var result = new Dictionary<HeroAnimation, (Spec spec, List<Out> frames)>();
         float idleHeight = 0f;
         Vector2? firePoint = null;
+        var ownFits = FitMarks(Directory.GetFiles(dir, "*.png"));
+        var ownCores = markCores;
+        // Gemini puts the same star in the same place on images of a size, so the other folders' Idle sheets of
+        // that size are asked too, and the fit that sees most of it wins (Vritra's tail covers most of its own)
+        {
+            var others = Directory.GetDirectories(root).Where(d => Path.GetFileName(d) != folder)
+                .SelectMany(d => Directory.GetFiles(d, "*_Idle.png")).ToArray();
+            var otherFits = FitMarks(others);
+            var otherCores = markCores;
+            foreach (var kv in otherFits)
+                if (!ownCores.TryGetValue(kv.Key, out int own) || otherCores[kv.Key] > own) ownFits[kv.Key] = kv.Value;
+        }
+        markFits = ownFits;
 
         try
         {
             foreach (var spec in specs.OrderBy(s => s.anim == HeroAnimation.Idle ? 0 : 1))
             {
                 EditorUtility.DisplayProgressBar("Production sprites", $"{hero} {spec.anim}", outs.Count / 90f);
-                var list = ProcessImage($"{dir}/{hero}_{spec.Image}.png", spec, ref idleHeight, log, out var tip);
+                var list = ProcessImage($"{dir}/{hero}_{spec.ImageFile}.png", spec, ref idleHeight, log, out var tip);
                 if (list == null) continue;
                 if (tip.HasValue) firePoint = tip;
                 if (spec.firePoint.HasValue) firePoint = spec.firePoint;
@@ -260,8 +316,8 @@ public static class ProductionSpriteImporter
 
         // ---- the hero's animations
         var sprites = AssetDatabase.LoadAllAssetsAtPath(atlasPath).OfType<Sprite>().ToDictionary(s => s.name);
-        var def = AssetDatabase.LoadAssetAtPath<HeroDefinition>($"{DefFolder}/{hero}.asset");
-        if (def == null) log.Add($"  ⚠ no {DefFolder}/{hero}.asset: atlas made, definition not updated");
+        var def = AssetDatabase.LoadAssetAtPath<HeroDefinition>($"{defFolder}/{hero}.asset");
+        if (def == null) log.Add($"  ⚠ no {defFolder}/{hero}.asset: atlas made, definition not updated");
         else
         {
             Undo.RecordObject(def, "Import production sprites");
@@ -311,7 +367,7 @@ public static class ProductionSpriteImporter
     static void WriteMenuArt(string dir, string hero, Spec idle, List<string> log)
     {
         float height = 0f;
-        var frames = ProcessImage($"{dir}/{hero}_{idle.Image}.png", idle, ref height, new List<string>(), out _, TargetBodyPx * 2f);
+        var frames = ProcessImage($"{dir}/{hero}_{idle.ImageFile}.png", idle, ref height, new List<string>(), out _, TargetBodyPx * 2f);
         if (frames == null || frames.Count == 0) return;
         if (!AssetDatabase.IsValidFolder("Assets/Resources")) AssetDatabase.CreateFolder("Assets", "Resources");
         if (!AssetDatabase.IsValidFolder(MenuArtFolder)) AssetDatabase.CreateFolder("Assets/Resources", HeroMenuArt.Folder);
@@ -352,6 +408,168 @@ public static class ProductionSpriteImporter
 
     /// <summary>The light-cyan crystal of the heroes' weapons. Strict on purpose: blue-skinned heroes (Krishna,
     /// Vishnu, Shiva...) must not count as weapon, or their body height and ground line come out wrong.</summary>
+    // ================================================================== Gemini watermark
+
+    // The sparkle is a see-through white star, the same in every image of a size, in the bottom-right corner.
+    // Where it lies on the green screen its strength shows (screen r,b ~0, so a = min(r,b)/255); those strengths,
+    // fitted per image, undo it: over the screen it keys out with the green, over
+    // the art (Orochi's tail tip) the art comes back instead of a hole.
+    const float MarkW = 0.12f, MarkH = 0.14f;
+    public static Vector2Int lastMarkCentre;   // for checking: where the star's centre was found (box-local)
+    static int lastMarkCore;
+    static float[] lastMarkSeen;   // the last image's measured strengths (-1 where the art hides the star)
+
+    /// <summary>The folder's star shape at this image's own strength (the median of what shows inside it).</summary>
+    static float[] Restrength(float[] shape, float[] seen)
+    {
+        float top = 0f;
+        foreach (float v in shape) top = Math.Max(top, v);
+        // what shows of it against the shape there, wherever it shows (only its bottom point on Vritra's sheets)
+        var ratio = new List<float>();
+        for (int i = 0; i < shape.Length; i++) if (shape[i] >= top * 0.3f && seen[i] > 0.05f) ratio.Add(seen[i] / shape[i]);
+        if (top <= 0f || ratio.Count < 10) return shape;
+        ratio.Sort();
+        float k = ratio[ratio.Count / 2];
+        var a = new float[shape.Length];
+        for (int i = 0; i < a.Length; i++) a[i] = shape[i] * k;
+        return a;
+    }
+    static Dictionary<(int, int), float[]> markFits = new Dictionary<(int, int), float[]>();
+    static Dictionary<(int, int), int> markCores = new Dictionary<(int, int), int>();
+
+    /// <summary>One fit per image size: the star is in the same place in every image, so it's taken from the image
+    /// that shows the most of it on the screen (in Orochi's Death it lies almost all on the art).</summary>
+    static Dictionary<(int, int), float[]> FitMarks(string[] files)
+    {
+        var fits = new Dictionary<(int, int), float[]>();
+        var cores = markCores = new Dictionary<(int, int), int>();
+        foreach (var file in files)
+        {
+            var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            tex.LoadImage(File.ReadAllBytes(file));
+            int W = tex.width, H = tex.height;
+            var px = tex.GetPixels32();
+            UnityEngine.Object.DestroyImmediate(tex);
+            lastMarkCore = 0;
+            var a = MeasureWatermark(px, W, H);
+            if (lastMarkCore > (cores.TryGetValue((W, H), out int c) ? c : 0)) { cores[(W, H)] = lastMarkCore; fits[(W, H)] = a; }
+        }
+        return fits;
+    }
+
+    static (int x0, int bw, int bh) MarkBox(int W, int H) { int bw = (int)(W * MarkW), bh = (int)(H * MarkH); return (W - bw, bw, bh); }
+
+    /// <summary>The star's strength where it lies on the screen in this image (it moves a little between images).</summary>
+    static float[] MeasureWatermark(Color32[] px, int W, int H)
+    {
+        var (x0, bw, bh) = MarkBox(W, H);
+        var a = new float[bw * bh];
+        for (int y = 0; y < bh; y++)
+        for (int x = 0; x < bw; x++)
+        {
+            var p = px[y * W + x0 + x];
+            a[y * bw + x] = -1f;
+            if (p.g < 235 || p.g - Math.Max(p.r, p.b) < 25) continue;   // not over the screen here (a bright star is ~200,255,200)
+            if (Math.Abs(p.r - p.b) > 14) continue;   // white adds red and blue alike; the art's soft edge doesn't
+            a[y * bw + x] = Math.Min(p.r, p.b) / 255f;
+        }
+        FillBySymmetry(a, bw, bh);
+        return a;
+    }
+
+    /// <summary>
+    /// The measured strengths are patchy (the art covers parts of the star, its soft edges leak in), so the star is
+    /// fitted instead: a 4-point sparkle with curved sides, (|dx|/R)^p + (|dy|/R)^p <= 1, of one strength.
+    /// A first guess from its strong core on the open screen (lowest point's x and rightmost point's y are its
+    /// centre, the rightmost point its size, the core's median its strength), then the curve, size and centre
+    /// that best match the pixels seen on the screen. a: measured strength, or -1 where the art hides it.
+    /// </summary>
+    static void FillBySymmetry(float[] a, int bw, int bh)
+    {
+        int cx = -1, cy = -1, minY = int.MaxValue, maxX = -1;
+        var core = new List<float>();
+        for (int y = 0; y < bh; y++)
+        for (int x = 0; x < bw; x++)
+        {
+            float v = a[y * bw + x];
+            if (v < 0.3f) continue;
+            core.Add(v);
+            if (y < minY) { minY = y; cx = x; }
+            if (x > maxX) { maxX = x; cy = y; }
+        }
+        var seen = (float[])a.Clone();
+        lastMarkSeen = seen;
+        Array.Clear(a, 0, a.Length);
+        if (core.Count < 50) return;   // no sparkle in this image
+        core.Sort();
+        lastMarkCore = core.Count;
+        float A = core[core.Count / 2], R0 = maxX - cx + 1f;
+        if (R0 < 8f) return;
+
+        float Model(float u, float w, float p, float R) => A * Mathf.Clamp01((1.06f - (Mathf.Pow(u / R, p) + Mathf.Pow(w / R, p))) / 0.1f);
+        float best = float.MaxValue, bp = 0.66f, bR = R0; int bx = cx, by = cy;
+        int span = (int)(R0 * 1.2f);
+        foreach (float p in new[] { 0.5f, 0.58f, 0.66f, 0.75f, 0.85f, 1f })
+        foreach (float rs in new[] { 0.94f, 1f, 1.06f, 1.12f })
+        for (int ox = -2; ox <= 2; ox++)
+        for (int oy = -2; oy <= 2; oy++)
+        {
+            float R = R0 * rs, err = 0f;
+            int ccx = cx + ox, ccy = cy + oy;
+            for (int y = Math.Max(0, ccy - span); y < Math.Min(bh, ccy + span); y++)
+            for (int x = Math.Max(0, ccx - span); x < Math.Min(bw, ccx + span); x++)
+            {
+                float v = seen[y * bw + x];
+                if (v < 0f) continue;
+                float d = Model(Mathf.Abs(x - ccx), Mathf.Abs(y - ccy), p, R) - v;
+                err += d * d;
+            }
+            if (err < best) { best = err; bp = p; bR = R; bx = ccx; by = ccy; }
+        }
+        lastMarkCentre = new Vector2Int(bx, by);
+        for (int y = 0; y < bh; y++)
+        for (int x = 0; x < bw; x++)
+            a[y * bw + x] = Model(Mathf.Abs(x - bx), Mathf.Abs(y - by), bp, bR);
+    }
+
+    /// <summary>
+    /// Inside the star, where its strength is even and known, the white is taken off the pixel (the frame's own
+    /// art comes back; over the screen it turns green and keys out). Its soft edge can't be undone that exactly:
+    /// there (and a few pixels round it) a pixel over the screen is made screen green, and one over the art is
+    /// taken from the same spot of the cell to its left, the neighbouring pose.
+    /// </summary>
+    static void RemoveWatermark(Color32[] px, int W, int H, float[] a, int cellW)
+    {
+        var (x0, bw, bh) = MarkBox(W, H);
+        float A = 0f;
+        foreach (float v in a) A = Math.Max(A, v);
+        if (A <= 0f) return;
+        const int grow = 3;
+        for (int y = 0; y < bh; y++)
+        for (int x = 0; x < bw; x++)
+        {
+            int i = y * W + x0 + x;
+            float k = a[y * bw + x];
+            var p = px[i];
+            if (k >= A * 0.97f && k <= 0.95f)
+            {
+                byte U(byte c) => (byte)Mathf.Clamp(Mathf.RoundToInt((c - k * 255f) / (1f - k)), 0, 255);
+                px[i] = new Color32(U(p.r), U(p.g), U(p.b), p.a);
+                continue;
+            }
+            bool near = false;
+            for (int dy = -grow; dy <= grow && !near; dy++)
+            for (int dx = -grow; dx <= grow && !near; dx++)
+            {
+                int xx = x + dx, yy = y + dy;
+                near = xx >= 0 && yy >= 0 && xx < bw && yy < bh && a[yy * bw + xx] > 0.02f;
+            }
+            if (!near) continue;
+            if (p.g > Math.Max(p.r, p.b) + 20) px[i] = new Color32(0, 255, 0, 255);
+            else if (x0 + x - cellW >= 0) px[i] = px[i - cellW];
+        }
+    }
+
     static bool IsWeapon(float r, float g, float b) => b > 0.8f && g > 0.72f && r < 0.75f && b > r + 0.2f;
 
     static string SpriteName(string hero, Out o) => $"{hero}_{o.anim}_{o.index}";
@@ -365,6 +583,13 @@ public static class ProductionSpriteImporter
         tex.LoadImage(File.ReadAllBytes(path));
         int W = tex.width, H = tex.height, N = W * H;
         var src = tex.GetPixels32();
+        // the star's place and shape are the same in every image of the folder; only its strength differs
+        // shortcut: no watermark removal on magenta art (the fit reads it off the green screen); redraw on green if it shows
+        if (!magentaBg && markFits.TryGetValue((W, H), out var markShape))
+        {
+            MeasureWatermark(src, W, H);
+            RemoveWatermark(src, W, H, Restrength(markShape, lastMarkSeen), W / spec.cols);
+        }
         UnityEngine.Object.DestroyImmediate(tex);
 
         // ---- chroma key: pure bright green = background (the watermark sparkle too); edge pixels are unmixed
@@ -372,7 +597,9 @@ public static class ProductionSpriteImporter
         for (int i = 0; i < N; i++)
         {
             var p = src[i];
-            bg[i] = p.g > 190 && p.g - Math.Max(p.r, p.b) > 110;
+            bg[i] = magentaBg
+                ? Math.Min(p.r, p.b) > 190 && Math.Min(p.r, p.b) - p.g > 110
+                : p.g > 190 && p.g - Math.Max(p.r, p.b) > 110;
         }
         // dark grid lines between the cells (Gemini draws them now and then): a column or row that is mostly
         // dark is background too, or a weapon touching a line drags the whole grid into that frame
@@ -381,17 +608,24 @@ public static class ProductionSpriteImporter
         bool Dark(Color32 p) => Math.Max(p.r, Math.Max(p.g, p.b)) < 90 || (Math.Max(p.r, p.b) < 50 && p.g <= 190);
         bool LineEdge(Color32 p) => Math.Max(p.r, p.b) < 90 && (p.g < 90 || p.g - Math.Max(p.r, p.b) > 40);
         var lineCols = new List<int>(); var lineRows = new List<int>();
+        // only where a grid line can be (the cell borders and the image edges): a dark body spanning both rows
+        // (Cerberus) has mostly-dark columns too, and keying those cut see-through lines through it
+        static bool NearBorder(int v, int size, int cells)
+        {
+            float cell = size / (float)cells, off = v % cell;
+            return Math.Min(off, cell - off) < size * 0.02f;
+        }
         for (int x = 0; x < W; x++)
         {
             int n = 0;
             for (int y = 0; y < H; y++) if (Dark(src[y * W + x])) n++;
-            if (n > H * 0.6f) lineCols.Add(x);
+            if (n > H * 0.6f && NearBorder(x, W, spec.cols)) lineCols.Add(x);
         }
         for (int y = 0; y < H; y++)
         {
             int n = 0;
             for (int x = 0; x < W; x++) if (Dark(src[y * W + x])) n++;
-            if (n > W * 0.6f) lineRows.Add(y);
+            if (n > W * 0.6f && NearBorder(y, H, spec.rows)) lineRows.Add(y);
         }
         foreach (int lx in lineCols)
             for (int x = Math.Max(0, lx - 2); x <= Math.Min(W - 1, lx + 2); x++)
@@ -409,12 +643,13 @@ public static class ProductionSpriteImporter
             if (near[i])
             {
                 // p = a·F + (1-a)·green: a non-green foreground has no excess green, so the excess is the background share
-                float excess = Mathf.Max(0f, g - Mathf.Max(r, b));
+                float excess = Mathf.Max(0f, magentaBg ? Mathf.Min(r, b) - g : g - Mathf.Max(r, b));
                 a = Mathf.Clamp01(1f - excess);
                 if (a < 0.04f) continue;
-                r = Mathf.Clamp01(r / a);
-                b = Mathf.Clamp01(b / a);
-                g = Mathf.Clamp01((g - (1f - a)) / a);
+                float screen = 1f - a;
+                r = Mathf.Clamp01((magentaBg ? r - screen : r) / a);
+                b = Mathf.Clamp01((magentaBg ? b - screen : b) / a);
+                g = Mathf.Clamp01((magentaBg ? g : g - screen) / a);
             }
             R[i] = r; G[i] = g; B[i] = b; A[i] = a;
         }
@@ -532,6 +767,7 @@ public static class ProductionSpriteImporter
         float offX = restFrame.lowCx - (restFrame.col + 0.5f) * cw;
 
         var kept = spec.frames ?? Enumerable.Range(1, frames.Length).ToList();
+        if (spec.pingpong && kept.Count > 2) kept = kept.Concat(Enumerable.Reverse(kept).Skip(1).Take(kept.Count - 2)).ToList();
         var list = new List<Out>();
         int fireAt = spec.anim == HeroAnimation.RangedAttack && spec.events.TryGetValue("Fire", out int fire) ? fire : -1;
         foreach (int orig in kept)
@@ -554,6 +790,13 @@ public static class ProductionSpriteImporter
                 if (!fr.hasTip) log.Add($"  {spec.anim}: no crystal weapon found, the shot leaves from the top of the pose");
             }
         }
+        if (spec.flip)
+            foreach (var o in list)
+            {
+                for (int y = 0; y < o.h; y++) Array.Reverse(o.px, y * o.w, o.w);
+                o.pivot.x = o.w - o.pivot.x;
+            }
+        if (spec.flip && firePoint.HasValue) firePoint = new Vector2(-firePoint.Value.x, firePoint.Value.y);
         string scaleNote = Mathf.Abs(k * idleHeight / bodyPx - 1f) > 0.02f ? $" (×{k * idleHeight / bodyPx:0.00} vs Idle)" : "";
         log.Add($"  read {spec.anim}: {list.Count} frames{scaleNote}");
         return list;

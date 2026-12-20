@@ -6,9 +6,11 @@ static class ServerPveTeamBuilder
     public static List<FightUnit> BuildDefenders(HeroCombatCatalog catalog, MapSiteRow site)
     {
         bool beast = site.Kind == MapSiteKind.Beast;
+        // the beast art has no combat stats here: its stand-in hero fights
+        string? lead = beast ? BeastTypes.BeastOf(site.Name).Stats : site.Look;
         var rng = new Random(site.Id.GetHashCode() * 31 + site.Spawn);
         var pool = catalog.ListHeroIds()
-            .Where(id => !string.Equals(id, site.Look, StringComparison.OrdinalIgnoreCase))
+            .Where(id => !string.Equals(id, lead, StringComparison.OrdinalIgnoreCase))
             .OrderBy(_ => rng.Next())
             .ToList();
         if (pool.Count == 0) pool = catalog.ListHeroIds().ToList();
@@ -20,9 +22,7 @@ static class ServerPveTeamBuilder
         var units = new List<FightUnit>();
         for (int i = 0; i < count; i++)
         {
-            string hero = beast && i == 0 && !string.IsNullOrEmpty(site.Look)
-                ? site.Look!
-                : pool[i % pool.Count];
+            string hero = beast && i == 0 ? lead! : pool[i % pool.Count];
             if (!HeroCombatFactory.TryBuildFightUnit(catalog, new MeleeUnitDesc
             {
                 HeroId = hero,

@@ -11,7 +11,7 @@ using UnityEngine.UI;
 /// Backpack and Lineup). Tap the Summon Shrine to open the gacha. Keys: B opens the Backpack,
 /// H / S the Heroes / Skills screens. Space x3 opens the hidden debug menu (cheats, Lineup, reset).
 /// </summary>
-public partial class TownController : MonoBehaviour
+public partial class TownController : MonoBehaviour, ISceneReady
 {
     [SerializeField] RectTransform canvasRoot;
     [SerializeField] TownBuilding summonShrine;
@@ -32,12 +32,18 @@ public partial class TownController : MonoBehaviour
     MailScreen mailScreen;
     DealsScreen dealsScreen;
     StoreScreen storeScreen;
+    MarketScreen market;
+    GurukulScreen gurukul;
+    YagnaScreen yagna;
+    TirthaScreen tirtha;
+    /// <summary>A new building's own full screen is open (Kubera's Market...).</summary>
+    bool BuildingScreenOpen => (market != null && market.IsOpen) || (gurukul != null && gurukul.IsOpen) || (yagna != null && yagna.IsOpen) || (tirtha != null && tirtha.IsOpen);
     EventsScreen events;
     DebugMenu debugMenu;
     BuildingPanel buildingPanel;
     BuildingMenu buildingMenu;
     TownHallScreen townHallScreen;
-    CoinMineScreen coinMineScreen;
+    ProducerScreen producerScreen;
     ResearchScreen researchScreen;
     AllianceScreen allianceScreen;
     ChatScreen chatScreen;
@@ -51,8 +57,18 @@ public partial class TownController : MonoBehaviour
     bool booted;   // BootTown waits for the blueprint before it builds the screens; Update must wait too
     /// <summary>True once the Town is built (after the blueprint fetch); the scene transition waits for it.</summary>
     public bool Booted => booted;
+    public bool SceneReady => booted;
 
-    void Start() => StartCoroutine(BootTown());
+    SimulationMode2D physicsMode;
+
+    void Start()
+    {
+        // the Town has no physics, only tap outlines: stepping 2D physics rebuilt every breathing building's polygon
+        // collider every step (60+ ms a frame with 14 buildings). Shapes are synced by hand after they move.
+        physicsMode = Physics2D.simulationMode;
+        Physics2D.simulationMode = SimulationMode2D.Script;
+        StartCoroutine(BootTown());
+    }
 
     IEnumerator BootTown()
     {
@@ -92,6 +108,7 @@ public partial class TownController : MonoBehaviour
         // the camera fills any screen shape with the town art (no side bars on wide phones) and drags to pan
         var bg = GameObject.Find("Background");
         ApplyLayout(bg);
+        Physics2D.SyncTransforms();   // the tap outlines follow the buildings to their plots
         var cam = Camera.main;
         if (bg != null && cam != null && bg.TryGetComponent<SpriteRenderer>(out var bgArt))
         {
@@ -121,13 +138,17 @@ public partial class TownController : MonoBehaviour
         mailScreen = new MailScreen(canvasRoot);
         dealsScreen = new DealsScreen(canvasRoot);
         storeScreen = new StoreScreen(canvasRoot);
+        market = new MarketScreen(canvasRoot);
+        gurukul = new GurukulScreen(canvasRoot);
+        yagna = new YagnaScreen(canvasRoot);
+        tirtha = new TirthaScreen(canvasRoot);
         PlayerMail.Welcome();
         events = new EventsScreen(canvasRoot);
 
         // every building: a name tag (level, upgrade arrow, build timer); tapping opens its panel
         buildingPanel = new BuildingPanel(ui, canvasRoot, Toast);
         townHallScreen = new TownHallScreen(ui, canvasRoot);
-        coinMineScreen = new CoinMineScreen(ui, canvasRoot, Toast);
+        producerScreen = new ProducerScreen(ui, canvasRoot, Toast);
         researchScreen = new ResearchScreen(ui, canvasRoot, Toast);
         allianceScreen = new AllianceScreen(ui, canvasRoot, Toast);
         chatScreen = new ChatScreen(canvasRoot, OpenAllianceFeature);
@@ -191,6 +212,8 @@ public partial class TownController : MonoBehaviour
         GrantStartingResources();
         SafeAreaLayout.Apply(canvasRoot);   // every screen built above stays clear of notches
         if (loading != null) Destroy(loading.gameObject);
+        // hits by real players since the last visit. shortcut: checked when the Town loads; poll if a raid must show while you stay in it
+        if (TownFeatures.IsUnlocked(TownFeatures.WorldMap)) _ = World.Online?.RefreshShardAsync();
         booted = true;
     }
 
@@ -213,6 +236,8 @@ public partial class TownController : MonoBehaviour
     }
 
     public const string ResourcesWelcomeKey = "town.resourcesWelcome";
+    /// <summary>Food and Wood given when the intro tutorial ends.</summary>
+    public const int TutorialGift = 2000;
 
     /// <summary>The bigger Town map (Resources/TownLayout): its background and each building on its plot. The scene
     /// keeps the old art and places, so without a layout nothing changes.</summary>
@@ -221,12 +246,37 @@ public partial class TownController : MonoBehaviour
         var layout = TownLayout.Instance;
         if (layout == null || layout.background == null || bg == null || !bg.TryGetComponent<SpriteRenderer>(out var art)) return;
         art.sprite = layout.background;
-        foreach (var b in FindObjectsByType<TownBuilding>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        var placed = FindObjectsByType<TownBuilding>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        foreach (var b in placed)
             if (layout.TryGetPlot(b.id, out var at))
             {
                 var p = TownLayout.ToWorld(at, art.bounds);
                 b.transform.position = new Vector3(p.x, p.y, b.transform.position.z);
+                b.GetComponent<SpriteRenderer>().sortingOrder = Mathf.RoundToInt(-p.y * 10f);   // lower on screen draws in front
             }
+        // the buildings the scene doesn't have yet (the 9 new ones) are made here, on their plots
+        var model = placed.FirstOrDefault();
+        var tierArt = TownBuildingArt.Instance;
+        foreach (var id in Buildings.All)
+        {
+            if (placed.Any(b => b.id == id) || !layout.TryGetPlot(id, out var at) || tierArt == null) continue;
+            var tier = tierArt.For(id, 1);
+            if (tier == null || tier.sprite == null) continue;
+            var p = TownLayout.ToWorld(at, art.bounds);
+            var go = new GameObject(id);
+            if (model != null) go.transform.SetParent(model.transform.parent);
+            go.transform.position = new Vector3(p.x, p.y, 0f);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = tier.sprite;
+            sr.sortingOrder = Mathf.RoundToInt(-p.y * 10f);
+            go.AddComponent<PolygonCollider2D>().isTrigger = true;   // follows the sprite's outline
+            var building = go.AddComponent<TownBuilding>();
+            building.id = id;
+            building.displayName = Buildings.Name(id);
+            var fx = go.AddComponent<TownBuildingFx>();
+            if (model != null && model.TryGetComponent<TownBuildingFx>(out var mfx)) fx.swayMaterial = mfx.swayMaterial;
+            fx.Show(tier);
+        }
     }
 
     static IEnumerator FetchBlueprint(ServerBlueprintSettings s, System.Action done)
@@ -407,8 +457,17 @@ public partial class TownController : MonoBehaviour
                     () => { Onboarding.Step = Onboarding.InLineup; onboarding.Hide(); SceneTransition.Load(GameScenes.Lineup); });
                 break;
             case Onboarding.GoodLuck:
-                At(null, $"Well fought, {R(PlayerProfile.Name)}! Events, deals and mail are open now. Good luck on your journey: I will come back when something new unlocks.",
-                    () => { Onboarding.Step = Onboarding.Done; onboarding.Hide(); hud?.Refresh(); });
+                At(null, $"Well fought, {R(PlayerProfile.Name)}! Events, deals and mail are open now. Take {R("2,000 Food and Wood")} and start rebuilding: tap a ruin with the {R("!")} sign. Good luck on your journey!",
+                    () =>
+                    {
+                        Onboarding.Step = Onboarding.Done;
+                        onboarding.Hide();
+                        // the tutorial's gift: enough to rebuild and upgrade at once (user request 2026-12-17)
+                        var gift = new ResourceCost(TutorialGift, TutorialGift);
+                        PlayerInventory.Current.Grant(gift, "tutorial_gift");
+                        RewardsPopup.Show(canvasRoot, new[] { RewardItem.Of(SaveSync.Currency.Food, TutorialGift), RewardItem.Of(SaveSync.Currency.Wood, TutorialGift) }, "Tutorial complete");
+                        hud?.Refresh();
+                    });
                 break;
             default:
                 if (step < Onboarding.TapLevel0)   // left the Lineup mid-tutorial (or restarted): build the team again
@@ -424,6 +483,7 @@ public partial class TownController : MonoBehaviour
 
     void OnDestroy()
     {
+        Physics2D.simulationMode = physicsMode;
         gacha?.Dispose();
         backpack?.Dispose();
         heroes?.Dispose();
@@ -433,6 +493,10 @@ public partial class TownController : MonoBehaviour
         mailScreen?.Dispose();
         dealsScreen?.Dispose();
         storeScreen?.Dispose();
+        market?.Dispose();
+        gurukul?.Dispose();
+        yagna?.Dispose();
+        tirtha?.Dispose();
         events?.Dispose();
         researchScreen?.Dispose();
         allianceScreen?.Dispose();
@@ -464,12 +528,12 @@ public partial class TownController : MonoBehaviour
             foreach (var id in done)   // a finished rebuild stays at level I; upgrades reach II and up
             {
                 FindObjectsByType<BuildFx>(FindObjectsSortMode.None).FirstOrDefault(f => f.GetComponent<TownBuilding>().id == id)?.Finish();
-                Toast(PlayerBuildings.Current.Level(id) <= 1 ? $"{Buildings.Name(id)} rebuilt!" : $"{Buildings.Name(id)} reached level {Buildings.Roman(PlayerBuildings.Current.Level(id))}!");
+                Toast(PlayerBuildings.Current.Level(id) <= 1 ? $"{Buildings.Name(id)} rebuilt!" : $"{Buildings.Name(id)} reached level {PlayerBuildings.Current.Level(id)}!");
             }
         buildingPanel?.Tick();
         buildingMenu?.Tick();
         townHallScreen?.Tick();
-        coinMineScreen?.Tick();
+        producerScreen?.Tick();
         researchScreen?.Tick();
         Alliance.Service.Tick();   // bots help, chat and ask (prototype)
         Arena.Tick();              // daily attacks reset, bots take their Arena fights (prototype)
@@ -477,6 +541,10 @@ public partial class TownController : MonoBehaviour
         GameChat.Tick();           // World players talk, private messages get answers (prototype)
         ShardChatSync.Tick();      // shard global / alliance (step 5.8)
         allianceScreen?.Tick();
+        market?.Tick();
+        gurukul?.Tick();
+        yagna?.Tick();
+        tirtha?.Tick();
         TickQuestsTutorial();
         TickTownHall3Tutorial();
         var researched = PlayerResearch.Current.Tick();   // the research slot finishes (also while away)
@@ -485,9 +553,10 @@ public partial class TownController : MonoBehaviour
 
         // a full-screen screen hides the town completely: stop drawing the world under it (GPU and battery on phones)
         bool covered = backpack.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen || quests.IsOpen || events.IsOpen || mailScreen.IsOpen || dealsScreen.IsOpen || storeScreen.IsOpen || (gacha != null && gacha.IsOpen)
-                       || researchScreen.IsOpen || allianceScreen.IsOpen;
+                       || researchScreen.IsOpen || allianceScreen.IsOpen || BuildingScreenOpen;
         SetWorldVisible(!covered);
         if (!covered) PlaceNameTags();
+        TickBurning(covered);
     }
 
     Camera worldCam;
@@ -529,7 +598,7 @@ public partial class TownController : MonoBehaviour
             if (t.tag != null) t.tag.gameObject.SetActive(visible);
             if (t.plaque != null) t.plaque.gameObject.SetActive(visible);
         }
-        if (!visible && coinBubble != null) coinBubble.gameObject.SetActive(false);   // shown again by the label pass when coins are ready
+        if (!visible) foreach (var bu in bubbles) bu.rect.gameObject.SetActive(false);   // shown again by the label pass when ready
         worldHidden = !visible;
     }
 
@@ -538,17 +607,17 @@ public partial class TownController : MonoBehaviour
     class NameTag
     {
         public TownBuilding building;
-        public RectTransform tag, plaque, arrow, timer, timerFill;
-        public TMP_Text label, level, timerText;
+        public RectTransform tag, plaque, arrow, timer, timerFill, rebuild;
+        public TMP_Text label, level, timerText, status;
+        public Image statusIcon;                 // left of the status text (the Yagna Altar's blessing)
         public Collider2D col;                   // cached: looked up once, not every frame
         public int shownLevel = -1;
         public Sprite built;                     // the building's own art, swapped for the ruins while it's ruined
-        public float nextTimerText, popAt = -10f;   // popAt: the level plaque pops when the number changes
+        public GameObject fire;                  // while the castle burns
+        public float nextStatus, nextTimerText, popAt = -10f;   // popAt: the level plaque pops when the number changes
     }
 
     Canvas rootCanvas;
-    Collider2D coinMineCol;
-    float nextBubbleText;
 
     /// <summary>
     /// Where each building's wooden level plaque hangs, as a point in its outline (0-1 from the bottom-left of the
@@ -611,13 +680,23 @@ public partial class TownController : MonoBehaviour
     }
 
     readonly System.Collections.Generic.List<NameTag> nameTags = new System.Collections.Generic.List<NameTag>();
-    TownBuilding coinMine;
-    RectTransform coinBubble;
-    TMP_Text coinBubbleText;
+    /// <summary>A bubble over a building: a producer's (coins, Food, Wood, Stone; tap to collect) or a "ready" one
+    /// (Gurukul training done, Tirtha Hall pilgrims back; tap opens the building).</summary>
+    class Bubble
+    {
+        public TownBuilding building;
+        public System.Func<bool> ready;
+        public System.Func<string> label;
+        public RectTransform rect;
+        public TMP_Text text;
+        public Collider2D col;
+        public float nextText;   // a string a frame adds up: the count refreshes 4 times a second
+    }
+    readonly System.Collections.Generic.List<Bubble> bubbles = new System.Collections.Generic.List<Bubble>();
 
     /// <summary>
     /// A name plate at the front of each building's footprint (with a build timer under it while upgrading), and a
-    /// wooden plaque hung beside the building showing its level (I-XI), with a green up arrow when it can be upgraded.
+    /// wooden plaque hung beside the building showing its level, with a green up arrow when it can be upgraded.
     /// </summary>
     void AddNameTag(TownBuilding b)
     {
@@ -638,7 +717,7 @@ public partial class TownController : MonoBehaviour
         plaque.SetSiblingIndex(0);
         plaque.anchorMin = plaque.anchorMax = Vector2.zero;
         plaque.pivot = new Vector2(0.5f, 0.5f);
-        plaque.sizeDelta = new Vector2(76f, 58f);
+        plaque.sizeDelta = new Vector2(68f, 56f);
         plaque.localScale = Vector3.one * PlaqueScale;   // drawn at full size, shown small
         var wood = plaque.gameObject.AddComponent<Image>();
         wood.sprite = Wood;
@@ -646,7 +725,7 @@ public partial class TownController : MonoBehaviour
         var shadow = plaque.gameObject.AddComponent<Shadow>();
         shadow.effectColor = new Color(0f, 0f, 0f, 0.45f);
         shadow.effectDistance = new Vector2(2f, -3f);
-        var level = ui.Text(plaque, "I", 36, new Color(1f, 0.9f, 0.62f), TextAlignmentOptions.Center, true);
+        var level = ui.Text(plaque, "1", 42, new Color(1f, 0.9f, 0.62f), TextAlignmentOptions.Center, true);
         UiKit.Stretch(level.rectTransform, 4, 4, 4, 0);
         LabelFont(level);
         level.outlineWidth = 0.28f;
@@ -681,9 +760,46 @@ public partial class TownController : MonoBehaviour
         tt.outlineColor = new Color(0.05f, 0.15f, 0.05f);
         tt.raycastTarget = false;
 
+        // "!" on the name plate's left while a ruin can be rebuilt now (unlocked, a builder free)
+        var rebuild = UiKit.Make("Rebuild", tag);
+        CollectionUi.At(rebuild, new Vector2(0f, 0.5f), new Vector2(-4f, 0f), new Vector2(38f, 38f));
+        rebuild.pivot = new Vector2(0.5f, 0.5f);
+        CollectionUi.Rounded(rebuild, new Color(0.86f, 0.2f, 0.16f), 19f).raycastTarget = false;
+        CollectionUi.Frame(rebuild, new Color(1f, 1f, 1f, 0.9f), 19f);
+        var bang = ui.Text(rebuild, "!", 28, Color.white, TextAlignmentOptions.Center, true);
+        UiKit.Stretch(bang.rectTransform, 0, 0, 0, 2);
+        LabelFont(bang);
+        bang.raycastTarget = false;
+        rebuild.gameObject.SetActive(false);
+
+        // a status line under the plate when idle ("Training 1/2" at the Gurukul)
+        var status = ui.Text(tag, "", 20, new Color(1f, 0.93f, 0.74f), TextAlignmentOptions.Center, true);
+        CollectionUi.At(status.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, -4f), new Vector2(220f, 26f));
+        status.rectTransform.pivot = new Vector2(0.5f, 1f);
+        LabelFont(status);
+        status.outlineWidth = 0.25f;
+        status.outlineColor = new Color(0.08f, 0.03f, 0.18f);
+        status.raycastTarget = false;
+        var badge = UiKit.Make("Badge", status.rectTransform);   // a gold disc, as on the altar's cards
+        CollectionUi.At(badge, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(48f, 48f));
+        CollectionUi.Rounded(badge, new Color(1f, 0.8f, 0.32f), 24f).raycastTarget = false;
+        CollectionUi.Frame(badge, new Color(0.72f, 0.38f, 0.05f), 24f);
+        var statusIcon = UiKit.Make("Icon", badge).gameObject.AddComponent<Image>();
+        CollectionUi.At(statusIcon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(36f, 36f));
+        statusIcon.preserveAspect = true;
+        statusIcon.raycastTarget = false;
+        badge.gameObject.SetActive(false);
+
         if (b.GetComponent<BuildFx>() == null) b.gameObject.AddComponent<BuildFx>();   // rebuild / upgrade effect
-        nameTags.Add(new NameTag { building = b, tag = tag, label = label, plaque = plaque, level = level, arrow = arrow, timer = timer, timerFill = fill, timerText = tt });
-        if (b.id == Buildings.CoinMine) { coinMine = b; BuildCoinBubble(); }
+        if (b.GetComponent<TownLevelTouches>() == null) b.gameObject.AddComponent<TownLevelTouches>();   // pennants, garlands... by level
+        nameTags.Add(new NameTag { building = b, tag = tag, label = label, plaque = plaque, level = level, arrow = arrow, timer = timer, timerFill = fill, timerText = tt, rebuild = rebuild, status = status, statusIcon = statusIcon });
+        if (Buildings.IsProducer(b.id)) BuildBubble(b);
+        else if (b.id == Buildings.Gurukul)
+            BuildBubble(b, UiTheme.Instance.trainingIcon, () => OpenBuildingScreen(Buildings.Gurukul),
+                () => !PlayerBuildings.Current.IsRuined(Buildings.Gurukul) && PlayerGurukul.Current.AnyReady, () => "READY");
+        else if (b.id == Buildings.TirthaHall)
+            BuildBubble(b, UiTheme.Instance.pilgrimageIcon, () => OpenBuildingScreen(Buildings.TirthaHall),
+                () => !PlayerBuildings.Current.IsRuined(Buildings.TirthaHall) && TownFeatures.IsUnlocked(TownFeatures.Tirtha) && PlayerTirtha.Current.AnyReturned, () => "READY");
     }
 
     /// <summary>The town map's label font (Lilita One, outlined) when the theme has one.</summary>
@@ -695,32 +811,60 @@ public partial class TownController : MonoBehaviour
         if (theme.labelMaterial != null) t.fontSharedMaterial = theme.labelMaterial;
     }
 
-    /// <summary>The coin over the Coin Mine: shows once enough is ready; tap to collect.</summary>
-    void BuildCoinBubble()
+    void BuildBubble(TownBuilding b)
     {
-        coinBubble = UiKit.Make("MineCoins", canvasRoot);
-        coinBubble.SetSiblingIndex(0);
-        coinBubble.anchorMin = coinBubble.anchorMax = Vector2.zero;
-        coinBubble.pivot = new Vector2(0.5f, 0f);
-        coinBubble.sizeDelta = new Vector2(96f, 110f);
-        CollectionUi.Rounded(coinBubble, new Color(0.1f, 0.05f, 0.22f, 0.92f), 40f);
-        CollectionUi.Frame(coinBubble, new Color(1f, 0.82f, 0.48f, 0.9f), 40f);
-        CollectionUi.Clickable(coinBubble, CollectMine, 1.12f);
-        var icon = SummonArt.Deco(coinBubble, "Coin", UiTheme.Instance.coinIcon != null ? UiTheme.Instance.coinIcon : HudIcons.Coin, Color.white, new Vector2(58f, 58f), new Vector2(0f, 14f));
-        icon.raycastTarget = false;
-        coinBubbleText = ui.Text(coinBubble, "", 20, Color.white, TextAlignmentOptions.Center, true);
-        CollectionUi.At(coinBubbleText.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 8f), new Vector2(92f, 28f));
-        LabelFont(coinBubbleText);
-        coinBubbleText.outlineWidth = 0.25f;
-        coinBubbleText.outlineColor = new Color(0.08f, 0.03f, 0.18f);
-        coinBubbleText.raycastTarget = false;
-        coinBubble.gameObject.SetActive(false);
+        string pid = b.id;
+        var kind = Buildings.Produces(pid);
+        var art = kind == SaveSync.Currency.Coins ? (UiTheme.Instance.coinIcon != null ? UiTheme.Instance.coinIcon : HudIcons.Coin) : UiTheme.Instance.ResourceIcon(kind);
+        var pb = PlayerBuildings.Current;
+        BuildBubble(b, art, () => Collect(pid), () => pb.Ready(pid), () => pb.Full(pid) ? "FULL" : RewardItem.Short(pb.Stored(pid)));
     }
 
-    void CollectMine()
+    Bubble BuildBubble(TownBuilding b, Sprite art, System.Action tap, System.Func<bool> ready, System.Func<string> label)
     {
-        int n = PlayerBuildings.Current.CollectMine();
-        if (n > 0) Toast($"+{n:N0} coins from the Coin Mine");
+        var rt = UiKit.Make(b.id + "Bubble", canvasRoot);
+        rt.SetSiblingIndex(0);
+        rt.anchorMin = rt.anchorMax = Vector2.zero;
+        rt.pivot = new Vector2(0.5f, 0f);
+        rt.sizeDelta = new Vector2(96f, 110f);
+        CollectionUi.Rounded(rt, new Color(0.1f, 0.05f, 0.22f, 0.92f), 40f);
+        CollectionUi.Frame(rt, new Color(1f, 0.82f, 0.48f, 0.9f), 40f);
+        CollectionUi.Clickable(rt, () => tap(), 1.12f);
+        var icon = SummonArt.Deco(rt, "Icon", art, Color.white, new Vector2(58f, 58f), new Vector2(0f, 14f));
+        icon.raycastTarget = false;
+        var text = ui.Text(rt, "", 20, Color.white, TextAlignmentOptions.Center, true);
+        CollectionUi.At(text.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 8f), new Vector2(92f, 28f));
+        LabelFont(text);
+        text.outlineWidth = 0.25f;
+        text.outlineColor = new Color(0.08f, 0.03f, 0.18f);
+        text.raycastTarget = false;
+        rt.gameObject.SetActive(false);
+        var bubble = new Bubble { building = b, rect = rt, text = text, ready = ready, label = label };
+        bubbles.Add(bubble);
+        return bubble;
+    }
+
+    /// <summary>The line under an idle building's name: the Gurukul's busy slots, the Tirtha Hall's pilgrimages sent
+    /// out of those on the list (nothing once the day's are all claimed), the Yagna Altar's time left on its blessing.</summary>
+    static string StatusLine(string id)
+    {
+        if (id == Buildings.TirthaHall)
+        {
+            var offers = PlayerTirtha.Current.offers;
+            return offers.Count == 0 ? "" : $"Pilgrimage {offers.Count(o => o.Sent)}/{offers.Count}";
+        }
+        if (id == Buildings.YagnaAltar)
+            return YagnaBlessings.Current.Burning is { } b ? Buildings.Duration(YagnaBlessings.Current.SecondsLeft(b.kind)) : "";
+        if (id != Buildings.Gurukul) return "";
+        int open = PlayerGurukul.OpenSlots;
+        int busy = PlayerGurukul.Current.slots.Take(open).Count(s => s.Busy);
+        return $"Training {busy}/{open}";
+    }
+
+    void Collect(string id)
+    {
+        int n = PlayerBuildings.Current.Collect(id);
+        if (n > 0) Toast($"+{n:N0} {Buildings.Product(id)} from the {Buildings.Name(id)}");
     }
 
     void PlaceNameTags()
@@ -744,11 +888,19 @@ public partial class TownController : MonoBehaviour
             bool ruined = pb.IsRuined(b.id);
             var sr = b.GetComponent<SpriteRenderer>();
             if (t.built == null) t.built = sr.sprite;
-            var art = ruined && UiScreens.Instance.ruinedBuilding != null ? UiScreens.Instance.ruinedBuilding : t.built;
-            if (sr.sprite != art) sr.sprite = art;
-            t.plaque.gameObject.SetActive(!ruined);
             int level = pb.Level(b.id);
-            if (level != t.shownLevel) { if (t.shownLevel > 0) t.popAt = Time.unscaledTime; t.level.text = Buildings.Roman(level); t.shownLevel = level; }
+            var tier = TownBuildingArt.Instance != null ? TownBuildingArt.Instance.For(b.id, level) : null;
+            bool tierArt = tier != null && tier.sprite != null;
+            var art = ruined && UiScreens.Instance.ruinedBuilding != null ? UiScreens.Instance.ruinedBuilding : tierArt ? tier.sprite : t.built;
+            if (sr.sprite != art)
+            {
+                sr.sprite = art;
+                FitCollider(b, art);
+                if ((ruined || tierArt) && b.TryGetComponent<TownBuildingFx>(out var fx)) fx.Show(ruined ? null : tier);
+            }
+            if (b.TryGetComponent<TownLevelTouches>(out var touches)) touches.Show(ruined ? -1 : (level - 1) % 5);
+            t.plaque.gameObject.SetActive(!ruined);
+            if (level != t.shownLevel) { if (t.shownLevel > 0) t.popAt = Time.unscaledTime; t.level.text = level.ToString(); t.plaque.sizeDelta = new Vector2(level < 10 ? 54f : 68f, 56f); t.shownLevel = level; }
             float pop = Time.unscaledTime - t.popAt;   // I → II: grows past full size and settles
             t.plaque.localScale = Vector3.one * (pop < 0.4f ? 1f + Mathf.Sin(pop / 0.4f * Mathf.PI) * 0.45f : 1f);
             if (col != null)
@@ -761,37 +913,63 @@ public partial class TownController : MonoBehaviour
             bool building = pb.IsBuilding(b.id);
             t.arrow.gameObject.SetActive(!building && pb.CanUpgrade(b.id));
             t.timer.gameObject.SetActive(building);
+            bool canRebuild = ruined && !building && pb.LockedOrBusy(b.id) == null;
+            if (t.rebuild.gameObject.activeSelf != canRebuild) t.rebuild.gameObject.SetActive(canRebuild);
+            if (canRebuild) t.rebuild.localScale = Vector3.one * (1f + 0.12f * Mathf.Sin(Time.unscaledTime * 5f));   // a gentle pulse
+            if (Time.unscaledTime >= t.nextStatus)   // 4 times a second, as the timers
+            {
+                t.nextStatus = Time.unscaledTime + 0.25f;
+                string status = building || ruined ? "" : StatusLine(b.id);
+                if (t.status.text != status) t.status.text = status;
+                var blessing = b.id == Buildings.YagnaAltar && status != "" ? YagnaBlessings.Current.Burning : null;
+                var badge = (RectTransform)t.statusIcon.transform.parent;
+                badge.gameObject.SetActive(blessing != null);
+                if (blessing != null)
+                {
+                    t.statusIcon.sprite = yagna.Icon(blessing.kind);
+                    badge.anchoredPosition = new Vector2(-t.status.preferredWidth / 2f - 32f, -10f);   // clear of the name plate
+                }
+            }
             if (building)
             {
                 t.timerFill.anchorMax = new Vector2(Mathf.Max(0.06f, pb.BuildProgress(b.id)), 1f);
                 if (Time.unscaledTime >= t.nextTimerText)   // the countdown shows whole seconds: 4 updates a second is plenty
                 {
                     t.nextTimerText = Time.unscaledTime + 0.25f;
-                    t.timerText.text = $"{(ruined ? "Rebuilding" : "Lv " + Buildings.Roman(level + 1))}  ·  {Buildings.Duration(pb.BuildSecondsLeft(b.id))}";
+                    t.timerText.text = $"{(ruined ? "Rebuilding" : "Lv " + (level + 1))}  ·  {Buildings.Duration(pb.BuildSecondsLeft(b.id))}";
                 }
             }
         }
 
-        if (coinMine != null && coinBubble != null)
+        foreach (var bu in bubbles)
         {
-            bool ready = pb.MineReady;
-            coinBubble.gameObject.SetActive(ready);
-            if (ready)
+            bool ready = bu.ready();
+            bu.rect.gameObject.SetActive(ready);
+            if (!ready) continue;
+            // over the building itself (the middle of its outline)
+            if (bu.col == null) bu.col = bu.building.GetComponent<Collider2D>();
+            var c = bu.col != null ? bu.col.bounds.center : bu.building.transform.position;
+            Vector2 s = cam.WorldToScreenPoint(new Vector3(c.x, c.y, 0f));
+            float bob = Mathf.Sin(Time.unscaledTime * 3f) * 6f;
+            bu.rect.anchoredPosition = s / scale + new Vector2(0f, 10f + bob);
+            if (Time.unscaledTime >= bu.nextText)
             {
-                // over the mine itself (its top is close to the Summon Shrine's name tag)
-                if (coinMineCol == null) coinMineCol = coinMine.GetComponent<Collider2D>();
-                var c = coinMineCol != null ? coinMineCol.bounds.center : coinMine.transform.position;
-                Vector2 s = cam.WorldToScreenPoint(new Vector3(c.x, c.y, 0f));
-                float bob = Mathf.Sin(Time.unscaledTime * 3f) * 6f;
-                coinBubble.anchoredPosition = s / scale + new Vector2(0f, 10f + bob);
-                if (Time.unscaledTime >= nextBubbleText)   // a string a frame adds up: refresh the count 4 times a second
-                {
-                    nextBubbleText = Time.unscaledTime + 0.25f;
-                    coinBubbleText.text = pb.MineFull ? "FULL" : pb.MineStored.ToString("N0");
-                    coinBubbleText.color = pb.MineFull ? new Color(1f, 0.6f, 0.5f) : Color.white;
-                }
+                bu.nextText = Time.unscaledTime + 0.25f;
+                string label = bu.label();
+                bu.text.text = label;
+                bu.text.color = label == "FULL" ? new Color(1f, 0.6f, 0.5f) : Color.white;
             }
         }
+    }
+
+    static readonly System.Collections.Generic.List<Vector2> shapePoints = new System.Collections.Generic.List<Vector2>();
+
+    /// <summary>The tap area follows the new sprite's outline (a PolygonCollider2D keeps its old shape otherwise).</summary>
+    static void FitCollider(Component building, Sprite s)
+    {
+        if (s == null || !building.TryGetComponent<PolygonCollider2D>(out var poly) || s.GetPhysicsShapeCount() == 0) return;
+        poly.pathCount = s.GetPhysicsShapeCount();
+        for (int i = 0; i < poly.pathCount; i++) { s.GetPhysicsShape(i, shapePoints); poly.SetPath(i, shapePoints); }
     }
 
     // ================================================================ layout
@@ -817,6 +995,8 @@ public partial class TownController : MonoBehaviour
             profile = () => profileScreen?.Open(),   // avatar and name
             store = () => Toggle(storeScreen.IsOpen, () => storeScreen.Open()),
             coinStore = () => Toggle(storeScreen.IsOpen, () => storeScreen.Open(coins: true)),
+            builders = () => Toggle(dealsScreen.IsOpen, dealsScreen.OpenResources),
+            resources = () => Toggle(dealsScreen.IsOpen, dealsScreen.OpenResources),
             fight = Gate(Onboarding.TapLevel0, Fight),
             heroes = Gate(Onboarding.OpenHeroes, () => Toggle(heroes.IsOpen, heroes.Open)),
             skills = Gate(Onboarding.OpenSkills, () => Toggle(skills.IsOpen, skills.Open)),
@@ -834,7 +1014,7 @@ public partial class TownController : MonoBehaviour
             worldMap = Gate(Onboarding.Done, () =>
             {
                 if (TownFeatures.IsUnlocked(TownFeatures.WorldMap)) SceneTransition.Load(GameScenes.WorldMap);
-                else Toast($"The World Map opens at Town Hall {Buildings.Roman(TownFeatures.RequiredTownHall(TownFeatures.WorldMap))}");
+                else Toast($"The World Map opens at Town Hall {TownFeatures.RequiredTownHall(TownFeatures.WorldMap)}");
             }),
             building = id => { CloseScreens(); OpenBuilding(id); },
             buildingSprite = id => FindObjectsByType<TownBuilding>(FindObjectsSortMode.None).FirstOrDefault(x => x.id == id)?.GetComponent<SpriteRenderer>()?.sprite,
@@ -851,16 +1031,26 @@ public partial class TownController : MonoBehaviour
             PlayerInventory.Current.AddCoins(10000);
             return $"+10,000 coins (now {PlayerInventory.Current.coins:N0})";
         });
-        debugMenu.Add("+10,000 FOOD/WOOD/STONE", ui.Green, () =>
+        debugMenu.Add("+1M FOOD/WOOD/STONE", ui.Green, () =>
         {
-            PlayerInventory.Current.Grant(new ResourceCost(10000, 10000, 10000), "debug");
+            PlayerInventory.Current.Grant(new ResourceCost(1000000, 1000000, 1000000), "debug");
             var inv = PlayerInventory.Current;
-            return $"+10,000 of each (now {inv.food:N0} Food, {inv.wood:N0} Wood, {inv.stone:N0} Stone)";
+            return $"+1,000,000 of each (now {inv.food:N0} Food, {inv.wood:N0} Wood, {inv.stone:N0} Stone)";
+        });
+        debugMenu.Add("FILL MINE, FARM, MILL, QUARRY", ui.Green, () =>
+        {
+            PlayerBuildings.Current.FillProducers();
+            return "Every producer is full";
         });
         debugMenu.Add("FINISH ALL BUILDS", ui.Orange, () =>
         {
             int n = PlayerBuildings.Current.FinishAll();
             return n > 0 ? $"Finished {n} build{(n == 1 ? "" : "s")}" : "Nothing is being built";
+        });
+        debugMenu.Add("MAX ALL BUILDINGS (LV 25)", ui.Orange, () =>
+        {
+            int n = PlayerBuildings.Current.MaxAll();
+            return n > 0 ? $"{n} building{(n == 1 ? "" : "s")} now at level {Buildings.MaxLevel}" : "Every building is already at the max";
         });
         debugMenu.Add("+5 RANDOM HEROES", ui.Orange, () =>
         {
@@ -935,6 +1125,12 @@ public partial class TownController : MonoBehaviour
             var n = PlayerResearch.Current.FinishNow();
             return n != null ? $"{n.name} reached level {PlayerResearch.Current.Level(n.id)}" : "Nothing is being researched";
         });
+        debugMenu.Add("FINISH TRAINING + PILGRIMAGES", ui.Orange, () =>
+        {
+            PlayerGurukul.Current.FinishAll();
+            PlayerTirtha.Current.ReturnAll();
+            return "Gurukul trainings done, pilgrims back: claim them";
+        });
         debugMenu.Add("RESET RESEARCH", ui.Violet, () =>
         {
             PlayerResearch.ResetAll();
@@ -961,9 +1157,9 @@ public partial class TownController : MonoBehaviour
         if (onboarding != null && onboarding.IsOpen) return;   // the tutorial takes one tap at a time
         if (chatScreen != null && chatScreen.IsOpen) { if (kb.escapeKey.wasPressedThisFrame) chatScreen.Close(); return; }
         if (buildingMenu != null && buildingMenu.IsOpen) { if (kb.escapeKey.wasPressedThisFrame) buildingMenu.Close(); return; }
-        if (townHallScreen.IsOpen || coinMineScreen.IsOpen || researchScreen.IsOpen || allianceScreen.IsOpen || (profileScreen != null && profileScreen.IsOpen))
+        if (townHallScreen.IsOpen || producerScreen.IsOpen || researchScreen.IsOpen || allianceScreen.IsOpen || (profileScreen != null && profileScreen.IsOpen))
         {
-            if (kb.escapeKey.wasPressedThisFrame) { if (allianceScreen.IsOpen) allianceScreen.Back(); else { townHallScreen.Close(); coinMineScreen.Close(); researchScreen.Close(); profileScreen?.Close(); } }
+            if (kb.escapeKey.wasPressedThisFrame) { if (allianceScreen.IsOpen) allianceScreen.Back(); else { townHallScreen.Close(); producerScreen.Close(); researchScreen.Close(); profileScreen?.Close(); } }
             return;
         }
         if (buildingPanel != null && buildingPanel.IsOpen)
@@ -981,6 +1177,10 @@ public partial class TownController : MonoBehaviour
             if (campaign.IsOpen) campaign.Back();
             else if (dealsScreen.IsOpen) dealsScreen.Close();
             else if (storeScreen.IsOpen) storeScreen.Close();
+            else if (market.IsOpen) market.Close();
+            else if (gurukul.IsOpen) gurukul.Back();
+            else if (yagna.IsOpen) yagna.Close();
+            else if (tirtha.IsOpen) tirtha.Back();
             else if (mailScreen.IsOpen) { if (mailScreen.PopupOpen) mailScreen.CloseDetails(); else mailScreen.Close(); }
             else if (quests.IsOpen) quests.Close();
             else if (events.IsOpen) events.Close();
@@ -1008,6 +1208,10 @@ public partial class TownController : MonoBehaviour
         mailScreen.Close();
         dealsScreen.Close();
         storeScreen.Close();
+        market.Close();
+        gurukul.Close();
+        yagna.Close();
+        tirtha.Close();
         chatScreen?.Close();
     }
 
@@ -1026,7 +1230,7 @@ public partial class TownController : MonoBehaviour
     {
         if (!TownFeatures.IsUnlocked(TownFeatures.DailyQuests))
         {
-            Toast($"Quests open at Town Hall {Buildings.Roman(TownFeatures.RequiredTownHall(TownFeatures.DailyQuests))}");
+            Toast($"Quests open at Town Hall {TownFeatures.RequiredTownHall(TownFeatures.DailyQuests)}");
             return;
         }
         bool wasOpen = quests.IsOpen;
@@ -1051,6 +1255,9 @@ public partial class TownController : MonoBehaviour
                 break;
             case QuestGo.Academy: OpenBuildingScreen(Buildings.Academy); break;
             case QuestGo.Alliance: OpenBuildingScreen(Buildings.AllianceTower); break;
+            case QuestGo.Gurukul: OpenBuildingScreen(Buildings.Gurukul); break;
+            case QuestGo.Yagna: OpenBuildingScreen(Buildings.YagnaAltar); break;
+            case QuestGo.Tirtha: OpenBuildingScreen(Buildings.TirthaHall); break;
         }
     }
 
@@ -1076,7 +1283,7 @@ public partial class TownController : MonoBehaviour
     {
         if (buildingPanel == null || buildingPanel.IsOpen || buildingMenu.IsOpen) return;
         if ((gacha != null && gacha.IsOpen) || backpack.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen || quests.IsOpen || events.IsOpen || mailScreen.IsOpen || dealsScreen.IsOpen || storeScreen.IsOpen) return;
-        if (townHallScreen.IsOpen || coinMineScreen.IsOpen || researchScreen.IsOpen || allianceScreen.IsOpen || (profileScreen != null && profileScreen.IsOpen)) return;
+        if (townHallScreen.IsOpen || producerScreen.IsOpen || researchScreen.IsOpen || allianceScreen.IsOpen || (profileScreen != null && profileScreen.IsOpen) || BuildingScreenOpen) return;
         if (debugMenu != null && debugMenu.IsOpen) return;
         var b = FindObjectsByType<TownBuilding>(FindObjectsSortMode.None).FirstOrDefault(x => x.id == id);
         if (b != null) buildingMenu.Open(b);
@@ -1088,7 +1295,7 @@ public partial class TownController : MonoBehaviour
         string feature = TownFeatures.ForBuilding(id);
         if (feature != null && !TownFeatures.IsUnlocked(feature))
         {
-            Toast($"{Buildings.Name(id)} opens at Town Hall {Buildings.Roman(TownFeatures.RequiredTownHall(feature))}");
+            Toast($"{Buildings.Name(id)} opens at Town Hall {TownFeatures.RequiredTownHall(feature)}");
             return;
         }
         // a building in ruins has nothing inside until it is rebuilt (tapping the ruin itself offers the rebuild)
@@ -1101,9 +1308,18 @@ public partial class TownController : MonoBehaviour
         {
             case Buildings.SummonShrine: OpenGacha(); break;
             case Buildings.TownHall: townHallScreen.Open(); break;
-            case Buildings.CoinMine: coinMineScreen.Open(); break;
+            case Buildings.CoinMine:
+            case Buildings.Farm:
+            case Buildings.LumberMill:
+            case Buildings.Quarry: producerScreen.Open(id); break;
             case Buildings.Academy: researchScreen.Open(); break;
             case Buildings.AllianceTower: allianceScreen.Open(); break;
+            case Buildings.Storehouse:
+            case Buildings.Workshop: UpgradeBuilding(id); break;   // their benefit table is their screen
+            case Buildings.KuberaMarket: market.Open(); break;
+            case Buildings.Gurukul: gurukul.Open(); break;
+            case Buildings.YagnaAltar: yagna.Open(); break;
+            case Buildings.TirthaHall: tirtha.Open(); break;
             default: Toast($"{Buildings.Name(id)}: coming soon"); break;
         }
     }

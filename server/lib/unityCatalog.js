@@ -16,8 +16,11 @@ function listAssetBaseNames(dir) {
     .sort((a, b) => a.localeCompare(b));
 }
 
+// Hero definitions that are not playable heroes: the World Map's scout bird (GameCatalog.scout). Never summonable.
+const NOT_HEROES = new Set(["Hamsa"]);
+
 function listHeroIds() {
-  return listAssetBaseNames(HERO_DEFS_DIR);
+  return listAssetBaseNames(HERO_DEFS_DIR).filter((id) => !NOT_HEROES.has(id));
 }
 
 function listEquipSkillIds() {

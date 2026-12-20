@@ -54,8 +54,8 @@ public class ResearchScreen
         for (int c = 0; c < 3; c++) colX[c] = LabelW + (treeW - LabelW - 40f) * (c + 0.5f) / 3f;
 
         var content = v.treeContent;
-        content.sizeDelta = new Vector2(0f, TopPad * 2f + RowH * Buildings.MaxLevel);
-        for (int t = 1; t <= Buildings.MaxLevel; t++)
+        content.sizeDelta = new Vector2(0f, TopPad * 2f + RowH * Buildings.ResearchRows);
+        for (int t = 1; t <= Buildings.ResearchRows; t++)
         {
             var band = UiKit.Make("Row" + t, content);
             band.anchorMin = new Vector2(0f, 1f);
@@ -67,7 +67,7 @@ public class ResearchScreen
             bandImg.raycastTarget = false;
             var label = UnityEngine.Object.Instantiate(v.rowLabelTemplate, band, false);
             label.gameObject.SetActive(true);
-            label.text = $"Academy {Buildings.Roman(t)}";
+            label.text = $"Academy {t}";
             Place(label.rectTransform, new Vector2(34f, -70f), new Vector2(LabelW - 40f, 48f));
             var sub = UnityEngine.Object.Instantiate(v.rowSubTemplate, band, false);
             sub.gameObject.SetActive(true);
@@ -182,7 +182,7 @@ public class ResearchScreen
     {
         var pr = PlayerResearch.Current;
         int academy = PlayerBuildings.Current.Level(Buildings.Academy);
-        v.subtitle.text = $"Academy {Buildings.Roman(academy)} · one research at a time";
+        v.subtitle.text = $"Academy {academy} · one research at a time";
         v.coins.text = PlayerInventory.Current.coins.ToString("N0");
         v.slotText.text = pr.IsBusy
             ? $"Researching {Research.Get(pr.busy)?.name} · {Buildings.Duration(pr.SecondsLeft)}"
@@ -251,7 +251,7 @@ public class ResearchScreen
         v.nextHead.text = max ? "Max" : $"Level {lv + 1}";
 
         // requirements: the Academy row, then each parent at max (rows pooled)
-        var list = new List<(bool ok, string text)> { (n.tier <= academy, $"Academy {Buildings.Roman(n.tier)}" + (n.tier <= academy ? "" : $" (now {Buildings.Roman(academy)})")) };
+        var list = new List<(bool ok, string text)> { (n.tier <= academy, $"Academy {n.tier}" + (n.tier <= academy ? "" : $" (now {academy})")) };
         foreach (var pid in n.parents)
         {
             var p = Research.Get(pid);

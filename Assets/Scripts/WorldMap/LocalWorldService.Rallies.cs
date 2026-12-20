@@ -115,8 +115,9 @@ public partial class LocalWorldService
             var spot = FreeSpot(rng.Next(), null, zone);
             boss.x = spot.x; boss.y = spot.y;
             boss.level = tier;
-            boss.name = Alliance.BossNames[(boss.level - 1) % Alliance.BossNames.Length];
-            boss.look = heroes[rng.Next(heroes.Count)].name;
+            var type = BeastTypes.Bosses[(i - 1) % BeastTypes.Bosses.Length];   // the tier's 6: one of each type
+            boss.name = type.name;
+            boss.look = type.look;
             Heal(boss, Now);
             s.sites.Add(boss);
         }
@@ -229,7 +230,9 @@ public partial class LocalWorldService
         {
             Kill(boss, m.arrive);
             var inv = PlayerInventory.Current;
-            int coins = boss.level * RallyRules.CoinsPerTier, gems = boss.level * RallyRules.GemsPerTier, shards = boss.level * RallyRules.ShardsPerTier;
+            var type = BeastTypes.BossOf(boss.name);   // double coins, gems or hero shards
+            int coins = boss.level * RallyRules.CoinsPerTier * type.coinFactor, gems = boss.level * RallyRules.GemsPerTier * type.gemFactor,
+                shards = boss.level * RallyRules.ShardsPerTier * type.shardFactor;
             var lucky = GameCatalog.Instance.Hero(squad[new System.Random(seed).Next(squad.Count)].hero);
             inv.AddCoins(coins);
             inv.AddGems(gems);

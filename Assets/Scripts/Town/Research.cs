@@ -73,8 +73,8 @@ public static class Research
         return new ResourceCost(Round(300f * k), Round(300f * k), n.tier >= 5 ? Round(250f * k) : 0);
     }
 
-    /// <summary>Seconds for the next level: 10 minutes x row x level.</summary>
-    public static int Seconds(Node n, int toLevel) => 600 * n.tier * toLevel;
+    /// <summary>Seconds for the next level: 10 minutes x row x level, less the Workshop's cut.</summary>
+    public static int Seconds(Node n, int toLevel) => Mathf.RoundToInt(600 * n.tier * toLevel * Buildings.WorkshopFactor * YagnaBlessings.ResearchFactor);
 }
 
 /// <summary>The player's research, saved on the device: each research's level and the one in progress (one slot).</summary>
@@ -148,9 +148,9 @@ public class PlayerResearch
     /// <summary>Why the next level can't start, or null if it can.</summary>
     public string Blocker(Research.Node n)
     {
-        if (!TownFeatures.IsUnlocked(TownFeatures.Research)) return $"Research opens at Town Hall {Buildings.Roman(TownFeatures.RequiredTownHall(TownFeatures.Research))}";
+        if (!TownFeatures.IsUnlocked(TownFeatures.Research)) return $"Research opens at Town Hall {TownFeatures.RequiredTownHall(TownFeatures.Research)}";
         if (IsMaxed(n)) return "Already at max level";
-        if (n.tier > Academy) return $"Needs Academy {Buildings.Roman(n.tier)}";
+        if (n.tier > Academy) return $"Needs Academy {n.tier}";
         var p = n.parents.Select(Research.Get).FirstOrDefault(x => !IsMaxed(x));
         if (p != null) return $"Needs {p.name} at max level";
         if (busy == n.id) return "Already researching";

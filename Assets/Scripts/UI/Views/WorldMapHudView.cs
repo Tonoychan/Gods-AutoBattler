@@ -41,6 +41,9 @@ public class WorldMapHudView : MonoBehaviour
     [SerializeField] Image castleStatusDot;
     [SerializeField] Button castleScout, castleDefenceLineup, castleAction, castleShare, castleClose, shareGlobal, shareAlliance, castleProfile;
     [SerializeField] TMP_Text castleLevel;
+    [Tooltip("Your burning castle: puts the fire out for gems.")]
+    [SerializeField] Button castleDouse;
+    [SerializeField] TMP_Text castleDouseLabel;
 
     /// <summary>What the castle card shows. defencePoints &lt; 0 hides that pill; a null action hides its button.</summary>
     public struct CastleCard
@@ -49,15 +52,27 @@ public class WorldMapHudView : MonoBehaviour
         public bool mine;
         public string name, tag, coords, status;
         public Color statusColor;
-        public int power, honor, defencePoints, level;
+        public int power, honor, defencePoints, level, douseGems;
         public string actionLabel;
         /// <summary>profile: tapping the avatar (another player's Player card, or your Profile).</summary>
-        public Action action, scout, defenceLineup, shareGlobal, shareAlliance, profile;
+        public Action action, scout, defenceLineup, douse, shareGlobal, shareAlliance, profile;
     }
 
     [Header("Beast / rally boss card")]
     [SerializeField] SiteCardView siteCard;
     public SiteCardView SiteCard => siteCard;
+
+    [Header("Empty ground card")]
+    [SerializeField] TileCardView tileCard;
+    public bool TileCardOpen => tileCard != null && tileCard.Open;
+    void HideTileCard() { if (tileCard != null) tileCard.gameObject.SetActive(false); }
+
+    /// <summary>A tapped empty spot: share its coordinates, send a squad to camp there, or move the castle there.</summary>
+    public void ShowTileCard(string place, Action shareWorld, Action shareAlliance, Action troops, Action teleport)
+    {
+        HideCard(); HideSquads(); HideBuilding(); HideShop(); HideFind();
+        tileCard.Show(place, shareWorld, shareAlliance, troops, teleport);
+    }
 
     [Header("Squads panel")]
     [SerializeField] GameObject squads;
@@ -89,7 +104,11 @@ public class WorldMapHudView : MonoBehaviour
     public ShopCardView[] ShopCards => shopCards;
     public bool ShopOpen => shop != null && shop.activeSelf;
     public void HideShop() { if (shop != null) shop.SetActive(false); }
-    public void ShowShop(string honorText) { HideCard(); HideSquads(); HideBuilding(); shop.SetActive(true); shopHonor.text = honorText; }
+    public void ShowShop(string honorText) { HideCard(); HideSquads(); HideBuilding(); HideFind(); shop.SetActive(true); shopHonor.text = honorText; }
+
+    /// <summary>One panel at a time: anything that opens closes Find (WorldMapController drops its ring then).</summary>
+    public void HideFind() { if (findPanel != null) findPanel.gameObject.SetActive(false); }
+    public bool FindOpen => findPanel != null && findPanel.gameObject.activeSelf;
 
     /// <summary>The Squads panel's heal button: its label, greyed when nobody is down.</summary>
     public void SetHeal(string label, bool canHeal) { healLabel.text = label; healButton.interactable = canHeal; }
@@ -101,7 +120,7 @@ public class WorldMapHudView : MonoBehaviour
     /// <summary>Opens (or refreshes) the Neutral-Building panel. A null action hides its button.</summary>
     public void ShowBuilding(string title, string sub, string info, Action onAttack, string defendText, Action onDefend, Action onScout = null)
     {
-        if (!BuildingOpen) { HideCard(); HideSquads(); HideShop(); building.SetActive(true); }
+        if (!BuildingOpen) { HideCard(); HideSquads(); HideShop(); HideFind(); building.SetActive(true); }
         buildingTitle.text = title;
         buildingSub.text = sub;
         buildingInfo.text = info;
@@ -130,7 +149,7 @@ public class WorldMapHudView : MonoBehaviour
         }
     }
     public bool SquadsOpen => squads != null && squads.activeSelf;
-    public void ShowSquads(string hint) { HideCard(); HideBuilding(); HideShop(); squads.SetActive(true); squadsHint.text = hint; }
+    public void ShowSquads(string hint) { HideCard(); HideBuilding(); HideShop(); HideFind(); squads.SetActive(true); squadsHint.text = hint; }
     public void HideSquads() { if (squads != null) squads.SetActive(false); }
 
     /// <summary>A short message over the map for a few seconds.</summary>
@@ -144,6 +163,12 @@ public class WorldMapHudView : MonoBehaviour
     void Update()
     {
         if (toast != null && toast.gameObject.activeSelf && Time.unscaledTime > toastUntil) toast.gameObject.SetActive(false);
+        // the chat strip sits where the panels and cards reach (bottom left): hidden while one is open
+        if (chat != null)
+        {
+            bool covered = CardOpen || ShopOpen || BuildingOpen || FindOpen || (squads != null && squads.activeSelf);
+            if (chat.gameObject.activeSelf == covered) chat.gameObject.SetActive(!covered);
+        }
     }
 
     public void Bind(Actions a)
@@ -168,6 +193,7 @@ public class WorldMapHudView : MonoBehaviour
         Wire(honorButton, a.honorShop);
         Wire(shopClose, HideShop);
         Wire(cardAction, () => onCardAction?.Invoke());
+        if (tileCard != null) Wire(tileCard.close, HideCard);
         HideCard();
         HideSquads();
         HideBuilding();
@@ -191,8 +217,8 @@ public class WorldMapHudView : MonoBehaviour
         if (playerName != null) playerName.text = n;
         if (power != null) power.text = PlayerPower.Total().ToString("N0");
         var inv = PlayerInventory.Current;
-        if (coins != null) coins.text = inv.coins.ToString("N0");
-        if (gems != null) gems.text = inv.gems.ToString("N0");
+        if (coins != null) coins.text = RewardItem.Short(inv.coins);
+        if (gems != null) gems.text = RewardItem.Short(inv.gems);
         if (honor != null) honor.text = World.Service.Honor.ToString("N0");
         if (mailDot != null)
         {
@@ -257,8 +283,10 @@ public class WorldMapHudView : MonoBehaviour
         HideSquads();
         HideBuilding();
         HideShop();
+        HideFind();
         if (castleCard != null) castleCard.SetActive(false);
         if (siteCard != null) siteCard.Hide();
+        HideTileCard();
         card.SetActive(true);
         SetCardPortrait(icon, heroAvatar);
         cardTitle.text = title;
@@ -274,6 +302,7 @@ public class WorldMapHudView : MonoBehaviour
         if (card != null) card.SetActive(false);
         if (castleCard != null) castleCard.SetActive(false);
         if (siteCard != null) siteCard.Hide();
+        HideTileCard();
     }
     public bool CastleCardOpen => castleCard != null && castleCard.activeSelf;
 
@@ -284,7 +313,14 @@ public class WorldMapHudView : MonoBehaviour
         castleStatusDot.color = color;
     }
 
-    public bool CardOpen => (card != null && card.activeSelf) || (castleCard != null && castleCard.activeSelf) || (siteCard != null && siteCard.Open);
+    /// <summary>The "put the fire out" button's price; 0 hides it.</summary>
+    public void SetDouse(int gems)
+    {
+        castleDouse.gameObject.SetActive(gems > 0);
+        castleDouseLabel.text = $"Put out · {gems}";
+    }
+
+    public bool CardOpen => (card != null && card.activeSelf) || (castleCard != null && castleCard.activeSelf) || (siteCard != null && siteCard.Open) || TileCardOpen;
 
     /// <summary>A beast's or rally boss's card.</summary>
     public void ShowSiteCard(SiteCardView.Data d)
@@ -292,8 +328,10 @@ public class WorldMapHudView : MonoBehaviour
         HideSquads();
         HideBuilding();
         HideShop();
+        HideFind();
         card.SetActive(false);
         castleCard.SetActive(false);
+        HideTileCard();
         siteCard.Show(d);
     }
 
@@ -303,8 +341,10 @@ public class WorldMapHudView : MonoBehaviour
         HideSquads();
         HideBuilding();
         HideShop();
+        HideFind();
         card.SetActive(false);
         if (siteCard != null) siteCard.Hide();
+        HideTileCard();
         castleCard.SetActive(true);
         sharePanel.SetActive(false);
         castleAvatar.Show(c.avatar, true, string.IsNullOrEmpty(c.name) ? "?" : c.name.Substring(0, 1));
@@ -338,6 +378,8 @@ public class WorldMapHudView : MonoBehaviour
             pills[i].sizeDelta = new Vector2(width, pills[i].sizeDelta.y);
         }
         SetCastleStatus(c.status, c.statusColor);
+        Wire(castleDouse, c.douse);
+        SetDouse(c.douseGems);
         castleScout.gameObject.SetActive(c.scout != null);
         Wire(castleScout, c.scout);
         castleDefenceLineup.gameObject.SetActive(c.defenceLineup != null);

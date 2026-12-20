@@ -98,6 +98,7 @@ public class SiteCardView : MonoBehaviour
                 RewardKind.Gems => gemIcon,
                 RewardKind.XpScroll => xpIcon,
                 RewardKind.HeroShards => shardIcon,
+                RewardKind.Food => UiTheme.Instance.foodIcon,
                 _ => coinIcon,
             };
             tiles[i].amount.text = r.amount;

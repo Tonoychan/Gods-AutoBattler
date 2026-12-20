@@ -1,6 +1,7 @@
 """The map's bot alliances can be joined: one per bot tag in the browse list, bot castles as named members, open to join.
 Also: the reset forgets the player's chat lines."""
 import os, sys
+from datetime import datetime, timedelta, timezone
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import Player, check, run
 
@@ -34,6 +35,18 @@ def test(server):
     mine = q.get("/alliance").get("mine")
     check(mine is not None and mine["tag"] == bot["tag"], "they joined without opening the map")
     check(any(m["name"] == "TownOnly" for m in mine["members"]), "and show by name in the member list")
+
+    # the bot members help requests: one more help each 20 s of a request's age, each bot once
+    q.post("/alliance/help/ask", {"kind": "build", "target": "Farm", "label": "Farm II", "maxHelps": 3})
+    req = lambda: next(r for r in q.get("/alliance")["mine"]["requests"] if r["target"] == "Farm")
+    check(req()["helps"] == 0, "a new request has no bot help yet")
+    old = (datetime.now(timezone.utc) - timedelta(seconds=45)).strftime("%Y-%m-%dT%H:%M:%S.%fZ")   # the server's own "O" form
+    server.sql("UPDATE alliance_help SET created_utc = ? WHERE player_id = ?", (old, q.id))
+    first = req()
+    check(first["helps"] == 1 and first["helpers"][0] != q.id, "45 s later a bot member helped once")
+    second = req()
+    check(second["helps"] == 2 and len(set(second["helpers"])) == 2, "the next poll another bot helped (40 s worth)")
+    check(req()["helps"] == 2, "no more until the request is older")
 
 
 if __name__ == "__main__":

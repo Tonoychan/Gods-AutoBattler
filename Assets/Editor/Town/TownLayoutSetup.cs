@@ -32,16 +32,16 @@ public static class TownLayoutSetup
             P("SummonShrine", 0.345f, 0.505f),   // left petal
             P("AllianceTower", 0.700f, 0.505f),  // right petal
             P("Academy", 0.515f, 0.700f),        // bottom petal
-            // the outer plots, for the planned buildings
-            P("Farm", 0.215f, 0.400f),           // by the wheat fields (left)
-            P("LumberMill", 0.320f, 0.195f),     // by the forest and the stream (top left)
-            P("Quarry", 0.790f, 0.220f),         // by the rocks (top right)
-            P("Workshop", 0.530f, 0.140f),       // top
-            P("Storehouse", 0.665f, 0.185f),     // top right, inside the wall
-            P("Market", 0.860f, 0.405f),         // right, by the flowers
-            P("Gurukul", 0.305f, 0.745f),        // bottom left
-            P("YagnaAltar", 0.700f, 0.835f),     // bottom right
-            P("TirthaHall", 0.200f, 0.585f),     // left, by the wall's corner tower
+            // the 9 outer lawns (centres read off the art 2026-12-16): producers by their landscape
+            P("LumberMill", 0.406f, 0.178f),     // top left, by the stream and the forest
+            P("Workshop", 0.522f, 0.144f),       // top middle
+            P("Storehouse", 0.631f, 0.194f),     // top right
+            P("Quarry", 0.812f, 0.394f),         // right, under the rocks
+            P("KuberaMarket", 0.869f, 0.506f),   // right, lower lawn
+            P("Farm", 0.231f, 0.356f),           // left, by the wheat fields
+            P("TirthaHall", 0.219f, 0.667f),     // left, lower lawn
+            P("Gurukul", 0.381f, 0.822f),        // bottom left, by the gate
+            P("YagnaAltar", 0.694f, 0.833f),     // bottom right, by the gate
         };
         // the stone paths: a ring round the plaza, four diagonal spokes, the big outer loop and the gate
         var pts = new List<Vector2>

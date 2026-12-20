@@ -44,6 +44,9 @@ public class RewardTileView : MonoBehaviour
         RewardKind.SkillShards or RewardKind.Skill => r.skill != null && r.skill.icon != null ? r.skill.icon : skillShard,
         RewardKind.XpScroll or RewardKind.HeroXp => xpScroll,
         RewardKind.UpgradeStone => upgradeStone,
+        RewardKind.Food => UiTheme.Instance.foodIcon,
+        RewardKind.Wood => UiTheme.Instance.woodIcon,
+        RewardKind.Stone => UiTheme.Instance.stoneIcon,
         _ => coins,
     };
 }

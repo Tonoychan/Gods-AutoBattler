@@ -138,7 +138,7 @@ public static partial class HyperCasualKit
         var note = PImage(page, "Note", "Card", BL, new Vector2(0f, 6f), new Vector2(1060f, 56f));
         CornerRadius(note, 14f);
         note.color = ParchmentKit.Hex("E9DCC6");
-        var nt = PText(note.transform, "Text", "Test prices · in the editor a purchase is faked and simply adds the gems or coins", 22, ParchmentKit.InkSoft, TextAlignmentOptions.Center, PFont.Black);
+        var nt = PText(note.transform, "Text", "Test prices · in the editor a purchase is faked and simply adds what you bought", 22, ParchmentKit.InkSoft, TextAlignmentOptions.Center, PFont.Black);
         Stretch(nt.rectTransform, 14, 0, 14, 2);
 
         var restore = PImage(page, "Restore", "Card", BR, new Vector2(0f, 6f), new Vector2(300f, 56f), true);

@@ -65,7 +65,8 @@ sealed class WorldPveFightService
         var sim = QuickBattleSim.RunMelee(attackers, defenders, new MeleeSimRequest { Seed = seed, MaxRounds = 30 });
 
         bool beast = site.Kind == MapSiteKind.Beast;
-        string label = beast ? $"Lv {site.Level} {site.Name}" : $"Lv {site.Level} Coin Point";
+        bool resource = !beast && WorldPveRules.IsResource(site.Look);
+        string label = beast || resource ? $"Lv {site.Level} {site.Name}" : $"Lv {site.Level} Coin Point";
         rep.siteKind = beast ? "beast" : "coin";
         rep.won = sim.Outcome == SimBattleRunner.Outcome.LeftWon;
         rep.title = (rep.won ? "Victory · " : "Defeat · ") + label;
@@ -79,15 +80,34 @@ sealed class WorldPveFightService
             rep.siteSpawn = site.Spawn;
             rep.respawnUntilUtc = site.RespawnUntilUtc;
 
-            int coins = site.Level * (beast ? WorldPveRules.BeastCoinsPerLevel : WorldPveRules.CoinPointCoinsPerLevel);
-            rep.coins = coins;
-            if (db.Grant(playerId, "coins", coins) == null)
-                log.LogWarning("PVE coin grant failed for {Player}", playerId);
-            rep.rewards.Add(new RewardLineDto { kind = "coins", amount = coins });
+            if (resource)
+            {
+                // a Food / Wood / Stone point pays its resource instead of coins
+                int amount = site.Level * WorldPveRules.ResourcePerLevel(site.Look);
+                if (db.Grant(playerId, site.Look, amount) == null)
+                    log.LogWarning("PVE {Kind} grant failed for {Player}", site.Look, playerId);
+                rep.rewards.Add(new RewardLineDto { kind = site.Look, amount = amount });
+            }
+            else
+            {
+                int coins = site.Level * (beast ? WorldPveRules.BeastCoinsPerLevel : WorldPveRules.CoinPointCoinsPerLevel);
+                if (beast) coins = (int)MathF.Round(coins * BeastTypes.BeastOf(site.Name).CoinFactor);   // some types pay double
+                rep.coins = coins;
+                if (db.Grant(playerId, "coins", coins) == null)
+                    log.LogWarning("PVE coin grant failed for {Player}", playerId);
+                rep.rewards.Add(new RewardLineDto { kind = "coins", amount = coins });
+            }
 
             if (beast)
             {
-                if (rng.NextDouble() < WorldPveRules.BeastGemChance)
+                var type = BeastTypes.BeastOf(site.Name);
+                if (type.FoodPerLevel > 0)
+                {
+                    int food = site.Level * type.FoodPerLevel;   // Rakshasa: Food
+                    db.Grant(playerId, "food", food);
+                    rep.rewards.Add(new RewardLineDto { kind = "food", amount = food });
+                }
+                if (rng.NextDouble() < type.GemChance)
                 {
                     rep.gems = 5 + rng.Next(6);
                     db.Grant(playerId, "gems", rep.gems);
@@ -95,7 +115,7 @@ sealed class WorldPveFightService
                 }
                 string lucky = heroes[rng.Next(heroes.Count)];
                 rep.shardHeroId = lucky;
-                rep.shardCount = 1 + site.Level / 10 + rng.Next(2);
+                rep.shardCount = 1 + site.Level / 10 + rng.Next(2) + type.ShardBonus;   // some types: +2
                 db.GrantShards(playerId, lucky, rep.shardCount);
                 rep.rewards.Add(new RewardLineDto { kind = "hero_shards", amount = rep.shardCount, heroId = lucky });
 

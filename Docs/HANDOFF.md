@@ -176,6 +176,154 @@ below that disagrees with it is older history.
 - The older Node "blueprint server" in `server/` (hero/skill/quest data, admin UI on :3000) is separate and stays.
 
 ### NEXT (agreed 2026-12-16): Town resources (Food, Wood, Stone) + 9 new Town buildings
+- **Building tier art (2026-12-16):** the 70 drawn tiers (`Assets/Art/Buildings/<Id>/<Id>_T1_Source.png` ...) are cut
+  out to `<Id>_T1.png` ... (1024 px import, pivot / size from the platform's widest row) into
+  `Resources/TownBuildingArt` by Tools > Gods > Town Building Art (`TownBuildingArtSetup`; each tier's animations
+  are placed there by eye, for the 5 buildings in the Town today; the 9 new ones get theirs when they are added).
+  `TownController.PlaceNameTags` swaps the sprite by level (tier = (level-1)/5), refits the collider and moves the
+  `TownBuildingFx` animations (`Show`). With max level XI only tiers 1-3 are reachable until step 5. The debug
+  resource cheat now gives 1,000,000 of each. Checked in Play mode: all 5 buildings I -> XI, tiers 4-5 forced.
+- **The 9 new buildings are in the Town (2026-12-16):** ids in `Buildings.All` (Farm, LumberMill, Quarry, Workshop,
+  Storehouse, KuberaMarket, Gurukul, YagnaAltar, TirthaHall), names, descriptions and the doc's planned numbers in the
+  upgrade panel (`Buildings.FoodRate` ...; shown only, nothing produced yet). They start as ruins in every save
+  (`PlayerBuildings.AddEntry`), rebuild / upgrade like the others, locked by Town Hall level through `TownFeatures`
+  (one "coming soon" feature each; the list is sorted by Town Hall level). The scene doesn't have them:
+  `TownController.ApplyLayout` makes them on their `TownLayout` plots at boot (plot id `Market` renamed
+  `KuberaMarket`); it also re-sorts every building by its new height. OPEN on them says "coming soon" until their
+  slice (Docs/TownResources.md build plan 3-9). Checked in Play mode at Town Hall IV and XI.
+- **Producers, step 3 DONE (2026-12-16):** Coin Mine, Farm, Lumber Mill and Quarry share one producer
+  (`Buildings.Producers` / `ProduceRate` / `Capacity`, `PlayerBuildings.Stored / Ready / Full / Collect`); each run is
+  kept on the building's own entry (`since`, `banked`); an older save's `mineSince` / `mineBanked` move onto the Coin
+  Mine's entry when loaded (`MoveMine`). Store = rate x the Storehouse's hours (12 h at I or ruined, +0.5 h a level,
+  so the Storehouse already works). One popup for all four (`ProducerScreen`, the CoinMine prefab, its new `icon`),
+  a collect bubble over each producer, rewards `RewardKind.Food / Wood / Stone`, debug "FILL MINE, FARM, MILL, QUARRY".
+  Outer plots moved onto the art's 9 lawns (`TownLayoutSetup`). The Resources icon sheet is cut
+  (`IconSheetImporter`: Food, Wood, Stone, the three packs, Blessing, Training in Assets/UI/Icons/Game); Town HUD,
+  Buildings and Research prefabs rebuilt to pick them up. Checked in Play mode on the user's own save.
+- **Storehouse and Workshop, step 4 DONE (2026-12-17):** approved canvas boards "Storehouse: upgrade panel" and
+  "Vishvakarma's Workshop: upgrade panel" (https://claude.ai/artifact/ENVQ8kJi8b7xgDCLYaAXb5). The Workshop now cuts
+  build and research times 1% a level past I (`Buildings.WorkshopFactor`, in `UpgradeSeconds` and `Research.Seconds`,
+  0 while ruined); the time chip shows "Workshop -N%" (`BuildingPanelView.timeTag`). Benefit rows as on the boards
+  (Storehouse: hours + what Farm/Mill and Quarry hold at their levels). OPEN on both shows the upgrade panel.
+- **Kubera's Market, step 6 DONE (2026-12-17):** `KuberaMarket` (rules: rate / limit from `Buildings.MarketBack /
+  MarketLimit`, received-today on the device `player.market`, resets at local midnight with the daily quests; gem packs
+  10 / 50 / 200 gems = 1,000 / 5,000 / 20,000 Food or Wood, 800 / 4,000 / 16,000 Stone; Stone only once the Quarry is
+  open), `MarketScreen` + `MarketView` built by `HyperCasualKit.Market` (Tools > UI > Parchment > Rebuild Market,
+  `UiScreens.market`). OPEN on the Market opens it. Trades and buys go through the wallet queue like other spends.
+  `TownController.BuildingScreenOpen` = any new building screen open (extend it for Gurukul / Yagna / Tirtha).
+- **Gurukul, step 7 DONE (2026-12-17):** `PlayerGurukul` (device save `player.gurukul`; 1h / 4h / 8h for 900 Food an
+  hour, XP fixed at start = 10% of the hero's next level an hour x (1 + 5% a Gurukul level past I); heroes not locked;
+  one slot per hero; a capped hero can't train), `GurukulScreen` + `GurukulView` (`HyperCasualKit.Gurukul`, Tools > UI >
+  Parchment > Rebuild Gurukul) with the shared `BuildingInfoCard` / `HeroBox` builder helpers. No bubble over the
+  building yet when training is ready.
+  TESTING GOTCHA: `reg import` of a save backup does NOT delete keys added since (e.g. `player.gurukul`): restore with
+  `reg delete <key> /f` first, then `reg import`.
+- **Yagna Altar, step 8 DONE (2026-12-17):** `YagnaBlessings` (device save `player.yagna`; effect and end fixed when
+  offered; cost placeholder Food = Wood = 400 x level, Stone 2/3). Builder in `Buildings.UpgradeSeconds`, Scholar in
+  `Research.Seconds`, Teacher in `PlayerGurukul.XpFor`, Harvest / Fortune in `PlayerBuildings.Stored` (extra = rate x
+  effect for the hours the blessing overlapped the run; producers are banked before a blessing is replaced). Builds now
+  save `buildStarts` so the bar doesn't jump when a time cut changes. `YagnaScreen` + `YagnaView`
+  (`HyperCasualKit.Yagna`, Tools > UI > Parchment > Rebuild Yagna Altar).
+- **Tirtha Hall, step 9 DONE (2026-12-17):** `PlayerTirtha` (device save `player.tirtha`; the day's list made from the
+  date, `made` counts today's so a claimed one isn't replaced until midnight; 1-3 heroes, ANY heroes (user decision on
+  the board), 1-8 h; rewards: two resources at 400 + 50 a Hall level per hour, plus coins or (6 h+) hero shards).
+  `TirthaScreen` + `TirthaView` (`HyperCasualKit.Tirtha`, Tools > UI > Parchment > Rebuild Tirtha Hall). Hero grids of
+  Gurukul and Tirtha share `HeroPickTiles`. READY bubbles over both (2026-12-17; the producer bubble made generic in
+  `TownController.BuildBubble`, icons `UiTheme.trainingIcon / pilgrimageIcon`; tap opens the building). Not done yet:
+  quests for training / blessings / pilgrimages, the debug finish-now buttons (`PlayerGurukul.FinishAll`,
+  `PlayerTirtha.ReturnAll` exist, not on the debug menu).
+- **Levels to XXV, step 5 DONE (2026-12-17):** `Buildings.MaxLevel` = 25, Roman numerals to XXV, build time
+  60 s x 1.507^(level - 2) (XII 1 h, XXV ~8 d 16 h; `Duration` shows days), Summon Shrine 1.25% a level (140 coins at
+  XXV), Coin Mine +108/h a level (to retune), Alliance Tower help minutes and max helps up to XXV (server
+  `MaxHelpsCap` 29). Research rows stay I-XI (`Buildings.ResearchRows`) until the research redesign: Academy levels
+  past XI raise only the building. Tier 4-5 art shows from XVI / XXI. Per-level touches: `TownLevelTouches` (drawn
+  placeholder pennants / marigolds / diyas / glow, placed by the tap collider's bounds). The bigger background and
+  camera pan / zoom were already in (TownLayout + TownCamera).
+- **Store packs and builders, step 10 DONE (2026-12-17):** Store Resources tab (`PlayerStore.ResourcePacks`: Food 10k,
+  Wood 10k, Stone 8k, two bundles, the builder pack; mock buying, first-buy x2 on the single packs; one pack per
+  resource instead of the doc's three sizes, so the 6-card grid holds them). `PlayerBuildings.builders` (1 free,
+  max 2; `BuilderBusy` allows as many builds as builders; kept in the buildings save, shortcut: the server only
+  copies it). The Town HUD's top-left tracker is the builder pill: "Builders busy/owned", each build's timer, a "+"
+  to the builder pack while one builder (`StoreScreen.OpenResources`). Town Hall feature list already lists the new
+  buildings. Not done: a full UI pass at 2400 wide.
+- **Smaller gaps (2026-12-17):** weekly quests "Train heroes at the Gurukul 3 times", "Offer for a blessing",
+  "Send 3 pilgrimages" (kinds `train` / `bless` / `pilgrim`, Go buttons open the buildings; weekly points rebalanced
+  to 100); "collect" quests count every producer. Debug menu: FINISH TRAINING + PILGRIMAGES. Note: when the Node
+  blueprint server sends its own daily / weekly lists they replace these (add the new quests to its catalog then).
+  Still open: research redesign (Academy XII-XXV), coin retune, a UI pass at 2400 wide, the placeholder numbers.
+- **User feedback batch (2026-12-17):** Reset All also clears the battle speed (`BattleManager.SpeedKey`). Red "!"
+  beside a ruin's name while it can be rebuilt (unlocked, builder free). Tutorial end gives 2,000 Food + Wood
+  (`TownController.TutorialGift`); the welcome mail adds 1,000 Food + Wood (mail can carry Food / Wood / Stone).
+  Resource packs moved from the Store to **Deals > Resources** (`PlayerStore.ResourcePacks`: S / M / L of each
+  resource + bundle + builder pack, each with coins and gems as a gift); the HUD resource pills' "+" and the builder
+  "+" open it; the Store is back to Gems / Coins. Building power rises per level (`PlayerPower.BuildingPower`:
+  300, +60 a level, Town Hall x2; ruins 0). Storehouse raid-safe (`Buildings.RaidSafe`, server
+  `WorldCastleRules.RaidSafe`): a raid takes 5% (cap 50k) of Food / Wood / Stone above it, on server player raids
+  and offline bot raids (bot raids also really take coins now: `AddCoins(-x)` did nothing). HUD: Research pill under
+  the Builders pill (once the Academy stands). Gurukul XP is 250 an hour (x bonuses). Heroes training or on a
+  pilgrimage are locked (`HeroDuties`): no campaign battle, march, castle defence, Lineup placement (campaign /
+  World squads) or the other duty. Tirtha rewards up (700 + 80 a level per hour). "Training x/y" under the
+  Gurukul's name. The 2nd-level pennants are off (read as notification arrows). Restart the world-server to pick up
+  the raid change.
+- **World Map: loading + resource points (2026-12-17):** scene loads hold the clouds until the scene's `ISceneReady`
+  says so (Town: booted; World Map: built), plus 3 frames, max 20 s. Food / Wood / Stone points: coin points (kind
+  CoinPoint, "p" ids) whose `look` is "food" / "wood" / "stone" (no schema change), every level 1-10 of each in every
+  zone (270, added after the old pieces in both generators: world-server `WorldMapService.ResourcePoints`, Unity
+  `LocalWorldService.Generate`). A win pays level x 1,500 Food / Wood (1,200 Stone) (`WorldPveRules.ResourcePerLevel`
+  / `WorldRules.ResourcePerLevel`). Map art = the Farm / Lumber Mill / Quarry tier-1 sprites (`WorldMapController.PointSprite`);
+  Find panel Resource tab lists Food / Wood / Stone Point. The bigger site count makes the server regenerate the map
+  once (clears marches and bot alliances, so players in a bot alliance leave it).
+- **Beast and High Beast types (2026-12-17):** one table each side (`Assets/Scripts/WorldMap/BeastTypes.cs`,
+  `world-server/BeastTypes.cs`, keep in step); a site's name is its type, its look the type's hero stand-in (tinted
+  in the game). Beasts: Rakshasa (Yama; Food level x 300 instead of the gem chance), Asura (Kubera; double coins),
+  Naga (Varuna; 60% gems), Vetala (Shiva; +2 shards). High Beasts, two of each per tier: Mahishasura (Kali; double
+  coins), Ravana (Brahma; double gems), Kumbhakarna (Ganesha; double shards). Cards show the twist; the Find panel
+  lists each type. The server regenerates a map whose beasts are untyped (checks site m0); old names fall back to a
+  type by name.
+  (user comment 2026-12-17 on "Tirtha Hall: choose heroes": allow ANY heroes, no conditions).
+- **World Map taps (2026-12-19):** whatever is selected gets a gold marker on the ground (`WorldMapController.Select.cs`,
+  gone when its card closes). Empty ground opens `TileCardView`: share its coordinates (World / Alliance), Send troops,
+  Teleport (Honor when there's enough, else gems). Send troops = a march to `World.TileId` ("t:x,y"): no fight, camps
+  `CampMinutes` (5), then home; server `WorldMarchRules.Tile`, test `test_camp_march.py`. Castles look like their
+  owner's Town Hall tier. Shield = lotus dome (blue on castles, gold on Neutral-Buildings), a castle hit in the last hour
+  = ground fire + smoke, time left on its card ("Burning · 42:10") (user's picks): `MapFx`, prefabs in `Resources/Fx` built by Tools > Gods > Build World Map
+  Effects (`MapFxBuilder`), made only for what is shielded or burning. Camping is for positioning only (user).
+  A march's fight ends with a comic WIN! / DEFEAT over the target (`MapFx.Outcome`, `WorldReport.march`); castle hits come
+  from the server (`hitsJson` in /world/shard and /world/map, test `test_castle_hits.py`).
+- **Burning costs resources (2026-12-19, user's numbers, may change):** a burning castle loses 10% of its Food, Wood and Stone
+  over a full hour (`WorldRules.BurnPerHour`), minute by minute, also while the game is closed; the Storehouse does NOT
+  protect against it. Put out for 1 gem per 2 minutes left (`HonorShop.DouseGems`, max 30) from the Town banner or your
+  castle's card; the hits still count toward the teleport. `LocalWorldService.Burning.cs` (device counts the loss, sent as
+  wallet spends), `TownController.Burning.cs` (fire on every building), server `/world/castle/douse` + `dousedUtc`.
+  Real players' hits reach the Town only when it loads. Rebuild World Map discards unsaved changes of the open scene.
+- **Who is busy where (2026-12-19):** the Lineup (campaign and World Map squads), its grid and the Squads panel grey a hero
+  that is training or on a pilgrimage under a TRAINING / AWAY tag (`HeroDuties.Tag`); heroes of another march squad show as
+  SQUAD n instead of being hidden. The Gurukul and Tirtha Hall pickers badge the teams a hero is in (`HeroDuties.Teams`:
+  LINEUP, SQUAD n, CASTLE, BUILDING); that hero can still be picked. Arena / PvP teams show no duties (they can fight there).
+- **Regular beast art (2026-12-19):** Rakshasa, Naga, Cyclops, Minotaur, Draugr, Troll, Ammit, Scorpion Man, Oni have
+  their own art (`Assets/SpriteSheets/Beasts/<Beast>`, Tools > Heroes > Import Beast Sprites; definitions in
+  `Assets/Heroes/Beasts`). World Map beast types = those 9 (the Asura / Vetala placeholders are gone); the server fights each with
+  `Beast.Stats`. Older maps are retyped in place by site id. They are also the alliance bosses, tiers 1-9 then
+  repeating (the old villains are gone). Campaign use NOT done. Sheets are 4x2 (8 poses; the High Beasts are 3x2) on green, Ammit and Naga
+  on magenta (`background = magenta` in import.txt, no watermark removal there: frames it shows on are dropped).
+  Ammit's `faceRect` is set by hand (the generator crops its mane): set it again after a re-import.
+  Run = their Walk art (`Run.source = Walk`). **Bench:** `Assets/Scenes/FightTest.unity` lists every hero and beast; its top
+  strip loops any one animation (slow, or frame by frame), FIGHT runs a real 1v1 (`FightTestController`). Timing is guessed; the user is reviewing.
+- **High Beast art (2026-12-18/19):** the six High Beasts are World Map bosses only (not alliance bosses), named and
+  drawn as themselves, one of each per tier: Cerberus, Jormungandr (double coins), Hydra, Orochi (double gems),
+  Fenrir, Vritra (double hero shards). Art: `Assets/SpriteSheets/HighBeasts/<Beast>` (3x2 left-facing sheets per pose;
+  `import.txt` maps the poses onto hero animations and holds the art chat's timing; Intro has no slot yet), imported by
+  Tools > Heroes > Import High Beast Sprites into `Assets/Heroes/Beasts` + `GameCatalog.beasts` (never playable or
+  summoned). The server fights each with a stand-in hero's stats (`BeastTypes.Boss.Stats`: Kali, Brahma or Ganesha,
+  the hero its Unity definition copied). Older Mahishasura / Ravana / Kumbhakarna bosses are renamed by id (`r<i>` is
+  type i mod 6) on server start and on the device. The importer undoes the Gemini sparkle (fitted per image size
+  across the beast folders) instead of keying it, so art under it survives.
+- **Bot alliance members help (2026-12-16):** in the Dev server's bot alliances nobody ever helped (bot castles only
+  filled the member list, and the device bots are off once the server owns the alliance). `WorldAllianceService.BotsHelp`
+  runs on every `/alliance` poll: each open request gets one more bot help per 20 s of its age, each bot once
+  (Dev only, `BotAlliances`). Test: `test_bot_alliances.py`. Checked in Play mode: a bot's help cut a build by 2 min.
+  Help needs the world-server running (`dotnet run` in world-server/); offline, requests stay on the device.
+  Note for testing in the editor: with Unity in the background Play mode runs no frames, so polls stop.
 Plan, numbers and build slices: Docs/TownResources.md. Art prompts (buildings, bigger background, resource icons):
 Docs/Art/TownBuildingPrompts.md. Town only: the World Map is not touched in this step.
 

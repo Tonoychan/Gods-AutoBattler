@@ -419,7 +419,10 @@ public class CampaignScreen : IDisposable
     {
         var at = (RectTransform)v.fight.transform;
         if (!PlayerInventory.Current.OwnedHeroes(GameCatalog.Instance).Any()) { Say("Summon some heroes at the Summon Shrine first", at); return; }
-        if (PlayerLineup.Load().entries.Count == 0) { Say("Set up your team in the Lineup first", at); return; }
+        var team = PlayerLineup.Load().entries;
+        if (team.Count == 0) { Say("Set up your team in the Lineup first", at); return; }
+        // heroes training at the Gurukul or on a pilgrimage sit this battle out
+        if (team.All(e => HeroDuties.IsBusy(e.hero))) { Say("Your whole team is away (Gurukul or Tirtha Hall)", at); return; }
         PlayerProgress.SelectedLevel = index;
         ReopenArea = area;
         SceneTransition.Load(GameScenes.Battle);

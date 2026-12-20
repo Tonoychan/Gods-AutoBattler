@@ -25,6 +25,10 @@ public static class GameSave
         PlayerStore.ResetAll();
         PlayerBuildings.ResetAll();
         PlayerResearch.ResetAll();
+        KuberaMarket.ResetAll();
+        PlayerGurukul.ResetAll();
+        YagnaBlessings.ResetAll();
+        PlayerTirtha.ResetAll();
         PlayerQuests.ResetAll();
         PlayerSignIn.ResetAll();
         PlayerXp.Reset();
@@ -37,6 +41,7 @@ public static class GameSave
         PlayerAvatar.Reset();
         SaveSync.ClearQueueForDebug();
         PlayerPrefs.DeleteKey(PlayerNamePrompt.Key);
+        PlayerPrefs.DeleteKey(BattleManager.SpeedKey);   // battles start at 1x again
         PlayerPrefs.DeleteKey(Onboarding.Key);
         PlayerPrefs.DeleteKey(Onboarding.QuestsTutorialKey);
         PlayerPrefs.DeleteKey(Onboarding.TownHall3TutorialKey);

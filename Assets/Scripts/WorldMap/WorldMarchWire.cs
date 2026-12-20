@@ -48,4 +48,16 @@ public static class WorldMarchMapper
         if (string.IsNullOrEmpty(iso)) return 0;
         return DateTime.Parse(iso, null, DateTimeStyles.RoundtripKind).ToUniversalTime().Ticks;
     }
+
+    [Serializable] class HitsWire { public string[] hits; }
+
+    /// <summary>A castle's latest hits: the server's JSON list of UTC times, as ticks.</summary>
+    public static System.Collections.Generic.List<long> Hits(string json)
+    {
+        var list = new System.Collections.Generic.List<long>();
+        if (string.IsNullOrEmpty(json)) return list;
+        // JsonUtility can't read a bare list
+        foreach (var iso in UnityEngine.JsonUtility.FromJson<HitsWire>("{\"hits\":" + json + "}").hits ?? Array.Empty<string>()) list.Add(Ticks(iso));
+        return list;
+    }
 }

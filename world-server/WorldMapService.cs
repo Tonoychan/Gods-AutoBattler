@@ -11,6 +11,10 @@ sealed class WorldMapService
     // extras lean higher toward the Throne. 6 High Beasts per tier, never two of a tier in one zone, tiers 4-5 nearer the
     // middle. Keep in step with Unity WorldService.cs / LocalWorldService.Rallies.cs.
     public const int MapSize = 240, BotCastles = 99, Beasts = 360, CoinPoints = 160, Bosses = 30, Zones = 3;
+    /// <summary>Food, Wood and Stone points: every level of each in every zone (3 x 10 x 9). They are coin points
+    /// (kind, "p" ids, fights) whose Look names the resource; Unity LocalWorldService makes the same.</summary>
+    public const int ResourcePoints = 3 * 10 * Zones * Zones;
+    public static readonly string[] Resources = { "food", "wood", "stone" };
     public const int SmallBuildings = 20, MediumBuildings = 12, BigBuildings = 8, Buildings = SmallBuildings + MediumBuildings + BigBuildings + 1;
     const int BeastLevels = 30, CoinLevels = 10, Tiers = 5;
 
@@ -30,8 +34,6 @@ sealed class WorldMapService
     }
 
     static readonly string[] Gods = { "Surya", "Chandra", "Vayu", "Agni", "Varuna", "Kubera", "Yama", "Indra", "Ganga", "Lakshmi", "Saraswati", "Kartik" };
-    static readonly string[] BeastNames = { "Rakshasa", "Asura", "Naga", "Vetala", "Pishacha", "Danava" };
-    static readonly string[] BossNames = { "Mahishasura", "Ravana", "Hiranyakashipu", "Kumbhakarna", "Tarakasura" };
     static readonly string[] BotTags = { "ASR", "VED", "DEV", "NAG", "YKS" };
     static readonly string[] NameA = { "Arjun", "Bhima", "Kavi", "Dhruv", "Ravi", "Indu", "Mira", "Tara", "Veer", "Ananya", "Rudra", "Kiran", "Nila", "Aditi", "Surya", "Dev", "Ishan", "Leela", "Om", "Priya" };
     static readonly string[] NameB = { "", "_X", "77", "Raj", "King", "Pro", "99", "_IN", "Star", "Ji", "07", "Bolt" };
@@ -52,7 +54,12 @@ sealed class WorldMapService
         lock (gate)
         {
             var siteCount = db.ListMapIds("world_map_site", "site_id", shard).Count;
-            if (siteCount == Beasts + CoinPoints) return;
+            // the right size: at most some beasts or bosses to retype
+            if (siteCount == Beasts + CoinPoints + ResourcePoints)
+            {
+                RetypeOld(shard);
+                return;
+            }
             // none yet, or an older (smaller) map: make the new one. Player castles keep their tiles (still on the map)
             if (siteCount > 0) db.ClearShardMap(shard);
             var m = Generate(Random.Shared.Next(), heroes.Catalog.ListHeroIds().ToList());
@@ -60,6 +67,35 @@ sealed class WorldMapService
             db.UpsertMapSites(shard, m.Sites);
             db.UpsertMapBuildings(shard, m.Buildings);
             db.UpsertMapBosses(shard, m.Bosses);
+        }
+    }
+
+    readonly HashSet<string> bossesChecked = new();
+
+    /// <summary>Beasts of a removed type (all of them on a map that predates the newest type) are retyped by id; bosses saved under older type names (Mahishasura / Ravana / Kumbhakarna) take their id's High Beast,
+    /// keeping their place, HP and timers. Once per shard per run (EnsureShard runs on every request).</summary>
+    void RetypeOld(string shard)
+    {
+        if (!bossesChecked.Add(shard)) return;
+        var sites = Enumerable.Range(0, Beasts).Select(i => db.GetMapSite(shard, "m" + i)).ToList();
+        // a map with no site of the newest type predates it
+        bool predates = sites.All(s => s?.Name != BeastTypes.Beasts[^1].Name);
+        for (int i = 0; i < sites.Count; i++)
+        {
+            if (sites[i] is not { } site || (!predates && BeastTypes.IsBeast(site.Name))) continue;
+            var beast = BeastTypes.Beasts[i % BeastTypes.Beasts.Length];
+            site.Name = beast.Name;
+            site.Look = beast.Look;
+            db.SaveMapSite(site, shard);
+        }
+        for (int i = 0; i < Bosses; i++)
+        {
+            var row = db.GetMapBoss(shard, "r" + i);
+            if (row == null || BeastTypes.IsBoss(row.Name)) continue;
+            var type = BeastTypes.BossForId(row.Id);
+            row.Name = type.Name;
+            row.Look = type.Look;
+            db.SaveMapBoss(row, shard);
         }
     }
 
@@ -191,12 +227,12 @@ sealed class WorldMapService
             castles = castles.Select(c => new
             {
                 id = c!.Id, name = c.Name, power = c.Power, x = c.X, y = c.Y, tag = c.Tag,
-                shieldUntilUtc = c.ShieldUntilUtc ?? "", hitsJson = c.HitsJson, isPlayer = false, avatar = "", realPlayer = false,
+                shieldUntilUtc = c.ShieldUntilUtc ?? "", hitsJson = c.HitsJson, dousedUtc = "", isPlayer = false, avatar = "", realPlayer = false,
                 honor = WorldCastleRules.BotHonor(c.Power), cardJson = "",
             }).Concat(db.ListPlayerCastles().Where(p => p.PlayerId != viewerId && p.X >= 0 && p.Y >= 0).Select(p => new   // not on the map until they open it
             {
                 id = WorldCastleFightService.PlayerCastlePrefix + p.PlayerId, name = p.Name, power = p.Power, x = p.X, y = p.Y,
-                tag = p.Tag, shieldUntilUtc = p.ShieldUntil?.ToString("O") ?? "", hitsJson = p.HitsJson, isPlayer = false,
+                tag = p.Tag, shieldUntilUtc = p.ShieldUntil?.ToString("O") ?? "", hitsJson = p.HitsJson, dousedUtc = p.DousedUtc, isPlayer = false,
                 avatar = p.Avatar, realPlayer = true, honor = p.Honor, cardJson = p.CardJson,
             })),
             sites = sites.Select(s => new
@@ -320,8 +356,11 @@ sealed class WorldMapService
         // beasts and coin points: every level in every zone, then extras anywhere, tougher toward the middle
         int LeanLevel(int x, int y, int max, int spread) => Math.Clamp((int)Math.Round((1 - FromCentre(x, y)) * max) + rng.Next(-spread, spread + 1), 1, max);
         int mi = 0, pi = 0;
-        void Beast((int x, int y) p, int level) =>
-            sites.Add(new MapSiteSnap { Id = "m" + mi++, Kind = MapSiteKind.Beast, Name = BeastNames[rng.Next(BeastNames.Length)], Level = level, X = p.x, Y = p.y, Look = RandomHero() });
+        void Beast((int x, int y) p, int level)
+        {
+            var type = BeastTypes.Beasts[rng.Next(BeastTypes.Beasts.Length)];   // each type keeps one look
+            sites.Add(new MapSiteSnap { Id = "m" + mi++, Kind = MapSiteKind.Beast, Name = type.Name, Level = level, X = p.x, Y = p.y, Look = type.Look });
+        }
         void Coin((int x, int y) p, int level) =>
             sites.Add(new MapSiteSnap { Id = "p" + pi++, Kind = MapSiteKind.CoinPoint, Name = "Coin Point", Level = level, X = p.x, Y = p.y });
         for (int z = 0; z < Zones * Zones; z++)
@@ -331,6 +370,15 @@ sealed class WorldMapService
         }
         while (mi < Beasts) { var p = Spot(1, Anywhere); Beast(p, LeanLevel(p.x, p.y, BeastLevels, 2)); }
         while (pi < CoinPoints) { var p = Spot(1, Anywhere); Coin(p, LeanLevel(p.x, p.y, CoinLevels, 1)); }
+        // Food, Wood and Stone points (after the rest, so the older pieces keep their places for a seed)
+        for (int z = 0; z < Zones * Zones; z++)
+            foreach (var res in Resources)
+                for (int lv = 1; lv <= CoinLevels; lv++)
+                {
+                    int zz = z;
+                    var p = Spot(1, () => InZone(zz));
+                    sites.Add(new MapSiteSnap { Id = "p" + pi++, Kind = MapSiteKind.CoinPoint, Name = WorldPveRules.ResourceName(res) + " Point", Level = lv, X = p.x, Y = p.y, Look = res });
+                }
 
         // High Beasts (rally bosses): 6 of each tier, each in a different zone
         int bi = 0;
@@ -342,8 +390,9 @@ sealed class WorldMapService
             long hp = WorldRallyRules.Hp(tier);
             bosses.Add(new MapBossSnap
             {
-                Id = "r" + i, Name = BossNames[(tier - 1) % BossNames.Length], Level = tier, X = p.x, Y = p.y,
-                Look = RandomHero(), Hp = hp, MaxHp = hp,
+                // the tier's 6 High Beasts: one of each type
+                Id = "r" + i, Name = BeastTypes.Bosses[i % BeastTypes.Bosses.Length].Name, Level = tier, X = p.x, Y = p.y,
+                Look = BeastTypes.Bosses[i % BeastTypes.Bosses.Length].Look, Hp = hp, MaxHp = hp,
             });
         }
         return new GeneratedMap(castles, sites, buildings, bosses);
@@ -365,7 +414,7 @@ sealed class WorldMapService
             var zones = m.Bosses.Where(b => b.Level == t).Select(b => ZoneOf(b.X, b.Y)).ToList();
             return zones.Count == Bosses / Tiers && zones.Distinct().Count() == zones.Count;
         });
-        return m.Castles.Count == BotCastles && beasts.Count == Beasts && coins.Count == CoinPoints && m.Buildings.Count == Buildings
+        return m.Castles.Count == BotCastles && beasts.Count == Beasts && coins.Count == CoinPoints + ResourcePoints && m.Buildings.Count == Buildings
             && m.Bosses.Count == Bosses && everyZone && tiersSpread && tiles.Distinct().Count() == tiles.Count
             && tiles.All(t => t.X >= 0 && t.Y >= 0 && t.X < MapSize && t.Y < MapSize);
     }

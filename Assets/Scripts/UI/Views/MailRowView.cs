@@ -11,6 +11,7 @@ public class MailRowView : MonoBehaviour
     public TMP_Text iconTag;
     public AvatarIconView face;
     public TMP_Text title, sub, delta;
+    [Tooltip("In place of the delta when a raid took several resources.")] public LootView loot;
     public GameObject reward, unread;
     public CanvasGroup group;
 }

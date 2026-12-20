@@ -22,8 +22,20 @@ public static class WorldRules
     /// <summary>Longest one-way trip, so far targets don't take minutes (match world-server WorldMarchRules).</summary>
     public const float MaxTripSeconds = 60f;
     public const int DownMinutes = 15;
+    /// <summary>A squad sent to empty ground camps there this long, then walks home (world-server WorldMarchRules).</summary>
+    public const int CampMinutes = 5;
     public const int BeastRespawnMinutes = 10, CoinPointRespawnMinutes = 5;
     public const int BeastCoinsPerLevel = 200, CoinPointCoinsPerLevel = 500;
+
+    // Food / Wood / Stone points: coin points whose look names the resource (world-server WorldPveRules, same numbers)
+    public static readonly string[] Resources = { "food", "wood", "stone" };
+    public static bool IsResource(string look) => look is "food" or "wood" or "stone";
+    public static int ResourcePerLevel(string look) => look == "stone" ? 1200 : 1500;
+    public static string ResourceName(string look) => look == "food" ? "Food" : look == "wood" ? "Wood" : "Stone";
+    public static SaveSync.Currency ResourceCurrency(string look) =>
+        look == "food" ? SaveSync.Currency.Food : look == "wood" ? SaveSync.Currency.Wood : SaveSync.Currency.Stone;
+    /// <summary>The site's label word: "Coin Point", "Food Point"...</summary>
+    public static string PointName(MapSite s) => IsResource(s.look) ? ResourceName(s.look) + " Point" : "Coin Point";
     public const int BeastXpPerLevel = 40;
     /// <summary>A lost fight still gives this share of the XP (as in the campaign).</summary>
     public const float LossXp = 0.25f;
@@ -35,6 +47,9 @@ public static class WorldRules
     public const int CastleCoinCap = 15000;
     /// <summary>Bots have no coin balance: they count as holding this many coins per point of power.</summary>
     public const int BotCoinsPerPower = 5;
+    /// <summary>A burning castle loses this share of its Food, Wood and Stone over a full hour, minute by minute.</summary>
+    public const float BurnPerHour = 0.1f;
+    public static int BurnLoss(int have, int minutes) => Mathf.RoundToInt(have * (1f - Mathf.Pow(1f - BurnPerHour, minutes / 60f)));
     public const int CastleXp = 300;
     public const int HonorPerWin = 10, PowerPerExtraHonor = 1000;
     public const int DefencePointsPerHold = 5;
@@ -53,6 +68,8 @@ public class WorldReport
 {
     public string title;
     public bool won, noFight;
+    /// <summary>The player's march that fought (its tile is where the outcome shows); null = not from a march.</summary>
+    public March march;
     public List<RewardItem> rewards = new List<RewardItem>();
     public List<string> lines = new List<string>();
 }
@@ -94,7 +111,7 @@ public partial class LocalWorldService
     {
         var copy = new PlayerLineup { entries = Squad(index).team.ToList() };
         copy.Sanitize();   // heroes sold or skills lost since the squad was saved
-        return copy.entries.Where(e => DownUntil(e.hero) == 0).ToList();
+        return copy.entries.Where(e => DownUntil(e.hero) == 0 && !HeroDuties.IsBusy(e.hero)).ToList();
     }
 
     public int SquadPower(int index) => Pvp.LineupPower(Squad(index).team);
@@ -114,8 +131,10 @@ public partial class LocalWorldService
         var me = Player;
         var castle = Castle(siteId);
         var site = Site(siteId);
+        bool camp = World.TryTile(siteId, out var tile);
         int toX, toY;
-        if (castle != null) { toX = castle.x; toY = castle.y; }
+        if (camp) { toX = tile.x; toY = tile.y; }
+        else if (castle != null) { toX = castle.x; toY = castle.y; }
         else { toX = site.x; toY = site.y; }
         var ready = Ready(squad);
         float tiles = Vector2.Distance(new Vector2(me.x, me.y), new Vector2(toX, toY));
@@ -126,7 +145,7 @@ public partial class LocalWorldService
         s.marches.Add(new March
         {
             squad = squad, target = siteId, fromX = me.x, fromY = me.y, toX = toX, toY = toY,
-            start = setOff, arrive = setOff + trip, back = setOff + 2 * trip, heroes = ready.Select(e => e.hero).ToList(),
+            start = setOff, arrive = setOff + trip, back = setOff + 2 * trip + (camp ? TimeSpan.FromMinutes(WorldRules.CampMinutes).Ticks : 0), heroes = ready.Select(e => e.hero).ToList(),
             rally = rally, joined = rally ? Joiners(site, now, setOff) : new List<RallyMember>(),
         });
         if (castle != null) me.shieldUntil = 0;   // attacking a castle breaks your own shield
@@ -161,6 +180,7 @@ public partial class LocalWorldService
         changed |= TickScout(now);
         var defence = SimulateBots(now);
         if (defence != null) { reports.Add(defence); changed = true; }
+        Burn();
         changed |= s.lastSim == now;
         if (simulateMarches)
         {
@@ -173,7 +193,7 @@ public partial class LocalWorldService
             foreach (var m in s.marches.Where(m => !m.fought && m.arrive <= now).OrderBy(m => m.arrive).ToList())
             {
                 m.fought = true;
-                reports.Add(Fight(m));
+                if (!World.TryTile(m.target, out _)) reports.Add(ResolveMarchFight(m));
                 changed = true;
             }
             changed |= s.marches.RemoveAll(m => m.fought && m.back <= now) > 0;
@@ -183,7 +203,12 @@ public partial class LocalWorldService
         return reports;
     }
 
-    public WorldReport ResolveMarchFight(March m) => Fight(m);
+    public WorldReport ResolveMarchFight(March m)
+    {
+        var rep = Fight(m);
+        rep.march = m;
+        return rep;
+    }
 
     public void ReplaceMarches(List<March> fromServer)
     {
@@ -209,6 +234,11 @@ public partial class LocalWorldService
             {
                 if (rw.kind == "coins" && rw.amount > 0) rep.rewards.Add(RewardItem.Coins(rw.amount));
                 else if (rw.kind == "gems" && rw.amount > 0) rep.rewards.Add(RewardItem.Gems(rw.amount));
+                else if (WorldRules.IsResource(rw.kind) && rw.amount > 0)
+                {
+                    rep.rewards.Add(RewardItem.Of(WorldRules.ResourceCurrency(rw.kind), rw.amount));
+                    _ = SaveSync.SyncWalletAsync();   // the server paid it into the wallet
+                }
                 else if (rw.kind == "hero_shards" && rw.amount > 0 && !string.IsNullOrEmpty(rw.heroId))
                 {
                     var def = GameCatalog.Instance?.Hero(rw.heroId);
@@ -263,6 +293,10 @@ public partial class LocalWorldService
             if (IsAlly(castle)) return "You can't attack your own alliance";
             if (castle.Shielded(Now)) return "That castle is shielded";
         }
+        else if (World.TryTile(siteId, out var tile))
+        {
+            if (tile.x < 0 || tile.y < 0 || tile.x >= s.size || tile.y >= s.size) return "That's off the map";
+        }
         else
         {
             if (site == null) return "Nothing there";
@@ -272,6 +306,8 @@ public partial class LocalWorldService
         }
         if (Squad(squad).team.Count == 0) return "This squad has no heroes. Tap Edit";
         if (Squad(squad).team.Any(e => DownUntil(e.hero) > 0)) return WorldRules.DownHeroMessage;
+        var busy = Squad(squad).team.FirstOrDefault(e => HeroDuties.IsBusy(e.hero));
+        if (busy != null) return $"{GameCatalog.Instance.Hero(busy.hero)?.displayName ?? busy.hero} is away: {HeroDuties.Busy(busy.hero)}";
         if (Ready(squad).Count == 0) return "Every hero in this squad is down";
         return null;
     }
@@ -309,19 +345,37 @@ public partial class LocalWorldService
         {
             site.spawn++;
             site.respawnAt = m.arrive + TimeSpan.FromMinutes(beast ? WorldRules.BeastRespawnMinutes : WorldRules.CoinPointRespawnMinutes).Ticks;
-            int coins = site.level * (beast ? WorldRules.BeastCoinsPerLevel : WorldRules.CoinPointCoinsPerLevel);
-            inv.AddCoins(coins);
-            rep.rewards.Add(RewardItem.Coins(coins));
+            if (!beast && WorldRules.IsResource(site.look))
+            {
+                // a Food / Wood / Stone point pays its resource instead of coins
+                int amount = site.level * WorldRules.ResourcePerLevel(site.look);
+                inv.AddResource(WorldRules.ResourceCurrency(site.look), amount, "world_point");
+                rep.rewards.Add(RewardItem.Of(WorldRules.ResourceCurrency(site.look), amount));
+            }
+            else
+            {
+                int coins = site.level * (beast ? WorldRules.BeastCoinsPerLevel : WorldRules.CoinPointCoinsPerLevel);
+                if (beast) coins = Mathf.RoundToInt(coins * BeastTypes.BeastOf(site.name).coinFactor);   // some types pay double
+                inv.AddCoins(coins);
+                rep.rewards.Add(RewardItem.Coins(coins));
+            }
             if (beast)
             {
-                if (rng.NextDouble() < WorldRules.BeastGemChance)
+                var type = BeastTypes.BeastOf(site.name);
+                if (type.foodPerLevel > 0)
+                {
+                    int food = site.level * type.foodPerLevel;   // Rakshasa: Food
+                    inv.AddResource(SaveSync.Currency.Food, food, "beast");
+                    rep.rewards.Add(RewardItem.Of(SaveSync.Currency.Food, food));
+                }
+                if (rng.NextDouble() < type.gemChance)
                 {
                     int gems = 5 + rng.Next(6);
                     inv.AddGems(gems);
                     rep.rewards.Add(RewardItem.Gems(gems));
                 }
                 var lucky = cat.Hero(squad[rng.Next(squad.Count)].hero);
-                int shards = 1 + site.level / 10 + rng.Next(2);
+                int shards = 1 + site.level / 10 + rng.Next(2) + type.shardBonus;   // some types: +2
                 inv.AddHeroShards(lucky.name, shards);
                 rep.rewards.Add(RewardItem.HeroShards(lucky, shards));
             }

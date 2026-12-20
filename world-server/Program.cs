@@ -316,6 +316,7 @@ app.MapGet("/world/shard", (ClaimsPrincipal user, GameDatabase db, WorldMapServi
     if (id == null) return Results.Unauthorized();
     map.EnsurePlayerCastle(id, GameDatabase.DefaultShardId);
     var castle = db.GetWorldCastle(id);
+    var mine = db.GetPlayerCastle(id);
     return Results.Ok(new
     {
         shardId = castle?.ShardId ?? "dev-1",
@@ -329,6 +330,8 @@ app.MapGet("/world/shard", (ClaimsPrincipal user, GameDatabase db, WorldMapServi
             x = castle?.X ?? -1,
             y = castle?.Y ?? -1,
             shieldUntilUtc = db.CastleShieldUntil(id)?.ToString("O") ?? "",
+            hitsJson = mine?.HitsJson ?? "[]",
+            dousedUtc = mine?.DousedUtc ?? "",
         },
         down = db.HeroesDown(id, DateTime.UtcNow).Select(d => new { hero = d.Key, untilUtc = d.Value.ToString("O") }),
     });
@@ -349,6 +352,15 @@ app.MapPost("/world/castle/profile", (ClaimsPrincipal user, WorldMapService map,
     db.EnsureWorldCastleRow(id);   // the profile only: the castle is placed when the player first opens the World Map
     var error = map.SaveProfile(id, body);
     return error == null ? Results.Ok(new { ok = true }) : Results.BadRequest(new { error });
+}).RequireAuthorization();
+
+// The gems are spent through /wallet/spend, like the device's other purchases; this only tells the other players.
+app.MapPost("/world/castle/douse", (ClaimsPrincipal user, GameDatabase db) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    db.SetCastleDoused(id, DateTime.UtcNow);
+    return Results.Ok(new { ok = true });
 }).RequireAuthorization();
 
 app.MapPost("/world/teleport", (ClaimsPrincipal user, WorldMapService map, TeleportBody body) =>

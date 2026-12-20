@@ -413,6 +413,15 @@ public static partial class WorldServer
         return req.result == UnityWebRequest.Result.Success ? null : TryError(req.downloadHandler.text) ?? req.error ?? "failed";
     }
 
+    /// <summary><c>POST /world/castle/douse</c>: the player put their castle's fire out (paid from the wallet already).</summary>
+    public static async Task DouseAsync()
+    {
+        if (!Account.SignedIn) return;
+        using var req = AuthPost("/world/castle/douse", "{}");
+        var op = req.SendWebRequest();
+        while (!op.isDone) await Task.Yield();   // a miss is sent again at the next map load
+    }
+
     [System.Serializable]
     public class WorldMapReply
     {
@@ -707,7 +716,7 @@ public static partial class WorldServer
         public int y;
         public string tag;
         public string shieldUntilUtc;
-        public string hitsJson;
+        public string hitsJson, dousedUtc;
         public bool isPlayer;
         public string avatar;
         /// <summary>Another real player's castle (id "u:" + their player id).</summary>
@@ -844,6 +853,7 @@ public static partial class WorldServer
         public int x;
         public int y;
         public string shieldUntilUtc;
+        public string hitsJson, dousedUtc;
     }
 
     [System.Serializable] class MeReply { public string playerId; }

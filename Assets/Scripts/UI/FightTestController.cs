@@ -8,6 +8,7 @@ using UnityEngine.UI;
 /// FightTest scene: 1v1 skill testing. Pick your hero, toggle its unique skill, equip any two of the 60
 /// equipable skills, pick the opponent (a training dummy with lots of HP that never attacks, unless
 /// "Dummy fights back" is on to test defensive passives), then press FIGHT. Every roll is logged.
+/// Beasts are on both pickers, and the strip on top loops any one animation of your hero (slow, or frame by frame).
 /// The setup panel and the skill picker are built in code at start-up, styled with the theme sprites below.
 /// </summary>
 public class FightTestController : MonoBehaviour
@@ -76,6 +77,10 @@ public class FightTestController : MonoBehaviour
     {
         if (battle == null || player == null || dummy == null) { Debug.LogError("FightTestController: assign the battle and both heroes."); return; }
         heroes = heroes.Where(h => h != null).ToList();
+        firstBeast = heroes.Count;
+        // the regular beasts, then the High Beasts
+        heroes.AddRange(GameCatalog.Instance.beasts.Where(b => b != null).OrderBy(b => BeastTypes.Bosses.Any(x => x.look == b.name)));
+        if (firstBeast < heroes.Count) heroIndex = firstBeast;
         skills = skills.Where(s => s != null && s.category == SkillCategory.Equipable)
                        .OrderBy(s => s.type).ThenBy(s => s.name).ToList();
         if (heroes.Count == 0) { Debug.LogError("FightTestController: no heroes to choose from."); return; }
@@ -87,6 +92,7 @@ public class FightTestController : MonoBehaviour
         battle.FightEnded += OnFightEnded;
 
         BuildPanel();
+        BuildAnimationStrip();
         BuildPicker();
         Apply();
 
@@ -109,8 +115,10 @@ public class FightTestController : MonoBehaviour
 
     void OnFightStarted()
     {
+        StopPreview();
         Apply();     // the battle resets heroes from their definitions: make sure the test setup is what fights
         if (setupGroup != null) { setupGroup.interactable = false; setupGroup.alpha = 0.55f; }
+        if (stripGroup != null) { stripGroup.interactable = false; stripGroup.alpha = 0.55f; }
         if (stopButton != null) stopButton.interactable = true;
         ClosePicker();
     }
@@ -118,6 +126,7 @@ public class FightTestController : MonoBehaviour
     void OnFightEnded()
     {
         if (setupGroup != null) { setupGroup.interactable = true; setupGroup.alpha = 1f; }
+        if (stripGroup != null) { stripGroup.interactable = true; stripGroup.alpha = 1f; }
         if (stopButton != null) stopButton.interactable = false;
     }
 
@@ -148,6 +157,110 @@ public class FightTestController : MonoBehaviour
         battle.DecideByHealth = dummyFightsBack;   // a passive 2000 HP dummy would always "win" on HP
         battle.SetTeamNames("", "");
         RefreshLabels();
+        FillAnimationStrip();
+    }
+
+    // ============================================================== animation strip: loops one animation of your hero
+
+    const float EndPause = 0.4f;   // one-shot animations rest on their last frame before they start over
+    static readonly float[] PreviewSpeeds = { 1f, 0.5f, 0.25f };
+
+    int firstBeast;
+    HeroAnimation? preview;
+    float previewTime;
+    int previewSpeed, stepFrame = -1;   // stepFrame >= 0: held on that frame
+    CanvasGroup stripGroup;
+    RectTransform animRow;
+    TMP_Text speedLabel, frameLabel;
+
+    void BuildAnimationStrip()
+    {
+        var strip = Make("AnimationStrip", canvasRoot);
+        strip.anchorMin = new Vector2(0, 1);
+        strip.anchorMax = new Vector2(1, 1);
+        strip.pivot = new Vector2(0.5f, 1);
+        strip.offsetMin = new Vector2(panelWidth + 40, -372);
+        strip.offsetMax = new Vector2(-20, -220);
+        Img(strip, panelSprite, Color.white);
+        stripGroup = strip.gameObject.AddComponent<CanvasGroup>();
+        var col = Make("Column", strip);
+        Stretch(col, 20, 14, 20, 14);
+        var v = col.gameObject.AddComponent<VerticalLayoutGroup>();
+        v.spacing = 8;
+        v.childControlHeight = v.childControlWidth = true;
+        v.childForceExpandHeight = false;
+
+        animRow = Row(col, 56);
+        var tools = Row(col, 52);
+        Width(Btn(tools, "Heroes / Beasts", orangeSprite, () => { heroIndex = heroIndex < firstBeast ? firstBeast : 0; Apply(); }, 52, 20).gameObject, 200);
+        var speed = Btn(tools, "", violetSprite, () => { previewSpeed = (previewSpeed + 1) % PreviewSpeeds.Length; stepFrame = -1; ShowSpeed(); }, 52, 20);
+        Width(speed.gameObject, 150);
+        speedLabel = speed.GetComponentInChildren<TMP_Text>();
+        Width(Btn(tools, "Next frame", violetSprite, StepPreview, 52, 20).gameObject, 150);
+        frameLabel = Text(tools, "", 22, Color.white, TextAlignmentOptions.Left);
+        Flex(frameLabel.gameObject);
+        ShowSpeed();
+    }
+
+    void ShowSpeed() => speedLabel.text = $"Speed {PreviewSpeeds[previewSpeed]:0.##}x";
+
+    /// <summary>A button for each animation the chosen hero has art for.</summary>
+    void FillAnimationStrip()
+    {
+        if (preview.HasValue && !heroes[heroIndex].Has(preview.Value)) StopPreview();
+        foreach (Transform c in animRow) Destroy(c.gameObject);
+        foreach (var a in heroes[heroIndex].animations.Where(a => a.HasFrames).Select(a => a.animation))
+        {
+            var anim = a;
+            Flex(Btn(animRow, anim.ToString(), preview == anim ? greenSprite : violetSprite, () => PlayPreview(anim), 56, 20).gameObject);
+        }
+    }
+
+    void PlayPreview(HeroAnimation anim)
+    {
+        preview = anim;
+        previewTime = 0f;
+        stepFrame = -1;
+        player.GetComponentInChildren<Animator>().enabled = false;   // the strip drives the frames instead
+        FillAnimationStrip();
+    }
+
+    void StepPreview()
+    {
+        if (!preview.HasValue) PlayPreview(HeroAnimation.Idle);
+        var data = heroes[heroIndex].GetAnimation(preview.Value);
+        stepFrame = (player.GetComponentInChildren<HeroSpriteAnimator>().CurrentFrame + 1) % data.frames.Count;
+    }
+
+    void StopPreview()
+    {
+        if (!preview.HasValue) return;
+        preview = null;
+        frameLabel.text = "";
+        player.GetComponentInChildren<Animator>().enabled = true;
+        var beam = player.GetComponentInChildren<RangedBeamAttack>();
+        if (beam != null) beam.OverrideImpact = null;
+        FillAnimationStrip();
+    }
+
+    void Update()
+    {
+        if (!preview.HasValue) return;
+        var data = heroes[heroIndex].GetAnimation(preview.Value);
+        var view = player.GetComponentInChildren<HeroSpriteAnimator>();
+        bool cycles = preview is HeroAnimation.Idle or HeroAnimation.Walk or HeroAnimation.Run or HeroAnimation.Stunned;
+        previewTime += Time.unscaledDeltaTime * PreviewSpeeds[previewSpeed];
+        if (previewTime >= data.Duration + (cycles ? 0f : EndPause)) previewTime = 0f;
+        var beam = player.GetComponentInChildren<RangedBeamAttack>();
+        if (beam != null) { beam.target = dummy.Visual; beam.OverrideImpact = () => { }; }   // a shot is only for show here
+
+        view.animationId = (int)preview.Value;
+        // a hair inside the frame, so rounding can't show its neighbour
+        float seconds = stepFrame >= 0 ? data.FrameStartTime(stepFrame) + 0.1f / data.fps : previewTime;
+        view.progress = Mathf.Clamp01(seconds / data.Duration);
+        int frame = data.FrameAtProgress(view.progress);
+        var events = data.events.Where(e => e.frame == frame).Select(e => e.name);
+        frameLabel.text = $"   {preview}  ·  frame {frame + 1} / {data.frames.Count}  ·  {data.Duration:0.00}s  <color=#ffe27a>{string.Join(", ", events)}</color>";
     }
 
     void RefreshLabels()

@@ -11,7 +11,7 @@ using UnityEngine;
 /// beast and coin point from <see cref="World.Service"/>, and the HUD. Tapping something opens its card; the
 /// player's castle leads back into the Town.
 /// </summary>
-public partial class WorldMapController : MonoBehaviour
+public partial class WorldMapController : MonoBehaviour, ISceneReady
 {
     [SerializeField] RectTransform canvasRoot;
     [SerializeField] WorldMapHudView hudPrefab;
@@ -28,11 +28,26 @@ public partial class WorldMapController : MonoBehaviour
 
     WorldMapHudView hud;
     readonly List<(System.Func<Vector2> tile, float reach, System.Action open, MapSite site)> tappables = new List<(System.Func<Vector2>, float, System.Action, MapSite)>();
-    /// <summary>Each castle's picture, the tile it was drawn on (it is redrawn after a teleport) and its shield bubble.</summary>
-    readonly Dictionary<string, (GameObject go, Vector2Int at, GameObject shield)> castleObjects = new Dictionary<string, (GameObject, Vector2Int, GameObject)>();
-    static Sprite bubble;
-    /// <summary>Each Neutral-Building's name tag (owner and lock shown on it) and shield bubble.</summary>
-    readonly Dictionary<string, (TMP_Text label, GameObject shield)> buildingObjects = new Dictionary<string, (TMP_Text, GameObject)>();
+    /// <summary>Something standing on the map that can be shielded or burn; the effects are made the first time they show.</summary>
+    class Standing
+    {
+        public SpriteRenderer art;
+        public float width, baseDrop;
+        public Vector2Int at;        // castles: the tile it was drawn on (it is redrawn after a teleport)
+        public TMP_Text label;       // buildings: owner and lock shown on it
+        GameObject shield, fire;
+
+        public void Show(bool shielded, bool burning)
+        {
+            if (shielded && shield == null) shield = MapFx.Shield(art, width, baseDrop, label != null);
+            if (burning && fire == null) fire = MapFx.Fire(art, width, baseDrop);
+            if (shield != null) shield.SetActive(shielded);
+            if (fire != null) fire.SetActive(burning);
+            art.color = burning ? MapFx.Scorched : Color.white;
+        }
+    }
+    readonly Dictionary<string, Standing> castleObjects = new Dictionary<string, Standing>();
+    readonly Dictionary<string, Standing> buildingObjects = new Dictionary<string, Standing>();
     /// <summary>Each rally boss's name tag, which shows its HP.</summary>
     readonly Dictionary<string, TMP_Text> bossLabels = new Dictionary<string, TMP_Text>();
     /// <summary>The building whose panel is open.</summary>
@@ -58,6 +73,8 @@ public partial class WorldMapController : MonoBehaviour
     float nextServerPoll;
     bool serverPollBusy;
     bool mapReady;
+    /// <summary>The loading clouds stay closed until the map, its sites and the HUD are built.</summary>
+    public bool SceneReady => mapReady;
 
     async void Start()
     {
@@ -138,6 +155,9 @@ public partial class WorldMapController : MonoBehaviour
     {
         if (!mapReady || hud == null) return;
         TryStartServerPoll();
+        // Find was closed by another panel opening: its ring goes too
+        if (findMarker != null && findMarker.gameObject.activeSelf && !hud.FindOpen) ClearFind();
+        TickSelect();
         if (Time.unscaledTime < nextTick)
         {
             MoveMarkers();
@@ -178,8 +198,8 @@ public partial class WorldMapController : MonoBehaviour
         {
             foreach (var r in World.Online.ApplyServerTick(task.Result))
             {
-                reports.Enqueue(r);
                 reportsHoldUntil = Time.unscaledTime + FightSec;
+                AddReport(r);
             }
             if (hud.SquadsOpen) FillSquads();
             MoveMarkers();
@@ -193,8 +213,8 @@ public partial class WorldMapController : MonoBehaviour
         if (!mapReady || hud == null) return;
         foreach (var r in World.Service.Tick())
         {
-            reports.Enqueue(r);
             reportsHoldUntil = Time.unscaledTime + FightSec + DieSec + 0.6f;   // let the fight, a beaten foe's death and its poof play out first
+            AddReport(r);
         }
         long now = System.DateTime.UtcNow.Ticks;
         foreach (var t in tappables)
@@ -202,14 +222,14 @@ public partial class WorldMapController : MonoBehaviour
         foreach (var c in World.Service.State.castles)
         {
             if (!castleObjects.TryGetValue(c.id, out var o)) continue;
-            if (o.at != new Vector2Int(c.x, c.y)) { Destroy(o.go); Spawn(c); o = castleObjects[c.id]; }
-            if (o.shield != null) o.shield.SetActive(c.Shielded(now));
+            if (o.at != new Vector2Int(c.x, c.y)) { Destroy(o.art.gameObject); Spawn(c); o = castleObjects[c.id]; }
+            o.Show(c.Shielded(now), c.BurnLeft(now) > 0);
         }
         string myTag = World.Service.Player.tag ?? "";
         foreach (var b in World.Service.State.sites)
         {
             if (!buildingObjects.TryGetValue(b.id, out var o)) continue;
-            if (o.shield != null) o.shield.SetActive(b.Shielded(now));
+            o.Show(b.Shielded(now), false);
             if (o.label != null)
             {
                 o.label.text = (string.IsNullOrEmpty(b.owner) ? "" : $"[{b.owner}] ") + b.name + (b.Locked(now) ? $"\n<size=80%>Fight · {Clock(b.lockUntil - now)}</size>" : "");
@@ -224,11 +244,30 @@ public partial class WorldMapController : MonoBehaviour
         hud.SetRally(RallyStatus(MyRally(), now));
         if (hamsaOut && !World.Service.Scout.Out) { hamsaOut = false; hud.Toast("Your Hamsa is back. The scout report is in Mail."); }
         else if (World.Service.Scout.Out) hamsaOut = true;
-        if (hud.CastleCardOpen && openCastle != null) { var (st, col) = CastleStatus(openCastle, World.Service, now); hud.SetCastleStatus(st, col); }
+        if (hud.CastleCardOpen && openCastle != null) { var (st, col) = CastleStatus(openCastle, World.Service, now); hud.SetCastleStatus(st, col); hud.SetDouse(openCastle.isPlayer ? World.Service.DouseCost() : 0); }
         else openCastle = null;
         MoveMarkers();
         if (hud.SquadsOpen) FillSquads();
         ShowNextReport();
+    }
+
+    /// <summary>Queues a report; a march's fight first pops its outcome over the target, once the swinging ends.</summary>
+    void AddReport(WorldReport r)
+    {
+        reports.Enqueue(r);
+        if (r.march == null || r.noFight) return;
+        float wait = Mathf.Max(0f, FightSec - (float)TimeSpan.FromTicks(DateTime.UtcNow.Ticks - r.march.arrive).TotalSeconds);
+        reportsHoldUntil = Mathf.Max(reportsHoldUntil, Time.unscaledTime + wait + OutcomeSec);
+        StartCoroutine(ShowOutcome(World.TileToWorld(r.march.toX, r.march.toY), r.won, wait));
+    }
+
+    /// <summary>How long the outcome word is up before the report may cover it.</summary>
+    const float OutcomeSec = 1.6f;
+
+    static IEnumerator ShowOutcome(Vector3 target, bool won, float wait)
+    {
+        yield return new WaitForSecondsRealtime(wait);
+        MapFx.Outcome(target, won);
     }
 
     void ShowNextReport()
@@ -261,7 +300,7 @@ public partial class WorldMapController : MonoBehaviour
     {
         marchTarget = targetId;
         marchName = targetName;
-        hud.ShowSquads(targetId == null ? "Tap Edit to set a squad's heroes. A hero is in one squad only." : $"Pick a squad to march on {targetName}");
+        hud.ShowSquads(targetId == null ? "Tap Edit to set a squad's heroes. A hero is in one squad only." : World.TryTile(targetId, out _) ? $"Pick a squad to camp at {targetName} for {WorldRules.CampMinutes} minutes" : $"Pick a squad to march on {targetName}");
         FillSquads();
     }
 
@@ -293,7 +332,7 @@ public partial class WorldMapController : MonoBehaviour
             if (!open)
             {
                 int th = 1 + 3 * i;   // WorldRules.MarchSlots: one more at IV, VII and X
-                row.lockedText.text = $"Unlocks at Town Hall {Buildings.Roman(th)}";
+                row.lockedText.text = $"Unlocks at Town Hall {th}";
                 continue;
             }
 
@@ -306,7 +345,11 @@ public partial class WorldMapController : MonoBehaviour
                 var def = e != null ? cat.Hero(e.hero) : null;
                 long until = e != null ? w.DownUntil(e.hero) : 0;
                 if (until > 0) { down++; backUp = backUp == 0 ? until : System.Math.Min(backUp, until); }
+                string duty = until > 0 || e == null ? null : HeroDuties.Tag(e.hero);   // a down hero shows its Heal button instead
                 row.faces[f].Show(def, until == 0, "+");
+                if (duty != null) row.faces[f].Dim();
+                row.dutyTags[f].SetActive(duty != null);
+                if (duty != null) row.dutyTexts[f].text = duty;
                 if (row.faces[f].lockIcon != null) row.faces[f].lockIcon.SetActive(false);
                 row.downMarks[f].SetActive(until > 0);
                 if (until <= 0) continue;
@@ -326,9 +369,13 @@ public partial class WorldMapController : MonoBehaviour
             }
             row.power.text = w.SquadPower(i).ToString("N0");
             var m = w.MarchOf(i);
+            var away = team.FirstOrDefault(e => HeroDuties.IsBusy(e.hero));   // on a pilgrimage or training
+            int awayCount = team.Count(e => HeroDuties.IsBusy(e.hero));
             row.status.text = team.Count == 0 ? "No heroes yet"
-                : m != null ? (m.fought ? (now < m.back - (m.arrive - m.start) ? $"Holding a slot · {Clock(m.back - (m.arrive - m.start) - now)}" : $"Coming back · {Clock(m.back - now)}") : m.rally && now < m.start ? $"Rally gathering · {Clock(m.start - now)}" : $"Marching · {Clock(m.arrive - now)}")
+                : m != null ? (m.fought ? (now < m.back - (m.arrive - m.start) ? $"{(World.TryTile(m.target, out _) ? "Camping" : "Holding a slot")} · {Clock(m.back - (m.arrive - m.start) - now)}" : $"Coming back · {Clock(m.back - now)}") : m.rally && now < m.start ? $"Rally gathering · {Clock(m.start - now)}" : $"Marching · {Clock(m.arrive - now)}")
                 : down == team.Count ? $"All down · {Clock(backUp - now)}"
+                : awayCount > 1 ? $"{awayCount} heroes away"
+                : away != null ? $"{cat.Hero(away.hero)?.displayName ?? away.hero}: {HeroDuties.Busy(away.hero)}"
                 : down > 0 ? $"{down} down · {team.Count - down} ready" : "Ready";
             row.edit.onClick.RemoveAllListeners();
             row.edit.onClick.AddListener(() =>
@@ -338,8 +385,8 @@ public partial class WorldMapController : MonoBehaviour
                 SceneTransition.Load(GameScenes.Lineup);
             });
 
-            // March: grey while a hero is down or the squad is out; tapping it then explains why
-            bool blocked = down > 0 || m != null;
+            // March: grey while a hero is down or away, or the squad is out; tapping it then explains why
+            bool blocked = down > 0 || m != null || away != null;
             row.march.gameObject.SetActive(marchTarget != null);
             row.march.image.color = blocked ? new Color(0.55f, 0.55f, 0.55f, 0.75f) : Color.white;
             row.marchCallout.SetActive(marchTarget != null && down > 0 && Time.unscaledTime < calloutUntil[i]);
@@ -357,6 +404,9 @@ public partial class WorldMapController : MonoBehaviour
                 MoveMarkers();
             });
         }
+        // the panel fits its rows (locked ones are short), the Heal button under the last (no empty band)
+        if (rows.Length > 0 && rows[0].transform.parent is RectTransform panel)
+            panel.sizeDelta = new Vector2(panel.sizeDelta.x, -y + 84f + 40f);
     }
 
     /// <summary>A server action is on its way: other action taps wait (no double sends). The map keeps running meanwhile.</summary>
@@ -561,7 +611,7 @@ public partial class WorldMapController : MonoBehaviour
             mode = MarchSquadView.Mode.Run;
             if (label) clock = $"{who} · {Clock(m.arrive - now)}";
         }
-        else if (now < m.arrive + fightTicks + dieTicks || !m.fought)
+        else if (!World.TryTile(m.target, out _) && (now < m.arrive + fightTicks + dieTicks || !m.fought))
         {
             // the fight is decided at arrival; this is its show (also while the server's answer is on the way)
             feet = stand;
@@ -576,7 +626,7 @@ public partial class WorldMapController : MonoBehaviour
             feet = stand;
             toward = target;
             mode = MarchSquadView.Mode.Wait;
-            if (label) clock = m.owner != "" ? $"{who} · holding" : $"Holding · {Clock(m.back - (m.arrive - m.start) - now)}";
+            if (label) clock = m.owner != "" ? $"{who} · holding" : $"{(World.TryTile(m.target, out _) ? "Camping" : "Holding")} · {Clock(m.back - (m.arrive - m.start) - now)}";
         }
         else
         {
@@ -700,62 +750,45 @@ public partial class WorldMapController : MonoBehaviour
         return go.transform;
     }
 
+    /// <summary>A castle looks like its owner's Town Hall in their Town (a new look every 5 levels).</summary>
+    Sprite CastleSprite(MapCastle c)
+    {
+        int level = c.isPlayer ? PlayerBuildings.Current.Level(Buildings.TownHall) : PlayerCardInfo.Of(c, World.Service).townHall;
+        var look = TownBuildingArt.Instance != null ? TownBuildingArt.Instance.For(Buildings.TownHall, level) : null;
+        return look != null && look.sprite != null ? look.sprite : castleSprite;
+    }
+
     void Spawn(MapCastle c)
     {
         var me = World.Service.Player;
         bool ally = !c.isPlayer && !string.IsNullOrEmpty(c.tag) && c.tag == me.tag;
         string tag = string.IsNullOrEmpty(c.tag) ? "" : $"[{c.tag}] ";
-        var t = Place("Castle_" + c.name, castleSprite, c.x, c.y, c.isPlayer ? 3.4f : 2.8f, tag + c.name, c.isPlayer ? Mine : ally ? Ally : Other);
-        var sh = Bubble(t, World.TileToWorld(c.x, c.y) + Vector3.up * 0.9f, c.isPlayer ? 1.05f : 0.9f, c.isPlayer ? 0.95f : 0.8f);
+        var t = Place("Castle_" + c.name, CastleSprite(c), c.x, c.y, c.isPlayer ? 3.4f : 2.8f, tag + c.name, c.isPlayer ? Mine : ally ? Ally : Other);
         if (!castleObjects.ContainsKey(c.id)) tappables.Add((() => new Vector2(c.x, c.y), 1.8f, () => OpenCastle(c), null));
-        castleObjects[c.id] = (t.gameObject, new Vector2Int(c.x, c.y), sh);
+        float width = c.isPlayer ? 3.4f : 2.8f;
+        castleObjects[c.id] = new Standing { art = t.GetComponent<SpriteRenderer>(), width = width, baseDrop = width * 0.2f, at = new Vector2Int(c.x, c.y) };
     }
 
-    /// <summary>A shield: a soft blue bubble over a castle or building.</summary>
-    static GameObject Bubble(Transform over, Vector3 at, float sx, float sy)
-    {
-        if (bubble == null)
-        {
-            const int N = 128;
-            var tex = new Texture2D(N, N, TextureFormat.RGBA32, false);
-            var px = new Color32[N * N];
-            for (int y = 0; y < N; y++)
-                for (int x = 0; x < N; x++)
-                {
-                    float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(N / 2f, N / 2f)) / (N / 2f);
-                    float a = d > 1f ? 0f : Mathf.Lerp(0.12f, 0.55f, Mathf.Pow(d, 6f)) * Mathf.Clamp01((1f - d) * 30f);
-                    px[y * N + x] = new Color(0.55f, 0.85f, 1f, a);
-                }
-            tex.SetPixels32(px);
-            tex.Apply();
-            bubble = Sprite.Create(tex, new Rect(0, 0, N, N), new Vector2(0.5f, 0.5f), N / 4f);
-        }
-        var sh = new GameObject("Shield").AddComponent<SpriteRenderer>();
-        sh.sprite = bubble;
-        sh.sortingOrder = over.GetComponent<SpriteRenderer>().sortingOrder + 1;
-        sh.transform.position = at;
-        sh.transform.localScale = new Vector3(sx, sy, 1f);
-        sh.transform.SetParent(over, true);
-        return sh.gameObject;
-    }
+    static float BuildingWidth(BuildingSize size) => size switch { BuildingSize.Small => 2.2f, BuildingSize.Medium => 3f, BuildingSize.Big => 4f, _ => 5.6f };
 
     void Spawn(MapSite s)
     {
         switch (s.kind)
         {
             case SiteKind.Building:
-                float width = s.size switch { BuildingSize.Small => 2.2f, BuildingSize.Medium => 3f, BuildingSize.Big => 4f, _ => 5.6f };
+                float width = BuildingWidth(s.size);
                 var bt = Place(s.name, buildingSprites[(int)s.size], s.x, s.y, width, s.name, s.size == BuildingSize.Throne ? Gold : Neutral);
-                buildingObjects[s.id] = (bt.GetComponentInChildren<TMP_Text>(), Bubble(bt, World.TileToWorld(s.x, s.y) + Vector3.up * width * 0.3f, width * 0.36f, width * 0.3f));
+                var art = bt.GetComponent<SpriteRenderer>();
+                buildingObjects[s.id] = new Standing { label = bt.GetComponentInChildren<TMP_Text>(), art = art, width = width, baseDrop = art.bounds.extents.y - width * 0.18f };
                 tappables.Add((() => new Vector2(s.x, s.y), s.size == BuildingSize.Throne ? 3.5f : 2.2f, () => OpenBuilding(s), null));
                 break;
             case SiteKind.CoinPoint:
-                siteObjects[s.id] = Place("CoinPoint", coinPointSprite, s.x, s.y, 1.9f, $"Lv {s.level} Coin Point", Gold).gameObject;
+                siteObjects[s.id] = Place(WorldRules.IsResource(s.look) ? "ResourcePoint" : "CoinPoint", PointSprite(s), s.x, s.y, 1.9f, $"Lv {s.level} {WorldRules.PointName(s)}", Gold).gameObject;
                 tappables.Add((() => new Vector2(s.x, s.y), 1.2f, () => OpenCoinPoint(s), s));
                 break;
             case SiteKind.Boss:
                 var bossT = AddCreature(s, "Boss_", "", 1.6f);
-                creatures[s.id].view.Tint(new Color(1f, 0.72f, 0.72f));
+                creatures[s.id].view.Tint(BeastTypes.BossOf(s.name).tint);
                 bossLabels[s.id] = bossT.GetComponentInChildren<TMP_Text>();
                 tappables.Add((() => new Vector2(s.x, s.y), 1.6f, () => OpenBoss(s), s));
                 break;
@@ -854,6 +887,8 @@ public partial class WorldMapController : MonoBehaviour
     {
         var p = World.WorldToTile(worldPos);
         if (placing >= 0) { PickSpot(p); return; }
+        // a tap on the map closes the Find panel (and still opens what was tapped, e.g. the found beast)
+        if (FindView != null && FindView.gameObject.activeSelf) CloseFind();
         // the art stands above its tile: a tap on a castle's roof is a tap on the castle, so also look a little lower
         var below = World.WorldToTile(worldPos + Vector3.down * 0.8f);
         (System.Func<Vector2> tile, float reach, System.Action open, MapSite site) best = default;
@@ -867,7 +902,8 @@ public partial class WorldMapController : MonoBehaviour
             if (d <= t.reach && d < bestD) { best = t; bestD = d; }
         }
         if (best.open != null) best.open();
-        else { hud.HideCard(); hud.HideSquads(); hud.HideBuilding(); }
+        else if (!hud.TileCardOpen && (hud.CardOpen || hud.SquadsOpen || hud.BuildingOpen)) { hud.HideCard(); hud.HideSquads(); hud.HideBuilding(); }   // the first tap beside a card closes it
+        else OpenTile(p);
     }
 
     // ------------------------------------------------------------------ Honor shop and teleport
@@ -885,6 +921,10 @@ public partial class WorldMapController : MonoBehaviour
         for (int i = 0; i < cards.Length && i < HonorShop.Items.Length; i++)
         {
             int index = i;
+            // an Honor price you can't pay yet is greyed (still tappable: buying then says why)
+            var it = HonorShop.Items[i];
+            bool cantAfford = it.honor > 0 && w.Honor < it.honor;
+            cards[i].button.image.color = cantAfford ? new Color(0.55f, 0.55f, 0.55f, 0.75f) : Color.white;
             cards[i].button.onClick.RemoveAllListeners();
             cards[i].button.onClick.AddListener(() => BuyItem(index));
         }
@@ -900,7 +940,7 @@ public partial class WorldMapController : MonoBehaviour
             if (why != null) { hud.Toast(why); return; }
             hud.HideShop();
             placing = index;
-            hud.ShowCard(castleSprite, "Teleport", $"Pay {it.Price} when you confirm", "Tap an empty spot on the map for your castle.");
+            hud.ShowCard(CastleSprite(World.Service.Player), "Teleport", $"Pay {it.Price} when you confirm", "Tap an empty spot on the map for your castle.");
             return;
         }
         var got = new List<RewardItem>();
@@ -922,10 +962,10 @@ public partial class WorldMapController : MonoBehaviour
         if (ghost != null) Destroy(ghost);
         var why = w.CanPlace(x, y);
         if (why != null) { hud.Toast(why); return; }
-        ghost = Place("TeleportGhost", castleSprite, x, y, 2.6f, "", Mine).gameObject;
+        ghost = Place("TeleportGhost", CastleSprite(World.Service.Player), x, y, 2.6f, "", Mine).gameObject;
         ghost.GetComponent<SpriteRenderer>().color = new Color(1f, 1f, 1f, 0.55f);
         var it = HonorShop.Items[placing];
-        hud.ShowCard(castleSprite, "Move your castle here?", $"X {x} · Y {y} · {it.Price}", "Tap another spot to change it. Your shield stays up.", "Move", async () =>
+        hud.ShowCard(CastleSprite(World.Service.Player), "Move your castle here?", $"X {x} · Y {y} · {it.Price}", "Tap another spot to change it. Your shield stays up.", "Move", async () =>
         {
             if (!Begin()) return;
             var err = await w.TeleportToAsync(x, y, placing);
@@ -948,8 +988,7 @@ public partial class WorldMapController : MonoBehaviour
     static string PlayerCastleStatus(MapCastle c, IWorldService w, long now)
     {
         if (c.Shielded(now)) return $"Shielded · {Clock(c.shieldUntil - now)}";
-        long hourAgo = now - TimeSpan.FromHours(1).Ticks;
-        if (c.hits != null && c.hits.Any(h => h >= hourAgo)) return "Burning";
+        if (c.BurnLeft(now) > 0) return $"Burning · {Clock(c.BurnLeft(now))}";
         foreach (var m in w.State.marches)
         {
             if (!m.fought && m.arrive > now && !string.IsNullOrEmpty(m.target) && m.target.StartsWith("c", StringComparison.Ordinal))
@@ -958,12 +997,13 @@ public partial class WorldMapController : MonoBehaviour
         return "Peaceful";
     }
 
-    /// <summary>The castle whose card is open, so its status (shield timer) ticks.</summary>
+    /// <summary>The castle whose card is open, so its status (shield or burning timer) ticks.</summary>
     MapCastle openCastle;
 
     void OpenCastle(MapCastle c)
     {
         openCastle = c;
+        SelectBase(c.x, c.y, c.isPlayer ? 3.4f : 2.8f);
         var w = World.Service;
         long now = DateTime.UtcNow.Ticks;
         string tag = c.tag ?? "";
@@ -989,6 +1029,8 @@ public partial class WorldMapController : MonoBehaviour
             card.actionLabel = "Enter Town";
             card.action = EnterTown;
             card.defenceLineup = () => EditLineup(WorldRules.CastleDefence);
+            card.douseGems = w.DouseCost();
+            card.douse = () => { hud.Toast(w.Douse() ?? "The fire is out"); hud.Refresh(); OpenCastle(c); };
             hud.ShowCastleCard(card);
             return;
         }
@@ -1038,14 +1080,13 @@ public partial class WorldMapController : MonoBehaviour
     static (string, Color) CastleStatus(MapCastle c, IWorldService w, long now)
     {
         if (c.isPlayer) return StatusLook(PlayerCastleStatus(c, w, now));
-        long hourAgo = now - TimeSpan.FromHours(1).Ticks;
         return StatusLook(c.Shielded(now) ? $"Shielded · {Clock(c.shieldUntil - now)}"
-            : c.hits != null && c.hits.Any(h => h >= hourAgo) ? "Burning" : "Peaceful");
+            : c.BurnLeft(now) > 0 ? $"Burning · {Clock(c.BurnLeft(now))}" : "Peaceful");
     }
 
     static (string, Color) StatusLook(string status) => (status,
         status.StartsWith("Shielded") ? new Color(0.18f, 0.5f, 0.82f)
-        : status == "Burning" ? new Color(0.88f, 0.27f, 0.23f)
+        : status.StartsWith("Burning") ? new Color(0.88f, 0.27f, 0.23f)
         : status == "Attacking" ? new Color(0.96f, 0.65f, 0.14f)
         : new Color(0.24f, 0.6f, 0.16f));
 
@@ -1059,6 +1100,7 @@ public partial class WorldMapController : MonoBehaviour
     void OpenBuilding(MapSite s)
     {
         openBuilding = s;
+        Select(s.x, s.y, BuildingWidth(s.size) * 1.45f, BuildingWidth(s.size) * 0.1f);   // temples fill their picture to its edges
         var w = World.Service;
         long now = System.DateTime.UtcNow.Ticks;
         string myTag = w.Player.tag ?? "";
@@ -1112,18 +1154,32 @@ public partial class WorldMapController : MonoBehaviour
         }
     }
 
-    void OpenCoinPoint(MapSite s) =>
-        hud.ShowCard(coinPointSprite, $"Coin Point · Lv {s.level}", "One fight, coins paid at once",
-            $"Power {LocalWorldService.EnemyPower(World.Service.Enemies(s)):N0} · X {s.x} · Y {s.y}\nWin: {s.level * WorldRules.CoinPointCoinsPerLevel:N0} coins.", "Raid", () => OpenSquads(s.id, $"Lv {s.level} Coin Point"));
+    void OpenCoinPoint(MapSite s)
+    {
+        SelectBase(s.x, s.y, 1.9f);
+        bool res = WorldRules.IsResource(s.look);
+        string win = res ? $"{s.level * WorldRules.ResourcePerLevel(s.look):N0} {WorldRules.ResourceName(s.look)}" : $"{s.level * WorldRules.CoinPointCoinsPerLevel:N0} coins";
+        hud.ShowCard(PointSprite(s), $"{WorldRules.PointName(s)} · Lv {s.level}", res ? $"One fight, {WorldRules.ResourceName(s.look)} paid at once" : "One fight, coins paid at once",
+            $"Power {LocalWorldService.EnemyPower(World.Service.Enemies(s)):N0} · X {s.x} · Y {s.y}\nWin: {win}.", "Raid", () => OpenSquads(s.id, $"Lv {s.level} {WorldRules.PointName(s)}"));
+    }
+
+    /// <summary>A coin point's picture, or a resource point's: the Town's Farm, Lumber Mill or Quarry art.</summary>
+    Sprite PointSprite(MapSite s)
+    {
+        if (!WorldRules.IsResource(s.look)) return coinPointSprite;
+        string building = s.look == "food" ? Buildings.Farm : s.look == "wood" ? Buildings.LumberMill : Buildings.Quarry;
+        var art = TownBuildingArt.Instance != null ? TownBuildingArt.Instance.For(building, 1) : null;
+        return art != null && art.sprite != null ? art.sprite : coinPointSprite;
+    }
 
     /// <summary>The beast or rally boss whose card is open, so its HP and the Scout button stay current.</summary>
     MapSite openSite;
 
     /// <summary>A rally boss: shared HP and heal timer, power, what a kill pays, Scout, and Rally (or your rally's progress).</summary>
-    void OpenBoss(MapSite s) => hud.ShowSiteCard(SiteData(s));
+    void OpenBoss(MapSite s) { Select(s.x, s.y, 3.2f); hud.ShowSiteCard(SiteData(s)); }
 
     /// <summary>A beast: level, power, what a win pays, Scout and Attack.</summary>
-    void OpenBeast(MapSite s) => hud.ShowSiteCard(SiteData(s));
+    void OpenBeast(MapSite s) { Select(s.x, s.y, 2.5f); hud.ShowSiteCard(SiteData(s)); }
 
     SiteCardView.Data SiteData(MapSite s)
     {
@@ -1153,11 +1209,12 @@ public partial class WorldMapController : MonoBehaviour
         {
             d.hp = s.maxHp > 0 ? (float)s.hp / s.maxHp : 0f;
             d.hpText = BossHpLine(s, now);
-            d.rewardsLabel = "KILL REWARDS (EVERY SQUAD IN THE RALLY)";
-            Add(RewardKind.Coins, (s.level * RallyRules.CoinsPerTier).ToString("N0"));
-            Add(RewardKind.Gems, (s.level * RallyRules.GemsPerTier).ToString("N0"));
+            var type = BeastTypes.BossOf(s.name);
+            d.rewardsLabel = $"KILL REWARDS (EVERY SQUAD) · {type.twist.ToUpperInvariant()}";
+            Add(RewardKind.Coins, (s.level * RallyRules.CoinsPerTier * type.coinFactor).ToString("N0"), type.coinFactor > 1 ? "x2" : null);
+            Add(RewardKind.Gems, (s.level * RallyRules.GemsPerTier * type.gemFactor).ToString("N0"), type.gemFactor > 1 ? "x2" : null);
             Add(RewardKind.XpScroll, (s.level * RallyRules.XpPerTier).ToString("N0"), "each");
-            Add(RewardKind.HeroShards, (s.level * RallyRules.ShardsPerTier).ToString("N0"));
+            Add(RewardKind.HeroShards, (s.level * RallyRules.ShardsPerTier * type.shardFactor).ToString("N0"), type.shardFactor > 1 ? "x2" : null);
             var mine = w.State.marches.FirstOrDefault(m => m.rally && !m.fought && m.target == s.id);
             if (mine == null) { d.actionLabel = "Rally"; d.action = () => OpenSquads(s.id, label); }
             else
@@ -1170,12 +1227,14 @@ public partial class WorldMapController : MonoBehaviour
         }
         else
         {
-            d.rewardsLabel = "WIN REWARDS";
-            int shardsMin = 1 + s.level / 10;
-            Add(RewardKind.Coins, (s.level * WorldRules.BeastCoinsPerLevel).ToString("N0"));
+            var type = BeastTypes.BeastOf(s.name);
+            d.rewardsLabel = $"WIN REWARDS · {type.twist.ToUpperInvariant()}";
+            int shardsMin = 1 + s.level / 10 + type.shardBonus;
+            Add(RewardKind.Coins, Mathf.RoundToInt(s.level * WorldRules.BeastCoinsPerLevel * type.coinFactor).ToString("N0"), type.coinFactor > 1f ? "x2" : null);
             Add(RewardKind.XpScroll, (s.level * WorldRules.BeastXpPerLevel).ToString("N0"), "each");
-            Add(RewardKind.HeroShards, $"{shardsMin}-{shardsMin + 1}");
-            Add(RewardKind.Gems, "5-10", $"{Mathf.RoundToInt(WorldRules.BeastGemChance * 100f)}%");
+            Add(RewardKind.HeroShards, $"{shardsMin}-{shardsMin + 1}", type.shardBonus > 0 ? $"+{type.shardBonus}" : null);
+            if (type.foodPerLevel > 0) Add(RewardKind.Food, (s.level * type.foodPerLevel).ToString("N0"));
+            else Add(RewardKind.Gems, "5-10", $"{Mathf.RoundToInt(type.gemChance * 100f)}%");
             d.actionLabel = "Attack";
             d.action = () => OpenSquads(s.id, label);
         }

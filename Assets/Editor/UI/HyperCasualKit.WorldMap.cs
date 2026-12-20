@@ -28,6 +28,31 @@ public static partial class HyperCasualKit
         BuildWorldMapScene(path);
     }
 
+    /// <summary>The card for a tapped empty spot (bottom middle): its coordinates over a row of buttons.</summary>
+    static TileCardView MakeTileCard(Transform root)
+    {
+        var card = PImage(root, "TileCard", "Panel", BC, new Vector2(0f, 24f), new Vector2(1010f, 210f), true);
+        var v = card.gameObject.AddComponent<TileCardView>();
+        v.title = PText(card.transform, "Place", "X 0 · Y 0", 36, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Title);
+        TopStrip(v.title.rectTransform, 80, 20, 80, 50);
+        var close = Kit("IconButton_Close", card.transform);
+        close.name = "Close";
+        Pin((RectTransform)close.transform, TR, new Vector2(-8f, -8f), new Vector2(56f, 56f));
+        v.close = close.GetComponent<Button>();
+        var row = NewUI("Buttons", card.transform);
+        BottomStrip((RectTransform)row.transform, 24, 28, 24, 84);
+        var h = row.AddComponent<HorizontalLayoutGroup>();
+        h.spacing = 16f;
+        h.childControlWidth = h.childControlHeight = true;
+        h.childForceExpandWidth = h.childForceExpandHeight = true;
+        (v.shareWorld, _) = PButton(row.transform, "ShareWorld", "Button_Teal", "Share: World", 27, MC, Vector2.zero, new Vector2(220f, 84f));
+        (v.shareAlliance, _) = PButton(row.transform, "ShareAlliance", "Button_Teal", "Share: Alliance", 27, MC, Vector2.zero, new Vector2(220f, 84f));
+        (v.troops, _) = PButton(row.transform, "Troops", "Button_Gold", "Send troops", 27, MC, Vector2.zero, new Vector2(220f, 84f));
+        (v.teleport, _) = PButton(row.transform, "Teleport", "Button_Gold", "Teleport", 27, MC, Vector2.zero, new Vector2(220f, 84f));
+        card.gameObject.SetActive(false);
+        return v;
+    }
+
     static GameObject MakeWorldMapHud()
     {
         var t = UiTheme.Instance;
@@ -48,7 +73,7 @@ public static partial class HyperCasualKit
         var name = PText(namePill.transform, "Text", "Player", 24, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Black);
         Stretch(name.rectTransform, 12, 0, 12, 2);
         Ref("playerName", name);
-        var powerPill = PImage(root.transform, "Power", "Pill_Dark", TL, new Vector2(152f, -76f), new Vector2(300f, 50f));
+        var powerPill = PImage(root.transform, "Power", "Pill_DarkSolid", TL, new Vector2(152f, -76f), new Vector2(300f, 50f));
         var bolt = NewUI("Bolt", powerPill.transform);
         Pin((RectTransform)bolt.transform, ML, new Vector2(14f, 0f), new Vector2(36f, 36f));
         var bi = AddImage(bolt, HudIcon("Bolt"), false);
@@ -57,7 +82,7 @@ public static partial class HyperCasualKit
         var power = PText(powerPill.transform, "Value", "0", 28, Color.white, TextAlignmentOptions.Left, PFont.Black);
         Stretch(power.rectTransform, 60, 0, 14, 3);
         Ref("power", power);
-        var honorPill = PImage(root.transform, "Honor", "Pill_Dark", TL, new Vector2(152f, -132f), new Vector2(300f, 50f), true);
+        var honorPill = PImage(root.transform, "Honor", "Pill_DarkSolid", TL, new Vector2(152f, -132f), new Vector2(300f, 50f), true);
         Ref("honorButton", PTap(honorPill.gameObject, honorPill, null, 1.04f));   // opens the Honor shop
         var hi = NewUI("Icon", honorPill.transform);
         Pin((RectTransform)hi.transform, ML, new Vector2(14f, 0f), new Vector2(36f, 36f));
@@ -69,13 +94,13 @@ public static partial class HyperCasualKit
         Ref("honor", honor);
 
         // ---------------------------------------------------------------- server + tile (top middle)
-        var coordPill = PImage(root.transform, "Coords", "Pill_Dark", TC, new Vector2(0f, -24f), new Vector2(420f, 56f));
+        var coordPill = PImage(root.transform, "Coords", "Pill_DarkSolid", TC, new Vector2(0f, -24f), new Vector2(420f, 56f));
         var coords = PText(coordPill.transform, "Text", "Server #1 · X 0 · Y 0", 26, Color.white, TextAlignmentOptions.Center, PFont.Black);
         Stretch(coords.rectTransform, 12, 0, 12, 3);
         Ref("coords", coords);
 
         // ---------------------------------------------------------------- your rally: who joined, when it sets off (under the coords)
-        var rallyPill = PImage(root.transform, "Rally", "Pill_Dark", TC, new Vector2(0f, -88f), new Vector2(640f, 84f));
+        var rallyPill = PImage(root.transform, "Rally", "Pill_DarkSolid", TC, new Vector2(0f, -88f), new Vector2(640f, 84f));
         rallyPill.color = ParchmentKit.Hex("8A3A2A");
         var rallyText = PText(rallyPill.transform, "Text", "Rally", 24, Color.white, TextAlignmentOptions.Center, PFont.Black);
         Stretch(rallyText.rectTransform, 16, 4, 16, 6);
@@ -87,7 +112,7 @@ public static partial class HyperCasualKit
         // ---------------------------------------------------------------- gems + coins (top right)
         void Currency(string field, string label, Sprite sprite, float x)
         {
-            var pill = PImage(root.transform, label, "Pill_Dark", TR, new Vector2(x, -24f), new Vector2(250f, 58f));
+            var pill = PImage(root.transform, label, "Pill_DarkSolid", TR, new Vector2(x, -24f), new Vector2(250f, 58f));
             var ic = NewUI("Icon", pill.transform);
             Pin((RectTransform)ic.transform, ML, new Vector2(8f, 0f), new Vector2(44f, 44f));
             AddImage(ic, sprite, false).raycastTarget = false;
@@ -106,6 +131,8 @@ public static partial class HyperCasualKit
             var ic = NewUI("Icon", b.transform);
             Pin((RectTransform)ic.transform, MC, new Vector2(0f, 4f), new Vector2(82f, 82f));
             AddImage(ic, GameIcon(icon), false).raycastTarget = false;
+            // on a dark pill (as the stats top left): map labels pass under these buttons and ran into the text
+            PImage(b.transform, "LabelBack", "Pill_DarkSolid", BC, new Vector2(0f, -32f), new Vector2(116f, 34f));
             PText(b.transform, "Label", label, 26, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, BC, new Vector2(0f, -34f), new Vector2(180f, 38f));
             Ref(field, PTap(b.gameObject, b, null, 1.05f));
             if (field == "mail" || field == "quests")
@@ -132,7 +159,9 @@ public static partial class HyperCasualKit
         Side("find", "Find", "Find", -696f);   // beasts, High Beasts and resource points by level
 
         // chat strip bottom left, as on the Town HUD
-        Ref("chat", ChatTicker(root.transform, new Vector2(24f, 24f)).GetComponent<Button>());
+        var chatStrip = ChatTicker(root.transform, new Vector2(24f, 24f));
+        chatStrip.GetComponent<Image>().sprite = ParchmentKit.S("Pill_DarkSolid");   // as the other pills over the map
+        Ref("chat", chatStrip.GetComponent<Button>());
 
         // ---------------------------------------------------------------- My Castle + Town (bottom right)
         var mine = PImage(root.transform, "MyCastle", "Button_Square", BR, new Vector2(-226f, 24f), new Vector2(132f, 132f), true);
@@ -244,6 +273,10 @@ public static partial class HyperCasualKit
         stText.textWrappingMode = TextWrappingModes.NoWrap;
         Ref("castleStatus", stText);
 
+        (var dz, var dzLabel) = DouseButton(cc.transform, TL, new Vector2(536f, -166f), new Vector2(214f, 58f));
+        Ref("castleDouse", dz);
+        Ref("castleDouseLabel", dzLabel);
+
         (var cAct, var cActLabel) = PButton(cc.transform, "Action", "Button_Teal", "Attack", 32, BR, new Vector2(-30f, 28f), new Vector2(210f, 84f));
         Ref("castleAction", cAct);
         Ref("castleActionLabel", cActLabel);
@@ -292,6 +325,7 @@ public static partial class HyperCasualKit
         Ref("shareAlliance", ShareRow("Alliance", "Alliance chat", -126f));
         cc.gameObject.SetActive(false);
         Ref("siteCard", MakeSiteCard(root.transform));
+        Ref("tileCard", MakeTileCard(root.transform));
 
         // ---------------------------------------------------------------- Squads button (left of My Castle)
         var sq = PImage(root.transform, "Squads", "Button_Square", BR, new Vector2(-376f, 24f), new Vector2(132f, 132f), true);
@@ -567,6 +601,8 @@ public static partial class HyperCasualKit
 
         row.faces = new AvatarIconView[5];
         row.downMarks = new GameObject[5];
+        row.dutyTags = new GameObject[5];
+        row.dutyTexts = new TMP_Text[5];
         row.downTimers = new TMP_Text[5];
         row.healCosts = new TMP_Text[5];
         row.heals = new Button[5];
@@ -577,6 +613,7 @@ public static partial class HyperCasualKit
             face.GetComponent<Image>().raycastTarget = false;
             row.faces[f] = face.GetComponent<AvatarIconView>();
 
+            (row.dutyTags[f], row.dutyTexts[f]) = DutyTag(bt, ML, new Vector2(270f + f * 108f, -30f), 98f);
             // a down hero: red DOWN ribbon, the time left, and a gold button that heals just this hero
             // a sibling over the face, not a child: the avatar icon clips its children, and the heal button hangs below it
             var dm = NewUI("Down" + (f + 1), bt);
@@ -598,7 +635,7 @@ public static partial class HyperCasualKit
             gi.raycastTarget = false;
             dm.SetActive(false);
         }
-        (row.edit, _) = PButton(bt, "Edit", "Button_Square", "Edit", 28, MR, new Vector2(-236f, 0f), new Vector2(150f, 84f));
+        (row.edit, _) = PButton(bt, "Edit", "Button_Gold", "Edit", 30, MR, new Vector2(-236f, 0f), new Vector2(150f, 84f));
         (row.march, row.marchLabel) = PButton(bt, "March", "Button_Teal", "March", 30, MR, new Vector2(-24f, 0f), new Vector2(196f, 84f));
 
         // tapped March with a down hero in the squad: a callout over the button

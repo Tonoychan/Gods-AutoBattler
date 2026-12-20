@@ -843,7 +843,7 @@ public static partial class HyperCasualKit
     {
         ALabel(w, "MineLabel", "Your requests", 26, true, TextAlignmentOptions.Left, AHead, TL, new Vector2(40f, -110f), new Vector2(500f, 36f));
         RButton(r, "ask", w, "Button_Orange", "ASK FOR HELP", 22, TR, new Vector2(-40f, -100f), new Vector2(290f, 64f));
-        RStack(r, "mine", w, new Vector2(40f, -172f), new Vector2(1220f, 200f), 10f);
+        RList(r, "mine", w, 40f, 168f, 40f, Big.y - 378f, 10f);   // scrolls above "Allies need help" (3+ requests overflowed it)
         ALabel(w, "AlliesLabel", "Allies need help", 26, true, TextAlignmentOptions.Left, AHead, TL, new Vector2(40f, -384f), new Vector2(500f, 36f));
         RButton(r, "helpAll", w, "Button_Green", "HELP ALL", 22, TR, new Vector2(-40f, -374f), new Vector2(240f, 64f));
         RList(r, "allies", w, 40f, 446f, 40f, 70f, 10f);

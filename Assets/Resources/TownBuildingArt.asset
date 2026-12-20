@@ -1,0 +1,878 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0deccc456fe2a3141a35b23d1525d383, type: 3}
+  m_Name: TownBuildingArt
+  m_EditorClassIdentifier: Assembly-CSharp::TownBuildingArt
+  buildings:
+  - id: Academy
+    tiers:
+    - sprite: {fileID: 21300000, guid: 84e0ff18db042f7459caf1e401f69dd9, type: 3}
+      effects:
+      - kind: 2
+        at: {x: 210, y: 510}
+        size: 0.15
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 0.3
+      - kind: 0
+        at: {x: 470, y: 430}
+        size: 0.3
+        color: {r: 0.3, g: 1, b: 0.9, a: 1}
+        rate: 1
+      cloth:
+      - area:
+          serializedVersion: 2
+          x: 840
+          y: 196
+          width: 60
+          height: 36
+        flag: 1
+        amount: 3
+        waves: 1.2
+        speed: 4
+    - sprite: {fileID: 21300000, guid: 7dddce6af6b8eb8499d6ed45633fe761, type: 3}
+      effects:
+      - kind: 0
+        at: {x: 476, y: 470}
+        size: 0.5
+        color: {r: 0.3, g: 1, b: 0.9, a: 1}
+        rate: 1
+      - kind: 2
+        at: {x: 216, y: 510}
+        size: 0.15
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 0.3
+      cloth:
+      - area:
+          serializedVersion: 2
+          x: 712
+          y: 186
+          width: 80
+          height: 36
+        flag: 1
+        amount: 3
+        waves: 1.2
+        speed: 4
+    - sprite: {fileID: 21300000, guid: ff149292f19962346b61a367dab1abf2, type: 3}
+      effects:
+      - kind: 0
+        at: {x: 468, y: 530}
+        size: 1
+        color: {r: 0.3, g: 1, b: 0.9, a: 1}
+        rate: 1
+      - kind: 3
+        at: {x: 468, y: 560}
+        size: 0.4
+        color: {r: 0.5, g: 1, b: 0.95, a: 1}
+        rate: 2.5
+      - kind: 2
+        at: {x: 222, y: 510}
+        size: 0.15
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 0.3
+      - kind: 2
+        at: {x: 750, y: 195}
+        size: 0.3
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 0.5
+      cloth: []
+    - sprite: {fileID: 21300000, guid: 8ba4103ed7ed91d4a950f6b394d78bba, type: 3}
+      effects:
+      - kind: 0
+        at: {x: 508, y: 530}
+        size: 1
+        color: {r: 0.3, g: 1, b: 0.9, a: 1}
+        rate: 1
+      - kind: 3
+        at: {x: 508, y: 560}
+        size: 0.4
+        color: {r: 0.5, g: 1, b: 0.95, a: 1}
+        rate: 2.5
+      - kind: 2
+        at: {x: 208, y: 510}
+        size: 0.15
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 0.3
+      - kind: 2
+        at: {x: 758, y: 195}
+        size: 0.3
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 0.5
+      cloth: []
+    - sprite: {fileID: 21300000, guid: ef14b0e073e94e2479bca81814317cee, type: 3}
+      effects:
+      - kind: 0
+        at: {x: 474, y: 510}
+        size: 1.1
+        color: {r: 0.3, g: 1, b: 0.9, a: 1}
+        rate: 1
+      - kind: 3
+        at: {x: 474, y: 540}
+        size: 0.4
+        color: {r: 0.5, g: 1, b: 0.95, a: 1}
+        rate: 2.5
+      - kind: 2
+        at: {x: 204, y: 510}
+        size: 0.15
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 0.3
+      - kind: 2
+        at: {x: 744, y: 195}
+        size: 0.35
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 0.6
+      cloth:
+      - area:
+          serializedVersion: 2
+          x: 784
+          y: 186
+          width: 60
+          height: 36
+        flag: 1
+        amount: 3
+        waves: 1.2
+        speed: 4
+  - id: AllianceTower
+    tiers:
+    - sprite: {fileID: 21300000, guid: e00989762df2a124a9df3ebd68332dd5, type: 3}
+      effects:
+      - kind: 2
+        at: {x: 464, y: 320}
+        size: 0.3
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 0.5
+      cloth: []
+    - sprite: {fileID: 21300000, guid: b39520ab396d60d48854b4b8d3fc9e6a, type: 3}
+      effects:
+      - kind: 2
+        at: {x: 466, y: 320}
+        size: 0.3
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 0.6
+      cloth:
+      - area:
+          serializedVersion: 2
+          x: 370
+          y: 400
+          width: 36
+          height: 92
+        flag: 0
+        amount: 3
+        waves: 0.8
+        speed: 2.2
+      - area:
+          serializedVersion: 2
+          x: 476
+          y: 400
+          width: 36
+          height: 90
+        flag: 0
+        amount: 3
+        waves: 0.8
+        speed: 2.2
+    - sprite: {fileID: 21300000, guid: 20972b6d44a946f44b8859c5422161bc, type: 3}
+      effects:
+      - kind: 2
+        at: {x: 462, y: 270}
+        size: 0.35
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 0.6
+      - kind: 2
+        at: {x: 462, y: 160}
+        size: 0.3
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 0.4
+      cloth:
+      - area:
+          serializedVersion: 2
+          x: 360
+          y: 350
+          width: 40
+          height: 140
+        flag: 0
+        amount: 3
+        waves: 0.8
+        speed: 2.2
+      - area:
+          serializedVersion: 2
+          x: 470
+          y: 460
+          width: 36
+          height: 90
+        flag: 0
+        amount: 3
+        waves: 0.8
+        speed: 2.2
+      - area:
+          serializedVersion: 2
+          x: 550
+          y: 400
+          width: 36
+          height: 130
+        flag: 0
+        amount: 3
+        waves: 0.8
+        speed: 2.2
+      - area:
+          serializedVersion: 2
+          x: 640
+          y: 350
+          width: 36
+          height: 130
+        flag: 0
+        amount: 3
+        waves: 0.8
+        speed: 2.2
+    - sprite: {fileID: 21300000, guid: 53532bdf8eb4f9a4a9b8e4e1d89d70d5, type: 3}
+      effects:
+      - kind: 2
+        at: {x: 458, y: 320}
+        size: 0.35
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 0.6
+      - kind: 2
+        at: {x: 514, y: 190}
+        size: 0.4
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 0.5
+      cloth:
+      - area:
+          serializedVersion: 2
+          x: 358
+          y: 390
+          width: 36
+          height: 110
+        flag: 0
+        amount: 3
+        waves: 0.8
+        speed: 2.2
+      - area:
+          serializedVersion: 2
+          x: 468
+          y: 460
+          width: 36
+          height: 110
+        flag: 0
+        amount: 3
+        waves: 0.8
+        speed: 2.2
+      - area:
+          serializedVersion: 2
+          x: 560
+          y: 450
+          width: 36
+          height: 110
+        flag: 0
+        amount: 3
+        waves: 0.8
+        speed: 2.2
+      - area:
+          serializedVersion: 2
+          x: 644
+          y: 400
+          width: 36
+          height: 110
+        flag: 0
+        amount: 3
+        waves: 0.8
+        speed: 2.2
+    - sprite: {fileID: 21300000, guid: d54f398c50872404bbc4a5056be3f204, type: 3}
+      effects:
+      - kind: 2
+        at: {x: 474, y: 300}
+        size: 0.35
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 0.6
+      - kind: 0
+        at: {x: 524, y: 180}
+        size: 1.2
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 0.6
+      - kind: 2
+        at: {x: 524, y: 180}
+        size: 0.5
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 0.8
+      cloth:
+      - area:
+          serializedVersion: 2
+          x: 344
+          y: 380
+          width: 36
+          height: 120
+        flag: 0
+        amount: 3
+        waves: 0.8
+        speed: 2.2
+      - area:
+          serializedVersion: 2
+          x: 464
+          y: 450
+          width: 36
+          height: 110
+        flag: 0
+        amount: 3
+        waves: 0.8
+        speed: 2.2
+      - area:
+          serializedVersion: 2
+          x: 554
+          y: 430
+          width: 36
+          height: 110
+        flag: 0
+        amount: 3
+        waves: 0.8
+        speed: 2.2
+      - area:
+          serializedVersion: 2
+          x: 654
+          y: 380
+          width: 36
+          height: 120
+        flag: 0
+        amount: 3
+        waves: 0.8
+        speed: 2.2
+  - id: CoinMine
+    tiers:
+    - sprite: {fileID: 21300000, guid: 90245d2c5c3baa643aaed129339ac7ad, type: 3}
+      effects:
+      - kind: 2
+        at: {x: 390, y: 620}
+        size: 0.3
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 1
+      - kind: 2
+        at: {x: 230, y: 580}
+        size: 0.2
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 0.5
+      cloth: []
+    - sprite: {fileID: 21300000, guid: e69db4936d7f23a448ea3412a2873c85, type: 3}
+      effects:
+      - kind: 2
+        at: {x: 376, y: 620}
+        size: 0.35
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 1.2
+      - kind: 3
+        at: {x: 376, y: 610}
+        size: 0.3
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 1.5
+      - kind: 2
+        at: {x: 662, y: 480}
+        size: 0.3
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 0.5
+      cloth: []
+    - sprite: {fileID: 21300000, guid: 0b20a2aece40d3d438d9286d5238bdf8, type: 3}
+      effects:
+      - kind: 2
+        at: {x: 382, y: 620}
+        size: 0.35
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 1.2
+      - kind: 3
+        at: {x: 382, y: 610}
+        size: 0.3
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 2
+      - kind: 2
+        at: {x: 452, y: 360}
+        size: 1.5
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 1.5
+      - kind: 2
+        at: {x: 232, y: 620}
+        size: 0.2
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 0.6
+      - kind: 1
+        at: {x: 502, y: 550}
+        size: 0.2
+        color: {r: 1, g: 0.6, b: 0.15, a: 1}
+        rate: 1
+      cloth: []
+    - sprite: {fileID: 21300000, guid: 8b3c62a5dfa3e354397eb2948e220870, type: 3}
+      effects:
+      - kind: 2
+        at: {x: 388, y: 610}
+        size: 0.4
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 1.2
+      - kind: 3
+        at: {x: 388, y: 600}
+        size: 0.35
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 2
+      - kind: 2
+        at: {x: 728, y: 400}
+        size: 2
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 2
+      cloth: []
+    - sprite: {fileID: 21300000, guid: 7a6f56c74e1bb9f4faf7426ad9efc47d, type: 3}
+      effects:
+      - kind: 2
+        at: {x: 384, y: 600}
+        size: 0.4
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 1.5
+      - kind: 2
+        at: {x: 524, y: 700}
+        size: 0.5
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 1.2
+      - kind: 3
+        at: {x: 450, y: 640}
+        size: 0.8
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 3
+      - kind: 2
+        at: {x: 704, y: 440}
+        size: 2
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 2.5
+      cloth: []
+  - id: Farm
+    tiers:
+    - sprite: {fileID: 21300000, guid: 2d8e93ff6b10d6645863ac7ea7d72968, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: 88bce375f11fd9d47944ec527f85232a, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: 3c51bac3e4399014e8d82cfa90f97fff, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: b3f957688f836e140841f8bc33f7043f, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: faf8dc286f2fd6f4ca3837783ab19423, type: 3}
+      effects: []
+      cloth: []
+  - id: Gurukul
+    tiers:
+    - sprite: {fileID: 21300000, guid: 5e9508d1ada333c488c1baa89efeb900, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: 4a056be25fcd8034d864c7bf530891e9, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: 32c1d270312c9b64cb7bc920df50323e, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: ff02a4c010470494bbe7124d3a3a294f, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: 9a4305345fe800a4ea817f3c7d05096d, type: 3}
+      effects: []
+      cloth: []
+  - id: KuberaMarket
+    tiers:
+    - sprite: {fileID: 21300000, guid: 93dbc323e004aa04c8974852cf4dfefe, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: 491fdc4e56b77bd40ab3595b36647a56, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: 2feef4a8b0092b54698e2fef483f5da2, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: 08427b6cc916d8a439e1a8fd5edd85ba, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: 3de0193cebcfe7645898f2930dca5ded, type: 3}
+      effects: []
+      cloth: []
+  - id: LumberMill
+    tiers:
+    - sprite: {fileID: 21300000, guid: 71de6cf7c9abd8d479e37b8bb642b453, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: f57046d876555194dbe12b78daba2b32, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: f533c9dc4055f8e48b3517c28072a184, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: ba8b520e3b180c54b836361c4d2e12cd, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: 21b2cba06a0f3834e93900783bed352d, type: 3}
+      effects: []
+      cloth: []
+  - id: Quarry
+    tiers:
+    - sprite: {fileID: 21300000, guid: 1827de3d8bb01fc4488480d04eae87a0, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: acb09cd183e971d4894633872b4cc5ae, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: 8ade694c4a36ab64381f878468556167, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: 021d79be7eea8474180b90d55ce82ff7, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: 91ae5764e549f524cac6c012966335c4, type: 3}
+      effects: []
+      cloth: []
+  - id: Storehouse
+    tiers:
+    - sprite: {fileID: 21300000, guid: 677c63eb0e7a7c642abf39096124f18d, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: a8efc9542031937469087e9a75f592c7, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: 34773474df6387847a7faac42fb06849, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: a18c21cf59b3c724ea1a0386f169fc54, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: e2765eeb792fbba479a8c4dbe56797d3, type: 3}
+      effects: []
+      cloth: []
+  - id: SummonShrine
+    tiers:
+    - sprite: {fileID: 21300000, guid: d14353439ae9526438f17bdc06d8b64a, type: 3}
+      effects:
+      - kind: 0
+        at: {x: 444, y: 596}
+        size: 0.6
+        color: {r: 0.75, g: 0.35, b: 1, a: 1}
+        rate: 1.2
+      - kind: 4
+        at: {x: 444, y: 596}
+        size: 0.21000001
+        color: {r: 0.85, g: 0.55, b: 1, a: 1}
+        rate: 1
+      - kind: 3
+        at: {x: 444, y: 636}
+        size: 0.3
+        color: {r: 0.85, g: 0.6, b: 1, a: 1}
+        rate: 3
+      cloth:
+      - area:
+          serializedVersion: 2
+          x: 550
+          y: 88
+          width: 70
+          height: 36
+        flag: 1
+        amount: 3
+        waves: 1.2
+        speed: 4
+    - sprite: {fileID: 21300000, guid: 95a514ba47d6bee49b5a3bfb6d6498cb, type: 3}
+      effects:
+      - kind: 0
+        at: {x: 450, y: 600}
+        size: 0.7
+        color: {r: 0.75, g: 0.35, b: 1, a: 1}
+        rate: 1.2
+      - kind: 4
+        at: {x: 450, y: 600}
+        size: 0.24499999
+        color: {r: 0.85, g: 0.55, b: 1, a: 1}
+        rate: 1
+      - kind: 3
+        at: {x: 450, y: 640}
+        size: 0.3
+        color: {r: 0.85, g: 0.6, b: 1, a: 1}
+        rate: 3
+      cloth:
+      - area:
+          serializedVersion: 2
+          x: 546
+          y: 128
+          width: 80
+          height: 34
+        flag: 1
+        amount: 3
+        waves: 1.2
+        speed: 4
+    - sprite: {fileID: 21300000, guid: 5fdf8c7f38feeb343abca772b5f0c46a, type: 3}
+      effects:
+      - kind: 0
+        at: {x: 452, y: 640}
+        size: 0.8
+        color: {r: 0.75, g: 0.35, b: 1, a: 1}
+        rate: 1.2
+      - kind: 4
+        at: {x: 452, y: 640}
+        size: 0.28
+        color: {r: 0.85, g: 0.55, b: 1, a: 1}
+        rate: 1
+      - kind: 3
+        at: {x: 452, y: 680}
+        size: 0.3
+        color: {r: 0.85, g: 0.6, b: 1, a: 1}
+        rate: 3
+      - kind: 1
+        at: {x: 312, y: 710}
+        size: 0.2
+        color: {r: 1, g: 0.6, b: 0.15, a: 1}
+        rate: 1
+      - kind: 1
+        at: {x: 562, y: 700}
+        size: 0.2
+        color: {r: 1, g: 0.6, b: 0.15, a: 1}
+        rate: 1
+      cloth:
+      - area:
+          serializedVersion: 2
+          x: 552
+          y: 88
+          width: 70
+          height: 36
+        flag: 1
+        amount: 3
+        waves: 1.2
+        speed: 4
+    - sprite: {fileID: 21300000, guid: bd96382e3272dba4e85f3ba9ba24cae1, type: 3}
+      effects:
+      - kind: 0
+        at: {x: 458, y: 600}
+        size: 0.8
+        color: {r: 0.75, g: 0.35, b: 1, a: 1}
+        rate: 1.2
+      - kind: 4
+        at: {x: 458, y: 600}
+        size: 0.28
+        color: {r: 0.85, g: 0.55, b: 1, a: 1}
+        rate: 1
+      - kind: 3
+        at: {x: 458, y: 640}
+        size: 0.3
+        color: {r: 0.85, g: 0.6, b: 1, a: 1}
+        rate: 3
+      - kind: 1
+        at: {x: 228, y: 660}
+        size: 0.2
+        color: {r: 1, g: 0.6, b: 0.15, a: 1}
+        rate: 1
+      - kind: 1
+        at: {x: 768, y: 740}
+        size: 0.2
+        color: {r: 1, g: 0.6, b: 0.15, a: 1}
+        rate: 1
+      cloth:
+      - area:
+          serializedVersion: 2
+          x: 548
+          y: 80
+          width: 80
+          height: 40
+        flag: 1
+        amount: 3
+        waves: 1.2
+        speed: 4
+    - sprite: {fileID: 21300000, guid: 109011b267b07f84396e19f1149cdd69, type: 3}
+      effects:
+      - kind: 0
+        at: {x: 464, y: 580}
+        size: 0.9
+        color: {r: 0.75, g: 0.35, b: 1, a: 1}
+        rate: 1.2
+      - kind: 4
+        at: {x: 464, y: 580}
+        size: 0.315
+        color: {r: 0.85, g: 0.55, b: 1, a: 1}
+        rate: 1
+      - kind: 3
+        at: {x: 464, y: 620}
+        size: 0.3
+        color: {r: 0.85, g: 0.6, b: 1, a: 1}
+        rate: 3
+      - kind: 2
+        at: {x: 574, y: 300}
+        size: 0.6
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 0.8
+      - kind: 3
+        at: {x: 574, y: 360}
+        size: 1.5
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 1.5
+      cloth:
+      - area:
+          serializedVersion: 2
+          x: 554
+          y: 96
+          width: 80
+          height: 34
+        flag: 1
+        amount: 3
+        waves: 1.2
+        speed: 4
+  - id: TirthaHall
+    tiers:
+    - sprite: {fileID: 21300000, guid: 1c2779352c6313243a9164f24a5604ae, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: a6ea900b3e077f44994e93316fda8b68, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: 2a18ef7e475a4904e99af23d86c2476e, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: fa4671c7a85733143880bb12a8caa441, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: e6b187dc91c2c8c4a9a61b6d84ad7e01, type: 3}
+      effects: []
+      cloth: []
+  - id: TownHall
+    tiers:
+    - sprite: {fileID: 21300000, guid: ed95f6c159426e04e997f6373a8d36ad, type: 3}
+      effects:
+      - kind: 0
+        at: {x: 380, y: 630}
+        size: 0.6
+        color: {r: 1, g: 0.75, b: 0.35, a: 1}
+        rate: 0.8
+      cloth: []
+    - sprite: {fileID: 21300000, guid: 703916c3d1a8b3c4ba4311ff7b4e3024, type: 3}
+      effects:
+      - kind: 0
+        at: {x: 392, y: 624}
+        size: 0.6
+        color: {r: 1, g: 0.75, b: 0.35, a: 1}
+        rate: 0.8
+      cloth:
+      - area:
+          serializedVersion: 2
+          x: 352
+          y: 198
+          width: 60
+          height: 40
+        flag: 1
+        amount: 3
+        waves: 1.2
+        speed: 4
+    - sprite: {fileID: 21300000, guid: 8ecfca62b46e3c14792d45965d543aa2, type: 3}
+      effects:
+      - kind: 0
+        at: {x: 382, y: 640}
+        size: 0.6
+        color: {r: 1, g: 0.75, b: 0.35, a: 1}
+        rate: 0.8
+      - kind: 2
+        at: {x: 532, y: 280}
+        size: 0.6
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 0.5
+      - kind: 2
+        at: {x: 252, y: 310}
+        size: 0.2
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 0.3
+      - kind: 2
+        at: {x: 792, y: 300}
+        size: 0.2
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 0.3
+      cloth:
+      - area:
+          serializedVersion: 2
+          x: 324
+          y: 555
+          width: 20
+          height: 60
+        flag: 0
+        amount: 2
+        waves: 0.8
+        speed: 2.2
+    - sprite: {fileID: 21300000, guid: eaf4d6318776f694588e7d3d699ba4d9, type: 3}
+      effects:
+      - kind: 0
+        at: {x: 388, y: 640}
+        size: 0.6
+        color: {r: 1, g: 0.75, b: 0.35, a: 1}
+        rate: 0.8
+      - kind: 2
+        at: {x: 538, y: 270}
+        size: 0.7
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 0.6
+      - kind: 1
+        at: {x: 172, y: 536}
+        size: 0.22
+        color: {r: 1, g: 0.6, b: 0.15, a: 1}
+        rate: 1
+      - kind: 1
+        at: {x: 778, y: 570}
+        size: 0.22
+        color: {r: 1, g: 0.6, b: 0.15, a: 1}
+        rate: 1
+      cloth: []
+    - sprite: {fileID: 21300000, guid: 3b43df5c4674334468ff34c578c88bcc, type: 3}
+      effects:
+      - kind: 0
+        at: {x: 384, y: 640}
+        size: 0.7
+        color: {r: 1, g: 0.75, b: 0.35, a: 1}
+        rate: 0.8
+      - kind: 0
+        at: {x: 514, y: 230}
+        size: 1.6
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 0.6
+      - kind: 2
+        at: {x: 514, y: 240}
+        size: 0.9
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 1
+      - kind: 3
+        at: {x: 514, y: 420}
+        size: 3
+        color: {r: 1, g: 0.85, b: 0.35, a: 1}
+        rate: 3
+      cloth: []
+  - id: Workshop
+    tiers:
+    - sprite: {fileID: 21300000, guid: f998fe59caae4214d9a5f01b77f4c8ad, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: c48f0acb7a882b5469880aec803a947d, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: cdee718dc1d4f0048a9a90f4aff3f198, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: a6118677a4397d64eae935918b874b29, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: 04af1eb87ffa8ed41996409e5b05a34d, type: 3}
+      effects: []
+      cloth: []
+  - id: YagnaAltar
+    tiers:
+    - sprite: {fileID: 21300000, guid: 9f8e6a2bd6246134c9f698e3c03dd999, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: 10878b909df00b6418946b10030dc8a5, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: c125d0e24358f6b4fb988a27b0435340, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: a24994fbecec44b489b55d04eb6a6592, type: 3}
+      effects: []
+      cloth: []
+    - sprite: {fileID: 21300000, guid: 6b9bd3f480ed50c44a5af27129dbd29d, type: 3}
+      effects: []
+      cloth: []

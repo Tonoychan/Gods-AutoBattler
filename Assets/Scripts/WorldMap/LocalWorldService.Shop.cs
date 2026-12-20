@@ -32,6 +32,9 @@ public static class HonorShop
 
     /// <summary>Gems to get a down hero back now: 1 per minute left, rounded up.</summary>
     public static int HealGems(long ticksLeft) => ticksLeft <= 0 ? 0 : (int)Math.Ceiling(ticksLeft / (double)TimeSpan.TicksPerMinute);
+
+    /// <summary>Gems to put out a burning castle: 1 per 2 minutes left, rounded up.</summary>
+    public static int DouseGems(long ticksLeft) => ticksLeft <= 0 ? 0 : (int)Math.Ceiling(ticksLeft / (2.0 * TimeSpan.TicksPerMinute));
 }
 
 public partial class LocalWorldService

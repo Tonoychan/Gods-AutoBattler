@@ -23,6 +23,35 @@ static class WorldCastleRules
         return Math.Clamp((float)squadPower / accountPower, 0.02f, 1f);
     }
 
+    /// <summary>Raid-safe amount of a resource at a Storehouse level (Unity Buildings.RaidSafe): never raided.</summary>
+    public static int RaidSafe(string kind, int storehouseLevel)
+    {
+        int l = Math.Max(1, storehouseLevel);
+        (float from, float to) = kind == "stone" ? (8000f, 480000f) : (10000f, 600000f);
+        return (int)MathF.Round(from + (to - from) * (l - 1) / 24f);
+    }
+    public const float RaidSlice = 0.05f;
+    public const int RaidCap = 50000;
+
+    /// <summary>A building's level in the player's progress copy (Unity PlayerBuildings JSON); 1 when missing or ruined.</summary>
+    public static int BuildingLevel(string? buildingsJson, string id)
+    {
+        if (string.IsNullOrEmpty(buildingsJson)) return 1;
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(buildingsJson);
+            if (!doc.RootElement.TryGetProperty("entries", out var entries)) return 1;
+            foreach (var e in entries.EnumerateArray())
+                if (e.TryGetProperty("id", out var eid) && eid.GetString() == id)
+                {
+                    if (e.TryGetProperty("ruined", out var r) && r.ValueKind == System.Text.Json.JsonValueKind.True) return 1;
+                    return e.TryGetProperty("level", out var lv) ? lv.GetInt32() : 1;
+                }
+        }
+        catch (System.Text.Json.JsonException) { }
+        return 1;
+    }
+
     public static int UnitPower(HeroStats s, int hp) =>
         hp + HeroStatWeight * (s.attack + s.defense + s.speed + s.armour + s.intelligence + s.luck);
 }

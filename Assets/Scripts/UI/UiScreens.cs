@@ -41,6 +41,14 @@ public class UiScreens : ScriptableObject
     public MailView mail;
     public DealsView deals;
     public StoreView store;
+    [Tooltip("Kubera's Market (Tools > UI > Parchment > Rebuild Market).")]
+    public MarketView market;
+    [Tooltip("The Gurukul (Tools > UI > Parchment > Rebuild Gurukul).")]
+    public GurukulView gurukul;
+    [Tooltip("The Yagna Altar (Tools > UI > Parchment > Rebuild Yagna Altar).")]
+    public YagnaView yagna;
+    [Tooltip("Tirtha Hall (Tools > UI > Parchment > Rebuild Tirtha Hall).")]
+    public TirthaView tirtha;
 
     [Header("Events")]
     public EventsView events;

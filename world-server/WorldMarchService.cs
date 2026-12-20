@@ -62,6 +62,7 @@ sealed class WorldMarchService
         double tripSec = WorldMarchRules.TripSeconds(req.fromX, req.fromY, req.toX, req.toY);
         var arrive = setOff.AddSeconds(tripSec);
         var back = arrive.AddSeconds(tripSec);
+        if (WorldMarchRules.Tile(req.targetId.Trim()) != null) back = back.AddMinutes(WorldMarchRules.CampMinutes);
 
         var row = new WorldMarchRow
         {
@@ -101,6 +102,7 @@ sealed class WorldMarchService
 
     (int x, int y)? TargetPosition(string id)
     {
+        if (WorldMarchRules.Tile(id) is { } tile) return tile;
         string sh = GameDatabase.DefaultShardId;
         if (db.GetMapCastle(sh, id) is { } c) return (c.X, c.Y);
         if (db.GetMapSite(sh, id) is { } s) return (s.X, s.Y);

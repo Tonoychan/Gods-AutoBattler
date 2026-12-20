@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -17,13 +18,13 @@ public class DealsScreen
     static readonly Color DayClaimed = new Color32(0xE6, 0xDC, 0xCB, 0xFF);
     static readonly Color DayToday = new Color32(0xFF, 0xF3, 0xC4, 0xFF);
 
-    const int TabBundles = 0, TabGift = 1, TabGrowth = 2, TabCards = 3, TabHeroes = 4, TabSkills = 5;
+    const int TabBundles = 0, TabGift = 1, TabGrowth = 2, TabCards = 3, TabHeroes = 4, TabSkills = 5, TabResources = 6;
 
     readonly DealsView v;
     readonly RectTransform canvasRoot;
     readonly List<DealBundleView> bundles = new List<DealBundleView>();
     readonly List<DealGrowthRowView> growth = new List<DealGrowthRowView>();
-    readonly List<DealPackView> heroPacks = new List<DealPackView>(), skillPacks = new List<DealPackView>();
+    readonly List<DealPackView> heroPacks = new List<DealPackView>(), skillPacks = new List<DealPackView>(), resourcePacks = new List<DealPackView>();
     readonly List<DealHeroPickView> picks = new List<DealHeroPickView>();
     int tab;
     float nextTick;
@@ -46,6 +47,7 @@ public class DealsScreen
         v.growthTemplate.gameObject.SetActive(false);
         v.heroPackTemplate.gameObject.SetActive(false);
         v.skillPackTemplate.gameObject.SetActive(false);
+        v.resourcePackTemplate.gameObject.SetActive(false);
         v.pickTemplate.gameObject.SetActive(false);
         v.giftClaim.onClick.AddListener(ClaimGift);
         v.giftHeroChange.onClick.AddListener(OpenChooser);
@@ -78,6 +80,15 @@ public class DealsScreen
         // start where something is free to take
         var d = PlayerDeals.Current;
         tab = d.GiftReady ? TabGift : d.CardsReady > 0 ? TabCards : TabBundles;
+        Refresh();
+    }
+
+    /// <summary>Opens on the Resources tab (the HUD's resource and builder "+" buttons).</summary>
+    public void OpenResources()
+    {
+        v.gameObject.SetActive(true);
+        v.transform.SetAsLastSibling();
+        tab = TabResources;
         Refresh();
     }
 
@@ -131,6 +142,7 @@ public class DealsScreen
         else if (tab == TabGift) DrawGift(d);
         else if (tab == TabGrowth) DrawGrowth(d);
         else if (tab == TabCards) DrawCards(d);
+        else if (tab == TabResources) DrawResources();
         else DrawPacks(tab == TabHeroes ? PlayerDeals.OwnedHeroPacks : PlayerDeals.OwnedSkillPacks, tab == TabHeroes ? heroPacks : skillPacks,
                        tab == TabHeroes ? v.heroPackTemplate : v.skillPackTemplate);
         nextTick = 0f;
@@ -311,6 +323,57 @@ public class DealsScreen
         }
     }
 
+    void DrawResources()
+    {
+        FitTwoRows(v.resourcePackTemplate);
+        // rows, not columns: Food S / M / L across the top, Wood across the bottom (PlayerStore.ResourcePacks order)
+        var grid = v.resourcePackTemplate.transform.parent.GetComponent<GridLayoutGroup>();
+        if (grid != null) grid.startAxis = GridLayoutGroup.Axis.Horizontal;
+        var packs = PlayerStore.ResourcePacks;
+        var store = PlayerStore.Current;
+        Fill(resourcePacks, v.resourcePackTemplate, packs.Length, (pv, k) => pv.buy.onClick.AddListener(() => BuyResource(k)));
+        string[] kinds = { "Food", "Wood", "Stone" };
+        for (int i = 0; i < packs.Length; i++)
+        {
+            var p = packs[i];
+            var pv = resourcePacks[i];
+            pv.icon.sprite = v.resourceIcons != null && p.icon < v.resourceIcons.Length ? v.resourceIcons[p.icon] : null;
+            pv.icon.enabled = pv.icon.sprite != null;
+            pv.title.text = p.builder ? "2nd builder" : p.icon < 3 ? $"{kinds[p.icon]} pack" : p.label;
+            pv.type.text = p.builder ? "Builder" : p.icon < 3 ? p.label : "Bundle";
+            if (pv.typeChip != null) pv.typeChip.color = Gold;
+            var lines = new List<string>();
+            bool first = store.FirstBuyOpen(p);
+            if (p.builder) lines.Add(PlayerStore.BuilderOwned ? "Two builds at once (owned)" : "Build two at once, for good");
+            else
+            {
+                var r = first ? p.resources * 2f : p.resources;
+                if (r.food > 0) lines.Add($"{r.food:N0} Food");
+                if (r.wood > 0) lines.Add($"{r.wood:N0} Wood");
+                if (r.stone > 0) lines.Add($"{r.stone:N0} Stone");
+            }
+            if (p.giftCoins > 0 || p.giftGems > 0)
+                lines.Add("Gift: " + string.Join(" + ", new[] { p.giftCoins > 0 ? $"{p.giftCoins:N0} coins" : null, p.giftGems > 0 ? $"{p.giftGems:N0} gems" : null }.Where(x => x != null)));
+            pv.items.text = string.Join("\n", lines);
+            pv.value.text = first ? "FIRST x2" : p.tag ?? "";
+            pv.value.transform.parent.gameObject.SetActive(pv.value.text.Length > 0);
+            bool owned = p.builder && PlayerStore.BuilderOwned;
+            pv.buyLabel.text = owned ? "Owned" : p.price;
+            pv.buy.GetComponent<Image>().sprite = owned ? v.greyButton : v.goldButton;
+        }
+    }
+
+    void BuyResource(int i)
+    {
+        var p = PlayerStore.ResourcePacks[i];
+        if (p.builder && PlayerStore.BuilderOwned) { Say("You already have both builders", resourcePacks[i].buy); return; }
+        if (!GameEnvironment.MockPurchases) { Say(GameEnvironment.NoPurchases, resourcePacks[i].buy); return; }
+        var got = PlayerStore.Current.Buy(p);   // MOCK: real billing goes here
+        if (p.builder) Say("A second builder joins your town: two builds at once!", resourcePacks[i].buy);
+        if (got.Count > 0) Reward(got, p.builder ? "2nd builder" : p.icon < 3 ? $"{p.label} {new[] { "Food", "Wood", "Stone" }[p.icon]} pack" : p.label);
+        Refresh();
+    }
+
     /// <summary>Sizes the pack grid's cells so two rows by three columns fill the visible area (any screen shape);
     /// the grid itself is two rows tall and scrolls sideways.</summary>
     static void FitTwoRows(DealPackView template)
@@ -388,7 +451,7 @@ public class DealsScreen
         if (d.GrowthBought(g)) { Say("Already bought", growth[i].buy); return; }
         if (!PlayerDeals.GrowthUnlocked(g))
         {
-            Say(g.townHall > 0 ? $"Unlocks at Town Hall {Buildings.Roman(g.townHall)}" : $"Unlocks at player level {g.playerLevel}", growth[i].buy);
+            Say(g.townHall > 0 ? $"Unlocks at Town Hall {g.townHall}" : $"Unlocks at player level {g.playerLevel}", growth[i].buy);
             return;
         }
         if (!GameEnvironment.MockPurchases) { Say(GameEnvironment.NoPurchases, growth[i].buy); return; }

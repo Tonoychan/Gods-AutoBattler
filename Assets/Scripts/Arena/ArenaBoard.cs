@@ -42,7 +42,7 @@ public class ArenaBoard
         if (v.lockedCover != null)
         {
             v.lockedCover.SetActive(locked);
-            v.lockedText.text = $"Arena unlocks at Town Hall {Buildings.Roman(TownFeatures.RequiredTownHall(TownFeatures.Arena))}";
+            v.lockedText.text = $"Arena unlocks at Town Hall {TownFeatures.RequiredTownHall(TownFeatures.Arena)}";
         }
         var chest = locked ? null : Arena.ClaimChest();   // no weekly rewards before the Arena opens
         if (chest != null && chest.Count > 0 && popupRoot != null)

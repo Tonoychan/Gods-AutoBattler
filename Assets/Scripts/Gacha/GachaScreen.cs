@@ -94,7 +94,7 @@ public class GachaScreen
         v.gameObject.SetActive(true);
         v.transform.SetAsLastSibling();
         SetPullLabels();     // the price follows the Summon Shrine's level
-        if (v.shrineLevel != null) v.shrineLevel.text = $"Shrine {Buildings.Roman(PlayerBuildings.Current.Level(Buildings.SummonShrine))}";
+        if (v.shrineLevel != null) v.shrineLevel.text = $"Shrine {PlayerBuildings.Current.Level(Buildings.SummonShrine)}";
         ShowMain();
         Refresh();
     }

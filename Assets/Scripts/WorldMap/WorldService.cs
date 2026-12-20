@@ -63,6 +63,11 @@ public interface IWorldService
     /// <summary>Gems to bring one down hero back now (0 if it is up).</summary>
     int HealCost(string hero);
     string HealHero(string hero);
+    /// <summary>Takes the Food, Wood and Stone the player's burning castle lost since the last call.</summary>
+    void Burn();
+    /// <summary>Gems to put the fire out now (0 = not burning).</summary>
+    int DouseCost();
+    string Douse();
 
     // ---- the same actions without blocking the game: the screens await these. The offline map answers at once
     // (the defaults call the methods above); the online one waits for the server in the background.
@@ -136,6 +141,18 @@ public static class World
         new Vector2Int(Mathf.RoundToInt(p.x / (2f * HalfW) + p.y / (2f * HalfH)), Mathf.RoundToInt(p.y / (2f * HalfH) - p.x / (2f * HalfW)));
 
     public const float HalfW = 1f, HalfH = 0.5f;
+
+    /// <summary>A march target that is empty ground: the squad camps there, no fight ("t:114,42"; the server reads it too).</summary>
+    public static string TileId(int x, int y) => $"t:{x},{y}";
+    public static bool TryTile(string target, out Vector2Int tile)
+    {
+        tile = default;
+        if (target == null || !target.StartsWith("t:", StringComparison.Ordinal)) return false;
+        var p = target.Substring(2).Split(',');
+        if (p.Length != 2 || !int.TryParse(p[0], out int x) || !int.TryParse(p[1], out int y)) return false;
+        tile = new Vector2Int(x, y);
+        return true;
+    }
 }
 
 /// <summary>
@@ -169,7 +186,8 @@ public partial class LocalWorldService : IWorldService
         var json = PlayerPrefs.GetString(Key, "");
         if (json.Length > 0)
             try { s = JsonUtility.FromJson<WorldState>(json); } catch { s = null; }
-        if (s == null || s.castles.Count == 0 || s.size != MapSize)   // none yet, or an older (smaller) map
+        // none yet, an older (smaller) map, or one from before the Food / Wood / Stone points
+        if (s == null || s.castles.Count == 0 || s.size != MapSize || !s.sites.Any(x => WorldRules.IsResource(x.look)))
         {
             var old = s;
             s = Generate(Environment.TickCount);
@@ -188,6 +206,21 @@ public partial class LocalWorldService : IWorldService
         }
         Refresh();
         EnsureBosses();
+        // retype beasts in place, by id: those of a removed type, or all on a map that predates the newest type
+        bool predates = !s.sites.Any(x => x.name == BeastTypes.Beasts[BeastTypes.Beasts.Length - 1].name);
+        foreach (var m in s.sites.Where(x => x.kind == SiteKind.Beast))
+            if (predates || !BeastTypes.IsBeast(m.name))
+            {
+                var type = BeastTypes.Beasts[int.Parse(m.id.Substring(1)) % BeastTypes.Beasts.Length];
+                m.name = type.name;
+                m.look = type.look;
+            }
+        // a type's look can change (new beast art), and older saves' bosses have old type names: rename by id
+        foreach (var b in s.sites.Where(x => x.kind == SiteKind.Boss))
+        {
+            if (!BeastTypes.IsBoss(b.name)) b.name = BeastTypes.BossForId(b.id).name;
+            b.look = BeastTypes.BossOf(b.name).look;
+        }
     }
 
     /// <summary>Reset all game data: a new map is generated next time (the player hasn't joined it yet).</summary>
@@ -227,7 +260,6 @@ public partial class LocalWorldService : IWorldService
     // ------------------------------------------------------------------ generation
 
     static readonly string[] Gods = { "Surya", "Chandra", "Vayu", "Agni", "Varuna", "Kubera", "Yama", "Indra", "Ganga", "Lakshmi", "Saraswati", "Kartik" };
-    static readonly string[] BeastNames = { "Rakshasa", "Asura", "Naga", "Vetala", "Pishacha", "Danava" };
     static readonly string[] BotTags = { "ASR", "VED", "DEV", "NAG", "YKS" };
     static readonly string[] NameA = { "Arjun", "Bhima", "Kavi", "Dhruv", "Ravi", "Indu", "Mira", "Tara", "Veer", "Ananya", "Rudra", "Kiran", "Nila", "Aditi", "Surya", "Dev", "Ishan", "Leela", "Om", "Priya" };
     static readonly string[] NameB = { "", "_X", "77", "Raj", "King", "Pro", "99", "_IN", "Star", "Ji", "07", "Bolt" };
@@ -319,8 +351,11 @@ public partial class LocalWorldService : IWorldService
         // beasts and coin points: every level in every zone, then extras anywhere, tougher toward the middle
         int Lean(Vector2Int p, int max, int spread) => Mathf.Clamp(Mathf.RoundToInt((1f - FromCentre(p)) * max) + rng.Next(-spread, spread + 1), 1, max);
         int mi = 0, pi = 0;
-        void Beast(Vector2Int p, int level) =>
-            w.sites.Add(new MapSite { id = "m" + mi++, kind = SiteKind.Beast, name = BeastNames[rng.Next(BeastNames.Length)], level = level, x = p.x, y = p.y, look = RandomHero() });
+        void Beast(Vector2Int p, int level)
+        {
+            var type = BeastTypes.Beasts[rng.Next(BeastTypes.Beasts.Length)];   // each type keeps one look
+            w.sites.Add(new MapSite { id = "m" + mi++, kind = SiteKind.Beast, name = type.name, level = level, x = p.x, y = p.y, look = type.look });
+        }
         void Coin(Vector2Int p, int level) =>
             w.sites.Add(new MapSite { id = "p" + pi++, kind = SiteKind.CoinPoint, name = "Coin Point", level = level, x = p.x, y = p.y });
         for (int z = 0; z < Zones * Zones; z++)
@@ -331,6 +366,15 @@ public partial class LocalWorldService : IWorldService
         }
         while (mi < Beasts) { var p = Spot(1, Anywhere); Beast(p, Lean(p, BeastLevels, 2)); }
         while (pi < CoinPoints) { var p = Spot(1, Anywhere); Coin(p, Lean(p, CoinLevels, 1)); }
+        // Food, Wood and Stone points: every level of each in every zone (world-server WorldMapService does the same)
+        for (int z = 0; z < Zones * Zones; z++)
+            foreach (var res in WorldRules.Resources)
+                for (int lv = 1; lv <= CoinLevels; lv++)
+                {
+                    int zz = z;
+                    var p = Spot(1, () => InZone(zz));
+                    w.sites.Add(new MapSite { id = "p" + pi++, kind = SiteKind.CoinPoint, name = WorldRules.ResourceName(res) + " Point", level = lv, x = p.x, y = p.y, look = res });
+                }
         return w;
     }
 }

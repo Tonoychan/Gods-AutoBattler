@@ -6,14 +6,15 @@ using UnityEngine;
 /// Counts everything the player has built up, not just the current Lineup:
 ///   Heroes    every owned hero: Max HP + 4 x (ATK + DEF + SPD + Armour + INT + Luck), after level and rarity.
 ///   Skills    every owned equip skill: 100 + 30 per skill level above 1 (100 at Lv 1, 400 at Lv 11).
-///   Buildings 100 per building level (Town Hall 200 per level); a build in progress counts once it finishes.
+///   Buildings each level is worth more than the last: 300 for I, +60 a level (Town Hall double), so an upgrade is a
+///             clear jump (Farm II -> III: +420); ruins count nothing; a build in progress counts once it finishes.
 ///   Research  the extra hero power the Academy's research bonuses give (counted apart from Heroes).
 /// </summary>
 public static class PlayerPower
 {
     public const int HeroStatWeight = 4;
     public const int SkillBase = 100, SkillPerLevel = 30;
-    public const int BuildingPerLevel = 100, TownHallPerLevel = 200;
+    public const int BuildingFirstLevel = 300, BuildingStep = 60;
 
     public struct Breakdown
     {
@@ -41,9 +42,17 @@ public static class PlayerPower
 
         var pb = PlayerBuildings.Current;
         foreach (var id in Buildings.All)
-            b.buildings += pb.Level(id) * (id == Buildings.TownHall ? TownHallPerLevel : BuildingPerLevel);
+            if (!pb.IsRuined(id)) b.buildings += BuildingPower(id, pb.Level(id));
 
         return b;
+    }
+
+    /// <summary>A building's power at a level: the sum of its levels' worth (300, 360, 420...), double for the Town Hall.</summary>
+    public static int BuildingPower(string id, int level)
+    {
+        int l = Mathf.Max(0, level);
+        int p = BuildingFirstLevel * l + BuildingStep * l * (l - 1) / 2;
+        return id == Buildings.TownHall ? p * 2 : p;
     }
 
     public static int HeroPower(HeroDefinition h, bool research = true)

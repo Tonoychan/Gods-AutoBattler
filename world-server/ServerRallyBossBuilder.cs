@@ -4,7 +4,7 @@ static class ServerRallyBossBuilder
 {
     public static List<FightUnit> BossTeam(HeroCombatCatalog catalog, MapBossRow boss, long hp)
     {
-        string heroId = string.IsNullOrEmpty(boss.Look) ? "Rama" : boss.Look;
+        string heroId = BeastTypes.BossOf(boss.Name).Stats;   // the beast's look has no combat stats here
         if (!catalog.TryGet(heroId, out _))
             heroId = catalog.ListHeroIds().FirstOrDefault() ?? heroId;
 

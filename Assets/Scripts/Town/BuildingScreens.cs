@@ -60,7 +60,7 @@ public class TownHallScreen : BuildingScreen<TownHallView>
             var f = TownFeatures.All[i];
             var r = UnityEngine.Object.Instantiate(UiScreens.Instance.featureRow, v.list, false);
             r.name = f.id;
-            r.badgeText.text = $"TH {Buildings.Roman(f.townHall)}";
+            r.badgeText.text = $"TH {f.townHall}";
             r.featureName.text = f.name;
             r.description.text = f.description;
             rows[i] = (f, r);
@@ -72,8 +72,8 @@ public class TownHallScreen : BuildingScreen<TownHallView>
         int th = PlayerBuildings.Current.Level(Buildings.TownHall);
         int open = TownFeatures.UnlockedAt(th), all = TownFeatures.All.Length;
         v.subtitle.text = open >= all
-            ? $"Level {Buildings.Roman(th)} · all {all} features unlocked"
-            : $"Level {Buildings.Roman(th)} · {open} of {all} features unlocked · upgrade the Town Hall to unlock more";
+            ? $"Level {th} · all {all} features unlocked"
+            : $"Level {th} · {open} of {all} features unlocked · upgrade the Town Hall to unlock more";
         foreach (var (f, r) in rows)
         {
             bool on = th >= f.townHall;
@@ -83,41 +83,52 @@ public class TownHallScreen : BuildingScreen<TownHallView>
             r.icon.sprite = on ? HudIcons.Check : HudIcons.Lock;
             r.icon.color = on ? Green : Soft;
             r.status.color = on ? Green : Soft;
-            r.status.text = on ? (live ? "Unlocked" : "Unlocked\n<size=75%>coming soon</size>") : $"Town Hall {Buildings.Roman(f.townHall)}";
+            r.status.text = on ? (live ? "Unlocked" : "Unlocked\n<size=75%>coming soon</size>") : $"Town Hall {f.townHall}";
         }
     }
 }
 
-/// <summary>The Coin Mine's screen: rate, how full it is and when it fills, and COLLECT.</summary>
-public class CoinMineScreen : BuildingScreen<CoinMineView>
+/// <summary>A producer's screen (Coin Mine, Farm, Lumber Mill, Quarry): rate, how full it is and when it fills,
+/// and COLLECT. One prefab (UiScreens.coinMine) for all four; <see cref="Open(string)"/> picks the building.</summary>
+public class ProducerScreen : BuildingScreen<CoinMineView>
 {
     readonly Action<string> toast;
+    string id = Buildings.CoinMine;
 
-    public CoinMineScreen(UiKit ui, RectTransform canvasRoot, Action<string> toast) : base(canvasRoot, UiScreens.Instance.coinMine, "CoinMineScreen")
+    public ProducerScreen(UiKit ui, RectTransform canvasRoot, Action<string> toast) : base(canvasRoot, UiScreens.Instance.coinMine, "ProducerScreen")
     {
         this.toast = toast;
-        v.title.text = "Coin Mine";
         v.collect.onClick.AddListener(Collect);
+    }
+
+    public void Open(string building)
+    {
+        id = building;
+        v.title.text = Buildings.Name(id);
+        var kind = Buildings.Produces(id);
+        if (v.icon != null) v.icon.sprite = kind == SaveSync.Currency.Coins ? UiTheme.Instance.coinIcon : UiTheme.Instance.ResourceIcon(kind);
+        Open();
     }
 
     protected override void Refresh()
     {
         var pb = PlayerBuildings.Current;
-        int lv = pb.Level(Buildings.CoinMine);
-        int cap = Buildings.MineCapacity(lv), n = pb.MineStored, perHour = Buildings.MineRate(lv);
-        v.subtitle.text = $"Level {Buildings.Roman(lv)} · keeps digging while you're away";
-        v.rate.text = $"{perHour:N0} coins / hour";
+        int lv = pb.Level(id);
+        int cap = Buildings.Capacity(id, lv), n = pb.Stored(id), perHour = Buildings.ProduceRate(id, lv);
+        string what = Buildings.Product(id);
+        v.subtitle.text = $"Level {lv} · keeps working while you're away";
+        v.rate.text = $"{perHour:N0} {what} / hour";
         v.stored.text = $"{n:N0} / {cap:N0}";
         v.bar.Value = Mathf.Max(0.02f, cap > 0 ? (float)n / cap : 0f);
-        v.fullIn.text = n >= cap ? "Full: collect to keep mining" : $"Full in {Buildings.Duration((cap - n) * 3600.0 / perHour)}";
+        v.fullIn.text = n >= cap ? "Full: collect to keep going" : $"Full in {Buildings.Duration((cap - n) * 3600.0 / perHour)}";
         v.collect.interactable = n > 0;
         v.collectLabel.text = n > 0 ? $"Collect {n:N0}" : "Nothing to collect";
     }
 
     void Collect()
     {
-        int got = PlayerBuildings.Current.CollectMine();
-        if (got > 0) v.callout.Say("Collected", (RectTransform)v.collect.transform, new[] { RewardItem.Coins(got) });
+        int got = PlayerBuildings.Current.Collect(id);
+        if (got > 0) v.callout.Say("Collected", (RectTransform)v.collect.transform, new[] { RewardItem.Of(Buildings.Produces(id), got) });
         Refresh();
     }
 }
