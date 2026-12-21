@@ -29,7 +29,9 @@ def test(server):
     slots = defs["defenders"] if isinstance(defs, dict) else defs
     tags = [d.get("Tag", d.get("tag")) for d in slots]
     print("  inside:", tags)
-    check(sum(t == "BBB" for t in tags) >= 1, "BBB squads hold slots")
+    # fights are random: a BBB squad holds a slot only if it beat AAA's lineup or found an empty slot (both count as won)
+    wins = sum(bool(f.get("won")) for f in (fb, fc))
+    check(sum(t == "BBB" for t in tags) == wins, f"BBB holds one slot per won fight ({tags}, {wins} won)")
 
     # jump to the 2 h mark
     server.sql("update world_map_building set lock_until_utc=? where building_id=?", ("2000-01-01T00:00:00.0000000Z", near["id"]))
