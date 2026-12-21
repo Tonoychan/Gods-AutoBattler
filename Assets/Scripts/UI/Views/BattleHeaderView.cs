@@ -17,7 +17,7 @@ public class BattleHeaderView : MonoBehaviour
     public TMP_Text playerTotal, enemyTotal;
 
     [Header("Controls")]
-    public Button pause, speed;
+    public Button pause, speed, skip;
     public TMP_Text speedLabel;
 
     [Header("Pause panel")]

@@ -20,7 +20,9 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
-- **2026-12-22: skip and replay, systems only (no buttons yet: the user says where they go).** Skip:
+- **2026-12-22: skip and replay.** The Skip button sits beside the speed button in every Battle scene fight (hidden in the
+  tutorial and once the fight is over). No skip on the tournament bracket, by the user's choice: players may change their
+  lineup between rounds. OPEN: the "Watch replay" buttons (proposed: battle reports in Mail, one per rally squad). Skip:
   `LevelBattleController.Current.CanSkip` / `.Skip()` fights the same seed again at once, same result as watching. Replay:
   every fight makes a `MatchRecord` (teams with final numbers, seed, ending). `Replays.Watch(id)` plays it in the Battle
   scene and returns to the scene it came from (no rewards), or returns the message to show; `Replays.Last` = the last fight

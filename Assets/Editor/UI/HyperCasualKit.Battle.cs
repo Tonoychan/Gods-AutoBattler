@@ -78,22 +78,27 @@ public static partial class HyperCasualKit
         v.enemyTotal = PText(hp.transform, "EnemyTotal", "441", 40, ParchmentKit.Hex("FF8A7E"), TextAlignmentOptions.Center, PFont.TitleOutlined,
                              MR, new Vector2(-6f, 2f), new Vector2(124f, 56f));
 
-        // ---- top right: speed
+        // ---- top right: speed, and skip on its left
         // as the design: teal face, pale teal rim, soft drop shadow
-        var spRoot = NewUI("Speed", go.transform);
-        Pin((RectTransform)spRoot.transform, TR, new Vector2(-24f, -20f), new Vector2(124f, 86f));
-        var shadow = PImage(spRoot.transform, "Shadow", "Card");
-        shadow.color = new Color(0f, 0f, 0f, 0.35f);
-        Stretch(shadow.rectTransform, 0, 7, 0, -7);
-        var rimImg = PImage(spRoot.transform, "Rim", "Card", true);
-        rimImg.color = ParchmentKit.Hex("BFF3F5");
-        Stretch(rimImg.rectTransform, 0, 0, 0, 0);
-        var face = PImage(rimImg.transform, "Face", "Card");
-        face.color = ParchmentKit.Teal;
-        Stretch(face.rectTransform, 5, 5, 5, 5);
-        v.speedLabel = PText(face.transform, "Label", "1×", 44, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined);
-        Stretch(v.speedLabel.rectTransform, 0, 0, 0, 2);
-        v.speed = PTap(rimImg.gameObject, rimImg, v.speedLabel, 1.05f);
+        (Button, TMP_Text) Corner(string name, string text, float size, float x, float width)
+        {
+            var spRoot = NewUI(name, go.transform);
+            Pin((RectTransform)spRoot.transform, TR, new Vector2(x, -20f), new Vector2(width, 86f));
+            var shadow = PImage(spRoot.transform, "Shadow", "Card");
+            shadow.color = new Color(0f, 0f, 0f, 0.35f);
+            Stretch(shadow.rectTransform, 0, 7, 0, -7);
+            var rimImg = PImage(spRoot.transform, "Rim", "Card", true);
+            rimImg.color = ParchmentKit.Hex("BFF3F5");
+            Stretch(rimImg.rectTransform, 0, 0, 0, 0);
+            var face = PImage(rimImg.transform, "Face", "Card");
+            face.color = ParchmentKit.Teal;
+            Stretch(face.rectTransform, 5, 5, 5, 5);
+            var label = PText(face.transform, "Label", text, size, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined);
+            Stretch(label.rectTransform, 0, 0, 0, 2);
+            return (PTap(rimImg.gameObject, rimImg, label, 1.05f), label);
+        }
+        (v.speed, v.speedLabel) = Corner("Speed", "1×", 44f, -24f, 124f);
+        (v.skip, _) = Corner("Skip", "Skip", 38f, -160f, 140f);
 
         // ---- pause panel
         var panelRoot = NewUI("PausePanel", go.transform);

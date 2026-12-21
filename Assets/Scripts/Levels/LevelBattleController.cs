@@ -248,6 +248,7 @@ public class LevelBattleController : MonoBehaviour
             h.speedLabel.text = battle.SpeedText;
             h.speed.onClick.AddListener(() => { battle.CycleSpeed(); h.speedLabel.text = battle.SpeedText; });
         }
+        if (h.skip != null) h.skip.onClick.AddListener(() => Skip());
         if (h.pause != null && h.pausePanel != null)
         {
             h.pausePanel.SetActive(false);
@@ -270,6 +271,7 @@ public class LevelBattleController : MonoBehaviour
         foreach (var c in right) if (c != null) { b += Mathf.Max(0, c.Health.Current); bMax += c.Health.Max; }
         header.SetTeamHealth(a, b, aMax, bMax);
         if (header.speedLabel != null && header.speedLabel.text != battle.SpeedText) header.speedLabel.text = battle.SpeedText;
+        if (header.skip != null) header.skip.transform.parent.gameObject.SetActive(CanSkip);
     }
 
     /// <summary>A hero borrowed from an ally joins this campaign battle in the first free cell (no XP for it).</summary>
