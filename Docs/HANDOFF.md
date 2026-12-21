@@ -20,6 +20,8 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **2026-12-22: shard requests only for owned heroes** (skills: any), in the picker and on the server. Alliance rows' star
+  group no longer stretches (stars were spread across the row); picker rows are 92 high and the hint sits lower.
 - **2026-12-22: lost upgrades and a stuck help icon, fixed.** `/progress/push` read the Town and wrote it back, undoing an
   upgrade started in the same moment (paid, gone on the server); a save now never writes buildings or research. When a
   help finishes a job on the server its request goes at once, so the game takes the server's Town when one of its

@@ -160,6 +160,7 @@ sealed partial class WorldAllianceService
             string item = (b.item ?? "").Trim();
             if (item.Length == 0 || item.Length > 60) return "Unknown item";   // a made-up item gets no donations: nobody has its shards
             if (!db.ShardsReady(playerId, b.skill)) return "Still connecting to the server: try again in a moment";
+            if (!b.skill && !db.OwnsHero(playerId, item)) return "You can only ask for shards of heroes you own";
             foreach (var old in db.ListShardRequests(a.Id).Where(s => s.PlayerId == playerId)) db.DeleteShardRequest(old.Id);
             db.InsertShardRequest(new GameDatabase.ShardRequestRow("s" + Guid.NewGuid().ToString("N")[..12], a.Id, playerId, item, b.skill, 0, ShardRequestSize, ""));
             db.SetAllianceClock(playerId, k with { LastRequestUtc = DateTime.UtcNow.ToString("O") });

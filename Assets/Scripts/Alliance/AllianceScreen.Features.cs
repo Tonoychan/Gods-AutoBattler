@@ -136,7 +136,7 @@ public partial class AllianceScreen
         Clear(pickerList);
         foreach (var it in items)
         {
-            var row = NewRow(pickerList, 80f, it.enabled ? RowTint : OffTint);
+            var row = NewRow(pickerList, 92f, it.enabled ? RowTint : OffTint);
             ItemIcon(row, it.id, it.skill, 58f);
             Show(row.title, it.label, it.enabled ? Ink : LockedInk);
             Show(row.sub, it.sub);

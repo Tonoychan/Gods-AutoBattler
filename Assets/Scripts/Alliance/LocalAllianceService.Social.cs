@@ -138,6 +138,7 @@ public partial class LocalAllianceService
         if (ShardRequestCooldown > 0) return $"Next request in {Buildings.Duration(ShardRequestCooldown)}";
         var cat = GameCatalog.Instance;
         if (skill ? cat.Skill(item) == null : cat.Hero(item) == null) return "Unknown item";
+        if (!skill && !PlayerInventory.Current.OwnsHero(item)) return "You can only ask for shards of heroes you own";
         s.mine.shardRequests.RemoveAll(r => r.memberId == PlayerMemberId);
         s.mine.shardRequests.Add(new ShardRequest
         {

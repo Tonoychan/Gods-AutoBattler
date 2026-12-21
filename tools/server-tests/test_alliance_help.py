@@ -22,7 +22,7 @@ def test(server):
     out = Player("outsider").setup(tag="OUT")
     for p in (a, b, c, out):
         p.post("/skills/bootstrap", {"Owned": [], "Shards": [{"Id": "20_WarCry", "Count": 5}], "Levels": []})
-    b.post("/heroes/grant-shards", {"heroId": "Kali", "count": 3})
+    b.post("/heroes/grant-shards", {"heroId": "Durga", "count": 3})
     # help is only for jobs that run on the server: the asker builds its Town Hall and researches Might II
     a.town(server, levels={"AllianceTower": 25}, building="TownHall", research="might.2", researched=[("might.1", 5)])
     out.town(server, building="TownHall")
@@ -71,8 +71,9 @@ def test(server):
     check(err(b, "/alliance/help", {"id": research["id"]}) == "No helps left today", "daily help limit")
 
     # shard requests and donations
-    check(err(a, "/alliance/shards/ask", {"item": "Kali", "skill": False}) is None, "ask for Kali shards")
-    check(err(a, "/alliance/shards/ask", {"item": "Kali", "skill": False}).startswith("Next request in"), "one request every 8 h")
+    check(err(a, "/alliance/shards/ask", {"item": "Kali", "skill": False}) == "You can only ask for shards of heroes you own", "no shards for a hero you don't own")
+    check(err(a, "/alliance/shards/ask", {"item": "Durga", "skill": False}) is None, "ask for Durga shards")
+    check(err(a, "/alliance/shards/ask", {"item": "Durga", "skill": False}).startswith("Next request in"), "one request every 8 h")
     st = a.get("/alliance")
     check(st["shardRequestCooldown"] > 8 * 3600 - 60, "request clock is about 8 h")
     req = st["mine"]["shardRequests"][0]
@@ -80,9 +81,9 @@ def test(server):
     check(err(a, "/alliance/shards/donate", {"id": req["id"]}) == "That's your own request", "can't donate to yourself")
     check(err(out, "/alliance/shards/donate", {"id": req["id"]}) == "That request is gone", "outsider can't donate")
     check(err(c, "/alliance/shards/donate", {"id": req["id"]}) == "You have no shards of that to spare", "no shards, no donation")
-    before_a, before_b = shards(a, "Kali"), shards(b, "Kali")
-    check(err(b, "/alliance/shards/donate", {"id": req["id"]}) is None, "helper donates a Kali shard")
-    check(shards(a, "Kali") == before_a + 1 and shards(b, "Kali") == before_b - 1, "the shard moved on the server")
+    before_a, before_b = shards(a, "Durga"), shards(b, "Durga")
+    check(err(b, "/alliance/shards/donate", {"id": req["id"]}) is None, "helper donates a Durga shard")
+    check(shards(a, "Durga") == before_a + 1 and shards(b, "Durga") == before_b - 1, "the shard moved on the server")
     st = b.get("/alliance")
     check(st["donateCooldown"] > 8 * 3600 - 60, "donation clock is about 8 h")
     check(st["mine"]["shardRequests"][0]["got"] == 1 and st["mine"]["shardRequests"][0]["donors"] == [b.id], "request shows 1 of 10 from the helper")

@@ -381,6 +381,7 @@ public static partial class HyperCasualKit
         sh.spacing = 6;
         sh.childAlignment = TextAnchor.MiddleCenter;
         sh.childControlWidth = sh.childControlHeight = false;
+        sh.childForceExpandWidth = sh.childForceExpandHeight = false;   // on by default: the group took the row's spare width and spread the stars
         v.stars = stars;
         v.starImages = new Image[6];   // wars show 3; a hero's rarity up to 6 (AllianceRowView.ShowStars)
         for (int i = 0; i < 6; i++)
@@ -941,7 +942,7 @@ public static partial class HyperCasualKit
     static void FillPicker(RectTransform w, UiRefs r)
     {
         r.Add("title", w.Find("Title").GetComponent<TMP_Text>());
-        RText(r, "hint", w, "", 20, true, ASoft, TL, new Vector2(40f, -98f), new Vector2(900f, 34f));
+        RText(r, "hint", w, "", 20, true, ASoft, TL, new Vector2(40f, -106f), new Vector2(900f, 34f));
         RList(r, "list", w, 40f, 146f, 40f, 30f, 8f);
     }
 
