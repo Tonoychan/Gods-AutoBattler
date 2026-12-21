@@ -45,18 +45,25 @@ public class YagnaBlessings
     // ---------------------------------------------------------------- rules
 
     public static int Level => PlayerBuildings.Current.Level(Buildings.YagnaAltar);
-    public static float Strength(int level) => 1f + 0.025f * (Mathf.Max(1, level) - 1);
-    public static int Minutes(int level) => 240 + 5 * (Mathf.Max(1, level) - 1);
-    static float BaseEffect(Kind k) => k switch { Kind.Builder or Kind.Scholar => 0.15f, Kind.Teacher => 0.50f, _ => 0.25f };
+    // numbers from the blueprint (admin page, Town systems); the world server's Town.Bless uses the same
+    static ServerYagnaConfig Cfg => BlueprintLiveOps.Yagna;
+    public static float Strength(int level) => 1f + BlueprintLiveOps.Or(Cfg?.strengthPercentPerLevel, 2.5f) / 100f * (Mathf.Max(1, level) - 1);
+    public static int Minutes(int level) => BlueprintLiveOps.Or(Cfg?.baseDurationMinutes, 240) + BlueprintLiveOps.Or(Cfg?.durationMinutesPerLevel, 5) * (Mathf.Max(1, level) - 1);
+    static float BaseEffect(Kind k) => k switch
+    {
+        Kind.Builder => BlueprintLiveOps.Or(Cfg?.builderReduction, 0.15f), Kind.Scholar => BlueprintLiveOps.Or(Cfg?.scholarReduction, 0.15f),
+        Kind.Teacher => BlueprintLiveOps.Or(Cfg?.teacherBonus, 0.50f), Kind.Harvest => BlueprintLiveOps.Or(Cfg?.harvestBonus, 0.25f),
+        _ => BlueprintLiveOps.Or(Cfg?.fortuneBonus, 0.25f),
+    };
     /// <summary>The share it adds (Harvest, Teacher, Fortune) or takes off (Builder, Scholar) at an Altar level.</summary>
-    public static float Effect(Kind k, int level) => BaseEffect(k) * Strength(level);
+    public static float Effect(Kind k, int level) => Cuts(k) ? Mathf.Min(0.9f, BaseEffect(k) * Strength(level)) : BaseEffect(k) * Strength(level);
     public static bool Cuts(Kind k) => k is Kind.Builder or Kind.Scholar;
 
     /// <summary>Placeholder cost (board note: 6,000 / 6,000 / 4,000 at XV): Food = Wood = 400 x level, Stone two thirds of that.</summary>
     public static ResourceCost Cost(int level)
     {
-        int fw = 400 * Mathf.Max(1, level);
-        return new ResourceCost(fw, fw, Mathf.RoundToInt(fw * 2f / 3f / 10f) * 10);
+        int fw = BlueprintLiveOps.Or(Cfg?.foodWoodCostPerLevel, 400) * Mathf.Max(1, level);
+        return new ResourceCost(fw, fw, Mathf.RoundToInt(fw * BlueprintLiveOps.Or(Cfg?.stoneCostFactor, 0.6667f) / 10f) * 10);
     }
 
     public static string Name(Kind k) => k.ToString();

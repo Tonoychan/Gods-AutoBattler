@@ -67,8 +67,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(o =>
 });
 
 var app = builder.Build();
-// Town Hall feature levels for the server-owned Town (the same blueprint the game reads)
-Town.LoadFeatures(Path.GetFullPath(app.Configuration["Gacha:BlueprintPath"] ?? "../server/blueprint.json"), app.Logger);
+Blueprint.Use(app.Configuration, app.Logger);   // the live game data, the same version the game loads
 app.UseForwardedHeaders();
 WorldAllianceService.BotAlliances = app.Environment.IsDevelopment();   // the map's bot alliances are joinable on Dev only
 // request tracing only when asked for (--DevHttpTrace=true): on in all of Development it flooded the log and slowed replies

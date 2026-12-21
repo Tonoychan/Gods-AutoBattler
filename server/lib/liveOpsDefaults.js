@@ -60,11 +60,8 @@ function defaultTownFeatures() {
 function defaultTownSystems() {
   return {
     coinMine: {
-      live: true,
       rateBasePerHour: 120,
-      ratePerLevel: 40,
-      capacityBase: 5000,
-      capacityPerLevel: 2000,
+      ratePerLevel: 108,
     },
     gurukul: {
       live: true,
@@ -78,8 +75,8 @@ function defaultTownSystems() {
       live: true,
       tradeBackPercentAtLevel1: 50,
       tradeBackPercentAtMaxLevel: 75,
-      dailyLimitAtLevel1: 50000,
-      dailyLimitAtMaxLevel: 200000,
+      dailyLimitAtLevel1: 5000,
+      dailyLimitAtMaxLevel: 100000,
       gemPackCosts: [10, 50, 200],
       gemPackFoodWoodPer10Gems: 1000,
       gemPackStonePer10Gems: 800,
@@ -90,7 +87,7 @@ function defaultTownSystems() {
       durationMinutesPerLevel: 5,
       strengthPercentPerLevel: 2.5,
       foodWoodCostPerLevel: 400,
-      stoneCostFactor: 0.2,
+      stoneCostFactor: 0.6667,
       harvestBonus: 0.25,
       builderReduction: 0.15,
       scholarReduction: 0.15,
@@ -173,6 +170,23 @@ function mergeSection(existing, defaults, pickListKeys = []) {
   return out;
 }
 
+/** Fills each system's missing numbers. Values saved before the game read them (marked by the Coin Mine's unused
+ *  capacity) become what the game really used, so nothing changes until someone edits them. */
+function mergeTownSystems(existing) {
+  const d = defaultTownSystems();
+  const out = {};
+  for (const key of Object.keys(d)) out[key] = { ...d[key], ...(existing?.[key] || {}) };
+  if (out.coinMine.capacityBase !== undefined) {
+    if (out.coinMine.ratePerLevel === 40) out.coinMine.ratePerLevel = d.coinMine.ratePerLevel;
+    if (out.kuberaMarket.dailyLimitAtLevel1 === 50000) out.kuberaMarket.dailyLimitAtLevel1 = d.kuberaMarket.dailyLimitAtLevel1;
+    if (out.kuberaMarket.dailyLimitAtMaxLevel === 200000) out.kuberaMarket.dailyLimitAtMaxLevel = d.kuberaMarket.dailyLimitAtMaxLevel;
+    if (out.yagna.stoneCostFactor === 0.2) out.yagna.stoneCostFactor = d.yagna.stoneCostFactor;
+    delete out.coinMine.capacityBase;
+    delete out.coinMine.capacityPerLevel;
+  }
+  return out;
+}
+
 function mergeTownFeaturesList(existing) {
   const d = defaultTownFeatures();
   if (!existing?.features?.length) return d;
@@ -187,7 +201,7 @@ function mergeLiveOps(config) {
     gacha: mergeSection(config?.gacha, defaultGacha()),
     campaign: mergeSection(config?.campaign, defaultCampaign(), ["levelOverrides"]),
     townFeatures: mergeTownFeaturesList(config?.townFeatures),
-    townSystems: mergeSection(config?.townSystems, defaultTownSystems()),
+    townSystems: mergeTownSystems(config?.townSystems),
     progression: mergeSection(config?.progression, defaultProgression()),
     mail: mergeSection(config?.mail, defaultMail(), ["templates"]),
     strings: mergeSection(config?.strings, defaultStrings(), ["entries"]),

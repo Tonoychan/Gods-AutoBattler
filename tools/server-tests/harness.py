@@ -13,7 +13,7 @@ STRONG = ["Agni", "Durga", "Ganesha", "Chandra", "Brahma"]
 
 
 class Server:
-    def __init__(self):
+    def __init__(self, blueprint=None):
         self.dir = tempfile.mkdtemp(prefix="world-test-")
         self.db_path = os.path.join(self.dir, "game.db")
         self.log = open(os.path.join(self.dir, "server.log"), "w")
@@ -21,7 +21,8 @@ class Server:
         dll = os.environ.get("WORLD_SERVER_DLL")
         self.proc = subprocess.Popen(
             (["dotnet", dll] if dll else ["dotnet", "run", "--no-build", "--"]) + ["--environment", "Development", "--DevAuth=true",
-             f"--Database:Path={self.db_path}", f"--Urls={BASE}", "--DevHttpTrace=false"],
+             f"--Database:Path={self.db_path}", f"--Urls={BASE}", "--DevHttpTrace=false",
+             f"--Gacha:BlueprintPath={blueprint or os.path.join(ROOT, 'server', 'blueprint.json')}"],   # not the dev version: it changes
             cwd=os.path.join(ROOT, "world-server"), stdout=self.log, stderr=subprocess.STDOUT)
         for _ in range(120):
             try:
@@ -145,8 +146,8 @@ def check(cond, what):
 check.failed = 0
 
 
-def run(test):
-    server = Server()
+def run(test, blueprint=None):
+    server = Server(blueprint)
     try:
         test(server)
     except Exception as e:

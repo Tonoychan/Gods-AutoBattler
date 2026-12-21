@@ -68,11 +68,24 @@ static class Town
     public static int UpgradeSeconds(int toLevel, Ctx t) =>
         (int)MathF.Round((float)(60.0 * Math.Pow(1.507, Math.Max(0, toLevel - 2))) * t.AllianceBuildFactor * t.WorkshopFactor * t.BlessingFactor("Builder") * t.ResearchFactor("builder"));
 
-    // the Yagna Altar (Unity YagnaBlessings): effect at level I, +2.5% of it a level; 4 h + 5 min a level
-    static readonly Dictionary<string, float> Blessings = new() { ["Harvest"] = 0.25f, ["Builder"] = 0.15f, ["Scholar"] = 0.15f, ["Teacher"] = 0.50f, ["Fortune"] = 0.25f };
-    public static float BlessingEffect(string kind, int level) => Blessings[kind] * (1f + 0.025f * (level - 1));
-    public static int BlessingMinutes(int level) => 240 + 5 * (level - 1);
-    public static Cost BlessingCost(int level) => new(400 * level, 400 * level, Round10(400 * level * 2f / 3f));
+    // the Yagna Altar (Unity YagnaBlessings), numbers from the blueprint: effect at level I, +2.5% of it a level; 4 h + 5 min a level
+    static readonly Dictionary<string, (string field, float effect)> Blessings = new()
+    {
+        ["Harvest"] = ("harvestBonus", 0.25f), ["Builder"] = ("builderReduction", 0.15f), ["Scholar"] = ("scholarReduction", 0.15f),
+        ["Teacher"] = ("teacherBonus", 0.50f), ["Fortune"] = ("fortuneBonus", 0.25f),
+    };
+    static float Yagna(string field, float fallback) => Blueprint.Number(fallback, "townSystems", "yagna", field);
+    public static float BlessingEffect(string kind, int level)
+    {
+        float effect = Yagna(Blessings[kind].field, Blessings[kind].effect) * (1f + Yagna("strengthPercentPerLevel", 2.5f) / 100f * (level - 1));
+        return kind is "Builder" or "Scholar" ? Math.Min(0.9f, effect) : effect;   // a build always takes some time
+    }
+    public static int BlessingMinutes(int level) => (int)Yagna("baseDurationMinutes", 240) + (int)Yagna("durationMinutesPerLevel", 5) * (level - 1);
+    public static Cost BlessingCost(int level)
+    {
+        int fw = (int)Yagna("foodWoodCostPerLevel", 400) * level;
+        return new(fw, fw, Round10(fw * Yagna("stoneCostFactor", 0.6667f)));
+    }
 
     public static int WorkshopCut(int level) => Math.Max(0, level - 1);
     public static int HelpSeconds(int towerLevel) => 60 * Math.Clamp(towerLevel, 1, MaxLevel);
@@ -86,28 +99,31 @@ static class Town
         ["DailyQuests"] = 2, ["Research"] = 3, ["Alliances"] = 3, ["Storehouse"] = 2, ["Workshop"] = 2, ["Gurukul"] = 3,
         ["Quarry"] = 4, ["KuberaMarket"] = 4, ["YagnaAltar"] = 5, ["TirthaHall"] = 5,
     };
-    static Dictionary<string, (bool live, int townHall)> features = new();
+    static (int version, Dictionary<string, (bool live, int townHall)> map) features = (-1, new());
 
-    /// <summary>Reads the blueprint's townFeatures (live, Town Hall level), as the game does; missing ones keep the old levels.</summary>
-    public static void LoadFeatures(string blueprintPath, ILogger log)
+    /// <summary>The blueprint's townFeatures (live, Town Hall level), as the game reads them; missing ones keep the old levels.</summary>
+    static Dictionary<string, (bool live, int townHall)> Features
     {
-        try
+        get
         {
-            using var doc = JsonDocument.Parse(File.ReadAllText(blueprintPath));
+            var root = Blueprint.Root;
+            int version = Blueprint.Version;
+            var have = features;
+            if (have.version == version) return have.map;
             var map = new Dictionary<string, (bool, int)>();
-            if (doc.RootElement.TryGetProperty("townFeatures", out var tf) && tf.TryGetProperty("features", out var list))
+            if (root is { } r && r.TryGetProperty("townFeatures", out var tf) && tf.TryGetProperty("features", out var list))
                 foreach (var f in list.EnumerateArray())
                     if (f.TryGetProperty("id", out var id) && id.GetString() is { Length: > 0 } s)
                         map[s] = (!f.TryGetProperty("live", out var l) || l.GetBoolean(), f.TryGetProperty("townHall", out var th) ? th.GetInt32() : 0);
-            features = map;
+            features = (version, map);
+            return map;
         }
-        catch (Exception e) { log.LogWarning("Town: blueprint features not read ({Error}); using the built-in Town Hall levels.", e.Message); }
     }
 
     public static int RequiredTownHall(string feature) =>
-        features.TryGetValue(feature, out var f) && f.live && f.townHall > 0 ? f.townHall : LegacyTownHall.GetValueOrDefault(feature, 1);
+        Features.TryGetValue(feature, out var f) && f.live && f.townHall > 0 ? f.townHall : LegacyTownHall.GetValueOrDefault(feature, 1);
 
-    static bool FeatureLive(string feature) => !features.TryGetValue(feature, out var f) || f.live;
+    static bool FeatureLive(string feature) => !Features.TryGetValue(feature, out var f) || f.live;
 
     static string? FeatureFor(string building) => building switch
     {

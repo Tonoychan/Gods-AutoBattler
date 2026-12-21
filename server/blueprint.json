@@ -5923,11 +5923,9 @@
   },
   "townSystems": {
     "coinMine": {
-      "live": true,
       "rateBasePerHour": 120,
-      "ratePerLevel": 40,
-      "capacityBase": 5000,
-      "capacityPerLevel": 2000
+      "ratePerLevel": 108,
+      "live": true
     },
     "gurukul": {
       "live": true,
@@ -5945,8 +5943,8 @@
       "live": true,
       "tradeBackPercentAtLevel1": 50,
       "tradeBackPercentAtMaxLevel": 75,
-      "dailyLimitAtLevel1": 50000,
-      "dailyLimitAtMaxLevel": 200000,
+      "dailyLimitAtLevel1": 5000,
+      "dailyLimitAtMaxLevel": 100000,
       "gemPackCosts": [
         10,
         50,
@@ -5961,7 +5959,7 @@
       "durationMinutesPerLevel": 5,
       "strengthPercentPerLevel": 2.5,
       "foodWoodCostPerLevel": 400,
-      "stoneCostFactor": 0.2,
+      "stoneCostFactor": 0.6667,
       "harvestBonus": 0.25,
       "builderReduction": 0.15,
       "scholarReduction": 0.15,

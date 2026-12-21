@@ -1,7 +1,7 @@
 /// <summary>Server-side summon rolls (step 4 slice 3).</summary>
 sealed class GachaService(GachaPool pool, GachaConfig cfg, GameDatabase db)
 {
-    const int ShardsPerUnit = 10;
+    static int ShardsPerUnit => HeroProgression.ShardsPerUnit;
 
     public (bool ok, GachaSummonResponse? body, string? error) Summon(string playerId, GachaSummonRequest req)
     {

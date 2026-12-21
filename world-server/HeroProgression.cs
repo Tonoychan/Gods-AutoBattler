@@ -4,7 +4,8 @@ static class HeroProgression
     public const int MaxLevel = 60;
     public const int LevelsPerRarity = 10;
     public const int TopRarity = 5; // Mythic
-    public const int ShardsPerUnit = 10;
+    /// <summary>Shards that unlock a hero or skill (the blueprint's, as Unity PlayerInventory.ShardsPerUnit).</summary>
+    public static int ShardsPerUnit => (int)Blueprint.Number(10, "progression", "shardsPerUnit");
 
     public static int LevelCap(int rarity) => Math.Min(MaxLevel, (rarity + 1) * LevelsPerRarity);
 

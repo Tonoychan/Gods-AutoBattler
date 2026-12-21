@@ -407,15 +407,20 @@ public class ServerTownSystemsConfig
 }
 
 [Serializable]
-public class ServerCoinMineConfig { public bool live; public int rateBasePerHour; public int ratePerLevel; public int capacityBase; public int capacityPerLevel; }
+public class ServerCoinMineConfig { public int rateBasePerHour; public int ratePerLevel; }
 [Serializable]
 public class ServerGurukulConfig { public bool live; public int foodPerHour; public int xpPerHour; public int maxSlots; public float bonusPercentPerLevel; }
 [Serializable]
-public class ServerKuberaMarketConfig { public bool live; public int tradeBackPercentAtLevel1; public int tradeBackPercentAtMaxLevel; public int dailyLimitAtLevel1; public int dailyLimitAtMaxLevel; }
+public class ServerKuberaMarketConfig { public int tradeBackPercentAtLevel1; public int tradeBackPercentAtMaxLevel; public int dailyLimitAtLevel1; public int dailyLimitAtMaxLevel; }
 [Serializable]
-public class ServerYagnaConfig { public bool live; public int baseDurationMinutes; public int durationMinutesPerLevel; public int foodWoodCostPerLevel; }
+public class ServerYagnaConfig
+{
+    public int baseDurationMinutes, durationMinutesPerLevel, foodWoodCostPerLevel;
+    public float strengthPercentPerLevel, stoneCostFactor;
+    public float harvestBonus, builderReduction, scholarReduction, teacherBonus, fortuneBonus;   // 0.15 = 15% at Altar level I
+}
 [Serializable]
-public class ServerTirthaConfig { public bool live; public int offersPerDayAtLevel1; }
+public class ServerTirthaConfig { public int offersPerDayAtLevel1; }
 
 [Serializable]
 public class ServerProgressionConfig

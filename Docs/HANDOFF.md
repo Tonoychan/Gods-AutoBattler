@@ -20,12 +20,16 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **2026-12-22: the admin page's Town systems and Gacha numbers work.** The game reads `townSystems` (`BlueprintLiveOps.Or`:
+  0 = built-in) and the world server reads the same blueprint (`world-server/Blueprint.cs`, read again when the file
+  changes): summon price and odds, shards per unit, Yagna, Town Hall features. In Development it follows
+  `server/data/workspaces/Development/dev_1.0.json` (`appsettings.Development.json`), the version
+  `ServerBlueprintSettings` loads: **change both when the game moves to another version.** Hosted: `server/blueprint.json`.
+  Test: `test_blueprint.py`. Not wired: the Town buildings tab's "Global tuning" (costs, times, max level) is still code.
 - **2026-12-22: audit of every bonus** (Yagna, Workshop, Storehouse, all research lines, alliance research, held
   Neutral-Buildings, Gurukul / Tirtha / Market levels, beast twists). Fixed: held buildings' hero stats follow the
   server's alliance state every poll (`mine.held` -> `WorldBonus.SetHeld`; before only when the map opened); their hourly
-  coins lost the fraction every minute; a lost beast fight gives 25% XP on the server too. Known: blueprint
-  `townSystems` coinMine / kuberaMarket / yagna / tirtha numbers aren't read by the game (code constants are used), and
-  the server's summon price is fixed (`SummonCost`), so changing it in the admin makes summons fail.
+  coins lost the fraction every minute; a lost beast fight gives 25% XP on the server too.
 - **2026-12-22: Yagna blessings on the server** (`/town/bless`, `Town.Bless`): before, the server's full build / research
   time replaced the blessed one. The blessing travels in the buildings JSON; `YagnaBlessings.ApplyServer` takes it.
 - **2026-12-22: Coin / Food / Wood / Stone Points can be scouted.** They open the beasts' card (`SiteData`: Scout, rewards,

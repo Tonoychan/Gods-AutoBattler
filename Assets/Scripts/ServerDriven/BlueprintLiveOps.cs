@@ -63,7 +63,7 @@ public static class BlueprintLiveOps
         int baseCost = gacha?.summonCostAtShrineLevel1 > 0 ? gacha.summonCostAtShrineLevel1 : 200;
         int drop = gacha?.summonCostDropPerTwoShrineLevels ?? 5;
         int lvl = Mathf.Clamp(shrineLevel, 1, Buildings.MaxLevel);
-        return baseCost - drop * (lvl - 1) / 2;
+        return Mathf.Max(1, baseCost - drop * (lvl - 1) / 2);   // the server's SummonCost must give the same
     }
 
     public static int LevelsPerArea => campaign?.levelsPerArea > 0 ? campaign.levelsPerArea : 10;
@@ -102,6 +102,14 @@ public static class BlueprintLiveOps
     public static string StringOrDefault(string key, string fallback) =>
         stringMap.TryGetValue(key, out var v) && !string.IsNullOrEmpty(v) ? v : fallback;
 
+    /// <summary>A blueprint number, or the built-in one when it is missing (0). The world server does the same (Blueprint.Number).</summary>
+    public static int Or(int? v, int fallback) => v > 0 ? v.Value : fallback;
+    public static float Or(float? v, float fallback) => v > 0f ? v.Value : fallback;
+
+    public static ServerCoinMineConfig CoinMine => townSystems?.coinMine;
+    public static ServerKuberaMarketConfig Market => townSystems?.kuberaMarket;
+    public static ServerYagnaConfig Yagna => townSystems?.yagna;
+    public static ServerTirthaConfig Tirtha => townSystems?.tirtha;
     public static ServerGurukulConfig Gurukul => townSystems?.gurukul;
     public static bool GurukulLive => townSystems?.gurukul == null || townSystems.gurukul.live;
 }

@@ -55,7 +55,7 @@ public class PlayerGurukul
 
     public static int Level => PlayerBuildings.Current.Level(Buildings.Gurukul);
     public static int OpenSlots => Buildings.GurukulSlots(Level);
-    public static int BonusPercent(int level) => 5 * (Mathf.Max(1, level) - 1);
+    public static int BonusPercent(int level) => Mathf.RoundToInt(BlueprintLiveOps.Or(BlueprintLiveOps.Gurukul?.bonusPercentPerLevel, 5f) * (Mathf.Max(1, level) - 1));
     /// <summary>The level at which slot <paramref name="i"/> (0-based) opens.</summary>
     public static int SlotOpensAt(int i) => i switch { 0 => 1, 1 => 8, 2 => 15, _ => 22 };
 

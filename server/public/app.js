@@ -1065,8 +1065,6 @@ function renderTownBuildingsTab() {
       <label>Cost pow / level<input type="number" step="0.01" id="tb-cost-pow" value="${uc.powPerLevel ?? 1.33}" /></label>
       <label>Time pow / level<input type="number" step="0.001" id="tb-time-pow" value="${ut.powPerLevel ?? 1.507}" /></label>
       <label>TH cost ×<input type="number" step="0.1" id="tb-th-mul" value="${uc.townHallMultiplier ?? 1.5}" /></label>
-      <label>Summon cost (Shrine L1)<input type="number" id="tb-summon-cost1" min="1" value="${g.summonCostAtShrineLevel1 ?? 200}" /></label>
-      <label>Summon cost drop / 2 shrine levels<input type="number" id="tb-summon-costdrop" min="0" value="${g.summonCostDropPerTwoShrineLevels ?? 5}" /></label>
     </div>`;
   mount.querySelectorAll("input").forEach((el) => el.addEventListener("change", () => markUiDirty()));
 
@@ -1279,8 +1277,8 @@ function collectTownBuildingsGlobals() {
       baseSeconds: blueprint?.townBuildings?.globals?.upgradeTime?.baseSeconds ?? 60,
       powPerLevel: parseFloat(document.getElementById("tb-time-pow")?.value) || 1.507,
     },
-    summonCostAtShrineLevel1: parseInt(document.getElementById("tb-summon-cost1")?.value, 10) || 200,
-    summonCostDropPerTwoShrineLevels: parseInt(document.getElementById("tb-summon-costdrop")?.value, 10) || 5,
+    summonCostAtShrineLevel1: blueprint?.townBuildings?.globals?.summonCostAtShrineLevel1 ?? 200,   // not read: the price is on Live ops > Gacha
+    summonCostDropPerTwoShrineLevels: blueprint?.townBuildings?.globals?.summonCostDropPerTwoShrineLevels ?? 5,
   };
 }
 

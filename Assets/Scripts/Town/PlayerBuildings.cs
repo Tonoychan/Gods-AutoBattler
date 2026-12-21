@@ -55,7 +55,8 @@ public static class Buildings
     public static float ShrineCut(int level) => 1.25f * (Mathf.Clamp(level, 1, MaxLevel) - 1);
 
     /// <summary>Coin Mine output: 120 coins/h at I, +108 a level (2,712/h at XXV; to retune, Docs/TownResources.md "Coins").</summary>
-    public static int MineRate(int level) => Mathf.RoundToInt((120 + 108 * (Mathf.Clamp(level, 1, MaxLevel) - 1)) * AllianceBonus.MineFactor);
+    public static int MineRate(int level) => Mathf.RoundToInt(
+        (BlueprintLiveOps.Or(BlueprintLiveOps.CoinMine?.rateBasePerHour, 120) + BlueprintLiveOps.Or(BlueprintLiveOps.CoinMine?.ratePerLevel, 108) * (Mathf.Clamp(level, 1, MaxLevel) - 1)) * AllianceBonus.MineFactor);
 
     // ---------------------------------------------------------------- producers (Coin Mine, Farm, Lumber Mill, Quarry)
 
@@ -108,10 +109,12 @@ public static class Buildings
     public static int RaidTake(SaveSync.Currency c, int have) =>
         Mathf.Min(RaidCap, Mathf.RoundToInt(Mathf.Max(0, have - RaidSafe(c, StorehouseLevel)) * RaidSlice));
     public static int WorkshopCut(int level) => Mathf.Max(0, level - 1);
-    public static int MarketBack(int level) => Span(level, 50, 75);
-    public static int MarketLimit(int level) => Span(level, 5000, 100000);
-    public static int GurukulSlots(int level) => 1 + (level >= 8 ? 1 : 0) + (level >= 15 ? 1 : 0) + (level >= 22 ? 1 : 0);
-    public static int TirthaOffers(int level) => 3 + (level >= 9 ? 1 : 0) + (level >= 17 ? 1 : 0) + (level >= 25 ? 1 : 0);
+    public static int MarketBack(int level) => Span(level, BlueprintLiveOps.Or(BlueprintLiveOps.Market?.tradeBackPercentAtLevel1, 50), BlueprintLiveOps.Or(BlueprintLiveOps.Market?.tradeBackPercentAtMaxLevel, 75));
+    public static int MarketLimit(int level) => Span(level, BlueprintLiveOps.Or(BlueprintLiveOps.Market?.dailyLimitAtLevel1, 5000), BlueprintLiveOps.Or(BlueprintLiveOps.Market?.dailyLimitAtMaxLevel, 100000));
+    public static int GurukulSlots(int level) => Mathf.Min(BlueprintLiveOps.Or(BlueprintLiveOps.Gurukul?.maxSlots, PlayerGurukul.MaxSlots),
+        1 + (level >= 8 ? 1 : 0) + (level >= 15 ? 1 : 0) + (level >= 22 ? 1 : 0));
+    public static int TirthaOffers(int level) => Mathf.Clamp(BlueprintLiveOps.Or(BlueprintLiveOps.Tirtha?.offersPerDayAtLevel1, 3), 1, 5) + (   // 8 places at most
+        level >= 9 ? 1 : 0) + (level >= 17 ? 1 : 0) + (level >= 25 ? 1 : 0);
 
     public static string Name(string id) => id switch
     {
@@ -163,7 +166,7 @@ public static class Buildings
         Workshop => $"Build and research time -{WorkshopCut(level)}%",
         Storehouse => $"Producers store {StoreHours(level):0.#} h",
         KuberaMarket => $"Trades give {MarketBack(level)}% back  ·  {MarketLimit(level):N0} a day",
-        Gurukul => $"{GurukulSlots(level)} training slot{(GurukulSlots(level) == 1 ? "" : "s")}  ·  +{5 * (Mathf.Max(1, level) - 1)}% XP",
+        Gurukul => $"{GurukulSlots(level)} training slot{(GurukulSlots(level) == 1 ? "" : "s")}  ·  +{PlayerGurukul.BonusPercent(level)}% XP",
         YagnaAltar => $"Blessings last {Duration(60 * YagnaBlessings.Minutes(level))}  ·  strength +{Mathf.RoundToInt((YagnaBlessings.Strength(level) - 1f) * 100f)}%",
         TirthaHall => $"{TirthaOffers(level)} pilgrimages a day",
         _ => "",
@@ -203,7 +206,7 @@ public static class Buildings
         },
         Storehouse => StoreRows(level),
         KuberaMarket => new[] { ("Trade rate", $"{MarketBack(level)}%"), ("Daily limit", $"{MarketLimit(level):N0}") },
-        Gurukul => new[] { ("Training slots", $"{GurukulSlots(level)}"), ("XP bonus", $"+{5 * (Mathf.Max(1, level) - 1)}%") },
+        Gurukul => new[] { ("Training slots", $"{GurukulSlots(level)}"), ("XP bonus", $"+{PlayerGurukul.BonusPercent(level)}%") },
         YagnaAltar => new[]
         {
             ("Blessing length", Duration(60 * YagnaBlessings.Minutes(level))),

@@ -105,38 +105,39 @@ function renderLiveOpsPanel() {
   const ts = lo.townSystems;
   document.getElementById("liveops-subtab-systems").innerHTML = `
     <h2>Town systems</h2>
+    <p class="hint">0 or empty uses the built-in number. Bonuses are shares: 0.15 = 15%. Opening a building is on Town features.</p>
     <div class="signin-settings" id="lo-systems-mount"></div>`;
   const sm = document.getElementById("lo-systems-mount");
   const blocks = [
     ["coinMine", "Coin Mine", [
-      ["live", "checkbox", ts.coinMine?.live],
       ["rateBasePerHour", "number", ts.coinMine?.rateBasePerHour],
       ["ratePerLevel", "number", ts.coinMine?.ratePerLevel],
-      ["capacityBase", "number", ts.coinMine?.capacityBase],
-      ["capacityPerLevel", "number", ts.coinMine?.capacityPerLevel],
     ]],
     ["gurukul", "Gurukul", [
-      ["live", "checkbox", ts.gurukul?.live],
       ["foodPerHour", "number", ts.gurukul?.foodPerHour],
       ["xpPerHour", "number", ts.gurukul?.xpPerHour],
       ["maxSlots", "number", ts.gurukul?.maxSlots],
       ["bonusPercentPerLevel", "number", ts.gurukul?.bonusPercentPerLevel],
     ]],
     ["kuberaMarket", "Kubera Market", [
-      ["live", "checkbox", ts.kuberaMarket?.live],
       ["tradeBackPercentAtLevel1", "number", ts.kuberaMarket?.tradeBackPercentAtLevel1],
       ["tradeBackPercentAtMaxLevel", "number", ts.kuberaMarket?.tradeBackPercentAtMaxLevel],
       ["dailyLimitAtLevel1", "number", ts.kuberaMarket?.dailyLimitAtLevel1],
       ["dailyLimitAtMaxLevel", "number", ts.kuberaMarket?.dailyLimitAtMaxLevel],
     ]],
     ["yagna", "Yagna Altar", [
-      ["live", "checkbox", ts.yagna?.live],
       ["baseDurationMinutes", "number", ts.yagna?.baseDurationMinutes],
       ["durationMinutesPerLevel", "number", ts.yagna?.durationMinutesPerLevel],
       ["foodWoodCostPerLevel", "number", ts.yagna?.foodWoodCostPerLevel],
+      ["stoneCostFactor", "number", ts.yagna?.stoneCostFactor],
+      ["strengthPercentPerLevel", "number", ts.yagna?.strengthPercentPerLevel],
+      ["builderReduction", "number", ts.yagna?.builderReduction],
+      ["scholarReduction", "number", ts.yagna?.scholarReduction],
+      ["harvestBonus", "number", ts.yagna?.harvestBonus],
+      ["fortuneBonus", "number", ts.yagna?.fortuneBonus],
+      ["teacherBonus", "number", ts.yagna?.teacherBonus],
     ]],
     ["tirtha", "Tirtha Hall", [
-      ["live", "checkbox", ts.tirtha?.live],
       ["offersPerDayAtLevel1", "number", ts.tirtha?.offersPerDayAtLevel1],
     ]],
   ];
@@ -150,7 +151,7 @@ function renderLiveOpsPanel() {
           if (typ === "checkbox") {
             return `<label class="tutorial-toggle"><input type="checkbox" id="${id}" ${val !== false ? "checked" : ""} /> ${fname}</label>`;
           }
-          return `<label>${fname} <input type="number" id="${id}" value="${val ?? 0}" /></label>`;
+          return `<label>${fname} <input type="number" step="any" min="0" id="${id}" value="${val ?? 0}" /></label>`;
         })
         .join("")}
     </details>`
@@ -287,28 +288,37 @@ function collectLoStrings() {
 
 function collectLoTownSystems() {
   const readBlock = (key, fields) => {
-    const o = {};
+    const o = { ...(blueprint?.townSystems?.[key] || {}) };   // keeps what the form doesn't show
     fields.forEach((fname) => {
       const id = `lo-sys-${key}-${fname}`;
       const el = document.getElementById(id);
       if (!el) return;
-      if (fname === "live") o.live = el.checked;
-      else o[fname] = parseFloat(el.value) || 0;
+      o[fname] = parseFloat(el.value) || 0;
     });
     return o;
   };
   return {
-    coinMine: readBlock("coinMine", ["live", "rateBasePerHour", "ratePerLevel", "capacityBase", "capacityPerLevel"]),
-    gurukul: readBlock("gurukul", ["live", "foodPerHour", "xpPerHour", "maxSlots", "bonusPercentPerLevel"]),
+    coinMine: readBlock("coinMine", ["rateBasePerHour", "ratePerLevel"]),
+    gurukul: readBlock("gurukul", ["foodPerHour", "xpPerHour", "maxSlots", "bonusPercentPerLevel"]),
     kuberaMarket: readBlock("kuberaMarket", [
-      "live",
       "tradeBackPercentAtLevel1",
       "tradeBackPercentAtMaxLevel",
       "dailyLimitAtLevel1",
       "dailyLimitAtMaxLevel",
     ]),
-    yagna: readBlock("yagna", ["live", "baseDurationMinutes", "durationMinutesPerLevel", "foodWoodCostPerLevel"]),
-    tirtha: readBlock("tirtha", ["live", "offersPerDayAtLevel1"]),
+    yagna: readBlock("yagna", [
+      "baseDurationMinutes",
+      "durationMinutesPerLevel",
+      "foodWoodCostPerLevel",
+      "stoneCostFactor",
+      "strengthPercentPerLevel",
+      "builderReduction",
+      "scholarReduction",
+      "harvestBonus",
+      "fortuneBonus",
+      "teacherBonus",
+    ]),
+    tirtha: readBlock("tirtha", ["offersPerDayAtLevel1"]),
   };
 }
 
