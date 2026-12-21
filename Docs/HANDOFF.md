@@ -36,9 +36,13 @@ below that disagrees with it is older history.
   waited out the 30 s busy timeout). `GameDatabase.Init` now sets `PRAGMA journal_mode=WAL` (kept in the file; you
   get `game.db-wal` / `game.db-shm` next to it, both ignored with `data/`). Same cold start after: ~200 writes at ~27 ms,
   `/world/shard` 21 ms, `/alliance` 75 ms, no errors, map online.
-- **Stale server tests (found 2026-12-21, also fail without WAL):** `test_alliance_help.py` expects maxHelps 15 (now 29
-  since levels to XXV); `test_alliance_economy.py` 5 checks (locked slot, research lock below level 4, United Might I
-  price, war on FOE, defenders placed). Update them to the current rules (Day 2).
+- **Server tests all pass (2026-12-21):** `test_alliance_economy.py` / `test_alliance_help.py` updated to the current
+  rules (every alliance feature at level 1, help cap 29; a failing check prints what it got). `test_building_window.py`
+  was not flaky because of the server: an arriving squad must fight the first other-alliance lineup, fights are random,
+  and the test assumed BBB always wins. It now checks "BBB holds one slot per won fight" (6/6 runs passed). This also
+  covers the server fight window that was "NOT tested yet" below. Run all: `for t in tools/server-tests/test_*.py`.
+- **Stale notes cleared (2026-12-21):** `StartMarch` no longer blocks (the game awaits `StartMarchAsync`; the sync one
+  only runs the offline path, which finishes at once). The old alliance-temple code was already deleted in 7e7c97b.
 - **Step 6 alliances online, slice 6.1 DONE (2026-12-15): membership.** Server `WorldAllianceService` +
   `GameDatabase.Alliances.cs` (tables alliance, alliance_member, alliance_application, alliance_left); endpoints
   `/alliance`, `/alliance/browse`, `/alliance/create|join|leave|settings|accept|reject|promote|demote|kick`. The
@@ -81,7 +85,6 @@ below that disagrees with it is older history.
   The Alliance screen's chat tile reads the server feed (`ShardChatSync.Alliance`) when online.
   `WorldServer.AllianceAction` now waits on HttpClient on a worker thread: the old spin on a UnityWebRequest stalled
   8 s (then "can't be reached", though the server had done it) whenever another request was in flight.
-  `StartMarch` and other blocking calls still use that spin.
   Tests: `test_alliance_economy.py` (58 checks). Checked in Play mode: check-in, shop (coins and shards arrive), research,
   lend / borrow, boss (report, defeat, gift), gift open, expedition, war attack (3 stars), chat tile, Alliance screen.
   `test_building_window.py` is flaky (random fights; failed 1 run in 4, also before these changes).
@@ -133,7 +136,7 @@ below that disagrees with it is older history.
 - **Alliance temples = World Map temples (2026-12-15):** the Alliance screen's Temples tab lists the World Map's medium
   Neutral-Buildings ("Temple of ..."): holder, buff, lineups, fight/shield state, and a coordinates button
   (`World.GoTo(id)`). The old alliance-temple system (`IAllianceService.Temples`, `StartTempleChallenge`, `TempleBonus`)
-  is no longer shown and its bonus no longer counts (`AllianceBonus`); its code is still there to delete.
+  is no longer shown and its code was deleted (7e7c97b).
 - **Player card (2026-12-14):** tapping another castle's avatar on the castle card opens `PlayerCardPopup`
   (prefab `PlayerCard`, Tools > UI > Parchment > Rebuild Player Card; canvas board "Player card"). Data: `PlayerCardInfo`
   (real players send it with the castle profile, server column `card_json` -> map `cardJson`; bots are made up from
@@ -165,7 +168,7 @@ below that disagrees with it is older history.
   outside a window only the holder's stay, and a player's lineup leaves when they change alliance (the ZZZ bug).
   Offline bots open and join windows (`BotOpen`, `BotJoin`). Server: same in `WorldBuildingFightService`
   (`Tick` runs from every march tick; tallies live in `defenders_json.window`; `SetMarchBack`). Device tested
-  (winner rules, purge, take slot, kicked, window end); server builds but is NOT tested yet: restart world-server.
+  (winner rules, purge, take slot, kicked, window end); server tested by `test_building_window.py` (2026-12-21).
 - **Rallies, bosses, creatures (2026-12-14):** rally pill on the HUD (`WorldMapHudView.SetRally`), joiners walk in
   from their castles (`RallyMember.fromX/Y`; server marches return `joinedJson`), a rally nobody joined by set-off is
   cancelled (`LocalWorldService.RallyCancelled`, server `WorldRallyFightService.CancelIfAlone`). Bosses never heal; a
