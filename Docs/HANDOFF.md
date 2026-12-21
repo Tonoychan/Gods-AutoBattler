@@ -41,6 +41,12 @@ below that disagrees with it is older history.
   was not flaky because of the server: an arriving squad must fight the first other-alliance lineup, fights are random,
   and the test assumed BBB always wins. It now checks "BBB holds one slot per won fight" (6/6 runs passed). This also
   covers the server fight window that was "NOT tested yet" below. Run all: `for t in tools/server-tests/test_*.py`.
+- **UI pass at phone width (2026-12-21):** every Town screen + World Map HUD shot at 2800x1272 (the OnePlus) with and
+  without the 140 px notch (`SafeAreaLayout.DebugInset`). One bug: a full-height side panel with its own Image (Research
+  `Detail`, pinned right) shrank its content by the LEFT notch, so the bonus row overlapped and Research time / button
+  ran off the right edge. `SafeAreaLayout` now gives what sits on such a strip only the screen edges the strip touches.
+  Minor, left as is: the Deals "Monthly card" tab label auto-shrinks smaller than the others. Screens built at 1920 wide
+  centre on 2400+ (Backpack resources row) by design. Helper: `.ai-game-dev/snippets/UiTour.cs` (Shot(path, w, flip: true)).
 - **Stale notes cleared (2026-12-21):** `StartMarch` no longer blocks (the game awaits `StartMarchAsync`; the sync one
   only runs the offline path, which finishes at once). The old alliance-temple code was already deleted in 7e7c97b.
 - **Step 6 alliances online, slice 6.1 DONE (2026-12-15): membership.** Server `WorldAllianceService` +
