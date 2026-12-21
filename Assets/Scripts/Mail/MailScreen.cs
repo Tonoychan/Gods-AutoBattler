@@ -22,7 +22,7 @@ public class MailScreen
     readonly MailView v;
     readonly RectTransform canvasRoot;
     readonly List<MailRowView> rows = new List<MailRowView>();
-    readonly List<RewardTileView> tiles = new List<RewardTileView>();
+    readonly List<RewardTileView> tiles = new List<RewardTileView>(), reportTiles = new List<RewardTileView>();
     MailKind tab = MailKind.System;
     string picked;
     bool refreshing;
@@ -239,16 +239,7 @@ public class MailScreen
 
         v.attachments.SetActive(m.HasRewards);
         int n = m.HasRewards ? m.items.Count : 0;
-        while (tiles.Count < n) tiles.Add(UnityEngine.Object.Instantiate(v.tilePrefab, v.attachmentRow, false));
-        for (int i = 0; i < tiles.Count; i++)
-        {
-            bool show = i < n;
-            if (tiles[i].gameObject.activeSelf != show) tiles[i].gameObject.SetActive(show);
-            if (!show) continue;
-            ((RectTransform)tiles[i].transform).sizeDelta = new Vector2(150f, 150f);
-            tiles[i].Show(m.items[i].ToItem());
-            if (tiles[i].label != null) tiles[i].label.gameObject.SetActive(false);   // too small for names: the picture says it
-        }
+        FillTiles(tiles, v.attachmentRow, m.items, n, 150f);
         v.attachmentsLabel.text = m.claimed ? "CLAIMED" : "ATTACHED";
         if (m.HasRewards)
             for (int i = 0; i < n; i++)
@@ -263,6 +254,20 @@ public class MailScreen
         del.anchoredPosition = new Vector2(m.HasRewards ? -364f : -24f, del.anchoredPosition.y);
         v.claimLabel.text = m.claimed ? "Claimed" : "Claim";
         v.claimImage.sprite = m.claimed ? v.greyButton : v.goldButton;
+    }
+
+    void FillTiles(List<RewardTileView> pool, RectTransform row, List<MailAttachment> items, int n, float size)
+    {
+        while (pool.Count < n) pool.Add(UnityEngine.Object.Instantiate(v.tilePrefab, row, false));
+        for (int i = 0; i < pool.Count; i++)
+        {
+            bool show = i < n;
+            if (pool[i].gameObject.activeSelf != show) pool[i].gameObject.SetActive(show);
+            if (!show) continue;
+            ((RectTransform)pool[i].transform).sizeDelta = new Vector2(size, size);
+            pool[i].Show(items[i].ToItem());
+            if (pool[i].label != null) pool[i].label.gameObject.SetActive(false);   // too small for names: the picture says it
+        }
     }
 
     (string text, Color color) Chip(MailReport r) => r.outcome switch
@@ -287,7 +292,10 @@ public class MailScreen
         v.reportDelta.color = r.Good ? Green : r.outcome == MailReport.Outcome.Draw ? Grey : Red;
         bool loot = v.reportLoot.Show(r.delta, v.reportDelta.color);
         v.reportDelta.gameObject.SetActive(!loot);
-        v.reportNote.rectTransform.offsetMax = new Vector2(v.reportNote.rectTransform.offsetMax.x, loot ? -524f : -390f);   // under the loot row
+        int won = r.rewards != null ? r.rewards.Count : 0;   // none in older mails
+        v.reportRewards.SetActive(won > 0);
+        FillTiles(reportTiles, v.reportRewardRow, r.rewards, won, 120f);
+        v.reportNote.rectTransform.offsetMax = new Vector2(v.reportNote.rectTransform.offsetMax.x, won > 0 ? -596f : loot ? -524f : -390f);   // under the tiles or the loot row
         ShowSide(r.mine, v.mineName, v.minePower, v.mineFaces, "You");
         ShowSide(r.theirs, v.theirName, v.theirPower, v.theirFaces, r.opponent);
         v.reportNote.text = r.simulated
@@ -295,6 +303,7 @@ public class MailScreen
                 ? (r.pve ? "Your squad fought out on the map, so only the lineups are known." : "Your squad fought at their castle, so only the lineups are known.")
                 : "This fight ran while you were away, so only the lineups are known.")
             : r.round > 0 ? $"The fight ended in round {r.round} of {r.maxRounds}. Tap Details for each hero's damage." : "";
+        if (!string.IsNullOrEmpty(r.info)) v.reportNote.text = r.info + "\n" + v.reportNote.text;
         v.details.gameObject.SetActive(!r.simulated);
         var del = (RectTransform)v.reportDelete.transform;
         del.anchoredPosition = new Vector2(r.simulated ? -24f : -364f, del.anchoredPosition.y);

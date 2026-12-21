@@ -31,6 +31,7 @@ public class WorldPoller : MonoBehaviour
         if (busy) return;
         bool map = OnMap != null;
         if (!map && !CanRunAway()) return;
+        if (!map && World.Service.Scout.Out) World.Service.TickScout();
         var marches = World.Service.State.marches;
         if (World.AuthoritativeWorld)
         {

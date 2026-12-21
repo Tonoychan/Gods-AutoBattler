@@ -1152,14 +1152,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         }
     }
 
-    void OpenCoinPoint(MapSite s)
-    {
-        SelectBase(s.x, s.y, 1.9f);
-        bool res = WorldRules.IsResource(s.look);
-        string win = res ? $"{s.level * WorldRules.ResourcePerLevel(s.look):N0} {WorldRules.ResourceName(s.look)}" : $"{s.level * WorldRules.CoinPointCoinsPerLevel:N0} coins";
-        hud.ShowCard(PointSprite(s), $"{WorldRules.PointName(s)} · Lv {s.level}", res ? $"One fight, {WorldRules.ResourceName(s.look)} paid at once" : "One fight, coins paid at once",
-            $"Power {LocalWorldService.EnemyPower(World.Service.Enemies(s)):N0} · X {s.x} · Y {s.y}\nWin: {win}.", "Raid", () => OpenSquads(s.id, $"Lv {s.level} {WorldRules.PointName(s)}"));
-    }
+    void OpenCoinPoint(MapSite s) { SelectBase(s.x, s.y, 1.9f); hud.ShowSiteCard(SiteData(s)); }
 
     /// <summary>A coin point's picture, or a resource point's: the Town's Farm, Lumber Mill or Quarry art.</summary>
     Sprite PointSprite(MapSite s)
@@ -1184,16 +1177,17 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         openSite = s;
         var w = World.Service;
         long now = System.DateTime.UtcNow.Ticks;
-        bool boss = s.kind == SiteKind.Boss;
+        bool boss = s.kind == SiteKind.Boss, point = s.kind == SiteKind.CoinPoint;
+        string siteName = point ? WorldRules.PointName(s) : s.name;
         var def = GameCatalog.Instance != null ? GameCatalog.Instance.Hero(s.look) : null;
         string place = $"X {s.x} · Y {s.y}";
-        string label = boss ? $"T{s.level} {s.name}" : $"Lv {s.level} {s.name}";
+        string label = boss ? $"T{s.level} {s.name}" : $"Lv {s.level} {siteName}";
         string shareText = $"{label} · {place}";
         var d = new SiteCardView.Data
         {
-            picture = def != null ? def.PreviewSprite : null,
-            name = s.name, coords = place,
-            kind = boss ? "Rally boss" : "Beast", kindColor = boss ? new Color(0.69f, 0.25f, 0.18f) : new Color(0.31f, 0.56f, 0.23f),
+            picture = point ? PointSprite(s) : def != null ? def.PreviewSprite : null,
+            name = siteName, coords = place,
+            kind = boss ? "Rally boss" : point ? "Depot" : "Beast", kindColor = boss ? new Color(0.69f, 0.25f, 0.18f) : point ? new Color(0.72f, 0.48f, 0.1f) : new Color(0.31f, 0.56f, 0.23f),
             level = boss ? $"Tier {s.level}" : $"Lv {s.level}",
             power = LocalWorldService.EnemyPower(w.Enemies(s)),
             rewards = new List<SiteCardView.Reward>(),
@@ -1222,6 +1216,15 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
                 d.actionLabel = "Rally out";
                 d.action = () => hud.Toast(progress);
             }
+        }
+        else if (point)
+        {
+            d.rewardsLabel = "WIN REWARDS · ONE FIGHT, PAID AT ONCE";
+            if (WorldRules.IsResource(s.look))
+                Add(s.look == "food" ? RewardKind.Food : s.look == "wood" ? RewardKind.Wood : RewardKind.Stone, (s.level * WorldRules.ResourcePerLevel(s.look)).ToString("N0"));
+            else Add(RewardKind.Coins, (s.level * WorldRules.CoinPointCoinsPerLevel).ToString("N0"));
+            d.actionLabel = "Raid";
+            d.action = () => OpenSquads(s.id, label);
         }
         else
         {

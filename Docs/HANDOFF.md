@@ -20,6 +20,10 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **2026-12-22: Coin / Food / Wood / Stone Points can be scouted.** They open the beasts' card (`SiteData`: Scout, rewards,
+  Raid, Share). A scout report reaches Mail in every scene (`WorldPoller` ticks the Hamsa away from the map).
+- **2026-12-22: attack reports list every reward** as tiles ("Rewards received", `MailReport.rewards`) with Honor, XP and
+  heroes down as text (`MailReport.info`). Mails sent before have neither.
 - **2026-12-22: march results reach Mail at once, in every scene.** `WorldPoller` (made at launch, never destroyed) does all
   `/world/tick` polling; the open World Map takes its reports through `WorldPoller.OnMap`. Away from the map it asks only
   once a march is due. Rewards panel: only on the World Map with nothing open (`WorldMapController.UiOpen`), else just the

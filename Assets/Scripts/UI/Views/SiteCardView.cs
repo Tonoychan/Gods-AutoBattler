@@ -18,7 +18,7 @@ public class SiteCardView : MonoBehaviour
         public string name, coords, kind, level;
         public Color kindColor;
         public int power;
-        /// <summary>Null = no HP bar (beasts).</summary>
+        /// <summary>Null = no HP bar (beasts, depots).</summary>
         public string hpText;
         public float hp;
         public string rewardsLabel;
@@ -99,6 +99,8 @@ public class SiteCardView : MonoBehaviour
                 RewardKind.XpScroll => xpIcon,
                 RewardKind.HeroShards => shardIcon,
                 RewardKind.Food => UiTheme.Instance.foodIcon,
+                RewardKind.Wood => UiTheme.Instance.woodIcon,
+                RewardKind.Stone => UiTheme.Instance.stoneIcon,
                 _ => coinIcon,
             };
             tiles[i].amount.text = r.amount;

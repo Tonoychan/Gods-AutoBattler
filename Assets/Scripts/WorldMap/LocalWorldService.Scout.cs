@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEngine;
 
 /// <summary>
-/// Scouting: the player's one Hamsa flies to a castle, beast, boss or Neutral-Building (5x march speed), notes what
+/// Scouting: the player's one Hamsa flies to a castle, beast, boss, resource point or Neutral-Building (5x march speed), notes what
 /// defends it when it arrives, and its report lands in Mail when it is home. Free; one Hamsa out at a time.
 /// </summary>
 public partial class LocalWorldService
@@ -27,6 +27,8 @@ public partial class LocalWorldService
         Save();
         return null;
     }
+
+    public void TickScout() { if (TickScout(Now)) Save(); }
 
     /// <summary>The Hamsa notes the target when it arrives and mails the report when it is home. True when something changed.</summary>
     bool TickScout(long now)
@@ -78,8 +80,8 @@ public partial class LocalWorldService
         }
         if (site.Gone(at)) { rep.kind = "Gone"; rep.name = site.name; rep.info = "It was gone when the Hamsa got there."; return rep; }
         bool boss = site.kind == SiteKind.Boss;
-        rep.kind = boss ? "Rally boss" : site.kind == SiteKind.Beast ? "Beast" : "Coin Point";
-        rep.name = boss ? $"T{site.level} {site.name}" : site.kind == SiteKind.Beast ? $"Lv {site.level} {site.name}" : $"Lv {site.level} Coin Point";
+        rep.kind = boss ? "Rally boss" : site.kind == SiteKind.Beast ? "Beast" : WorldRules.PointName(site);
+        rep.name = boss ? $"T{site.level} {site.name}" : site.kind == SiteKind.Beast ? $"Lv {site.level} {site.name}" : $"Lv {site.level} {WorldRules.PointName(site)}";
         rep.info = boss ? $"Rally boss · Tier {site.level}" : $"{rep.kind} · Lv {site.level}";
         if (boss)
         {

@@ -205,6 +205,18 @@ public static partial class HyperCasualKit
             back.type = Image.Type.Sliced;
             CornerRadius(back, 16f);
         }
+        var won = NewUI("Rewards", rep.transform);
+        v.reportRewards = won;
+        TopStrip((RectTransform)won.transform, P, 390, P, 176);
+        PText(won.transform, "Label", "Rewards received", 26, ParchmentKit.InkSoft, TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(4f, 0f), new Vector2(500f, 36f));
+        var wrow = NewUI("Row", won.transform);
+        v.reportRewardRow = (RectTransform)wrow.transform;
+        Stretch(v.reportRewardRow, 16, 56, 0, 0);
+        var wl = wrow.AddComponent<HorizontalLayoutGroup>();
+        wl.spacing = 36f;   // a tile's frame is drawn about 13 outside its box
+        wl.childAlignment = TextAnchor.MiddleLeft;
+        wl.childControlWidth = wl.childControlHeight = false;
+        wl.childForceExpandWidth = wl.childForceExpandHeight = false;
         (v.details, _) = PButton(rep.transform, "Details", "Button_Teal", "Details", 40, BR, new Vector2(-P, P), new Vector2(320f, 100f));
         (v.reportDelete, _) = PButton(rep.transform, "Delete", "Button_Grey", "Delete", 36, BR, new Vector2(-P - 340f, P), new Vector2(220f, 100f));
         rep.SetActive(false);

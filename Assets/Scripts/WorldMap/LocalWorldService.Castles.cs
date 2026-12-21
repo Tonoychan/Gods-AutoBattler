@@ -107,7 +107,7 @@ public partial class LocalWorldService
             // shortcut: the server sends no rounds; the squad comes from our copy of the march (else the downed heroes)
             var march = s.marches.FirstOrDefault(x => !string.IsNullOrEmpty(fight.marchId) && x.marchId == fight.marchId);
             AttackReport(Castle(fight.targetId), fight.won, march?.heroes ?? (IEnumerable<string>)fight.downHeroes, 0,
-                fight.won ? $"+{fight.coins:N0} coins" : "Squad down");
+                fight.won ? $"+{fight.coins:N0} coins" : "Squad down", rep);
         }
         if (!fight.noFight && fight.won)
         {
@@ -162,20 +162,20 @@ public partial class LocalWorldService
         HeroFights.Count(squad.Select(e => e.hero));
         rep.lines.Add($"+{xp} XP to each hero");
         AttackReport(target, rep.won, squad.Select(e => e.hero), res.rounds,
-            rep.won ? $"+{rep.rewards[0].amount:N0} coins" : "Squad down");
+            rep.won ? $"+{rep.rewards[0].amount:N0} coins" : "Squad down", rep);
         return rep;
     }
 
     /// <summary>Your attack on a castle, as a Mail report (Reports tab), like the ones for attacks on you.</summary>
-    void AttackReport(MapCastle target, bool won, IEnumerable<string> heroes, int rounds, string delta)
+    void AttackReport(MapCastle target, bool won, IEnumerable<string> heroes, int rounds, string delta, WorldReport rep)
     {
         if (target == null) return;
-        AttackReport(target.name, target.avatar, CastleTeam(target), target.power, won, heroes, rounds, delta, false);
+        AttackReport(target.name, target.avatar, CastleTeam(target), target.power, won, heroes, rounds, delta, false, rep);
     }
 
     /// <summary>Your attack on anything (castle, beast, Coin Point) as a Mail report; <paramref name="pve"/>: not a player (no Player card).</summary>
     void AttackReport(string name, string face, List<CustomBattle.Unit> team, int power, bool won, IEnumerable<string> heroes,
-        int rounds, string delta, bool pve)
+        int rounds, string delta, bool pve, WorldReport rep)
     {
         // a hero is in one march squad only: its entry there has its equipped skills, so the power matches the squad's
         var entries = s.squads.SelectMany(x => x.team).ToList();
@@ -185,6 +185,7 @@ public partial class LocalWorldService
         {
             mode = "World Map", outcome = won ? MailReport.Outcome.Win : MailReport.Outcome.Loss, opponent = name, pve = pve,
             opponentHero = face, round = rounds, maxRounds = 30, simulated = true, delta = delta,
+            rewards = rep.rewards.Where(r => r.amount > 0).Select(MailAttachment.From).ToList(), info = string.Join("\n", rep.lines),
             mine = new ReportSide { name = Player.name, power = Pvp.LineupPower(squad), heroes = squad.Select(e => new ReportHero { hero = e.hero, level = PlayerHeroes.Current.Level(e.hero) }).ToList() },
             theirs = new ReportSide { name = name, power = power, heroes = team.Select(u => new ReportHero { hero = u.hero, level = u.level }).ToList() },
         };

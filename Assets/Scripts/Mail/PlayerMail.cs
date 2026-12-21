@@ -67,6 +67,9 @@ public class MailReport
     public bool simulated;
     public ReportSide mine = new ReportSide();
     public ReportSide theirs = new ReportSide();
+    /// <summary>Everything the fight gave (shown only: the player already has it).</summary>
+    public List<MailAttachment> rewards = new List<MailAttachment>();
+    public string info;          // more of what happened: Honor, XP, heroes down
 
     public bool Good => outcome == Outcome.Win || outcome == Outcome.DefenceHeld;
 }

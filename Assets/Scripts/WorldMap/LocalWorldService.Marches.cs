@@ -274,7 +274,7 @@ public partial class LocalWorldService
         {
             // shortcut: the server sends no rounds or team; the team is ours rebuilt (matches unless it respawned since)
             var march = s.marches.FirstOrDefault(x => !string.IsNullOrEmpty(fight.marchId) && x.marchId == fight.marchId);
-            string name = site.kind == SiteKind.Beast ? $"Lv {site.level} {site.name}" : $"Lv {site.level} Coin Point";
+            string name = site.kind == SiteKind.Beast ? $"Lv {site.level} {site.name}" : $"Lv {site.level} {WorldRules.PointName(site)}";
             PveReport(site, name, Enemies(site), rep, march?.heroes ?? (IEnumerable<string>)fight.downHeroes, 0);
         }
         else MailOutcome(rep);
@@ -283,13 +283,13 @@ public partial class LocalWorldService
         return rep;
     }
 
-    /// <summary>A beast or Coin Point fight in Mail › Reports (delta = coins won, or the squad down).</summary>
+    /// <summary>A beast or Coin Point fight in Mail › Reports (delta = the coins or resource won, or the squad down).</summary>
     void PveReport(MapSite site, string name, List<CustomBattle.Unit> foes, WorldReport rep, IEnumerable<string> heroes, int rounds)
     {
-        var coins = rep.rewards.FirstOrDefault(r => r.kind == RewardKind.Coins);
+        var main = rep.rewards.FirstOrDefault(r => r.kind is RewardKind.Coins or RewardKind.Food or RewardKind.Wood or RewardKind.Stone);
         string face = !string.IsNullOrEmpty(site.look) ? site.look : foes.Count > 0 ? foes[0].hero : null;   // as on its map card
         AttackReport(name, face, foes, EnemyPower(foes), rep.won, heroes, rounds,
-            rep.won ? (coins != null ? $"+{coins.amount:N0} coins" : "Won") : "Squad down", true);
+            rep.won ? (main != null ? $"+{main.amount:N0} {(main.kind == RewardKind.Coins ? "coins" : main.Label)}" : "Won") : "Squad down", true, rep);
     }
 
     /// <summary>Local-only march rules (hero down, shields, site gates). Returns null when ok.</summary>
@@ -343,7 +343,7 @@ public partial class LocalWorldService
             return rep;
         }
         bool beast = site.kind == SiteKind.Beast;
-        string name = beast ? $"Lv {site.level} {site.name}" : $"Lv {site.level} Coin Point";
+        string name = beast ? $"Lv {site.level} {site.name}" : $"Lv {site.level} {WorldRules.PointName(site)}";
         int seed = unchecked((int)(m.arrive ^ (m.arrive >> 32)) ^ m.target.GetHashCode());
         var foes = Enemies(site);
         var res = QuickBattle.Run(new CustomBattle.Request { enemies = foes, playerTeam = squad, enemyName = name, maxRounds = 30 }, seed);

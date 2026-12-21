@@ -23,8 +23,10 @@ public interface IWorldService
     System.Collections.Generic.IEnumerable<March> OtherMarches { get; }
     /// <summary>The Hamsa (empty target = at home).</summary>
     ScoutTrip Scout { get; }
-    /// <summary>Sends the Hamsa to a castle, beast, boss or building; returns why not, or null.</summary>
+    /// <summary>Sends the Hamsa to a castle, beast, boss, resource point or building; returns why not, or null.</summary>
     string StartScout(string targetId);
+    /// <summary>The Hamsa's trip only (its report to Mail), for when the map is closed.</summary>
+    void TickScout();
     /// <summary>UTC ticks until the hero is back up (0 = not down).</summary>
     long DownUntil(string hero);
     /// <summary>Sends a squad at a beast or coin point; returns why not, or null.</summary>

@@ -55,6 +55,7 @@ public sealed class OnlineWorldService : IWorldService
     public IEnumerable<March> OtherMarches => local.OtherMarches.Concat(serverOthers);
 
     public ScoutTrip Scout => local.Scout;
+    public void TickScout() => local.TickScout();
 
     /// <summary>The Hamsa flies on the device; for another player's castle the server sends their real lineup (and tells them).</summary>
     public string StartScout(string targetId)
