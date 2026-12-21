@@ -303,14 +303,15 @@ public partial class AllianceScreen
     {
         var cat = GameCatalog.Instance;
         var inv = PlayerInventory.Current;
-        var items = inv.OwnedHeroes(cat)   // only heroes the player owns (the server checks it too)
+        var items = inv.OwnedHeroes(cat)   // only heroes and skills the player owns (the server checks it too)
             .Select(h => new PickItem { id = h.name, label = $"{h.displayName}  <size=75%><color={SoftHex}>hero</color></size>", sub = $"For star-ups  ·  you have {inv.HeroShards(h.name)} shards", enabled = true })
             .OrderByDescending(p => inv.HeroShards(p.id))
-            .Concat(cat.equipSkills.Where(x => x != null)
-                .Select(x => new PickItem { id = x.name, skill = true, label = $"{x.DisplayName}  <size=75%><color={SoftHex}>skill</color></size>", sub = $"{(inv.OwnsSkill(x.name) ? "Owned" : "Not owned yet")}  ·  you have {inv.SkillShards(x.name)} shards", enabled = true })
+            .Concat(inv.OwnedSkills(cat)
+                .Select(x => new PickItem { id = x.name, skill = true, label = $"{x.DisplayName}  <size=75%><color={SoftHex}>skill</color></size>", sub = $"For upgrades  ·  you have {inv.SkillShards(x.name)} shards", enabled = true })
                 .OrderByDescending(p => inv.SkillShards(p.id)))
             .ToList();
-        OpenPicker("REQUEST SHARDS", $"Allies send up to {Alliance.ShardRequestSize} shards. Your heroes first, then skills.", items,
+        if (items.Count == 0) { toast?.Invoke("You have no heroes or skills yet"); return; }
+        OpenPicker("REQUEST SHARDS", $"Allies send up to {Alliance.ShardRequestSize} shards. Your heroes first, then your skills.", items,
             id => Act(S.RequestShards(id, cat.Hero(id) == null), "Request posted"));
     }
 

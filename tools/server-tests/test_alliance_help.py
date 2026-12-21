@@ -21,7 +21,7 @@ def test(server):
     c = Player("other").setup(tag="HLP")
     out = Player("outsider").setup(tag="OUT")
     for p in (a, b, c, out):
-        p.post("/skills/bootstrap", {"Owned": [], "Shards": [{"Id": "20_WarCry", "Count": 5}], "Levels": []})
+        p.post("/skills/bootstrap", {"Owned": ["20_WarCry"] if p is c else [], "Shards": [{"Id": "20_WarCry", "Count": 5}], "Levels": []})
     b.post("/heroes/grant-shards", {"heroId": "Durga", "count": 3})
     # help is only for jobs that run on the server: the asker builds its Town Hall and researches Might II
     a.town(server, levels={"AllianceTower": 25}, building="TownHall", research="might.2", researched=[("might.1", 5)])
@@ -91,6 +91,8 @@ def test(server):
 
     # skill shards, and a completed request closes
     server.sql("update alliance_clock set last_request_utc = '' where player_id = ?", (c.id,))
+    server.sql("update alliance_clock set last_request_utc = '' where player_id = ?", (b.id,))
+    check(err(b, "/alliance/shards/ask", {"item": "20_WarCry", "skill": True}) == "You can only ask for shards of skills you own", "no shards for a skill you don't own")
     check(err(c, "/alliance/shards/ask", {"item": "20_WarCry", "skill": True}) is None, "ask for skill shards")
     sreq = next(r for r in a.get("/alliance")["mine"]["shardRequests"] if r["memberId"] == c.id)
     server.sql("update alliance_shard_request set got = 9 where id = ?", (sreq["id"],))
