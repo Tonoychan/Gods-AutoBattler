@@ -49,6 +49,8 @@ public static class CustomBattle
         public int? seed;
         /// <summary>A finished match to watch again (Replays.Watch): both teams come from it, and nothing is won or counted.</summary>
         public MatchRecord replay;
+        /// <summary>The player's team is the replay's right one (they were attacked).</summary>
+        public bool replayMineRight;
         /// <summary>The scene to go back to after a replay.</summary>
         public string returnScene;
         public Action<Result> onDone;

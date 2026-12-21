@@ -4,8 +4,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// The Profile popup (from the Town HUD's face) in the parchment look, with two tabs: Profile (face, name, Change Name,
-/// power, stats, avatar grid) and Settings (sound effects, music, button sounds, version + player id).
+/// The Profile popup (from the Town HUD's face) in the parchment look, with three tabs: Profile (face, name, Change Name,
+/// power, stats, avatar grid), Battles (HyperCasualKit.Battles.cs) and Settings (sound effects, music, button sounds, version + player id).
 ///   Tools > UI > Parchment > Rebuild Profile
 /// Writes Items/AvatarTile and Screens/Profile (overwriting them).
 /// </summary>
@@ -229,11 +229,11 @@ public static partial class HyperCasualKit
         TopStrip((RectTransform)chips.transform, 28, 20, 28, 64);
         var ch = HRow(chips, 12f, TextAnchor.MiddleLeft);
         ch.childControlWidth = ch.childControlHeight = false;
-        string[] names = { "Profile", "Settings" };
-        v.tabs = new Button[2];
-        v.tabImages = new Image[2];
-        v.tabLabels = new TMP_Text[2];
-        for (int i = 0; i < 2; i++)
+        string[] names = { "Profile", "Battles", "Settings" };
+        v.tabs = new Button[3];
+        v.tabImages = new Image[3];
+        v.tabLabels = new TMP_Text[3];
+        for (int i = 0; i < 3; i++)
         {
             var chip = PImage(chips.transform, names[i], i == 0 ? "Card_Highlight" : "Bar_Track", true);
             chip.rectTransform.sizeDelta = new Vector2(220f, 64f);
@@ -369,6 +369,8 @@ public static partial class HyperCasualKit
         v.info = PText(sp.transform, "Info", "Version 0.1 · Player ID", 23, ParchmentKit.InkSoft, TextAlignmentOptions.Center, PFont.Black);
         BottomStrip(v.info.rectTransform, 28, 30, 28, 36);
         sp.SetActive(false);
+
+        v.battles = MakeBattles(p, root.transform, top);
         return root;
     }
 }

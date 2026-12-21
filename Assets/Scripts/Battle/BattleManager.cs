@@ -1346,7 +1346,8 @@ public class BattleManager : MonoBehaviour, IBattle
         return names.Count > 0 ? " <color=#9aa4b5>· Skills:</color> " + string.Join(", ", names) : "";
     }
 
-    string Hex(bool left) => ColorUtility.ToHtmlStringRGB(left ? leftColor : rightColor);
+    /// <summary>The colour of a side's names in the log.</summary>
+    public string Hex(bool left) => ColorUtility.ToHtmlStringRGB(left ? leftColor : rightColor);
 
     string Name(HeroCombatant c) => $"<color=#{Hex(IsLeft(c))}>{c.Hero.DisplayName}</color>";
 

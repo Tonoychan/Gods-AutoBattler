@@ -46,6 +46,23 @@ public sealed class OnlineWorldService : IWorldService
                 .Select(e => new WorldServer.CastleDefenceWire { hero = e.hero, equipped = e.equipped, x = e.cell.x, y = e.cell.y }).ToArray(),
         });
     }
+    /// <summary>A server message becomes a System mail; one about an attack on the player a battle report with its replay.</summary>
+    static async Task Notice(WorldServer.WorldNoticeWire n)
+    {
+        var r = string.IsNullOrEmpty(n.replayId) ? null : await Replays.Load(n.replayId);
+        if (r == null) { PlayerMail.Send(MailKind.System, n.title, n.body, "World Map"); return; }
+        static ReportSide Side(string name, List<MatchUnit> team, List<int> hp) => new ReportSide
+        {
+            name = name, heroes = team.Select((u, i) => new ReportHero { hero = u.hero, level = u.level, fell = i < hp.Count && hp[i] <= 0 }).ToList(),
+        };
+        PlayerMail.SendReport(n.title, new MailReport
+        {
+            mode = "World Map", outcome = r.outcome == "LeftWon" ? MailReport.Outcome.DefenceLost : MailReport.Outcome.DefenceHeld,
+            opponent = r.leftName, opponentHero = r.left.Count > 0 ? r.left[0].hero : null, round = r.rounds, maxRounds = r.maxRounds, simulated = true,
+            info = n.body, replay = n.replayId, mineRight = true, mine = Side(PlayerProfile.Name, r.right, r.rightHp), theirs = Side(r.leftName, r.left, r.leftHp),
+        });
+    }
+
     public List<LineupEntry> Ready(int index) => local.Ready(index);
     public int SquadPower(int index) => local.SquadPower(index);
     public March MarchOf(int squad) => local.MarchOf(squad);
@@ -318,7 +335,7 @@ public sealed class OnlineWorldService : IWorldService
         local.State.marches.AddRange(home);
         if (tick.notices != null)
             foreach (var n in tick.notices)
-                if (n != null) PlayerMail.Send(MailKind.System, n.title, n.body, "World Map");
+                if (n != null) _ = Notice(n);
         if (tick.castleFights != null)
         {
             foreach (var cf in tick.castleFights)

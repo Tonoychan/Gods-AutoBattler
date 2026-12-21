@@ -20,9 +20,18 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **2026-12-22: Battles tab in the Profile popup** (approved design: https://claude.ai/artifact/NWHNL7g8ALTphTSBkriP8u):
+  the last 100 fights of every mode, both teams with damage, the battle log and Watch replay. Data: `BattleHistory`
+  (`battles.json` beside the replays, this device only), filled by `PlayerMail.SendReport` (Arena, PvP, World Map, defences)
+  and `LevelBattleController.Remember` (campaign, alliance fights: shown under All only). UI: `BattlesPage` + `BattlesView`,
+  built by `HyperCasualKit.Battles.cs` (Rebuild Profile). The log and damage aren't stored: opening a fight runs it again
+  unseen (~0.1 s in the editor). Mail reports have Watch replay, rally squads a Watch each. A real player's attack on a
+  castle or building now reaches the defender (`world_notice.replay_id` -> `OnlineWorldService.Notice` -> a battle report;
+  `MailReport.mineRight`: the player stands on the right). Arena / Ranked defences are decided by numbers: no replay.
+  Not checked: that notice inside the running game (only by `test_replay.py`), a phone build.
 - **2026-12-22: skip and replay.** The Skip button sits beside the speed button in every Battle scene fight (hidden in the
   tutorial and once the fight is over). No skip on the tournament bracket, by the user's choice: players may change their
-  lineup between rounds. OPEN: the "Watch replay" buttons (proposed: battle reports in Mail, one per rally squad). Skip:
+  lineup between rounds. Skip:
   `LevelBattleController.Current.CanSkip` / `.Skip()` fights the same seed again at once, same result as watching. Replay:
   every fight makes a `MatchRecord` (teams with final numbers, seed, ending). `Replays.Watch(id)` plays it in the Battle
   scene and returns to the scene it came from (no rewards), or returns the message to show; `Replays.Last` = the last fight

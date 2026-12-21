@@ -58,14 +58,15 @@ public static class Replays
     }
 
     /// <summary>Loads and plays a kept fight. Returns why it can't be watched, or null when the Battle scene is loading.</summary>
-    public static async Task<string> Watch(string id)
+    public static async Task<string> Watch(string id, bool mineRight = false)
     {
         var r = await Load(id);
-        return r == null ? "This replay isn't available any more" : Watch(r);
+        return r == null ? "This replay isn't available any more" : Watch(r, mineRight);
     }
 
-    /// <summary>Plays a fight in the Battle scene, then comes back to <paramref name="returnScene"/> (null = the scene now open).</summary>
-    public static string Watch(MatchRecord r, string returnScene = null)
+    /// <summary>Plays a fight in the Battle scene, then comes back to the scene now open.</summary>
+    /// <param name="mineRight">The player's team is the right one.</param>
+    public static string Watch(MatchRecord r, bool mineRight = false)
     {
         if (r == null || r.left.Count == 0 || r.right.Count == 0) return "This replay isn't available any more";
         var differs = Check(r);
@@ -77,7 +78,7 @@ public static class Replays
         CustomBattle.Pending = new CustomBattle.Request
         {
             kind = "replay", title = r.title, enemyName = r.rightName, maxRounds = r.maxRounds, backdropLevel = r.backdrop, seed = r.seed,
-            replay = r, returnScene = returnScene ?? SceneManager.GetActiveScene().name,
+            replay = r, replayMineRight = mineRight, returnScene = SceneManager.GetActiveScene().name,
         };
         SceneTransition.Load(GameScenes.Battle);
         return null;

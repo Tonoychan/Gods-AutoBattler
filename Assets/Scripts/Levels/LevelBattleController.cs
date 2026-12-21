@@ -25,6 +25,7 @@ public class LevelBattleController : MonoBehaviour
 
     readonly List<HeroCombatant> left = new List<HeroCombatant>();
     readonly List<HeroCombatant> right = new List<HeroCombatant>();
+    int myPower;
     readonly List<HeroDefinition> teamHeroes = new List<HeroDefinition>();
     LevelRewards.Result rewards;
     LevelDefinition level;
@@ -88,6 +89,7 @@ public class LevelBattleController : MonoBehaviour
             if (lineup.entries.Count == 0) lineup = PlayerLineup.Default();
         }
 
+        myPower = Pvp.LineupPower(lineup.entries);
         foreach (var e in lineup.entries)
         {
             if (custom == null && HeroDuties.IsBusy(e.hero)) continue;   // training or on a pilgrimage: sits the campaign out
@@ -248,6 +250,11 @@ public class LevelBattleController : MonoBehaviour
             h.speedLabel.text = battle.SpeedText;
             h.speed.onClick.AddListener(() => { battle.CycleSpeed(); h.speedLabel.text = battle.SpeedText; });
         }
+        if (Replaying)   // it may be an ally's fight, or a defence with the player on the right
+        {
+            h.leftLabel.text = custom.replay.leftName;
+            h.rightLabel.text = custom.replay.rightName;
+        }
         if (h.skip != null) h.skip.onClick.AddListener(() => Skip());
         if (h.pause != null && h.pausePanel != null)
         {
@@ -303,7 +310,7 @@ public class LevelBattleController : MonoBehaviour
     void FillReport(CustomBattle.Result res)
     {
         var progress = PlayerHeroes.Current;
-        var enemyLevels = new List<CustomBattle.Unit>(custom.enemies ?? new List<CustomBattle.Unit>());
+        var enemyLevels = new List<CustomBattle.Unit>(custom?.enemies ?? new List<CustomBattle.Unit>());
         foreach (var c in left)
         {
             if (c == null || c.IsSummon || c.Hero.Definition == null) continue;
@@ -323,13 +330,28 @@ public class LevelBattleController : MonoBehaviour
         }
     }
 
+    /// <summary>Puts a fight that has no mail report in the Profile's Battles tab.</summary>
+    void Remember(string mode, string foe, CustomBattle.Result res)
+    {
+        var face = right.Find(c => c != null && c.Hero.Definition != null);
+        BattleHistory.Add(foe, new MailReport
+        {
+            mode = mode, opponent = foe, opponentHero = face != null ? face.Hero.Definition.name : null, pve = true,
+            outcome = res.neutral ? MailReport.Outcome.Draw : res.won ? MailReport.Outcome.Win : MailReport.Outcome.Loss,
+            round = res.round, maxRounds = res.maxRounds, replay = Replays.Save(res.record),
+            mine = new ReportSide { name = PlayerProfile.Name, power = myPower, heroes = res.mine },
+            theirs = new ReportSide { name = foe, power = custom == null ? level.enemies.Where(u => u != null && u.hero != null).Sum(PlayerPower.EnemyPower) : custom.enemies.Sum(Pvp.UnitPower), heroes = res.theirs },
+        });
+    }
+
     void OnFightEnded()
     {
         var outcome = battle.LastOutcome;
         bool won = outcome == BattleManager.Outcome.LeftWon;
         if (Replaying)   // only watched: no rewards, quests or records
         {
-            StartCoroutine(ShowCustomResult(new CustomBattle.Result { won = won, neutral = !won && outcome != BattleManager.Outcome.RightWon }));
+            bool rightWon = outcome == BattleManager.Outcome.RightWon;
+            StartCoroutine(ShowCustomResult(new CustomBattle.Result { won = custom.replayMineRight ? rightWon : won, neutral = !won && !rightWon }));
             return;
         }
         var record = battle.LastRecord;
@@ -352,6 +374,7 @@ public class LevelBattleController : MonoBehaviour
             for (int i = 0; i < right.Count && i < enemyStartHp.Count; i++)
                 res.damage += Mathf.Max(0, enemyStartHp[i] - Mathf.Max(0, right[i].Health.Current));
             FillReport(res);
+            if (custom.kind is "boss" or "expedition" or "war" or "temple") Remember("Alliance", custom.enemyName, res);   // the others send a report
             Quests.Report(Quests.Battle);
             string xpLine = custom.kind == "ranked" || custom.kind == "unranked" ? null : PlayerXp.Fight(won);
             try { custom.onDone?.Invoke(res); }
@@ -360,6 +383,9 @@ public class LevelBattleController : MonoBehaviour
             StartCoroutine(ShowCustomResult(res));
             return;
         }
+        var fight = new CustomBattle.Result { won = won, neutral = !won && outcome != BattleManager.Outcome.RightWon, round = battle.Round, maxRounds = battle.MaxRounds, record = record };
+        FillReport(fight);
+        Remember("Campaign", $"Stage {level.Id}", fight);
         bool replay = levelIndex <= PlayerProgress.HighestCleared;     // checked before this clear is recorded
         rewards = LevelRewards.Grant(levelIndex, won, replay, teamHeroes);
         playerXpLine = PlayerXp.Fight(won);
@@ -402,9 +428,10 @@ public class LevelBattleController : MonoBehaviour
     {
         foreach (Transform c in r.rows) Destroy(c.gameObject);
         int best = 0;
-        foreach (var c in left) if (c != null && damageDealt.TryGetValue(c, out int d)) best = Mathf.Max(best, d);
+        var team = Replaying && custom.replayMineRight ? right : left;
+        foreach (var c in team) if (c != null && damageDealt.TryGetValue(c, out int d)) best = Mathf.Max(best, d);
         var progress = PlayerHeroes.Current;
-        foreach (var c in left)
+        foreach (var c in team)
         {
             if (c == null || c.Hero.Definition == null) continue;
             var def = c.Hero.Definition;

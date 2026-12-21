@@ -231,13 +231,15 @@ public static partial class HyperCasualKit
         var sv = sq.gameObject.AddComponent<RallySquadView>();
         sv.faces = new[] { PvFace(sq.transform, "Avatar", ML, new Vector2(9f, 0f), 64f) };
         sv.title = PText(sq.transform, "Name", "Arjun99", 26, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Black);
-        Stretch(sv.title.rectTransform, 86, 6, 10, 40);
+        Stretch(sv.title.rectTransform, 86, 6, 124, 40);
         sv.title.overflowMode = TextOverflowModes.Ellipsis;
         sv.info = PText(sq.transform, "Damage", "1,153 damage", 24, ParchmentKit.Hex("B5432E"), TextAlignmentOptions.Left, PFont.Black);
-        Stretch(sv.info.rectTransform, 86, 40, 10, 6);
+        Stretch(sv.info.rectTransform, 86, 40, 124, 6);
+        (sv.play, _) = PButton(sq.transform, "Watch", "Button_Gold", "Watch", 25, MR, new Vector2(-8f, 0f), new Vector2(112f, 64f));
         v.rallySquadTemplate = sv;
         (v.details, _) = PButton(rep.transform, "Details", "Button_Teal", "Details", 40, BR, new Vector2(-P, P), new Vector2(320f, 100f));
         (v.reportDelete, _) = PButton(rep.transform, "Delete", "Button_Grey", "Delete", 36, BR, new Vector2(-P - 340f, P), new Vector2(220f, 100f));
+        (v.watch, _) = PButton(rep.transform, "Watch", "Button_Gold", "Watch replay", 38, BL, new Vector2(P, P), new Vector2(360f, 100f));
         rep.SetActive(false);
         v.scoutCard = MakeScoutReport(card.transform, P);
 

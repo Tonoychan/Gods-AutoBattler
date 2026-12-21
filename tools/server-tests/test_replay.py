@@ -46,6 +46,9 @@ def test(server):
     for castle in ({"id": "u:" + foe.id, "x": foe.x, "y": foe.y}, bot):
         f, _ = fight(castle, "castleFights")
         kept(f["replayId"], f["title"])
+        if castle is not bot:   # the attacked player hears of it, with the fight to watch
+            n = [n for n in foe.post("/world/tick")["notices"] if n["replayId"] == f["replayId"]]
+            check(len(n) == 1 and "watcher" in n[0]["title"], f"the defender's notice: {n}")
     bosses = {b["name"]: b for b in world["bosses"]}
     check(len(bosses) == 6, f"{len(bosses)} kinds of rally bosses")
     for boss in bosses.values():

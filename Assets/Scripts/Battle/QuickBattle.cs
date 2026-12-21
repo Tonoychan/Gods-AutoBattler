@@ -20,6 +20,10 @@ public static class QuickBattle
         public long rightHp;
         /// <summary>The fight, to watch it again (Replays.Save).</summary>
         public MatchRecord record;
+        /// <summary>Damage dealt by each hero, in team order.</summary>
+        public List<int> leftDamage, rightDamage;
+        /// <summary>The colours of each side's names in the log (RRGGBB).</summary>
+        public string leftHex, rightHex;
         /// <summary>The battle log (only when asked for).</summary>
         public List<string> lines;
         public bool LeftWon => outcome == BattleManager.Outcome.LeftWon;
@@ -40,6 +44,13 @@ public static class QuickBattle
     {
         var res = new Result { lines = keepLog ? new List<string>() : null };
         var root = new GameObject("QuickBattle");
+        var damage = new Dictionary<HeroCombatant, int>();
+        void Count(HeroCombatant source, int amount)
+        {
+            if (source != null) damage[source] = Dealt(source) + amount;
+        }
+        int Dealt(HeroCombatant c) => damage.TryGetValue(c, out int d) ? d : 0;
+        Combat.DamageDealt += Count;
         try
         {
             var left = new List<HeroCombatant>();
@@ -90,6 +101,9 @@ public static class QuickBattle
             res.seed = battle.LastSeed;
             res.record = battle.LastRecord;
             res.rounds = battle.Round;
+            res.leftDamage = left.ConvertAll(Dealt);
+            res.rightDamage = right.ConvertAll(Dealt);
+            (res.leftHex, res.rightHex) = (battle.Hex(true), battle.Hex(false));
             res.leftAlive = left.FindAll(c => !c.Health.IsDead).Count;
             res.rightAlive = right.FindAll(c => !c.Health.IsDead).Count;
             foreach (var (hero, c) in mine) if (c.Health.IsDead) res.leftFallen.Add(hero);
@@ -97,6 +111,7 @@ public static class QuickBattle
         }
         finally
         {
+            Combat.DamageDealt -= Count;
             Object.DestroyImmediate(root);   // same frame: never drawn, nothing left behind
         }
         return res;

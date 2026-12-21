@@ -249,7 +249,7 @@ sealed class WorldMarchService
             buildingFights = buildingFights,
             rallyFights = rallyFights,
             others = OtherMarches(playerId, now),
-            notices = db.TakeNotices(playerId).Select(n => new WorldNoticeDto { title = n.title, body = n.body, createdUtc = n.createdUtc }).ToList(),
+            notices = db.TakeNotices(playerId).Select(n => new WorldNoticeDto { title = n.title, body = n.body, createdUtc = n.createdUtc, replayId = n.replayId }).ToList(),
         };
     }
 
@@ -369,6 +369,8 @@ sealed class WorldNoticeDto
     public string title { get; set; } = "";
     public string body { get; set; } = "";
     public string createdUtc { get; set; } = "";
+    /// <summary>The fight it is about (GET /world/replay/{id}); "" = none.</summary>
+    public string replayId { get; set; } = "";
 }
 
 sealed class WorldOtherMarchDto

@@ -70,8 +70,9 @@ public static partial class HyperCasualKit
         // round ends sized to the bar's height (no squashed caps)
         foreach (var (img, h) in new[] { (pf, 40f), (ef, 40f), (trackP, 50f), (trackE, 50f) })
             if (img.sprite != null) img.pixelsPerUnitMultiplier = img.sprite.rect.height / h * (100f / img.sprite.pixelsPerUnit);
-        PText(trackP.transform, "You", "YOU", 24, Color.white, TextAlignmentOptions.Left, PFont.TitleOutlined, ML, new Vector2(16f, 1f), new Vector2(120f, 40f));
-        PText(trackE.transform, "Foe", "ENEMY", 24, Color.white, TextAlignmentOptions.Right, PFont.TitleOutlined, MR, new Vector2(-16f, 1f), new Vector2(140f, 40f));
+        v.leftLabel = PText(trackP.transform, "You", "YOU", 24, Color.white, TextAlignmentOptions.Left, PFont.TitleOutlined, ML, new Vector2(16f, 1f), new Vector2(280f, 40f));
+        v.rightLabel = PText(trackE.transform, "Foe", "ENEMY", 24, Color.white, TextAlignmentOptions.Right, PFont.TitleOutlined, MR, new Vector2(-16f, 1f), new Vector2(280f, 40f));
+        v.leftLabel.overflowMode = v.rightLabel.overflowMode = TextOverflowModes.Ellipsis;   // a replay shows names
         PText(hp.transform, "Vs", "VS", 30, ParchmentKit.Hex("FFD877"), TextAlignmentOptions.Center, PFont.TitleOutlined, MC, new Vector2(0f, 2f), new Vector2(60f, 50f));
         v.playerTotal = PText(hp.transform, "PlayerTotal", "612", 40, ParchmentKit.Hex("7CF0AE"), TextAlignmentOptions.Center, PFont.TitleOutlined,
                               ML, new Vector2(6f, 2f), new Vector2(124f, 56f));

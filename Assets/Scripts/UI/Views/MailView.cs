@@ -54,7 +54,7 @@ public class MailView : MonoBehaviour
     public RallySquadView rallySquadTemplate;
     public TMP_Text mineName, minePower, theirName, theirPower;
     public AvatarIconView[] mineFaces, theirFaces;
-    public Button details, reportDelete;
+    public Button details, reportDelete, watch;
 
     [Header("Report popup")]
     public GameObject popup;

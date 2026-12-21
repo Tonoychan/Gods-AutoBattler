@@ -516,7 +516,7 @@ public partial class LocalWorldService
                     new MailReport
                     {
                         mode = "World Map", outcome = res.LeftWon ? MailReport.Outcome.DefenceLost : MailReport.Outcome.DefenceHeld, opponent = c.name,
-                        round = res.rounds, maxRounds = 30, simulated = true, delta = b.name,
+                        round = res.rounds, maxRounds = 30, simulated = true, delta = b.name, replay = KeepReplay(res, b.name, foe.name, c.name), mineRight = true,
                         mine = new ReportSide { name = foe.name, power = foe.power, heroes = foe.team.Select(u => new ReportHero { hero = u.hero, level = u.level }).ToList() },
                         theirs = new ReportSide { name = c.name, power = TeamPower(team), heroes = team.Select(u => new ReportHero { hero = u.hero, level = u.level }).ToList() },
                     });

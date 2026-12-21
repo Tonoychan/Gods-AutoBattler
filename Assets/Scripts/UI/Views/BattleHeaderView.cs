@@ -14,7 +14,7 @@ public class BattleHeaderView : MonoBehaviour
 
     [Header("Team health")]
     public RectTransform playerFill, enemyFill, divider;
-    public TMP_Text playerTotal, enemyTotal;
+    public TMP_Text playerTotal, enemyTotal, leftLabel, rightLabel;
 
     [Header("Controls")]
     public Button pause, speed, skip;

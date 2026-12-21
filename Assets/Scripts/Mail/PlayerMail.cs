@@ -84,6 +84,8 @@ public class MailReport
     public List<RallySquad> rally = new List<RallySquad>();   // a rally's squads; empty for other fights
     /// <summary>The fight, for Replays.Watch; "" = none was kept (a rally has one per squad).</summary>
     public string replay;
+    /// <summary>In the recorded fight the player's team stands on the right (some defences).</summary>
+    public bool mineRight;
     public string info;          // more of what happened: Honor, XP, heroes down
 
     public bool Good => outcome == Outcome.Win || outcome == Outcome.DefenceHeld;
@@ -167,6 +169,7 @@ public class PlayerMail
     {
         var m = new MailItem { kind = MailKind.Report, title = title, from = report != null ? report.mode : "Battle", report = report };
         Current.Add(m);
+        BattleHistory.Add(title, report);
         return m;
     }
 

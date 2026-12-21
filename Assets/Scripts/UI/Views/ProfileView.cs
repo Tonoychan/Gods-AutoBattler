@@ -3,8 +3,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// The Profile popup (from the Town HUD's avatar), parchment look, two tabs: Profile (face, name, power, stats,
-/// avatar grid) and Settings (sound, music, button sounds, version + id). Built by HyperCasualKit.MakeProfile;
+/// The Profile popup (from the Town HUD's avatar), parchment look, three tabs: Profile (face, name, power, stats,
+/// avatar grid), Battles (BattlesView) and Settings (sound, music, button sounds, version + id). Built by HyperCasualKit.MakeProfile;
 /// ProfileScreen fills it in.
 /// </summary>
 public class ProfileView : MonoBehaviour
@@ -12,12 +12,13 @@ public class ProfileView : MonoBehaviour
     [Tooltip("Null in the parchment popup: only the X closes it.")] public Button dim;
     public Button close;
 
-    [Header("Tabs: Profile, Settings")]
+    [Header("Tabs: Profile, Battles, Settings")]
     public Button[] tabs;
     public Image[] tabImages;
     public TMP_Text[] tabLabels;
     public Sprite chipOn, chipOff;
     public GameObject profilePage, settingsPage;
+    public BattlesView battles;
 
     [Header("Profile")]
     public AvatarIconView avatar;

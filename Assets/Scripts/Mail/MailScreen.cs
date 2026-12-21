@@ -48,6 +48,11 @@ public class MailScreen
         v.delete.onClick.AddListener(DeletePicked);
         v.reportDelete.onClick.AddListener(DeletePicked);
         v.details.onClick.AddListener(OpenDetails);
+        v.watch.onClick.AddListener(() =>
+        {
+            var r = PlayerMail.Current.Find(picked)?.report;
+            if (r != null) Watch(r.replay, r.mineRight, (RectTransform)v.watch.transform);
+        });
         if (v.scoutCard != null)
         {
             v.scoutCard.delete.onClick.AddListener(DeletePicked);
@@ -57,6 +62,28 @@ public class MailScreen
         v.popup.SetActive(false);
         PlayerMail.Changed += OnChanged;
         v.gameObject.SetActive(false);
+        if (reopen != null)   // back from watching a replay
+        {
+            string id = reopen;
+            reopen = null;
+            Open();
+            tab = MailKind.Report;
+            Pick(id);
+        }
+    }
+
+    static string reopen;   // the report whose replay is being watched
+    bool watching;
+
+    async void Watch(string replay, bool mineRight, RectTransform button)
+    {
+        if (watching) return;
+        watching = true;
+        string id = picked;
+        string error = await Replays.Watch(replay, mineRight);
+        watching = false;
+        if (error == null) reopen = id;
+        else if (v != null) v.callout.Say(error, button);
     }
 
     public void Dispose() => PlayerMail.Changed -= OnChanged;
@@ -315,6 +342,7 @@ public class MailScreen
         }
         if (!string.IsNullOrEmpty(r.info)) v.reportNote.text = r.info + "\n" + v.reportNote.text;
         v.details.gameObject.SetActive(!r.simulated);
+        v.watch.gameObject.SetActive(!string.IsNullOrEmpty(r.replay));   // a rally has one per squad; none in older mails
         var del = (RectTransform)v.reportDelete.transform;
         del.anchoredPosition = new Vector2(r.simulated ? -24f : -364f, del.anchoredPosition.y);
     }
@@ -338,6 +366,9 @@ public class MailScreen
             row.info.text = $"{q.damage:N0} damage";
             row.faces[0].Show(cat != null ? cat.Hero(q.hero) : null, true, Initial(q.name));
             PlayerCardPopup.TapPerson(row.faces[0], q.me, q.name, q.name, q.hero, "", q.power);
+            row.play.gameObject.SetActive(!string.IsNullOrEmpty(q.replay));
+            row.play.onClick.RemoveAllListeners();
+            row.play.onClick.AddListener(() => Watch(q.replay, false, (RectTransform)row.play.transform));
         }
     }
 

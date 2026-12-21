@@ -88,7 +88,7 @@ sealed class WorldBuildingFightService
             rep.lines.Add($"+{rep.xpPerHero} XP to each hero");
             if (foe.PlayerId.Length > 0)
                 db.AddNotice(foe.PlayerId, rep.won ? $"[{tag}] beat your {(foe.MarchId.Length > 0 ? "squad" : "lineup")} at {building.Name}" : $"Your {(foe.MarchId.Length > 0 ? "squad" : "lineup")} at {building.Name} held",
-                    rep.won ? (foe.MarchId.Length > 0 ? $"Your squad is coming home; its heroes are down for {WorldPveRules.DownMinutes} min." : "Your alliance can win the slot back before the fight ends.") : $"[{tag}] attacked and lost.");
+                    rep.won ? (foe.MarchId.Length > 0 ? $"Your squad is coming home; its heroes are down for {WorldPveRules.DownMinutes} min." : "Your alliance can win the slot back before the fight ends.") : $"[{tag}] attacked and lost.", rep.replayId);
             if (!rep.won)
             {
                 rep.downHeroes = heroes;

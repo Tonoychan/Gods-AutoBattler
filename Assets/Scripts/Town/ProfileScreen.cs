@@ -3,9 +3,10 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Opened from the Town HUD's avatar. Two tabs:
+/// Opened from the Town HUD's avatar. Three tabs:
 ///   Profile: the player's face, name (Change Name costs coins, see <see cref="PlayerNamePrompt.RenameCost"/>), power,
 ///   a few stats, and a grid of every hero's face to pick from (owned ones; the rest dimmed with a lock).
+///   Battles: the last fights with their replay and log (<see cref="BattlesPage"/>).
 ///   Settings: sound effects volume, music volume (for later), button sounds on/off, and the version + player id.
 /// Layout: the Profile and AvatarTile prefabs (built by HyperCasualKit.MakeProfile); this class fills them in.
 /// </summary>
@@ -13,6 +14,7 @@ public class ProfileScreen
 {
     readonly ProfileView v;
     readonly List<(HeroDefinition hero, AvatarTileView tile)> tiles = new List<(HeroDefinition, AvatarTileView)>();
+    readonly BattlesPage battles;
     int tab;
 
     public bool IsOpen => v.gameObject.activeSelf;
@@ -31,6 +33,7 @@ public class ProfileScreen
             v.tabs[i].onClick.AddListener(() => ShowTab(index));
         }
 
+        battles = new BattlesPage(v.battles);
         foreach (var h in GameCatalog.Instance.heroes)
         {
             if (h == null) continue;
@@ -52,6 +55,7 @@ public class ProfileScreen
         v.musicSlider.onValueChanged.AddListener(x => { GameSettings.MusicVolume = x; v.musicValue.text = Percent(x); });
         v.buttonSounds.Changed += on => GameSettings.ButtonSounds = on;
         v.gameObject.SetActive(false);
+        if (BattlesPage.Reopen != 0) { Open(); ShowTab(1); }   // back from watching a replay
     }
 
     static string Percent(float x) => Mathf.RoundToInt(x * 100f) + "%";
@@ -76,8 +80,10 @@ public class ProfileScreen
             v.tabLabels[i].color = on ? new Color(0.23f, 0.16f, 0.12f) : new Color(0.91f, 0.84f, 0.73f);
         }
         v.profilePage.SetActive(tab == 0);
-        v.settingsPage.SetActive(tab == 1);
+        v.battles.gameObject.SetActive(tab == 1);
+        v.settingsPage.SetActive(tab == 2);
         if (tab == 0) Refresh();
+        else if (tab == 1) battles.Show();
         else ShowSettings();
     }
 

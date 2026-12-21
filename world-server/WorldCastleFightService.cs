@@ -213,6 +213,10 @@ sealed class WorldCastleFightService
         foreach (var h in heroes)
             db.AddXp(playerId, h, rep.xpPerHero);
         rep.lines.Add($"+{rep.xpPerHero} XP to each hero");
+        string attacker = db.PlayerName(playerId);
+        string lost = rep.rewards.Count > 0 ? "Lost: " + string.Join(", ", rep.rewards.Select(r => $"{r.amount:N0} {r.kind}")) + "." : "Nothing was lost.";
+        db.AddNotice(defenderId, rep.won ? $"{attacker} beat your defence" : $"{attacker} attacked you: defence held",
+            (defenders.Count == 0 ? "Nobody was home to defend your castle. " : "") + lost, rep.replayId);
         log.LogInformation("Player castle fight {Target}: {Outcome} for {Player}", march.TargetId, rep.won ? "win" : "loss", playerId);
         return rep;
     }
