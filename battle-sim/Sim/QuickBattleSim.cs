@@ -40,7 +40,11 @@ public static class QuickBattleSim
             Targeting = SimBattleRunner.TargetRule.FrontLine,
             HeroCatalog = heroCatalog,
         };
-        return battle.Run(options.Seed);
+        var units = left.ToList();   // the fight adds summons to its teams
+        var res = battle.Run(options.Seed);
+        for (int i = 0; i < units.Count; i++)
+            if (units[i].Health.IsDead) res.LeftFallen.Add(leftUnits[i].HeroId ?? leftUnits[i].Id);
+        return res;
     }
 
     static List<HeroCombatant> UnitsToCombatants(

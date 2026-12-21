@@ -732,6 +732,8 @@ public sealed class SimBattleResult
     public int Seed { get; set; }
     public int Rounds { get; set; }
     public int LeftAlive { get; set; }
+    /// <summary>Hero ids of the left side's dead (QuickBattleSim.RunMelee; summons don't count).</summary>
+    public List<string> LeftFallen { get; set; } = new();
     public int RightAlive { get; set; }
     public long RightHp { get; set; }
     public List<string>? Log { get; set; }

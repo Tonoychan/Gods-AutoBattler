@@ -68,6 +68,8 @@ public class WorldReport
 {
     public string title;
     public bool won, noFight;
+    /// <summary>A rally: the player's heroes that died in it (faded in the report).</summary>
+    public List<string> fallen = new List<string>();
     /// <summary>The player's march that fought (its tile is where the outcome shows); null = not from a march.</summary>
     public March march;
     public List<RewardItem> rewards = new List<RewardItem>();

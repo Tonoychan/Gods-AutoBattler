@@ -45,6 +45,12 @@ def test(server):
 
     f = rally(server, p, next(b for b in bosses if b["level"] == 5), [(f"Ally{i}", 2000) for i in range(8)])
     check(len(f["squads"]) == 5, f"five squads at most ({len(f['squads'])} of 9 fought)")
+    down = {r[0] for r in server.sql("select hero_id from world_hero_down where player_id = ?", (p.id,))}
+    check(f["downHeroes"] and down == set(f["downHeroes"]), f"weak heroes fell to a tier 5: {f['downHeroes']} are down")
+    strong = Player("strong").setup(tag="RLY", heroes=SQUAD, level=60, rarity=5)
+    f = rally(server, strong, next(b for b in bosses if b["level"] == 5), [("Ally", 2000)])
+    check(not f["won"] and f["downHeroes"] == [] and not server.sql("select 1 from world_hero_down where player_id = ?", (strong.id,)),
+          "a squad still standing after 30 rounds lost the rally but nobody is down")
 
     # calling a rally off while it gathers
     server.sql("delete from world_march")

@@ -58,7 +58,7 @@ beasts, raids coin points, rallies on giant bosses and captures Neutral-Building
   - At the boss, squads fight 1v1 one after another, strongest squad power first. The boss's HP carries over
     between them.
   - Rally wins: nobody gets the down penalty, and everyone gets equal rewards.
-  - Rally fails: every squad gets the down penalty.
+  - Rally fails: only heroes that died in it are down (user 2026-12-22); survivors of the 30 rounds are ready again.
   - The boss's HP stays damaged until its despawn timer, so weaker alliances can chip at it. Several alliances can
     hit the same boss, and kill steals are allowed.
 

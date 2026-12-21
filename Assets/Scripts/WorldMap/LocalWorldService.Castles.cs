@@ -186,7 +186,7 @@ public partial class LocalWorldService
             mode = "World Map", outcome = won ? MailReport.Outcome.Win : MailReport.Outcome.Loss, opponent = name, pve = pve,
             opponentHero = face, round = rounds, maxRounds = 30, simulated = true, delta = delta,
             rewards = rep.rewards.Where(r => r.amount > 0).Select(MailAttachment.From).ToList(), info = string.Join("\n", rep.lines), rally = rally ?? new List<RallySquad>(),
-            mine = new ReportSide { name = Player.name, power = Pvp.LineupPower(squad), heroes = squad.Select(e => new ReportHero { hero = e.hero, level = PlayerHeroes.Current.Level(e.hero) }).ToList() },
+            mine = new ReportSide { name = Player.name, power = Pvp.LineupPower(squad), heroes = squad.Select(e => new ReportHero { hero = e.hero, level = PlayerHeroes.Current.Level(e.hero), fell = rep.fallen.Contains(e.hero) }).ToList() },
             theirs = new ReportSide { name = name, power = power, heroes = team.Select(u => new ReportHero { hero = u.hero, level = u.level }).ToList() },
         };
         PlayerMail.SendReport(won ? $"You beat {name}" : $"{name} beat your attack", report);

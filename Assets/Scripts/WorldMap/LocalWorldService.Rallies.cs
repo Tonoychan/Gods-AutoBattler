@@ -101,6 +101,7 @@ public partial class LocalWorldService
         else
         {
             var march = s.marches.FirstOrDefault(x => !string.IsNullOrEmpty(fight.marchId) && x.marchId == fight.marchId);
+            if (fight.downHeroes != null) rep.fallen.AddRange(fight.downHeroes);
             var squads = (fight.squads ?? new WorldServer.WorldRallySquadWire[0]).Select(q => RallySquadOf(q.name, q.me, q.power, q.damage)).ToList();
             RallyReport(boss, Math.Max(before, fight.bossHp), rep, march?.heroes ?? (IEnumerable<string>)fight.downHeroes, squads);
         }
@@ -122,7 +123,7 @@ public partial class LocalWorldService
         var foe = BossTeam(boss, hpBefore);
         var coins = rep.rewards.FirstOrDefault(r => r.kind == RewardKind.Coins);
         AttackReport($"T{boss.level} {boss.name}", boss.look, foe, EnemyPower(foe), rep.won, heroes, 0,
-            !rep.won ? "Squad down" : coins != null ? $"+{coins.amount:N0} coins" : "Won", true, rep, squads);
+            !rep.won ? (rep.fallen.Count == 0 ? "Out of time" : $"{rep.fallen.Count} down") : coins != null ? $"+{coins.amount:N0} coins" : "Won", true, rep, squads);
     }
 
     public const string RallySetOff = "The rally has already set off";
@@ -239,7 +240,8 @@ public partial class LocalWorldService
 
     /// <summary>
     /// The rally reached the boss: squads fight it 1v1, strongest first, its HP carrying over.
-    /// A kill rewards everyone the same and nobody goes down; a failed rally puts the player's heroes down.
+    /// A kill rewards everyone the same and nobody goes down; after a failed rally only the heroes that died are down
+    /// (a squad still standing after 30 rounds just ran out of time: the next one's turn).
     /// </summary>
     WorldReport FightRally(March m, MapSite boss, List<LineupEntry> squad)
     {
@@ -264,6 +266,7 @@ public partial class LocalWorldService
                 ? QuickBattle.Run(new CustomBattle.Request { enemies = foe, playerTeam = f.mine, enemyName = boss.name, maxRounds = 30 }, seed++)
                 : QuickBattle.Run(f.bot, foe, seed++, f.name, boss.name);
             long left = res.rightAlive == 0 ? 0 : Math.Min(hp, res.rightHp);   // a fight decided on health still leaves the boss standing
+            if (f.mine != null) rep.fallen = res.leftFallen;
             squads.Add(RallySquadOf(f.name, f.mine != null, f.power, hp - left));
             hp = left;
             if (hp <= 0) break;
@@ -294,8 +297,10 @@ public partial class LocalWorldService
         }
         else
         {
-            PutDown(squad.Select(e => e.hero), m.arrive);
-            rep.lines.Add($"{boss.hp:N0} HP left: it stays hurt until someone finishes it. Your heroes are down for {WorldRules.DownMinutes} min. +{xp} XP to each hero");
+            PutDown(rep.fallen, m.arrive);
+            int n = rep.fallen.Count;
+            rep.lines.Add($"{boss.hp:N0} HP left: it stays hurt until someone finishes it.");
+            rep.lines.Add((n == 0 ? "None of your heroes fell: they are ready again." : $"{n} of your heroes fell and {(n == 1 ? "is" : "are")} down for {WorldRules.DownMinutes} min.") + $" +{xp} XP to each hero");
         }
         RallyReport(boss, before, rep, squad.Select(e => e.hero), squads);
         return rep;

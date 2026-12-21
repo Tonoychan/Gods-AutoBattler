@@ -14,6 +14,8 @@ public static class QuickBattle
         public int seed;
         public int rounds;
         public int leftAlive, rightAlive;
+        /// <summary>The player's heroes that died (asset names).</summary>
+        public List<string> leftFallen = new List<string>();
         /// <summary>HP the right side has left at the end (a boss's HP carries over between rally fights).</summary>
         public long rightHp;
         /// <summary>The battle log (only when asked for).</summary>
@@ -36,6 +38,7 @@ public static class QuickBattle
         {
             var left = new List<HeroCombatant>();
             var right = new List<HeroCombatant>();
+            var mine = new List<(string hero, HeroCombatant c)>();
             if (leftUnits != null)
                 foreach (var u in leftUnits)
                 {
@@ -46,7 +49,9 @@ public static class QuickBattle
                 foreach (var e in request.playerTeam)
                 {
                     var c = BattleSetup.SpawnPlayerHero(e, root.transform);
-                    if (c != null) left.Add(c);
+                    if (c == null) continue;
+                    left.Add(c);
+                    mine.Add((e.hero, c));
                 }
             foreach (var u in request.enemies)
             {
@@ -68,6 +73,7 @@ public static class QuickBattle
             res.rounds = battle.Round;
             res.leftAlive = left.FindAll(c => !c.Health.IsDead).Count;
             res.rightAlive = right.FindAll(c => !c.Health.IsDead).Count;
+            foreach (var (hero, c) in mine) if (c.Health.IsDead) res.leftFallen.Add(hero);
             foreach (var c in right) res.rightHp += c.Health.IsDead ? 0 : c.Health.Current;
         }
         finally

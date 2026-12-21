@@ -85,6 +85,7 @@ sealed class WorldRallyFightService
 
         int seed = unchecked((int)(march.ArriveUtc.Ticks ^ (march.ArriveUtc.Ticks >> 32)) ^ boss.Id.GetHashCode());
         long hp = boss.Hp;
+        List<string> fallen = [];   // the player's heroes that died: only they go down
         foreach (var f in fighters)
         {
             var defenders = ServerRallyBossBuilder.BossTeam(catalog, boss, hp);
@@ -97,6 +98,7 @@ sealed class WorldRallyFightService
             if (attackers.Count == 0) continue;
 
             var sim = QuickBattleSim.RunMelee(attackers, defenders, new MeleeSimRequest { Seed = seed++, MaxRounds = 30 });
+            if (f.IsPlayer) fallen = sim.LeftFallen;
             long left = sim.RightAlive == 0 ? 0 : Math.Min(hp, sim.RightHp);
             rep.damageLines.Add($"{f.Name}: {hp - left:N0} damage");
             rep.squads.Add(new RallySquadDto { name = f.Name, me = f.IsPlayer, power = f.Power, damage = hp - left });
@@ -141,8 +143,10 @@ sealed class WorldRallyFightService
         }
         else
         {
-            rep.downHeroes = heroes;
-            rep.lines.Add($"{boss.Hp:N0} HP left: it stays hurt until someone finishes it. Your heroes are down for {WorldRallyRules.DownMinutes} min.");
+            rep.downHeroes = fallen;
+            rep.lines.Add($"{boss.Hp:N0} HP left: it stays hurt until someone finishes it.");
+            rep.lines.Add(fallen.Count == 0 ? "None of your heroes fell: they are ready again."
+                : $"{fallen.Count} of your heroes fell and {(fallen.Count == 1 ? "is" : "are")} down for {WorldRallyRules.DownMinutes} min.");
         }
 
         db.SaveMapBoss(boss, shard);
