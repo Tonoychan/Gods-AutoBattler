@@ -123,6 +123,7 @@ public partial class LocalWorldService
         }
         else if (!fight.noFight && !fight.won && fight.downHeroes != null && fight.downHeroes.Length > 0)
             PutDown(fight.downHeroes, System.DateTime.UtcNow.Ticks);
+        if (fight.noFight) MailOutcome(rep);
 
         Save();
         return rep;

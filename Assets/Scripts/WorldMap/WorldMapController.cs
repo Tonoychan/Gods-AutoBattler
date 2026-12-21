@@ -66,12 +66,8 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
     /// <summary>The castle or site the Squads panel will march on (null = just looking at squads), and its name.</summary>
     string marchTarget, marchName;
     const float VisualTickSec = 0.25f;
-    const float ServerPollIdleSec = 1f;
-    const float ServerPollMarchSec = 0.45f;
 
     float nextTick;
-    float nextServerPoll;
-    bool serverPollBusy;
     bool mapReady;
     /// <summary>The loading clouds stay closed until the map, its sites and the HUD are built.</summary>
     public bool SceneReady => mapReady;
@@ -161,7 +157,8 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
             if (focusAttack && fs.kind != SiteKind.Building) OpenSquads(fs.id, fs.kind == SiteKind.Boss ? $"T{fs.level} {fs.name}" : $"Lv {fs.level} {fs.name}");
         }
         else if (focus != null) hud.Toast("It is not on the map any more.");
-        nextServerPoll = 0f;
+        WorldPoller.OnMap = OnServerTick;
+        World.Online?.RequestServerPoll();
         Tick();
         if (World.FollowSquad >= 0) { FollowSquad(World.FollowSquad); World.FollowSquad = -1; }   // from the Town's march tracker
     }
@@ -176,7 +173,6 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
     void Update()
     {
         if (!mapReady || hud == null) return;
-        TryStartServerPoll();
         // Find was closed by another panel opening: its ring goes too
         if (findMarker != null && findMarker.gameObject.activeSelf && !hud.FindOpen) ClearFind();
         TickSelect();
@@ -189,45 +185,23 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         Tick();
     }
 
-    void TryStartServerPoll()
+    /// <summary>The server's news, from <see cref="WorldPoller"/>.</summary>
+    void OnServerTick(List<WorldReport> news)
     {
-        if (!World.AuthoritativeWorld || serverPollBusy) return;
-        if (World.Online != null && World.Online.ConsumePollRequest())
-            nextServerPoll = 0f;
-        if (Time.unscaledTime < nextServerPoll) return;
-        nextServerPoll = Time.unscaledTime + (HasActiveMarch() ? ServerPollMarchSec : ServerPollIdleSec);
-        StartCoroutine(PollServerTick());
+        foreach (var r in news)
+        {
+            reportsHoldUntil = Time.unscaledTime + FightSec;
+            AddReport(r);
+        }
+        if (hud.SquadsOpen) FillSquads();
+        MoveMarkers();
+        ShowNextReport();
     }
 
-    bool HasActiveMarch()
-    {
-        long now = System.DateTime.UtcNow.Ticks;
-        foreach (var m in World.Service.State.marches)
-        {
-            if (!m.fought && m.arrive > now) return true;
-            if (m.fought && m.back > now) return true;
-        }
-        return false;
-    }
-
-    IEnumerator PollServerTick()
-    {
-        serverPollBusy = true;
-        Task<WorldServer.WorldTickReply?> task = WorldServer.TickWorldAsync();
-        while (!task.IsCompleted) yield return null;
-        serverPollBusy = false;
-        if (World.Online != null)
-        {
-            foreach (var r in World.Online.ApplyServerTick(task.Result))
-            {
-                reportsHoldUntil = Time.unscaledTime + FightSec;
-                AddReport(r);
-            }
-            if (hud.SquadsOpen) FillSquads();
-            MoveMarkers();
-            ShowNextReport();
-        }
-    }
+    /// <summary>Any screen, panel or card over the map: a fight's report is then only the mail.</summary>
+    bool UiOpen => hud.CardOpen || hud.SquadsOpen || hud.BuildingOpen || hud.ShopOpen || hud.FindOpen
+        || mailScreen.IsOpen || questsScreen.IsOpen || eventsScreen.IsOpen || dealsScreen.IsOpen || storeScreen.IsOpen
+        || chatScreen.IsOpen || profileScreen.IsOpen || namePrompt.IsOpen || PlayerCardPopup.IsOpen || CurrencyRefillPrompt.IsOpen;
 
     /// <summary>Resolves arrivals, shows their reports, keeps the map's beasts, markers and Squads panel current.</summary>
     void Tick()
@@ -297,6 +271,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         if (reportOpen || reports.Count == 0 || Time.unscaledTime < reportsHoldUntil) return;
         var r = reports.Dequeue();
         hud.Refresh();
+        if (r.march != null && UiOpen) { ShowNextReport(); return; }   // busy with something else: its mail is there
         string extra = string.Join("\n", r.lines);
         if (r.won && r.rewards.Count > 0)
         {
@@ -683,6 +658,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
 
     void OnDestroy()
     {
+        if (WorldPoller.OnMap == OnServerTick) WorldPoller.OnMap = null;
         mailScreen?.Dispose();
         questsScreen?.Dispose();
         eventsScreen?.Dispose();

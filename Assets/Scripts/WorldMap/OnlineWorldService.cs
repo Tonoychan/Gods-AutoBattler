@@ -259,7 +259,7 @@ public sealed class OnlineWorldService : IWorldService
         return null;
     }
 
-    /// <summary>WorldMapController should poll the server on a timer; call <see cref="ApplyServerTick"/> with the result.</summary>
+    /// <summary>True once after something asked for news now (<see cref="WorldPoller"/> polls); it calls <see cref="ApplyServerTick"/> with the result.</summary>
     public bool ConsumePollRequest()
     {
         if (!requestServerPoll) return false;
@@ -296,7 +296,13 @@ public sealed class OnlineWorldService : IWorldService
         }
 
         SaveSync.MarkServerReachable();
+        // a squad already home is missing from the answer that brings its fight: keep its march until the fight is
+        // reported, or the report doesn't know who fought
+        var known = local.State.marches;
         ApplyServerMarches(tick);
+        var home = known.Where(m => !string.IsNullOrEmpty(m.marchId) && FightIds(tick).Contains(m.marchId)
+                                    && local.State.marches.All(x => x.marchId != m.marchId)).ToList();
+        local.State.marches.AddRange(home);
         if (tick.notices != null)
             foreach (var n in tick.notices)
                 if (n != null) PlayerMail.Send(MailKind.System, n.title, n.body, "World Map");
@@ -355,6 +361,7 @@ public sealed class OnlineWorldService : IWorldService
                 _ = SaveSync.SyncHeroesAsync();
             }
         }
+        if (home.Count > 0) { local.State.marches.RemoveAll(home.Contains); local.Save(); }
         foreach (var m in local.State.marches)
         {
             if (!m.fought || string.IsNullOrEmpty(m.marchId) || resolvedServerFights.Contains(m.marchId)) continue;
@@ -365,6 +372,12 @@ public sealed class OnlineWorldService : IWorldService
         }
         return reports;
     }
+
+    static IEnumerable<string> FightIds(WorldServer.WorldTickReply t) =>
+        (t.castleFights ?? Array.Empty<WorldServer.WorldCastleFightWire>()).Where(f => f != null).Select(f => f.marchId)
+        .Concat((t.pveFights ?? Array.Empty<WorldServer.WorldPveFightWire>()).Where(f => f != null).Select(f => f.marchId))
+        .Concat((t.buildingFights ?? Array.Empty<WorldServer.WorldBuildingFightWire>()).Where(f => f != null).Select(f => f.marchId))
+        .Concat((t.rallyFights ?? Array.Empty<WorldServer.WorldRallyFightWire>()).Where(f => f != null).Select(f => f.marchId));
 
     public void PullMarchesFromServer() => requestServerPoll = true;
 

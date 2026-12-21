@@ -187,7 +187,9 @@ public partial class LocalWorldService
             foreach (var m in s.marches.Where(m => m.rally && !m.fought && m.start <= now && Alone(m)).ToList())
             {
                 s.marches.Remove(m);
-                reports.Add(RallyCancelled(m));
+                var off = RallyCancelled(m);
+                MailOutcome(off);
+                reports.Add(off);
                 changed = true;
             }
             foreach (var m in s.marches.Where(m => !m.fought && m.arrive <= now).OrderBy(m => m.arrive).ToList())
@@ -207,7 +209,17 @@ public partial class LocalWorldService
     {
         var rep = Fight(m);
         rep.march = m;
+        if (rep.noFight || Site(m.target)?.kind is SiteKind.Building or SiteKind.Boss) MailOutcome(rep);
         return rep;
+    }
+
+    /// <summary>The mail of a march without a battle report: a Neutral-Building, a rally, or nothing to fight. The
+    /// rewards are only named: the player already has them.</summary>
+    static void MailOutcome(WorldReport rep)
+    {
+        var lines = rep.lines.ToList();
+        if (rep.rewards.Count > 0) lines.Add("Rewards: " + string.Join(", ", rep.rewards));
+        PlayerMail.Send(MailKind.System, rep.title, string.Join("\n", lines), "World Map");
     }
 
     public void ReplaceMarches(List<March> fromServer)
@@ -265,6 +277,7 @@ public partial class LocalWorldService
             string name = site.kind == SiteKind.Beast ? $"Lv {site.level} {site.name}" : $"Lv {site.level} Coin Point";
             PveReport(site, name, Enemies(site), rep, march?.heroes ?? (IEnumerable<string>)fight.downHeroes, 0);
         }
+        else MailOutcome(rep);
 
         Save();
         return rep;

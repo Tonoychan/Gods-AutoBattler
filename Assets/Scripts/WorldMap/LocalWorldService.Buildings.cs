@@ -146,6 +146,7 @@ public partial class LocalWorldService
 
         if (!fight.noFight && !fight.won && fight.downHeroes != null && fight.downHeroes.Length > 0)
             PutDown(fight.downHeroes, Now);
+        MailOutcome(rep);
 
         Save();
         return rep;

@@ -20,6 +20,12 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **2026-12-22: march results reach Mail at once, in every scene.** `WorldPoller` (made at launch, never destroyed) does all
+  `/world/tick` polling; the open World Map takes its reports through `WorldPoller.OnMap`. Away from the map it asks only
+  once a march is due. Rewards panel: only on the World Map with nothing open (`WorldMapController.UiOpen`), else just the
+  mail. Neutral-Building, rally and no-fight results now send a System mail. A squad already home when its fight is
+  reported keeps its heroes in the report (`OnlineWorldService.ApplyServerTick`). Checked in Play mode on a copy of the
+  server data: Town, squad already home, clear map, Mail open. Not yet: building / rally mails, attacks on you while away.
 - **2026-12-22: shard requests only for owned heroes and skills**, in the picker and on the server. Alliance rows' star
   group no longer stretches (stars were spread across the row); picker rows are 92 high and the hint sits lower.
 - **2026-12-22: lost upgrades and a stuck help icon, fixed.** `/progress/push` read the Town and wrote it back, undoing an
