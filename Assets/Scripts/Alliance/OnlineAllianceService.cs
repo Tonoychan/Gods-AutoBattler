@@ -64,6 +64,8 @@ public class OnlineAllianceService : LocalAllianceService
         if (shards) PullShards();   // allies donated: the shards are on the server
         loans = (st.mine?.loans ?? new LoanOffer[0]).ToList();
         ApplyServerMe(st.me);
+        if (Info(st.mine) == null) WorldBonus.SetHeld(new int[0]);   // no alliance, no buildings
+        else if (st.mine.held != null && st.mine.held.Length > 0) WorldBonus.SetHeld(st.mine.held);
     }
 
     static void PullShards() { _ = SaveSync.SyncHeroesAsync(); _ = SaveSync.SyncSkillsAsync(); }

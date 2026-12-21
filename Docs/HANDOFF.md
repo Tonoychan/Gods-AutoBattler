@@ -20,6 +20,12 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **2026-12-22: audit of every bonus** (Yagna, Workshop, Storehouse, all research lines, alliance research, held
+  Neutral-Buildings, Gurukul / Tirtha / Market levels, beast twists). Fixed: held buildings' hero stats follow the
+  server's alliance state every poll (`mine.held` -> `WorldBonus.SetHeld`; before only when the map opened); their hourly
+  coins lost the fraction every minute; a lost beast fight gives 25% XP on the server too. Known: blueprint
+  `townSystems` coinMine / kuberaMarket / yagna / tirtha numbers aren't read by the game (code constants are used), and
+  the server's summon price is fixed (`SummonCost`), so changing it in the admin makes summons fail.
 - **2026-12-22: Yagna blessings on the server** (`/town/bless`, `Town.Bless`): before, the server's full build / research
   time replaced the blessed one. The blessing travels in the buildings JSON; `YagnaBlessings.ApplyServer` takes it.
 - **2026-12-22: Coin / Food / Wood / Stone Points can be scouted.** They open the beasts' card (`SiteData`: Scout, rewards,

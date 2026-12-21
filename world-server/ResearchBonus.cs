@@ -27,19 +27,22 @@ static class ResearchBonus
             int stat = r.id switch { "might" => ResearchCombat.Attack, "vitality" => ResearchCombat.HP, "guard" => ResearchCombat.Defense, _ => -1 };
             if (stat >= 0) pct[stat] += Math.Max(0, r.level);
         }
-        foreach (var id in db.ListMapIds("world_map_building", "building_id", a.ShardId))
-        {
-            var b = db.GetMapBuilding(a.ShardId, id);
-            if (b == null || b.OwnerTag.Length == 0 || b.OwnerTag != a.Tag) continue;
-            switch (b.Size)
-            {
-                case MapBuildingSize.Small: pct[ResearchCombat.HP] += 1; break;
-                case MapBuildingSize.Medium: pct[ResearchCombat.Attack] += 1; break;
-                case MapBuildingSize.Big: pct[ResearchCombat.Defense] += 2; break;
-                default: for (int s = 0; s < ResearchCombat.Count; s++) pct[s] += 3; break;
-            }
-        }
+        var held = HeldBuildings(db, a.ShardId, a.Tag);
+        pct[ResearchCombat.HP] += held[0];
+        pct[ResearchCombat.Attack] += held[1];
+        pct[ResearchCombat.Defense] += 2 * held[2];
+        for (int s = 0; s < ResearchCombat.Count; s++) pct[s] += 3 * held[3];
         return pct;
+    }
+
+    /// <summary>How many Neutral-Buildings an alliance holds, by size (Small, Medium, Big, Throne).</summary>
+    public static int[] HeldBuildings(GameDatabase db, string shardId, string tag)
+    {
+        var held = new int[4];
+        if (tag.Length == 0) return held;
+        foreach (var id in db.ListMapIds("world_map_building", "building_id", shardId))
+            if (db.GetMapBuilding(shardId, id) is { } b && b.OwnerTag == tag) held[Math.Clamp((int)b.Size, 0, 3)]++;
+        return held;
     }
 
     /// <summary>The research levels the server owns (Town): (id "might.3", level).</summary>

@@ -131,6 +131,13 @@ sealed class WorldPveFightService
         {
             rep.downHeroes = heroes;
             rep.lines.Add($"Your {heroes.Count} hero{(heroes.Count == 1 ? "" : "es")} are down for {WorldPveRules.DownMinutes} min.");
+            if (beast)   // a lost beast fight still teaches a quarter of the XP, as offline
+            {
+                rep.xpPerHero = (int)MathF.Round(site.Level * WorldPveRules.BeastXpPerLevel * WorldPveRules.LossXp);
+                foreach (var h in heroes)
+                    db.AddXp(playerId, h, rep.xpPerHero);
+                rep.lines.Add($"+{rep.xpPerHero} XP to each hero");
+            }
         }
 
         log.LogInformation("PVE {Site} {Kind}: {Outcome} for {Player}", march.TargetId, rep.siteKind, rep.won ? "win" : "loss", playerId);

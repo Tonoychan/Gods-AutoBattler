@@ -55,7 +55,17 @@ public static class WorldBonus
         PlayerPrefs.DeleteKey(Key);
     }
 
-    public static void Set(int[] perStat)
+    /// <summary>The buildings the player's alliance holds, by size (from the map, or the server's alliance state).</summary>
+    public static void SetHeld(int[] bySize)
+    {
+        var a = new int[(int)ResearchStat.All + 1];
+        for (int i = 0; i < bySize.Length && i < BuildingRules.BuffStat.Length; i++)
+            a[(int)BuildingRules.BuffStat[i]] += BuildingRules.BuffPercent[i] * bySize[i];
+        cache ??= Parse(PlayerPrefs.GetString(Key, ""));
+        if (!a.SequenceEqual(cache)) Set(a);
+    }
+
+    static void Set(int[] perStat)
     {
         cache = perStat;
         PlayerPrefs.SetString(Key, string.Join(",", perStat));
@@ -346,10 +356,9 @@ public partial class LocalWorldService
 
     void UpdateBuffs()
     {
-        var a = new int[(int)ResearchStat.All + 1];
-        foreach (var b in s.sites.Where(x => x.kind == SiteKind.Building && !string.IsNullOrEmpty(x.owner) && x.owner == MyTag))
-            a[(int)BuildingRules.BuffStat[(int)b.size]] += BuildingRules.BuffPercent[(int)b.size];
-        WorldBonus.Set(a);
+        var held = new int[BuildingRules.BuffStat.Length];
+        foreach (var b in s.sites.Where(x => x.kind == SiteKind.Building && !string.IsNullOrEmpty(x.owner) && x.owner == MyTag)) held[(int)b.size]++;
+        WorldBonus.SetHeld(held);
     }
 
     static List<CustomBattle.Unit> ToUnits(List<LineupEntry> entries)
@@ -544,7 +553,7 @@ public partial class LocalWorldService
         // income for the buildings the player's alliance holds
         if (s.lastIncome == 0 || s.lastIncome > now) s.lastIncome = now;
         long incomeFrom = Math.Max(s.lastIncome, now - TimeSpan.FromHours(WorldRules.OfflineAttackHours).Ticks);
-        long minutes = (now - incomeFrom) / minute;
+        long minutes = (now - incomeFrom) / minute / 3 * 3;   // every income an hour is whole coins per 3 minutes: nothing is rounded away
         if (minutes >= 1)
         {
             int perHour = s.sites.Where(x => x.kind == SiteKind.Building && !string.IsNullOrEmpty(MyTag) && x.owner == MyTag).Sum(x => BuildingRules.IncomePerHour[(int)x.size]);

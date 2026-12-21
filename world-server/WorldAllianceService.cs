@@ -39,6 +39,7 @@ sealed partial class WorldAllianceService(GameDatabase db, GachaPool pool, ILogg
             mine.expeditionStage = sh.expeditionStage; mine.expeditionWins = sh.expeditionWins;
             mine.war = sh.war; sh.war.attacksUsed = me.warAttacks;
             mine.loans = Loans(a, playerId);
+            mine.held = ResearchBonus.HeldBuildings(db, a.ShardId, a.Tag);
         }
         return new AllianceStateDto
         {
@@ -368,6 +369,8 @@ sealed class AllianceWireDto
     public string questWeek { get; set; } = "";
     public AllianceBossDto? boss { get; set; }
     public List<AllianceResearchDto> research { get; set; } = [];
+    /// <summary>Neutral-Buildings it holds, by size: their hero stat bonus shows in the game without opening the map.</summary>
+    public int[]? held { get; set; }
     public int expeditionStage { get; set; } = 1;
     public int expeditionWins { get; set; }
     public AllianceWarDto? war { get; set; }

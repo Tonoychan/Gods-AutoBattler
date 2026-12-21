@@ -16,6 +16,7 @@ public static partial class WorldServer
         public bool approval;
         public AllianceMemberWire[] members, applicants;
         public HelpRequest[] requests;          // step 6.2: only on the player's own alliance
+        public int[] held;                       // Neutral-Buildings it holds, by size (own alliance only)
         public ShardRequest[] shardRequests;
         // steps 6.3-6.5: shared state on the player's own alliance; ranking totals on every alliance
         public AllianceQuest[] quests;
