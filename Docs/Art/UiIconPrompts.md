@@ -109,6 +109,52 @@ Sheet "Navigation". Icons for the bottom menu bar and side buttons, in order:
 
 ---
 
+### Research: Combat (`ResearchCombat.png`)
+
+These sit inside the round research nodes: the game draws the medallion, its colour (teal open, gold maxed) and the
+grey locked look, so draw ONLY the emblem, no circle or badge behind it.
+
+```
+Sheet "ResearchCombat". Emblems for hero-stat research, each a single bold object with no circle or frame behind it.
+1. Might (attack): two crossed curved swords with gold hilts, blades glinting.
+2. Vitality (max HP): a plump red heart with a small gold lotus at its top.
+3. Wisdom (intelligence): a glowing third eye, almond-shaped, teal iris, gold lashes, small rays around it.
+4. Guard (defense): a round bronze shield with a gold rim and a lotus boss in the centre.
+5. Fortune (luck): a gold coin with a four-petal lotus stamped on it, two small sparkles.
+6. Swiftness (speed): a jagged golden lightning bolt with short white speed streaks behind it.
+7. Armour (armour): a warrior's bronze helmet with a gold crest and cheek guards, seen from the front.
+8. Blessing (all stats): a golden sun with a calm lotus at its centre and straight rays.
+```
+
+### Research: Development (`ResearchDevelopment.png`)
+
+```
+Sheet "ResearchDevelopment". Emblems for town and world research, same rules (no circle or frame behind them).
+1. Builder (faster building): a wooden mallet crossed with a stone chisel over a small sandstone brick.
+2. Scholar (faster research): an open palm-leaf manuscript with a teal ribbon and a small brass oil lamp beside it.
+3. Harvest (more Food): a tied bundle of golden wheat stalks with a small sack at the bottom.
+4. Timber (more Wood): two stacked brown logs with pale cut ends showing rings, a small axe leaning on them.
+5. Masonry (more Stone): three grey cut stone blocks stacked, a small iron hammer resting on top.
+6. Forager (more loot from world resource points): a red pennant on a short pole planted in a small mound with wheat, a log and a stone at its foot.
+7. Divine Ascension (top all-stats research): a radiant golden lotus in full bloom floating above small clouds, soft halo.
+8. Development tab emblem: a small sandstone temple tower (shikhara) with scaffolding on one side and an orange flag.
+```
+
+### Research: Technical (`ResearchTechnical.png`)
+
+```
+Sheet "ResearchTechnical". Emblems for research that makes gem actions cheaper, same rules (no circle or frame
+behind them). Each one pairs the action's object with a small blue cut gem and a small down arrow in teal (cheaper).
+1. Shield: a translucent blue lotus-shaped dome over a tiny castle, with the gem and arrow at its lower right.
+2. Teleport: a swirling violet portal ring, with the gem and arrow at its lower right.
+3. Healer: a red medicine pouch with a white cross and a green leaf (emerald, not pure green), gem and arrow lower right.
+4. Fire Ward: a blue water drop putting out a small orange flame below it, gem and arrow lower right.
+5. Kubera: a small gold coin pot overflowing with coins, gem and arrow lower right.
+6. Exchange: a blue gem and a gold coin with two curved arrows between them (trading), teal down arrow lower right.
+7. Arena: two crossed swords over a small round arena gate, gem and arrow lower right.
+8. Technical tab emblem: a brass astrolabe with a blue gem set in its centre.
+```
+
 ## 3. Checklist (each sheet)
 
 - Exactly 8 icons in a 4 x 2 grid, in the order asked, none missing or doubled.
