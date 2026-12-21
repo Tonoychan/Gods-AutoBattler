@@ -23,7 +23,7 @@ public static class SignIn
     /// <summary>Slots in this calendar. Blueprint length when loaded (1–31), otherwise 31.</summary>
     public static int Days => BlueprintSignIn.ConfiguredDayCount > 0 ? BlueprintSignIn.ConfiguredDayCount : MaxDays;
     internal const int LegacyMakeUpCost = 2000;
-    internal const int LegacyOwnedHeroShards = PlayerInventory.ShardsPerUnit;
+    internal const int LegacyOwnedHeroShards = PlayerInventory.LegacyShardsPerUnit;
 
     public static int MakeUpCost => BlueprintSignIn.HasConfig ? BlueprintSignIn.MakeUpCost : LegacyMakeUpCost;
 

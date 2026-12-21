@@ -20,6 +20,22 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **2026-12-20 (Cursor / Grok, commit e988248): blueprint admin auth + live ops.** The Node admin UI (`server/`) now
+  needs register / approve / login (`server/lib/adminAuth.js`, accounts in git-ignored `server/data/admin/users.json`;
+  the first admin comes from `ADMIN_BOOTSTRAP_EMAIL/PASSWORD`, default password `changeme`: change it before hosting).
+  `GET /blueprint` (non-draft) stays public for the game. The admin edits shop, events, live ops, feature flags and
+  Town buildings; the game reads them (`Assets/Scripts/ServerDriven/Blueprint*.cs`). `PlayerInventory.ShardsPerUnit`
+  is now a server value (`BlueprintLiveOps`); `LegacyShardsPerUnit` = 10 is the constant.
+- **2026-12-21 fixes to that commit:** SignIn.cs compiles again (used `ShardsPerUnit` as a const);
+  `ServerBlueprintSettings.fetchOnPlay` back to on, `InputSystem_Actions` back in Preloaded Assets (the commit had
+  dropped both). Checked in Play mode: Boot -> Town -> World Map, no errors, blueprint revision 22 loaded.
+- **OPEN BUG (2026-12-21, top of Day 2): the world-server stalls on SQLite locks.** Right after a fresh server start
+  with the game catching up its save queue, `/alliance` took 16-32 s, `/world/shard` 104-145 s, and one `/alliance`
+  threw `SQLite Error 5: database is locked` (`WorldAllianceService.StateLocked`). CPU was idle (waiting on the
+  30 s SQLite busy timeout). The DB runs in rollback-journal mode (`journal_mode=delete`) with a new connection per
+  call. Not reproduced yet on a copy of the DB (:5081, DevAuth, same player renamed `dev-me`) with 25 parallel
+  writes + reads: all under 1.1 s. Next: find who holds the write lock (log slow commands / a lock-wait trace),
+  then likely WAL mode + `busy_timeout` at startup.
 - **Step 6 alliances online, slice 6.1 DONE (2026-12-15): membership.** Server `WorldAllianceService` +
   `GameDatabase.Alliances.cs` (tables alliance, alliance_member, alliance_application, alliance_left); endpoints
   `/alliance`, `/alliance/browse`, `/alliance/create|join|leave|settings|accept|reject|promote|demote|kick`. The
