@@ -26,8 +26,10 @@ public static class Gems
     public static bool IsChapterBossLevel(int levelIndex) => BlueprintLiveOps.IsChapterBossLevel(levelIndex);
 
     /// <summary>Gems needed to cover a coin shortfall (at least 1 gem when shortfall &gt; 0).</summary>
-    public static int GemsForCoinShortfall(int shortfall) =>
-        shortfall <= 0 ? 0 : Mathf.Max(1, Mathf.CeilToInt(shortfall / (float)CoinsPerGem));
+    public static int GemsForCoinShortfall(int shortfall) => Research.Gems(ResearchEffect.GemExchange, BaseGems(shortfall));
+    static int BaseGems(int shortfall) => shortfall <= 0 ? 0 : Mathf.Max(1, Mathf.CeilToInt(shortfall / (float)CoinsPerGem));
+    /// <summary>Coins a refill for this shortfall gives (the Exchange research cuts the gems, not the coins).</summary>
+    public static int CoinsForShortfall(int shortfall) => CoinsFromGems(BaseGems(shortfall));
 
     /// <summary>Coins granted when spending <paramref name="gemCost"/> gems in a refill.</summary>
     public static int CoinsFromGems(int gemCost) => gemCost * CoinsPerGem;
@@ -53,7 +55,7 @@ public static class Gems
         int shortfall = coinsNeeded - inv.coins;
         int cost = GemsForCoinShortfall(shortfall);
         if (!inv.SpendGems(cost)) return false;
-        inv.AddCoins(CoinsFromGems(cost));
+        inv.AddCoins(CoinsForShortfall(shortfall));
         return inv.coins >= coinsNeeded;
     }
 }

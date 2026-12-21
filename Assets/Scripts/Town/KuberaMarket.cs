@@ -14,6 +14,8 @@ public static class KuberaMarket
 
     /// <summary>Gem packs per resource (approved board "Buy with gems"): amounts for 10 / 50 / 200 gems.</summary>
     public static readonly int[] PackGems = { 10, 50, 200 };
+    /// <summary>A pack's gem price after the Kubera research.</summary>
+    public static int PackPrice(int i) => Research.Gems(ResearchEffect.GemMarket, PackGems[i]);
     public static int PackAmount(SaveSync.Currency c, int i) => (c == SaveSync.Currency.Stone ? 800 : 1000) * PackGems[i] / 10;
 
     public static int Level => PlayerBuildings.Current.Level(Buildings.KuberaMarket);
@@ -77,8 +79,8 @@ public static class KuberaMarket
     {
         if (!Open(c)) return StoneLocked;
         var inv = PlayerInventory.Current;
-        if (inv.gems < PackGems[i]) return $"Not enough gems: needs {PackGems[i] - inv.gems:N0} more";
-        if (!inv.SpendGems(PackGems[i])) return "Not enough gems";
+        if (inv.gems < PackPrice(i)) return $"Not enough gems: needs {PackPrice(i) - inv.gems:N0} more";
+        if (!inv.SpendGems(PackPrice(i))) return "Not enough gems";
         inv.AddResource(c, PackAmount(c, i), "market_gems");
         return null;
     }

@@ -30,7 +30,7 @@ public static class WorldRules
     // Food / Wood / Stone points: coin points whose look names the resource (world-server WorldPveRules, same numbers)
     public static readonly string[] Resources = { "food", "wood", "stone" };
     public static bool IsResource(string look) => look is "food" or "wood" or "stone";
-    public static int ResourcePerLevel(string look) => look == "stone" ? 1200 : 1500;
+    public static int ResourcePerLevel(string look) => Mathf.RoundToInt((look == "stone" ? 1200 : 1500) * PlayerResearch.Current.Factor(ResearchEffect.PointLoot));   // server: WorldPveRules
     public static string ResourceName(string look) => look == "food" ? "Food" : look == "wood" ? "Wood" : "Stone";
     public static SaveSync.Currency ResourceCurrency(string look) =>
         look == "food" ? SaveSync.Currency.Food : look == "wood" ? SaveSync.Currency.Wood : SaveSync.Currency.Stone;

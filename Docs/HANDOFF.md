@@ -41,6 +41,20 @@ below that disagrees with it is older history.
   was not flaky because of the server: an arriving squad must fight the first other-alliance lineup, fights are random,
   and the test assumed BBB always wins. It now checks "BBB holds one slot per won fight" (6/6 runs passed). This also
   covers the server fight window that was "NOT tested yet" below. Run all: `for t in tools/server-tests/test_*.py`.
+- **Research redesign (2026-12-21, design: https://claude.ai/artifact/V4y4WCKbv7tQDEzJEM2rpE):** three tabs, every
+  line 5 tiers (I-V) one every 5 Academy levels, rows Academy 1-25 (`Research.Lines` / `Research.All`, ids
+  `<line>.<tier>`). Combat = the old stats with the same totals (+45% a stat: 1,1,2,2,3% a level; Blessing I-IV +
+  Divine Ascension +18%, a tier needs every stat of that tier at max). Development (1%/level, 25% a line): Builder
+  build time, Scholar research time, Harvest / Timber / Masonry producer output (`Buildings.ProduceRate`), Forager
+  World resource-point loot. Technical: -1%/level gems (max -25%) on Shield, Teleport, Healer, Fire Ward, Kubera Market,
+  Exchange (gem coin top-up; coins unchanged), Arena extra fight (`Research.Gems`, never below 1). Speed up = 1 gem a
+  minute left (`PlayerResearch.SpeedUpWithGems`). Old saves convert by bonus % (`PlayerResearch.Migrate`, in Load and
+  ApplyServer; a research in progress counts as done). Academy cost discount stays capped at XI (30%). Server:
+  `ResearchBonus` reads the synced research for teleport / shield / heal gems and Forager loot (shortcut: device
+  levels trusted); test `test_research_discount.py`. Screen: tabs, line header strip, painted icons
+  (`Research_*`, `Docs/Art/UiIconPrompts.md`), header shows Food / Wood / Stone / coins in K/M, slot state in the
+  subtitle; columns anchored by fraction so the safe area can narrow the panel. Open: an 8th Technical line for
+  speed-ups (asked the user), the -25% totals and one shared slot are the mock's defaults (unconfirmed).
 - **UI pass at phone width (2026-12-21):** every Town screen + World Map HUD shot at 2800x1272 (the OnePlus) with and
   without the 140 px notch (`SafeAreaLayout.DebugInset`). One bug: a full-height side panel with its own Image (Research
   `Detail`, pinned right) shrank its content by the LEFT notch, so the bonus row overlapped and Research time / button

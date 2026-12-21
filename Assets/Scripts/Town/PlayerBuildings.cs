@@ -22,9 +22,8 @@ public static class Buildings
     public static bool IsOriginal(string id) => Array.IndexOf(Original, id) >= 0;
 
     public const int MaxLevel = 25;
-    /// <summary>Research rows stop at XI until the research redesign (Docs/TownResources.md, "Still open"): Academy
-    /// levels past XI only count as a building level for now.</summary>
-    public const int ResearchRows = 11;
+    /// <summary>Research rows: one per Academy level (Research.Rows). The Academy's cost discount stops growing at XI.</summary>
+    public const int ResearchRows = Research.Rows, DiscountRows = 11;
 
     // ---------------------------------------------------------------- upgrade cost and time
 
@@ -42,7 +41,7 @@ public static class Buildings
     /// <summary>Build time to reach <paramref name="toLevel"/>: 60 s x 1.507^(level - 2): 1 min for II, about 1 h for XII,
     /// 8 d 15 h for XXV (Docs/TownResources.md), less the alliance's, the Workshop's and the Builder blessing's cuts.</summary>
     public static int UpgradeSeconds(int toLevel) =>
-        Mathf.RoundToInt((float)(60.0 * System.Math.Pow(1.507, Mathf.Max(0, toLevel - 2))) * AllianceBonus.BuildTimeFactor * WorkshopFactor * YagnaBlessings.BuildFactor);
+        Mathf.RoundToInt((float)(60.0 * System.Math.Pow(1.507, Mathf.Max(0, toLevel - 2))) * AllianceBonus.BuildTimeFactor * WorkshopFactor * YagnaBlessings.BuildFactor * PlayerResearch.Current.Factor(ResearchEffect.BuildTime));
 
     /// <summary>The Workshop's level now (0 while it's a ruin): its cut applies to builds and research started now.</summary>
     public static int WorkshopLevel => PlayerBuildings.Current.IsRuined(Workshop) ? 0 : PlayerBuildings.Current.Level(Workshop);
@@ -70,8 +69,10 @@ public static class Buildings
     public static string Product(string id) => IsProducer(id) && id != CoinMine ? Produces(id).ToString() : "coins";
     public static int ProduceRate(string id, int level) => id switch
     {
-        Farm => FoodRate(level), LumberMill => WoodRate(level), Quarry => StoneRate(level), _ => MineRate(level),
+        Farm => Boost(FoodRate(level), ResearchEffect.Food), LumberMill => Boost(WoodRate(level), ResearchEffect.Wood),
+        Quarry => Boost(StoneRate(level), ResearchEffect.Stone), _ => MineRate(level),
     };
+    static int Boost(int rate, ResearchEffect e) => Mathf.RoundToInt(rate * PlayerResearch.Current.Factor(e));   // Development research
     /// <summary>A producer holds this many hours of output (the Storehouse's level; 12 h without it).</summary>
     public static float ProducerHours => PlayerBuildings.Current.IsRuined(Storehouse) ? 12f : StoreHours(PlayerBuildings.Current.Level(Storehouse));
     public static int Capacity(string id, int level) => Mathf.RoundToInt(ProduceRate(id, level) * ProducerHours);
@@ -81,7 +82,7 @@ public static class Buildings
     /// <summary>One research runs at a time; the Academy's level is the highest research row (tier) that is open.</summary>
     public const int ResearchSlots = 1;
     public static int ResearchTier(int level) => Mathf.Clamp(level, 1, ResearchRows);
-    public static int ResearchDiscount(int level) => 3 * (Mathf.Clamp(level, 1, ResearchRows) - 1);
+    public static int ResearchDiscount(int level) => 3 * (Mathf.Clamp(level, 1, DiscountRows) - 1);
 
     /// <summary>Alliance Tower (placeholder): minutes each ally's help takes off a build.</summary>
     public static int HelpMinutes(int level) => Mathf.Clamp(level, 1, MaxLevel);

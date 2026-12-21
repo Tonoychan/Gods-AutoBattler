@@ -80,7 +80,7 @@ public static class CurrencyRefillPrompt
             {
                 int shortfall = Mathf.Max(0, pendingNeed - inv.coins);
                 int gemCost = Gems.GemsForCoinShortfall(shortfall);
-                int gain = Gems.CoinsFromGems(gemCost);
+                int gain = Gems.CoinsForShortfall(shortfall);
                 view.title.text = "Need more coins?";
                 view.body.text = $"You need <b>{pendingNeed:N0}</b> coins and have <b>{inv.coins:N0}</b>.\n" +
                                  $"Spend <b>{gemCost}</b> gem{(gemCost == 1 ? "" : "s")} to receive <b>{gain:N0}</b> coins.";

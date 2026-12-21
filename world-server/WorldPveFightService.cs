@@ -83,7 +83,7 @@ sealed class WorldPveFightService
             if (resource)
             {
                 // a Food / Wood / Stone point pays its resource instead of coins
-                int amount = site.Level * WorldPveRules.ResourcePerLevel(site.Look);
+                int amount = (int)MathF.Round(site.Level * WorldPveRules.ResourcePerLevel(site.Look) * (1f + ResearchBonus.Percent(db, playerId, "forager") / 100f));
                 if (db.Grant(playerId, site.Look, amount) == null)
                     log.LogWarning("PVE {Kind} grant failed for {Player}", site.Look, playerId);
                 rep.rewards.Add(new RewardLineDto { kind = site.Look, amount = amount });

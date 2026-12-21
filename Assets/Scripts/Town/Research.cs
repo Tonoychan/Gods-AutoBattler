@@ -6,56 +6,120 @@ using UnityEngine;
 /// <summary>Which hero stat a research raises (All = every stat, HP included).</summary>
 public enum ResearchStat { HP, Attack, Defense, Speed, Armour, Intelligence, Luck, All }
 
+/// <summary>The Academy's three research tabs.</summary>
+public enum ResearchTab { Combat, Development, Technical }
+
+/// <summary>What a Development or Technical research changes (Combat researches raise a <see cref="ResearchStat"/>).</summary>
+public enum ResearchEffect { None, BuildTime, ResearchTime, Food, Wood, Stone, PointLoot, GemShield, GemTeleport, GemHeal, GemDouse, GemMarket, GemExchange, GemArena }
+
 /// <summary>
-/// The Academy's research tree (design "A · Temple tree"): 24 hero-stat researches in 11 rows, one row per Academy
-/// level. A research needs its row's Academy level and every parent at max level. Bonuses are percent, for every
-/// hero. All the numbers live here.
+/// The Academy's research (design: claude.ai artifact "Academy research redesign"): three tabs of lines, each line 5
+/// tiers (I-V) one every 5 Academy levels, so rows run from Academy 1 to 25. Tier N+1 needs tier N at max; a Blessing
+/// tier also needs every stat of that tier at max. Combat ends at the old totals (+45% a stat, +18% all stats).
+/// Bonuses are percent. All the numbers live here.
 /// </summary>
 public static class Research
 {
     public class Node
     {
-        public string id, name;
+        public string id, name, line, icon, what;
+        public ResearchTab tab;
         public ResearchStat stat;
-        public int tier;            // Academy level that opens it (its row, 1-11)
-        public int column;          // 0 left, 1 middle, 2 right
+        public ResearchEffect effect;
+        public int tier;            // Academy level that opens it (its row, 1-25)
+        public int step;            // 1-5 along its line
+        public int column;          // its line's place in the tab
         public int maxLevel;
         public int percentPerLevel;
         public string[] parents;
+        /// <summary>It cuts something (times, gem prices) instead of raising it.</summary>
+        public bool Lowers => effect == ResearchEffect.BuildTime || effect == ResearchEffect.ResearchTime || effect >= ResearchEffect.GemShield;
     }
 
-    static Node N(string id, string name, ResearchStat stat, int tier, int column, int max, int per, params string[] parents) =>
-        new Node { id = id, name = name, stat = stat, tier = tier, column = column, maxLevel = max, percentPerLevel = per, parents = parents };
-
-    public static readonly Node[] All =
+    public class Line
     {
-        N("might1", "Might I", ResearchStat.Attack, 1, 0, 5, 2),
-        N("vit1", "Vitality I", ResearchStat.HP, 1, 2, 5, 2),
-        N("wis1", "Wisdom I", ResearchStat.Intelligence, 2, 0, 5, 2, "might1"),
-        N("fort1", "Fortune I", ResearchStat.Luck, 2, 1, 5, 2, "might1", "vit1"),
-        N("guard1", "Guard I", ResearchStat.Defense, 2, 2, 5, 2, "vit1"),
-        N("swift1", "Swiftness I", ResearchStat.Speed, 3, 0, 5, 2, "might1"),
-        N("arm1", "Armour I", ResearchStat.Armour, 3, 2, 5, 2, "guard1"),
-        N("bless1", "Blessing I", ResearchStat.All, 4, 1, 3, 1, "swift1", "fort1", "arm1"),
-        N("might2", "Might II", ResearchStat.Attack, 5, 0, 5, 3, "bless1"),
-        N("vit2", "Vitality II", ResearchStat.HP, 5, 2, 5, 3, "bless1"),
-        N("wis2", "Wisdom II", ResearchStat.Intelligence, 6, 0, 5, 3, "might2"),
-        N("fort2", "Fortune II", ResearchStat.Luck, 6, 1, 5, 3, "might2", "vit2"),
-        N("guard2", "Guard II", ResearchStat.Defense, 6, 2, 5, 3, "vit2"),
-        N("swift2", "Swiftness II", ResearchStat.Speed, 7, 0, 5, 3, "wis2"),
-        N("arm2", "Armour II", ResearchStat.Armour, 7, 2, 5, 3, "guard2"),
-        N("bless2", "Blessing II", ResearchStat.All, 8, 1, 3, 2, "swift2", "fort2", "arm2"),
-        N("might3", "Might III", ResearchStat.Attack, 9, 0, 5, 4, "bless2"),
-        N("vit3", "Vitality III", ResearchStat.HP, 9, 2, 5, 4, "bless2"),
-        N("wis3", "Wisdom III", ResearchStat.Intelligence, 10, 0, 5, 4, "might3"),
-        N("fort3", "Fortune III", ResearchStat.Luck, 10, 1, 5, 4, "might3", "vit3"),
-        N("guard3", "Guard III", ResearchStat.Defense, 10, 2, 5, 4, "vit3"),
-        N("swift3", "Swiftness III", ResearchStat.Speed, 11, 0, 5, 4, "wis3"),
-        N("ascend", "Divine Ascension", ResearchStat.All, 11, 1, 3, 3, "fort3"),
-        N("arm3", "Armour III", ResearchStat.Armour, 11, 2, 5, 4, "guard3"),
+        public string id, name, icon, what, bonus;
+        public ResearchTab tab;
+        public ResearchStat stat;
+        public ResearchEffect effect;
+        public int row;             // the Academy level of tier I (1-5); tier N sits 5 x (N-1) rows lower
+        public int[] per;           // percent per level, tier I-V
+        public int levels = 5;
+        public string[] names;      // its own tier names (Blessing), else "<name> I" ...
+        public int Total => per.Sum() * levels;
+    }
+
+    public const int Rows = 25, Tiers = 5;
+    static readonly int[] StatPer = { 1, 1, 2, 2, 3 }, Flat = { 1, 1, 1, 1, 1 };
+
+    static Line C(string id, string name, string icon, int row, ResearchStat stat) =>
+        new Line { id = id, name = name, icon = icon, row = row, stat = stat, tab = ResearchTab.Combat, per = StatPer, what = $"{StatName(stat)} for every hero", bonus = StatName(stat) };
+    static Line E(ResearchTab tab, string id, string name, string icon, int row, ResearchEffect effect, string what, string bonus) =>
+        new Line { id = id, name = name, icon = icon, row = row, effect = effect, tab = tab, per = Flat, what = what, bonus = bonus };
+
+    public static readonly Line[] Lines =
+    {
+        C("might", "Might", "Might", 1, ResearchStat.Attack),
+        C("vitality", "Vitality", "Vitality", 1, ResearchStat.HP),
+        C("wisdom", "Wisdom", "Wisdom", 2, ResearchStat.Intelligence),
+        C("guard", "Guard", "Guard", 2, ResearchStat.Defense),
+        C("fortune", "Fortune", "Fortune", 3, ResearchStat.Luck),
+        C("swift", "Swiftness", "Swiftness", 4, ResearchStat.Speed),
+        C("armour", "Armour", "Armour", 4, ResearchStat.Armour),
+        new Line { id = "bless", name = "Blessing", icon = "Blessing", row = 5, stat = ResearchStat.All, tab = ResearchTab.Combat, per = new[] { 1, 1, 1, 1, 2 }, levels = 3,
+                   what = "Every stat for every hero", bonus = "All stats", names = new[] { "Blessing I", "Blessing II", "Blessing III", "Blessing IV", "Divine Ascension" } },
+
+        E(ResearchTab.Development, "builder", "Builder", "Builder", 1, ResearchEffect.BuildTime, "Every building upgrade is faster", "Build time"),
+        E(ResearchTab.Development, "scholar", "Scholar", "Scholar", 2, ResearchEffect.ResearchTime, "Every research is faster", "Research time"),
+        E(ResearchTab.Development, "harvest", "Harvest", "Harvest", 3, ResearchEffect.Food, "The Farm makes more Food", "Food output"),
+        E(ResearchTab.Development, "timber", "Timber", "Timber", 3, ResearchEffect.Wood, "The Lumber Mill makes more Wood", "Wood output"),
+        E(ResearchTab.Development, "masonry", "Masonry", "Masonry", 4, ResearchEffect.Stone, "The Quarry makes more Stone", "Stone output"),
+        E(ResearchTab.Development, "forager", "Forager", "Forager", 5, ResearchEffect.PointLoot, "More Food, Wood and Stone from World Map resource points", "Point loot"),
+
+        E(ResearchTab.Technical, "shield", "Shield", "Shield", 1, ResearchEffect.GemShield, "A castle shield costs fewer gems", "Shield gems"),
+        E(ResearchTab.Technical, "teleport", "Teleport", "Teleport", 1, ResearchEffect.GemTeleport, "Teleporting costs fewer gems", "Teleport gems"),
+        E(ResearchTab.Technical, "healer", "Healer", "Healer", 2, ResearchEffect.GemHeal, "Healing a down hero costs fewer gems", "Heal gems"),
+        E(ResearchTab.Technical, "fireward", "Fire Ward", "FireWard", 2, ResearchEffect.GemDouse, "Putting out a burning castle costs fewer gems", "Put-out gems"),
+        E(ResearchTab.Technical, "kubera", "Kubera", "Kubera", 3, ResearchEffect.GemMarket, "Kubera's Market packs cost fewer gems", "Market gems"),
+        E(ResearchTab.Technical, "exchange", "Exchange", "Exchange", 4, ResearchEffect.GemExchange, "Topping up coins with gems costs fewer gems", "Top-up gems"),
+        E(ResearchTab.Technical, "arena", "Arena", "Arena", 5, ResearchEffect.GemArena, "The extra Arena fight costs fewer gems", "Extra fight gems"),
     };
 
+    static readonly string[] Roman = { "I", "II", "III", "IV", "V" };
+    public static string TierName(int step) => Roman[Mathf.Clamp(step, 1, Tiers) - 1];
+
+    public static readonly Node[] All = Build();
+
+    static Node[] Build()
+    {
+        var list = new List<Node>();
+        foreach (var tab in new[] { ResearchTab.Combat, ResearchTab.Development, ResearchTab.Technical })
+        {
+            var lines = Lines.Where(l => l.tab == tab).ToArray();
+            for (int c = 0; c < lines.Length; c++)
+            {
+                var l = lines[c];
+                for (int k = 1; k <= Tiers; k++)
+                {
+                    var parents = new List<string>();
+                    if (k > 1) parents.Add($"{l.id}.{k - 1}");
+                    if (l.id == "bless") parents.AddRange(lines.Where(x => x.id != "bless").Select(x => $"{x.id}.{k}"));
+                    list.Add(new Node
+                    {
+                        id = $"{l.id}.{k}", name = l.names != null ? l.names[k - 1] : $"{l.name} {Roman[k - 1]}", line = l.id, icon = l.icon, what = l.what,
+                        tab = tab, stat = l.stat, effect = l.effect, tier = 5 * (k - 1) + l.row, step = k, column = c,
+                        maxLevel = l.levels, percentPerLevel = l.per[k - 1], parents = parents.ToArray(),
+                    });
+                }
+            }
+        }
+        return list.ToArray();
+    }
+
     public static Node Get(string id) => All.FirstOrDefault(n => n.id == id);
+    public static Line LineOf(Node n) => Lines.First(l => l.id == n.line);
+    public static Line[] LinesOf(ResearchTab tab) => Lines.Where(l => l.tab == tab).ToArray();
+    public static string TabName(ResearchTab t) => t.ToString();
 
     public static string StatName(ResearchStat s) => s switch
     {
@@ -64,7 +128,9 @@ public static class Research
         _ => s.ToString(),
     };
 
-    /// <summary>Coins for the next level (base 300 x row x level, less the Academy's discount).</summary>
+    /// <summary>"+3%" or "−3%" for a node's bonus.</summary>
+    public static string Pct(Node n, int percent) => percent == 0 ? "0%" : (n.Lowers ? "−" : "+") + percent + "%";
+
     /// <summary>Food = Wood = 300 x row x level, Stone = 250 x row x level from row V; less the Academy discount.</summary>
     public static ResourceCost Cost(Node n, int toLevel, int academyLevel)
     {
@@ -73,8 +139,16 @@ public static class Research
         return new ResourceCost(Round(300f * k), Round(300f * k), n.tier >= 5 ? Round(250f * k) : 0);
     }
 
-    /// <summary>Seconds for the next level: 10 minutes x row x level, less the Workshop's cut.</summary>
-    public static int Seconds(Node n, int toLevel) => Mathf.RoundToInt(600 * n.tier * toLevel * Buildings.WorkshopFactor * YagnaBlessings.ResearchFactor);
+    /// <summary>Seconds for the next level: 10 minutes x row x level, less the Workshop, Yagna and the Scholar line.</summary>
+    public static int Seconds(Node n, int toLevel) =>
+        Mathf.RoundToInt(600 * n.tier * toLevel * Buildings.WorkshopFactor * YagnaBlessings.ResearchFactor * PlayerResearch.Current.Factor(ResearchEffect.ResearchTime));
+
+    /// <summary>A gem price after its Technical line: rounded up, never below 1 (nothing becomes free).</summary>
+    public static int Gems(ResearchEffect e, int gems) =>
+        gems <= 0 ? 0 : Mathf.Max(1, Mathf.CeilToInt(gems * PlayerResearch.Current.Factor(e) - 0.0001f));
+
+    /// <summary>Gems to finish the running research now: 1 a minute left, rounded up.</summary>
+    public static int SpeedUpGems(double secondsLeft) => secondsLeft <= 0 ? 0 : Mathf.CeilToInt((float)(secondsLeft / 60.0));
 }
 
 /// <summary>The player's research, saved on the device: each research's level and the one in progress (one slot).</summary>
@@ -99,8 +173,46 @@ public class PlayerResearch
     static PlayerResearch Load()
     {
         var json = PlayerPrefs.GetString(Key, "");
-        var r = string.IsNullOrEmpty(json) ? null : JsonUtility.FromJson<PlayerResearch>(json);
-        return r ?? new PlayerResearch();
+        var r = (string.IsNullOrEmpty(json) ? null : JsonUtility.FromJson<PlayerResearch>(json)) ?? new PlayerResearch();
+        if (r.Migrate()) { PlayerPrefs.SetString(Key, JsonUtility.ToJson(r)); PlayerPrefs.Save(); }   // pushed with the next progress change
+        return r;
+    }
+
+    // the old 24-node tree (Academy I-XI): id, its new line, percent a level
+    static readonly (string id, string line, int per)[] OldTree =
+    {
+        ("might1", "might", 2), ("might2", "might", 3), ("might3", "might", 4), ("vit1", "vitality", 2), ("vit2", "vitality", 3), ("vit3", "vitality", 4),
+        ("wis1", "wisdom", 2), ("wis2", "wisdom", 3), ("wis3", "wisdom", 4), ("guard1", "guard", 2), ("guard2", "guard", 3), ("guard3", "guard", 4),
+        ("fort1", "fortune", 2), ("fort2", "fortune", 3), ("fort3", "fortune", 4), ("swift1", "swift", 2), ("swift2", "swift", 3), ("swift3", "swift", 4),
+        ("arm1", "armour", 2), ("arm2", "armour", 3), ("arm3", "armour", 4), ("bless1", "bless", 1), ("bless2", "bless", 2), ("ascend", "bless", 3),
+    };
+
+    /// <summary>An old-tree save becomes the new lines with at least the same bonus (a research in progress counts as done).
+    /// Returns true if anything changed.</summary>
+    public bool Migrate()
+    {
+        bool IsOld(string id) => OldTree.Any(o => o.id == id);
+        if (!levels.Any(e => IsOld(e.id)) && !IsOld(busy ?? "")) return false;
+        var pct = new Dictionary<string, int>();
+        foreach (var (id, line, per) in OldTree)
+        {
+            int lv = Level(id) + (busy == id ? 1 : 0);
+            pct[line] = pct.GetValueOrDefault(line) + lv * per;
+        }
+        if (IsOld(busy ?? "")) { busy = ""; busyStart = busyEnds = 0; }
+        levels.RemoveAll(e => IsOld(e.id));
+        foreach (var kv in pct)
+        {
+            int left = kv.Value;
+            foreach (var n in Research.All.Where(x => x.line == kv.Key).OrderBy(x => x.step))
+            {
+                int lv = 0;
+                while (left > 0 && lv < n.maxLevel) { lv++; left -= n.percentPerLevel; }   // rounds up: nobody loses bonus
+                if (lv > 0) levels.Add(new Entry { id = n.id, level = lv });
+                if (left <= 0) break;
+            }
+        }
+        return true;
     }
 
     public void Save()
@@ -118,7 +230,8 @@ public class PlayerResearch
         try
         {
             current = JsonUtility.FromJson<PlayerResearch>(json) ?? new PlayerResearch();
-            PlayerPrefs.SetString(Key, json);
+            current.Migrate();
+            PlayerPrefs.SetString(Key, JsonUtility.ToJson(current));
             PlayerPrefs.Save();
             Changed?.Invoke();
         }
@@ -216,9 +329,37 @@ public class PlayerResearch
     {
         int total = 0;
         foreach (var n in Research.All)
-            if (n.stat == stat || (n.stat == ResearchStat.All && stat != ResearchStat.All))
+            if (n.tab == ResearchTab.Combat && (n.stat == stat || (n.stat == ResearchStat.All && stat != ResearchStat.All)))
                 total += Level(n.id) * n.percentPerLevel;
         return total + AllianceBonus.StatPercent(stat);
+    }
+
+    /// <summary>Total percent of a Development or Technical effect (Builder -12% returns 12).</summary>
+    public int EffectPercent(ResearchEffect effect)
+    {
+        if (effect == ResearchEffect.None) return 0;
+        int total = 0;
+        foreach (var n in Research.All)
+            if (n.effect == effect) total += Level(n.id) * n.percentPerLevel;
+        return total;
+    }
+
+    /// <summary>Multiplier for an effect: 0.88 for a 12% cut, 1.12 for 12% more.</summary>
+    public float Factor(ResearchEffect effect)
+    {
+        var n = Research.All.First(x => x.effect == effect);
+        float p = EffectPercent(effect) / 100f;
+        return n.Lowers ? 1f - p : 1f + p;
+    }
+
+    /// <summary>Finishes the running research now for gems (1 a minute left). Returns an error, or null.</summary>
+    public string SpeedUpWithGems()
+    {
+        if (!IsBusy) return "Nothing is being researched";
+        int gems = Research.SpeedUpGems(SecondsLeft);
+        if (!PlayerInventory.Current.SpendGems(gems)) return $"Needs {gems} gems";
+        Complete();
+        return null;
     }
 
     /// <summary>Base stats x the level/rarity factor x (1 + research %), rounded once so small bonuses still count.</summary>

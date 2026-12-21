@@ -1,3 +1,4 @@
+using System.Linq;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
@@ -23,9 +24,9 @@ public static partial class HyperCasualKit
         Debug.Log("Research rebuilt (parchment).");
     }
 
-    static GameObject MakeResearchNode()
+    static GameObject MakeResearchNode()   // the line's name sits in the header strip, the node shows its tier and level
     {
-        const float D = 112f;
+        const float D = 96f;
         var go = NewUI("ResearchNode");
         Size(go, D, D);
         var v = go.AddComponent<ResearchNodeView>();
@@ -52,11 +53,12 @@ public static partial class HyperCasualKit
         var li = PIcon(lockBg.transform, "Icon", UiTheme.Instance.lockIcon, MC, Vector2.zero, 26f, Color.white);
         li.rectTransform.pivot = new Vector2(0.5f, 0.5f);
         v.researchName = PText(go.transform, "Name", "Research", 26, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Title, BC, new Vector2(0f, -50f), new Vector2(260f, 36f));
+        v.researchName.gameObject.SetActive(false);
         v.researchName.rectTransform.pivot = new Vector2(0.5f, 0.5f);
         v.researchName.enableAutoSizing = true;
         v.researchName.fontSizeMin = 16;
         v.researchName.fontSizeMax = 26;
-        var lvl = PChip(go.transform, "Level", "0/5", 22, BC, new Vector2(0f, -82f), new Vector2(92f, 34f));
+        var lvl = PChip(go.transform, "Level", "II · 0/5", 22, BC, new Vector2(0f, -24f), new Vector2(124f, 34f));
         lvl.chip.rectTransform.pivot = new Vector2(0.5f, 0.5f);
         v.levelBg = lvl.chip;
         v.level = lvl.text;
@@ -69,25 +71,53 @@ public static partial class HyperCasualKit
         var root = PRoot("Research");
         var v = root.AddComponent<ResearchView>();
         (v.back, _) = PHeader(root.transform, "Research");
-        v.subtitle = PText(root.transform, "Subtitle", "", 26, PCream, TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(400f, -38f), new Vector2(660f, 44f));
+        v.subtitle = PText(root.transform, "Subtitle", "", 26, PCream, TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(400f, -38f), new Vector2(500f, 44f));
         v.subtitle.enableAutoSizing = true;
         v.subtitle.fontSizeMin = 16;
         v.subtitle.fontSizeMax = 26;
 
-        // top right: research slot, coins
+        // top right: what research costs (Food, Wood, Stone) and coins; the slot's state is in the subtitle
         v.coins = PCoinPill(root.transform, TR, new Vector2(-28f, -26f));
-        var slot = PImage(root.transform, "Slot", "Pill_Dark", TR, new Vector2(-348f, -26f), new Vector2(460f, 64f));
-        PIcon(slot.transform, "Clock", Baked("Hud_Clock", HudIcons.Clock), ML, new Vector2(18f, 0f), 36f, ParchmentKit.Hex("8FD19E"));
-        v.slotText = PText(slot.transform, "Text", "Research slot free", 26, Color.white, TextAlignmentOptions.Left, PFont.Black);
-        Stretch(v.slotText.rectTransform, 66, 0, 18, 2);
-        v.slotText.enableAutoSizing = true;
-        v.slotText.fontSizeMin = 14;
-        v.slotText.fontSizeMax = 26;
+        var theme = UiTheme.Instance;
+        v.stone = ResourcePill(root.transform, "Stone", theme.stoneIcon, -344f);
+        v.wood = ResourcePill(root.transform, "Wood", theme.woodIcon, -570f);
+        v.food = ResourcePill(root.transform, "Food", theme.foodIcon, -796f);
+
+        // ---------------------------------------------------------------- tabs (over the tree)
+        const float tabW = 340f, tabH = 70f;
+        v.tabs = new Button[3]; v.tabBgs = new Image[3]; v.tabIcons = new Image[3];
+        v.tabLabels = new TMP_Text[3]; v.tabCounts = new TMP_Text[3];
+        string[] tabNames = { "Combat", "Development", "Technical" };
+        for (int i = 0; i < 3; i++)
+        {
+            var bg = PImage(root.transform, "Tab" + tabNames[i], "Card", TL, new Vector2(40f + i * (tabW + 10f), -112f), new Vector2(tabW, tabH), true);
+            v.tabBgs[i] = bg;
+            v.tabIcons[i] = PIcon(bg.transform, "Icon", null, ML, new Vector2(16f, 0f), 46f, Color.white);
+            v.tabLabels[i] = PText(bg.transform, "Label", tabNames[i], 30, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Title, ML, new Vector2(70f, 0f), new Vector2(180f, 50f));
+            v.tabLabels[i].enableAutoSizing = true;
+            v.tabLabels[i].fontSizeMin = 18;
+            v.tabLabels[i].fontSizeMax = 30;
+            v.tabCounts[i] = PText(bg.transform, "Count", "0/0", 22, ParchmentKit.InkSoft, TextAlignmentOptions.Right, PFont.Black, MR, new Vector2(-14f, 0f), new Vector2(90f, 40f));
+            v.tabs[i] = PTap(bg.gameObject, bg, v.tabLabels[i], 1.02f);
+        }
 
         // ---------------------------------------------------------------- tree (left)
         var panel = PImage(root.transform, "Panel", "Panel");
-        Stretch(panel.rectTransform, 24, 116, 24 + detailW + 20, -40);
-        v.treeContent = VerticalScroll(panel.transform, "Tree", 16, 16, 16, 40 + 16, out v.treeScroll);
+        Stretch(panel.rectTransform, 24, 116 + tabH - 6, 24 + detailW + 20, -40);
+        var header = NewUI("Lines", panel.transform);
+        v.laneHeader = (RectTransform)header.transform;
+        TopStrip(v.laneHeader, 16, 16, 16, 84);
+        var headerBg = header.AddComponent<Image>();
+        headerBg.color = ParchmentKit.Hex("E6D4B8");
+        headerBg.raycastTarget = false;
+        v.laneNameTemplate = PText(header.transform, "LineName", "Might", 24, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Title);
+        v.laneNameTemplate.enableAutoSizing = true;
+        v.laneNameTemplate.fontSizeMin = 14;
+        v.laneNameTemplate.fontSizeMax = 24;
+        v.laneNameTemplate.gameObject.SetActive(false);
+        v.laneTotalTemplate = PText(header.transform, "LineTotal", "+45%", 22, ParchmentKit.Hex("1F6F75"), TextAlignmentOptions.Center, PFont.Black);
+        v.laneTotalTemplate.gameObject.SetActive(false);
+        v.treeContent = VerticalScroll(panel.transform, "Tree", 16, 16 + 84, 16, 40 + 16, out v.treeScroll);
         Object.DestroyImmediate(v.treeContent.GetComponent<ContentSizeFitter>());
         v.rowLabelTemplate = PText(panel.transform, "RowLabel", "Academy I", 36, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Title);
         v.rowLabelTemplate.gameObject.SetActive(false);
@@ -116,6 +146,9 @@ public static partial class HyperCasualKit
         v.researchName.fontSizeMin = 26;
         v.researchName.fontSizeMax = 44;
         v.what = PText(d, "What", "", 26, ParchmentKit.InkSoft, TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(P + 176f, -P - 62f), new Vector2(IW - 176f, 36f));
+        v.what.enableAutoSizing = true;   // "More Food, Wood and Stone from World Map resource points"
+        v.what.fontSizeMin = 16;
+        v.what.fontSizeMax = 26;
         var tag = PChip(d, "Tag", "Ready", 24, TL, new Vector2(P + 176f, -P - 108f), new Vector2(190f, 44f));
         v.tagBg = tag.chip;
         v.tagBg.color = ParchmentKit.Teal;
@@ -181,12 +214,25 @@ public static partial class HyperCasualKit
         var busy = NewUI("Busy", d);
         Pin((RectTransform)busy.transform, BL, new Vector2(P, 32f), new Vector2(IW, 124f));
         v.busy = busy;
-        v.busyLabel = PText(busy.transform, "Label", "Researching", 30, BGreen, TextAlignmentOptions.Left, PFont.Title, TL, new Vector2(0f, -6f), new Vector2(IW * 0.6f, 44f));
-        v.busyLeft = PText(busy.transform, "Left", "", 30, ParchmentKit.Ink, TextAlignmentOptions.Right, PFont.Title, TR, new Vector2(0f, -6f), new Vector2(IW * 0.4f, 44f));
+        const float speedW = 250f, BW = IW - speedW - 16f;   // bar side, left of Speed up
+        v.busyLabel = PText(busy.transform, "Label", "Researching", 30, BGreen, TextAlignmentOptions.Left, PFont.Title, TL, new Vector2(0f, -6f), new Vector2(BW * 0.55f, 44f));
+        v.busyLabel.enableAutoSizing = true;
+        v.busyLabel.fontSizeMin = 18;
+        v.busyLabel.fontSizeMax = 30;
+        v.busyLeft = PText(busy.transform, "Left", "", 30, ParchmentKit.Ink, TextAlignmentOptions.Right, PFont.Title, TL, new Vector2(BW * 0.55f, -6f), new Vector2(BW * 0.45f, 44f));
+        v.busyLeft.enableAutoSizing = true;
+        v.busyLeft.fontSizeMin = 18;
+        v.busyLeft.fontSizeMax = 30;
         v.busyBar = PBar(busy.transform, "Bar", "Bar_Fill_Green", 6f);
-        Pin((RectTransform)v.busyBar.transform, BL, new Vector2(0f, 14f), new Vector2(IW, 46f));
+        Pin((RectTransform)v.busyBar.transform, BL, new Vector2(0f, 14f), new Vector2(BW, 46f));
+        (v.speedUp, v.speedUpText) = PButton(busy.transform, "SpeedUp", "Button_Teal", "Speed up\n0 gems", 28, BR, Vector2.zero, new Vector2(speedW, 124f));
+        v.speedUpText.enableAutoSizing = true;
+        v.speedUpText.fontSizeMin = 18;
+        v.speedUpText.fontSizeMax = 28;
         busy.SetActive(false);
 
+        v.icons = AssetDatabase.FindAssets("Research_ t:Sprite", new[] { "Assets/UI/Icons/Game" })
+            .Select(g => AssetDatabase.LoadAssetAtPath<Sprite>(AssetDatabase.GUIDToAssetPath(g))).Where(sp => sp != null).ToArray();
         v.callout = PCallout(root.transform);
         return root;
     }

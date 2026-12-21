@@ -131,7 +131,7 @@ sealed class WorldMapService
     public string? Teleport(string playerId, string shard, int x, int y, int index)
     {
         if (WorldShopRules.Item(index) is not { Kind: WorldShopRules.Kind.Teleport } item) return "not_a_teleport";
-        (string kind, int price) = item.Honor > 0 ? ("honor", item.Honor) : ("gems", item.Gems);
+        (string kind, int price) = item.Honor > 0 ? ("honor", item.Honor) : ("gems", ResearchBonus.Gems(db, playerId, "teleport", item.Gems));
         if (db.ListMarches(playerId).Count > 0) return "squads_out";
         var me = EnsurePlayerCastle(playerId, shard);
         lock (gate)

@@ -226,7 +226,7 @@ public static class Arena
         if (state.attacksUsed >= AttackBudget())
         {
             error = BlueprintEvents.ArenaAllowExtraAttack && state.extraAttacksBoughtToday < 1
-                ? $"No fights left. Buy one more for {BlueprintEvents.ArenaExtraAttackGemCost} gems from a rival."
+                ? $"No fights left. Buy one more for {Research.Gems(ResearchEffect.GemArena, BlueprintEvents.ArenaExtraAttackGemCost)} gems from a rival."
                 : "No fights left today.";
             return false;
         }
@@ -335,7 +335,7 @@ public static class Arena
         if (!BlueprintEvents.ArenaAllowExtraAttack) { error = "Extra fights are disabled."; return false; }
         if (state.extraAttacksBoughtToday >= 1) { error = "You already bought an extra fight today."; return false; }
         if (state.attacksUsed < AttacksPerDay) { error = "You still have free fights left."; return false; }
-        int cost = BlueprintEvents.ArenaExtraAttackGemCost;
+        int cost = Research.Gems(ResearchEffect.GemArena, BlueprintEvents.ArenaExtraAttackGemCost);
         if (!PlayerInventory.Current.SpendGems(cost)) { error = $"Need {cost} gems."; return false; }
         state.extraAttacksBoughtToday++;
         Save();

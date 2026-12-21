@@ -164,7 +164,7 @@ public class MarketScreen
             for (int p = 0; p < 3; p++)
             {
                 col.amounts[p].text = KuberaMarket.PackAmount(R(c), p).ToString("N0");
-                col.prices[p].text = KuberaMarket.PackGems[p].ToString("N0");
+                col.prices[p].text = KuberaMarket.PackPrice(p).ToString("N0");
                 col.buys[p].GetComponent<UnityEngine.UI.Image>().sprite = open ? v.goldSprite : v.disabledSprite;
             }
         }

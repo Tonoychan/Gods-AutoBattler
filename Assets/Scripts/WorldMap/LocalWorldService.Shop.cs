@@ -15,7 +15,9 @@ public static class HonorShop
         /// <summary>Icon path under Assets/UI/Icons, without .png.</summary>
         public string icon;
         public int honor, gems;   // one of the two is the price
-        public string Price => honor > 0 ? $"{honor} Honor" : $"{gems} Gems";
+        /// <summary>The gem price after the Technical research (Shield / Teleport line).</summary>
+        public int GemPrice => Research.Gems(kind == Kind.Teleport ? ResearchEffect.GemTeleport : ResearchEffect.GemShield, gems);
+        public string Price => honor > 0 ? $"{honor} Honor" : $"{GemPrice} Gems";
     }
 
     public const int ShieldHours = 8, ShardCount = 5, CoinAmount = 10000;
@@ -31,10 +33,10 @@ public static class HonorShop
     };
 
     /// <summary>Gems to get a down hero back now: 1 per minute left, rounded up.</summary>
-    public static int HealGems(long ticksLeft) => ticksLeft <= 0 ? 0 : (int)Math.Ceiling(ticksLeft / (double)TimeSpan.TicksPerMinute);
+    public static int HealGems(long ticksLeft) => ticksLeft <= 0 ? 0 : Research.Gems(ResearchEffect.GemHeal, (int)Math.Ceiling(ticksLeft / (double)TimeSpan.TicksPerMinute));
 
     /// <summary>Gems to put out a burning castle: 1 per 2 minutes left, rounded up.</summary>
-    public static int DouseGems(long ticksLeft) => ticksLeft <= 0 ? 0 : (int)Math.Ceiling(ticksLeft / (2.0 * TimeSpan.TicksPerMinute));
+    public static int DouseGems(long ticksLeft) => ticksLeft <= 0 ? 0 : Research.Gems(ResearchEffect.GemDouse, (int)Math.Ceiling(ticksLeft / (2.0 * TimeSpan.TicksPerMinute)));
 }
 
 public partial class LocalWorldService
@@ -47,7 +49,7 @@ public partial class LocalWorldService
             s.honor -= it.honor;
             return true;
         }
-        return PlayerInventory.Current.SpendGems(it.gems);
+        return PlayerInventory.Current.SpendGems(it.GemPrice);
     }
 
     static string NotEnough(HonorShop.Item it) => it.honor > 0 ? "Not enough Honor. Beat Player-Castles to earn it" : "Not enough gems";

@@ -51,7 +51,7 @@ sealed class WorldShopService
             if (owned.Count == 0) return new BuyResult { error = "no_heroes" };
             hero = owned[Random.Shared.Next(owned.Count)];
         }
-        bool paid = item.Honor > 0 ? db.SpendPlayerHonor(playerId, item.Honor) : db.Spend(playerId, "gems", item.Gems).ok;
+        bool paid = item.Honor > 0 ? db.SpendPlayerHonor(playerId, item.Honor) : db.Spend(playerId, "gems", ResearchBonus.Gems(db, playerId, "shield", item.Gems)).ok;
         if (!paid) return new BuyResult { error = item.Honor > 0 ? "not_enough_honor" : "not_enough_gems" };
 
         var res = new BuyResult();
@@ -90,7 +90,7 @@ sealed class WorldShopService
         var now = DateTime.UtcNow;
         int cost = db.HeroesDown(playerId, now)
             .Where(d => hero == null || string.Equals(d.Key, hero, StringComparison.OrdinalIgnoreCase))
-            .Sum(d => WorldShopRules.HealGems(d.Value - now));
+            .Sum(d => ResearchBonus.Gems(db, playerId, "healer", WorldShopRules.HealGems(d.Value - now)));
         if (cost == 0) return "none_down";
         if (!db.Spend(playerId, "gems", cost).ok) return "not_enough_gems";
         db.ClearHeroesDown(playerId, hero);

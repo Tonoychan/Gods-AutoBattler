@@ -6,7 +6,7 @@ using UnityEngine.UI;
 public class ResearchView : MonoBehaviour
 {
     public Button back;
-    public TMP_Text subtitle, coins, slotText;
+    public TMP_Text subtitle, coins, slotText, food, wood, stone;
     public ScrollRect treeScroll;
     public RectTransform treeContent;
     [Tooltip("Hidden templates for each Academy row's name and its note (copied once per row).")]
@@ -31,4 +31,16 @@ public class ResearchView : MonoBehaviour
     public TMP_Text busyLabel, busyLeft;
     public UiProgressBar busyBar;
     public CalloutView callout;
+    [Header("Tabs (Combat, Development, Technical)")]
+    public Button[] tabs;
+    public Image[] tabBgs, tabIcons;
+    public TMP_Text[] tabLabels, tabCounts;
+    [Tooltip("Strip over the tree with each line's name and total; the screen copies the hidden templates.")]
+    public RectTransform laneHeader;
+    public TMP_Text laneNameTemplate, laneTotalTemplate;
+    [Tooltip("The painted research icons (Assets/UI/Icons/Game/Research_*).")]
+    public Sprite[] icons;
+    [Tooltip("Finishes the running research for gems.")]
+    public Button speedUp;
+    public TMP_Text speedUpText;
 }
