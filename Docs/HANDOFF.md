@@ -20,6 +20,11 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **2026-12-22: rally bosses.** T1 has 3,500 HP (was 20,000) growing x2.24 a tier to the same ~88,000 at T5; bosses saved
+  before keep their share of HP. Bosses don't use Bloodthirst (its 15% heal per fallen hero undid whole squads: Cerberus,
+  Jormungandr, Orochi, Vritra). Their power on the card and in scout reports counts their HP (`Pvp.UnitPower`). Test:
+  `test_rally.py`. Fights read the skill data from the repo: a server build outside it fights without skills. Rally
+  joiners are still bots made up by the game (`BuildRallyJoinedJson`); real members can't join a rally yet.
 - **2026-12-22: the admin page's Town systems and Gacha numbers work.** The game reads `townSystems` (`BlueprintLiveOps.Or`:
   0 = built-in) and the world server reads the same blueprint (`world-server/Blueprint.cs`, read again when the file
   changes): summon price and odds, shards per unit, Yagna, Town Hall features. In Development it follows

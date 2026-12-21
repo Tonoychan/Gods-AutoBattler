@@ -1077,7 +1077,10 @@ public static class Pvp
     {
         var h = GameCatalog.Instance != null ? GameCatalog.Instance.Hero(u.hero) : null;
         if (h == null) return 0;
-        int power = Mathf.RoundToInt(UnitPower(h, u.level, u.rarity) * u.power);
+        int bare = UnitPower(h, u.level, u.rarity);
+        // a boss brings its own HP (a map boss 3,500 and up): that counts, not what the hero would have
+        int power = u.hp > 0 ? u.hp + Mathf.RoundToInt((bare - Progression.MaxHealth(h.maxHealth, u.level, (Rarity)u.rarity)) * u.power)
+            : Mathf.RoundToInt(bare * u.power);
         if (u.useUnique) power += PlayerPower.SkillPerLevel * (Mathf.Max(1, u.uniqueLevel) - 1);
         if (u.skills != null)
             foreach (var s in u.skills)

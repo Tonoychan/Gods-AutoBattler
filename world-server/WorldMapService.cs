@@ -91,7 +91,15 @@ sealed class WorldMapService
         for (int i = 0; i < Bosses; i++)
         {
             var row = db.GetMapBoss(shard, "r" + i);
-            if (row == null || BeastTypes.IsBoss(row.Name)) continue;
+            if (row == null) continue;
+            long full = WorldRallyRules.Hp(row.Level);
+            if (row.MaxHp > 0 && row.MaxHp != full)   // saved under other HP numbers: keeps its share of HP
+            {
+                row.Hp = row.Hp <= 0 ? 0 : Math.Max(1, row.Hp * full / row.MaxHp);
+                row.MaxHp = full;
+                db.SaveMapBoss(row, shard);
+            }
+            if (BeastTypes.IsBoss(row.Name)) continue;
             var type = BeastTypes.BossForId(row.Id);
             row.Name = type.Name;
             row.Look = type.Look;

@@ -13,8 +13,8 @@ public static class RallyRules
     public const double BotHitPerMinute = 1.0 / 45.0;   // other alliances chip at bosses (kill steals allowed)
     public const int MaxBots = 5;
 
-    /// <summary>Measured 2026-12-13: a rally (you + 2-5 allies) does about 24k at T1 and 16k at T5, so T1 dies in one rally and T5 takes about 6 before it heals.</summary>
-    public static long Hp(int tier) => (long)(20000 * Math.Pow(1.45, tier - 1));
+    /// <summary>T1 3,500 (a new alliance's rally or two), T5 about 88,000. The server's WorldRallyRules.Hp is the same.</summary>
+    public static long Hp(int tier) => (long)(3500 * Math.Pow(2.24, tier - 1));
 }
 
 [Serializable]
@@ -105,7 +105,16 @@ public partial class LocalWorldService
     /// <summary>Older saves have no bosses: place them once.</summary>
     void EnsureBosses()
     {
-        if (s.sites.Any(x => x.kind == SiteKind.Boss)) return;
+        if (s.sites.Any(x => x.kind == SiteKind.Boss))
+        {
+            foreach (var b in s.sites.Where(x => x.kind == SiteKind.Boss && x.maxHp > 0 && x.maxHp != RallyRules.Hp(x.level)))
+            {
+                long full = RallyRules.Hp(b.level);   // saved under other HP numbers: keeps its share of HP
+                b.hp = b.hp <= 0 ? 0 : Math.Max(1, b.hp * full / b.maxHp);
+                b.maxHp = full;
+            }
+            return;
+        }
         var rng = new System.Random(s.seed ^ 0x6a55);
         var heroes = GameCatalog.Instance.heroes.Where(h => h != null).ToList();
         int i = 0;
@@ -164,6 +173,8 @@ public partial class LocalWorldService
             hero = boss.look, cell = new Vector2Int(1, 1), level = Mathf.Min(Progression.MaxLevel, 10 + 10 * boss.level), rarity = Mathf.Min(5, boss.level),
             displayName = boss.name, hp = (int)Math.Min(int.MaxValue, Math.Max(1, hp)), power = 1.6f, scale = 1.45f,
             tint = new Color(1f, 0.72f, 0.72f), skillLevel = Mathf.Min(11, boss.level * 2),
+            // Bloodthirst heals 15% of max HP for every fallen hero: on a boss's HP that undid whole squads (server: same)
+            useUnique = GameCatalog.Instance.Hero(boss.look)?.skills.unique?.name != "Bloodthirst",
         },
     };
 

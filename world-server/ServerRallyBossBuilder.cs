@@ -19,6 +19,8 @@ static class ServerRallyBossBuilder
             }, isLeft: false, out var unit, out _))
             return [];
 
+        // Bloodthirst heals 15% of max HP for every fallen hero: on a boss's HP that undid whole squads
+        if (catalog.TryGet(heroId, out var entry) && entry.UniqueSkillId == "Bloodthirst") unit.UseUnique = false;
         const float powerBoost = 1.6f;
         unit.Stats = ScaleStats(unit.Stats, powerBoost);
         int current = (int)Math.Min(int.MaxValue, Math.Max(1, hp));
