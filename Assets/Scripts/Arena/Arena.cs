@@ -436,6 +436,7 @@ public static class Arena
         {
             r.round = res.round;
             r.maxRounds = res.maxRounds;
+            r.replay = Replays.Save(res.record);
             r.mine = new ReportSide { name = PlayerProfile.Name, power = DefencePower(), heroes = res.mine };
             r.theirs = new ReportSide { name = foe.name, power = foe.power, heroes = res.theirs };
         }

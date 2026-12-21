@@ -79,7 +79,7 @@ public static class Combat
             float steal = aFx.LifestealPercent;
             if (steal > 0f)
             {
-                int healed = attacker.Health.Heal(Mathf.RoundToInt(r.amount * steal / 100f));
+                int healed = attacker.Health.Heal(CombatFormulas.Round(r.amount * steal / 100f));
                 if (healed > 0) battle?.Log($"    {Name(battle, attacker)} drains <color=#66ff77><b>{healed}</b></color> HP " +
                                             $"<color=#9aa4b5>(lifesteal, {attacker.Health.Current}/{attacker.Health.Max})</color>");
             }
@@ -89,7 +89,7 @@ public static class Combat
         float reflect = tFx.ReflectPercent(spec.type);
         if (reflect > 0f && r.amount > 0)
         {
-            int back = Mathf.Max(1, Mathf.RoundToInt(r.amount * reflect / 100f));
+            int back = Mathf.Max(1, CombatFormulas.Round(r.amount * reflect / 100f));
             var victims = tFx.ReflectsToAllEnemies && battle != null
                 ? battle.EnemiesOf(target).Where(e => e != null && !e.Health.IsDead).ToList()
                 : new System.Collections.Generic.List<HeroCombatant> { attacker };
@@ -127,7 +127,7 @@ public static class Combat
             var lowest = battle.TeamOf(mate).Where(h => h != null && h != mate && !h.IsSummon && !h.Health.IsDead)
                                .OrderBy(h => h.Health.Normalized).FirstOrDefault();
             if (lowest != target) continue;
-            int share = Mathf.Clamp(Mathf.RoundToInt(amount * pct / 100f), 0, amount - 1);
+            int share = Mathf.Clamp(CombatFormulas.Round(amount * pct / 100f), 0, amount - 1);
             if (share <= 0) continue;
             mate.Health.TakeDamage(new DamageResult { type = DamageType.True, amount = share });
             battle.Log($"    {Name(battle, mate)} shares the burden: takes <b>{share}</b> for {Name(battle, target)}");

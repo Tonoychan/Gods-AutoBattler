@@ -7,7 +7,7 @@ Run a test from the repo root:  python -I tools/server-tests/test_building_windo
 import json, os, sqlite3, subprocess, sys, tempfile, time, urllib.error, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-PORT = 5081
+PORT = int(os.environ.get("WORLD_TEST_PORT", 5081))   # another port per test runs them side by side
 BASE = f"http://localhost:{PORT}"
 STRONG = ["Agni", "Durga", "Ganesha", "Chandra", "Brahma"]
 

@@ -121,6 +121,7 @@ public partial class LocalWorldService
             noFight = fight.noFight,
             won = fight.won,
             title = fight.title,
+            replay = fight.replayId ?? "",
         };
         if (fight.lines != null) rep.lines.AddRange(fight.lines);
         if (fight.rewards != null)
@@ -458,6 +459,7 @@ public partial class LocalWorldService
             int seed = unchecked((int)(m.arrive ^ (m.arrive >> 32)) ^ b.id.GetHashCode());
             var res = QuickBattle.Run(new CustomBattle.Request { enemies = foe.team, playerTeam = squad, enemyName = foe.name, maxRounds = 30 }, seed);
             rep.won = res.LeftWon;
+            rep.replay = KeepReplay(res, b.name, foe.name);
             rep.title = (rep.won ? "Beat " : "Lost to ") + $"{Side(foe.tag)} {foe.name} · {b.name}";
             int xp = Mathf.RoundToInt(WorldRules.CastleXp * (rep.won ? 1f : WorldRules.LossXp));
             foreach (var e in squad) PlayerHeroes.Current.AddXp(e.hero, xp, false);

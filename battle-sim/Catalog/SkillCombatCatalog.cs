@@ -78,7 +78,7 @@ public sealed class SkillCombatCatalog
                     if (key.EndsWith("ercent")) sc = Math.Clamp(sc, -100f, Math.Max(100f, f));
                     obj[key] = sc;
                 }
-                else if (key == "flat") obj[key] = (int)Math.Round((int)d * power, MidpointRounding.ToEven);
+                else if (key == "flat") obj[key] = CombatFormulas.Round((int)d * power);
             }
             else ScaleNode(child, chance, power);
         }
@@ -119,8 +119,12 @@ public sealed class SkillCombatCatalog
         return new SkillCombatCatalog(effects, skills) { sourceJson = json };
     }
 
+    /// <summary>The file fights read when none is given (the server sets its own); null = look for server/ above the program.</summary>
+    public static string? DefaultPath { get; set; }
+
     public static string ResolveDefaultDataPath()
     {
+        if (DefaultPath != null) return DefaultPath;
         var dir = AppContext.BaseDirectory;
         for (int i = 0; i < 8 && dir != null; i++)
         {

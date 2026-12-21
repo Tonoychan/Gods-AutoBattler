@@ -163,7 +163,7 @@ public class HealOverTimeComponent : StatusEffectComponent
         var health = effect.Target.Health;
         if (health.IsDead) return;
         int before = health.Current;
-        health.Heal(Mathf.RoundToInt(amount.Evaluate(effect.CasterStats, effect.CasterMaxHealth, health.Max) * effect.Stacks));
+        health.Heal(CombatFormulas.Round(amount.Evaluate(effect.CasterStats, effect.CasterMaxHealth, health.Max) * effect.Stacks));
         if (health.Current > before)
             battle?.Log($"  {effect.Definition.ColoredName} heals {battle.NameOf(effect.Target)} for <color=#66ff77><b>{health.Current - before}</b></color> " +
                         $"<color=#9aa4b5>({health.Current}/{health.Max} HP)</color>");
@@ -427,7 +427,7 @@ public class MaxHealthModifierComponent : StatusEffectComponent
         effect.StacksSeen = effect.Stacks;
         health.ClampToMax();
         if (healByGain && gainedStacks > 0)
-            health.Heal(Mathf.RoundToInt(effect.Target.Hero.BaseMaxHealth * percent * gainedStacks / 100f));
+            health.Heal(CombatFormulas.Round(effect.Target.Hero.BaseMaxHealth * percent * gainedStacks / 100f));
     }
 
     public override void OnRemoved(StatusEffectInstance effect)
@@ -449,7 +449,7 @@ public class TimedShieldComponent : StatusEffectComponent
         var health = effect.Target != null ? effect.Target.Health : null;
         if (health == null || health.IsDead) return;
         if (refreshed) health.RemoveShield(Mathf.Min(effect.ShieldGranted, health.Shield));   // top back up, don't stack
-        int value = Mathf.RoundToInt(amount.Evaluate(effect.CasterStats, effect.CasterMaxHealth, health.Max));
+        int value = CombatFormulas.Round(amount.Evaluate(effect.CasterStats, effect.CasterMaxHealth, health.Max));
         health.AddShield(value);
         effect.ShieldGranted = value;
     }

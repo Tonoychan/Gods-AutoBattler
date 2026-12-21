@@ -65,6 +65,10 @@ public static class CombatFormulas
     /// <summary>Damage that lands always deals at least this much.</summary>
     public const int MinimumDamage = 1;
 
+    /// <summary>All rounding in a fight. A half always goes up, with a little room: the editor keeps more digits than the
+    /// server and phones do, so a hit of exactly 12.5 rounded either way there and the same fight could end differently.</summary>
+    public static int Round(float v) => (int)System.Math.Floor(v + 0.501);
+
     // ---------------- Individual stat effects ----------------
 
     /// <summary>Fraction (0..1) of incoming physical AND magical damage negated by Defense.</summary>
@@ -134,7 +138,7 @@ public static class CombatFormulas
         }
 
         if (mods.armourPenetration > 0f)
-            defender.armour = Mathf.RoundToInt(defender.armour * (1f - Mathf.Clamp01(mods.armourPenetration)));
+            defender.armour = CombatFormulas.Round(defender.armour * (1f - Mathf.Clamp01(mods.armourPenetration)));
         float damage = raw * DamageTakenMultiplier(defender, type);
 
         float critChance = Mathf.Min(MaxCritChance, CritChance(attacker.luck) + mods.critChanceBonus);
@@ -144,7 +148,7 @@ public static class CombatFormulas
             damage *= CritMultiplier(attacker.luck) + mods.critDamageBonus;
         }
 
-        result.amount = Mathf.Max(MinimumDamage, Mathf.RoundToInt(damage));
+        result.amount = Mathf.Max(MinimumDamage, CombatFormulas.Round(damage));
         return result;
     }
 

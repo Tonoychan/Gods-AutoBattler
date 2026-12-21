@@ -76,6 +76,7 @@ sealed class WorldCastleFightService
         var sim = QuickBattleSim.RunMelee(attackers, defenders, new MeleeSimRequest { Seed = seed, MaxRounds = 30 });
         rep.won = sim.Outcome == SimBattleRunner.Outcome.LeftWon;
         rep.title = (rep.won ? "Victory · " : "Defeat · ") + castle.Name;
+        rep.replayId = db.SaveReplay(playerId, sim.Record!, castle.Name, db.PlayerName(playerId), castle.Name);
 
         if (rep.won)
         {
@@ -163,6 +164,7 @@ sealed class WorldCastleFightService
             int seed = unchecked((int)(arriveTicks ^ (arriveTicks >> 32)) ^ march.TargetId.GetHashCode());
             var sim = QuickBattleSim.RunMelee(attackers, defenders, new MeleeSimRequest { Seed = seed, MaxRounds = 30 });
             rep.won = sim.Outcome == SimBattleRunner.Outcome.LeftWon;
+            rep.replayId = db.SaveReplay(playerId, sim.Record!, castle.Name, db.PlayerName(playerId), castle.Name);
         }
         rep.title = (rep.won ? "Victory · " : "Defeat · ") + castle.Name;
         int defPower = defenders.Sum(u => WorldCastleRules.UnitPower(u.Stats, u.MaxHp));
@@ -264,6 +266,9 @@ public sealed class SquadHeroLoadout
 {
     public string Hero { get; set; } = "";
     public string?[] Equipped { get; set; } = [];
+    /// <summary>Its place on the 4x4 grid (x = column, 0 = front); -1 = not given (Formation.Cell picks one).</summary>
+    public int X { get; set; } = -1;
+    public int Y { get; set; } = -1;
 }
 
 sealed class WorldCastleFightDto
@@ -283,6 +288,8 @@ sealed class WorldCastleFightDto
     public int targetX { get; set; }
     public int targetY { get; set; }
     public List<RewardLineDto> rewards { get; set; } = [];
+    /// <summary>The fight to watch again (GET /world/replay/{id}); "" = there was none.</summary>
+    public string replayId { get; set; } = "";
 }
 
 sealed class RewardLineDto

@@ -75,8 +75,13 @@ sealed class WorldBuildingFightService
                 defenders = BotTeamGenerator.TeamOfPower(catalog, $"{building.Id}:{defIndex}:{foe.Name}", Math.Max(100, foe.Power));
             long arriveTicks = at.ToUniversalTime().Ticks;
             int seed = unchecked((int)(arriveTicks ^ (arriveTicks >> 32)) ^ building.Id.GetHashCode() ^ defIndex);
-            rep.won = defenders.Count == 0
-                || QuickBattleSim.RunMelee(attackers, defenders, new MeleeSimRequest { Seed = seed, MaxRounds = 30 }).Outcome == SimBattleRunner.Outcome.LeftWon;
+            rep.won = defenders.Count == 0;
+            if (defenders.Count > 0)
+            {
+                var sim = QuickBattleSim.RunMelee(attackers, defenders, new MeleeSimRequest { Seed = seed, MaxRounds = 30 });
+                rep.won = sim.Outcome == SimBattleRunner.Outcome.LeftWon;
+                rep.replayId = db.SaveReplay(playerId, sim.Record!, building.Name, db.PlayerName(playerId), foe.Name);
+            }
             rep.title = (rep.won ? "Beat " : "Lost to ") + $"{Side(foe.Tag)} {foe.Name} · {building.Name}";
             rep.xpPerHero = (int)MathF.Round(WorldCastleRules.CastleXp * (rep.won ? 1f : WorldCastleRules.LossXp));
             foreach (var h in heroes) db.AddXp(playerId, h, rep.xpPerHero);
@@ -344,6 +349,7 @@ sealed class WorldBuildingFightDto
     public List<string> downHeroes { get; set; } = [];
     public List<RewardLineDto> rewards { get; set; } = [];
     public List<BuildingDefenderWireDto> defenders { get; set; } = [];
+    public string replayId { get; set; } = "";
 }
 
 sealed class BuildingDefenderWireDto

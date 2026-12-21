@@ -17,7 +17,7 @@ public sealed class Hero
             if (StatModifierTarget != null) bonus = StatModifierTarget.MaxHealthPercent;
             return bonus == 0f
                 ? BaseMaxHealth
-                : Mathf.Max(1, Mathf.RoundToInt(BaseMaxHealth * (1f + bonus / 100f)));
+                : Mathf.Max(1, CombatFormulas.Round(BaseMaxHealth * (1f + bonus / 100f)));
         }
     }
 

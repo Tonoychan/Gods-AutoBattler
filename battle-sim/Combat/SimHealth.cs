@@ -58,7 +58,7 @@ public sealed class SimHealth
     public int Heal(int amount)
     {
         if (IsDead || amount <= 0) return 0;
-        if (HealingModifier != null) amount = Mathf.RoundToInt(amount * HealingModifier());
+        if (HealingModifier != null) amount = CombatFormulas.Round(amount * HealingModifier());
         if (amount <= 0) return 0;
         int before = Current;
         Current = Math.Min(Max, Current + amount);

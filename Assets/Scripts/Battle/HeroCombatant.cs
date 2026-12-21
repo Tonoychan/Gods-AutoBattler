@@ -190,6 +190,16 @@ public class HeroCombatant : MonoBehaviour
         if (hud != null) hud.ResetView();
     }
 
+    /// <summary>After a skipped fight: lying down if it fell, else standing; the hits it took are not acted out.</summary>
+    public void ShowEndPose()
+    {
+        if (animator == null) return;
+        animator.Rebind();
+        if (Health.IsDead) animator.Play("Death", 0, 1f);
+        animator.Update(0f);
+        if (spriteAnimator != null) spriteAnimator.Refresh();
+    }
+
     /// <summary>Pops a line of text above the hero's name (e.g. the skill it is using).</summary>
     public void ShowCallout(string text, Color color)
     {

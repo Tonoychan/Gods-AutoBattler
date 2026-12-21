@@ -37,6 +37,8 @@ public static class HeroCombatFactory
             Id = string.IsNullOrEmpty(desc.Id) ? entry.Id : desc.Id,
             IsLeft = isLeft,
             Column = desc.Column,
+            Level = level,
+            Rarity = (int)rarity,
             MaxHp = Math.Max(1, maxHp),
             Hp = Math.Max(1, hp),
             Shield = Math.Max(0, desc.Shield),

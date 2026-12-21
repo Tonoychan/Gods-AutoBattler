@@ -70,6 +70,7 @@ sealed class WorldPveFightService
         rep.siteKind = beast ? "beast" : "coin";
         rep.won = sim.Outcome == SimBattleRunner.Outcome.LeftWon;
         rep.title = (rep.won ? "Victory · " : "Defeat · ") + label;
+        rep.replayId = db.SaveReplay(playerId, sim.Record!, label, db.PlayerName(playerId), label);
         var rng = new Random(seed);
 
         if (rep.won)
@@ -164,4 +165,5 @@ sealed class WorldPveFightDto
     public string respawnUntilUtc { get; set; } = "";
     public List<string> downHeroes { get; set; } = [];
     public List<RewardLineDto> rewards { get; set; } = [];
+    public string replayId { get; set; } = "";
 }

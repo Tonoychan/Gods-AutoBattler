@@ -639,6 +639,7 @@ public static class Pvp
         {
             r.round = res.round;
             r.maxRounds = res.maxRounds;
+            r.replay = Replays.Save(res.record);
             r.mine.heroes = res.mine;
             r.theirs.heroes = res.theirs;
         }

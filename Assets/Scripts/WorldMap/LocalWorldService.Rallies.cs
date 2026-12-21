@@ -102,7 +102,7 @@ public partial class LocalWorldService
         {
             var march = s.marches.FirstOrDefault(x => !string.IsNullOrEmpty(fight.marchId) && x.marchId == fight.marchId);
             if (fight.downHeroes != null) rep.fallen.AddRange(fight.downHeroes);
-            var squads = (fight.squads ?? new WorldServer.WorldRallySquadWire[0]).Select(q => RallySquadOf(q.name, q.me, q.power, q.damage)).ToList();
+            var squads = (fight.squads ?? new WorldServer.WorldRallySquadWire[0]).Select(q => RallySquadOf(q.name, q.me, q.power, q.damage, q.replayId)).ToList();
             RallyReport(boss, Math.Max(before, fight.bossHp), rep, march?.heroes ?? (IEnumerable<string>)fight.downHeroes, squads);
         }
 
@@ -111,8 +111,9 @@ public partial class LocalWorldService
     }
 
     /// <summary>A squad's line in the rally report: whose it was, with their avatar.</summary>
-    RallySquad RallySquadOf(string name, bool me, int power, long damage) => new RallySquad
+    RallySquad RallySquadOf(string name, bool me, int power, long damage, string replay) => new RallySquad
     {
+        replay = replay ?? "",
         name = me ? PlayerProfile.Name : name, me = me, power = power, damage = damage,
         hero = me ? PlayerAvatar.Current()?.name : s.castles.FirstOrDefault(c => !c.isPlayer && c.name == name)?.avatar,
     };
@@ -267,7 +268,7 @@ public partial class LocalWorldService
                 : QuickBattle.Run(f.bot, foe, seed++, f.name, boss.name);
             long left = res.rightAlive == 0 ? 0 : Math.Min(hp, res.rightHp);   // a fight decided on health still leaves the boss standing
             if (f.mine != null) rep.fallen = res.leftFallen;
-            squads.Add(RallySquadOf(f.name, f.mine != null, f.power, hp - left));
+            squads.Add(RallySquadOf(f.name, f.mine != null, f.power, hp - left, KeepReplay(res, bossName, boss.name, f.mine != null ? null : f.name)));
             hp = left;
             if (hp <= 0) break;
         }

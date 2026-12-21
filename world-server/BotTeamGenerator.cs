@@ -53,6 +53,10 @@ static class BotTeamGenerator
             units.Add(new FightUnit
             {
                 Id = id,
+                HeroId = id,
+                UseUnique = false,   // bots are tuned to fight without signature skills
+                Level = level,
+                Rarity = rarity,
                 IsLeft = false,
                 Column = col++,
                 Stats = st,
@@ -60,7 +64,7 @@ static class BotTeamGenerator
                 Hp = hp,
             });
         }
-        return units;
+        return Formation.Place(units);
     }
 
     static HeroStats ScaleStats(HeroStats s, float boost)

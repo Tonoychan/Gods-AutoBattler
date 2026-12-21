@@ -39,7 +39,7 @@ public sealed class HeroStatusEffects
         var inst = existing ?? new StatusEffectInstance { Definition = def, Target = self };
         if (existing != null && existing.Stacks < Mathf.Max(1, def.maxStacks)) existing.Stacks++;
         inst.Caster = caster;
-        inst.CasterStats = caster != null ? caster.Hero.BaseStats : default;
+        inst.CasterStats = caster != null ? caster.Hero.Stats : default;
         inst.CasterMaxHealth = caster != null ? caster.Health.Max : 0;
         inst.RoundsLeft = rounds;
         inst.TurnsSeenThisRound = 0;

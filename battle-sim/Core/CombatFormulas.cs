@@ -16,6 +16,10 @@ public static class CombatFormulas
     public const float MaxCritMultiplier = 3f;
     public const int MinimumDamage = 1;
 
+    /// <summary>All rounding in a fight. A half always goes up, with a little room: the editor keeps more digits than the
+    /// server and phones do, so a hit of exactly 12.5 rounded either way there and the same fight could end differently.</summary>
+    public static int Round(float v) => (int)System.Math.Floor(v + 0.501);
+
     public static float DefenseReduction(int defense) => Reduction(defense);
     public static float ArmourReduction(int armour) => Reduction(armour);
     public static float DodgeChance(int luck) => Mathf.Min(MaxDodgeChance, Ratio(luck, DodgeScale));
@@ -62,7 +66,7 @@ public static class CombatFormulas
         }
 
         if (mods.armourPenetration > 0f)
-            defender.armour = Mathf.RoundToInt(defender.armour * (1f - Mathf.Clamp01(mods.armourPenetration)));
+            defender.armour = CombatFormulas.Round(defender.armour * (1f - Mathf.Clamp01(mods.armourPenetration)));
         float damage = raw * DamageTakenMultiplier(defender, type);
 
         float critChance = Mathf.Min(MaxCritChance, CritChance(attacker.luck) + mods.critChanceBonus);
@@ -72,7 +76,7 @@ public static class CombatFormulas
             damage *= CritMultiplier(attacker.luck) + mods.critDamageBonus;
         }
 
-        result.amount = Mathf.Max(MinimumDamage, Mathf.RoundToInt(damage));
+        result.amount = Mathf.Max(MinimumDamage, CombatFormulas.Round(damage));
         return result;
     }
 

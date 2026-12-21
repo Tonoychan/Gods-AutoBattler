@@ -59,6 +59,8 @@ public class RallySquad
     public bool me;
     public int power;
     public long damage;
+    /// <summary>This squad's fight, for Replays.Watch; "" = none.</summary>
+    public string replay;
 }
 
 /// <summary>A fight result in the Reports tab. Simulated defences (fights that ran while you were away) have no damage.</summary>
@@ -80,6 +82,8 @@ public class MailReport
     /// <summary>Everything the fight gave (shown only: the player already has it).</summary>
     public List<MailAttachment> rewards = new List<MailAttachment>();
     public List<RallySquad> rally = new List<RallySquad>();   // a rally's squads; empty for other fights
+    /// <summary>The fight, for Replays.Watch; "" = none was kept (a rally has one per squad).</summary>
+    public string replay;
     public string info;          // more of what happened: Honor, XP, heroes down
 
     public bool Good => outcome == Outcome.Win || outcome == Outcome.DefenceHeld;

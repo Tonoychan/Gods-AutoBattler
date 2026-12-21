@@ -101,7 +101,11 @@ sealed class WorldRallyFightService
             if (f.IsPlayer) fallen = sim.LeftFallen;
             long left = sim.RightAlive == 0 ? 0 : Math.Min(hp, sim.RightHp);
             rep.damageLines.Add($"{f.Name}: {hp - left:N0} damage");
-            rep.squads.Add(new RallySquadDto { name = f.Name, me = f.IsPlayer, power = f.Power, damage = hp - left });
+            rep.squads.Add(new RallySquadDto
+            {
+                name = f.Name, me = f.IsPlayer, power = f.Power, damage = hp - left,
+                replayId = db.SaveReplay(playerId, sim.Record!, $"T{boss.Level} {boss.Name}", f.IsPlayer ? db.PlayerName(playerId) : f.Name, boss.Name),
+            });
             hp = left;
             if (hp <= 0) break;
         }
@@ -211,6 +215,8 @@ sealed class RallySquadDto
     public bool me { get; set; }
     public int power { get; set; }
     public long damage { get; set; }
+    /// <summary>This squad's fight, to watch again.</summary>
+    public string replayId { get; set; } = "";
 }
 
 sealed class WorldRallyFightDto

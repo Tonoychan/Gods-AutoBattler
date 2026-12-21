@@ -51,6 +51,31 @@ public static class BattleSetup
         return c;
     }
 
+    /// <summary>A hero of a recorded match, exactly as it started. Null if the hero is gone from the game.</summary>
+    public static HeroCombatant SpawnRecorded(MatchUnit u, bool leftSide, Transform parent)
+    {
+        var cat = GameCatalog.Instance;
+        var def = (string.IsNullOrEmpty(u.look) ? null : cat.Hero(u.look)) ?? cat.Hero(u.hero);
+        if (def == null) return null;
+        var c = Spawn(def, new Vector2Int(u.x, u.y), leftSide, parent);
+        c.Hero.Initialize(def, new HeroStats(u.attack, u.defense, u.speed, u.armour, u.intelligence, u.luck), u.hp, string.IsNullOrEmpty(u.name) ? null : u.name);
+        c.Skills.SetUnique(SkillScaler.Scaled(Signature(def, u), u.uniqueLevel));
+        for (int i = 0; i < SkillLoadout.EquipSlotCount; i++)
+            c.Skills.Equip(i, i < u.skills.Length && !string.IsNullOrEmpty(u.skills[i])
+                ? SkillScaler.Scaled(cat.Skill(u.skills[i]), i < u.skillLevels.Length ? u.skillLevels[i] : 1) : null);
+        if (u.scale > 0f && u.scale != 1f) c.transform.localScale *= u.scale;
+        return c;
+    }
+
+    /// <summary>A recorded signature skill: the shown hero's own, or the stand-in's it fought with.</summary>
+    static SkillDefinition Signature(HeroDefinition shown, MatchUnit u)
+    {
+        if (string.IsNullOrEmpty(u.unique)) return null;
+        if (shown.skills.unique != null && shown.skills.unique.name == u.unique) return shown.skills.unique;
+        var own = GameCatalog.Instance.Hero(u.hero);
+        return own != null && own.skills.unique != null && own.skills.unique.name == u.unique ? own.skills.unique : null;
+    }
+
     /// <summary>A unit described by data (enemies, bots, bosses). Null if the hero is unknown.</summary>
     public static HeroCombatant SpawnUnit(CustomBattle.Unit u, bool leftSide, Transform parent, out int hp)
     {

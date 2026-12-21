@@ -25,7 +25,7 @@ public class StatModifiers
         {
             var t = (HeroStatType)i;
             if (percent[i] == 0f && flat[i] == 0) continue;
-            s.Set(t, Mathf.RoundToInt(baseStats.Get(t) * (1f + percent[i] / 100f)) + flat[i]);
+            s.Set(t, CombatFormulas.Round(baseStats.Get(t) * (1f + percent[i] / 100f)) + flat[i]);
         }
         return s;
     }

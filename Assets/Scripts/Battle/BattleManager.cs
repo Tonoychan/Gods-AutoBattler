@@ -83,6 +83,8 @@ public class BattleManager : MonoBehaviour, IBattle
     public int? Seed { get; set; }
     /// <summary>The seed the last fight used (to replay it).</summary>
     public int LastSeed { get; private set; }
+    /// <summary>The last fight, to watch it again: teams as they started, seed, and (once over) how it ended.</summary>
+    public MatchRecord LastRecord { get; private set; }
     /// <summary>When set, every log line is also added here (plain list, works without a log panel).</summary>
     public List<string> Recorded { get; set; }
     readonly Dictionary<HeroCombatant, int> turnsTaken = new Dictionary<HeroCombatant, int>();
@@ -224,6 +226,30 @@ public class BattleManager : MonoBehaviour, IBattle
         return LastOutcome;
     }
 
+    /// <summary>An animated fight is on and can jump to its end.</summary>
+    public bool CanSkip => fighting && !Instant;
+
+    /// <summary>
+    /// Jumps to the end of the animated fight: it is fought again at once from the same seed, so it ends exactly as it
+    /// would have, and FightEnded follows as usual. False when there is nothing to skip.
+    /// </summary>
+    public bool SkipToEnd()
+    {
+        if (!CanSkip) return false;
+        StopAllCoroutines();   // hits still in the air belong to the old run: ResetForBattle drops them
+        foreach (var image in FindObjectsByType<MirrorImage>(FindObjectsSortMode.None)) Destroy(image.gameObject);
+        Paused = false;
+        fighting = false;
+        fights--;              // the same fight, not another one
+        Seed = LastSeed;
+        try { RunInstant(); }
+        finally { Instant = false; }
+        foreach (var c in leftTeam.Concat(rightTeam)) if (c != null) c.ShowEndPose();
+        if (LastOutcome == Outcome.LeftWon || LastOutcome == Outcome.RightWon)
+            BattleFx.Victory((LastOutcome == Outcome.LeftWon ? leftTeam : rightTeam).Where(c => c != null && !c.Health.IsDead));
+        return true;
+    }
+
     /// <summary>A pause in an animated fight; nothing in an instant one.</summary>
     object Wait(float seconds) => Instant ? null : new WaitForSeconds(seconds);
 
@@ -300,6 +326,11 @@ public class BattleManager : MonoBehaviour, IBattle
             c.Health.LethalDamageInterceptor = r => TrySaveFromDeath(hero);
         }
         BattleVisuals.Reset();
+        LastRecord = new MatchRecord
+        {
+            seed = LastSeed, maxRounds = maxRounds, leftName = leftTeamName, rightName = rightTeamName,
+            left = leftTeam.Select(MatchUnit.Of).ToList(), right = rightTeam.Select(MatchUnit.Of).ToList(),
+        };
         turnsTaken.Clear();
         extraAttacks.Clear();
         pendingSkills.Clear();
@@ -438,6 +469,11 @@ public class BattleManager : MonoBehaviour, IBattle
                 SetStatus("Draw");
             }
         }
+
+        LastRecord.outcome = LastOutcome.ToString();
+        LastRecord.rounds = round;
+        LastRecord.leftHp = leftTeam.Select(c => Mathf.Max(0, c.Health.Current)).ToList();
+        LastRecord.rightHp = rightTeam.Select(c => Mathf.Max(0, c.Health.Current)).ToList();
 
         UpdateTally();
         if (fightButton != null) fightButton.interactable = true;

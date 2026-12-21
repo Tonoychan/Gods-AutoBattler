@@ -467,6 +467,11 @@ app.MapPost("/world/march/start", (ClaimsPrincipal user, WorldMarchService march
     return ok ? Results.Ok(march) : Results.BadRequest(new { error });
 }).RequireAuthorization();
 
+// a kept fight (MatchRecord) to watch again
+app.MapGet("/world/replay/{id}", (ClaimsPrincipal user, GameDatabase db, string id) =>
+    PlayerId(user) == null ? Results.Unauthorized()
+    : db.GetReplay(id) is { } json ? Results.Text(json, "application/json") : Results.NotFound()).RequireAuthorization();
+
 app.MapPost("/world/march/cancel-rally", (ClaimsPrincipal user, WorldMarchService marches, MarchIdBody body) =>
 {
     string? id = PlayerId(user);

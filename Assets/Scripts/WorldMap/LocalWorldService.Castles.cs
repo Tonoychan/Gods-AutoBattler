@@ -87,6 +87,7 @@ public partial class LocalWorldService
             noFight = fight.noFight,
             won = fight.won,
             title = fight.title,
+            replay = fight.replayId ?? "",
         };
         if (fight.lines != null) rep.lines.AddRange(fight.lines);
         if (fight.rewards != null)
@@ -139,6 +140,7 @@ public partial class LocalWorldService
         int seed = unchecked((int)(m.arrive ^ (m.arrive >> 32)) ^ target.id.GetHashCode());
         var res = QuickBattle.Run(new CustomBattle.Request { enemies = CastleTeam(target), playerTeam = squad, enemyName = target.name, maxRounds = 30 }, seed);
         rep.won = res.LeftWon;
+        rep.replay = KeepReplay(res, target.name, target.name);
         HeroFights.RecordFight(target.id, rep.won);
         rep.title = (rep.won ? "Victory · " : "Defeat · ") + target.name;
         if (rep.won)
@@ -185,7 +187,7 @@ public partial class LocalWorldService
         {
             mode = "World Map", outcome = won ? MailReport.Outcome.Win : MailReport.Outcome.Loss, opponent = name, pve = pve,
             opponentHero = face, round = rounds, maxRounds = 30, simulated = true, delta = delta,
-            rewards = rep.rewards.Where(r => r.amount > 0).Select(MailAttachment.From).ToList(), info = string.Join("\n", rep.lines), rally = rally ?? new List<RallySquad>(),
+            rewards = rep.rewards.Where(r => r.amount > 0).Select(MailAttachment.From).ToList(), info = string.Join("\n", rep.lines), rally = rally ?? new List<RallySquad>(), replay = rep.replay,
             mine = new ReportSide { name = Player.name, power = Pvp.LineupPower(squad), heroes = squad.Select(e => new ReportHero { hero = e.hero, level = PlayerHeroes.Current.Level(e.hero), fell = rep.fallen.Contains(e.hero) }).ToList() },
             theirs = new ReportSide { name = name, power = power, heroes = team.Select(u => new ReportHero { hero = u.hero, level = u.level }).ToList() },
         };
@@ -287,7 +289,7 @@ public partial class LocalWorldService
         var report = new MailReport
         {
             mode = "World Map", outcome = won ? MailReport.Outcome.DefenceHeld : MailReport.Outcome.DefenceLost, opponent = foe.name,
-            opponentHero = foe.avatar, round = res?.rounds ?? 0, maxRounds = 30, simulated = true,
+            opponentHero = foe.avatar, round = res?.rounds ?? 0, maxRounds = 30, simulated = true, replay = KeepReplay(res, foe.name, foe.name),
             mine = new ReportSide { name = me.name, power = Pvp.LineupPower(defence), heroes = defence.Select(e => new ReportHero { hero = e.hero, level = PlayerHeroes.Current.Level(e.hero) }).ToList() },
             theirs = new ReportSide { name = foe.name, power = foe.power, heroes = CastleTeam(foe).Select(u => new ReportHero { hero = u.hero, level = u.level }).ToList() },
         };

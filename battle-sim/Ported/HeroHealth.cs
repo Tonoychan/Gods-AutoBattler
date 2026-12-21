@@ -61,7 +61,7 @@ public sealed class HeroHealth
     public int Heal(int amount)
     {
         if (IsDead || amount <= 0) return 0;
-        if (HealingModifier != null) amount = Mathf.RoundToInt(amount * HealingModifier());
+        if (HealingModifier != null) amount = CombatFormulas.Round(amount * HealingModifier());
         if (amount <= 0) return 0;
         int before = current;
         current = Math.Min(Max, current + amount);
@@ -71,7 +71,7 @@ public sealed class HeroHealth
     public (int healed, int shield) HealOverflowToShield(int amount)
     {
         if (IsDead || amount <= 0) return (0, 0);
-        if (HealingModifier != null) amount = Mathf.RoundToInt(amount * HealingModifier());
+        if (HealingModifier != null) amount = CombatFormulas.Round(amount * HealingModifier());
         int room = Max - current;
         int healed = Math.Clamp(amount, 0, room);
         int extra = amount - healed;
@@ -91,7 +91,7 @@ public sealed class HeroHealth
     public int BreakShield(float percent)
     {
         if (IsDead || shield <= 0) return 0;
-        int removed = Math.Clamp(Mathf.CeilToInt(shield * percent / 100f), 0, shield);
+        int removed = Math.Clamp(Mathf.CeilToInt(shield * percent / 100f - 0.001f), 0, shield);
         shield -= removed;
         return removed;
     }

@@ -26,6 +26,10 @@ static class ServerRallyBossBuilder
         int current = (int)Math.Min(int.MaxValue, Math.Max(1, hp));
         unit.MaxHp = current;
         unit.Hp = current;
+        unit.Row = 1;
+        unit.Look = boss.Look;
+        unit.Name = boss.Name;
+        unit.Scale = 1.45f;   // as the game shows it
         return [unit];
     }
 

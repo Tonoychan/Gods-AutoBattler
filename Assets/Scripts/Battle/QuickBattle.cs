@@ -18,6 +18,8 @@ public static class QuickBattle
         public List<string> leftFallen = new List<string>();
         /// <summary>HP the right side has left at the end (a boss's HP carries over between rally fights).</summary>
         public long rightHp;
+        /// <summary>The fight, to watch it again (Replays.Save).</summary>
+        public MatchRecord record;
         /// <summary>The battle log (only when asked for).</summary>
         public List<string> lines;
         public bool LeftWon => outcome == BattleManager.Outcome.LeftWon;
@@ -30,6 +32,10 @@ public static class QuickBattle
     public static Result Run(List<CustomBattle.Unit> left, List<CustomBattle.Unit> right, int seed, string leftName = "Attackers", string rightName = "Defenders", bool keepLog = false) =>
         Run(new CustomBattle.Request { enemies = right, enemyName = rightName, maxRounds = 30 }, left, seed, keepLog, leftName);
 
+    /// <summary>A recorded match once more, unseen (Replays.Check).</summary>
+    public static Result Run(MatchRecord match, bool keepLog = false) =>
+        Run(new CustomBattle.Request { replay = match, enemyName = match.rightName, maxRounds = match.maxRounds }, null, match.seed, keepLog, match.leftName);
+
     static Result Run(CustomBattle.Request request, List<CustomBattle.Unit> leftUnits, int seed, bool keepLog, string leftName = "Your team")
     {
         var res = new Result { lines = keepLog ? new List<string>() : null };
@@ -39,7 +45,13 @@ public static class QuickBattle
             var left = new List<HeroCombatant>();
             var right = new List<HeroCombatant>();
             var mine = new List<(string hero, HeroCombatant c)>();
-            if (leftUnits != null)
+            if (request.replay != null)
+                foreach (var u in request.replay.left)
+                {
+                    var c = BattleSetup.SpawnRecorded(u, true, root.transform);
+                    if (c != null) left.Add(c);
+                }
+            else if (leftUnits != null)
                 foreach (var u in leftUnits)
                 {
                     var c = BattleSetup.SpawnUnit(u, true, root.transform, out _);
@@ -53,7 +65,13 @@ public static class QuickBattle
                     left.Add(c);
                     mine.Add((e.hero, c));
                 }
-            foreach (var u in request.enemies)
+            if (request.replay != null)
+                foreach (var u in request.replay.right)
+                {
+                    var c = BattleSetup.SpawnRecorded(u, false, root.transform);
+                    if (c != null) right.Add(c);
+                }
+            else foreach (var u in request.enemies)
             {
                 var c = BattleSetup.SpawnUnit(u, false, root.transform, out _);
                 if (c != null) right.Add(c);
@@ -70,6 +88,7 @@ public static class QuickBattle
 
             res.outcome = battle.RunInstant();
             res.seed = battle.LastSeed;
+            res.record = battle.LastRecord;
             res.rounds = battle.Round;
             res.leftAlive = left.FindAll(c => !c.Health.IsDead).Count;
             res.rightAlive = right.FindAll(c => !c.Health.IsDead).Count;

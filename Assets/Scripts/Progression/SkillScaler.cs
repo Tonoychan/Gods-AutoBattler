@@ -20,10 +20,13 @@ public static class SkillScaler
           "fallbackMagicalPower", "armourPenetrationPercent", "power", "critDamage" };
 
     static readonly Dictionary<(SkillDefinition, int), SkillDefinition> cache = new Dictionary<(SkillDefinition, int), SkillDefinition>();
-    static readonly HashSet<SkillDefinition> copies = new HashSet<SkillDefinition>();
+    static readonly Dictionary<SkillDefinition, int> copies = new Dictionary<SkillDefinition, int>();   // and the level they are at
 
     /// <summary>True for a copy <see cref="Scaled"/> made (e.g. a signature skill at its hero's level): its fields are the fight's numbers.</summary>
-    public static bool IsScaled(SkillDefinition skill) => skill != null && copies.Contains(skill);
+    public static bool IsScaled(SkillDefinition skill) => skill != null && copies.ContainsKey(skill);
+
+    /// <summary>The level a battle skill is at (1 = the skill itself).</summary>
+    public static int LevelOf(SkillDefinition skill) => skill != null && copies.TryGetValue(skill, out int level) ? level : 1;
 
     /// <summary>The skill as the player's copy at its saved level.</summary>
     public static SkillDefinition ForPlayer(SkillDefinition skill) =>
@@ -37,7 +40,7 @@ public static class SkillScaler
         copy.name = skill.name;   // ownership and logs go by name
         var effects = new Dictionary<StatusEffectDefinition, StatusEffectDefinition>();
         Walk(copy, Progression.SkillChanceFactor(level), Progression.SkillPowerFactor(level), effects, 0);
-        copies.Add(copy);
+        copies[copy] = level;
         return cache[(skill, level)] = copy;
     }
 
@@ -61,7 +64,7 @@ public static class SkillScaler
             }
             else if (t == typeof(int))
             {
-                if (f.Name == "flat") f.SetValue(o, Mathf.RoundToInt((int)f.GetValue(o) * power));
+                if (f.Name == "flat") f.SetValue(o, CombatFormulas.Round((int)f.GetValue(o) * power));
             }
             else if (typeof(StatusEffectDefinition).IsAssignableFrom(t))
             {

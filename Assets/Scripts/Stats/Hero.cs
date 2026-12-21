@@ -37,7 +37,7 @@ public class Hero : MonoBehaviour
         get
         {
             float bonus = modifier is HeroStatusEffects fx ? fx.MaxHealthPercent : 0f;
-            return bonus == 0f ? BaseMaxHealth : Mathf.Max(1, Mathf.RoundToInt(BaseMaxHealth * (1f + bonus / 100f)));
+            return bonus == 0f ? BaseMaxHealth : Mathf.Max(1, CombatFormulas.Round(BaseMaxHealth * (1f + bonus / 100f)));
         }
     }
     public bool UsesCustomStats => useCustomStats;

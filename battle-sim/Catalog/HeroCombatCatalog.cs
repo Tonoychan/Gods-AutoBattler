@@ -37,8 +37,12 @@ public sealed class HeroCombatCatalog
         return byId.TryGetValue(heroId.Trim(), out entry!);
     }
 
+    /// <summary>The file fights read when none is given (the server sets its own); null = look for server/ above the program.</summary>
+    public static string? DefaultPath { get; set; }
+
     public static string ResolveDefaultDataPath()
     {
+        if (DefaultPath != null) return DefaultPath;
         var dir = AppContext.BaseDirectory;
         for (int i = 0; i < 8 && dir != null; i++)
         {

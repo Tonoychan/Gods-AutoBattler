@@ -149,7 +149,16 @@ public static partial class WorldServer
             Debug.LogWarning($"WorldServer: skills bootstrap ({req.responseCode} {req.error})");
     }
 
-    /// <summary>Server spends coins, rolls, and applies rewards. Returns null when offline or the call fails.</summary>
+    /// <summary><c>GET /world/replay/{id}</c>: a kept fight's JSON (MatchRecord), or null.</summary>
+    public static async Task<string> GetReplayAsync(string id)
+    {
+        if (!Account.SignedIn) return null;
+        using var req = AuthGet("/world/replay/" + UnityWebRequest.EscapeURL(id));
+        var op = req.SendWebRequest();
+        while (!op.isDone) await Task.Yield();
+        return req.result == UnityWebRequest.Result.Success ? req.downloadHandler.text : null;
+    }
+
     public static async Task<ProgressReply?> GetProgressAsync()
     {
         if (!Account.SignedIn) await Account.SignIn();
@@ -541,7 +550,7 @@ public static partial class WorldServer
         public bool hostile;
     }
 
-    [System.Serializable] public class WorldRallySquadWire { public string name; public bool me; public int power; public long damage; }
+    [System.Serializable] public class WorldRallySquadWire { public string name; public bool me; public int power; public long damage; public string replayId; }
     [System.Serializable] public class WorldMarchIdBody { public string marchId; }
 
     /// <summary><c>POST /world/march/cancel-rally</c>: null = called off, else the server's error code.</summary>
@@ -578,6 +587,7 @@ public static partial class WorldServer
     [System.Serializable]
     public class WorldBuildingFightWire
     {
+        public string replayId;
         public string marchId;
         public string targetId;
         public bool resolvedOnServer;
@@ -614,6 +624,7 @@ public static partial class WorldServer
     [System.Serializable]
     public class WorldPveFightWire
     {
+        public string replayId;
         public string marchId;
         public string targetId;
         public string siteKind;
@@ -646,6 +657,7 @@ public static partial class WorldServer
     [System.Serializable]
     public class WorldCastleFightWire
     {
+        public string replayId;
         public string marchId;
         public string targetId;
         public bool resolvedOnServer;
@@ -746,7 +758,7 @@ public static partial class WorldServer
         public PlayerCardInfo card;
     }
 
-    [System.Serializable] public class CastleDefenceWire { public string hero; public string[] equipped; }
+    [System.Serializable] public class CastleDefenceWire { public string hero; public string[] equipped; public int x = -1, y = -1; }
 
     /// <summary><c>POST /world/castle/profile</c>: how other players see the castle, and its defence lineup.</summary>
     public static async Task<string> PushCastleProfileAsync(CastleProfileWire body)

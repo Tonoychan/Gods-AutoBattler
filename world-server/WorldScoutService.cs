@@ -28,7 +28,7 @@ sealed class WorldScoutService(GameDatabase db, HeroCombatData heroData)
             return new
             {
                 hero = u.HeroId ?? "",
-                column = i,
+                column = u.Row * Formation.Size + u.Column,   // its cell, lane by lane
                 level = Math.Max(1, p.Level),
                 rarity = p.Rarity,
                 skills = (u.EquippedSkillIds ?? []).Where(s => !string.IsNullOrEmpty(s)).ToArray(),

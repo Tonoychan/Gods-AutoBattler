@@ -157,13 +157,13 @@ public class HealAction : SkillAction
         if (target.Health.IsDead) return;
         if (overflowToShield)
         {
-            var (h, s) = target.Health.HealOverflowToShield(Mathf.RoundToInt(amount.Evaluate(ctx.Caster, target)));
+            var (h, s) = target.Health.HealOverflowToShield(CombatFormulas.Round(amount.Evaluate(ctx.Caster, target)));
             ctx.Log($"    {ctx.Name(target)} heals <color=#66ff77><b>{h}</b></color>" +
                     (s > 0 ? $" and gains a <color=#9fd8ff><b>{s}</b> shield</color> from the overflow" : "") +
                     $" <color=#9aa4b5>({target.Health.Current}/{target.Health.Max} HP)</color>");
             return;
         }
-        int healed = target.Health.Heal(Mathf.RoundToInt(amount.Evaluate(ctx.Caster, target)));
+        int healed = target.Health.Heal(CombatFormulas.Round(amount.Evaluate(ctx.Caster, target)));
         float mult = target.Effects != null ? target.Effects.HealingMultiplier : 1f;
         string reduced = mult < 0.999f ? $" <color=#ff8080>(healing {(mult - 1f) * 100f:0.#}%)</color>" : "";
         ctx.Log($"    {ctx.Name(target)} heals <color=#66ff77><b>{healed}</b></color>{reduced} " +
@@ -279,7 +279,7 @@ public class ShieldAction : SkillAction
         if (target.Health.IsDead) return;
         float roll = ctx.Rng != null ? (float)ctx.Rng.NextDouble() : BattleRandom.Value;
         if (!SkillDebug.ForceChances && roll * 100f >= chancePercent) return;
-        int value = Mathf.RoundToInt(amount.Evaluate(ctx.Caster, target));
+        int value = CombatFormulas.Round(amount.Evaluate(ctx.Caster, target));
         if (maxStacks > 0) value = Mathf.Min(value, Mathf.Max(0, value * maxStacks - target.Health.Shield));
         if (value <= 0) { ctx.Log($"    {ctx.Name(target)}'s shield is already full"); return; }
         target.Health.AddShield(value);
@@ -318,7 +318,7 @@ public class SummonAction : SkillAction
     public override void Execute(SkillContext ctx, HeroCombatant target)
     {
         if (!CanExecute(ctx)) return;
-        int hp = Mathf.Max(1, Mathf.RoundToInt(ctx.Caster.Health.Max * healthPercentOfCaster / 100f));
+        int hp = Mathf.Max(1, CombatFormulas.Round(ctx.Caster.Health.Max * healthPercentOfCaster / 100f));
         var unit = ctx.Battle.Summon(ctx.Caster, prefab, hp, lifetimeRounds, offset);
         if (unit == null) return;
         ctx.Log($"    {ctx.Name(unit)} appears <color=#9aa4b5>({hp} HP{(lifetimeRounds > 0 ? $", {lifetimeRounds} rounds" : "")})</color>");
@@ -439,7 +439,7 @@ public class HealTeamAtStacksAction : SkillAction
         ctx.Caster.ShowCallout("Full Moon!", ctx.Skill != null ? ctx.Skill.color : Color.white);
         foreach (var ally in ctx.Battle.TeamOf(ctx.Caster).Where(h => h != null && !h.IsSummon && !h.Health.IsDead).ToList())
         {
-            int healed = ally.Health.Heal(Mathf.RoundToInt(ally.Health.Max * healPercent / 100f));
+            int healed = ally.Health.Heal(CombatFormulas.Round(ally.Health.Max * healPercent / 100f));
             SkillVfxPlayer.Flash(ally, ctx.Skill != null ? ctx.Skill.color : Color.white);
             ctx.Log($"    {ctx.Name(ally)} heals <color=#66ff77><b>{healed}</b></color> <color=#9aa4b5>({ally.Health.Current}/{ally.Health.Max} HP)</color>");
         }

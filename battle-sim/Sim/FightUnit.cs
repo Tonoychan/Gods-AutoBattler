@@ -10,7 +10,15 @@ public sealed class FightUnit
     public int Hp { get; set; }
     public int Shield { get; set; }
     public bool IsLeft { get; init; }
-    public int Column { get; init; }   // formation column for FrontLine targeting (0 = front)
+    public int Column { get; set; }   // formation column for FrontLine targeting (0 = front)
+    /// <summary>Formation lane (0 = top), for skills that go by distance.</summary>
+    public int Row { get; set; }
+    // only for a recorded match (MatchRecord): how the unit looks and is called
+    public int Level { get; set; }
+    public int Rarity { get; set; }
+    public string Look { get; set; } = "";
+    public string Name { get; set; } = "";
+    public float Scale { get; set; } = 1f;
     public bool IsSummon { get; init; }
     public bool UseUnique { get; set; } = true;
     public string? UniqueSkillId { get; set; }

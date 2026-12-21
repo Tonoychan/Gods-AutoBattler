@@ -40,8 +40,18 @@ public static class QuickBattleSim
             Targeting = SimBattleRunner.TargetRule.FrontLine,
             HeroCatalog = heroCatalog,
         };
-        var units = left.ToList();   // the fight adds summons to its teams
+        List<HeroCombatant> units = left.ToList(), foes = right.ToList();   // the fight adds summons to its teams
+        var record = new MatchRecord
+        {
+            seed = options.Seed, maxRounds = options.MaxRounds,
+            left = leftUnits.Select(MatchUnit.Of).ToList(), right = rightUnits.Select(MatchUnit.Of).ToList(),
+        };
         var res = battle.Run(options.Seed);
+        record.outcome = res.Outcome.ToString();
+        record.rounds = res.Rounds;
+        record.leftHp = units.Select(c => Math.Max(0, c.Health.Current)).ToList();
+        record.rightHp = foes.Select(c => Math.Max(0, c.Health.Current)).ToList();
+        res.Record = record;
         for (int i = 0; i < units.Count; i++)
             if (units[i].Health.IsDead) res.LeftFallen.Add(leftUnits[i].HeroId ?? leftUnits[i].Id);
         return res;
@@ -59,6 +69,7 @@ public static class QuickBattleSim
             u.PrepareForSim();
             var c = new HeroCombatant(u.Id, u.Stats, u.MaxHp, u.Hp, u.Column)
             {
+                GridCell = new UnityEngine.Vector2Int(u.Column, u.Row),
                 IsSummon = u.IsSummon,
             };
             var fx = c.Effects.Modifiers;

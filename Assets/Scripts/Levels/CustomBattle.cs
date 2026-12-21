@@ -34,7 +34,7 @@ public static class CustomBattle
 
     public class Request
     {
-        public string kind;                 // "boss", "expedition", "war", "temple", "arena", "unranked", "ranked"
+        public string kind;                 // "boss", "expedition", "war", "temple", "arena", "unranked", "ranked", "replay"
         public string title;
         public string enemyName;
         public List<Unit> enemies = new List<Unit>();
@@ -47,6 +47,10 @@ public static class CustomBattle
         public bool damageMode;
         /// <summary>Seed for the fight's rolls (null = random). The same seed replays the same fight (QuickBattle too).</summary>
         public int? seed;
+        /// <summary>A finished match to watch again (Replays.Watch): both teams come from it, and nothing is won or counted.</summary>
+        public MatchRecord replay;
+        /// <summary>The scene to go back to after a replay.</summary>
+        public string returnScene;
         public Action<Result> onDone;
     }
 
@@ -67,6 +71,8 @@ public static class CustomBattle
         public List<string> lines = new List<string>();
         /// <summary>Each hero on both sides, for battle reports in the mail.</summary>
         public List<ReportHero> mine = new List<ReportHero>(), theirs = new List<ReportHero>();
+        /// <summary>The fight, to watch it again (Replays.Save).</summary>
+        public MatchRecord record;
     }
 
     /// <summary>The battle to fight next; the battle scene takes it (and clears it).</summary>

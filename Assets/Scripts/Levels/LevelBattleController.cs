@@ -35,9 +35,18 @@ public class LevelBattleController : MonoBehaviour
     GameObject resultPanel;
     GameObject logPanel;
 
+    /// <summary>The battle on screen, or null.</summary>
+    public static LevelBattleController Current { get; private set; }
+    bool Replaying => custom != null && custom.replay != null;
+    /// <summary>The fight can jump to its result now (not in the tutorial, not before it starts or after it ends).</summary>
+    public bool CanSkip => battle != null && battle.CanSkip && !Tutorial;
+    /// <summary>Jumps to the end of the fight: same result as watching it. False when it can't.</summary>
+    public bool Skip() => CanSkip && battle.SkipToEnd();
+
     void Start()
     {
         if (battle == null) { Debug.LogError("LevelBattleController: assign the BattleManager."); return; }
+        Current = this;
         foreach (var go in hideOnStart) if (go != null) go.SetActive(false);
         // the battle log stays hidden during the fight (it still records); the end screen can open it
         logPanel = battle.BattleLog != null ? battle.BattleLog.gameObject : null;
@@ -56,6 +65,14 @@ public class LevelBattleController : MonoBehaviour
         levelIndex = Mathf.Clamp(custom != null ? custom.backdropLevel : PlayerProgress.SelectedLevel, 0, db.Count - 1);
         level = db.Get(levelIndex);
         ApplyBackdrop();
+
+        if (Replaying)
+        {
+            foreach (var u in custom.replay.left) if (BattleSetup.SpawnRecorded(u, true, TeamParent(true)) is { } c) left.Add(c);
+            foreach (var u in custom.replay.right) if (BattleSetup.SpawnRecorded(u, false, TeamParent(false)) is { } c) right.Add(c);
+            Begin(custom.replay.leftName);
+            return;
+        }
 
         // Arena brings its own attack team. Anything else still uses the campaign lineup.
         bool arenaTeam = custom != null && custom.playerTeam != null;
@@ -101,13 +118,20 @@ public class LevelBattleController : MonoBehaviour
                 right.Add(c);
             }
 
+        Begin("Your team");
+    }
+
+    /// <summary>Both teams stand: names, rules, the HUD, and the fight.</summary>
+    void Begin(string leftName)
+    {
         battle.SetTeams(left, right);
-        battle.SetTeamNames("Your team", custom != null ? custom.enemyName : level.DisplayName);
+        battle.SetTeamNames(leftName, custom != null ? custom.enemyName : level.DisplayName);
         battle.MaxRounds = custom != null ? custom.maxRounds : level.maxRounds;
         battle.DecideByHealth = true;
         battle.Targeting = BattleManager.TargetRule.FrontLine;
         if (custom != null) battle.Seed = custom.seed;
         battle.FightEnded += OnFightEnded;
+        battle.FightStarted += damageDealt.Clear;   // a skipped fight is counted from its start again
         Combat.DamageDealt += OnDamageDealt;
 
         battle.HideBuiltInUi();
@@ -126,6 +150,7 @@ public class LevelBattleController : MonoBehaviour
 
     void OnDestroy()
     {
+        if (Current == this) Current = null;
         Combat.DamageDealt -= OnDamageDealt;
         if (battle != null) battle.FightEnded -= OnFightEnded;
     }
@@ -197,6 +222,7 @@ public class LevelBattleController : MonoBehaviour
         h.back.onClick.AddListener(() =>
         {
             battle.Paused = false;
+            if (Replaying) { SceneTransition.Load(custom.returnScene); return; }
             if (custom != null && custom.kind == "arena")
             {
                 Arena.Forfeit();
@@ -299,6 +325,16 @@ public class LevelBattleController : MonoBehaviour
     {
         var outcome = battle.LastOutcome;
         bool won = outcome == BattleManager.Outcome.LeftWon;
+        if (Replaying)   // only watched: no rewards, quests or records
+        {
+            StartCoroutine(ShowCustomResult(new CustomBattle.Result { won = won, neutral = !won && outcome != BattleManager.Outcome.RightWon }));
+            return;
+        }
+        var record = battle.LastRecord;
+        record.title = custom != null ? custom.title : $"Stage {level.Id}";
+        record.leftName = PlayerProfile.Name;
+        record.backdrop = levelIndex;
+        Replays.Last = record;
         HeroFights.Count(left.Where(c => c != null && !c.IsSummon && c.Hero.Definition != null).Select(c => c.Hero.Definition.name));
         if (custom != null)
         {
@@ -306,6 +342,7 @@ public class LevelBattleController : MonoBehaviour
             res.stars = CustomBattle.Stars(won, res.survivors, res.teamSize);
             res.round = battle.Round;
             res.maxRounds = battle.MaxRounds;
+            res.record = record;
             int enemyAlive = 0;
             for (int i = 0; i < right.Count; i++)
                 if (right[i] != null && !right[i].Health.IsDead && !right[i].IsSummon) enemyAlive++;
@@ -396,7 +433,7 @@ public class LevelBattleController : MonoBehaviour
             }
             else
             {
-                row.xp.text = owned ? "" : "<color=#8A6A4C>borrowed</color>";
+                row.xp.text = owned || Replaying ? "" : "<color=#8A6A4C>borrowed</color>";
                 row.levelBar.gameObject.SetActive(false);
             }
         }
@@ -429,9 +466,10 @@ public class LevelBattleController : MonoBehaviour
         bool ranked = custom.kind == "ranked";
         bool unranked = custom.kind == "unranked";
         bool tutorial = Tutorial;
-        r.primaryLabel.text = tutorial ? "Back to Town" : arena ? "Back to Arena" : ranked ? "Back to Ranked" : unranked ? "Back to Unranked" : "Back to Alliance";
+        r.primaryLabel.text = Replaying ? "Back" : tutorial ? "Back to Town" : arena ? "Back to Arena" : ranked ? "Back to Ranked" : unranked ? "Back to Unranked" : "Back to Alliance";
         r.primary.onClick.AddListener(() =>
         {
+            if (Replaying) { SceneTransition.Load(custom.returnScene); return; }
             if (tutorial) Onboarding.Step = res.won ? Onboarding.GoodLuck : Onboarding.TapLevel0;   // a loss: try Level 0 again
             else if (arena) CustomBattle.ReturnToArena = true;
             else if (ranked) Pvp.Reopen = Pvp.Mode.Ranked;

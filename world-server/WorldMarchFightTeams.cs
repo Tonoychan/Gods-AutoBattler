@@ -17,7 +17,7 @@ static class WorldMarchFightTeams
         var alliance = ResearchBonus.AlliancePercents(db, playerId);
         for (int i = 0; i < research.Length; i++) research[i] += alliance[i];
         var units = new List<FightUnit>();
-        int col = 0;
+        var taken = new HashSet<(int, int)>();
         foreach (var id in heroIds)
         {
             if (!catalog.TryGet(id, out var entry)) continue;
@@ -31,14 +31,13 @@ static class WorldMarchFightTeams
                     rarity = Math.Clamp(p.Rarity, 0, (int)Rarity.Mythic);
                 }
             }
-            string?[]? equipped = loadout?.FirstOrDefault(x =>
-                string.Equals(x.Hero, id, StringComparison.OrdinalIgnoreCase))?.Equipped;
+            var place = loadout?.FirstOrDefault(x => string.Equals(x.Hero, id, StringComparison.OrdinalIgnoreCase));
+            string?[]? equipped = place?.Equipped;
             if (!HeroCombatFactory.TryBuildFightUnit(catalog, new MeleeUnitDesc
             {
                 HeroId = id,
                 Level = level,
                 Rarity = rarity,
-                Column = col++,
                 EquippedSkillIds = equipped,
             }, isLeft, out var unit, out _))
                 continue;
@@ -46,6 +45,7 @@ static class WorldMarchFightTeams
             unit.MaxHp = unit.Hp = Math.Max(1, ResearchCombat.MaxHealth(entry.MaxHealth, level, (Rarity)rarity, research));
             unit.EquippedSkillLevels = equipped?.Select(s => s != null && skillLevels.TryGetValue(s, out var l) ? l : 1).ToArray();
             unit.UniqueSkillLevel = Progression.SignatureLevel(level);
+            (unit.Column, unit.Row) = Formation.Cell(place?.X ?? -1, place?.Y ?? -1, taken);   // where the player put it
             units.Add(unit);
         }
         return units;

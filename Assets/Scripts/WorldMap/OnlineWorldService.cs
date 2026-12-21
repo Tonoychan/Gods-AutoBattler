@@ -43,7 +43,7 @@ public sealed class OnlineWorldService : IWorldService
             power = PlayerPower.Total(),
             card = PlayerCardInfo.Mine(),
             defence = local.Squad(WorldRules.CastleDefence).team
-                .Select(e => new WorldServer.CastleDefenceWire { hero = e.hero, equipped = e.equipped }).ToArray(),
+                .Select(e => new WorldServer.CastleDefenceWire { hero = e.hero, equipped = e.equipped, x = e.cell.x, y = e.cell.y }).ToArray(),
         });
     }
     public List<LineupEntry> Ready(int index) => local.Ready(index);
@@ -85,7 +85,7 @@ public sealed class OnlineWorldService : IWorldService
         var team = local.Squad(WorldRules.BuildingDefence).team;
         if (team.Count == 0) return "EMPTY";
         var (res, err) = await WorldServer.BuildingDefendAsync(siteId,
-            team.Select(e => new WorldServer.CastleDefenceWire { hero = e.hero, equipped = e.equipped }).ToArray(), Pvp.LineupPower(team));
+            team.Select(e => new WorldServer.CastleDefenceWire { hero = e.hero, equipped = e.equipped, x = e.cell.x, y = e.cell.y }).ToArray(), Pvp.LineupPower(team));
         if (res == null) return BuildingError(err);
         var old = local.Site(local.DefendingAt);
         if (old != null && old.id != siteId) old.defenders.RemoveAll(d => d.isPlayer);
@@ -255,7 +255,7 @@ public sealed class OnlineWorldService : IWorldService
             {
                 entries = ready.Select(e => new SquadHeroLoadoutEntry
                 {
-                    hero = e.hero,
+                    hero = e.hero, x = e.cell.x, y = e.cell.y,
                     equipped = e.equipped ?? new string[SkillLoadout.EquipSlotCount],
                 }).ToArray(),
             }),
@@ -572,4 +572,5 @@ sealed class SquadHeroLoadoutEntry
 {
     public string hero;
     public string[] equipped;
+    public int x, y;   // its place in the formation
 }

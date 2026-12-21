@@ -21,6 +21,7 @@ public static class GameSave
         PlayerProgress.ResetAll();
         CampaignStars.ResetAll();
         PlayerMail.ResetAll();
+        Replays.ResetAll();
         PlayerDeals.ResetAll();
         PlayerStore.ResetAll();
         PlayerBuildings.ResetAll();

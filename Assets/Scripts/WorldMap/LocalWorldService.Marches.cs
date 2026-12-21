@@ -70,6 +70,8 @@ public class WorldReport
     public bool won, noFight;
     /// <summary>A rally: the player's heroes that died in it (faded in the report).</summary>
     public List<string> fallen = new List<string>();
+    /// <summary>The fight, for Replays.Watch.</summary>
+    public string replay = "";
     /// <summary>The player's march that fought (its tile is where the outcome shows); null = not from a march.</summary>
     public March march;
     public List<RewardItem> rewards = new List<RewardItem>();
@@ -215,6 +217,16 @@ public partial class LocalWorldService
         return rep;
     }
 
+    /// <summary>Keeps a fight this device decided, for the report's replay. Returns its id.</summary>
+    static string KeepReplay(QuickBattle.Result res, string title, string foe, string who = null)
+    {
+        if (res?.record == null) return "";
+        res.record.title = title;
+        res.record.leftName = who ?? PlayerProfile.Name;
+        res.record.rightName = foe;
+        return Replays.Save(res.record);
+    }
+
     /// <summary>The mail of a march without a battle report: a Neutral-Building, or nothing to fight. The rewards are
     /// only shown: the player already has them.</summary>
     static void MailOutcome(WorldReport rep) =>
@@ -234,6 +246,7 @@ public partial class LocalWorldService
             noFight = fight.noFight,
             won = fight.won,
             title = fight.title,
+            replay = fight.replayId ?? "",
         };
         if (fight.lines != null) rep.lines.AddRange(fight.lines);
 
@@ -346,6 +359,7 @@ public partial class LocalWorldService
         var foes = Enemies(site);
         var res = QuickBattle.Run(new CustomBattle.Request { enemies = foes, playerTeam = squad, enemyName = name, maxRounds = 30 }, seed);
         rep.won = res.LeftWon;
+        rep.replay = KeepReplay(res, name, name);
         rep.title = (rep.won ? "Victory · " : "Defeat · ") + name;
         var rng = new System.Random(seed);
         var inv = PlayerInventory.Current;

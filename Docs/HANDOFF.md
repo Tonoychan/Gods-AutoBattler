@@ -20,6 +20,17 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **2026-12-22: skip and replay, systems only (no buttons yet: the user says where they go).** Skip:
+  `LevelBattleController.Current.CanSkip` / `.Skip()` fights the same seed again at once, same result as watching. Replay:
+  every fight makes a `MatchRecord` (teams with final numbers, seed, ending). `Replays.Watch(id)` plays it in the Battle
+  scene and returns to the scene it came from (no rewards), or returns the message to show; `Replays.Last` = the last fight
+  on this device. Ids: `MailReport.replay` and `RallySquad.replay` (one per squad); "d..." = a file on the device (100
+  kept), else the server's `fight_replay` table (30 days, `GET /world/replay/{id}`). It is fought unseen first and refused
+  if the ending differs, so a change of combat rules, skills or summons can retire older replays. Server fights now use
+  the player's own formation (`Formation.cs`). Two editor / server differences fixed: a hit of exactly x.5 rounded either
+  way (all fight rounding goes through `CombatFormulas.Round`, both copies), and server burns / heals over time ignored the
+  caster's buffs. Tests: `test_replay.py`; with `REPLAY_DUMP=<dir>` its records can go through `Replays.Check` in Play mode
+  (129 of 129 end the same). `WORLD_TEST_PORT` lets server tests run side by side. Not checked: a phone (IL2CPP) build.
 - **2026-12-22: rally bosses.** T1 has 3,500 HP (was 20,000) growing x2.24 a tier to the same ~88,000 at T5; bosses saved
   before keep their share of HP. Bosses don't use Bloodthirst (its 15% heal per fallen hero undid whole squads: Cerberus,
   Jormungandr, Orochi, Vritra). Their power on the card and in scout reports counts their HP (`Pvp.UnitPower`). Test:

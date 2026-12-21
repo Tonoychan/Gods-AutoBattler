@@ -737,5 +737,7 @@ public sealed class SimBattleResult
     public int RightAlive { get; set; }
     public long RightHp { get; set; }
     public List<string>? Log { get; set; }
+    /// <summary>The match, to watch it again (QuickBattleSim.RunMelee).</summary>
+    public MatchRecord? Record { get; set; }
     public bool LeftWon => Outcome == SimBattleRunner.Outcome.LeftWon;
 }
