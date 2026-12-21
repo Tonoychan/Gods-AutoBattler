@@ -21,6 +21,8 @@ public class JobTrackersView : MonoBehaviour
         public Action<int> march;
         /// <summary>A building's picture for its row, or null.</summary>
         public Func<string, Sprite> buildingSprite;
+        /// <summary>Shows a short message.</summary>
+        public Action<string> toast;
     }
 
     [SerializeField] GameObject jobs;
@@ -33,19 +35,26 @@ public class JobTrackersView : MonoBehaviour
     [SerializeField] GameObject marchJobs;
     [SerializeField] TMP_Text marchCount;
     [SerializeField] RectTransform marchList;
+    [Tooltip("The march rows scroll once they are taller than the room above the chat.")] [SerializeField] ScrollRect marchScroll;
+    [SerializeField] LayoutElement marchScrollSize;
+    [SerializeField] RallySquadView squadTemplate;
     [SerializeField] TownJobRowView jobTemplate;
     [SerializeField] Sprite researchIcon;
 
     enum Kind { Build, Research, March }
     readonly List<(TownJobRowView row, Kind kind, string id)> rows = new List<(TownJobRowView, Kind, string)>();
+    readonly List<(RallySquadView view, long joinAt, int power)> squads = new List<(RallySquadView, long, int)>();
     Actions act;
     string shown;
+    long openRally;            // start of the rally whose squads are listed
+    float cancelArmedUntil;
     float nextTick;
 
     public void Bind(Actions a)
     {
         act = a;
         if (jobTemplate != null) jobTemplate.gameObject.SetActive(false);
+        if (squadTemplate != null) squadTemplate.gameObject.SetActive(false);
         if (buildersPlus != null)
         {
             buildersPlus.onClick.RemoveAllListeners();
@@ -79,19 +88,23 @@ public class JobTrackersView : MonoBehaviour
     }
 
     /// <summary>Which jobs run: changes when one starts or ends.</summary>
-    static string Signature()
+    string Signature()
     {
+        long now = DateTime.UtcNow.Ticks;
         var b = PlayerBuildings.Current;
         return string.Join(",", Buildings.All.Where(b.IsBuilding)) + "|" + PlayerResearch.Current.busy + "|" + b.builders + "|"
-             + string.Join(",", Marches().Select(x => x.squad + ":" + x.m.start));
+             + string.Join(",", Marches().Select(x => x.squad + ":" + x.m.start + (x.m.rally ? $"{now < x.m.start}{now < x.m.arrive}{x.m.start == openRally}{x.m.joined.Count}" : "")));
     }
 
     public void Refresh()
     {
         if (jobsList == null || jobTemplate == null) return;
         shown = Signature();
-        foreach (var (row, _, _) in rows) if (row != null) Destroy(row.gameObject);
+        // hidden first: Destroy waits for the frame's end, and the list is measured before that
+        foreach (var (row, _, _) in rows) if (row != null) { row.gameObject.SetActive(false); Destroy(row.gameObject); }
+        foreach (var (view, _, _) in squads) if (view != null) { view.gameObject.SetActive(false); Destroy(view.gameObject); }
         rows.Clear();
+        squads.Clear();
 
         var b = PlayerBuildings.Current;
         foreach (var id in Buildings.All.Where(b.IsBuilding))
@@ -121,6 +134,7 @@ public class JobTrackersView : MonoBehaviour
             row.button.onClick.AddListener(() => act.march?.Invoke(s));
             if (row.help != null) row.help.gameObject.SetActive(false);
             rows.Add((row, Kind.March, squad.ToString()));
+            if (m.rally && DateTime.UtcNow.Ticks < m.arrive) RallyRow(row, squad, m);
             marching++;
         }
 
@@ -153,6 +167,69 @@ public class JobTrackersView : MonoBehaviour
         });
     }
 
+    /// <summary>A rally's row: call it off (two taps) while it gathers, and a dropdown with its squads.</summary>
+    void RallyRow(TownJobRowView row, int squad, March m)
+    {
+        if (row.expand == null || squadTemplate == null) return;
+        bool open = openRally == m.start;
+        row.ShowRally(DateTime.UtcNow.Ticks < m.start, open);
+        row.expand.onClick.AddListener(() => { openRally = open ? 0 : m.start; Refresh(); });
+        row.cancel.onClick.AddListener(() => CancelRally(squad));
+        if (!open) return;
+        AddSquad("Your squad", m.heroes, 0, World.Service.SquadPower(squad));
+        foreach (var j in m.joined.OrderBy(x => x.joinAt)) AddSquad(j.name, j.team.Select(u => u.hero).ToList(), j.joinAt, j.power);
+    }
+
+    void AddSquad(string who, List<string> heroes, long joinAt, int power)
+    {
+        var v = Instantiate(squadTemplate, marchList, false);
+        v.gameObject.SetActive(true);
+        v.title.text = who;
+        var cat = GameCatalog.Instance;
+        for (int i = 0; i < v.faces.Length; i++)
+        {
+            v.faces[i].gameObject.SetActive(i < heroes.Count);
+            if (i < heroes.Count) v.faces[i].Show(cat != null ? cat.Hero(heroes[i]) : null);
+        }
+        squads.Add((v, joinAt, power));
+    }
+
+    async void CancelRally(int squad)
+    {
+        if (Time.unscaledTime > cancelArmedUntil)
+        {
+            cancelArmedUntil = Time.unscaledTime + 3f;
+            act.toast?.Invoke("Tap X again to call off the rally");
+            return;
+        }
+        cancelArmedUntil = 0f;
+        var err = await World.Service.CancelRallyAsync(squad);
+        if (this == null) return;
+        act.toast?.Invoke(err ?? "Rally called off. Your squad stays home.");
+        Refresh();
+    }
+
+    /// <summary>The march rows take the room down to the chat strip, then scroll.</summary>
+    void SizeMarches()
+    {
+        if (marchScroll == null) return;
+        bool any = rows.Any(r => r.kind == Kind.March);
+        if (marchScroll.gameObject.activeSelf != any) marchScroll.gameObject.SetActive(any);
+        if (!any) return;
+        LayoutRebuilder.ForceRebuildLayoutImmediate(marchList);
+        var column = (RectTransform)transform;
+        float above = -column.anchoredPosition.y + MarchPillFrame + ChatRoom;
+        foreach (var pill in new[] { jobs, researchJobs })
+            if (pill != null && pill.activeSelf) above += LayoutUtility.GetPreferredHeight((RectTransform)pill.transform) + 12f;
+        float room = Mathf.Max(MinMarches, ((RectTransform)column.parent).rect.height - above);
+        float want = LayoutUtility.GetPreferredHeight(marchList);
+        marchScrollSize.preferredHeight = Mathf.Min(want, room);
+        marchScroll.vertical = want > room + 1f;
+    }
+
+    /// <summary>The Marches pill's header and padding; the chat strip under the column; at least about two rows.</summary>
+    const float MarchPillFrame = 76f, ChatRoom = 180f, MinMarches = 132f;
+
     TownJobRowView NewRow(Sprite icon, string title, RectTransform list)
     {
         var row = Instantiate(jobTemplate, list, false);
@@ -166,6 +243,13 @@ public class JobTrackersView : MonoBehaviour
     void UpdateTimers()
     {
         long now = DateTime.UtcNow.Ticks;
+        SizeMarches();
+        foreach (var (view, joinAt, power) in squads)
+        {
+            bool here = now >= joinAt;
+            view.info.text = here ? $"Power {power:N0}" : $"Joins in {Clock(Secs(joinAt - now))}";
+            view.group.alpha = here ? 1f : 0.55f;
+        }
         foreach (var (row, kind, id) in rows)
         {
             if (row == null) continue;
@@ -174,7 +258,8 @@ public class JobTrackersView : MonoBehaviour
                 var m = World.Service.MarchOf(int.Parse(id));
                 if (m == null) continue;
                 var (phase, progress, left) = MarchPhase(m, now);
-                row.title.text = $"Squad {int.Parse(id) + 1} · {phase}";
+                int allies = m.joined.Count(j => j.joinAt <= Math.Min(now, m.start));
+                row.title.text = m.rally && now < m.arrive ? $"Rally · {1 + allies} squad{(allies == 0 ? "" : "s")}" : $"Squad {int.Parse(id) + 1} · {phase}";
                 row.bar.Value = progress;
                 row.time.text = Clock(left);
                 continue;

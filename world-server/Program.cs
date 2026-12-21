@@ -467,6 +467,14 @@ app.MapPost("/world/march/start", (ClaimsPrincipal user, WorldMarchService march
     return ok ? Results.Ok(march) : Results.BadRequest(new { error });
 }).RequireAuthorization();
 
+app.MapPost("/world/march/cancel-rally", (ClaimsPrincipal user, WorldMarchService marches, MarchIdBody body) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    var error = marches.CancelRally(id, body.marchId ?? "");
+    return error == null ? Results.Ok(new { ok = true }) : Results.BadRequest(new { error });
+}).RequireAuthorization();
+
 // Step 6.1: alliances. Errors are player-facing sentences.
 app.MapGet("/alliance", (ClaimsPrincipal user, WorldAllianceService al) =>
     PlayerId(user) is { } id ? Results.Ok(al.State(id)) : Results.Unauthorized()).RequireAuthorization();
@@ -737,3 +745,4 @@ record BuildingRemoveBody(string buildingId, int index);
 record ShopBuyBody(int index);
 /// <summary>No hero = heal every down hero.</summary>
 record HealBody(string? hero);
+record MarchIdBody(string? marchId);

@@ -117,6 +117,18 @@ public sealed class OnlineWorldService : IWorldService
         "hero_not_owned" or "skill_not_owned" => "The server doesn't have those heroes or skills yet. Try again in a moment",
         _ => "The server said no (" + err + ")",
     };
+    public string CancelRally(int squad) => UseServerMarches ? "Please wait" : local.CancelRally(squad);
+    public async Task<string> CancelRallyAsync(int squad)
+    {
+        var m = local.MarchOf(squad);
+        if (!UseServerMarches || m == null || string.IsNullOrEmpty(m.marchId)) return local.CancelRally(squad);
+        var err = await WorldServer.CancelRallyAsync(m.marchId);
+        requestServerPoll = true;
+        if (err != null) return err == "rally_set_off" ? LocalWorldService.RallySetOff : err == "offline" ? "The server didn't answer. Try again in a moment." : "There is no rally to call off";
+        local.State.marches.RemoveAll(x => x.marchId == m.marchId);
+        local.Save();
+        return null;
+    }
     public string DefendingAt => local.DefendingAt;
     public void Refresh() => local.Refresh();
     public string Buy(int index, List<RewardItem> got) => UseServerMarches ? "Please wait" : local.Buy(index, got);

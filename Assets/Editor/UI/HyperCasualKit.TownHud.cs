@@ -292,7 +292,29 @@ public static partial class HyperCasualKit
         var (mj, mcount) = Pill("Marching", "Marches");
         Ref("marchJobs", mj.gameObject);
         Ref("marchCount", mcount);
-        Ref("marchList", mj.rectTransform);
+        // the rows scroll inside the pill once there are too many (JobTrackersView.SizeMarches sets the height)
+        var scrollGo = NewUI("Scroll", mj.transform);
+        var size = scrollGo.AddComponent<LayoutElement>();
+        size.preferredHeight = 56f;
+        scrollGo.AddComponent<RectMask2D>();
+        var scroll = scrollGo.AddComponent<ScrollRect>();
+        scroll.horizontal = false;
+        scroll.scrollSensitivity = 45;
+        scroll.movementType = ScrollRect.MovementType.Clamped;
+        var content = NewUI("Content", scrollGo.transform);
+        var crt = (RectTransform)content.transform;
+        crt.anchorMin = new Vector2(0f, 1f);
+        crt.anchorMax = Vector2.one;
+        crt.pivot = new Vector2(0.5f, 1f);
+        crt.sizeDelta = Vector2.zero;
+        VList(content, 10f);
+        content.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        scroll.viewport = (RectTransform)scrollGo.transform;
+        scroll.content = crt;
+        Ref("marchList", crt);
+        Ref("marchScroll", scroll);
+        Ref("marchScrollSize", size);
+        Ref("squadTemplate", MakeRallySquad(content.transform));
 
         so.ApplyModifiedPropertiesWithoutUndo();
         return v;
@@ -327,7 +349,39 @@ public static partial class HyperCasualKit
         hImg.raycastTarget = false;
         row.help = PTap(help.gameObject, help, null, 1.1f);
         row.button = PTap(go, hit, null, 1.02f);
+        // a rally's row: X calls it off, the arrow lists its squads (TownJobRowView.ShowRally)
+        (row.cancel, _) = PButton(go.transform, "Cancel", "Button_Red", "X", 26, MR, Vector2.zero, new Vector2(48f, 48f));
+        var ex = PImage(go.transform, "Expand", "Button_Grey", MR, new Vector2(-56f, 0f), new Vector2(48f, 48f), true);
+        var arrow = NewUI("Arrow", ex.transform);
+        Pin((RectTransform)arrow.transform, MC, new Vector2(0f, 2f), new Vector2(26f, 26f));
+        var aImg = AddImage(arrow, Baked("Hud_Chevron", SummonArt.Chevron), false);
+        aImg.preserveAspect = true;
+        aImg.raycastTarget = false;
+        row.expandArrow = (RectTransform)arrow.transform;
+        row.expand = PTap(ex.gameObject, ex, null, 1.1f);
+        row.cancel.gameObject.SetActive(false);
+        row.expand.gameObject.SetActive(false);
         return row;
+    }
+
+    /// <summary>A squad under a rally's row: whose it is, its power (or when it joins) and its heroes.</summary>
+    static RallySquadView MakeRallySquad(Transform parent)
+    {
+        var back = PImage(parent, "SquadTemplate", "Card");
+        CornerRadius(back, 12f);
+        back.color = new Color(1f, 1f, 1f, 0.12f);
+        back.raycastTarget = true;   // so the list can be dragged by it
+        back.gameObject.AddComponent<LayoutElement>().preferredHeight = 62f;
+        var v = back.gameObject.AddComponent<RallySquadView>();
+        v.group = back.gameObject.AddComponent<CanvasGroup>();
+        v.title = PText(back.transform, "Name", "Arjun99", 20, Color.white, TextAlignmentOptions.Left, PFont.Black);
+        Stretch(v.title.rectTransform, 14, 4, 276, 30);
+        v.title.overflowMode = TextOverflowModes.Ellipsis;
+        v.info = PText(back.transform, "Info", "Power 2,300", 18, ParchmentKit.Hex("F2D27A"), TextAlignmentOptions.Left, PFont.Black);
+        Stretch(v.info.rectTransform, 14, 31, 276, 4);
+        v.faces = new AvatarIconView[5];
+        for (int i = 0; i < 5; i++) v.faces[i] = PvFace(back.transform, "Hero" + i, MR, new Vector2(-8f - (4 - i) * 52f, 0f), 48f);
+        return v;
     }
 
     /// <summary>The chat strip (last two lines) with World / Alliance tabs on top, pinned bottom left at pos. Town and World Map HUDs.</summary>

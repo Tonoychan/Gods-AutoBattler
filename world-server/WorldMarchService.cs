@@ -95,6 +95,17 @@ sealed class WorldMarchService
         return (true, ToDto(row), null);
     }
 
+    /// <summary>Calls off the player's rally while it still gathers: the squad stays home. Returns why not, or null.</summary>
+    public string? CancelRally(string playerId, string marchId)
+    {
+        var m = db.ListMarches(playerId).FirstOrDefault(x => x.Id == marchId);
+        if (m == null || !m.Rally) return "no_rally";
+        if (m.Fought || m.StartUtc <= DateTime.UtcNow) return "rally_set_off";
+        db.DeleteMarch(m.Id);
+        log.LogInformation("Rally {MarchId} called off by {Player}", m.Id, playerId);
+        return null;
+    }
+
     void PutDown(string playerId, List<string>? heroes)
     {
         if (heroes is { Count: > 0 }) db.SetHeroesDown(playerId, heroes, DateTime.UtcNow.AddMinutes(WorldCastleRules.DownMinutes));

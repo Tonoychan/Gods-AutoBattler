@@ -541,6 +541,16 @@ public static partial class WorldServer
         public bool hostile;
     }
 
+    [System.Serializable] public class WorldRallySquadWire { public string name; public bool me; public int power; public long damage; }
+    [System.Serializable] public class WorldMarchIdBody { public string marchId; }
+
+    /// <summary><c>POST /world/march/cancel-rally</c>: null = called off, else the server's error code.</summary>
+    public static async Task<string> CancelRallyAsync(string marchId)
+    {
+        var (sent, text) = await SendAsync("/world/march/cancel-rally", JsonUtility.ToJson(new WorldMarchIdBody { marchId = marchId }));
+        return sent == Sent.Ok ? null : sent == Sent.Offline ? "offline" : TryError(text) ?? "failed";
+    }
+
     [System.Serializable]
     public class WorldRallyFightWire
     {
@@ -552,6 +562,7 @@ public static partial class WorldServer
         public string title;
         public string[] lines;
         public string[] damageLines;
+        public WorldRallySquadWire[] squads;
         public long bossHp;
         public long bossMaxHp;
         public string respawnUntilUtc;

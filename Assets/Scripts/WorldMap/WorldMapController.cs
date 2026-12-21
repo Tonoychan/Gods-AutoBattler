@@ -121,6 +121,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
             research = () => TownController.Open(Buildings.Academy, true),
             march = FollowSquad,
             helpAsked = () => hud.Toast("Your allies have been asked for help"),
+            toast = t => hud.Toast(t),
             buildingSprite = id => TownBuildingArt.Instance != null ? TownBuildingArt.Instance.For(id, PlayerBuildings.Current.Level(id))?.sprite : null,
         });
         // the same Profile, Mail, Quests, Events, Deals and Store as in the Town (made after the HUD so they draw over it)
@@ -599,7 +600,8 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
             feet = home + (target - home).normalized * 1.8f;   // a gathering rally waits just outside the castle, clear of its name
             toward = target;
             mode = MarchSquadView.Mode.Wait;
-            if (label) clock = $"Rally · {1 + m.joined.Count(j => j.joinAt <= now)} squads · sets off {Clock(m.start - now)}";
+            int squads = 1 + m.joined.Count(j => j.joinAt <= now);
+            if (label) clock = $"Rally · {squads} squad{(squads == 1 ? "" : "s")} · sets off {Clock(m.start - now)}";
         }
         else if (now < m.arrive)
         {

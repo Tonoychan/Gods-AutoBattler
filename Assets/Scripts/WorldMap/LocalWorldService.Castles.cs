@@ -175,7 +175,7 @@ public partial class LocalWorldService
 
     /// <summary>Your attack on anything (castle, beast, Coin Point) as a Mail report; <paramref name="pve"/>: not a player (no Player card).</summary>
     void AttackReport(string name, string face, List<CustomBattle.Unit> team, int power, bool won, IEnumerable<string> heroes,
-        int rounds, string delta, bool pve, WorldReport rep)
+        int rounds, string delta, bool pve, WorldReport rep, List<RallySquad> rally = null)
     {
         // a hero is in one march squad only: its entry there has its equipped skills, so the power matches the squad's
         var entries = s.squads.SelectMany(x => x.team).ToList();
@@ -185,7 +185,7 @@ public partial class LocalWorldService
         {
             mode = "World Map", outcome = won ? MailReport.Outcome.Win : MailReport.Outcome.Loss, opponent = name, pve = pve,
             opponentHero = face, round = rounds, maxRounds = 30, simulated = true, delta = delta,
-            rewards = rep.rewards.Where(r => r.amount > 0).Select(MailAttachment.From).ToList(), info = string.Join("\n", rep.lines),
+            rewards = rep.rewards.Where(r => r.amount > 0).Select(MailAttachment.From).ToList(), info = string.Join("\n", rep.lines), rally = rally ?? new List<RallySquad>(),
             mine = new ReportSide { name = Player.name, power = Pvp.LineupPower(squad), heroes = squad.Select(e => new ReportHero { hero = e.hero, level = PlayerHeroes.Current.Level(e.hero) }).ToList() },
             theirs = new ReportSide { name = name, power = power, heroes = team.Select(u => new ReportHero { hero = u.hero, level = u.level }).ToList() },
         };

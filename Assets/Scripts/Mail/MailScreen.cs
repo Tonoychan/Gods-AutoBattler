@@ -240,18 +240,19 @@ public class MailScreen
         v.attachments.SetActive(m.HasRewards);
         int n = m.HasRewards ? m.items.Count : 0;
         FillTiles(tiles, v.attachmentRow, m.items, n, 150f);
-        v.attachmentsLabel.text = m.claimed ? "CLAIMED" : "ATTACHED";
+        v.attachmentsLabel.text = m.received ? "REWARDS RECEIVED" : m.claimed ? "CLAIMED" : "ATTACHED";
         if (m.HasRewards)
             for (int i = 0; i < n; i++)
             {
                 var cg = Fade(tiles[i].gameObject);
-                cg.alpha = m.claimed ? 0.45f : 1f;
+                cg.alpha = m.claimed && !m.received ? 0.45f : 1f;
             }
 
-        v.claim.gameObject.SetActive(m.HasRewards);
+        bool claimable = m.HasRewards && !m.received;
+        v.claim.gameObject.SetActive(claimable);
         // no Claim button: Delete takes its place at the right edge
         var del = (RectTransform)v.delete.transform;
-        del.anchoredPosition = new Vector2(m.HasRewards ? -364f : -24f, del.anchoredPosition.y);
+        del.anchoredPosition = new Vector2(claimable ? -364f : -24f, del.anchoredPosition.y);
         v.claimLabel.text = m.claimed ? "Claimed" : "Claim";
         v.claimImage.sprite = m.claimed ? v.greyButton : v.goldButton;
     }
@@ -303,10 +304,41 @@ public class MailScreen
                 ? (r.pve ? "Your squad fought out on the map, so only the lineups are known." : "Your squad fought at their castle, so only the lineups are known.")
                 : "This fight ran while you were away, so only the lineups are known.")
             : r.round > 0 ? $"The fight ended in round {r.round} of {r.maxRounds}. Tap Details for each hero's damage." : "";
+        bool rally = r.rally != null && r.rally.Count > 0;
+        v.rallySquads.gameObject.SetActive(rally);
+        if (rally)
+        {
+            float top = won > 0 ? 602f : 390f;
+            FillRally(r.rally, -top);
+            v.reportNote.text = "";
+            v.reportNote.rectTransform.offsetMax = new Vector2(v.reportNote.rectTransform.offsetMax.x, -top - Mathf.Ceil(r.rally.Count / 3f) * 92f - 6f);
+        }
         if (!string.IsNullOrEmpty(r.info)) v.reportNote.text = r.info + "\n" + v.reportNote.text;
         v.details.gameObject.SetActive(!r.simulated);
         var del = (RectTransform)v.reportDelete.transform;
         del.anchoredPosition = new Vector2(r.simulated ? -24f : -364f, del.anchoredPosition.y);
+    }
+
+    readonly List<RallySquadView> rallyRows = new List<RallySquadView>();
+
+    /// <summary>Who fought in the rally: avatar (opens their card), name and damage, three to a line.</summary>
+    void FillRally(List<RallySquad> squads, float top)
+    {
+        v.rallySquads.anchoredPosition = new Vector2(v.rallySquads.anchoredPosition.x, top);
+        v.rallySquadTemplate.gameObject.SetActive(false);
+        while (rallyRows.Count < squads.Count) rallyRows.Add(UnityEngine.Object.Instantiate(v.rallySquadTemplate, v.rallySquads, false));
+        var cat = GameCatalog.Instance;
+        for (int i = 0; i < rallyRows.Count; i++)
+        {
+            var row = rallyRows[i];
+            row.gameObject.SetActive(i < squads.Count);
+            if (i >= squads.Count) continue;
+            var q = squads[i];
+            row.title.text = q.name;
+            row.info.text = $"{q.damage:N0} damage";
+            row.faces[0].Show(cat != null ? cat.Hero(q.hero) : null, true, Initial(q.name));
+            PlayerCardPopup.TapPerson(row.faces[0], q.me, q.name, q.name, q.hero, "", q.power);
+        }
     }
 
     static void ShowSide(ReportSide s, TMPro.TMP_Text who, TMPro.TMP_Text power, AvatarIconView[] faces, string fallback)

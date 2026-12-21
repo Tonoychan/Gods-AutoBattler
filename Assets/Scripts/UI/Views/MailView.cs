@@ -50,6 +50,8 @@ public class MailView : MonoBehaviour
     [Tooltip("In place of the delta when a raid took several resources.")] public LootView reportLoot;
     [Tooltip("What the fight gave, as tiles.")] public GameObject reportRewards;
     public RectTransform reportRewardRow;
+    [Tooltip("A rally's squads: avatar, name, damage.")] public RectTransform rallySquads;
+    public RallySquadView rallySquadTemplate;
     public TMP_Text mineName, minePower, theirName, theirPower;
     public AvatarIconView[] mineFaces, theirFaces;
     public Button details, reportDelete;

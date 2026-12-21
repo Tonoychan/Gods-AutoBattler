@@ -19,6 +19,8 @@ public interface IWorldService
     System.Collections.Generic.List<LineupEntry> Ready(int index);
     int SquadPower(int index);
     March MarchOf(int squad);
+    /// <summary>Calls off the squad's rally while it still gathers; returns why not, or null.</summary>
+    string CancelRally(int squad);
     /// <summary>Other castles' marches to draw on the map (bots on the player, other players online).</summary>
     System.Collections.Generic.IEnumerable<March> OtherMarches { get; }
     /// <summary>The Hamsa (empty target = at home).</summary>
@@ -74,6 +76,7 @@ public interface IWorldService
     // ---- the same actions without blocking the game: the screens await these. The offline map answers at once
     // (the defaults call the methods above); the online one waits for the server in the background.
     System.Threading.Tasks.Task<string> StartMarchAsync(int squad, string siteId) => System.Threading.Tasks.Task.FromResult(StartMarch(squad, siteId));
+    System.Threading.Tasks.Task<string> CancelRallyAsync(int squad) => System.Threading.Tasks.Task.FromResult(CancelRally(squad));
     System.Threading.Tasks.Task<string> DefendBuildingAsync(string siteId) => System.Threading.Tasks.Task.FromResult(DefendBuilding(siteId));
     System.Threading.Tasks.Task<string> RemoveDefenderAsync(string siteId, int index) => System.Threading.Tasks.Task.FromResult(RemoveDefender(siteId, index));
     System.Threading.Tasks.Task<string> BuyAsync(int index, System.Collections.Generic.List<RewardItem> got) => System.Threading.Tasks.Task.FromResult(Buy(index, got));

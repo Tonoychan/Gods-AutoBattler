@@ -24,6 +24,8 @@ public class TownHudView : MonoBehaviour
         public Action<int> march;
         /// <summary>A tracker line's help button asked the alliance (for a toast).</summary>
         public Action helpAsked;
+        /// <summary>Shows a short message.</summary>
+        public Action<string> toast;
         /// <summary>The town's picture of a building (for the tracker), or null.</summary>
         public Func<string, Sprite> buildingSprite;
     }
@@ -130,7 +132,7 @@ public class TownHudView : MonoBehaviour
         if (trackers != null) trackers.Bind(new JobTrackersView.Actions
         {
             builders = a.builders, research = a.research, helpAsked = a.helpAsked,
-            building = a.building, march = a.march, buildingSprite = a.buildingSprite,
+            building = a.building, march = a.march, buildingSprite = a.buildingSprite, toast = a.toast,
         });
         Refresh();
     }

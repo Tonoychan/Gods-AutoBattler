@@ -13,7 +13,7 @@ def iso(t): return t.strftime("%Y-%m-%dT%H:%M:%S.%f0Z")
 
 def rally(server, p, boss, allies):
     now = datetime.now(timezone.utc)
-    joined = {"members": [{"name": n, "power": pw, "joinAtUtc": iso(now), "x": 1, "y": 1, "heroes": []} for n, pw in allies]}
+    joined = {"members": [{"name": n, "power": pw, "joinAtUtc": iso(now), "x": 1, "y": 1, "heroes": ["Agni", "Rama", "Sita"]} for n, pw in allies]}
     server.sql("delete from world_march")
     server.sql("delete from world_hero_down")
     m = p.march(boss, rally=True, joinedJson=json.dumps(joined), squadPower=2342,
@@ -36,11 +36,29 @@ def test(server):
         n += 1
         print("      ", f["title"], f["damageLines"], f["bossHp"])
         check(len(f["damageLines"]) == 4 or f["won"], "four squads fight, strongest first")
+        check(sum(s["damage"] for s in f["squads"]) == hp - f["bossHp"] and sum(s["me"] for s in f["squads"]) == 1, "each squad's damage adds up")
         check(f["bossHp"] < hp - 100, f"the damage stays: {hp} -> {f['bossHp']}")
         hp = f["bossHp"]
         if f["won"]: break
     check(f["won"] and n <= 5, f"a small alliance kills it in {n} rallies")
     check(any(r["kind"] == "coins" and r["amount"] == 6000 for r in f["rewards"]), "Cerberus pays double coins")
+
+    f = rally(server, p, next(b for b in bosses if b["level"] == 5), [(f"Ally{i}", 2000) for i in range(8)])
+    check(len(f["squads"]) == 5, f"five squads at most ({len(f['squads'])} of 9 fought)")
+
+    # calling a rally off while it gathers
+    server.sql("delete from world_march")
+    server.sql("delete from world_hero_down")   # the tier 5 rally lost
+    m = p.march(t1["Hydra"], rally=True, joinedJson="")
+    other = Player("other").setup(tag="RLY")
+    status, r = other.post("/world/march/cancel-rally", {"marchId": m["id"]}, ok=False)
+    check(status == 400 and r["error"] == "no_rally", "only its leader can call it off")
+    p.post("/world/march/cancel-rally", {"marchId": m["id"]})
+    check(p.post("/world/tick")["marches"] == [], "called off: the squad is home")
+    m = p.march(t1["Hydra"], rally=True, joinedJson="")
+    server.sql("update world_march set start_utc = ? where id = ?", (iso(datetime.now(timezone.utc) - timedelta(seconds=1)), m["id"]))
+    status, r = p.post("/world/march/cancel-rally", {"marchId": m["id"]}, ok=False)
+    check(status == 400 and r["error"] == "rally_set_off", "too late once it has set off")
 
 
 if __name__ == "__main__":

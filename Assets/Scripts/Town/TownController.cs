@@ -1073,6 +1073,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
             chat = () => { CloseScreens(); chatScreen.Open(ChatTickerView.Tab); },
             research = () => { CloseScreens(); OpenBuildingScreen(Buildings.Academy); },
             helpAsked = () => Toast("Your allies have been asked for help"),
+            toast = t => Toast(t),
             events = Gate(BlueprintOnboarding.UnlockEvents, OpenEvents),
             quests = OpenQuests,
             deals = DealsEntry(Gate(BlueprintOnboarding.UnlockDeals, () => Toggle(dealsScreen.IsOpen, dealsScreen.Open))),

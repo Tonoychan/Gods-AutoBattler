@@ -51,6 +51,16 @@ public class ReportSide
     public List<ReportHero> heroes = new List<ReportHero>();
 }
 
+/// <summary>One squad of a rally, in fighting order: whose it was (hero = their avatar) and its damage to the boss.</summary>
+[Serializable]
+public class RallySquad
+{
+    public string name, hero;
+    public bool me;
+    public int power;
+    public long damage;
+}
+
 /// <summary>A fight result in the Reports tab. Simulated defences (fights that ran while you were away) have no damage.</summary>
 [Serializable]
 public class MailReport
@@ -69,6 +79,7 @@ public class MailReport
     public ReportSide theirs = new ReportSide();
     /// <summary>Everything the fight gave (shown only: the player already has it).</summary>
     public List<MailAttachment> rewards = new List<MailAttachment>();
+    public List<RallySquad> rally = new List<RallySquad>();   // a rally's squads; empty for other fights
     public string info;          // more of what happened: Honor, XP, heroes down
 
     public bool Good => outcome == Outcome.Win || outcome == Outcome.DefenceHeld;
@@ -86,6 +97,8 @@ public class MailItem
     public long sent;            // UTC ticks
     public bool read;
     public bool claimed;
+    /// <summary>The items were given before the mail came: shown, nothing to claim.</summary>
+    public bool received;
     public List<MailAttachment> items = new List<MailAttachment>();
     public MailReport report;
     /// <summary>A Hamsa's scout report (Reports tab); empty target = not a scout report.</summary>
@@ -133,6 +146,15 @@ public class PlayerMail
         if (rewards != null)
             for (int i = 0; i < rewards.Count; i++)
                 if (rewards[i] != null && rewards[i].amount > 0) m.items.Add(MailAttachment.From(rewards[i]));
+        Current.Add(m);
+        return m;
+    }
+
+    /// <summary>A letter showing rewards the player already has.</summary>
+    public static MailItem SendReceived(MailKind kind, string title, string body, string from, IList<RewardItem> rewards)
+    {
+        var m = new MailItem { kind = kind, title = title, body = body, from = from, received = true, claimed = true };
+        foreach (var r in rewards) if (r != null && r.amount > 0) m.items.Add(MailAttachment.From(r));
         Current.Add(m);
         return m;
     }

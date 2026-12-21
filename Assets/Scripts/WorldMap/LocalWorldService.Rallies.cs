@@ -11,7 +11,8 @@ public static class RallyRules
     public const int RespawnMinutes = 60;
     public const int CoinsPerTier = 3000, GemsPerTier = 10, ShardsPerTier = 2, XpPerTier = 150;
     public const double BotHitPerMinute = 1.0 / 45.0;   // other alliances chip at bosses (kill steals allowed)
-    public const int MaxBots = 5;
+    /// <summary>Squads in a rally at most, its leader's included (user 2026-12-22; world-server: same).</summary>
+    public const int MaxSquads = 5;
 
     /// <summary>T1 3,500 (a new alliance's rally or two), T5 about 88,000. The server's WorldRallyRules.Hp is the same.</summary>
     public static long Hp(int tier) => (long)(3500 * Math.Pow(2.24, tier - 1));
@@ -64,7 +65,6 @@ public partial class LocalWorldService
             title = fight.title,
         };
         if (fight.lines != null) rep.lines.AddRange(fight.lines);
-        if (fight.damageLines != null) rep.lines.AddRange(fight.damageLines);
         if (fight.rewards != null)
         {
             foreach (var rw in fight.rewards)
@@ -82,6 +82,7 @@ public partial class LocalWorldService
         if (fight.won && fight.xpPerHero > 0) rep.rewards.Add(RewardItem.HeroXp(fight.xpPerHero));
 
         var boss = Site(fight.targetId);
+        long before = boss?.hp ?? 0;
         if (boss != null && boss.kind == SiteKind.Boss && !fight.noFight)   // no fight = the server didn't touch the boss
         {
             boss.hp = fight.bossHp;
@@ -96,10 +97,45 @@ public partial class LocalWorldService
 
         if (!fight.noFight && !fight.won && fight.downHeroes != null && fight.downHeroes.Length > 0)
             PutDown(fight.downHeroes, Now);
-        MailOutcome(rep);
+        if (fight.noFight || boss == null) MailOutcome(rep);
+        else
+        {
+            var march = s.marches.FirstOrDefault(x => !string.IsNullOrEmpty(fight.marchId) && x.marchId == fight.marchId);
+            var squads = (fight.squads ?? new WorldServer.WorldRallySquadWire[0]).Select(q => RallySquadOf(q.name, q.me, q.power, q.damage)).ToList();
+            RallyReport(boss, Math.Max(before, fight.bossHp), rep, march?.heroes ?? (IEnumerable<string>)fight.downHeroes, squads);
+        }
 
         Save();
         return rep;
+    }
+
+    /// <summary>A squad's line in the rally report: whose it was, with their avatar.</summary>
+    RallySquad RallySquadOf(string name, bool me, int power, long damage) => new RallySquad
+    {
+        name = me ? PlayerProfile.Name : name, me = me, power = power, damage = damage,
+        hero = me ? PlayerAvatar.Current()?.name : s.castles.FirstOrDefault(c => !c.isPlayer && c.name == name)?.avatar,
+    };
+
+    /// <summary>A rally's result in Mail › Reports: the boss, the rewards and what each squad did.</summary>
+    void RallyReport(MapSite boss, long hpBefore, WorldReport rep, IEnumerable<string> heroes, List<RallySquad> squads)
+    {
+        var foe = BossTeam(boss, hpBefore);
+        var coins = rep.rewards.FirstOrDefault(r => r.kind == RewardKind.Coins);
+        AttackReport($"T{boss.level} {boss.name}", boss.look, foe, EnemyPower(foe), rep.won, heroes, 0,
+            !rep.won ? "Squad down" : coins != null ? $"+{coins.amount:N0} coins" : "Won", true, rep, squads);
+    }
+
+    public const string RallySetOff = "The rally has already set off";
+
+    /// <summary>Calls off the squad's rally while it still gathers: it stays home. Returns why not, or null.</summary>
+    public string CancelRally(int squad)
+    {
+        var m = MarchOf(squad);
+        if (m == null || !m.rally) return "There is no rally to call off";
+        if (m.fought || m.start <= Now) return RallySetOff;
+        s.marches.Remove(m);
+        Save();
+        return null;
     }
 
     /// <summary>Older saves have no bosses: place them once.</summary>
@@ -193,7 +229,7 @@ public partial class LocalWorldService
         var rng = new System.Random(unchecked((int)(now / TimeSpan.TicksPerSecond)) ^ boss.id.GetHashCode());
         float share = SquadShare();
         var allies = s.castles.Where(c => !c.isPlayer && c.tag == MyTag).OrderBy(_ => rng.Next()).ToList();
-        int count = Mathf.Min(allies.Count, 2 + rng.Next(RallyRules.MaxBots - 1));
+        int count = Mathf.Min(allies.Count, 2 + rng.Next(RallyRules.MaxSquads - 2));
         return allies.Take(count).Select(c =>
         {
             var team = TeamOfPower(c.id + "r" + boss.spawn, Mathf.RoundToInt(c.power * share));
@@ -219,7 +255,8 @@ public partial class LocalWorldService
         var fighters = new List<(string name, int power, List<LineupEntry> mine, List<CustomBattle.Unit> bot)> { ("Your squad", Pvp.LineupPower(squad), squad, null) };
         fighters.AddRange(m.joined.Where(j => j.joinAt <= m.start).Select(j => (j.name, j.power, (List<LineupEntry>)null, j.team)));
         int seed = unchecked((int)(m.arrive ^ (m.arrive >> 32)) ^ boss.id.GetHashCode());
-        long hp = boss.hp;
+        long hp = boss.hp, before = boss.hp;
+        var squads = new List<RallySquad>();
         foreach (var f in fighters.OrderByDescending(f => f.power))
         {
             var foe = BossTeam(boss, hp);
@@ -227,7 +264,7 @@ public partial class LocalWorldService
                 ? QuickBattle.Run(new CustomBattle.Request { enemies = foe, playerTeam = f.mine, enemyName = boss.name, maxRounds = 30 }, seed++)
                 : QuickBattle.Run(f.bot, foe, seed++, f.name, boss.name);
             long left = res.rightAlive == 0 ? 0 : Math.Min(hp, res.rightHp);   // a fight decided on health still leaves the boss standing
-            rep.lines.Add($"{f.name}: {hp - left:N0} damage");
+            squads.Add(RallySquadOf(f.name, f.mine != null, f.power, hp - left));
             hp = left;
             if (hp <= 0) break;
         }
@@ -260,6 +297,7 @@ public partial class LocalWorldService
             PutDown(squad.Select(e => e.hero), m.arrive);
             rep.lines.Add($"{boss.hp:N0} HP left: it stays hurt until someone finishes it. Your heroes are down for {WorldRules.DownMinutes} min. +{xp} XP to each hero");
         }
+        RallyReport(boss, before, rep, squad.Select(e => e.hero), squads);
         return rep;
     }
 

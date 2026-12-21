@@ -80,7 +80,7 @@ sealed class WorldRallyFightService
             new("Your squad", meta?.SquadPower ?? 0, true, heroes),
         };
         foreach (var j in JoinedBySetOff(march))
-            fighters.Add(new RallyFighter(j.name ?? "Ally", Math.Max(0, j.power), false, []));
+            fighters.Add(new RallyFighter(j.name ?? "Ally", Math.Max(0, j.power), false, j.heroes ?? []));
         fighters = fighters.OrderByDescending(f => f.Power).ToList();
 
         int seed = unchecked((int)(march.ArriveUtc.Ticks ^ (march.ArriveUtc.Ticks >> 32)) ^ boss.Id.GetHashCode());
@@ -92,13 +92,14 @@ sealed class WorldRallyFightService
 
             List<FightUnit> attackers = f.IsPlayer
                 ? WorldMarchFightTeams.BuildAttackers(db, catalog, playerId, f.HeroIds, meta?.SquadLoadout)
-                : BotTeamGenerator.TeamOfPower(catalog, $"{boss.Id}:{f.Name}:{seed}", Math.Max(100, f.Power));
+                : BotTeamGenerator.TeamOfPower(catalog, $"{boss.Id}:{f.Name}:{seed}", Math.Max(100, f.Power), heroes: f.HeroIds);
 
             if (attackers.Count == 0) continue;
 
             var sim = QuickBattleSim.RunMelee(attackers, defenders, new MeleeSimRequest { Seed = seed++, MaxRounds = 30 });
             long left = sim.RightAlive == 0 ? 0 : Math.Min(hp, sim.RightHp);
             rep.damageLines.Add($"{f.Name}: {hp - left:N0} damage");
+            rep.squads.Add(new RallySquadDto { name = f.Name, me = f.IsPlayer, power = f.Power, damage = hp - left });
             hp = left;
             if (hp <= 0) break;
         }
@@ -151,10 +152,11 @@ sealed class WorldRallyFightService
 
     readonly record struct RallyFighter(string Name, int Power, bool IsPlayer, List<string> HeroIds);
 
-    /// <summary>Joiners who were in before the rally set off.</summary>
+    /// <summary>Joiners who were in before the rally set off, the first ones up to the limit.</summary>
     static IEnumerable<RallyMemberSnap> JoinedBySetOff(WorldMarchRow march) =>
         ParseJoined(march.JoinedJson).Where(j => !string.IsNullOrEmpty(j.joinAtUtc)
-            && DateTime.Parse(j.joinAtUtc, null, DateTimeStyles.RoundtripKind).ToUniversalTime() <= march.StartUtc);
+            && DateTime.Parse(j.joinAtUtc, null, DateTimeStyles.RoundtripKind).ToUniversalTime() <= march.StartUtc)
+            .OrderBy(j => DateTime.Parse(j.joinAtUtc, null, DateTimeStyles.RoundtripKind)).Take(WorldRallyRules.MaxSquads - 1);
 
     /// <summary>A rally needs more than one squad: one nobody joined by set-off doesn't go. Returns its report, or null if it goes.</summary>
     public WorldRallyFightDto? CancelIfAlone(WorldMarchRow march, DateTime now)
@@ -196,6 +198,15 @@ sealed class RallyMemberSnap
     public string name { get; set; } = "";
     public int power { get; set; }
     public string joinAtUtc { get; set; } = "";
+    public List<string>? heroes { get; set; }
+}
+
+sealed class RallySquadDto
+{
+    public string name { get; set; } = "";
+    public bool me { get; set; }
+    public int power { get; set; }
+    public long damage { get; set; }
 }
 
 sealed class WorldRallyFightDto
@@ -208,6 +219,8 @@ sealed class WorldRallyFightDto
     public string title { get; set; } = "";
     public List<string> lines { get; set; } = [];
     public List<string> damageLines { get; set; } = [];
+    /// <summary>The squads in fighting order; the ones after a kill didn't have to fight.</summary>
+    public List<RallySquadDto> squads { get; set; } = [];
     public long bossHp { get; set; }
     public long bossMaxHp { get; set; }
     public string respawnUntilUtc { get; set; } = "";

@@ -209,18 +209,14 @@ public partial class LocalWorldService
     {
         var rep = Fight(m);
         rep.march = m;
-        if (rep.noFight || Site(m.target)?.kind is SiteKind.Building or SiteKind.Boss) MailOutcome(rep);
+        if (rep.noFight || Site(m.target)?.kind is SiteKind.Building) MailOutcome(rep);
         return rep;
     }
 
-    /// <summary>The mail of a march without a battle report: a Neutral-Building, a rally, or nothing to fight. The
-    /// rewards are only named: the player already has them.</summary>
-    static void MailOutcome(WorldReport rep)
-    {
-        var lines = rep.lines.ToList();
-        if (rep.rewards.Count > 0) lines.Add("Rewards: " + string.Join(", ", rep.rewards));
-        PlayerMail.Send(MailKind.System, rep.title, string.Join("\n", lines), "World Map");
-    }
+    /// <summary>The mail of a march without a battle report: a Neutral-Building, or nothing to fight. The rewards are
+    /// only shown: the player already has them.</summary>
+    static void MailOutcome(WorldReport rep) =>
+        PlayerMail.SendReceived(MailKind.System, rep.title, string.Join("\n", rep.lines), "World Map", rep.rewards);
 
     public void ReplaceMarches(List<March> fromServer)
     {

@@ -24,6 +24,10 @@ below that disagrees with it is older history.
   before keep their share of HP. Bosses don't use Bloodthirst (its 15% heal per fallen hero undid whole squads: Cerberus,
   Jormungandr, Orochi, Vritra). Their power on the card and in scout reports counts their HP (`Pvp.UnitPower`). Test:
   `test_rally.py`. Fights read the skill data from the repo: a server build outside it fights without skills. Rally
+  results are battle reports in Mail (`RallyReport`, squads with avatar + damage); other march letters show their rewards
+  as tiles (`PlayerMail.SendReceived`). March tracker: a rally can be called off while it gathers
+  (`/world/march/cancel-rally`), its arrow lists the squads, and the march rows scroll. A rally has at most
+  5 squads, the leader's included (`RallyRules.MaxSquads`). Rally
   joiners are still bots made up by the game (`BuildRallyJoinedJson`); real members can't join a rally yet.
 - **2026-12-22: the admin page's Town systems and Gacha numbers work.** The game reads `townSystems` (`BlueprintLiveOps.Or`:
   0 = built-in) and the world server reads the same blueprint (`world-server/Blueprint.cs`, read again when the file

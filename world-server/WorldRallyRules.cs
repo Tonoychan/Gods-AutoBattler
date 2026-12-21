@@ -1,6 +1,8 @@
 /// <summary>Rally boss tuning — match Unity RallyRules.</summary>
 static class WorldRallyRules
 {
+    /// <summary>Squads in a rally at most, its leader's included.</summary>
+    public const int MaxSquads = 5;
     public const int GatherSeconds = 60;
     public const int RespawnMinutes = 60;
     public const int CoinsPerTier = 3000;
