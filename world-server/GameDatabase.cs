@@ -35,6 +35,14 @@ partial class GameDatabase
     void Init()
     {
         using var c = Open();
+        if (provider == GameDbProvider.Sqlite)
+        {
+            // WAL (kept in the file): readers never wait for a writer, and no journal file is made and deleted per write,
+            // which on Windows (antivirus / indexer) stalled writes for the whole 30 s busy timeout.
+            using var wal = c.CreateCommand();
+            wal.CommandText = "PRAGMA journal_mode=WAL;";
+            wal.ExecuteNonQuery();
+        }
         InitPlayersSchema(c);
         InitHeroesSchema(c);
         InitSkillsSchema(c);

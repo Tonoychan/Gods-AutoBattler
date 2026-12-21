@@ -8,7 +8,7 @@ below that disagrees with it is older history.
 - **Branches:** World Map / server work is committed and pushed on `feature/world-map`. When a whole build-plan step
   (Docs/WorldMap.md) is finished and checked, fast-forward `main`, `feature/ServerBlueprintSetup`,
   `feature/equip-skills-fighttest` and `feature/optimization` to it and push all of them. All 5 branches were
-  fast-forwarded 2026-12-15 after alliances online (step 6.1-6.5); since then only `feature/world-map` moves.
+  fast-forwarded 2026-12-21 (after merging the GitHub PR #2 merge commit from `main`).
 - **Commit after every verified change** and push (the user can't see the agent's usage; an unpushed change can be
   lost). Never commit `Assets/Resources/ServerBlueprintSettings.asset`, `ProjectSettings/ProjectSettings.asset`
   (Unity rewrites both by itself) or `.idea/`. End commit messages with the agent attribution line.
@@ -29,13 +29,16 @@ below that disagrees with it is older history.
 - **2026-12-21 fixes to that commit:** SignIn.cs compiles again (used `ShardsPerUnit` as a const);
   `ServerBlueprintSettings.fetchOnPlay` back to on, `InputSystem_Actions` back in Preloaded Assets (the commit had
   dropped both). Checked in Play mode: Boot -> Town -> World Map, no errors, blueprint revision 22 loaded.
-- **OPEN BUG (2026-12-21, top of Day 2): the world-server stalls on SQLite locks.** Right after a fresh server start
-  with the game catching up its save queue, `/alliance` took 16-32 s, `/world/shard` 104-145 s, and one `/alliance`
-  threw `SQLite Error 5: database is locked` (`WorldAllianceService.StateLocked`). CPU was idle (waiting on the
-  30 s SQLite busy timeout). The DB runs in rollback-journal mode (`journal_mode=delete`) with a new connection per
-  call. Not reproduced yet on a copy of the DB (:5081, DevAuth, same player renamed `dev-me`) with 25 parallel
-  writes + reads: all under 1.1 s. Next: find who holds the write lock (log slow commands / a lock-wait trace),
-  then likely WAL mode + `busy_timeout` at startup.
+- **FIXED (2026-12-21): world-server stalled on SQLite locks.** After a fresh server start, while the game replayed its
+  save queue, `/alliance` took 16-32 s, `/world/shard` 104-145 s (the map then fell back to the OFFLINE map with
+  device numbers: wrong castle spot, different coins) and `/alliance` threw `database is locked`; CPU idle. The DB was in
+  rollback-journal mode (a journal file made and deleted per write; on Windows antivirus / indexer holds it, each write
+  waited out the 30 s busy timeout). `GameDatabase.Init` now sets `PRAGMA journal_mode=WAL` (kept in the file; you
+  get `game.db-wal` / `game.db-shm` next to it, both ignored with `data/`). Same cold start after: ~200 writes at ~27 ms,
+  `/world/shard` 21 ms, `/alliance` 75 ms, no errors, map online.
+- **Stale server tests (found 2026-12-21, also fail without WAL):** `test_alliance_help.py` expects maxHelps 15 (now 29
+  since levels to XXV); `test_alliance_economy.py` 5 checks (locked slot, research lock below level 4, United Might I
+  price, war on FOE, defenders placed). Update them to the current rules (Day 2).
 - **Step 6 alliances online, slice 6.1 DONE (2026-12-15): membership.** Server `WorldAllianceService` +
   `GameDatabase.Alliances.cs` (tables alliance, alliance_member, alliance_application, alliance_left); endpoints
   `/alliance`, `/alliance/browse`, `/alliance/create|join|leave|settings|accept|reject|promote|demote|kick`. The
