@@ -6,7 +6,8 @@ using System.Text.Json.Serialization;
 /// the Academy's research (levels, the one slot, its timer). The same rules as Unity's Buildings / PlayerBuildings /
 /// Research / PlayerResearch; the state is the same JSON the game saves (player_progress.buildings_json /
 /// research_json), written only here. Costs come out of the server wallet.
-/// shortcut: Yagna blessings (device-only until phase 2) don't shorten server timers.
+/// The Yagna Altar's blessing is kept here too (Unity YagnaBlessings): Builder and Scholar shorten the timers started
+/// under it; what Harvest, Fortune and Teacher add is still counted by the device (phase 2).
 /// </summary>
 static class Town
 {
@@ -28,6 +29,9 @@ static class Town
         public int builders = 1;
         public long mineSince;
         public float mineBanked;
+        public string blessing = "";   // the Yagna Altar's last one (Blessings), kept after it ends
+        public long blessingStarts, blessingEnds;
+        public float blessingEffect;
     }
 
     public sealed class ResearchEntry { public string id = ""; public int level; }
@@ -60,9 +64,15 @@ static class Town
         return new Cost(Round10(500f * k), Round10(500f * k), toLevel >= 5 ? Round10(400f * k) : 0);
     }
 
-    /// <summary>Build time to reach a level, less the alliance's Swift Hands, the Workshop and the Builder research.</summary>
+    /// <summary>Build time to reach a level, less the alliance's Swift Hands, the Workshop, the Builder blessing and the Builder research.</summary>
     public static int UpgradeSeconds(int toLevel, Ctx t) =>
-        (int)MathF.Round((float)(60.0 * Math.Pow(1.507, Math.Max(0, toLevel - 2))) * t.AllianceBuildFactor * t.WorkshopFactor * t.ResearchFactor("builder"));
+        (int)MathF.Round((float)(60.0 * Math.Pow(1.507, Math.Max(0, toLevel - 2))) * t.AllianceBuildFactor * t.WorkshopFactor * t.BlessingFactor("Builder") * t.ResearchFactor("builder"));
+
+    // the Yagna Altar (Unity YagnaBlessings): effect at level I, +2.5% of it a level; 4 h + 5 min a level
+    static readonly Dictionary<string, float> Blessings = new() { ["Harvest"] = 0.25f, ["Builder"] = 0.15f, ["Scholar"] = 0.15f, ["Teacher"] = 0.50f, ["Fortune"] = 0.25f };
+    public static float BlessingEffect(string kind, int level) => Blessings[kind] * (1f + 0.025f * (level - 1));
+    public static int BlessingMinutes(int level) => 240 + 5 * (level - 1);
+    public static Cost BlessingCost(int level) => new(400 * level, 400 * level, Round10(400 * level * 2f / 3f));
 
     public static int WorkshopCut(int level) => Math.Max(0, level - 1);
     public static int HelpSeconds(int towerLevel) => 60 * Math.Clamp(towerLevel, 1, MaxLevel);
@@ -145,7 +155,7 @@ static class Town
     }
 
     public static int ResearchSeconds(Node n, int toLevel, Ctx t) =>
-        (int)MathF.Round(600 * n.tier * toLevel * t.WorkshopFactor * t.ResearchFactor("scholar"));
+        (int)MathF.Round(600 * n.tier * toLevel * t.WorkshopFactor * t.BlessingFactor("Scholar") * t.ResearchFactor("scholar"));
 
     // ---------------------------------------------------------------- one player's Town, loaded for an action
 
@@ -166,6 +176,8 @@ static class Town
         public bool Ruined(string id) => Get(id).ruined;
         public bool Building(string id) => Get(id).buildEnds > 0;
         public float WorkshopFactor => 1f - WorkshopCut(Ruined(Workshop) ? 0 : Level(Workshop)) / 100f;
+        /// <summary>A build or research started now under this blessing: 0.85 for 15% less time.</summary>
+        public float BlessingFactor(string kind) => b.blessing == kind && b.blessingEnds > Now ? 1f - b.blessingEffect : 1f;
         public int ResearchLevel(string id) => r.levels.FirstOrDefault(x => x.id == id)?.level ?? 0;
         bool Maxed(Node n) => ResearchLevel(n.id) >= n.maxLevel;
         /// <summary>A Development line's time cut as a factor: 0.88 for 12%.</summary>
@@ -376,6 +388,22 @@ static class Town
         long cut = TimeSpan.FromSeconds(HelpSeconds(t.Level(AllianceTower))).Ticks;
         if (kind == "build" && All.Contains(target) && t.Building(target)) t.Get(target).buildEnds -= cut;
         else if (kind == "research" && t.r.busy == target) t.r.busyEnds -= cut;
+        return null;
+    });
+
+    /// <summary>Offers for a blessing at the Yagna Altar: one at a time, its strength and end fixed now.</summary>
+    public static string? Bless(GameDatabase db, string playerId, string kind) => Act(db, playerId, t =>
+    {
+        if (!Blessings.ContainsKey(kind)) return "Unknown blessing";
+        if (t.Ruined("YagnaAltar")) return "Rebuild it first";
+        if (t.b.blessingEnds > t.Now) return "One blessing at a time";
+        int level = t.Level("YagnaAltar");
+        var c = BlessingCost(level);
+        if (!db.SpendBundle(playerId, c.food, c.wood, c.stone, 0).ok) return "Not enough resources";
+        t.b.blessing = kind;
+        t.b.blessingStarts = t.Now;
+        t.b.blessingEnds = t.Now + TimeSpan.FromMinutes(BlessingMinutes(level)).Ticks;
+        t.b.blessingEffect = BlessingEffect(kind, level);
         return null;
     });
 

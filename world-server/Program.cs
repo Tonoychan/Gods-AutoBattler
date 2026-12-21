@@ -291,6 +291,8 @@ app.MapPost("/town/rebuild", (ClaimsPrincipal user, GameDatabase db, TownBody bo
     TownReply(PlayerId(user), db, id => Town.Rebuild(db, id, body.id ?? ""))).RequireAuthorization();
 app.MapPost("/town/speedup", (ClaimsPrincipal user, GameDatabase db, TownBody body) =>
     TownReply(PlayerId(user), db, id => Town.SpeedUp(db, id, body.kind ?? "", body.id))).RequireAuthorization();
+app.MapPost("/town/bless", (ClaimsPrincipal user, GameDatabase db, TownBody body) =>
+    TownReply(PlayerId(user), db, id => Town.Bless(db, id, body.kind ?? ""))).RequireAuthorization();
 app.MapPost("/town/add-builder", (ClaimsPrincipal user, GameDatabase db) =>
     TownReply(PlayerId(user), db, id => Town.AddBuilder(db, id))).RequireAuthorization();
 app.MapPost("/research/start", (ClaimsPrincipal user, GameDatabase db, TownBody body) =>

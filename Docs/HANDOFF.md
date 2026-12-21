@@ -20,6 +20,8 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **2026-12-22: Yagna blessings on the server** (`/town/bless`, `Town.Bless`): before, the server's full build / research
+  time replaced the blessed one. The blessing travels in the buildings JSON; `YagnaBlessings.ApplyServer` takes it.
 - **2026-12-22: Coin / Food / Wood / Stone Points can be scouted.** They open the beasts' card (`SiteData`: Scout, rewards,
   Raid, Share). A scout report reaches Mail in every scene (`WorldPoller` ticks the Hamsa away from the map).
 - **2026-12-22: attack reports list every reward** as tiles ("Rewards received", `MailReport.rewards`) with Honor, XP and
@@ -52,7 +54,7 @@ below that disagrees with it is older history.
   predicts each action locally without sending its cost (`SaveSync.Predict`), then `SaveSync.SendTown` asks the server
   and applies its buildings, research and wallet. Alliance help cuts the timer on the server; max helps come from the
   server's Alliance Tower. Server fights add Combat research + alliance research + held Neutral-Buildings to stats.
-  Gaps until phase 2: Yagna doesn't shorten server timers, builder pack is a mock, producers' stores stay on the device.
+  Gaps until phase 2: builder pack is a mock, producers' stores stay on the device.
   Also this day: building gem speed-up, Lineup team power + Auto button, Expedition enemy power, March tracker on Town
   and World Map (`JobTrackersView`, camera follows a squad until touched), team/enemy power count equipped skills.
   Server tests: set `WORLD_SERVER_DLL` to a build's WorldServer.dll to run them while a dev server holds world-server/bin.

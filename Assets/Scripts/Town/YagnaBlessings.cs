@@ -9,7 +9,8 @@ using UnityEngine;
 /// Harvest (+25% Food, Wood, Stone made), Builder (-15% on builds started), Scholar (-15% on research started),
 /// Teacher (+50% Gurukul XP on training started), Fortune (+25% Coin Mine output).
 /// Altar level: effect x (1 + 2.5% a level past I), length 4 h + 5 min a level past I. Cost grows with the level.
-/// The effect and the end are fixed when offered. Saved on the device ("player.yagna").
+/// The effect and the end are fixed when offered. Online the server takes the cost and keeps the blessing (world-server
+/// Town.Bless), so its build and research timers use it; the device's copy is "player.yagna".
 /// </summary>
 [Serializable]
 public class YagnaBlessings
@@ -84,14 +85,29 @@ public class YagnaBlessings
         if (Burning is { } b) return b.kind == k ? "Already active" : $"One blessing at a time: {Name(b.kind)} lasts {Buildings.Duration(SecondsLeft(b.kind))} more";
         int level = Level;
         var cost = Cost(level);
-        if (!PlayerInventory.Current.Spend(cost, "yagna")) return PlayerBuildings.NotEnough(cost);
+        if (!SaveSync.Predict(() => PlayerInventory.Current.Spend(cost, "yagna"))) return PlayerBuildings.NotEnough(cost);
         // a producer keeps what an older blessing of this kind made before it is replaced
         if (k is Kind.Harvest or Kind.Fortune) PlayerBuildings.Current.BankProducers();
         active.RemoveAll(a => a.kind == k);
         active.Add(new Active { kind = k, starts = Now.Ticks, ends = Now.AddMinutes(Minutes(level)).Ticks, effect = Effect(k, level) });
         Save();
+        SaveSync.SendTown("/town/bless", kind: k.ToString());   // the server's blessing (and its cost) is the one that counts
         Quests.Report(Quests.Bless);
         return null;
+    }
+
+    /// <summary>The server's blessing replaces a burning one of the device's. Ended ones stay: a producer still counts
+    /// what they made until it is collected.</summary>
+    public static void ApplyServer(string kind, long starts, long ends, float effect)
+    {
+        var y = Current;
+        long now = Now.Ticks;
+        bool has = Enum.TryParse(kind, out Kind k) && ends > 0;
+        if (has ? y.active.Any(a => a.kind == k && a.starts == starts && a.ends == ends) && y.active.Count(a => a.ends > now) <= 1
+                : y.active.All(a => a.ends <= now)) return;
+        y.active.RemoveAll(a => a.ends > now || has && a.kind == k);
+        if (has) y.active.Add(new Active { kind = k, starts = starts, ends = ends, effect = effect });
+        y.Save();
     }
 
     // ---------------------------------------------------------------- what the game reads

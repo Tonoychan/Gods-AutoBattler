@@ -61,6 +61,32 @@ def test(server):
     check(act(a, "/town/speedup", {"kind": "research"}) is None, "finish the research with gems")
     check(a.progress()[1]["levels"] == [{"id": "might.1", "level": 1}], "Might I is level 1 on the server")
 
+    # Yagna blessings: paid and kept by the server, and its timers use them
+    a.town(server, levels={"TownHall": 5, "Academy": 5, "YagnaAltar": 3})
+    for kind in ("food", "wood", "stone"):
+        a.post("/wallet/grant", {"kind": kind, "amount": 20000, "reason": "test"})
+    check(act(a, "/town/bless", {"kind": "Luck"}) == "Unknown blessing", "unknown blessing refused")
+    w = wallet(a)
+    check(act(a, "/town/bless", {"kind": "Builder"}) is None, "offer for the Builder blessing")
+    paid = [w[k] - wallet(a)[k] for k in ("food", "wood", "stone")]
+    check(paid == [1200, 1200, 800], f"an Altar III blessing costs 1,200 / 1,200 / 800 ({paid})")
+    check(act(a, "/town/bless", {"kind": "Scholar"}) == "One blessing at a time", "one blessing at a time")
+    act(a, "/town/upgrade", {"id": "TownHall"})
+    secs = lambda e, s: (e - s) / 10**7
+    th = a.progress()[0]["TownHall"]
+    full = 60 * 1.507 ** 4
+    check(abs(secs(th["buildEnds"], th["buildStarts"]) - full * (1 - 0.1575)) < 1, f"Altar III's Builder cuts Town Hall VI by 15.75% ({full:.0f} -> {secs(th['buildEnds'], th['buildStarts']):.0f} s)")
+    act(a, "/research/start", {"id": "might.1"})
+    r = a.progress()[1]
+    check(abs(secs(r["busyEnds"], r["busyStart"]) - 600) < 1, "Builder leaves research alone")
+    a.town(server, levels={"TownHall": 5, "Academy": 5, "YagnaAltar": 1}, ruined=["Farm"])
+    check(act(a, "/town/bless", {"kind": "Scholar"}) is None, "offer for the Scholar blessing")
+    act(a, "/research/start", {"id": "might.1"})
+    r = a.progress()[1]
+    check(abs(secs(r["busyEnds"], r["busyStart"]) - 510) < 1, "Scholar cuts research by 15% (600 -> 510 s)")
+    a.town(server, levels={"TownHall": 5}, ruined=["YagnaAltar"])
+    check(act(a, "/town/bless", {"kind": "Builder"}) == "Rebuild it first", "no blessing from a ruin")
+
     # the game saves its progress in the same moment it starts an upgrade: the save must not undo the paid upgrade
     lost = 0
     for _ in range(25):

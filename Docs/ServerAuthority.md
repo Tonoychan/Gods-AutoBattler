@@ -16,7 +16,7 @@ state wins: offline progress does not carry over to an account the server alread
 | Alliance help counts → build/research time | device cuts its own timer from the help count; request's max helps sent by the game | device | **1** |
 | Coins, gems, Food/Wood/Stone income | `/wallet/grant` (any reason), `/wallet/bootstrap` | device grants itself | 2 |
 | Producers (Coin Mine, Farm, Lumber Mill, Quarry) collection | wallet grant after a local collect | device | 2 |
-| Yagna blessings, Kubera Market, Gurukul, Tirtha Hall | device only (wallet grants / spends) | device | 2 |
+| Kubera Market, Gurukul, Tirtha Hall; Yagna's Harvest / Fortune / Teacher output | device only (wallet grants / spends) | device | 2 |
 | Campaign fights: result, stars, rewards, hero XP | client battle, then `/wallet/grant`, `/heroes/add-xp`, `/progress/push` (stars, highest cleared) | device | 3 |
 | Hero / skill ownership, shards, star-ups | `/heroes/grant`, `/heroes/grant-shards`, `/skills/grant(-shards)`, `*/bootstrap` | device grants (gacha is already server) | 2 |
 | Quests (daily / weekly), sign-in, mail rewards | `/progress/push` (quests JSON), wallet grants | device | 4 |
@@ -36,8 +36,9 @@ state wins: offline progress does not carry over to an account the server alread
    server; the request's max helps come from the server's Alliance Tower. Combat research in server fights and the
    research gem discounts now read server-owned levels. The device predicts (same rules, instant UI) and then takes
    the server's answer.
-   Known gaps until phase 2: Yagna build / research blessings don't shorten server timers (the device shows the
-   cut, the server's end time wins); the builder pack is still a mock purchase; producers' stores (since / banked)
+   Yagna blessings are the server's too since the same day (`/town/bless`, kept in the buildings JSON): Builder and
+   Scholar cut its timers; what Harvest, Fortune and Teacher add is still counted by the device.
+   Known gaps until phase 2: the builder pack is still a mock purchase; producers' stores (since / banked)
    stay on the device.
    **Status (2026-12-22): built.** Server: `world-server/Town.cs` (rules, `/town/upgrade`, `/town/rebuild`,
    `/town/speedup`, `/town/add-builder`, `/research/start`, Development `/debug/town`), `GameDatabase.SpendBundle`,

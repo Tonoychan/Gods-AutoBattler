@@ -266,6 +266,10 @@ public class PlayerBuildings
     // older saves kept the Coin Mine's run here; moved onto its entry (since / banked) when loaded
     public long mineSince;
     public float mineBanked;
+    // the server's Yagna blessing, sent with its buildings (YagnaBlessings.ApplyServer); unused on the device's own save
+    public string blessing;
+    public long blessingStarts, blessingEnds;
+    public float blessingEffect;
 
     /// <summary>Raised after any change (an upgrade started or finished, coins collected).</summary>
     public static event Action Changed;
@@ -331,6 +335,7 @@ public class PlayerBuildings
                                       && (mine.ruined ? !e.ruined : !e.ruined && e.level == mine.level + 1);
                     if (finishedThere) { e.level = mine.level; e.ruined = mine.ruined; e.buildStarts = mine.buildStarts; e.buildEnds = Math.Min(mine.buildEnds, Now.Ticks); }
                 }
+            YagnaBlessings.ApplyServer(server.blessing, server.blessingStarts, server.blessingEnds, server.blessingEffect);
             current = server;
             current.MoveMine();
             json = JsonUtility.ToJson(current);
