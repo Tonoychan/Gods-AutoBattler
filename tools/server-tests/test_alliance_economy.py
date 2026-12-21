@@ -50,7 +50,7 @@ def test(server):
     # shop
     shop = me(a)["shop"]
     check(len(shop) == 8, "8 shop items a day")
-    check(err(a, "/alliance/shop/buy", {"id": shop[4]["id"]}) == "Opens at alliance level 3", "locked slot refused")
+    check(all(i["unlockLevel"] == 1 for i in shop), "every shop slot opens at alliance level 1")
     check(err(a, "/alliance/shop/buy", {"id": shop[0]["id"]}) == "Needs 300 alliance coins", "too few alliance coins")
     set_player(a, "$.coins", 5000)
     before = coins(a)
@@ -62,11 +62,9 @@ def test(server):
     check(err(a, "/alliance/shop/buy", {"id": shop[3]["id"]}) == "Sold out today", "stock runs out")
 
     # research
-    check(err(a, "/alliance/research/fund", {"id": "might", "coins": 1000}) == "Alliance research opens at alliance level 4", "research locked below level 4")
-    level(4)
     check(err(a, "/alliance/research/fund", {"id": "might", "coins": 1000}) is None, "fund research")
     r = next(x for x in mine(a)["research"] if x["id"] == "might")
-    check(r["level"] == 1 and r["funded"] == 0, "1,000 coins = United Might I")
+    check(r["level"] == 1 and r["funded"] == 0, f"1,000 coins = United Might I ({r})")
     check(err(a, "/alliance/research/fund", {"id": "might", "coins": 99999}) == "Needs 99,999 alliance coins", "can't fund more than you have")
 
     # boss
@@ -110,11 +108,11 @@ def test(server):
 
     # wars: the enemy is the other real alliance's castle defences
     Player("foe").setup(tag="FOE")
-    level(5)
+    set_shared("$.war.prepEnds", 0)   # every feature opens at level 1, so a war (on a bot) began before FOE existed: declare anew
     war = mine(a)["war"]
-    check(war["enemyTag"] == "FOE" and len(war["enemies"]) == 1 and len(war["enemies"][0]["team"]) == 5, "war declared on FOE, its defence lineup")
+    check(war["enemyTag"] == "FOE" and len(war["enemies"]) == 1 and len(war["enemies"][0]["team"]) == 5, f"war declared on FOE, its defence lineup ({war['enemyTag']}, {[len(e['team']) for e in war['enemies']]})")
     foe = war["enemies"][0]
-    check(foe["team"][0]["level"] == 60 and foe["team"][0]["cell"] == {"x": 0, "y": 1}, "defenders at server levels and placed")
+    check(foe["team"][0]["level"] == 60 and foe["team"][0]["cell"] == {"x": 0, "y": 1}, f"defenders at server levels and placed ({foe['team'][0]})")
     check(err(a, "/alliance/war/start", {"id": foe["memberId"]}) == "The battle day hasn't started yet", "no attacks during preparation")
     set_shared("$.war.prepEnds", ticks(-60))
     set_shared("$.war.lastSim", ticks(0))

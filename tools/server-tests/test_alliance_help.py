@@ -34,7 +34,7 @@ def test(server):
     check(len(reqs) == 2 and all(r["memberId"] == a.id for r in reqs), "members see both requests (and not the other alliance's)")
     build = next(r for r in reqs if r["kind"] == "build")
     research = next(r for r in reqs if r["kind"] == "research")
-    check(research["maxHelps"] == 15, f"maxHelps capped at 15 ({research['maxHelps']})")
+    check(research["maxHelps"] == 29, f"maxHelps capped at 29, the Alliance Tower XXV most ({research['maxHelps']})")
     check(err(a, "/alliance/help", {"id": build["id"]}) == "You can't help yourself", "can't help yourself")
     check(err(out, "/alliance/help", {"id": build["id"]}) == "That request is gone", "outsider can't help")
     xp = b.get("/alliance")["mine"]["xp"]
