@@ -310,13 +310,30 @@ public class PlayerBuildings
         SaveSync.FlushProgressPush();
     }
 
+    /// <summary>The server's buildings replace the device's (the server owns them, Docs/ServerAuthority.md), except:
+    /// the producers' stores stay the device's (phase 2), and a build the server already finished is finished here
+    /// on the next Tick, so it still gets its effect, toast and XP.</summary>
     public static void ApplyServer(string json)
     {
         if (string.IsNullOrEmpty(json)) return;
         try
         {
-            current = JsonUtility.FromJson<PlayerBuildings>(json) ?? new PlayerBuildings();
+            var server = JsonUtility.FromJson<PlayerBuildings>(json) ?? new PlayerBuildings();
+            var old = current;
+            if (old != null)
+                foreach (var e in server.entries)
+                {
+                    var mine = old.entries.FirstOrDefault(x => x.id == e.id);
+                    if (mine == null) continue;
+                    e.since = mine.since;
+                    e.banked = mine.banked;
+                    bool finishedThere = mine.buildEnds > 0 && e.buildEnds == 0
+                                      && (mine.ruined ? !e.ruined : !e.ruined && e.level == mine.level + 1);
+                    if (finishedThere) { e.level = mine.level; e.ruined = mine.ruined; e.buildStarts = mine.buildStarts; e.buildEnds = Math.Min(mine.buildEnds, Now.Ticks); }
+                }
+            current = server;
             current.MoveMine();
+            json = JsonUtility.ToJson(current);
             PlayerPrefs.SetString(Key, json);
             PlayerPrefs.Save();
             Changed?.Invoke();
@@ -330,6 +347,7 @@ public class PlayerBuildings
         PlayerPrefs.DeleteKey(Key);
         current = null;
         Changed?.Invoke();
+        SaveSync.SendTown("/debug/town", action: "reset-buildings");
     }
 
     Entry Get(string id) => entries.FirstOrDefault(e => e.id == id) ?? AddEntry(id);
@@ -352,10 +370,11 @@ public class PlayerBuildings
         if (e.buildEnds > 0) return "Already rebuilding";
         var block = LockedOrBusy(id);
         if (block != null) return block;
-        if (!free && !PlayerInventory.Current.Spend(RebuildCost(id), "rebuild")) return NotEnough(RebuildCost(id));
+        if (!free && !SaveSync.Predict(() => PlayerInventory.Current.Spend(RebuildCost(id), "rebuild"))) return NotEnough(RebuildCost(id));
         e.buildEnds = Now.AddSeconds(RebuildSeconds).Ticks;   // stays a ruin until the build finishes (Complete)
         e.buildStarts = Now.Ticks;
         Save();
+        SaveSync.SendTown("/town/rebuild", id);   // the server's rebuild (and its cost) is the one that counts
         return null;
     }
     /// <summary>Builds (and rebuilds) running now.</summary>
@@ -374,6 +393,7 @@ public class PlayerBuildings
     {
         builders = Mathf.Min(MaxBuilders, Mathf.Max(1, builders) + 1);
         Save();
+        SaveSync.SendTown("/town/add-builder");
     }
 
     /// <summary>A ruin can't be rebuilt before the Town Hall unlocks what it holds, or while the builder is busy.</summary>
@@ -432,10 +452,11 @@ public class PlayerBuildings
         var block = Blocker(id);
         if (block != null) return block;
         var cost = Buildings.UpgradeCost(id, Level(id) + 1);
-        if (!PlayerInventory.Current.Spend(cost, "upgrade")) return NotEnough(cost);
+        if (!SaveSync.Predict(() => PlayerInventory.Current.Spend(cost, "upgrade"))) return NotEnough(cost);
         Get(id).buildEnds = Now.AddSeconds(Buildings.UpgradeSeconds(Level(id) + 1)).Ticks;
         Get(id).buildStarts = Now.Ticks;
         Save();
+        SaveSync.SendTown("/town/upgrade", id);
         Quests.Report(Quests.Upgrade);
         return null;
     }
@@ -464,12 +485,25 @@ public class PlayerBuildings
         return true;
     }
 
+    /// <summary>Ends a running build now for gems (1 a minute left, as Research); the next Tick finishes it. Returns an error, or null.</summary>
+    public string SpeedUpWithGems(string id)
+    {
+        if (!IsBuilding(id)) return "Nothing is being built";
+        int gems = Research.SpeedUpGems(BuildSecondsLeft(id));
+        if (!SaveSync.Predict(() => PlayerInventory.Current.SpendGems(gems))) return $"Needs {gems} gems";
+        Get(id).buildEnds = Now.Ticks;   // Tick completes it, with the Town's finish effect and toast
+        Save();
+        SaveSync.SendTown("/town/speedup", id, "build");
+        return null;
+    }
+
     /// <summary>Debug: finishes every build now.</summary>
     public int FinishAll()
     {
         int n = 0;
         foreach (var e in entries.Where(e => e.buildEnds > 0)) { Complete(e); n++; }
         if (n > 0) Save();
+        SaveSync.SendTown("/debug/town", action: "finish");   // a Development server only
         return n;
     }
 
@@ -493,6 +527,7 @@ public class PlayerBuildings
             n++;
         }
         if (n > 0) Save();
+        SaveSync.SendTown("/debug/town", action: "max");
         return n;
     }
 

@@ -87,6 +87,7 @@ public static partial class SaveSync
 
         if (!ApplyLocal(currency, delta)) return false;
         inv.Save();
+        if (localOnly) return true;   // a Town action: the server takes its cost itself (SaveSync.Town)
 
         // the device has it now; the server checks it in the background (a refusal shows the error popup)
         Enqueue(delta > 0, Kind(currency), Mathf.Abs(delta), reason);

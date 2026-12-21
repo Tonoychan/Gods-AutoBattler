@@ -147,7 +147,7 @@ partial class GameDatabase
             if (SeedFlag(check.ExecuteScalar()))
             {
                 tx.Rollback();
-                return (false, GetWalletInTx(c, tx, playerId), "already_seeded");
+                return (false, GetWallet(playerId), "already_seeded");   // the rolled-back transaction can't read any more
             }
         }
 
@@ -177,7 +177,7 @@ partial class GameDatabase
             if (cmd.ExecuteNonQuery() == 0)
             {
                 tx.Rollback();
-                return (false, GetWalletInTx(c, tx, playerId), "already_seeded");
+                return (false, GetWallet(playerId), "already_seeded");   // the rolled-back transaction can't read any more
             }
         }
 
@@ -210,6 +210,26 @@ partial class GameDatabase
         }
         tx.Commit();
         return (true, GetWallet(playerId));
+    }
+
+    /// <summary>Takes Food, Wood, Stone and gems at once, all or nothing (a build or research cost, a speed-up).</summary>
+    public (bool ok, WalletRow? wallet) SpendBundle(string playerId, int food, int wood, int stone, int gems)
+    {
+        food = Math.Max(0, food); wood = Math.Max(0, wood); stone = Math.Max(0, stone); gems = Math.Max(0, gems);
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = """
+            UPDATE players SET food = food - $f, wood = wood - $w, stone = stone - $s, gems = gems - $g, updated_utc = $utc
+            WHERE id = $id AND wallet_seeded = 1 AND food >= $f AND wood >= $w AND stone >= $s AND gems >= $g;
+            """;
+        SetParam(cmd, "$f", food);
+        SetParam(cmd, "$w", wood);
+        SetParam(cmd, "$s", stone);
+        SetParam(cmd, "$g", gems);
+        SetParam(cmd, "$utc", DateTime.UtcNow.ToString("O"));
+        SetParam(cmd, "$id", playerId);
+        bool ok = cmd.ExecuteNonQuery() == 1;   // one statement: the row changes whole or not at all
+        return (ok, GetWallet(playerId));
     }
 
     public WalletRow? Grant(string playerId, string kind, int amount)

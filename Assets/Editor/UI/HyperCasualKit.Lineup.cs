@@ -179,8 +179,15 @@ public static partial class HyperCasualKit
         // ---------------------------------------------------------------- roster (bottom)
         var roster = PImage(root.transform, "Roster", "Panel");
         BottomStrip(roster.rectTransform, 24, 24, 24, rosterH);
+        const float sideW = 280f;   // team power + Auto, at the strip's right end
+        var side = NewUI("Team", roster.transform);
+        Pin((RectTransform)side.transform, MR, new Vector2(-22f, 0f), new Vector2(sideW, rosterH - 36f));
+        PText(side.transform, "Label", "Team power", 24, ParchmentKit.InkSoft, TextAlignmentOptions.Center, PFont.Black, TC, new Vector2(0f, 0f), new Vector2(sideW, 32f));
+        v.power = PText(side.transform, "Power", "0", 40, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Title, TC, new Vector2(0f, -30f), new Vector2(sideW, 50f));
+        (v.auto, _) = PButton(side.transform, "Auto", "Button_Gold", "Auto", 32, BC, Vector2.zero, new Vector2(sideW, 84f));
+
         var area = NewUI("Area", roster.transform);
-        Stretch((RectTransform)area.transform, 22, 18, 22, 18);
+        Stretch((RectTransform)area.transform, 22, 18, 22 + sideW + 16, 18);
         var scroll = area.AddComponent<ScrollRect>();
         scroll.horizontal = true;
         scroll.vertical = false;

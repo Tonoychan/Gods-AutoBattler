@@ -29,14 +29,14 @@ sealed partial class WorldAllianceService
         if (!BotAlliances) return;
         var bots = db.ListAllianceMembers(allianceId).Select(m => m.PlayerId).Where(id => db.GetMapCastle(Shard, id) != null).ToList();
         if (bots.Count == 0) return;
-        foreach (var h in db.ListHelps(allianceId))
+        foreach (var h in LiveHelps(allianceId))
         {
-            if (h.Helps >= h.MaxHelps || Expired(h.CreatedUtc)) continue;
+            if (h.Helps >= h.MaxHelps) continue;
             double age = (DateTime.UtcNow - new DateTime(Ticks(h.CreatedUtc), DateTimeKind.Utc)).TotalSeconds;
             if (age < BotHelpSeconds * (h.Helps + 1)) continue;
             var helpers = db.ListHelpers(h.Id);
             var bot = bots.FirstOrDefault(b => b != h.PlayerId && !helpers.Contains(b));
-            if (bot != null) db.AddHelper(h.Id, bot);
+            if (bot != null) { db.AddHelper(h.Id, bot); Town.Help(db, h.PlayerId, h.Kind, h.Target); }
         }
     }
 

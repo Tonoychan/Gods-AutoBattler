@@ -100,6 +100,8 @@ public static class World
     /// <summary>Set by Mail's scout report: the World Map opens on this target's card (and its Squads panel when attacking).</summary>
     public static string FocusTarget;
     public static bool FocusAttack;
+    /// <summary>Set by the Town's march tracker: the World Map opens following this squad (-1 = none).</summary>
+    public static int FollowSquad = -1;
 
     /// <summary>Opens the World Map on a target, e.g. from a scout report.</summary>
     public static void GoTo(string targetId, bool attack)

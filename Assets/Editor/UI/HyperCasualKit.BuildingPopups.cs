@@ -250,10 +250,21 @@ public static partial class HyperCasualKit
         var build = NewUI("Building", r);
         Pin((RectTransform)build.transform, BL, Vector2.zero, new Vector2(RightW, 124f));
         v.buildGroup = build;
-        v.buildLabel = PText(build.transform, "Label", "Upgrading", 30, BGreen, TextAlignmentOptions.Left, PFont.Title, TL, new Vector2(0f, -6f), new Vector2(RightW * 0.6f, 44f));
-        v.buildLeft = PText(build.transform, "Left", "", 30, ParchmentKit.Ink, TextAlignmentOptions.Right, PFont.Title, TR, new Vector2(0f, -6f), new Vector2(RightW * 0.4f, 44f));
+        const float speedW = 250f, BW = RightW - speedW - 16f;   // bar side, left of Speed up (as Research)
+        v.buildLabel = PText(build.transform, "Label", "Upgrading", 30, BGreen, TextAlignmentOptions.Left, PFont.Title, TL, new Vector2(0f, -6f), new Vector2(BW * 0.6f, 44f));
+        v.buildLabel.enableAutoSizing = true;
+        v.buildLabel.fontSizeMin = 18;
+        v.buildLabel.fontSizeMax = 30;
+        v.buildLeft = PText(build.transform, "Left", "", 30, ParchmentKit.Ink, TextAlignmentOptions.Right, PFont.Title, TL, new Vector2(BW * 0.6f, -6f), new Vector2(BW * 0.4f, 44f));
+        v.buildLeft.enableAutoSizing = true;
+        v.buildLeft.fontSizeMin = 18;
+        v.buildLeft.fontSizeMax = 30;
         v.buildBar = PBar(build.transform, "Bar", "Bar_Fill_Green", 6f);
-        Pin((RectTransform)v.buildBar.transform, BL, new Vector2(0f, 14f), new Vector2(RightW, 46f));
+        Pin((RectTransform)v.buildBar.transform, BL, new Vector2(0f, 14f), new Vector2(BW, 46f));
+        (v.speedUp, v.speedUpText) = PButton(build.transform, "SpeedUp", "Button_Teal", "Speed up\n0 gems", 28, BR, Vector2.zero, new Vector2(speedW, 124f));
+        v.speedUpText.enableAutoSizing = true;
+        v.speedUpText.fontSizeMin = 18;
+        v.speedUpText.fontSizeMax = 28;
         build.SetActive(false);
 
         v.callout = PCallout(root.transform);

@@ -37,13 +37,17 @@ def test(server):
     check(any(m["name"] == "TownOnly" for m in mine["members"]), "and show by name in the member list")
 
     # the bot members help requests: one more help each 20 s of a request's age, each bot once
+    q.town(server, building="Farm")   # help is only for a build that runs on the server
     q.post("/alliance/help/ask", {"kind": "build", "target": "Farm", "label": "Farm II", "maxHelps": 3})
+    ends = q.progress()[0]["Farm"]["buildEnds"]
     req = lambda: next(r for r in q.get("/alliance")["mine"]["requests"] if r["target"] == "Farm")
     check(req()["helps"] == 0, "a new request has no bot help yet")
     old = (datetime.now(timezone.utc) - timedelta(seconds=45)).strftime("%Y-%m-%dT%H:%M:%S.%fZ")   # the server's own "O" form
+    server.sql("UPDATE player_progress SET buildings_json = json_set(buildings_json, '$.entries[5].buildStarts', 1) WHERE player_id = ?", (q.id,))   # the Farm's build is older than the request
     server.sql("UPDATE alliance_help SET created_utc = ? WHERE player_id = ?", (old, q.id))
     first = req()
     check(first["helps"] == 1 and first["helpers"][0] != q.id, "45 s later a bot member helped once")
+    check(ends - q.progress()[0]["Farm"]["buildEnds"] == 60 * 10**7, "the bot's help cut the build on the server by the Tower's 1 min")
     second = req()
     check(second["helps"] == 2 and len(set(second["helpers"])) == 2, "the next poll another bot helped (40 s worth)")
     check(req()["helps"] == 2, "no more until the request is older")

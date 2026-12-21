@@ -1015,7 +1015,8 @@ public static partial class HyperCasualKit
 
         // who you fight here
         var teamCard = PanelBox(ev, "Enemy", new Vector2(820f, -446f), new Vector2(440f, 236f), false);
-        ALabel(teamCard, "TeamLabel", "ENEMY TEAM", 20, true, TextAlignmentOptions.Left, AHead, TL, new Vector2(22f, -16f), new Vector2(300f, 28f)).characterSpacing = 3f;
+        ALabel(teamCard, "TeamLabel", "ENEMY TEAM", 20, true, TextAlignmentOptions.Left, AHead, TL, new Vector2(22f, -16f), new Vector2(200f, 28f)).characterSpacing = 3f;
+        RText(r, "teamPower", teamCard, "", 20, true, AInk, TR, new Vector2(-22f, -16f), new Vector2(200f, 28f), TextAlignmentOptions.Right);
         var team = Box(teamCard, "Team", TL, new Vector2(16f, -54f), new Vector2(410f, 120f));
         var th = team.gameObject.AddComponent<HorizontalLayoutGroup>();
         th.spacing = 6;

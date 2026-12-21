@@ -111,18 +111,6 @@ public static class PvpUi
         }
     }
 
-    public static int TeamPower(List<string> heroes)
-    {
-        var cat = GameCatalog.Instance;
-        int p = 0;
-        for (int i = 0; cat != null && i < heroes.Count; i++)
-        {
-            var h = cat.Hero(heroes[i]);
-            if (h != null) p += PlayerPower.HeroPower(h);
-        }
-        return p;
-    }
-
     /// <summary>Scrolls a list so row <paramref name="index"/> sits near the top third of the view.</summary>
     public static void ScrollTo(UnityEngine.UI.ScrollRect scroll, int index, float rowStep)
     {

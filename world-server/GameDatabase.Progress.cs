@@ -55,7 +55,8 @@ partial class GameDatabase
     {
         if (!WalletReady(playerId)) return (false, null, "wallet_not_ready");
         if (PlayerProgressSeeded(playerId)) return (false, GetProgress(playerId), "already_seeded");
-        WriteProgress(playerId, body, seed: true);
+        // the device never sets the Town: a new account starts as a new game (Docs/ServerAuthority.md, phase 1)
+        WriteProgress(playerId, body with { BuildingsJson = Town.NewBuildingsJson(), ResearchJson = Town.NewResearchJson() }, seed: true);
         return (true, GetProgress(playerId), null);
     }
 
@@ -75,15 +76,17 @@ partial class GameDatabase
         using var tx = c.BeginTransaction();
         using var cmd = c.CreateCommand();
         cmd.Transaction = tx;
-        cmd.CommandText = """
+        // buildings and research are the server's (Town): a save never writes them, not even back as they were, or it
+        // would undo an upgrade that starts in the same moment
+        string town = seed ? "buildings_json = excluded.buildings_json, research_json = excluded.research_json," : "";
+        cmd.CommandText = $"""
             INSERT INTO player_progress (player_id, highest_cleared, selected_level, stars_json, buildings_json, research_json, quests_json)
             VALUES ($id, $hc, $sel, $stars, $bld, $res, $q)
             ON CONFLICT(player_id) DO UPDATE SET
                 highest_cleared = excluded.highest_cleared,
                 selected_level = excluded.selected_level,
                 stars_json = excluded.stars_json,
-                buildings_json = excluded.buildings_json,
-                research_json = excluded.research_json,
+                {town}
                 quests_json = excluded.quests_json;
             """;
         SetParam(cmd, "$id", playerId);
@@ -104,6 +107,11 @@ partial class GameDatabase
         tx.Commit();
         log.LogInformation(seed ? "Progress bootstrapped for {PlayerId}" : "Progress saved for {PlayerId}", playerId);
     }
+
+    /// <summary>Writes the Town (buildings and research JSON); only Town calls it.</summary>
+    public void SetTown(string playerId, string buildingsJson, string researchJson) =>
+        Exec("UPDATE player_progress SET buildings_json = $b, research_json = $r WHERE player_id = $p",
+            ("$b", buildingsJson), ("$r", researchJson), ("$p", playerId));
 
     public readonly record struct ProgressSnapshot(
         bool Seeded,

@@ -224,13 +224,25 @@ public class PlayerResearch
         SaveSync.FlushProgressPush();
     }
 
+    /// <summary>The server's research replaces the device's (the server owns it, Docs/ServerAuthority.md); a research the
+    /// server already finished is finished here on the next Tick, so it still gets its toast and XP.</summary>
     public static void ApplyServer(string json)
     {
         if (string.IsNullOrEmpty(json)) return;
         try
         {
-            current = JsonUtility.FromJson<PlayerResearch>(json) ?? new PlayerResearch();
-            current.Migrate();
+            var server = JsonUtility.FromJson<PlayerResearch>(json) ?? new PlayerResearch();
+            server.Migrate();
+            var old = current;
+            if (old != null && old.IsBusy && !server.IsBusy && server.Level(old.busy) == old.Level(old.busy) + 1)
+            {
+                var e = server.levels.First(x => x.id == old.busy);
+                e.level--;
+                server.busy = old.busy;
+                server.busyStart = old.busyStart;
+                server.busyEnds = Math.Min(old.busyEnds, Now.Ticks);
+            }
+            current = server;
             PlayerPrefs.SetString(Key, JsonUtility.ToJson(current));
             PlayerPrefs.Save();
             Changed?.Invoke();
@@ -244,6 +256,7 @@ public class PlayerResearch
         PlayerPrefs.Save();
         current = new PlayerResearch();
         Changed?.Invoke();
+        SaveSync.SendTown("/debug/town", action: "reset-research");
     }
 
     public int Level(string id) => levels.FirstOrDefault(e => e.id == id)?.level ?? 0;
@@ -280,11 +293,12 @@ public class PlayerResearch
         if (err != null) return err;
         int to = Level(n.id) + 1;
         var cost = Research.Cost(n, to, Academy);
-        if (!PlayerInventory.Current.Spend(cost, "research")) return PlayerBuildings.NotEnough(cost);
+        if (!SaveSync.Predict(() => PlayerInventory.Current.Spend(cost, "research"))) return PlayerBuildings.NotEnough(cost);
         busy = n.id;
         busyStart = Now.Ticks;
         busyEnds = Now.AddSeconds(Research.Seconds(n, to)).Ticks;
         Save();
+        SaveSync.SendTown("/research/start", n.id);   // the server's research (and its cost) is the one that counts
         Quests.Report(Quests.Research);
         return null;
     }
@@ -306,7 +320,11 @@ public class PlayerResearch
     }
 
     /// <summary>Debug: finish the research in progress now.</summary>
-    public Research.Node FinishNow() => IsBusy ? Complete() : null;
+    public Research.Node FinishNow()
+    {
+        SaveSync.SendTown("/debug/town", action: "finish");   // a Development server only
+        return IsBusy ? Complete() : null;
+    }
 
     Research.Node Complete()
     {
@@ -357,7 +375,8 @@ public class PlayerResearch
     {
         if (!IsBusy) return "Nothing is being researched";
         int gems = Research.SpeedUpGems(SecondsLeft);
-        if (!PlayerInventory.Current.SpendGems(gems)) return $"Needs {gems} gems";
+        if (!SaveSync.Predict(() => PlayerInventory.Current.SpendGems(gems))) return $"Needs {gems} gems";
+        SaveSync.SendTown("/town/speedup", kind: "research");
         Complete();
         return null;
     }

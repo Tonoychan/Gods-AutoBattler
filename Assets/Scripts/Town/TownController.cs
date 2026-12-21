@@ -194,6 +194,13 @@ public partial class TownController : MonoBehaviour, ISceneReady
             events.Open(EventsTab.Ranked);
         }
         if (openBracket) events.ShowBracket();
+        // from the World Map's tracker: open that building (its upgrade panel, or its own screen)
+        if (reopen.id != null)
+        {
+            var r = reopen;
+            reopen = default;
+            if (r.screen) OpenBuildingScreen(r.id); else OpenBuilding(r.id);
+        }
 
         // first launch: ask for the player's name (on top of everything)
         profileScreen = new ProfileScreen(ui, canvasRoot, () => namePrompt.OpenRename(PlayerProfile.Name));
@@ -865,8 +872,9 @@ public partial class TownController : MonoBehaviour, ISceneReady
         string pid = b.id;
         var kind = Buildings.Produces(pid);
         var art = kind == SaveSync.Currency.Coins ? (UiTheme.Instance.coinIcon != null ? UiTheme.Instance.coinIcon : HudIcons.Coin) : UiTheme.Instance.ResourceIcon(kind);
-        var pb = PlayerBuildings.Current;
-        BuildBubble(b, art, () => Collect(pid), () => pb.Ready(pid), () => pb.Full(pid) ? "FULL" : RewardItem.Short(pb.Stored(pid)));
+        // read Current each time: the server's reply replaces it (PlayerBuildings.ApplyServer)
+        BuildBubble(b, art, () => Collect(pid), () => PlayerBuildings.Current.Ready(pid),
+            () => PlayerBuildings.Current.Full(pid) ? "FULL" : RewardItem.Short(PlayerBuildings.Current.Stored(pid)));
     }
 
     Bubble BuildBubble(TownBuilding b, Sprite art, System.Action tap, System.Func<bool> ready, System.Func<string> label)
@@ -1075,6 +1083,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
                 else Toast($"The World Map opens at Town Hall {TownFeatures.RequiredTownHall(TownFeatures.WorldMap)}");
             }),
             building = id => { CloseScreens(); OpenBuilding(id); },
+            march = squad => { World.FollowSquad = squad; SceneTransition.Load(GameScenes.WorldMap); },
             buildingSprite = id => FindObjectsByType<TownBuilding>(FindObjectsSortMode.None).FirstOrDefault(x => x.id == id)?.GetComponent<SpriteRenderer>()?.sprite,
         });
         toast.transform.SetAsLastSibling();   // messages show over the HUD
@@ -1337,6 +1346,15 @@ public partial class TownController : MonoBehaviour, ISceneReady
     }
 
     /// <summary>Tapping a building: the small Open / Upgrade card over it.</summary>
+    static (string id, bool screen) reopen;
+
+    /// <summary>Loads the Town and opens a building on arrival: its upgrade panel, or with screen its own screen (the Academy's research).</summary>
+    public static void Open(string building, bool screen)
+    {
+        reopen = (building, screen);
+        SceneTransition.Load(GameScenes.Town);
+    }
+
     void OpenBuilding(string id)
     {
         if (buildingPanel == null || buildingPanel.IsOpen || buildingMenu.IsOpen) return;

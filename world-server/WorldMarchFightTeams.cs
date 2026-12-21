@@ -12,6 +12,10 @@ static class WorldMarchFightTeams
     {
         var snap = db.GetHeroes(playerId);
         var skillLevels = db.SkillLevels(playerId);   // the server's own levels, never the client's
+        // the Academy's Combat research plus the alliance's research and held buildings, as on the device
+        var research = ResearchBonus.CombatPercents(db, playerId);
+        var alliance = ResearchBonus.AlliancePercents(db, playerId);
+        for (int i = 0; i < research.Length; i++) research[i] += alliance[i];
         var units = new List<FightUnit>();
         int col = 0;
         foreach (var id in heroIds)
@@ -38,6 +42,8 @@ static class WorldMarchFightTeams
                 EquippedSkillIds = equipped,
             }, isLeft, out var unit, out _))
                 continue;
+            unit.Stats = ResearchCombat.Stats(entry.BaseStats, level, (Rarity)rarity, research);
+            unit.MaxHp = unit.Hp = Math.Max(1, ResearchCombat.MaxHealth(entry.MaxHealth, level, (Rarity)rarity, research));
             unit.EquippedSkillLevels = equipped?.Select(s => s != null && skillLevels.TryGetValue(s, out var l) ? l : 1).ToArray();
             unit.UniqueSkillLevel = Progression.SignatureLevel(level);
             units.Add(unit);

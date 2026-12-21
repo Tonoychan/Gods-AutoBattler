@@ -1,29 +1,49 @@
-using System.Text.Json;
+using BattleSim;
 
 /// <summary>
 /// Development and Technical research (Unity Research.cs: every such line is 1% a level, ids "&lt;line&gt;.&lt;tier&gt;"),
-/// read from the research the player's device syncs into player_progress.
-/// shortcut: the device's research levels are trusted; move research onto the server when it owns more of the Town.
+/// read from the research the server owns (Town, Docs/ServerAuthority.md phase 1).
 /// </summary>
 static class ResearchBonus
 {
     /// <summary>Total percent of a line, e.g. "teleport" or "forager".</summary>
-    public static int Percent(GameDatabase db, string playerId, string line)
+    public static int Percent(GameDatabase db, string playerId, string line) =>
+        Math.Clamp(Levels(db, playerId).Where(x => x.id.StartsWith(line + ".")).Sum(x => x.level), 0, 100);
+
+    /// <summary>The Combat research's percent per stat (ResearchCombat indexes), for the player's heroes in server fights.</summary>
+    public static int[] CombatPercents(GameDatabase db, string playerId) => ResearchCombat.Percents(Levels(db, playerId));
+
+    /// <summary>The alliance's stat bonus per stat (ResearchCombat indexes), as Unity AllianceBonus.StatPercent: United Might /
+    /// Vitality / Guard 1% a level, plus the Neutral-Buildings the alliance holds (Small HP 1%, Medium ATK 1%, Big DEF 2%,
+    /// Throne 3% to every stat). All of it is the server's own data.</summary>
+    public static int[] AlliancePercents(GameDatabase db, string playerId)
     {
-        var json = db.GetProgress(playerId)?.ResearchJson;
-        if (string.IsNullOrEmpty(json)) return 0;
-        try
+        var pct = new int[ResearchCombat.Count];
+        var m = db.GetAllianceMember(playerId);
+        var a = m == null ? null : db.GetAlliance(m.AllianceId);
+        if (a == null) return pct;
+        foreach (var r in db.GetAllianceShared(a.Id).research)
         {
-            using var doc = JsonDocument.Parse(json);
-            if (!doc.RootElement.TryGetProperty("levels", out var levels) || levels.ValueKind != JsonValueKind.Array) return 0;
-            int total = 0;
-            foreach (var e in levels.EnumerateArray())
-                if (e.TryGetProperty("id", out var id) && id.GetString() is { } s && s.StartsWith(line + ".") && e.TryGetProperty("level", out var lv))
-                    total += lv.GetInt32();
-            return Math.Clamp(total, 0, 100);
+            int stat = r.id switch { "might" => ResearchCombat.Attack, "vitality" => ResearchCombat.HP, "guard" => ResearchCombat.Defense, _ => -1 };
+            if (stat >= 0) pct[stat] += Math.Max(0, r.level);
         }
-        catch (JsonException) { return 0; }
+        foreach (var id in db.ListMapIds("world_map_building", "building_id", a.ShardId))
+        {
+            var b = db.GetMapBuilding(a.ShardId, id);
+            if (b == null || b.OwnerTag.Length == 0 || b.OwnerTag != a.Tag) continue;
+            switch (b.Size)
+            {
+                case MapBuildingSize.Small: pct[ResearchCombat.HP] += 1; break;
+                case MapBuildingSize.Medium: pct[ResearchCombat.Attack] += 1; break;
+                case MapBuildingSize.Big: pct[ResearchCombat.Defense] += 2; break;
+                default: for (int s = 0; s < ResearchCombat.Count; s++) pct[s] += 3; break;
+            }
+        }
+        return pct;
     }
+
+    /// <summary>The research levels the server owns (Town): (id "might.3", level).</summary>
+    static List<(string id, int level)> Levels(GameDatabase db, string playerId) => Town.ResearchLevels(db, playerId);
 
     /// <summary>A gem price after its Technical line: rounded up, never below 1 (Unity Research.Gems).</summary>
     public static int Gems(GameDatabase db, string playerId, string line, int gems) =>

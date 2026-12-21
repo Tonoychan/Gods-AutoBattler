@@ -67,6 +67,8 @@ builder.Services.Configure<ForwardedHeadersOptions>(o =>
 });
 
 var app = builder.Build();
+// Town Hall feature levels for the server-owned Town (the same blueprint the game reads)
+Town.LoadFeatures(Path.GetFullPath(app.Configuration["Gacha:BlueprintPath"] ?? "../server/blueprint.json"), app.Logger);
 app.UseForwardedHeaders();
 WorldAllianceService.BotAlliances = app.Environment.IsDevelopment();   // the map's bot alliances are joinable on Dev only
 // request tracing only when asked for (--DevHttpTrace=true): on in all of Development it flooded the log and slowed replies
@@ -259,6 +261,7 @@ app.MapGet("/progress", (ClaimsPrincipal user, GameDatabase db) =>
 {
     string? id = PlayerId(user);
     if (id == null) return Results.Unauthorized();
+    Town.Refresh(db, id);   // builds and research that are due finish first
     var p = db.GetProgress(id);
     return p == null ? Results.NotFound() : Results.Ok(ProgressJson(p.Value));
 }).RequireAuthorization();
@@ -280,6 +283,21 @@ app.MapPost("/progress/push", (ClaimsPrincipal user, GameDatabase db, ProgressPu
     var (ok, snap) = db.PushProgress(id, ToProgressPush(body));
     return ok ? Results.Ok(ProgressJson(snap!.Value)) : Results.NotFound();
 }).RequireAuthorization();
+
+// ---------------------------------------------------------------- Town: the server owns buildings and research (Docs/ServerAuthority.md, phase 1)
+app.MapPost("/town/upgrade", (ClaimsPrincipal user, GameDatabase db, TownBody body) =>
+    TownReply(PlayerId(user), db, id => Town.Upgrade(db, id, body.id ?? ""))).RequireAuthorization();
+app.MapPost("/town/rebuild", (ClaimsPrincipal user, GameDatabase db, TownBody body) =>
+    TownReply(PlayerId(user), db, id => Town.Rebuild(db, id, body.id ?? ""))).RequireAuthorization();
+app.MapPost("/town/speedup", (ClaimsPrincipal user, GameDatabase db, TownBody body) =>
+    TownReply(PlayerId(user), db, id => Town.SpeedUp(db, id, body.kind ?? "", body.id))).RequireAuthorization();
+app.MapPost("/town/add-builder", (ClaimsPrincipal user, GameDatabase db) =>
+    TownReply(PlayerId(user), db, id => Town.AddBuilder(db, id))).RequireAuthorization();
+app.MapPost("/research/start", (ClaimsPrincipal user, GameDatabase db, TownBody body) =>
+    TownReply(PlayerId(user), db, id => Town.StartResearch(db, id, body.id ?? ""))).RequireAuthorization();
+if (app.Environment.IsDevelopment())
+    app.MapPost("/debug/town", (ClaimsPrincipal user, GameDatabase db, TownBody body) =>
+        TownReply(PlayerId(user), db, id => Town.Debug(db, id, body.action ?? ""))).RequireAuthorization();
 
 app.MapPost("/gacha/summon", (ClaimsPrincipal user, GachaService gacha, GachaSummonBody body) =>
 {
@@ -613,6 +631,17 @@ static MeleeUnitDesc ToDesc(MeleeUnitBody u) => new()
 };
 
 // resources = true: this server knows Food / Wood / Stone (an older one leaves them out, and the game keeps its own)
+/// <summary>A Town action's answer: its refusal (null = done) with the server's progress and wallet, which the game applies.</summary>
+static IResult TownReply(string? id, GameDatabase db, Func<string, string?> act)
+{
+    if (id == null) return Results.Unauthorized();
+    var error = act(id);
+    if (error == "not_ready") return Results.Conflict(new { error });
+    var p = db.GetProgress(id);
+    var w = db.GetWallet(id);
+    return Results.Ok(new { error, progress = p == null ? null : ProgressJson(p.Value), wallet = w == null ? null : WalletJson(w.Value) });
+}
+
 static object WalletJson(GameDatabase.WalletRow w) => new { coins = w.Coins, gems = w.Gems, seeded = w.Seeded, food = w.Food, wood = w.Wood, stone = w.Stone, resources = true };
 
 static object HeroesJson(GameDatabase.HeroesSnapshot h) => new
@@ -673,6 +702,7 @@ record SkillLevelsBody(List<GameDatabase.SkillLevelRow>? levels);
 record HeroShardBody(string heroId, int count);
 record HeroXpBody(string heroId, int amount);
 record GachaSummonBody(int pulls, int coinCost, int shrineLevel, string? forcedHero, string? forcedHeroShards, string? forcedSkillShards);
+record TownBody(string? id, string? kind, string? action);
 record ProgressPushBody(int highestCleared, int selectedLevel, string stars, string buildings, string research, string quests);
 record MeleeSimBody(int seed, int maxRounds, bool decideByHealth, string? targeting, bool keepLog, List<MeleeUnitBody>? left, List<MeleeUnitBody>? right);
 record MeleeUnitBody(string id, int column, int hp, int maxHp, int shield, int attack, int defense, int speed, int armour, int intelligence, int luck,

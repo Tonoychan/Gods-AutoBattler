@@ -25,4 +25,6 @@ public class LineupView : MonoBehaviour
     [Header("Roster")]
     public RectTransform rosterContent;
     public GameObject rosterEmpty;
+    [Tooltip("The team's power (Pvp.LineupPower), right end of the roster strip.")] public TMP_Text power;
+    [Tooltip("Places the strongest free heroes: tanks in front, ranged at the back; fills empty skill slots.")] public Button auto;
 }

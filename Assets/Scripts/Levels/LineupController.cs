@@ -75,6 +75,7 @@ public class LineupController : MonoBehaviour
             c.anchoredPosition = new Vector2(Mathf.Max(c.anchoredPosition.x, title.rectTransform.anchoredPosition.x + title.preferredWidth + 28f), c.anchoredPosition.y);
         }
         v.copyCampaign.onClick.AddListener(CopyCampaign);
+        if (v.auto != null) v.auto.onClick.AddListener(AutoLineup);
         WireModes();
 
         BuildGrid();
@@ -95,6 +96,7 @@ public class LineupController : MonoBehaviour
             held = null; selected = null;
             Save();
             onboarding = new OnboardingOverlay(canvasRoot);
+            if (v.auto != null) v.auto.gameObject.SetActive(false);   // the tutorial has the player place heroes by hand
             RunOnboarding();
         }
     }
@@ -282,6 +284,52 @@ public class LineupController : MonoBehaviour
             Say("Copied the season heroes from your campaign team.", v.count.transform);
         else
             Say("Copied. This team keeps these heroes and skills.", v.count.transform);
+    }
+
+    /// <summary>Replaces the team with the strongest free heroes: the tankiest melee in front, ranged at the back.
+    /// Skills they already had stay; empty slots get the highest-level unused skills, the strongest heroes first.</summary>
+    void AutoLineup()
+    {
+        var ph = PlayerHeroes.Current;
+        var picks = rosterCards.Keys.Where(d => Duty(d).tag == null)
+            .OrderByDescending(d => PlayerPower.HeroPower(d)).Take(FormationGrid.MaxUnits).ToList();
+        if (picks.Count == 0) { Say("No free heroes to place", v.auto.transform); return; }
+
+        int Tank(HeroDefinition d) { var s = ph.StatsOf(d); return ph.MaxHealthOf(d) + PlayerPower.HeroStatWeight * (s.defense + s.armour); }
+        bool Ranged(HeroDefinition d) => d.attackStyle == HeroAttackStyle.RangedOnly;
+        var order = picks.Where(d => !Ranged(d)).OrderByDescending(Tank).Concat(picks.Where(Ranged).OrderByDescending(Tank)).ToList();
+        // front to back (column 0 is the front line), centre rows first
+        Vector2Int[] slots = { new(0, 1), new(0, 2), new(1, 1), new(1, 2), new(2, 1) };
+
+        var old = lineup.entries.ToDictionary(e => e.hero);
+        bool campaign = !arena && !pvp && !World;   // campaign skills live on the heroes (PlayerLoadouts)
+        lineup.entries.Clear();
+        for (int i = 0; i < order.Count; i++)
+        {
+            var e = new LineupEntry { hero = order[i].name, cell = slots[i] };
+            for (int k = 0; k < SkillLoadout.EquipSlotCount; k++)
+                e.SetEquipped(k, old.TryGetValue(e.hero, out var o) ? o.GetEquipped(k) : campaign ? PlayerLoadouts.Current.Get(e.hero, k) : null);
+            lineup.entries.Add(e);
+        }
+
+        // each skill once per team and legal here; then fill the empty slots
+        var pool = (pvp ? Pvp.LegalSkills() : PlayerInventory.Current.OwnedSkills(cat)).ToList();
+        var used = new HashSet<string>();
+        foreach (var e in lineup.entries)
+            for (int k = 0; k < SkillLoadout.EquipSlotCount; k++)
+                if (e.GetEquipped(k) is string s && s != "" && (!pool.Any(p => p.name == s) || !used.Add(s))) e.SetEquipped(k, null);
+        var free = new Queue<SkillDefinition>(pool.Where(s => !used.Contains(s.name)).OrderByDescending(s => ph.SkillLevel(s.name)));
+        foreach (var d in picks)
+        {
+            var e = lineup.Of(d.name);
+            for (int k = 0; k < SkillLoadout.EquipSlotCount && free.Count > 0; k++)
+                if (string.IsNullOrEmpty(e.GetEquipped(k))) e.SetEquipped(k, free.Dequeue().name);
+        }
+
+        held = null;
+        selected = null;
+        Save();
+        Say($"Auto team: {lineup.entries.Count} heroes, tanks in front", v.auto.transform);
     }
 
     // ================================================================ layout
@@ -484,6 +532,12 @@ public class LineupController : MonoBehaviour
         v.count.text = which != null
             ? $"{which} team · {lineup.entries.Count} / {FormationGrid.MaxUnits}"
             : $"{lineup.entries.Count} / {FormationGrid.MaxUnits} heroes";
+        if (v.power != null)
+        {
+            string p = Pvp.LineupPower(lineup.entries).ToString("N0");
+            if (v.power.text != p && shownHero.Count > 0) UiPunch.Play(v.power.transform);   // pops on change, not on open
+            v.power.text = p;
+        }
         // empty cells light up only where a tap would place or move someone (a full team can only swap)
         bool placing = (held != null && !lineup.IsFull) || Selected != null;
 

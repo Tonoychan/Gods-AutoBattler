@@ -1,4 +1,4 @@
-"""Technical research on the server: the synced research levels cut the gem price of a shield (and never to zero)."""
+"""Technical research on the server: the server-owned research levels cut the gem price of a shield (and never to zero)."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import Player, check, run
@@ -8,14 +8,10 @@ def gems(p):
     return p.get("/wallet")["gems"]
 
 
-def research(p, levels):
-    body = {"highestCleared": 0, "selectedLevel": 0, "stars": "", "buildings": "", "quests": "",
-            "research": json.dumps({"levels": [{"id": i, "level": lv} for i, lv in levels], "busy": ""})}
-    p.post("/progress/bootstrap", body, ok=False)
-    p.post("/progress/push", body)
-
-
 def test(server):
+    def research(p, levels):
+        p.town(server, researched=levels)   # research is the server's: written straight into the test DB
+
     a = Player("alpha").setup()
     a.post("/wallet/grant", {"kind": "gems", "amount": 2000, "reason": "test"})
 

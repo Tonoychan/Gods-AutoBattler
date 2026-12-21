@@ -432,5 +432,5 @@ public partial class LocalWorldService
 
     /// <summary>A beast's or coin point's power on the squad-power scale.</summary>
     public static int EnemyPower(List<CustomBattle.Unit> units) =>
-        units.Sum(u => { var h = GameCatalog.Instance.Hero(u.hero); return h != null ? Mathf.RoundToInt(Pvp.UnitPower(h, u.level, u.rarity) * u.power) : 0; });
+        units.Sum(Pvp.UnitPower);
 }

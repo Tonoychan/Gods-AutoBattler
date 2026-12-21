@@ -94,6 +94,10 @@ public class WorldMapHudView : MonoBehaviour
     [SerializeField] BuildingRowView[] buildingRows;
     [SerializeField] Button attack, defend, buildingClose, buildingScout;
 
+    [Header("Builders, Research, Marches")]
+    [SerializeField] JobTrackersView trackers;
+    public JobTrackersView Trackers => trackers;
+
     [Header("Toast")]
     [SerializeField] TMP_Text toast;
     float toastUntil;

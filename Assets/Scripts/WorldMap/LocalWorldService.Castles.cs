@@ -176,8 +176,10 @@ public partial class LocalWorldService
     void AttackReport(string name, string face, List<CustomBattle.Unit> team, int power, bool won, IEnumerable<string> heroes,
         int rounds, string delta, bool pve)
     {
+        // a hero is in one march squad only: its entry there has its equipped skills, so the power matches the squad's
+        var entries = s.squads.SelectMany(x => x.team).ToList();
         var squad = (heroes ?? Enumerable.Empty<string>()).Where(h => !string.IsNullOrEmpty(h))
-            .Select(h => new LineupEntry { hero = h }).ToList();
+            .Select(h => entries.Find(e => e.hero == h) ?? new LineupEntry { hero = h }).ToList();
         var report = new MailReport
         {
             mode = "World Map", outcome = won ? MailReport.Outcome.Win : MailReport.Outcome.Loss, opponent = name, pve = pve,

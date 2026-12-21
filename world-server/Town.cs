@@ -1,0 +1,446 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+/// <summary>
+/// Phase 1 of Docs/ServerAuthority.md: the server owns the Town's buildings (levels, ruins, build timers, builders) and
+/// the Academy's research (levels, the one slot, its timer). The same rules as Unity's Buildings / PlayerBuildings /
+/// Research / PlayerResearch; the state is the same JSON the game saves (player_progress.buildings_json /
+/// research_json), written only here. Costs come out of the server wallet.
+/// shortcut: Yagna blessings (device-only until phase 2) don't shorten server timers.
+/// </summary>
+static class Town
+{
+    // ---------------------------------------------------------------- state (Unity JsonUtility field names)
+
+    public sealed class BuildingEntry
+    {
+        public string id = "";
+        public int level = 1;
+        public long buildEnds, buildStarts;
+        public bool ruined;
+        public long since;      // producers' store: the device's (phase 2), kept as it was
+        public float banked;
+    }
+
+    public sealed class BuildingsState
+    {
+        public List<BuildingEntry> entries = [];
+        public int builders = 1;
+        public long mineSince;
+        public float mineBanked;
+    }
+
+    public sealed class ResearchEntry { public string id = ""; public int level; }
+
+    public sealed class ResearchState
+    {
+        public List<ResearchEntry> levels = [];
+        public string busy = "";
+        public long busyStart, busyEnds;
+    }
+
+    static readonly JsonSerializerOptions Json = new() { IncludeFields = true, PropertyNameCaseInsensitive = true, NumberHandling = JsonNumberHandling.AllowReadingFromString };
+
+    // ---------------------------------------------------------------- rules (Unity Buildings)
+
+    public const string TownHall = "TownHall", Academy = "Academy", AllianceTower = "AllianceTower", Workshop = "Workshop";
+    public static readonly string[] All = { "TownHall", "SummonShrine", "CoinMine", "Academy", "AllianceTower",
+        "Farm", "LumberMill", "Quarry", "Workshop", "Storehouse", "KuberaMarket", "Gurukul", "YagnaAltar", "TirthaHall" };
+    static readonly string[] Original = { "TownHall", "SummonShrine", "CoinMine", "Academy", "AllianceTower" };
+    static readonly string[] Producers = { "CoinMine", "Farm", "LumberMill", "Quarry" };
+    public const int MaxLevel = 25, MaxBuilders = 2, RebuildSeconds = 5, RebuildFood = 500, RebuildWood = 500;
+
+    public readonly record struct Cost(int food, int wood, int stone);
+
+    static int Round10(float v) => (int)MathF.Round(v / 10f) * 10;
+
+    public static Cost UpgradeCost(string id, int toLevel)
+    {
+        float k = MathF.Pow(1.33f, Math.Max(0, toLevel - 2)) * (id == TownHall ? 1.5f : 1f);
+        return new Cost(Round10(500f * k), Round10(500f * k), toLevel >= 5 ? Round10(400f * k) : 0);
+    }
+
+    /// <summary>Build time to reach a level, less the alliance's Swift Hands, the Workshop and the Builder research.</summary>
+    public static int UpgradeSeconds(int toLevel, Ctx t) =>
+        (int)MathF.Round((float)(60.0 * Math.Pow(1.507, Math.Max(0, toLevel - 2))) * t.AllianceBuildFactor * t.WorkshopFactor * t.ResearchFactor("builder"));
+
+    public static int WorkshopCut(int level) => Math.Max(0, level - 1);
+    public static int HelpSeconds(int towerLevel) => 60 * Math.Clamp(towerLevel, 1, MaxLevel);
+    public static int MaxHelps(int towerLevel) => 4 + towerLevel;
+    public static int SpeedUpGems(double secondsLeft) => secondsLeft <= 0 ? 0 : (int)MathF.Ceiling((float)(secondsLeft / 60.0));
+
+    // ---------------------------------------------------------------- Town Hall features (Unity TownFeatures + the blueprint)
+
+    static readonly Dictionary<string, int> LegacyTownHall = new()
+    {
+        ["DailyQuests"] = 2, ["Research"] = 3, ["Alliances"] = 3, ["Storehouse"] = 2, ["Workshop"] = 2, ["Gurukul"] = 3,
+        ["Quarry"] = 4, ["KuberaMarket"] = 4, ["YagnaAltar"] = 5, ["TirthaHall"] = 5,
+    };
+    static Dictionary<string, (bool live, int townHall)> features = new();
+
+    /// <summary>Reads the blueprint's townFeatures (live, Town Hall level), as the game does; missing ones keep the old levels.</summary>
+    public static void LoadFeatures(string blueprintPath, ILogger log)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(File.ReadAllText(blueprintPath));
+            var map = new Dictionary<string, (bool, int)>();
+            if (doc.RootElement.TryGetProperty("townFeatures", out var tf) && tf.TryGetProperty("features", out var list))
+                foreach (var f in list.EnumerateArray())
+                    if (f.TryGetProperty("id", out var id) && id.GetString() is { Length: > 0 } s)
+                        map[s] = (!f.TryGetProperty("live", out var l) || l.GetBoolean(), f.TryGetProperty("townHall", out var th) ? th.GetInt32() : 0);
+            features = map;
+        }
+        catch (Exception e) { log.LogWarning("Town: blueprint features not read ({Error}); using the built-in Town Hall levels.", e.Message); }
+    }
+
+    public static int RequiredTownHall(string feature) =>
+        features.TryGetValue(feature, out var f) && f.live && f.townHall > 0 ? f.townHall : LegacyTownHall.GetValueOrDefault(feature, 1);
+
+    static bool FeatureLive(string feature) => !features.TryGetValue(feature, out var f) || f.live;
+
+    static string? FeatureFor(string building) => building switch
+    {
+        Academy => "Research", AllianceTower => "Alliances", "Quarry" => "Quarry",
+        "Storehouse" or Workshop or "Gurukul" or "KuberaMarket" or "YagnaAltar" or "TirthaHall" => building,
+        _ => null,
+    };
+
+    // ---------------------------------------------------------------- research nodes (Unity Research.Lines / Research.All)
+
+    public sealed record Node(string id, string line, bool combat, int tier, int maxLevel, int percentPerLevel, string[] parents);
+
+    static readonly int[] StatPer = { 1, 1, 2, 2, 3 }, Flat = { 1, 1, 1, 1, 1 }, BlessPer = { 1, 1, 1, 1, 2 };
+    static readonly (string id, int row, bool combat, int[] per, int levels)[] Lines =
+    {
+        ("might", 1, true, StatPer, 5), ("vitality", 1, true, StatPer, 5), ("wisdom", 2, true, StatPer, 5), ("guard", 2, true, StatPer, 5),
+        ("fortune", 3, true, StatPer, 5), ("swift", 4, true, StatPer, 5), ("armour", 4, true, StatPer, 5), ("bless", 5, true, BlessPer, 3),
+        ("builder", 1, false, Flat, 5), ("scholar", 2, false, Flat, 5), ("harvest", 3, false, Flat, 5), ("timber", 3, false, Flat, 5),
+        ("masonry", 4, false, Flat, 5), ("forager", 5, false, Flat, 5),
+        ("shield", 1, false, Flat, 5), ("teleport", 1, false, Flat, 5), ("healer", 2, false, Flat, 5), ("fireward", 2, false, Flat, 5),
+        ("kubera", 3, false, Flat, 5), ("exchange", 4, false, Flat, 5), ("arena", 5, false, Flat, 5),
+    };
+
+    public static readonly Dictionary<string, Node> Nodes = BuildNodes();
+
+    static Dictionary<string, Node> BuildNodes()
+    {
+        var d = new Dictionary<string, Node>();
+        var combatStats = Lines.Where(l => l.combat && l.id != "bless").Select(l => l.id).ToArray();
+        foreach (var l in Lines)
+            for (int k = 1; k <= 5; k++)
+            {
+                var parents = new List<string>();
+                if (k > 1) parents.Add($"{l.id}.{k - 1}");
+                if (l.id == "bless") parents.AddRange(combatStats.Select(x => $"{x}.{k}"));
+                d[$"{l.id}.{k}"] = new Node($"{l.id}.{k}", l.id, l.combat, 5 * (k - 1) + l.row, l.levels, l.per[k - 1], parents.ToArray());
+            }
+        return d;
+    }
+
+    public static Cost ResearchCost(Node n, int toLevel, int academyLevel)
+    {
+        float k = n.tier * toLevel * (1f - 3 * (Math.Clamp(academyLevel, 1, 11) - 1) / 100f);
+        return new Cost(Round10(300f * k), Round10(300f * k), n.tier >= 5 ? Round10(250f * k) : 0);
+    }
+
+    public static int ResearchSeconds(Node n, int toLevel, Ctx t) =>
+        (int)MathF.Round(600 * n.tier * toLevel * t.WorkshopFactor * t.ResearchFactor("scholar"));
+
+    // ---------------------------------------------------------------- one player's Town, loaded for an action
+
+    public sealed class Ctx
+    {
+        public BuildingsState b = new();
+        public ResearchState r = new();
+        public float AllianceBuildFactor = 1f;   // Swift Hands: 3% less a level
+        public long Now = DateTime.UtcNow.Ticks;
+
+        public BuildingEntry Get(string id)
+        {
+            var e = b.entries.FirstOrDefault(x => x.id == id);
+            if (e == null) b.entries.Add(e = new BuildingEntry { id = id, ruined = !Original.Contains(id) });
+            return e;
+        }
+        public int Level(string id) => Math.Clamp(Get(id).level, 1, MaxLevel);
+        public bool Ruined(string id) => Get(id).ruined;
+        public bool Building(string id) => Get(id).buildEnds > 0;
+        public float WorkshopFactor => 1f - WorkshopCut(Ruined(Workshop) ? 0 : Level(Workshop)) / 100f;
+        public int ResearchLevel(string id) => r.levels.FirstOrDefault(x => x.id == id)?.level ?? 0;
+        bool Maxed(Node n) => ResearchLevel(n.id) >= n.maxLevel;
+        /// <summary>A Development line's time cut as a factor: 0.88 for 12%.</summary>
+        public float ResearchFactor(string line) =>
+            1f - Nodes.Values.Where(n => n.line == line).Sum(n => ResearchLevel(n.id) * n.percentPerLevel) / 100f;
+        public bool FeatureOpen(string feature) => FeatureLive(feature) && Level(TownHall) >= RequiredTownHall(feature);
+
+        string? BuilderBusy(string id)
+        {
+            var others = b.entries.Where(e => e.id != id && e.buildEnds > 0).ToList();
+            if (others.Count < Math.Max(1, b.builders)) return null;
+            return b.builders <= 1 ? "The builder is busy" : "Both builders are busy";
+        }
+
+        /// <summary>Finishes builds and research whose time is up (as the game's Tick).</summary>
+        public void Tick()
+        {
+            foreach (var e in b.entries.Where(e => e.buildEnds > 0 && e.buildEnds <= Now))
+            {
+                e.buildEnds = e.buildStarts = 0;
+                if (e.ruined) { e.ruined = false; if (Producers.Contains(e.id)) { e.banked = 0; e.since = Now; } }
+                else e.level = Math.Min(MaxLevel, e.level + 1);
+            }
+            if (r.busy.Length > 0 && Now >= r.busyEnds)
+            {
+                if (Nodes.TryGetValue(r.busy, out var n))
+                {
+                    var e = r.levels.FirstOrDefault(x => x.id == n.id);
+                    if (e == null) r.levels.Add(e = new ResearchEntry { id = n.id });
+                    e.level = Math.Min(n.maxLevel, e.level + 1);
+                }
+                r.busy = "";
+                r.busyStart = r.busyEnds = 0;
+            }
+        }
+
+        public string? UpgradeBlocker(string id)
+        {
+            if (!All.Contains(id)) return "Unknown building";
+            if (Ruined(id)) return "Rebuild it first";
+            if (Building(id)) return "Already upgrading";
+            if (BuilderBusy(id) is { } busy) return busy;
+            int level = Level(id);
+            if (level >= MaxLevel) return "Max level";
+            if (id != TownHall && level + 1 > Level(TownHall)) return $"Needs Town Hall {level + 1}";
+            return null;
+        }
+
+        public string? RebuildBlocker(string id)
+        {
+            if (!All.Contains(id)) return "Unknown building";
+            if (!Ruined(id)) return "Not a ruin";
+            if (Building(id)) return "Already rebuilding";
+            if (FeatureFor(id) is { } f && !FeatureOpen(f)) return $"Rebuild it at Town Hall {RequiredTownHall(f)}";
+            return BuilderBusy(id);
+        }
+
+        public string? ResearchBlocker(Node n)
+        {
+            if (!FeatureOpen("Research")) return $"Research opens at Town Hall {RequiredTownHall("Research")}";
+            if (Ruined(Academy)) return "Rebuild the Academy first";
+            if (Maxed(n)) return "Already at max level";
+            if (n.tier > Level(Academy)) return $"Needs Academy {n.tier}";
+            if (n.parents.Select(p => Nodes[p]).FirstOrDefault(p => !Maxed(p)) is { } p) return $"Needs {p.id} at max level";
+            if (r.busy == n.id) return "Already researching";
+            if (r.busy.Length > 0) return "The research slot is busy";
+            return null;
+        }
+    }
+
+    // ---------------------------------------------------------------- loading and saving
+
+    public static string NewBuildingsJson() =>
+        JsonSerializer.Serialize(new BuildingsState { entries = All.Select(id => new BuildingEntry { id = id, ruined = id != TownHall }).ToList() }, Json);
+
+    public static string NewResearchJson() => JsonSerializer.Serialize(new ResearchState(), Json);
+
+    static readonly object Lock = new();
+
+    static Ctx Load(GameDatabase db, string playerId, GameDatabase.ProgressSnapshot p)
+    {
+        var t = new Ctx();
+        try { t.b = JsonSerializer.Deserialize<BuildingsState>(p.BuildingsJson, Json) ?? new(); } catch (JsonException) { }
+        try { t.r = JsonSerializer.Deserialize<ResearchState>(p.ResearchJson, Json) ?? new(); } catch (JsonException) { }
+        t.b.entries ??= [];
+        t.r.levels ??= [];
+        t.r.busy ??= "";
+        if (t.b.entries.Count == 0) t.b = JsonSerializer.Deserialize<BuildingsState>(NewBuildingsJson(), Json)!;
+        foreach (var id in All) t.Get(id);
+        t.b.builders = Math.Clamp(t.b.builders, 1, MaxBuilders);
+        Migrate(t.r);
+        t.AllianceBuildFactor = 1f - 0.03f * AllianceResearch(db, playerId, "swift");
+        return t;
+    }
+
+    static int AllianceResearch(GameDatabase db, string playerId, string id)
+    {
+        var m = db.GetAllianceMember(playerId);
+        if (m == null) return 0;
+        return db.GetAllianceShared(m.AllianceId).research.FirstOrDefault(x => x.id == id)?.level ?? 0;
+    }
+
+    static void Save(GameDatabase db, string playerId, Ctx t) =>
+        db.SetTown(playerId, JsonSerializer.Serialize(t.b, Json), JsonSerializer.Serialize(t.r, Json));
+
+    /// <summary>Loads the player's Town, finishes what is due, runs the action, saves. Returns the action's error
+    /// (null = done) or "not_ready" before the progress is seeded.</summary>
+    public static string? Act(GameDatabase db, string playerId, Func<Ctx, string?> action)
+    {
+        lock (Lock)
+        {
+            var p = db.GetProgress(playerId);
+            if (p == null) return "not_ready";
+            var t = Load(db, playerId, p.Value);
+            t.Tick();
+            var err = action(t);
+            t.Tick();   // a speed-up or help that ends a timer finishes it now
+            Save(db, playerId, t);
+            return err;
+        }
+    }
+
+    /// <summary>Finishes what is due (before a read: the progress the game gets is never behind).</summary>
+    public static void Refresh(GameDatabase db, string playerId) => Act(db, playerId, _ => null);
+
+    /// <summary>Research levels (id, level) the server owns, for the research bonuses and server fights.</summary>
+    public static List<(string id, int level)> ResearchLevels(GameDatabase db, string playerId)
+    {
+        var p = db.GetProgress(playerId);
+        if (p == null) return [];
+        var t = Load(db, playerId, p.Value);
+        return t.r.levels.Select(x => (x.id, x.level)).ToList();
+    }
+
+    /// <summary>A building's level on the server (1 when unknown or ruined counts as 1, as the game's Level()).</summary>
+    public static int BuildingLevel(GameDatabase db, string playerId, string id)
+    {
+        var p = db.GetProgress(playerId);
+        return p == null ? 1 : Load(db, playerId, p.Value).Level(id);
+    }
+
+    /// <summary>When this build or research started (ticks), null when it isn't running on the server (alliance help requests are only for real jobs).</summary>
+    public static long? Started(GameDatabase db, string playerId, string kind, string target)
+    {
+        var p = db.GetProgress(playerId);
+        if (p == null) return null;
+        var t = Load(db, playerId, p.Value);
+        t.Tick();
+        if (kind == "build") return All.Contains(target) && t.Building(target) ? t.Get(target).buildStarts : null;
+        return t.r.busy == target ? t.r.busyStart : null;
+    }
+
+    // ---------------------------------------------------------------- actions
+
+    public static string? Upgrade(GameDatabase db, string playerId, string id) => Act(db, playerId, t =>
+    {
+        if (t.UpgradeBlocker(id) is { } err) return err;
+        int to = t.Level(id) + 1;
+        var c = UpgradeCost(id, to);
+        if (!db.SpendBundle(playerId, c.food, c.wood, c.stone, 0).ok) return "Not enough resources";
+        var e = t.Get(id);
+        e.buildStarts = t.Now;
+        e.buildEnds = t.Now + TimeSpan.FromSeconds(UpgradeSeconds(to, t)).Ticks;
+        return null;
+    });
+
+    public static string? Rebuild(GameDatabase db, string playerId, string id) => Act(db, playerId, t =>
+    {
+        if (t.RebuildBlocker(id) is { } err) return err;
+        // the tutorial's first step rebuilds the Summon Shrine for free; it is a ruin only in a new game, so this happens once
+        bool free = id == "SummonShrine";
+        if (!free && !db.SpendBundle(playerId, RebuildFood, RebuildWood, 0, 0).ok) return "Not enough resources";
+        var e = t.Get(id);
+        e.buildStarts = t.Now;
+        e.buildEnds = t.Now + TimeSpan.FromSeconds(RebuildSeconds).Ticks;   // stays a ruin until it finishes
+        return null;
+    });
+
+    public static string? StartResearch(GameDatabase db, string playerId, string nodeId) => Act(db, playerId, t =>
+    {
+        if (!Nodes.TryGetValue(nodeId ?? "", out var n)) return "Unknown research";
+        if (t.ResearchBlocker(n) is { } err) return err;
+        int to = t.ResearchLevel(n.id) + 1;
+        var c = ResearchCost(n, to, t.Level(Academy));
+        if (!db.SpendBundle(playerId, c.food, c.wood, c.stone, 0).ok) return "Not enough resources";
+        t.r.busy = n.id;
+        t.r.busyStart = t.Now;
+        t.r.busyEnds = t.Now + TimeSpan.FromSeconds(ResearchSeconds(n, to, t)).Ticks;
+        return null;
+    });
+
+    /// <summary>Finishes a build ("build", building id) or the research ("research") now for gems: 1 a minute left.</summary>
+    public static string? SpeedUp(GameDatabase db, string playerId, string kind, string? id) => Act(db, playerId, t =>
+    {
+        bool build = kind == "build";
+        if (build && (id == null || !All.Contains(id) || !t.Building(id))) return "Nothing is being built";
+        if (!build && t.r.busy.Length == 0) return "Nothing is being researched";
+        long ends = build ? t.Get(id!).buildEnds : t.r.busyEnds;
+        int gems = SpeedUpGems((ends - t.Now) / (double)TimeSpan.TicksPerSecond);
+        if (gems > 0 && !db.SpendBundle(playerId, 0, 0, 0, gems).ok) return $"Needs {gems} gems";
+        if (build) t.Get(id!).buildEnds = t.Now; else t.r.busyEnds = t.Now;
+        return null;
+    });
+
+    /// <summary>An ally helped: the owner's build or research loses the owner's Alliance Tower minutes.</summary>
+    public static void Help(GameDatabase db, string ownerId, string kind, string target) => Act(db, ownerId, t =>
+    {
+        long cut = TimeSpan.FromSeconds(HelpSeconds(t.Level(AllianceTower))).Ticks;
+        if (kind == "build" && All.Contains(target) && t.Building(target)) t.Get(target).buildEnds -= cut;
+        else if (kind == "research" && t.r.busy == target) t.r.busyEnds -= cut;
+        return null;
+    });
+
+    /// <summary>The Store's builder pack. shortcut: the purchase is a mock until billing is real; check its receipt then.</summary>
+    public static string? AddBuilder(GameDatabase db, string playerId) => Act(db, playerId, t =>
+    {
+        if (t.b.builders >= MaxBuilders) return "You have every builder";
+        t.b.builders++;
+        return null;
+    });
+
+    /// <summary>Development only: the game's debug menu (finish every build and research, max every building, resets).</summary>
+    public static string? Debug(GameDatabase db, string playerId, string action) => Act(db, playerId, t =>
+    {
+        switch (action)
+        {
+            case "finish":
+                foreach (var e in t.b.entries.Where(e => e.buildEnds > 0)) e.buildEnds = t.Now;
+                if (t.r.busy.Length > 0) t.r.busyEnds = t.Now;
+                return null;
+            case "max":
+                foreach (var e in t.b.entries) { e.ruined = false; e.buildEnds = e.buildStarts = 0; e.level = MaxLevel; }
+                return null;
+            case "reset-buildings":
+                t.b = JsonSerializer.Deserialize<BuildingsState>(NewBuildingsJson(), Json)!;
+                return null;
+            case "reset-research":
+                t.r = new ResearchState();
+                return null;
+            default:
+                return "Unknown action";
+        }
+    });
+
+    // ---------------------------------------------------------------- old saves
+
+    // the old 24-node tree (Unity PlayerResearch.OldTree): id, its new line, percent a level
+    static readonly (string id, string line, int per)[] OldTree =
+    {
+        ("might1", "might", 2), ("might2", "might", 3), ("might3", "might", 4), ("vit1", "vitality", 2), ("vit2", "vitality", 3), ("vit3", "vitality", 4),
+        ("wis1", "wisdom", 2), ("wis2", "wisdom", 3), ("wis3", "wisdom", 4), ("guard1", "guard", 2), ("guard2", "guard", 3), ("guard3", "guard", 4),
+        ("fort1", "fortune", 2), ("fort2", "fortune", 3), ("fort3", "fortune", 4), ("swift1", "swift", 2), ("swift2", "swift", 3), ("swift3", "swift", 4),
+        ("arm1", "armour", 2), ("arm2", "armour", 3), ("arm3", "armour", 4), ("bless1", "bless", 1), ("bless2", "bless", 2), ("ascend", "bless", 3),
+    };
+
+    /// <summary>An old-tree research save becomes the new lines with at least the same bonus (Unity PlayerResearch.Migrate).</summary>
+    static void Migrate(ResearchState r)
+    {
+        bool IsOld(string id) => OldTree.Any(o => o.id == id);
+        if (!r.levels.Any(e => IsOld(e.id)) && !IsOld(r.busy)) return;
+        int Lv(string id) => r.levels.FirstOrDefault(e => e.id == id)?.level ?? 0;
+        var pct = new Dictionary<string, int>();
+        foreach (var (id, line, per) in OldTree) pct[line] = pct.GetValueOrDefault(line) + (Lv(id) + (r.busy == id ? 1 : 0)) * per;
+        if (IsOld(r.busy)) { r.busy = ""; r.busyStart = r.busyEnds = 0; }
+        r.levels.RemoveAll(e => IsOld(e.id));
+        foreach (var kv in pct)
+        {
+            int left = kv.Value;
+            foreach (var n in Nodes.Values.Where(x => x.line == kv.Key).OrderBy(x => x.tier))
+            {
+                int lv = 0;
+                while (left > 0 && lv < n.maxLevel) { lv++; left -= n.percentPerLevel; }
+                if (lv > 0) r.levels.Add(new ResearchEntry { id = n.id, level = lv });
+                if (left <= 0) break;
+            }
+        }
+    }
+}

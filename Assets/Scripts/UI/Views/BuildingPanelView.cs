@@ -28,5 +28,7 @@ public class BuildingPanelView : MonoBehaviour
     public GameObject buildGroup;
     public TMP_Text buildLabel, buildLeft;
     public UiProgressBar buildBar;
+    [Tooltip("Finishes the build now for gems, right of the bar.")] public Button speedUp;
+    public TMP_Text speedUpText;
     public CalloutView callout;
 }

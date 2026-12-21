@@ -101,47 +101,7 @@ public static partial class HyperCasualKit
         burn.gameObject.SetActive(false);
 
         // ---------------------------------------------------------------- upgrading tracker (left)
-        // a column at the top left: the builder pill, the research pill under it (each grows with its rows)
-        var column = NewUI("Trackers", root.transform);
-        Pin((RectTransform)column.transform, TL, new Vector2(24f, -176f), new Vector2(540f, 100f));
-        VList(column, 12f);
-        column.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-        var jobs = PImage(column.transform, "Upgrading", "Pill_Dark");
-        var vl = VList(jobs.gameObject, 10f);
-        vl.padding = new RectOffset(18, 18, 16, 16);
-        vl.childControlWidth = vl.childControlHeight = true;
-        vl.childForceExpandWidth = true;
-        vl.childForceExpandHeight = false;
-        var head = NewUI("Header", jobs.transform);
-        head.AddComponent<LayoutElement>().preferredHeight = 34f;
-        var jobsTitle = PText(head.transform, "Title", "Builders", 26, Color.white, TextAlignmentOptions.Left, PFont.Black);
-        jobsTitle.rectTransform.Fill();
-        Ref("jobsTitle", jobsTitle);
-        var count = PText(head.transform, "Count", "0/1", 26, ParchmentKit.Hex("F2D27A"), TextAlignmentOptions.Right, PFont.Black);
-        count.rectTransform.Fill();
-        (var buildersPlus, _) = PButton(head.transform, "More", "Bar_Fill_Green", "+", 34, MR, Vector2.zero, new Vector2(42f, 42f));
-        Ref("buildersPlus", buildersPlus);
-        Ref("jobs", jobs.gameObject);
-        Ref("jobsCount", count);
-        Ref("jobsList", jobs.rectTransform);
-        Ref("jobTemplate", MakeJobRow(jobs.transform));
-        Ref("researchIcon", GameIcon("SkillBook"));
-
-        // the research pill under it: "Research 0/1" once the Academy stands, the research's timer under it
-        var rj = PImage(column.transform, "Researching", "Pill_Dark");
-        var rvl = VList(rj.gameObject, 10f);
-        rvl.padding = new RectOffset(18, 18, 16, 16);
-        rvl.childControlWidth = rvl.childControlHeight = true;
-        rvl.childForceExpandWidth = true;
-        rvl.childForceExpandHeight = false;
-        var rhead = NewUI("Header", rj.transform);
-        rhead.AddComponent<LayoutElement>().preferredHeight = 34f;
-        PText(rhead.transform, "Title", "Research", 26, Color.white, TextAlignmentOptions.Left, PFont.Black).rectTransform.Fill();
-        var rcount = PText(rhead.transform, "Count", "0/1", 26, ParchmentKit.Hex("F2D27A"), TextAlignmentOptions.Right, PFont.Black);
-        rcount.rectTransform.Fill();
-        Ref("researchJobs", rj.gameObject);
-        Ref("researchCount", rcount);
-        Ref("researchList", rj.rectTransform);
+        Ref("trackers", Trackers(root.transform, new Vector2(24f, -176f)));
 
         // ---------------------------------------------------------------- side buttons (right)
         void Side(string field, string label, string icon, float y)
@@ -282,6 +242,60 @@ public static partial class HyperCasualKit
         img.preserveAspect = true;
         img.raycastTarget = false;
         return (b, label);
+    }
+
+    /// <summary>The tracker column at the top left (Town HUD and World Map HUD): the Builders pill, the Research pill and the
+    /// Marches pill under it, each growing with its rows.</summary>
+    static JobTrackersView Trackers(Transform root, Vector2 pos)
+    {
+        var column = NewUI("Trackers", root);
+        Pin((RectTransform)column.transform, TL, pos, new Vector2(540f, 100f));
+        VList(column, 12f);
+        column.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        var v = column.AddComponent<JobTrackersView>();
+        var so = new SerializedObject(v);
+        void Ref(string field, Object value) => so.FindProperty(field).objectReferenceValue = value;
+
+        // one dark pill: a "Title  n/m" header, then its rows
+        (Image pill, TextMeshProUGUI count) Pill(string name, string title)
+        {
+            var p = PImage(column.transform, name, "Pill_Dark");
+            var vl = VList(p.gameObject, 10f);
+            vl.padding = new RectOffset(18, 18, 16, 16);
+            vl.childControlWidth = vl.childControlHeight = true;
+            vl.childForceExpandWidth = true;
+            vl.childForceExpandHeight = false;
+            var head = NewUI("Header", p.transform);
+            head.AddComponent<LayoutElement>().preferredHeight = 34f;
+            PText(head.transform, "Title", title, 26, Color.white, TextAlignmentOptions.Left, PFont.Black).rectTransform.Fill();
+            var c = PText(head.transform, "Count", "0/1", 26, ParchmentKit.Hex("F2D27A"), TextAlignmentOptions.Right, PFont.Black);
+            c.rectTransform.Fill();
+            return (p, c);
+        }
+
+        var (jobs, count) = Pill("Upgrading", "Builders");
+        (var buildersPlus, _) = PButton(jobs.transform.Find("Header"), "More", "Bar_Fill_Green", "+", 34, MR, Vector2.zero, new Vector2(42f, 42f));
+        Ref("buildersPlus", buildersPlus);
+        Ref("jobs", jobs.gameObject);
+        Ref("jobsCount", count);
+        Ref("jobsList", jobs.rectTransform);
+        Ref("jobTemplate", MakeJobRow(jobs.transform));
+        Ref("researchIcon", GameIcon("SkillBook"));
+
+        // "Research 0/1" once the Academy stands
+        var (rj, rcount) = Pill("Researching", "Research");
+        Ref("researchJobs", rj.gameObject);
+        Ref("researchCount", rcount);
+        Ref("researchList", rj.rectTransform);
+
+        // "Marches 1/2" once the World Map opens: each squad that is out, what it is doing and for how long
+        var (mj, mcount) = Pill("Marching", "Marches");
+        Ref("marchJobs", mj.gameObject);
+        Ref("marchCount", mcount);
+        Ref("marchList", mj.rectTransform);
+
+        so.ApplyModifiedPropertiesWithoutUndo();
+        return v;
     }
 
     static TownJobRowView MakeJobRow(Transform parent)

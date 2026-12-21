@@ -93,6 +93,9 @@ public static partial class HyperCasualKit
         Stretch(honor.rectTransform, 60, 0, 14, 3);
         Ref("honor", honor);
 
+        // ---------------------------------------------------------------- Builders, Research, Marches (left, under the player), as on the Town HUD
+        Ref("trackers", Trackers(root.transform, new Vector2(24f, -204f)));
+
         // ---------------------------------------------------------------- server + tile (top middle)
         var coordPill = PImage(root.transform, "Coords", "Pill_DarkSolid", TC, new Vector2(0f, -24f), new Vector2(420f, 56f));
         var coords = PText(coordPill.transform, "Text", "Server #1 · X 0 · Y 0", 26, Color.white, TextAlignmentOptions.Center, PFont.Black);

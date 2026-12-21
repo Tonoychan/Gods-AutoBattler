@@ -17,8 +17,10 @@ class Server:
         self.dir = tempfile.mkdtemp(prefix="world-test-")
         self.db_path = os.path.join(self.dir, "game.db")
         self.log = open(os.path.join(self.dir, "server.log"), "w")
+        # WORLD_SERVER_DLL: run a build from elsewhere (while a dev server holds world-server/bin)
+        dll = os.environ.get("WORLD_SERVER_DLL")
         self.proc = subprocess.Popen(
-            ["dotnet", "run", "--no-build", "--", "--environment", "Development", "--DevAuth=true",
+            (["dotnet", dll] if dll else ["dotnet", "run", "--no-build", "--"]) + ["--environment", "Development", "--DevAuth=true",
              f"--Database:Path={self.db_path}", f"--Urls={BASE}", "--DevHttpTrace=false"],
             cwd=os.path.join(ROOT, "world-server"), stdout=self.log, stderr=subprocess.STDOUT)
         for _ in range(120):
@@ -88,6 +90,28 @@ class Player:
                 self.post("/alliance/create", {"name": "Team " + tag, "tag": tag})
         return self
 
+    def town(self, server, levels=None, ruined=(), building=None, build_secs=3600, research=None, research_secs=3600, researched=()):
+        """Seeds this player's progress, then writes its server-owned Town straight into the test DB (the game can't):
+        building levels ({"TownHall": 5}), ruins, one running build and the running research, research levels."""
+        self.post("/wallet/bootstrap", {"coins": 1000, "gems": 100}, ok=False)   # progress needs a wallet first
+        self.post("/progress/bootstrap", {"highestCleared": 0, "selectedLevel": 0, "stars": "", "buildings": "", "research": "", "quests": ""}, ok=False)
+        now = ticks()
+        ids = ["TownHall", "SummonShrine", "CoinMine", "Academy", "AllianceTower", "Farm", "LumberMill", "Quarry", "Workshop",
+               "Storehouse", "KuberaMarket", "Gurukul", "YagnaAltar", "TirthaHall"]
+        entries = [{"id": i, "level": (levels or {}).get(i, 1), "ruined": i in ruined, "since": 0, "banked": 0,
+                    "buildStarts": now if i == building else 0, "buildEnds": now + build_secs * 10**7 if i == building else 0} for i in ids]
+        res = {"levels": [{"id": i, "level": lv} for i, lv in researched], "busy": research or "",
+               "busyStart": now if research else 0, "busyEnds": now + research_secs * 10**7 if research else 0}
+        server.sql("update player_progress set buildings_json = ?, research_json = ? where player_id = ?",
+                   (json.dumps({"entries": entries, "builders": 1}), json.dumps(res), self.id))
+        return self
+
+    def progress(self):
+        """The server's Town now: (buildings by id, research)."""
+        p = self.get("/progress")
+        b = json.loads(p["buildings"])
+        return {e["id"]: e for e in b["entries"]}, json.loads(p["research"])
+
     def march(self, target, squad=0, tag="", heroes=None, **extra):
         body = {"squad": squad, "targetId": target["id"], "fromX": self.x, "fromY": self.y, "toX": target["x"], "toY": target["y"],
                 "townHallLevel": 25, "squadPower": 8000, "accountPower": 1000, "allianceTag": tag,
@@ -107,6 +131,11 @@ class Player:
                     return f, notices
             time.sleep(1)
         raise AssertionError(f"{self.name}: no {key} result for {march_id} in {timeout}s")
+
+
+def ticks():
+    """.NET UTC ticks now (the server's timers)."""
+    return int((time.time() + 62135596800) * 10**7)
 
 
 def check(cond, what):

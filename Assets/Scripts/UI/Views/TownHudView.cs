@@ -20,6 +20,8 @@ public class TownHudView : MonoBehaviour
         public Action profile, store, coinStore, builders, resources, fight, heroes, skills, backpack, lineup, alliance, summon, chat, research, events, deals, mail, quests, worldMap;
         /// <summary>A building line in the tracker was tapped.</summary>
         public Action<string> building;
+        /// <summary>A march line in the tracker was tapped (squad index).</summary>
+        public Action<int> march;
         /// <summary>A tracker line's help button asked the alliance (for a toast).</summary>
         public Action helpAsked;
         /// <summary>The town's picture of a building (for the tracker), or null.</summary>
@@ -57,18 +59,8 @@ public class TownHudView : MonoBehaviour
     [SerializeField] TMP_Text mailCount;
 
     [Header("Upgrading tracker")]
-    [SerializeField] GameObject jobs;
-    [SerializeField] TMP_Text jobsCount;
-    [Tooltip("The tracker's header: \"Builders\" and busy / owned; the \"+\" opens the builder pack while there's one to buy.")]
-    [SerializeField] TMP_Text jobsTitle;
-    [SerializeField] Button buildersPlus;
-    [SerializeField] RectTransform jobsList;
-    [Tooltip("The research pill beside the builders: shown once the Academy stands, \"Research busy/slots\".")]
-    [SerializeField] GameObject researchJobs;
-    [SerializeField] TMP_Text researchCount;
-    [SerializeField] RectTransform researchList;
-    [SerializeField] TownJobRowView jobTemplate;
-    [SerializeField] Sprite researchIcon;
+    [Tooltip("Builders, Research and Marches (shared with the World Map HUD).")]
+    [SerializeField] JobTrackersView trackers;
 
     [Header("Chat ticker")]
     [SerializeField] ChatTickerView ticker;
@@ -90,8 +82,6 @@ public class TownHudView : MonoBehaviour
 
     Actions act;
     bool bound, refreshing, gemsBuilt;
-    readonly List<(TownJobRowView row, string building)> rows = new List<(TownJobRowView, string)>();
-    float nextTick;
 
     public void Bind(Actions a)
     {
@@ -115,7 +105,6 @@ public class TownHudView : MonoBehaviour
         Wire(mail, a.mail);
         Wire(quests, a.quests);
         Wire(worldMap, a.worldMap);
-        Wire(buildersPlus, a.builders);
         Wire(foodStore, a.resources);
         Wire(woodStore, a.resources);
         Wire(stoneStore, a.resources);
@@ -138,7 +127,11 @@ public class TownHudView : MonoBehaviour
             PlayerXp.Changed += OnXp;
             bound = true;
         }
-        if (jobTemplate != null) jobTemplate.gameObject.SetActive(false);
+        if (trackers != null) trackers.Bind(new JobTrackersView.Actions
+        {
+            builders = a.builders, research = a.research, helpAsked = a.helpAsked,
+            building = a.building, march = a.march, buildingSprite = a.buildingSprite,
+        });
         Refresh();
     }
 
@@ -168,15 +161,6 @@ public class TownHudView : MonoBehaviour
         Alliance.Service.Changed -= Refresh;
         GameChat.Changed -= Refresh;
         ShardChatSync.Changed -= Refresh;
-    }
-
-    /// <summary>Timers: once a second, only while something is upgrading.</summary>
-    void Update()
-    {
-        if (rows.Count == 0 || Time.unscaledTime < nextTick) return;
-        nextTick = Time.unscaledTime + 1f;
-        if (rows.Any(r => r.building != null ? !PlayerBuildings.Current.IsBuilding(r.building) : !PlayerResearch.Current.IsBusy)) Refresh();
-        else UpdateTimers();
     }
 
     public void Refresh()
@@ -273,7 +257,7 @@ public class TownHudView : MonoBehaviour
         Lock(backpackLock, backpackDot, !Onboarding.Reached(BlueprintOnboarding.UnlockBackpack));
         Lock(lineupLock, null, !Onboarding.Reached(BlueprintOnboarding.UnlockLineup));
 
-        RefreshJobs();
+        if (trackers != null) trackers.Refresh();
         RefreshChat();
     }
 
@@ -302,83 +286,6 @@ public class TownHudView : MonoBehaviour
     {
         if (cover != null) cover.SetActive(locked);
         if (locked && dot != null) dot.SetActive(false);
-    }
-
-    // ---------------------------------------------------------------- upgrading tracker
-
-    void RefreshJobs()
-    {
-        if (jobsList == null || jobTemplate == null) return;
-        foreach (var (row, _) in rows) if (row != null) Destroy(row.gameObject);
-        rows.Clear();
-
-        var b = PlayerBuildings.Current;
-        foreach (var id in Buildings.All.Where(b.IsBuilding))
-        {
-            var row = NewRow(act.buildingSprite?.Invoke(id), b.IsRuined(id) ? $"Rebuilding {Buildings.Name(id)}" : $"{Buildings.Name(id)} → {b.Level(id) + 1}");
-            string building = id;
-            row.button.onClick.AddListener(() => act.building?.Invoke(building));
-            WireHelp(row, "build", id);
-            rows.Add((row, id));
-        }
-        var research = PlayerResearch.Current;
-        if (research.IsBusy)
-        {
-            var node = Research.Get(research.busy);
-            var row = NewRow(researchIcon, $"{(node != null ? node.name : research.busy)} → {research.Level(research.busy) + 1}", researchList != null ? researchList : jobsList);
-            row.button.onClick.AddListener(() => act.research?.Invoke());
-            WireHelp(row, "research", research.busy);
-            rows.Add((row, null));
-        }
-
-        // the builder pill: always shown, busy / owned builders, the builds' timers under it
-        if (jobs != null) jobs.SetActive(true);
-        if (jobsTitle != null) jobsTitle.text = "Builders";
-        if (jobsCount != null) jobsCount.text = $"{b.BusyBuilders}/{Mathf.Max(1, b.builders)}";
-        bool plus = LiveGameData.AllowShop && b.builders < PlayerBuildings.MaxBuilders;
-        if (buildersPlus != null) buildersPlus.gameObject.SetActive(plus);
-        // both counts end on one line: at the edge, or left of the "+" while it shows
-        foreach (var t in new[] { jobsCount, researchCount })
-            if (t != null) t.rectTransform.offsetMax = new Vector2(plus ? -54f : 0f, t.rectTransform.offsetMax.y);
-        bool academy = !b.IsRuined(Buildings.Academy) && TownFeatures.IsUnlocked(TownFeatures.Research);
-        if (researchJobs != null) researchJobs.SetActive(academy);
-        if (researchCount != null) researchCount.text = $"{(research.IsBusy ? 1 : 0)}/{Buildings.ResearchSlots}";
-        UpdateTimers();
-    }
-
-    /// <summary>The row's alliance help button: shown while this job can be asked about; asking hides it.</summary>
-    void WireHelp(TownJobRowView row, string kind, string target)
-    {
-        if (row.help == null) return;
-        row.help.gameObject.SetActive(Alliance.Service.CanAskForHelp(kind, target));
-        row.help.onClick.RemoveAllListeners();
-        row.help.onClick.AddListener(() =>
-        {
-            if (Alliance.Service.AskForHelp(kind, target)) act.helpAsked?.Invoke();
-            row.help.gameObject.SetActive(Alliance.Service.CanAskForHelp(kind, target));
-        });
-    }
-
-    TownJobRowView NewRow(Sprite icon, string title, RectTransform list = null)
-    {
-        var row = Instantiate(jobTemplate, list != null ? list : jobsList, false);
-        row.gameObject.SetActive(true);
-        row.icon.sprite = icon;
-        row.icon.enabled = icon != null;
-        row.title.text = title;
-        return row;
-    }
-
-    void UpdateTimers()
-    {
-        foreach (var (row, id) in rows)
-        {
-            if (row == null) continue;
-            bool building = id != null;
-            double left = building ? PlayerBuildings.Current.BuildSecondsLeft(id) : PlayerResearch.Current.SecondsLeft;
-            row.bar.Value = building ? PlayerBuildings.Current.BuildProgress(id) : PlayerResearch.Current.Progress;
-            row.time.text = Clock(left);
-        }
     }
 
     static string Clock(double seconds)

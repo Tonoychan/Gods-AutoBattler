@@ -14,7 +14,7 @@ public partial class AllianceScreen
     int questTab;
     GameObject questsView, expeditionView, giftsView;
     RectTransform questList, giftList, expeditionMap, expeditionTeam, researchList;
-    TMP_Text questHead, expeditionInfo, expeditionTeamNote, expeditionLabel, giftHead, researchHead, expeditionStage, expeditionWinsText;
+    TMP_Text questHead, expeditionInfo, expeditionTeamNote, expeditionTeamPower, expeditionLabel, giftHead, researchHead, expeditionStage, expeditionWinsText;
     UiProgressBar expeditionWins;
     Button expeditionBtn, openAllBtn;
 
@@ -35,6 +35,7 @@ public partial class AllianceScreen
         expeditionWinsText = q.Text("winsText");
         expeditionTeam = q.Rect("team");
         expeditionTeamNote = q.Text("teamNote");
+        expeditionTeamPower = q.Text("teamPower");
         expeditionBtn = q.Button("fight");
         expeditionLabel = q.Text("fightLabel");
         expeditionBtn.onClick.AddListener(() =>
@@ -160,8 +161,14 @@ public partial class AllianceScreen
                     At(lv.rectTransform, Bottom, Vector2.zero, new Vector2(76f, 32f));
                 }
                 expeditionTeamNote.text = $"{(Rarity)team[0].rarity} heroes  ·  skills Lv {team[0].skillLevel}";
+                int power = team.Sum(Pvp.UnitPower);
+                if (expeditionTeamPower != null) expeditionTeamPower.text = $"Power {power:N0}";
             }
-            else expeditionTeamNote.text = "";
+            else
+            {
+                expeditionTeamNote.text = "";
+                if (expeditionTeamPower != null) expeditionTeamPower.text = "";
+            }
         }
 
         if (!open)

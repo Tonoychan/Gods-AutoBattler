@@ -20,6 +20,30 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **2026-12-22: lost upgrades and a stuck help icon, fixed.** `/progress/push` read the Town and wrote it back, undoing an
+  upgrade started in the same moment (paid, gone on the server); a save now never writes buildings or research. When a
+  help finishes a job on the server its request goes at once, so the game takes the server's Town when one of its
+  requests is gone while the job still runs on the device, or when an ask is refused. Test: `test_town_authority.py`.
+- **2026-12-22: producer bubbles stuck after a collect, fixed.** `TownController.BuildBubble` kept one `PlayerBuildings.Current`;
+  `ApplyServer` replaces that object, so the bubble counted on from the old one. Never keep `PlayerBuildings.Current` /
+  `PlayerResearch.Current` in a lambda or field: read it each time.
+- **2026-12-22: report and Arena power count equipped skills.** World Map attack reports in Mail rebuilt the squad from
+  hero names only, so they showed 100+ less per equipped skill than the squad (`LocalWorldService.AttackReport`); the
+  Arena board's own power had the same gap (now `Arena.DefencePower`). Old reports keep the number they were saved with.
+- **2026-12-22: one alliance help request per job.** A full request (or one 24 h old) was deleted while its build or
+  research still ran, so the help icon came back and the job could be asked about again without limit. A request now
+  lives until its job ends: the server compares it with the job's start (`WorldAllianceService.LiveHelps`,
+  `Town.Started`) and refuses an early close. The tracker's help icon follows the request each second.
+- **2026-12-22: server authority, phase 1 (Docs/ServerAuthority.md).** The user wants the server to trust the game in
+  no way; the plan has 4 phases. Phase 1 is built: the server owns buildings and Academy research (`world-server/Town.cs`);
+  `/progress/push` and `/progress/bootstrap` can no longer set them (a new account starts as a new game). The game
+  predicts each action locally without sending its cost (`SaveSync.Predict`), then `SaveSync.SendTown` asks the server
+  and applies its buildings, research and wallet. Alliance help cuts the timer on the server; max helps come from the
+  server's Alliance Tower. Server fights add Combat research + alliance research + held Neutral-Buildings to stats.
+  Gaps until phase 2: Yagna doesn't shorten server timers, builder pack is a mock, producers' stores stay on the device.
+  Also this day: building gem speed-up, Lineup team power + Auto button, Expedition enemy power, March tracker on Town
+  and World Map (`JobTrackersView`, camera follows a squad until touched), team/enemy power count equipped skills.
+  Server tests: set `WORLD_SERVER_DLL` to a build's WorldServer.dll to run them while a dev server holds world-server/bin.
 - **2026-12-20 (Cursor / Grok, commit e988248): blueprint admin auth + live ops.** The Node admin UI (`server/`) now
   needs register / approve / login (`server/lib/adminAuth.js`, accounts in git-ignored `server/data/admin/users.json`;
   the first admin comes from `ADMIN_BOOTSTRAP_EMAIL/PASSWORD`, default password `changeme`: change it before hosting).

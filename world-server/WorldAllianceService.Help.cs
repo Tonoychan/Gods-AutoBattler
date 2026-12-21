@@ -2,7 +2,7 @@
 /// Step 6.2: help requests and shard donations between real members. Same rules as Unity LocalAllianceService:
 /// a help request per running build or research, each member helps once, helps per day by alliance level;
 /// one shard request every 8 h (10 shards), one donation every 8 h. A donation moves the shard on the server.
-/// The requester's game cuts its own timer by the helps it sees (build timers live in the device save).
+/// A help request lives as long as its build or research, also when full: one request per job.
 /// </summary>
 sealed partial class WorldAllianceService
 {
@@ -27,13 +27,23 @@ sealed partial class WorldAllianceService
 
     static bool Expired(string createdUtc) => new DateTime(Ticks(createdUtc), DateTimeKind.Utc).AddHours(RequestLifeHours) < DateTime.UtcNow;
 
+    /// <summary>The job this request was made for is over (a newer job on the same target doesn't count).</summary>
+    bool JobOver(GameDatabase.HelpRow h) => !(Town.Started(db, h.PlayerId, h.Kind, h.Target) <= Ticks(h.CreatedUtc));
+
+    /// <summary>The alliance's help requests whose job still runs; the others are deleted.</summary>
+    List<GameDatabase.HelpRow> LiveHelps(string allianceId)
+    {
+        var all = db.ListHelps(allianceId);
+        foreach (var h in all.Where(JobOver).ToList()) { db.DeleteHelp(h.Id); all.Remove(h); }
+        return all;
+    }
+
     /// <summary>Open requests on the player's own alliance. A full help request stays visible to its owner only,
-    /// until their game has counted the last helps and closes it.</summary>
+    /// until its job is over (so the job can't be asked about again).</summary>
     AllianceWireDto WithRequests(AllianceWireDto w, string playerId)
     {
-        foreach (var h in db.ListHelps(w.id))
+        foreach (var h in LiveHelps(w.id))
         {
-            if (Expired(h.CreatedUtc)) { db.DeleteHelp(h.Id); continue; }
             if (h.Helps >= h.MaxHelps && h.PlayerId != playerId) continue;
             w.requests.Add(new HelpWireDto
             {
@@ -62,7 +72,7 @@ sealed partial class WorldAllianceService
 
     // ---------------------------------------------------------------- help
 
-    /// <summary>Asks for help with one running build or research. The game says what runs (the server doesn't keep build timers).</summary>
+    /// <summary>Asks for help with one build or research that runs on the server (Town).</summary>
     public string? AskHelp(string playerId, AllianceHelpAskBody b)
     {
         lock (Lock)
@@ -71,10 +81,11 @@ sealed partial class WorldAllianceService
             if (a == null) return "You are not in an alliance";
             string kind = b.kind ?? "", target = (b.target ?? "").Trim();
             if ((kind != "build" && kind != "research") || target.Length == 0 || target.Length > 60) return "Nothing to help with";
-            if (db.ListHelps(a.Id).Any(h => h.PlayerId == playerId && h.Kind == kind && h.Target == target)) return "Already asked";
-            // shortcut: the game sends maxHelps (its Alliance Tower level) and the label; capped here, check the tower on the server when buildings move there
+            if (LiveHelps(a.Id).Any(h => h.PlayerId == playerId && h.Kind == kind && h.Target == target)) return "Already asked";
+            if (Town.Started(db, playerId, kind, target) == null) return "Nothing to help with";
+            int maxHelps = Town.MaxHelps(Town.BuildingLevel(db, playerId, Town.AllianceTower));   // the server's Alliance Tower, not the game's word
             db.InsertHelp(new GameDatabase.HelpRow("h" + Guid.NewGuid().ToString("N")[..12], a.Id, playerId, kind, target,
-                Clip(b.label ?? target, 40), 0, Math.Clamp(b.maxHelps, 1, MaxHelpsCap), ""));
+                Clip(b.label ?? target, 40), 0, Math.Clamp(maxHelps, 1, MaxHelpsCap), ""));
             return null;
         }
     }
@@ -92,7 +103,7 @@ sealed partial class WorldAllianceService
         {
             var (_, a) = Mine(playerId);
             if (a == null) return "You are not in an alliance";
-            foreach (var h in db.ListHelps(a.Id))
+            foreach (var h in LiveHelps(a.Id))
                 if (h.PlayerId != playerId && h.Helps < h.MaxHelps && !db.ListHelpers(h.Id).Contains(playerId))
                 {
                     if (HelpLocked(playerId, h.Id) != null) break;   // out of helps for today
@@ -114,13 +125,14 @@ sealed partial class WorldAllianceService
         var k = db.GetAllianceClock(playerId);
         db.SetAllianceClock(playerId, k with { HelpDay = Today, HelpsToday = (k.HelpDay == Today ? k.HelpsToday : 0) + 1 });
         db.AddHelper(h.Id, playerId);
+        Town.Help(db, h.PlayerId, h.Kind, h.Target);   // the owner's timer is cut on the server
         Pay(playerId, CoinsPerHelp, PointsPerHelp);
         Quest(a, "helps", 1);
         AddXp(a, XpPerHelp);
         return null;
     }
 
-    /// <summary>The owner closes their request (build or research over, or every help counted).</summary>
+    /// <summary>The owner closes their request once its build or research is over.</summary>
     public string? CloseHelp(string playerId, string helpId)
     {
         lock (Lock)
@@ -128,6 +140,7 @@ sealed partial class WorldAllianceService
             var h = db.GetHelp(helpId ?? "");
             if (h == null) return null;
             if (h.PlayerId != playerId) return "That's not your request";
+            if (!JobOver(h)) return "That job is still running";   // closing it early would allow asking again
             db.DeleteHelp(h.Id);
             return null;
         }

@@ -351,18 +351,24 @@ public partial class LocalAllianceService : IAllianceService
             string Local(string id) => id == me ? PlayerMemberId : id;
             foreach (var r in helps) { r.memberId = Local(r.memberId); r.helpers = (r.helpers ?? new List<string>()).Select(Local).ToList(); }
             foreach (var r in shards) { r.memberId = Local(r.memberId); r.donors = (r.donors ?? new List<string>()).Select(Local).ToList(); }
+            bool helped = false;
             foreach (var r in helps.Where(x => x.memberId == PlayerMemberId).ToList())
             {
-                // shortcut: a request first seen with helps (e.g. after a reinstall) cuts the timer again; track counted helps on the server if that matters
                 int fresh = r.helps - (s.mine.requests.Find(x => x.id == r.id)?.helps ?? 0);
                 bool running = r.kind == "build" ? PlayerBuildings.Current.IsBuilding(r.target) : PlayerResearch.Current.busy == r.target;
-                if (running && fresh > 0)
+                if (running && fresh > 0 && SaveSync.ServerOwnsTown) helped = true;   // the server cut the timer: fetch it below
+                else if (running && fresh > 0)
                 {
+                    // offline only. shortcut: a request first seen with helps (e.g. after a reinstall) cuts the timer again
                     int secs = fresh * Alliance.HelpSeconds(TowerLevel);
                     running = r.kind == "build" ? PlayerBuildings.Current.SpeedUp(r.target, secs) : PlayerResearch.Current.SpeedUp(r.target, secs);
                 }
-                if (!running || r.helps >= r.maxHelps) { toClose.Add(r.id); helps.Remove(r); }
+                if (!running) { toClose.Add(r.id); helps.Remove(r); }   // a full one stays while its job runs: one request per job
             }
+            // a request of ours the server dropped while the job still runs here: a help finished the job there
+            helped |= s.mine.requests.Any(o => o.memberId == PlayerMemberId && helps.All(x => x.id != o.id)
+                && (o.kind == "build" ? PlayerBuildings.Current.IsBuilding(o.target) : PlayerResearch.Current.busy == o.target));
+            if (helped) _ = SaveSync.RefreshTownAsync();
             var oldMine = s.mine.shardRequests.Find(x => x.memberId == PlayerMemberId);
             var newMine = shards.Find(x => x.memberId == PlayerMemberId);
             shardsChanged = oldMine != null && (newMine == null || newMine.got != oldMine.got);
@@ -386,7 +392,8 @@ public partial class LocalAllianceService : IAllianceService
             bool running = r.kind == "build" ? PlayerBuildings.Current.SpeedUp(r.target, secs) : PlayerResearch.Current.SpeedUp(r.target, secs);
             if (!running) r.helps = r.maxHelps;      // finished meanwhile: close the request
         }
-        if (r.helps >= r.maxHelps) s.mine.requests.Remove(r);
+        // the player's own full request stays while its job runs (Tick drops it after): one request per job
+        if (r.helps >= r.maxHelps && r.memberId != PlayerMemberId) s.mine.requests.Remove(r);
     }
 
     void AddXp(int xp)

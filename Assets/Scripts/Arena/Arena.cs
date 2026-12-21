@@ -734,18 +734,7 @@ public static class Arena
         return hp + PlayerPower.HeroStatWeight * (s.attack + s.defense + s.speed + s.armour + s.intelligence + s.luck);
     }
 
-    static int DefencePower()
-    {
-        var cat = GameCatalog.Instance;
-        if (cat == null || state.lineup == null) return 1;
-        int power = 0;
-        for (int i = 0; i < state.lineup.Count; i++)
-        {
-            var h = cat.Hero(state.lineup[i].hero);
-            if (h != null) power += PlayerPower.HeroPower(h);
-        }
-        return Mathf.Max(1, power);
-    }
+    public static int DefencePower() => Mathf.Max(1, Pvp.LineupPower(state.lineup));   // heroes + their equipped skills
 
     static void TouchPlayer()
     {

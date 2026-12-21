@@ -38,6 +38,21 @@ public class WorldMapCamera : MonoBehaviour
         EnhancedTouchSupport.Enable();
     }
 
+    /// <summary>While set, the camera glides after this point (a marching squad); it stops when it returns null or the
+    /// player touches, clicks or scrolls.</summary>
+    public Func<Vector3?> Follow;
+
+    void FollowStep()
+    {
+        var pointer = Pointer.current;
+        bool touched = (pointer != null && pointer.press.wasPressedThisFrame)
+                    || (Mouse.current != null && Mathf.Abs(Mouse.current.scroll.ReadValue().y) > 0.01f);
+        foreach (var t in Touch.activeTouches) touched |= t.began;
+        var at = touched ? null : Follow();
+        if (at == null) { Follow = null; return; }
+        LookAt(Vector3.Lerp(transform.position, at.Value, 1f - Mathf.Exp(-8f * Time.unscaledDeltaTime)));
+    }
+
     public void LookAt(Vector3 p)
     {
         transform.position = new Vector3(p.x, p.y, transform.position.z);
@@ -68,6 +83,7 @@ public class WorldMapCamera : MonoBehaviour
     void LateUpdate()
     {
         if (cam == null) return;
+        if (Follow != null) FollowStep();
 
         // two fingers: pinch zoom (no taps or drags until both are lifted)
         var touches = Touch.activeTouches;

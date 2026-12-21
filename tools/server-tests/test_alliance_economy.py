@@ -41,6 +41,7 @@ def test(server):
     check(err(a, "/alliance/quest/claim", {"index": 0}) == "Already claimed", "claimed once a week")
 
     # helps and donations pay on the server
+    b.town(server, building="TownHall")   # help is only for a build that runs on the server
     b.post("/alliance/help/ask", {"kind": "build", "target": "TownHall", "label": "Town Hall IV", "maxHelps": 5})
     req = mine(a)["requests"][0]
     check(err(a, "/alliance/help", {"id": req["id"]}) is None and me(a)["coins"] == 260, "a help pays 10 alliance coins")

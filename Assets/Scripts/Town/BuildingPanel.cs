@@ -35,6 +35,7 @@ public class BuildingPanel
         if (v.dim != null) v.dim.onClick.AddListener(Close);
         v.close.onClick.AddListener(Close);
         v.upgrade.onClick.AddListener(Upgrade);
+        if (v.speedUp != null) v.speedUp.onClick.AddListener(SpeedUp);
         // the chips sit this far under the benefit box, whatever its height
         chipsGap = -v.chips.anchoredPosition.y - (-v.benefitBox.anchoredPosition.y + v.benefitBox.sizeDelta.y);
         v.gameObject.SetActive(false);
@@ -125,7 +126,15 @@ public class BuildingPanel
             v.buildLabel.text = $"Upgrading to level {level + 1}";
             v.buildLeft.text = $"{Buildings.Duration(pb.BuildSecondsLeft(id))} left";
             v.buildBar.Value = Mathf.Max(0.04f, pb.BuildProgress(id));
+            if (v.speedUpText != null) v.speedUpText.text = $"Speed up\n{Research.SpeedUpGems(pb.BuildSecondsLeft(id))} gems";
         }
+    }
+
+    void SpeedUp()
+    {
+        var err = PlayerBuildings.Current.SpeedUpWithGems(id);
+        Refresh();
+        if (err != null) v.callout.Say(err, (RectTransform)v.speedUp.transform);
     }
 
     void SetReq(bool ok, string text)

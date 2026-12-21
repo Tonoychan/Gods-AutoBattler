@@ -118,6 +118,15 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
             },
             chat = () => chatScreen.Open(ChatTickerView.Tab),
         });
+        // Builders / Research / Marches, as in the Town: a building or research row leads to the Town, a march row follows the squad
+        if (hud.Trackers != null) hud.Trackers.Bind(new JobTrackersView.Actions
+        {
+            building = id => TownController.Open(id, false),
+            research = () => TownController.Open(Buildings.Academy, true),
+            march = FollowSquad,
+            helpAsked = () => hud.Toast("Your allies have been asked for help"),
+            buildingSprite = id => TownBuildingArt.Instance != null ? TownBuildingArt.Instance.For(id, PlayerBuildings.Current.Level(id))?.sprite : null,
+        });
         // the same Profile, Mail, Quests, Events, Deals and Store as in the Town (made after the HUD so they draw over it)
         mailScreen = new MailScreen(canvasRoot);
         questsScreen = new QuestsScreen(canvasRoot, _ => EnterTown());   // a quest's Go leads to the Town
@@ -154,6 +163,14 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         else if (focus != null) hud.Toast("It is not on the map any more.");
         nextServerPoll = 0f;
         Tick();
+        if (World.FollowSquad >= 0) { FollowSquad(World.FollowSquad); World.FollowSquad = -1; }   // from the Town's march tracker
+    }
+
+    /// <summary>Glides to a squad's march and keeps it in view until the player touches the map.</summary>
+    void FollowSquad(int squad)
+    {
+        string key = SquadKeys[squad];
+        mapCamera.Follow = () => markers.TryGetValue(key, out var mk) && mk.marker != null ? mk.marker.position : (Vector3?)null;
     }
 
     void Update()

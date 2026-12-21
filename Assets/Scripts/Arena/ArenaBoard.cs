@@ -68,7 +68,7 @@ public class ArenaBoard
         // defence
         var team = Arena.TeamHeroes();
         PvpUi.FillTeam(v.defence, team);
-        int myPower = PvpUi.TeamPower(team);
+        int myPower = Arena.DefenceEmpty() ? 0 : Arena.DefencePower();
         v.defencePower.text = "Power " + myPower.ToString("N0");
         // one lineup does both jobs: it attacks your challengers and defends when others attack you
         bool empty = Arena.DefenceEmpty();

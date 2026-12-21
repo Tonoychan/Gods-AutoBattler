@@ -1057,7 +1057,7 @@ public static class Pvp
                 skillLevel = skillLevel,
                 skills = skillsOn.ToArray(),
             });
-            if (def != null) power += UnitPower(def, level, rarity);
+            if (def != null) power += UnitPower(def, level, rarity) + skillsOn.Count * PlayerPower.SkillPower(skillLevel);   // with its skills, as the player's LineupPower
         }
         f.power = Mathf.Max(1, power);
         f.hero = heroes[index % heroes.Count];
@@ -1071,16 +1071,35 @@ public static class Pvp
         return hp + PlayerPower.HeroStatWeight * (s.attack + s.defense + s.speed + s.armour + s.intelligence + s.luck);
     }
 
+    /// <summary>A data unit's power (an enemy, bot or boss): its hero at level and rarity (attack side x power), plus each
+    /// equipped skill at the unit's skill level and its signature skill's levels, on the same scale as <see cref="LineupPower"/>.</summary>
+    public static int UnitPower(CustomBattle.Unit u)
+    {
+        var h = GameCatalog.Instance != null ? GameCatalog.Instance.Hero(u.hero) : null;
+        if (h == null) return 0;
+        int power = Mathf.RoundToInt(UnitPower(h, u.level, u.rarity) * u.power);
+        if (u.useUnique) power += PlayerPower.SkillPerLevel * (Mathf.Max(1, u.uniqueLevel) - 1);
+        if (u.skills != null)
+            foreach (var s in u.skills)
+                if (!string.IsNullOrEmpty(s)) power += PlayerPower.SkillPower(u.skillLevel);
+        return power;
+    }
+
+    /// <summary>The player's team: each hero's power (level, rarity, research, signature skill) plus its equipped skills at their levels.</summary>
     public static int LineupPower(List<LineupEntry> entries)
     {
         var cat = GameCatalog.Instance;
         if (cat == null || entries == null) return 0;
+        var ph = PlayerHeroes.Current;
         int power = 0;
         for (int i = 0; i < entries.Count; i++)
         {
             if (entries[i] == null) continue;
             var h = cat.Hero(entries[i].hero);
-            if (h != null) power += PlayerPower.HeroPower(h);
+            if (h == null) continue;
+            power += PlayerPower.HeroPower(h);
+            for (int k = 0; k < SkillLoadout.EquipSlotCount; k++)
+                if (entries[i].GetEquipped(k) is string s && s != "" && cat.Skill(s) != null) power += PlayerPower.SkillPower(ph.SkillLevel(s));
         }
         return power;
     }
