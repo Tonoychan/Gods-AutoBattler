@@ -157,6 +157,7 @@ Sizes: S = small, M = medium, L = large.
 **Phase 5: big modes**
 - Phase 5 design board (Relic Labyrinth, six screens): https://claude.ai/artifact/BvkrxnwTQS1oW8XCHunAed . NOT approved yet. To confirm: enemies follow the strength of the player's own
       heroes; after a lost fight the player tries again with who is left and the enemies keep their wounds; an unfinished run waits for the player until the week's map changes.
+      User's comment (2026-12-23): show the team's own power beside the enemies', counted with the health left (a hero at 47% counts for 47%); on the board now.
 - [ ] 5.1 Relic Labyrinth (8) · 5.2 battle scene + Samudra Manthan (19) · 5.3 several kingdoms · 5.4 monthly KvK (36)
 
 Later phase (not now): 2, 4, 12, 26, 27, 31.
