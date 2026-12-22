@@ -247,6 +247,8 @@ public class WorldMapHudView : MonoBehaviour
     [SerializeField] GameObject rallyPill;
     [SerializeField] TMP_Text rallyText;
     [SerializeField] Button rallyTap;
+    [SerializeField] InvasionBannerView invasion;
+    public InvasionBannerView Invasion => invasion;
     /// <summary>The player's rally, or an ally's to join, under the coords; null hides it. tap: goes to it.</summary>
     public void SetRally(string text, UnityEngine.Events.UnityAction tap)
     {
@@ -255,6 +257,7 @@ public class WorldMapHudView : MonoBehaviour
         if (tap != null) rallyTap.onClick.AddListener(tap);
         rallyPill.SetActive(text != null);
         if (text != null) rallyText.text = text;
+        ((RectTransform)rallyPill.transform).anchoredPosition = new Vector2(0f, Invasion != null && Invasion.gameObject.activeSelf ? -198f : -88f);   // under the invasion's banner
     }
 
     public void SetCoords(int server, Vector2Int tile) { if (coords != null) coords.text = $"Server #{server} · X {tile.x} · Y {tile.y}"; }

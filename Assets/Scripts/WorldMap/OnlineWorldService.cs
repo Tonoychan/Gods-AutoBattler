@@ -261,7 +261,7 @@ public sealed class OnlineWorldService : IWorldService
         bool camp = World.TryTile(siteId, out var tile);
         int toX = camp ? tile.x : castle != null ? castle.x : site.x;
         int toY = camp ? tile.y : castle != null ? castle.y : site.y;
-        bool rally = site != null && site.kind == SiteKind.Boss;
+        bool rally = site != null && site.NeedsRally;
         var ready = Ready(squad);
 
         var body = new WorldServer.WorldMarchStartBody
@@ -401,6 +401,7 @@ public sealed class OnlineWorldService : IWorldService
                 _ = SaveSync.SyncHeroesAsync();
             }
         }
+        Invasion.Apply(tick.invasion);   // after the fights: their reports still need the camps they cleared
         if (home.Count > 0) { local.State.marches.RemoveAll(home.Contains); local.Save(); }
         foreach (var m in local.State.marches)
         {
@@ -456,6 +457,9 @@ public sealed class OnlineWorldService : IWorldService
         "rally_gone" => "That rally isn't gathering any more",
         "rally_full" => $"That rally is full: {RallyRules.MaxSquads} squads",
         "already_rallying" => "You already have a rally going",
+        "invasion_elsewhere" => "You took part in the invasion with another alliance this week. You can only go on with it there",
+        "camp_needs_rally" => "A big camp takes a rally",
+        "camp_no_rally" => "One squad is enough for a small camp",
         "not_same_alliance" => "Only members of its alliance can join",
         _ => "Could not start march on the server",
     };

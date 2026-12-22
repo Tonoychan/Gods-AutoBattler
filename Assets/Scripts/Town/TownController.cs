@@ -45,6 +45,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
     MythQuizScreen mythQuiz;
     LiftGovardhanScreen liftGovardhan;
     BattleHonorsScreen battleHonors;
+    AsuraInvasionScreen asuraInvasion;
     EventFightScreen eventFight;
     TrimurtiTowerScreen tower;
     DivinePathScreen divinePath;
@@ -168,6 +169,8 @@ public partial class TownController : MonoBehaviour, ISceneReady
         divinePath = new DivinePathScreen(canvasRoot);
         battleHonors = new BattleHonorsScreen(canvasRoot, QuestGoTo) { OpenShop = tokenShop.Open };
         EventLook.Of("battleHonors").open = _ => battleHonors.Open();
+        asuraInvasion = new AsuraInvasionScreen(canvasRoot, QuestGoTo) { OpenShop = tokenShop.Open };
+        EventLook.Of("asuraInvasion").open = _ => asuraInvasion.Open();
         EventLook.Of(TrimurtiTowerScreen.Type).open = _ => tower.Open();
         EventLook.Of("divinePath").open = _ => divinePath.Open();
         foreach (var type in new[] { "bossRush", "tandava" }) EventLook.Of(type).open = _ => eventFight.Open(type);
@@ -644,7 +647,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         if (toast != null && toast.text.Length > 0 && Time.unscaledTime > toastUntil) toast.text = "";
 
         // a full-screen screen hides the town completely: stop drawing the world under it (GPU and battery on phones)
-        bool covered = backpack.IsOpen || powerSurge.IsOpen || eventFight.IsOpen || tower.IsOpen || divinePath.IsOpen || battleHonors.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen || quests.IsOpen || events.IsOpen || mailScreen.IsOpen || dealsScreen.IsOpen || storeScreen.IsOpen || (gacha != null && gacha.IsOpen)
+        bool covered = backpack.IsOpen || powerSurge.IsOpen || eventFight.IsOpen || tower.IsOpen || divinePath.IsOpen || battleHonors.IsOpen || asuraInvasion.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen || quests.IsOpen || events.IsOpen || mailScreen.IsOpen || dealsScreen.IsOpen || storeScreen.IsOpen || (gacha != null && gacha.IsOpen)
                        || researchScreen.IsOpen || allianceScreen.IsOpen || BuildingScreenOpen;
         SetWorldVisible(!covered);
         if (!covered) PlaceNameTags();
@@ -1155,6 +1158,10 @@ public partial class TownController : MonoBehaviour, ISceneReady
         m.Add("LIFT GOVARDHAN: +200 POINTS", ui.Green, () => DebugEvent(WorldServer.DebugGovardhanAsync(200), "+200 points for the hill"));
         m.Add("TOWER: +10 FLOORS", ui.Green, () => DebugEvent(WorldServer.DebugTowerAsync(10), "+10 floors, without their first-win rewards"));
         m.Add("BATTLE HONORS: +200 POINTS", ui.Green, () => DebugEvent(WorldServer.DebugBattleHonorsAsync(200), "+200 points for you and your alliance"));
+        m.Add("ASURA INVASION: START NOW", ui.Orange, () => DebugEvent(WorldServer.DebugInvasionAsync("start"), "Demon camps stand around your alliance's castles: World Map"));
+        m.Add("ASURA INVASION: DEMON LORD", ui.Orange, () => DebugEvent(WorldServer.DebugInvasionAsync("lord"), "The last half hour: the Demon Lord is on the World Map"));
+        m.Add("ASURA INVASION: END", ui.Violet, () => DebugEvent(WorldServer.DebugInvasionAsync("end"), "The invasion is over"));
+        m.Add("ASURA INVASION: CHOOSE AGAIN", ui.Violet, () => DebugEvent(WorldServer.DebugInvasionAsync("forget"), "Today's start can be chosen again"));
         m.Add("DIVINE PATH: +500 POINTS", ui.Green, () => DebugEvent(WorldServer.DebugDivinePathAsync(500), "+5 levels"));
         m.Add("FIRST 7 DAYS: START (AGAIN)", ui.Orange, () => DebugEvent(WorldServer.DebugNewPlayerAsync("start"), "Your first 7 days start now: Events > Live"));
         m.Add("FIRST 7 DAYS: NEXT DAY", ui.Orange, () => DebugEvent(WorldServer.DebugNewPlayerAsync("nextDay"), "The next day is open"));
@@ -1323,10 +1330,11 @@ public partial class TownController : MonoBehaviour, ISceneReady
             else if (tirtha.IsOpen) tirtha.Back();
             else if (mailScreen.IsOpen) { if (mailScreen.PopupOpen) mailScreen.CloseDetails(); else mailScreen.Close(); }
             else if (quests.IsOpen) quests.Close();
-            else if (tokenShop.IsOpen && (eventFight.IsOpen || tower.IsOpen || battleHonors.IsOpen)) tokenShop.Close();   // opened over them
+            else if (tokenShop.IsOpen && (eventFight.IsOpen || tower.IsOpen || battleHonors.IsOpen || asuraInvasion.IsOpen)) tokenShop.Close();   // opened over them
             else if (divinePath.IsOpen) { if (divinePath.PopupOpen) divinePath.ClosePopup(); else divinePath.Close(); }
             else if (tower.IsOpen) tower.Close();
             else if (battleHonors.IsOpen) battleHonors.Close();
+            else if (asuraInvasion.IsOpen) asuraInvasion.Close();
             else if (eventFight.IsOpen) eventFight.Close();
             else if (liftGovardhan.IsOpen) liftGovardhan.Close();
             else if (mythQuiz.IsOpen) mythQuiz.Close();
@@ -1358,6 +1366,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         tower.Close();
         divinePath.Close();
         battleHonors.Close();
+        asuraInvasion.Close();
         liftGovardhan.Close();
         mythQuiz.Close();
         newPlayer.Close();

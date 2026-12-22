@@ -110,6 +110,7 @@ public static partial class HyperCasualKit
         rallyText.raycastTarget = false;
         rallyPill.gameObject.SetActive(false);
         Ref("rallyPill", rallyPill.gameObject);
+        Ref("invasion", MakeInvasionBanner(root.transform));
         Ref("rallyTap", PTap(rallyPill.gameObject, rallyPill, null, 1.02f));
         Ref("rallyText", rallyText);
 

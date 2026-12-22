@@ -111,7 +111,13 @@ Sizes: S = small, M = medium, L = large.
       "+10 Battle Honors points" to the fight's report; a castle under 70% of the player's power gives a quarter. Two boards: players, and alliances
       (`EventBoards.AllianceBoard`, owner = the alliance; `SettleAlliances` pays everybody tied to it, wherever they are now). `BattleHonorsScreen` +
       `HyperCasualKit.BattleHonors.cs`. Test: `test_battle_honors.py`. Debug menu: +200 points. Scheduled Tue-Thu in the Development blueprint only.
-- [ ] 3.2 Asura Invasion (15) · 3.3 Treasure Hunt (16) · 3.4 Alliance Duel (20) · 3.5 Moksha Patam (33)
+- [x] 3.2 Asura Invasion (15): `AsuraInvasion.cs`, one schedule entry of type `asuraInvasion` per event day (Wed and Sat, 1 day each). Nothing runs by itself: `Upkeep` moves an
+      alliance's invasion on whenever one of its players asks (`invasion`, `invasion_camp` tables). Camp ids start with `i`. Small camps: `InvasionFightService`; big ones and
+      the Demon Lord are rallies (`WorldRallyFightService`, the camp stands in for a boss row). Strength = the real members' average best squad: an average squad beats most small camps,
+      a big one takes about 3 squads, the Demon Lord about 10. Points of a week belong to one alliance (`asura_week@...`). The map gets it in `/world/tick` (`invasion`):
+      `Invasion` (game, never saved), `WorldMapController.Invasion.cs`, `InvasionBannerView` on the HUD. Screen: `AsuraInvasionScreen` + `HyperCasualKit.AsuraInvasion.cs`.
+      Test: `test_asura_invasion.py`. Debug menu: start now, Demon Lord, end, choose again (an event day must run: START ALL EVENTS). Stand-ins: the tents (`Resources/Map`).
+- [ ] 3.3 Treasure Hunt (16) · 3.4 Alliance Duel (20) · 3.5 Moksha Patam (33)
 
 **Phase 4: PvP**
 - [ ] 4.1 Mirror Brawl (10) · 4.2 Kurukshetra Draft (9)

@@ -24,6 +24,8 @@ below that disagrees with it is older history.
 - **2026-12-22: fixed, a castle burned after a defence that held** (bot attacks, `LocalWorldService.BotAttack`): only a beaten castle takes a hit now, as on the server.
 - **Testing in Play mode on a copied `game.db`:** back up the save, pair it with a FRESH copy each time (the save's unsent wallet changes are sent again otherwise: "out of step"),
   and after restoring the save run `EditorUtility.RequestScriptReload()`: the editor keeps the game's state in memory between Plays.
+- **2026-12-22: events 3.1 Battle Honors and 3.2 Asura Invasion are built; next is 3.3 Treasure Hunt** (screens approved). Details: Docs/Events.md. Not checked: a phone, two real games
+  at once. To rebuild only the map HUD prefab without touching the open scene: `MakeWorldMapHud` + `SaveAsPrefabAsset` (the menu item also rebuilds the map scene).
 - **2026-12-22: real alliance members join rallies, in every environment; bots only in Development** (user's decision). `POST /world/march/start` with `rallyOf` = the
   leader's march: the squad gets its own `world_march` row (`rally_of`), goes with the rally and walks home to its own castle. Five squads; a member takes a bot's place.
   The first of its players to tick has it fought (`WorldRallyFightService.Fight`, under `Gate`), pays all at once and keeps each one's report in `result_json` until they ask.

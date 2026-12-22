@@ -84,10 +84,10 @@ public partial class LocalWorldService
             return rep;
         }
         if (site.Gone(at)) { rep.kind = "Gone"; rep.name = site.name; rep.info = "It was gone when the Hamsa got there."; return rep; }
-        bool boss = site.kind == SiteKind.Boss;
-        rep.kind = boss ? "Rally boss" : site.kind == SiteKind.Beast ? "Beast" : WorldRules.PointName(site);
-        rep.name = boss ? $"T{site.level} {site.name}" : site.kind == SiteKind.Beast ? $"Lv {site.level} {site.name}" : $"Lv {site.level} {WorldRules.PointName(site)}";
-        rep.info = boss ? $"Rally boss · Tier {site.level}" : $"{rep.kind} · Lv {site.level}";
+        bool boss = site.NeedsRally;
+        rep.kind = site.kind == SiteKind.Camp ? "Demon camp" : boss ? "Rally boss" : site.kind == SiteKind.Beast ? "Beast" : WorldRules.PointName(site);
+        rep.name = boss || site.kind == SiteKind.Camp ? Invasion.Label(site) : site.kind == SiteKind.Beast ? $"Lv {site.level} {site.name}" : $"Lv {site.level} {WorldRules.PointName(site)}";
+        rep.info = site.kind == SiteKind.Boss ? $"Rally boss · Tier {site.level}" : $"{rep.kind} · Lv {site.level}";
         if (boss)
         {
             rep.hp = site.maxHp > 0 ? (float)site.hp / site.maxHp : 0f;

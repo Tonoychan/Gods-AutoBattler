@@ -80,6 +80,25 @@ public static partial class WorldServer
         public HonorFight[] fights;
         public RankBandWire[] ranks, allianceRanks;
     }
+    [Serializable] public class AsuraReply { public AsuraState state; public EventRewardWire[] rewards; }
+    [Serializable] public class AsuraState
+    {
+        public string name, note, liveEndsUtc;
+        public bool canChoose, inAlliance;
+        public int hours, aheadMinutes, smallCamps, bigCamps, needed, lordMinutes, cleared;
+        public long score;
+        public AsuraDay[] days;
+        public SurgeTier[] tiers;
+        public EventBoardWire alliances;
+        public RankBandWire[] ranks;
+    }
+    [Serializable] public class AsuraDay { public string key, startUtc, endUtc, chosenUtc; public bool over; }
+    [Serializable] class InvasionChooseWire { public string day, startUtc; }
+    /// <summary>The alliance's invasion in the map's news: only startsUtc while it is still to come.</summary>
+    [Serializable] public class InvasionWire { public string startsUtc, endsUtc, lordUtc; public bool late, lordBeaten; public int cleared, needed; public CampWire[] camps; public InvasionTopWire[] top; }
+    /// <summary>kind: 0 small, 1 big, 2 the Demon Lord.</summary>
+    [Serializable] public class CampWire { public string id, name; public int kind, x, y, level, power, points; public long hp, maxHp; public string[] heroes; }
+    [Serializable] public class InvasionTopWire { public string name, hero; public long score; public bool me; }
     [Serializable] public class HonorItem { public string kind, text, sub; public int points; }
     [Serializable] public class HonorFight { public string text; public int points; }
     [Serializable] public class FightReply { public FightState state; public FightResult fight; public EventRewardWire[] rewards; }
@@ -179,6 +198,12 @@ public static partial class WorldServer
     public static Task<(HonorsReply reply, string error)> ClaimBattleHonorsAsync(int points) =>
         EventCall<HonorsReply>("/events/battleHonors/claim", JsonUtility.ToJson(new PointsWire { points = points }));
 
+    public static Task<(AsuraReply reply, string error)> AsuraInvasionAsync() => EventCall<AsuraReply>("/events/asuraInvasion", "{}");
+    public static Task<(AsuraReply reply, string error)> ChooseInvasionAsync(string day, string startUtc) =>
+        EventCall<AsuraReply>("/events/asuraInvasion/choose", JsonUtility.ToJson(new InvasionChooseWire { day = day, startUtc = startUtc }));
+    public static Task<(AsuraReply reply, string error)> ClaimInvasionAsync(int points) =>
+        EventCall<AsuraReply>("/events/asuraInvasion/claim", JsonUtility.ToJson(new PointsWire { points = points }));
+
     public static Task<(TowerReply reply, string error)> TowerAsync() => EventCall<TowerReply>("/events/tower", "{}");
     public static Task<(TowerReply reply, string error)> FightTowerAsync(string loadout) => EventCall<TowerReply>("/events/tower/fight", JsonUtility.ToJson(new LoadoutWire { heroesLoadout = loadout }));
     public static Task<(TowerReply reply, string error)> ClaimTowerAsync(int points) => EventCall<TowerReply>("/events/tower/claim", JsonUtility.ToJson(new PointsWire { points = points }));
@@ -209,6 +234,8 @@ public static partial class WorldServer
     /// <summary>What it can do: world-server/EventCheats.cs.</summary>
     public static Task<(EventsReply reply, string error)> DebugEventsAsync(string action) => EventCall<EventsReply>("/debug/events", JsonUtility.ToJson(new ActionWire { action = action }));
     public static Task<(EventsReply reply, string error)> DebugTowerAsync(int floors) => EventCall<EventsReply>("/debug/tower", JsonUtility.ToJson(new PointsWire { points = floors }));
+    /// <summary>start, lord, end, forget or points (world-server AsuraInvasion.Debug).</summary>
+    public static Task<(EventsReply reply, string error)> DebugInvasionAsync(string action) => EventCall<EventsReply>("/debug/invasion", JsonUtility.ToJson(new ActionWire { action = action }));
     public static Task<(EventsReply reply, string error)> DebugBattleHonorsAsync(int points) => EventCall<EventsReply>("/debug/battle-honors", JsonUtility.ToJson(new PointsWire { points = points }));
     public static Task<(EventsReply reply, string error)> DebugDivinePathAsync(int points) => EventCall<EventsReply>("/debug/divine-path", JsonUtility.ToJson(new PointsWire { points = points }));
     public static Task<(EventsReply reply, string error)> DebugGovardhanAsync(int points) =>

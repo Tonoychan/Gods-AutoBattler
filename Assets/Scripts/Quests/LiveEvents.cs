@@ -39,6 +39,7 @@ public class EventLook
         new EventLook { type = "bossRush", sub = "A villain a day: deal all the damage you can.", hero = "Ravana", color = C("9A2F2F"), headline = true },
         new EventLook { type = "tandava", sub = "Win one fight as fast as you can.", hero = "Shiva", color = C("2B4C8C") },
         new EventLook { type = "battleHonors", sub = "Win fights on the World Map, alone and as an alliance.", hero = "Durga", color = C("B4532A"), headline = true },
+        new EventLook { type = "asuraInvasion", sub = "Two hours of demon camps around your alliance.", hero = "Ravana", color = C("6B2A5B"), headline = true },
         new EventLook { type = "tower", sub = "Climb 90 floors of villains.", hero = "Brahma", color = C("6A4FA0") },
         new EventLook { type = "divinePath", sub = "Quests and events fill it: a reward on every level.", hero = "Durga", color = C("B9781C") },
         new EventLook { type = "mythQuiz", sub = "One question a day about gods and heroes.", hero = "Ganesha", color = C("3D9A5A") },

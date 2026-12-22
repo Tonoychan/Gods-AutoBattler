@@ -298,7 +298,7 @@ public partial class LocalWorldService
         {
             // shortcut: the server sends no rounds or team; the team is ours rebuilt (matches unless it respawned since)
             var march = s.marches.FirstOrDefault(x => !string.IsNullOrEmpty(fight.marchId) && x.marchId == fight.marchId);
-            string name = site.kind == SiteKind.Beast ? $"Lv {site.level} {site.name}" : $"Lv {site.level} {WorldRules.PointName(site)}";
+            string name = site.kind == SiteKind.Beast || site.kind == SiteKind.Camp ? $"Lv {site.level} {site.name}" : $"Lv {site.level} {WorldRules.PointName(site)}";
             PveReport(site, name, Enemies(site), rep, march?.heroes ?? (IEnumerable<string>)fight.downHeroes, 0);
         }
         else MailOutcome(rep);
@@ -338,7 +338,7 @@ public partial class LocalWorldService
         {
             if (site == null) return "Nothing there";
             if (site.kind == SiteKind.Building) { var why = CanAttackBuilding(site, Now, true); if (why != null) return why; }
-            else if (site.kind == SiteKind.Boss) { var why = CanRally(site, Now); if (why != null) return why; }
+            else if (site.NeedsRally) { var why = CanRally(site, Now); if (why != null) return why; }
             else if (site.Gone(Now)) return "It's gone. Wait for it to come back";
         }
         if (Squad(squad).team.Count == 0) return "This squad has no heroes. Tap Edit";
@@ -451,7 +451,7 @@ public partial class LocalWorldService
     /// Villains bring their own skill and no equipped ones, as on the server.</summary>
     public List<CustomBattle.Unit> Enemies(MapSite site)
     {
-        if (site.kind == SiteKind.Boss) return BossTeam(site, site.hp);
+        if (site.kind == SiteKind.Boss || site.kind == SiteKind.Camp) return RallyTeam(site, site.hp);
         bool beast = site.kind == SiteKind.Beast;
         int count = beast ? Mathf.Clamp(3 + site.level / 10, 3, 5) : 3;
         int level = beast ? Mathf.Clamp(site.level * 2, 1, 60) : Mathf.Clamp(site.level * 4, 1, 60);

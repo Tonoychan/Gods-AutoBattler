@@ -182,18 +182,19 @@ public static partial class HyperCasualKit
 
     }
 
-    /// <summary>Five chests under a bar (186 from the top): art, points, Claim. Power Surge and the event fights.</summary>
+    /// <summary>A chest for each picture, five under a bar (186 from the top): art, points, Claim. Power Surge and the event fights.</summary>
     static PowerSurgeView.Chest[] ChestRow(Transform mid, Sprite[] chestArt, float top = 186f, float artH = 150f)
     {
         var row5 = NewUI("Row", mid);
         TopStrip((RectTransform)row5.transform, 28, top, 28, artH + 150f);
-        var chests = new PowerSurgeView.Chest[5];
-        for (int i = 0; i < 5; i++)
+        int count = chestArt.Length;
+        var chests = new PowerSurgeView.Chest[count];
+        for (int i = 0; i < count; i++)
         {
             var cell = NewUI("Chest" + (i + 1), row5.transform);
             var rt = (RectTransform)cell.transform;
-            rt.anchorMin = new Vector2(i / 5f, 0f);
-            rt.anchorMax = new Vector2((i + 1) / 5f, 1f);
+            rt.anchorMin = new Vector2(i / (float)count, 0f);
+            rt.anchorMax = new Vector2((i + 1) / (float)count, 1f);
             rt.offsetMin = rt.offsetMax = Vector2.zero;
             var hit = cell.AddComponent<Image>();
             hit.color = new Color(0, 0, 0, 0.001f);

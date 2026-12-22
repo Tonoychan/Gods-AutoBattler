@@ -541,6 +541,7 @@ public static partial class WorldServer
         public WorldRallyFightWire[] rallyFights;
         public WorldOtherMarchWire[] others;
         public WorldNoticeWire[] notices;
+        public InvasionWire invasion;
     }
 
     [System.Serializable]

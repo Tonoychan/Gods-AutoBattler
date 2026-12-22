@@ -44,7 +44,7 @@ public partial class LocalWorldService
     public string BuildRallyJoinedJson(string bossId)
     {
         var boss = Site(bossId);
-        if (boss == null || boss.kind != SiteKind.Boss) return "{\"members\":[]}";
+        if (boss == null || !boss.NeedsRally) return "{\"members\":[]}";
         long now = Now;
         long setOff = now + TimeSpan.FromSeconds(RallyRules.GatherSeconds).Ticks;
         var joiners = Joiners(boss, now, setOff);
@@ -87,7 +87,7 @@ public partial class LocalWorldService
 
         var boss = Site(fight.targetId);
         long before = boss?.hp ?? 0;
-        if (boss != null && boss.kind == SiteKind.Boss && !fight.noFight)   // no fight = the server didn't touch the boss
+        if (boss != null && boss.NeedsRally && !fight.noFight)   // no fight = the server didn't touch the boss
         {
             boss.hp = fight.bossHp;
             if (fight.bossMaxHp > 0) boss.maxHp = fight.bossMaxHp;
@@ -125,9 +125,9 @@ public partial class LocalWorldService
     /// <summary>A rally's result in Mail › Reports: the boss, the rewards and what each squad did.</summary>
     void RallyReport(MapSite boss, long hpBefore, WorldReport rep, IEnumerable<string> heroes, List<RallySquad> squads)
     {
-        var foe = BossTeam(boss, hpBefore);
+        var foe = RallyTeam(boss, hpBefore);
         var coins = rep.rewards.FirstOrDefault(r => r.kind == RewardKind.Coins);
-        AttackReport($"T{boss.level} {boss.name}", boss.look, foe, EnemyPower(foe), rep.won, heroes, 0,
+        AttackReport(Invasion.Label(boss), boss.look, foe, EnemyPower(foe), rep.won, heroes, 0,
             !rep.won ? (rep.fallen.Count == 0 ? "Out of time" : $"{rep.fallen.Count} down") : coins != null ? $"+{coins.amount:N0} coins" : "Won", true, rep, squads);
     }
 
@@ -230,6 +230,9 @@ public partial class LocalWorldService
         }));
         return team;
     }
+
+    /// <summary>A High Beast's team, or a demon camp's.</summary>
+    static List<CustomBattle.Unit> RallyTeam(MapSite s, long hp) => s.kind == SiteKind.Camp ? Invasion.Team(s, hp, EnemyCells) : BossTeam(s, hp);
 
     /// <summary>Why the player can't rally on this boss, or null.</summary>
     string CanRally(MapSite boss, long now)

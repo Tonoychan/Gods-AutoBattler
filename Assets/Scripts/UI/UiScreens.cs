@@ -70,6 +70,8 @@ public class UiScreens : ScriptableObject
     public DivinePathView divinePath;
     [Tooltip("Battle Honors (Tools > UI > Parchment > Rebuild Battle Honors).")]
     public BattleHonorsView battleHonors;
+    [Tooltip("Asura Invasion (Tools > UI > Parchment > Rebuild Asura Invasion).")]
+    public AsuraInvasionView asuraInvasion;
     [Tooltip("Chat: World / Alliance / Private (Tools > UI > Parchment > Rebuild Chat Screen).")]
     public ChatView chat;
 

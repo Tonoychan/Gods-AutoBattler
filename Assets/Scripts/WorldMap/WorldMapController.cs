@@ -152,10 +152,10 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         else if (fs != null)
         {
             if (fs.kind == SiteKind.Building) OpenBuilding(fs);
-            else if (fs.kind == SiteKind.Boss) OpenBoss(fs);
+            else if (fs.kind == SiteKind.Boss || fs.kind == SiteKind.Camp) OpenSite(fs);
             else if (fs.kind == SiteKind.Beast) OpenBeast(fs);
             else OpenCoinPoint(fs);
-            if (focusAttack && fs.kind != SiteKind.Building) OpenSquads(fs.id, fs.kind == SiteKind.Boss ? $"T{fs.level} {fs.name}" : $"Lv {fs.level} {fs.name}");
+            if (focusAttack && fs.kind != SiteKind.Building) OpenSquads(fs.id, Invasion.Label(fs));
         }
         else if (focus != null) hud.Toast("It is not on the map any more.");
         WorldPoller.OnMap = OnServerTick;
@@ -214,6 +214,8 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
             AddReport(r);
         }
         long now = System.DateTime.UtcNow.Ticks;
+        SyncCamps(now);
+        TickInvasion();
         foreach (var t in tappables)
             if (t.site != null && !creatures.ContainsKey(t.site.id) && siteObjects.TryGetValue(t.site.id, out var go)) go.SetActive(!t.site.Gone(now));
         foreach (var c in World.Service.State.castles)
@@ -241,7 +243,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         var myRally = MyRally();
         var shown = myRally != null && now < myRally.arrive ? myRally : AllyRally(null, now);
         hud.SetRally(shown == myRally ? RallyStatus(myRally, now) : $"{shown.owner}'s rally on {BossName(shown.target)} · {Squads(shown, now)}\n<size=85%>Tap to join · sets off in {Clock(shown.start - now)}</size>",
-            shown == null ? null : () => { var b = World.Service.State.sites.FirstOrDefault(x => x.id == shown.target); if (b != null) OpenBoss(b); });
+            shown == null ? null : () => { if (World.Service.Site(shown.target) is MapSite b) OpenSite(b); });
         if (hamsaOut && !World.Service.Scout.Out) { hamsaOut = false; hud.Toast("Your Hamsa is back. The scout report is in Mail."); }
         else if (World.Service.Scout.Out) hamsaOut = true;
         if (hud.CastleCardOpen && openCastle != null) { var (st, col) = CastleStatus(openCastle, World.Service, now); hud.SetCastleStatus(st, col); hud.SetDouse(openCastle.isPlayer ? World.Service.DouseCost() : 0); }
@@ -883,7 +885,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         return null;
     }
 
-    static string BossName(string id) => World.Service.State.sites.FirstOrDefault(x => x.id == id) is MapSite b ? $"T{b.level} {b.name}" : "a boss";
+    static string BossName(string id) => World.Service.Site(id) is MapSite b ? Invasion.Label(b) : "a boss";
     static string Squads(March m, long now) { int n = 1 + m.joined.Count(j => j.joinAt <= now); return $"{n} squad{(n == 1 ? "" : "s")}"; }
 
     /// <summary>An alliance member's rally that gathers and has room (on that boss; null = any), the one that sets off first.</summary>
@@ -898,8 +900,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
     string RallyStatus(March m, long now)
     {
         if (m == null || now >= m.arrive) return null;
-        var boss = World.Service.State.sites.FirstOrDefault(x => x.id == m.target);
-        string name = boss != null ? $"T{boss.level} {boss.name}" : "boss";
+        string name = BossName(m.target);
         int joined = m.joined.Count(j => j.joinAt <= System.Math.Min(now, m.start));
         if (now >= m.start) return $"Rally on {name} · {1 + joined} squads\n<size=85%>Marching · arrives in {Clock(m.arrive - now)}</size>";
         string who = joined == 0 ? "Nobody joined yet · needs at least 1 ally" : $"You + {joined} {(joined == 1 ? "ally" : "allies")} joined";
@@ -1234,16 +1235,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
             Add(RewardKind.Gems, (s.level * RallyRules.GemsPerTier * type.gemFactor).ToString("N0"), type.gemFactor > 1 ? "x2" : null);
             Add(RewardKind.XpScroll, (s.level * RallyRules.XpPerTier).ToString("N0"), "each");
             Add(RewardKind.HeroShards, (s.level * RallyRules.ShardsPerTier * type.shardFactor).ToString("N0"), type.shardFactor > 1 ? "x2" : null);
-            var mine = w.State.marches.FirstOrDefault(m => m.rally && !m.fought && m.target == s.id);
-            if (mine == null && AllyRally(s.id, now) is March ally) { d.actionLabel = "Join rally"; d.action = () => OpenJoin(ally); }
-            else if (mine == null) { d.actionLabel = "Rally"; d.action = () => OpenSquads(s.id, label); }
-            else
-            {
-                string progress = now < mine.start ? $"Your rally: {1 + mine.joined.Count(j => j.joinAt <= now)} squads, sets off in {Clock(mine.start - now)}"
-                    : $"Your rally arrives in {Clock(mine.arrive - now)}";
-                d.actionLabel = "Rally out";
-                d.action = () => hud.Toast(progress);
-            }
+            RallyAction(ref d, s, label, now);
         }
         else if (point)
         {
@@ -1278,6 +1270,6 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         var card = hud.SiteCard;
         if (card == null || !card.Open || openSite == null) { openSite = null; return; }
         var s = openSite;
-        card.SetLive(s.maxHp > 0 ? (float)s.hp / s.maxHp : 0f, s.kind == SiteKind.Boss ? BossHpLine(s, now) : null, ScoutBusy(now), () => StartScout(s.id));
+        card.SetLive(s.maxHp > 0 ? (float)s.hp / s.maxHp : 0f, s.NeedsRally ? BossHpLine(s, now) : null, ScoutBusy(now), () => StartScout(s.id));
     }
 }

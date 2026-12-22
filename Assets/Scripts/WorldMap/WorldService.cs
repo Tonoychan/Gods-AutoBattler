@@ -188,7 +188,7 @@ public partial class LocalWorldService : IWorldService
     public WorldState State => s;
     public MapCastle Player => s.castles.First(c => c.isPlayer);
     public MapCastle Castle(string id) => s.castles.FirstOrDefault(c => c.id == id);
-    public MapSite Site(string id) => s.sites.FirstOrDefault(x => x.id == id);
+    public MapSite Site(string id) => s.sites.FirstOrDefault(x => x.id == id) ?? Invasion.Camp(id);
 
     public LocalWorldService()
     {
