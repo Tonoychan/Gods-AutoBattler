@@ -129,7 +129,11 @@ Sizes: S = small, M = medium, L = large.
       `#duel`: `EventBoards.Settle` hands them to `AllianceDuel.Settle` (a day pays who scored on it, the week who scored in it; as many days each: more points). `AllianceDuelScreen` +
       `HyperCasualKit.AllianceDuel.cs`. Test: `test_alliance_duel.py`. Debug menu: +500 points. END ALL EVENTS counts the days that didn't come as the made-up rival's: use NEXT DAY to
       see a real week. Scheduled in the Development blueprint only.
-- [ ] 3.5 Moksha Patam (33)
+- [x] 3.5 Moksha Patam (33): `MokshaPatam.cs`, a schedule entry of type `mokshaPatam`. The 30 squares are in the config (`MokshaPatam.Good` checks a changed board). A square pays; a virtue
+      goes on to a square that pays; a vice goes back and gives the small gift only. Passing Start pays the lap chest. Dice (`moksha` table, a row a run and player): daily quests claimed
+      (3 a day, the game reports them), every event chest opened by hand, 40 tokens or 30 gems (`gemPrice` -1 = off). What is left becomes 20 tokens each with a letter (`PayDue`).
+      Dice for tokens are bought on the board itself, not in the token shop. `MokshaPatamScreen` + `HyperCasualKit.MokshaPatam.cs`; `HoldButton` tells a tap from a hold. Test:
+      `test_moksha_patam.py`. Debug menu: +10 dice. Scheduled from the 18th, 10 days, in the Development blueprint only.
 
 **Phase 4: PvP**
 - [ ] 4.1 Mirror Brawl (10) · 4.2 Kurukshetra Draft (9)

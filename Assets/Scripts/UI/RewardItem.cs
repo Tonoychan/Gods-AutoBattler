@@ -83,7 +83,7 @@ public class RewardItem
         RewardKind.SkillShards => $"{amount} {(skill != null ? skill.DisplayName : "skill")} shard{(amount == 1 ? "" : "s")}",
         RewardKind.Hero => $"{Label} (new hero)",
         RewardKind.Skill => $"{Label} (new skill)",
-        _ => $"{amount} {Label}",
+        _ => $"{amount:N0} {Label}",
     };
 
     /// <summary>Adds up rewards of the same kind (and the same hero / skill): 3 coin gifts become one coin tile.

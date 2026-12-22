@@ -72,6 +72,8 @@ public class UiScreens : ScriptableObject
     public BattleHonorsView battleHonors;
     [Tooltip("Alliance Duel (Tools > UI > Parchment > Rebuild Alliance Duel).")]
     public AllianceDuelView allianceDuel;
+    [Tooltip("Moksha Patam (Tools > UI > Parchment > Rebuild Moksha Patam).")]
+    public MokshaPatamView mokshaPatam;
     [Tooltip("Asura Invasion (Tools > UI > Parchment > Rebuild Asura Invasion).")]
     public AsuraInvasionView asuraInvasion;
     [Tooltip("Chat: World / Alliance / Private (Tools > UI > Parchment > Rebuild Chat Screen).")]

@@ -113,6 +113,21 @@ public static partial class WorldServer
     }
     [Serializable] public class DuelSide { public string name, tag; public int emblem, color; public long score; }
     [Serializable] public class DuelDay { public string weekday, name, tab; public long mine, foe; }
+    [Serializable] public class MokshaReply { public MokshaState state; public MokshaRollWire roll; }
+    [Serializable] public class MokshaState
+    {
+        public string name, endsUtc;
+        public int place, lap, dice, questDice, questDicePerDay, dicePerChest, tokenPrice, gemPrice, tokensPerDie;
+        public MokshaSquareWire[] squares;
+        public EventRewardWire[] viceGift;
+        public MokshaLapWire[] lapChests;
+    }
+    /// <summary>move: 0 = pays its reward; more = a virtue, squares forward; less = a vice, squares back.</summary>
+    [Serializable] public class MokshaSquareWire { public EventRewardWire reward; public int move; public string name; }
+    [Serializable] public class MokshaLapWire { public int lap; public bool last, now; public EventRewardWire[] rewards; }
+    /// <summary>From `from` to `land` with the dice, then to `to` with a virtue or vice; lap: the lap chest when Start was passed.</summary>
+    [Serializable] public class MokshaRollWire { public int die, from, land, to; public EventRewardWire[] rewards, lap; public bool chest; }
+    [Serializable] class MokshaBuyWire { public string with; }
     [Serializable] public class HuntReply { public HuntWire state; }
     /// <summary>The Treasure Hunt on the map (world-server TreasureHunt.State); no endsUtc = none runs.</summary>
     [Serializable] public class HuntWire { public string name, endsUtc, nextUtc; public int used, perDay, digMinutes, left, nextSites; public HuntFindWire[] poor, rich, guarded; public HuntSiteWire[] sites; }
@@ -229,6 +244,11 @@ public static partial class WorldServer
     public static Task<(DuelReply reply, string error)> ClaimAllianceDuelAsync(int points) =>
         EventCall<DuelReply>("/events/allianceDuel/claim", JsonUtility.ToJson(new PointsWire { points = points }));
 
+    public static Task<(MokshaReply reply, string error)> MokshaPatamAsync() => EventCall<MokshaReply>("/events/mokshaPatam", "{}");
+    public static Task<(MokshaReply reply, string error)> RollMokshaAsync() => EventCall<MokshaReply>("/events/mokshaPatam/roll", "{}");
+    /// <summary>One of the dice for "tokens" or "gems".</summary>
+    public static Task<(MokshaReply reply, string error)> BuyDiceAsync(string with) => EventCall<MokshaReply>("/events/mokshaPatam/buy", JsonUtility.ToJson(new MokshaBuyWire { with = with }));
+
     public static Task<(HuntReply reply, string error)> TreasureHuntAsync() => EventCall<HuntReply>("/events/treasureHunt", "{}");
     /// <summary>The Hamsa flies to a dig site: the server tells what it is once it is there.</summary>
     public static Task<(HuntReply reply, string error)> ScoutDigAsync(string siteId) => EventCall<HuntReply>("/events/treasureHunt/scout", JsonUtility.ToJson(new WorldScoutBody { targetId = siteId }));
@@ -268,6 +288,7 @@ public static partial class WorldServer
     /// <summary>reveal, finish or again (world-server TreasureHunt.Debug).</summary>
     public static Task<(EventsReply reply, string error)> DebugTreasureHuntAsync(string action) => EventCall<EventsReply>("/debug/treasure-hunt", JsonUtility.ToJson(new ActionWire { action = action }));
     public static Task<(EventsReply reply, string error)> DebugAllianceDuelAsync(int points) => EventCall<EventsReply>("/debug/alliance-duel", JsonUtility.ToJson(new PointsWire { points = points }));
+    public static Task<(EventsReply reply, string error)> DebugMokshaAsync(int dice) => EventCall<EventsReply>("/debug/moksha", JsonUtility.ToJson(new PointsWire { points = dice }));
     public static Task<(EventsReply reply, string error)> DebugBattleHonorsAsync(int points) => EventCall<EventsReply>("/debug/battle-honors", JsonUtility.ToJson(new PointsWire { points = points }));
     public static Task<(EventsReply reply, string error)> DebugDivinePathAsync(int points) => EventCall<EventsReply>("/debug/divine-path", JsonUtility.ToJson(new PointsWire { points = points }));
     public static Task<(EventsReply reply, string error)> DebugGovardhanAsync(int points) =>
