@@ -167,4 +167,7 @@ sealed class WorldPveFightDto
     public List<string> downHeroes { get; set; } = [];
     public List<RewardLineDto> rewards { get; set; } = [];
     public string replayId { get; set; } = "";
+    /// <summary>A dig site's guards: the player may not have scouted them.</summary>
+    public List<string> foes { get; set; } = [];
+    public int foeLevel { get; set; }
 }

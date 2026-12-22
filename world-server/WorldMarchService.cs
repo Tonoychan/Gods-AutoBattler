@@ -10,10 +10,11 @@ sealed class WorldMarchService
     readonly WorldChatService chat;
     readonly AsuraInvasion invasion;
     readonly InvasionFightService campFightSvc;
+    readonly TreasureHunt hunt;
     readonly ILogger<WorldMarchService> log;
 
     public WorldMarchService(GameDatabase db, WorldCastleFightService castleFightSvc, WorldPveFightService pveFightSvc,
-        WorldBuildingFightService buildingFightSvc, WorldRallyFightService rallyFightSvc, WorldChatService chat, AsuraInvasion invasion, InvasionFightService campFightSvc, ILogger<WorldMarchService> log)
+        WorldBuildingFightService buildingFightSvc, WorldRallyFightService rallyFightSvc, WorldChatService chat, AsuraInvasion invasion, InvasionFightService campFightSvc, TreasureHunt hunt, ILogger<WorldMarchService> log)
     {
         this.db = db;
         this.castleFightSvc = castleFightSvc;
@@ -23,6 +24,7 @@ sealed class WorldMarchService
         this.chat = chat;
         this.invasion = invasion;
         this.campFightSvc = campFightSvc;
+        this.hunt = hunt;
         this.log = log;
     }
 
@@ -81,6 +83,7 @@ sealed class WorldMarchService
         var target = TargetPosition(req.targetId.Trim());
         if (target == null) return (false, null, "invalid_target");
         if (AsuraInvasion.IsCamp(req.targetId.Trim()) && invasion.CanMarch(playerId, req.targetId.Trim(), rally) is { } why) return (false, null, why);
+        if (TreasureHunt.IsSite(req.targetId.Trim()) && hunt.CanMarch(playerId, req.targetId.Trim(), rally) is { } noDig) return (false, null, noDig);
         var home = db.GetWorldCastle(playerId);
         if (home == null || home.Value.X < 0) return (false, null, "no_castle");
         req.fromX = home.Value.X; req.fromY = home.Value.Y;
@@ -165,6 +168,7 @@ sealed class WorldMarchService
     {
         if (WorldMarchRules.Tile(id) is { } tile) return tile;
         if (AsuraInvasion.IsCamp(id)) return invasion.Position(id);
+        if (TreasureHunt.IsSite(id)) return hunt.Position(id);
         string sh = GameDatabase.DefaultShardId;
         if (db.GetMapCastle(sh, id) is { } c) return (c.X, c.Y);
         if (db.GetMapSite(sh, id) is { } s) return (s.X, s.Y);
@@ -231,7 +235,8 @@ sealed class WorldMarchService
                     continue;
                 }
 
-                var pveFight = pveFightSvc.TryResolveOnArrive(playerId, m, meta) ?? campFightSvc.TryResolveOnArrive(playerId, m, meta);
+                var pveFight = pveFightSvc.TryResolveOnArrive(playerId, m, meta) ?? campFightSvc.TryResolveOnArrive(playerId, m, meta)
+                    ?? (TreasureHunt.IsSite(m.TargetId) ? hunt.Arrive(playerId, m, meta) : null);
                 if (pveFight != null)
                 {
                     PutDown(playerId, pveFight.downHeroes);
@@ -282,6 +287,7 @@ sealed class WorldMarchService
             }
         }
 
+        pveFights.AddRange(hunt.Finished(playerId, now));   // before a squad that is home again is forgotten
         foreach (var m in db.ListMarches(playerId).Where(m => m.Fought && m.BackUtc <= now).ToList())
         {
             db.DeleteMarch(m.Id);

@@ -4,6 +4,8 @@ static class WorldMarchRules
     public const int MaxSquads = 4;
     public const int SquadSize = 5;
     public const float SecondsPerTile = 3f;
+    /// <summary>The Hamsa flies this many times faster than a march (Unity WorldRules.ScoutSpeed).</summary>
+    public const float ScoutSpeed = 5f;
     public const float MinTripSeconds = 3f;
     public const float MaxTripSeconds = 60f;  // Unity WorldRules.MaxTripSeconds
     /// <summary>A squad sent to empty ground camps there this long, then walks home (Unity WorldRules.CampMinutes).</summary>

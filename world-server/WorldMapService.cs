@@ -175,6 +175,7 @@ sealed class WorldMapService
         list.AddRange(db.ListMapIds("world_map_boss", "boss_id", shard).Select(id => db.GetMapBoss(shard, id)).Where(b => b != null).Select(b => (b!.X, b.Y, 2)));
         list.AddRange(db.ListMapIds("world_map_building", "building_id", shard).Select(id => db.GetMapBuilding(shard, id)).Where(b => b != null)
             .Select(b => (b!.X, b.Y, b.Size == MapBuildingSize.Throne ? 6 : b.Size == MapBuildingSize.Big ? 5 : 4)));
+        list.AddRange(db.EventSpots().Select(p => (p.x, p.y, 2)));
         return list;
     }
 
@@ -193,6 +194,8 @@ sealed class WorldMapService
             if (db.GetMapBoss(shard, id) is { } b && Near(b.X, b.Y, 2)) return "near_site";
         foreach (var id in db.ListMapIds("world_map_building", "building_id", shard))
             if (db.GetMapBuilding(shard, id) is { } b && Near(b.X, b.Y, b.Size == MapBuildingSize.Throne ? 6 : b.Size == MapBuildingSize.Big ? 5 : 4)) return "near_site";
+        foreach (var p in db.EventSpots())
+            if (Near(p.x, p.y, 2)) return "near_site";
         return null;
     }
 
@@ -291,6 +294,7 @@ sealed class WorldMapService
         foreach (var id in db.ListMapIds("world_map_building", "building_id", shard)) { var b = db.GetMapBuilding(shard, id); if (b != null) Mark(b.X, b.Y, b.Size == MapBuildingSize.Throne ? 4 : 3); }
         foreach (var id in db.ListMapIds("world_map_boss", "boss_id", shard)) { var b = db.GetMapBoss(shard, id); if (b != null) Mark(b.X, b.Y, 1); }
         foreach (var (x, y) in db.ListPlayerCastlePositions()) Mark(x, y, 2);
+        foreach (var (x, y) in db.EventSpots()) Mark(x, y, 1);
         return taken;
     }
 
