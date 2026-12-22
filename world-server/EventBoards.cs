@@ -8,8 +8,8 @@ sealed record EventTier(int points, List<EventReward> rewards);
 /// <summary>Ranks up to and including rankUpTo (after the band before it).</summary>
 sealed record EventRankBand(int rankUpTo, List<EventReward> rewards);
 /// <summary>What a board pays: chests at point levels, and ranks when it ends. Kept with the board, so a changed blueprint
-/// never changes what a finished one owes.</summary>
-sealed record EventPays(string name, List<EventTier> tiers, List<EventRankBand> ranks);
+/// never changes what a finished one owes. unit: what the score is, for the letter ("rounds" = Tandava's).</summary>
+sealed record EventPays(string name, List<EventTier> tiers, List<EventRankBand> ranks, string unit = "points");
 
 /// <summary>Points, chests and ranks for any event (Docs/Events.md F4).</summary>
 sealed class EventBoards(GameDatabase db, GachaPool pool, ILogger<EventBoards> log, IServiceProvider services)
@@ -86,7 +86,8 @@ sealed class EventBoards(GameDatabase db, GachaPool pool, ILogger<EventBoards> l
                         if (ranked) owed.AddRange(band!.rewards);
                         if (owed.Count == 0) continue;
                         var given = Give(player, Merge(owed));
-                        string body = $"{pays.name} is over. You had {score:N0} points" + (ranked ? $" and finished #{rank}." : ".")
+                        string had = pays.unit == "rounds" ? $"Your best: {Tandava.Text(score)}" : $"You had {score:N0} {pays.unit}";
+                        string body = $"{pays.name} is over. {had}" + (ranked ? $" and finished #{rank}." : ".")
                                       + (chests ? " The chests you hadn't opened are included." : "");
                         db.AddEventMail(player, pays.name + (ranked ? $": rank #{rank}" : ": your chests"), body, JsonSerializer.Serialize(given, Json));
                     }
@@ -104,13 +105,13 @@ sealed class EventBoards(GameDatabase db, GachaPool pool, ILogger<EventBoards> l
         .Select(m => (object)new { m.title, m.body, rewards = JsonSerializer.Deserialize<List<EventReward>>(m.rewardsJson, Json) ?? [] }).ToList();
 
     /// <summary>The top of a board and the player's own line.</summary>
-    public object Board(string key, string playerId, int top)
+    public object Board(string key, string playerId, int top, Func<long, string>? text = null)
     {
         var (score, rank) = db.EventStanding(key, playerId);
         return new
         {
-            rows = db.EventScores(key, top).Select((s, i) => new { rank = i + 1, name = Name(s.owner), s.score, me = s.owner == playerId }),
-            score, rank,
+            rows = db.EventScores(key, top).Select((s, i) => new { rank = i + 1, name = Name(s.owner), s.score, me = s.owner == playerId, text = text?.Invoke(s.score) ?? "" }),
+            score, rank, text = text?.Invoke(score) ?? "",
         };
     }
 

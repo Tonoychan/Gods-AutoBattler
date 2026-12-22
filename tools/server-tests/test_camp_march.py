@@ -23,6 +23,8 @@ try:
         time.sleep(0.5)
     assert arrived, "never arrived"
     assert [x["id"] for x in a.post("/world/tick")["marches"]] == [m["id"]], "it should still be camping"
+    status, reply = a.post("/world/march/start", {"squad": 1, "targetId": "t:9,9", "townHallLevel": 25, "heroes": ["Zeus", "Athena"]}, ok=False)
+    assert status == 400 and "hero_busy" in str(reply), ("a hero already marching can't go with another squad", status, reply)
     for bad in ("t:-1,5", "t:240,5", "t:5", "t:a,b", "t:"):
         status, _ = a.post("/world/march/start", {"squad": 1, "targetId": bad, "townHallLevel": 25, "heroes": ["Athena"]}, ok=False)
         assert status >= 400, (bad, status)

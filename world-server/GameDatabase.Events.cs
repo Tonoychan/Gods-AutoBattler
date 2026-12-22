@@ -164,6 +164,18 @@ partial class GameDatabase
         ON CONFLICT (board_key, owner_id) DO UPDATE SET score = event_score.score + excluded.score, updated_utc = excluded.updated_utc
         """, ("$k", key), ("$o", ownerId), ("$s", points), ("$u", now.ToString("O")));
 
+    /// <summary>Keeps the better of the old and the new score; returns how much it rose (0 = not better).</summary>
+    public long RaiseEventScore(string key, string ownerId, long score, DateTime now)
+    {
+        lock (reportGate)   // read, then write
+        {
+            long more = score - EventStanding(key, ownerId).score;
+            if (more <= 0) return 0;
+            AddEventScore(key, ownerId, more, now);
+            return more;
+        }
+    }
+
     /// <summary>The best first; equal scores: who got there first. limit 0 = everybody.</summary>
     public List<(string owner, long score)> EventScores(string key, int limit = 0) => EventQuery(
         "SELECT owner_id, score FROM event_score WHERE board_key = $k ORDER BY score DESC, updated_utc, owner_id" + (limit > 0 ? $" LIMIT {limit}" : ""),
@@ -191,6 +203,10 @@ partial class GameDatabase
 
     public void ForgetEventClaims(string key, string ownerId) =>
         EventExec("DELETE FROM event_claim WHERE board_key = $k AND owner_id = $o", ("$k", key), ("$o", ownerId));
+
+    /// <summary>How much of a kind counts today already.</summary>
+    public int ReportedActivity(string playerId, string kind, DateTime now) => EventQuery("SELECT amount FROM activity_day WHERE player_id = $p AND day = $d AND kind = $k",
+        r => r.GetInt32(0), ("$p", playerId), ("$d", now.ToString("yyyyMMdd")), ("$k", kind)).FirstOrDefault();
 
     /// <summary>Adds what the game reports, up to a cap a day; returns how much of it counts.</summary>
     public int AddReportedActivity(string playerId, string kind, int amount, int capPerDay, DateTime now)
