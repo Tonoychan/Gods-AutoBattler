@@ -33,6 +33,8 @@ Sizes: S = small, M = medium, L = large.
 - [x] 1.1 (S) F1 schedule: `events.schedule[]` with fixed dates or weekly / monthly repeats, `GET /events/active`, `/debug/event` start / end /
       reset. `world-server/EventSchedule.cs` (format in its comment; `EventRun.Key` marks what is stored for one run), `test_events.py`. No
       entries in the blueprint yet: each event adds its own. No admin fields yet: edit the JSON (the Events page keeps it).
+- Phase 1 design board (hub, token shop, Power Surge, login gifts, Lift Govardhan, quiz, Town pieces): https://claude.ai/artifact/EULyRNtSkgQgf6N1m3G8Mt
+  **waiting for the user's approval** (2026-12-22). Art to make: the token icon, Krishna lifting the hill.
 - [ ] 1.2 (S) F6 hub: Live tab, one card per running event (timer, progress, red dot), coming-soon cards.
 - [ ] 1.3 (S) F3 counters: `Activity.Report` on the server, device reports with daily caps.
 - [ ] 1.4 (M) F4: `event_score`, tier claims, boards, rank rewards sent as Mail with items.
