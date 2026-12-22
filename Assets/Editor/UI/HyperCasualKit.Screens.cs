@@ -199,6 +199,7 @@ public static partial class HyperCasualKit
         BuildTrimurtiTower(reg, overwrite);
         BuildDivinePath(reg, overwrite);
         BuildBattleHonors(reg, overwrite);
+        BuildAllianceDuel(reg, overwrite);
         BuildAsuraInvasion(reg, overwrite);
         BuildBackpack(reg, overwrite);
         BuildAvatars(reg, overwrite);

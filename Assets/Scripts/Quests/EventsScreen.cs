@@ -26,6 +26,8 @@ public class EventsScreen
     public bool IsOpen => v.gameObject.activeSelf;
     /// <summary>The token pill: opens the token shop.</summary>
     public Action OpenShop;
+    /// <summary>Opens a card of the Live tab where the Town's screens aren't there (the World Map).</summary>
+    public Action<LiveEvent> OpenEvent { set => live.OpenEvent = value; }
 
     public EventsScreen(RectTransform canvasRoot)
     {

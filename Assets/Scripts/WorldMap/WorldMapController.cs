@@ -127,8 +127,16 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         // the same Profile, Mail, Quests, Events, Deals and Store as in the Town (made after the HUD so they draw over it)
         mailScreen = new MailScreen(canvasRoot);
         questsScreen = new QuestsScreen(canvasRoot, _ => EnterTown());   // a quest's Go leads to the Town
-        eventsScreen = new EventsScreen(canvasRoot);
-        EventLook.Of(TreasureHunt.Type).open = _ => { eventsScreen.Close(); NextDig(); };   // already here
+        eventsScreen = new EventsScreen(canvasRoot)
+        {
+            OpenShop = () => TownController.OpenEvent(TownController.TokenShopEvent),
+            OpenEvent = e =>
+            {
+                if (e.type != TreasureHunt.Type) { TownController.OpenEvent(e.type); return; }
+                eventsScreen.Close();   // it is on this map
+                NextDig();
+            },
+        };
         dealsScreen = new DealsScreen(canvasRoot);
         storeScreen = new StoreScreen(canvasRoot);
         chatScreen = new ChatScreen(canvasRoot, _ => EnterTown());

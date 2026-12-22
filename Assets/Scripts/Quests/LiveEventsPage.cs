@@ -10,6 +10,9 @@ public class LiveEventsPage
     readonly List<EventCardView> rows = new List<EventCardView>();
     readonly Dictionary<EventCardView, LiveEvent> shown = new Dictionary<EventCardView, LiveEvent>();
 
+    /// <summary>Opens a card's event; null = as its <see cref="EventLook.open"/> says (in the Town, which has the screens).</summary>
+    public System.Action<LiveEvent> OpenEvent;
+
     public LiveEventsPage(LiveEventsView view, CalloutView callout)
     {
         v = view;
@@ -23,7 +26,7 @@ public class LiveEventsPage
         if (!shown.TryGetValue(c, out var e)) return;
         if (!e.Active) callout.Say($"{e.name} starts in {LiveEvents.Left(e.start)}.", (RectTransform)c.open.transform);
         else if (e.Look.open == null) callout.Say($"{e.name} is coming soon.", (RectTransform)c.open.transform);
-        else e.Look.open(e);
+        else (OpenEvent ?? e.Look.open)(e);
     });
 
     public void Refresh()

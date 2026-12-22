@@ -123,7 +123,13 @@ Sizes: S = small, M = medium, L = large.
       not). Game: `TreasureHunt` (never saved, asked every 10 s on the map), `WorldMapController.Treasure.cs`, `HuntBannerView` + `HyperCasualKit.TreasureHunt.cs` (part of the World
       Map HUD). No screen of its own: its card opens the map. Test: `test_treasure_hunt.py`. Debug menu: scout every site, finish digging, dig again. Stand-ins: `Resources/Map/Dig*`.
       Scheduled Fri-Sun in the Development blueprint only.
-- [ ] 3.4 Alliance Duel (20) · 3.5 Moksha Patam (33)
+- [x] 3.4 Alliance Duel (20): `AllianceDuel.cs`, a schedule entry of type `allianceDuel` (Mon, 7 days). The first to ask in a week pairs all alliances with real players by their top 20
+      members' best squads (`alliance_duel`, a row a side); one left over, or founded later, gets a made-up rival (`bot:`) whose points follow its members and their strength. Themes:
+      `PowerSurge.Themes`. 5,000 points a day a player at most; who joined today scores from tomorrow; one alliance a week (`TieAlliance`). Days and the week are boards ending with
+      `#duel`: `EventBoards.Settle` hands them to `AllianceDuel.Settle` (a day pays who scored on it, the week who scored in it; as many days each: more points). `AllianceDuelScreen` +
+      `HyperCasualKit.AllianceDuel.cs`. Test: `test_alliance_duel.py`. Debug menu: +500 points. END ALL EVENTS counts the days that didn't come as the made-up rival's: use NEXT DAY to
+      see a real week. Scheduled in the Development blueprint only.
+- [ ] 3.5 Moksha Patam (33)
 
 **Phase 4: PvP**
 - [ ] 4.1 Mirror Brawl (10) · 4.2 Kurukshetra Draft (9)
