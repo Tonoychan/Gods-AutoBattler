@@ -395,7 +395,8 @@ public class LineupController : MonoBehaviour
         if (HeroDuties.Busy(def.name) is string busy) return (HeroDuties.Tag(def.name), $"{def.displayName} is away: {busy}");
         // World Map: a hero is in one march squad only (the defence lineups are separate setups)
         for (int i = 0; World && worldSquad < WorldRules.MaxSquads && i < WorldRules.MaxSquads; i++)
-            if (i != worldSquad && global::World.Service.Squad(i).team.Any(e => e.hero == def.name)) return ($"SQUAD {i + 1}", $"{def.displayName} is in Squad {i + 1}");
+            if (i != worldSquad && global::World.Service.MarchOf(i) is March m && m.heroes.Contains(def.name)) return ("MARCHING", $"{def.displayName} is still out with Squad {i + 1}");
+            else if (i != worldSquad && global::World.Service.Squad(i).team.Any(e => e.hero == def.name)) return ($"SQUAD {i + 1}", $"{def.displayName} is in Squad {i + 1}");
         return (null, null);
     }
 

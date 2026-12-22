@@ -126,7 +126,9 @@ public partial class LocalWorldService
     {
         var copy = new PlayerLineup { entries = Squad(index).team.ToList() };
         copy.Sanitize();   // heroes sold or skills lost since the squad was saved
-        return copy.entries.Where(e => DownUntil(e.hero) == 0 && !HeroDuties.IsBusy(e.hero)).ToList();
+        // a squad can be changed while it is out: a hero moved to another one is still on the first march
+        var away = new HashSet<string>(s.marches.Where(m => m.squad != index).SelectMany(m => m.heroes));
+        return copy.entries.Where(e => DownUntil(e.hero) == 0 && !away.Contains(e.hero) && !HeroDuties.IsBusy(e.hero)).ToList();
     }
 
     public int SquadPower(int index) => Pvp.LineupPower(Squad(index).team);
@@ -343,6 +345,8 @@ public partial class LocalWorldService
         if (Squad(squad).team.Any(e => DownUntil(e.hero) > 0)) return WorldRules.DownHeroMessage;
         var busy = Squad(squad).team.FirstOrDefault(e => HeroDuties.IsBusy(e.hero));
         if (busy != null) return $"{GameCatalog.Instance.Hero(busy.hero)?.displayName ?? busy.hero} is away: {HeroDuties.Busy(busy.hero)}";
+        var walking = Squad(squad).team.FirstOrDefault(e => s.marches.Any(m => m.squad != squad && m.heroes.Contains(e.hero)));
+        if (walking != null) return $"{GameCatalog.Instance.Hero(walking.hero)?.displayName ?? walking.hero} is still out with another squad";
         if (Ready(squad).Count == 0) return "Every hero in this squad is down";
         return null;
     }
