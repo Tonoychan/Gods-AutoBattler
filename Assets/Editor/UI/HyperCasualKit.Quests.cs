@@ -123,6 +123,19 @@ public static partial class HyperCasualKit
         v.resetTimer = PText(timer.transform, "Text", "Resets in 00:00:00", 26, Color.white, TextAlignmentOptions.Center, PFont.Black);
         Stretch(v.resetTimer.rectTransform, 10, 0, 10, 3);
 
+        // the season pass: quests fill it, so stars fly here too
+        var pass = PImage(root.transform, "DivinePath", "Card", TR, new Vector2(-442f, -24f), new Vector2(262f, 72f));
+        CornerRadius(pass, 24f);
+        pass.color = ParchmentKit.Hex("8A5410");
+        v.passPill = pass.gameObject;
+        v.passLevel = PText(pass.transform, "Level", "Level 14", 26, Color.white, TextAlignmentOptions.Left, PFont.Title, TL, new Vector2(18f, -5f), new Vector2(140f, 34f));
+        v.passName = PText(pass.transform, "Name", "Pass", 21, ParchmentKit.Hex("FFD877"), TextAlignmentOptions.Right, PFont.Black, TR, new Vector2(-18f, -7f), new Vector2(90f, 30f));
+        v.passBar = PBar(pass.transform, "Bar", "Bar_Fill_Gold", 3f);
+        BottomStrip((RectTransform)v.passBar.transform, 16, 9, 16, 20);
+        v.passGain = PText(pass.transform, "Gain", "+20", 30, ParchmentKit.Hex("FFD877"), TextAlignmentOptions.Right, PFont.Title, TR, new Vector2(-18f, -4f), new Vector2(110f, 36f));   // in the name's place
+        v.passGain.alpha = 0f;
+        pass.gameObject.SetActive(false);
+
         // the parchment panel (square top-left corner under the active tab, as in the design)
         var panel = PImage(root.transform, "Panel", "Card");
         CornerRadius(panel, 26f);

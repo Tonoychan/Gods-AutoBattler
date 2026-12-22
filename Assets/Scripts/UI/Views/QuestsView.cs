@@ -13,6 +13,11 @@ public class QuestsView : MonoBehaviour
     public Button back;
     public TMP_Text resetTimer;
 
+    [Header("Divine Path (hidden while no season runs)")]
+    public GameObject passPill;
+    public TMP_Text passLevel, passName, passGain;
+    public UiProgressBar passBar;
+
     [Header("Tabs (Daily, Weekly, Story)")]
     public Button[] tabs;
     public Image[] tabImages;

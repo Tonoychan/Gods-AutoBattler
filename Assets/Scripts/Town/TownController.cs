@@ -1133,6 +1133,31 @@ public partial class TownController : MonoBehaviour, ISceneReady
         }
     }
 
+    /// <summary>Everything to see a whole event in a few minutes (development server only: world-server/EventCheats.cs).</summary>
+    void BuildEventCheats(DebugMenu m)
+    {
+        void All(string label, Sprite look, string action, string done) => m.Add(label, look, () => DebugEvent(WorldServer.DebugEventsAsync(action), done));
+        All("START ALL EVENTS (7 DAYS)", ui.Green, "startAll", "Every event runs now: Events > Live");
+        All("END ALL: PRIZES BY MAIL", ui.Orange, "endAll", "Every event is over: look in the Mail");
+        All("BACK TO THE SCHEDULE", ui.Violet, "schedule", "Events follow their schedule again");
+        All("START MY EVENTS OVER", ui.Violet, "startOver", "Your part in every event is gone (also the tower and the pass)");
+        All("CLOCK: NEXT DAY", ui.Orange, "nextDay", "It is a day later: new boss, new question");
+        All("CLOCK: A WEEK LATER", ui.Orange, "nextWeek", "It is a week later: weekly resets and prizes");
+        All("CLOCK: BACK TO TODAY", ui.Violet, "today", "Events go by the real time again");
+        All("FILL EVERY CHEST", ui.Green, "fill", "Every chest can be opened, the pass is at level 40");
+        All("20 RIVALS ON THE BOARDS", ui.Green, "rivals", "20 made-up players are on the boards");
+        All("BOSS RUSH + QUIZ: TRY AGAIN", ui.Green, "tries", "Three tries and today's question again");
+        m.Add("+500 EVENT TOKENS", ui.Green, () => DebugEvent(WorldServer.DebugTokensAsync(500), "+500 event tokens"));
+        m.Add("POWER SURGE: +500 POINTS", ui.Green, () => DebugEvent(WorldServer.DebugEventPointsAsync(500), "+500 points today"));
+        m.Add("LIFT GOVARDHAN: +200 POINTS", ui.Green, () => DebugEvent(WorldServer.DebugGovardhanAsync(200), "+200 points for the hill"));
+        m.Add("TOWER: +10 FLOORS", ui.Green, () => DebugEvent(WorldServer.DebugTowerAsync(10), "+10 floors, without their first-win rewards"));
+        m.Add("DIVINE PATH: +500 POINTS", ui.Green, () => DebugEvent(WorldServer.DebugDivinePathAsync(500), "+5 levels"));
+        m.Add("FIRST 7 DAYS: START (AGAIN)", ui.Orange, () => DebugEvent(WorldServer.DebugNewPlayerAsync("start"), "Your first 7 days start now: Events > Live"));
+        m.Add("FIRST 7 DAYS: NEXT DAY", ui.Orange, () => DebugEvent(WorldServer.DebugNewPlayerAsync("nextDay"), "The next day is open"));
+        m.Add("FIRST 7 DAYS: FINISH OPEN DAYS", ui.Green, () => DebugEvent(WorldServer.DebugNewPlayerAsync("finishDay"), "Every open task is claimed"));
+        m.Add("FIRST 7 DAYS: END", ui.Orange, () => DebugEvent(WorldServer.DebugNewPlayerAsync("end"), "They are over: unopened chests come by Mail"));
+    }
+
     void BuildDebugMenu()
     {
         debugMenu = new DebugMenu(ui, canvasRoot);
@@ -1141,23 +1166,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
             PlayerInventory.Current.AddCoins(10000);
             return $"+10,000 coins (now {PlayerInventory.Current.coins:N0})";
         });
-        // events (development server only)
-        debugMenu.Add("POWER SURGE: START NOW", ui.Orange, () => DebugEvent(WorldServer.DebugEventAsync("power_surge", "start", 7f), "Power Surge starts now: today is day 1"));
-        debugMenu.Add("POWER SURGE: BACK TO SCHEDULE", ui.Orange, () => DebugEvent(WorldServer.DebugEventAsync("power_surge", "reset", 0f), "Power Surge follows its schedule again"));
-        debugMenu.Add("POWER SURGE: +500 POINTS", ui.Green, () => DebugEvent(WorldServer.DebugEventPointsAsync(500), "+500 points today"));
-        debugMenu.Add("FIRST 7 DAYS: START (AGAIN)", ui.Orange, () => DebugEvent(WorldServer.DebugNewPlayerAsync("start"), "Your first 7 days start now: Events > Live"));
-        debugMenu.Add("FIRST 7 DAYS: NEXT DAY", ui.Orange, () => DebugEvent(WorldServer.DebugNewPlayerAsync("nextDay"), "The next day is open"));
-        debugMenu.Add("FIRST 7 DAYS: FINISH OPEN DAYS", ui.Green, () => DebugEvent(WorldServer.DebugNewPlayerAsync("finishDay"), "Every open task is claimed"));
-        debugMenu.Add("FIRST 7 DAYS: END", ui.Orange, () => DebugEvent(WorldServer.DebugNewPlayerAsync("end"), "They are over: unopened chests come by Mail"));
-        debugMenu.Add("LIFT GOVARDHAN: START NOW", ui.Orange, () => DebugEvent(WorldServer.DebugEventAsync("lift_govardhan", "start", 4f), "Lift Govardhan starts now"));
-        debugMenu.Add("LIFT GOVARDHAN: +200 POINTS", ui.Green, () => DebugEvent(WorldServer.DebugGovardhanAsync(200), "+200 points for the hill"));
-        foreach (var (id, label) in new[] { ("boss_rush", "BOSS RUSH"), ("tandava", "TANDAVA") })
-            debugMenu.Add(label + ": START NOW", ui.Orange, () => DebugEvent(WorldServer.DebugEventAsync(id, "start", 7f), label + " starts now"));
-        debugMenu.Add("TOWER: +10 FLOORS", ui.Green, () => DebugEvent(WorldServer.DebugTowerAsync(10), "+10 floors, without their rewards"));
-        debugMenu.Add("DIVINE PATH: START NOW", ui.Orange, () => DebugEvent(WorldServer.DebugEventAsync("divine_path", "start", 28f), "A season starts now"));
-        debugMenu.Add("DIVINE PATH: +500 POINTS", ui.Green, () => DebugEvent(WorldServer.DebugDivinePathAsync(500), "+5 levels"));
-        debugMenu.Add("MYTH QUIZ: ANSWER AGAIN", ui.Orange, () => DebugEvent(WorldServer.DebugQuizAgainAsync(), "Today's question is open again"));
-        debugMenu.Add("+500 EVENT TOKENS", ui.Green, () => DebugEvent(WorldServer.DebugTokensAsync(500), "+500 event tokens"));
+        BuildEventCheats(debugMenu.Page("EVENTS...", ui.Orange, "EVENT CHEATS"));
         debugMenu.Add("+1M FOOD/WOOD/STONE", ui.Green, () =>
         {
             PlayerInventory.Current.Grant(new ResourceCost(1000000, 1000000, 1000000), "debug");

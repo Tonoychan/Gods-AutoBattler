@@ -91,8 +91,11 @@ Sizes: S = small, M = medium, L = large.
 - [x] 2.5 Divine Path pass (25): `DivinePath.cs`, a schedule entry of type `divinePath` (monthly, startDay 1, days 28). A level is an `EventBoards` chest at level x 100
       points, one board per row, so unclaimed levels come by Mail. Points: quests claimed (the game reports them, 8 daily and 8 weekly a day at most) and
       event chests. `DivinePathScreen` + `HyperCasualKit.DivinePath.cs`. Test: `test_divine_path.py`. Debug menu: start now, +500 points.
-      **The purchase is a mock**: `/events/divinePath/buy` only works on a development server until billing is real. Not built: buying levels with gems (off in the
-      spec), points flying into the bar on the Quests screen.
+      **The purchase is a mock**: `/events/divinePath/buy` only works on a development server until billing is real. Claiming a quest sends stars into a
+      pass pill on the Quests header. Not built: buying levels with gems (off in the spec).
+- **Testing events (development server):** debug menu (Space x3) > EVENTS...: start all, end all (prizes by Mail), next day / a week later / back to today, fill every
+      chest, 20 rivals on the boards, start my events over. `world-server/EventCheats.cs`; `EventClock.Now` is the events' time (never `DateTime.UtcNow` in event code).
+      A new event joins `EventCheats` ("fill", "rivals"). Test: `test_event_cheats.py`. The Development blueprint schedules every event built so far.
 - Reward kinds added: `chest` (id common / rare / epic / divine, opens at once), `frame`, `heroChoice`. "Your team" strip: `TeamStripView`. The rupee sign
       comes from `Assets/UI/Fonts/Rupee SDF.asset`, the fallback in TMP Settings.
 

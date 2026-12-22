@@ -24,10 +24,10 @@ static class Activity
         if (amount <= 0) return;
         try
         {
-            PowerSurge.Count(db, playerId, kind, amount, DateTime.UtcNow);
-            LiftGovardhan.Count(db, playerId, kind, amount, DateTime.UtcNow);
-            DivinePath.Count(db, playerId, kind, amount, DateTime.UtcNow);
-            NewPlayer.Count(db, playerId, kind, amount, DateTime.UtcNow);
+            PowerSurge.Count(db, playerId, kind, amount, EventClock.Now);
+            LiftGovardhan.Count(db, playerId, kind, amount, EventClock.Now);
+            DivinePath.Count(db, playerId, kind, amount, EventClock.Now);
+            NewPlayer.Count(db, playerId, kind, amount, EventClock.Now);
         }
         catch (Exception e) { Console.Error.WriteLine($"Activity {kind} not counted for {playerId}: {e}"); }   // never break the action it is about
     }
@@ -36,7 +36,7 @@ static class Activity
     public static string? FromGame(GameDatabase db, string playerId, string kind, int amount)
     {
         if (!Reported.TryGetValue(kind, out int cap)) return "unknown_kind";
-        Report(db, playerId, kind, db.AddReportedActivity(playerId, kind, amount, cap, DateTime.UtcNow));
+        Report(db, playerId, kind, db.AddReportedActivity(playerId, kind, amount, cap, EventClock.Now));
         return null;
     }
 }

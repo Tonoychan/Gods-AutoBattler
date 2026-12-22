@@ -1,0 +1,62 @@
+/// <summary>The time events go by: the real one, or (development) moved ahead to see the next day, week or season.</summary>
+static class EventClock
+{
+    // shortcut: forgotten when the server restarts, like the forced starts of EventSchedule
+    static TimeSpan ahead;
+    public static DateTime Now => DateTime.UtcNow + ahead;
+    public static int DaysAhead => (int)Math.Round(ahead.TotalDays);
+    public static void Skip(int days) => ahead = days <= 0 ? TimeSpan.Zero : ahead + TimeSpan.FromDays(days);
+}
+
+/// <summary>Development only: what is needed to see a whole event in a few minutes (the debug menu's Events page).</summary>
+sealed class EventCheats(GameDatabase db, PowerSurge surge, BossRush rush, Tandava trial, LiftGovardhan hill, TrimurtiTower tower, DivinePath pass, MythQuiz quiz)
+{
+    static readonly string[] Rivals = ["Ravi", "Meera", "Arjun", "Kabir", "Isha", "Dev", "Anya", "Rohan", "Tara", "Vikram", "Leela", "Nikhil", "Priya", "Aarav", "Diya", "Kiran", "Uma", "Sahil", "Zoya", "Om"];
+
+    static IEnumerable<EventRun> Running(DateTime now) => EventSchedule.Runs(now).Where(r => r.ActiveAt(now));
+
+    /// <summary>Null when done, else why not.</summary>
+    public string? Do(string playerId, string action)
+    {
+        var now = EventClock.Now;
+        switch (action)
+        {
+            case "startAll":
+                foreach (string id in EventSchedule.Ids()) EventSchedule.Force(id, "start", 7, now);
+                return null;
+            case "endAll":
+                foreach (var run in Running(now).ToList())
+                {
+                    EventSchedule.Force(run.Id, "end", 0, now);
+                    db.EndEventBoards(run.Key, now);
+                }
+                return null;
+            case "schedule":
+                foreach (string id in EventSchedule.Ids()) EventSchedule.Force(id, "reset", 0, now);
+                return null;
+            case "nextDay": EventClock.Skip(1); return null;
+            case "nextWeek": EventClock.Skip(7); return null;
+            case "today": EventClock.Skip(0); return null;
+            case "tries":
+                db.ForgetActivity(playerId, BossRush.Type, now);
+                rush.ForgetTries(playerId, now);
+                quiz.Forget(playerId, now);
+                return null;
+            case "fill":
+                surge.Debug(playerId, 4000, now);
+                rush.Debug(playerId, 10000, now);
+                trial.Debug(playerId, 3, now);
+                hill.Debug(playerId, (int)Math.Min(int.MaxValue, hill.Left(now)), now);
+                tower.Debug(playerId, 20, now);
+                pass.Debug(playerId, 4300, now);
+                return null;
+            case "rivals":
+                foreach (var (key, mine, spread) in surge.Boards(playerId, now).Concat(rush.Boards(playerId, now)).Concat(trial.Boards(playerId, now)))
+                    foreach (string name in Rivals)
+                        db.RaiseEventScore(key, EventBoards.Rival + name, spread(mine), now);
+                return null;
+            case "startOver": db.ForgetEvents(playerId, EventBoards.Rival); return null;
+            default: return "unknown_action";
+        }
+    }
+}

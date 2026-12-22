@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -50,10 +51,15 @@ public class QuestsScreen
         v.chestTip.gameObject.SetActive(false);
         v.tick = UpdateTimer;
         PlayerQuests.Changed += Refresh;
+        LiveEvents.Changed += RefreshPass;
         v.gameObject.SetActive(false);
     }
 
-    public void Dispose() => PlayerQuests.Changed -= Refresh;
+    public void Dispose()
+    {
+        PlayerQuests.Changed -= Refresh;
+        LiveEvents.Changed -= RefreshPass;
+    }
 
     public void Open()
     {
@@ -65,6 +71,8 @@ public class QuestsScreen
             : pq.ReadyCount(QuestTab.Weekly) > 0 ? QuestTab.Weekly
             : pq.ReadyCount(QuestTab.Story) > 0 ? QuestTab.Story : QuestTab.Daily;
         snapBars = true;
+        passTotal = -1;
+        RefreshPass();
         Refresh();
         v.scroll.verticalNormalizedPosition = 1f;
     }
@@ -259,6 +267,7 @@ public class QuestsScreen
                 PlayerQuests.Current.Claim(tab, q);   // raises Changed: the list refreshes, the number waits for the stars
                 v.StartCoroutine(FlyPoints(start, PlayerQuests.Current.Points(tab) - before));
                 if (!counting) v.StartCoroutine(CountUp());
+                if (v.passPill.activeSelf) v.StartCoroutine(FlyToPass(start));
                 break;
             case QuestRowView.State.Go:
                 Close();
@@ -276,13 +285,63 @@ public class QuestsScreen
     IEnumerator FlyPoints(RectTransform from, float gain)
     {
         flights++;
+        yield return Fly(from, (RectTransform)v.activity.transform, Pieces, () => { barTarget += gain / Pieces; punch = 1f; });
+        flights--;
+    }
+
+    // ---------------------------------------------------------------- the Divine Path pill
+
+    int passTotal = -1;   // points of the whole season as shown; -1: nothing shown yet
+
+    /// <summary>The season's level and points, from its card's data; hidden while no season runs.</summary>
+    void RefreshPass()
+    {
+        if (!IsOpen) return;
+        var e = LiveEvents.List.FirstOrDefault(x => x.type == "divinePath" && x.Active);
+        v.passPill.SetActive(e != null);
+        if (e == null || e.goal <= 0) return;
+        string level = e.note.Split(new[] { " of " }, StringSplitOptions.None)[0];   // "Level 14 of 40"
+        int.TryParse(level.Replace("Level ", ""), out int n);
+        int total = (int)(n * e.goal + e.score);
+        if (passTotal >= 0 && total > passTotal) v.StartCoroutine(ShowGain(total - passTotal));
+        passTotal = total;
+        v.passLevel.text = level;
+        v.passBar.Value = e.score / (float)e.goal;
+    }
+
+    /// <summary>A few stars for the pass too; the server has the points by the time they land.</summary>
+    IEnumerator FlyToPass(RectTransform from)
+    {
+        yield return new WaitForSecondsRealtime(0.25f);
+        yield return Fly(from, (RectTransform)v.passPill.transform, 4, null);
+        LiveEvents.Refresh(true);
+    }
+
+    IEnumerator ShowGain(int points)
+    {
+        v.passGain.text = $"+{points}";
+        var pill = v.passPill.transform;
+        for (float t = 0f; t < 1.6f; t += Time.unscaledDeltaTime)
+        {
+            v.passGain.alpha = Mathf.Clamp01((1.6f - t) / 0.5f);
+            v.passName.alpha = 1f - v.passGain.alpha;
+            pill.localScale = Vector3.one * (1f + 0.12f * Mathf.Max(0f, 1f - t * 4f));
+            yield return null;
+        }
+        v.passGain.alpha = 0f;
+        v.passName.alpha = 1f;
+        pill.localScale = Vector3.one;
+    }
+
+    /// <summary>Stars from one place to another, each on its own arc.</summary>
+    IEnumerator Fly(RectTransform from, RectTransform target, int pieces, Action landing)
+    {
         var layer = v.flyLayer;
         layer.SetAsLastSibling();
         Vector2 a = layer.InverseTransformPoint(from.TransformPoint(from.rect.center));
-        var target = (RectTransform)v.activity.transform;
         Vector2 b = layer.InverseTransformPoint(target.TransformPoint(target.rect.center));
         var stars = new List<(RectTransform rt, float delay, Vector2 ctrl)>();
-        for (int i = 0; i < Pieces; i++)
+        for (int i = 0; i < pieces; i++)
         {
             var go = new GameObject("Star", typeof(RectTransform), typeof(Image));
             var rt = (RectTransform)go.transform;
@@ -302,7 +361,7 @@ public class QuestsScreen
         const float flight = 0.6f;
         float t0 = Time.unscaledTime;
         int landed = 0;
-        while (landed < Pieces)
+        while (landed < pieces)
         {
             float now = Time.unscaledTime - t0;
             for (int i = 0; i < stars.Count; i++)
@@ -319,13 +378,11 @@ public class QuestsScreen
                 {
                     UnityEngine.Object.Destroy(rt.gameObject);
                     landed++;
-                    barTarget += gain / Pieces;
-                    punch = 1f;
+                    landing?.Invoke();
                 }
             }
             yield return null;
         }
-        flights--;
     }
 
     /// <summary>The number and bar chase the stars that have landed, from every claim in flight; ends when all are in.</summary>
@@ -355,7 +412,9 @@ public class QuestsScreen
         flights = 0;
         counting = false;
         foreach (Transform c in v.flyLayer) UnityEngine.Object.Destroy(c.gameObject);
-        ((RectTransform)v.activity.transform).localScale = Vector3.one;
+        ((RectTransform)v.activity.transform).localScale = v.passPill.transform.localScale = Vector3.one;
+        v.passGain.alpha = 0f;
+        v.passName.alpha = 1f;
         animating = false;
     }
 

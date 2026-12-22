@@ -95,6 +95,9 @@ sealed class LiftGovardhan(GameDatabase db, EventBoards boards)
         return ($"The hill is {Percent(total, goal)}% up", Math.Min(total, goal), goal, 0);
     }
 
+    /// <summary>Points to the top.</summary>
+    public long Left(DateTime now) => EventSchedule.Active(Type, now) is { } run ? Math.Max(0, Goal(db, run, Config(run), now).goal - db.EventTotal(run.Key)) : 0;
+
     /// <summary>Development: points for the meter without doing anything.</summary>
     public string? Debug(string playerId, int points, DateTime now)
     {

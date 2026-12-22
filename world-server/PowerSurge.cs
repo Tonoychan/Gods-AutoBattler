@@ -116,6 +116,14 @@ sealed class PowerSurge(GameDatabase db, EventBoards boards)
         return day >= c.themes!.Count ? (null, "Today only shows the results") : boards.Claim(DayKey(run, day), playerId, DayPays(run, c, day), points);
     }
 
+    /// <summary>For the made-up players: the boards, the player's score, and a score near it.</summary>
+    public IEnumerable<(string key, long mine, Func<long, long> near)> Boards(string playerId, DateTime now)
+    {
+        if (EventSchedule.Active(Type, now) is not { } run || Day(run, now) >= Config(run).themes!.Count) yield break;
+        foreach (string key in new[] { DayKey(run, Day(run, now)), TotalKey(run) })
+            yield return (key, db.EventStanding(key, playerId).score, m => (long)(Math.Max(m, 1000) * (0.3 + 1.2 * Random.Shared.NextDouble())));
+    }
+
     /// <summary>Development: points for today without doing anything.</summary>
     public string? Debug(string playerId, int points, DateTime now)
     {

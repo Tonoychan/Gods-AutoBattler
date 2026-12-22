@@ -23,17 +23,21 @@ public class DebugMenu
     int taps;
     float statusUntil;
 
-    public bool IsOpen => overlay.activeSelf;
+    DebugMenu page;   // the page opened over this one
+    readonly RectTransform canvasRoot;
 
-    public DebugMenu(UiKit ui, RectTransform canvasRoot)
+    public bool IsOpen => overlay.activeSelf || page != null && page.IsOpen;
+
+    public DebugMenu(UiKit ui, RectTransform canvasRoot, string name = "DEBUG & CHEATS")
     {
         this.ui = ui;
+        this.canvasRoot = canvasRoot;
         var win = ui.Popup(canvasRoot, "DebugMenu", new Vector2(1100, 900), Close, out overlay);
         var col = UiKit.Column(win, 14);
         UiKit.Stretch(col, 40, 30, 40, 30);
 
         var top = UiKit.Row(col, 60, 12);
-        var title = ui.Text(top, "DEBUG & CHEATS", 38, UiKit.Gold, TextAlignmentOptions.Left, true);
+        var title = ui.Text(top, name, 38, UiKit.Gold, TextAlignmentOptions.Left, true);
         UiKit.Flex(title.gameObject);
         UiKit.Width(ui.Btn(top, "X", ui.Orange, Close, 56, 26).gameObject, 64);
 
@@ -68,6 +72,14 @@ public class DebugMenu
         }, 64, 24);
     }
 
+    /// <summary>A button that opens a page of more buttons, over this one.</summary>
+    public DebugMenu Page(string label, Sprite sprite, string title)
+    {
+        var p = new DebugMenu(ui, canvasRoot, title);
+        Add(label, sprite, () => { page = p; p.Open(); return null; });
+        return p;
+    }
+
     public void Open()
     {
         overlay.SetActive(true);
@@ -75,7 +87,11 @@ public class DebugMenu
         status.text = "";
     }
 
-    public void Close() => overlay.SetActive(false);
+    public void Close()
+    {
+        page?.Close();
+        overlay.SetActive(false);
+    }
 
     /// <summary>True on the frame two fingers that started in the top third of the screen have moved a quarter of it down.</summary>
     bool TwoFingerSwipeDown()
@@ -98,6 +114,7 @@ public class DebugMenu
     public void Tick()
     {
         if (status.text.Length > 0 && Time.unscaledTime > statusUntil) status.text = "";
+        if (page != null && page.status.text.Length > 0 && Time.unscaledTime > page.statusUntil) page.status.text = "";
 
         // Space is also the UI "submit" key: a button left selected after a click would be pressed again by the
         // taps that open this menu (e.g. RESET). Nothing in the game uses keyboard UI navigation, so drop the selection.
@@ -110,7 +127,7 @@ public class DebugMenu
         var kb = Keyboard.current;
         if (kb == null) return;
 
-        if (IsOpen && kb.escapeKey.wasPressedThisFrame) { Close(); return; }
+        if (IsOpen && kb.escapeKey.wasPressedThisFrame) { if (page != null && page.IsOpen) page.Close(); else Close(); return; }
         if (!kb.spaceKey.wasPressedThisFrame) return;
 
         float now = Time.unscaledTime;

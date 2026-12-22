@@ -79,6 +79,23 @@ partial class GameDatabase
     public List<(string key, long goal, string paysJson)> KingdomGoals(DateTime endedAfter) => EventQuery(
         "SELECT run_key, goal, pays_json FROM kingdom_goal WHERE ends_utc > $e ORDER BY ends_utc", r => (r.GetString(0), r.GetInt64(1), r.GetString(2)), ("$e", endedAfter.ToString("O")));
 
+    /// <summary>Development: the run's boards are over now.</summary>
+    public void EndEventBoards(string runKey, DateTime now) =>
+        EventExec("UPDATE event_board SET ends_utc = $n WHERE settled = 0 AND ends_utc > $n AND board_key LIKE $k", ("$n", now.ToString("O")), ("$k", runKey + "%"));
+
+    /// <summary>Development: forgets what counts today of a kind.</summary>
+    public void ForgetActivity(string playerId, string kind, DateTime now) =>
+        EventExec("DELETE FROM activity_day WHERE player_id = $p AND kind = $k AND day = $d", ("$p", playerId), ("$k", kind), ("$d", now.ToString("yyyyMMdd")));
+
+    /// <summary>Development: the player's part in every event, the made-up players and the kingdom's meters. First 7 days stay.</summary>
+    public void ForgetEvents(string playerId, string rivals)
+    {
+        foreach (string table in new[] { "event_claim", "event_score" })
+            EventExec($"DELETE FROM {table} WHERE (owner_id = $p AND board_key NOT LIKE 'new_player%') OR owner_id LIKE $r", ("$p", playerId), ("$r", rivals + "%"));
+        EventExec("DELETE FROM activity_day WHERE player_id = $p", ("$p", playerId));
+        EventExec("DELETE FROM kingdom_goal");
+    }
+
     /// <summary>All scores of a board together.</summary>
     // shortcut: added up on every ask; keep a running total when a board has tens of thousands of players
     public long EventTotal(string key) =>
@@ -201,8 +218,8 @@ partial class GameDatabase
     public HashSet<string> EventClaims(string key, string ownerId) => EventQuery(
         "SELECT claim FROM event_claim WHERE board_key = $k AND owner_id = $o", r => r.GetString(0), ("$k", key), ("$o", ownerId)).ToHashSet();
 
-    public void ForgetEventClaims(string key, string ownerId) =>
-        EventExec("DELETE FROM event_claim WHERE board_key = $k AND owner_id = $o", ("$k", key), ("$o", ownerId));
+    public void ForgetEventClaims(string key, string ownerId, string startsWith = "") =>
+        EventExec("DELETE FROM event_claim WHERE board_key = $k AND owner_id = $o AND claim LIKE $c", ("$k", key), ("$o", ownerId), ("$c", startsWith + "%"));
 
     /// <summary>How much of a kind counts today already.</summary>
     public int ReportedActivity(string playerId, string kind, DateTime now) => EventQuery("SELECT amount FROM activity_day WHERE player_id = $p AND day = $d AND kind = $k",

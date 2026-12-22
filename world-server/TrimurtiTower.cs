@@ -126,12 +126,15 @@ sealed class TrimurtiTower(GameDatabase db, EventBoards boards, HeroCombatData h
 
     public (List<EventReward>? given, string? error) Claim(string playerId, int points, DateTime now) => boards.Claim(WeekKey(now), playerId, WeekPays(Config()), points);
 
-    /// <summary>Development: climbs floors without a fight or rewards.</summary>
+    /// <summary>Development: climbs floors without a fight or first-win rewards; they count for the week.</summary>
     public string? Debug(string playerId, int floors, DateTime now)
     {
         var c = Config();
         int top = Math.Clamp(Top(playerId) + floors, 0, Floors(c));
-        for (int f = Top(playerId) + 1; f <= top; f++) db.TryEventClaim(TopKey, playerId, "floor" + f);
+        int climbed = 0;
+        for (int f = Top(playerId) + 1; f <= top; f++) if (db.TryEventClaim(TopKey, playerId, "floor" + f)) climbed++;
+        db.PutEventBoard(WeekKey(now), Monday(now).AddDays(7), EventBoards.ToJson(WeekPays(c)));
+        if (climbed > 0) db.AddEventScore(WeekKey(now), playerId, climbed, now);
         db.RaiseEventScore(TopKey, playerId, top, now);
         return null;
     }

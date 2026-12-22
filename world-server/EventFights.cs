@@ -145,6 +145,26 @@ sealed class BossRush(GameDatabase db, EventBoards boards, HeroCombatData heroes
         return ($"Today: {Name(Today(c, now).hero)}. {(left == 0 ? "No tries left" : left == 1 ? "1 try left" : $"{left} tries left")}", 0, 0, EventFights.Claimable(db, DayKey(run, now), playerId, c.dailyTiers!));
     }
 
+    /// <summary>Keeps a try when it is the day's best; returns by how much.</summary>
+    long Keep(EventRun run, BossRushConfig c, string playerId, long damage, DateTime now)
+    {
+        db.PutEventBoard(DayKey(run, now), DayEnd(run, now), EventBoards.ToJson(DayPays(run, c, now)));
+        db.PutEventBoard(TotalKey(run), run.End, EventBoards.ToJson(new EventPays($"{run.Name}, whole week", [], c.weeklyRanks!, "damage")));
+        long more = db.RaiseEventScore(DayKey(run, now), playerId, damage, now);
+        if (more > 0) db.AddEventScore(TotalKey(run), playerId, more, now);
+        return more;
+    }
+
+    // ---- development (EventCheats)
+    public void Debug(string playerId, long damage, DateTime now) { if (EventSchedule.Active(Type, now) is { } run) Keep(run, Config(run), playerId, damage, now); }
+    public void ForgetTries(string playerId, DateTime now) { if (EventSchedule.Active(Type, now) is { } run) db.ForgetEventClaims(DayKey(run, now), playerId, "try"); }
+    public IEnumerable<(string key, long mine, Func<long, long> near)> Boards(string playerId, DateTime now)
+    {
+        if (EventSchedule.Active(Type, now) is not { } run) yield break;
+        string key = TotalKey(run);
+        yield return (key, db.EventStanding(key, playerId).score, m => (long)(Math.Max(m, 3000) * (0.3 + 1.2 * Random.Shared.NextDouble())));
+    }
+
     public (object? fight, string? error) Fight(string playerId, string? loadout, DateTime now)
     {
         if (EventSchedule.Active(Type, now) is not { } run) return (null, "The Boss Rush is over");
@@ -160,10 +180,7 @@ sealed class BossRush(GameDatabase db, EventBoards boards, HeroCombatData heroes
         if (db.AddReportedActivity(playerId, Type, 1, c.triesPerDay, now) == 0) return (null, "No tries left today");
         var res = EventFights.Fight(db, playerId, mine, foe, Name(boss.hero), Name(boss.hero), c.rounds);
         long damage = Math.Max(0, BossHp - res.RightHp);
-        db.PutEventBoard(DayKey(run, now), DayEnd(run, now), EventBoards.ToJson(DayPays(run, c, now)));
-        db.PutEventBoard(TotalKey(run), run.End, EventBoards.ToJson(new EventPays($"{run.Name}, whole week", [], c.weeklyRanks!, "damage")));
-        long more = db.RaiseEventScore(DayKey(run, now), playerId, damage, now);
-        if (more > 0) db.AddEventScore(TotalKey(run), playerId, more, now);
+        long more = Keep(run, c, playerId, damage, now);
         db.TryEventClaim(DayKey(run, now), playerId, $"try{db.ReportedActivity(playerId, Type, now)}:{damage}");
         return (new { record = res.Record, head = $"{damage:N0} DAMAGE", text = $"{damage:N0} damage" + (more > 0 ? ". Your best today!" : ""), best = more > 0 }, null);
     }
@@ -230,6 +247,18 @@ sealed class Tandava(GameDatabase db, EventBoards boards, HeroCombatData heroes)
     {
         long best = db.EventStanding(run.Key, playerId).score;
         return (best > 0 ? "Your best: " + Text(best) : "Win one fight as fast as you can.", 0, 0, EventFights.Claimable(db, run.Key, playerId, Config(run).bands!));
+    }
+
+    // ---- development (EventCheats)
+    public void Debug(string playerId, int rounds, DateTime now)
+    {
+        if (EventSchedule.Active(Type, now) is not { } run) return;
+        db.PutEventBoard(run.Key, run.End, EventBoards.ToJson(Pays(run, Config(run))));
+        db.RaiseEventScore(run.Key, playerId, Score(rounds, 900), now);
+    }
+    public IEnumerable<(string key, long mine, Func<long, long> near)> Boards(string playerId, DateTime now)
+    {
+        if (EventSchedule.Active(Type, now) is { } run) yield return (run.Key, 0, _ => Score(Random.Shared.Next(3, 25), Random.Shared.Next(100, 1000)));
     }
 
     public (object? fight, string? error) Fight(string playerId, string? loadout, DateTime now)

@@ -50,7 +50,7 @@ sealed class EventBoards(GameDatabase db, GachaPool pool, ILogger<EventBoards> l
                 if (id.Length == 0 && pool.Skills.Count > 0) id = pool.Skills[Random.Shared.Next(pool.Skills.Count)];
                 ok = id.Length > 0 && db.GrantSkillShards(playerId, id, r.amount) != null;
             }
-            else if (r.kind == "tokens") ok = services.GetRequiredService<TokenShop>().Add(playerId, r.amount, DateTime.UtcNow);
+            else if (r.kind == "tokens") ok = services.GetRequiredService<TokenShop>().Add(playerId, r.amount, EventClock.Now);
             else ok = r.kind is "coins" or "gems" or "food" or "wood" or "stone" && db.Grant(playerId, r.kind, r.amount) != null;
             if (ok) given.Add(r with { id = id });
             else log.LogWarning("Event reward {Kind} x{Amount} not given to {Player}", r.kind, r.amount, playerId);
@@ -87,7 +87,7 @@ sealed class EventBoards(GameDatabase db, GachaPool pool, ILogger<EventBoards> l
         if (pays.tiers.FirstOrDefault(t => t.points == points) is not { } tier) return (null, "No such chest");
         if (db.EventStanding(key, playerId).score < points) return (null, "Not enough points yet");
         if (!db.TryEventClaim(key, playerId, TierClaim(points))) return (null, "Already claimed");
-        DivinePath.CountChest(db, playerId, DateTime.UtcNow);
+        DivinePath.CountChest(db, playerId, EventClock.Now);
         return (Merge(Give(playerId, tier.rewards)).ToList(), null);
     }
 
@@ -104,6 +104,7 @@ sealed class EventBoards(GameDatabase db, GachaPool pool, ILogger<EventBoards> l
                     foreach (var (player, score) in db.EventScores(key))
                     {
                         rank++;
+                        if (player.StartsWith(Rival)) continue;
                         var owed = new List<EventReward>();
                         foreach (var t in pays.tiers.Where(t => t.points <= score))
                             if (db.TryEventClaim(key, player, TierClaim(t.points))) owed.AddRange(t.rewards);
@@ -142,6 +143,9 @@ sealed class EventBoards(GameDatabase db, GachaPool pool, ILogger<EventBoards> l
         };
     }
 
-    string Name(string playerId) => db.GetPlayerCastle(playerId) is { } c && !string.IsNullOrEmpty(c.Name)
+    /// <summary>A made-up player on a board (EventCheats): rival:Ravi. Gets no prizes.</summary>
+    public const string Rival = "rival:";
+
+    string Name(string playerId) => playerId.StartsWith(Rival) ? playerId[Rival.Length..] : db.GetPlayerCastle(playerId) is { } c && !string.IsNullOrEmpty(c.Name)
         ? c.Name + (string.IsNullOrEmpty(c.Tag) ? "" : $" [{c.Tag}]") : "Player";
 }

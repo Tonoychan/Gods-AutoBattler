@@ -44,6 +44,11 @@ static class EventSchedule
         return list.OrderBy(r => r.Start).ThenBy(r => r.Id, StringComparer.Ordinal).ToList();
     }
 
+    /// <summary>Every entry's id.</summary>
+    public static List<string> Ids() =>
+        Blueprint.Root is { } root && root.TryGetProperty("events", out var ev) && ev.ValueKind == JsonValueKind.Object && ev.TryGetProperty("schedule", out var s) && s.ValueKind == JsonValueKind.Array
+            ? s.EnumerateArray().Select(e => Text(e, "id")).Where(id => id.Length > 0).ToList() : [];
+
     /// <summary>The running event of a type, or null.</summary>
     public static EventRun? Active(string type, DateTime now) => Runs(now).FirstOrDefault(r => r.Type == type && r.ActiveAt(now));
 

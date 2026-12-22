@@ -67,6 +67,7 @@ builder.Services.AddSingleton<BossRush>();
 builder.Services.AddSingleton<Tandava>();
 builder.Services.AddSingleton<TrimurtiTower>();
 builder.Services.AddSingleton<DivinePath>();
+builder.Services.AddSingleton<EventCheats>();
 builder.Services.AddSingleton<WorldShopService>();
 builder.Services.AddSingleton<WorldMarchService>();
 builder.Services.AddSingleton<WorldScoutService>();
@@ -321,7 +322,7 @@ if (app.Environment.IsDevelopment())
 app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBoards boards, PowerSurge surge, TokenShop tokens, NewPlayer first, MythQuiz quiz, LiftGovardhan hill, BossRush rush, Tandava trial, TrimurtiTower tower, DivinePath pass, GameDatabase db) =>
 {
     if (PlayerId(user) is not { } id) return Results.Unauthorized();
-    var now = DateTime.UtcNow;
+    var now = EventClock.Now;
     boards.Settle(now);
     hill.PayDue(id, now);
     first.Close(id, now);
@@ -366,14 +367,14 @@ app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBo
 }).RequireAuthorization();
 app.MapPost("/events/new-player/start", (ClaimsPrincipal user, NewPlayer first) =>
     PlayerId(user) is not { } id ? Results.Unauthorized()
-    : first.Start(id, DateTime.UtcNow) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
+    : first.Start(id, EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
 app.MapPost("/events/new-player", (ClaimsPrincipal user, NewPlayer first) =>
     PlayerId(user) is not { } id ? Results.Unauthorized()
-    : first.State(id, DateTime.UtcNow) is { } state ? Results.Ok(new { state }) : Results.BadRequest(new { error = "Your first 7 days are over" })).RequireAuthorization();
+    : first.State(id, EventClock.Now) is { } state ? Results.Ok(new { state }) : Results.BadRequest(new { error = "Your first 7 days are over" })).RequireAuthorization();
 app.MapPost("/events/new-player/claim", (ClaimsPrincipal user, NewPlayer first, NewPlayerClaimBody body) =>
 {
     if (PlayerId(user) is not { } id) return Results.Unauthorized();
-    var now = DateTime.UtcNow;
+    var now = EventClock.Now;
     List<EventReward>? rewards = null;
     string? error;
     if (!string.IsNullOrEmpty(body.task)) error = first.ClaimTask(id, body.task, now);
@@ -383,33 +384,33 @@ app.MapPost("/events/new-player/claim", (ClaimsPrincipal user, NewPlayer first, 
 if (app.Environment.IsDevelopment())
     app.MapPost("/debug/new-player", (ClaimsPrincipal user, NewPlayer first, NewPlayerDebugBody body) =>
         PlayerId(user) is not { } id ? Results.Unauthorized()
-        : first.Debug(id, body.action ?? "", DateTime.UtcNow) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
+        : first.Debug(id, body.action ?? "", EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
 app.MapPost("/events/power-surge", (ClaimsPrincipal user, PowerSurge surge) =>
     PlayerId(user) is not { } id ? Results.Unauthorized()
-    : surge.State(id, DateTime.UtcNow) is { } state ? Results.Ok(new { state }) : Results.BadRequest(new { error = "Power Surge is over" })).RequireAuthorization();
+    : surge.State(id, EventClock.Now) is { } state ? Results.Ok(new { state }) : Results.BadRequest(new { error = "Power Surge is over" })).RequireAuthorization();
 app.MapPost("/events/power-surge/claim", (ClaimsPrincipal user, PowerSurge surge, EventPointsBody body) =>
 {
     if (PlayerId(user) is not { } id) return Results.Unauthorized();
-    var (rewards, error) = surge.Claim(id, body.points, DateTime.UtcNow);
-    return error != null ? Results.BadRequest(new { error }) : Results.Ok(new { state = surge.State(id, DateTime.UtcNow), rewards });
+    var (rewards, error) = surge.Claim(id, body.points, EventClock.Now);
+    return error != null ? Results.BadRequest(new { error }) : Results.Ok(new { state = surge.State(id, EventClock.Now), rewards });
 }).RequireAuthorization();
 // events that are one fight (EventFights.cs): the state, a fight (its record is played in the game), a chest
 void MapFightEvent(string path, Func<IServiceProvider, (Func<string, DateTime, object?> state, Func<string, string?, DateTime, (object?, string?)> fight, Func<string, int, DateTime, (List<EventReward>?, string?)> claim)> of)
 {
     app.MapPost(path, (ClaimsPrincipal user, IServiceProvider sp) =>
         PlayerId(user) is not { } id ? Results.Unauthorized()
-        : of(sp).state(id, DateTime.UtcNow) is { } state ? Results.Ok(new { state }) : Results.BadRequest(new { error = "This event is over" })).RequireAuthorization();
+        : of(sp).state(id, EventClock.Now) is { } state ? Results.Ok(new { state }) : Results.BadRequest(new { error = "This event is over" })).RequireAuthorization();
     app.MapPost(path + "/fight", (ClaimsPrincipal user, IServiceProvider sp, EventFightBody body) =>
     {
         if (PlayerId(user) is not { } id) return Results.Unauthorized();
-        var (fight, error) = of(sp).fight(id, body.heroesLoadout, DateTime.UtcNow);
-        return error != null ? Results.BadRequest(new { error }) : Results.Ok(new { state = of(sp).state(id, DateTime.UtcNow), fight });
+        var (fight, error) = of(sp).fight(id, body.heroesLoadout, EventClock.Now);
+        return error != null ? Results.BadRequest(new { error }) : Results.Ok(new { state = of(sp).state(id, EventClock.Now), fight });
     }).RequireAuthorization();
     app.MapPost(path + "/claim", (ClaimsPrincipal user, IServiceProvider sp, EventPointsBody body) =>
     {
         if (PlayerId(user) is not { } id) return Results.Unauthorized();
-        var (rewards, error) = of(sp).claim(id, body.points, DateTime.UtcNow);
-        return error != null ? Results.BadRequest(new { error }) : Results.Ok(new { state = of(sp).state(id, DateTime.UtcNow), rewards });
+        var (rewards, error) = of(sp).claim(id, body.points, EventClock.Now);
+        return error != null ? Results.BadRequest(new { error }) : Results.Ok(new { state = of(sp).state(id, EventClock.Now), rewards });
     }).RequireAuthorization();
 }
 MapFightEvent("/events/bossRush", sp => sp.GetRequiredService<BossRush>() is var e ? (e.State, e.Fight, e.Claim) : default);
@@ -417,59 +418,61 @@ MapFightEvent("/events/tandava", sp => sp.GetRequiredService<Tandava>() is var e
 MapFightEvent("/events/tower", sp => sp.GetRequiredService<TrimurtiTower>() is var e ? (e.State, e.Fight, e.Claim) : default);
 app.MapPost("/events/divinePath", (ClaimsPrincipal user, DivinePath pass) =>
     PlayerId(user) is not { } id ? Results.Unauthorized()
-    : pass.State(id, DateTime.UtcNow) is { } state ? Results.Ok(new { state }) : Results.BadRequest(new { error = "The season is over" })).RequireAuthorization();
+    : pass.State(id, EventClock.Now) is { } state ? Results.Ok(new { state }) : Results.BadRequest(new { error = "The season is over" })).RequireAuthorization();
 app.MapPost("/events/divinePath/claim", (ClaimsPrincipal user, DivinePath pass, PassClaimBody body) =>
 {
     if (PlayerId(user) is not { } id) return Results.Unauthorized();
-    var (rewards, error) = pass.Claim(id, body.level, body.divine, body.hero, DateTime.UtcNow);
-    return error != null ? Results.BadRequest(new { error }) : Results.Ok(new { state = pass.State(id, DateTime.UtcNow), rewards });
+    var (rewards, error) = pass.Claim(id, body.level, body.divine, body.hero, EventClock.Now);
+    return error != null ? Results.BadRequest(new { error }) : Results.Ok(new { state = pass.State(id, EventClock.Now), rewards });
 }).RequireAuthorization();
 // shortcut: no real billing yet, so only a development server gives the row away; check the store's receipt here when billing is wired
 app.MapPost("/events/divinePath/buy", (ClaimsPrincipal user, DivinePath pass) =>
     PlayerId(user) is not { } id ? Results.Unauthorized()
     : !app.Environment.IsDevelopment() ? Results.BadRequest(new { error = "Purchases aren't available yet" })
-    : pass.Buy(id, DateTime.UtcNow) is { } error ? Results.BadRequest(new { error }) : Results.Ok(new { state = pass.State(id, DateTime.UtcNow) })).RequireAuthorization();
+    : pass.Buy(id, EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok(new { state = pass.State(id, EventClock.Now) })).RequireAuthorization();
 if (app.Environment.IsDevelopment())
 {
+    app.MapPost("/debug/events", (ClaimsPrincipal user, EventCheats cheats, NewPlayerDebugBody body) =>
+        PlayerId(user) is not { } id ? Results.Unauthorized() : cheats.Do(id, body.action ?? "") is { } error ? Results.BadRequest(new { error }) : Results.Ok(new { daysAhead = EventClock.DaysAhead })).RequireAuthorization();
     app.MapPost("/debug/divine-path", (ClaimsPrincipal user, DivinePath pass, EventPointsBody body) =>
-        PlayerId(user) is not { } id ? Results.Unauthorized() : pass.Debug(id, body.points, DateTime.UtcNow) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
+        PlayerId(user) is not { } id ? Results.Unauthorized() : pass.Debug(id, body.points, EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
     app.MapPost("/debug/tower", (ClaimsPrincipal user, TrimurtiTower tower, EventPointsBody body) =>
-        PlayerId(user) is not { } id ? Results.Unauthorized() : tower.Debug(id, body.points, DateTime.UtcNow) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
+        PlayerId(user) is not { } id ? Results.Unauthorized() : tower.Debug(id, body.points, EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
 }
 app.MapPost("/events/govardhan", (ClaimsPrincipal user, LiftGovardhan hill) =>
     PlayerId(user) is not { } id ? Results.Unauthorized()
-    : hill.State(id, DateTime.UtcNow) is { } state ? Results.Ok(new { state }) : Results.BadRequest(new { error = "Lift Govardhan is over" })).RequireAuthorization();
+    : hill.State(id, EventClock.Now) is { } state ? Results.Ok(new { state }) : Results.BadRequest(new { error = "Lift Govardhan is over" })).RequireAuthorization();
 if (app.Environment.IsDevelopment())
     app.MapPost("/debug/govardhan", (ClaimsPrincipal user, LiftGovardhan hill, EventPointsBody body) =>
         PlayerId(user) is not { } id ? Results.Unauthorized()
-        : hill.Debug(id, body.points, DateTime.UtcNow) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
+        : hill.Debug(id, body.points, EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
 app.MapPost("/events/quiz", (ClaimsPrincipal user, MythQuiz quiz) =>
     PlayerId(user) is not { } id ? Results.Unauthorized()
-    : quiz.State(id, DateTime.UtcNow) is { } state ? Results.Ok(new { state }) : Results.BadRequest(new { error = "The Myth Quiz is over" })).RequireAuthorization();
+    : quiz.State(id, EventClock.Now) is { } state ? Results.Ok(new { state }) : Results.BadRequest(new { error = "The Myth Quiz is over" })).RequireAuthorization();
 app.MapPost("/events/quiz/answer", (ClaimsPrincipal user, MythQuiz quiz, QuizAnswerBody body) =>
 {
     if (PlayerId(user) is not { } id) return Results.Unauthorized();
-    var (rewards, error) = quiz.Answer(id, body.choice, DateTime.UtcNow);
-    return error != null ? Results.BadRequest(new { error }) : Results.Ok(new { state = quiz.State(id, DateTime.UtcNow), rewards });
+    var (rewards, error) = quiz.Answer(id, body.choice, EventClock.Now);
+    return error != null ? Results.BadRequest(new { error }) : Results.Ok(new { state = quiz.State(id, EventClock.Now), rewards });
 }).RequireAuthorization();
 if (app.Environment.IsDevelopment())
     app.MapPost("/debug/quiz-again", (ClaimsPrincipal user, MythQuiz quiz) =>
     {
         if (PlayerId(user) is not { } id) return Results.Unauthorized();
-        quiz.Forget(id, DateTime.UtcNow);
+        quiz.Forget(id, EventClock.Now);
         return Results.Ok();
     }).RequireAuthorization();
 app.MapPost("/events/token-shop", (ClaimsPrincipal user, TokenShop shop) =>
-    PlayerId(user) is { } id ? Results.Ok(new { state = shop.State(id, DateTime.UtcNow) }) : Results.Unauthorized()).RequireAuthorization();
+    PlayerId(user) is { } id ? Results.Ok(new { state = shop.State(id, EventClock.Now) }) : Results.Unauthorized()).RequireAuthorization();
 app.MapPost("/events/token-shop/buy", (ClaimsPrincipal user, TokenShop shop, TokenBuyBody body) =>
 {
     if (PlayerId(user) is not { } id) return Results.Unauthorized();
-    var (rewards, error) = shop.Buy(id, body.id ?? "", DateTime.UtcNow);
-    return error != null ? Results.BadRequest(new { error }) : Results.Ok(new { state = shop.State(id, DateTime.UtcNow), rewards });
+    var (rewards, error) = shop.Buy(id, body.id ?? "", EventClock.Now);
+    return error != null ? Results.BadRequest(new { error }) : Results.Ok(new { state = shop.State(id, EventClock.Now), rewards });
 }).RequireAuthorization();
 if (app.Environment.IsDevelopment())
     app.MapPost("/debug/tokens", (ClaimsPrincipal user, TokenShop shop, EventPointsBody body) =>
-        PlayerId(user) is { } id && shop.Add(id, body.points, DateTime.UtcNow) ? Results.Ok() : Results.BadRequest(new { error = "not_added" })).RequireAuthorization();
+        PlayerId(user) is { } id && shop.Add(id, body.points, EventClock.Now) ? Results.Ok() : Results.BadRequest(new { error = "not_added" })).RequireAuthorization();
 // actions that still happen in the game (Activity.Reported)
 app.MapPost("/activity/report", (ClaimsPrincipal user, GameDatabase db, ActivityBody body) =>
     PlayerId(user) is not { } id ? Results.Unauthorized()
@@ -477,10 +480,10 @@ app.MapPost("/activity/report", (ClaimsPrincipal user, GameDatabase db, Activity
 if (app.Environment.IsDevelopment())
     app.MapPost("/debug/event-points", (ClaimsPrincipal user, PowerSurge surge, EventPointsBody body) =>
         PlayerId(user) is not { } id ? Results.Unauthorized()
-        : surge.Debug(id, body.points, DateTime.UtcNow) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
+        : surge.Debug(id, body.points, EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
 if (app.Environment.IsDevelopment())
     app.MapPost("/debug/event", (EventDebugBody body) =>
-        EventSchedule.Force(body.id ?? "", body.action ?? "", body.days, DateTime.UtcNow) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
+        EventSchedule.Force(body.id ?? "", body.action ?? "", body.days, EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
 
 app.MapPost("/gacha/summon", (ClaimsPrincipal user, GachaService gacha, GachaSummonBody body) =>
 {

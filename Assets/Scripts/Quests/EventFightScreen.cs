@@ -219,7 +219,7 @@ public class EventFightScreen
     {
         v.toNext.text = s.toNext;
         int reachedCount = s.tiers.Count(t => t.points <= s.best);
-        v.bar.Value = s.tiers.Length == 0 || reachedCount == 0 ? 0f : (reachedCount - 0.5f) / s.tiers.Length;   // up to the last chest reached
+        v.bar.Value = s.tiers.Length == 0 || reachedCount == 0 ? 0f : reachedCount == s.tiers.Length ? 1f : (reachedCount - 0.5f) / s.tiers.Length;   // up to the last chest reached
         if (looking < 0) looking = Mathf.Max(0, Array.FindIndex(s.tiers, t => !t.claimed));
         for (int i = 0; i < v.chests.Length; i++)
         {

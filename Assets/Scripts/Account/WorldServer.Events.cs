@@ -119,7 +119,6 @@ public static partial class WorldServer
     [Serializable] class ActionWire { public string action; }
     [Serializable] class PointsWire { public int points; }
     [Serializable] class ActivityWire { public string kind; public int amount; }
-    [Serializable] class EventDebugWire { public string id, action; public float days; }
     [Serializable] class EventErrorWire { public string error; }
 
     /// <summary>The events running now and in the next 7 days, or null when the server can't be asked.</summary>
@@ -189,15 +188,14 @@ public static partial class WorldServer
     }
 
     // Development servers only (the debug menu)
-    public static Task<(EventsReply reply, string error)> DebugEventAsync(string id, string action, float days) =>
-        EventCall<EventsReply>("/debug/event", JsonUtility.ToJson(new EventDebugWire { id = id, action = action, days = days }));
     public static Task<(EventsReply reply, string error)> DebugNewPlayerAsync(string action) =>
         EventCall<EventsReply>("/debug/new-player", JsonUtility.ToJson(new ActionWire { action = action }));
+    /// <summary>What it can do: world-server/EventCheats.cs.</summary>
+    public static Task<(EventsReply reply, string error)> DebugEventsAsync(string action) => EventCall<EventsReply>("/debug/events", JsonUtility.ToJson(new ActionWire { action = action }));
     public static Task<(EventsReply reply, string error)> DebugTowerAsync(int floors) => EventCall<EventsReply>("/debug/tower", JsonUtility.ToJson(new PointsWire { points = floors }));
     public static Task<(EventsReply reply, string error)> DebugDivinePathAsync(int points) => EventCall<EventsReply>("/debug/divine-path", JsonUtility.ToJson(new PointsWire { points = points }));
     public static Task<(EventsReply reply, string error)> DebugGovardhanAsync(int points) =>
         EventCall<EventsReply>("/debug/govardhan", JsonUtility.ToJson(new PointsWire { points = points }));
-    public static Task<(EventsReply reply, string error)> DebugQuizAgainAsync() => EventCall<EventsReply>("/debug/quiz-again", "{}");
     public static Task<(EventsReply reply, string error)> DebugTokensAsync(int tokens) =>
         EventCall<EventsReply>("/debug/tokens", JsonUtility.ToJson(new PointsWire { points = tokens }));
     public static Task<(EventsReply reply, string error)> DebugEventPointsAsync(int points) =>
