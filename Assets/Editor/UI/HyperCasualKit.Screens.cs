@@ -203,6 +203,7 @@ public static partial class HyperCasualKit
         BuildMokshaPatam(reg, overwrite);
         BuildMirrorBrawl(reg, overwrite);
         BuildKurukshetraDraft(reg, overwrite);
+        BuildRelicLabyrinth(reg, overwrite);
         BuildAsuraInvasion(reg, overwrite);
         BuildBackpack(reg, overwrite);
         BuildAvatars(reg, overwrite);

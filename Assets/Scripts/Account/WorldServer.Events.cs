@@ -146,6 +146,27 @@ public static partial class WorldServer
     /// <summary>kind: hero, skill (id says which) or star.</summary>
     [Serializable] public class DraftUpgrade { public string kind, id; }
     [Serializable] public class DraftPrize { public int wins; public EventRewardWire[] rewards; }
+    [Serializable] public class LabyrinthReply { public LabyrinthState state; public FightResult fight; public EventRewardWire[] rewards; }
+    /// <summary>stage: none (no run), map, fight, relic, shop or over. path: which room of each step was entered.</summary>
+    [Serializable] public class LabyrinthState
+    {
+        public string name, endsUtc, resetUtc, stage;
+        public bool canStart;
+        public int maxHeroes, cleared, gold, earned, fights, winGold, healOnePrice, healAllPrice, shopHeal, shrineHeal;
+        public long best;
+        public LabyrinthStep[] steps;
+        public int[] path;
+        public LabyrinthFloor[] floors;
+        public LabyrinthHero[] heroes, foes;
+        public LabyrinthRelic[] relics, offer, shop;
+        public EventRewardWire[] prize;
+    }
+    [Serializable] public class LabyrinthStep { public string[] rooms; }
+    [Serializable] public class LabyrinthFloor { public string boss; public EventRewardWire[] rewards; }
+    /// <summary>hp: the share of its health it has left; power: at full health.</summary>
+    [Serializable] public class LabyrinthHero { public string hero; public float hp; public int power, level; }
+    [Serializable] public class LabyrinthRelic { public string id, name, text, rarity, icon; public int price; public bool sold; }
+    [Serializable] class LabyrinthWire { public int index; public string hero; public string[] heroes; public string heroesLoadout; }
     [Serializable] class DraftWire { public int index; public string hero; }
     [Serializable] public class MokshaReply { public MokshaState state; public MokshaRollWire roll; }
     [Serializable] public class MokshaState
@@ -284,6 +305,12 @@ public static partial class WorldServer
     public static Task<(BrawlReply reply, string error)> FightBrawlAsync(string foe) => EventCall<BrawlReply>("/events/mirrorBrawl/fight", JsonUtility.ToJson(new BrawlFightWire { foe = foe }));
     public static Task<(BrawlReply reply, string error)> ClaimBrawlAsync(int wins) => EventCall<BrawlReply>("/events/mirrorBrawl/claim", JsonUtility.ToJson(new PointsWire { points = wins }));
 
+    static Task<(LabyrinthReply reply, string error)> LabyrinthCall(string step, LabyrinthWire body) => EventCall<LabyrinthReply>("/events/relicLabyrinth" + step, JsonUtility.ToJson(body));
+    /// <summary>"" = how it is; /enter, /relic and /buy take an index, /buy also a hero; /leave, /stop, /reward.</summary>
+    public static Task<(LabyrinthReply reply, string error)> LabyrinthAsync(string step, int index = 0, string hero = null) => LabyrinthCall(step, new LabyrinthWire { index = index, hero = hero });
+    public static Task<(LabyrinthReply reply, string error)> StartLabyrinthAsync(string[] heroes) => LabyrinthCall("/start", new LabyrinthWire { heroes = heroes });
+    public static Task<(LabyrinthReply reply, string error)> FightLabyrinthAsync(string loadout) => LabyrinthCall("/fight", new LabyrinthWire { heroesLoadout = loadout });
+
     static Task<(DraftReply reply, string error)> DraftCall(string step, object body = null) => EventCall<DraftReply>("/events/kurukshetraDraft" + step, body == null ? "{}" : JsonUtility.ToJson(body));
     public static Task<(DraftReply reply, string error)> KurukshetraDraftAsync() => DraftCall("");
     public static Task<(DraftReply reply, string error)> StartDraftAsync() => DraftCall("/start");
@@ -343,7 +370,9 @@ public static partial class WorldServer
     /// <summary>reveal, finish or again (world-server TreasureHunt.Debug).</summary>
     public static Task<(EventsReply reply, string error)> DebugTreasureHuntAsync(string action) => EventCall<EventsReply>("/debug/treasure-hunt", JsonUtility.ToJson(new ActionWire { action = action }));
     public static Task<(EventsReply reply, string error)> DebugAllianceDuelAsync(int points) => EventCall<EventsReply>("/debug/alliance-duel", JsonUtility.ToJson(new PointsWire { points = points }));
-    /// <summary>win or lose: the next fight, without it.</summary>
+    /// <summary>win, heal or finish (world-server RelicLabyrinth.Debug).</summary>
+    public static Task<(EventsReply reply, string error)> DebugLabyrinthAsync(string action) => EventCall<EventsReply>("/debug/labyrinth", JsonUtility.ToJson(new ActionWire { action = action }));
+    /// <summary>win, lose or finish: the next fight, or all, without them.</summary>
     public static Task<(EventsReply reply, string error)> DebugDraftAsync(string action) => EventCall<EventsReply>("/debug/draft", JsonUtility.ToJson(new ActionWire { action = action }));
     public static Task<(EventsReply reply, string error)> DebugMokshaAsync(int dice) => EventCall<EventsReply>("/debug/moksha", JsonUtility.ToJson(new PointsWire { points = dice }));
     public static Task<(EventsReply reply, string error)> DebugBattleHonorsAsync(int points) => EventCall<EventsReply>("/debug/battle-honors", JsonUtility.ToJson(new PointsWire { points = points }));

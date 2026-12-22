@@ -37,7 +37,7 @@ def test(server):
     for jump in (10, 16, 30, 20):
         a.post("/debug/tower", {"points": jump})
         s = state(a); f = next(f for f in s["floors"] if f["floor"] == s["next"])
-        seen[s["next"]] = (f["level"], len(f["enemies"]), fight(a)[1]["fight"]["record"]["right"][-1]["rules"], s["twist"])
+        seen[s["next"]] = (f["level"], len(f["enemies"]), fight(a)[1]["fight"]["record"]["right"][-1]["rules"][:5], s["twist"])
     print("      ", seen)
     check([v[2] for v in seen.values()] == [[], [0, 0, 0, 0, 50], [20, 20, 0, 0, 0], [20, 20, 0, 0, 0]], "Vishnu's floors heal more, Shiva's hit harder")
     a.post("/debug/tower", {"points": 90})

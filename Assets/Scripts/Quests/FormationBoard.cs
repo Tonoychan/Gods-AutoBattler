@@ -12,7 +12,7 @@ public class FormationBoard
 
     public WorldServer.BrawlHero[] team;
     public int picked;
-    /// <summary>A hero on the grid was tapped.</summary>
+    /// <summary>A hero on the grid was tapped. picked: -1 = nobody.</summary>
     public Action<int> tapped;
     /// <summary>The team stands differently now.</summary>
     public Action moved;
@@ -37,6 +37,8 @@ public class FormationBoard
 
     // the grid shows the front column on the right, as the Lineup screen does; x = 0 is the front
     static (int x, int y) Place(int cell) => (FormationGrid.Columns - 1 - cell % FormationGrid.Columns, cell / FormationGrid.Columns);
+    /// <summary>Who stands on a cell, or -1.</summary>
+    public int HeroAt(int cell) => At(cell);
     int At(int cell) { var (x, y) = Place(cell); return Array.FindIndex(team, t => t.x == x && t.y == y); }
 
     /// <summary>Puts a hero on a cell; one who stands there takes the place they left.</summary>

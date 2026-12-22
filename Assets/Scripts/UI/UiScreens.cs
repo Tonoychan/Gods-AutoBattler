@@ -78,6 +78,8 @@ public class UiScreens : ScriptableObject
     public MirrorBrawlView mirrorBrawl;
     [Tooltip("Kurukshetra Draft (Tools > UI > Parchment > Rebuild Kurukshetra Draft).")]
     public KurukshetraDraftView kurukshetraDraft;
+    [Tooltip("Relic Labyrinth (Tools > UI > Parchment > Rebuild Relic Labyrinth).")]
+    public RelicLabyrinthView relicLabyrinth;
     [Tooltip("Asura Invasion (Tools > UI > Parchment > Rebuild Asura Invasion).")]
     public AsuraInvasionView asuraInvasion;
     [Tooltip("Chat: World / Alliance / Private (Tools > UI > Parchment > Rebuild Chat Screen).")]

@@ -192,12 +192,14 @@ public class KurukshetraDraftScreen
     }
 
     /// <summary>The dark pill beside the title, as wide as its words.</summary>
-    void Chip(string text)
+    internal static void Chip(TMP_Text title, TMP_Text chip, RectTransform box, string text)
     {
-        v.chip.text = text;
-        v.chipBox.anchoredPosition = new Vector2(156f + v.title.GetPreferredValues().x + 26f, v.chipBox.anchoredPosition.y);
-        v.chipBox.sizeDelta = new Vector2(v.chip.GetPreferredValues().x + 52f, v.chipBox.sizeDelta.y);
+        chip.text = text;
+        box.anchoredPosition = new Vector2(156f + title.GetPreferredValues().x + 26f, box.anchoredPosition.y);
+        box.sizeDelta = new Vector2(chip.GetPreferredValues().x + 52f, box.sizeDelta.y);
     }
+
+    void Chip(string text) => Chip(v.title, v.chip, v.chipBox, text);
 
     void Tiles(RectTransform row, WorldServer.EventRewardWire[] rewards, float size, HeroDefinition chosen = null)
     {

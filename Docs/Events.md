@@ -155,10 +155,16 @@ Sizes: S = small, M = medium, L = large.
       spec names no days.
 
 **Phase 5: big modes**
-- Phase 5 design board (Relic Labyrinth, six screens): https://claude.ai/artifact/BvkrxnwTQS1oW8XCHunAed . NOT approved yet. To confirm: enemies follow the strength of the player's own
+- Phase 5 design board (Relic Labyrinth, six screens): https://claude.ai/artifact/BvkrxnwTQS1oW8XCHunAed . Approved (2026-12-23), with: enemies follow the strength of the player's own
       heroes; after a lost fight the player tries again with who is left and the enemies keep their wounds; an unfinished run waits for the player until the week's map changes.
       User's comment (2026-12-23): show the team's own power beside the enemies', counted with the health left (a hero at 47% counts for 47%); on the board now.
-- [ ] 5.1 Relic Labyrinth (8) · 5.2 battle scene + Samudra Manthan (19) · 5.3 several kingdoms · 5.4 monthly KvK (36)
+- [x] 5.1 Relic Labyrinth (8): `RelicLabyrinth.cs`, a schedule entry of type `relicLabyrinth` (Mon, 7 days). Rooms, enemy strengths, gold, prices, floor rewards and the 30 relics from the
+      config, else the built-in ones. The map is shuffled by the run's key. `labyrinth_run` (same shape and methods as `draft_run`): the run with its `stage` (map, fight, relic, shop, over).
+      Health is kept as a share, for heroes and enemies. Enemies follow `Strength`: the account's best five, less without good heroes behind them, never the ones sent in. Relics are
+      `BattleModifier`s. **New fight rules (`FightRules`, both sides, kept in replays): `wounds`, `roundHeal`, `firstSweep`**: any event can use them. Measured: 281 of 281 run fights end the same in
+      Unity; a simple automatic player without equipped skills mostly clears two floors, a maxed account three. `RelicLabyrinthScreen` + `HyperCasualKit.RelicLabyrinth.cs`. Relic pictures are
+      stand-ins (`icon` names one of eleven). Test: `test_relic_labyrinth.py`. Debug menu: win this fight, heal everyone, clear all floors. Development blueprint only.
+- [ ] 5.2 battle scene + Samudra Manthan (19) · 5.3 several kingdoms · 5.4 monthly KvK (36)
 
 Later phase (not now): 2, 4, 12, 26, 27, 31.
 

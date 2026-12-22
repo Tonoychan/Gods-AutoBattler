@@ -35,7 +35,7 @@ def test(server):
     done = [fight(a, "bossRush")[1] for _ in range(3)]
     rec = done[0]["fight"]["record"]
     dealt = [50_000_000 - r["fight"]["record"]["rightHp"][0] for r in done]
-    check(rec["right"][0]["rules"] == [0, 0, 0, 30, -1000] and rec["rounds"] <= 20 and rec["left"][0]["level"] == 60 and rec["seed"], "the record has the teams, the seed and the weakness: the game plays the same fight")
+    check(rec["right"][0]["rules"][:5] == [0, 0, 0, 30, -1000] and rec["rounds"] <= 20 and rec["left"][0]["level"] == 60 and rec["seed"], "the record has the teams, the seed and the weakness: the game plays the same fight")
     check(all(f"{d:,} damage" in r["fight"]["text"] for d, r in zip(dealt, done)), f"the damage is what the boss lost: {dealt}")
     s = done[-1]["state"]
     check(s["trials"] == dealt and s["best"] == max(dealt) and s["board"]["score"] == max(dealt) and s["tries"] == 0, "every try shows, the best counts, not the sum")
