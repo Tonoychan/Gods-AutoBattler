@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>What kind of thing a reward is: picks its tile's icon and colour in the Rewards popup.</summary>
-public enum RewardKind { Coins, Gems, AllianceCoins, HeroShards, SkillShards, Hero, Skill, XpScroll, UpgradeStone, HeroXp, Food, Wood, Stone, EventTokens }   // saved as numbers in Mail: only add at the end
+public enum RewardKind { Coins, Gems, AllianceCoins, HeroShards, SkillShards, Hero, Skill, XpScroll, UpgradeStone, HeroXp, Food, Wood, Stone, EventTokens, Chest, Frame, HeroChoice }   // saved as numbers in Mail: only add at the end
 
 /// <summary>One reward to show in the "Rewards Obtained" popup (RewardsPopup.Show). Only describes it: the game
 /// has already given it to the player.</summary>
@@ -12,6 +12,7 @@ public class RewardItem
     public int amount;
     public HeroDefinition hero;     // Hero, HeroShards
     public SkillDefinition skill;   // Skill, SkillShards
+    public string id;               // Chest: common, rare, epic, divine; Frame: which
 
     public static RewardItem Coins(int n) => new RewardItem { kind = RewardKind.Coins, amount = n };
     public static RewardItem Gems(int n) => new RewardItem { kind = RewardKind.Gems, amount = n };
@@ -41,6 +42,9 @@ public class RewardItem
         RewardKind.Gems => "Gems",
         RewardKind.AllianceCoins => "Alliance coins",
         RewardKind.EventTokens => "Event tokens",
+        RewardKind.Chest => id switch { "divine" => "Divine chest", "epic" => "Epic chest", "rare" => "Rare chest", _ => "Chest" },
+        RewardKind.Frame => "Golden frame",
+        RewardKind.HeroChoice => "Choose a hero",
         RewardKind.HeroShards => hero != null ? $"{hero.displayName} shards" : "Hero shards",
         RewardKind.SkillShards => skill != null ? $"{skill.DisplayName} shards" : "Skill shards",
         RewardKind.Hero => hero != null ? hero.displayName : "Hero",
@@ -52,12 +56,13 @@ public class RewardItem
     };
 
     /// <summary>The count in the tile's corner: "12K" for currencies, "x10" for items.</summary>
-    public string Quantity => kind is RewardKind.Coins or RewardKind.Gems or RewardKind.AllianceCoins or RewardKind.HeroXp or RewardKind.Food or RewardKind.Wood or RewardKind.Stone or RewardKind.EventTokens ? Short(amount) : $"x{amount}";
+    public string Quantity => kind is RewardKind.Coins or RewardKind.Gems or RewardKind.AllianceCoins or RewardKind.HeroXp or RewardKind.Food or RewardKind.Wood or RewardKind.Stone or RewardKind.EventTokens ? Short(amount) : kind is RewardKind.Frame or RewardKind.HeroChoice ? "" : $"x{amount}";
 
     /// <summary>The tile colour, by how special the reward is.</summary>
     public Rarity Tier => kind switch
     {
-        RewardKind.Hero => Rarity.Legendary,
+        RewardKind.Hero or RewardKind.HeroChoice or RewardKind.Frame => Rarity.Legendary,
+        RewardKind.Chest => id switch { "divine" => Rarity.Legendary, "epic" => Rarity.Epic, "rare" => Rarity.Rare, _ => Rarity.Common },
         RewardKind.HeroShards => Rarity.Legendary,
         RewardKind.Skill => Rarity.Epic,
         RewardKind.SkillShards => Rarity.Epic,
@@ -89,10 +94,10 @@ public class RewardItem
         foreach (var r in items)
         {
             if (r == null) continue;
-            bool stacks = r.kind != RewardKind.Hero && r.kind != RewardKind.Skill;
-            var same = stacks ? list.Find(x => x.kind == r.kind && x.hero == r.hero && x.skill == r.skill) : null;
+            bool stacks = r.kind is not (RewardKind.Hero or RewardKind.Skill or RewardKind.Frame or RewardKind.HeroChoice);
+            var same = stacks ? list.Find(x => x.kind == r.kind && x.hero == r.hero && x.skill == r.skill && x.id == r.id) : null;
             if (same != null) same.amount += r.amount;
-            else list.Add(new RewardItem { kind = r.kind, amount = r.amount, hero = r.hero, skill = r.skill });
+            else list.Add(new RewardItem { kind = r.kind, amount = r.amount, hero = r.hero, skill = r.skill, id = r.id });
         }
         return list;
     }

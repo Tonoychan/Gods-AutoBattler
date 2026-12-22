@@ -183,10 +183,10 @@ public static partial class HyperCasualKit
     }
 
     /// <summary>Five chests under a bar (186 from the top): art, points, Claim. Power Surge and the event fights.</summary>
-    static PowerSurgeView.Chest[] ChestRow(Transform mid, Sprite[] chestArt)
+    static PowerSurgeView.Chest[] ChestRow(Transform mid, Sprite[] chestArt, float top = 186f, float artH = 150f)
     {
         var row5 = NewUI("Row", mid);
-        TopStrip((RectTransform)row5.transform, 28, 186, 28, 300);
+        TopStrip((RectTransform)row5.transform, 28, top, 28, artH + 150f);
         var chests = new PowerSurgeView.Chest[5];
         for (int i = 0; i < 5; i++)
         {
@@ -202,12 +202,12 @@ public static partial class HyperCasualKit
             art.sprite = chestArt[i];
             art.type = Image.Type.Simple;
             art.preserveAspect = true;
-            TopStrip(art.rectTransform, 4, 0, 4, 150);
+            TopStrip(art.rectTransform, 4, 0, 4, artH);
             var need = PText(cell.transform, "Points", "200", 28, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Black);
-            TopStrip(need.rectTransform, 0, 152, 0, 40);
+            TopStrip(need.rectTransform, 0, artH + 2f, 0, 40);
             var st = PText(cell.transform, "State", "Claimed", 24, ParchmentKit.Hex("2C6B3E"), TextAlignmentOptions.Center, PFont.Black);
-            TopStrip(st.rectTransform, 0, 200, 0, 66);
-            var (claim, _) = PButton(cell.transform, "Claim", "Button_Gold", "Claim", 27, TC, new Vector2(0f, -198f), new Vector2(136f, 72f));
+            TopStrip(st.rectTransform, 0, artH + 50f, 0, 66);
+            var (claim, _) = PButton(cell.transform, "Claim", "Button_Gold", "Claim", 27, TC, new Vector2(0f, -(artH + 48f)), new Vector2(136f, 72f));
             chests[i] = new PowerSurgeView.Chest { root = cell, tap = tap, art = art, points = need, state = st, claim = claim };
         }
         return chests;

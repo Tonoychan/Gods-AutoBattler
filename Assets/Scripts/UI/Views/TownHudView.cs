@@ -196,6 +196,7 @@ public class TownHudView : MonoBehaviour
         {
             avatarIcon.Show(hero, true, initial);
             avatarIcon.SetPicked(true);
+            avatarIcon.SetOrnate(LiveEvents.HasFrame("golden"));
         }
         if (avatar != null)
         {

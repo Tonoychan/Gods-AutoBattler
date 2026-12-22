@@ -37,6 +37,14 @@ public class AvatarIconView : MonoBehaviour
         if (lockIcon != null) lockIcon.SetActive(has && !owned);
     }
 
+    /// <summary>The golden frame won on the Divine Path: a thick gold ring (after SetPicked).</summary>
+    public void SetOrnate(bool on)
+    {
+        if (frame == null) return;
+        frame.pixelsPerUnitMultiplier = on ? 0.6f : 1.4f;
+        if (on) frame.color = new Color(0.96f, 0.65f, 0.14f);
+    }
+
     /// <summary>After Show: greyed but still recognisable (a hero away on a duty).</summary>
     public void Dim() => face.color = background.color = new Color(0.5f, 0.5f, 0.5f);
 

@@ -138,14 +138,7 @@ public static partial class HyperCasualKit
         Stretch(v.timer.rectTransform, 10, 0, 10, 3);
 
         // the Live tab's pill in the timer's place: tokens, and into the token shop
-        var tokens = PImage(root.transform, "Tokens", "Pill_Dark", TR, new Vector2(-28f, -24f), new Vector2(330f, 70f), true);
-        v.tokens = PTap(tokens.gameObject, tokens, null, 1.03f);
-        TokenIcon(tokens.transform, ML, new Vector2(12f, 0f), 50f);
-        v.tokensText = PText(tokens.transform, "Count", "340", 30, Color.white, TextAlignmentOptions.Left, PFont.Black, ML, new Vector2(74f, 1f), new Vector2(120f, 50f));
-        var shop = PImage(tokens.transform, "Shop", "Card", MR, new Vector2(-10f, 0f), new Vector2(116f, 50f));
-        CornerRadius(shop, 25f);
-        shop.color = ParchmentKit.Gold;
-        Stretch(PText(shop.transform, "Text", "Shop", 27, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Title).rectTransform, 0, 0, 0, 2);
+        (v.tokens, v.tokensText) = TokenPill(root.transform);
 
         // ================================================================ Calendar page
         var cal = NewUI("CalendarPage", root.transform);

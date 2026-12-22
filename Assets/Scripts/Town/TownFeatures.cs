@@ -11,7 +11,7 @@ public static class TownFeatures
     public const string Storehouse = Buildings.Storehouse, Workshop = Buildings.Workshop, Gurukul = Buildings.Gurukul,
                         Market = Buildings.KuberaMarket, Yagna = Buildings.YagnaAltar, Tirtha = Buildings.TirthaHall;
     public const string DailyQuests = "DailyQuests", Research = "Research",
-                        Alliances = "Alliances", WorldMap = "WorldMap", Arena = "Arena", UnrankedPvp = "UnrankedPvp", RankedPvp = "RankedPvp";
+                        Alliances = "Alliances", WorldMap = "WorldMap", Arena = "Arena", Tower = "Tower", UnrankedPvp = "UnrankedPvp", RankedPvp = "RankedPvp";
 
     public class Feature
     {
@@ -26,6 +26,7 @@ public static class TownFeatures
         new Feature { id = Research, name = "Research", townHall = 3, built = true, description = "Academy research that raises your heroes' stats." },
         new Feature { id = Alliances, name = "Alliances", townHall = 3, built = true, description = "Join other players, help each other build faster." },
         new Feature { id = Arena, name = "Arena", townHall = 3, built = true, description = "Weekly battles against other players' defence teams." },
+        new Feature { id = Tower, name = "Trial of the Trimurti", townHall = 3, built = true, description = "Climb 90 floors of villains, with chests every week." },
         new Feature { id = WorldMap, name = "World Map", townHall = 3, built = true, description = "March your squads on a map shared with other players." },
         new Feature { id = Storehouse, name = "Storehouse", townHall = 2, built = true, description = "Producers hold more before they're full." },
         new Feature { id = Workshop, name = "Vishvakarma's Workshop", townHall = 2, built = true, description = "Faster builds and research." },

@@ -45,6 +45,8 @@ public partial class TownController : MonoBehaviour, ISceneReady
     MythQuizScreen mythQuiz;
     LiftGovardhanScreen liftGovardhan;
     EventFightScreen eventFight;
+    TrimurtiTowerScreen tower;
+    DivinePathScreen divinePath;
     DebugMenu debugMenu;
     BuildingPanel buildingPanel;
     BuildingMenu buildingMenu;
@@ -160,7 +162,11 @@ public partial class TownController : MonoBehaviour, ISceneReady
         EventLook.Of("mythQuiz").open = _ => mythQuiz.Open();
         liftGovardhan = new LiftGovardhanScreen(canvasRoot);
         EventLook.Of("liftGovardhan").open = _ => liftGovardhan.Open();
-        eventFight = new EventFightScreen(canvasRoot);
+        eventFight = new EventFightScreen(canvasRoot) { OpenShop = tokenShop.Open };
+        tower = new TrimurtiTowerScreen(canvasRoot) { OpenShop = tokenShop.Open };
+        divinePath = new DivinePathScreen(canvasRoot);
+        EventLook.Of(TrimurtiTowerScreen.Type).open = _ => tower.Open();
+        EventLook.Of("divinePath").open = _ => divinePath.Open();
         foreach (var type in new[] { "bossRush", "tandava" }) EventLook.Of(type).open = _ => eventFight.Open(type);
         LiveEvents.Refresh(true);
 
@@ -195,7 +201,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         // back from an event's fight, or from setting its team
         if (EventFightScreen.Reopen != null)
         {
-            eventFight.Open(EventFightScreen.Reopen);
+            if (EventFightScreen.Reopen == TrimurtiTowerScreen.Type) tower.Open(); else eventFight.Open(EventFightScreen.Reopen);
             EventFightScreen.Reopen = null;
         }
         // back from an Arena fight or from setting an Arena team: reopen Events on the Arena tab
@@ -635,7 +641,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         if (toast != null && toast.text.Length > 0 && Time.unscaledTime > toastUntil) toast.text = "";
 
         // a full-screen screen hides the town completely: stop drawing the world under it (GPU and battery on phones)
-        bool covered = backpack.IsOpen || powerSurge.IsOpen || eventFight.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen || quests.IsOpen || events.IsOpen || mailScreen.IsOpen || dealsScreen.IsOpen || storeScreen.IsOpen || (gacha != null && gacha.IsOpen)
+        bool covered = backpack.IsOpen || powerSurge.IsOpen || eventFight.IsOpen || tower.IsOpen || divinePath.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen || quests.IsOpen || events.IsOpen || mailScreen.IsOpen || dealsScreen.IsOpen || storeScreen.IsOpen || (gacha != null && gacha.IsOpen)
                        || researchScreen.IsOpen || allianceScreen.IsOpen || BuildingScreenOpen;
         SetWorldVisible(!covered);
         if (!covered) PlaceNameTags();
@@ -1147,6 +1153,9 @@ public partial class TownController : MonoBehaviour, ISceneReady
         debugMenu.Add("LIFT GOVARDHAN: +200 POINTS", ui.Green, () => DebugEvent(WorldServer.DebugGovardhanAsync(200), "+200 points for the hill"));
         foreach (var (id, label) in new[] { ("boss_rush", "BOSS RUSH"), ("tandava", "TANDAVA") })
             debugMenu.Add(label + ": START NOW", ui.Orange, () => DebugEvent(WorldServer.DebugEventAsync(id, "start", 7f), label + " starts now"));
+        debugMenu.Add("TOWER: +10 FLOORS", ui.Green, () => DebugEvent(WorldServer.DebugTowerAsync(10), "+10 floors, without their rewards"));
+        debugMenu.Add("DIVINE PATH: START NOW", ui.Orange, () => DebugEvent(WorldServer.DebugEventAsync("divine_path", "start", 28f), "A season starts now"));
+        debugMenu.Add("DIVINE PATH: +500 POINTS", ui.Green, () => DebugEvent(WorldServer.DebugDivinePathAsync(500), "+5 levels"));
         debugMenu.Add("MYTH QUIZ: ANSWER AGAIN", ui.Orange, () => DebugEvent(WorldServer.DebugQuizAgainAsync(), "Today's question is open again"));
         debugMenu.Add("+500 EVENT TOKENS", ui.Green, () => DebugEvent(WorldServer.DebugTokensAsync(500), "+500 event tokens"));
         debugMenu.Add("+1M FOOD/WOOD/STONE", ui.Green, () =>
@@ -1301,6 +1310,9 @@ public partial class TownController : MonoBehaviour, ISceneReady
             else if (tirtha.IsOpen) tirtha.Back();
             else if (mailScreen.IsOpen) { if (mailScreen.PopupOpen) mailScreen.CloseDetails(); else mailScreen.Close(); }
             else if (quests.IsOpen) quests.Close();
+            else if (tokenShop.IsOpen && (eventFight.IsOpen || tower.IsOpen)) tokenShop.Close();   // opened over them
+            else if (divinePath.IsOpen) { if (divinePath.PopupOpen) divinePath.ClosePopup(); else divinePath.Close(); }
+            else if (tower.IsOpen) tower.Close();
             else if (eventFight.IsOpen) eventFight.Close();
             else if (liftGovardhan.IsOpen) liftGovardhan.Close();
             else if (mythQuiz.IsOpen) mythQuiz.Close();
@@ -1329,6 +1341,8 @@ public partial class TownController : MonoBehaviour, ISceneReady
         campaign.Close();
         quests.Close();
         eventFight.Close();
+        tower.Close();
+        divinePath.Close();
         liftGovardhan.Close();
         mythQuiz.Close();
         newPlayer.Close();

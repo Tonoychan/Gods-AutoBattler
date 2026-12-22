@@ -23,6 +23,9 @@ public static partial class WorldServer
                 "hero" => RewardItem.NewHero(cat != null ? cat.Hero(id) : null),
                 "gems" => RewardItem.Gems(amount),
                 "tokens" => RewardItem.EventTokens(amount),
+                "chest" => new RewardItem { kind = RewardKind.Chest, id = id, amount = amount },
+                "frame" => new RewardItem { kind = RewardKind.Frame, id = id, amount = 1 },
+                "heroChoice" => new RewardItem { kind = RewardKind.HeroChoice, amount = 1 },
                 "food" => RewardItem.Of(SaveSync.Currency.Food, amount),
                 "wood" => RewardItem.Of(SaveSync.Currency.Wood, amount),
                 "stone" => RewardItem.Of(SaveSync.Currency.Stone, amount),
@@ -34,7 +37,7 @@ public static partial class WorldServer
             (list ?? new EventRewardWire[0]).Where(r => r != null).Select(r => r.Item()).ToList();
     }
 
-    [Serializable] public class EventsReply { public string serverTime; public EventWire[] events; public EventMailWire[] mails; public int tokens; }
+    [Serializable] public class EventsReply { public string serverTime; public EventWire[] events; public EventMailWire[] mails; public int tokens; public string[] frames; }
     [Serializable] public class EventWire { public string id, key, type, name, startUtc, endUtc, note, hero; public long score, goal; public int claimable; }
     [Serializable] public class EventMailWire { public string title, body; public EventRewardWire[] rewards; }
 
@@ -68,10 +71,13 @@ public static partial class WorldServer
     [Serializable] public class GovardhanReply { public GovardhanState state; }
     [Serializable] public class GovardhanState { public string name, endsUtc; public long total, goal, mine; public int percent, helperPoints; public SurgeTier[] tiers; public EventRewardWire[] helper; }
     [Serializable] public class FightReply { public FightState state; public FightResult fight; public EventRewardWire[] rewards; }
-    [Serializable] public class FightResult { public MatchRecord record; public string head, text; public bool best; }
+    [Serializable] public class FightResult { public MatchRecord record; public string head, text; public bool best, won; public EventRewardWire[] rewards; }
     [Serializable] public class FightState
     {
-        public string name, title, rule, about, next, endsUtc, resetUtc, bestText;
+        public string name, title, rule, about, next, endsUtc, resetUtc, bestText, sub, toNext;
+        public int rounds;            // Tandava: of the best win
+        public long[] trials;         // Boss Rush: today's damage, in order
+        public FightDay[] coming;
         public FightFoe[] enemies;
         public int tries, triesPerDay;   // tries -1: no limit
         public long best;
@@ -79,6 +85,33 @@ public static partial class WorldServer
         public EventBoardWire board;
         public RankBandWire[] ranks;
     }
+    [Serializable] public class FightDay { public string hero, day; }
+    [Serializable] public class TowerReply { public TowerState state; public FightResult fight; public EventRewardWire[] rewards; }
+    [Serializable] public class TowerState
+    {
+        public int top, all, next, bossFloor, climbed;
+        public bool done;
+        public string twist, resetUtc;
+        public TowerFloor[] floors;
+        public EventRewardWire[] firstWin, bossWin;
+        public TowerSection[] sections;
+        public SurgeTier[] chests;
+    }
+    [Serializable] public class TowerFloor { public int floor, level; public bool boss; public string[] enemies; }
+    [Serializable] public class TowerSection { public string name, hero, text; public int from, to, done; }
+    [Serializable] public class PassReply { public PassState state; public EventRewardWire[] rewards; }
+    [Serializable] public class PassState
+    {
+        public string name, season, endsUtc, price;
+        public int level, levels, points, pointsPerLevel, extraReady, questDaily, questWeekly, eventChestPoints;
+        public bool owned;
+        public PassLevel[] free, divine;
+        public EventRewardWire extra;
+        public PassHero[] choice;
+    }
+    [Serializable] public class PassLevel { public int level; public EventRewardWire reward; public bool claimed; }
+    [Serializable] public class PassHero { public string id, name; public bool owned; }
+    [Serializable] class PassClaimWire { public int level; public bool divine; public string hero; }
     [Serializable] public class FightFoe { public string hero; public int level, rarity; }
     [Serializable] class LoadoutWire { public string heroesLoadout; }
     [Serializable] class QuizAnswerWire { public int choice; }
@@ -131,6 +164,16 @@ public static partial class WorldServer
 
     public static Task<(GovardhanReply reply, string error)> GovardhanAsync() => EventCall<GovardhanReply>("/events/govardhan", "{}");
 
+    public static Task<(TowerReply reply, string error)> TowerAsync() => EventCall<TowerReply>("/events/tower", "{}");
+    public static Task<(TowerReply reply, string error)> FightTowerAsync(string loadout) => EventCall<TowerReply>("/events/tower/fight", JsonUtility.ToJson(new LoadoutWire { heroesLoadout = loadout }));
+    public static Task<(TowerReply reply, string error)> ClaimTowerAsync(int points) => EventCall<TowerReply>("/events/tower/claim", JsonUtility.ToJson(new PointsWire { points = points }));
+
+    public static Task<(PassReply reply, string error)> DivinePathAsync() => EventCall<PassReply>("/events/divinePath", "{}");
+    /// <summary>level 0: everything that is ready. hero: for the level with the hero choice.</summary>
+    public static Task<(PassReply reply, string error)> ClaimDivinePathAsync(int level, bool divine, string hero) =>
+        EventCall<PassReply>("/events/divinePath/claim", JsonUtility.ToJson(new PassClaimWire { level = level, divine = divine, hero = hero }));
+    public static Task<(PassReply reply, string error)> BuyDivinePathAsync() => EventCall<PassReply>("/events/divinePath/buy", "{}");
+
     // events that are one fight: type is the event's (bossRush, tandava)
     public static Task<(FightReply reply, string error)> EventFightAsync(string type) => EventCall<FightReply>("/events/" + type, "{}");
     public static Task<(FightReply reply, string error)> FightEventAsync(string type, string loadout) =>
@@ -150,6 +193,8 @@ public static partial class WorldServer
         EventCall<EventsReply>("/debug/event", JsonUtility.ToJson(new EventDebugWire { id = id, action = action, days = days }));
     public static Task<(EventsReply reply, string error)> DebugNewPlayerAsync(string action) =>
         EventCall<EventsReply>("/debug/new-player", JsonUtility.ToJson(new ActionWire { action = action }));
+    public static Task<(EventsReply reply, string error)> DebugTowerAsync(int floors) => EventCall<EventsReply>("/debug/tower", JsonUtility.ToJson(new PointsWire { points = floors }));
+    public static Task<(EventsReply reply, string error)> DebugDivinePathAsync(int points) => EventCall<EventsReply>("/debug/divine-path", JsonUtility.ToJson(new PointsWire { points = points }));
     public static Task<(EventsReply reply, string error)> DebugGovardhanAsync(int points) =>
         EventCall<EventsReply>("/debug/govardhan", JsonUtility.ToJson(new PointsWire { points = points }));
     public static Task<(EventsReply reply, string error)> DebugQuizAgainAsync() => EventCall<EventsReply>("/debug/quiz-again", "{}");

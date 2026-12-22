@@ -350,6 +350,7 @@ public class PlayerQuests
     {
         if (!CanClaim(tab, q)) return false;
         Tab(tab).claimed.Add(q.id);
+        if (tab != QuestTab.Story) WorldServer.ReportActivity(tab == QuestTab.Daily ? "questDaily" : "questWeekly");   // Divine Path points
         if (tab == QuestTab.Story) PlayerInventory.Current.AddCoins(q.points);
         Save();
         return true;

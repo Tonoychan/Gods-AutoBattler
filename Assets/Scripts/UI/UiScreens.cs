@@ -64,6 +64,10 @@ public class UiScreens : ScriptableObject
     public LiftGovardhanView liftGovardhan;
     [Tooltip("Boss Rush and Tandava (Tools > UI > Parchment > Rebuild Event Fight).")]
     public EventFightView eventFight;
+    [Tooltip("Trial of the Trimurti (Tools > UI > Parchment > Rebuild Trimurti Tower).")]
+    public TrimurtiTowerView trimurtiTower;
+    [Tooltip("Divine Path (Tools > UI > Parchment > Rebuild Divine Path).")]
+    public DivinePathView divinePath;
     [Tooltip("Chat: World / Alliance / Private (Tools > UI > Parchment > Rebuild Chat Screen).")]
     public ChatView chat;
 

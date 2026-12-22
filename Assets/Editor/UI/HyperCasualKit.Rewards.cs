@@ -34,6 +34,9 @@ public static partial class HyperCasualKit
         var go = NewUI("RewardTile");
         Size(go, RewardTileSize + 20f, RewardTileSize + 48f);
         var v = go.AddComponent<RewardTileView>();
+        v.chests = new[] { GameIcon("Chest_Common"), GameIcon("Chest_Rare"), GameIcon("Chest_Epic"), GameIcon("Chest_Divine") };
+        v.frame = ParchmentKit.S("Avatar_Ring");
+        v.heroChoice = GameIcon("Nav_Heroes");
         v.tierBacks = new Sprite[6];
         for (int i = 0; i < 6; i++) v.tierBacks[i] = ParchmentKit.S("Rarity_" + (Rarity)i);
         v.coins = GameIcon("CoinStack");   // a coin reward reads as a pile of coins

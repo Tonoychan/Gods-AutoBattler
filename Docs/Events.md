@@ -73,7 +73,7 @@ Sizes: S = small, M = medium, L = large.
 
 **Phase 2: solo fights and the pass**
 - Phase 2 design board (Boss Rush, Tandava, tower, Divine Path, buying the Divine row): https://claude.ai/artifact/Vc8AVDzLet4FK1GCpT5A8A
-  Waiting for the user's approval (2026-12-22). Don't build or restyle these screens before it.
+  Approved (2026-12-22), with: one more enemy on Brahma's floors, a choice of three heroes, gems and shards for summon tickets, 399 rupees.
 - [x] 2.1 (M) F5 battle modifiers. In the blueprint: `{ target: all | front | back | <hero id>, stat, value }` in percent (`battle-sim/Core/BattleModifier.cs` lists
       the stats); an event picks the side. `BattleModifier.Apply(team, modifiers)` on the server puts stat changes in the unit's numbers and damage dealt /
       taken / healing in `FightUnit.Rules` (`FightRules.cs`, shared with Unity), which travel in the match record, so the game replays the same fight.
@@ -83,9 +83,18 @@ Sizes: S = small, M = medium, L = large.
       The game sends the campaign lineup, the server fights and answers with the match record, which the Battle scene plays (`Replays.Watch` with a
       headline) and then opens the event again (`EventFightScreen.Reopen`). A new event of this kind: a class with State / Fight / Claim, one
       `MapFightEvent` line, an `EventLook`. Test: `test_event_fights.py`. Debug menu: start now. `EventFightScreen` + `HyperCasualKit.EventFight.cs`.
-      **The screen is a draft made before its design board: restyle it to the board once that is approved.** Not in any schedule yet:
-      add `bossRush` and `tandava` entries in the admin.
-- [ ] 2.4 Trimurti tower (1) · 2.5 Divine Path pass (25)
+      Not in any schedule yet: add `bossRush` and `tandava` entries in the admin.
+- [x] 2.4 Trimurti tower (1): `TrimurtiTower.cs`, always open from Town Hall III (not on the schedule: `/events/active` adds it per player). A floor's team comes
+      from its number; past level 60 the villains grow by their numbers. Built-in numbers or `events.tower`. Teams without skills or research stop at about
+      floor 30 (level 30), 50 (level 45), 70 (level 60 Mythic). `TrimurtiTowerScreen` + `HyperCasualKit.TrimurtiTower.cs`. Test: `test_tower.py`. Debug
+      menu: +10 floors.
+- [x] 2.5 Divine Path pass (25): `DivinePath.cs`, a schedule entry of type `divinePath` (monthly, startDay 1, days 28). A level is an `EventBoards` chest at level x 100
+      points, one board per row, so unclaimed levels come by Mail. Points: quests claimed (the game reports them, 8 daily and 8 weekly a day at most) and
+      event chests. `DivinePathScreen` + `HyperCasualKit.DivinePath.cs`. Test: `test_divine_path.py`. Debug menu: start now, +500 points.
+      **The purchase is a mock**: `/events/divinePath/buy` only works on a development server until billing is real. Not built: buying levels with gems (off in the
+      spec), points flying into the bar on the Quests screen.
+- Reward kinds added: `chest` (id common / rare / epic / divine, opens at once), `frame`, `heroChoice`. "Your team" strip: `TeamStripView`. The rupee sign
+      comes from `Assets/UI/Fonts/Rupee SDF.asset`, the fallback in TMP Settings.
 
 **Phase 3: map and alliance**
 - [ ] 3.1 Battle Honors (17) · 3.2 Asura Invasion (15) · 3.3 Treasure Hunt (16) · 3.4 Alliance Duel (20) · 3.5 Moksha Patam (33)
@@ -105,4 +114,5 @@ Later phase (not now): 2, 4, 12, 26, 27, 31.
   1,100 points of tasks, chests on the way, one fixed hero at 1,000 (shards if owned). New accounts only, starts after the tutorial, closes when
   day 7 ends, a card in the Live tab. The hero is set in the admin (Durga is a placeholder).
 - Summon tickets, avatar frames and speed-up items come later, one by one; the token shop starts with what exists.
-- Still open, ask before building the part (spec, "Open questions"): pass price (25), dice for gems (33), schedules of 19 and 36, vote weight.
+- Divine Path price: 399 rupees a season (user, 2026-12-22).
+- Still open, ask before building the part (spec, "Open questions"): dice for gems (33), schedules of 19 and 36, vote weight.

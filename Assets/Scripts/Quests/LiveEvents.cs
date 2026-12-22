@@ -38,6 +38,8 @@ public class EventLook
         new EventLook { type = "liftGovardhan", sub = "The whole kingdom lifts the hill together.", hero = "Krishna", color = C("2F6FB0"), headline = true },
         new EventLook { type = "bossRush", sub = "A villain a day: deal all the damage you can.", hero = "Ravana", color = C("9A2F2F"), headline = true },
         new EventLook { type = "tandava", sub = "Win one fight as fast as you can.", hero = "Shiva", color = C("2B4C8C") },
+        new EventLook { type = "tower", sub = "Climb 90 floors of villains.", hero = "Brahma", color = C("6A4FA0") },
+        new EventLook { type = "divinePath", sub = "Quests and events fill it: a reward on every level.", hero = "Durga", color = C("B9781C") },
         new EventLook { type = "mythQuiz", sub = "One question a day about gods and heroes.", hero = "Ganesha", color = C("3D9A5A") },
     };
     static readonly EventLook Unknown = new EventLook { type = "", sub = "", hero = "", color = C("6B5240") };
@@ -90,11 +92,16 @@ public static class LiveEvents
             .ToList();
         Loaded = true;
         Tokens = reply.tokens;
+        if (reply.frames != null) PlayerPrefs.SetString(FramesKey, string.Join(",", reply.frames));   // also shown without a connection
         foreach (var m in reply.mails ?? new WorldServer.EventMailWire[0])
             PlayerMail.SendReceived(MailKind.System, m.title, m.body, "Events", WorldServer.EventRewardWire.Items(m.rewards));
         if (reply.mails != null && reply.mails.Length > 0) TakeRewards();
         Changed?.Invoke();
     }
+
+    const string FramesKey = "player.frames";
+    /// <summary>The player has won this avatar frame (the server keeps them).</summary>
+    public static bool HasFrame(string id) => PlayerPrefs.GetString(FramesKey, "").Split(',').Contains(id);
 
     public static void SetTokens(int n)
     {

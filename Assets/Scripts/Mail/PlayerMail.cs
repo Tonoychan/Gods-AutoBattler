@@ -16,14 +16,14 @@ public class MailAttachment
     {
         kind = r.kind,
         amount = r.amount,
-        id = r.hero != null ? r.hero.name : r.skill != null ? r.skill.name : null,
+        id = r.hero != null ? r.hero.name : r.skill != null ? r.skill.name : r.id,
     };
 
     /// <summary>For the tiles: hero or skill looked up in the catalog.</summary>
     public RewardItem ToItem()
     {
         var cat = GameCatalog.Instance;
-        var item = new RewardItem { kind = kind, amount = amount };
+        var item = new RewardItem { kind = kind, amount = amount, id = id };
         if (cat != null && !string.IsNullOrEmpty(id))
         {
             if (kind == RewardKind.HeroShards || kind == RewardKind.Hero) item.hero = cat.Hero(id);

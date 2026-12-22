@@ -24,6 +24,7 @@ public class EventFightScreen
     int looking = -1;
     float asked;
 
+    public Action OpenShop;
     public bool IsOpen => v.gameObject.activeSelf;
 
     public EventFightScreen(RectTransform canvasRoot)
@@ -31,11 +32,12 @@ public class EventFightScreen
         v = UnityEngine.Object.Instantiate(UiScreens.Instance.eventFight, canvasRoot, false);
         v.name = "EventFight";
         UiKit.Stretch((RectTransform)v.transform);
-        tiles = new RewardTiles(v.inside, v.tilePrefab, 92f);
+        tiles = new RewardTiles(v.inside, v.tilePrefab, 80f);
         v.rowTemplate.gameObject.SetActive(false);
         v.back.onClick.AddListener(Close);
         v.fight.onClick.AddListener(Fight);
-        v.team.onClick.AddListener(() => { Reopen = type; SceneTransition.Load(GameScenes.Lineup); });
+        v.tokens.onClick.AddListener(() => OpenShop?.Invoke());
+        v.team.change.onClick.AddListener(() => { Reopen = type; SceneTransition.Load(GameScenes.Lineup); });
         v.rankRewards.onClick.AddListener(() => { if (s != null) EventRanks.Show(v.transform.parent, "Rank prizes", s.ranks, s.board.rank); });
         for (int i = 0; i < v.chests.Length; i++)
         {
@@ -57,8 +59,9 @@ public class EventFightScreen
         v.last.text = lastResult ?? "";
         lastResult = null;
         v.tint.color = EventLook.Of(type).color;
+        v.team.Show();
         if (s != null) Fill();
-        else { v.title.text = LiveEvents.List.FirstOrDefault(e => e.type == type)?.name ?? ""; v.fight.interactable = false; v.best.text = "Asking the server..."; }
+        else { v.title.text = LiveEvents.List.FirstOrDefault(e => e.type == type)?.name ?? ""; v.fight.interactable = false; v.toNext.text = "Asking the server..."; }
         Load();
     }
 
@@ -80,7 +83,7 @@ public class EventFightScreen
         {
             var (reply, error) = await WorldServer.EventFightAsync(of);
             if (v == null || !IsOpen || of != type) return;
-            if (reply?.state == null) { if (s == null) v.best.text = error; v.callout.Say(error, (RectTransform)v.timer.transform); return; }
+            if (reply?.state == null) { if (s == null) v.toNext.text = error; v.callout.Say(error, (RectTransform)v.timer.transform); return; }
             s = reply.state;
             Fill();
         }
@@ -91,8 +94,7 @@ public class EventFightScreen
     {
         if (busy || s == null) return;
         if (s.tries == 0) { v.callout.Say("No tries left today. A new boss comes tomorrow.", (RectTransform)v.fight.transform); return; }
-        var lineup = PlayerLineup.Load();
-        if (lineup.entries.Count == 0) lineup = PlayerLineup.Default();
+        var lineup = TeamStripView.Lineup();
         busy = true;
         v.fight.interactable = false;
         try
@@ -139,6 +141,7 @@ public class EventFightScreen
 
     void Tick()
     {
+        v.tokensText.text = LiveEvents.Tokens.ToString("N0");
         if (s == null) return;
         var reset = Utc(s.resetUtc);
         v.timer.text = (s.resetUtc == s.endsUtc ? "Ends in " : "New boss in ") + LiveEvents.Left(reset);
@@ -155,12 +158,31 @@ public class EventFightScreen
         void Put(Image img, Sprite art) { img.sprite = art; img.enabled = art != null; }
         Put(v.boss, one ? Art(0) : null);
         for (int i = 0; i < v.foes.Length; i++) Put(v.foes[i], one ? null : Art(i));
-        v.foeLevel.text = s.enemies.Length > 0 ? $"Level {s.enemies[0].level}" : "";
         v.ruleBox.SetActive(!string.IsNullOrEmpty(s.rule));
         v.rule.text = s.rule;
         v.about.text = s.about;
-        v.next.text = s.next;
-        v.best.text = s.bestText;
+        bool boss = s.tries >= 0;
+        v.next.text = boss ? "" : "New enemies every Monday";
+        var coming = s.coming ?? new WorldServer.FightDay[0];
+        v.coming.SetActive(coming.Length > 0);
+        for (int i = 0; i < v.comingFaces.Length; i++)
+        {
+            v.comingFaces[i].gameObject.SetActive(i < coming.Length);
+            if (i >= coming.Length) continue;
+            v.comingFaces[i].Show(cat.Hero(coming[i].hero));
+            v.comingDays[i].text = coming[i].day;
+        }
+        v.tryBox.SetActive(boss);
+        v.roundBox.SetActive(!boss);
+        if (boss) FillTries();
+        else
+        {
+            v.rounds.text = s.rounds > 0 ? s.rounds.ToString() : "–";
+            v.best.text = s.bestText;
+            v.sub.text = s.sub;
+        }
+        v.boardTitle.text = boss ? "This week" : "Fastest this week";
+        v.boardSub.text = boss ? "Best try of each day, added up" : "Rounds, then HP left";
         v.fight.interactable = true;
         v.fightLabel.text = s.tries < 0 ? "Fight" : s.tries == 0 ? "No tries left" : $"Fight ({s.tries} left)";
         FillChests();
@@ -177,10 +199,25 @@ public class EventFightScreen
         Tick();
     }
 
+    /// <summary>Boss Rush: a box for each try: its damage, the best one gold, the ones left dashed out.</summary>
+    void FillTries()
+    {
+        var done = s.trials ?? new long[0];
+        for (int i = 0; i < v.tryNames.Length; i++)
+        {
+            bool on = i < s.triesPerDay, used = i < done.Length, best = used && done[i] == s.best;
+            v.tryLines[i].gameObject.SetActive(on);
+            if (!on) continue;
+            v.tryNames[i].text = $"Try {i + 1}" + (best ? ", best" : "");
+            v.tryValues[i].text = used ? done[i].ToString("N0") : "Not used";
+            v.tryBacks[i].color = best ? v.tryBest : used ? v.tryUsed : v.tryFree;
+            v.tryLines[i].color = best ? v.tryBestLine : v.tryLine;
+        }
+    }
+
     void FillChests()
     {
-        int next = Array.FindIndex(s.tiers, t => t.points > s.best);
-        v.toNext.text = next < 0 ? "Every chest is reached!" : $"Next chest: {s.tiers[next].label}";
+        v.toNext.text = s.toNext;
         int reachedCount = s.tiers.Count(t => t.points <= s.best);
         v.bar.Value = s.tiers.Length == 0 || reachedCount == 0 ? 0f : (reachedCount - 0.5f) / s.tiers.Length;   // up to the last chest reached
         if (looking < 0) looking = Mathf.Max(0, Array.FindIndex(s.tiers, t => !t.claimed));
@@ -198,7 +235,7 @@ public class EventFightScreen
             c.state.text = t.claimed ? "Claimed" : "";
         }
         var shown = looking < s.tiers.Length ? s.tiers[looking] : null;
-        v.insideLabel.text = shown != null ? $"Inside the chest for {shown.label}" : "";
+        v.insideLabel.text = shown != null ? $"In the {shown.label} chest" : "";
         tiles.Show(shown != null ? WorldServer.EventRewardWire.Items(shown.rewards) : new List<RewardItem>());
     }
 }
