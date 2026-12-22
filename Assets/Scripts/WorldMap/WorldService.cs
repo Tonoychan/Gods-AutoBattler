@@ -153,6 +153,8 @@ public static class World
 
     /// <summary>A march target that is empty ground: the squad camps there, no fight ("t:114,42"; the server reads it too).</summary>
     public static string TileId(int x, int y) => $"t:{x},{y}";
+    /// <summary>What a squad does that stays at its target for a while.</summary>
+    public static string Staying(string target) => TryTile(target, out _) ? "Camping" : TreasureHunt.IsSite(target) ? "Digging" : "Holding";
     public static bool TryTile(string target, out Vector2Int tile)
     {
         tile = default;
@@ -188,7 +190,7 @@ public partial class LocalWorldService : IWorldService
     public WorldState State => s;
     public MapCastle Player => s.castles.First(c => c.isPlayer);
     public MapCastle Castle(string id) => s.castles.FirstOrDefault(c => c.id == id);
-    public MapSite Site(string id) => s.sites.FirstOrDefault(x => x.id == id) ?? Invasion.Camp(id);
+    public MapSite Site(string id) => s.sites.FirstOrDefault(x => x.id == id) ?? Invasion.Camp(id) ?? TreasureHunt.Site(id);
 
     public LocalWorldService()
     {

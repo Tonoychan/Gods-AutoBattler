@@ -70,6 +70,7 @@ public class SiteCardView : MonoBehaviour
         kindChip.color = d.kindColor;
         level.text = d.level;
         power.text = d.power.ToString("N0");
+        powerPill.gameObject.SetActive(d.power > 0);   // nobody known to be there
         // chips sized to their words, the power pill after them
         var kc = kindChip.rectTransform;
         kc.sizeDelta = new Vector2(kind.GetPreferredValues(d.kind).x + 32f, kc.sizeDelta.y);
@@ -87,6 +88,7 @@ public class SiteCardView : MonoBehaviour
         rewardsRow.anchoredPosition = new Vector2(rewardsRow.anchoredPosition.x, boss ? -206f : -160f);
 
         rewardsLabel.text = d.rewardsLabel;
+        rewardsRow.localScale = Vector3.one * (d.rewards != null && d.rewards.Count > 4 ? 0.88f : 1f);   // six fit
         for (int i = 0; i < tiles.Length; i++)
         {
             bool on = d.rewards != null && i < d.rewards.Count;

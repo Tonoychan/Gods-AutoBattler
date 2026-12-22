@@ -98,6 +98,12 @@ public static partial class WorldServer
     [Serializable] public class InvasionWire { public string startsUtc, endsUtc, lordUtc; public bool late, lordBeaten; public int cleared, needed; public CampWire[] camps; public InvasionTopWire[] top; }
     /// <summary>kind: 0 small, 1 big, 2 the Demon Lord.</summary>
     [Serializable] public class CampWire { public string id, name; public int kind, x, y, level, power, points; public long hp, maxHp; public string[] heroes; }
+    [Serializable] public class HuntReply { public HuntWire state; }
+    /// <summary>The Treasure Hunt on the map (world-server TreasureHunt.State); no endsUtc = none runs.</summary>
+    [Serializable] public class HuntWire { public string name, endsUtc, nextUtc; public int used, perDay, digMinutes, left, nextSites; public HuntFindWire[] poor, rich, guarded; public HuntSiteWire[] sites; }
+    [Serializable] public class HuntFindWire { public string kind; public int min, max, percent; }
+    /// <summary>hint: -1 not scouted, 0 poor, 1 rich, 2 guarded.</summary>
+    [Serializable] public class HuntSiteWire { public string id, digEndsUtc; public int x, y, hint, level, power; public bool mine; public string[] heroes; }
     [Serializable] public class InvasionTopWire { public string name, hero; public long score; public bool me; }
     [Serializable] public class HonorItem { public string kind, text, sub; public int points; }
     [Serializable] public class HonorFight { public string text; public int points; }
@@ -204,6 +210,10 @@ public static partial class WorldServer
     public static Task<(AsuraReply reply, string error)> ClaimInvasionAsync(int points) =>
         EventCall<AsuraReply>("/events/asuraInvasion/claim", JsonUtility.ToJson(new PointsWire { points = points }));
 
+    public static Task<(HuntReply reply, string error)> TreasureHuntAsync() => EventCall<HuntReply>("/events/treasureHunt", "{}");
+    /// <summary>The Hamsa flies to a dig site: the server tells what it is once it is there.</summary>
+    public static Task<(HuntReply reply, string error)> ScoutDigAsync(string siteId) => EventCall<HuntReply>("/events/treasureHunt/scout", JsonUtility.ToJson(new WorldScoutBody { targetId = siteId }));
+
     public static Task<(TowerReply reply, string error)> TowerAsync() => EventCall<TowerReply>("/events/tower", "{}");
     public static Task<(TowerReply reply, string error)> FightTowerAsync(string loadout) => EventCall<TowerReply>("/events/tower/fight", JsonUtility.ToJson(new LoadoutWire { heroesLoadout = loadout }));
     public static Task<(TowerReply reply, string error)> ClaimTowerAsync(int points) => EventCall<TowerReply>("/events/tower/claim", JsonUtility.ToJson(new PointsWire { points = points }));
@@ -236,6 +246,8 @@ public static partial class WorldServer
     public static Task<(EventsReply reply, string error)> DebugTowerAsync(int floors) => EventCall<EventsReply>("/debug/tower", JsonUtility.ToJson(new PointsWire { points = floors }));
     /// <summary>start, lord, end, forget or points (world-server AsuraInvasion.Debug).</summary>
     public static Task<(EventsReply reply, string error)> DebugInvasionAsync(string action) => EventCall<EventsReply>("/debug/invasion", JsonUtility.ToJson(new ActionWire { action = action }));
+    /// <summary>reveal, finish or again (world-server TreasureHunt.Debug).</summary>
+    public static Task<(EventsReply reply, string error)> DebugTreasureHuntAsync(string action) => EventCall<EventsReply>("/debug/treasure-hunt", JsonUtility.ToJson(new ActionWire { action = action }));
     public static Task<(EventsReply reply, string error)> DebugBattleHonorsAsync(int points) => EventCall<EventsReply>("/debug/battle-honors", JsonUtility.ToJson(new PointsWire { points = points }));
     public static Task<(EventsReply reply, string error)> DebugDivinePathAsync(int points) => EventCall<EventsReply>("/debug/divine-path", JsonUtility.ToJson(new PointsWire { points = points }));
     public static Task<(EventsReply reply, string error)> DebugGovardhanAsync(int points) =>

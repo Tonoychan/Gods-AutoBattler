@@ -249,6 +249,8 @@ public class WorldMapHudView : MonoBehaviour
     [SerializeField] Button rallyTap;
     [SerializeField] InvasionBannerView invasion;
     public InvasionBannerView Invasion => invasion;
+    [SerializeField] HuntBannerView hunt;
+    public HuntBannerView Hunt => hunt;
     /// <summary>The player's rally, or an ally's to join, under the coords; null hides it. tap: goes to it.</summary>
     public void SetRally(string text, UnityEngine.Events.UnityAction tap)
     {
@@ -257,7 +259,16 @@ public class WorldMapHudView : MonoBehaviour
         if (tap != null) rallyTap.onClick.AddListener(tap);
         rallyPill.SetActive(text != null);
         if (text != null) rallyText.text = text;
-        ((RectTransform)rallyPill.transform).anchoredPosition = new Vector2(0f, Invasion != null && Invasion.gameObject.activeSelf ? -198f : -88f);   // under the invasion's banner
+        // one under the other: the invasion's banner, the treasure hunt's, the rally, a message
+        float y = invasion != null && invasion.gameObject.activeSelf ? -198f : -88f;
+        if (hunt != null)
+        {
+            ((RectTransform)hunt.transform).anchoredPosition = new Vector2(0f, y);
+            if (hunt.gameObject.activeSelf) y -= 110f;
+        }
+        ((RectTransform)rallyPill.transform).anchoredPosition = new Vector2(0f, y);
+        if (rallyPill.activeSelf) y -= 94f;
+        toast.rectTransform.anchoredPosition = new Vector2(0f, y - 22f);
     }
 
     public void SetCoords(int server, Vector2Int tile) { if (coords != null) coords.text = $"Server #{server} · X {tile.x} · Y {tile.y}"; }

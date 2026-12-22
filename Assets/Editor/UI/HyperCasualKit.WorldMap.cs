@@ -111,6 +111,7 @@ public static partial class HyperCasualKit
         rallyPill.gameObject.SetActive(false);
         Ref("rallyPill", rallyPill.gameObject);
         Ref("invasion", MakeInvasionBanner(root.transform));
+        Ref("hunt", MakeHuntBanner(root.transform));
         Ref("rallyTap", PTap(rallyPill.gameObject, rallyPill, null, 1.02f));
         Ref("rallyText", rallyText);
 
@@ -517,7 +518,7 @@ public static partial class HyperCasualKit
         v.rewardsRow = (RectTransform)row.transform;
         Pin(v.rewardsRow, TL, new Vector2(230f, -160f), new Vector2(524f, 122f));
         v.rewardsLabel = PText(row.transform, "Label", "WIN REWARDS", 17, ParchmentKit.InkSoft, TextAlignmentOptions.MidlineLeft, PFont.Black, TL, new Vector2(0f, 0f), new Vector2(524f, 24f));
-        v.tiles = new SiteRewardView[4];
+        v.tiles = new SiteRewardView[6];
         for (int i = 0; i < v.tiles.Length; i++)
         {
             var tile = PImage(row.transform, "Reward" + (i + 1), "Button_Square", TL, new Vector2(i * 98f, -32f), new Vector2(88f, 88f));

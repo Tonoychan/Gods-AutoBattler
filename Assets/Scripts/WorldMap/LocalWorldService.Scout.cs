@@ -35,6 +35,11 @@ public partial class LocalWorldService
     {
         var t = s.scout;
         if (!t.Out) return false;
+        if (TreasureHunt.IsSite(t.target) && t.arrive <= now && !(Site(t.target)?.dig?.Known ?? false))
+        {
+            TreasureHunt.Refresh(1.5f);   // only the server knows what the Hamsa sees there
+            if (now < t.back + TimeSpan.FromSeconds(10).Ticks) return false;
+        }
         bool changed = false;
         if (!t.report.Has && t.arrive <= now) { t.report = Snapshot(t.target, t.arrive); changed = true; }
         if (t.back <= now)
@@ -84,6 +89,14 @@ public partial class LocalWorldService
             return rep;
         }
         if (site.Gone(at)) { rep.kind = "Gone"; rep.name = site.name; rep.info = "It was gone when the Hamsa got there."; return rep; }
+        if (site.kind == SiteKind.Dig)
+        {
+            if (!site.dig.Known) { rep.kind = "Gone"; rep.name = site.name; rep.info = "Your Hamsa could not see what it is."; return rep; }
+            rep.kind = rep.name = site.name;
+            rep.info = $"{site.dig.HintName} · {TreasureHunt.Now?.digMinutes ?? 0} minutes of digging";
+            if (site.camp != null) rep.lineups.Add(Lineup("Treasure guards", site.name, false, Enemies(site)));
+            return rep;
+        }
         bool boss = site.NeedsRally;
         rep.kind = site.kind == SiteKind.Camp ? "Demon camp" : boss ? "Rally boss" : site.kind == SiteKind.Beast ? "Beast" : WorldRules.PointName(site);
         rep.name = boss || site.kind == SiteKind.Camp ? Invasion.Label(site) : site.kind == SiteKind.Beast ? $"Lv {site.level} {site.name}" : $"Lv {site.level} {WorldRules.PointName(site)}";

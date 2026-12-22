@@ -5,6 +5,6 @@ public static class WorldFightTargets
     {
         if (string.IsNullOrEmpty(targetId)) return false;
         char c = char.ToLowerInvariant(targetId[0]);
-        return c is 'c' or 'm' or 'p' or 'b' or 'r' or 'i';
+        return c is 'c' or 'm' or 'p' or 'b' or 'r' or 'i' or 'd';
     }
 }

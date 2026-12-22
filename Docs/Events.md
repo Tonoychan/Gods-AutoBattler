@@ -117,7 +117,13 @@ Sizes: S = small, M = medium, L = large.
       a big one takes about 3 squads, the Demon Lord about 10. Points of a week belong to one alliance (`asura_week@...`). The map gets it in `/world/tick` (`invasion`):
       `Invasion` (game, never saved), `WorldMapController.Invasion.cs`, `InvasionBannerView` on the HUD. Screen: `AsuraInvasionScreen` + `HyperCasualKit.AsuraInvasion.cs`.
       Test: `test_asura_invasion.py`. Debug menu: start now, Demon Lord, end, choose again (an event day must run: START ALL EVENTS). Stand-ins: the tents (`Resources/Map`).
-- [ ] 3.3 Treasure Hunt (16) · 3.4 Alliance Duel (20) · 3.5 Moksha Patam (33)
+- [x] 3.3 Treasure Hunt (16): `TreasureHunt.cs`, a schedule entry of type `treasureHunt` (3 days). 30 dig sites for the whole server, 10 more each event day (`dig_site`; ids start
+      with `d`). What a site is (poor, rich, guarded) leaves the server only once that player's Hamsa is there (`dig_scout`). A dig is a march that stays 30 minutes; the digger's own
+      tick rolls and pays it. Five digs a day; a lost guard fight uses none. Guards have the strength of the player's best five (measured: a best squad wins nearly always, weaker squads
+      not). Game: `TreasureHunt` (never saved, asked every 10 s on the map), `WorldMapController.Treasure.cs`, `HuntBannerView` + `HyperCasualKit.TreasureHunt.cs` (part of the World
+      Map HUD). No screen of its own: its card opens the map. Test: `test_treasure_hunt.py`. Debug menu: scout every site, finish digging, dig again. Stand-ins: `Resources/Map/Dig*`.
+      Scheduled Fri-Sun in the Development blueprint only.
+- [ ] 3.4 Alliance Duel (20) · 3.5 Moksha Patam (33)
 
 **Phase 4: PvP**
 - [ ] 4.1 Mirror Brawl (10) · 4.2 Kurukshetra Draft (9)

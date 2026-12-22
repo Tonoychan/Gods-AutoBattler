@@ -626,6 +626,7 @@ public static partial class WorldServer
     [System.Serializable]
     public class WorldPveFightWire
     {
+        public string[] foes; public int foeLevel;   // a dig site's guards
         public string replayId;
         public string marchId;
         public string targetId;

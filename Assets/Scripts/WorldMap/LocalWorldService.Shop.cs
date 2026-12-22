@@ -97,7 +97,7 @@ public partial class LocalWorldService
         var me = Player;
         bool Near(int ox, int oy, int r) => Mathf.Abs(ox - x) <= r && Mathf.Abs(oy - y) <= r;
         if (s.castles.Any(c => c != me && Near(c.x, c.y, 3))) return "Too close to another castle";
-        if (s.sites.Any(o => Near(o.x, o.y, o.kind != SiteKind.Building ? 2 : o.size == BuildingSize.Throne ? 6 : o.size == BuildingSize.Big ? 5 : 4)))
+        if (s.sites.Concat(TreasureHunt.Sites).Any(o => Near(o.x, o.y, o.kind != SiteKind.Building ? 2 : o.size == BuildingSize.Throne ? 6 : o.size == BuildingSize.Big ? 5 : 4)))
             return "Too close to something on the map";
         return null;
     }

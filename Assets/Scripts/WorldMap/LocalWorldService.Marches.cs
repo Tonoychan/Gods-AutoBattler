@@ -264,6 +264,11 @@ public partial class LocalWorldService
         if (fight.lines != null) rep.lines.AddRange(fight.lines);
 
         var site = Site(fight.targetId);
+        if (fight.foes != null && fight.foes.Length > 0)   // a dig site's guards, maybe never scouted
+        {
+            site ??= new MapSite { id = fight.targetId, kind = SiteKind.Dig, name = TreasureHunt.SiteName };
+            TreasureHunt.SetGuards(site, fight.foes, fight.foeLevel, 0);
+        }
         if (fight.rewards != null)
         {
             foreach (var rw in fight.rewards)
@@ -298,7 +303,7 @@ public partial class LocalWorldService
         {
             // shortcut: the server sends no rounds or team; the team is ours rebuilt (matches unless it respawned since)
             var march = s.marches.FirstOrDefault(x => !string.IsNullOrEmpty(fight.marchId) && x.marchId == fight.marchId);
-            string name = site.kind == SiteKind.Beast || site.kind == SiteKind.Camp ? $"Lv {site.level} {site.name}" : $"Lv {site.level} {WorldRules.PointName(site)}";
+            string name = site.kind == SiteKind.Dig ? $"Lv {site.level} Treasure guards" : site.kind == SiteKind.Beast || site.kind == SiteKind.Camp ? $"Lv {site.level} {site.name}" : $"Lv {site.level} {WorldRules.PointName(site)}";
             PveReport(site, name, Enemies(site), rep, march?.heroes ?? (IEnumerable<string>)fight.downHeroes, 0);
         }
         else MailOutcome(rep);
@@ -451,7 +456,8 @@ public partial class LocalWorldService
     /// Villains bring their own skill and no equipped ones, as on the server.</summary>
     public List<CustomBattle.Unit> Enemies(MapSite site)
     {
-        if (site.kind == SiteKind.Boss || site.kind == SiteKind.Camp) return RallyTeam(site, site.hp);
+        if (site.kind == SiteKind.Dig && site.camp == null) return new List<CustomBattle.Unit>();   // nobody guards it, as far as the player knows
+        if (site.kind == SiteKind.Boss || site.camp != null) return RallyTeam(site, site.hp);
         bool beast = site.kind == SiteKind.Beast;
         int count = beast ? Mathf.Clamp(3 + site.level / 10, 3, 5) : 3;
         int level = beast ? Mathf.Clamp(site.level * 2, 1, 60) : Mathf.Clamp(site.level * 4, 1, 60);

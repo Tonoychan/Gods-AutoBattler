@@ -97,7 +97,7 @@ public class ScoutReportView : MonoBehaviour
         goTo.gameObject.SetActive(!gone);
         goToLabel.text = $"Go to X {r.x} · Y {r.y}";
         attack.gameObject.SetActive(!gone);
-        attackLabel.text = r.kind == "Rally boss" ? "Rally" : "Attack";
+        attackLabel.text = r.kind == "Rally boss" ? "Rally" : r.kind == TreasureHunt.SiteName ? "Dig" : "Attack";
         goTo.onClick.RemoveAllListeners();
         goTo.onClick.AddListener(() => open?.Invoke(shown, false));
         attack.onClick.RemoveAllListeners();

@@ -44,7 +44,7 @@ public static class Invasion
     }
 
     /// <summary>A rally's target, or a camp, as reports and buttons call it.</summary>
-    public static string Label(MapSite s) => s.kind == SiteKind.Boss ? $"T{s.level} {s.name}" : s.camp != null && s.camp.lord ? s.name : $"Lv {s.level} {s.name}";
+    public static string Label(MapSite s) => s.kind == SiteKind.Dig ? s.name : s.kind == SiteKind.Boss ? $"T{s.level} {s.name}" : s.camp != null && s.camp.lord ? s.name : $"Lv {s.level} {s.name}";
 
     /// <summary>Its team as on the server (AsuraInvasion.Team): in a rally the leader has the camp's HP and no skill of his own.</summary>
     public static List<CustomBattle.Unit> Team(MapSite s, long hp, Vector2Int[] cells) => s.camp.heroes.Select((h, i) => new CustomBattle.Unit

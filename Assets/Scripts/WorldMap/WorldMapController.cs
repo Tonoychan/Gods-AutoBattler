@@ -128,6 +128,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         mailScreen = new MailScreen(canvasRoot);
         questsScreen = new QuestsScreen(canvasRoot, _ => EnterTown());   // a quest's Go leads to the Town
         eventsScreen = new EventsScreen(canvasRoot);
+        EventLook.Of(TreasureHunt.Type).open = _ => { eventsScreen.Close(); NextDig(); };   // already here
         dealsScreen = new DealsScreen(canvasRoot);
         storeScreen = new StoreScreen(canvasRoot);
         chatScreen = new ChatScreen(canvasRoot, _ => EnterTown());
@@ -152,7 +153,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         else if (fs != null)
         {
             if (fs.kind == SiteKind.Building) OpenBuilding(fs);
-            else if (fs.kind == SiteKind.Boss || fs.kind == SiteKind.Camp) OpenSite(fs);
+            else if (fs.kind is SiteKind.Boss or SiteKind.Camp or SiteKind.Dig) OpenSite(fs);
             else if (fs.kind == SiteKind.Beast) OpenBeast(fs);
             else OpenCoinPoint(fs);
             if (focusAttack && fs.kind != SiteKind.Building) OpenSquads(fs.id, Invasion.Label(fs));
@@ -216,6 +217,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         long now = System.DateTime.UtcNow.Ticks;
         SyncCamps(now);
         TickInvasion();
+        TickHunt(now);
         foreach (var t in tappables)
             if (t.site != null && !creatures.ContainsKey(t.site.id) && siteObjects.TryGetValue(t.site.id, out var go)) go.SetActive(!t.site.Gone(now));
         foreach (var c in World.Service.State.castles)
@@ -385,7 +387,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
             var away = team.FirstOrDefault(e => HeroDuties.IsBusy(e.hero));   // on a pilgrimage or training
             int awayCount = team.Count(e => HeroDuties.IsBusy(e.hero));
             row.status.text = team.Count == 0 ? "No heroes yet"
-                : m != null ? (m.fought ? (now < m.back - (m.arrive - m.start) ? $"{(World.TryTile(m.target, out _) ? "Camping" : "Holding a slot")} · {Clock(m.back - (m.arrive - m.start) - now)}" : $"Coming back · {Clock(m.back - now)}") : m.rally && now < m.start ? $"Rally gathering · {Clock(m.start - now)}" : $"Marching · {Clock(m.arrive - now)}")
+                : m != null ? (m.fought ? (now < m.back - (m.arrive - m.start) ? $"{(World.Staying(m.target) is "Holding" ? "Holding a slot" : World.Staying(m.target))} · {Clock(m.back - (m.arrive - m.start) - now)}" : $"Coming back · {Clock(m.back - now)}") : m.rally && now < m.start ? $"Rally gathering · {Clock(m.start - now)}" : $"Marching · {Clock(m.arrive - now)}")
                 : down == team.Count ? $"All down · {Clock(backUp - now)}"
                 : awayCount > 1 ? $"{awayCount} heroes away"
                 : away != null ? $"{cat.Hero(away.hero)?.displayName ?? away.hero}: {HeroDuties.Busy(away.hero)}"
@@ -626,7 +628,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
             mode = MarchSquadView.Mode.Run;
             if (label) clock = $"{who} · {Clock(m.arrive - now)}";
         }
-        else if (!World.TryTile(m.target, out _) && (now < m.arrive + fightTicks + dieTicks || !m.fought))
+        else if (!World.TryTile(m.target, out _) && !(TreasureHunt.IsSite(m.target) && World.Service.Site(m.target)?.camp == null) && (now < m.arrive + fightTicks + dieTicks || !m.fought))
         {
             // the fight is decided at arrival; this is its show (also while the server's answer is on the way)
             feet = stand;
@@ -641,7 +643,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
             feet = stand;
             toward = target;
             mode = MarchSquadView.Mode.Wait;
-            if (label) clock = m.owner != "" ? $"{who} · holding" : $"{(World.TryTile(m.target, out _) ? "Camping" : "Holding")} · {Clock(m.back - (m.arrive - m.start) - now)}";
+            if (label) clock = m.owner != "" ? $"{who} · {World.Staying(m.target).ToLowerInvariant()}" : $"{World.Staying(m.target)} · {Clock(m.back - (m.arrive - m.start) - now)}";
         }
         else
         {
@@ -1270,6 +1272,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         var card = hud.SiteCard;
         if (card == null || !card.Open || openSite == null) { openSite = null; return; }
         var s = openSite;
+        if (s.kind == SiteKind.Dig && DigState(s) != shownDig) { hud.ShowSiteCard(DigData(s)); return; }   // scouted, or somebody digs now
         card.SetLive(s.maxHp > 0 ? (float)s.hp / s.maxHp : 0f, s.NeedsRally ? BossHpLine(s, now) : null, ScoutBusy(now), () => StartScout(s.id));
     }
 }

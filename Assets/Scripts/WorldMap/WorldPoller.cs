@@ -55,8 +55,12 @@ public class WorldPoller : MonoBehaviour
         && (Account.Syncing == null || Account.Syncing.IsCompleted)
         && LiveGameData.AllowWorldMap && TownFeatures.IsUnlocked(TownFeatures.WorldMap);
 
-    /// <summary>It reached its target (a rally: it set off, or was called off because nobody joined).</summary>
-    static bool Due(March m) => !m.fought && (m.rally ? m.start : m.arrive) <= DateTime.UtcNow.Ticks;
+    /// <summary>It reached its target (a rally: it set off, or was called off because nobody joined), or it has dug up a treasure.</summary>
+    static bool Due(March m)
+    {
+        long now = DateTime.UtcNow.Ticks;
+        return m.fought ? TreasureHunt.IsSite(m.target) && m.back - (m.arrive - m.start) <= now : (m.rally ? m.start : m.arrive) <= now;
+    }
 
     static bool Moving(March m)
     {

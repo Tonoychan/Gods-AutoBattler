@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>What stands on a World Map tile (besides Player-Castles).</summary>
-public enum SiteKind { Beast, CoinPoint, Building, Boss, Camp }   // saved as numbers: only add at the end
+public enum SiteKind { Beast, CoinPoint, Building, Boss, Camp, Dig }   // saved as numbers: only add at the end
 
 /// <summary>Neutral-Building sizes (10 small, 6 medium, 4 big, 1 Throne per server).</summary>
 public enum BuildingSize { Small, Medium, Big, Throne }
@@ -61,8 +61,10 @@ public class MapSite
     /// <summary>Times it has been beaten: a respawned beast gets a fresh lineup.</summary>
     public int spawn;
     public bool Gone(long now) => respawnAt > now;
-    /// <summary>A demon camp of the Asura Invasion (<see cref="Invasion"/>, never saved); null for anything else.</summary>
+    /// <summary>A demon camp of the Asura Invasion (<see cref="Invasion"/>, never saved), or a dig site's guards once known; null for anything else.</summary>
     [NonSerialized] public CampInfo camp;
+    /// <summary>A dig site of the Treasure Hunt (<see cref="TreasureHunt"/>, never saved); null for anything else.</summary>
+    [NonSerialized] public DigInfo dig;
     /// <summary>Only a rally may march here.</summary>
     public bool NeedsRally => kind == SiteKind.Boss || camp != null && camp.rally;
 

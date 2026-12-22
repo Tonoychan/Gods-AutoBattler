@@ -232,7 +232,7 @@ public partial class LocalWorldService
     }
 
     /// <summary>A High Beast's team, or a demon camp's.</summary>
-    static List<CustomBattle.Unit> RallyTeam(MapSite s, long hp) => s.kind == SiteKind.Camp ? Invasion.Team(s, hp, EnemyCells) : BossTeam(s, hp);
+    static List<CustomBattle.Unit> RallyTeam(MapSite s, long hp) => s.camp != null ? Invasion.Team(s, hp, EnemyCells) : BossTeam(s, hp);
 
     /// <summary>Why the player can't rally on this boss, or null.</summary>
     string CanRally(MapSite boss, long now)

@@ -171,6 +171,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         EventLook.Of("battleHonors").open = _ => battleHonors.Open();
         asuraInvasion = new AsuraInvasionScreen(canvasRoot, QuestGoTo) { OpenShop = tokenShop.Open };
         EventLook.Of("asuraInvasion").open = _ => asuraInvasion.Open();
+        EventLook.Of(TreasureHunt.Type).open = _ => OpenWorldMap();   // it has no screen of its own: it is on the map
         EventLook.Of(TrimurtiTowerScreen.Type).open = _ => tower.Open();
         EventLook.Of("divinePath").open = _ => divinePath.Open();
         foreach (var type in new[] { "bossRush", "tandava" }) EventLook.Of(type).open = _ => eventFight.Open(type);
@@ -1162,6 +1163,9 @@ public partial class TownController : MonoBehaviour, ISceneReady
         m.Add("ASURA INVASION: DEMON LORD", ui.Orange, () => DebugEvent(WorldServer.DebugInvasionAsync("lord"), "The last half hour: the Demon Lord is on the World Map"));
         m.Add("ASURA INVASION: END", ui.Violet, () => DebugEvent(WorldServer.DebugInvasionAsync("end"), "The invasion is over"));
         m.Add("ASURA INVASION: CHOOSE AGAIN", ui.Violet, () => DebugEvent(WorldServer.DebugInvasionAsync("forget"), "Today's start can be chosen again"));
+        m.Add("TREASURE HUNT: SCOUT EVERY SITE", ui.Orange, () => DebugEvent(WorldServer.DebugTreasureHuntAsync("reveal"), "You know every dig site: World Map"));
+        m.Add("TREASURE HUNT: FINISH DIGGING", ui.Green, () => DebugEvent(WorldServer.DebugTreasureHuntAsync("finish"), "Your squads are done digging"));
+        m.Add("TREASURE HUNT: DIG AGAIN", ui.Green, () => DebugEvent(WorldServer.DebugTreasureHuntAsync("again"), "Five new digs today"));
         m.Add("DIVINE PATH: +500 POINTS", ui.Green, () => DebugEvent(WorldServer.DebugDivinePathAsync(500), "+5 levels"));
         m.Add("FIRST 7 DAYS: START (AGAIN)", ui.Orange, () => DebugEvent(WorldServer.DebugNewPlayerAsync("start"), "Your first 7 days start now: Events > Live"));
         m.Add("FIRST 7 DAYS: NEXT DAY", ui.Orange, () => DebugEvent(WorldServer.DebugNewPlayerAsync("nextDay"), "The next day is open"));

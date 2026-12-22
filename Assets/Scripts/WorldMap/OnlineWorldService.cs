@@ -84,6 +84,7 @@ public sealed class OnlineWorldService : IWorldService
     {
         var err = local.StartScout(targetId);
         if (err == null) WorldServer.ReportActivity("scout");
+        if (err == null && UseServerMarches && TreasureHunt.IsSite(targetId)) _ = WorldServer.ScoutDigAsync(targetId);   // LocalWorldService.TickScout asks what it saw
         if (err == null && UseServerMarches && targetId.StartsWith("u:", StringComparison.Ordinal)) _ = FetchScout(targetId);
         return err;
     }
@@ -458,6 +459,7 @@ public sealed class OnlineWorldService : IWorldService
         "rally_full" => $"That rally is full: {RallyRules.MaxSquads} squads",
         "already_rallying" => "You already have a rally going",
         "invasion_elsewhere" => "You took part in the invasion with another alliance this week. You can only go on with it there",
+        "dig_limit" => "You have no digs left today",
         "camp_needs_rally" => "A big camp takes a rally",
         "camp_no_rally" => "One squad is enough for a small camp",
         "not_same_alliance" => "Only members of its alliance can join",

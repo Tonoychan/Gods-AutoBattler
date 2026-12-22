@@ -287,7 +287,7 @@ public class JobTrackersView : MonoBehaviour
             return ("Rally gathering", Progress(m.start - gather, m.start, now), Secs(m.start - now));
         }
         if (now < m.arrive) return ("Marching", Progress(m.start, m.arrive, now), Secs(m.arrive - now));
-        if (now < holdEnds) return (World.TryTile(m.target, out _) ? "Camping" : "Holding", Progress(m.arrive, holdEnds, now), Secs(holdEnds - now));
+        if (now < holdEnds) return (World.Staying(m.target), Progress(m.arrive, holdEnds, now), Secs(holdEnds - now));
         return ("Coming back", Progress(holdEnds, m.back, now), Secs(m.back - now));
     }
 

@@ -9,7 +9,7 @@ public partial class WorldMapController
 {
     readonly Dictionary<string, (Transform root, TMP_Text label, float width)> camps = new Dictionary<string, (Transform, TMP_Text, float)>();
 
-    /// <summary>Puts up new camps and takes cleared ones away, once the squads there have stopped fighting.</summary>
+    /// <summary>Puts up new camps and dig sites and takes cleared ones away, once the squads there have stopped fighting.</summary>
     void SyncCamps(long now)
     {
         foreach (var s in Invasion.Camps)
@@ -24,10 +24,11 @@ public partial class WorldMapController
             }
             c.label.text = Invasion.Label(s) + (s.camp.rally ? $"\n<size=80%>HP {Mathf.CeilToInt(100f * s.hp / Math.Max(1, s.maxHp))}%</size>" : "");
         }
-        if (camps.Count == Invasion.Camps.Count) return;
+        SyncDigs(now);
+        if (camps.Count == Invasion.Camps.Count + TreasureHunt.Sites.Count) return;
         long fight = TimeSpan.FromSeconds(FightSec).Ticks;
         var marches = Enumerable.Range(0, WorldRules.MaxSquads).Select(World.Service.MarchOf).Where(m => m != null).Concat(World.Service.OtherMarches).ToList();
-        foreach (string id in camps.Keys.Where(k => Invasion.Camp(k) == null).ToList())
+        foreach (string id in camps.Keys.Where(k => World.Service.Site(k) == null).ToList())
         {
             if (marches.Any(m => m.target == id && now >= m.arrive && now < m.arrive + fight)) continue;
             Destroy(camps[id].root.gameObject);
@@ -52,7 +53,7 @@ public partial class WorldMapController
     void OpenCamp(MapSite s) { Select(s.x, s.y, s.camp.rally ? 3f : 2.2f); hud.ShowSiteCard(CampData(s)); }
 
     /// <summary>A place that is on the map now: its card (the rally pill, a chat link).</summary>
-    void OpenSite(MapSite s) { if (s.kind == SiteKind.Camp) OpenCamp(s); else OpenBoss(s); }
+    void OpenSite(MapSite s) { if (s.kind == SiteKind.Camp) OpenCamp(s); else if (s.kind == SiteKind.Dig) OpenDig(s); else OpenBoss(s); }
 
     SiteCardView.Data CampData(MapSite s)
     {
