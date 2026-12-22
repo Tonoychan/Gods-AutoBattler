@@ -33,7 +33,8 @@ below that disagrees with it is older history.
   - New skill parts, same code in Unity and battle-sim: Revive, Steal Buff, Pull Forward, Intercept, Rage, Skill Chance, actions
     that go "elsewhere", passives for the team. 24 parity fights cover all 74 innate skills.
   - Server: `playable` in hero-combat.json; bots, summons and squads use only those. World beasts and rally bosses keep their old
-    strength (`BeastTypes.UseMonsterStats`). Heroes hit harder than before, so tier 1 rally bosses die faster.
+    strength (`BeastTypes.UseMonsterStats`). Rally boss HP raised to match what the new heroes
+    deal in a five-squad rally (measured against the old version: +4% at T1 to +18% at T5): 3,700 x2.303 a tier, T5 ~104,000.
   - UI: `RoleBadgeView` (hero cards, hero page, Lineup), team tags one under the other on hero cards (campaign, Arena, PvP,
     Ranked, squads), Auto = 2 tanks, 1 healer / support, 2 attackers (`LineupController.PickTeam`).
   - OPEN: art for 30 heroes and 19 villains; own skill icons (borrowed now); the user's review of the enemy skills.

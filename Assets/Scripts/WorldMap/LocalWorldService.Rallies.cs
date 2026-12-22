@@ -14,8 +14,8 @@ public static class RallyRules
     /// <summary>Squads in a rally at most, its leader's included (user 2026-12-22; world-server: same).</summary>
     public const int MaxSquads = 5;
 
-    /// <summary>T1 3,500 (a new alliance's rally or two), T5 about 88,000. The server's WorldRallyRules.Hp is the same.</summary>
-    public static long Hp(int tier) => (long)(3500 * Math.Pow(2.24, tier - 1));
+    /// <summary>T1 3,700 (a new alliance's rally or two), T5 about 104,000. The server's WorldRallyRules.Hp is the same.</summary>
+    public static long Hp(int tier) => (long)(3700 * Math.Pow(2.303, tier - 1));
 }
 
 [Serializable]

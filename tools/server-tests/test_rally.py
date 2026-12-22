@@ -27,10 +27,10 @@ def test(server):
     p = Player("leader").setup(tag="RLY", heroes=SQUAD, level=6, rarity=0)
     bosses = p.get("/world/map")["bosses"]
     t1 = {b["name"]: b for b in bosses if b["level"] == 1}
-    check(all(b["maxHp"] == 3500 for b in t1.values()), "every tier 1 boss has 3,500 HP")
-    check(max(b["maxHp"] for b in bosses) > 85000, "tier 5 stays near 88,000")
+    check(all(b["maxHp"] == 3700 for b in t1.values()), "every tier 1 boss has 3,700 HP")
+    check(max(b["maxHp"] for b in bosses) > 100000, "tier 5 is near 104,000")
     allies = [("Arjun99", 2300), ("DhruvBolt", 2200), ("DhruvStar", 2100)]
-    boss, hp, n = t1["Cerberus"], 3500, 0
+    boss, hp, n = t1["Cerberus"], 3700, 0
     while n < 8:
         f = rally(server, p, boss, allies)
         n += 1

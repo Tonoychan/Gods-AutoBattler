@@ -11,6 +11,6 @@ static class WorldRallyRules
     public const int XpPerTier = 150;
     public const int DownMinutes = 15;
 
-    /// <summary>T1 3,500 (a new alliance's rally or two), T5 about 88,000 as before.</summary>
-    public static long Hp(int tier) => (long)(3500 * Math.Pow(2.24, tier - 1));
+    /// <summary>T1 3,700 (a new alliance's rally or two), T5 about 104,000 as before.</summary>
+    public static long Hp(int tier) => (long)(3700 * Math.Pow(2.303, tier - 1));
 }
