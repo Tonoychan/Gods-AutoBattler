@@ -137,7 +137,8 @@ Sizes: S = small, M = medium, L = large.
 
 **Phase 4: PvP**
 - Phase 4 design board (Mirror Brawl, my brawl team): https://claude.ai/artifact/UgsVC8cuFpATnePQUY3wtY . Approved (2026-12-22), with: a skill on one hero only; being attacked moves
-      the defender's rating too; three opponents and a reroll, also in the Arena. Kurukshetra Draft has no board yet.
+      the defender's rating too; three opponents and a reroll, also in the Arena. Kurukshetra Draft: five screens on the same board, NOT approved yet. To confirm:
+      bots pay the full rewards; after a win the player picks which hero gets the skill or star, or leaves for the new one; 6 wins pay an epic chest (the spec's skill shard chest).
 - [x] 4.1 Mirror Brawl (10): `MirrorBrawl.cs`, a schedule entry of type `mirrorBrawl` (Mon, 7 days). Five heroes, ten skills, level and star from the config, else the built-in weeks
       (`HeroWeeks`, `SkillWeeks`). `brawl` table: each player's team (also their defence), the three on offer, defences held and lost. The first look at the screen puts a player on the
       ladder with a ready team. The winner's rating rises by 20, the loser's falls by 20, away or not; opponents are picked among the 12 nearest ratings; bots (`bot:`) fill in where there
