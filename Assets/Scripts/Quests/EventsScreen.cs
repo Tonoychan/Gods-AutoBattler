@@ -4,10 +4,11 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>Which Events tab is showing.</summary>
-public enum EventsTab { Calendar, Arena, Unranked, Ranked }
+public enum EventsTab { Live, Calendar, Arena, Unranked, Ranked }
 
 /// <summary>
-/// The Events screen in the Town (EventsView prefab), opened from the Events button. Calendar tab: the Daily
+/// The Events screen in the Town (EventsView prefab), opened from the Events button. Live tab: the running events
+/// (LiveEventsPage). Calendar tab: the Daily
 /// Sign-in; tap today to claim it, or a missed day to buy it back for coins; the reward shows in the Rewards popup.
 /// Arena tab: the weekly board. Unranked and Ranked: PvpBoard fills those pages at runtime.
 /// </summary>
@@ -15,6 +16,7 @@ public class EventsScreen
 {
     readonly EventsView v;
     readonly List<CalendarDayView> days = new List<CalendarDayView>();
+    readonly LiveEventsPage live;
     readonly ArenaBoard board;
     readonly PvpBoard unranked;
     readonly PvpBoard ranked;
@@ -50,22 +52,30 @@ public class EventsScreen
             d.button.onClick.AddListener(() => Tap(n, d));
             days.Add(d);
         }
+        live = new LiveEventsPage(v.live, v.callout);
         if (v.arena != null) board = new ArenaBoard(v.arena, v.transform, v.callout);
         bracket = new PvpBracket((RectTransform)v.transform);
         if (v.unranked != null) unranked = new PvpBoard(v.unranked, false, v.callout, () => bracket.Show());
         if (v.ranked != null) ranked = new PvpBoard(v.ranked, true, v.callout, () => bracket.Show(), v.transform);
         v.tick = UpdateTimer;
         PlayerSignIn.Changed += Refresh;
+        LiveEvents.Changed += Refresh;
         v.gameObject.SetActive(false);
     }
 
-    public void Dispose() => PlayerSignIn.Changed -= Refresh;
+    public void Dispose()
+    {
+        PlayerSignIn.Changed -= Refresh;
+        LiveEvents.Changed -= Refresh;
+    }
 
-    public void Open(EventsTab which = EventsTab.Calendar)
+    /// <summary>Opens a tab; without one, Live while an event runs, else the Calendar.</summary>
+    public void Open(EventsTab? which = null)
     {
         v.gameObject.SetActive(true);
         v.transform.SetAsLastSibling();
-        tab = which;
+        tab = which ?? (LiveEvents.AnyActive ? EventsTab.Live : EventsTab.Calendar);
+        LiveEvents.Refresh();
         Opened();
         Refresh();
     }
@@ -116,7 +126,8 @@ public class EventsScreen
             if (i < v.pages.Length) v.pages[i].SetActive(on);
         }
         v.tabBadges[(int)EventsTab.Calendar].SetActive(s.CanClaimToday);
-        v.timerPill.SetActive(true);
+        v.timerPill.SetActive(tab != EventsTab.Live);   // its cards have their own
+        if (tab == EventsTab.Live) live.Refresh();
         if (tab == EventsTab.Arena) board?.Refresh();
         if (tab == EventsTab.Unranked) unranked?.Refresh();
         if (tab == EventsTab.Ranked) ranked?.Refresh();
@@ -229,6 +240,7 @@ public class EventsScreen
     {
         if (!IsOpen) return;
         if (bracket != null && bracket.IsOpen) bracket.Refresh();   // tournament countdown
+        if (tab == EventsTab.Live) live.Tick();
         if (tab == EventsTab.Arena) v.timer.text = "Week ends in " + Arena.Countdown();
         if (tab == EventsTab.Unranked) v.timer.text = "Season ends in " + Pvp.MonthLeft();
         if (tab == EventsTab.Ranked) v.timer.text = "ELO resets in " + Pvp.MonthLeft();

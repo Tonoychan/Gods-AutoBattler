@@ -21,6 +21,8 @@ below that disagrees with it is older history.
 
 ### Where things stand
 - **NEXT (started 2026-12-22): 19 events, one at a time. Plan, status and decisions: `Docs/Events.md`.** Design board first for every screen.
+- **2026-12-22: fixed, the Town broke when the blueprint server (port 3000) was off:** `PlayerInventory.ShardsPerUnit` and
+  `BlueprintLiveOps.ShardsPerUnit` called each other forever without a blueprint. A fallback must use the `Legacy...` constant.
 - **2026-12-22: villains outside the campaign (user's request).** They replace heroes in alliance expeditions, Coin / Food / Wood / Stone
   Points, the first guards of Neutral-Buildings, beside beasts, and two stand behind each High Beast (level 5 a tier). Bot castles, alliance
   members' building lineups and rally allies keep heroes: they are players. `BeastTypes.Villains(key, count)` picks them, the same code and

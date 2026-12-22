@@ -144,6 +144,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         tirtha = new TirthaScreen(canvasRoot);
         PlayerMail.Welcome();
         events = new EventsScreen(canvasRoot);
+        LiveEvents.Refresh();
 
         // every building: a name tag (level, upgrade arrow, build timer); tapping opens its panel
         buildingPanel = new BuildingPanel(ui, canvasRoot, Toast);

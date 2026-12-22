@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Events (opened from the Town's Events button): tabs along the top, as on the Quests screen. Calendar is the
-/// Daily Sign-in (Design board "Calendar"); Arena, Unranked and Ranked are placeholders for now. EventsScreen fills
+/// Daily Sign-in (Design board "Calendar"), Live the running events. EventsScreen fills
 /// it in. Built by Tools > UI > Parchment > Rebuild Events Screen.
 /// </summary>
 public class EventsView : MonoBehaviour
@@ -15,7 +15,7 @@ public class EventsView : MonoBehaviour
     public GameObject timerPill;
     public TMP_Text timer;
 
-    [Header("Tabs (Calendar, Arena, Unranked, Ranked)")]
+    [Header("Tabs (Live, Calendar, Arena, Unranked, Ranked)")]
     public Button[] tabs;
     public Image[] tabImages;
     public TMP_Text[] tabLabels;
@@ -24,6 +24,8 @@ public class EventsView : MonoBehaviour
     public GameObject[] pages;
     public Sprite tabOn, tabOff;
     public Color tabOnText = new Color(0.29f, 0.21f, 0.15f), tabOffText = Color.white;
+
+    public LiveEventsView live;
 
     [Header("Calendar: the month's hero")]
     public Image heroArt;

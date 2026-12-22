@@ -96,7 +96,7 @@ public static class BlueprintLiveOps
         return f.live;
     }
 
-    public static int ShardsPerUnit => progression?.shardsPerUnit > 0 ? progression.shardsPerUnit : PlayerInventory.ShardsPerUnit;
+    public static int ShardsPerUnit => progression?.shardsPerUnit > 0 ? progression.shardsPerUnit : PlayerInventory.LegacyShardsPerUnit;
     public static int CoinsPerGem => progression?.coinsPerGem > 0 ? progression.coinsPerGem : Gems.LegacyCoinsPerGem;
 
     public static string StringOrDefault(string key, string fallback) =>

@@ -1,0 +1,99 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using UnityEngine;
+
+/// <summary>An event as the server's schedule has it (GET /events/active): running now or starting within 7 days.</summary>
+public class LiveEvent
+{
+    public string id, key, type, name;
+    public DateTime start, end;
+    public bool Active => start <= LiveEvents.Now && LiveEvents.Now < end;
+    public EventLook Look => EventLook.Of(type);
+}
+
+/// <summary>How an event type looks on its card, and its screen. The one place to restyle a card: a new event adds a line.</summary>
+public class EventLook
+{
+    public string type, sub, hero;
+    public Color color;
+    /// <summary>Gets the large card on the left when it runs.</summary>
+    public bool headline;
+    /// <summary>Opens the event's screen; null = not built yet (the button says Soon).</summary>
+    public Action<LiveEvent> open;
+
+    static Color C(string hex) => ColorUtility.TryParseHtmlString("#" + hex, out var c) ? c : Color.grey;
+
+    static readonly EventLook[] All =
+    {
+        new EventLook { type = "powerSurge", sub = "Each day another activity gives points.", hero = "Durga", color = C("7A4FC8"), headline = true },
+        new EventLook { type = "newPlayer", sub = "Do tasks, open chests, unlock a hero.", hero = "Durga", color = C("A8443C") },
+        new EventLook { type = "liftGovardhan", sub = "The whole kingdom lifts the hill together.", hero = "Krishna", color = C("2F6FB0") },
+        new EventLook { type = "mythQuiz", sub = "One question a day about gods and heroes.", hero = "Ganesha", color = C("3D9A5A") },
+    };
+    static readonly EventLook Unknown = new EventLook { type = "", sub = "", hero = "", color = C("6B5240") };
+
+    public static EventLook Of(string type) => All.FirstOrDefault(l => l.type == type) ?? Unknown;
+}
+
+/// <summary>The running and coming events (Docs/Events.md F1, F6). Times are the server's.</summary>
+public static class LiveEvents
+{
+    const float FreshSeconds = 60f;
+
+    public static event Action Changed;
+    public static IReadOnlyList<LiveEvent> List { get; private set; } = new List<LiveEvent>();
+    public static bool AnyActive => List.Any(e => e.Active);
+    /// <summary>The server has answered at least once this session.</summary>
+    public static bool Loaded { get; private set; }
+
+    static TimeSpan ahead;   // the server's clock minus this device's
+    public static DateTime Now => DateTime.UtcNow + ahead;
+
+    static float asked = -999f;
+    static bool asking;
+
+    /// <summary>Asks the server when the list is older than a minute, or forced to.</summary>
+    public static async void Refresh(bool force = false)
+    {
+        if (asking || !force && Time.realtimeSinceStartup - asked < FreshSeconds) return;
+        asking = true;
+        asked = Time.realtimeSinceStartup;
+        try
+        {
+            var reply = await WorldServer.GetEventsAsync();
+            if (reply != null) Apply(reply);
+        }
+        finally { asking = false; }
+    }
+
+    public static void Apply(WorldServer.EventsReply reply)
+    {
+        ahead = Utc(reply.serverTime) - DateTime.UtcNow;
+        List = (reply.events ?? new WorldServer.EventWire[0]).Where(e => e != null)
+            .Select(e => new LiveEvent { id = e.id, key = e.key, type = e.type, name = e.name, start = Utc(e.startUtc), end = Utc(e.endUtc) })
+            .GroupBy(e => e.id).Select(g => g.OrderBy(e => e.start).First())   // next week's run waits until this one is over
+            .ToList();
+        Loaded = true;
+        Changed?.Invoke();
+    }
+
+    /// <summary>Takes ended events off the list at once and asks the server for what comes next.</summary>
+    public static void Drop()
+    {
+        List = List.Where(e => e.end > Now).ToList();
+        asked = -999f;
+        Changed?.Invoke();
+    }
+
+    static DateTime Utc(string iso) => new DateTime(WorldMarchMapper.Ticks(iso), DateTimeKind.Utc);
+
+    /// <summary>"2d 09h", then "09:41:20" on the last day.</summary>
+    public static string Left(DateTime until)
+    {
+        var t = until - Now;
+        if (t < TimeSpan.Zero) t = TimeSpan.Zero;
+        return t.TotalDays >= 1 ? $"{(int)t.TotalDays}d {t.Hours:00}h" : $"{t.Hours:00}:{t.Minutes:00}:{t.Seconds:00}";
+    }
+}

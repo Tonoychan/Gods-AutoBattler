@@ -51,6 +51,22 @@ public static partial class WorldServer
         return JsonUtility.FromJson<WalletReply>(req.downloadHandler.text);
     }
 
+    [System.Serializable] public class EventsReply { public string serverTime; public EventWire[] events; }
+    [System.Serializable] public class EventWire { public string id, key, type, name, startUtc, endUtc; }
+
+    /// <summary>The events running now and in the next 7 days, or null when the server can't be asked.</summary>
+    public static async Task<EventsReply> GetEventsAsync()
+    {
+        if (!Account.SignedIn) await Account.SignIn();
+        if (!Account.SignedIn) return null;
+        using var req = AuthGet("/events/active");
+        var op = req.SendWebRequest();
+        while (!op.isDone) await Task.Yield();
+        if (req.result == UnityWebRequest.Result.Success) return JsonUtility.FromJson<EventsReply>(req.downloadHandler.text);
+        Debug.LogWarning($"WorldServer: GET /events/active failed ({req.responseCode} {req.error})");
+        return null;
+    }
+
     public static async Task<WalletReply?> BootstrapWalletAsync(int coins, int gems, int food = 0, int wood = 0, int stone = 0)
     {
         if (!Account.SignedIn) return null;

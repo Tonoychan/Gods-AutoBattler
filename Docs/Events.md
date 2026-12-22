@@ -34,8 +34,12 @@ Sizes: S = small, M = medium, L = large.
       reset. `world-server/EventSchedule.cs` (format in its comment; `EventRun.Key` marks what is stored for one run), `test_events.py`. No
       entries in the blueprint yet: each event adds its own. No admin fields yet: edit the JSON (the Events page keeps it).
 - Phase 1 design board (hub, token shop, Power Surge, new player tasks, Lift Govardhan, quiz, Town pieces): https://claude.ai/artifact/EULyRNtSkgQgf6N1m3G8Mt
-  **waiting for the user's approval** (2026-12-22). Art to make: the token icon, Krishna lifting the hill.
-- [ ] 1.2 (S) F6 hub: Live tab, one card per running event (timer, progress, red dot), coming-soon cards.
+  Approved (2026-12-22): Myth Quiz, new player tasks, Power Surge. Placeholders that will likely change: Live tab, Lift Govardhan. Not
+  answered yet: token shop, Town pieces (the Town's left side already holds Builders / Research / Marches: find another place). Art to make: the token icon, Krishna lifting the hill.
+- [x] 1.2 (S) F6 hub: Live tab. `LiveEvents` (list from the server, its clock), `EventLook` (an event's text, hero, colour, `open`: a new event
+      sets `open` there), `LiveEventsPage` + `LiveEventsView`, built by `HyperCasualKit.LiveEvents.cs` (Rebuild Events Screen). Cards have a bar
+      and a badge, hidden until an event fills them. Sample schedule (Power Surge, Myth Quiz, Lift Govardhan) in the Development blueprint
+      only (`server/data`, not in git); none in `server/blueprint.json`. The Town banner comes with 1.9.
 - [ ] 1.3 (S) F3 counters: `Activity.Report` on the server, device reports with daily caps.
 - [ ] 1.4 (M) F4: `event_score`, tier claims, boards, rank rewards sent as Mail with items.
 - [ ] 1.5 (M) F2 + event 24: tokens in the wallet, token shop with weekly stock, conversion on Monday.
@@ -64,6 +68,6 @@ Later phase (not now): 2, 4, 12, 26, 27, 31.
 - **Design board first:** every event screen gets a design page the user approves before it is built.
 - **Event 32 is the new player 7-day tasks**, not a login event (the Calendar and the Deals streak already do that): days 1-7 open one by one,
   1,100 points of tasks, chests on the way, one fixed hero at 1,000 (shards if owned). New accounts only, starts after the tutorial, closes when
-  day 7 ends, a card in the Live tab. The hero is a draft (Durga).
+  day 7 ends, a card in the Live tab. The hero is set in the admin (Durga is a placeholder).
 - Summon tickets, avatar frames and speed-up items come later, one by one; the token shop starts with what exists.
 - Still open, ask before building the part (spec, "Open questions"): pass price (25), dice for gems (33), schedules of 19 and 36, vote weight.

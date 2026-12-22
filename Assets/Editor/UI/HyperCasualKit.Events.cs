@@ -112,7 +112,7 @@ public static partial class HyperCasualKit
         var header = PHeader(root.transform, "Events");
         v.back = header.back;
         header.title.rectTransform.sizeDelta = new Vector2(240f, 76f);
-        string[] names = { "Calendar", "Arena", "Unranked", "Ranked" };
+        string[] names = { "Live", "Calendar", "Arena", "Unranked", "Ranked" };
         int n = names.Length;
         v.tabs = new Button[n];
         v.tabImages = new Image[n];
@@ -123,7 +123,7 @@ public static partial class HyperCasualKit
         v.tabOff = ParchmentKit.S("Tab_Inactive");
         for (int i = 0; i < n; i++)
         {
-            var tab = PImage(root.transform, names[i] + "Tab", i == 0 ? "Tab_Active" : "Tab_Inactive", TL, new Vector2(400f + i * 256f, -(head - 84f)), new Vector2(240f, 84f), true);
+            var tab = PImage(root.transform, names[i] + "Tab", i == 0 ? "Tab_Active" : "Tab_Inactive", TL, new Vector2(400f + i * 212f, -(head - 84f)), new Vector2(200f, 84f), true);   // clear of the timer at 1920 wide
             v.tabImages[i] = tab;
             v.tabLabels[i] = PText(tab.transform, "Label", names[i], 34, i == 0 ? v.tabOnText : v.tabOffText, TextAlignmentOptions.Center, PFont.Title);
             Stretch(v.tabLabels[i].rectTransform, 6, 0, 6, 6);
@@ -140,7 +140,8 @@ public static partial class HyperCasualKit
         // ================================================================ Calendar page
         var cal = NewUI("CalendarPage", root.transform);
         Stretch((RectTransform)cal.transform, 0, 0, 0, 0);
-        v.pages[0] = cal;
+        v.pages[1] = cal;
+        cal.SetActive(false);
 
         // the month's hero (left)
         var card = PImage(cal.transform, "Hero", "Card");
@@ -209,18 +210,20 @@ public static partial class HyperCasualKit
         v.grid = grid;
 
         // ================================================================ Arena, Unranked, Ranked (HyperCasualKit.PvpScreens)
-        for (int i = 1; i < n; i++)
+        for (int i = 0; i < n; i++)
         {
+            if (i == 1) continue;   // the Calendar, made above
             var page = PImage(root.transform, names[i] + "Page", "Card");
             CornerRadius(page, 26f);
             page.color = ParchmentKit.Parchment;
             Stretch(page.rectTransform, side, head, side, side);
             v.pages[i] = page.gameObject;
-            page.gameObject.SetActive(false);
+            page.gameObject.SetActive(i == 0);
         }
-        v.arena = MakeArenaPage((RectTransform)v.pages[1].transform);
-        v.unranked = MakePvpPage((RectTransform)v.pages[2].transform, false);
-        v.ranked = MakePvpPage((RectTransform)v.pages[3].transform, true);
+        v.live = MakeLivePage((RectTransform)v.pages[0].transform);
+        v.arena = MakeArenaPage((RectTransform)v.pages[2].transform);
+        v.unranked = MakePvpPage((RectTransform)v.pages[3].transform, false);
+        v.ranked = MakePvpPage((RectTransform)v.pages[4].transform, true);
 
         v.callout = PCallout(root.transform);
         return root;
