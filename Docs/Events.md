@@ -137,7 +137,7 @@ Sizes: S = small, M = medium, L = large.
 
 **Phase 4: PvP**
 - Phase 4 design board (Mirror Brawl, my brawl team): https://claude.ai/artifact/UgsVC8cuFpATnePQUY3wtY . Approved (2026-12-22), with: a skill on one hero only; being attacked moves
-      the defender's rating too; three opponents and a reroll, also in the Arena. Kurukshetra Draft: five screens on the same board, NOT approved yet. To confirm:
+      the defender's rating too; three opponents and a reroll, also in the Arena. Kurukshetra Draft: five screens on the same board, approved (2026-12-22), with:
       bots pay the full rewards; after a win the player picks which hero gets the skill or star, or leaves for the new one; 6 wins pay an epic chest (the spec's skill shard chest).
 - [x] 4.1 Mirror Brawl (10): `MirrorBrawl.cs`, a schedule entry of type `mirrorBrawl` (Mon, 7 days). Five heroes, ten skills, level and star from the config, else the built-in weeks
       (`HeroWeeks`, `SkillWeeks`). `brawl` table: each player's team (also their defence), the three on offer, defences held and lost. The first look at the screen puts a player on the
@@ -145,7 +145,12 @@ Sizes: S = small, M = medium, L = large.
       are too few players and never stand on the board. `MirrorBrawlScreen` + `HyperCasualKit.MirrorBrawl.cs` (both pages); `DragHandle`. Test: `test_mirror_brawl.py`. Debug menu: BOSS
       RUSH + QUIZ: TRY AGAIN also gives the five fights back. Scheduled in the Development blueprint only.
 - Arena reroll: `Arena.Reroll` (free): three others within the rank window; without one the nearest are offered as before.
-- [ ] 4.2 Kurukshetra Draft (9)
+- [x] 4.2 Kurukshetra Draft (9): `KurukshetraDraft.cs`, a schedule entry of type `kurukshetraDraft`. Level, star, price, runs a day and prizes from the config, else the built-in ones (level 30,
+      3 stars; one free run a day, then 100 tokens, three a day at most). `draft_run`: the one run a player has, with everything offered in it before they see it; its `stage` (pick, run, shop,
+      over) says which page shows. `draft_team`: teams as they fought at each record, for others to meet; a bot drafted by the same rules where there is none. A run the event ends first is
+      paid by Mail (`PayDue`). `KurukshetraDraftScreen` + `HyperCasualKit.KurukshetraDraft.cs`; `FormationBoard` = the 4x4 grid with dragging, shared with Mirror Brawl. Test:
+      `test_kurukshetra_draft.py`. Debug menu: win / lose the next; BOSS RUSH + QUIZ: TRY AGAIN gives the runs back. Scheduled weekly (Mon, 7 days) in the Development blueprint only: the
+      spec names no days.
 
 **Phase 5: big modes**
 - [ ] 5.1 Relic Labyrinth (8) · 5.2 battle scene + Samudra Manthan (19) · 5.3 several kingdoms · 5.4 monthly KvK (36)

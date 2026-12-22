@@ -126,10 +126,27 @@ public static partial class WorldServer
         public EventBoardWire board;
         public RankBandWire[] ranks;
     }
-    /// <summary>x: 0 = the front; skills: one for each slot, "" = empty.</summary>
-    [Serializable] public class BrawlHero { public string hero; public int x, y; public string[] skills; }
+    /// <summary>x: 0 = the front; skills: one for each slot, "" = empty. In a draft: those they have, and star.</summary>
+    [Serializable] public class BrawlHero { public string hero; public int x, y, star; public string[] skills; }
     [Serializable] public class BrawlFoeWire { public string id, name, avatar; public long rating; }
     [Serializable] class BrawlFightWire { public string foe; }
+    [Serializable] public class DraftReply { public DraftState state; public FightResult fight; public EventRewardWire[] rewards; }
+    /// <summary>stage: none (no run), pick, run, shop or over.</summary>
+    [Serializable] public class DraftState
+    {
+        public string name, endsUtc, resetUtc, stage, foeName, foeAvatar;
+        public int level, star, runsLeft, tokenPrice, wins, losses, maxWins, maxLosses;
+        public long best;
+        public bool free, heroPrize;
+        public string[] offer;
+        public DraftUpgrade[] shop;
+        public BrawlHero[] team;
+        public DraftPrize[] prizes;
+    }
+    /// <summary>kind: hero, skill (id says which) or star.</summary>
+    [Serializable] public class DraftUpgrade { public string kind, id; }
+    [Serializable] public class DraftPrize { public int wins; public EventRewardWire[] rewards; }
+    [Serializable] class DraftWire { public int index; public string hero; }
     [Serializable] public class MokshaReply { public MokshaState state; public MokshaRollWire roll; }
     [Serializable] public class MokshaState
     {
@@ -267,6 +284,16 @@ public static partial class WorldServer
     public static Task<(BrawlReply reply, string error)> FightBrawlAsync(string foe) => EventCall<BrawlReply>("/events/mirrorBrawl/fight", JsonUtility.ToJson(new BrawlFightWire { foe = foe }));
     public static Task<(BrawlReply reply, string error)> ClaimBrawlAsync(int wins) => EventCall<BrawlReply>("/events/mirrorBrawl/claim", JsonUtility.ToJson(new PointsWire { points = wins }));
 
+    static Task<(DraftReply reply, string error)> DraftCall(string step, object body = null) => EventCall<DraftReply>("/events/kurukshetraDraft" + step, body == null ? "{}" : JsonUtility.ToJson(body));
+    public static Task<(DraftReply reply, string error)> KurukshetraDraftAsync() => DraftCall("");
+    public static Task<(DraftReply reply, string error)> StartDraftAsync() => DraftCall("/start");
+    public static Task<(DraftReply reply, string error)> PickDraftAsync(int index) => DraftCall("/pick", new DraftWire { index = index });
+    public static Task<(DraftReply reply, string error)> PlaceDraftAsync(string loadout) => DraftCall("/place", new LoadoutWire { heroesLoadout = loadout });
+    public static Task<(DraftReply reply, string error)> FightDraftAsync() => DraftCall("/fight");
+    public static Task<(DraftReply reply, string error)> UpgradeDraftAsync(int index, string hero) => DraftCall("/upgrade", new DraftWire { index = index, hero = hero });
+    public static Task<(DraftReply reply, string error)> StopDraftAsync() => DraftCall("/stop");
+    public static Task<(DraftReply reply, string error)> RewardDraftAsync(string hero) => DraftCall("/reward", new DraftWire { hero = hero });
+
     public static Task<(MokshaReply reply, string error)> MokshaPatamAsync() => EventCall<MokshaReply>("/events/mokshaPatam", "{}");
     public static Task<(MokshaReply reply, string error)> RollMokshaAsync() => EventCall<MokshaReply>("/events/mokshaPatam/roll", "{}");
     /// <summary>One of the dice for "tokens" or "gems".</summary>
@@ -311,6 +338,8 @@ public static partial class WorldServer
     /// <summary>reveal, finish or again (world-server TreasureHunt.Debug).</summary>
     public static Task<(EventsReply reply, string error)> DebugTreasureHuntAsync(string action) => EventCall<EventsReply>("/debug/treasure-hunt", JsonUtility.ToJson(new ActionWire { action = action }));
     public static Task<(EventsReply reply, string error)> DebugAllianceDuelAsync(int points) => EventCall<EventsReply>("/debug/alliance-duel", JsonUtility.ToJson(new PointsWire { points = points }));
+    /// <summary>win or lose: the next fight, without it.</summary>
+    public static Task<(EventsReply reply, string error)> DebugDraftAsync(string action) => EventCall<EventsReply>("/debug/draft", JsonUtility.ToJson(new ActionWire { action = action }));
     public static Task<(EventsReply reply, string error)> DebugMokshaAsync(int dice) => EventCall<EventsReply>("/debug/moksha", JsonUtility.ToJson(new PointsWire { points = dice }));
     public static Task<(EventsReply reply, string error)> DebugBattleHonorsAsync(int points) => EventCall<EventsReply>("/debug/battle-honors", JsonUtility.ToJson(new PointsWire { points = points }));
     public static Task<(EventsReply reply, string error)> DebugDivinePathAsync(int points) => EventCall<EventsReply>("/debug/divine-path", JsonUtility.ToJson(new PointsWire { points = points }));

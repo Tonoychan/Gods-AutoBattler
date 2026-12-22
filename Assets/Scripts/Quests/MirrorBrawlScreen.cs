@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using UnityEngine;
-using UnityEngine.EventSystems;
 
 /// <summary>The Mirror Brawl event's screen (event 10), opened from its card on the Live tab. The server has the week's heroes and skills,
 /// the ladder and every team; a fight comes back as a match, which the Battle scene plays, and then this screen opens again.</summary>
@@ -16,6 +15,7 @@ public class MirrorBrawlScreen
     static string lastResult;   // of the fight just watched
 
     readonly MirrorBrawlView v;
+    readonly FormationBoard board;
     readonly List<BoardRowView> rows = new List<BoardRowView>();
     WorldServer.BrawlState s;
     bool busy;
@@ -23,7 +23,7 @@ public class MirrorBrawlScreen
 
     // the team page
     WorldServer.BrawlHero[] team;
-    int hero, slot, dragged = -1;
+    int hero, slot;
     bool dirty;
 
     public Action OpenShop;
@@ -58,17 +58,9 @@ public class MirrorBrawlScreen
             v.team[i].button.onClick.AddListener(() => Pick(n));
             for (int k = 0; k < SkillsEach; k++) { int m = k; v.team[i].slots[k].onClick.AddListener(() => { hero = n; slot = m; FillTeam(); }); }
         }
-        for (int i = 0; i < v.cells.Length; i++)
-        {
-            int n = i;
-            v.cells[i].button.onClick.AddListener(() => TapCell(n));
-            v.cells[i].drag.began = e => { dragged = At(n); Ghost(e); };
-            v.cells[i].drag.moved = Ghost;
-            v.cells[i].drag.ended = Drop;
-        }
+        board = new FormationBoard(v.cells, (RectTransform)v.transform, v.ghost, v.ghostFace) { tapped = Pick, moved = () => { hero = board.picked; dirty = true; FillTeam(); } };
         for (int i = 0; i < v.pool.Length; i++) { int n = i; v.pool[i].hold.tapped = () => Equip(n); v.pool[i].hold.held = () => TellSkill(n, v.pool[n]); }
         v.save.onClick.AddListener(() => Save());
-        v.ghost.gameObject.SetActive(false);
         v.tick = Tick;
         v.gameObject.SetActive(false);
     }
@@ -250,6 +242,7 @@ public class MirrorBrawlScreen
     {
         if (s == null) return;
         team = s.team.Select(t => new WorldServer.BrawlHero { hero = t.hero, x = t.x, y = t.y, skills = (string[])t.skills.Clone() }).ToArray();
+        board.team = team;
         dirty = false;
         ShowPage(true);
         Pick(0);
@@ -261,48 +254,6 @@ public class MirrorBrawlScreen
         hero = n;
         slot = Mathf.Max(0, Array.FindIndex(team[n].skills, string.IsNullOrEmpty));   // an empty one first
         FillTeam();
-    }
-
-    // the grid shows the front column on the right, as the Lineup screen does; x = 0 is the front
-    static (int x, int y) Place(int cell) => (FormationGrid.Columns - 1 - cell % FormationGrid.Columns, cell / FormationGrid.Columns);
-    int At(int cell) { var (x, y) = Place(cell); return Array.FindIndex(team, t => t.x == x && t.y == y); }
-
-    void TapCell(int cell)
-    {
-        int there = At(cell);
-        if (there >= 0) Pick(there); else Move(hero, cell);
-    }
-
-    /// <summary>Puts a hero on a cell; one who stands there takes the place they left.</summary>
-    void Move(int who, int cell)
-    {
-        int there = At(cell);
-        var (x, y) = Place(cell);
-        if (there == who) return;
-        if (there >= 0) (team[there].x, team[there].y) = (team[who].x, team[who].y);
-        (team[who].x, team[who].y) = (x, y);
-        hero = who;
-        dirty = true;
-        FillTeam();
-    }
-
-    void Ghost(PointerEventData e)
-    {
-        bool on = dragged >= 0;
-        v.ghost.gameObject.SetActive(on);
-        if (!on) return;
-        v.ghostFace.Show(Hero(team[dragged].hero));
-        if (RectTransformUtility.ScreenPointToWorldPointInRectangle((RectTransform)v.transform, e.position, e.pressEventCamera, out var at)) v.ghost.position = at;
-    }
-
-    void Drop(PointerEventData e)
-    {
-        int who = dragged;
-        dragged = -1;
-        v.ghost.gameObject.SetActive(false);
-        if (who < 0) return;
-        int cell = Array.FindIndex(v.cells, c => RectTransformUtility.RectangleContainsScreenPoint((RectTransform)c.button.transform, e.position, e.pressEventCamera));
-        if (cell >= 0) Move(who, cell);
     }
 
     /// <summary>The pool's skill goes to the picked slot; when another hero has it, they swap.</summary>
@@ -322,13 +273,8 @@ public class MirrorBrawlScreen
 
     void FillTeam()
     {
-        for (int i = 0; i < v.cells.Length; i++)
-        {
-            int who = At(i);
-            v.cells[i].back.color = who < 0 ? v.cellEmpty : who == hero ? v.cellPicked : v.cellTaken;
-            v.cells[i].face.gameObject.SetActive(who >= 0);
-            if (who >= 0) v.cells[i].face.Show(Hero(team[who].hero));
-        }
+        board.picked = hero;
+        board.Fill(v.cellEmpty, v.cellTaken, v.cellPicked);
         for (int i = 0; i < v.team.Length; i++)
         {
             var c = v.team[i];

@@ -41,6 +41,21 @@ public static partial class HyperCasualKit
         return icon;
     }
 
+    /// <summary>The 4x4 grid a FormationBoard works on.</summary>
+    static MirrorBrawlView.Cell[] FormationCells(Transform card, Vector2 size, float face, Color empty)
+    {
+        var cells = new MirrorBrawlView.Cell[FormationGrid.Columns * FormationGrid.Rows];
+        for (int i = 0; i < cells.Length; i++)
+        {
+            int c = i % FormationGrid.Columns, r = i / FormationGrid.Columns;
+            var back = PImage(card, "Cell" + (i + 1), "Card", TL, new Vector2(24f + c * (size.x + 10f), -70f - r * (size.y + 10f)), size, true);
+            CornerRadius(back, 22f);
+            back.color = empty;
+            cells[i] = new MirrorBrawlView.Cell { back = back, face = BrawlFace(back.transform, "Face", MC, Vector2.zero, face), button = PTap(back.gameObject, back, null, 1.02f), drag = back.gameObject.AddComponent<DragHandle>() };
+        }
+        return cells;
+    }
+
     static GameObject MakeMirrorBrawl()
     {
         const float head = 116f, side = 20f;
@@ -243,15 +258,7 @@ public static partial class HyperCasualKit
         v.cellEmpty = ParchmentKit.Hex("2F6476");
         v.cellTaken = ParchmentKit.Hex("DCEBEF");
         v.cellPicked = ParchmentKit.Hex("FFC95C");
-        v.cells = new MirrorBrawlView.Cell[FormationGrid.Columns * FormationGrid.Rows];
-        for (int i = 0; i < v.cells.Length; i++)
-        {
-            int c = i % FormationGrid.Columns, r = i / FormationGrid.Columns;
-            var back = PImage(left, "Cell" + (i + 1), "Card", TL, new Vector2(24f + c * (cellSize + 10f), -70f - r * (cellSize + 10f)), new Vector2(cellSize, cellSize), true);
-            CornerRadius(back, 22f);
-            back.color = v.cellEmpty;
-            v.cells[i] = new MirrorBrawlView.Cell { back = back, face = BrawlFace(back.transform, "Face", MC, Vector2.zero, 148f), button = PTap(back.gameObject, back, null, 1.02f), drag = back.gameObject.AddComponent<DragHandle>() };
-        }
+        v.cells = FormationCells(left, new Vector2(cellSize, cellSize), 148f, v.cellEmpty);
         BottomStrip(PText(left, "Back", "Back", 27, Color.white, TextAlignmentOptions.Left, PFont.Black).rectTransform, 24, 14, 500, 42);
         BottomStrip(PText(left, "Front", "Front: meets the enemy first", 27, ParchmentKit.Hex("FFD877"), TextAlignmentOptions.Right, PFont.Black).rectTransform, 200, 14, 24, 42);
 
