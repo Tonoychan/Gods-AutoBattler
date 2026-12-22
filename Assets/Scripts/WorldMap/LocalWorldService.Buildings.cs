@@ -204,9 +204,9 @@ public partial class LocalWorldService
     }
 
     /// <summary>The player's campaign lineup power: what garrisons are measured against.</summary>
-    static int PlayerSquadPower() => Mathf.Max(1000, Pvp.LineupPower(PlayerLineup.Load().entries));
+    static int PlayerSquadPower() => Mathf.Max(1000, BestFivePower());
 
-    /// <summary>Five heroes (picked from the key) levelled until they reach a power.</summary>
+    /// <summary>Five heroes (picked from the key) levelled until they reach a power; at most level 60 Mythic, as a player's.</summary>
     static List<CustomBattle.Unit> TeamOfPower(string key, int power)
     {
         var rng = new System.Random(key.GetHashCode());
@@ -214,15 +214,12 @@ public partial class LocalWorldService
         int level = 1, rarity = 0;
         for (; level < Progression.MaxLevel; level++)
         {
-            rarity = Mathf.Min(5, level / 12);
+            rarity = Mathf.Min(5, (level - 1) / Progression.LevelsPerRarity);   // the lowest rarity a player's hero could have this level at
             if (heroes.Sum(h => Pvp.UnitPower(h, level, rarity)) >= power) break;
         }
-        // past level 60 the team still has to reach its power: its attack grows instead
-        int reached = heroes.Sum(h => Pvp.UnitPower(h, level, rarity));
-        float boost = reached > 0 && reached < power ? (float)power / reached : 1f;
         return heroes.Select((h, i) => new CustomBattle.Unit
         {
-            hero = h.name, cell = EnemyCells[i], level = level, rarity = rarity, skillLevel = Mathf.Clamp(1 + level / 6, 1, 11), skills = PickSkills(rng), power = boost,
+            hero = h.name, cell = EnemyCells[i], level = level, rarity = rarity, skillLevel = Mathf.Clamp(1 + level / 6, 1, 11), skills = PickSkills(rng),
         }).ToList();
     }
 

@@ -50,7 +50,7 @@ sealed class WorldBuildingFightService
         var attackers = WorldMarchFightTeams.BuildAttackers(db, catalog, playerId, heroes, meta?.SquadLoadout);
         if (attackers.Count == 0) return NoFight(rep, "Empty squad", "Your squad is coming back.");
 
-        ServerBuildingGarrison.Ensure(building, Math.Max(1000, meta?.AccountPower ?? 1000));
+        ServerBuildingGarrison.Ensure(building, WorldCastleRules.BestFivePower(db, catalog, playerId), BotTeamGenerator.MaxTeamPower(catalog));
         if (!building.Locked(at)) StartWindow(building, at);
         var w = building.Window;
         if (!w.Players.Contains(playerId)) w.Players.Add(playerId);

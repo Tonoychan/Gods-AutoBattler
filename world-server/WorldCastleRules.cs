@@ -23,10 +23,14 @@ static class WorldCastleRules
     /// (its stored power, 300..2500).</summary>
     public static float BotStrength(int stored) => 0.7f + 0.6f * Math.Clamp((stored - 300) / 2200f, 0f, 1f);
 
+    /// <summary>No bot castle goes past this: a player with everything maxed has about 525,000 (Unity WorldRules.MaxBotPower).</summary>
+    public const int MaxBotPower = 500000;
+
     /// <summary>A bot castle's power for one player: it grows with them.</summary>
     // shortcut: the player's power is the one their game reports; loot is capped. Compute it here when the server owns it.
     public static int BotPower(GameDatabase db, string playerId, int stored) =>
-        (int)MathF.Round(Math.Max(1000, db.GetPlayerCastle(playerId)?.Power ?? 0) * BotStrength(stored));
+        BotPower(db.GetPlayerCastle(playerId)?.Power ?? 0, stored);
+    public static int BotPower(int playerPower, int stored) => (int)MathF.Min(MaxBotPower, MathF.Round(Math.Max(1000, playerPower) * BotStrength(stored)));
 
     /// <summary>The player's five strongest heroes, without equipped skills: what a bot castle's defenders are measured by
     /// (not the squad sent, or one weak hero would meet a weak defence).</summary>

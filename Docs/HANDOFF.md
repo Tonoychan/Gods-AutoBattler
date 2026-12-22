@@ -20,6 +20,12 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **2026-12-22: no bot on the World Map is stronger than a player could ever be (user's rule).** Bot squads (castles, building
+  guards, rally allies) are at most five level 60 Mythic heroes (`TeamOfPower`, both copies: no more boost past that), with a rarity
+  that allows their level. Building guards on the server come from the attacker's five best heroes (were sized from the whole
+  account: up to 69,000 a squad for a 46,000 account; a squad tops out near 9,100). Castles stop at `MaxBotPower` 500,000 (a maxed
+  account is ~525,000: raise it when heroes, skills or building levels are added). Test: `test_bot_limits.py`. Beasts and
+  rally bosses are monsters, not covered.
 - **2026-12-22: bot castles follow each player's progress.** Every player sees them at 70-130% of their own power
   (`WorldCastleRules.BotPower`; the stored power, 300-2,500, is only a rank), also in the alliance lists. Defenders = that share of the
   player's five strongest heroes (`BestFivePower`, Unity `SquadShare`), whatever squad is sent; no equipped or signature skills on

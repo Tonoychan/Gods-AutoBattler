@@ -47,6 +47,8 @@ public static class WorldRules
     public const int CastleCoinCap = 15000;
     /// <summary>Bots have no coin balance: they count as holding this many coins per point of power.</summary>
     public const int BotCoinsPerPower = 5;
+    /// <summary>No bot castle goes past this: a player with everything maxed has about 525,000 (world-server WorldCastleRules).</summary>
+    public const int MaxBotPower = 500000;
     /// <summary>A bot's Food and Wood (Stone: BotStonePerPower) above its raid-safe amount, per point of power.</summary>
     public const int BotResourcePerPower = 10, BotStonePerPower = 8;
     /// <summary>What beating a bot castle gives (world-server WorldCastleRules.BotLoot).</summary>

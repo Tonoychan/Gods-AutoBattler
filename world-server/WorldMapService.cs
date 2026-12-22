@@ -224,8 +224,8 @@ sealed class WorldMapService
 
     public object Map(string shard, string? viewerId = null)
     {
-        int mine = Math.Max(1000, viewerId == null ? 0 : db.GetPlayerCastle(viewerId)?.Power ?? 0);
-        int BotPower(int stored) => (int)MathF.Round(mine * WorldCastleRules.BotStrength(stored));   // as WorldCastleRules.BotPower, one read for all
+        int mine = viewerId == null ? 0 : db.GetPlayerCastle(viewerId)?.Power ?? 0;
+        int BotPower(int stored) => WorldCastleRules.BotPower(mine, stored);
         // shortcut: one query per row (~250 rows), fine for SQLite on localhost; batch it when the shard is hosted.
         var castles = db.ListMapIds("world_map_castle", "castle_id", shard).Select(id => db.GetMapCastle(shard, id)).Where(c => c != null);
         var sites = db.ListMapIds("world_map_site", "site_id", shard).Select(id => db.GetMapSite(shard, id)).Where(s => s != null);

@@ -45,9 +45,11 @@ public partial class LocalWorldService
     static float SquadShare()
     {
         int total = PlayerPower.Total();
-        int squad = PlayerInventory.Current.OwnedHeroes(GameCatalog.Instance).Select(h => PlayerPower.HeroPower(h)).OrderByDescending(p => p).Take(5).Sum();
+        int squad = BestFivePower();
         return total <= 0 || squad <= 0 ? 0.1f : Mathf.Clamp((float)squad / total, 0.02f, 1f);
     }
+
+    static int BestFivePower() => PlayerInventory.Current.OwnedHeroes(GameCatalog.Instance).Select(h => PlayerPower.HeroPower(h)).OrderByDescending(p => p).Take(5).Sum();
 
     /// <summary>Notes an attack on a castle. Enough in an hour: it teleports to a random empty spot under a shield. True when it moved.</summary>
     bool Hit(MapCastle c, long at)

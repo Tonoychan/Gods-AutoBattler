@@ -66,7 +66,7 @@ sealed class WorldCastleFightService
         }
 
         int power = WorldCastleRules.BotPower(db, playerId, castle.Power);
-        int defPower = (int)MathF.Round(WorldCastleRules.BestFivePower(db, catalog, playerId) * WorldCastleRules.BotStrength(castle.Power));
+        int defPower = Math.Min(BotTeamGenerator.MaxTeamPower(catalog), (int)MathF.Round(WorldCastleRules.BestFivePower(db, catalog, playerId) * WorldCastleRules.BotStrength(castle.Power)));
         var defenders = BotTeamGenerator.TeamOfPower(catalog, castle.Id, Math.Max(100, defPower));
 
         long arriveTicks = march.ArriveUtc.ToUniversalTime().Ticks;
