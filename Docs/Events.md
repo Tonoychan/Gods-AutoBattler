@@ -71,7 +71,11 @@ Sizes: S = small, M = medium, L = large.
       its place; short messages move under it.
 
 **Phase 2: solo fights and the pass**
-- [ ] 2.1 (M) F5 battle modifiers in Unity and battle-sim, 3+ golden fixtures
+- [x] 2.1 (M) F5 battle modifiers. In the blueprint: `{ target: all | front | back | <hero id>, stat, value }` in percent (`battle-sim/Core/BattleModifier.cs` lists
+      the stats); an event picks the side. `BattleModifier.Apply(team, modifiers)` on the server puts stat changes in the unit's numbers and damage dealt /
+      taken / healing in `FightUnit.Rules` (`FightRules.cs`, shared with Unity), which travel in the match record, so the game replays the same fight.
+      12 fights with rules recorded in Unity match hit for hit (Tools > Gods > Export Battle Parity Fixtures (event rules)). Not there: a target by role
+      (`hero-combat.json` has no roles), summons don't get their side's rules.
 - [ ] 2.2 Boss Rush (3) · 2.3 Tandava (6) · 2.4 Trimurti tower (1) · 2.5 Divine Path pass (25)
 
 **Phase 3: map and alliance**

@@ -19,6 +19,8 @@ public sealed class HeroStatusEffects
 
     public IReadOnlyList<StatusEffectInstance> Active => active;
     public SimHitEffects Modifiers => fightBonuses;
+    /// <summary>Event rules for the whole fight (FightRules).</summary>
+    public float[] Rules = [];
 
     public HeroStats ModifyStats(HeroStats baseStats)
     {
@@ -85,13 +87,13 @@ public sealed class HeroStatusEffects
 
     public float OutgoingMultiplier(DamageType type, HeroCombatant target)
     {
-        float pct = Sum(c => e => c.DamageDealtPercent(e, type) + c.DamageDealtPercentVs(e, type, target));
+        float pct = Sum(c => e => c.DamageDealtPercent(e, type) + c.DamageDealtPercentVs(e, type, target)) + FightRules.Dealt(Rules, type);
         return Mathf.Max(0f, 1f + pct / 100f) * fightBonuses.OutgoingMultiplier(type, null);
     }
 
     public float IncomingMultiplier(DamageType type)
     {
-        float pct = Sum(c => e => c.DamageTakenPercent(e, type));
+        float pct = Sum(c => e => c.DamageTakenPercent(e, type)) + FightRules.Taken(Rules, type);
         return Mathf.Max(0f, 1f + pct / 100f) * fightBonuses.IncomingMultiplier(type);
     }
 
@@ -104,7 +106,7 @@ public sealed class HeroStatusEffects
     public float IgnoreDodge => Mathf.Clamp01(Max(c => c.IgnoreDodgePercent) / 100f + fightBonuses.IgnoreDodge);
     public float MissChance => Mathf.Clamp01(Max(c => c.MissChancePercent) / 100f + fightBonuses.MissChance);
     public float HealingMultiplier =>
-        Mathf.Max(0f, 1f + Sum(c => c.HealingReceivedPercent) / 100f) * fightBonuses.HealingMultiplier;
+        Mathf.Max(0f, 1f + (Sum(c => c.HealingReceivedPercent) + FightRules.Healed(Rules)) / 100f) * fightBonuses.HealingMultiplier;
     public float LifestealPercent => Sum(c => c.LifestealPercent) + fightBonuses.LifestealPercent;
     public float ShareDamagePercent => Mathf.Max(Max(c => c.ShareDamagePercent), fightBonuses.ShareDamagePercent);
     public float MaxHealthPercent => Sum(c => e => c.MaxHealthPercent(e));

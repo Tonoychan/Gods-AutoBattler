@@ -82,6 +82,8 @@ public class HeroStatusEffects : MonoBehaviour, IHeroStatModifier
     public event Action Changed;
 
     public IReadOnlyList<StatusEffectInstance> Active => active;
+    /// <summary>Event rules for the whole fight (FightRules).</summary>
+    [NonSerialized] public float[] Rules = new float[0];
 
     void Awake()
     {
@@ -178,7 +180,7 @@ public class HeroStatusEffects : MonoBehaviour, IHeroStatModifier
         foreach (var e in active)
             foreach (var c in e.Definition.components)
                 if (c != null) pct += c.DamageDealtPercent(e, type) + c.DamageDealtPercentVs(e, type, target);
-        return Mathf.Max(0f, 1f + pct / 100f);
+        return Mathf.Max(0f, 1f + (pct + FightRules.Dealt(Rules, type)) / 100f);
     }
 
     /// <summary>Multiplier on damage this hero takes.</summary>
@@ -188,7 +190,7 @@ public class HeroStatusEffects : MonoBehaviour, IHeroStatModifier
         foreach (var e in active)
             foreach (var c in e.Definition.components)
                 if (c != null) pct += c.DamageTakenPercent(e, type);
-        return Mathf.Max(0f, 1f + pct / 100f);
+        return Mathf.Max(0f, 1f + (pct + FightRules.Taken(Rules, type)) / 100f);
     }
 
     public float ReflectPercent(DamageType type)
@@ -205,7 +207,7 @@ public class HeroStatusEffects : MonoBehaviour, IHeroStatModifier
     public float DodgeBonus => Sum(c => c.DodgePercent) / 100f;
     public float IgnoreDodge => Mathf.Clamp01(Max(c => c.IgnoreDodgePercent) / 100f);
     public float MissChance => Mathf.Clamp01(Max(c => c.MissChancePercent) / 100f);
-    public float HealingMultiplier => Mathf.Max(0f, 1f + Sum(c => c.HealingReceivedPercent) / 100f);
+    public float HealingMultiplier => Mathf.Max(0f, 1f + (Sum(c => c.HealingReceivedPercent) + FightRules.Healed(Rules)) / 100f);
     public float LifestealPercent => Sum(c => c.LifestealPercent);
     public float ShareDamagePercent => Max(c => c.ShareDamagePercent);
     /// <summary>+/- % of base max HP from every active effect.</summary>
@@ -296,7 +298,7 @@ public class HeroStatusEffects : MonoBehaviour, IHeroStatModifier
         foreach (var e in active)
             foreach (var c in e.Definition.components)
                 if (c != null) pct += c.DamageDealtPercent(e, type);
-        return Mathf.Max(0f, 1f + pct / 100f);
+        return Mathf.Max(0f, 1f + (pct + FightRules.Dealt(Rules, type)) / 100f);
     }
 
     /// <summary>After the hero attacks: removes effects that are used up by an attack (e.g. 'next attack crits').</summary>

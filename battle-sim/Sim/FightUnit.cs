@@ -28,6 +28,9 @@ public sealed class FightUnit
     /// <summary>The signature skill's level: players' heroes get Progression.SignatureLevel(hero level); others stay 1.</summary>
     public int UniqueSkillLevel { get; set; } = 1;
 
+    /// <summary>Event rules for the whole fight (FightRules, set by BattleModifier.Apply); empty = none.</summary>
+    public float[] Rules { get; set; } = [];
+
     public SimHealth Health { get; private set; } = new SimHealth(1);
     public SimHitEffects Effects { get; } = new SimHitEffects();
     public FightUnit? LastAttacker { get; set; }

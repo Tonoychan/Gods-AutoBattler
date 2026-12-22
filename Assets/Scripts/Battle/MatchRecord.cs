@@ -48,6 +48,8 @@ public class MatchUnit
     public string[] skills = new string[0];
     public int[] skillLevels = new int[0];
     public float scale = 1f;
+    /// <summary>Event rules (FightRules), empty = none.</summary>
+    public float[] rules = new float[0];
 
     /// <summary>A hero standing ready for a fight.</summary>
     public static MatchUnit Of(HeroCombatant c)
@@ -60,6 +62,7 @@ public class MatchUnit
             x = c.GridCell.x, y = c.GridCell.y, hp = c.Hero.BaseMaxHealth,
             scale = c.transform.localScale.x / GameCatalog.Instance.heroPrefab.transform.localScale.x,
             attack = s.attack, defense = s.defense, speed = s.speed, armour = s.armour, intelligence = s.intelligence, luck = s.luck,
+            rules = c.Effects != null ? c.Effects.Rules : new float[0],
             skills = new string[SkillLoadout.EquipSlotCount], skillLevels = new int[SkillLoadout.EquipSlotCount],
         };
         var loadout = c.Skills != null ? c.Skills.Loadout : null;

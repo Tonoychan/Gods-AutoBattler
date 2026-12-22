@@ -78,6 +78,7 @@ public static class QuickBattleSim
             fx.counterChancePercent = u.Effects.counterChancePercent;
             fx.counterPower = u.Effects.counterPower;
             fx.shareDamagePercent = u.Effects.shareDamagePercent;
+            c.Effects.Rules = u.Rules;
             if (u.Shield > 0) c.Health.Reset(u.MaxHp, u.Hp, u.Shield);
             HeroCombatEntry? heroEntry = null;
             if (!string.IsNullOrWhiteSpace(u.HeroId))

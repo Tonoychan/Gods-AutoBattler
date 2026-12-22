@@ -59,6 +59,7 @@ public static class BattleSetup
         if (def == null) return null;
         var c = Spawn(def, new Vector2Int(u.x, u.y), leftSide, parent);
         c.Hero.Initialize(def, new HeroStats(u.attack, u.defense, u.speed, u.armour, u.intelligence, u.luck), u.hp, string.IsNullOrEmpty(u.name) ? null : u.name);
+        c.Effects.Rules = u.rules ?? new float[0];
         c.Kit = cat.Hero(u.hero);   // a server beast attacks like its stand-in
         c.Skills.SetUnique(SkillScaler.Scaled(Signature(def, u), u.uniqueLevel));
         for (int i = 0; i < SkillLoadout.EquipSlotCount; i++)
@@ -93,6 +94,7 @@ public static class BattleSetup
         }
         hp = u.hp > 0 ? u.hp : Progression.MaxHealth(def.maxHealth, u.level, (Rarity)u.rarity);
         c.Hero.Initialize(def, stats, hp, string.IsNullOrEmpty(u.displayName) ? null : u.displayName);
+        c.Effects.Rules = u.rules;
         c.Skills.SetUnique(u.useUnique ? SkillScaler.Scaled(def.skills.unique, u.uniqueLevel) : null);
         for (int i = 0; i < SkillLoadout.EquipSlotCount && u.skills != null && i < u.skills.Length; i++)
             c.Skills.Equip(i, SkillScaler.Scaled(cat.Skill(u.skills[i]), u.skillLevel));

@@ -30,6 +30,8 @@ public static class CustomBattle
         public float power = 1f;
         public float scale = 1f;
         public Color tint = Color.white;
+        /// <summary>Event rules (FightRules).</summary>
+        public float[] rules = new float[0];
     }
 
     public class Request

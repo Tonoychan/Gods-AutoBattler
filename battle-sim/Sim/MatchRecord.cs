@@ -49,6 +49,8 @@ public sealed class MatchUnit
     public string[] skills { get; set; } = [];
     public int[] skillLevels { get; set; } = [];
     public float scale { get; set; } = 1f;
+    /// <summary>Event rules (FightRules), empty = none.</summary>
+    public float[] rules { get; set; } = [];
 
     public static MatchUnit Of(FightUnit u)
     {
@@ -65,7 +67,7 @@ public sealed class MatchUnit
             attack = u.Stats.attack, defense = u.Stats.defense, speed = u.Stats.speed, armour = u.Stats.armour,
             intelligence = u.Stats.intelligence, luck = u.Stats.luck,
             unique = u.UseUnique ? u.UniqueSkillId ?? "" : "", uniqueLevel = Math.Max(1, u.UniqueSkillLevel),
-            skills = ids, skillLevels = levels, scale = u.Scale,
+            skills = ids, skillLevels = levels, scale = u.Scale, rules = u.Rules,
         };
     }
 }

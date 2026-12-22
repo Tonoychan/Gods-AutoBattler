@@ -6,6 +6,7 @@
     <RootNamespace>BattleSim</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="..\Assets\Scripts\Battle\FightRules.cs" Link="Core\FightRules.cs" />
     <Compile Include="..\Assets\Scripts\Skills\Core\SkillActions.cs" Link="Skills\SkillActions.cs" />
     <Compile Include="..\Assets\Scripts\Skills\Core\SkillTargeting.cs" Link="Skills\SkillTargeting.cs" />
     <Compile Include="..\Assets\Scripts\Skills\Core\SkillTriggers.cs" Link="Skills\SkillTriggers.cs" />

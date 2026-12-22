@@ -20,6 +20,7 @@ public static class BattleParityExport
         public int level, rarity, column, row, skillLevel;
         public bool useUnique = true;
         public string[] equippedSkillIds;
+        public float[] rules = new float[0];
     }
 
     [Serializable] class Expected
@@ -99,7 +100,45 @@ public static class BattleParityExport
                 File.WriteAllText(Path.Combine(dir, f.id + ".json"), JsonUtility.ToJson(f, true));
                 written++;
             }
-        return $"Wrote {written} parity fixtures to {Dir}";
+        return $"Wrote {written} parity fixtures to {Dir}; {ExportRules()}";
+    }
+
+    /// <summary>Fights with event rules (FightRules), one rule at a time and all together.</summary>
+    [MenuItem("Tools/Gods/Export Battle Parity Fixtures (event rules)")]
+    public static string ExportRules()
+    {
+        var cat = GameCatalog.Instance;
+        var heroes = cat.heroes.Where(h => h != null).Select(h => h.name).ToList();
+        var skills = cat.equipSkills.Where(s => s != null).Select(s => s.name).ToList();
+        string dir = Path.Combine(Application.dataPath, "..", Dir);
+        var cases = new (string name, float[] left, float[] right)[]
+        {
+            ("magic-weakness", new float[0], new float[] { 0, 0, 0, 30, 0 }), ("physical-weakness", new float[0], new float[] { 0, 0, 30, 0, 0 }),
+            ("more-damage", new float[0], new float[] { 20, 20, 0, 0, 0 }), ("more-healing", new float[0], new float[] { 0, 0, 0, 0, 50 }),
+            ("half-healing", new float[] { 0, 0, 0, 0, -50 }, new float[] { 0, 0, 0, 0, -50 }), ("all", new float[] { 15, 10, -10, 5, 20 }, new float[] { -5, 25, 30, -15, 50 }),
+        };
+        int written = 0;
+        foreach (var c in cases)
+            for (int k = 0; k < 2; k++)
+            {
+                var rng = new System.Random(written * 977 + 13);
+                var left = Team(rng, heroes, skills, 5, 2, 3, true);
+                var right = Team(rng, heroes, skills, 5, 2, 3, true);
+                foreach (var u in left) (u.level, u.rarity, u.rules) = (40, 3, c.left);
+                foreach (var u in right) (u.level, u.rarity, u.rules) = (40, 3, c.right);
+                int seed = 9000 + written;
+                var res = QuickBattle.Run(left.Select(ToUnity).ToList(), right.Select(ToUnity).ToList(), seed, "Left", "Right", keepLog: true);
+                var again = Replays.Check(res.record);   // the record keeps the rules
+                if (again != null) throw new Exception($"{c.name}-{k}: {again}");
+                var f = new Fixture
+                {
+                    id = $"rules-{c.name}-{k}", seed = seed, left = left, right = right,
+                    expected = new Expected { outcome = res.outcome.ToString(), rounds = res.rounds, leftAlive = res.leftAlive, rightAlive = res.rightAlive, rightHp = res.rightHp, log = res.lines },
+                };
+                File.WriteAllText(Path.Combine(dir, f.id + ".json"), JsonUtility.ToJson(f, true));
+                written++;
+            }
+        return $"Wrote {written} fixtures with event rules to {Dir}";
     }
 
     static List<Unit> Team(System.Random rng, List<string> heroes, List<string> skills, int size, int equip, int skillLevel, bool unique)
@@ -118,6 +157,6 @@ public static class BattleParityExport
     static CustomBattle.Unit ToUnity(Unit u) => new CustomBattle.Unit
     {
         hero = u.heroId, cell = new Vector2Int(u.column, u.row), level = u.level, rarity = u.rarity,
-        skillLevel = u.skillLevel, skills = u.equippedSkillIds, useUnique = u.useUnique,
+        skillLevel = u.skillLevel, skills = u.equippedSkillIds, useUnique = u.useUnique, rules = u.rules,
     };
 }

@@ -119,6 +119,8 @@ public sealed class GoldenUnit
     public int luck { get; set; }
     public float reflectPercent { get; set; }
     public float lifestealPercent { get; set; }
+    /// <summary>Event rules (FightRules).</summary>
+    public float[] rules { get; set; } = [];
     public bool useUnique { get; set; } = true;
     public string? uniqueSkillId { get; set; }
     public string?[]? equippedSkillIds { get; set; }
@@ -141,6 +143,7 @@ public sealed class GoldenUnit
             string combatId = id is "?" or "" ? entry.Id : id;
             var c = new HeroCombatant(combatId, stats, max, cur, column) { GridCell = new Vector2Int(column, row) };
             if (shield > 0) c.Health.Reset(max, cur, shield);
+            c.Effects.Rules = rules;
             var fx = c.Effects.Modifiers;
             fx.reflectPercent = reflectPercent;
             fx.lifestealPercent = lifestealPercent;
@@ -152,6 +155,7 @@ public sealed class GoldenUnit
         int curRaw = Math.Max(1, hp > 0 ? hp : maxRaw);
         var raw = new HeroCombatant(id, new HeroStats(attack, defense, speed, armour, intelligence, luck), maxRaw, curRaw, column);
         if (shield > 0) raw.Health.Reset(maxRaw, curRaw, shield);
+        raw.Effects.Rules = rules;
         var rawFx = raw.Effects.Modifiers;
         rawFx.reflectPercent = reflectPercent;
         rawFx.lifestealPercent = lifestealPercent;
