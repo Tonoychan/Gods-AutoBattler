@@ -338,6 +338,7 @@ public class BattleManager : MonoBehaviour, IBattle
         turnsTaken.Clear();
         extraAttacks.Clear();
         pendingSkills.Clear();
+        sweptLeft = sweptRight = false;
 
         Log("");
         Log($"<b>══════ Fight #{fights} · {Left.Count()}v{Right.Count()} ══════</b>");
@@ -411,6 +412,7 @@ public class BattleManager : MonoBehaviour, IBattle
 
             // end of round skills (Endless Feast...) go before effects tick
             yield return RoundEndSkills(order);
+            RoundHeals();
             if ((leftWon = Winner()) != null) break;
 
             // end of round: every buff/debuff ticks (burn, poison, regen...) and counts down; summons age
@@ -804,6 +806,7 @@ public class BattleManager : MonoBehaviour, IBattle
             spec.forceCrit = sureCrit;
             spec.onApplied = r => LogHit(attacker, defender, beam, r, arrow);
             Combat.Hit(this, attacker, defender, raw, spec);
+            FirstSweep(attacker, defender, raw, type);
         }
         if (defender == attacker)
         {
@@ -829,6 +832,35 @@ public class BattleManager : MonoBehaviour, IBattle
             }
         }, null, arrow ? BasicArrow(attacker) : null);
         foreach (var img in images) if (img != null) img.Dismiss();
+    }
+
+    bool sweptLeft, sweptRight;
+
+    /// <summary>FightRules.FirstSweep: the team's first normal attack also hits the other enemies.</summary>
+    void FirstSweep(HeroCombatant attacker, HeroCombatant defender, float raw, DamageType type)
+    {
+        bool isLeft = IsLeft(attacker);
+        float share = attacker.Effects != null ? FightRules.Sweep(attacker.Effects.Rules) : 0f;
+        if (share <= 0f || (isLeft ? sweptLeft : sweptRight) || !EnemiesOf(attacker).Contains(defender)) return;
+        if (isLeft) sweptLeft = true; else sweptRight = true;
+        var others = EnemiesOf(attacker).Where(c => c != defender && !c.Health.IsDead).ToList();
+        if (others.Count > 0) SkillVfxPlayer.PlayImpacts(DefaultMirrorVfx, new Color(1f, 0.85f, 0.35f), others, attacker);
+        foreach (var other in others)
+        {
+            var spec = HitSpec.Normal(type);
+            spec.onApplied = r => Combat.LogDamage(this, other, r);
+            Combat.Hit(this, attacker, other, raw * share, spec);
+        }
+    }
+
+    /// <summary>FightRules.RoundHeal.</summary>
+    void RoundHeals()
+    {
+        foreach (var c in Everyone.Where(c => !c.Health.IsDead && !c.IsSummon && c.Effects != null).ToList())
+        {
+            int healed = c.Health.Heal(FightRules.HealEachRound(c.Effects.Rules, c.Health.Max));
+            if (healed > 0) Log($"  {Name(c)} recovers <color=#66ff77><b>{healed}</b></color> <color=#9aa4b5>({c.Health.Current}/{c.Health.Max} HP)</color>");
+        }
     }
 
     static readonly SkillVfx DefaultMirrorVfx = new SkillVfx { style = SkillVfxStyle.Shockwave, cameraShake = false, size = 0.8f };

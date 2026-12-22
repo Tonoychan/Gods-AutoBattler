@@ -3,6 +3,7 @@ namespace BattleSim;
 /// <summary>
 /// One event modifier as the blueprint has it. target: "all", "front" (the first column), "back" (the others) or a hero id.
 /// stat, in percent: damage, physicalDamage, magicalDamage (dealt), damageTaken, physicalTaken, magicalTaken, healing (received),
+/// wounds (starts without that much of its HP), roundHeal (of its max HP, every round), firstSweep (the team's first attack hits every enemy),
 /// or hp, attack, defense, speed, armour, intelligence, luck.
 /// </summary>
 public sealed record BattleModifier(string target, string stat, float value)
@@ -11,7 +12,7 @@ public sealed record BattleModifier(string target, string stat, float value)
     {
         ["damage"] = [FightRules.DealtPhysical, FightRules.DealtMagical], ["physicalDamage"] = [FightRules.DealtPhysical], ["magicalDamage"] = [FightRules.DealtMagical],
         ["damageTaken"] = [FightRules.TakenPhysical, FightRules.TakenMagical], ["physicalTaken"] = [FightRules.TakenPhysical], ["magicalTaken"] = [FightRules.TakenMagical],
-        ["healing"] = [FightRules.Healing],
+        ["healing"] = [FightRules.Healing], ["wounds"] = [FightRules.Wounds], ["roundHeal"] = [FightRules.RoundHeal], ["firstSweep"] = [FightRules.FirstSweep],
     };
 
     public bool Known => Rules.ContainsKey(stat) || stat.Equals("hp", StringComparison.OrdinalIgnoreCase) || Enum.TryParse<HeroStatType>(stat, true, out _);

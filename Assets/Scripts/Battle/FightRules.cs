@@ -6,7 +6,13 @@
 /// </summary>
 public static class FightRules
 {
-    public const int DealtPhysical = 0, DealtMagical = 1, TakenPhysical = 2, TakenMagical = 3, Healing = 4, Count = 5;
+    public const int DealtPhysical = 0, DealtMagical = 1, TakenPhysical = 2, TakenMagical = 3, Healing = 4,
+        /// <summary>Percent of its HP it starts the fight without (health carried over from the last one).</summary>
+        Wounds = 5,
+        /// <summary>Percent of its max HP it heals at the end of every round.</summary>
+        RoundHeal = 6,
+        /// <summary>The team's first normal attack of the fight also hits every other enemy, for this percent of its damage.</summary>
+        FirstSweep = 7, Count = 8;
 
     static float At(float[] rules, int i) => rules != null && i < rules.Length ? rules[i] : 0f;
 
@@ -18,4 +24,17 @@ public static class FightRules
         type == DamageType.Physical ? At(rules, TakenPhysical) : type == DamageType.Magical ? At(rules, TakenMagical) : 0f;
 
     public static float Healed(float[] rules) => At(rules, Healing);
+
+    /// <summary>The HP it starts with: never dead.</summary>
+    public static int StartHp(float[] rules, int max)
+    {
+        float wounds = At(rules, Wounds);
+        return wounds <= 0f ? max : System.Math.Max(1, System.Math.Min(max, CombatFormulas.Round(max * (1f - wounds / 100f))));
+    }
+
+    /// <summary>What it heals at the end of a round, before "heals more" and the like.</summary>
+    public static int HealEachRound(float[] rules, int max) => CombatFormulas.Round(max * At(rules, RoundHeal) / 100f);
+
+    /// <summary>The other enemies' share of the first attack's damage: 1 = all of it, 0 = no sweep.</summary>
+    public static float Sweep(float[] rules) => At(rules, FirstSweep) / 100f;
 }

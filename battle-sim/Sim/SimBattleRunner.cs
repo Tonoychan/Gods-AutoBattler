@@ -61,6 +61,7 @@ public sealed class SimBattleRunner : IBattle
         turnsTaken.Clear();
         announcedDead.Clear();
         summons.Clear();
+        sweptLeft = sweptRight = false;
         Round = 0;
         LastOutcome = Outcome.Draw;
 
@@ -124,6 +125,7 @@ public sealed class SimBattleRunner : IBattle
             if (leftWon != null) break;
 
             RoundEndSkills(order);
+            RoundHeals();
             if ((leftWon = Winner()) != null) break;
             if (TickEffectsEndOfRound())
             {
@@ -275,12 +277,41 @@ public sealed class SimBattleRunner : IBattle
         spec.forceCrit = sureCrit;
         spec.onApplied = r => Combat.LogDamage(this, defender, r, "    ");
         Combat.Hit(this, attacker, defender, raw, spec);
+        FirstSweep(attacker, defender, raw, type);
         if (mirrors == null) return;
         foreach (var m in mirrors)
         {
             var skill = m.State.Definition;
             Log($"  {NameOf(attacker)} uses <color=#{ColorUtility.ToHtmlStringRGB(skill.color)}><b>{skill.DisplayName}</b></color>");
             SkillAction.RunAll(m.Ctx, m.Targets);
+        }
+    }
+
+    bool sweptLeft, sweptRight;
+
+    /// <summary>FightRules.FirstSweep: the team's first normal attack also hits the other enemies.</summary>
+    void FirstSweep(HeroCombatant attacker, HeroCombatant defender, float raw, DamageType type)
+    {
+        bool isLeft = left.Contains(attacker);
+        float share = FightRules.Sweep(attacker.Effects.Rules);
+        if (share <= 0f || (isLeft ? sweptLeft : sweptRight) || !EnemiesOf(attacker).Contains(defender)) return;
+        if (isLeft) sweptLeft = true; else sweptRight = true;
+        foreach (var other in EnemiesOf(attacker).Where(c => c != defender && !c.Health.IsDead).ToList())
+        {
+            var spec = HitSpec.Normal(type);
+            spec.rng = SimRng.Current;
+            spec.onApplied = r => Combat.LogDamage(this, other, r, "    ");
+            Combat.Hit(this, attacker, other, raw * share, spec);
+        }
+    }
+
+    /// <summary>FightRules.RoundHeal.</summary>
+    void RoundHeals()
+    {
+        foreach (var c in Everyone.Where(c => !c.Health.IsDead && !c.IsSummon).ToList())
+        {
+            int healed = c.Health.Heal(FightRules.HealEachRound(c.Effects.Rules, c.Health.Max));
+            if (healed > 0) Log($"  {NameOf(c)} recovers {healed} ({c.Health.Current}/{c.Health.Max} HP)");
         }
     }
 

@@ -81,7 +81,7 @@ class Player:
         self.x, self.y = shard["castle"]["x"], shard["castle"]["y"]
         self.heroes = heroes
         self.post("/world/castle/profile", {"name": self.name, "avatar": "", "tag": tag, "power": 8000,
-                                            "defence": [{"Hero": h, "Equipped": []} for h in heroes]})
+                                            "defence": [{"Hero": h, "Equipped": []} for h in heroes[:5]]})
         if tag:   # the server ignores the profile's tag: be in a real alliance with it
             have = [x for x in self.get("/alliance/browse")["alliances"] if x["tag"] == tag]
             if have:

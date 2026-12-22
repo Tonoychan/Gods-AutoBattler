@@ -182,10 +182,10 @@ public class HeroHealth : MonoBehaviour
         HealthChanged?.Invoke(current, Max);
     }
 
-    /// <summary>Back to full health, no shield (does not replay animations).</summary>
-    public void ResetHealth()
+    /// <summary>Back to the health it starts a fight with (0 = full), no shield (does not replay animations).</summary>
+    public void ResetHealth(int start = 0)
     {
-        current = Max;
+        current = start > 0 ? Mathf.Min(start, Max) : Max;
         shield = 0;
         HealthChanged?.Invoke(current, Max);
     }

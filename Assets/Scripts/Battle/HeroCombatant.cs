@@ -180,7 +180,7 @@ public class HeroCombatant : MonoBehaviour
         transform.position = home;
         if (Effects != null) Effects.Clear();
         Hero.ApplyDefinition();          // picks up stat changes made in the Hero Creator
-        Health.ResetHealth();
+        Health.ResetHealth(Effects != null ? FightRules.StartHp(Effects.Rules, Health.Max) : 0);
         if (Skills != null) Skills.ResetForBattle();
 
         if (animator != null)

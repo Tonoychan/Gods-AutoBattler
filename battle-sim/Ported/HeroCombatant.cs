@@ -46,7 +46,7 @@ public sealed class HeroCombatant
     public void ResetForBattle()
     {
         LastAttacker = null;
-        Health.Reset(Hero.MaxHealth, Hero.MaxHealth);
+        Health.Reset(Hero.MaxHealth, FightRules.StartHp(Effects.Rules, Hero.MaxHealth));
         Effects.Clear();
         Skills.ResetForBattle();
     }
