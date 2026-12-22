@@ -83,6 +83,7 @@ public static class QuickBattleSim
             HeroCombatEntry? heroEntry = null;
             if (!string.IsNullOrWhiteSpace(u.HeroId))
                 heroCatalog.TryGet(u.HeroId, out heroEntry);
+            if (u.UseUnique && string.IsNullOrWhiteSpace(u.UniqueSkillId)) u.UniqueSkillId = heroEntry?.UniqueSkillId;   // the record must name it, or a replay fights without it
             CombatantSkillsFactory.ApplyLoadout(u, c, heroEntry, skillCatalog);
             list.Add(c);
         }
