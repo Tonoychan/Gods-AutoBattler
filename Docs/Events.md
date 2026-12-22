@@ -136,6 +136,8 @@ Sizes: S = small, M = medium, L = large.
       `test_moksha_patam.py`. Debug menu: +10 dice. Scheduled from the 18th, 10 days, in the Development blueprint only.
 
 **Phase 4: PvP**
+- Phase 4 design board (Mirror Brawl, my brawl team): https://claude.ai/artifact/UgsVC8cuFpATnePQUY3wtY . NOT approved yet. Its own choices, to confirm: each of the ten skills on one hero only;
+      three opponents to choose from; being attacked never lowers a rating. Kurukshetra Draft has no board yet.
 - [ ] 4.1 Mirror Brawl (10) · 4.2 Kurukshetra Draft (9)
 
 **Phase 5: big modes**
