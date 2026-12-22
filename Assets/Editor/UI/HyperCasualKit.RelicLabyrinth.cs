@@ -172,7 +172,7 @@ public static partial class HyperCasualKit
         Stretch(v.count.rectTransform, 0, 0, 0, 2);
         var content = VerticalScroll(left, "Roster", 22, 122, 22, 156, out _);
         var g = content.gameObject.AddComponent<GridLayoutGroup>();
-        g.cellSize = new Vector2(134f, 176f);
+        g.cellSize = new Vector2(156f, 236f);
         g.spacing = new Vector2(6f, 8f);
         g.padding = new RectOffset(4, 4, 10, 10);
         g.childAlignment = TextAnchor.UpperCenter;
@@ -182,9 +182,14 @@ public static partial class HyperCasualKit
             var hit = PImage(content, "Hero" + (i + 1), "Card", true);
             hit.color = new Color(0f, 0f, 0f, 0.001f);
             var p = v.picks[i] = new RelicLabyrinthView.Pick { root = hit.gameObject, button = PTap(hit.gameObject, hit, null, 1.03f) };
-            p.face = BrawlFace(hit.transform, "Face", TC, new Vector2(0f, -4f), 126f);
-            p.label = Fit(PText(hit.transform, "Name", "Hanuman 34", 23, ink, TextAlignmentOptions.Center, PFont.Black), 14f);
-            BottomStrip(p.label.rectTransform, 0, 6, 0, 36);
+            var card = PImage(hit.transform, "Card", "Card", TC, new Vector2(0f, -4f), new Vector2(150f, 188f));   // the face, and the level under it
+            CornerRadius(card, 20f);
+            card.color = ParchmentKit.Hex("2E2118");
+            p.face = BrawlFace(card.transform, "Face", TC, Vector2.zero, 150f);
+            p.level = Fit(PText(card.transform, "Level", "Level 34", 25, Color.white, TextAlignmentOptions.Center, PFont.Black), 15f);
+            BottomStrip(p.level.rectTransform, 4, 1, 4, 36);
+            p.label = Fit(PText(hit.transform, "Name", "Hanuman", 25, ink, TextAlignmentOptions.Center, PFont.Black), 14f);
+            BottomStrip(p.label.rectTransform, 0, 4, 0, 38);
             var tick = PImage(hit.transform, "Tick", "Circle", TR, new Vector2(2f, 4f), new Vector2(44f, 44f));
             tick.color = LabGreen;
             PIcon(tick.transform, "Icon", AssetDatabase.LoadAssetAtPath<Sprite>(IconDir + "/Hud_Check.png"), MC, Vector2.zero, 28f, Color.white);
@@ -256,7 +261,7 @@ public static partial class HyperCasualKit
             rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
             rt.pivot = new Vector2(0f, 0.5f);
         }
-        v.nodes = new RelicLabyrinthView.Node[3 * 10];
+        v.nodes = new RelicLabyrinthView.Node[3 * 11];
         for (int i = 0; i < v.nodes.Length; i++)
         {
             var hit = PImage(v.map, "Room" + (i + 1), "Circle", true);

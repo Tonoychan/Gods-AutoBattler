@@ -40,7 +40,7 @@ sealed class LabyrinthState
 /// <summary>A relic: modifiers on the player's team in every fight of the run. icon: which picture the game shows.</summary>
 sealed record Relic(string id, string name, string rarity, string icon, string text, List<BattleModifier> modifiers);
 
-/// <summary>One floor. rooms: its steps before the boss, up to nine, each with one to three kinds of room beside each other (the week shuffles which is where). fight, elite, bossPower: the enemies' power as a
+/// <summary>One floor. rooms: its steps before the boss, up to ten, each with one to three kinds of room beside each other (the week shuffles which is where). fight, elite, bossPower: the enemies' power as a
 /// share of the player's.</summary>
 sealed record LabyrinthFloor(string boss, List<List<string>> rooms, float fight, float elite, float bossPower, List<EventReward> rewards);
 sealed record LabyrinthConfig(int heroes, int shrineHeal, int shopHeal, int healOnePrice, int healAllPrice, int fightGold, int eliteGold, int bossGold, List<LabyrinthFloor>? floors, List<Relic>? relics);
@@ -54,7 +54,7 @@ sealed class RelicLabyrinth(GameDatabase db, EventBoards boards, HeroCombatData 
 {
     public const string Type = "relicLabyrinth";
     const string Runs = GameDatabase.LabyrinthRuns;
-    const int Offers = 3, MaxSteps = 9, MaxLanes = 3, Rounds = 30, HealOne = 3, HealAll = 4;
+    const int Offers = 3, MaxSteps = 10, MaxLanes = 3, Rounds = 30, HealOne = 3, HealAll = 4;
     static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
 
     static EventReward R(string kind, int amount, string id = "") => new(kind, amount, id);
@@ -94,16 +94,17 @@ sealed class RelicLabyrinth(GameDatabase db, EventBoards boards, HeroCombatData 
         L("Narayana", "epic", "War", "+30% damage for the front row", M("front", "damage", 30)),
     ];
     static int Price(string rarity) => rarity switch { "epic" => 160, "rare" => 90, _ => 50 };
-    // steps 1, 3 and 5 are fights only, so nobody gets around them; before the boss there is a rest
+    // two rooms beside each other (user, 2026-12-23). Steps 1, 3, 5 and 7 are fights only, so nobody gets around them; before the boss there is a rest
     static readonly List<List<string>> FloorRooms =
     [
-        ["fight", "fight", "fight"], ["fight", "elite", "heal"], ["fight", "fight", "elite"], ["fight", "relic", "shop"], ["fight", "fight", "elite"], ["fight", "elite", "heal"], ["heal", "relic", "shop"],
+        ["fight", "fight"], ["fight", "heal"], ["fight", "elite"], ["relic", "shop"], ["fight", "fight"],
+        ["fight", "heal"], ["fight", "elite"], ["fight", "heal"], ["fight", "shop"], ["heal", "relic"],
     ];
     static readonly LabyrinthConfig Default = new(10, 30, 20, 40, 70, 40, 60, 80,
     [
-        new("Mahishasura", FloorRooms, 0.6f, 0.75f, 0.85f, [R("tokens", 50), R("chest", 1, "rare")]),
-        new("Kumbhakarna", FloorRooms, 0.9f, 1.05f, 1.2f, [R("tokens", 100), R("chest", 1, "epic")]),
-        new("Ravana", FloorRooms, 1.3f, 1.5f, 1.7f, [R("tokens", 200), R("chest", 1, "divine")]),
+        new("Mahishasura", FloorRooms, 0.65f, 0.8f, 0.9f, [R("tokens", 50), R("chest", 1, "rare")]),
+        new("Kumbhakarna", FloorRooms, 1f, 1.15f, 1.3f, [R("tokens", 100), R("chest", 1, "epic")]),
+        new("Ravana", FloorRooms, 1.45f, 1.7f, 1.9f, [R("tokens", 200), R("chest", 1, "divine")]),
     ], Relics);
 
     static LabyrinthConfig Config(EventRun? run)

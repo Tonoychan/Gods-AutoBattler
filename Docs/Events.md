@@ -157,11 +157,11 @@ Sizes: S = small, M = medium, L = large.
 **Phase 5: big modes**
 - Phase 5 design board (Relic Labyrinth, six screens): https://claude.ai/artifact/BvkrxnwTQS1oW8XCHunAed . Approved (2026-12-23), with: enemies follow the strength of the player's own
       heroes; after a lost fight the player tries again with who is left and the enemies keep their wounds; an unfinished run waits for the player until the week's map changes. Changed after the build (user, 2026-12-23): more fights, at least 21 rooms a floor in a map that scrolls
-      sideways, a tab for each floor. The board still shows the old small map.
+      sideways, a tab for each floor. Then two lines instead of three. The board shows it.
       User's comment (2026-12-23): show the team's own power beside the enemies', counted with the health left (a hero at 47% counts for 47%); on the board now.
 - [x] 5.1 Relic Labyrinth (8): `RelicLabyrinth.cs`, a schedule entry of type `relicLabyrinth` (Mon, 7 days). Rooms, enemy strengths, gold, prices, floor rewards and the 30 relics from the
-      config, else the built-in ones. Each floor: `rooms`, up to nine steps of up to three rooms (now seven of three), then its boss: 22 rooms, 4 to 7 fights
-      on the way (steps 1, 3 and 5 are fights only). A room leads ahead and to its neighbours (`Open`, Unity `Leads`). The week's key shuffles each step; a run keeps its map (`steps`), so a config change is for new runs. `labyrinth_run` (same shape and methods as `draft_run`): the run with its `stage` (map, fight, relic, shop, over).
+      config, else the built-in ones. Each floor: `rooms`, up to ten steps of up to three rooms (now ten of two: two lines, user 2026-12-23), then its boss: 21 rooms, 5 to 9 fights
+      on the way (steps 1, 3, 5 and 7 are fights only). A room leads to both of the next step; with three beside each other ahead and to the neighbours (`Open`, Unity `Leads`). The week's key shuffles each step; a run keeps its map (`steps`), so a config change is for new runs. `labyrinth_run` (same shape and methods as `draft_run`): the run with its `stage` (map, fight, relic, shop, over).
       Health is kept as a share, for heroes and enemies. Enemies follow `Strength`: the account's best five, less without good heroes behind them, never the ones sent in. Relics are
       `BattleModifier`s. **New fight rules (`FightRules`, both sides, kept in replays): `wounds`, `roundHeal`, `firstSweep`**: any event can use them. Measured: 281 of 281 run fights end the same in
       Unity; a simple automatic player without equipped skills clears one floor or two, a maxed account mostly three, with 10 to 14 fights a run. `RelicLabyrinthScreen` + `HyperCasualKit.RelicLabyrinth.cs`. Relic pictures are

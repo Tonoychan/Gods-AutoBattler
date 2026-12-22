@@ -346,7 +346,8 @@ public class RelicLabyrinthScreen
             bool on = chosen.Contains(roster[i].name);
             p.face.Show(roster[i]);
             p.face.SetPicked(on);
-            p.label.text = $"{roster[i].displayName} {PlayerHeroes.Current.Level(roster[i].name)}";
+            p.label.text = roster[i].displayName;
+            p.level.text = $"Level {PlayerHeroes.Current.Level(roster[i].name)}";
             p.tick.SetActive(on);
         }
         v.count.text = $"{chosen.Count} of {(s != null ? s.maxHeroes : 10)}";
@@ -377,6 +378,7 @@ public class RelicLabyrinthScreen
         var window = v.mapScroll.viewport.rect;
         float w = Mathf.Max(v.stepWidth, window.width / count), h = window.height;
         v.map.sizeDelta = new Vector2(w * count, 0f);
+        float roomSize = v.roomSize * (s.steps.Skip(start).Take(count).Max(x => x.rooms.Length) > 2 ? 0.8f : 1f);   // three lines are tighter
         Vector2 Spot(int i, int room) => new Vector2((i + 0.5f) * w, -h * (room + 0.5f) / s.steps[start + i].rooms.Length + 14f);
         for (int i = 0; i < v.nodes.Length; i++)
         {
@@ -389,7 +391,7 @@ public class RelicLabyrinthScreen
             int k = Mathf.Max(0, Array.IndexOf(Kinds, kind));
             bool boss = kind == "boss", done = step < now && s.path[step] == room, next = step == now && s.open.Contains(room);
             n.root.anchoredPosition = Spot(i / Lanes, room);
-            float size = boss ? v.roomSize * 1.5f : v.roomSize;   // not the scale: the button's own animation sets that
+            float size = roomSize * (boss ? 1.4f : 1f);   // not the scale: the button's own animation sets that
             n.root.sizeDelta = Vector2.one * size;
             n.back.rectTransform.sizeDelta = Vector2.one * (size - 14f);
             n.icon.rectTransform.sizeDelta = Vector2.one * size * 0.57f;

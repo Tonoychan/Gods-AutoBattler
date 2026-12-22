@@ -34,19 +34,21 @@ def test(server):
     check(do(a, "start", heroes=TEN + ["Zeus"]) == "At most 10 heroes" and do(a, "start", heroes=["Loki"]) == "You don't own one of these heroes" and do(a, "start") == "Choose your heroes first", "ten owned heroes at most")
     s = do(a, "start", heroes=TEN)
     check(s["stage"] == "map" and len(s["heroes"]) == 10 and all(h["hp"] == 1 and h["power"] > 0 for h in s["heroes"]), "ten healthy heroes")
-    floor = [x["rooms"] for x in s["steps"][:8]]
-    check(len(s["steps"]) == 24 and all(sum(len(x["rooms"]) for x in s["steps"][f * 8:f * 8 + 8]) == 22 and s["steps"][f * 8 + 7]["rooms"] == ["boss"] for f in range(3)), "22 rooms on each of three floors, the last one its boss")
-    check(all(k in ("fight", "elite") for i in (0, 2, 4) for k in floor[i]), "three steps are fights whichever way one goes")
+    floor = [x["rooms"] for x in s["steps"][:11]]
+    check(len(s["steps"]) == 33 and all(sum(len(x["rooms"]) for x in s["steps"][f * 11:f * 11 + 11]) == 21 and s["steps"][f * 11 + 10]["rooms"] == ["boss"] for f in range(3)), "21 rooms on each of three floors, the last one its boss")
+    check(all(k in ("fight", "elite") for i in (0, 2, 4, 6) for k in floor[i]), "four steps are fights whichever way one goes")
     check(do(a, "start", heroes=TEN) == "You already have a run" and do(a, "enter", index=5) == "Choose one of the bright rooms" and do(a, "relic", index=0) == "The run has moved on. Look again.", "in order")
 
     def rooms(kind):   # a and its run, standing before a room of this kind: path and index
         for step, x in enumerate(s0["steps"]):
-            if kind in x["rooms"]: return [x["rooms"].index(kind) if step < 7 else 0] * step, x["rooms"].index(kind)
+            if kind in x["rooms"]: return [x["rooms"].index(kind) if step < 10 else 0] * step, x["rooms"].index(kind)
     s0 = s
     def at(p, kind, **more): path, i = rooms(kind); put(p, stage="map", path=path, **more); return do(p, "enter", index=i)
 
-    check(s["open"] == [0, 1, 2] and put(a, path=[0])["open"] == [0, 1] and do(a, "enter", index=2) == "Choose one of the bright rooms", "a room leads ahead and to its neighbours")
-    check(put(a, path=[1])["open"] == [0, 1, 2] and put(a, path=[0] * 7)["open"] == [0] and put(a, path=[0] * 8)["open"] == [0, 1, 2], "to the boss, and from there to every room of the next floor")
+    check(s["open"] == [0, 1] and put(a, path=[0])["open"] == [0, 1] and put(a, path=[0] * 10)["open"] == [0] and put(a, path=[0] * 11)["open"] == [0, 1], "both rooms of the next step, then the boss, then the next floor")
+    steps = raw(a)["steps"]; put(a, steps=[["fight"] * 3] * 2, path=[0])
+    check(state(a)["open"] == [0, 1] and do(a, "enter", index=2) == "Choose one of the bright rooms", "with three beside each other: ahead and to the neighbours")
+    put(a, steps=steps)
 
     # a fight: health carries over, on both sides
     s = at(a, "elite")
