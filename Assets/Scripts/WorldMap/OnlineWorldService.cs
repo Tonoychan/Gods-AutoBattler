@@ -238,7 +238,12 @@ public sealed class OnlineWorldService : IWorldService
     }
 
     public string StartMarch(int squad, string siteId) => UseServerMarches ? "Please wait" : StartMarchAsync(squad, siteId).Result;
-    public async Task<string> StartMarchAsync(int squad, string siteId)
+    public Task<string> StartMarchAsync(int squad, string siteId) => StartMarchAsync(squad, siteId, "");
+    public Task<string> JoinRallyAsync(int squad, March rally) =>
+        UseServerMarches ? StartMarchAsync(squad, rally.target, rally.marchId) : Task.FromResult("The World Map server can't be reached");
+
+    /// <summary>rallyOf: the ally's rally the squad joins, "" for a march of its own.</summary>
+    async Task<string> StartMarchAsync(int squad, string siteId, string rallyOf)
     {
         var gate = local.ValidateMarchStart(squad, siteId);
         if (gate != null) return gate;
@@ -271,7 +276,8 @@ public sealed class OnlineWorldService : IWorldService
             squadPower = SquadPower(squad),
             accountPower = PlayerPower.Total(),
             allianceTag = local.Player.tag ?? "",
-            joinedJson = rally ? local.BuildRallyJoinedJson(siteId) : "",
+            joinedJson = rally && rallyOf == "" ? local.BuildRallyJoinedJson(siteId) : "",
+            rallyOf = rallyOf,
             rally = rally,
             heroes = ready.Select(e => e.hero).ToArray(),
             heroesLoadout = SquadLoadoutWrap.Json(ready),
@@ -279,7 +285,7 @@ public sealed class OnlineWorldService : IWorldService
         var (wire, err) = await WorldServer.StartMarchAsync(body);
         if (wire == null)
         {
-            if (err == "not_signed_in") return local.StartMarch(squad, siteId);
+            if (err == "not_signed_in" && rallyOf == "") return local.StartMarch(squad, siteId);
             return MapServerMarchError(err);
         }
 
@@ -447,6 +453,10 @@ public sealed class OnlineWorldService : IWorldService
         "hero_down" => "A hero in this squad is down",
         "hero_busy" => "A hero in this squad is already marching",
         "invalid_target" => "Nothing there",
+        "rally_gone" => "That rally isn't gathering any more",
+        "rally_full" => $"That rally is full: {RallyRules.MaxSquads} squads",
+        "already_rallying" => "You already have a rally going",
+        "not_same_alliance" => "Only members of its alliance can join",
         _ => "Could not start march on the server",
     };
 

@@ -246,10 +246,13 @@ public class WorldMapHudView : MonoBehaviour
 
     [SerializeField] GameObject rallyPill;
     [SerializeField] TMP_Text rallyText;
-    /// <summary>The player's rally status under the coords; null hides it.</summary>
-    public void SetRally(string text)
+    [SerializeField] Button rallyTap;
+    /// <summary>The player's rally, or an ally's to join, under the coords; null hides it. tap: goes to it.</summary>
+    public void SetRally(string text, UnityEngine.Events.UnityAction tap)
     {
         if (rallyPill == null) return;
+        rallyTap.onClick.RemoveAllListeners();
+        if (tap != null) rallyTap.onClick.AddListener(tap);
         rallyPill.SetActive(text != null);
         if (text != null) rallyText.text = text;
     }

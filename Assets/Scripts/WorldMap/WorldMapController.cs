@@ -238,7 +238,10 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
                 bl.text = $"T{b.level} {b.name}\n<size=80%>HP {Mathf.CeilToInt(100f * b.hp / System.Math.Max(1, b.maxHp))}%</size>";
         if (hud.BuildingOpen && openBuilding != null) OpenBuilding(openBuilding); else openBuilding = null;
         TickSiteCard(now);
-        hud.SetRally(RallyStatus(MyRally(), now));
+        var myRally = MyRally();
+        var shown = myRally != null && now < myRally.arrive ? myRally : AllyRally(null, now);
+        hud.SetRally(shown == myRally ? RallyStatus(myRally, now) : $"{shown.owner}'s rally on {BossName(shown.target)} · {Squads(shown, now)}\n<size=85%>Tap to join · sets off in {Clock(shown.start - now)}</size>",
+            shown == null ? null : () => { var b = World.Service.State.sites.FirstOrDefault(x => x.id == shown.target); if (b != null) OpenBoss(b); });
         if (hamsaOut && !World.Service.Scout.Out) { hamsaOut = false; hud.Toast("Your Hamsa is back. The scout report is in Mail."); }
         else if (World.Service.Scout.Out) hamsaOut = true;
         if (hud.CastleCardOpen && openCastle != null) { var (st, col) = CastleStatus(openCastle, World.Service, now); hud.SetCastleStatus(st, col); hud.SetDouse(openCastle.isPlayer ? World.Service.DouseCost() : 0); }
@@ -298,8 +301,18 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
     {
         marchTarget = targetId;
         marchName = targetName;
+        joining = null;
         hud.ShowSquads(targetId == null ? "Tap Edit to set a squad's heroes. A hero is in one squad only." : World.TryTile(targetId, out _) ? $"Pick a squad to camp at {targetName} for {WorldRules.CampMinutes} minutes" : $"Pick a squad to march on {targetName}");
         FillSquads();
+    }
+
+    /// <summary>The ally's rally the Squads panel picks a squad for; null = a march of the player's own.</summary>
+    March joining;
+
+    void OpenJoin(March rally)
+    {
+        OpenSquads(rally.target, $"{rally.owner}'s rally");
+        joining = rally;
     }
 
     void FillSquads()
@@ -394,7 +407,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
                 if (marchTarget == null) return;
                 if (w.Squad(index).team.Any(e => w.DownUntil(e.hero) > 0)) { calloutUntil[index] = Time.unscaledTime + 3f; FillSquads(); return; }
                 if (!Begin()) return;
-                var err = await w.StartMarchAsync(index, marchTarget);
+                var err = await (joining != null ? w.JoinRallyAsync(index, joining) : w.StartMarchAsync(index, marchTarget));
                 if (!End()) return;
                 if (err != null) { hud.Toast(err); return; }
                 hud.HideSquads();
@@ -442,7 +455,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
             var m = w.MarchOf(i);
             if (m == null) continue;
             live.Add(SquadKeys[i]);
-            DrawMarch(SquadKeys[i], m, m.rally ? "Rally" : $"Squad {i + 1}", Mine, now);
+            DrawMarch(SquadKeys[i], m, m.rally && !m.fought ? "Rally" : $"Squad {i + 1}", Mine, now);
         }
         // allies walking over to your castle to join your rally (on arrival they become part of it)
         var rally = MyRally();
@@ -469,6 +482,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         foreach (var m in w.OtherMarches)
         {
             if (m.fought && m.back <= now) continue;
+            if (rally != null && m.marchId == rally.rallyOf) continue;   // the rally I joined: my own march shows it
             if (!otherKeys.TryGetValue(m.marchId ?? "", out var key)) otherKeys[m.marchId ?? ""] = key = "o" + m.marchId;
             live.Add(key);
             bool ally = myTag != "" && m.ownerTag == myTag;
@@ -869,6 +883,17 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         return null;
     }
 
+    static string BossName(string id) => World.Service.State.sites.FirstOrDefault(x => x.id == id) is MapSite b ? $"T{b.level} {b.name}" : "a boss";
+    static string Squads(March m, long now) { int n = 1 + m.joined.Count(j => j.joinAt <= now); return $"{n} squad{(n == 1 ? "" : "s")}"; }
+
+    /// <summary>An alliance member's rally that gathers and has room (on that boss; null = any), the one that sets off first.</summary>
+    static March AllyRally(string boss, long now)
+    {
+        string tag = World.Service.Player.tag;
+        return string.IsNullOrEmpty(tag) ? null : World.Service.OtherMarches.Where(m => m.rally && m.start > now && m.ownerTag == tag && !string.IsNullOrEmpty(m.marchId)
+            && (boss == null || m.target == boss) && 1 + m.joined.Count(j => !j.bot) < RallyRules.MaxSquads).OrderBy(m => m.start).FirstOrDefault();
+    }
+
     /// <summary>The rally pill under the coords: how many joined and when it sets off (it needs at least one ally to go).</summary>
     string RallyStatus(March m, long now)
     {
@@ -1210,7 +1235,8 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
             Add(RewardKind.XpScroll, (s.level * RallyRules.XpPerTier).ToString("N0"), "each");
             Add(RewardKind.HeroShards, (s.level * RallyRules.ShardsPerTier * type.shardFactor).ToString("N0"), type.shardFactor > 1 ? "x2" : null);
             var mine = w.State.marches.FirstOrDefault(m => m.rally && !m.fought && m.target == s.id);
-            if (mine == null) { d.actionLabel = "Rally"; d.action = () => OpenSquads(s.id, label); }
+            if (mine == null && AllyRally(s.id, now) is March ally) { d.actionLabel = "Join rally"; d.action = () => OpenJoin(ally); }
+            else if (mine == null) { d.actionLabel = "Rally"; d.action = () => OpenSquads(s.id, label); }
             else
             {
                 string progress = now < mine.start ? $"Your rally: {1 + mine.joined.Count(j => j.joinAt <= now)} squads, sets off in {Clock(mine.start - now)}"

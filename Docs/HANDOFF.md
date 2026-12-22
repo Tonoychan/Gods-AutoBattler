@@ -24,6 +24,12 @@ below that disagrees with it is older history.
 - **2026-12-22: fixed, a castle burned after a defence that held** (bot attacks, `LocalWorldService.BotAttack`): only a beaten castle takes a hit now, as on the server.
 - **Testing in Play mode on a copied `game.db`:** back up the save, pair it with a FRESH copy each time (the save's unsent wallet changes are sent again otherwise: "out of step"),
   and after restoring the save run `EditorUtility.RequestScriptReload()`: the editor keeps the game's state in memory between Plays.
+- **2026-12-22: real alliance members join rallies, in every environment; bots only in Development** (user's decision). `POST /world/march/start` with `rallyOf` = the
+  leader's march: the squad gets its own `world_march` row (`rally_of`), goes with the rally and walks home to its own castle. Five squads; a member takes a bot's place.
+  The first of its players to tick has it fought (`WorldRallyFightService.Fight`, under `Gate`), pays all at once and keeps each one's report in `result_json` until they ask.
+  `WorldRallyRules.Bots` (server: Development, setting `RallyBots`) / `RallyRules.Bots` (game: stage Dev); without bots the gather is 5 minutes, with them 1. Starting one
+  posts in alliance chat. UI: the rally pill on the map shows an ally's rally, its tap opens the boss card with Join rally. Test: `test_rally_join.py`, also with `RALLY_BOTS=0`.
+  Not checked: two real games at once, Postgres. A far ally's walk isn't waited for (shortcut in `StartMarch`).
 - **2026-12-22: castle battle mails show every gain and loss:** a won raid lists all its loot on the mail row; "Lost in the raid" also shows for one resource, and for raids by
   real players (read from the notice's "Lost: ..." text, `OnlineWorldService.Notice`). Nobody home = no replay = still a System mail with the text only.
 - **2026-12-22: one alliance per player in every alliance activity** (user's rule): `alliance_tie`, see Docs/Events.md 3.0.

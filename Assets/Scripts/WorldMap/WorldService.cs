@@ -76,6 +76,8 @@ public interface IWorldService
     // ---- the same actions without blocking the game: the screens await these. The offline map answers at once
     // (the defaults call the methods above); the online one waits for the server in the background.
     System.Threading.Tasks.Task<string> StartMarchAsync(int squad, string siteId) => System.Threading.Tasks.Task.FromResult(StartMarch(squad, siteId));
+    /// <summary>Joins an alliance member's gathering rally with a squad; returns why not, or null.</summary>
+    System.Threading.Tasks.Task<string> JoinRallyAsync(int squad, March rally) => System.Threading.Tasks.Task.FromResult("The World Map server can't be reached");
     System.Threading.Tasks.Task<string> CancelRallyAsync(int squad) => System.Threading.Tasks.Task.FromResult(CancelRally(squad));
     System.Threading.Tasks.Task<string> DefendBuildingAsync(string siteId) => System.Threading.Tasks.Task.FromResult(DefendBuilding(siteId));
     System.Threading.Tasks.Task<string> RemoveDefenderAsync(string siteId, int index) => System.Threading.Tasks.Task.FromResult(RemoveDefender(siteId, index));

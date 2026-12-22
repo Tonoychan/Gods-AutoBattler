@@ -22,12 +22,13 @@ public static class WorldMarchMapper
             back = Ticks(dto.back),
             fought = dto.fought,
             rally = dto.rally,
+            rallyOf = dto.rallyOf ?? "",
             heroes = dto.heroes != null ? new List<string>(dto.heroes) : new List<string>(),
             joined = Joined(dto.joinedJson),
         };
     }
 
-    /// <summary>A rally's joiners, from the JSON the client sent when it started (see LocalWorldService.BuildRallyJoinedJson).</summary>
+    /// <summary>A rally's other squads (world-server WorldRallyFightService.OthersJson).</summary>
     static List<RallyMember> Joined(string json)
     {
         var list = new List<RallyMember>();
@@ -36,7 +37,7 @@ public static class WorldMarchMapper
         if (root?.members == null) return list;
         foreach (var j in root.members)
         {
-            var m = new RallyMember { name = j.name, power = j.power, joinAt = Ticks(j.joinAtUtc), fromX = j.x, fromY = j.y };
+            var m = new RallyMember { name = j.name, power = j.power, joinAt = Ticks(j.joinAtUtc), fromX = j.x, fromY = j.y, bot = j.bot };
             foreach (var h in j.heroes ?? new string[0]) m.team.Add(new CustomBattle.Unit { hero = h });
             list.Add(m);
         }

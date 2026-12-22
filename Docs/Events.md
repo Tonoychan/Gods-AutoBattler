@@ -101,7 +101,7 @@ Sizes: S = small, M = medium, L = large.
 
 **Phase 3: map and alliance**
 - Phase 3 design board (Battle Honors, Asura Invasion + its map view, Treasure Hunt, Alliance Duel, Moksha Patam): https://claude.ai/artifact/EQaoJbJ64a7jaiRd4XyJga
-  Approved (2026-12-22), dice for gems too (30 each). Not answered yet: real alliance members joining rallies, before 3.2 is built.
+  Approved (2026-12-22), dice for gems too (30 each). Real alliance members can join rallies now (bots in Development only), so 3.2 can start.
   Moksha Patam (user, 2026-12-22): a Monopoly-style loop instead of the spec's 100 squares with snakes and ladders: 30 squares, virtues move forward, vices back.
   No buying or upgrading of squares for now (user: maybe later).
 - [x] 3.0 One alliance per player (user, 2026-12-22): the first alliance a player takes part with keeps their part in that activity until it ends; in another

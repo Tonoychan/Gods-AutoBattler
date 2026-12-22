@@ -82,6 +82,7 @@ var app = builder.Build();
 Blueprint.Use(app.Configuration, app.Logger);   // the live game data, the same version the game loads
 app.UseForwardedHeaders();
 WorldAllianceService.BotAlliances = app.Environment.IsDevelopment();   // the map's bot alliances are joinable on Dev only
+WorldRallyRules.Bots = app.Configuration.GetValue("RallyBots", app.Environment.IsDevelopment());   // the setting is for tests
 // request tracing only when asked for (--DevHttpTrace=true): on in all of Development it flooded the log and slowed replies
 if (app.Configuration.GetValue("DevHttpTrace", false))
     app.UseMiddleware<DevHttpTraceMiddleware>();

@@ -3,7 +3,10 @@ static class WorldRallyRules
 {
     /// <summary>Squads in a rally at most, its leader's included.</summary>
     public const int MaxSquads = 5;
-    public const int GatherSeconds = 60;
+    /// <summary>Development only (Program.cs): bots of the leader's game fill the places no real member took, and the gather is short.
+    /// Everywhere else a rally needs real members, who get five minutes to see it.</summary>
+    public static bool Bots;
+    public static int GatherSeconds => Bots ? 60 : 300;
     public const int RespawnMinutes = 60;
     public const int CoinsPerTier = 3000;
     public const int GemsPerTier = 10;

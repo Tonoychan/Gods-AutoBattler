@@ -510,7 +510,7 @@ public static partial class WorldServer
         public int squadPower;
         public int accountPower;
         public string allianceTag;
-        public string joinedJson;
+        public string joinedJson, rallyOf;
         public bool rally;
         public string[] heroes;
         public string heroesLoadout;
@@ -526,7 +526,7 @@ public static partial class WorldServer
         public string start, arrive, back;
         public bool fought, rally;
         public string[] heroes;
-        public string joinedJson;
+        public string joinedJson, rallyOf;
     }
 
     [System.Serializable]

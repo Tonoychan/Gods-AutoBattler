@@ -6,7 +6,6 @@ static class WorldMarchRules
     public const float SecondsPerTile = 3f;
     public const float MinTripSeconds = 3f;
     public const float MaxTripSeconds = 60f;  // Unity WorldRules.MaxTripSeconds
-    public const int RallyGatherSeconds = 60;
     /// <summary>A squad sent to empty ground camps there this long, then walks home (Unity WorldRules.CampMinutes).</summary>
     public const int CampMinutes = 5;
 

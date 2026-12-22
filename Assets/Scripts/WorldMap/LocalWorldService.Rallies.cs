@@ -7,7 +7,10 @@ using UnityEngine;
 public static class RallyRules
 {
     public const int Bosses = 30, Tiers = 5;   // 6 of each tier, each in a different zone (world-server: same)
-    public const int GatherSeconds = 60;          // shortcut: 1 min gather for the prototype, RoK uses 5 min+; tune with the server blueprint
+    /// <summary>Bots join the player's rallies in Development only; everywhere else it takes real members, who get longer to see it
+    /// (world-server WorldRallyRules).</summary>
+    public static bool Bots => GameEnvironment.Stage == GameStage.Dev;
+    public static int GatherSeconds => Bots ? 60 : 300;
     public const int RespawnMinutes = 60;
     public const int CoinsPerTier = 3000, GemsPerTier = 10, ShardsPerTier = 2, XpPerTier = 150;
     public const double BotHitPerMinute = 1.0 / 45.0;   // other alliances chip at bosses (kill steals allowed)
@@ -31,6 +34,7 @@ class RallyJoinedSyncEntry
     public int power;
     public string joinAtUtc;
     public int x, y;
+    public bool bot;   // set by the server
     public string[] heroes;
 }
 
@@ -239,6 +243,7 @@ public partial class LocalWorldService
     /// <summary>Allies who will join the player's rally during the gather, each with a squad sized from their power.</summary>
     List<RallyMember> Joiners(MapSite boss, long now, long setOff)
     {
+        if (!RallyRules.Bots) return new List<RallyMember>();
         var rng = new System.Random(unchecked((int)(now / TimeSpan.TicksPerSecond)) ^ boss.id.GetHashCode());
         float share = SquadShare();
         var allies = s.castles.Where(c => !c.isPlayer && c.tag == MyTag).OrderBy(_ => rng.Next()).ToList();

@@ -23,7 +23,9 @@ partial class GameDatabase
                 rally INTEGER NOT NULL DEFAULT 0,
                 heroes_json TEXT NOT NULL,
                 joined_json TEXT NOT NULL DEFAULT '[]',
-                meta_json TEXT NOT NULL DEFAULT '{}'
+                meta_json TEXT NOT NULL DEFAULT '{}',
+                rally_of TEXT NOT NULL DEFAULT '',
+                result_json TEXT NOT NULL DEFAULT ''
             );
             CREATE INDEX IF NOT EXISTS ix_world_march_player ON world_march(player_id);
             """;
@@ -34,6 +36,14 @@ partial class GameDatabase
             using var alterM = c.CreateCommand();
             alterM.CommandText = "ALTER TABLE world_march ADD COLUMN meta_json TEXT NOT NULL DEFAULT '{}'";
             alterM.ExecuteNonQuery();
+        }
+
+        foreach (string col in new[] { "rally_of", "result_json" })
+        {
+            if (provider != GameDbProvider.Postgres && ColumnExists(c, "world_march", col)) continue;
+            using var alterR = c.CreateCommand();
+            alterR.CommandText = $"ALTER TABLE world_march ADD COLUMN {(provider == GameDbProvider.Postgres ? "IF NOT EXISTS " : "")}{col} TEXT NOT NULL DEFAULT ''";
+            alterR.ExecuteNonQuery();
         }
 
         if (provider == GameDbProvider.Sqlite && !ColumnExists(c, "world_player_castle", "last_sim_utc"))
@@ -56,7 +66,7 @@ partial class GameDatabase
         using var cmd = c.CreateCommand();
         cmd.CommandText = """
             SELECT id, player_id, squad, target_id, from_x, from_y, to_x, to_y,
-                   start_utc, arrive_utc, back_utc, fought, rally, heroes_json, joined_json, meta_json
+                   start_utc, arrive_utc, back_utc, fought, rally, heroes_json, joined_json, meta_json, rally_of, result_json
             FROM world_march WHERE player_id = $id ORDER BY arrive_utc
             """;
         SetParam(cmd, "$id", playerId);
@@ -66,6 +76,18 @@ partial class GameDatabase
         return list;
     }
 
+    /// <summary>A rally's squads: its leader's march and the marches of the players who joined it.</summary>
+    public List<WorldMarchRow> ListRally(string leaderMarchId) => EventQuery("""
+        SELECT id, player_id, squad, target_id, from_x, from_y, to_x, to_y,
+               start_utc, arrive_utc, back_utc, fought, rally, heroes_json, joined_json, meta_json, rally_of, result_json
+        FROM world_march WHERE id = $id OR rally_of = $id
+        """, ReadMarch, ("$id", leaderMarchId));
+
+    /// <summary>Keeps a rally's outcome for one of its squads until its player asks, and sends the squad home to its own castle.</summary>
+    public void SetRallyResult(string marchId, string resultJson, int homeX, int homeY, DateTime startUtc) => EventExec(
+        "UPDATE world_march SET result_json = $r, from_x = $x, from_y = $y, start_utc = $s WHERE id = $id",
+        ("$r", resultJson), ("$x", homeX), ("$y", homeY), ("$s", startUtc.ToString("O")), ("$id", marchId));
+
     /// <summary>Every other player's march still on the map (not yet home), for drawing.</summary>
     // shortcut: all players' marches, no shard filter (one shard today); filter by shard when there are several.
     public List<WorldMarchRow> ListOtherActiveMarches(string playerId, DateTime now)
@@ -74,7 +96,7 @@ partial class GameDatabase
         using var cmd = c.CreateCommand();
         cmd.CommandText = """
             SELECT id, player_id, squad, target_id, from_x, from_y, to_x, to_y,
-                   start_utc, arrive_utc, back_utc, fought, rally, heroes_json, joined_json, meta_json
+                   start_utc, arrive_utc, back_utc, fought, rally, heroes_json, joined_json, meta_json, rally_of, result_json
             FROM world_march WHERE player_id <> $id
             """;
         SetParam(cmd, "$id", playerId);
@@ -102,6 +124,8 @@ partial class GameDatabase
         HeroesJson = r.GetString(13),
         JoinedJson = r.GetString(14),
         MetaJson = r.FieldCount > 15 && !r.IsDBNull(15) ? r.GetString(15) : "{}",
+        RallyOf = r.GetString(16),
+        ResultJson = r.GetString(17),
     };
 
     static DateTime ParseUtc(string s) =>
@@ -114,8 +138,8 @@ partial class GameDatabase
         cmd.CommandText = """
             INSERT INTO world_march (
                 id, player_id, squad, target_id, from_x, from_y, to_x, to_y,
-                start_utc, arrive_utc, back_utc, fought, rally, heroes_json, joined_json, meta_json)
-            VALUES ($id, $pid, $sq, $tid, $fx, $fy, $tx, $ty, $st, $ar, $bk, $fo, $ra, $hj, $jj, $meta)
+                start_utc, arrive_utc, back_utc, fought, rally, heroes_json, joined_json, meta_json, rally_of)
+            VALUES ($id, $pid, $sq, $tid, $fx, $fy, $tx, $ty, $st, $ar, $bk, $fo, $ra, $hj, $jj, $meta, $ro)
             """;
         SetParam(cmd, "$id", row.Id);
         SetParam(cmd, "$pid", row.PlayerId);
@@ -133,6 +157,7 @@ partial class GameDatabase
         SetParam(cmd, "$hj", row.HeroesJson);
         SetParam(cmd, "$jj", row.JoinedJson);
         SetParam(cmd, "$meta", row.MetaJson);
+        SetParam(cmd, "$ro", row.RallyOf);
         cmd.ExecuteNonQuery();
     }
 

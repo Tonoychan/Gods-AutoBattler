@@ -194,18 +194,22 @@ public class JobTrackersView : MonoBehaviour
         squads.Add((v, joinAt, power));
     }
 
+    /// <summary>The squad is in an ally's rally, not one of its own.</summary>
+    static bool Joined(int squad) => !string.IsNullOrEmpty(World.Service.MarchOf(squad)?.rallyOf);
+
     async void CancelRally(int squad)
     {
         if (Time.unscaledTime > cancelArmedUntil)
         {
             cancelArmedUntil = Time.unscaledTime + 3f;
-            act.toast?.Invoke("Tap X again to call off the rally");
+            act.toast?.Invoke(Joined(squad) ? "Tap X again to leave the rally" : "Tap X again to call off the rally");
             return;
         }
         cancelArmedUntil = 0f;
+        bool joined = Joined(squad);
         var err = await World.Service.CancelRallyAsync(squad);
         if (this == null) return;
-        act.toast?.Invoke(err ?? "Rally called off. Your squad stays home.");
+        act.toast?.Invoke(err ?? (joined ? "You left the rally. Your squad stays home." : "Rally called off. Your squad stays home."));
         Refresh();
     }
 

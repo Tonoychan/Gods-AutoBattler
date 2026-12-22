@@ -112,13 +112,15 @@ public class KeyCount
     public long n;
 }
 
-/// <summary>A bot ally's squad in the player's rally.</summary>
+/// <summary>Another squad in the player's rally: an alliance member's, or (Development) a bot's.</summary>
 [Serializable]
 public class RallyMember
 {
     public string name;
     public int power;
     public long joinAt;
+    /// <summary>A bot: gives its place to a real member.</summary>
+    public bool bot;
     /// <summary>The ally's castle, where their squad walks from to join.</summary>
     public int fromX, fromY;
     public List<CustomBattle.Unit> team = new List<CustomBattle.Unit>();
@@ -148,6 +150,8 @@ public class March
     /// <summary>A rally on a boss: the squad waits at the castle until start (the gather), allies join meanwhile.</summary>
     public bool rally;
     public List<RallyMember> joined = new List<RallyMember>();
+    /// <summary>The leader's march, when this squad joined an ally's rally; "" = the squad's own march.</summary>
+    public string rallyOf = "";
     /// <summary>Someone else's march (a bot or another player): its owner's name and alliance tag. Empty = the player's.</summary>
     public string owner = "", ownerTag = "";
     /// <summary>Heading for the player's castle.</summary>

@@ -103,13 +103,14 @@ public static partial class HyperCasualKit
         Ref("coords", coords);
 
         // ---------------------------------------------------------------- your rally: who joined, when it sets off (under the coords)
-        var rallyPill = PImage(root.transform, "Rally", "Pill_DarkSolid", TC, new Vector2(0f, -88f), new Vector2(640f, 84f));
+        var rallyPill = PImage(root.transform, "Rally", "Pill_DarkSolid", TC, new Vector2(0f, -88f), new Vector2(640f, 84f), true);
         rallyPill.color = ParchmentKit.Hex("8A3A2A");
         var rallyText = PText(rallyPill.transform, "Text", "Rally", 24, Color.white, TextAlignmentOptions.Center, PFont.Black);
         Stretch(rallyText.rectTransform, 16, 4, 16, 6);
         rallyText.raycastTarget = false;
         rallyPill.gameObject.SetActive(false);
         Ref("rallyPill", rallyPill.gameObject);
+        Ref("rallyTap", PTap(rallyPill.gameObject, rallyPill, null, 1.02f));
         Ref("rallyText", rallyText);
 
         // ---------------------------------------------------------------- gems + coins (top right)

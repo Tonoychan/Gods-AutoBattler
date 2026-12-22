@@ -7,20 +7,41 @@ sealed class WorldMarchService
     readonly WorldPveFightService pveFightSvc;
     readonly WorldBuildingFightService buildingFightSvc;
     readonly WorldRallyFightService rallyFightSvc;
+    readonly WorldChatService chat;
     readonly ILogger<WorldMarchService> log;
 
     public WorldMarchService(GameDatabase db, WorldCastleFightService castleFightSvc, WorldPveFightService pveFightSvc,
-        WorldBuildingFightService buildingFightSvc, WorldRallyFightService rallyFightSvc, ILogger<WorldMarchService> log)
+        WorldBuildingFightService buildingFightSvc, WorldRallyFightService rallyFightSvc, WorldChatService chat, ILogger<WorldMarchService> log)
     {
         this.db = db;
         this.castleFightSvc = castleFightSvc;
         this.pveFightSvc = pveFightSvc;
         this.buildingFightSvc = buildingFightSvc;
         this.rallyFightSvc = rallyFightSvc;
+        this.chat = chat;
         this.log = log;
     }
 
     public (bool ok, WorldMarchDto? march, string? error) Start(string playerId, MarchStartRequest req)
+    {
+        if (string.IsNullOrEmpty(req.rallyOf)) return StartMarch(playerId, req, null);
+        lock (WorldRallyFightService.Gate)   // two players can't take the last place, nor join a rally that is being fought or called off
+        {
+            var squads = db.ListRally(req.rallyOf);
+            var leader = squads.FirstOrDefault(m => m.Id == req.rallyOf && m.Rally);
+            string? alliance = db.GetAllianceMember(playerId)?.AllianceId;
+            if (leader == null || leader.StartUtc <= DateTime.UtcNow) return (false, null, "rally_gone");
+            if (alliance == null || db.GetAllianceMember(leader.PlayerId)?.AllianceId != alliance) return (false, null, "not_same_alliance");
+            if (db.ListMarches(playerId).Any(m => m.Rally && !m.Fought)) return (false, null, "already_rallying");
+            if (squads.Count >= WorldRallyRules.MaxSquads) return (false, null, "rally_full");
+            req.rally = true;
+            req.targetId = leader.TargetId;
+            return StartMarch(playerId, req, leader);
+        }
+    }
+
+    /// <summary>leader: the rally this squad joins; it then goes with it from the leader's castle, and home on its own.</summary>
+    (bool ok, WorldMarchDto? march, string? error) StartMarch(string playerId, MarchStartRequest req, WorldMarchRow? leader)
     {
         int slots = WorldMarchRules.MarchSlots(ServerTownHallLevel(playerId) ?? req.townHallLevel);
         if (req.squad < 0 || req.squad >= slots) return (false, null, "march_slot_locked");
@@ -51,7 +72,7 @@ sealed class WorldMarchService
 
         var now = DateTime.UtcNow;
         bool rally = req.rally;
-        var setOff = rally ? now.AddSeconds(WorldMarchRules.RallyGatherSeconds) : now;
+        var setOff = rally ? now.AddSeconds(WorldRallyRules.GatherSeconds) : now;
         // positions come from the server's map, never from the client
         var target = TargetPosition(req.targetId.Trim());
         if (target == null) return (false, null, "invalid_target");
@@ -64,8 +85,19 @@ sealed class WorldMarchService
         var back = arrive.AddSeconds(tripSec);
         if (WorldMarchRules.Tile(req.targetId.Trim()) != null) back = back.AddMinutes(WorldMarchRules.CampMinutes);
 
+        if (leader != null)
+        {
+            // shortcut: a far ally's squad is there in time however far it walks; make the walk count when marches can be intercepted
+            var there = now.AddSeconds(WorldMarchRules.TripSeconds(req.fromX, req.fromY, leader.FromX, leader.FromY));
+            req.joinedAt = there < leader.StartUtc ? there : leader.StartUtc;
+            (setOff, arrive) = (leader.StartUtc, leader.ArriveUtc);
+            back = arrive.AddSeconds(tripSec);
+            (req.fromX, req.fromY) = (leader.FromX, leader.FromY);
+        }
+
         var row = new WorldMarchRow
         {
+            RallyOf = leader?.Id ?? "",
             Id = Guid.NewGuid().ToString("N"),
             PlayerId = playerId,
             Squad = req.squad,
@@ -87,20 +119,33 @@ sealed class WorldMarchService
                 AccountPower = Math.Max(0, req.accountPower),
                 AllianceTag = db.AllianceTagOf(playerId),   // the server alliance, not the client's claim
                 SquadLoadout = MarchLoadoutJson.Parse(req.heroesLoadout),
+                JoinedAt = req.joinedAt,
             }),
         };
         db.InsertMarch(row);
         if (row.TargetId.StartsWith('c') || row.TargetId.StartsWith(WorldCastleFightService.PlayerCastlePrefix)) db.SetCastleShield(playerId, null); // attacking breaks your own shield
+        if (rally && leader == null && db.GetMapBoss(GameDatabase.DefaultShardId, row.TargetId) is { } boss)
+            chat.Send(playerId, new ShardChatSendRequest { channel = "alliance", senderName = db.PlayerName(playerId), text = $"I started a rally on T{boss.Level} {boss.Name} · X {boss.X} · Y {boss.Y}. Join me on the World Map!" });
         log.LogInformation("March {MarchId} started for {Player} squad {Squad} -> {Target}", row.Id, playerId, req.squad, row.TargetId);
         return (true, ToDto(row), null);
     }
 
-    /// <summary>Calls off the player's rally while it still gathers: the squad stays home. Returns why not, or null.</summary>
+    /// <summary>Calls off the player's rally while it still gathers, or leaves the one they joined: the squad stays home. Returns why not, or null.</summary>
     public string? CancelRally(string playerId, string marchId)
+    {
+        lock (WorldRallyFightService.Gate) return CancelRallyLocked(playerId, marchId);
+    }
+
+    string? CancelRallyLocked(string playerId, string marchId)
     {
         var m = db.ListMarches(playerId).FirstOrDefault(x => x.Id == marchId);
         if (m == null || !m.Rally) return "no_rally";
         if (m.Fought || m.StartUtc <= DateTime.UtcNow) return "rally_set_off";
+        foreach (var j in m.RallyOf.Length > 0 ? [] : db.ListRally(m.Id).Where(x => x.Id != m.Id))
+        {
+            db.DeleteMarch(j.Id);
+            db.AddNotice(j.PlayerId, "Rally called off", $"{db.PlayerName(playerId)} called off the rally you joined. Your squad stayed home.");
+        }
         db.DeleteMarch(m.Id);
         log.LogInformation("Rally {MarchId} called off by {Player}", m.Id, playerId);
         return null;
@@ -215,7 +260,6 @@ sealed class WorldMarchService
                 var rallyFight = rallyFightSvc.TryResolveOnArrive(playerId, m, meta);
                 if (rallyFight != null)
                 {
-                    PutDown(playerId, rallyFight.downHeroes);
                     rallyFights.Add(rallyFight);
                     events.Add(new WorldMarchEventDto
                     {
@@ -258,7 +302,8 @@ sealed class WorldMarchService
     {
         var owners = db.ListPlayerCastles().ToDictionary(p => p.PlayerId);
         string myCastle = WorldCastleFightService.PlayerCastlePrefix + playerId;
-        return db.ListOtherActiveMarches(playerId, now).Select(r =>
+        // a squad that joined a rally walks with it, as part of the leader's march, until the fight
+        return db.ListOtherActiveMarches(playerId, now).Where(r => r.RallyOf.Length == 0 || r.ResultJson.Length > 0).Select(r =>
         {
             owners.TryGetValue(r.PlayerId, out var o);
             return new WorldOtherMarchDto
@@ -268,8 +313,9 @@ sealed class WorldMarchService
         }).ToList();
     }
 
-    static WorldMarchDto ToDto(WorldMarchRow r) => new()
+    WorldMarchDto ToDto(WorldMarchRow r) => new()
     {
+        rallyOf = r.RallyOf,
         id = r.Id,
         squad = r.Squad,
         targetId = r.TargetId,
@@ -283,7 +329,7 @@ sealed class WorldMarchService
         fought = r.Fought,
         rally = r.Rally,
         heroes = JsonSerializer.Deserialize<List<string>>(r.HeroesJson) ?? [],
-        joinedJson = r.Rally ? r.JoinedJson : "",
+        joinedJson = r.Rally ? rallyFightSvc.OthersJson(r) : "",
     };
 }
 
@@ -305,6 +351,10 @@ sealed class WorldMarchRow
     public string HeroesJson { get; set; } = "[]";
     public string JoinedJson { get; set; } = "[]";
     public string MetaJson { get; set; } = "{}";
+    /// <summary>The leader's march, when this squad joined an ally's rally; "" = its own march.</summary>
+    public string RallyOf { get; set; } = "";
+    /// <summary>A rally that was fought: this player's report, until they ask for it.</summary>
+    public string ResultJson { get; set; } = "";
 }
 
 sealed class MarchStartRequest
@@ -323,6 +373,10 @@ sealed class MarchStartRequest
     public bool rally { get; set; }
     public List<string> heroes { get; set; } = [];
     public string? heroesLoadout { get; set; }
+    /// <summary>The leader's march, when the squad joins an ally's rally.</summary>
+    public string? rallyOf { get; set; }
+    /// <summary>When it reaches the leader's castle (the server's).</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public DateTime joinedAt { get; set; }
 }
 
 static class MarchLoadoutJson
@@ -396,7 +450,9 @@ sealed class WorldMarchDto
     public bool fought { get; set; }
     public bool rally { get; set; }
     public List<string> heroes { get; set; } = [];
-    /// <summary>A rally's joiners as the client sent them (name, power, joinAtUtc, castle x/y, heroes).</summary>
+    /// <summary>The leader's march, when this squad joined an ally's rally.</summary>
+    public string rallyOf { get; set; } = "";
+    /// <summary>A rally's other squads: { members: [name, power, joinAtUtc, castle x/y, heroes] }.</summary>
     public string joinedJson { get; set; } = "";
 }
 

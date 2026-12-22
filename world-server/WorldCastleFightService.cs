@@ -260,6 +260,8 @@ sealed class MarchMeta
     public int AccountPower { get; set; }
     public string AllianceTag { get; set; } = "";
     public List<SquadHeroLoadout>? SquadLoadout { get; set; }
+    /// <summary>When a squad that joined a rally reaches the leader's castle.</summary>
+    public DateTime JoinedAt { get; set; }
 }
 
 public sealed class SquadHeroLoadout
