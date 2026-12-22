@@ -59,6 +59,7 @@ builder.Services.AddSingleton<WorldChatService>();
 builder.Services.AddSingleton<WorldMapService>();
 builder.Services.AddSingleton<EventBoards>();
 builder.Services.AddSingleton<PowerSurge>();
+builder.Services.AddSingleton<TokenShop>();
 builder.Services.AddSingleton<WorldShopService>();
 builder.Services.AddSingleton<WorldMarchService>();
 builder.Services.AddSingleton<WorldScoutService>();
@@ -304,11 +305,12 @@ if (app.Environment.IsDevelopment())
         TownReply(PlayerId(user), db, id => Town.Debug(db, id, body.action ?? ""))).RequireAuthorization();
 
 // events (Docs/Events.md): the ones running now and in the next 7 days
-app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBoards boards, PowerSurge surge) =>
+app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBoards boards, PowerSurge surge, TokenShop tokens) =>
 {
     if (PlayerId(user) is not { } id) return Results.Unauthorized();
     var now = DateTime.UtcNow;
     boards.Settle(now);
+    int have = tokens.Tokens(id, now);   // last week's become coins: before the letters are taken
     return Results.Ok(new
     {
         serverTime = now.ToString("O"),
@@ -322,6 +324,7 @@ app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBo
                 note = card.Item1, score = card.Item2, goal = card.Item3, claimable = card.Item4,
             };
         }),
+        tokens = have,
         mails = boards.TakeMail(id),
     });
 }).RequireAuthorization();
@@ -334,6 +337,17 @@ app.MapPost("/events/power-surge/claim", (ClaimsPrincipal user, PowerSurge surge
     var (rewards, error) = surge.Claim(id, body.points, DateTime.UtcNow);
     return error != null ? Results.BadRequest(new { error }) : Results.Ok(new { state = surge.State(id, DateTime.UtcNow), rewards });
 }).RequireAuthorization();
+app.MapPost("/events/token-shop", (ClaimsPrincipal user, TokenShop shop) =>
+    PlayerId(user) is { } id ? Results.Ok(new { state = shop.State(id, DateTime.UtcNow) }) : Results.Unauthorized()).RequireAuthorization();
+app.MapPost("/events/token-shop/buy", (ClaimsPrincipal user, TokenShop shop, TokenBuyBody body) =>
+{
+    if (PlayerId(user) is not { } id) return Results.Unauthorized();
+    var (rewards, error) = shop.Buy(id, body.id ?? "", DateTime.UtcNow);
+    return error != null ? Results.BadRequest(new { error }) : Results.Ok(new { state = shop.State(id, DateTime.UtcNow), rewards });
+}).RequireAuthorization();
+if (app.Environment.IsDevelopment())
+    app.MapPost("/debug/tokens", (ClaimsPrincipal user, TokenShop shop, EventPointsBody body) =>
+        PlayerId(user) is { } id && shop.Add(id, body.points, DateTime.UtcNow) ? Results.Ok() : Results.BadRequest(new { error = "not_added" })).RequireAuthorization();
 // actions that still happen in the game (Activity.Reported)
 app.MapPost("/activity/report", (ClaimsPrincipal user, GameDatabase db, ActivityBody body) =>
     PlayerId(user) is not { } id ? Results.Unauthorized()

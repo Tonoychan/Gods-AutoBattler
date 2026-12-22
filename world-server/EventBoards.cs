@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-/// <summary>A reward in the blueprint and on the wire. kind: coins, gems, food, wood, stone, heroShards, skillShards.
+/// <summary>A reward in the blueprint and on the wire. kind: coins, gems, food, wood, stone, heroShards, skillShards, tokens.
 /// id: the hero or skill; empty = the server picks one when it pays.</summary>
 sealed record EventReward(string kind, int amount, string id = "");
 sealed record EventTier(int points, List<EventReward> rewards);
@@ -11,7 +11,7 @@ sealed record EventRankBand(int rankUpTo, List<EventReward> rewards);
 sealed record EventPays(string name, List<EventTier> tiers, List<EventRankBand> ranks);
 
 /// <summary>Points, chests and ranks for any event (Docs/Events.md F4).</summary>
-sealed class EventBoards(GameDatabase db, GachaPool pool, ILogger<EventBoards> log)
+sealed class EventBoards(GameDatabase db, GachaPool pool, ILogger<EventBoards> log, IServiceProvider services)
 {
     static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
     static readonly object Settling = new();
@@ -36,6 +36,7 @@ sealed class EventBoards(GameDatabase db, GachaPool pool, ILogger<EventBoards> l
                 if (id.Length == 0 && pool.Skills.Count > 0) id = pool.Skills[Random.Shared.Next(pool.Skills.Count)];
                 ok = id.Length > 0 && db.GrantSkillShards(playerId, id, r.amount) != null;
             }
+            else if (r.kind == "tokens") ok = services.GetRequiredService<TokenShop>().Add(playerId, r.amount, DateTime.UtcNow);
             else ok = r.kind is "coins" or "gems" or "food" or "wood" or "stone" && db.Grant(playerId, r.kind, r.amount) != null;
             if (ok) given.Add(r with { id = id });
             else log.LogWarning("Event reward {Kind} x{Amount} not given to {Player}", r.kind, r.amount, playerId);

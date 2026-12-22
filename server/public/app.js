@@ -2442,6 +2442,17 @@ function collectPvpSeasonBlock(prefix) {
   };
 }
 
+/** The token shop as typed: { shop } or { error }; undefined = the built-in one. */
+function readTokenShop() {
+  const box = document.getElementById("ev-tokenshop-json");
+  if (!box) return { shop: blueprint?.events?.tokenShop };
+  try {
+    return { shop: box.value.trim() ? JSON.parse(box.value) : undefined };
+  } catch (e) {
+    return { error: "Token shop: not valid JSON. " + e.message };
+  }
+}
+
 /** The schedule as typed: { list } or { error }. The page not drawn yet: the saved one. */
 function readEventSchedule() {
   const box = document.getElementById("ev-schedule-json");
@@ -2463,9 +2474,14 @@ function renderEventsPanel() {
       <p>When events run and their numbers. Times are UTC (Monday 00:00 UTC = 05:30 in India). An event repeats
       <code>"weekly"</code> (<code>startDay</code> "Mon" to "Sun") or <code>"monthly"</code> (<code>startDay</code> 1 to 28) for
       <code>days</code> days, or runs once from <code>startUtc</code> to <code>endUtc</code>. Its own points, chests and prizes are in
-      <code>config</code>; a part you leave out uses the built-in numbers. Reward kinds: coins, gems, food, wood, stone, heroShards, skillShards.</p>
+      <code>config</code>; a part you leave out uses the built-in numbers. Reward kinds: coins, gems, food, wood, stone, heroShards, skillShards, tokens.</p>
       <label for="ev-schedule-json">Schedule (JSON)</label>
-      <textarea id="ev-schedule-json" rows="34" spellcheck="false" style="width:100%;font-family:monospace"></textarea>`;
+      <textarea id="ev-schedule-json" rows="34" spellcheck="false" style="width:100%;font-family:monospace"></textarea>
+      <p>The token shop. <code>lists</code> holds one list of up to 8 items for each week, in turn; <code>stock</code> is how many one
+      player can buy a week; <code>icon</code> "chest" shows a chest. Tokens left on Monday become <code>coinsPerToken</code> coins each.</p>
+      <label for="ev-tokenshop-json">Token shop (JSON; empty = the built-in shop)</label>
+      <textarea id="ev-tokenshop-json" rows="24" spellcheck="false" style="width:100%;font-family:monospace"></textarea>`;
+    document.getElementById("ev-tokenshop-json").value = ev.tokenShop ? JSON.stringify(ev.tokenShop, null, 2) : "";
     document.getElementById("ev-schedule-json").value = JSON.stringify(ev.schedule || [], null, 2);
   }
   const arenaMount = document.getElementById("events-subtab-arena");
@@ -2564,6 +2580,7 @@ function collectEventsFromUI() {
   return {
     ...(blueprint?.events || {}), // keeps parts this page has no fields for
     schedule: readEventSchedule().list ?? blueprint?.events?.schedule ?? [], // a typing mistake is reported by validateEventsFromUI
+    tokenShop: readTokenShop().shop,
     arena: {
       live: document.getElementById("ev-arena-live")?.checked !== false,
       townHallUnlock: parseInt(document.getElementById("ev-arena-th")?.value, 10) || 3,
@@ -2612,6 +2629,8 @@ function collectEventsFromUI() {
 function validateEventsFromUI(events, heroes, skills, rewardCatalog) {
   const scheduleError = readEventSchedule().error;
   if (scheduleError) return scheduleError;
+  const shopError = readTokenShop().error;
+  if (shopError) return shopError;
   if (!events?.arena?.rewardTiers?.length) return "Events: Arena needs at least one reward tier.";
   if (!events?.ranked?.rewardTiers?.length) return "Events: Ranked needs at least one reward tier.";
   const rewardIds = new Set((rewardCatalog || []).map((r) => r.id));

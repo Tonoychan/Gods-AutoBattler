@@ -12,7 +12,28 @@ function fighterIds() {
 }
 
 const EVENT_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const EVENT_REWARDS = ["coins", "gems", "food", "wood", "stone", "heroShards", "skillShards"];
+const EVENT_REWARDS = ["coins", "gems", "food", "wood", "stone", "heroShards", "skillShards", "tokens"];
+
+/** events.tokenShop: the rules of world-server/TokenShop.cs. */
+function checkTokenShop(shop, require) {
+  if (shop == null) return;
+  require(shop && typeof shop === "object" && !Array.isArray(shop), "events.tokenShop: object");
+  require(shop.coinsPerToken == null || (Number.isInteger(shop.coinsPerToken) && shop.coinsPerToken > 0), "events.tokenShop: coinsPerToken is a whole number above 0");
+  require(shop.lists == null || (Array.isArray(shop.lists) && shop.lists.every(Array.isArray)), "events.tokenShop: lists is a list of item lists, one a week");
+  for (const list of Array.isArray(shop.lists) ? shop.lists.filter(Array.isArray) : []) {
+    require(list.length >= 1 && list.length <= 8, "events.tokenShop: a list has 1 to 8 items");
+    const ids = new Set();
+    for (const i of list) {
+      const at = `events.tokenShop '${i?.id}'`;
+      require(typeof i?.id === "string" && i.id.trim() && !ids.has(i.id), `${at}: every item needs its own id`);
+      ids.add(i?.id);
+      require(typeof i?.name === "string" && i.name.trim(), `${at}: name`);
+      require(Number.isInteger(i?.price) && i.price > 0 && Number.isInteger(i?.stock) && i.stock > 0, `${at}: price and stock are whole numbers above 0`);
+      const rewards = Array.isArray(i?.rewards) ? i.rewards : [];
+      require(rewards.length > 0 && rewards.every((r) => EVENT_REWARDS.includes(r?.kind) && r.kind !== "tokens" && Number.isInteger(r.amount) && r.amount > 0), `${at}: rewards are ${EVENT_REWARDS.filter((k) => k !== "tokens").join(", ")} with an amount`);
+    }
+  }
+}
 
 /** events.schedule: the rules of world-server/EventSchedule.cs, which leaves out an entry it can't read. */
 function checkEventSchedule(schedule, require) {
@@ -413,6 +434,7 @@ function validateBlueprint(data) {
   if (ev != null) {
     require(ev && typeof ev === "object", "events: object");
     checkEventSchedule(ev.schedule, require);
+    checkTokenShop(ev.tokenShop, require);
     function checkEventTiers(label, tiers) {
       if (!tiers) return;
       require(Array.isArray(tiers), `events.${label}.rewardTiers: array`);

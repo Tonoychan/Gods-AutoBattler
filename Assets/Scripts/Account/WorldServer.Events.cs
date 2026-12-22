@@ -21,6 +21,7 @@ public static partial class WorldServer
                 "heroShards" => RewardItem.HeroShards(cat != null ? cat.Hero(id) : null, amount),
                 "skillShards" => RewardItem.SkillShards(cat != null ? cat.Skill(id) : null, amount),
                 "gems" => RewardItem.Gems(amount),
+                "tokens" => RewardItem.EventTokens(amount),
                 "food" => RewardItem.Of(SaveSync.Currency.Food, amount),
                 "wood" => RewardItem.Of(SaveSync.Currency.Wood, amount),
                 "stone" => RewardItem.Of(SaveSync.Currency.Stone, amount),
@@ -32,7 +33,7 @@ public static partial class WorldServer
             (list ?? new EventRewardWire[0]).Where(r => r != null).Select(r => r.Item()).ToList();
     }
 
-    [Serializable] public class EventsReply { public string serverTime; public EventWire[] events; public EventMailWire[] mails; }
+    [Serializable] public class EventsReply { public string serverTime; public EventWire[] events; public EventMailWire[] mails; public int tokens; }
     [Serializable] public class EventWire { public string id, key, type, name, startUtc, endUtc, note; public long score, goal; public int claimable; }
     [Serializable] public class EventMailWire { public string title, body; public EventRewardWire[] rewards; }
 
@@ -53,6 +54,10 @@ public static partial class WorldServer
     [Serializable] public class EventBoardWire { public BoardRowWire[] rows; public long score; public int rank; }
     [Serializable] public class BoardRowWire { public int rank; public string name; public long score; public bool me; }
     [Serializable] public class RankBandWire { public int rankUpTo; public EventRewardWire[] rewards; }
+    [Serializable] public class TokenShopReply { public TokenShopState state; public EventRewardWire[] rewards; }
+    [Serializable] public class TokenShopState { public int tokens, coinsPerToken; public string weekEndsUtc; public TokenItemWire[] items; }
+    [Serializable] public class TokenItemWire { public string id, name, icon; public int price, stock, left; public EventRewardWire[] rewards; }
+    [Serializable] class TokenBuyWire { public string id; }
     [Serializable] class PointsWire { public int points; }
     [Serializable] class ActivityWire { public string kind; public int amount; }
     [Serializable] class EventDebugWire { public string id, action; public float days; }
@@ -83,6 +88,10 @@ public static partial class WorldServer
     public static Task<(SurgeReply reply, string error)> ClaimPowerSurgeAsync(int points) =>
         EventCall<SurgeReply>("/events/power-surge/claim", JsonUtility.ToJson(new PointsWire { points = points }));
 
+    public static Task<(TokenShopReply reply, string error)> TokenShopAsync() => EventCall<TokenShopReply>("/events/token-shop", "{}");
+    public static Task<(TokenShopReply reply, string error)> BuyWithTokensAsync(string id) =>
+        EventCall<TokenShopReply>("/events/token-shop/buy", JsonUtility.ToJson(new TokenBuyWire { id = id }));
+
     /// <summary>Tells the server about something that still happens on the device, for events (its Activity.Reported).</summary>
     // shortcut: not sent again when the server can't be reached: those points are lost; queue it with the wallet if players notice
     public static void ReportActivity(string kind, int amount = 1)
@@ -93,6 +102,8 @@ public static partial class WorldServer
     // Development servers only (the debug menu)
     public static Task<(EventsReply reply, string error)> DebugEventAsync(string id, string action, float days) =>
         EventCall<EventsReply>("/debug/event", JsonUtility.ToJson(new EventDebugWire { id = id, action = action, days = days }));
+    public static Task<(EventsReply reply, string error)> DebugTokensAsync(int tokens) =>
+        EventCall<EventsReply>("/debug/tokens", JsonUtility.ToJson(new PointsWire { points = tokens }));
     public static Task<(EventsReply reply, string error)> DebugEventPointsAsync(int points) =>
         EventCall<EventsReply>("/debug/event-points", JsonUtility.ToJson(new PointsWire { points = points }));
 }

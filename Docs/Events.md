@@ -34,8 +34,8 @@ Sizes: S = small, M = medium, L = large.
       reset. `world-server/EventSchedule.cs` (format in its comment; `EventRun.Key` marks what is stored for one run), `test_events.py`. No
       entries in the blueprint yet: each event adds its own. Edited in the admin: Events > Schedule (JSON, checked when saved).
 - Phase 1 design board (hub, token shop, Power Surge, new player tasks, Lift Govardhan, quiz, Town pieces): https://claude.ai/artifact/EULyRNtSkgQgf6N1m3G8Mt
-  Approved (2026-12-22): Myth Quiz, new player tasks, Power Surge. Placeholders that will likely change: Live tab, Lift Govardhan. Not
-  answered yet: token shop, Town pieces (the Town's left side already holds Builders / Research / Marches: find another place). Art to make: the token icon, Krishna lifting the hill.
+  Approved (2026-12-22): Myth Quiz, new player tasks, Power Surge. Placeholders that will likely change: Live tab, Lift Govardhan. Token shop approved. Not
+  answered yet: Town pieces (the Town's left side already holds Builders / Research / Marches: find another place). Art to make: the token icon, Krishna lifting the hill.
 - [x] 1.2 (S) F6 hub: Live tab. `LiveEvents` (list from the server, its clock), `EventLook` (an event's text, hero, colour, `open`: a new event
       sets `open` there), `LiveEventsPage` + `LiveEventsView`, built by `HyperCasualKit.LiveEvents.cs` (Rebuild Events Screen). Cards have a bar
       and a badge, hidden until an event fills them. Sample schedule (Power Surge, Myth Quiz, Lift Govardhan) in the Development blueprint
@@ -44,9 +44,12 @@ Sizes: S = small, M = medium, L = large.
       only campaign wins, Gurukul hours and pilgrimages (`WorldServer.ReportActivity`, capped a day, lost when offline).
 - [x] 1.4 (M) F4: `EventBoards.cs` + `GameDatabase.Events.cs`: scores, chests, ranks for any event. `Settle` pays ended boards once (unopened chests
       too) when anyone asks `/events/active`; that reply also brings the Mail. Rewards are in the account before the letter comes.
-- [ ] 1.5 (M) F2 + event 24: tokens in the wallet, token shop with weekly stock, conversion on Monday.
+- [x] 1.5 (M) F2 + event 24: `TokenShop.cs`: tokens (`players.event_tokens`, only the server gives them: reward kind `tokens`), eight items with a
+      weekly stock, leftovers become coins the first time the player is seen after Monday 00:00 UTC, with a letter. `events.tokenShop` in the
+      blueprint (admin: Events > Schedule), several lists take turns by week. Game: `TokenShopScreen` + `HyperCasualKit.TokenShop.cs`, from the
+      token pill on the Live tab. Test: `test_token_shop.py`. Debug menu: +500 event tokens. `EventToken.png` is a stand-in.
 - [x] 1.6 (S) Power Surge (23): `PowerSurge.cs` (built-in numbers, overridden by the entry's `config`), `PowerSurgeScreen` + `HyperCasualKit.PowerSurge.cs`
-      (Rebuild Power Surge). Test: `test_power_surge.py`. Debug menu: start now, back to schedule, +500 points. No tokens in its prizes until 1.5;
+      (Rebuild Power Surge). Test: `test_power_surge.py`. Debug menu: start now, back to schedule, +500 points.
       Building points count when an upgrade starts. To check: point the Dev profile of `GameEnvironment` at a server on a copy of `game.db`.
 - [ ] 1.7 (M) New player 7-day tasks (32): replaces the 7-day login (user, 2026-12-22)
 - [ ] 1.8 (S) Lift Govardhan (21), with the meter on the Town HUD

@@ -24,6 +24,8 @@ public class EventsScreen
     EventsTab tab = EventsTab.Calendar;
 
     public bool IsOpen => v.gameObject.activeSelf;
+    /// <summary>The token pill: opens the token shop.</summary>
+    public Action OpenShop;
 
     public EventsScreen(RectTransform canvasRoot)
     {
@@ -53,6 +55,7 @@ public class EventsScreen
             days.Add(d);
         }
         live = new LiveEventsPage(v.live, v.callout);
+        v.tokens.onClick.AddListener(() => OpenShop?.Invoke());
         if (v.arena != null) board = new ArenaBoard(v.arena, v.transform, v.callout);
         bracket = new PvpBracket((RectTransform)v.transform);
         if (v.unranked != null) unranked = new PvpBoard(v.unranked, false, v.callout, () => bracket.Show());
@@ -128,6 +131,8 @@ public class EventsScreen
         v.tabBadges[(int)EventsTab.Live].SetActive(LiveEvents.Claimable > 0);
         v.tabBadges[(int)EventsTab.Calendar].SetActive(s.CanClaimToday);
         v.timerPill.SetActive(tab != EventsTab.Live);   // its cards have their own
+        v.tokens.gameObject.SetActive(tab == EventsTab.Live && LiveEvents.Loaded);
+        v.tokensText.text = LiveEvents.Tokens.ToString("N0");
         if (tab == EventsTab.Live) live.Refresh();
         if (tab == EventsTab.Arena) board?.Refresh();
         if (tab == EventsTab.Unranked) unranked?.Refresh();

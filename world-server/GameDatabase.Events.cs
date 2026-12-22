@@ -45,7 +45,32 @@ partial class GameDatabase
             CREATE INDEX IF NOT EXISTS ix_event_mail_player ON event_mail(player_id);
             """;
         cmd.ExecuteNonQuery();
+        foreach (var col in new[] { "event_tokens INTEGER NOT NULL DEFAULT 0", "tokens_week TEXT NOT NULL DEFAULT ''" })
+        {
+            if (provider != GameDbProvider.Postgres && ColumnExists(c, "players", col.Split(' ')[0])) continue;
+            using var alter = c.CreateCommand();
+            alter.CommandText = "ALTER TABLE players ADD COLUMN " + (provider == GameDbProvider.Postgres ? "IF NOT EXISTS " : "") + col;
+            alter.ExecuteNonQuery();
+        }
     }
+
+    public int EventTokens(string playerId) =>
+        EventQuery("SELECT event_tokens FROM players WHERE id = $p", r => r.GetInt32(0), ("$p", playerId)).FirstOrDefault();
+
+    /// <summary>Tokens kept from another week than this one: taken away and returned (0 = none). The last to change the row wins once.</summary>
+    public int TakeOldTokens(string playerId, string week)
+    {
+        var had = EventQuery("SELECT event_tokens, tokens_week FROM players WHERE id = $p", r => (n: r.GetInt32(0), week: r.GetString(1)), ("$p", playerId)).FirstOrDefault();
+        if (had.n <= 0 || had.week == week) return 0;
+        return EventExec("UPDATE players SET event_tokens = 0, tokens_week = $w WHERE id = $p AND event_tokens = $n AND tokens_week = $o",
+            ("$w", week), ("$p", playerId), ("$n", had.n), ("$o", had.week)) == 1 ? had.n : 0;
+    }
+
+    public bool AddEventTokens(string playerId, int amount, string week) => amount > 0 && EventExec(
+        "UPDATE players SET event_tokens = event_tokens + $a, tokens_week = $w WHERE id = $p", ("$a", amount), ("$w", week), ("$p", playerId)) == 1;
+
+    public bool SpendEventTokens(string playerId, int amount) => amount > 0 && EventExec(
+        "UPDATE players SET event_tokens = event_tokens - $a WHERE id = $p AND event_tokens >= $a", ("$a", amount), ("$p", playerId)) == 1;
 
     int EventExec(string sql, params (string name, object? value)[] args)
     {

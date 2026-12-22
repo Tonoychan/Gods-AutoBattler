@@ -40,6 +40,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
     bool BuildingScreenOpen => (market != null && market.IsOpen) || (gurukul != null && gurukul.IsOpen) || (yagna != null && yagna.IsOpen) || (tirtha != null && tirtha.IsOpen);
     EventsScreen events;
     PowerSurgeScreen powerSurge;
+    TokenShopScreen tokenShop;
     DebugMenu debugMenu;
     BuildingPanel buildingPanel;
     BuildingMenu buildingMenu;
@@ -147,6 +148,8 @@ public partial class TownController : MonoBehaviour, ISceneReady
         events = new EventsScreen(canvasRoot);
         powerSurge = new PowerSurgeScreen(canvasRoot, QuestGoTo);
         EventLook.Of("powerSurge").open = _ => powerSurge.Open();   // from its card on the Live tab
+        tokenShop = new TokenShopScreen(canvasRoot);
+        events.OpenShop = tokenShop.Open;
         LiveEvents.Refresh(true);
 
         // every building: a name tag (level, upgrade arrow, build timer); tapping opens its panel
@@ -1117,6 +1120,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         debugMenu.Add("POWER SURGE: START NOW", ui.Orange, () => DebugEvent(WorldServer.DebugEventAsync("power_surge", "start", 7f), "Power Surge starts now: today is day 1"));
         debugMenu.Add("POWER SURGE: BACK TO SCHEDULE", ui.Orange, () => DebugEvent(WorldServer.DebugEventAsync("power_surge", "reset", 0f), "Power Surge follows its schedule again"));
         debugMenu.Add("POWER SURGE: +500 POINTS", ui.Green, () => DebugEvent(WorldServer.DebugEventPointsAsync(500), "+500 points today"));
+        debugMenu.Add("+500 EVENT TOKENS", ui.Green, () => DebugEvent(WorldServer.DebugTokensAsync(500), "+500 event tokens"));
         debugMenu.Add("+1M FOOD/WOOD/STONE", ui.Green, () =>
         {
             PlayerInventory.Current.Grant(new ResourceCost(1000000, 1000000, 1000000), "debug");
@@ -1269,6 +1273,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
             else if (tirtha.IsOpen) tirtha.Back();
             else if (mailScreen.IsOpen) { if (mailScreen.PopupOpen) mailScreen.CloseDetails(); else mailScreen.Close(); }
             else if (quests.IsOpen) quests.Close();
+            else if (tokenShop.IsOpen) tokenShop.Close();
             else if (powerSurge.IsOpen) powerSurge.Close();
             else if (events.IsOpen) events.Close();
             else if (heroes.IsOpen) heroes.Back();
@@ -1291,6 +1296,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         skills.Close();
         campaign.Close();
         quests.Close();
+        tokenShop.Close();
         powerSurge.Close();
         events.Close();
         mailScreen.Close();

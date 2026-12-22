@@ -47,6 +47,7 @@ public class RewardTileView : MonoBehaviour
         RewardKind.Food => UiTheme.Instance.foodIcon,
         RewardKind.Wood => UiTheme.Instance.woodIcon,
         RewardKind.Stone => UiTheme.Instance.stoneIcon,
+        RewardKind.EventTokens => UiTheme.Instance.eventTokenIcon,
         _ => coins,
     };
 }

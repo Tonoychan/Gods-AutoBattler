@@ -26,6 +26,8 @@ public class EventsView : MonoBehaviour
     public Color tabOnText = new Color(0.29f, 0.21f, 0.15f), tabOffText = Color.white;
 
     public LiveEventsView live;
+    [Tooltip("The player's event tokens on the Live tab: opens the token shop.")] public Button tokens;
+    public TMP_Text tokensText;
 
     [Header("Calendar: the month's hero")]
     public Image heroArt;

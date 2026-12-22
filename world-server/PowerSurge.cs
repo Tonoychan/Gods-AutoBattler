@@ -29,11 +29,14 @@ sealed class PowerSurge(GameDatabase db, EventBoards boards)
                 new(Activity.CastleWin, 150, "Each castle beaten"), new(Activity.DefenceWin, 100, "Each castle defence held"), new(Activity.RallyJoin, 150, "Each rally fought")]),
         ],
         [
-            new(200, [R("coins", 1000)]), new(500, [R("coins", 2000), R("food", 2000)]), new(1000, [R("coins", 3000), R("heroShards", 2), R("gems", 10)]),
-            new(2000, [R("coins", 5000), R("skillShards", 3), R("gems", 20)]), new(4000, [R("coins", 10000), R("heroShards", 5), R("gems", 40)]),
+            new(200, [R("tokens", 10), R("coins", 1000)]), new(500, [R("tokens", 20), R("coins", 2000), R("food", 2000)]),
+            new(1000, [R("tokens", 30), R("coins", 3000), R("heroShards", 2), R("gems", 10)]),
+            new(2000, [R("tokens", 40), R("coins", 5000), R("skillShards", 3), R("gems", 20)]), new(4000, [R("tokens", 60), R("coins", 10000), R("heroShards", 5), R("gems", 40)]),
         ],
-        [new(1, [R("gems", 100), R("coins", 10000)]), new(3, [R("gems", 60), R("coins", 6000)]), new(10, [R("gems", 30), R("coins", 3000)]), new(50, [R("coins", 2000)])],
-        [new(1, [R("gems", 300), R("heroShards", 20)]), new(3, [R("gems", 200), R("heroShards", 12)]), new(10, [R("gems", 100), R("heroShards", 6)]), new(50, [R("gems", 40), R("heroShards", 2)])]);
+        [new(1, [R("tokens", 100), R("gems", 100), R("coins", 10000)]), new(3, [R("tokens", 60), R("gems", 60), R("coins", 6000)]), new(10, [R("tokens", 40), R("gems", 30), R("coins", 3000)]),
+            new(50, [R("tokens", 20), R("coins", 2000)])],
+        [new(1, [R("tokens", 300), R("gems", 300), R("heroShards", 20)]), new(3, [R("tokens", 200), R("gems", 200), R("heroShards", 12)]), new(10, [R("tokens", 120), R("gems", 100), R("heroShards", 6)]),
+            new(50, [R("tokens", 60), R("gems", 40), R("heroShards", 2)])]);
 
     static SurgeConfig Config(EventRun run)
     {

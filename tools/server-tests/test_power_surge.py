@@ -46,7 +46,7 @@ def test(server):
     w0 = a.get("/wallet")
     check(a.post("/events/power-surge/claim", {"points": 1000}, ok=False)[1]["error"] == "Not enough points yet", "a chest above the points stays shut")
     got = a.post("/events/power-surge/claim", {"points": 200})
-    check(got["rewards"] == [{"kind": "coins", "amount": 1000, "id": ""}] and a.get("/wallet")["coins"] - w0["coins"] == 1000, "the 200 chest pays 1,000 coins")
+    check({x["kind"]: x["amount"] for x in got["rewards"]} == {"tokens": 10, "coins": 1000} and a.get("/wallet")["coins"] - w0["coins"] == 1000, "the 200 chest pays 1,000 coins")
     check(a.post("/events/power-surge/claim", {"points": 200}, ok=False)[1]["error"] == "Already claimed" and got["state"]["tiers"][0]["claimed"], "only once")
     check(a.post("/events/power-surge/claim", {"points": 333}, ok=False)[0] == 400, "a made-up chest is refused")
     card = next(e for e in a.get("/events/active")["events"] if e["type"] == "powerSurge")
@@ -60,7 +60,7 @@ def test(server):
     mail = a.get("/events/active")["mails"]
     w1 = a.get("/wallet")
     pay = {x["kind"]: x["amount"] for x in mail[0]["rewards"]}
-    check(len(mail) == 1 and "rank #1" in mail[0]["title"] and pay == {"coins": 12000, "food": 2000, "gems": 100}, f"rank 1 plus the unopened 500 chest: {mail[0]['title']} {pay}")
+    check(len(mail) == 1 and "rank #1" in mail[0]["title"] and pay == {"tokens": 120, "coins": 12000, "food": 2000, "gems": 100}, f"rank 1 plus the unopened 500 chest: {mail[0]['title']} {pay}")
     check(w1["coins"] - w0["coins"] == 12000 and w1["gems"] - w0["gems"] == 100 and w1["food"] - w0["food"] == 2000, "it is in the wallet")
     check(a.get("/events/active")["mails"] == [], "the letter comes once")
     mb = b.get("/events/active")["mails"]

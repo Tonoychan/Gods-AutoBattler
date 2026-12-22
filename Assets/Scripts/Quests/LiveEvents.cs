@@ -51,6 +51,8 @@ public static class LiveEvents
     public static bool AnyActive => List.Any(e => e.Active);
     /// <summary>Things to claim in all running events (the red dots).</summary>
     public static int Claimable => List.Where(e => e.Active).Sum(e => e.claimable);
+    /// <summary>The player's event tokens (the server keeps them).</summary>
+    public static int Tokens { get; private set; }
     /// <summary>The server has answered at least once this session.</summary>
     public static bool Loaded { get; private set; }
 
@@ -83,9 +85,17 @@ public static class LiveEvents
             .GroupBy(e => e.id).Select(g => g.OrderBy(e => e.start).First())   // next week's run waits until this one is over
             .ToList();
         Loaded = true;
+        Tokens = reply.tokens;
         foreach (var m in reply.mails ?? new WorldServer.EventMailWire[0])
             PlayerMail.SendReceived(MailKind.System, m.title, m.body, "Events", WorldServer.EventRewardWire.Items(m.rewards));
         if (reply.mails != null && reply.mails.Length > 0) TakeRewards();
+        Changed?.Invoke();
+    }
+
+    public static void SetTokens(int n)
+    {
+        if (Tokens == n) return;
+        Tokens = n;
         Changed?.Invoke();
     }
 

@@ -54,6 +54,8 @@ public class UiScreens : ScriptableObject
     public EventsView events;
     [Tooltip("Power Surge (Tools > UI > Parchment > Rebuild Power Surge).")]
     public PowerSurgeView powerSurge;
+    [Tooltip("Token shop (Tools > UI > Parchment > Rebuild Token Shop).")]
+    public TokenShopView tokenShop;
     [Tooltip("Chat: World / Alliance / Private (Tools > UI > Parchment > Rebuild Chat Screen).")]
     public ChatView chat;
 
