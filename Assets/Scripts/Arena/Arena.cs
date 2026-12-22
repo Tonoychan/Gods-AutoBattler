@@ -194,19 +194,43 @@ public static class Arena
         return board;
     }
 
-    /// <summary>Up to <see cref="RivalCount"/> unfought fighters within <see cref="RankWindow"/> of the player.</summary>
-    public static void Rivals(List<string> into)
+    /// <summary>Up to <see cref="RivalCount"/> unfought fighters near the player: the ones a reroll brought, then the nearest.</summary>
+    public static void Rivals(List<string> into) => Offer(Ranked(), into);
+
+    static void Offer(List<Fighter> board, List<string> into)
     {
         into.Clear();
-        var board = Ranked();
+        var near = Near(board);
+        foreach (string id in state?.rerolled ?? new List<string>())
+            if (into.Count < RivalCount && near.Contains(id)) into.Add(id);
+        foreach (string id in near)
+            if (into.Count < RivalCount && !into.Contains(id)) into.Add(id);
+    }
+
+    /// <summary>Everybody unfought within <see cref="RankWindow"/> ranks of the player, the nearest first.</summary>
+    static List<string> Near(List<Fighter> board)
+    {
+        var list = new List<string>();
         int me = IndexOfPlayer(board);
-        if (me < 0) return;
-        for (int dist = 1; dist <= RankWindow && into.Count < RivalCount; dist++)
+        for (int dist = 1; me >= 0 && dist <= RankWindow; dist++)
         {
-            Consider(board, me - dist, into);
-            if (into.Count >= RivalCount) break;
-            Consider(board, me + dist, into);
+            Consider(board, me - dist, list);
+            Consider(board, me + dist, list);
         }
+        return list;
+    }
+
+    /// <summary>Other rivals than the ones offered now; false when nobody else is near.</summary>
+    public static bool Reroll()
+    {
+        var board = Ranked();
+        var now = new List<string>();
+        Offer(board, now);
+        var near = Near(board);
+        if (near.Count <= now.Count) return false;
+        state.rerolled = near.OrderBy(id => now.Contains(id)).ThenBy(_ => UnityEngine.Random.value).Take(RivalCount).ToList();
+        Save();
+        return true;
     }
 
     public static bool Fought(string id)
@@ -808,14 +832,7 @@ public static class Arena
         var offer = new List<string>();
         var board = new List<Fighter>(state.fighters);
         board.Sort(Compare);
-        int me = IndexOfPlayer(board);
-        if (me < 0) return false;
-        for (int dist = 1; dist <= RankWindow && offer.Count < RivalCount; dist++)
-        {
-            Consider(board, me - dist, offer);
-            if (offer.Count >= RivalCount) break;
-            Consider(board, me + dist, offer);
-        }
+        Offer(board, offer);
         return offer.Contains(id);
     }
 
@@ -984,6 +1001,8 @@ public static class Arena
         public int attacksUsed;
         public int extraAttacksBoughtToday;
         public List<string> fought = new List<string>();
+        /// <summary>The rivals the last reroll brought.</summary>
+        public List<string> rerolled = new List<string>();
         public List<string> log = new List<string>();
         public List<LineupEntry> attack = new List<LineupEntry>();
         public List<LineupEntry> defence = new List<LineupEntry>();

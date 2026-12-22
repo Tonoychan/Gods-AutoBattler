@@ -201,6 +201,7 @@ public static partial class HyperCasualKit
         BuildBattleHonors(reg, overwrite);
         BuildAllianceDuel(reg, overwrite);
         BuildMokshaPatam(reg, overwrite);
+        BuildMirrorBrawl(reg, overwrite);
         BuildAsuraInvasion(reg, overwrite);
         BuildBackpack(reg, overwrite);
         BuildAvatars(reg, overwrite);

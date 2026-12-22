@@ -21,6 +21,7 @@ public class ArenaPageView : MonoBehaviour
     [Header("Challengers")]
     public RivalCardView[] rivals;
     public TMP_Text rivalsEmpty;
+    [Tooltip("Three other challengers.")] public Button reroll;
     [Header("Log")]
     public RectTransform logList;
     public LogRowView logTemplate;

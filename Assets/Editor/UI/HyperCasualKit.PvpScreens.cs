@@ -272,7 +272,8 @@ public static partial class HyperCasualKit
         var mid = PvFill(page, "Middle", P + side + P, P, P + side + P, P, null);
         PvLabel(mid, "Title", "Challengers", 40, ink, PFont.Title, TL, Vector2.zero, new Vector2(330f, 52f));
         PvSpan(PvLabel(mid, "Sub", $"Near your rank · win +{Arena.PointsPerFight}, lose -{Arena.PointsPerFight}", 24, soft, PFont.Black,
-                TL, new Vector2(280f, -12f), new Vector2(500f, 36f), TextAlignmentOptions.Right), 280f, 0f);
+                TL, new Vector2(280f, -12f), new Vector2(500f, 36f), TextAlignmentOptions.Right), 240f, 176f);
+        (v.reroll, _) = PButton(mid, "Reroll", "Button_Teal", "Reroll", 28, TR, new Vector2(0f, 4f), new Vector2(160f, 60f));
         var cards = PvTop(mid, "Rivals", 0, 64, 0, 440, null);
         var h = HRow(cards.gameObject, 20f, TextAnchor.UpperLeft);
         h.childControlWidth = h.childControlHeight = true;

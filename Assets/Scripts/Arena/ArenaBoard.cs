@@ -26,6 +26,11 @@ public class ArenaBoard
         shown = new string[v.rivals.Length];
         v.setLineup.onClick.AddListener(Edit);
         v.rewards.onClick.AddListener(ShowRewards);
+        if (v.reroll != null) v.reroll.onClick.AddListener(() =>
+        {
+            if (Arena.Reroll()) Refresh();
+            else Say("Nobody else is near your rank right now.", (RectTransform)v.reroll.transform);
+        });
         for (int i = 0; i < v.rivals.Length; i++)
         {
             int k = i;

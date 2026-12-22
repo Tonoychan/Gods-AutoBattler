@@ -28,7 +28,7 @@ below that disagrees with it is older history.
   before stay refused. Server tests that fight must run a build INSIDE the repo (`world-server/bin`): one built elsewhere finds no skill data and fights without skills, silently.
 - **2026-12-22: fixed, event cards and the token Shop on the World Map** did nothing or threw: `EventLook.open` points at the Town's screens. The map now goes through
   `TownController.OpenEvent(type)`, which loads the Town and opens the screen there. A new event with a Town screen needs nothing extra.
-- **2026-12-22: events 3.1 Battle Honors, 3.2 Asura Invasion, 3.3 Treasure Hunt, 3.4 Alliance Duel and 3.5 Moksha Patam are built: phase 3 is done. Next is phase 4, 4.1 Mirror Brawl: its design board waits for the user's approval** (link in Docs/Events.md). Details: Docs/Events.md. Not checked: a phone, two real games
+- **2026-12-22: events 3.1 Battle Honors, 3.2 Asura Invasion, 3.3 Treasure Hunt, 3.4 Alliance Duel and 3.5 Moksha Patam are built: phase 3 is done. 4.1 Mirror Brawl is built too, and the Arena has a Reroll. Next: 4.2 Kurukshetra Draft, whose design board comes first** (not made yet). Details: Docs/Events.md. Not checked: a phone, two real games
   at once. To rebuild only the map HUD prefab without touching the open scene: `MakeWorldMapHud` + `SaveAsPrefabAsset` (the menu item also rebuilds the map scene).
 - **2026-12-22: real alliance members join rallies, in every environment; bots only in Development** (user's decision). `POST /world/march/start` with `rallyOf` = the
   leader's march: the squad gets its own `world_march` row (`rally_of`), goes with the rally and walks home to its own castle. Five squads; a member takes a bot's place.

@@ -47,6 +47,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
     BattleHonorsScreen battleHonors;
     AllianceDuelScreen allianceDuel;
     MokshaPatamScreen mokshaPatam;
+    MirrorBrawlScreen mirrorBrawl;
     AsuraInvasionScreen asuraInvasion;
     EventFightScreen eventFight;
     TrimurtiTowerScreen tower;
@@ -175,6 +176,8 @@ public partial class TownController : MonoBehaviour, ISceneReady
         EventLook.Of("allianceDuel").open = _ => allianceDuel.Open();
         mokshaPatam = new MokshaPatamScreen(canvasRoot) { OpenShop = tokenShop.Open, OpenQuests = () => { mokshaPatam.Close(); events.Close(); quests.Open(); } };
         EventLook.Of("mokshaPatam").open = _ => mokshaPatam.Open();
+        mirrorBrawl = new MirrorBrawlScreen(canvasRoot) { OpenShop = tokenShop.Open };
+        EventLook.Of(MirrorBrawlScreen.Type).open = _ => mirrorBrawl.Open();
         asuraInvasion = new AsuraInvasionScreen(canvasRoot, QuestGoTo) { OpenShop = tokenShop.Open };
         EventLook.Of("asuraInvasion").open = _ => asuraInvasion.Open();
         EventLook.Of(TreasureHunt.Type).open = _ => OpenWorldMap();   // it has no screen of its own: it is on the map
@@ -214,7 +217,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         // back from an event's fight, or from setting its team
         if (EventFightScreen.Reopen != null)
         {
-            if (EventFightScreen.Reopen == TrimurtiTowerScreen.Type) tower.Open(); else eventFight.Open(EventFightScreen.Reopen);
+            if (EventFightScreen.Reopen == TrimurtiTowerScreen.Type) tower.Open(); else if (EventFightScreen.Reopen == MirrorBrawlScreen.Type) mirrorBrawl.Open(); else eventFight.Open(EventFightScreen.Reopen);
             EventFightScreen.Reopen = null;
         }
         // back from an Arena fight or from setting an Arena team: reopen Events on the Arena tab
@@ -660,7 +663,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         if (toast != null && toast.text.Length > 0 && Time.unscaledTime > toastUntil) toast.text = "";
 
         // a full-screen screen hides the town completely: stop drawing the world under it (GPU and battery on phones)
-        bool covered = backpack.IsOpen || powerSurge.IsOpen || eventFight.IsOpen || tower.IsOpen || divinePath.IsOpen || battleHonors.IsOpen || allianceDuel.IsOpen || mokshaPatam.IsOpen || asuraInvasion.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen || quests.IsOpen || events.IsOpen || mailScreen.IsOpen || dealsScreen.IsOpen || storeScreen.IsOpen || (gacha != null && gacha.IsOpen)
+        bool covered = backpack.IsOpen || powerSurge.IsOpen || eventFight.IsOpen || tower.IsOpen || divinePath.IsOpen || battleHonors.IsOpen || allianceDuel.IsOpen || mokshaPatam.IsOpen || mirrorBrawl.IsOpen || asuraInvasion.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen || quests.IsOpen || events.IsOpen || mailScreen.IsOpen || dealsScreen.IsOpen || storeScreen.IsOpen || (gacha != null && gacha.IsOpen)
                        || researchScreen.IsOpen || allianceScreen.IsOpen || BuildingScreenOpen;
         SetWorldVisible(!covered);
         if (!covered) PlaceNameTags();
@@ -1348,12 +1351,13 @@ public partial class TownController : MonoBehaviour, ISceneReady
             else if (tirtha.IsOpen) tirtha.Back();
             else if (mailScreen.IsOpen) { if (mailScreen.PopupOpen) mailScreen.CloseDetails(); else mailScreen.Close(); }
             else if (quests.IsOpen) quests.Close();
-            else if (tokenShop.IsOpen && (eventFight.IsOpen || tower.IsOpen || battleHonors.IsOpen || allianceDuel.IsOpen || mokshaPatam.IsOpen || asuraInvasion.IsOpen)) tokenShop.Close();   // opened over them
+            else if (tokenShop.IsOpen && (eventFight.IsOpen || tower.IsOpen || battleHonors.IsOpen || allianceDuel.IsOpen || mokshaPatam.IsOpen || mirrorBrawl.IsOpen || asuraInvasion.IsOpen)) tokenShop.Close();   // opened over them
             else if (divinePath.IsOpen) { if (divinePath.PopupOpen) divinePath.ClosePopup(); else divinePath.Close(); }
             else if (tower.IsOpen) tower.Close();
             else if (battleHonors.IsOpen) battleHonors.Close();
             else if (allianceDuel.IsOpen) allianceDuel.Close();
             else if (mokshaPatam.IsOpen) mokshaPatam.Close();
+            else if (mirrorBrawl.IsOpen) mirrorBrawl.Back();
             else if (asuraInvasion.IsOpen) asuraInvasion.Close();
             else if (eventFight.IsOpen) eventFight.Close();
             else if (liftGovardhan.IsOpen) liftGovardhan.Close();
@@ -1388,6 +1392,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         battleHonors.Close();
         allianceDuel.Close();
         mokshaPatam.Close();
+        mirrorBrawl.Close();
         asuraInvasion.Close();
         liftGovardhan.Close();
         mythQuiz.Close();

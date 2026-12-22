@@ -113,6 +113,23 @@ public static partial class WorldServer
     }
     [Serializable] public class DuelSide { public string name, tag; public int emblem, color; public long score; }
     [Serializable] public class DuelDay { public string weekday, name, tab; public long mine, foe; }
+    [Serializable] public class BrawlReply { public BrawlState state; public FightResult fight; public EventRewardWire[] rewards; }
+    [Serializable] public class BrawlState
+    {
+        public string name, endsUtc, resetUtc;
+        public string[] heroes, skills;
+        public int level, star, points, rank, fights, fightsPerDay, held, lost;
+        public long rating, wins;
+        public BrawlHero[] team;
+        public BrawlFoeWire[] foes;
+        public SurgeTier[] tiers;
+        public EventBoardWire board;
+        public RankBandWire[] ranks;
+    }
+    /// <summary>x: 0 = the front; skills: one for each slot, "" = empty.</summary>
+    [Serializable] public class BrawlHero { public string hero; public int x, y; public string[] skills; }
+    [Serializable] public class BrawlFoeWire { public string id, name, avatar; public long rating; }
+    [Serializable] class BrawlFightWire { public string foe; }
     [Serializable] public class MokshaReply { public MokshaState state; public MokshaRollWire roll; }
     [Serializable] public class MokshaState
     {
@@ -243,6 +260,12 @@ public static partial class WorldServer
     public static Task<(DuelReply reply, string error)> AllianceDuelAsync() => EventCall<DuelReply>("/events/allianceDuel", "{}");
     public static Task<(DuelReply reply, string error)> ClaimAllianceDuelAsync(int points) =>
         EventCall<DuelReply>("/events/allianceDuel/claim", JsonUtility.ToJson(new PointsWire { points = points }));
+
+    public static Task<(BrawlReply reply, string error)> MirrorBrawlAsync() => EventCall<BrawlReply>("/events/mirrorBrawl", "{}");
+    public static Task<(BrawlReply reply, string error)> RerollBrawlAsync() => EventCall<BrawlReply>("/events/mirrorBrawl/reroll", "{}");
+    public static Task<(BrawlReply reply, string error)> SaveBrawlTeamAsync(string loadout) => EventCall<BrawlReply>("/events/mirrorBrawl/team", JsonUtility.ToJson(new LoadoutWire { heroesLoadout = loadout }));
+    public static Task<(BrawlReply reply, string error)> FightBrawlAsync(string foe) => EventCall<BrawlReply>("/events/mirrorBrawl/fight", JsonUtility.ToJson(new BrawlFightWire { foe = foe }));
+    public static Task<(BrawlReply reply, string error)> ClaimBrawlAsync(int wins) => EventCall<BrawlReply>("/events/mirrorBrawl/claim", JsonUtility.ToJson(new PointsWire { points = wins }));
 
     public static Task<(MokshaReply reply, string error)> MokshaPatamAsync() => EventCall<MokshaReply>("/events/mokshaPatam", "{}");
     public static Task<(MokshaReply reply, string error)> RollMokshaAsync() => EventCall<MokshaReply>("/events/mokshaPatam/roll", "{}");

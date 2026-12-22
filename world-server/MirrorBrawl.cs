@@ -23,10 +23,11 @@ sealed class MirrorBrawl(GameDatabase db, EventBoards boards, HeroCombatData her
     static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
     static readonly string[] BotNames = ["Ravi", "Meera", "Arjun", "Kabir", "Isha", "Dev", "Anya", "Rohan", "Tara", "Vikram", "Leela", "Nikhil", "Priya", "Aarav", "Diya", "Kiran"];
 
-    // the built-in weeks: two tanks, a healer or supporter, two attackers; the skills change on another beat, so weeks rarely repeat
+    // the built-in weeks: two tanks, a healer or supporter, two attackers; the skills change on another beat, so weeks rarely repeat.
+    // Only heroes with their own art for now: add others as theirs is made
     static readonly string[][] HeroWeeks =
     [
-        ["Hanuman", "Ganesha", "Lakshmi", "Shiva", "Rama"], ["Ganesha", "Athena", "Vishnu", "Durga", "Zeus"], ["Hanuman", "Poseidon", "Krishna", "Kali", "Artemis"], ["Athena", "Gilgamesh", "Brahma", "Rama", "Durga"],
+        ["Hanuman", "Ganesha", "Lakshmi", "Shiva", "Rama"], ["Hanuman", "Ganesha", "Vishnu", "Durga", "Kali"], ["Hanuman", "Ganesha", "Krishna", "Rama", "Durga"], ["Hanuman", "Ganesha", "Brahma", "Shiva", "Kali"],
     ];
     static readonly string[][] SkillWeeks =
     [

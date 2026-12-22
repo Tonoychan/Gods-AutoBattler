@@ -41,6 +41,7 @@ public class EventLook
         new EventLook { type = "battleHonors", sub = "Win fights on the World Map, alone and as an alliance.", hero = "Durga", color = C("B4532A"), headline = true },
         new EventLook { type = "asuraInvasion", sub = "Two hours of demon camps around your alliance.", hero = "Ravana", color = C("6B2A5B"), headline = true },
         new EventLook { type = "allianceDuel", sub = "Your alliance against another: win more days of the week.", hero = "Kartikeya", color = C("3E3A78"), headline = true },
+        new EventLook { type = MirrorBrawlScreen.Type, sub = "The same five heroes for everyone: outplay the others.", hero = "Hanuman", color = C("1F4E5F"), headline = true },
         new EventLook { type = "mokshaPatam", sub = "Roll the dice around a board of rewards.", hero = "Vishnu", color = C("7A2E4F") },
         new EventLook { type = TreasureHunt.Type, sub = "Find dig sites on the World Map and send a squad to dig.", hero = "Hamsa", color = C("8A5410"), headline = true },
         new EventLook { type = "tower", sub = "Climb 90 floors of villains.", hero = "Brahma", color = C("6A4FA0") },

@@ -136,9 +136,15 @@ Sizes: S = small, M = medium, L = large.
       `test_moksha_patam.py`. Debug menu: +10 dice. Scheduled from the 18th, 10 days, in the Development blueprint only.
 
 **Phase 4: PvP**
-- Phase 4 design board (Mirror Brawl, my brawl team): https://claude.ai/artifact/UgsVC8cuFpATnePQUY3wtY . NOT approved yet. Its own choices, to confirm: each of the ten skills on one hero only;
-      three opponents to choose from; being attacked never lowers a rating. Kurukshetra Draft has no board yet.
-- [ ] 4.1 Mirror Brawl (10) · 4.2 Kurukshetra Draft (9)
+- Phase 4 design board (Mirror Brawl, my brawl team): https://claude.ai/artifact/UgsVC8cuFpATnePQUY3wtY . Approved (2026-12-22), with: a skill on one hero only; being attacked moves
+      the defender's rating too; three opponents and a reroll, also in the Arena. Kurukshetra Draft has no board yet.
+- [x] 4.1 Mirror Brawl (10): `MirrorBrawl.cs`, a schedule entry of type `mirrorBrawl` (Mon, 7 days). Five heroes, ten skills, level and star from the config, else the built-in weeks
+      (`HeroWeeks`, `SkillWeeks`). `brawl` table: each player's team (also their defence), the three on offer, defences held and lost. The first look at the screen puts a player on the
+      ladder with a ready team. The winner's rating rises by 20, the loser's falls by 20, away or not; opponents are picked among the 12 nearest ratings; bots (`bot:`) fill in where there
+      are too few players and never stand on the board. `MirrorBrawlScreen` + `HyperCasualKit.MirrorBrawl.cs` (both pages); `DragHandle`. Test: `test_mirror_brawl.py`. Debug menu: BOSS
+      RUSH + QUIZ: TRY AGAIN also gives the five fights back. Scheduled in the Development blueprint only.
+- Arena reroll: `Arena.Reroll` (free): three others within the rank window; without one the nearest are offered as before.
+- [ ] 4.2 Kurukshetra Draft (9)
 
 **Phase 5: big modes**
 - [ ] 5.1 Relic Labyrinth (8) · 5.2 battle scene + Samudra Manthan (19) · 5.3 several kingdoms · 5.4 monthly KvK (36)
