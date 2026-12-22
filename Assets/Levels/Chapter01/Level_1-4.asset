@@ -19,10 +19,10 @@ MonoBehaviour:
   notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x0.98, skill level 1.'
   enemies:
   - hero: {fileID: 11400000, guid: 4fdae07bd0530e34092fb1dfe1ed25c8, type: 2}
-    cell: {x: 0, y: 2}
+    cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 172bdf35501d674458d069ddb7bdba7e, type: 2}
+    - {fileID: 11400000, guid: 20f35aff3b26f5f4b8bc09419f404159, type: 2}
     - {fileID: 0}
     skillLevel: 1
     customStats: 1
@@ -34,27 +34,11 @@ MonoBehaviour:
       armour: 8
       intelligence: 5
       luck: 5
-  - hero: {fileID: 11400000, guid: 8c1c1db904cb3ad43b5cadeb69461adb, type: 2}
-    cell: {x: 0, y: 1}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: cefb42327e66f46469a1a780fe67fb23, type: 2}
-    - {fileID: 0}
-    skillLevel: 1
-    customStats: 1
-    maxHealth: 90
-    stats:
-      attack: 11
-      defense: 5
-      speed: 10
-      armour: 5
-      intelligence: 5
-      luck: 5
   - hero: {fileID: 11400000, guid: 0ef9ed0aa6c61514f9d96f35f42743d3, type: 2}
-    cell: {x: 1, y: 3}
+    cell: {x: 0, y: 2}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 01344780f2e6a9545b9a456e76220a4a, type: 2}
+    - {fileID: 11400000, guid: 184d77d925dea184fbc0480080785bd0, type: 2}
     - {fileID: 0}
     skillLevel: 1
     customStats: 1
@@ -70,7 +54,7 @@ MonoBehaviour:
     cell: {x: 1, y: 0}
     useUnique: 1
     equipped:
-    - {fileID: 0}
+    - {fileID: 11400000, guid: 551d7f785fd1f2147b4ee474046b373f, type: 2}
     - {fileID: 0}
     skillLevel: 1
     customStats: 1
@@ -79,6 +63,22 @@ MonoBehaviour:
       attack: 5
       defense: 5
       speed: 11
+      armour: 5
+      intelligence: 12
+      luck: 5
+  - hero: {fileID: 11400000, guid: 8170907f2f0cd9c43b3ce01df895c2de, type: 2}
+    cell: {x: 1, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 0}
+    - {fileID: 0}
+    skillLevel: 1
+    customStats: 1
+    maxHealth: 110
+    stats:
+      attack: 5
+      defense: 5
+      speed: 12
       armour: 5
       intelligence: 12
       luck: 5

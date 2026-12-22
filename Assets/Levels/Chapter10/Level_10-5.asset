@@ -18,7 +18,7 @@ MonoBehaviour:
   maxRounds: 50
   notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x4.44, skill level 11.'
   enemies:
-  - hero: {fileID: 11400000, guid: 0a7d2d934c792004e87e6e62f7dd1447, type: 2}
+  - hero: {fileID: 11400000, guid: 7812fba075401c94a893f1a4866d4177, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
@@ -26,15 +26,15 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 16be575155be402468748f7a9a334f72, type: 2}
     skillLevel: 11
     customStats: 1
-    maxHealth: 555
+    maxHealth: 733
     stats:
-      attack: 36
-      defense: 31
+      attack: 44
+      defense: 40
       speed: 31
-      armour: 31
+      armour: 36
       intelligence: 22
       luck: 22
-  - hero: {fileID: 11400000, guid: 7812fba075401c94a893f1a4866d4177, type: 2}
+  - hero: {fileID: 11400000, guid: 8e462e2ed4b54494aa4b886eb7e2cea5, type: 2}
     cell: {x: 1, y: 0}
     useUnique: 1
     equipped:
@@ -42,11 +42,11 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 9a31f1a58dd56e24db45d6aa0a91cd56, type: 2}
     skillLevel: 11
     customStats: 1
-    maxHealth: 733
+    maxHealth: 821
     stats:
       attack: 44
-      defense: 40
-      speed: 31
+      defense: 36
+      speed: 22
       armour: 36
       intelligence: 22
       luck: 22

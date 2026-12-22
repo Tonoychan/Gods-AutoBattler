@@ -22,8 +22,8 @@ MonoBehaviour:
     cell: {x: 0, y: 0}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: fd9e0ea5abe92bd49a5a5e26deed0426, type: 2}
-    - {fileID: 11400000, guid: 869bca64fca3ec845bfed2ffdbdcb190, type: 2}
+    - {fileID: 11400000, guid: 3cb09e8292cc0634396106ead47320a1, type: 2}
+    - {fileID: 11400000, guid: bc2c04dcbaf2f004f8c7cedbfe5873b1, type: 2}
     skillLevel: 4
     customStats: 1
     maxHealth: 265
@@ -35,10 +35,10 @@ MonoBehaviour:
       intelligence: 9
       luck: 9
   - hero: {fileID: 11400000, guid: 0ef9ed0aa6c61514f9d96f35f42743d3, type: 2}
-    cell: {x: 0, y: 1}
+    cell: {x: 0, y: 3}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 975abac6db372024fb4dadc077b1ec96, type: 2}
+    - {fileID: 11400000, guid: 3e3614c35cf216441af480f9aa350804, type: 2}
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
@@ -51,10 +51,10 @@ MonoBehaviour:
       intelligence: 9
       luck: 9
   - hero: {fileID: 11400000, guid: 93e65f2e84c8e374a96ba8579fdadf30, type: 2}
-    cell: {x: 0, y: 2}
+    cell: {x: 1, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 013d18d5debb84b46bed1230abdac9a7, type: 2}
+    - {fileID: 11400000, guid: aa3f797b30b5a4640986d0911074617e, type: 2}
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
@@ -66,27 +66,27 @@ MonoBehaviour:
       armour: 10
       intelligence: 9
       luck: 9
-  - hero: {fileID: 11400000, guid: f2563e5c8db9f504f99b6a9fc12f2af2, type: 2}
-    cell: {x: 2, y: 1}
+  - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
+    cell: {x: 1, y: 2}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 60285b33d3fbdfe4a8e0bed8017bab50, type: 2}
+    - {fileID: 11400000, guid: b29fa7748ba0fa64bb9f18c168951d46, type: 2}
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 140
+    maxHealth: 231
     stats:
-      attack: 21
-      defense: 7
-      speed: 19
-      armour: 7
+      attack: 19
+      defense: 10
+      speed: 17
+      armour: 9
       intelligence: 9
       luck: 9
   - hero: {fileID: 11400000, guid: 339caf3d7b009ce4fbcb04fedf67427c, type: 2}
-    cell: {x: 3, y: 2}
+    cell: {x: 3, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 551d7f785fd1f2147b4ee474046b373f, type: 2}
+    - {fileID: 11400000, guid: 5d110c5c793653f49ad102b427f68318, type: 2}
     - {fileID: 0}
     skillLevel: 4
     customStats: 1

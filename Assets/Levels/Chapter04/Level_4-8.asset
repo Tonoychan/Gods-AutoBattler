@@ -19,11 +19,11 @@ MonoBehaviour:
   notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.93, skill level 4.'
   enemies:
   - hero: {fileID: 11400000, guid: a39bd96174e86574b8b5192527a3dd05, type: 2}
-    cell: {x: 0, y: 1}
+    cell: {x: 0, y: 0}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 172bdf35501d674458d069ddb7bdba7e, type: 2}
-    - {fileID: 11400000, guid: 12c61572ef1789041b13a7f8be19866a, type: 2}
+    - {fileID: 11400000, guid: 20f35aff3b26f5f4b8bc09419f404159, type: 2}
+    - {fileID: 11400000, guid: 952bf8a565561584b82d4981a3c5d806, type: 2}
     skillLevel: 4
     customStats: 1
     maxHealth: 299
@@ -34,27 +34,27 @@ MonoBehaviour:
       armour: 15
       intelligence: 10
       luck: 10
-  - hero: {fileID: 11400000, guid: 3d5a0300fd3e46b4bb05b217a992fd33, type: 2}
-    cell: {x: 0, y: 2}
+  - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
+    cell: {x: 0, y: 3}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: cefb42327e66f46469a1a780fe67fb23, type: 2}
-    - {fileID: 11400000, guid: 672a9e20823b40948832bd790a27263d, type: 2}
+    - {fileID: 11400000, guid: 184d77d925dea184fbc0480080785bd0, type: 2}
+    - {fileID: 11400000, guid: b579ce3d0b8edda45929bf918e127405, type: 2}
     skillLevel: 4
     customStats: 1
-    maxHealth: 201
+    maxHealth: 260
     stats:
       attack: 21
       defense: 12
-      speed: 17
+      speed: 19
       armour: 10
       intelligence: 10
       luck: 10
   - hero: {fileID: 11400000, guid: 0ef9ed0aa6c61514f9d96f35f42743d3, type: 2}
-    cell: {x: 1, y: 0}
+    cell: {x: 1, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 3e3614c35cf216441af480f9aa350804, type: 2}
+    - {fileID: 11400000, guid: 3f6508a6b475d8740aea13e5f1618000, type: 2}
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
@@ -67,10 +67,10 @@ MonoBehaviour:
       intelligence: 10
       luck: 10
   - hero: {fileID: 11400000, guid: 93e65f2e84c8e374a96ba8579fdadf30, type: 2}
-    cell: {x: 1, y: 3}
+    cell: {x: 1, y: 2}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 04d727c319c8ff445af6ab3956c0241a, type: 2}
+    - {fileID: 11400000, guid: 32fbafda0b502ad4db4cbfe14dc3c45a, type: 2}
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
@@ -83,10 +83,10 @@ MonoBehaviour:
       intelligence: 10
       luck: 10
   - hero: {fileID: 11400000, guid: 07fd436480fb664429d24f6b92c3fe49, type: 2}
-    cell: {x: 2, y: 1}
+    cell: {x: 3, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 5d3b76d29d30a4242a412d261f8e3790, type: 2}
+    - {fileID: 11400000, guid: a3a749d56560cae4ba1ab456bace2c16, type: 2}
     - {fileID: 0}
     skillLevel: 4
     customStats: 1

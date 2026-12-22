@@ -20,11 +20,11 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
-- **2026-12-22: villains are the campaign's everyday enemies (user's request).** Before, 80 of 100 levels were only beasts. Now every
-  level has one beast and the rest villains, nobody twice; X-5 / X-8 keep their lead villain, X-10 its boss, and a boss is an everyday
-  enemy only in later areas (`CampaignLevelGenerator.Areas`). Strength lowered (AreaStart 1.14, was 1.23) as villains hit harder: hero
-  level needed is about as before (1-10 lv 4, 5-10 lv 30, 10-10 lv 54). Villains still borrow beast or hero pictures until their art
-  is made, so many still LOOK like beasts.
+- **2026-12-22: the campaign is fought against the 19 villains only (user's decision).** No beasts or high beasts in X-1 to X-10; the user
+  will make boss levels with beasts later (X-11, e.g. 1-11): NOT built, don't add them unasked. The "...Foe" assets stay for that. Nobody
+  appears twice in a level; X-5 / X-8 have their lead villain, X-10 its boss, and a boss is an everyday enemy only in later areas
+  (`CampaignLevelGenerator.Areas`). Strength lowered (AreaStart 1.14, was 1.23) as villains hit harder than beasts. Villains still
+  borrow beast or hero pictures until their art is made, so many still LOOK like beasts.
 - **2026-12-22: "Spend coins" quests count online summons** and founding an alliance: the server takes those coins, so
   `PlayerInventory.SpendCoins` (which reports the quest) never ran. Any new purchase paid on the server must report `Quests.Spend` itself.
 - **2026-12-22: no bot on the World Map is stronger than a player could ever be (user's rule).** Bot squads (castles, building

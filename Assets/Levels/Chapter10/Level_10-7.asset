@@ -50,28 +50,12 @@ MonoBehaviour:
       armour: 38
       intelligence: 24
       luck: 24
-  - hero: {fileID: 11400000, guid: 8c1c1db904cb3ad43b5cadeb69461adb, type: 2}
+  - hero: {fileID: 11400000, guid: e705b169b6be0d74cb3ab7a1a2cf2ab5, type: 2}
     cell: {x: 1, y: 0}
     useUnique: 1
     equipped:
     - {fileID: 11400000, guid: 672a9e20823b40948832bd790a27263d, type: 2}
     - {fileID: 11400000, guid: 869bca64fca3ec845bfed2ffdbdcb190, type: 2}
-    skillLevel: 11
-    customStats: 1
-    maxHealth: 434
-    stats:
-      attack: 52
-      defense: 24
-      speed: 47
-      armour: 24
-      intelligence: 24
-      luck: 24
-  - hero: {fileID: 11400000, guid: e705b169b6be0d74cb3ab7a1a2cf2ab5, type: 2}
-    cell: {x: 1, y: 3}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: bc2c04dcbaf2f004f8c7cedbfe5873b1, type: 2}
-    - {fileID: 11400000, guid: 3f6508a6b475d8740aea13e5f1618000, type: 2}
     skillLevel: 11
     customStats: 1
     maxHealth: 636
@@ -83,11 +67,11 @@ MonoBehaviour:
       intelligence: 24
       luck: 24
   - hero: {fileID: 11400000, guid: 3cf6c1bc590021542870b01be5e9d24c, type: 2}
-    cell: {x: 2, y: 1}
+    cell: {x: 1, y: 3}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: b29fa7748ba0fa64bb9f18c168951d46, type: 2}
-    - {fileID: 11400000, guid: 04d727c319c8ff445af6ab3956c0241a, type: 2}
+    - {fileID: 11400000, guid: bc2c04dcbaf2f004f8c7cedbfe5873b1, type: 2}
+    - {fileID: 11400000, guid: 3f6508a6b475d8740aea13e5f1618000, type: 2}
     skillLevel: 11
     customStats: 1
     maxHealth: 660
@@ -97,4 +81,20 @@ MonoBehaviour:
       speed: 47
       armour: 33
       intelligence: 24
+      luck: 24
+  - hero: {fileID: 11400000, guid: 8f2a7ebfb6dd5884ea423b5bc20b547d, type: 2}
+    cell: {x: 2, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: b29fa7748ba0fa64bb9f18c168951d46, type: 2}
+    - {fileID: 11400000, guid: 04d727c319c8ff445af6ab3956c0241a, type: 2}
+    skillLevel: 11
+    customStats: 1
+    maxHealth: 754
+    stats:
+      attack: 24
+      defense: 33
+      speed: 38
+      armour: 28
+      intelligence: 61
       luck: 24

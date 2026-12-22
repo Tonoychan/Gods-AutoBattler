@@ -18,43 +18,43 @@ MonoBehaviour:
   maxRounds: 50
   notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.66, skill level 4.'
   enemies:
-  - hero: {fileID: 11400000, guid: a39bd96174e86574b8b5192527a3dd05, type: 2}
+  - hero: {fileID: 11400000, guid: 4fdae07bd0530e34092fb1dfe1ed25c8, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 20f35aff3b26f5f4b8bc09419f404159, type: 2}
-    - {fileID: 11400000, guid: b579ce3d0b8edda45929bf918e127405, type: 2}
+    - {fileID: 11400000, guid: 3ccc115295b4c0a4e9f74f09798a5de0, type: 2}
+    - {fileID: 11400000, guid: cefb42327e66f46469a1a780fe67fb23, type: 2}
     skillLevel: 4
     customStats: 1
-    maxHealth: 257
+    maxHealth: 274
     stats:
       attack: 17
       defense: 13
-      speed: 15
+      speed: 12
       armour: 13
       intelligence: 8
       luck: 8
-  - hero: {fileID: 11400000, guid: 18f82d26c96c1234daab69acf81c9860, type: 2}
+  - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
     cell: {x: 1, y: 0}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: cefb42327e66f46469a1a780fe67fb23, type: 2}
+    - {fileID: 11400000, guid: 184d77d925dea184fbc0480080785bd0, type: 2}
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 163
+    maxHealth: 224
     stats:
       attack: 18
-      defense: 8
+      defense: 10
       speed: 17
-      armour: 10
+      armour: 8
       intelligence: 8
       luck: 8
   - hero: {fileID: 11400000, guid: 0ef9ed0aa6c61514f9d96f35f42743d3, type: 2}
     cell: {x: 1, y: 2}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 869bca64fca3ec845bfed2ffdbdcb190, type: 2}
+    - {fileID: 11400000, guid: dee2e542c92096341a315602d39c2c63, type: 2}
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
@@ -70,7 +70,7 @@ MonoBehaviour:
     cell: {x: 2, y: 3}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 013d18d5debb84b46bed1230abdac9a7, type: 2}
+    - {fileID: 11400000, guid: b29fa7748ba0fa64bb9f18c168951d46, type: 2}
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
@@ -86,7 +86,7 @@ MonoBehaviour:
     cell: {x: 3, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 56289450280a9bf4b80470a786ce4e34, type: 2}
+    - {fileID: 11400000, guid: f2b1e7491981ae34abe8e34736f7460a, type: 2}
     - {fileID: 0}
     skillLevel: 4
     customStats: 1

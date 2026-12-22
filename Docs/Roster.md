@@ -96,33 +96,33 @@ Agni, Annapurna, Bhudevi, Chandra, Ganga, Indra, Kamadeva, Kartikeya, Kubera, Pa
 
 | Level | Name | Enemies |
 |---|---|---|
-| 1-1 | The Forest Path | Thrym, Rakshasa, Pazuzu |
-| 1-5 | Blood Moon | Raktabija, Naga, Pazuzu, Eris |
-| 1-10 | The Buffalo Demon | Mahishasura, Raktabija, Bhasmasura, Rakshasa, Circe |
-| 2-1 | Riverbank Shrine | Mahishasura, Naga, Raktabija, Echidna, Pazuzu |
-| 2-5 | The Enchantress | Raktabija, Circe, Scorpion Man, Eris, Echidna |
-| 2-10 | Gaze of Medusa | Medusa, Circe, Echidna, Eris, Scorpion Man |
-| 3-1 | Ember Steps | Mahishasura, Oni, Pazuzu, Eris, Medusa |
-| 3-5 | Touch of Ash | Mahishasura, Bhasmasura, Rakshasa, Raktabija, Medusa |
-| 3-10 | Flames of Ragnarok | Surtr, Bhasmasura, Raktabija, Oni, Medusa |
-| 4-1 | Shifting Dunes | Mahishasura, Bhasmasura, Scorpion Man, Circe, Echidna |
-| 4-5 | Demon Wind | Mahishasura, Ammit, Surtr, Bhasmasura, Pazuzu |
-| 4-10 | The Lioness | Sekhmet, Surtr, Ammit, Pazuzu, Circe |
-| 5-1 | Silver Steps | Draugr, Raktabija, Sekhmet, Medusa, Baba Yaga |
-| 5-5 | The Golden Apple | Rakshasa, Sekhmet, Eris, Medusa, Baba Yaga |
-| 5-10 | Queen of the Dead | Sekhmet, Cerberus, Hel, Eris, Baba Yaga |
-| 6-1 | Thunder Pass | Troll, Kumbhakarna, Sekhmet, Pazuzu, Hel |
-| 6-5 | The Frost King | Thrym, Kumbhakarna, Oni, Sekhmet, Pazuzu |
-| 6-10 | Lord of Time | Thrym, Surtr, Fenrir, Kronos, Hel |
-| 7-1 | Coral Gate | Thrym, Naga, Kronos, Medusa, Circe |
-| 7-5 | Mother of Monsters | Cyclops, Echidna, Circe, Kronos, Medusa |
-| 7-10 | The World Serpent | Jormungandr, Narakasura, Echidna, Medusa, Kronos |
-| 8-1 | Gilded Gate | Thrym, Minotaur, Sekhmet, Eris, Echidna |
-| 8-5 | The Forest Witch | Thrym, Oni, Sekhmet, Baba Yaga, Echidna |
-| 8-10 | The Cedar Guardian | Humbaba, Hydra, Narakasura, Sekhmet, Baba Yaga |
-| 9-1 | Snowbound Path | Troll, Humbaba, Surtr, Kronos, Hel |
-| 9-5 | The Sleeping Giant | Kumbhakarna, Troll, Thrym, Humbaba, Hel |
-| 9-10 | The Deathless King | Hiranyakashipu, Kumbhakarna, Thrym, Yamata no Orochi, Kronos |
-| 10-1 | Gates of Svarga | Kumbhakarna, Humbaba, Rakshasa, Narakasura, Surtr |
-| 10-5 | Halls of Stone | Troll, Humbaba, Narakasura, Sekhmet, Medusa |
-| 10-10 | Ravana | Kumbhakarna, Hiranyakashipu, Vritra, Raktabija, Ravana |
+| 1-1 | The Forest Path | Thrym, Pazuzu, Echidna |
+| 1-5 | Blood Moon | Kumbhakarna, Raktabija, Pazuzu, Eris |
+| 1-10 | The Buffalo Demon | Mahishasura, Raktabija, Bhasmasura, Circe, Echidna |
+| 2-1 | Riverbank Shrine | Thrym, Bhasmasura, Raktabija, Echidna, Pazuzu |
+| 2-5 | The Enchantress | Thrym, Raktabija, Circe, Eris, Echidna |
+| 2-10 | Gaze of Medusa | Mahishasura, Medusa, Circe, Echidna, Eris |
+| 3-1 | Ember Steps | Mahishasura, Pazuzu, Eris, Echidna, Medusa |
+| 3-5 | Touch of Ash | Mahishasura, Kumbhakarna, Bhasmasura, Raktabija, Medusa |
+| 3-10 | Flames of Ragnarok | Mahishasura, Surtr, Bhasmasura, Raktabija, Medusa |
+| 4-1 | Shifting Dunes | Mahishasura, Thrym, Raktabija, Bhasmasura, Circe |
+| 4-5 | Demon Wind | Thrym, Mahishasura, Surtr, Bhasmasura, Pazuzu |
+| 4-10 | The Lioness | Mahishasura, Sekhmet, Surtr, Pazuzu, Circe |
+| 5-1 | Silver Steps | Mahishasura, Raktabija, Sekhmet, Medusa, Baba Yaga |
+| 5-5 | The Golden Apple | Mahishasura, Sekhmet, Eris, Medusa, Pazuzu |
+| 5-10 | Queen of the Dead | Sekhmet, Raktabija, Hel, Eris, Baba Yaga |
+| 6-1 | Thunder Pass | Kumbhakarna, Mahishasura, Sekhmet, Pazuzu, Hel |
+| 6-5 | The Frost King | Thrym, Kumbhakarna, Sekhmet, Pazuzu, Eris |
+| 6-10 | Lord of Time | Thrym, Surtr, Kronos, Hel, Pazuzu |
+| 7-1 | Coral Gate | Thrym, Raktabija, Kronos, Medusa, Circe |
+| 7-5 | Mother of Monsters | Raktabija, Echidna, Circe, Kronos, Medusa |
+| 7-10 | The World Serpent | Thrym, Narakasura, Echidna, Medusa, Kronos |
+| 8-1 | Gilded Gate | Thrym, Sekhmet, Eris, Echidna, Kronos |
+| 8-5 | The Forest Witch | Thrym, Sekhmet, Baba Yaga, Kronos, Echidna |
+| 8-10 | The Cedar Guardian | Humbaba, Narakasura, Sekhmet, Baba Yaga, Eris |
+| 9-1 | Snowbound Path | Humbaba, Narakasura, Surtr, Kronos, Hel |
+| 9-5 | The Sleeping Giant | Kumbhakarna, Thrym, Humbaba, Narakasura, Hel |
+| 9-10 | The Deathless King | Hiranyakashipu, Kumbhakarna, Thrym, Kronos, Hel |
+| 10-1 | Gates of Svarga | Kumbhakarna, Humbaba, Hiranyakashipu, Narakasura, Surtr |
+| 10-5 | Halls of Stone | Humbaba, Kumbhakarna, Narakasura, Sekhmet, Medusa |
+| 10-10 | Ravana | Kumbhakarna, Hiranyakashipu, Raktabija, Narakasura, Ravana |

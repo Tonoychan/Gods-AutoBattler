@@ -34,28 +34,12 @@ MonoBehaviour:
       armour: 33
       intelligence: 20
       luck: 20
-  - hero: {fileID: 11400000, guid: ef23830acab04974ea25254d465d86aa, type: 2}
+  - hero: {fileID: 11400000, guid: 3cf6c1bc590021542870b01be5e9d24c, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
     equipped:
     - {fileID: 11400000, guid: 3f6508a6b475d8740aea13e5f1618000, type: 2}
     - {fileID: 11400000, guid: 6e5264a056cca17469274e0257579d34, type: 2}
-    skillLevel: 9
-    customStats: 1
-    maxHealth: 936
-    stats:
-      attack: 49
-      defense: 33
-      speed: 37
-      armour: 28
-      intelligence: 20
-      luck: 20
-  - hero: {fileID: 11400000, guid: 3cf6c1bc590021542870b01be5e9d24c, type: 2}
-    cell: {x: 1, y: 1}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: fe10424688f04ae449b2285a222be3f0, type: 2}
-    - {fileID: 11400000, guid: d3c7a502a3c71c4478e2160ccd0e04ff, type: 2}
     skillLevel: 9
     customStats: 1
     maxHealth: 570
@@ -67,11 +51,11 @@ MonoBehaviour:
       intelligence: 20
       luck: 20
   - hero: {fileID: 11400000, guid: e705b169b6be0d74cb3ab7a1a2cf2ab5, type: 2}
-    cell: {x: 2, y: 0}
+    cell: {x: 1, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: aabaf805d82a7dc488d37e02163871cd, type: 2}
-    - {fileID: 11400000, guid: 57b13f896b8a3c14dae6a2cd11eb331f, type: 2}
+    - {fileID: 11400000, guid: fe10424688f04ae449b2285a222be3f0, type: 2}
+    - {fileID: 11400000, guid: d3c7a502a3c71c4478e2160ccd0e04ff, type: 2}
     skillLevel: 9
     customStats: 1
     maxHealth: 549
@@ -83,11 +67,11 @@ MonoBehaviour:
       intelligence: 20
       luck: 20
   - hero: {fileID: 11400000, guid: fd829f5c148b3ed438d54b888e940676, type: 2}
-    cell: {x: 2, y: 3}
+    cell: {x: 2, y: 0}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 56ad70b8344a3a74e8ecfc44ecf80925, type: 2}
-    - {fileID: 11400000, guid: 41c48287bb6d76f478924ba8abf9829b, type: 2}
+    - {fileID: 11400000, guid: aabaf805d82a7dc488d37e02163871cd, type: 2}
+    - {fileID: 11400000, guid: 57b13f896b8a3c14dae6a2cd11eb331f, type: 2}
     skillLevel: 9
     customStats: 1
     maxHealth: 488
@@ -95,6 +79,22 @@ MonoBehaviour:
       attack: 20
       defense: 24
       speed: 41
+      armour: 20
+      intelligence: 49
+      luck: 20
+  - hero: {fileID: 11400000, guid: 8170907f2f0cd9c43b3ce01df895c2de, type: 2}
+    cell: {x: 2, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 56ad70b8344a3a74e8ecfc44ecf80925, type: 2}
+    - {fileID: 11400000, guid: 41c48287bb6d76f478924ba8abf9829b, type: 2}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 456
+    stats:
+      attack: 20
+      defense: 20
+      speed: 49
       armour: 20
       intelligence: 49
       luck: 20

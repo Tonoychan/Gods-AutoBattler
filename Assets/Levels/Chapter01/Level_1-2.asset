@@ -18,27 +18,11 @@ MonoBehaviour:
   maxRounds: 50
   notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x0.80, skill level 1.'
   enemies:
-  - hero: {fileID: 11400000, guid: 8969307d071279943a5a5ff7959e5170, type: 2}
-    cell: {x: 0, y: 0}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: 32fbafda0b502ad4db4cbfe14dc3c45a, type: 2}
-    - {fileID: 0}
-    skillLevel: 1
-    customStats: 1
-    maxHealth: 72
-    stats:
-      attack: 8
-      defense: 4
-      speed: 9
-      armour: 3
-      intelligence: 4
-      luck: 4
   - hero: {fileID: 11400000, guid: 0ef9ed0aa6c61514f9d96f35f42743d3, type: 2}
-    cell: {x: 0, y: 3}
+    cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 0}
+    - {fileID: 11400000, guid: 57b13f896b8a3c14dae6a2cd11eb331f, type: 2}
     - {fileID: 0}
     skillLevel: 1
     customStats: 1
@@ -51,7 +35,7 @@ MonoBehaviour:
       intelligence: 4
       luck: 4
   - hero: {fileID: 11400000, guid: 8170907f2f0cd9c43b3ce01df895c2de, type: 2}
-    cell: {x: 1, y: 1}
+    cell: {x: 0, y: 2}
     useUnique: 1
     equipped:
     - {fileID: 0}
@@ -66,8 +50,24 @@ MonoBehaviour:
       armour: 4
       intelligence: 10
       luck: 4
+  - hero: {fileID: 11400000, guid: 339caf3d7b009ce4fbcb04fedf67427c, type: 2}
+    cell: {x: 1, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 0}
+    - {fileID: 0}
+    skillLevel: 1
+    customStats: 1
+    maxHealth: 108
+    stats:
+      attack: 4
+      defense: 5
+      speed: 7
+      armour: 4
+      intelligence: 10
+      luck: 4
   - hero: {fileID: 11400000, guid: 07fd436480fb664429d24f6b92c3fe49, type: 2}
-    cell: {x: 1, y: 2}
+    cell: {x: 1, y: 3}
     useUnique: 1
     equipped:
     - {fileID: 0}
