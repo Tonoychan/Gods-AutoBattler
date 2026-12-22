@@ -58,6 +58,8 @@ public class UiScreens : ScriptableObject
     public TokenShopView tokenShop;
     [Tooltip("The new player's first 7 days (Tools > UI > Parchment > Rebuild New Player Tasks).")]
     public NewPlayerView newPlayer;
+    [Tooltip("Myth Quiz (Tools > UI > Parchment > Rebuild Myth Quiz).")]
+    public MythQuizView mythQuiz;
     [Tooltip("Chat: World / Alliance / Private (Tools > UI > Parchment > Rebuild Chat Screen).")]
     public ChatView chat;
 

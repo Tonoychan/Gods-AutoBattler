@@ -160,6 +160,9 @@ partial class GameDatabase
     public HashSet<string> EventClaims(string key, string ownerId) => EventQuery(
         "SELECT claim FROM event_claim WHERE board_key = $k AND owner_id = $o", r => r.GetString(0), ("$k", key), ("$o", ownerId)).ToHashSet();
 
+    public void ForgetEventClaims(string key, string ownerId) =>
+        EventExec("DELETE FROM event_claim WHERE board_key = $k AND owner_id = $o", ("$k", key), ("$o", ownerId));
+
     /// <summary>Adds what the game reports, up to a cap a day; returns how much of it counts.</summary>
     public int AddReportedActivity(string playerId, string kind, int amount, int capPerDay, DateTime now)
     {

@@ -42,6 +42,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
     PowerSurgeScreen powerSurge;
     TokenShopScreen tokenShop;
     NewPlayerScreen newPlayer;
+    MythQuizScreen mythQuiz;
     DebugMenu debugMenu;
     BuildingPanel buildingPanel;
     BuildingMenu buildingMenu;
@@ -153,6 +154,8 @@ public partial class TownController : MonoBehaviour, ISceneReady
         events.OpenShop = tokenShop.Open;
         newPlayer = new NewPlayerScreen(canvasRoot, QuestGoTo);
         EventLook.Of("newPlayer").open = _ => newPlayer.Open();
+        mythQuiz = new MythQuizScreen(canvasRoot);
+        EventLook.Of("mythQuiz").open = _ => mythQuiz.Open();
         LiveEvents.Refresh(true);
 
         // every building: a name tag (level, upgrade arrow, build timer); tapping opens its panel
@@ -1128,6 +1131,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         debugMenu.Add("FIRST 7 DAYS: NEXT DAY", ui.Orange, () => DebugEvent(WorldServer.DebugNewPlayerAsync("nextDay"), "The next day is open"));
         debugMenu.Add("FIRST 7 DAYS: FINISH OPEN DAYS", ui.Green, () => DebugEvent(WorldServer.DebugNewPlayerAsync("finishDay"), "Every open task is claimed"));
         debugMenu.Add("FIRST 7 DAYS: END", ui.Orange, () => DebugEvent(WorldServer.DebugNewPlayerAsync("end"), "They are over: unopened chests come by Mail"));
+        debugMenu.Add("MYTH QUIZ: ANSWER AGAIN", ui.Orange, () => DebugEvent(WorldServer.DebugQuizAgainAsync(), "Today's question is open again"));
         debugMenu.Add("+500 EVENT TOKENS", ui.Green, () => DebugEvent(WorldServer.DebugTokensAsync(500), "+500 event tokens"));
         debugMenu.Add("+1M FOOD/WOOD/STONE", ui.Green, () =>
         {
@@ -1281,6 +1285,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
             else if (tirtha.IsOpen) tirtha.Back();
             else if (mailScreen.IsOpen) { if (mailScreen.PopupOpen) mailScreen.CloseDetails(); else mailScreen.Close(); }
             else if (quests.IsOpen) quests.Close();
+            else if (mythQuiz.IsOpen) mythQuiz.Close();
             else if (newPlayer.IsOpen) newPlayer.Close();
             else if (tokenShop.IsOpen) tokenShop.Close();
             else if (powerSurge.IsOpen) powerSurge.Close();
@@ -1305,6 +1310,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         skills.Close();
         campaign.Close();
         quests.Close();
+        mythQuiz.Close();
         newPlayer.Close();
         tokenShop.Close();
         powerSurge.Close();

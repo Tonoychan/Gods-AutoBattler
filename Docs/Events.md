@@ -39,7 +39,7 @@ Sizes: S = small, M = medium, L = large.
 - [x] 1.2 (S) F6 hub: Live tab. `LiveEvents` (list from the server, its clock), `EventLook` (an event's text, hero, colour, `open`: a new event
       sets `open` there), `LiveEventsPage` + `LiveEventsView`, built by `HyperCasualKit.LiveEvents.cs` (Rebuild Events Screen). Cards have a bar
       and a badge, hidden until an event fills them. Sample schedule (Power Surge, Myth Quiz, Lift Govardhan) in the Development blueprint
-      only (`server/data`, not in git); none in `server/blueprint.json`. The Town banner comes with 1.9.
+      only (`server/data`, not in git); none in `server/blueprint.json`. The Town banner is 1.10.
 - [x] 1.3 (S) F3 counters: `world-server/Activity.cs`: every action calls `Activity.Report`; a new event adds its `Count` there. The game reports
       only campaign wins, Gurukul hours and pilgrimages (`WorldServer.ReportActivity`, capped a day, lost when offline).
 - [x] 1.4 (M) F4: `EventBoards.cs` + `GameDatabase.Events.cs`: scores, chests, ranks for any event. `Settle` pays ended boards once (unopened chests
@@ -58,7 +58,10 @@ Sizes: S = small, M = medium, L = large.
       `HyperCasualKit.NewPlayer.cs`. Test: `test_new_player.py`. Debug menu: start again, next day, finish open days, end. Town Hall III takes
       minutes, so days 4-6 are reachable. Not checked: a brand new account through the whole tutorial in the running game.
 - [ ] 1.8 (S) Lift Govardhan (21), with the meter on the Town HUD
-- [ ] 1.9 (S) Myth Quiz (34), 60 questions; Town banner for the week's headline events
+- [x] 1.9 (S) Myth Quiz (34): `MythQuiz.cs`, 60 questions in `server/myth-quiz.json` (readable list: `Docs/MythQuiz.md`), or `events.quiz` from the
+      admin. One question a day by UTC date, one try; the answer and the fact leave the server only after the try. `MythQuizScreen` +
+      `HyperCasualKit.MythQuiz.cs`. Test: `test_myth_quiz.py`. Debug menu: answer again.
+- [ ] 1.10 (S) Town banner for the week's headline events. Waits for the user: where it goes in the Town (see the design board note above).
 
 **Phase 2: solo fights and the pass**
 - [ ] 2.1 (M) F5 battle modifiers in Unity and battle-sim, 3+ golden fixtures

@@ -15,7 +15,7 @@ public class PowerSurgeScreen
     readonly PowerSurgeView v;
     readonly Action<QuestGo> go;
     readonly List<BoardRowView> rows = new List<BoardRowView>();
-    readonly List<RewardTileView> tiles = new List<RewardTileView>();
+    readonly RewardTiles tiles;
     WorldServer.SurgeState s;
     bool total, busy;
     int looking = -1;   // the chest whose contents show
@@ -31,6 +31,7 @@ public class PowerSurgeScreen
         UiKit.Stretch((RectTransform)v.transform);
         v.back.onClick.AddListener(Close);
         v.rowTemplate.gameObject.SetActive(false);
+        tiles = new RewardTiles(v.inside, v.tilePrefab, 100f);
         v.todayTab.onClick.AddListener(() => ShowBoard(false));
         v.totalTab.onClick.AddListener(() => ShowBoard(true));
         v.rankRewards.onClick.AddListener(ShowRanks);
@@ -188,7 +189,7 @@ public class PowerSurgeScreen
         }
         var shown = !s.results && looking < s.tiers.Length ? s.tiers[looking] : null;
         v.insideLabel.text = shown != null ? $"Inside the {shown.points:N0} point chest" : "";
-        FillTiles(shown != null ? WorldServer.EventRewardWire.Items(shown.rewards) : new List<RewardItem>());
+        tiles.Show(shown != null ? WorldServer.EventRewardWire.Items(shown.rewards) : new List<RewardItem>());
     }
 
     /// <summary>The chests stand evenly under the bar: between two of them the bar grows with the points between them.</summary>
@@ -204,29 +205,6 @@ public class PowerSurgeScreen
             (before, from) = (at, s.tiers[i].points);
         }
         return 1f;
-    }
-
-    void FillTiles(List<RewardItem> items)
-    {
-        while (tiles.Count < items.Count)
-        {
-            const float size = 100f;
-            var slot = new GameObject("Slot", typeof(RectTransform));
-            slot.transform.SetParent(v.inside, false);
-            ((RectTransform)slot.transform).sizeDelta = new Vector2(size, size);
-            var t = UnityEngine.Object.Instantiate(v.tilePrefab, slot.transform, false);
-            var rt = (RectTransform)t.transform;
-            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 1f);   // its picture sits at the top, the name under it
-            rt.anchoredPosition = Vector2.zero;
-            rt.localScale = Vector3.one * (size / t.background.rectTransform.rect.width);
-            if (t.label != null) t.label.gameObject.SetActive(false);
-            tiles.Add(t);
-        }
-        for (int i = 0; i < tiles.Count; i++)
-        {
-            tiles[i].transform.parent.gameObject.SetActive(i < items.Count);
-            if (i < items.Count) tiles[i].Show(items[i]);
-        }
     }
 
     void ShowBoard(bool whole)

@@ -17,6 +17,28 @@ const EVENT_REWARDS = ["coins", "gems", "food", "wood", "stone", "heroShards", "
 const NEW_PLAYER_KINDS = ["campaign", "townHall", "heroTop", "inAlliance", "rebuilt", "daysDone", "mapWin", "build", "research", "summon", "heroLevel", "heroStar", "skillUpgrade", "beastKill",
   "pointWin", "buildingWin", "castleWin", "defenceWin", "rallyJoin", "help", "coinsSpent", "campaignWin", "trainHours", "pilgrimage", "collect", "scout", "arenaFight"];
 
+/** events.quiz: the rules of world-server/MythQuiz.cs. */
+function checkQuiz(c, require) {
+  if (c == null) return;
+  require(typeof c === "object" && !Array.isArray(c), "events.quiz: object");
+  if (c.questions != null) {
+    require(Array.isArray(c.questions) && c.questions.length > 0, "events.quiz: questions is a list");
+    const fighters = fighterIds();
+    for (const q of Array.isArray(c.questions) ? c.questions : []) {
+      const at = `events.quiz '${q?.text}'`;
+      const a = Array.isArray(q?.answers) ? q.answers : [];
+      require(typeof q?.text === "string" && q.text.trim() && q.text.length <= 120, `${at}: a question of up to 120 letters`);
+      require(a.length === 4 && a.every((x) => typeof x === "string" && x.trim()) && new Set(a).size === 4, `${at}: four different answers`);
+      require(Number.isInteger(q?.correct) && q.correct >= 0 && q.correct <= 3, `${at}: correct is 0 to 3 (0 = the first answer)`);
+      require(fighters.has(q?.heroId), `${at}: unknown hero '${q?.heroId}'`);
+      require(typeof q?.fact === "string" && q.fact.trim() && q.fact.length <= 260, `${at}: a fact of up to 260 letters`);
+    }
+  }
+  for (const r of [...(c.right || []), ...(c.wrong || [])]) {
+    require(EVENT_REWARDS.includes(r?.kind) && Number.isInteger(r.amount) && r.amount > 0, `events.quiz: a reward is one of ${EVENT_REWARDS.join(", ")} with an amount`);
+  }
+}
+
 /** events.newPlayer: the rules of world-server/NewPlayer.cs, and the screen's room (7 days, 5 tasks a day, 5 chests). */
 function checkNewPlayer(c, heroIds, require) {
   if (c == null) return;
@@ -474,6 +496,7 @@ function validateBlueprint(data) {
     require(ev && typeof ev === "object", "events: object");
     checkEventSchedule(ev.schedule, require);
     checkTokenShop(ev.tokenShop, require);
+    checkQuiz(ev.quiz, require);
     checkNewPlayer(ev.newPlayer, new Set((data.heroes || []).map((h) => h.id)), require);
     function checkEventTiers(label, tiers) {
       if (!tiers) return;

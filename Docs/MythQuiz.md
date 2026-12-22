@@ -1,0 +1,66 @@
+# Myth Quiz: the 60 questions
+
+One a day, in this order. **Bold** = the right answer. Change them in the admin (Events > Schedule) or in `server/myth-quiz.json`.
+
+| Day | About | Question | Answers | Fact shown after |
+|---|---|---|---|---|
+| 1 | Rama | Whose great bow did Rama lift and break to win Sita's hand? | Arjuna's, **Shiva's**, Varuna's, Indra's | Many kings could not even move the bow at King Janaka's court. Rama lifted it, bent it, and it broke with a sound like thunder. |
+| 2 | Zeus | On which island was baby Zeus hidden from his father Kronos? | Cyprus, Rhodes, **Crete**, Ithaca | In a cave on Crete, guards clashed their shields so that Kronos would not hear the baby cry. |
+| 3 | Vishnu | What is the name of Vishnu's spinning discus? | **Sudarshana Chakra**, Trishula, Gandiva, Vajra | The others are famous too: the Vajra is Indra's thunderbolt, the Trishula is Shiva's trident, and Gandiva is Arjuna's bow. |
+| 4 | Poseidon | What did Poseidon make by striking the rock in his contest for Athens? | An olive tree, A marble temple, A silver ship, **A salt water spring** | Athena answered with an olive tree. The people chose her gift, and the city took her name. |
+| 5 | Narakasura | Which festival is linked with the defeat of Narakasura? | Raksha Bandhan, Onam, Holi, **Diwali** | The day before Diwali is called Naraka Chaturdashi. Krishna and Satyabhama freed thousands of prisoners that day. |
+| 6 | Medusa | What happened to anyone who looked Medusa in the face? | They lost their voice, They fell asleep, **They turned to stone**, They went blind | Perseus looked only at her reflection in his polished shield. |
+| 7 | Raktabija | What happened when Raktabija's blood touched the ground? | **A new copy of him rose**, It turned to gold, He became invisible, The ground caught fire | Kali beat him by catching every drop before it could fall. |
+| 8 | Susanoo | How did Susanoo beat the eight-headed serpent Orochi? | He hid its eggs, **He made it drunk first**, He froze the river, He sang it to sleep | Susanoo set out eight vats of strong sake, one for each head. In the serpent's tail he found a famous sword. |
+| 9 | Hanuman | What did Hanuman carry back to save the wounded Lakshmana? | A golden chariot, A sacred conch, A pot of river water, **A mountain of healing herbs** | Hanuman could not tell which herb was the right one, so he brought the whole mountain. |
+| 10 | Ares | Which hero wounded Ares at Troy with Athena's help? | Odysseus, **Diomedes**, Hector, Paris | Homer says that Ares roared as loud as ten thousand men and fled back to Olympus. |
+| 11 | Krishna | Which hill did Krishna lift on one finger to shelter his village from the storm? | **Govardhan**, Meru, Kailash, Mandara | Krishna held up Govardhan hill for seven days, so the people and cattle of Vrindavan could stand safe from Indra's rain. |
+| 12 | Hermes | What does Hermes wear to travel so fast? | A ring of light, A belt of wind, **Winged sandals**, A cloak of feathers | Hermes is the messenger of the gods, and he also guides travellers and souls on their way. |
+| 13 | Ganesha | Which small animal does Ganesha ride? | A swan, A peacock, **A mouse**, A bull | Ganesha's mouse is called Mushaka. Even the smallest helper can carry the remover of obstacles. |
+| 14 | Artemis | What did Artemis turn the hunter Actaeon into? | **A stag**, A laurel tree, A wolf, A stone | Actaeon had seen the goddess bathing in the forest. His own hounds no longer knew him. |
+| 15 | Ravana | How many heads does Ravana have? | Three, **Ten**, Eight, Six | Ravana was also a great scholar, a musician and a devotee of Shiva. |
+| 16 | Pazuzu | People wore amulets of Pazuzu to keep which demoness away? | Echidna, Medusa, Circe, **Lamashtu** | Pazuzu was a feared wind demon, but people used his face to scare off something worse. |
+| 17 | Brahma | How many heads is Brahma usually shown with? | Six, **Four**, Two, Ten | Brahma's four faces look in every direction. They are often linked with the four Vedas. |
+| 18 | Athena | How was Athena born? | From sea foam, From a thundercloud, **From the head of Zeus**, From an olive tree | Zeus had a terrible headache, and Athena sprang out fully grown and in armour. |
+| 19 | Heimdall | What does Heimdall guard? | The world tree's roots, The well of wisdom, The golden apples, **The rainbow bridge** | Heimdall watches Bifrost, the bridge to Asgard. It is said that he can hear grass grow. |
+| 20 | Quetzalcoatl | What does the name Quetzalcoatl mean? | **Feathered serpent**, Jaguar sun, Smoking mirror, Rain bringer | The quetzal is a bird with long green feathers, and coatl means snake. Smoking Mirror is his rival, Tezcatlipoca. |
+| 21 | Hiranyakashipu | Which form did Vishnu take to defeat Hiranyakashipu? | A boar, A tortoise, **Half man, half lion**, A giant fish | Hiranyakashipu could not be killed by man or beast, inside or outside, by day or night. Narasimha came at dusk, in the doorway. |
+| 22 | Guanyin | What is Guanyin most known for? | **Compassion**, Trickery, War, Thunder | Guanyin's name means the one who hears the cries of the world. |
+| 23 | Ra | How does Ra cross the sky each day? | In a fire chariot, On a lion, On a falcon, **In a boat** | At night Ra's boat sails through the underworld, so that the sun can rise again in the morning. |
+| 24 | Kronos | What did Kronos swallow, thinking it was baby Zeus? | A loaf of bread, **A stone in baby clothes**, A clay doll, A golden egg | Kronos feared that one of his children would take his throne. Zeus grew up in secret and did. |
+| 25 | Lakshmi | From where did Lakshmi rise when gods and demons worked together? | A mountain cave, A golden egg, **The churned ocean of milk**, A sacred fire | Lakshmi appeared on a lotus during the Samudra Manthan, the churning of the ocean, and chose Vishnu. |
+| 26 | Hades | Which three-headed dog guards the gate to the realm of Hades? | Fenrir, **Cerberus**, Garm, Argos | Cerberus lets the dead come in, but never lets them leave. |
+| 27 | Amaterasu | What happened when Amaterasu hid in a cave? | **The world went dark**, The mountains fell, The sea froze, The rivers ran backward | The other gods laughed and danced outside with a mirror. She looked out to see why, and the light came back. |
+| 28 | Loki | What shape did Loki take to lure away the giant builder's stallion? | A falcon, A fly, A salmon, **A mare** | Loki later came back with a foal: Sleipnir, the eight-legged horse that Odin rides. |
+| 29 | SunWukong | What can Sun Wukong's staff do? | Open any lock, Sing like a flute, **Grow and shrink**, Turn people to stone | It came from the palace of the Dragon King. When he doesn't need it, he keeps it behind his ear, as small as a needle. |
+| 30 | Durga | Which animal is Durga usually shown riding? | **A lion or a tiger**, A horse, An elephant, A swan | The gods gave Durga their own weapons for her battle, and the mountain Himavat gave her the lion. |
+| 31 | Anubis | In the hall of judgement, what is weighed against a feather? | The shadow, A gold coin, The crown, **The heart** | Anubis watches the scales. A heart lighter than the feather of truth may go on to a happy afterlife. |
+| 32 | Thrym | What did Thrym want in return for Thor's stolen hammer? | A mountain of gold, **Freya as his bride**, Odin's spear, The rainbow bridge | Thor went to the wedding himself, dressed as the bride, and took his hammer back. |
+| 33 | Maui | How did Maui make the days longer? | **He caught the sun with ropes**, He moved the moon, He lit a second sun, He slowed the tides | The sun used to race across the sky. Maui held it until it promised to travel slowly. |
+| 34 | Thoth | Which bird's head is Thoth usually shown with? | A falcon, A vulture, A goose, **An ibis** | Thoth is the god of writing and wisdom. The ibis's curved beak looks like a pen or a crescent moon. |
+| 35 | Thor | What is the name of Thor's hammer? | Draupnir, Gungnir, **Mjolnir**, Gram | Mjolnir always comes back to Thor's hand after he throws it. Its handle came out a little too short. |
+| 36 | Shiva | Why is Shiva's throat blue? | He swallowed the night sky, **He held a deadly poison in it**, He was hit by lightning, He ate a blue lotus | When the ocean was churned, a poison rose that could have destroyed the world. Shiva drank it and kept it in his throat. |
+| 37 | Circe | What did Circe turn the men of Odysseus into? | Frogs, **Pigs**, Crows, Sheep | Hermes gave Odysseus a magic herb called moly, so her potion did not work on him. |
+| 38 | Kali | Kali is a fierce form of which goddess? | **Parvati**, Ganga, Saraswati, Lakshmi | Kali looks frightening to evil, but her devotees love her as a protecting mother. |
+| 39 | Isis | What did Isis search for all over Egypt? | Her golden throne, A magic lotus, **The pieces of Osiris**, The lost eye of Ra | Isis put Osiris back together and brought him back with her magic. Their son is Horus. |
+| 40 | ChangE | Where does Chang'e live? | On a rainbow, On the sun, Under the sea, **On the moon** | People remember Chang'e at the Mid-Autumn Festival with mooncakes. A jade rabbit keeps her company. |
+| 41 | Odin | What did Odin give for a drink from the well of wisdom? | His voice, His left hand, **One of his eyes**, His spear | Odin's eye still lies in Mimir's well. He thought that wisdom was worth the price. |
+| 42 | Apollo | Who is Apollo's twin sister? | Athena, Persephone, Aphrodite, **Artemis** | The twins were born on the island of Delos. Both are famous for never missing with a bow. |
+| 43 | Hel | Who is the father of Hel? | Thor, **Loki**, Heimdall, Odin | Her brothers are the wolf Fenrir and the world serpent Jormungandr. |
+| 44 | Bhasmasura | How was Bhasmasura defeated? | **He touched his own head**, He fell asleep, He drank sea water, He looked in a mirror | His touch turned anyone to ash. Vishnu, as the dancer Mohini, made him copy each move until his hand was on his own head. |
+| 45 | Humbaba | What did Humbaba guard? | **The Cedar Forest**, The gates of Babylon, The river of the dead, The golden fleece | The god Enlil placed him there. Gilgamesh and Enkidu travelled for days to face him. |
+| 46 | Osiris | What did Osiris become after he was brought back? | The evening star, A sacred crocodile, Captain of the sun boat, **Lord of the underworld** | Osiris judges the dead and also stands for the green plants that return every year. |
+| 47 | Mahishasura | The name Mahishasura means the demon of which animal? | Crow, **Buffalo**, Serpent, Boar | No man or god could beat him. Durga fought him for nine nights, which Navaratri remembers. |
+| 48 | Hera | Which bird is sacred to Hera? | The owl, The dove, **The peacock**, The eagle | Hera placed the hundred eyes of her watchman Argus on the peacock's tail. |
+| 49 | Gilgamesh | What did Gilgamesh search for after his friend Enkidu died? | His father's sword, **A way to live forever**, A buried city, A lost crown | He found a plant that makes the old young again, but a snake stole it while he was bathing. |
+| 50 | Surtr | What weapon does the fire giant Surtr carry? | **A flaming sword**, A bow of embers, A burning whip, A hammer of lava | At Ragnarok, Surtr comes from the burning land of Muspelheim and sets the world on fire. |
+| 51 | Set | Which giant serpent did Set fight from the boat of Ra? | Vritra, Jormungandr, Python, **Apep** | Set is often a troublemaker, but each night his strength kept the sun safe. |
+| 52 | Vishnu | Which great bird carries Vishnu? | Hamsa, Jatayu, **Garuda**, Sampati | Garuda is the king of birds. Hamsa, the swan, carries Brahma. |
+| 53 | Aphrodite | What did Paris give Aphrodite when he called her the most beautiful? | A white dove, A pearl crown, A silver mirror, **A golden apple** | In return she promised him Helen. That promise led to the Trojan War. |
+| 54 | BabaYaga | What does Baba Yaga's hut stand on? | A giant turtle, **Chicken legs**, A frozen lake, Wagon wheels | The hut can turn around by itself. Baba Yaga flies in a mortar and steers with the pestle. |
+| 55 | Kumbhakarna | How long did Kumbhakarna sleep at a time? | Ten years, One week, **Six months**, One day | To wake him for the war, his brother's army used drums, elephants and a mountain of food. |
+| 56 | Sekhmet | How was Sekhmet's rampage stopped? | **With beer dyed red**, With a lullaby, With a wall of fire, With a silver cage | She thought that the red beer was blood, drank it all and fell asleep. The people were saved. |
+| 57 | Echidna | What is Echidna called in Greek myth? | **The mother of monsters**, The queen of the sea, The keeper of dreams, The last Titan | Cerberus and the Hydra are among her children. |
+| 58 | Baldur | Which plant was the only thing that could hurt Baldur? | Holly, Nettle, **Mistletoe**, Ivy | His mother Frigg asked everything in the world to promise not to harm him, but she thought the mistletoe was too young to ask. |
+| 59 | Eris | Eris is the goddess of what? | Harvest, **Strife**, Sleep, Memory | Eris was not invited to a wedding, so she threw in an apple marked for the most beautiful. The quarrel led to the Trojan War. |
+| 60 | Freya | Which animals pull Freya's chariot? | Two ravens, Two goats, Two swans, **Two cats** | Thor's chariot is the one pulled by goats, and the two ravens belong to Odin. |

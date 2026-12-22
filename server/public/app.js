@@ -2453,6 +2453,7 @@ function readEventJson(boxId, key, label) {
   }
 }
 const readTokenShop = () => readEventJson("ev-tokenshop-json", "tokenShop", "Token shop");
+const readQuiz = () => readEventJson("ev-quiz-json", "quiz", "Myth Quiz");
 const readNewPlayer = () => readEventJson("ev-newplayer-json", "newPlayer", "New player tasks");
 
 /** The schedule as typed: { list } or { error }. The page not drawn yet: the saved one. */
@@ -2486,7 +2487,12 @@ function renderEventsPanel() {
       <p>The new player's first 7 days. The hero is in the last chest: change its <code>id</code>; <code>amount</code> is how many
       shards a player gets who already owns the hero. Campaign goals count levels: 13 = clear 2-3.</p>
       <label for="ev-newplayer-json">New player tasks (JSON; empty = the built-in ones)</label>
-      <textarea id="ev-newplayer-json" rows="30" spellcheck="false" style="width:100%;font-family:monospace"></textarea>`;
+      <textarea id="ev-newplayer-json" rows="30" spellcheck="false" style="width:100%;font-family:monospace"></textarea>
+      <p>The Myth Quiz: one question a day, in this order, then from the start again. <code>correct</code> counts from 0:
+      0 = the first answer, 3 = the last. <code>right</code> and <code>wrong</code> are the rewards.</p>
+      <label for="ev-quiz-json">Myth Quiz (JSON; empty = the built-in 60 questions)</label>
+      <textarea id="ev-quiz-json" rows="30" spellcheck="false" style="width:100%;font-family:monospace"></textarea>`;
+    document.getElementById("ev-quiz-json").value = ev.quiz ? JSON.stringify(ev.quiz, null, 2) : "";
     document.getElementById("ev-newplayer-json").value = ev.newPlayer ? JSON.stringify(ev.newPlayer, null, 2) : "";
     document.getElementById("ev-tokenshop-json").value = ev.tokenShop ? JSON.stringify(ev.tokenShop, null, 2) : "";
     document.getElementById("ev-schedule-json").value = JSON.stringify(ev.schedule || [], null, 2);
@@ -2589,6 +2595,7 @@ function collectEventsFromUI() {
     schedule: readEventSchedule().list ?? blueprint?.events?.schedule ?? [], // a typing mistake is reported by validateEventsFromUI
     tokenShop: readTokenShop().value,
     newPlayer: readNewPlayer().value,
+    quiz: readQuiz().value,
     arena: {
       live: document.getElementById("ev-arena-live")?.checked !== false,
       townHallUnlock: parseInt(document.getElementById("ev-arena-th")?.value, 10) || 3,
@@ -2637,7 +2644,7 @@ function collectEventsFromUI() {
 function validateEventsFromUI(events, heroes, skills, rewardCatalog) {
   const scheduleError = readEventSchedule().error;
   if (scheduleError) return scheduleError;
-  const shopError = readTokenShop().error || readNewPlayer().error;
+  const shopError = readTokenShop().error || readNewPlayer().error || readQuiz().error;
   if (shopError) return shopError;
   if (!events?.arena?.rewardTiers?.length) return "Events: Arena needs at least one reward tier.";
   if (!events?.ranked?.rewardTiers?.length) return "Events: Ranked needs at least one reward tier.";
