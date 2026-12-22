@@ -166,6 +166,18 @@ sealed class WorldMapService
         return null;
     }
 
+    /// <summary>Everything that stands on the map with the tiles to keep free around it (the distances of <see cref="CanPlace"/>).</summary>
+    public List<(int x, int y, int r)> Footprints(string shard)
+    {
+        var list = db.ListMapIds("world_map_castle", "castle_id", shard).Select(id => db.GetMapCastle(shard, id)).Where(c => c != null).Select(c => (c!.X, c.Y, 3)).ToList();
+        list.AddRange(db.ListPlayerCastlePositions().Select(p => (p.x, p.y, 3)));
+        list.AddRange(db.ListMapIds("world_map_site", "site_id", shard).Select(id => db.GetMapSite(shard, id)).Where(s => s != null).Select(s => (s!.X, s.Y, 2)));
+        list.AddRange(db.ListMapIds("world_map_boss", "boss_id", shard).Select(id => db.GetMapBoss(shard, id)).Where(b => b != null).Select(b => (b!.X, b.Y, 2)));
+        list.AddRange(db.ListMapIds("world_map_building", "building_id", shard).Select(id => db.GetMapBuilding(shard, id)).Where(b => b != null)
+            .Select(b => (b!.X, b.Y, b.Size == MapBuildingSize.Throne ? 6 : b.Size == MapBuildingSize.Big ? 5 : 4)));
+        return list;
+    }
+
     /// <summary>Same footprint rules as Unity LocalWorldService.CanPlace.</summary>
     string? CanPlace(string shard, int x, int y, (int x, int y) me)
     {

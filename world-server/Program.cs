@@ -68,6 +68,8 @@ builder.Services.AddSingleton<Tandava>();
 builder.Services.AddSingleton<TrimurtiTower>();
 builder.Services.AddSingleton<DivinePath>();
 builder.Services.AddSingleton<BattleHonors>();
+builder.Services.AddSingleton<AsuraInvasion>();
+builder.Services.AddSingleton<InvasionFightService>();
 builder.Services.AddSingleton<EventCheats>();
 builder.Services.AddSingleton<WorldShopService>();
 builder.Services.AddSingleton<WorldMarchService>();
@@ -321,7 +323,7 @@ if (app.Environment.IsDevelopment())
         TownReply(PlayerId(user), db, id => Town.Debug(db, id, body.action ?? ""))).RequireAuthorization();
 
 // events (Docs/Events.md): the ones running now and in the next 7 days
-app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBoards boards, PowerSurge surge, TokenShop tokens, NewPlayer first, MythQuiz quiz, LiftGovardhan hill, BossRush rush, Tandava trial, TrimurtiTower tower, DivinePath pass, BattleHonors honors, GameDatabase db) =>
+app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBoards boards, PowerSurge surge, TokenShop tokens, NewPlayer first, MythQuiz quiz, LiftGovardhan hill, BossRush rush, Tandava trial, TrimurtiTower tower, DivinePath pass, BattleHonors honors, AsuraInvasion invasion, GameDatabase db) =>
 {
     if (PlayerId(user) is not { } id) return Results.Unauthorized();
     var now = EventClock.Now;
@@ -339,7 +341,7 @@ app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBo
             {
                 PowerSurge.Type => surge.Card(id, r, now), MythQuiz.Type => quiz.Card(id, now), LiftGovardhan.Type => hill.Card(r, now),
                 BossRush.Type => rush.Card(id, r, now), Tandava.Type => trial.Card(id, r, now), DivinePath.Type => pass.Card(id, r, now),
-                BattleHonors.Type => honors.Card(id, r, now), _ => ("", 0L, 0L, 0),
+                BattleHonors.Type => honors.Card(id, r, now), AsuraInvasion.Type => invasion.Card(id, r, now), _ => ("", 0L, 0L, 0),
             };
             return new
             {
@@ -439,6 +441,8 @@ if (app.Environment.IsDevelopment())
         PlayerId(user) is not { } id ? Results.Unauthorized() : cheats.Do(id, body.action ?? "") is { } error ? Results.BadRequest(new { error }) : Results.Ok(new { daysAhead = EventClock.DaysAhead })).RequireAuthorization();
     app.MapPost("/debug/divine-path", (ClaimsPrincipal user, DivinePath pass, EventPointsBody body) =>
         PlayerId(user) is not { } id ? Results.Unauthorized() : pass.Debug(id, body.points, EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
+    app.MapPost("/debug/invasion", (ClaimsPrincipal user, AsuraInvasion invasion, NewPlayerDebugBody body) =>
+        PlayerId(user) is not { } id ? Results.Unauthorized() : invasion.Debug(id, body.action ?? "", EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
     app.MapPost("/debug/battle-honors", (ClaimsPrincipal user, BattleHonors honors, EventPointsBody body) =>
         PlayerId(user) is not { } id ? Results.Unauthorized() : honors.Debug(id, body.points, EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
     app.MapPost("/debug/tower", (ClaimsPrincipal user, TrimurtiTower tower, EventPointsBody body) =>
@@ -459,6 +463,21 @@ app.MapPost("/events/battleHonors/claim", (ClaimsPrincipal user, BattleHonors ho
     if (PlayerId(user) is not { } id) return Results.Unauthorized();
     var (rewards, error) = honors.Claim(id, body.points, EventClock.Now);
     return error != null ? Results.BadRequest(new { error }) : Results.Ok(new { state = honors.State(id, EventClock.Now), rewards });
+}).RequireAuthorization();
+app.MapPost("/events/asuraInvasion", (ClaimsPrincipal user, AsuraInvasion invasion) =>
+    PlayerId(user) is not { } id ? Results.Unauthorized()
+    : invasion.State(id, EventClock.Now) is { } state ? Results.Ok(new { state }) : Results.BadRequest(new { error = "No invasion is planned" })).RequireAuthorization();
+app.MapPost("/events/asuraInvasion/choose", (ClaimsPrincipal user, AsuraInvasion invasion, InvasionChooseBody body) =>
+{
+    if (PlayerId(user) is not { } id) return Results.Unauthorized();
+    if (!DateTime.TryParse(body.startUtc, null, System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal, out var start)) return Results.BadRequest(new { error = "Choose a time" });
+    return invasion.Choose(id, body.day ?? "", start, EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok(new { state = invasion.State(id, EventClock.Now) });
+}).RequireAuthorization();
+app.MapPost("/events/asuraInvasion/claim", (ClaimsPrincipal user, AsuraInvasion invasion, EventPointsBody body) =>
+{
+    if (PlayerId(user) is not { } id) return Results.Unauthorized();
+    var (rewards, error) = invasion.Claim(id, body.points, EventClock.Now);
+    return error != null ? Results.BadRequest(new { error }) : Results.Ok(new { state = invasion.State(id, EventClock.Now), rewards });
 }).RequireAuthorization();
 app.MapPost("/events/quiz", (ClaimsPrincipal user, MythQuiz quiz) =>
     PlayerId(user) is not { } id ? Results.Unauthorized()

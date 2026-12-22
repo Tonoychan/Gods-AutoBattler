@@ -9,7 +9,7 @@ static class EventClock
 }
 
 /// <summary>Development only: what is needed to see a whole event in a few minutes (the debug menu's Events page).</summary>
-sealed class EventCheats(GameDatabase db, PowerSurge surge, BossRush rush, Tandava trial, LiftGovardhan hill, TrimurtiTower tower, DivinePath pass, MythQuiz quiz, BattleHonors honors)
+sealed class EventCheats(GameDatabase db, PowerSurge surge, BossRush rush, Tandava trial, LiftGovardhan hill, TrimurtiTower tower, DivinePath pass, MythQuiz quiz, BattleHonors honors, AsuraInvasion invasion)
 {
     static readonly string[] Rivals = ["Ravi", "Meera", "Arjun", "Kabir", "Isha", "Dev", "Anya", "Rohan", "Tara", "Vikram", "Leela", "Nikhil", "Priya", "Aarav", "Diya", "Kiran", "Uma", "Sahil", "Zoya", "Om"];
 
@@ -30,6 +30,7 @@ sealed class EventCheats(GameDatabase db, PowerSurge surge, BossRush rush, Tanda
                     EventSchedule.Force(run.Id, "end", 0, now);
                     db.EndEventBoards(run.Key, now);
                 }
+                db.EndEventBoards("asura_week@", now);   // the invasion's week of two event days
                 return null;
             case "schedule":
                 foreach (string id in EventSchedule.Ids()) EventSchedule.Force(id, "reset", 0, now);
@@ -50,9 +51,10 @@ sealed class EventCheats(GameDatabase db, PowerSurge surge, BossRush rush, Tanda
                 tower.Debug(playerId, 20, now);
                 pass.Debug(playerId, 4300, now);
                 honors.Debug(playerId, 1800, now);
+                invasion.Debug(playerId, "points", now);
                 return null;
             case "rivals":
-                foreach (var (key, mine, spread) in surge.Boards(playerId, now).Concat(rush.Boards(playerId, now)).Concat(trial.Boards(playerId, now)).Concat(honors.Boards(playerId, now)))
+                foreach (var (key, mine, spread) in surge.Boards(playerId, now).Concat(rush.Boards(playerId, now)).Concat(trial.Boards(playerId, now)).Concat(honors.Boards(playerId, now)).Concat(invasion.Boards(playerId, now)))
                     foreach (string name in Rivals)
                         db.RaiseEventScore(key, EventBoards.Rival + name + (key.EndsWith(EventBoards.AllianceBoard) ? "'s Clan" : ""), spread(mine), now);
                 return null;

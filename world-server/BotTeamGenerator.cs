@@ -9,7 +9,8 @@ static class BotTeamGenerator
         string key,
         int targetPower,
         IReadOnlyList<string>? heroes = null,   // the heroes to use (a rally ally's, as the game shows them); null = any
-        bool villains = false)   // building guards: villains picked by the key, with their own skills
+        bool villains = false,   // building guards: villains picked by the key, with their own skills
+        IReadOnlyList<string>? cast = null)   // these villains instead
     {
         var ids = catalog.ListHeroIds().OrderBy(_ => Random.Shared.Next()).Take(WorldCastleRules.MaxSimHeroes).ToList();
         if (ids.Count == 0)
@@ -18,7 +19,7 @@ static class BotTeamGenerator
         var rng = new Random(key.GetHashCode());
         ids = ids.OrderBy(_ => rng.Next()).Take(WorldCastleRules.MaxSimHeroes).ToList();
         if (heroes?.Where(h => catalog.TryGet(h, out var e) && e.Playable).Distinct().Take(WorldCastleRules.MaxSimHeroes).ToList() is { Count: > 0 } given) ids = given;
-        if (villains) ids = BeastTypes.Villains(key, WorldCastleRules.MaxSimHeroes).ToList();
+        if (villains) ids = (cast ?? BeastTypes.Villains(key, WorldCastleRules.MaxSimHeroes)).ToList();
         int level = 1, rarity = 0;
         for (; level < Progression.MaxLevel; level++)
         {

@@ -8,10 +8,12 @@ sealed class WorldMarchService
     readonly WorldBuildingFightService buildingFightSvc;
     readonly WorldRallyFightService rallyFightSvc;
     readonly WorldChatService chat;
+    readonly AsuraInvasion invasion;
+    readonly InvasionFightService campFightSvc;
     readonly ILogger<WorldMarchService> log;
 
     public WorldMarchService(GameDatabase db, WorldCastleFightService castleFightSvc, WorldPveFightService pveFightSvc,
-        WorldBuildingFightService buildingFightSvc, WorldRallyFightService rallyFightSvc, WorldChatService chat, ILogger<WorldMarchService> log)
+        WorldBuildingFightService buildingFightSvc, WorldRallyFightService rallyFightSvc, WorldChatService chat, AsuraInvasion invasion, InvasionFightService campFightSvc, ILogger<WorldMarchService> log)
     {
         this.db = db;
         this.castleFightSvc = castleFightSvc;
@@ -19,6 +21,8 @@ sealed class WorldMarchService
         this.buildingFightSvc = buildingFightSvc;
         this.rallyFightSvc = rallyFightSvc;
         this.chat = chat;
+        this.invasion = invasion;
+        this.campFightSvc = campFightSvc;
         this.log = log;
     }
 
@@ -76,6 +80,7 @@ sealed class WorldMarchService
         // positions come from the server's map, never from the client
         var target = TargetPosition(req.targetId.Trim());
         if (target == null) return (false, null, "invalid_target");
+        if (AsuraInvasion.IsCamp(req.targetId.Trim()) && invasion.CanMarch(playerId, req.targetId.Trim(), rally) is { } why) return (false, null, why);
         var home = db.GetWorldCastle(playerId);
         if (home == null || home.Value.X < 0) return (false, null, "no_castle");
         req.fromX = home.Value.X; req.fromY = home.Value.Y;
@@ -124,8 +129,8 @@ sealed class WorldMarchService
         };
         db.InsertMarch(row);
         if (row.TargetId.StartsWith('c') || row.TargetId.StartsWith(WorldCastleFightService.PlayerCastlePrefix)) db.SetCastleShield(playerId, null); // attacking breaks your own shield
-        if (rally && leader == null && db.GetMapBoss(GameDatabase.DefaultShardId, row.TargetId) is { } boss)
-            chat.Send(playerId, new ShardChatSendRequest { channel = "alliance", senderName = db.PlayerName(playerId), text = $"I started a rally on T{boss.Level} {boss.Name} · X {boss.X} · Y {boss.Y}. Join me on the World Map!" });
+        if (rally && leader == null)
+            chat.Send(playerId, new ShardChatSendRequest { channel = "alliance", senderName = db.PlayerName(playerId), text = $"I started a rally on {rallyFightSvc.NameOf(row.TargetId)} · X {row.ToX} · Y {row.ToY}. Join me on the World Map!" });
         log.LogInformation("March {MarchId} started for {Player} squad {Squad} -> {Target}", row.Id, playerId, req.squad, row.TargetId);
         return (true, ToDto(row), null);
     }
@@ -159,6 +164,7 @@ sealed class WorldMarchService
     (int x, int y)? TargetPosition(string id)
     {
         if (WorldMarchRules.Tile(id) is { } tile) return tile;
+        if (AsuraInvasion.IsCamp(id)) return invasion.Position(id);
         string sh = GameDatabase.DefaultShardId;
         if (db.GetMapCastle(sh, id) is { } c) return (c.X, c.Y);
         if (db.GetMapSite(sh, id) is { } s) return (s.X, s.Y);
@@ -225,7 +231,7 @@ sealed class WorldMarchService
                     continue;
                 }
 
-                var pveFight = pveFightSvc.TryResolveOnArrive(playerId, m, meta);
+                var pveFight = pveFightSvc.TryResolveOnArrive(playerId, m, meta) ?? campFightSvc.TryResolveOnArrive(playerId, m, meta);
                 if (pveFight != null)
                 {
                     PutDown(playerId, pveFight.downHeroes);
@@ -293,6 +299,7 @@ sealed class WorldMarchService
             buildingFights = buildingFights,
             rallyFights = rallyFights,
             others = OtherMarches(playerId, now),
+            invasion = invasion.OnMap(playerId, EventClock.Now),
             notices = db.TakeNotices(playerId).Select(n => new WorldNoticeDto { title = n.title, body = n.body, createdUtc = n.createdUtc, replayId = n.replayId }).ToList(),
         };
     }
@@ -416,6 +423,8 @@ sealed class WorldTickResult
     public List<WorldRallyFightDto> rallyFights { get; set; } = [];
     public List<WorldOtherMarchDto> others { get; set; } = [];
     public List<WorldNoticeDto> notices { get; set; } = [];
+    /// <summary>The Asura Invasion of the player's alliance, while it runs.</summary>
+    public object? invasion { get; set; }
 }
 
 sealed class WorldNoticeDto

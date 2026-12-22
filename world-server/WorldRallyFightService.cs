@@ -8,9 +8,11 @@ sealed class WorldRallyFightService
     readonly HeroCombatCatalog catalog;
     readonly ILogger<WorldRallyFightService> log;
     readonly WorldMapService map;
+    readonly AsuraInvasion invasion;
 
-    public WorldRallyFightService(GameDatabase db, HeroCombatData heroData, ILogger<WorldRallyFightService> log, WorldMapService map)
+    public WorldRallyFightService(GameDatabase db, HeroCombatData heroData, ILogger<WorldRallyFightService> log, WorldMapService map, AsuraInvasion invasion)
     {
+        this.invasion = invasion;
         this.db = db;
         this.map = map;
         catalog = heroData.Catalog;
@@ -33,7 +35,7 @@ sealed class WorldRallyFightService
     /// </summary>
     public WorldRallyFightDto? TryResolveOnArrive(string playerId, WorldMarchRow march, MarchMeta? meta)
     {
-        if (!march.Rally || !IsRallyBossTarget(march.TargetId)) return null;
+        if (!march.Rally || !(IsRallyBossTarget(march.TargetId) || AsuraInvasion.IsCamp(march.TargetId))) return null;
         lock (Gate)
         {
             string leaderId = march.RallyOf.Length > 0 ? march.RallyOf : march.Id;
@@ -60,10 +62,13 @@ sealed class WorldRallyFightService
     Dictionary<string, WorldRallyFightDto> Fight(WorldMarchRow leader, List<WorldMarchRow> rows)
     {
         string shard = GameDatabase.DefaultShardId;
-        var boss = db.GetMapBoss(shard, leader.TargetId);
+        var camp = AsuraInvasion.IsCamp(leader.TargetId) ? db.Camp(leader.TargetId) : null;
+        // a big demon camp or the Demon Lord fights like a High Beast: its leader's HP carries over
+        var boss = camp == null ? db.GetMapBoss(shard, leader.TargetId) : new MapBossRow(camp.Id, camp.Name, camp.Level, camp.X, camp.Y, camp.Heroes[0], 0, camp.Hp, camp.MaxHp, null, null);
         Dictionary<string, WorldRallyFightDto> Nobody(string title, string why) => rows.ToDictionary(r => r.Id, r => NoFight(r, title, why));
+        if (boss == null && AsuraInvasion.IsCamp(leader.TargetId)) return Nobody("Rally", "The invasion is over. Your rally is coming back.");
         if (boss == null) return Nobody("Rally", "Boss not on server. Sync the world map, then rally again.");
-        string bossName = $"T{boss.Level} {boss.Name}";
+        string bossName = Label(boss, camp);
         if (boss.X != leader.ToX || boss.Y != leader.ToY) return Nobody($"Rally · {bossName}", "It moved away. Your rally is coming back.");
         if (string.IsNullOrWhiteSpace(Meta(leader).AllianceTag)) return Nobody($"Rally · {bossName}", "Join an alliance to start rallies. Your rally is coming back.");
         if (boss.Hp <= 0 && !string.IsNullOrEmpty(boss.RespawnUntilUtc) && !boss.Gone(leader.ArriveUtc))
@@ -82,7 +87,7 @@ sealed class WorldRallyFightService
         var fought = new List<(Fighter f, long damage, string replayId)>();
         foreach (var f in fighters)
         {
-            var defenders = ServerRallyBossBuilder.BossTeam(catalog, boss, hp);
+            var defenders = camp != null ? invasion.Team(camp, hp) : ServerRallyBossBuilder.BossTeam(catalog, boss, hp);
             if (defenders.Count == 0) break;
             var attackers = f.Row != null
                 ? WorldMarchFightTeams.BuildAttackers(db, catalog, f.Row.PlayerId, f.Heroes, f.Meta!.SquadLoadout)
@@ -98,7 +103,13 @@ sealed class WorldRallyFightService
 
         boss.Hp = hp;
         bool won = hp <= 0;
-        if (won)
+        int points = 0;
+        if (camp != null)
+        {
+            db.SetCampHp(camp.Id, hp);
+            if (won) points = invasion.Cleared(camp, rows.Select(r => r.PlayerId).ToList());
+        }
+        else if (won)
         {
             boss.Spawn++;
             boss.RespawnUntilUtc = leader.ArriveUtc.AddMinutes(WorldRallyRules.RespawnMinutes).ToString("O");
@@ -107,7 +118,7 @@ sealed class WorldRallyFightService
             // ...in its own zone, so each tier stays spread over the map
             if (map.FreeSpot(shard, new Random(seed ^ boss.Spawn), WorldMapService.ZoneOf(boss.X, boss.Y)) is { } spot) { boss.X = spot.x; boss.Y = spot.y; }
         }
-        db.SaveMapBoss(boss, shard);
+        if (camp == null) db.SaveMapBoss(boss, shard);
         log.LogInformation("Rally {Boss}: {Outcome} hp={Hp}, {Players} players of {Squads} squads", boss.Id, won ? "kill" : "chip", boss.Hp, rows.Count, fighters.Count);
 
         return rows.ToDictionary(r => r.Id, r =>
@@ -115,20 +126,20 @@ sealed class WorldRallyFightService
             var rep = new WorldRallyFightDto
             {
                 marchId = r.Id, targetId = r.TargetId, resolvedOnServer = true, won = won, title = (won ? "Rally won · " : "Rally failed · ") + bossName,
-                bossHp = hp, bossMaxHp = boss.MaxHp, respawnUntilUtc = won ? boss.RespawnUntilUtc! : "",
+                bossHp = hp, bossMaxHp = boss.MaxHp, respawnUntilUtc = won ? boss.RespawnUntilUtc ?? "" : "",
                 damageLines = fought.Select(x => $"{(x.f.Row == r ? "Your squad" : x.f.Name)}: {x.damage:N0} damage").ToList(),
                 squads = fought.Select(x => new RallySquadDto { name = x.f.Row == r ? "Your squad" : x.f.Name, me = x.f.Row == r, power = x.f.Power, damage = x.damage, replayId = x.replayId }).ToList(),
             };
-            Pay(rep, r.PlayerId, Heroes(r), boss, bossName, fallen.GetValueOrDefault(r.Id) ?? [], seed);
+            Pay(rep, r.PlayerId, Heroes(r), boss, bossName, fallen.GetValueOrDefault(r.Id) ?? [], seed, camp, points);
             return rep;
         });
     }
 
     /// <summary>One player's part: XP, the kill's rewards (the same for every squad), or their fallen heroes down.</summary>
-    void Pay(WorldRallyFightDto rep, string playerId, List<string> heroes, MapBossRow boss, string bossName, List<string> fallen, int seed)
+    void Pay(WorldRallyFightDto rep, string playerId, List<string> heroes, MapBossRow boss, string bossName, List<string> fallen, int seed, InvasionCamp? camp, int points)
     {
-        Activity.Report(db, playerId, Activity.RallyJoin);
-        rep.xpPerHero = (int)MathF.Round(boss.Level * WorldRallyRules.XpPerTier * (rep.won ? 1f : WorldCastleRules.LossXp));
+        if (camp == null) Activity.Report(db, playerId, Activity.RallyJoin);
+        rep.xpPerHero = (int)MathF.Round(boss.Level * (camp != null ? WorldPveRules.BeastXpPerLevel : WorldRallyRules.XpPerTier) * (rep.won ? 1f : WorldCastleRules.LossXp));
         foreach (var h in heroes)
             db.AddXp(playerId, h, rep.xpPerHero);
         rep.lines.Add($"+{rep.xpPerHero} XP to each hero");
@@ -139,6 +150,11 @@ sealed class WorldRallyFightService
             rep.lines.Add($"{boss.Hp:N0} HP left: it stays hurt until someone finishes it.");
             rep.lines.Add(fallen.Count == 0 ? "None of your heroes fell: they are ready again."
                 : $"{fallen.Count} of your heroes fell and {(fallen.Count == 1 ? "is" : "are")} down for {WorldRallyRules.DownMinutes} min.");
+            return;
+        }
+        if (camp != null)
+        {
+            if (points > 0) rep.lines.Add($"+{points} invasion points for every player in the rally, and for the alliance");
             return;
         }
         Activity.ReportWin(db, playerId, Activity.RallyWin, rep.lines, bossName);
@@ -159,6 +175,12 @@ sealed class WorldRallyFightService
         }
         rep.lines.Add("Every squad in the rally gets the same rewards.");
     }
+
+    static string Label(MapBossRow boss, InvasionCamp? camp) => camp == null ? $"T{boss.Level} {boss.Name}" : camp.Kind == CampKind.Lord ? camp.Name : $"Lv {camp.Level} {camp.Name}";
+
+    /// <summary>What a rally goes to: a High Beast or a demon camp.</summary>
+    public string NameOf(string targetId) => AsuraInvasion.IsCamp(targetId) ? db.Camp(targetId) is { } c ? c.Kind == CampKind.Lord ? c.Name : $"Lv {c.Level} {c.Name}" : "demon camp"
+        : db.GetMapBoss(GameDatabase.DefaultShardId, targetId) is { } b ? $"T{b.Level} {b.Name}" : "boss";
 
     static MarchMeta Meta(WorldMarchRow r) => JsonSerializer.Deserialize<MarchMeta>(r.MetaJson) ?? new MarchMeta();
     static List<string> Heroes(WorldMarchRow r) => JsonSerializer.Deserialize<List<string>>(r.HeroesJson) ?? [];
@@ -188,11 +210,10 @@ sealed class WorldRallyFightService
     {
         if (!march.Rally || march.RallyOf.Length > 0 || march.Fought || march.StartUtc > now || march.ResultJson.Length > 0) return null;
         if (db.ListRally(march.Id).Count > 1 || BotsOf(march, 1).Any()) return null;
-        var boss = db.GetMapBoss(GameDatabase.DefaultShardId, march.TargetId);
         var rep = new WorldRallyFightDto
         {
             marchId = march.Id, targetId = march.TargetId, resolvedOnServer = true, noFight = true,
-            title = "Rally cancelled · " + (boss != null ? $"T{boss.Level} {boss.Name}" : "boss"),
+            title = "Rally cancelled · " + NameOf(march.TargetId),
         };
         rep.lines.Add("Nobody joined before it set off. Your squad stayed home.");
         return rep;
