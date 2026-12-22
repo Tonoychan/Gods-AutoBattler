@@ -4,6 +4,44 @@ const { validateTownBuildings } = require("./townBuildings");
 
 // Server Driven Data blueprint validation (extend as new sections are added).
 
+/** Everyone who can fight: heroes, campaign enemies and beasts (the export the world server uses). */
+function fighterIds() {
+  const file = require("path").join(__dirname, "..", "hero-combat.json");
+  const data = JSON.parse(require("fs").readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
+  return new Set((data.heroes || data).map((h) => h.id));
+}
+
+const EVENT_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const EVENT_REWARDS = ["coins", "gems", "food", "wood", "stone", "heroShards", "skillShards"];
+
+/** events.schedule: the rules of world-server/EventSchedule.cs, which leaves out an entry it can't read. */
+function checkEventSchedule(schedule, require) {
+  if (schedule == null) return;
+  require(Array.isArray(schedule), "events.schedule: array");
+  const ids = new Set();
+  for (const e of schedule) {
+    require(e && typeof e === "object" && typeof e.id === "string" && e.id.trim() && typeof e.type === "string" && e.type.trim(), "events.schedule: every event needs an id and a type");
+    const at = `events.schedule '${e.id}'`;
+    require(!ids.has(e.id), `${at}: id used twice`);
+    ids.add(e.id);
+    if (e.repeat) {
+      require(e.repeat === "weekly" || e.repeat === "monthly", `${at}: repeat is "weekly" or "monthly"`);
+      const weekly = e.repeat === "weekly";
+      require(weekly ? EVENT_DAYS.includes(e.startDay) : Number.isInteger(e.startDay) && e.startDay >= 1 && e.startDay <= 28, `${at}: startDay is ${weekly ? "Mon to Sun" : "1 to 28"}`);
+      require(typeof e.days === "number" && e.days > 0 && e.days <= (weekly ? 7 : 28), `${at}: days is 1 to ${weekly ? 7 : 28}`);
+      require(e.startTime == null || /^([01]\d|2[0-3]):[0-5]\d$/.test(e.startTime), `${at}: startTime looks like "05:30"`);
+    } else {
+      require(Date.parse(e.endUtc) > Date.parse(e.startUtc), `${at}: needs startUtc and a later endUtc, or repeat`);
+    }
+    const c = e.config || {};
+    for (const part of [...(c.dailyTiers || []), ...(c.dailyRanks || []), ...(c.totalRanks || [])]) {
+      for (const r of part.rewards || []) {
+        require(EVENT_REWARDS.includes(r.kind) && Number.isInteger(r.amount) && r.amount > 0, `${at}: a reward is one of ${EVENT_REWARDS.join(", ")} with an amount`);
+      }
+    }
+  }
+}
+
 /** In-place: legacy arena tier rows used type hero with empty heroId. */
 function normalizeRewardCatalog(data) {
   if (!data || !Array.isArray(data.rewardCatalog)) return;
@@ -300,7 +338,7 @@ function validateBlueprint(data) {
   const enemies = Array.isArray(ob.level0EnemyIds) ? ob.level0EnemyIds : [];
   require(enemies.length >= 1 && enemies.length <= 5, "onboarding.level0EnemyIds: need 1–5 enemy hero ids");
   for (const eid of enemies) {
-    require(typeof eid === "string" && ids.has(eid), `onboarding.level0EnemyIds: unknown hero '${eid}'`);
+    require(typeof eid === "string" && (ids.has(eid) || fighterIds().has(eid)), `onboarding.level0EnemyIds: unknown hero '${eid}'`);
   }
 
   const GACHA_MODES = new Set([
@@ -374,6 +412,7 @@ function validateBlueprint(data) {
   const ev = data?.events;
   if (ev != null) {
     require(ev && typeof ev === "object", "events: object");
+    checkEventSchedule(ev.schedule, require);
     function checkEventTiers(label, tiers) {
       if (!tiers) return;
       require(Array.isArray(tiers), `events.${label}.rewardTiers: array`);

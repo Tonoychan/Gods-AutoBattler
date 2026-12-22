@@ -238,7 +238,7 @@ public class WorldMapHudView : MonoBehaviour
             questsDot.SetActive(ready > 0);
             if (questsCount != null) questsCount.text = ready.ToString();
         }
-        if (eventsDot != null) eventsDot.SetActive(PlayerSignIn.Current.CanClaimToday);
+        if (eventsDot != null) eventsDot.SetActive(PlayerSignIn.Current.CanClaimToday || LiveEvents.Claimable > 0);
         bool shopOpen = LiveGameData.AllowShop;
         if (deals != null) deals.gameObject.SetActive(shopOpen);
         if (dealsDot != null) dealsDot.SetActive(shopOpen && PlayerDeals.Current.AnythingReady);

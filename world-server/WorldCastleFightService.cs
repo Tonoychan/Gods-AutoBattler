@@ -79,6 +79,7 @@ sealed class WorldCastleFightService
         if (rep.won)
         {
             rep.honor = WorldCastleRules.HonorPerWin + defPower / WorldCastleRules.PowerPerExtraHonor;
+            Activity.Report(db, playerId, Activity.CastleWin);
             foreach (var (kind, amount) in WorldCastleRules.BotLoot(power))
             {
                 if (amount <= 0) continue;
@@ -172,6 +173,7 @@ sealed class WorldCastleFightService
 
         if (rep.won)
         {
+            Activity.Report(db, playerId, Activity.CastleWin);
             // the loot moves from the defender to the winner
             foreach (var (kind, amount) in WorldCastleRules.PlayerLoot(db, defenderId))
             {
@@ -196,6 +198,7 @@ sealed class WorldCastleFightService
         else
         {
             db.AddDefencePoints(defenderId, WorldCastleRules.DefencePointsPerWin);
+            Activity.Report(db, defenderId, Activity.DefenceWin);
             rep.downHeroes = heroes;
             rep.lines.Add($"Your {heroes.Count} hero{(heroes.Count == 1 ? "" : "es")} are down for {WorldCastleRules.DownMinutes} min.");
         }

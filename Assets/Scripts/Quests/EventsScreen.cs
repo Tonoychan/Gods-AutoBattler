@@ -125,6 +125,7 @@ public class EventsScreen
             v.tabLabels[i].color = on ? v.tabOnText : v.tabOffText;
             if (i < v.pages.Length) v.pages[i].SetActive(on);
         }
+        v.tabBadges[(int)EventsTab.Live].SetActive(LiveEvents.Claimable > 0);
         v.tabBadges[(int)EventsTab.Calendar].SetActive(s.CanClaimToday);
         v.timerPill.SetActive(tab != EventsTab.Live);   // its cards have their own
         if (tab == EventsTab.Live) live.Refresh();

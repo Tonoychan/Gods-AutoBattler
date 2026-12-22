@@ -357,6 +357,7 @@ static class Town
         var e = t.Get(id);
         e.buildStarts = t.Now;
         e.buildEnds = t.Now + TimeSpan.FromSeconds(UpgradeSeconds(to, t)).Ticks;
+        Activity.Report(db, playerId, Activity.Build, to);
         return null;
     });
 
@@ -369,6 +370,7 @@ static class Town
         var e = t.Get(id);
         e.buildStarts = t.Now;
         e.buildEnds = t.Now + TimeSpan.FromSeconds(RebuildSeconds).Ticks;   // stays a ruin until it finishes
+        Activity.Report(db, playerId, Activity.Build);
         return null;
     });
 
@@ -382,6 +384,7 @@ static class Town
         t.r.busy = n.id;
         t.r.busyStart = t.Now;
         t.r.busyEnds = t.Now + TimeSpan.FromSeconds(ResearchSeconds(n, to, t)).Ticks;
+        Activity.Report(db, playerId, Activity.Research, n.id[^1] - '0');   // "might.3": tier 3
         return null;
     });
 

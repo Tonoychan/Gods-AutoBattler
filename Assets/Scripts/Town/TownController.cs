@@ -39,6 +39,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
     /// <summary>A new building's own full screen is open (Kubera's Market...).</summary>
     bool BuildingScreenOpen => (market != null && market.IsOpen) || (gurukul != null && gurukul.IsOpen) || (yagna != null && yagna.IsOpen) || (tirtha != null && tirtha.IsOpen);
     EventsScreen events;
+    PowerSurgeScreen powerSurge;
     DebugMenu debugMenu;
     BuildingPanel buildingPanel;
     BuildingMenu buildingMenu;
@@ -144,7 +145,9 @@ public partial class TownController : MonoBehaviour, ISceneReady
         tirtha = new TirthaScreen(canvasRoot);
         PlayerMail.Welcome();
         events = new EventsScreen(canvasRoot);
-        LiveEvents.Refresh();
+        powerSurge = new PowerSurgeScreen(canvasRoot, QuestGoTo);
+        EventLook.Of("powerSurge").open = _ => powerSurge.Open();   // from its card on the Live tab
+        LiveEvents.Refresh(true);
 
         // every building: a name tag (level, upgrade arrow, build timer); tapping opens its panel
         buildingPanel = new BuildingPanel(ui, canvasRoot, Toast);
@@ -602,6 +605,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         gurukul?.Tick();
         yagna?.Tick();
         tirtha?.Tick();
+        LiveEvents.Refresh();   // once a minute: prizes by Mail, the red dots
         TickQuestsTutorial();
         TickTownHall3Tutorial();
         var researched = PlayerResearch.Current.Tick();   // the research slot finishes (also while away)
@@ -1079,11 +1083,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
             quests = OpenQuests,
             deals = DealsEntry(Gate(BlueprintOnboarding.UnlockDeals, () => Toggle(dealsScreen.IsOpen, dealsScreen.Open))),
             mail = Gate(BlueprintOnboarding.UnlockMail, () => Toggle(mailScreen.IsOpen, mailScreen.Open)),
-            worldMap = Gate(Onboarding.Done, () =>
-            {
-                if (TownFeatures.IsUnlocked(TownFeatures.WorldMap)) SceneTransition.Load(GameScenes.WorldMap);
-                else Toast($"The World Map opens at Town Hall {TownFeatures.RequiredTownHall(TownFeatures.WorldMap)}");
-            }),
+            worldMap = Gate(Onboarding.Done, OpenWorldMap),
             building = id => { CloseScreens(); OpenBuilding(id); },
             march = squad => { World.FollowSquad = squad; SceneTransition.Load(GameScenes.WorldMap); },
             buildingSprite = id => FindObjectsByType<TownBuilding>(FindObjectsSortMode.None).FirstOrDefault(x => x.id == id)?.GetComponent<SpriteRenderer>()?.sprite,
@@ -1092,6 +1092,19 @@ public partial class TownController : MonoBehaviour, ISceneReady
     }
 
     /// <summary>The cheats, in the hidden debug menu (Space x3).</summary>
+    string DebugEvent(System.Threading.Tasks.Task<(WorldServer.EventsReply reply, string error)> call, string done)
+    {
+        Show();
+        return "Asking the server...";
+        async void Show()
+        {
+            var (_, error) = await call;
+            if (this == null) return;
+            Toast(error == null ? done : "Not done: " + error);
+            LiveEvents.Refresh(true);
+        }
+    }
+
     void BuildDebugMenu()
     {
         debugMenu = new DebugMenu(ui, canvasRoot);
@@ -1100,6 +1113,10 @@ public partial class TownController : MonoBehaviour, ISceneReady
             PlayerInventory.Current.AddCoins(10000);
             return $"+10,000 coins (now {PlayerInventory.Current.coins:N0})";
         });
+        // events (development server only)
+        debugMenu.Add("POWER SURGE: START NOW", ui.Orange, () => DebugEvent(WorldServer.DebugEventAsync("power_surge", "start", 7f), "Power Surge starts now: today is day 1"));
+        debugMenu.Add("POWER SURGE: BACK TO SCHEDULE", ui.Orange, () => DebugEvent(WorldServer.DebugEventAsync("power_surge", "reset", 0f), "Power Surge follows its schedule again"));
+        debugMenu.Add("POWER SURGE: +500 POINTS", ui.Green, () => DebugEvent(WorldServer.DebugEventPointsAsync(500), "+500 points today"));
         debugMenu.Add("+1M FOOD/WOOD/STONE", ui.Green, () =>
         {
             PlayerInventory.Current.Grant(new ResourceCost(1000000, 1000000, 1000000), "debug");
@@ -1252,6 +1269,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
             else if (tirtha.IsOpen) tirtha.Back();
             else if (mailScreen.IsOpen) { if (mailScreen.PopupOpen) mailScreen.CloseDetails(); else mailScreen.Close(); }
             else if (quests.IsOpen) quests.Close();
+            else if (powerSurge.IsOpen) powerSurge.Close();
             else if (events.IsOpen) events.Close();
             else if (heroes.IsOpen) heroes.Back();
             else if (skills.IsOpen) skills.Back();
@@ -1273,6 +1291,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         skills.Close();
         campaign.Close();
         quests.Close();
+        powerSurge.Close();
         events.Close();
         mailScreen.Close();
         dealsScreen.Close();
@@ -1327,6 +1346,8 @@ public partial class TownController : MonoBehaviour, ISceneReady
             case QuestGo.Gurukul: OpenBuildingScreen(Buildings.Gurukul); break;
             case QuestGo.Yagna: OpenBuildingScreen(Buildings.YagnaAltar); break;
             case QuestGo.Tirtha: OpenBuildingScreen(Buildings.TirthaHall); break;
+            case QuestGo.Skills: skills.Open(); break;
+            case QuestGo.World: OpenWorldMap(); break;
         }
     }
 
@@ -1338,6 +1359,12 @@ public partial class TownController : MonoBehaviour, ISceneReady
         if (db == null || db.Count == 0) { Toast("No levels yet"); return; }
         CloseScreens();
         campaign.Open();
+    }
+
+    void OpenWorldMap()
+    {
+        if (TownFeatures.IsUnlocked(TownFeatures.WorldMap)) SceneTransition.Load(GameScenes.WorldMap);
+        else Toast($"The World Map opens at Town Hall {TownFeatures.RequiredTownHall(TownFeatures.WorldMap)}");
     }
 
     void OpenGacha()

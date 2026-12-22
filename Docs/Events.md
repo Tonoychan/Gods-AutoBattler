@@ -32,7 +32,7 @@ Sizes: S = small, M = medium, L = large.
 **Phase 1: foundation and the first week**
 - [x] 1.1 (S) F1 schedule: `events.schedule[]` with fixed dates or weekly / monthly repeats, `GET /events/active`, `/debug/event` start / end /
       reset. `world-server/EventSchedule.cs` (format in its comment; `EventRun.Key` marks what is stored for one run), `test_events.py`. No
-      entries in the blueprint yet: each event adds its own. No admin fields yet: edit the JSON (the Events page keeps it).
+      entries in the blueprint yet: each event adds its own. Edited in the admin: Events > Schedule (JSON, checked when saved).
 - Phase 1 design board (hub, token shop, Power Surge, new player tasks, Lift Govardhan, quiz, Town pieces): https://claude.ai/artifact/EULyRNtSkgQgf6N1m3G8Mt
   Approved (2026-12-22): Myth Quiz, new player tasks, Power Surge. Placeholders that will likely change: Live tab, Lift Govardhan. Not
   answered yet: token shop, Town pieces (the Town's left side already holds Builders / Research / Marches: find another place). Art to make: the token icon, Krishna lifting the hill.
@@ -40,10 +40,14 @@ Sizes: S = small, M = medium, L = large.
       sets `open` there), `LiveEventsPage` + `LiveEventsView`, built by `HyperCasualKit.LiveEvents.cs` (Rebuild Events Screen). Cards have a bar
       and a badge, hidden until an event fills them. Sample schedule (Power Surge, Myth Quiz, Lift Govardhan) in the Development blueprint
       only (`server/data`, not in git); none in `server/blueprint.json`. The Town banner comes with 1.9.
-- [ ] 1.3 (S) F3 counters: `Activity.Report` on the server, device reports with daily caps.
-- [ ] 1.4 (M) F4: `event_score`, tier claims, boards, rank rewards sent as Mail with items.
+- [x] 1.3 (S) F3 counters: `world-server/Activity.cs`: every action calls `Activity.Report`; a new event adds its `Count` there. The game reports
+      only campaign wins, Gurukul hours and pilgrimages (`WorldServer.ReportActivity`, capped a day, lost when offline).
+- [x] 1.4 (M) F4: `EventBoards.cs` + `GameDatabase.Events.cs`: scores, chests, ranks for any event. `Settle` pays ended boards once (unopened chests
+      too) when anyone asks `/events/active`; that reply also brings the Mail. Rewards are in the account before the letter comes.
 - [ ] 1.5 (M) F2 + event 24: tokens in the wallet, token shop with weekly stock, conversion on Monday.
-- [ ] 1.6 (S) Power Surge (23)
+- [x] 1.6 (S) Power Surge (23): `PowerSurge.cs` (built-in numbers, overridden by the entry's `config`), `PowerSurgeScreen` + `HyperCasualKit.PowerSurge.cs`
+      (Rebuild Power Surge). Test: `test_power_surge.py`. Debug menu: start now, back to schedule, +500 points. No tokens in its prizes until 1.5;
+      Building points count when an upgrade starts. To check: point the Dev profile of `GameEnvironment` at a server on a copy of `game.db`.
 - [ ] 1.7 (M) New player 7-day tasks (32): replaces the 7-day login (user, 2026-12-22)
 - [ ] 1.8 (S) Lift Govardhan (21), with the meter on the Town HUD
 - [ ] 1.9 (S) Myth Quiz (34), 60 questions; Town banner for the week's headline events

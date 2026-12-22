@@ -121,6 +121,7 @@ public class TownHudView : MonoBehaviour
             PlayerAvatar.Changed += Refresh;
             PlayerQuests.Changed += Refresh;
             PlayerSignIn.Changed += Refresh;
+            LiveEvents.Changed += Refresh;
             PlayerMail.Changed += Refresh;
             PlayerDeals.Changed += Refresh;
             Alliance.Service.Changed += Refresh;
@@ -158,6 +159,7 @@ public class TownHudView : MonoBehaviour
         PlayerAvatar.Changed -= Refresh;
         PlayerQuests.Changed -= Refresh;
         PlayerSignIn.Changed -= Refresh;
+        LiveEvents.Changed -= Refresh;
         PlayerMail.Changed -= Refresh;
         PlayerDeals.Changed -= Refresh;
         Alliance.Service.Changed -= Refresh;
@@ -232,7 +234,7 @@ public class TownHudView : MonoBehaviour
             questsDot.SetActive(ready > 0);
             if (questsCount != null) questsCount.text = ready.ToString();
         }
-        if (eventsDot != null) eventsDot.SetActive(PlayerSignIn.Current.CanClaimToday);
+        if (eventsDot != null) eventsDot.SetActive(PlayerSignIn.Current.CanClaimToday || LiveEvents.Claimable > 0);
         if (mailDot != null)
         {
             int waiting = PlayerMail.Current.WaitingAll();

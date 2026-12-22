@@ -1,0 +1,98 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using UnityEngine;
+using UnityEngine.Networking;
+
+/// <summary>Events on the world server (Docs/Events.md): what runs, an event's screen, and claims.</summary>
+public static partial class WorldServer
+{
+    [Serializable] public class EventRewardWire
+    {
+        public string kind, id;
+        public int amount;
+
+        public RewardItem Item()
+        {
+            var cat = GameCatalog.Instance;
+            return kind switch
+            {
+                "heroShards" => RewardItem.HeroShards(cat != null ? cat.Hero(id) : null, amount),
+                "skillShards" => RewardItem.SkillShards(cat != null ? cat.Skill(id) : null, amount),
+                "gems" => RewardItem.Gems(amount),
+                "food" => RewardItem.Of(SaveSync.Currency.Food, amount),
+                "wood" => RewardItem.Of(SaveSync.Currency.Wood, amount),
+                "stone" => RewardItem.Of(SaveSync.Currency.Stone, amount),
+                _ => RewardItem.Coins(amount),
+            };
+        }
+
+        public static List<RewardItem> Items(IEnumerable<EventRewardWire> list) =>
+            (list ?? new EventRewardWire[0]).Where(r => r != null).Select(r => r.Item()).ToList();
+    }
+
+    [Serializable] public class EventsReply { public string serverTime; public EventWire[] events; public EventMailWire[] mails; }
+    [Serializable] public class EventWire { public string id, key, type, name, startUtc, endUtc, note; public long score, goal; public int claimable; }
+    [Serializable] public class EventMailWire { public string title, body; public EventRewardWire[] rewards; }
+
+    [Serializable] public class SurgeReply { public SurgeState state; public EventRewardWire[] rewards; }
+    [Serializable] public class SurgeState
+    {
+        public string name, dayEndsUtc, endsUtc;
+        public int day;
+        public bool results;
+        public SurgeDay[] days;
+        public SurgeTier[] tiers;
+        public EventBoardWire today, total;
+        public RankBandWire[] dailyRanks, totalRanks;
+    }
+    [Serializable] public class SurgeDay { public string name, tab; public SurgeItem[] items; public long score; }
+    [Serializable] public class SurgeItem { public string kind, text, unit; public int points; }
+    [Serializable] public class SurgeTier { public int points; public bool claimed; public EventRewardWire[] rewards; }
+    [Serializable] public class EventBoardWire { public BoardRowWire[] rows; public long score; public int rank; }
+    [Serializable] public class BoardRowWire { public int rank; public string name; public long score; public bool me; }
+    [Serializable] public class RankBandWire { public int rankUpTo; public EventRewardWire[] rewards; }
+    [Serializable] class PointsWire { public int points; }
+    [Serializable] class ActivityWire { public string kind; public int amount; }
+    [Serializable] class EventDebugWire { public string id, action; public float days; }
+    [Serializable] class EventErrorWire { public string error; }
+
+    /// <summary>The events running now and in the next 7 days, or null when the server can't be asked.</summary>
+    public static async Task<EventsReply> GetEventsAsync()
+    {
+        if (!Account.SignedIn) await Account.SignIn();
+        if (!Account.SignedIn) return null;
+        using var req = AuthGet("/events/active");
+        var op = req.SendWebRequest();
+        while (!op.isDone) await Task.Yield();
+        if (req.result == UnityWebRequest.Result.Success) return JsonUtility.FromJson<EventsReply>(req.downloadHandler.text);
+        Debug.LogWarning($"WorldServer: GET /events/active failed ({req.responseCode} {req.error})");
+        return null;
+    }
+
+    static async Task<(T reply, string error)> EventCall<T>(string path, string json) where T : class
+    {
+        var (sent, text) = await SendAsync(path, json);
+        if (sent == Sent.Offline) return (null, "The server didn't answer. Try again in a moment.");
+        if (sent == Sent.Refused) return (null, JsonUtility.FromJson<EventErrorWire>(text)?.error ?? "Refused");
+        return (string.IsNullOrEmpty(text) ? null : JsonUtility.FromJson<T>(text), null);
+    }
+
+    public static Task<(SurgeReply reply, string error)> PowerSurgeAsync() => EventCall<SurgeReply>("/events/power-surge", "{}");
+    public static Task<(SurgeReply reply, string error)> ClaimPowerSurgeAsync(int points) =>
+        EventCall<SurgeReply>("/events/power-surge/claim", JsonUtility.ToJson(new PointsWire { points = points }));
+
+    /// <summary>Tells the server about something that still happens on the device, for events (its Activity.Reported).</summary>
+    // shortcut: not sent again when the server can't be reached: those points are lost; queue it with the wallet if players notice
+    public static void ReportActivity(string kind, int amount = 1)
+    {
+        if (Account.SignedIn && SaveSync.ServerReachable) _ = SendAsync("/activity/report", JsonUtility.ToJson(new ActivityWire { kind = kind, amount = amount }));
+    }
+
+    // Development servers only (the debug menu)
+    public static Task<(EventsReply reply, string error)> DebugEventAsync(string id, string action, float days) =>
+        EventCall<EventsReply>("/debug/event", JsonUtility.ToJson(new EventDebugWire { id = id, action = action, days = days }));
+    public static Task<(EventsReply reply, string error)> DebugEventPointsAsync(int points) =>
+        EventCall<EventsReply>("/debug/event-points", JsonUtility.ToJson(new PointsWire { points = points }));
+}

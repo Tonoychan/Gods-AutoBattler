@@ -59,9 +59,16 @@ public class LiveEventsPage
         c.art.sprite = hero != null ? HeroMenuArt.Portrait(hero) : null;
         c.art.enabled = c.art.sprite != null;
         c.title.text = e.name;
-        c.sub.text = look.sub;
-        c.bar.gameObject.SetActive(false);   // each event brings its own progress when it is built
-        c.badge.SetActive(false);
+        c.sub.text = e.note.Length > 0 ? e.note : look.sub;
+        bool progress = e.Active && e.goal > 0;
+        c.bar.gameObject.SetActive(progress);
+        if (progress)
+        {
+            c.bar.Value = e.score / (float)e.goal;
+            c.barText.text = $"{e.score:N0} / {e.goal:N0}";
+        }
+        c.badge.SetActive(e.claimable > 0);
+        c.badgeText.text = e.claimable.ToString();
     }
 
     /// <summary>Every second: the countdowns. An ended event goes off the list.</summary>
@@ -72,7 +79,7 @@ public class LiveEventsPage
         {
             bool on = e.Active, ready = on && e.Look.open != null;
             c.timer.text = LiveEvents.Left(on ? e.end : e.start);
-            c.status.text = on ? "On now" : $"Starts on {e.start.ToLocalTime():dddd}";
+            c.status.text = c.bar.gameObject.activeSelf && c != v.headline ? "" : e.claimable > 0 ? $"{e.claimable} to claim" : on ? "On now" : $"Starts on {e.start.ToLocalTime():dddd}";
             c.openLabel.text = ready ? "Open" : "Soon";
             c.openImage.sprite = ready ? v.openButton : v.soonButton;
             turned |= e.end <= LiveEvents.Now;

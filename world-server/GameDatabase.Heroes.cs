@@ -138,6 +138,7 @@ partial class GameDatabase
         EnsureProgress(c, tx, playerId, heroId);
         var (level, xp, rarity) = GetProgress(c, tx, playerId, heroId);
         int cap = HeroProgression.LevelCap(rarity);
+        int before = level;
         xp += amount;
         while (level < cap && xp >= HeroProgression.XpToNext(level))
         {
@@ -148,6 +149,7 @@ partial class GameDatabase
         UpsertProgress(c, tx, playerId, heroId, level, xp, rarity);
         TouchPlayer(c, tx, playerId);
         tx.Commit();
+        Activity.Report(this, playerId, Activity.HeroLevel, level - before);
         return GetHeroes(playerId);
     }
 
@@ -174,6 +176,7 @@ partial class GameDatabase
         UpsertProgress(c, tx, playerId, heroId, level, xp, rarity);
         TouchPlayer(c, tx, playerId);
         tx.Commit();
+        Activity.Report(this, playerId, Activity.HeroStar);
         return (true, GetHeroes(playerId));
     }
 

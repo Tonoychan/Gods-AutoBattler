@@ -9,6 +9,10 @@ public class LiveEvent
 {
     public string id, key, type, name;
     public DateTime start, end;
+    /// <summary>The player's part, for the card: what it is about now, points of the next goal, things to claim.</summary>
+    public string note = "";
+    public long score, goal;
+    public int claimable;
     public bool Active => start <= LiveEvents.Now && LiveEvents.Now < end;
     public EventLook Look => EventLook.Of(type);
 }
@@ -45,6 +49,8 @@ public static class LiveEvents
     public static event Action Changed;
     public static IReadOnlyList<LiveEvent> List { get; private set; } = new List<LiveEvent>();
     public static bool AnyActive => List.Any(e => e.Active);
+    /// <summary>Things to claim in all running events (the red dots).</summary>
+    public static int Claimable => List.Where(e => e.Active).Sum(e => e.claimable);
     /// <summary>The server has answered at least once this session.</summary>
     public static bool Loaded { get; private set; }
 
@@ -72,11 +78,23 @@ public static class LiveEvents
     {
         ahead = Utc(reply.serverTime) - DateTime.UtcNow;
         List = (reply.events ?? new WorldServer.EventWire[0]).Where(e => e != null)
-            .Select(e => new LiveEvent { id = e.id, key = e.key, type = e.type, name = e.name, start = Utc(e.startUtc), end = Utc(e.endUtc) })
+            .Select(e => new LiveEvent { id = e.id, key = e.key, type = e.type, name = e.name, start = Utc(e.startUtc), end = Utc(e.endUtc),
+                note = e.note ?? "", score = e.score, goal = e.goal, claimable = e.claimable })
             .GroupBy(e => e.id).Select(g => g.OrderBy(e => e.start).First())   // next week's run waits until this one is over
             .ToList();
         Loaded = true;
+        foreach (var m in reply.mails ?? new WorldServer.EventMailWire[0])
+            PlayerMail.SendReceived(MailKind.System, m.title, m.body, "Events", WorldServer.EventRewardWire.Items(m.rewards));
+        if (reply.mails != null && reply.mails.Length > 0) TakeRewards();
         Changed?.Invoke();
+    }
+
+    /// <summary>The server put rewards in the account: takes its wallet, heroes and skills.</summary>
+    public static async void TakeRewards()
+    {
+        await SaveSync.SyncWalletAsync();
+        await SaveSync.SyncHeroesAsync();
+        await SaveSync.SyncSkillsAsync();
     }
 
     /// <summary>Takes ended events off the list at once and asks the server for what comes next.</summary>

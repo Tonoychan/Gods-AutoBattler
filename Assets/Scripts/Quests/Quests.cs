@@ -9,7 +9,7 @@ using Random = UnityEngine.Random;
 public enum QuestTab { Daily, Weekly, Story }
 
 /// <summary>Where a quest's Go button takes the player.</summary>
-public enum QuestGo { Campaign, Summon, Heroes, CoinMine, Buildings, Academy, Alliance, Gurukul, Yagna, Tirtha }
+public enum QuestGo { Campaign, Summon, Heroes, CoinMine, Buildings, Academy, Alliance, Gurukul, Yagna, Tirtha, Skills, World }
 
 /// <summary>One quest: count <see cref="kind"/> events up to <see cref="goal"/>, then claim for activity points.</summary>
 public class QuestDef

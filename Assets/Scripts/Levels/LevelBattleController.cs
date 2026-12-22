@@ -396,6 +396,7 @@ public class LevelBattleController : MonoBehaviour
         if (won) Alliance.Service.ReportCampaignWin();
         Quests.Report(Quests.Battle);
         if (won) Quests.Report(Quests.Win);
+        if (won) WorldServer.ReportActivity("campaignWin");
         StartCoroutine(ShowResult(outcome));
     }
 

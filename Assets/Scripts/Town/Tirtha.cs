@@ -124,6 +124,7 @@ public class PlayerTirtha
         o.ends = Now.AddHours(o.hours).Ticks;
         Save();
         Quests.Report(Quests.Pilgrim);
+        WorldServer.ReportActivity("pilgrimage");
         return null;
     }
 

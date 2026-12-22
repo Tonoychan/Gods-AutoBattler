@@ -1,0 +1,142 @@
+using System.Data.Common;
+
+/// <summary>What events store (Docs/Events.md F4): boards with a score per player, what was claimed on them, and what the
+/// game itself reported today. A board key is an event run plus its part ("power_surge@202612210000#d2").</summary>
+partial class GameDatabase
+{
+    void InitEventSchema(DbConnection c)
+    {
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = """
+            CREATE TABLE IF NOT EXISTS event_board (
+                board_key TEXT NOT NULL PRIMARY KEY,
+                ends_utc TEXT NOT NULL,
+                settled INTEGER NOT NULL DEFAULT 0,
+                pays_json TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS event_score (
+                board_key TEXT NOT NULL,
+                owner_id TEXT NOT NULL,
+                score INTEGER NOT NULL,
+                updated_utc TEXT NOT NULL,
+                PRIMARY KEY (board_key, owner_id)
+            );
+            CREATE TABLE IF NOT EXISTS event_claim (
+                board_key TEXT NOT NULL,
+                owner_id TEXT NOT NULL,
+                claim TEXT NOT NULL,
+                PRIMARY KEY (board_key, owner_id, claim)
+            );
+            CREATE TABLE IF NOT EXISTS activity_day (
+                player_id TEXT NOT NULL,
+                day TEXT NOT NULL,
+                kind TEXT NOT NULL,
+                amount INTEGER NOT NULL,
+                PRIMARY KEY (player_id, day, kind)
+            );
+            CREATE TABLE IF NOT EXISTS event_mail (
+                id TEXT NOT NULL PRIMARY KEY,
+                player_id TEXT NOT NULL,
+                title TEXT NOT NULL,
+                body TEXT NOT NULL,
+                rewards_json TEXT NOT NULL,
+                created_utc TEXT NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS ix_event_mail_player ON event_mail(player_id);
+            """;
+        cmd.ExecuteNonQuery();
+    }
+
+    int EventExec(string sql, params (string name, object? value)[] args)
+    {
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = sql;
+        foreach (var (name, value) in args) SetParam(cmd, name, value);
+        return cmd.ExecuteNonQuery();
+    }
+
+    List<T> EventQuery<T>(string sql, Func<DbDataReader, T> read, params (string name, object? value)[] args)
+    {
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = sql;
+        foreach (var (name, value) in args) SetParam(cmd, name, value);
+        using var r = cmd.ExecuteReader();
+        var list = new List<T>();
+        while (r.Read()) list.Add(read(r));
+        return list;
+    }
+
+    /// <summary>Makes the board, or brings what it pays and when it ends up to date while it isn't settled.</summary>
+    public void PutEventBoard(string key, DateTime ends, string paysJson) => EventExec("""
+        INSERT INTO event_board (board_key, ends_utc, pays_json) VALUES ($k, $e, $p)
+        ON CONFLICT (board_key) DO UPDATE SET ends_utc = excluded.ends_utc, pays_json = excluded.pays_json WHERE event_board.settled = 0
+        """, ("$k", key), ("$e", ends.ToString("O")), ("$p", paysJson));
+
+    public List<(string key, string paysJson)> EndedEventBoards(DateTime now) => EventQuery(
+        "SELECT board_key, pays_json FROM event_board WHERE settled = 0 AND ends_utc <= $n", r => (r.GetString(0), r.GetString(1)), ("$n", now.ToString("O")));
+
+    public void SettleEventBoard(string key) => EventExec("UPDATE event_board SET settled = 1 WHERE board_key = $k", ("$k", key));
+
+    public void AddEventScore(string key, string ownerId, long points, DateTime now) => EventExec("""
+        INSERT INTO event_score (board_key, owner_id, score, updated_utc) VALUES ($k, $o, $s, $u)
+        ON CONFLICT (board_key, owner_id) DO UPDATE SET score = event_score.score + excluded.score, updated_utc = excluded.updated_utc
+        """, ("$k", key), ("$o", ownerId), ("$s", points), ("$u", now.ToString("O")));
+
+    /// <summary>The best first; equal scores: who got there first. limit 0 = everybody.</summary>
+    public List<(string owner, long score)> EventScores(string key, int limit = 0) => EventQuery(
+        "SELECT owner_id, score FROM event_score WHERE board_key = $k ORDER BY score DESC, updated_utc, owner_id" + (limit > 0 ? $" LIMIT {limit}" : ""),
+        r => (r.GetString(0), r.GetInt64(1)), ("$k", key));
+
+    /// <summary>A player's score and rank on a board (0, 0 = not on it).</summary>
+    public (long score, int rank) EventStanding(string key, string ownerId)
+    {
+        var mine = EventQuery("SELECT score, updated_utc FROM event_score WHERE board_key = $k AND owner_id = $o",
+            r => (score: r.GetInt64(0), at: r.GetString(1)), ("$k", key), ("$o", ownerId));
+        if (mine.Count == 0) return (0, 0);
+        int ahead = EventQuery("""
+            SELECT COUNT(*) FROM event_score WHERE board_key = $k
+              AND (score > $s OR (score = $s AND (updated_utc < $u OR (updated_utc = $u AND owner_id < $o))))
+            """, r => Convert.ToInt32(r.GetValue(0)), ("$k", key), ("$s", mine[0].score), ("$u", mine[0].at), ("$o", ownerId))[0];
+        return (mine[0].score, ahead + 1);
+    }
+
+    /// <summary>True only the first time: whoever gets true pays it.</summary>
+    public bool TryEventClaim(string key, string ownerId, string claim) => EventExec(
+        InsertOrIgnore("event_claim", "board_key, owner_id, claim", "$k, $o, $c"), ("$k", key), ("$o", ownerId), ("$c", claim)) == 1;
+
+    public HashSet<string> EventClaims(string key, string ownerId) => EventQuery(
+        "SELECT claim FROM event_claim WHERE board_key = $k AND owner_id = $o", r => r.GetString(0), ("$k", key), ("$o", ownerId)).ToHashSet();
+
+    /// <summary>Adds what the game reports, up to a cap a day; returns how much of it counts.</summary>
+    public int AddReportedActivity(string playerId, string kind, int amount, int capPerDay, DateTime now)
+    {
+        string day = now.ToString("yyyyMMdd");
+        lock (reportGate)   // read, then write: two reports at once must not both fit under the cap
+        {
+            int had = EventQuery("SELECT amount FROM activity_day WHERE player_id = $p AND day = $d AND kind = $k",
+                r => r.GetInt32(0), ("$p", playerId), ("$d", day), ("$k", kind)).FirstOrDefault();
+            int counts = Math.Clamp(amount, 0, Math.Max(0, capPerDay - had));
+            if (counts > 0) EventExec("""
+                INSERT INTO activity_day (player_id, day, kind, amount) VALUES ($p, $d, $k, $a)
+                ON CONFLICT (player_id, day, kind) DO UPDATE SET amount = activity_day.amount + excluded.amount
+                """, ("$p", playerId), ("$d", day), ("$k", kind), ("$a", counts));
+            return counts;
+        }
+    }
+    readonly object reportGate = new();
+
+    /// <summary>A letter about rewards already in the player's account; /events/active hands it over once.</summary>
+    public void AddEventMail(string playerId, string title, string body, string rewardsJson) => EventExec(
+        "INSERT INTO event_mail (id, player_id, title, body, rewards_json, created_utc) VALUES ($id, $p, $t, $b, $r, $c)",
+        ("$id", Guid.NewGuid().ToString("N")), ("$p", playerId), ("$t", title), ("$b", body), ("$r", rewardsJson), ("$c", DateTime.UtcNow.ToString("O")));
+
+    public List<(string title, string body, string rewardsJson)> TakeEventMail(string playerId)
+    {
+        var list = EventQuery("SELECT id, title, body, rewards_json FROM event_mail WHERE player_id = $p ORDER BY created_utc",
+            r => (id: r.GetString(0), title: r.GetString(1), body: r.GetString(2), rewards: r.GetString(3)), ("$p", playerId));
+        foreach (var m in list) EventExec("DELETE FROM event_mail WHERE id = $i", ("$i", m.id));
+        return list.Select(m => (m.title, m.body, m.rewards)).ToList();
+    }
+}

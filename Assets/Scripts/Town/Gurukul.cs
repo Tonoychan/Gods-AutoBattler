@@ -93,6 +93,7 @@ public class PlayerGurukul
         slots[i] = new Slot { hero = hero, hours = hours, starts = Now.Ticks, ends = Now.AddHours(hours).Ticks, xp = XpFor(hero, hours) };
         Save();
         Quests.Report(Quests.Train);
+        WorldServer.ReportActivity("trainHours", hours);
         return null;
     }
 

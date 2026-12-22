@@ -99,6 +99,7 @@ sealed class WorldBuildingFightService
             }
             w.Beats[playerId] = w.Beats.GetValueOrDefault(playerId) + 1;
             building.PlayerBeat = true;
+            Activity.Report(db, playerId, Activity.BuildingWin);
             rep.coins = WorldBuildingRules.FightCoins[size];
             if (db.Grant(playerId, "coins", rep.coins) == null) log.LogWarning("Building fight coin grant failed for {Player}", playerId);
             rep.rewards.Add(new RewardLineDto { kind = "coins", amount = rep.coins });

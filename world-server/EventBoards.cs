@@ -1,0 +1,110 @@
+using System.Text.Json;
+
+/// <summary>A reward in the blueprint and on the wire. kind: coins, gems, food, wood, stone, heroShards, skillShards.
+/// id: the hero or skill; empty = the server picks one when it pays.</summary>
+sealed record EventReward(string kind, int amount, string id = "");
+sealed record EventTier(int points, List<EventReward> rewards);
+/// <summary>Ranks up to and including rankUpTo (after the band before it).</summary>
+sealed record EventRankBand(int rankUpTo, List<EventReward> rewards);
+/// <summary>What a board pays: chests at point levels, and ranks when it ends. Kept with the board, so a changed blueprint
+/// never changes what a finished one owes.</summary>
+sealed record EventPays(string name, List<EventTier> tiers, List<EventRankBand> ranks);
+
+/// <summary>Points, chests and ranks for any event (Docs/Events.md F4).</summary>
+sealed class EventBoards(GameDatabase db, GachaPool pool, ILogger<EventBoards> log)
+{
+    static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
+    static readonly object Settling = new();
+
+    public static string ToJson(EventPays pays) => JsonSerializer.Serialize(pays, Json);
+
+    /// <summary>Gives rewards; returns them with the hero or skill that was picked.</summary>
+    public List<EventReward> Give(string playerId, IEnumerable<EventReward> rewards)
+    {
+        var given = new List<EventReward>();
+        foreach (var r in rewards.Where(r => r.amount > 0))
+        {
+            string id = r.id;
+            bool ok;
+            if (r.kind == "heroShards")
+            {
+                if (id.Length == 0 && pool.Heroes.Count > 0) id = pool.Heroes[Random.Shared.Next(pool.Heroes.Count)];
+                ok = id.Length > 0 && db.GrantShards(playerId, id, r.amount) != null;
+            }
+            else if (r.kind == "skillShards")
+            {
+                if (id.Length == 0 && pool.Skills.Count > 0) id = pool.Skills[Random.Shared.Next(pool.Skills.Count)];
+                ok = id.Length > 0 && db.GrantSkillShards(playerId, id, r.amount) != null;
+            }
+            else ok = r.kind is "coins" or "gems" or "food" or "wood" or "stone" && db.Grant(playerId, r.kind, r.amount) != null;
+            if (ok) given.Add(r with { id = id });
+            else log.LogWarning("Event reward {Kind} x{Amount} not given to {Player}", r.kind, r.amount, playerId);
+        }
+        return given;
+    }
+
+    static string TierClaim(int points) => "t" + points;
+
+    public static bool Claimed(HashSet<string> claims, EventTier t) => claims.Contains(TierClaim(t.points));
+
+    /// <summary>Opens a chest the player's points reach. The rewards, or why not.</summary>
+    public (List<EventReward>? given, string? error) Claim(string key, string playerId, EventPays pays, int points)
+    {
+        if (pays.tiers.FirstOrDefault(t => t.points == points) is not { } tier) return (null, "No such chest");
+        if (db.EventStanding(key, playerId).score < points) return (null, "Not enough points yet");
+        return db.TryEventClaim(key, playerId, TierClaim(points)) ? (Give(playerId, tier.rewards), null) : (null, "Already claimed");
+    }
+
+    /// <summary>Pays out boards that ended: each player's unopened chests and rank, in one letter. Every part is claimed
+    /// before it is given, so a restart in the middle neither pays twice nor skips the players after it.</summary>
+    public void Settle(DateTime now)
+    {
+        lock (Settling)
+            foreach (var (key, json) in db.EndedEventBoards(now))
+            {
+                if (JsonSerializer.Deserialize<EventPays>(json, Json) is { } pays)
+                {
+                    int rank = 0;
+                    foreach (var (player, score) in db.EventScores(key))
+                    {
+                        rank++;
+                        var owed = new List<EventReward>();
+                        foreach (var t in pays.tiers.Where(t => t.points <= score))
+                            if (db.TryEventClaim(key, player, TierClaim(t.points))) owed.AddRange(t.rewards);
+                        bool chests = owed.Count > 0;
+                        var band = pays.ranks.OrderBy(b => b.rankUpTo).FirstOrDefault(b => rank <= b.rankUpTo);
+                        bool ranked = band != null && db.TryEventClaim(key, player, "rank");
+                        if (ranked) owed.AddRange(band!.rewards);
+                        if (owed.Count == 0) continue;
+                        var given = Give(player, Merge(owed));
+                        string body = $"{pays.name} is over. You had {score:N0} points" + (ranked ? $" and finished #{rank}." : ".")
+                                      + (chests ? " The chests you hadn't opened are included." : "");
+                        db.AddEventMail(player, pays.name + (ranked ? $": rank #{rank}" : ": your chests"), body, JsonSerializer.Serialize(given, Json));
+                    }
+                    log.LogInformation("Event board {Key} settled for {Count} players", key, rank);
+                }
+                db.SettleEventBoard(key);
+            }
+    }
+
+    static IEnumerable<EventReward> Merge(List<EventReward> list) =>
+        list.GroupBy(r => (r.kind, r.id)).Select(g => new EventReward(g.Key.kind, g.Sum(r => r.amount), g.Key.id));
+
+    /// <summary>The letters waiting for the player (handed over once).</summary>
+    public List<object> TakeMail(string playerId) => db.TakeEventMail(playerId)
+        .Select(m => (object)new { m.title, m.body, rewards = JsonSerializer.Deserialize<List<EventReward>>(m.rewardsJson, Json) ?? [] }).ToList();
+
+    /// <summary>The top of a board and the player's own line.</summary>
+    public object Board(string key, string playerId, int top)
+    {
+        var (score, rank) = db.EventStanding(key, playerId);
+        return new
+        {
+            rows = db.EventScores(key, top).Select((s, i) => new { rank = i + 1, name = Name(s.owner), s.score, me = s.owner == playerId }),
+            score, rank,
+        };
+    }
+
+    string Name(string playerId) => db.GetPlayerCastle(playerId) is { } c && !string.IsNullOrEmpty(c.Name)
+        ? c.Name + (string.IsNullOrEmpty(c.Tag) ? "" : $" [{c.Tag}]") : "Player";
+}

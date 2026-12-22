@@ -75,6 +75,7 @@ sealed class WorldPveFightService
 
         if (rep.won)
         {
+            Activity.Report(db, playerId, beast ? Activity.BeastKill : Activity.PointWin);
             site.Spawn++;
             int respawnMin = beast ? WorldPveRules.BeastRespawnMinutes : WorldPveRules.CoinPointRespawnMinutes;
             site.RespawnUntilUtc = march.ArriveUtc.AddMinutes(respawnMin).ToString("O");

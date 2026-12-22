@@ -57,6 +57,8 @@ builder.Services.AddSingleton<WorldBuildingFightService>();
 builder.Services.AddSingleton<WorldRallyFightService>();
 builder.Services.AddSingleton<WorldChatService>();
 builder.Services.AddSingleton<WorldMapService>();
+builder.Services.AddSingleton<EventBoards>();
+builder.Services.AddSingleton<PowerSurge>();
 builder.Services.AddSingleton<WorldShopService>();
 builder.Services.AddSingleton<WorldMarchService>();
 builder.Services.AddSingleton<WorldScoutService>();
@@ -242,6 +244,7 @@ app.MapPost("/skills/upgrade", (ClaimsPrincipal user, GameDatabase db, SkillIdBo
     string? id = PlayerId(user);
     if (id == null) return Results.Unauthorized();
     var (ok, snap, wallet, error) = db.UpgradeSkill(id, body.skillId);
+    if (ok) Activity.Report(db, id, Activity.SkillUpgrade);
     object? Skills() => snap == null ? null : SkillsJson(snap.Value);
     object? Wallet() => wallet == null ? null : new { coins = wallet.Value.Coins, gems = wallet.Value.Gems };
     return ok ? Results.Ok(new { skills = Skills(), wallet = Wallet() })
@@ -301,18 +304,44 @@ if (app.Environment.IsDevelopment())
         TownReply(PlayerId(user), db, id => Town.Debug(db, id, body.action ?? ""))).RequireAuthorization();
 
 // events (Docs/Events.md): the ones running now and in the next 7 days
-app.MapGet("/events/active", (ILoggerFactory logs) =>
+app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBoards boards, PowerSurge surge) =>
 {
+    if (PlayerId(user) is not { } id) return Results.Unauthorized();
     var now = DateTime.UtcNow;
+    boards.Settle(now);
     return Results.Ok(new
     {
         serverTime = now.ToString("O"),
-        events = EventSchedule.Runs(now, logs.CreateLogger("Events")).Select(r => new
+        events = EventSchedule.Runs(now, logs.CreateLogger("Events")).Select(r =>
         {
-            id = r.Id, key = r.Key, type = r.Type, name = r.Name, startUtc = r.Start.ToString("O"), endUtc = r.End.ToString("O"), active = r.ActiveAt(now),
+            bool on = r.ActiveAt(now);
+            var card = on && r.Type == PowerSurge.Type ? surge.Card(id, r, now) : ("", 0L, 0L, 0);
+            return new
+            {
+                id = r.Id, key = r.Key, type = r.Type, name = r.Name, startUtc = r.Start.ToString("O"), endUtc = r.End.ToString("O"), active = on,
+                note = card.Item1, score = card.Item2, goal = card.Item3, claimable = card.Item4,
+            };
         }),
+        mails = boards.TakeMail(id),
     });
 }).RequireAuthorization();
+app.MapPost("/events/power-surge", (ClaimsPrincipal user, PowerSurge surge) =>
+    PlayerId(user) is not { } id ? Results.Unauthorized()
+    : surge.State(id, DateTime.UtcNow) is { } state ? Results.Ok(new { state }) : Results.BadRequest(new { error = "Power Surge is over" })).RequireAuthorization();
+app.MapPost("/events/power-surge/claim", (ClaimsPrincipal user, PowerSurge surge, EventPointsBody body) =>
+{
+    if (PlayerId(user) is not { } id) return Results.Unauthorized();
+    var (rewards, error) = surge.Claim(id, body.points, DateTime.UtcNow);
+    return error != null ? Results.BadRequest(new { error }) : Results.Ok(new { state = surge.State(id, DateTime.UtcNow), rewards });
+}).RequireAuthorization();
+// actions that still happen in the game (Activity.Reported)
+app.MapPost("/activity/report", (ClaimsPrincipal user, GameDatabase db, ActivityBody body) =>
+    PlayerId(user) is not { } id ? Results.Unauthorized()
+    : Activity.FromGame(db, id, body.kind ?? "", body.amount) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
+if (app.Environment.IsDevelopment())
+    app.MapPost("/debug/event-points", (ClaimsPrincipal user, PowerSurge surge, EventPointsBody body) =>
+        PlayerId(user) is not { } id ? Results.Unauthorized()
+        : surge.Debug(id, body.points, DateTime.UtcNow) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
 if (app.Environment.IsDevelopment())
     app.MapPost("/debug/event", (EventDebugBody body) =>
         EventSchedule.Force(body.id ?? "", body.action ?? "", body.days, DateTime.UtcNow) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();

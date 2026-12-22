@@ -110,6 +110,7 @@ sealed class WorldRallyFightService
             if (hp <= 0) break;
         }
 
+        Activity.Report(db, playerId, Activity.RallyJoin);
         boss.Hp = hp;
         rep.bossHp = hp;
         rep.bossMaxHp = boss.MaxHp;

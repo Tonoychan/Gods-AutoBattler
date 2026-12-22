@@ -2289,7 +2289,7 @@ function activateEventsSubtab(name) {
   const root = document.getElementById("tab-events");
   if (!root) return;
   root.querySelectorAll("[data-events-subtab]").forEach((b) => b.classList.toggle("active", b.dataset.eventsSubtab === name));
-  root.querySelectorAll("#events-subtab-arena, #events-subtab-unranked, #events-subtab-ranked").forEach((p) => p.classList.remove("active"));
+  root.querySelectorAll("#events-subtab-arena, #events-subtab-unranked, #events-subtab-ranked, #events-subtab-schedule").forEach((p) => p.classList.remove("active"));
   document.getElementById("events-subtab-" + name)?.classList.add("active");
 }
 
@@ -2442,8 +2442,32 @@ function collectPvpSeasonBlock(prefix) {
   };
 }
 
+/** The schedule as typed: { list } or { error }. The page not drawn yet: the saved one. */
+function readEventSchedule() {
+  const box = document.getElementById("ev-schedule-json");
+  if (!box) return { list: blueprint?.events?.schedule || [] };
+  let list;
+  try {
+    list = JSON.parse(box.value.trim() || "[]");
+  } catch (e) {
+    return { error: "Events schedule: not valid JSON. " + e.message };
+  }
+  return { list };
+}
+
 function renderEventsPanel() {
   const ev = mergeEventsClient(blueprint?.events);
+  const scheduleMount = document.getElementById("events-subtab-schedule");
+  if (scheduleMount) {
+    scheduleMount.innerHTML = `
+      <p>When events run and their numbers. Times are UTC (Monday 00:00 UTC = 05:30 in India). An event repeats
+      <code>"weekly"</code> (<code>startDay</code> "Mon" to "Sun") or <code>"monthly"</code> (<code>startDay</code> 1 to 28) for
+      <code>days</code> days, or runs once from <code>startUtc</code> to <code>endUtc</code>. Its own points, chests and prizes are in
+      <code>config</code>; a part you leave out uses the built-in numbers. Reward kinds: coins, gems, food, wood, stone, heroShards, skillShards.</p>
+      <label for="ev-schedule-json">Schedule (JSON)</label>
+      <textarea id="ev-schedule-json" rows="34" spellcheck="false" style="width:100%;font-family:monospace"></textarea>`;
+    document.getElementById("ev-schedule-json").value = JSON.stringify(ev.schedule || [], null, 2);
+  }
   const arenaMount = document.getElementById("events-subtab-arena");
   const unrankedMount = document.getElementById("events-subtab-unranked");
   const rankedMount = document.getElementById("events-subtab-ranked");
@@ -2538,7 +2562,8 @@ function renderEventsPanel() {
 function collectEventsFromUI() {
   if (!document.getElementById("ev-arena-live")) return mergeEventsClient(blueprint?.events);
   return {
-    ...(blueprint?.events || {}), // keeps the event schedule, which has no fields here yet
+    ...(blueprint?.events || {}), // keeps parts this page has no fields for
+    schedule: readEventSchedule().list ?? blueprint?.events?.schedule ?? [], // a typing mistake is reported by validateEventsFromUI
     arena: {
       live: document.getElementById("ev-arena-live")?.checked !== false,
       townHallUnlock: parseInt(document.getElementById("ev-arena-th")?.value, 10) || 3,
@@ -2585,6 +2610,8 @@ function collectEventsFromUI() {
 }
 
 function validateEventsFromUI(events, heroes, skills, rewardCatalog) {
+  const scheduleError = readEventSchedule().error;
+  if (scheduleError) return scheduleError;
   if (!events?.arena?.rewardTiers?.length) return "Events: Arena needs at least one reward tier.";
   if (!events?.ranked?.rewardTiers?.length) return "Events: Ranked needs at least one reward tier.";
   const rewardIds = new Set((rewardCatalog || []).map((r) => r.id));
