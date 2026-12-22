@@ -16,7 +16,8 @@ commit, the user checks, next step. All numbers go in the blueprint (`events.*`)
 | F5 modifiers | nothing shared | both sims + golden fixtures |
 | F6 hub | Events screen with 4 tabs (Calendar, Arena, Unranked, Ranked) | a Live tab, Town banner |
 
-**The user reviews all events together at the end (2026-12-22): keep building, don't wait for a look after each one.**
+**The user reviews all events together at the end (2026-12-22): keep building, don't wait for a look after each one.
+A design board still comes first for every screen, and is approved before the screen is built (user, 2026-12-22).**
 
 ## Where the spec and the code don't meet
 1. **Some counted actions still happen on the device** (campaign wins, hero levels, Gurukul, Tirtha, Arena / PvP wins: phase 2-4 of
@@ -71,6 +72,8 @@ Sizes: S = small, M = medium, L = large.
       its place; short messages move under it.
 
 **Phase 2: solo fights and the pass**
+- Phase 2 design board (Boss Rush, Tandava, tower, Divine Path, buying the Divine row): https://claude.ai/artifact/Vc8AVDzLet4FK1GCpT5A8A
+  Waiting for the user's approval (2026-12-22). Don't build or restyle these screens before it.
 - [x] 2.1 (M) F5 battle modifiers. In the blueprint: `{ target: all | front | back | <hero id>, stat, value }` in percent (`battle-sim/Core/BattleModifier.cs` lists
       the stats); an event picks the side. `BattleModifier.Apply(team, modifiers)` on the server puts stat changes in the unit's numbers and damage dealt /
       taken / healing in `FightUnit.Rules` (`FightRules.cs`, shared with Unity), which travel in the match record, so the game replays the same fight.
@@ -80,7 +83,7 @@ Sizes: S = small, M = medium, L = large.
       The game sends the campaign lineup, the server fights and answers with the match record, which the Battle scene plays (`Replays.Watch` with a
       headline) and then opens the event again (`EventFightScreen.Reopen`). A new event of this kind: a class with State / Fight / Claim, one
       `MapFightEvent` line, an `EventLook`. Test: `test_event_fights.py`. Debug menu: start now. `EventFightScreen` + `HyperCasualKit.EventFight.cs`.
-      **The screen is a draft: it had no design board (it copies Power Surge's layout); the user may want it redesigned.** Not in any schedule yet:
+      **The screen is a draft made before its design board: restyle it to the board once that is approved.** Not in any schedule yet:
       add `bossRush` and `tandava` entries in the admin.
 - [ ] 2.4 Trimurti tower (1) · 2.5 Divine Path pass (25)
 
