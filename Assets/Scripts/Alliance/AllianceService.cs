@@ -79,6 +79,10 @@ public interface IAllianceService
     LoanOffer TakeBorrowed();
     LoanOffer Borrowed { get; }
 
+    /// <summary>Why the player can't go on with "quests", "boss", "expedition" or "war" here (they began it with another
+    /// alliance, and it stays there until it ends), or null.</summary>
+    string TiedElsewhere(string activity);
+
     // ---- alliance boss
     int BossAttacksLeft { get; }
     /// <summary>Sets up the boss battle in <see cref="CustomBattle"/>; the caller loads the battle scene.</summary>

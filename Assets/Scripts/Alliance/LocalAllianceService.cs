@@ -227,6 +227,9 @@ public partial class LocalAllianceService : IAllianceService
     }
 
     /// <summary>Steps 6.3-6.5: the player's part of the alliance as the server has it (alliance coins, clocks, shop, gifts, lending).</summary>
+    /// <summary>Only the server knows it; the offline prototype has one alliance at a time.</summary>
+    public virtual string TiedElsewhere(string activity) => null;
+
     protected void ApplyServerMe(WorldServer.AllianceMeWire m)
     {
         if (m == null) return;

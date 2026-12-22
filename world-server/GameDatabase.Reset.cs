@@ -4,7 +4,7 @@ partial class GameDatabase
 {
     static readonly (string table, string column)[] PlayerRows =
     {
-        ("alliance_player", "player_id"), ("alliance_help", "player_id"), ("alliance_help_by", "helper_id"),
+        ("alliance_player", "player_id"), ("alliance_tie", "player_id"), ("alliance_help", "player_id"), ("alliance_help_by", "helper_id"),
         ("alliance_shard_request", "player_id"), ("alliance_shard_donor", "donor_id"), ("alliance_clock", "player_id"),
         ("alliance_member", "player_id"), ("alliance_application", "player_id"), ("alliance_left", "player_id"),
         ("hero_owned", "player_id"), ("hero_shards", "player_id"), ("hero_progress", "player_id"),

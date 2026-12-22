@@ -17,8 +17,34 @@ partial class GameDatabase
                 alliance_id TEXT NOT NULL PRIMARY KEY,
                 json TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS alliance_tie (
+                player_id TEXT NOT NULL,
+                activity TEXT NOT NULL,
+                alliance_id TEXT NOT NULL,
+                alliance_name TEXT NOT NULL,
+                until_utc TEXT NOT NULL,
+                PRIMARY KEY (player_id, activity)
+            );
             """;
         cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>The one alliance a player's part in an activity belongs to until it ends, or null when they took no part yet.
+    /// activity: "quests", "boss", "expedition", "war", or an event run's key.</summary>
+    public (string id, string name)? AllianceTie(string playerId, string activity, DateTime now)
+    {
+        var r = EventQuery("SELECT alliance_id, alliance_name FROM alliance_tie WHERE player_id = $p AND activity = $a AND until_utc > $n",
+            r => (r.GetString(0), r.GetString(1)), ("$p", playerId), ("$a", activity), ("$n", now.ToString("O")));
+        return r.Count > 0 ? r[0] : null;
+    }
+
+    /// <summary>Ties the player's part to this alliance; false when another alliance has it already. The first one counts.</summary>
+    public bool TieAlliance(string playerId, string activity, AllianceRow a, DateTime until, DateTime now)
+    {
+        EventExec("DELETE FROM alliance_tie WHERE player_id = $p AND activity = $a AND until_utc <= $n", ("$p", playerId), ("$a", activity), ("$n", now.ToString("O")));
+        EventExec(InsertOrIgnore("alliance_tie", "player_id, activity, alliance_id, alliance_name, until_utc", "$p, $a, $i, $m, $u"),
+            ("$p", playerId), ("$a", activity), ("$i", a.Id), ("$m", $"[{a.Tag}] {a.Name}"), ("$u", until.ToString("O")));
+        return AllianceTie(playerId, activity, now)?.id == a.Id;
     }
 
     public AlliancePlayerState GetAlliancePlayer(string playerId) =>

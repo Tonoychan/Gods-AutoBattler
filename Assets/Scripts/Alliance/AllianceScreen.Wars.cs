@@ -77,7 +77,8 @@ public partial class AllianceScreen
         warPhase.text = prep ? $"Preparation: battle day starts in {Buildings.Duration(left)}. Save your defence now."
             : battle ? $"Battle day: {Buildings.Duration(left)} left  ·  your attacks: {S.WarAttacksLeft} / {Alliance.WarAttacks}  ·  record {w.wins}W {w.losses}L"
             : "The war has ended.";
-        warPhase.text += $"\nWin: +{Alliance.WarWinCoins} alliance coins, loss: +{Alliance.WarLossCoins} (if you attacked). Stars: 1 for a win, 2 with half your team standing, 3 with all.";
+        string tied = S.TiedElsewhere("war");
+        warPhase.text += tied != null ? "\n" + tied : $"\nWin: +{Alliance.WarWinCoins} alliance coins, loss: +{Alliance.WarLossCoins} (if you attacked). Stars: 1 for a win, 2 with half your team standing, 3 with all.";
         warScore.text = $"<color={GreenHex}>{w.ourStars}</color>  <size=60%>vs</size>  <color={RedHex}>{w.theirStars}</color>";
 
         Clear(warList);
@@ -90,7 +91,7 @@ public partial class AllianceScreen
             Show(row.sub, $"Power {d.power:N0}  ·  {d.team.Count} heroes  ·  Lv {u?.level ?? 1} {(Rarity)(u?.rarity ?? 0)}");
             row.ShowStars(3, d.starsLost, Faint);
             string id = d.memberId;
-            RowButton(row, "ATTACK", St.red, battle && S.WarAttacksLeft > 0 && d.starsLost < 3, () =>
+            RowButton(row, "ATTACK", St.red, battle && S.WarAttacksLeft > 0 && d.starsLost < 3 && tied == null, () =>
             {
                 var err = S.StartWarAttack(id);
                 if (err != null) { Act(err); return; }

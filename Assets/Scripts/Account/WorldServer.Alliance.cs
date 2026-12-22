@@ -37,7 +37,10 @@ public static partial class WorldServer
         public int[] questClaimed;
         public AllianceShopItem[] shop;
         public AllianceGift[] gifts;
+        public AllianceTieWire[] ties;
     }
+    /// <summary>"quests", "boss", "expedition" or "war" the player began with another alliance; text says which.</summary>
+    [System.Serializable] public class AllianceTieWire { public string activity, text; }
     [System.Serializable] public class AllianceRewardWire { public string kind, item; public int amount; }
     [System.Serializable] public class AllianceStateWire { public AllianceWire mine; public AllianceMeWire me; public AllianceRewardWire reward; public int rank, helpsLeft; public double joinCooldown, shardRequestCooldown, donateCooldown; public string pending; }
     [System.Serializable] public class AllianceBrowseWire { public AllianceWire[] alliances; }

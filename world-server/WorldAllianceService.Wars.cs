@@ -51,7 +51,7 @@ sealed partial class WorldAllianceService
         }
         if (foes.Count == 0)
             foreach (var g in db.ListMapIds("world_map_castle", "castle_id", Shard).Select(id => db.GetMapCastle(Shard, id))
-                         .Where(c => c != null && c.Tag.Length > 0).GroupBy(c => c!.Tag))
+                         .Where(c => c != null && c.Tag.Length > 0 && c.Tag != a.Tag).GroupBy(c => c!.Tag))
             {
                 var bots = g.ToList();
                 int seed = g.Key.GetHashCode();
@@ -182,8 +182,10 @@ sealed partial class WorldAllianceService
             if (w.enemies.All(d => d.memberId != defenderId)) return "That defender is gone";
             var p = Player(playerId);
             string key = WarKey(a, sh);
+            if (p.warKey != key && TiedElsewhere(playerId, a, WarTie) is { } elsewhere) return elsewhere;   // keeps their attacks in the first war
             if (p.warKey != key) { p.warKey = key; p.warAttacks = 0; }
             if (p.warAttacks >= WarAttacks) return "You have used your attacks in this war";
+            if (!Tie(playerId, a, WarTie, new DateTime(w.battleEnds, DateTimeKind.Utc))) return TiedElsewhere(playerId, a, WarTie);
             p.warAttacks++;
             StartFight(p, "war:" + defenderId);
             db.SetAlliancePlayer(playerId, p);
@@ -198,6 +200,7 @@ sealed partial class WorldAllianceService
             var (_, a) = Mine(playerId);
             if (a == null) return "You are not in an alliance";
             var p = Player(playerId);
+            if (TiedElsewhere(playerId, a, WarTie) is { } tied) return tied;
             string defenderId = p.fight.StartsWith("war:", StringComparison.Ordinal) ? p.fight[4..] : "";
             if (!TakeFight(p, "war:")) return "No war fight to report";
             var sh = Shared(a);

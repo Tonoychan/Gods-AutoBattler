@@ -71,9 +71,34 @@ sealed partial class WorldAllianceService
             if (q.kind == kind) q.progress = (int)Math.Min(q.goal, (long)q.progress + amount);
     }
 
-    /// <summary>Adds to a quest, saving the shared state.</summary>
-    void Quest(GameDatabase.AllianceRow a, string kind, long amount)
+    // ---- one alliance per player (user, 2026-12-22): the first alliance a player takes part with keeps their part until
+    // that activity ends. In another alliance they can't go on with it; back in the first one they can.
+
+    const string QuestsTie = "quests", BossTie = "boss", ExpeditionTie = "expedition", WarTie = "war";
+    static readonly (string activity, string label)[] Ties = [(QuestsTie, "this week's quests"), (BossTie, "this week's boss"), (ExpeditionTie, "this week's expedition"), (WarTie, "a war")];
+
+    /// <summary>When <see cref="Week"/> changes: Monday, or New Year.</summary>
+    static DateTime WeekEnds
     {
+        get
+        {
+            var today = DateTime.UtcNow.Date;
+            DateTime monday = today.AddDays(7 - ((int)today.DayOfWeek + 6) % 7), newYear = new(today.Year + 1, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+            return monday < newYear ? monday : newYear;
+        }
+    }
+
+    /// <summary>Null when the player's part is free or belongs to this alliance, else the sentence that says where it is.</summary>
+    string? TiedElsewhere(string playerId, GameDatabase.AllianceRow a, string activity) =>
+        db.AllianceTie(playerId, activity, DateTime.UtcNow) is { } t && t.id != a.Id
+            ? $"You took part in {Ties.First(x => x.activity == activity).label} with {t.name}. You can only go on with it there." : null;
+
+    bool Tie(string playerId, GameDatabase.AllianceRow a, string activity, DateTime until) => db.TieAlliance(playerId, activity, a, until, DateTime.UtcNow);
+
+    /// <summary>A player's action adds to the alliance's weekly quests, unless their part belongs to another alliance.</summary>
+    void Quest(string playerId, GameDatabase.AllianceRow a, string kind, long amount)
+    {
+        if (amount <= 0 || !Tie(playerId, a, QuestsTie, WeekEnds)) return;
         var sh = Shared(a);
         Quest(sh, kind, amount);
         db.SetAllianceShared(a.Id, sh);
@@ -99,6 +124,7 @@ sealed partial class WorldAllianceService
             coins = p.coins, checkInDay = p.checkInDay, questClaimWeek = p.questClaimWeek, questClaimed = p.questClaimed,
             shopDay = p.shopDay, shop = p.shop, gifts = p.gifts, expeditionDay = p.expeditionDay, bossDay = p.bossDay,
             bossAttacks = p.bossAttacks, lent = p.lent, lendDay = p.lendDay, lendUses = p.lendUses, borrowDay = p.borrowDay,
+            ties = a == null ? [] : Ties.Select(t => new AllianceTieDto { activity = t.activity, text = TiedElsewhere(playerId, a, t.activity) ?? "" }).Where(t => t.text.Length > 0).ToList(),
             borrowsToday = p.borrowsToday, warAttacks = a != null && sh != null && p.warKey == WarKey(a, sh) ? p.warAttacks : 0,
         };
     }
@@ -117,7 +143,7 @@ sealed partial class WorldAllianceService
             p.coins += CheckInCoins;
             p.weeklyPoints += CheckInPoints;
             db.SetAlliancePlayer(playerId, p);
-            Quest(a, "checkins", 1);
+            Quest(playerId, a, "checkins", 1);
             AddXp(a, 20);
             return null;
         }
@@ -135,7 +161,7 @@ sealed partial class WorldAllianceService
             if (p.winsToday >= WinsPerDay) return null;
             p.winsToday++;
             db.SetAlliancePlayer(playerId, p);
-            Quest(a, "wins", 1);
+            Quest(playerId, a, "wins", 1);
             return null;
         }
     }
@@ -150,10 +176,12 @@ sealed partial class WorldAllianceService
             if (a == null) return "You are not in an alliance";
             var qs = Shared(a).quests;
             if (index < 0 || index >= qs.Count) return "No such quest";
+            if (TiedElsewhere(playerId, a, QuestsTie) is { } tied) return tied;
             if (qs[index].progress < qs[index].goal) return "Not finished yet";
             var p = Player(playerId);
             if (p.questClaimWeek != Week) { p.questClaimWeek = Week; p.questClaimed.Clear(); }
             if (p.questClaimed.Contains(index)) return "Already claimed";
+            Tie(playerId, a, QuestsTie, WeekEnds);
             p.questClaimed.Add(index);
             p.coins += QuestCoins;
             p.weeklyPoints += QuestPoints;
@@ -399,6 +427,13 @@ sealed class AllianceRewardDto
     public int amount { get; set; }
 }
 
+/// <summary>An activity the player can't go on with here: their part belongs to another alliance. text says which.</summary>
+sealed class AllianceTieDto
+{
+    public string activity { get; set; } = "";
+    public string text { get; set; } = "";
+}
+
 /// <summary>The player's part of the alliance state (Unity LocalAllianceService.State fields of the same names).</summary>
 sealed class AllianceMeDto
 {
@@ -418,6 +453,7 @@ sealed class AllianceMeDto
     public string borrowDay { get; set; } = "";
     public int borrowsToday { get; set; }
     public int warAttacks { get; set; }
+    public List<AllianceTieDto> ties { get; set; } = [];
 }
 
 sealed class AllianceAmountBody

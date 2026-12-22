@@ -95,7 +95,8 @@ public partial class AllianceScreen
         giftsView.SetActive(questTab == 2);
         if (questTab == 0)
         {
-            questHead.text = $"Everyone's actions count. Claim each finished quest for {Alliance.QuestCoins} alliance coins. New quests every Monday.";
+            string tied = S.TiedElsewhere("quests");
+            questHead.text = tied ?? $"Everyone's actions count. Claim each finished quest for {Alliance.QuestCoins} alliance coins. New quests every Monday.";
             Clear(questList);
             for (int i = 0; i < a.quests.Count; i++)
             {
@@ -106,7 +107,7 @@ public partial class AllianceScreen
                 ShowBar(row, q.progress / (float)Mathf.Max(1, q.goal), done ? Gold : Green);
                 Show(row.sub2, $"{q.progress:N0} / {q.goal:N0}");
                 int k = i;
-                RowButton(row, claimed ? "CLAIMED" : done ? $"CLAIM {Alliance.QuestCoins}" : "IN PROGRESS", St.orange, done && !claimed,
+                RowButton(row, claimed ? "CLAIMED" : tied != null ? "NOT HERE" : done ? $"CLAIM {Alliance.QuestCoins}" : "IN PROGRESS", St.orange, done && !claimed && tied == null,
                           () => Act(S.ClaimQuest(k), $"+{Alliance.QuestCoins} alliance coins"), 230f, 64f);
             }
         }
@@ -184,11 +185,12 @@ public partial class AllianceScreen
         expeditionStage.text = done ? "Expedition complete!" : $"Stage {stage} of {total}";
         expeditionWins.Value = done ? 1f : a.expeditionWins / (float)Alliance.ExpeditionWinsPerStage;
         expeditionWinsText.text = done ? "All stages fallen" : $"{a.expeditionWins} / {Alliance.ExpeditionWinsPerStage} alliance wins";
-        expeditionInfo.text = done
+        string tied = S.TiedElsewhere("expedition");
+        expeditionInfo.text = tied ?? (done
             ? "Every stage has fallen. A new expedition starts with the new week."
-            : $"Each member fights once a day. When the alliance wins {Alliance.ExpeditionWinsPerStage} fights, the stage falls.";
-        Look(expeditionBtn, St.orange, !done && !fought);
-        expeditionLabel.text = done ? "COMPLETE" : fought ? "FOUGHT TODAY  ·  BACK TOMORROW" : $"FIGHT STAGE {stage}";
+            : $"Each member fights once a day. When the alliance wins {Alliance.ExpeditionWinsPerStage} fights, the stage falls.");
+        Look(expeditionBtn, St.orange, !done && !fought && tied == null);
+        expeditionLabel.text = tied != null ? OtherAlliance : done ? "COMPLETE" : fought ? "FOUGHT TODAY  ·  BACK TOMORROW" : $"FIGHT STAGE {stage}";
     }
 
     int expeditionBuilt = int.MinValue;

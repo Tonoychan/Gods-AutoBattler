@@ -20,6 +20,9 @@ public class OnlineAllianceService : LocalAllianceService
     float nextPoll;
     bool polling, profileSent;
     List<LoanOffer> loans = new List<LoanOffer>();
+    WorldServer.AllianceTieWire[] ties = new WorldServer.AllianceTieWire[0];
+
+    public override string TiedElsewhere(string activity) => ties.FirstOrDefault(t => t.activity == activity)?.text;
 
     public override void Tick()
     {
@@ -63,6 +66,7 @@ public class OnlineAllianceService : LocalAllianceService
         foreach (var id in close) _ = WorldServer.AllianceActionAsync("/alliance/help/close", new WorldServer.AllianceRequestBody { id = id });
         if (shards) PullShards();   // allies donated: the shards are on the server
         loans = (st.mine?.loans ?? new LoanOffer[0]).ToList();
+        ties = st.me?.ties ?? new WorldServer.AllianceTieWire[0];   // before ApplyServerMe: it redraws the screens
         ApplyServerMe(st.me);
         if (Info(st.mine) == null) WorldBonus.SetHeld(new int[0]);   // no alliance, no buildings
         else if (st.mine.held != null && st.mine.held.Length > 0) WorldBonus.SetHeld(st.mine.held);
@@ -295,7 +299,7 @@ public class OnlineAllianceService : LocalAllianceService
     public override string StartBossAttack() => Route(() =>
     {
         if (PlayerLineup.Load().entries.Count == 0) return "Set up your Lineup first";
-        var err = Act("/alliance/boss/start", null);
+        var err = TiedElsewhere("boss") ?? Act("/alliance/boss/start", null);
         if (err != null) return err;
         var boss = Mine.boss;
         CustomBattle.Pending = BossRequest(boss.tier, boss.hp, res =>
@@ -313,7 +317,7 @@ public class OnlineAllianceService : LocalAllianceService
     public override string StartExpedition() => Route(() =>
     {
         if (PlayerLineup.Load().entries.Count == 0) return "Set up your Lineup first";
-        var err = Act("/alliance/expedition/start", null);
+        var err = TiedElsewhere("expedition") ?? Act("/alliance/expedition/start", null);
         if (err != null) return err;
         int stage = Mine.expeditionStage;
         CustomBattle.Pending = ExpeditionRequest(stage, res =>
@@ -333,7 +337,7 @@ public class OnlineAllianceService : LocalAllianceService
     public override string StartWarAttack(string defenderId) => Route(() =>
     {
         if (PlayerLineup.Load().entries.Count == 0) return "Set up your Lineup first";
-        var err = Act("/alliance/war/start", new WorldServer.AllianceFightBody { id = defenderId });
+        var err = TiedElsewhere("war") ?? Act("/alliance/war/start", new WorldServer.AllianceFightBody { id = defenderId });
         if (err != null) return err;
         var d = Mine.war.enemies.Find(x => x.memberId == defenderId);
         if (d == null) return "That defender is gone";

@@ -590,6 +590,7 @@ public partial class AllianceScreen
         {
             leaveArmedUntil = Time.unscaledTime + 3f;
             leaveLabel.text = "TAP AGAIN TO LEAVE";
+            toast?.Invoke("Quests, boss, expedition and war you already took part in only go on in this alliance");
             return;
         }
         var name = S.Mine?.name;

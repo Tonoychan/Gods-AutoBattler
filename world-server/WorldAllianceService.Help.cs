@@ -128,7 +128,7 @@ sealed partial class WorldAllianceService
         Town.Help(db, h.PlayerId, h.Kind, h.Target);   // the owner's timer is cut on the server
         Activity.Report(db, playerId, Activity.Help);
         Pay(playerId, CoinsPerHelp, PointsPerHelp);
-        Quest(a, "helps", 1);
+        Quest(playerId, a, "helps", 1);
         AddXp(a, XpPerHelp);
         return null;
     }
@@ -190,7 +190,7 @@ sealed partial class WorldAllianceService
             db.AddShardDonor(r.Id, playerId);
             db.SetAllianceClock(playerId, k with { LastDonationUtc = DateTime.UtcNow.ToString("O") });
             Pay(playerId, CoinsPerDonation, PointsPerDonation);
-            Quest(a, "donations", 1);
+            Quest(playerId, a, "donations", 1);
             AddXp(a, XpPerHelp);
             if (r.Got + 1 >= r.Max) db.DeleteShardRequest(r.Id);
             return null;

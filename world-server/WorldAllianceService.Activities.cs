@@ -42,6 +42,7 @@ sealed partial class WorldAllianceService
             var p = Player(playerId);
             if (p.bossDay != Today) { p.bossDay = Today; p.bossAttacks = 0; }
             if (p.bossAttacks >= BossAttacksPerDay) return "No attacks left today";
+            if (!Tie(playerId, a, BossTie, WeekEnds)) return TiedElsewhere(playerId, a, BossTie);
             p.bossAttacks++;
             StartFight(p, "boss:" + sh.boss.tier);
             db.SetAlliancePlayer(playerId, p);
@@ -60,6 +61,7 @@ sealed partial class WorldAllianceService
             var (_, a) = Mine(playerId);
             if (a == null) return "You are not in an alliance";
             var p = Player(playerId);
+            if (TiedElsewhere(playerId, a, BossTie) is { } tied) return tied;
             if (!TakeFight(p, "boss:")) return "No boss fight to report";
             var sh = Shared(a);
             // shortcut: the device runs the fight and reports its damage, capped by the player's power; run the boss fight on the server (battle-sim) to trust it
@@ -73,7 +75,7 @@ sealed partial class WorldAllianceService
             hit.damage += dmg;
             sh.boss.hp -= dmg;
             sh.bossDamageTotal += dmg;
-            Quest(sh, "boss", dmg);
+            if (dmg > 0 && Tie(playerId, a, QuestsTie, WeekEnds)) Quest(sh, "boss", dmg);
             int xp = (int)Math.Min(50, dmg / 500);
             if (sh.boss.hp <= 0)
             {
@@ -111,6 +113,7 @@ sealed partial class WorldAllianceService
             if (sh.expeditionStage > ExpeditionStages) return "The expedition is complete for this week";
             var p = Player(playerId);
             if (p.expeditionDay == Today) return "You already fought today";
+            if (!Tie(playerId, a, ExpeditionTie, WeekEnds)) return TiedElsewhere(playerId, a, ExpeditionTie);
             p.expeditionDay = Today;
             StartFight(p, "exp:" + sh.expeditionStage);
             db.SetAlliancePlayer(playerId, p);
@@ -125,6 +128,7 @@ sealed partial class WorldAllianceService
             var (_, a) = Mine(playerId);
             if (a == null) return "You are not in an alliance";
             var p = Player(playerId);
+            if (TiedElsewhere(playerId, a, ExpeditionTie) is { } tied) return tied;
             if (!TakeFight(p, "exp:")) return "No expedition fight to report";
             p.coins += won ? 60 : 20;
             db.SetAlliancePlayer(playerId, p);
@@ -134,7 +138,7 @@ sealed partial class WorldAllianceService
             sh.expeditionWins++;
             if (sh.expeditionWins >= ExpeditionWinsPerStage)
             {
-                GiftTo(db.ListAllianceMembers(a.Id).Select(m => m.PlayerId), "The expedition", $"stage {sh.expeditionStage} cleared");
+                GiftTo(db.ListAllianceMembers(a.Id).Select(m => m.PlayerId).Where(m => TiedElsewhere(m, a, ExpeditionTie) == null), "The expedition", $"stage {sh.expeditionStage} cleared");
                 sh.expeditionStage++;
                 sh.expeditionWins = 0;
             }

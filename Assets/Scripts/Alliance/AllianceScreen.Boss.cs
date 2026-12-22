@@ -10,7 +10,8 @@ public partial class AllianceScreen
 {
     Panel bossPanel;
     AvatarIconView bossFace;
-    TMP_Text bossName, bossHp, bossEnds, bossAttackLabel;
+    TMP_Text bossName, bossHp, bossEnds, bossAttackLabel, bossDesc;
+    string bossRules;
     UiProgressBar bossBar;
     RectTransform bossRanking;
     Button bossAttack;
@@ -25,7 +26,8 @@ public partial class AllianceScreen
         bossBar.SetColor(Color.white);   // the red fill sprite carries the colour
         bossHp = b.Text("hp");
         bossEnds = b.Text("ends");
-        b.Text("desc").text = $"Your Lineup fights the boss for {Alliance.BossRounds} rounds. Every point of damage comes off the alliance's shared HP. Beat it and the next, stronger tier appears.";
+        bossDesc = b.Text("desc");
+        bossRules = $"Your Lineup fights the boss for {Alliance.BossRounds} rounds. Every point of damage comes off the alliance's shared HP. Beat it and the next, stronger tier appears.";
         bossAttack = b.Button("attack");
         bossAttackLabel = b.Text("attackLabel");
         bossAttack.onClick.AddListener(() =>
@@ -40,6 +42,9 @@ public partial class AllianceScreen
         Register("boss", Alliance.BossLevel, () => OpenPanel(bossPanel), a =>
             a.boss.maxHp > 0 ? $"{LocalAllianceService.BossName(a.boss.tier)}  ·  {Pct(a.boss.hp, a.boss.maxHp)}% HP  ·  {S.BossAttacksLeft} attacks" : "A new boss is coming");
     }
+
+    /// <summary>On the button of an activity the player began with another alliance.</summary>
+    const string OtherAlliance = "WITH ANOTHER ALLIANCE";
 
     static int Pct(long v, long max) => max <= 0 ? 0 : (int)Math.Ceiling(100.0 * v / max);
 
@@ -56,8 +61,10 @@ public partial class AllianceScreen
         var reset = now.Date.AddDays(toMonday == 0 ? 7 : toMonday);
         bossEnds.text = $"new boss in {Buildings.Duration((reset - now).TotalSeconds)}";
         int left = S.BossAttacksLeft;
-        Look(bossAttack, St.orange, left > 0);
-        bossAttackLabel.text = left > 0 ? $"ATTACK  ·  {left} LEFT" : "NO ATTACKS LEFT TODAY";
+        string tied = S.TiedElsewhere("boss");
+        bossDesc.text = tied ?? bossRules;
+        Look(bossAttack, St.orange, left > 0 && tied == null);
+        bossAttackLabel.text = tied != null ? OtherAlliance : left > 0 ? $"ATTACK  ·  {left} LEFT" : "NO ATTACKS LEFT TODAY";
 
         Clear(bossRanking);
         var list = b.hits.Where(h => h.damage > 0).OrderByDescending(h => h.damage).ToList();

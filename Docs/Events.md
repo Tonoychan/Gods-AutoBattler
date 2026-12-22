@@ -101,8 +101,12 @@ Sizes: S = small, M = medium, L = large.
 
 **Phase 3: map and alliance**
 - Phase 3 design board (Battle Honors, Asura Invasion + its map view, Treasure Hunt, Alliance Duel, Moksha Patam): https://claude.ai/artifact/EQaoJbJ64a7jaiRd4XyJga
-  WAITING for the user's approval (2026-12-22); build nothing of phase 3 before it. Asked with it: dice for gems (33), real members joining rallies (15).
+  Approved (2026-12-22), dice for gems too (30 each). Not answered yet: real alliance members joining rallies, before 3.2 is built.
   Moksha Patam (user, 2026-12-22): a Monopoly-style loop instead of the spec's 100 squares with snakes and ladders: 30 squares, virtues move forward, vices back.
+  No buying or upgrading of squares for now (user: maybe later).
+- [x] 3.0 One alliance per player (user, 2026-12-22): the first alliance a player takes part with keeps their part in that activity until it ends; in another
+      alliance they can't go on with it, back in the first one they can. `alliance_tie` + `TieAlliance` / `AllianceTie` (GameDatabase.AllianceEconomy.cs). Covers
+      weekly quests, boss, expedition and war; **every alliance event must use it, with the run's key as the activity**. Test: `test_alliance_tie.py`.
 - [ ] 3.1 Battle Honors (17) · 3.2 Asura Invasion (15) · 3.3 Treasure Hunt (16) · 3.4 Alliance Duel (20) · 3.5 Moksha Patam (33)
 
 **Phase 4: PvP**
