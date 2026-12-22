@@ -2371,6 +2371,7 @@ function mergeEventsClient(existing) {
   const d = defaultEventsConfig();
   if (!existing) return d;
   const out = {
+    ...existing, // parts this page has no fields for (the event schedule)
     arena: { ...d.arena, ...(existing.arena || {}), rewardTiers: existing.arena?.rewardTiers?.length ? existing.arena.rewardTiers : d.arena.rewardTiers },
     pvpSeason: {
       ...d.pvpSeason,
@@ -2537,6 +2538,7 @@ function renderEventsPanel() {
 function collectEventsFromUI() {
   if (!document.getElementById("ev-arena-live")) return mergeEventsClient(blueprint?.events);
   return {
+    ...(blueprint?.events || {}), // keeps the event schedule, which has no fields here yet
     arena: {
       live: document.getElementById("ev-arena-live")?.checked !== false,
       townHallUnlock: parseInt(document.getElementById("ev-arena-th")?.value, 10) || 3,

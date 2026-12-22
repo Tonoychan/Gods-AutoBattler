@@ -30,7 +30,9 @@ commit, the user checks, next step. All numbers go in the blueprint (`events.*`)
 Sizes: S = small, M = medium, L = large.
 
 **Phase 1: foundation and the first week**
-- [ ] 1.1 (S) F1 schedule: `events.schedule[]` with fixed dates or weekly / monthly repeats, `GET /events/active`, debug start / end.
+- [x] 1.1 (S) F1 schedule: `events.schedule[]` with fixed dates or weekly / monthly repeats, `GET /events/active`, `/debug/event` start / end /
+      reset. `world-server/EventSchedule.cs` (format in its comment; `EventRun.Key` marks what is stored for one run), `test_events.py`. No
+      entries in the blueprint yet: each event adds its own. No admin fields yet: edit the JSON (the Events page keeps it).
 - [ ] 1.2 (S) F6 hub: Live tab, one card per running event (timer, progress, red dot), coming-soon cards.
 - [ ] 1.3 (S) F3 counters: `Activity.Report` on the server, device reports with daily caps.
 - [ ] 1.4 (M) F4: `event_score`, tier claims, boards, rank rewards sent as Mail with items.
@@ -55,5 +57,8 @@ Sizes: S = small, M = medium, L = large.
 
 Later phase (not now): 2, 4, 12, 26, 27, 31.
 
-## Decisions
-Open until the user answers; the spec's default is used only after asking (spec, "Open questions").
+## Decisions (user, 2026-12-22)
+- Weekly reset Monday 00:00 UTC; unspent tokens become coins then, 10 tokens = 100 coins, with a warning on Sunday.
+- **Design board first:** every event screen gets a design page the user approves before it is built.
+- Summon tickets, avatar frames and speed-up items come later, one by one; the token shop starts with what exists.
+- Still open, ask before building the part (spec, "Open questions"): pass price (25), dice for gems (33), schedules of 19 and 36, vote weight.

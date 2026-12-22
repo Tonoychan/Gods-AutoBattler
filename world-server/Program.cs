@@ -300,6 +300,23 @@ if (app.Environment.IsDevelopment())
     app.MapPost("/debug/town", (ClaimsPrincipal user, GameDatabase db, TownBody body) =>
         TownReply(PlayerId(user), db, id => Town.Debug(db, id, body.action ?? ""))).RequireAuthorization();
 
+// events (Docs/Events.md): the ones running now and in the next 7 days
+app.MapGet("/events/active", (ILoggerFactory logs) =>
+{
+    var now = DateTime.UtcNow;
+    return Results.Ok(new
+    {
+        serverTime = now.ToString("O"),
+        events = EventSchedule.Runs(now, logs.CreateLogger("Events")).Select(r => new
+        {
+            id = r.Id, key = r.Key, type = r.Type, name = r.Name, startUtc = r.Start.ToString("O"), endUtc = r.End.ToString("O"), active = r.ActiveAt(now),
+        }),
+    });
+}).RequireAuthorization();
+if (app.Environment.IsDevelopment())
+    app.MapPost("/debug/event", (EventDebugBody body) =>
+        EventSchedule.Force(body.id ?? "", body.action ?? "", body.days, DateTime.UtcNow) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
+
 app.MapPost("/gacha/summon", (ClaimsPrincipal user, GachaService gacha, GachaSummonBody body) =>
 {
     string? id = PlayerId(user);

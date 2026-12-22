@@ -20,6 +20,7 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **NEXT (started 2026-12-22): 19 events, one at a time. Plan, status and decisions: `Docs/Events.md`.** Design board first for every screen.
 - **2026-12-22: villains outside the campaign (user's request).** They replace heroes in alliance expeditions, Coin / Food / Wood / Stone
   Points, the first guards of Neutral-Buildings, beside beasts, and two stand behind each High Beast (level 5 a tier). Bot castles, alliance
   members' building lineups and rally allies keep heroes: they are players. `BeastTypes.Villains(key, count)` picks them, the same code and
