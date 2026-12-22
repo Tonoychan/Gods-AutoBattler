@@ -192,8 +192,13 @@ Sizes: S = small, M = medium, L = large.
       only; another squad may still throw an enemy out of a second one, then it walks home. Seats: first come, first served among those who joined; once the most (30) are in, nobody else gets in, no
       substitutes list. No shield after a temple is won. A squad may leave a temple at any time, so a strong player opens slots
       for weaker members and goes on to the next temple. The points a minute are shared by the squads inside, both sides can earn in one temple. NO BOTS in this event (user, 2026-12-23): empty seats stay empty.
-      Asked, not answered yet: a fifth of the points a minute for each slot, or all of them split among who is inside; the points for taking a temple once a side and temple (else leaving and coming back
-      pays each time); what an alliance without an opponent gets; bots on a Development server only, to test alone.
+      Each of the five slots pays a fifth of the points a minute, empty ones nothing. NO points for taking a temple. An alliance without an opponent gets the losers' reward by Mail. Bots only on a
+      Development server (`ManthanBots`, for tests alone).
+      **Server: done (2026-12-23), all five boards' questions answered. Unity: to do, the battlefield page in the game still speaks the old protocol.** `Battleground.cs` was rewritten: castles, pots, temple slots,
+      camps on empty fields, teleports, a chat for each side, all numbers in `FieldRules` (blueprint: `config.field`). `/field` + `/enter` (takes a seat, `loadouts` = the lineups that defend), `/squads` (new lineups),
+      `/send` (a temple, `pot:7`, `castle:id`, `t:x,y`), `/recall`, `/teleport`, `/chat` (x, y = a shared place). Side 1's corner is the right one: swap x and y in the game to mirror. Time runs from -300. Tests:
+      `test_samudra_manthan.py` (no bots), `test_manthan_bots.py`. Cheats: lobby (starts in 5 minutes), start, skip, points, finish. Measured with 20 bots: with 60 / 150 / 500 a minute temples give only 4% of all
+      points; ten times as much gives 43% (pots 54%): proposed to the user. The two sides are even over 48 fights. A fight nobody watched is played out in 1.5 s; a poll is 27 KB.
 - [ ] 5.3 several kingdoms · 5.4 monthly KvK (36)
 
 Later phase (not now): 2, 4, 12, 26, 27, 31.

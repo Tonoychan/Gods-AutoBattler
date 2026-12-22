@@ -91,6 +91,7 @@ var app = builder.Build();
 Blueprint.Use(app.Configuration, app.Logger);   // the live game data, the same version the game loads
 app.UseForwardedHeaders();
 WorldAllianceService.BotAlliances = app.Environment.IsDevelopment();   // the map's bot alliances are joinable on Dev only
+SamudraManthan.Bots = app.Configuration.GetValue("ManthanBots", app.Environment.IsDevelopment());
 WorldRallyRules.Bots = app.Configuration.GetValue("RallyBots", app.Environment.IsDevelopment());   // the setting is for tests
 // request tracing only when asked for (--DevHttpTrace=true): on in all of Development it flooded the log and slowed replies
 if (app.Configuration.GetValue("DevHttpTrace", false))
@@ -555,11 +556,11 @@ foreach (string step in new[] { "", "join", "leave", "vote", "time" })
     app.MapPost("/events/samudraManthan" + (step == "" ? "" : "/" + step), (ClaimsPrincipal user, SamudraManthan manthan, ManthanBody body) =>
         PlayerId(user) is not { } id ? Results.Unauthorized() : step != "" && manthan.SignUp(id, step, body.battle, body.slot, EventClock.Now) is { } error ? Results.BadRequest(new { error })
         : manthan.State(id, EventClock.Now) is { } state ? Results.Ok(new { state }) : Results.BadRequest(new { error = "Samudra Manthan is over" })).RequireAuthorization();
-foreach (string step in new[] { "", "send", "recall" })
+foreach (string step in new[] { "", "enter", "squads", "send", "recall", "teleport", "chat" })
     app.MapPost("/events/samudraManthan/field" + (step == "" ? "" : "/" + step), (ClaimsPrincipal user, SamudraManthan manthan, ManthanBody body) =>
     {
         if (PlayerId(user) is not { } id) return Results.Unauthorized();
-        var (field, error) = manthan.Field(id, body.id ?? "", step, body.squad, body.target, body.heroesLoadout, EventClock.Now);
+        var (field, error) = manthan.Field(id, step, body, EventClock.Now);
         return error != null ? Results.BadRequest(new { error }) : Results.Ok(new { field });
     }).RequireAuthorization();
 app.MapPost("/events/samudraManthan/reward", (ClaimsPrincipal user, SamudraManthan manthan, ManthanBody body) =>

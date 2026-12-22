@@ -3,31 +3,28 @@ using System.Globalization;
 using System.Text.Json;
 using BattleSim;
 
-/// <summary>What a battle pays. winBots / loseBots: against a made-up alliance. best: gems on top for the best players of each side. took: for
-/// who came but has fewer than minPoints.</summary>
-sealed record ManthanPays(List<EventReward>? win, List<EventReward>? lose, List<EventReward>? winBots, List<EventReward>? loseBots, List<EventReward>? took, List<int>? best, int minPoints, int xpWin, int xpLose);
+/// <summary>What a battle pays. best: gems on top for the best players of each side. took: for who came but has fewer than minPoints.</summary>
+sealed record ManthanPays(List<EventReward>? win, List<EventReward>? lose, List<EventReward>? took, List<int>? best, int minPoints, int xpWin, int xpLose);
 
 /// <summary>The schedule entry's config; a part it leaves out (0) is the built-in one. slots: the times to choose from, "HH:mm" UTC. The battles
-/// are on the days after sign-up closes. seats: players a side at least, bots take the empty ones.</summary>
-sealed record ManthanConfig(int signupHours, int battles, List<string>? slots, int minPlayers, int maxPlayers, int substitutes, int seats, FieldRules? field, ManthanPays? pays);
+/// are on the days after sign-up closes. maxPlayers: seats of a side, first come first served. bots: seats a side that bots fill (development).</summary>
+sealed record ManthanConfig(int signupHours, int battles, List<string>? slots, int minPlayers, int maxPlayers, int bots, FieldRules? field, ManthanPays? pays);
 
 sealed record ManthanSide(string id, string name, string tag, int emblem, int color);
 /// <summary>What was fixed when a battle was made: a changed blueprint never changes it.</summary>
-sealed record ManthanInfo(string name, ManthanSide a, ManthanSide b, FieldRules rules, ManthanPays pays)
-{
-    public bool Bots => b.id.StartsWith(SamudraManthan.Bot);
-}
+sealed record ManthanInfo(string name, ManthanSide a, ManthanSide b, FieldRules rules, ManthanPays pays, int seats);
 
 /// <summary>
-/// Samudra Manthan (event 19): two alliances fight for an hour on a map of their own (Battleground.cs), once on Saturday and once on Sunday.
-/// Members join a battle and vote on its time until sign-up closes; the leader sets it, else most votes do. Then the first to ask pairs the
-/// alliances of the same time by strength, one left over meets bots, and bots fill the empty seats of both.
+/// Samudra Manthan (event 19): two alliances fight for half an hour on a World Map of their own (Battleground.cs), once on Saturday and once on
+/// Sunday. Members join a battle and vote on its time until sign-up closes; the leader sets it, else most votes do. Then the first to ask pairs
+/// the alliances of the same time by strength. One left over gets the losers' reward. Bots only on a Development server.
 /// </summary>
 sealed class SamudraManthan(GameDatabase db, EventBoards boards, WorldAllianceService alliances, HeroCombatData heroes, ILogger<SamudraManthan> log)
 {
     public const string Type = "samudraManthan", Bot = "bot:";
-    const int HereMinutes = 10;   // opening the event so long before the start counts as having come
     const int Rounds = 30, ClaimHours = 6;   // so long after a battle the reward waits on the screen, then it comes by Mail
+    /// <summary>Set at startup: bots fill empty seats and stand in for a missing alliance, to test alone. Never in production.</summary>
+    public static bool Bots;
     static readonly object Pairing = new();
     // shortcut: one server fights a battle; with several, lock it in the database
     static readonly ConcurrentDictionary<string, object> Gates = new();
@@ -38,9 +35,8 @@ sealed class SamudraManthan(GameDatabase db, EventBoards boards, WorldAllianceSe
     static EventReward R(string kind, int amount, string id = "") => new(kind, amount, id);
     static readonly ManthanPays Pays = new(
         [R("chest", 1, "epic"), R("tokens", 300), R("allianceCoins", 300)], [R("chest", 1, "rare"), R("tokens", 120), R("allianceCoins", 100)],
-        [R("chest", 1, "rare"), R("tokens", 200), R("allianceCoins", 200)], [R("chest", 1, "common"), R("tokens", 80), R("allianceCoins", 60)],
-        [R("tokens", 30)], [100, 60, 40], 100, 500, 200);
-    static readonly ManthanConfig Default = new(48, 2, ["07:00", "13:00", "17:00"], 3, 30, 5, 10, new FieldRules(), Pays);
+        [R("tokens", 30)], [100, 60, 40], 1000, 500, 200);
+    static readonly ManthanConfig Default = new(48, 2, ["07:00", "13:00", "17:00"], 3, 30, 10, new FieldRules(), Pays);
 
     static ManthanConfig Config(EventRun run)
     {
@@ -49,8 +45,8 @@ sealed class SamudraManthan(GameDatabase db, EventBoards boards, WorldAllianceSe
         var (d, p) = (Default, c?.pays);
         var slots = c?.slots?.Where(s => TimeSpan.TryParseExact(s, "hh\\:mm", CultureInfo.InvariantCulture, out _)).ToList();
         return new ManthanConfig(Num(c?.signupHours, d.signupHours), Num(c?.battles, d.battles), EventFights.Or(slots, d.slots!), Num(c?.minPlayers, d.minPlayers), Num(c?.maxPlayers, d.maxPlayers),
-            Num(c?.substitutes, d.substitutes), Num(c?.seats, d.seats), c?.field ?? d.field, new ManthanPays(EventFights.Or(p?.win, Pays.win!), EventFights.Or(p?.lose, Pays.lose!),
-                EventFights.Or(p?.winBots, Pays.winBots!), EventFights.Or(p?.loseBots, Pays.loseBots!), EventFights.Or(p?.took, Pays.took!), EventFights.Or(p?.best, Pays.best!),
+            Num(c?.bots, d.bots), c?.field ?? d.field, new ManthanPays(EventFights.Or(p?.win, Pays.win!), EventFights.Or(p?.lose, Pays.lose!),
+                EventFights.Or(p?.took, Pays.took!), EventFights.Or(p?.best, Pays.best!),
                 Num(p?.minPoints, Pays.minPoints), Num(p?.xpWin, Pays.xpWin), Num(p?.xpLose, Pays.xpLose)));
     }
 
@@ -125,7 +121,10 @@ sealed class SamudraManthan(GameDatabase db, EventBoards boards, WorldAllianceSe
                 {
                     var strong = time.OrderByDescending(x => x.team.Take(c.maxPlayers).Sum(p => (long)p.power)).ThenBy(x => x.a.Id, StringComparer.Ordinal).ToList();
                     for (int i = 0; i < strong.Count; i += 2, made++)
+                    {
+                        if (i + 1 == strong.Count && !Bots) { Alone(run, c, battle, strong[i].team); break; }
                         Make(run, c, battle, SlotTime(run, c, battle, time.Key), strong[i].a, strong[i].team, i + 1 < strong.Count ? strong[i + 1].a : null, i + 1 < strong.Count ? strong[i + 1].team : []);
+                    }
                 }
                 db.SetWarPaired(run.Key, battle);
                 log.LogInformation("Samudra Manthan {Run} battle {Battle}: {Count} made", run.Key, battle, made);
@@ -133,37 +132,51 @@ sealed class SamudraManthan(GameDatabase db, EventBoards boards, WorldAllianceSe
         }
     }
 
-    /// <summary>Makes a battle; without a second alliance against a made-up one. Bots of about the side's own strength take the empty seats.</summary>
+    /// <summary>No alliance is left to fight: who joined gets what the losers get.</summary>
+    void Alone(EventRun run, ManthanConfig c, int battle, List<(string player, int power)> team)
+    {
+        foreach (var (player, _) in team)
+            if (db.TryEventClaim($"{run.Key}#{battle}", player, "alone"))
+                db.AddEventMail(player, $"{run.Name}: no opponent", "No other alliance chose your time, so there is no battle. Here is a reward because you were ready to fight.",
+                    JsonSerializer.Serialize(EventBoards.Merge(boards.Give(player, c.pays!.lose!)), Json));
+    }
+
+    /// <summary>Makes a battle. Everybody who joined may enter it. With bots: they take the empty seats, or stand for a missing alliance.</summary>
     void Make(EventRun run, ManthanConfig c, int battle, DateTime starts, GameDatabase.AllianceRow a, List<(string player, int power)> teamA, GameDatabase.AllianceRow? b, List<(string player, int power)> teamB)
     {
         string id = $"{run.Key}#{battle}#{a.Id}#{starts:ddHHmmss}";
-        string rival = Rivals[Random.Shared.Next(Rivals.Length)];
         static ManthanSide Side(GameDatabase.AllianceRow x) => new(x.Id, x.Name, x.Tag, x.Emblem, x.Color);
+        string rival = Rivals[Random.Shared.Next(Rivals.Length)];
         var foe = b != null ? Side(b) : new ManthanSide(Bot + a.Id, rival, string.Concat(rival.Split(' ').Select(w => w[0])), Random.Shared.Next(8), Random.Shared.Next(8));
-        int seats = Math.Max(c.seats, Math.Max(Math.Min(teamA.Count, c.maxPlayers), Math.Min(teamB.Count, c.maxPlayers)));
+        var players = teamA.Select(p => (p, side: 0)).Concat(teamB.Select(p => (p, side: 1))).Select(x => new FieldPlayer
+        {
+            id = x.p.player, name = db.PlayerName(x.p.player), avatar = db.GetPlayerCastle(x.p.player)?.Avatar ?? "", side = x.side, power = x.p.power,
+            slots = WorldMarchRules.MarchSlots(Town.BuildingLevel(db, x.p.player, Town.TownHall)),
+        }).ToList();
+        if (Bots) AddBots(players, c.bots);
+        var state = Battleground.New(c.field!, players);
+        var field = new Battleground(c.field!, state, Random.Shared, (_, _) => true);
+        foreach (var bot in players.Where(p => p.bot)) field.Enter(bot, int.MaxValue);
+        db.AddWarBattle(new WarBattle(id, run.Key, battle, starts, a.Id, foe.id, JsonSerializer.Serialize(new ManthanInfo(run.Name, Side(a), foe, c.field!, c.pays!, c.maxPlayers), Json),
+            JsonSerializer.Serialize(state, Json), false), players.Where(p => !p.bot).Select(p => p.id));
+    }
+
+    /// <summary>Bots of about the players' own strength.</summary>
+    void AddBots(List<FieldPlayer> players, int seats)
+    {
+        var real = players.ToList();
         var names = BotNames.OrderBy(_ => Random.Shared.Next()).ToList();
         var faces = heroes.Catalog.ListHeroIds().Where(h => heroes.Catalog.TryGet(h, out var e) && e.Playable).ToList();
-        var players = new List<FieldPlayer>();
-        foreach (var (team, side) in new[] { (teamA, 0), (teamB, 1) })
-        {
-            players.AddRange(team.Take(c.maxPlayers + c.substitutes).Select((p, i) => new FieldPlayer
+        foreach (int side in new[] { 0, 1 })
+            while (players.Count(p => p.side == side) < seats)
             {
-                id = p.player, name = db.PlayerName(p.player), avatar = db.GetPlayerCastle(p.player)?.Avatar ?? "", side = side, playing = i < c.maxPlayers, power = p.power,
-                slots = WorldMarchRules.MarchSlots(Town.BuildingLevel(db, p.player, Town.TownHall)),
-            }));
-            var real = players.Where(p => !p.bot && (p.side == side || team.Count == 0)).ToList();
-            for (int i = Math.Min(team.Count, c.maxPlayers); i < seats; i++)
-            {
-                int n = players.Count(p => p.bot);
+                int n = players.Count - real.Count;
                 players.Add(new FieldPlayer
                 {
-                    id = $"{Bot}{n}", name = names[n % names.Count] + (n < names.Count ? "" : $" {n / names.Count + 1}"), avatar = faces[Random.Shared.Next(faces.Count)], side = side, bot = true, came = true,
+                    id = $"{Bot}{n}", name = names[n % names.Count] + (n < names.Count ? "" : $" {n / names.Count + 1}"), avatar = faces[Random.Shared.Next(faces.Count)], side = side, bot = true,
                     slots = (int)Math.Round(real.Average(p => p.slots)), power = (int)(real.Average(p => p.power) * (0.75 + 0.25 * Random.Shared.NextDouble())),
                 });
             }
-        }
-        db.AddWarBattle(new WarBattle(id, run.Key, battle, starts, a.Id, foe.id, JsonSerializer.Serialize(new ManthanInfo(run.Name, Side(a), foe, c.field!, c.pays!), Json),
-            JsonSerializer.Serialize(Battleground.New(c.field!, players), Json), false), players.Where(p => !p.bot).Select(p => p.id));
     }
 
     // ---------------------------------------------------------------- a battle
@@ -176,16 +189,16 @@ sealed class SamudraManthan(GameDatabase db, EventBoards boards, WorldAllianceSe
             if (db.GetWarBattle(id) is not { } w) return "No such battle";
             var info = JsonSerializer.Deserialize<ManthanInfo>(w.InfoJson, Json)!;
             var state = JsonSerializer.Deserialize<FieldState>(w.StateJson, Json)!;
-            var field = new Battleground(info.rules, state, Random.Shared, (a, b) => Fight(state, a, b), (site, q) => FightGuardians(id, info.rules, state, site, q));
-            field.Advance((int)Math.Clamp((now - w.Starts).TotalSeconds, 0, info.rules.length));
+            var field = new Battleground(info.rules, state, Random.Shared, (a, b) => Fight(state, a, b));
+            field.Advance((int)Math.Floor(Math.Clamp((now - w.Starts).TotalSeconds, -info.rules.early, info.rules.length)));
             string? error = act(w, info, field);
             string json = JsonSerializer.Serialize(state, Json);
             if (json != w.StateJson) db.SaveWarBattle(id, json);
             if (state.over && !w.Done && db.EndWarBattle(id))
             {
                 int won = field.Winner();
-                alliances.GiveXp(info.a.id, won == 0 ? info.pays.xpWin : info.pays.xpLose);
-                if (!info.Bots) alliances.GiveXp(info.b.id, won == 1 ? info.pays.xpWin : info.pays.xpLose);
+                foreach (var (side, who) in new[] { (0, info.a), (1, info.b) })
+                    if (!who.id.StartsWith(Bot) && state.players.Any(p => p.side == side && p.came && !p.bot)) alliances.GiveXp(who.id, won == side ? info.pays.xpWin : info.pays.xpLose);
             }
             return error;
         }
@@ -217,45 +230,51 @@ sealed class SamudraManthan(GameDatabase db, EventBoards boards, WorldAllianceSe
         return res.Outcome == SimBattleRunner.Outcome.LeftWon;
     }
 
-    bool FightGuardians(string battle, FieldRules rules, FieldState s, string site, FieldSquad q)
-    {
-        var team = Units(s, q);
-        if (team.Count == 0) return false;
-        var guards = BotTeamGenerator.TeamOfPower(heroes.Catalog, battle + site, (int)(s.players.Average(p => p.power) * rules.guardians), villains: true);
-        var res = QuickBattleSim.RunMelee(team, guards, new MeleeSimRequest { Seed = Random.Shared.Next(), MaxRounds = Rounds });
-        RelicLabyrinth.Keep(team, res.Record!.leftHp, q.heroes);
-        return res.Outcome == SimBattleRunner.Outcome.LeftWon;
-    }
-
-    /// <summary>Opens the battlefield, and does something there first: send a squad (with a lineup when it leaves the base) or call it back.</summary>
-    public (object? field, string? error) Field(string playerId, string id, string what, int squad, string? target, string? loadout, DateTime now)
+    /// <summary>Opens the battlefield, and does something there first: enter (takes a seat), send a squad, call it back, squads (their lineups for the
+    /// defence), teleport, chat.</summary>
+    public (object? field, string? error) Field(string playerId, string what, ManthanBody b, DateTime now)
     {
         object? view = null;
-        string? error = Play(id, now, (w, info, f) =>
+        string? error = Play(b.id ?? "", now, (w, info, f) =>
         {
             var s = f.State;
-            if (s.players.FirstOrDefault(p => p.id == playerId) is not { } me) return "This isn't your battle";
-            bool on = now >= w.Starts && !s.over;
-            if (on) me.came = true;
-            if (what != "")
-            {
-                if (!on) return s.over ? "The battle is over" : "The battle hasn't started yet";
-                if (s.squads.FirstOrDefault(q => q.player == playerId && q.n == squad) is not { } q) return "No such squad";
-                if ((what == "recall" ? f.Recall(q) : Send(f, q, target ?? "", loadout)) is { } why) return why;
-            }
+            if (s.players.FirstOrDefault(p => p.id == playerId) is not { } me) return "You didn't join this battle";
+            if (!s.over && now < w.Starts.AddSeconds(-info.rules.early)) return $"The battlefield opens {info.rules.early / 60} minutes before the start";
+            if (what == "enter" && f.Enter(me, info.seats) is { } full) return full;
+            if (!me.came && !s.over) return "Enter the battlefield first";
+            if (what is "enter" or "squads") SetSquads(s, me, b.loadouts);
+            if ((what is "" or "enter" or "squads" ? null : s.over ? "The battle is over" : what switch
+                {
+                    "teleport" => f.Teleport(me, b.x, b.y),
+                    "chat" => f.Say(me, b.text ?? "", b.x, b.y),
+                    _ => s.squads.FirstOrDefault(q => q.player == playerId && q.n == b.squad) is not { } q ? "No such squad" : what == "recall" ? f.Recall(q) : Send(f, q, b.target ?? "", b.heroesLoadout),
+                }) is { } why) return why;
             view = View(w, info, f, me, now);
             return null;
         });
         return (view, error);
     }
 
+    /// <summary>The lineups that defend the castle while their squads are at home. One that isn't allowed stays empty.</summary>
+    void SetSquads(FieldState s, FieldPlayer me, List<string>? loadouts)
+    {
+        foreach (var q in s.squads.Where(q => q.player == me.id && q.stage is "home" or "down"))
+        {
+            if (loadouts == null || q.n >= loadouts.Count || q.player != me.id) continue;
+            var (team, _) = EventFights.Mine(db, heroes.Catalog, me.id, loadouts[q.n]);
+            (q.loadout, q.power) = team == null ? ("", 0) : (loadouts[q.n], Power(team));
+        }
+    }
+
+    static int Power(List<FightUnit> team) => team.Sum(u => WorldCastleRules.UnitPower(u.Stats, u.MaxHp));
+
     string? Send(Battleground f, FieldSquad q, string target, string? loadout)
     {
-        if (q.stage != "base") return f.Send(q, target);
+        if (q.stage != "home") return f.Send(q, target);
         var (team, error) = EventFights.Mine(db, heroes.Catalog, q.player, loadout);
         if (team == null) return error;
         if (team.Any(u => f.State.squads.Any(o => o != q && o.player == q.player && o.heroes.Any(h => h.hero.Equals(u.HeroId, StringComparison.OrdinalIgnoreCase))))) return "One of these heroes is with another squad";
-        (q.heroes, q.loadout, q.power) = (team.Select(u => new LabyrinthUnit { hero = u.HeroId! }).ToList(), loadout!, team.Sum(u => WorldCastleRules.UnitPower(u.Stats, u.MaxHp)));
+        (q.heroes, q.loadout, q.power) = (team.Select(u => new LabyrinthUnit { hero = u.HeroId! }).ToList(), loadout!, Power(team));
         if (f.Send(q, target) is not { } why) return null;
         q.heroes = [];
         return why;
@@ -267,18 +286,22 @@ sealed class SamudraManthan(GameDatabase db, EventBoards boards, WorldAllianceSe
         var r = info.rules;
         return new
         {
-            id = w.Id, name = info.name, startsUtc = w.Starts.ToString("O"), t = (int)Math.Min((now - w.Starts).TotalSeconds, r.length), r.length, r.gather, r.truce, r.templeAt, r.speed, r.garrison,
-            s.over, side = me.side, me.playing, sides = new[] { info.a, info.b }, s.score,
-            worth = new { r.building, r.buildingMinute, r.temple, r.templeMinute, r.depot, r.pot, r.squad, r.defence, r.guardian },
-            sites = r.sites.Select(x => (x, p: s.places.First(p => p.id == x.id))).Select(x => new { x.x.id, x.x.name, x.x.kind, x.x.x, x.x.y, x.p.owner, x.p.guarded, x.p.ready }),
-            pot = new { stage = s.potStage, x = s.potX, y = s.potY, next = s.potNext },
-            squads = s.squads.Select(q => (q, p: f.Player(q))).Where(x => x.p.playing && (x.p == me || x.q.stage is "march" or "in" or "gather")).Select(x => new
+            id = w.Id, name = info.name, startsUtc = w.Starts.ToString("O"), t = (int)Math.Floor(Math.Min((now - w.Starts).TotalSeconds, r.length)), r.length, r.doubleAt, r.map, r.secondsPerTile, r.maxTrip, r.slots, r.hits, r.share,
+            r.winsPerTemple, s.over, side = me.side, sides = new[] { info.a, info.b }, s.score, me = me.id,
+            moveAt = me.movedAt + r.teleportWait, points = me.points, me.fromPots, me.held, me.beaten, took = me.pots, me.castles,
+            temples = r.sites.Select(x => new { x.id, x.name, x.size, x = x.X(r.map), y = x.Y(r.map), r.temples[x.size].opens, r.temples[x.size].minute, wins = me.wins.GetValueOrDefault(x.id) }),
+            pots = s.pots.Select(p => new { p.id, p.size, p.x, p.y, p.value }),
+            players = s.players.Where(p => p.came).OrderByDescending(p => p.points).Select(p => new
             {
-                id = x.q.Id, x.q.n, me = x.p == me, x.p.name, x.p.avatar, x.q.side, x.q.stage, x.q.at, x.q.x, x.q.y, x.q.toX, x.q.toY, x.q.depart, x.q.arrive, x.q.until, x.q.pot, x.q.power,
-                hero = x.q.heroes.FirstOrDefault(h => h.hp > 0f)?.hero ?? "", hp = x.q.heroes.Count == 0 ? 1f : x.q.heroes.Average(h => h.hp), loadout = x.p == me ? x.q.loadout : "",
+                p.id, p.name, p.avatar, p.side, p.x, p.y, p.points, p.fromPots, p.hits, burns = p.burns > s.t, me = p == me,
+                home = s.squads.Count(q => q.player == p.id && q.stage == "home" && (p.bot || q.loadout.Length > 0)), squads = p.slots,
             }),
-            s.news, points = me.points, me.buildings, me.beaten, me.depots, me.pots,
-            players = s.players.Where(p => p.playing || p.points > 0).OrderByDescending(p => p.points).Select(p => new { p.name, p.avatar, p.side, p.points, me = p == me }),
+            squads = s.squads.Where(q => q.player == me.id || q.stage is "march" or "in" or "camp").Select(q => (q, p: f.Player(q))).Where(x => x.p.came).Select(x => new
+            {
+                id = x.q.Id, x.q.n, me = x.p == me, x.p.name, x.p.avatar, x.q.side, x.q.stage, x.q.at, x.q.x, x.q.y, x.q.toX, x.q.toY, x.q.depart, x.q.arrive, x.q.until, x.q.since, x.q.power,
+                hero = x.q.heroes.FirstOrDefault(h => h.hp > 0f)?.hero ?? "", hp = x.q.heroes.Count == 0 ? 1f : x.q.heroes.Average(h => h.hp),
+            }),
+            s.news, chat = s.chat.Where(c => c.side == me.side).Select(c => new { c.n, c.t, c.name, c.avatar, c.text, c.x, c.y, me = c.player == me.id }),
         };
     }
 
@@ -292,8 +315,8 @@ sealed class SamudraManthan(GameDatabase db, EventBoards boards, WorldAllianceSe
         if (!me.came) return ([], 0);
         if (me.points < pays.minPoints) return (pays.took!, 0);
         bool won = f.Winner() == me.side;
-        var list = (info.Bots ? won ? pays.winBots : pays.loseBots : won ? pays.win : pays.lose)!.ToList();
-        int place = 1 + f.State.players.Where(p => p.side == me.side && !p.bot).OrderByDescending(p => p.points).ToList().IndexOf(me);
+        var list = (won ? pays.win : pays.lose)!.ToList();
+        int place = 1 + f.State.players.Where(p => p.side == me.side && !p.bot && p.came).OrderByDescending(p => p.points).ToList().IndexOf(me);
         if (place > pays.best!.Count) return (list, 0);
         list.Add(R("gems", pays.best[place - 1]));
         return (list, place);
@@ -350,7 +373,7 @@ sealed class SamudraManthan(GameDatabase db, EventBoards boards, WorldAllianceSe
         {
             name = run.Name, closesUtc = Closes(run, c).ToString("O"), endsUtc = run.End.ToString("O"), open, inAlliance = a != null, leader = leader == playerId,
             note = a == null ? "Join an alliance to take part." : tie is { } t && t.id != a.Id ? $"You took part with {t.name} this week." : "",
-            min = c.minPlayers, max = c.maxPlayers, subs = c.substitutes, pays = c.pays, minutes = c.field!.length / 60,
+            min = c.minPlayers, max = c.maxPlayers, pays = c.pays, minutes = c.field!.length / 60, early = c.field.early,
             battles = Enumerable.Range(0, c.battles).Select(i =>
             {
                 var team = a == null ? [] : Joined(run, i, a.Id);
@@ -377,15 +400,15 @@ sealed class SamudraManthan(GameDatabase db, EventBoards boards, WorldAllianceSe
         {
             var s = f.State;
             var me = s.players.First(p => p.id == playerId);
-            if (!s.over && now >= w.Starts.AddMinutes(-HereMinutes)) me.came = true;
-            object[] Best(int side) => s.players.Where(p => p.side == side && p.playing).OrderByDescending(p => p.power).Take(5).Select(p => (object)new { p.name, p.avatar, me = p == me }).ToArray();
+            object[] Best(int side) => s.players.Where(p => p.side == side).OrderByDescending(p => p.power).Take(5).Select(p => (object)new { p.name, p.avatar, me = p == me }).ToArray();
             var (rewards, place) = s.over ? Owed(info, f, playerId) : ([], 0);
             var (us, them) = me.side == 0 ? (info.a, info.b) : (info.b, info.a);
             view = new
             {
-                id = w.Id, startsUtc = w.Starts.ToString("O"), endsUtc = w.Starts.AddSeconds(info.rules.length).ToString("O"), started = now >= w.Starts, s.over, bots = info.Bots, me.playing,
-                mine = us, foe = them, best = Best(me.side), foeBest = Best(1 - me.side), here = s.players.Count(p => p.side == me.side && p.playing && p.came), players = s.players.Count(p => p.side == me.side && p.playing), foes = s.players.Count(p => p.side != me.side && p.playing),
-                power = s.players.Where(p => p.side == me.side && p.playing).Sum(p => p.power), foePower = s.players.Where(p => p.side != me.side && p.playing).Sum(p => p.power),
+                id = w.Id, startsUtc = w.Starts.ToString("O"), endsUtc = w.Starts.AddSeconds(info.rules.length).ToString("O"), started = now >= w.Starts, s.over, opensUtc = w.Starts.AddSeconds(-info.rules.early).ToString("O"), me.came, info.seats,
+                mine = us, foe = them, best = Best(me.side), foeBest = Best(1 - me.side), here = s.players.Count(p => p.side == me.side && p.came), foesHere = s.players.Count(p => p.side != me.side && p.came),
+                players = s.players.Count(p => p.side == me.side), foes = s.players.Count(p => p.side != me.side),
+                power = s.players.Where(p => p.side == me.side).Sum(p => p.power), foePower = s.players.Where(p => p.side != me.side).Sum(p => p.power),
                 score = s.score[me.side], foeScore = s.score[1 - me.side], won = s.over && f.Winner() == me.side, rewards, place, paid = db.WarPaid(w.Id, playerId),
                 xp = !s.over ? 0 : f.Winner() == me.side ? info.pays.xpWin : info.pays.xpLose,
             };
@@ -415,17 +438,18 @@ sealed class SamudraManthan(GameDatabase db, EventBoards boards, WorldAllianceSe
 
     // ---------------------------------------------------------------- development
 
-    /// <summary>start: a battle against bots now. skip: 5 minutes of it. points: 500 for the player. finish: to its end.</summary>
+    /// <summary>start: a battle against bots now; lobby: one that starts in five minutes. skip: 5 minutes of it. points: 1,000 for the player. finish: to its end.</summary>
     public string? Debug(string playerId, string action, DateTime now)
     {
         if (EventSchedule.Active(Type, now) is not { } run) return "not_running";
-        if (action == "start")
+        var c = Config(run);
+        if (action is "start" or "lobby")
         {
             if (db.AllianceOf(playerId) is not { } a) return "no_alliance";
-            Make(run, Config(run), 0, now, a, [(playerId, Math.Max(1000, WorldCastleRules.BestFivePower(db, heroes.Catalog, playerId)))], null, []);
+            Make(run, c, 0, action == "start" ? now : now.AddSeconds(c.field!.early), a, [(playerId, Math.Max(1000, WorldCastleRules.BestFivePower(db, heroes.Catalog, playerId)))], null, []);
             return null;
         }
-        if (db.WarBattlesOf(playerId, run.Key).Where(w => w.Starts <= now && !w.Done).MaxBy(w => w.Starts) is not { } on) return "no_battle";
+        if (db.WarBattlesOf(playerId, run.Key).Where(w => !w.Done && w.Starts <= now.AddSeconds(c.field!.early)).MaxBy(w => w.Starts) is not { } on) return "no_battle";
         switch (action)
         {
             case "skip": db.MoveWarBattle(on.Id, on.Starts.AddMinutes(-5)); return null;
@@ -434,7 +458,8 @@ sealed class SamudraManthan(GameDatabase db, EventBoards boards, WorldAllianceSe
                 return Play(on.Id, now, (_, _, f) =>
                 {
                     var me = f.State.players.First(p => p.id == playerId);
-                    (me.came, me.points, f.State.score[me.side]) = (true, me.points + 500, f.State.score[me.side] + 500);
+                    f.Enter(me, int.MaxValue);
+                    (me.points, f.State.score[me.side]) = (me.points + 1000, f.State.score[me.side] + 1000);   // not from pots: nobody can take them
                     return null;
                 });
             default: return "unknown_action";
@@ -442,4 +467,4 @@ sealed class SamudraManthan(GameDatabase db, EventBoards boards, WorldAllianceSe
     }
 }
 
-sealed record ManthanBody(string? id, int battle, int slot, int squad, string? target, string? heroesLoadout);
+sealed record ManthanBody(string? id, int battle, int slot, int squad, string? target, string? heroesLoadout, List<string>? loadouts, string? text, int x = -1, int y = -1);
