@@ -66,7 +66,8 @@ public static class Replays
 
     /// <summary>Plays a fight in the Battle scene, then comes back to the scene now open.</summary>
     /// <param name="mineRight">The player's team is the right one.</param>
-    public static string Watch(MatchRecord r, bool mineRight = false)
+    /// <param name="headline">An event's fresh fight: the words on the result's ribbon, and the line under it.</param>
+    public static string Watch(MatchRecord r, bool mineRight = false, string headline = null, string resultLine = null)
     {
         if (r == null || r.left.Count == 0 || r.right.Count == 0) return "This replay isn't available any more";
         var differs = Check(r);
@@ -78,7 +79,7 @@ public static class Replays
         CustomBattle.Pending = new CustomBattle.Request
         {
             kind = "replay", title = r.title, enemyName = r.rightName, maxRounds = r.maxRounds, backdropLevel = r.backdrop, seed = r.seed,
-            replay = r, replayMineRight = mineRight, returnScene = SceneManager.GetActiveScene().name,
+            replay = r, replayMineRight = mineRight, headline = headline, resultLine = resultLine, returnScene = SceneManager.GetActiveScene().name,
         };
         SceneTransition.Load(GameScenes.Battle);
         return null;

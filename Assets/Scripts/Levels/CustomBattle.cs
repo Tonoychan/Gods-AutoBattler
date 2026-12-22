@@ -53,6 +53,8 @@ public static class CustomBattle
         public MatchRecord replay;
         /// <summary>The player's team is the replay's right one (they were attacked).</summary>
         public bool replayMineRight;
+        /// <summary>An event's fight the server has decided, played for the first time: the result's ribbon and line (else null).</summary>
+        public string headline, resultLine;
         /// <summary>The scene to go back to after a replay.</summary>
         public string returnScene;
         public Action<Result> onDone;

@@ -351,7 +351,7 @@ public class LevelBattleController : MonoBehaviour
         if (Replaying)   // only watched: no rewards, quests or records
         {
             bool rightWon = outcome == BattleManager.Outcome.RightWon;
-            StartCoroutine(ShowCustomResult(new CustomBattle.Result { won = custom.replayMineRight ? rightWon : won, neutral = !won && !rightWon }));
+            StartCoroutine(ShowCustomResult(new CustomBattle.Result { won = custom.replayMineRight ? rightWon : won, neutral = !won && !rightWon, lines = custom.resultLine != null ? new List<string> { custom.resultLine } : new List<string>() }));
             return;
         }
         var record = battle.LastRecord;
@@ -476,7 +476,8 @@ public class LevelBattleController : MonoBehaviour
         for (float t = 0f; res.pending != null && !res.pending.IsCompleted && t < 8f; t += Time.unscaledDeltaTime) yield return null;
         if (canvasRoot == null) yield break;
         var r = NewResult();
-        if (custom.damageMode) SetHead(r, $"{res.damage:N0} DAMAGE", 2);
+        if (custom.headline != null) SetHead(r, custom.headline, res.won ? 0 : 2);
+        else if (custom.damageMode) SetHead(r, $"{res.damage:N0} DAMAGE", 2);
         else if (res.neutral) SetHead(r, "DRAW", 2);
         else SetHead(r, res.won ? "VICTORY" : "DEFEAT", res.won ? 0 : 1);
         bool starred = res.won && (custom.kind == "war" || custom.kind == "temple");

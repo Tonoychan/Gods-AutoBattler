@@ -76,7 +76,13 @@ Sizes: S = small, M = medium, L = large.
       taken / healing in `FightUnit.Rules` (`FightRules.cs`, shared with Unity), which travel in the match record, so the game replays the same fight.
       12 fights with rules recorded in Unity match hit for hit (Tools > Gods > Export Battle Parity Fixtures (event rules)). Not there: a target by role
       (`hero-combat.json` has no roles), summons don't get their side's rules.
-- [ ] 2.2 Boss Rush (3) · 2.3 Tandava (6) · 2.4 Trimurti tower (1) · 2.5 Divine Path pass (25)
+- [x] 2.2 Boss Rush (3) and 2.3 Tandava (6): `EventFights.cs` (shared: the player's checked team, villain teams, the fight; then `BossRush`, `Tandava`).
+      The game sends the campaign lineup, the server fights and answers with the match record, which the Battle scene plays (`Replays.Watch` with a
+      headline) and then opens the event again (`EventFightScreen.Reopen`). A new event of this kind: a class with State / Fight / Claim, one
+      `MapFightEvent` line, an `EventLook`. Test: `test_event_fights.py`. Debug menu: start now. `EventFightScreen` + `HyperCasualKit.EventFight.cs`.
+      **The screen is a draft: it had no design board (it copies Power Surge's layout); the user may want it redesigned.** Not in any schedule yet:
+      add `bossRush` and `tandava` entries in the admin.
+- [ ] 2.4 Trimurti tower (1) · 2.5 Divine Path pass (25)
 
 **Phase 3: map and alliance**
 - [ ] 3.1 Battle Honors (17) · 3.2 Asura Invasion (15) · 3.3 Treasure Hunt (16) · 3.4 Alliance Duel (20) · 3.5 Moksha Patam (33)

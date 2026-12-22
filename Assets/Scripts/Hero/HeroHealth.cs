@@ -40,6 +40,8 @@ public class HeroHealth : MonoBehaviour
     /// <summary>Shield points: soak damage before health does.</summary>
     public int Shield => shield;
     public float Normalized => (float)current / Max;
+    /// <summary>This much HP can't run out (an event boss): the labels show the damage it took instead.</summary>
+    public const int Endless = 10_000_000;
     public bool IsDead => current <= 0;
 
     void Awake()

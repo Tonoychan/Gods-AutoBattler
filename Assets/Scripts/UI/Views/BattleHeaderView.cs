@@ -46,6 +46,6 @@ public class BattleHeaderView : MonoBehaviour
             enemyFill.gameObject.SetActive(shownEnemy > 0.005f);
         }
         if (playerTotal != null) playerTotal.text = player.ToString("N0");
-        if (enemyTotal != null) enemyTotal.text = enemy.ToString("N0");
+        if (enemyTotal != null) enemyTotal.text = enemyMax >= HeroHealth.Endless ? $"-{enemyMax - enemy:N0}" : enemy.ToString("N0");
     }
 }

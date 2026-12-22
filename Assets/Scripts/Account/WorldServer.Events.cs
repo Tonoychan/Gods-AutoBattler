@@ -51,9 +51,9 @@ public static partial class WorldServer
     }
     [Serializable] public class SurgeDay { public string name, tab; public SurgeItem[] items; public long score; }
     [Serializable] public class SurgeItem { public string kind, text, unit; public int points; }
-    [Serializable] public class SurgeTier { public int points; public bool claimed; public EventRewardWire[] rewards; }
-    [Serializable] public class EventBoardWire { public BoardRowWire[] rows; public long score; public int rank; }
-    [Serializable] public class BoardRowWire { public int rank; public string name; public long score; public bool me; }
+    [Serializable] public class SurgeTier { public string label; public int points; public bool claimed; public EventRewardWire[] rewards; }
+    [Serializable] public class EventBoardWire { public string text; public BoardRowWire[] rows; public long score; public int rank; }
+    [Serializable] public class BoardRowWire { public int rank; public string name, text; public long score; public bool me; }
     [Serializable] public class RankBandWire { public int rankUpTo; public EventRewardWire[] rewards; }
     [Serializable] public class TokenShopReply { public TokenShopState state; public EventRewardWire[] rewards; }
     [Serializable] public class TokenShopState { public int tokens, coinsPerToken; public string weekEndsUtc; public TokenItemWire[] items; }
@@ -67,6 +67,20 @@ public static partial class WorldServer
     [Serializable] public class QuizState { public string text, fact, heroId, nextUtc; public string[] answers; public bool answered; public int choice, correct; public EventRewardWire[] right, wrong; }
     [Serializable] public class GovardhanReply { public GovardhanState state; }
     [Serializable] public class GovardhanState { public string name, endsUtc; public long total, goal, mine; public int percent, helperPoints; public SurgeTier[] tiers; public EventRewardWire[] helper; }
+    [Serializable] public class FightReply { public FightState state; public FightResult fight; public EventRewardWire[] rewards; }
+    [Serializable] public class FightResult { public MatchRecord record; public string head, text; public bool best; }
+    [Serializable] public class FightState
+    {
+        public string name, title, rule, about, next, endsUtc, resetUtc, bestText;
+        public FightFoe[] enemies;
+        public int tries, triesPerDay;   // tries -1: no limit
+        public long best;
+        public SurgeTier[] tiers;
+        public EventBoardWire board;
+        public RankBandWire[] ranks;
+    }
+    [Serializable] public class FightFoe { public string hero; public int level, rarity; }
+    [Serializable] class LoadoutWire { public string heroesLoadout; }
     [Serializable] class QuizAnswerWire { public int choice; }
     [Serializable] class NewPlayerClaimWire { public string task; public int chest; }
     [Serializable] class ActionWire { public string action; }
@@ -116,6 +130,13 @@ public static partial class WorldServer
         EventCall<QuizReply>("/events/quiz/answer", JsonUtility.ToJson(new QuizAnswerWire { choice = choice }));
 
     public static Task<(GovardhanReply reply, string error)> GovardhanAsync() => EventCall<GovardhanReply>("/events/govardhan", "{}");
+
+    // events that are one fight: type is the event's (bossRush, tandava)
+    public static Task<(FightReply reply, string error)> EventFightAsync(string type) => EventCall<FightReply>("/events/" + type, "{}");
+    public static Task<(FightReply reply, string error)> FightEventAsync(string type, string loadout) =>
+        EventCall<FightReply>($"/events/{type}/fight", JsonUtility.ToJson(new LoadoutWire { heroesLoadout = loadout }));
+    public static Task<(FightReply reply, string error)> ClaimEventFightAsync(string type, int points) =>
+        EventCall<FightReply>($"/events/{type}/claim", JsonUtility.ToJson(new PointsWire { points = points }));
 
     /// <summary>Tells the server about something that still happens on the device, for events (its Activity.Reported).</summary>
     // shortcut: not sent again when the server can't be reached: those points are lost; queue it with the wallet if players notice

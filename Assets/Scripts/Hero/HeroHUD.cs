@@ -236,7 +236,7 @@ public class HeroHUD : MonoBehaviour
     void UpdateValueText()
     {
         if (valueText != null && health != null)
-            valueText.text = $"{health.Current} / {health.Max}" +
+            valueText.text = health.Max >= HeroHealth.Endless ? $"-{health.Max - health.Current:N0}" : $"{health.Current} / {health.Max}" +
                              (health.Shield > 0 ? $" <color=#{ColorUtility.ToHtmlStringRGB(shieldColor)}>+{health.Shield}</color>" : "");
     }
 

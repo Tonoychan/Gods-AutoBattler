@@ -236,21 +236,7 @@ public class PowerSurgeScreen
     void ShowRanks()
     {
         if (s == null) return;
-        var bands = (total ? s.totalRanks : s.dailyRanks) ?? new WorldServer.RankBandWire[0];
-        int rank = (total ? s.total : s.today).rank, from = 1;
-        var list = new List<TierRewards.Tier>();
-        int me = -1;
-        for (int i = 0; i < bands.Length; i++)
-        {
-            if (me < 0 && rank > 0 && rank <= bands[i].rankUpTo) me = i;
-            list.Add(new TierRewards.Tier
-            {
-                rank = from == bands[i].rankUpTo ? $"#{from}" : $"#{from} – {bands[i].rankUpTo}", chest = Mathf.Max(0, TierRewards.Divine - i),
-                dim = i == bands.Length - 1, items = WorldServer.EventRewardWire.Items(bands[i].rewards),
-            });
-            from = bands[i].rankUpTo + 1;
-        }
-        TierRewards.Show(v.transform.parent, total ? "Whole week prizes" : "Today's prizes", total ? "For the points of all days together." : "A new board starts every day.",
-            "Prizes come by Mail when it ends.", list, me, "You");
+        EventRanks.Show(v.transform.parent, total ? "Whole week prizes" : "Today's prizes", total ? s.totalRanks : s.dailyRanks, (total ? s.total : s.today).rank,
+            total ? "For the points of all days together." : "A new board starts every day.");
     }
 }

@@ -36,6 +36,8 @@ public class EventLook
         new EventLook { type = "powerSurge", sub = "Each day another activity gives points.", hero = "Durga", color = C("7A4FC8"), headline = true },
         new EventLook { type = "newPlayer", sub = "Do tasks, open chests, unlock a hero.", hero = "Durga", color = C("A8443C") },
         new EventLook { type = "liftGovardhan", sub = "The whole kingdom lifts the hill together.", hero = "Krishna", color = C("2F6FB0"), headline = true },
+        new EventLook { type = "bossRush", sub = "A villain a day: deal all the damage you can.", hero = "Ravana", color = C("9A2F2F"), headline = true },
+        new EventLook { type = "tandava", sub = "Win one fight as fast as you can.", hero = "Shiva", color = C("2B4C8C") },
         new EventLook { type = "mythQuiz", sub = "One question a day about gods and heroes.", hero = "Ganesha", color = C("3D9A5A") },
     };
     static readonly EventLook Unknown = new EventLook { type = "", sub = "", hero = "", color = C("6B5240") };

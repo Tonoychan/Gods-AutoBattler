@@ -269,14 +269,7 @@ public sealed class OnlineWorldService : IWorldService
             joinedJson = rally ? local.BuildRallyJoinedJson(siteId) : "",
             rally = rally,
             heroes = ready.Select(e => e.hero).ToArray(),
-            heroesLoadout = JsonUtility.ToJson(new SquadLoadoutWrap
-            {
-                entries = ready.Select(e => new SquadHeroLoadoutEntry
-                {
-                    hero = e.hero, x = e.cell.x, y = e.cell.y,
-                    equipped = e.equipped ?? new string[SkillLoadout.EquipSlotCount],
-                }).ToArray(),
-            }),
+            heroesLoadout = SquadLoadoutWrap.Json(ready),
         };
         var (wire, err) = await WorldServer.StartMarchAsync(body);
         if (wire == null)
@@ -588,6 +581,12 @@ public struct WorldShardCastleSummary
 sealed class SquadLoadoutWrap
 {
     public SquadHeroLoadoutEntry[] entries;
+
+    /// <summary>A team as the server reads it: who, where, with which skills.</summary>
+    public static string Json(IEnumerable<LineupEntry> team) => JsonUtility.ToJson(new SquadLoadoutWrap
+    {
+        entries = team.Select(e => new SquadHeroLoadoutEntry { hero = e.hero, x = e.cell.x, y = e.cell.y, equipped = e.equipped ?? new string[SkillLoadout.EquipSlotCount] }).ToArray(),
+    });
 }
 
 [Serializable]

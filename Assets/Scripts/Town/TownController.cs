@@ -44,6 +44,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
     NewPlayerScreen newPlayer;
     MythQuizScreen mythQuiz;
     LiftGovardhanScreen liftGovardhan;
+    EventFightScreen eventFight;
     DebugMenu debugMenu;
     BuildingPanel buildingPanel;
     BuildingMenu buildingMenu;
@@ -159,6 +160,8 @@ public partial class TownController : MonoBehaviour, ISceneReady
         EventLook.Of("mythQuiz").open = _ => mythQuiz.Open();
         liftGovardhan = new LiftGovardhanScreen(canvasRoot);
         EventLook.Of("liftGovardhan").open = _ => liftGovardhan.Open();
+        eventFight = new EventFightScreen(canvasRoot);
+        foreach (var type in new[] { "bossRush", "tandava" }) EventLook.Of(type).open = _ => eventFight.Open(type);
         LiveEvents.Refresh(true);
 
         // every building: a name tag (level, upgrade arrow, build timer); tapping opens its panel
@@ -188,6 +191,12 @@ public partial class TownController : MonoBehaviour, ISceneReady
         {
             CustomBattle.ReturnToAlliance = false;
             allianceScreen.Open();
+        }
+        // back from an event's fight, or from setting its team
+        if (EventFightScreen.Reopen != null)
+        {
+            eventFight.Open(EventFightScreen.Reopen);
+            EventFightScreen.Reopen = null;
         }
         // back from an Arena fight or from setting an Arena team: reopen Events on the Arena tab
         Arena.Editing = Arena.Team.None;
@@ -626,7 +635,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         if (toast != null && toast.text.Length > 0 && Time.unscaledTime > toastUntil) toast.text = "";
 
         // a full-screen screen hides the town completely: stop drawing the world under it (GPU and battery on phones)
-        bool covered = backpack.IsOpen || powerSurge.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen || quests.IsOpen || events.IsOpen || mailScreen.IsOpen || dealsScreen.IsOpen || storeScreen.IsOpen || (gacha != null && gacha.IsOpen)
+        bool covered = backpack.IsOpen || powerSurge.IsOpen || eventFight.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen || quests.IsOpen || events.IsOpen || mailScreen.IsOpen || dealsScreen.IsOpen || storeScreen.IsOpen || (gacha != null && gacha.IsOpen)
                        || researchScreen.IsOpen || allianceScreen.IsOpen || BuildingScreenOpen;
         SetWorldVisible(!covered);
         if (!covered) PlaceNameTags();
@@ -1136,6 +1145,8 @@ public partial class TownController : MonoBehaviour, ISceneReady
         debugMenu.Add("FIRST 7 DAYS: END", ui.Orange, () => DebugEvent(WorldServer.DebugNewPlayerAsync("end"), "They are over: unopened chests come by Mail"));
         debugMenu.Add("LIFT GOVARDHAN: START NOW", ui.Orange, () => DebugEvent(WorldServer.DebugEventAsync("lift_govardhan", "start", 4f), "Lift Govardhan starts now"));
         debugMenu.Add("LIFT GOVARDHAN: +200 POINTS", ui.Green, () => DebugEvent(WorldServer.DebugGovardhanAsync(200), "+200 points for the hill"));
+        foreach (var (id, label) in new[] { ("boss_rush", "BOSS RUSH"), ("tandava", "TANDAVA") })
+            debugMenu.Add(label + ": START NOW", ui.Orange, () => DebugEvent(WorldServer.DebugEventAsync(id, "start", 7f), label + " starts now"));
         debugMenu.Add("MYTH QUIZ: ANSWER AGAIN", ui.Orange, () => DebugEvent(WorldServer.DebugQuizAgainAsync(), "Today's question is open again"));
         debugMenu.Add("+500 EVENT TOKENS", ui.Green, () => DebugEvent(WorldServer.DebugTokensAsync(500), "+500 event tokens"));
         debugMenu.Add("+1M FOOD/WOOD/STONE", ui.Green, () =>
@@ -1290,6 +1301,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
             else if (tirtha.IsOpen) tirtha.Back();
             else if (mailScreen.IsOpen) { if (mailScreen.PopupOpen) mailScreen.CloseDetails(); else mailScreen.Close(); }
             else if (quests.IsOpen) quests.Close();
+            else if (eventFight.IsOpen) eventFight.Close();
             else if (liftGovardhan.IsOpen) liftGovardhan.Close();
             else if (mythQuiz.IsOpen) mythQuiz.Close();
             else if (newPlayer.IsOpen) newPlayer.Close();
@@ -1316,6 +1328,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         skills.Close();
         campaign.Close();
         quests.Close();
+        eventFight.Close();
         liftGovardhan.Close();
         mythQuiz.Close();
         newPlayer.Close();
