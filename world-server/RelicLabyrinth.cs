@@ -102,9 +102,9 @@ sealed class RelicLabyrinth(GameDatabase db, EventBoards boards, HeroCombatData 
     ];
     static readonly LabyrinthConfig Default = new(10, 30, 20, 40, 70, 40, 60, 80,
     [
-        new("Mahishasura", FloorRooms, 0.65f, 0.8f, 0.9f, [R("tokens", 50), R("chest", 1, "rare")]),
-        new("Kumbhakarna", FloorRooms, 1f, 1.15f, 1.3f, [R("tokens", 100), R("chest", 1, "epic")]),
-        new("Ravana", FloorRooms, 1.45f, 1.7f, 1.9f, [R("tokens", 200), R("chest", 1, "divine")]),
+        new("Mahishasura", FloorRooms, 0.65f, 0.8f, 0.9f, [R("tokens", 80), R("chest", 1, "rare")]),
+        new("Kumbhakarna", FloorRooms, 1f, 1.15f, 1.3f, [R("tokens", 160), R("chest", 1, "epic")]),
+        new("Ravana", FloorRooms, 1.45f, 1.7f, 1.9f, [R("tokens", 320), R("chest", 1, "divine")]),
     ], Relics);
 
     static LabyrinthConfig Config(EventRun? run)

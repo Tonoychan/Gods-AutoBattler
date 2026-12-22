@@ -105,23 +105,23 @@ def test(server):
     # the rewards
     path, _ = rooms("boss"); put(a, stage="map", path=path, floors=0, heroes=[{"hero": h, "hp": 1} for h in TEN]); do(a, "enter", index=0); debug(a, "win"); s = state(a)
     check(s["cleared"] == 1 and s["stage"] == "relic" and s["best"] == 1, "a floor cleared")
-    s = do(a, "stop"); check(s["stage"] == "over" and [(x["kind"], x["amount"]) for x in s["prize"]] == [("tokens", 50), ("chest", 1)], "ended early: the first floor's reward")
+    s = do(a, "stop"); check(s["stage"] == "over" and [(x["kind"], x["amount"]) for x in s["prize"]] == [("tokens", 80), ("chest", 1)], "ended early: the first floor's reward")
     before = a.get("/events/active")["tokens"]
     with ThreadPoolExecutor(6) as pool: out = [x[0] for x in pool.map(lambda _: a.post(URL + "/reward", ok=False), range(6))]
-    check(out.count(200) == 1 and a.get("/events/active")["tokens"] - before == 50, "paid once")
+    check(out.count(200) == 1 and a.get("/events/active")["tokens"] - before == 80, "paid once")
     debug(a, "finish"); s = state(a)
-    check(s["stage"] == "over" and s["cleared"] == 3 and s["prize"][0]["amount"] == 350, "all three floors: 350 tokens")
+    check(s["stage"] == "over" and s["cleared"] == 3 and s["prize"][0]["amount"] == 560, "all three floors: 560 tokens")
 
     # a run from before runs kept their map
     debug(b, "again"); do(b, "start", heroes=TEN)
-    s = put(b, steps=[], floors=1); check(s["stage"] == "over" and s["cleared"] == 1 and {"kind": "tokens", "amount": 50, "id": ""} in b.post(URL + "/reward")["rewards"], "it is over, and paid")
+    s = put(b, steps=[], floors=1); check(s["stage"] == "over" and s["cleared"] == 1 and {"kind": "tokens", "amount": 80, "id": ""} in b.post(URL + "/reward")["rewards"], "it is over, and paid")
 
     # another day the same run; the week's end pays it
     put(weak, floors=2); weak.post("/debug/events", {"action": "nextDay"})
     check(state(weak)["stage"] == "map" and do(weak, "start", heroes=TEN) == "You already have a run", "the run waits")
     for _ in range(2): weak.post("/debug/events", {"action": "nextDay"})
     mails = [m for m in weak.get("/events/active")["mails"] if "your last run" in m["title"]]
-    check(len(mails) == 1 and mails[0]["rewards"][0] == {"kind": "tokens", "amount": 150, "id": ""} and not weak.get("/events/active")["mails"], "the map changes: two floors paid by Mail, once")
+    check(len(mails) == 1 and mails[0]["rewards"][0] == {"kind": "tokens", "amount": 240, "id": ""} and not weak.get("/events/active")["mails"], "the map changes: two floors paid by Mail, once")
 
 
 run(test, FILE)
