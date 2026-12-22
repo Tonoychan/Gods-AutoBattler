@@ -16,85 +16,85 @@ MonoBehaviour:
   number: 2
   title: Hall of Flames
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Areas 2-10): enemy stats x1.39, skill level 2.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.48, skill level 2.'
   enemies:
-  - hero: {fileID: 11400000, guid: d2076ea60b4dc9a4885615e515be1332, type: 2}
+  - hero: {fileID: 11400000, guid: cd657e1098f34964b8fd98c017c65193, type: 2}
+    cell: {x: 0, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: bd2dcc151d9149e43b6a83b1307bb6bc, type: 2}
+    - {fileID: 11400000, guid: f19d6d61dfcd08045b82ce6ec18d4f4f, type: 2}
+    skillLevel: 2
+    customStats: 1
+    maxHealth: 190
+    stats:
+      attack: 13
+      defense: 10
+      speed: 10
+      armour: 9
+      intelligence: 7
+      luck: 7
+  - hero: {fileID: 11400000, guid: 4f3fd5e2fe343e347a1a4dbcf969d37c, type: 2}
     cell: {x: 0, y: 1}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: 672a9e20823b40948832bd790a27263d, type: 2}
-    - {fileID: 11400000, guid: aabaf805d82a7dc488d37e02163871cd, type: 2}
-    skillLevel: 2
-    customStats: 1
-    maxHealth: 139
-    stats:
-      attack: 14
-      defense: 7
-      speed: 14
-      armour: 7
-      intelligence: 14
-      luck: 7
-  - hero: {fileID: 11400000, guid: 5fdbe07a086cf154094e8db4c3ade6d7, type: 2}
-    cell: {x: 0, y: 2}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: 04d727c319c8ff445af6ab3956c0241a, type: 2}
-    - {fileID: 0}
-    skillLevel: 2
-    customStats: 1
-    maxHealth: 139
-    stats:
-      attack: 14
-      defense: 7
-      speed: 14
-      armour: 7
-      intelligence: 14
-      luck: 7
-  - hero: {fileID: 11400000, guid: 7ff8d7aa33642dd45935baa8822213fc, type: 2}
-    cell: {x: 1, y: 1}
     useUnique: 1
     equipped:
     - {fileID: 11400000, guid: aa3f797b30b5a4640986d0911074617e, type: 2}
     - {fileID: 0}
     skillLevel: 2
     customStats: 1
-    maxHealth: 139
+    maxHealth: 160
     stats:
-      attack: 14
-      defense: 7
-      speed: 14
+      attack: 16
+      defense: 9
+      speed: 12
       armour: 7
-      intelligence: 14
+      intelligence: 7
       luck: 7
-  - hero: {fileID: 11400000, guid: 37a2a4be73162b54b9daacabc856f657, type: 2}
-    cell: {x: 2, y: 0}
+  - hero: {fileID: 11400000, guid: 8c1c1db904cb3ad43b5cadeb69461adb, type: 2}
+    cell: {x: 0, y: 2}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 551d7f785fd1f2147b4ee474046b373f, type: 2}
+    - {fileID: 11400000, guid: 672a9e20823b40948832bd790a27263d, type: 2}
     - {fileID: 0}
     skillLevel: 2
     customStats: 1
-    maxHealth: 139
+    maxHealth: 136
     stats:
-      attack: 14
+      attack: 16
       defense: 7
-      speed: 14
+      speed: 15
       armour: 7
-      intelligence: 14
+      intelligence: 7
       luck: 7
-  - hero: {fileID: 11400000, guid: 560617804d3535d47b03e93585a9ac10, type: 2}
-    cell: {x: 2, y: 3}
+  - hero: {fileID: 11400000, guid: 4f3fd5e2fe343e347a1a4dbcf969d37c, type: 2}
+    cell: {x: 2, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 4b9b88a61ce0e904390eb05c0ff48883, type: 2}
+    - {fileID: 11400000, guid: 5d3b76d29d30a4242a412d261f8e3790, type: 2}
     - {fileID: 0}
     skillLevel: 2
     customStats: 1
-    maxHealth: 139
+    maxHealth: 160
     stats:
-      attack: 14
-      defense: 7
-      speed: 14
+      attack: 16
+      defense: 9
+      speed: 12
       armour: 7
-      intelligence: 14
+      intelligence: 7
+      luck: 7
+  - hero: {fileID: 11400000, guid: 8c1c1db904cb3ad43b5cadeb69461adb, type: 2}
+    cell: {x: 3, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 41c48287bb6d76f478924ba8abf9829b, type: 2}
+    - {fileID: 0}
+    skillLevel: 2
+    customStats: 1
+    maxHealth: 136
+    stats:
+      attack: 16
+      defense: 7
+      speed: 15
+      armour: 7
+      intelligence: 7
       luck: 7

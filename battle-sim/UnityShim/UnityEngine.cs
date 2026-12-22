@@ -16,6 +16,7 @@ public static class Mathf
     public static float Min(float a, float b) => MathF.Min(a, b);
     public static float Clamp01(float v) => Math.Clamp(v, 0f, 1f);
     public static int Clamp(int v, int min, int max) => Math.Clamp(v, min, max);
+    public static int FloorToInt(float v) => (int)MathF.Floor(v);
     public static int CeilToInt(float v) => (int)MathF.Ceiling(v);
     public static bool Approximately(float a, float b) => MathF.Abs(a - b) < 0.0001f;
     public static float Abs(float v) => MathF.Abs(v);

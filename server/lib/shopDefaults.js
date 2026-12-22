@@ -90,7 +90,7 @@ function defaultShop() {
       bundle("arena", "com.gods.deals.bundle.arena", {
         name: "Arena Champion",
         kicker: "SEASON",
-        heroId: "Kartik",
+        heroId: "Ares",
         priceLabel: "$9.99",
         valueLabel: "400% value",
         colorHex: "2F67A8",
@@ -101,7 +101,7 @@ function defaultShop() {
       bundle("scholar", "com.gods.deals.bundle.scholar", {
         name: "Scholar's Chest",
         kicker: "WEEKLY · SKILLS",
-        heroId: "Saraswati",
+        heroId: "Thoth",
         priceLabel: "$2.99",
         valueLabel: "350% value",
         colorHex: "2E7D5B",

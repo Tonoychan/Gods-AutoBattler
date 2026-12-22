@@ -14,11 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
   chapter: 10
   number: 10
-  title: The Trimurti Ascendant
+  title: Ravana
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Areas 2-10): enemy stats x5.61, skill level 11. Area 10 boss.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x5.67, skill level 11. Area 10 boss.'
   enemies:
-  - hero: {fileID: 11400000, guid: 61b773c30e8b30f47afbed8264cefc4e, type: 2}
+  - hero: {fileID: 11400000, guid: 8e462e2ed4b54494aa4b886eb7e2cea5, type: 2}
     cell: {x: 0, y: 0}
     useUnique: 1
     equipped:
@@ -26,15 +26,15 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 4b9b88a61ce0e904390eb05c0ff48883, type: 2}
     skillLevel: 11
     customStats: 1
-    maxHealth: 561
+    maxHealth: 1049
     stats:
-      attack: 56
-      defense: 28
-      speed: 56
-      armour: 28
-      intelligence: 56
+      attack: 57
+      defense: 45
+      speed: 28
+      armour: 45
+      intelligence: 28
       luck: 28
-  - hero: {fileID: 11400000, guid: f65f6b4e72f066747b8f421c393ea809, type: 2}
+  - hero: {fileID: 11400000, guid: 36a40e8e55450204d80a31b2672d108d, type: 2}
     cell: {x: 0, y: 3}
     useUnique: 1
     equipped:
@@ -42,15 +42,15 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 65ca8bd22c085104993e8b3752b4235b, type: 2}
     skillLevel: 11
     customStats: 1
-    maxHealth: 561
+    maxHealth: 1389
     stats:
-      attack: 56
-      defense: 28
-      speed: 56
-      armour: 28
-      intelligence: 56
+      attack: 68
+      defense: 45
+      speed: 45
+      armour: 45
+      intelligence: 28
       luck: 28
-  - hero: {fileID: 11400000, guid: 35ba5a64bc5a89c4d83fdbcc765c2436, type: 2}
+  - hero: {fileID: 11400000, guid: a39bd96174e86574b8b5192527a3dd05, type: 2}
     cell: {x: 1, y: 1}
     useUnique: 1
     equipped:
@@ -58,15 +58,15 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 3e3614c35cf216441af480f9aa350804, type: 2}
     skillLevel: 11
     customStats: 1
-    maxHealth: 561
+    maxHealth: 879
     stats:
-      attack: 56
-      defense: 28
-      speed: 56
-      armour: 28
-      intelligence: 56
+      attack: 57
+      defense: 45
+      speed: 51
+      armour: 45
+      intelligence: 28
       luck: 28
-  - hero: {fileID: 11400000, guid: 37a2a4be73162b54b9daacabc856f657, type: 2}
+  - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
     cell: {x: 1, y: 2}
     useUnique: 1
     equipped:
@@ -74,15 +74,15 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 16be575155be402468748f7a9a334f72, type: 2}
     skillLevel: 11
     customStats: 1
-    maxHealth: 561
+    maxHealth: 765
     stats:
-      attack: 56
-      defense: 28
-      speed: 56
+      attack: 62
+      defense: 34
+      speed: 57
       armour: 28
-      intelligence: 56
+      intelligence: 28
       luck: 28
-  - hero: {fileID: 11400000, guid: 7ff8d7aa33642dd45935baa8822213fc, type: 2}
+  - hero: {fileID: 11400000, guid: c083c972865c8e543a33d255b33ea4bd, type: 2}
     cell: {x: 3, y: 1}
     useUnique: 1
     equipped:
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 11400000, guid: a3a749d56560cae4ba1ab456bace2c16, type: 2}
     skillLevel: 11
     customStats: 1
-    maxHealth: 561
+    maxHealth: 850
     stats:
-      attack: 56
-      defense: 28
-      speed: 56
-      armour: 28
-      intelligence: 56
+      attack: 28
+      defense: 40
+      speed: 62
+      armour: 34
+      intelligence: 74
       luck: 28

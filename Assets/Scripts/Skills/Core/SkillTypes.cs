@@ -75,6 +75,10 @@ public interface IBattle
     bool HasLiveSummon(HeroCombatant owner, GameObject prefab);
     /// <summary>Spawns a summon for the owner's team next to it. It vanishes after lifetimeRounds (0 = never) or when killed.</summary>
     HeroCombatant Summon(HeroCombatant owner, GameObject prefab, int maxHealth, int lifetimeRounds, Vector2 offset);
+    /// <summary>Brings a fallen hero back at this HP; it can act again.</summary>
+    void Revive(HeroCombatant hero, int health);
+    /// <summary>Moves a hero to a free cell in its team's front column. False when it stands there already or none is free.</summary>
+    bool PullForward(HeroCombatant hero);
 }
 
 /// <summary>Everything an action needs while a skill is being used.</summary>

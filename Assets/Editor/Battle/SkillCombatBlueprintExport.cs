@@ -154,6 +154,12 @@ public static class SkillCombatBlueprintExport
                 return "{\"type\":\"BindComponent\"}";
             case CharmComponent:
                 return "{\"type\":\"CharmComponent\"}";
+            case SkillChanceComponent sc:
+                return $"{{\"type\":\"SkillChanceComponent\",\"points\":{F(sc.points)}}}";
+            case InterceptComponent ic:
+                return $"{{\"type\":\"InterceptComponent\",\"chancePercent\":{F(ic.chancePercent)},\"damageReduction\":{F(ic.damageReduction)}}}";
+            case RageComponent rg:
+                return $"{{\"type\":\"RageComponent\",\"percent\":{F(rg.percent)}}}";
             default:
                 return "{\"type\":\"SkipTurnComponent\"}";
         }
@@ -188,6 +194,7 @@ public static class SkillCombatBlueprintExport
         {
             sb.Append(',');
             sb.Append(JsonKv("passiveEffectId", s.passiveEffect.name));
+            if (s.passiveForTeam) sb.Append(',').Append(JsonKv("passiveForTeam", true));
         }
         sb.Append('}');
         return sb.ToString();
@@ -227,7 +234,7 @@ public static class SkillCombatBlueprintExport
             case ChanceTrigger ct:
                 return $"{{\"type\":\"ChanceTrigger\",\"chancePercent\":{F(ct.chancePercent)},\"replacesAttack\":{B(ct.replacesAttack)}}}";
             case AttackTrigger at:
-                return $"{{\"type\":\"AttackTrigger\",\"chancePercent\":{F(at.chancePercent)},\"everyNthAttack\":{at.everyNthAttack},\"replacesAttack\":{B(at.replacesAttack)}}}";
+                return $"{{\"type\":\"AttackTrigger\",\"chancePercent\":{F(at.chancePercent)},\"everyNthAttack\":{at.everyNthAttack},\"ownerBelowPercent\":{F(at.ownerBelowPercent)},\"replacesAttack\":{B(at.replacesAttack)}}}";
             case AttackedTrigger att:
                 return $"{{\"type\":\"AttackedTrigger\",\"chancePercent\":{F(att.chancePercent)}}}";
             case HealthThresholdTrigger ht:
@@ -258,6 +265,13 @@ public static class SkillCombatBlueprintExport
 
     static string SerializeAction(SkillAction action)
     {
+        string json = SerializePart(action);
+        return !action.elsewhere ? json
+            : json.Substring(0, json.Length - 1) + ",\"elsewhere\":true,\"elsewhereTargets\":" + SerializeTargeting(action.elsewhereTargets) + "}";
+    }
+
+    static string SerializePart(SkillAction action)
+    {
         switch (action)
         {
             case DamageAction d:
@@ -274,6 +288,12 @@ public static class SkillCombatBlueprintExport
                 return $"{{\"type\":\"SummonAction\",\"prefabId\":\"{(su.prefab != null ? su.prefab.name : "")}\",\"healthPercentOfCaster\":{F(su.healthPercentOfCaster)},\"lifetimeRounds\":{su.lifetimeRounds},\"onlyOneAtATime\":{B(su.onlyOneAtATime)},\"offset\":{{\"x\":{F(su.offset.x)},\"y\":{F(su.offset.y)}}},\"applyEffectId\":\"{(su.applyEffect != null ? su.applyEffect.name : "")}\"}}";
             case ShatterShieldAction ss:
                 return $"{{\"type\":\"ShatterShieldAction\",\"percent\":{F(ss.percent)},\"onlyIfShielded\":{B(ss.onlyIfShielded)},\"fallbackMagicalPower\":{F(ss.fallbackMagicalPower)}}}";
+            case ReviveAction rv:
+                return $"{{\"type\":\"ReviveAction\",\"healthPercent\":{F(rv.healthPercent)}}}";
+            case StealBuffAction:
+                return "{\"type\":\"StealBuffAction\"}";
+            case PullForwardAction:
+                return "{\"type\":\"PullForwardAction\"}";
             case ExtraAttackAction:
                 return "{\"type\":\"ExtraAttackAction\"}";
             case ExecuteAction ex:

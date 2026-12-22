@@ -14,11 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
   chapter: 4
   number: 10
-  title: The Endless Sands
+  title: The Lioness
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Areas 2-10): enemy stats x2.25, skill level 4. Area 4 boss.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.28, skill level 4. Area 4 boss.'
   enemies:
-  - hero: {fileID: 11400000, guid: fe57e649fb1302a4189fa2a1d8bf36b1, type: 2}
+  - hero: {fileID: 11400000, guid: e705b169b6be0d74cb3ab7a1a2cf2ab5, type: 2}
     cell: {x: 0, y: 0}
     useUnique: 1
     equipped:
@@ -26,15 +26,15 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 56289450280a9bf4b80470a786ce4e34, type: 2}
     skillLevel: 4
     customStats: 1
-    maxHealth: 225
+    maxHealth: 308
     stats:
-      attack: 23
-      defense: 11
-      speed: 23
+      attack: 30
+      defense: 14
+      speed: 27
       armour: 11
-      intelligence: 23
+      intelligence: 11
       luck: 11
-  - hero: {fileID: 11400000, guid: 3084cb2481e413a49985bc63b46bb363, type: 2}
+  - hero: {fileID: 11400000, guid: 3d5a0300fd3e46b4bb05b217a992fd33, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
@@ -42,15 +42,15 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 56ad70b8344a3a74e8ecfc44ecf80925, type: 2}
     skillLevel: 4
     customStats: 1
-    maxHealth: 225
+    maxHealth: 237
     stats:
-      attack: 23
-      defense: 11
-      speed: 23
+      attack: 25
+      defense: 14
+      speed: 21
       armour: 11
-      intelligence: 23
+      intelligence: 11
       luck: 11
-  - hero: {fileID: 11400000, guid: 434d568ec77a7f04c8a2fbfeb53e376c, type: 2}
+  - hero: {fileID: 11400000, guid: 3d5a0300fd3e46b4bb05b217a992fd33, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
     equipped:
@@ -58,15 +58,15 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 6e5264a056cca17469274e0257579d34, type: 2}
     skillLevel: 4
     customStats: 1
-    maxHealth: 225
+    maxHealth: 237
     stats:
-      attack: 23
-      defense: 11
-      speed: 23
+      attack: 25
+      defense: 14
+      speed: 21
       armour: 11
-      intelligence: 23
+      intelligence: 11
       luck: 11
-  - hero: {fileID: 11400000, guid: 6b8c4f55f3c2a87479f14d41611325be, type: 2}
+  - hero: {fileID: 11400000, guid: f2563e5c8db9f504f99b6a9fc12f2af2, type: 2}
     cell: {x: 2, y: 1}
     useUnique: 1
     equipped:
@@ -74,15 +74,15 @@ MonoBehaviour:
     - {fileID: 11400000, guid: b29fa7748ba0fa64bb9f18c168951d46, type: 2}
     skillLevel: 4
     customStats: 1
-    maxHealth: 225
+    maxHealth: 187
     stats:
-      attack: 23
-      defense: 11
-      speed: 23
-      armour: 11
-      intelligence: 23
+      attack: 27
+      defense: 9
+      speed: 25
+      armour: 9
+      intelligence: 11
       luck: 11
-  - hero: {fileID: 11400000, guid: e0de5282932044f4fb568a508db6c7e2, type: 2}
+  - hero: {fileID: 11400000, guid: 07fd436480fb664429d24f6b92c3fe49, type: 2}
     cell: {x: 3, y: 2}
     useUnique: 1
     equipped:
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 225
+    maxHealth: 296
     stats:
-      attack: 23
-      defense: 11
-      speed: 23
+      attack: 11
+      defense: 14
+      speed: 27
       armour: 11
-      intelligence: 23
+      intelligence: 30
       luck: 11

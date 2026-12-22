@@ -12,6 +12,9 @@ public static class HeroMenuArt
 {
     public const string Folder = "HeroUi";
 
+    /// <summary>Whose pictures it uses: its own, or a placeholder hero's.</summary>
+    static string Art(HeroDefinition h) => h.artFrom != null ? h.artFrom.name : h.name;
+
     static readonly Dictionary<string, Sprite> portraits = new Dictionary<string, Sprite>();
     static readonly Dictionary<string, Sprite> faces = new Dictionary<string, Sprite>();
 
@@ -21,7 +24,7 @@ public static class HeroMenuArt
     {
         if (h == null) return null;
         if (faces.TryGetValue(h.name, out var f)) return f != null ? f : h.FaceSprite;
-        var p = Resources.Load<Sprite>($"{Folder}/{h.name}_Portrait");
+        var p = Resources.Load<Sprite>($"{Folder}/{Art(h)}_Portrait");
         var pv = h.PreviewSprite;
         if (p != null && pv != null && h.faceRect.width >= 4f)
         {
@@ -45,7 +48,7 @@ public static class HeroMenuArt
     {
         if (h == null) return null;
         if (!portraits.TryGetValue(h.name, out var s))
-            portraits[h.name] = s = Resources.Load<Sprite>($"{Folder}/{h.name}_Portrait");
+            portraits[h.name] = s = Resources.Load<Sprite>($"{Folder}/{Art(h)}_Portrait");
         return s != null ? s : h.PreviewSprite;
     }
 
@@ -53,7 +56,7 @@ public static class HeroMenuArt
     public static Sprite[] Idle(HeroDefinition h)
     {
         if (h == null) return new Sprite[0];
-        var sharp = Resources.LoadAll<Sprite>($"{Folder}/{h.name}_Idle");
+        var sharp = Resources.LoadAll<Sprite>($"{Folder}/{Art(h)}_Idle");
         if (sharp != null && sharp.Length > 0)
             return sharp.OrderBy(s => int.TryParse(s.name.Substring(s.name.LastIndexOf('_') + 1), out int i) ? i : 0).ToArray();
         var anim = h.GetAnimation(HeroAnimation.Idle);

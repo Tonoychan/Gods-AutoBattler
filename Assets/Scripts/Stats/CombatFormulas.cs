@@ -148,7 +148,7 @@ public static class CombatFormulas
             damage *= CritMultiplier(attacker.luck) + mods.critDamageBonus;
         }
 
-        result.amount = Mathf.Max(MinimumDamage, CombatFormulas.Round(damage));
+        result.amount = raw <= 0f ? 0 : Mathf.Max(MinimumDamage, Round(damage));   // immune = nothing, not the 1 minimum
         return result;
     }
 

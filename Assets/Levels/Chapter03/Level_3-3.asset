@@ -16,85 +16,85 @@ MonoBehaviour:
   number: 3
   title: Sacred Pyre
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Areas 2-10): enemy stats x1.43, skill level 2.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.53, skill level 2.'
   enemies:
-  - hero: {fileID: 11400000, guid: 560617804d3535d47b03e93585a9ac10, type: 2}
-    cell: {x: 0, y: 1}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: dee2e542c92096341a315602d39c2c63, type: 2}
-    - {fileID: 11400000, guid: d3c7a502a3c71c4478e2160ccd0e04ff, type: 2}
-    skillLevel: 2
-    customStats: 1
-    maxHealth: 143
-    stats:
-      attack: 14
-      defense: 7
-      speed: 14
-      armour: 7
-      intelligence: 14
-      luck: 7
-  - hero: {fileID: 11400000, guid: 8d1e74a198a9c9c4c9b3321ad475d308, type: 2}
+  - hero: {fileID: 11400000, guid: cd657e1098f34964b8fd98c017c65193, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 7850f13fb22084d46813d88855a91b6b, type: 2}
-    - {fileID: 0}
+    - {fileID: 11400000, guid: f2b1e7491981ae34abe8e34736f7460a, type: 2}
+    - {fileID: 11400000, guid: 4b9b88a61ce0e904390eb05c0ff48883, type: 2}
     skillLevel: 2
     customStats: 1
-    maxHealth: 143
+    maxHealth: 196
     stats:
       attack: 14
-      defense: 7
-      speed: 14
-      armour: 7
-      intelligence: 14
-      luck: 7
-  - hero: {fileID: 11400000, guid: 35ba5a64bc5a89c4d83fdbcc765c2436, type: 2}
-    cell: {x: 1, y: 1}
+      defense: 11
+      speed: 11
+      armour: 9
+      intelligence: 8
+      luck: 8
+  - hero: {fileID: 11400000, guid: cd657e1098f34964b8fd98c017c65193, type: 2}
+    cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 5d110c5c793653f49ad102b427f68318, type: 2}
+    - {fileID: 11400000, guid: 8500efac6b4278c47a479edfe7dd860e, type: 2}
     - {fileID: 0}
     skillLevel: 2
     customStats: 1
-    maxHealth: 143
+    maxHealth: 196
     stats:
       attack: 14
-      defense: 7
-      speed: 14
-      armour: 7
-      intelligence: 14
-      luck: 7
-  - hero: {fileID: 11400000, guid: 37a2a4be73162b54b9daacabc856f657, type: 2}
-    cell: {x: 2, y: 0}
+      defense: 11
+      speed: 11
+      armour: 9
+      intelligence: 8
+      luck: 8
+  - hero: {fileID: 11400000, guid: 8c1c1db904cb3ad43b5cadeb69461adb, type: 2}
+    cell: {x: 1, y: 3}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 952bf8a565561584b82d4981a3c5d806, type: 2}
+    - {fileID: 11400000, guid: 3ccc115295b4c0a4e9f74f09798a5de0, type: 2}
     - {fileID: 0}
     skillLevel: 2
     customStats: 1
-    maxHealth: 143
+    maxHealth: 141
     stats:
-      attack: 14
-      defense: 7
-      speed: 14
-      armour: 7
-      intelligence: 14
-      luck: 7
-  - hero: {fileID: 11400000, guid: 5fdbe07a086cf154094e8db4c3ade6d7, type: 2}
-    cell: {x: 2, y: 3}
+      attack: 17
+      defense: 8
+      speed: 15
+      armour: 8
+      intelligence: 8
+      luck: 8
+  - hero: {fileID: 11400000, guid: 4f3fd5e2fe343e347a1a4dbcf969d37c, type: 2}
+    cell: {x: 1, y: 0}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 975abac6db372024fb4dadc077b1ec96, type: 2}
+    - {fileID: 11400000, guid: 3cb09e8292cc0634396106ead47320a1, type: 2}
     - {fileID: 0}
     skillLevel: 2
     customStats: 1
-    maxHealth: 143
+    maxHealth: 165
     stats:
-      attack: 14
-      defense: 7
-      speed: 14
-      armour: 7
-      intelligence: 14
-      luck: 7
+      attack: 17
+      defense: 9
+      speed: 12
+      armour: 8
+      intelligence: 8
+      luck: 8
+  - hero: {fileID: 11400000, guid: 8c1c1db904cb3ad43b5cadeb69461adb, type: 2}
+    cell: {x: 2, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 172bdf35501d674458d069ddb7bdba7e, type: 2}
+    - {fileID: 0}
+    skillLevel: 2
+    customStats: 1
+    maxHealth: 141
+    stats:
+      attack: 17
+      defense: 8
+      speed: 15
+      armour: 8
+      intelligence: 8
+      luck: 8

@@ -99,17 +99,24 @@ public class LevelEditorWindow : EditorWindow
             c = CreateInstance<GameCatalog>();
             AssetDatabase.CreateAsset(c, CatalogPath);
         }
-        var heroes = Load<HeroDefinition>().Where(h => h.skills != null && h.skills.unique != null).OrderBy(h => h.displayName).ToList();
+        bool In(Object a, string folder) => AssetDatabase.GetAssetPath(a).StartsWith("Assets/Heroes/" + folder + "/");
+        var signed = Load<HeroDefinition>().Where(h => h.skills != null && h.skills.unique != null).OrderBy(h => h.displayName).ToList();
+        var heroes = signed.Where(h => In(h, "Definitions") && !h.seasonal).ToList();
+        var seasonal = signed.Where(h => In(h, "Definitions") && h.seasonal).ToList();
+        var enemies = signed.Where(h => In(h, "Enemies")).ToList();
         // keep the current order for heroes already listed; new ones go at the end
         var ordered = c.heroes.Where(heroes.Contains).Concat(heroes.Where(h => !c.heroes.Contains(h))).ToList();
         var skills = Load<SkillDefinition>().Where(s => s.category == SkillCategory.Equipable)
                                            .OrderBy(s => s.type).ThenBy(s => s.DisplayName).ToList();
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(BasePrefabPath);
         var scout = AssetDatabase.LoadAssetAtPath<HeroDefinition>("Assets/Heroes/Definitions/Hamsa.asset");
-        if (!ordered.SequenceEqual(c.heroes) || !skills.SequenceEqual(c.equipSkills) || c.heroPrefab != prefab || c.scout != scout)
+        if (!ordered.SequenceEqual(c.heroes) || !skills.SequenceEqual(c.equipSkills) || c.heroPrefab != prefab || c.scout != scout
+            || !seasonal.SequenceEqual(c.seasonal) || !enemies.SequenceEqual(c.enemies))
         {
             c.scout = scout;
             c.heroes = ordered;
+            c.seasonal = seasonal;
+            c.enemies = enemies;
             c.equipSkills = skills;
             c.heroPrefab = prefab;
             EditorUtility.SetDirty(c);

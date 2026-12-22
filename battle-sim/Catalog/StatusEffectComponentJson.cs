@@ -114,6 +114,13 @@ static class StatusEffectComponentJson
             "TimedShieldComponent" => new TimedShieldComponent { amount = ReadAmount(el, "amount") },
             "BindComponent" => new BindComponent(),
             "CharmComponent" => new CharmComponent(),
+            "SkillChanceComponent" => new SkillChanceComponent { points = SkillCombatCatalogReadFloat(el, "points", 10f) },
+            "InterceptComponent" => new InterceptComponent
+            {
+                chancePercent = SkillCombatCatalogReadFloat(el, "chancePercent", 30f),
+                damageReduction = SkillCombatCatalogReadFloat(el, "damageReduction", 50f),
+            },
+            "RageComponent" => new RageComponent { percent = SkillCombatCatalogReadFloat(el, "percent", 3f) },
             _ => null,
         };
     }

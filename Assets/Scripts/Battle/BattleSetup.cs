@@ -59,6 +59,7 @@ public static class BattleSetup
         if (def == null) return null;
         var c = Spawn(def, new Vector2Int(u.x, u.y), leftSide, parent);
         c.Hero.Initialize(def, new HeroStats(u.attack, u.defense, u.speed, u.armour, u.intelligence, u.luck), u.hp, string.IsNullOrEmpty(u.name) ? null : u.name);
+        c.Kit = cat.Hero(u.hero);   // a server beast attacks like its stand-in
         c.Skills.SetUnique(SkillScaler.Scaled(Signature(def, u), u.uniqueLevel));
         for (int i = 0; i < SkillLoadout.EquipSlotCount; i++)
             c.Skills.Equip(i, i < u.skills.Length && !string.IsNullOrEmpty(u.skills[i])

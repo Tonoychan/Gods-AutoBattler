@@ -1,0 +1,74 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b243f4a04eb0954792021302b288c1e, type: 3}
+  m_Name: Rampage
+  m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
+  displayName: Rampage
+  description: 'Always: +4% damage for every 10% HP she has lost, and heals for 12% of the damage she deals.'
+  icon: {fileID: 21300000, guid: b2a3a45fda3b8774aa4c547c4297bd28, type: 3}
+  color: {r: 0.8156863, g: 0.1882353, b: 0.16470589, a: 1}
+  category: 0
+  type: 0
+  trigger:
+    rid: 6069777469548528336
+  cooldownRounds: 0
+  maxUsesPerBattle: 0
+  resetsEachCycle: 1
+  targeting:
+    side: 2
+    count: 0
+    number: 2
+    pick: 0
+    includeSelf: 1
+    excludeAttackTarget: 0
+    includeSummons: 0
+    row: 0
+    maxHealthPercent: 0
+  delivery: 2
+  vfx:
+    style: 0
+    color: {r: 0, g: 0, b: 0, a: 0}
+    size: 1
+    cameraShake: 1
+    impactPrefab: {fileID: 0}
+    impactPrefabSize: 0.4
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
+  actions:
+  - rid: 6069777469548528337
+  passiveEffect: {fileID: 0}
+  passiveForTeam: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 6069777469548528336
+      type: {class: PassiveTrigger, ns: , asm: Assembly-CSharp}
+      data: 
+    - rid: 6069777469548528337
+      type: {class: ApplyEffectAction, ns: , asm: Assembly-CSharp}
+      data:
+        elsewhere: 0
+        elsewhereTargets:
+          side: 0
+          count: 0
+          number: 2
+          pick: 0
+          includeSelf: 1
+          excludeAttackTarget: 0
+          includeSummons: 0
+          row: 0
+          maxHealthPercent: 0
+        effect: {fileID: 11400000, guid: 57b72e95ad1588e44bb4379d9173b3a2, type: 2}
+        durationRounds: 0
+        chancePercent: 100
+        onlyIfDamageLanded: 0

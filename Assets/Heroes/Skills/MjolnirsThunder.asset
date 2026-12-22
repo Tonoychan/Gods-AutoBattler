@@ -1,0 +1,151 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b243f4a04eb0954792021302b288c1e, type: 3}
+  m_Name: MjolnirsThunder
+  m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
+  displayName: Mjolnir's Thunder
+  description: '25% chance on each attack: slams the ground, 150% physical damage to the target and 60% to all front-row enemies, with a 30% chance to stun each.'
+  icon: {fileID: 21300000, guid: 59b442e247231ae4c8c4c4f93ca51b00, type: 3}
+  color: {r: 0.43529412, g: 0.827451, b: 1, a: 1}
+  category: 0
+  type: 0
+  trigger:
+    rid: 6069777469548528182
+  cooldownRounds: 0
+  maxUsesPerBattle: 0
+  resetsEachCycle: 1
+  targeting:
+    side: 0
+    count: 0
+    number: 2
+    pick: 9
+    includeSelf: 1
+    excludeAttackTarget: 0
+    includeSummons: 0
+    row: 0
+    maxHealthPercent: 0
+  delivery: 2
+  vfx:
+    style: 0
+    color: {r: 0, g: 0, b: 0, a: 0}
+    size: 1
+    cameraShake: 1
+    impactPrefab: {fileID: 1141330259687333427, guid: 6718dc24203da53468af9ada8fef7d6d, type: 3}
+    impactPrefabSize: 0.45
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
+  actions:
+  - rid: 6069777469548528183
+  - rid: 6069777469548528184
+  - rid: 6069777469548528185
+  - rid: 6069777469548528186
+  passiveEffect: {fileID: 0}
+  passiveForTeam: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 6069777469548528182
+      type: {class: AttackTrigger, ns: , asm: Assembly-CSharp}
+      data:
+        chancePercent: 25
+        everyNthAttack: 1
+        ownerBelowPercent: 0
+        replacesAttack: 0
+    - rid: 6069777469548528183
+      type: {class: DamageAction, ns: , asm: Assembly-CSharp}
+      data:
+        elsewhere: 0
+        elsewhereTargets:
+          side: 0
+          count: 0
+          number: 2
+          pick: 0
+          includeSelf: 1
+          excludeAttackTarget: 0
+          includeSummons: 0
+          row: 0
+          maxHealthPercent: 0
+        damageType: 0
+        amount:
+          source: 0
+          stat: 0
+          multiplier: 1.5
+          flat: 0
+        canDodge: 1
+        canCrit: 1
+        bonusIfTargetBelowPercent: 0
+        bonusPercent: 50
+        armourPenetrationPercent: 0
+        strikeAgainChancePercent: 0
+    - rid: 6069777469548528184
+      type: {class: ApplyEffectAction, ns: , asm: Assembly-CSharp}
+      data:
+        elsewhere: 0
+        elsewhereTargets:
+          side: 0
+          count: 0
+          number: 2
+          pick: 0
+          includeSelf: 1
+          excludeAttackTarget: 0
+          includeSummons: 0
+          row: 0
+          maxHealthPercent: 0
+        effect: {fileID: 11400000, guid: 5f9adf1a78c554744a45109f25ca9179, type: 2}
+        durationRounds: 1
+        chancePercent: 30
+        onlyIfDamageLanded: 1
+    - rid: 6069777469548528185
+      type: {class: DamageAction, ns: , asm: Assembly-CSharp}
+      data:
+        elsewhere: 1
+        elsewhereTargets:
+          side: 0
+          count: 2
+          number: 2
+          pick: 0
+          includeSelf: 1
+          excludeAttackTarget: 1
+          includeSummons: 0
+          row: 1
+          maxHealthPercent: 0
+        damageType: 0
+        amount:
+          source: 0
+          stat: 0
+          multiplier: 0.6
+          flat: 0
+        canDodge: 1
+        canCrit: 1
+        bonusIfTargetBelowPercent: 0
+        bonusPercent: 50
+        armourPenetrationPercent: 0
+        strikeAgainChancePercent: 0
+    - rid: 6069777469548528186
+      type: {class: ApplyEffectAction, ns: , asm: Assembly-CSharp}
+      data:
+        elsewhere: 1
+        elsewhereTargets:
+          side: 0
+          count: 2
+          number: 2
+          pick: 0
+          includeSelf: 1
+          excludeAttackTarget: 1
+          includeSummons: 0
+          row: 1
+          maxHealthPercent: 0
+        effect: {fileID: 11400000, guid: 5f9adf1a78c554744a45109f25ca9179, type: 2}
+        durationRounds: 1
+        chancePercent: 30
+        onlyIfDamageLanded: 1

@@ -1,0 +1,101 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b243f4a04eb0954792021302b288c1e, type: 3}
+  m_Name: HookOfMaui
+  m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
+  displayName: Hook of Maui
+  description: '20% chance on each attack: hooks the lowest-HP back-row enemy, pulls it to the front row and hits it for 160% physical damage.'
+  icon: {fileID: 21300000, guid: 8cd4b5fa6bda7bc4abe451063e24c9a1, type: 3}
+  color: {r: 0.8784314, g: 0.5411765, b: 0.2901961, a: 1}
+  category: 0
+  type: 0
+  trigger:
+    rid: 6069777469548528175
+  cooldownRounds: 0
+  maxUsesPerBattle: 0
+  resetsEachCycle: 1
+  targeting:
+    side: 0
+    count: 0
+    number: 2
+    pick: 2
+    includeSelf: 1
+    excludeAttackTarget: 0
+    includeSummons: 0
+    row: 2
+    maxHealthPercent: 0
+  delivery: 2
+  vfx:
+    style: 0
+    color: {r: 0, g: 0, b: 0, a: 0}
+    size: 1
+    cameraShake: 1
+    impactPrefab: {fileID: 3432958286849152088, guid: 87ee7299dd44ed747af24dbb91bcd33b, type: 3}
+    impactPrefabSize: 0.4
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
+  actions:
+  - rid: 6069777469548528176
+  - rid: 6069777469548528177
+  passiveEffect: {fileID: 0}
+  passiveForTeam: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 6069777469548528175
+      type: {class: AttackTrigger, ns: , asm: Assembly-CSharp}
+      data:
+        chancePercent: 20
+        everyNthAttack: 1
+        ownerBelowPercent: 0
+        replacesAttack: 0
+    - rid: 6069777469548528176
+      type: {class: PullForwardAction, ns: , asm: Assembly-CSharp}
+      data:
+        elsewhere: 0
+        elsewhereTargets:
+          side: 0
+          count: 0
+          number: 2
+          pick: 0
+          includeSelf: 1
+          excludeAttackTarget: 0
+          includeSummons: 0
+          row: 0
+          maxHealthPercent: 0
+    - rid: 6069777469548528177
+      type: {class: DamageAction, ns: , asm: Assembly-CSharp}
+      data:
+        elsewhere: 0
+        elsewhereTargets:
+          side: 0
+          count: 0
+          number: 2
+          pick: 0
+          includeSelf: 1
+          excludeAttackTarget: 0
+          includeSummons: 0
+          row: 0
+          maxHealthPercent: 0
+        damageType: 0
+        amount:
+          source: 0
+          stat: 0
+          multiplier: 1.6
+          flat: 0
+        canDodge: 1
+        canCrit: 1
+        bonusIfTargetBelowPercent: 0
+        bonusPercent: 50
+        armourPenetrationPercent: 0
+        strikeAgainChancePercent: 0

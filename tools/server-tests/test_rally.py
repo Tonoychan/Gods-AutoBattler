@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import Player, check, run
 
-SQUAD = ["Shiva", "Durga", "Vishnu", "Ganga", "Lakshmi"]
+SQUAD = ["Shiva", "Durga", "Vishnu", "Isis", "Lakshmi"]
 
 
 def iso(t): return t.strftime("%Y-%m-%dT%H:%M:%S.%f0Z")
@@ -13,7 +13,7 @@ def iso(t): return t.strftime("%Y-%m-%dT%H:%M:%S.%f0Z")
 
 def rally(server, p, boss, allies):
     now = datetime.now(timezone.utc)
-    joined = {"members": [{"name": n, "power": pw, "joinAtUtc": iso(now), "x": 1, "y": 1, "heroes": ["Agni", "Rama", "Sita"]} for n, pw in allies]}
+    joined = {"members": [{"name": n, "power": pw, "joinAtUtc": iso(now), "x": 1, "y": 1, "heroes": ["Athena", "Rama", "Isis"]} for n, pw in allies]}
     server.sql("delete from world_march")
     server.sql("delete from world_hero_down")
     m = p.march(boss, rally=True, joinedJson=json.dumps(joined), squadPower=2342,

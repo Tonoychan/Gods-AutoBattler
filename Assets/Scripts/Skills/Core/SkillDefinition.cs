@@ -47,6 +47,8 @@ public class SkillDefinition : ScriptableObject
     [Tooltip("Optional: an extra always-on effect the hero gets on itself at the start of the battle and of every cycle, " +
              "besides what the trigger does (e.g. Sita's passive reflect).")]
     public StatusEffectDefinition passiveEffect;
+    [Tooltip("The passive effect goes to the whole team (while the hero stands), not only to the hero.")]
+    public bool passiveForTeam;
 
     public string DisplayName => string.IsNullOrEmpty(displayName) ? name : displayName;
 
@@ -60,7 +62,7 @@ public class SkillDefinition : ScriptableObject
         sb.Append(".\nTargets ").Append(targeting != null ? targeting.Describe() : "nobody").Append($" ({delivery}).");
         foreach (var a in actions)
             if (a != null) sb.Append("\n• ").Append(a.Describe());
-        if (passiveEffect != null) sb.Append("\nPassive: ").Append(passiveEffect.DisplayName).Append(" on self, always on");
+        if (passiveEffect != null) sb.Append("\nPassive: ").Append(passiveEffect.DisplayName).Append(passiveForTeam ? " on all allies, always on" : " on self, always on");
         return sb.ToString();
     }
 }

@@ -13,6 +13,7 @@ public static class CombatantSkillsFactory
         {
             combatant.AttackStyle = heroEntry.AttackStyle;
             combatant.ArrowShot = heroEntry.ArrowShot;
+            combatant.MagicalMelee = heroEntry.MagicalMelee;
         }
         string? uniqueId = unit.UniqueSkillId;
         if (string.IsNullOrWhiteSpace(uniqueId) && unit.UseUnique && heroEntry != null)

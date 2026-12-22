@@ -13,21 +13,25 @@ MonoBehaviour:
   m_Name: Vishnu
   m_EditorClassIdentifier: Assembly-CSharp::HeroDefinition
   displayName: Vishnu
-  maxHealth: 100
+  role: 3
+  seasonal: 0
+  artFrom: {fileID: 0}
+  maxHealth: 110
   baseStats:
-    attack: 10
-    defense: 5
+    attack: 9
+    defense: 7
     speed: 10
     armour: 5
-    intelligence: 10
-    luck: 5
+    intelligence: 4
+    luck: 6
   skills:
     unique: {fileID: 11400000, guid: 894755b2590de5c47b08aa6a7a33a718, type: 2}
     equipped:
     - {fileID: 0}
     - {fileID: 0}
-  attackStyle: 0
+  attackStyle: 2
   rangedShot: 0
+  magicalMelee: 0
   animations:
   - animation: 0
     fps: 8

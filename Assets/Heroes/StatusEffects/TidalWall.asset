@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b48a17f840b4fca4fa280e1ab2de076d, type: 3}
+  m_Name: TidalWall
+  m_EditorClassIdentifier: Assembly-CSharp::StatusEffectDefinition
+  displayName: Tidal Wall
+  description: Enemies must attack him; -30% damage taken.
+  kind: 0
+  icon: {fileID: 0}
+  shortLabel: TID
+  color: {r: 0.24705882, g: 0.6627451, b: 0.9607843, a: 1}
+  defaultDuration: 1
+  lastsWholeFight: 0
+  maxStacks: 1
+  isControl: 0
+  countsTurns: 1
+  removable: 1
+  endsWhenCasterFalls: 0
+  applyVfx: {fileID: 0}
+  applyVfxSize: 0.35
+  quietApply: 0
+  tickVfx: {fileID: 0}
+  tickVfxCount: 3
+  tickVfxSize: 0.1
+  idleVfx: {fileID: 0}
+  idleVfxSize: 0.12
+  headMark: 0
+  bindMark: 0
+  woundMark: 0
+  components:
+  - rid: 6069777469548528137
+  - rid: 6069777469548528138
+  references:
+    version: 2
+    RefIds:
+    - rid: 6069777469548528137
+      type: {class: TauntComponent, ns: , asm: Assembly-CSharp}
+      data: 
+    - rid: 6069777469548528138
+      type: {class: DamageTakenModifierComponent, ns: , asm: Assembly-CSharp}
+      data:
+        appliesTo: 0
+        percent: -30

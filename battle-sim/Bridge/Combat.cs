@@ -99,6 +99,27 @@ public static class Combat
         return r;
     }
 
+    /// <summary>An ally with Intercept may step in front of an attacked hero. Returns who takes the hit; <paramref name="factor"/> = its damage.</summary>
+    public static HeroCombatant Intercept(IBattle battle, HeroCombatant target, out float factor)
+    {
+        factor = 1f;
+        foreach (var mate in battle.TeamOf(target).ToList())
+        {
+            if (mate == null || mate == target || mate.IsSummon || mate.Health.IsDead || mate.Effects == null || mate.Effects.IsTurnBlocked) continue;
+            foreach (var e in mate.Effects.Active)
+                foreach (var c in e.Definition.components)
+                {
+                    float chance = c != null ? c.InterceptChancePercent(e) : 0f;
+                    if (chance <= 0f || BattleRandom.Value * 100f >= chance) continue;
+                    factor = Mathf.Max(0f, 1f - c.InterceptReductionPercent(e) / 100f);
+                    mate.ShowCallout(e.Definition.DisplayName, e.Definition.color);
+                    battle.Log($"  {battle.NameOf(mate)} steps in front of {battle.NameOf(target)} <color=#9aa4b5>({e.Definition.DisplayName})</color>");
+                    return mate;
+                }
+        }
+        return target;
+    }
+
     static int ShareDamage(IBattle battle, HeroCombatant target, int amount)
     {
         if (amount <= 1) return 0;

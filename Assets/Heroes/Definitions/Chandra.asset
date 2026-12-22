@@ -13,6 +13,9 @@ MonoBehaviour:
   m_Name: Chandra
   m_EditorClassIdentifier: Assembly-CSharp::HeroDefinition
   displayName: Chandra
+  role: 0
+  seasonal: 1
+  artFrom: {fileID: 0}
   maxHealth: 100
   baseStats:
     attack: 10
@@ -28,6 +31,7 @@ MonoBehaviour:
     - {fileID: 0}
   attackStyle: 0
   rangedShot: 0
+  magicalMelee: 0
   animations:
   - animation: 0
     fps: 8

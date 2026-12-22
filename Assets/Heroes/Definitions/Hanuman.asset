@@ -13,21 +13,25 @@ MonoBehaviour:
   m_Name: Hanuman
   m_EditorClassIdentifier: Assembly-CSharp::HeroDefinition
   displayName: Hanuman
-  maxHealth: 100
+  role: 1
+  seasonal: 0
+  artFrom: {fileID: 0}
+  maxHealth: 135
   baseStats:
-    attack: 10
-    defense: 5
-    speed: 10
-    armour: 5
-    intelligence: 10
+    attack: 9
+    defense: 9
+    speed: 9
+    armour: 9
+    intelligence: 3
     luck: 5
   skills:
-    unique: {fileID: 11400000, guid: de7de106127684b4796afb6ef5598525, type: 2}
+    unique: {fileID: 11400000, guid: 7628b8d0e7349a64b80ba43155e3052d, type: 2}
     equipped:
     - {fileID: 0}
     - {fileID: 0}
-  attackStyle: 0
+  attackStyle: 2
   rangedShot: 0
+  magicalMelee: 0
   animations:
   - animation: 0
     fps: 8

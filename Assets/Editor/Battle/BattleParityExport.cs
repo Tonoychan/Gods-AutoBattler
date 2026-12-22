@@ -77,6 +77,28 @@ public static class BattleParityExport
                 File.WriteAllText(Path.Combine(dir, f.id + ".json"), JsonUtility.ToJson(f, true));
                 written++;
             }
+        // every launch hero and campaign enemy, in order, five against five: each innate skill gets its turns
+        var all = cat.heroes.Concat(cat.enemies).Where(h => h != null).Select(h => h.name).ToList();
+        for (int i = 0; i < all.Count; i += 10)
+            for (int k = 0; k < 3; k++)
+            {
+                var rng = new System.Random(i * 31 + k);
+                List<Unit> Next(int from) => Enumerable.Range(from, 5).Select(n => all[n % all.Count]).Select((h, n) => new Unit
+                {
+                    id = h, heroId = h, level = 20 + 10 * k, rarity = 1 + k, column = n < 2 ? 0 : n < 4 ? 1 : 2, row = n < 2 ? 1 + n : n < 4 ? (n - 2) * 3 : 1, skillLevel = 1, equippedSkillIds = new string[0],
+                }).ToList();
+                var left = Next(i);
+                var right = Next(i + 5);
+                int seed = 5000 + written;
+                var res = QuickBattle.Run(left.Select(ToUnity).ToList(), right.Select(ToUnity).ToList(), seed, "Left", "Right", keepLog: true);
+                var f = new Fixture
+                {
+                    id = $"roster{i / 10}-{k}", seed = seed, left = left, right = right,
+                    expected = new Expected { outcome = res.outcome.ToString(), rounds = res.rounds, leftAlive = res.leftAlive, rightAlive = res.rightAlive, rightHp = res.rightHp, log = res.lines },
+                };
+                File.WriteAllText(Path.Combine(dir, f.id + ".json"), JsonUtility.ToJson(f, true));
+                written++;
+            }
         return $"Wrote {written} parity fixtures to {Dir}";
     }
 

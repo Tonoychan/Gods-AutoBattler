@@ -35,7 +35,7 @@ function defaultSignIn() {
   return {
     makeUpCost: 2000,
     ownedHeroShards: 20,
-    monthHeroStartId: "Parvati",
+    monthHeroStartId: "Athena",
     monthHeroAnchorYear: 2026,
     monthHeroAnchorMonth: 12,
     dayRewardIds,

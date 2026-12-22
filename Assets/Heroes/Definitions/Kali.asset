@@ -13,21 +13,25 @@ MonoBehaviour:
   m_Name: Kali
   m_EditorClassIdentifier: Assembly-CSharp::HeroDefinition
   displayName: Kali
-  maxHealth: 100
+  role: 0
+  seasonal: 0
+  artFrom: {fileID: 0}
+  maxHealth: 90
   baseStats:
-    attack: 10
+    attack: 14
     defense: 5
-    speed: 10
-    armour: 5
-    intelligence: 10
-    luck: 5
+    speed: 12
+    armour: 4
+    intelligence: 4
+    luck: 7
   skills:
     unique: {fileID: 11400000, guid: ef85af95e7fd7294eb32415c12f2053c, type: 2}
     equipped:
     - {fileID: 0}
     - {fileID: 0}
-  attackStyle: 0
+  attackStyle: 2
   rangedShot: 0
+  magicalMelee: 0
   animations:
   - animation: 0
     fps: 8

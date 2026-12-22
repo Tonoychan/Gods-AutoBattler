@@ -172,6 +172,14 @@ public class HeroHealth : MonoBehaviour
         HealthChanged?.Invoke(current, Max);
     }
 
+    /// <summary>A fallen hero stands again with this HP, no shield.</summary>
+    public void Revive(int health)
+    {
+        current = Mathf.Clamp(health, 1, Max);
+        shield = 0;
+        HealthChanged?.Invoke(current, Max);
+    }
+
     /// <summary>Back to full health, no shield (does not replay animations).</summary>
     public void ResetHealth()
     {

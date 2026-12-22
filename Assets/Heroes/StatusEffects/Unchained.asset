@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b48a17f840b4fca4fa280e1ab2de076d, type: 3}
+  m_Name: Unchained
+  m_EditorClassIdentifier: Assembly-CSharp::StatusEffectDefinition
+  displayName: Unchained
+  description: +4% damage per 10% HP lost.
+  kind: 0
+  icon: {fileID: 0}
+  shortLabel: FEN
+  color: {r: 0.47843137, g: 0.5411765, b: 0.6901961, a: 1}
+  defaultDuration: 1
+  lastsWholeFight: 1
+  maxStacks: 1
+  isControl: 0
+  countsTurns: 0
+  removable: 0
+  endsWhenCasterFalls: 0
+  applyVfx: {fileID: 0}
+  applyVfxSize: 0.35
+  quietApply: 0
+  tickVfx: {fileID: 0}
+  tickVfxCount: 3
+  tickVfxSize: 0.1
+  idleVfx: {fileID: 0}
+  idleVfxSize: 0.12
+  headMark: 0
+  bindMark: 0
+  woundMark: 0
+  components:
+  - rid: 6069777469548528307
+  references:
+    version: 2
+    RefIds:
+    - rid: 6069777469548528307
+      type: {class: RageComponent, ns: , asm: Assembly-CSharp}
+      data:
+        percent: 4

@@ -12,7 +12,7 @@ using UnityEngine;
 /// unique skill from the "Top 60" sheet (Hindu Gods &amp; Goddesses.xlsx) and its prefab.
 /// Existing heroes and skills are kept unless overwrite is on.
 /// </summary>
-public static class RosterHeroGenerator
+public static partial class RosterHeroGenerator
 {
     const string SheetDir = "Assets/SpriteSheets";
     const string DefDir = "Assets/Heroes/Definitions";

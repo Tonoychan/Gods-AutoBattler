@@ -834,13 +834,13 @@ function defaultOnboardingConfig() {
     firstHeroId: "Hanuman",
     secondHeroId: "Ganesha",
     firstSkillId: "20_WarCry",
-    thirdHeroId: "Agni",
+    thirdHeroId: "Ganesha",
     level0Coins: 500,
     level0XpPerHero: 100,
     level0MaxRounds: 50,
     level0EnemyPower: 0.5,
     level0EnemyHpHalf: true,
-    level0EnemyIds: ["Kubera", "Kamadeva"],
+    level0EnemyIds: ["DraugrFoe", "RakshasaFoe"],
   };
 }
 
@@ -1595,7 +1595,7 @@ function defaultSignInConfig() {
   return {
     makeUpCost: 2000,
     ownedHeroShards: 20,
-    monthHeroStartId: "Parvati",
+    monthHeroStartId: "Athena",
     monthHeroAnchorYear: 2026,
     monthHeroAnchorMonth: 12,
     dayRewardIds,

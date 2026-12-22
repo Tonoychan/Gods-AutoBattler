@@ -409,7 +409,7 @@ sealed class WorldMapService
     /// <summary>Self-check: a generated map has every piece, inside the map, with no two on the same tile.</summary>
     public static bool SelfCheck()
     {
-        var m = Generate(1234, ["Agni", "Rama"]);
+        var m = Generate(1234, ["Athena", "Rama"]);
         var tiles = m.Castles.Select(c => (c.X, c.Y)).Concat(m.Sites.Select(s => (s.X, s.Y)))
             .Concat(m.Buildings.Select(b => (b.X, b.Y))).Concat(m.Bosses.Select(b => (b.X, b.Y))).ToList();
         var beasts = m.Sites.Where(s => s.Kind == MapSiteKind.Beast).ToList();

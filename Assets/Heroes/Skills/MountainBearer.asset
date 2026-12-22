@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b243f4a04eb0954792021302b288c1e, type: 3}
+  m_Name: MountainBearer
+  m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
+  displayName: Mountain Bearer
+  description: 'When his HP drops below 50% (once per cycle): grows giant, +40% defence, and forces all enemies to attack him for 2 rounds.'
+  icon: {fileID: 21300000, guid: 23532754e5319b448873f7d0cbc7b6c6, type: 3}
+  color: {r: 0.8509804, g: 0.5411765, b: 0.22745098, a: 1}
+  category: 0
+  type: 0
+  trigger:
+    rid: 6069777469548528197
+  cooldownRounds: 0
+  maxUsesPerBattle: 1
+  resetsEachCycle: 1
+  targeting:
+    side: 2
+    count: 0
+    number: 2
+    pick: 0
+    includeSelf: 1
+    excludeAttackTarget: 0
+    includeSummons: 0
+    row: 0
+    maxHealthPercent: 0
+  delivery: 2
+  vfx:
+    style: 0
+    color: {r: 0, g: 0, b: 0, a: 0}
+    size: 1
+    cameraShake: 1
+    impactPrefab: {fileID: 3432958286849152088, guid: 87ee7299dd44ed747af24dbb91bcd33b, type: 3}
+    impactPrefabSize: 0.5
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
+  actions:
+  - rid: 6069777469548528198
+  passiveEffect: {fileID: 0}
+  passiveForTeam: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 6069777469548528197
+      type: {class: HealthThresholdTrigger, ns: , asm: Assembly-CSharp}
+      data:
+        watch: 0
+        healthPercent: 50
+        timing: 0
+        oncePerHero: 1
+    - rid: 6069777469548528198
+      type: {class: ApplyEffectAction, ns: , asm: Assembly-CSharp}
+      data:
+        elsewhere: 0
+        elsewhereTargets:
+          side: 0
+          count: 0
+          number: 2
+          pick: 0
+          includeSelf: 1
+          excludeAttackTarget: 0
+          includeSummons: 0
+          row: 0
+          maxHealthPercent: 0
+        effect: {fileID: 11400000, guid: a2c640eeb7bb19748bb8823d33d5eab0, type: 2}
+        durationRounds: 2
+        chancePercent: 100
+        onlyIfDamageLanded: 0

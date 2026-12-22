@@ -17,6 +17,36 @@ public abstract class SkillAction
 
     /// <summary>True for actions that deal damage (used up 'next attack' effects like a guaranteed crit).</summary>
     public virtual bool DealsDamage => false;
+
+    [Tooltip("Runs once per use on its own targets below, after the skill's targets are done (e.g. a chain to 2 more enemies).")]
+    public bool elsewhere;
+    public SkillTargeting elsewhereTargets = new SkillTargeting();
+
+    /// <summary>Every action of the skill on each target, then the ones that go elsewhere.</summary>
+    public static void RunAll(SkillContext ctx, System.Collections.Generic.IEnumerable<HeroCombatant> targets)
+    {
+        foreach (var t in targets) RunOn(ctx, t);
+        RunElsewhere(ctx);
+    }
+
+    /// <summary>The skill's normal actions on one of its targets.</summary>
+    public static void RunOn(SkillContext ctx, HeroCombatant target)
+    {
+        foreach (var a in ctx.Skill.actions)
+            if (a != null && !a.elsewhere) a.Execute(ctx, target);
+    }
+
+    public static void RunElsewhere(SkillContext ctx)
+    {
+        foreach (var a in ctx.Skill.actions)
+        {
+            if (a == null || !a.elsewhere) continue;
+            var targets = a.elsewhereTargets.Resolve(ctx);
+            var vfx = ctx.Skill.vfx;
+            if (a.DealsDamage && vfx != null && vfx.Enabled && targets.Count > 0) SkillVfxPlayer.PlayImpacts(vfx, vfx.ColorFor(ctx.Skill), targets, ctx.Caster);
+            foreach (var t in targets) a.Execute(ctx, t);
+        }
+    }
 }
 
 /// <summary>Where a number comes from: a stat of the caster, the target's max health, or a flat value.</summary>
@@ -443,5 +473,63 @@ public class HealTeamAtStacksAction : SkillAction
             SkillVfxPlayer.Flash(ally, ctx.Skill != null ? ctx.Skill.color : Color.white);
             ctx.Log($"    {ctx.Name(ally)} heals <color=#66ff77><b>{healed}</b></color> <color=#9aa4b5>({ally.Health.Current}/{ally.Health.Max} HP)</color>");
         }
+    }
+}
+
+[Serializable, SkillPart("Revive", "Brings back the ally whose fall set this skill off, with a % of its max HP. Target: Self, with a Hero Falls trigger (ally).")]
+public class ReviveAction : SkillAction
+{
+    [Range(1, 100)] public float healthPercent = 50f;
+
+    public override string Describe() => $"Revive the fallen ally with {healthPercent:0.#}% HP";
+
+    static bool Down(SkillContext ctx) => ctx.TriggerSource != null && ctx.TriggerSource.Health.IsDead && !ctx.TriggerSource.IsSummon;
+    public override bool CanExecute(SkillContext ctx) => Down(ctx);
+
+    public override void Execute(SkillContext ctx, HeroCombatant target)
+    {
+        if (!Down(ctx)) return;
+        var h = ctx.TriggerSource;
+        h.Effects.Clear();   // it comes back without old buffs and debuffs
+        ctx.Battle.Revive(h, Mathf.Max(1, CombatFormulas.Round(h.Health.Max * healthPercent / 100f)));
+        h.ShowCallout("Revived!", ctx.Skill != null ? ctx.Skill.color : Color.white);
+        ctx.Log($"    {ctx.Name(h)} <color=#66ff77><b>returns to life</b></color> <color=#9aa4b5>({h.Health.Current}/{h.Health.Max} HP)</color>");
+    }
+}
+
+[Serializable, SkillPart("Steal Buff", "Takes the target's newest removable buff and gives it to a random ally of the caster, for the rounds it had left.")]
+public class StealBuffAction : SkillAction
+{
+    public override string Describe() => "Steal 1 buff and give it to a random ally";
+
+    static StatusEffectInstance Newest(HeroCombatant h) =>
+        h == null || h.Health.IsDead || h.Effects == null ? null : h.Effects.Active.LastOrDefault(e => e.Definition.kind == EffectKind.Buff && e.Definition.removable);
+
+    public override bool CanExecute(SkillContext ctx) => ctx.Battle.EnemiesOf(ctx.Caster).Any(h => Newest(h) != null);
+
+    public override void Execute(SkillContext ctx, HeroCombatant target)
+    {
+        var buff = Newest(target);
+        if (buff == null) return;
+        var def = buff.Definition;
+        int rounds = Mathf.Max(1, buff.RoundsLeft);
+        target.Effects.RemoveKind(EffectKind.Buff, 1);
+        var team = ctx.Battle.TeamOf(ctx.Caster).Where(h => h != null && !h.IsSummon && !h.Health.IsDead).ToList();
+        var ally = team[ctx.Rng != null ? ctx.Rng.Next(team.Count) : BattleRandom.Range(0, team.Count)];
+        ally.Effects.Apply(def, rounds, ctx.Caster);
+        SkillVfxPlayer.EffectApplied(ally, def);
+        ctx.Log($"    {ctx.Name(target)}'s {def.ColoredName} is stolen for {ctx.Name(ally)}");
+    }
+}
+
+[Serializable, SkillPart("Pull Forward", "Drags the target to a free cell in its team's front column.")]
+public class PullForwardAction : SkillAction
+{
+    public override string Describe() => "Pull the target to the front row";
+
+    public override void Execute(SkillContext ctx, HeroCombatant target)
+    {
+        if (target.Health.IsDead) return;
+        if (ctx.Battle.PullForward(target)) ctx.Log($"    {ctx.Name(target)} is dragged to the <color=#ffd27a>front row</color>");
     }
 }

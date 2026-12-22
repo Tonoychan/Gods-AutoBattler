@@ -196,14 +196,15 @@ public sealed class SkillCombatCatalog
             string? effId = pe.ValueKind == JsonValueKind.String ? pe.GetString() : ReadString(pe, "id");
             if (!string.IsNullOrWhiteSpace(effId) && effects.TryGetValue(effId.Trim(), out var eff))
                 skill.passiveEffect = eff;
+            skill.passiveForTeam = ReadBool(s, "passiveForTeam");
         }
 
         map[id] = skill;
     }
 
-    static SkillTargeting ReadTargeting(JsonElement s)
+    static SkillTargeting ReadTargeting(JsonElement s, string name = "targeting")
     {
-        if (!s.TryGetProperty("targeting", out var t))
+        if (!s.TryGetProperty(name, out var t))
             return new SkillTargeting();
         return new SkillTargeting
         {
@@ -234,6 +235,7 @@ public sealed class SkillCombatCatalog
             {
                 chancePercent = ReadFloat(t, "chancePercent", 100f),
                 everyNthAttack = Math.Max(1, ReadInt(t, "everyNthAttack", 1)),
+                ownerBelowPercent = ReadFloat(t, "ownerBelowPercent"),
                 replacesAttack = ReadBool(t, "replacesAttack"),
             },
             "AttackedTrigger" => new AttackedTrigger { chancePercent = ReadFloat(t, "chancePercent", 20f) },
@@ -262,6 +264,15 @@ public sealed class SkillCombatCatalog
     }
 
     static SkillAction? ReadAction(JsonElement a, Dictionary<string, StatusEffectDefinition> effects)
+    {
+        var action = ReadActionPart(a, effects);
+        if (action == null || !ReadBool(a, "elsewhere")) return action;
+        action.elsewhere = true;
+        action.elsewhereTargets = ReadTargeting(a, "elsewhereTargets");
+        return action;
+    }
+
+    static SkillAction? ReadActionPart(JsonElement a, Dictionary<string, StatusEffectDefinition> effects)
     {
         string type = ReadString(a, "type") ?? "";
         return type switch
@@ -313,6 +324,9 @@ public sealed class SkillCombatCatalog
                 fallbackMagicalPower = ReadFloat(a, "fallbackMagicalPower"),
             },
             "ExtraAttackAction" => new ExtraAttackAction(),
+            "ReviveAction" => new ReviveAction { healthPercent = ReadFloat(a, "healthPercent", 50f) },
+            "StealBuffAction" => new StealBuffAction(),
+            "PullForwardAction" => new PullForwardAction(),
             "ExecuteAction" => new ExecuteAction { healthPercent = ReadFloat(a, "healthPercent", 15f) },
             "HealTeamAtStacksAction" => new HealTeamAtStacksAction
             {

@@ -20,7 +20,7 @@ static class WorldMarchFightTeams
         var taken = new HashSet<(int, int)>();
         foreach (var id in heroIds)
         {
-            if (!catalog.TryGet(id, out var entry)) continue;
+            if (!catalog.TryGet(id, out var entry) || !entry.Playable) continue;   // a seasonal hero that is switched off stays home
             int level = 1, rarity = 0;
             if (snap != null)
             {

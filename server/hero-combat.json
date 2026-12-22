@@ -15,7 +15,63 @@
             },
             "uniqueSkillId": "SacredFlame",
             "attackStyle": 0,
-            "rangedShot": 0
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "Amaterasu",
+            "displayName": "Amaterasu",
+            "maxHealth": 85,
+            "baseStats": {
+                "attack": 4,
+                "defense": 4,
+                "speed": 11,
+                "armour": 4,
+                "intelligence": 15,
+                "luck": 7
+            },
+            "uniqueSkillId": "SunsRadiance",
+            "attackStyle": 1,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": true
+        },
+        {
+            "id": "Ammit",
+            "displayName": "Ammit",
+            "maxHealth": 100,
+            "baseStats": {
+                "attack": 10,
+                "defense": 5,
+                "speed": 10,
+                "armour": 5,
+                "intelligence": 10,
+                "luck": 5
+            },
+            "uniqueSkillId": "Tandava",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "AmmitFoe",
+            "displayName": "Ammit",
+            "maxHealth": 104,
+            "baseStats": {
+                "attack": 11,
+                "defense": 6,
+                "speed": 9,
+                "armour": 5,
+                "intelligence": 5,
+                "luck": 5
+            },
+            "uniqueSkillId": "Devour",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
         },
         {
             "id": "Annapurna",
@@ -31,7 +87,171 @@
             },
             "uniqueSkillId": "EndlessFeast",
             "attackStyle": 0,
-            "rangedShot": 0
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "Anubis",
+            "displayName": "Anubis",
+            "maxHealth": 95,
+            "baseStats": {
+                "attack": 12,
+                "defense": 6,
+                "speed": 12,
+                "armour": 4,
+                "intelligence": 4,
+                "luck": 7
+            },
+            "uniqueSkillId": "WeighingOfTheHeart",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": true
+        },
+        {
+            "id": "Aphrodite",
+            "displayName": "Aphrodite",
+            "maxHealth": 95,
+            "baseStats": {
+                "attack": 4,
+                "defense": 5,
+                "speed": 12,
+                "armour": 5,
+                "intelligence": 10,
+                "luck": 9
+            },
+            "uniqueSkillId": "EnchantingKiss",
+            "attackStyle": 1,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": true
+        },
+        {
+            "id": "Apollo",
+            "displayName": "Apollo",
+            "maxHealth": 90,
+            "baseStats": {
+                "attack": 11,
+                "defense": 5,
+                "speed": 10,
+                "armour": 4,
+                "intelligence": 4,
+                "luck": 6
+            },
+            "uniqueSkillId": "HealingHymn",
+            "attackStyle": 1,
+            "rangedShot": 1,
+            "magicalMelee": false,
+            "playable": true
+        },
+        {
+            "id": "Ares",
+            "displayName": "Ares",
+            "maxHealth": 105,
+            "baseStats": {
+                "attack": 13,
+                "defense": 5,
+                "speed": 11,
+                "armour": 4,
+                "intelligence": 4,
+                "luck": 6
+            },
+            "uniqueSkillId": "RageOfWar",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": true
+        },
+        {
+            "id": "Artemis",
+            "displayName": "Artemis",
+            "maxHealth": 85,
+            "baseStats": {
+                "attack": 14,
+                "defense": 4,
+                "speed": 13,
+                "armour": 4,
+                "intelligence": 4,
+                "luck": 8
+            },
+            "uniqueSkillId": "ArtemisMark",
+            "attackStyle": 1,
+            "rangedShot": 1,
+            "magicalMelee": false,
+            "playable": true
+        },
+        {
+            "id": "Athena",
+            "displayName": "Athena",
+            "maxHealth": 135,
+            "baseStats": {
+                "attack": 8,
+                "defense": 10,
+                "speed": 9,
+                "armour": 10,
+                "intelligence": 3,
+                "luck": 4
+            },
+            "uniqueSkillId": "AegisGuard",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": true
+        },
+        {
+            "id": "BabaYaga",
+            "displayName": "Baba Yaga",
+            "maxHealth": 120,
+            "baseStats": {
+                "attack": 5,
+                "defense": 6,
+                "speed": 10,
+                "armour": 5,
+                "intelligence": 12,
+                "luck": 5
+            },
+            "uniqueSkillId": "WitchsHex",
+            "attackStyle": 1,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "Baldur",
+            "displayName": "Baldur",
+            "maxHealth": 130,
+            "baseStats": {
+                "attack": 7,
+                "defense": 10,
+                "speed": 8,
+                "armour": 9,
+                "intelligence": 3,
+                "luck": 8
+            },
+            "uniqueSkillId": "Untouchable",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": true
+        },
+        {
+            "id": "Bhasmasura",
+            "displayName": "Bhasmasura",
+            "maxHealth": 120,
+            "baseStats": {
+                "attack": 13,
+                "defense": 5,
+                "speed": 12,
+                "armour": 5,
+                "intelligence": 5,
+                "luck": 5
+            },
+            "uniqueSkillId": "TouchOfAsh",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
         },
         {
             "id": "Bhudevi",
@@ -47,11 +267,31 @@
             },
             "uniqueSkillId": "EarthsEndurance",
             "attackStyle": 0,
-            "rangedShot": 0
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
         },
         {
             "id": "Brahma",
             "displayName": "Brahma",
+            "maxHealth": 110,
+            "baseStats": {
+                "attack": 4,
+                "defense": 6,
+                "speed": 10,
+                "armour": 5,
+                "intelligence": 10,
+                "luck": 6
+            },
+            "uniqueSkillId": "ActOfCreation",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": true,
+            "playable": true
+        },
+        {
+            "id": "Cerberus",
+            "displayName": "Cerberus",
             "maxHealth": 100,
             "baseStats": {
                 "attack": 10,
@@ -61,9 +301,29 @@
                 "intelligence": 10,
                 "luck": 5
             },
-            "uniqueSkillId": "ActOfCreation",
+            "uniqueSkillId": "Bloodthirst",
             "attackStyle": 0,
-            "rangedShot": 0
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "CerberusFoe",
+            "displayName": "Cerberus",
+            "maxHealth": 215,
+            "baseStats": {
+                "attack": 12,
+                "defense": 7,
+                "speed": 11,
+                "armour": 7,
+                "intelligence": 5,
+                "luck": 5
+            },
+            "uniqueSkillId": "TripleBite",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
         },
         {
             "id": "Chandra",
@@ -79,11 +339,49 @@
             },
             "uniqueSkillId": "WaxingMoon",
             "attackStyle": 0,
-            "rangedShot": 0
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
         },
         {
-            "id": "Durga",
-            "displayName": "Durga",
+            "id": "ChangE",
+            "displayName": "Chang'e",
+            "maxHealth": 90,
+            "baseStats": {
+                "attack": 4,
+                "defense": 5,
+                "speed": 12,
+                "armour": 4,
+                "intelligence": 10,
+                "luck": 5
+            },
+            "uniqueSkillId": "MoonlightElixir",
+            "attackStyle": 1,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": true
+        },
+        {
+            "id": "Circe",
+            "displayName": "Circe",
+            "maxHealth": 110,
+            "baseStats": {
+                "attack": 5,
+                "defense": 5,
+                "speed": 11,
+                "armour": 5,
+                "intelligence": 12,
+                "luck": 5
+            },
+            "uniqueSkillId": "BeastPotion",
+            "attackStyle": 1,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "Cyclops",
+            "displayName": "Cyclops",
             "maxHealth": 100,
             "baseStats": {
                 "attack": 10,
@@ -93,13 +391,123 @@
                 "intelligence": 10,
                 "luck": 5
             },
-            "uniqueSkillId": "TenArmedFury",
-            "attackStyle": 0,
-            "rangedShot": 0
+            "uniqueSkillId": "Tandava",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
         },
         {
-            "id": "Ganesha",
-            "displayName": "Ganesha",
+            "id": "CyclopsFoe",
+            "displayName": "Cyclops",
+            "maxHealth": 128,
+            "baseStats": {
+                "attack": 9,
+                "defense": 7,
+                "speed": 7,
+                "armour": 6,
+                "intelligence": 5,
+                "luck": 5
+            },
+            "uniqueSkillId": "CrushingClub",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "Draugr",
+            "displayName": "Draugr",
+            "maxHealth": 100,
+            "baseStats": {
+                "attack": 10,
+                "defense": 5,
+                "speed": 10,
+                "armour": 5,
+                "intelligence": 10,
+                "luck": 5
+            },
+            "uniqueSkillId": "TreasureVault",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "DraugrFoe",
+            "displayName": "Draugr",
+            "maxHealth": 92,
+            "baseStats": {
+                "attack": 10,
+                "defense": 6,
+                "speed": 8,
+                "armour": 6,
+                "intelligence": 5,
+                "luck": 5
+            },
+            "uniqueSkillId": "Undying",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "Durga",
+            "displayName": "Durga",
+            "maxHealth": 100,
+            "baseStats": {
+                "attack": 13,
+                "defense": 6,
+                "speed": 11,
+                "armour": 4,
+                "intelligence": 4,
+                "luck": 6
+            },
+            "uniqueSkillId": "EightArmedFury",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": true
+        },
+        {
+            "id": "Echidna",
+            "displayName": "Echidna",
+            "maxHealth": 135,
+            "baseStats": {
+                "attack": 5,
+                "defense": 6,
+                "speed": 9,
+                "armour": 5,
+                "intelligence": 12,
+                "luck": 5
+            },
+            "uniqueSkillId": "MotherOfMonsters",
+            "attackStyle": 1,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "Eris",
+            "displayName": "Eris",
+            "maxHealth": 112,
+            "baseStats": {
+                "attack": 5,
+                "defense": 5,
+                "speed": 12,
+                "armour": 5,
+                "intelligence": 12,
+                "luck": 5
+            },
+            "uniqueSkillId": "GoldenApple",
+            "attackStyle": 1,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "Fenrir",
+            "displayName": "Fenrir",
             "maxHealth": 100,
             "baseStats": {
                 "attack": 10,
@@ -111,7 +519,63 @@
             },
             "uniqueSkillId": "RemoverOfObstacles",
             "attackStyle": 0,
-            "rangedShot": 0
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "FenrirFoe",
+            "displayName": "Fenrir",
+            "maxHealth": 210,
+            "baseStats": {
+                "attack": 13,
+                "defense": 7,
+                "speed": 13,
+                "armour": 6,
+                "intelligence": 5,
+                "luck": 5
+            },
+            "uniqueSkillId": "Unchained",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "Freya",
+            "displayName": "Freya",
+            "maxHealth": 100,
+            "baseStats": {
+                "attack": 4,
+                "defense": 6,
+                "speed": 11,
+                "armour": 4,
+                "intelligence": 13,
+                "luck": 8
+            },
+            "uniqueSkillId": "ValkyriesChoice",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": true,
+            "playable": true
+        },
+        {
+            "id": "Ganesha",
+            "displayName": "Ganesha",
+            "maxHealth": 145,
+            "baseStats": {
+                "attack": 6,
+                "defense": 10,
+                "speed": 7,
+                "armour": 10,
+                "intelligence": 3,
+                "luck": 5
+            },
+            "uniqueSkillId": "RemoverOfObstacles40",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": true
         },
         {
             "id": "Ganga",
@@ -127,7 +591,63 @@
             },
             "uniqueSkillId": "PurifyingFlow",
             "attackStyle": 0,
-            "rangedShot": 0
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "Gilgamesh",
+            "displayName": "Gilgamesh",
+            "maxHealth": 125,
+            "baseStats": {
+                "attack": 9,
+                "defense": 10,
+                "speed": 8,
+                "armour": 9,
+                "intelligence": 3,
+                "luck": 6
+            },
+            "uniqueSkillId": "TwoThirdsDivine",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": true
+        },
+        {
+            "id": "Guanyin",
+            "displayName": "Guanyin",
+            "maxHealth": 100,
+            "baseStats": {
+                "attack": 4,
+                "defense": 5,
+                "speed": 10,
+                "armour": 5,
+                "intelligence": 9,
+                "luck": 5
+            },
+            "uniqueSkillId": "VaseOfPureWater",
+            "attackStyle": 1,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": true
+        },
+        {
+            "id": "Hades",
+            "displayName": "Hades",
+            "maxHealth": 100,
+            "baseStats": {
+                "attack": 4,
+                "defense": 5,
+                "speed": 9,
+                "armour": 4,
+                "intelligence": 14,
+                "luck": 7
+            },
+            "uniqueSkillId": "TollOfTheDead",
+            "attackStyle": 1,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": true
         },
         {
             "id": "Hamsa",
@@ -143,11 +663,139 @@
             },
             "uniqueSkillId": "",
             "attackStyle": 0,
-            "rangedShot": 0
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
         },
         {
             "id": "Hanuman",
             "displayName": "Hanuman",
+            "maxHealth": 135,
+            "baseStats": {
+                "attack": 9,
+                "defense": 9,
+                "speed": 9,
+                "armour": 9,
+                "intelligence": 3,
+                "luck": 5
+            },
+            "uniqueSkillId": "MountainBearer",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": true
+        },
+        {
+            "id": "Heimdall",
+            "displayName": "Heimdall",
+            "maxHealth": 135,
+            "baseStats": {
+                "attack": 7,
+                "defense": 11,
+                "speed": 7,
+                "armour": 9,
+                "intelligence": 3,
+                "luck": 5
+            },
+            "uniqueSkillId": "GjallarhornWatch",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": true
+        },
+        {
+            "id": "Hel",
+            "displayName": "Hel",
+            "maxHealth": 125,
+            "baseStats": {
+                "attack": 5,
+                "defense": 6,
+                "speed": 10,
+                "armour": 5,
+                "intelligence": 12,
+                "luck": 5
+            },
+            "uniqueSkillId": "QueenOfTheDead",
+            "attackStyle": 1,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "Hera",
+            "displayName": "Hera",
+            "maxHealth": 105,
+            "baseStats": {
+                "attack": 4,
+                "defense": 6,
+                "speed": 11,
+                "armour": 5,
+                "intelligence": 10,
+                "luck": 6
+            },
+            "uniqueSkillId": "QueensDecree",
+            "attackStyle": 1,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": true
+        },
+        {
+            "id": "Hermes",
+            "displayName": "Hermes",
+            "maxHealth": 95,
+            "baseStats": {
+                "attack": 9,
+                "defense": 6,
+                "speed": 16,
+                "armour": 5,
+                "intelligence": 4,
+                "luck": 6
+            },
+            "uniqueSkillId": "SwiftMessenger",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": true
+        },
+        {
+            "id": "Hiranyakashipu",
+            "displayName": "Hiranyakashipu",
+            "maxHealth": 150,
+            "baseStats": {
+                "attack": 10,
+                "defense": 9,
+                "speed": 9,
+                "armour": 8,
+                "intelligence": 5,
+                "luck": 5
+            },
+            "uniqueSkillId": "BoonOfInvincibility",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "Humbaba",
+            "displayName": "Humbaba",
+            "maxHealth": 165,
+            "baseStats": {
+                "attack": 10,
+                "defense": 9,
+                "speed": 7,
+                "armour": 8,
+                "intelligence": 5,
+                "luck": 5
+            },
+            "uniqueSkillId": "CedarGuardian",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "Hydra",
+            "displayName": "Hydra",
             "maxHealth": 100,
             "baseStats": {
                 "attack": 10,
@@ -157,9 +805,29 @@
                 "intelligence": 10,
                 "luck": 5
             },
-            "uniqueSkillId": "GadaLeap",
+            "uniqueSkillId": "ActOfCreation",
             "attackStyle": 0,
-            "rangedShot": 0
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "HydraFoe",
+            "displayName": "Hydra",
+            "maxHealth": 230,
+            "baseStats": {
+                "attack": 12,
+                "defense": 8,
+                "speed": 9,
+                "armour": 7,
+                "intelligence": 5,
+                "luck": 5
+            },
+            "uniqueSkillId": "RegrowingHeads",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
         },
         {
             "id": "Indra",
@@ -175,11 +843,31 @@
             },
             "uniqueSkillId": "Vajra",
             "attackStyle": 0,
-            "rangedShot": 0
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
         },
         {
-            "id": "Kali",
-            "displayName": "Kali",
+            "id": "Isis",
+            "displayName": "Isis",
+            "maxHealth": 100,
+            "baseStats": {
+                "attack": 4,
+                "defense": 6,
+                "speed": 9,
+                "armour": 4,
+                "intelligence": 10,
+                "luck": 5
+            },
+            "uniqueSkillId": "WingsOfIsis",
+            "attackStyle": 1,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": true
+        },
+        {
+            "id": "Jormungandr",
+            "displayName": "Jormungandr",
             "maxHealth": 100,
             "baseStats": {
                 "attack": 10,
@@ -191,7 +879,45 @@
             },
             "uniqueSkillId": "Bloodthirst",
             "attackStyle": 0,
-            "rangedShot": 0
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "JormungandrFoe",
+            "displayName": "Jormungandr",
+            "maxHealth": 240,
+            "baseStats": {
+                "attack": 12,
+                "defense": 8,
+                "speed": 8,
+                "armour": 8,
+                "intelligence": 5,
+                "luck": 5
+            },
+            "uniqueSkillId": "WorldVenom",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "Kali",
+            "displayName": "Kali",
+            "maxHealth": 90,
+            "baseStats": {
+                "attack": 14,
+                "defense": 5,
+                "speed": 12,
+                "armour": 4,
+                "intelligence": 4,
+                "luck": 7
+            },
+            "uniqueSkillId": "Bloodthirst",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": true
         },
         {
             "id": "Kamadeva",
@@ -207,7 +933,9 @@
             },
             "uniqueSkillId": "ArrowofDesire",
             "attackStyle": 0,
-            "rangedShot": 0
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
         },
         {
             "id": "Kartik",
@@ -223,23 +951,45 @@
             },
             "uniqueSkillId": "VelStrike",
             "attackStyle": 0,
-            "rangedShot": 0
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
         },
         {
             "id": "Krishna",
             "displayName": "Krishna",
             "maxHealth": 100,
             "baseStats": {
-                "attack": 10,
-                "defense": 5,
-                "speed": 10,
+                "attack": 9,
+                "defense": 6,
+                "speed": 13,
                 "armour": 5,
-                "intelligence": 10,
+                "intelligence": 4,
+                "luck": 8
+            },
+            "uniqueSkillId": "CharioteersCounsel",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": true
+        },
+        {
+            "id": "Kronos",
+            "displayName": "Kronos",
+            "maxHealth": 160,
+            "baseStats": {
+                "attack": 5,
+                "defense": 7,
+                "speed": 8,
+                "armour": 6,
+                "intelligence": 13,
                 "luck": 5
             },
-            "uniqueSkillId": "SudarshanaChakra",
-            "attackStyle": 0,
-            "rangedShot": 0
+            "uniqueSkillId": "SlowingOfTime",
+            "attackStyle": 1,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
         },
         {
             "id": "Kubera",
@@ -255,11 +1005,121 @@
             },
             "uniqueSkillId": "TreasureVault",
             "attackStyle": 0,
-            "rangedShot": 0
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "Kumbhakarna",
+            "displayName": "Kumbhakarna",
+            "maxHealth": 185,
+            "baseStats": {
+                "attack": 10,
+                "defense": 8,
+                "speed": 5,
+                "armour": 8,
+                "intelligence": 5,
+                "luck": 5
+            },
+            "uniqueSkillId": "WakingGiant",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
         },
         {
             "id": "Lakshmi",
             "displayName": "Lakshmi",
+            "maxHealth": 100,
+            "baseStats": {
+                "attack": 4,
+                "defense": 6,
+                "speed": 10,
+                "armour": 4,
+                "intelligence": 8,
+                "luck": 9
+            },
+            "uniqueSkillId": "LotusBlessing",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": true,
+            "playable": true
+        },
+        {
+            "id": "Loki",
+            "displayName": "Loki",
+            "maxHealth": 105,
+            "baseStats": {
+                "attack": 9,
+                "defense": 5,
+                "speed": 13,
+                "armour": 5,
+                "intelligence": 4,
+                "luck": 9
+            },
+            "uniqueSkillId": "TrickstersTheft",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": true
+        },
+        {
+            "id": "Mahishasura",
+            "displayName": "Mahishasura",
+            "maxHealth": 155,
+            "baseStats": {
+                "attack": 10,
+                "defense": 8,
+                "speed": 9,
+                "armour": 8,
+                "intelligence": 5,
+                "luck": 5
+            },
+            "uniqueSkillId": "BuffaloCharge",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "Maui",
+            "displayName": "Maui",
+            "maxHealth": 105,
+            "baseStats": {
+                "attack": 13,
+                "defense": 5,
+                "speed": 10,
+                "armour": 4,
+                "intelligence": 4,
+                "luck": 8
+            },
+            "uniqueSkillId": "HookOfMaui",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": true
+        },
+        {
+            "id": "Medusa",
+            "displayName": "Medusa",
+            "maxHealth": 115,
+            "baseStats": {
+                "attack": 12,
+                "defense": 5,
+                "speed": 11,
+                "armour": 5,
+                "intelligence": 5,
+                "luck": 5
+            },
+            "uniqueSkillId": "PetrifyingGaze",
+            "attackStyle": 1,
+            "rangedShot": 1,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "Minotaur",
+            "displayName": "Minotaur",
             "maxHealth": 100,
             "baseStats": {
                 "attack": 10,
@@ -269,9 +1129,191 @@
                 "intelligence": 10,
                 "luck": 5
             },
-            "uniqueSkillId": "FortunesBloom",
+            "uniqueSkillId": "DeathsDecree",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "MinotaurFoe",
+            "displayName": "Minotaur",
+            "maxHealth": 98,
+            "baseStats": {
+                "attack": 11,
+                "defense": 5,
+                "speed": 10,
+                "armour": 6,
+                "intelligence": 5,
+                "luck": 5
+            },
+            "uniqueSkillId": "LabyrinthCharge",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "Naga",
+            "displayName": "Naga",
+            "maxHealth": 100,
+            "baseStats": {
+                "attack": 10,
+                "defense": 5,
+                "speed": 10,
+                "armour": 5,
+                "intelligence": 10,
+                "luck": 5
+            },
+            "uniqueSkillId": "NooseofVaruna",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "NagaFoe",
+            "displayName": "Naga",
+            "maxHealth": 90,
+            "baseStats": {
+                "attack": 10,
+                "defense": 5,
+                "speed": 11,
+                "armour": 4,
+                "intelligence": 5,
+                "luck": 5
+            },
+            "uniqueSkillId": "VenomBite",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "Narakasura",
+            "displayName": "Narakasura",
+            "maxHealth": 140,
+            "baseStats": {
+                "attack": 12,
+                "defense": 7,
+                "speed": 10,
+                "armour": 7,
+                "intelligence": 5,
+                "luck": 5
+            },
+            "uniqueSkillId": "TyrantsAssault",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "Odin",
+            "displayName": "Odin",
+            "maxHealth": 110,
+            "baseStats": {
+                "attack": 10,
+                "defense": 6,
+                "speed": 11,
+                "armour": 5,
+                "intelligence": 4,
+                "luck": 6
+            },
+            "uniqueSkillId": "AllSeeingEye",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": true
+        },
+        {
+            "id": "Oni",
+            "displayName": "Oni",
+            "maxHealth": 100,
+            "baseStats": {
+                "attack": 10,
+                "defense": 5,
+                "speed": 10,
+                "armour": 5,
+                "intelligence": 10,
+                "luck": 5
+            },
+            "uniqueSkillId": "TreasureVault",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "OniFoe",
+            "displayName": "Oni",
+            "maxHealth": 108,
+            "baseStats": {
+                "attack": 11,
+                "defense": 6,
+                "speed": 8,
+                "armour": 5,
+                "intelligence": 5,
+                "luck": 5
+            },
+            "uniqueSkillId": "IronClub",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "Orochi",
+            "displayName": "Orochi",
+            "maxHealth": 100,
+            "baseStats": {
+                "attack": 10,
+                "defense": 5,
+                "speed": 10,
+                "armour": 5,
+                "intelligence": 10,
+                "luck": 5
+            },
+            "uniqueSkillId": "Bloodthirst",
             "attackStyle": 0,
-            "rangedShot": 0
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "OrochiFoe",
+            "displayName": "Yamata no Orochi",
+            "maxHealth": 235,
+            "baseStats": {
+                "attack": 12,
+                "defense": 7,
+                "speed": 10,
+                "armour": 7,
+                "intelligence": 5,
+                "luck": 5
+            },
+            "uniqueSkillId": "EightHeads",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "Osiris",
+            "displayName": "Osiris",
+            "maxHealth": 110,
+            "baseStats": {
+                "attack": 4,
+                "defense": 7,
+                "speed": 8,
+                "armour": 4,
+                "intelligence": 9,
+                "luck": 5
+            },
+            "uniqueSkillId": "Resurrection",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": true,
+            "playable": true
         },
         {
             "id": "Parvati",
@@ -287,7 +1329,81 @@
             },
             "uniqueSkillId": "ShaktiBond",
             "attackStyle": 0,
-            "rangedShot": 0
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "Pazuzu",
+            "displayName": "Pazuzu",
+            "maxHealth": 130,
+            "baseStats": {
+                "attack": 5,
+                "defense": 6,
+                "speed": 12,
+                "armour": 5,
+                "intelligence": 13,
+                "luck": 5
+            },
+            "uniqueSkillId": "PlagueWind",
+            "attackStyle": 1,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "Poseidon",
+            "displayName": "Poseidon",
+            "maxHealth": 140,
+            "baseStats": {
+                "attack": 3,
+                "defense": 10,
+                "speed": 8,
+                "armour": 8,
+                "intelligence": 8,
+                "luck": 5
+            },
+            "uniqueSkillId": "TidalWall",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": true,
+            "playable": true
+        },
+        {
+            "id": "Quetzalcoatl",
+            "displayName": "Quetzalcoatl",
+            "maxHealth": 90,
+            "baseStats": {
+                "attack": 4,
+                "defense": 4,
+                "speed": 12,
+                "armour": 4,
+                "intelligence": 13,
+                "luck": 7
+            },
+            "uniqueSkillId": "FeatheredGale",
+            "attackStyle": 1,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": true
+        },
+        {
+            "id": "Ra",
+            "displayName": "Ra",
+            "maxHealth": 95,
+            "baseStats": {
+                "attack": 4,
+                "defense": 4,
+                "speed": 10,
+                "armour": 4,
+                "intelligence": 14,
+                "luck": 7
+            },
+            "uniqueSkillId": "SolarFlare",
+            "attackStyle": 1,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": true
         },
         {
             "id": "Radha",
@@ -303,11 +1419,13 @@
             },
             "uniqueSkillId": "EternalDevotion",
             "attackStyle": 0,
-            "rangedShot": 0
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
         },
         {
-            "id": "Rama",
-            "displayName": "Rama",
+            "id": "Rakshasa",
+            "displayName": "Rakshasa",
             "maxHealth": 100,
             "baseStats": {
                 "attack": 10,
@@ -317,9 +1435,83 @@
                 "intelligence": 10,
                 "luck": 5
             },
+            "uniqueSkillId": "DeathsDecree",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "RakshasaFoe",
+            "displayName": "Rakshasa",
+            "maxHealth": 92,
+            "baseStats": {
+                "attack": 11,
+                "defense": 5,
+                "speed": 10,
+                "armour": 5,
+                "intelligence": 5,
+                "luck": 5
+            },
+            "uniqueSkillId": "SavageSlash",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "Raktabija",
+            "displayName": "Raktabija",
+            "maxHealth": 135,
+            "baseStats": {
+                "attack": 11,
+                "defense": 6,
+                "speed": 10,
+                "armour": 5,
+                "intelligence": 5,
+                "luck": 5
+            },
+            "uniqueSkillId": "BloodClones",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "Rama",
+            "displayName": "Rama",
+            "maxHealth": 90,
+            "baseStats": {
+                "attack": 14,
+                "defense": 4,
+                "speed": 11,
+                "armour": 4,
+                "intelligence": 4,
+                "luck": 8
+            },
             "uniqueSkillId": "KodandaArrow",
             "attackStyle": 1,
-            "rangedShot": 1
+            "rangedShot": 1,
+            "magicalMelee": false,
+            "playable": true
+        },
+        {
+            "id": "Ravana",
+            "displayName": "Ravana",
+            "maxHealth": 150,
+            "baseStats": {
+                "attack": 5,
+                "defense": 7,
+                "speed": 11,
+                "armour": 6,
+                "intelligence": 13,
+                "luck": 5
+            },
+            "uniqueSkillId": "TenHeadedWrath",
+            "attackStyle": 1,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
         },
         {
             "id": "Rukmini",
@@ -335,7 +1527,9 @@
             },
             "uniqueSkillId": "RoyalBlessing",
             "attackStyle": 0,
-            "rangedShot": 0
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
         },
         {
             "id": "Saraswati",
@@ -351,11 +1545,13 @@
             },
             "uniqueSkillId": "VeenaOfWisdom",
             "attackStyle": 0,
-            "rangedShot": 0
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
         },
         {
-            "id": "Shiva",
-            "displayName": "Shiva",
+            "id": "ScorpionMan",
+            "displayName": "Scorpion Man",
             "maxHealth": 100,
             "baseStats": {
                 "attack": 10,
@@ -365,9 +1561,83 @@
                 "intelligence": 10,
                 "luck": 5
             },
+            "uniqueSkillId": "DeathsDecree",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "ScorpionManFoe",
+            "displayName": "Scorpion Man",
+            "maxHealth": 82,
+            "baseStats": {
+                "attack": 12,
+                "defense": 4,
+                "speed": 11,
+                "armour": 4,
+                "intelligence": 5,
+                "luck": 5
+            },
+            "uniqueSkillId": "PoisonArrow",
+            "attackStyle": 1,
+            "rangedShot": 1,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "Sekhmet",
+            "displayName": "Sekhmet",
+            "maxHealth": 135,
+            "baseStats": {
+                "attack": 13,
+                "defense": 6,
+                "speed": 12,
+                "armour": 5,
+                "intelligence": 5,
+                "luck": 5
+            },
+            "uniqueSkillId": "Rampage",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "Set",
+            "displayName": "Set",
+            "maxHealth": 90,
+            "baseStats": {
+                "attack": 13,
+                "defense": 5,
+                "speed": 12,
+                "armour": 4,
+                "intelligence": 4,
+                "luck": 8
+            },
+            "uniqueSkillId": "Sandstorm",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": true
+        },
+        {
+            "id": "Shiva",
+            "displayName": "Shiva",
+            "maxHealth": 100,
+            "baseStats": {
+                "attack": 4,
+                "defense": 5,
+                "speed": 10,
+                "armour": 4,
+                "intelligence": 13,
+                "luck": 7
+            },
             "uniqueSkillId": "Tandava",
-            "attackStyle": 0,
-            "rangedShot": 0
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": true,
+            "playable": true
         },
         {
             "id": "Sita",
@@ -383,7 +1653,45 @@
             },
             "uniqueSkillId": "AgniPariksha",
             "attackStyle": 0,
-            "rangedShot": 0
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "SunWukong",
+            "displayName": "Sun Wukong",
+            "maxHealth": 90,
+            "baseStats": {
+                "attack": 13,
+                "defense": 5,
+                "speed": 13,
+                "armour": 4,
+                "intelligence": 4,
+                "luck": 9
+            },
+            "uniqueSkillId": "SeventyTwoTransformations",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": true
+        },
+        {
+            "id": "Surtr",
+            "displayName": "Surtr",
+            "maxHealth": 145,
+            "baseStats": {
+                "attack": 13,
+                "defense": 6,
+                "speed": 9,
+                "armour": 6,
+                "intelligence": 5,
+                "luck": 5
+            },
+            "uniqueSkillId": "FlamesOfRagnarok",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
         },
         {
             "id": "Surya",
@@ -399,7 +1707,117 @@
             },
             "uniqueSkillId": "BlazingDawn",
             "attackStyle": 0,
-            "rangedShot": 0
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "Susanoo",
+            "displayName": "Susanoo",
+            "maxHealth": 95,
+            "baseStats": {
+                "attack": 13,
+                "defense": 4,
+                "speed": 11,
+                "armour": 4,
+                "intelligence": 4,
+                "luck": 9
+            },
+            "uniqueSkillId": "StormBlade",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": true
+        },
+        {
+            "id": "Thor",
+            "displayName": "Thor",
+            "maxHealth": 105,
+            "baseStats": {
+                "attack": 13,
+                "defense": 5,
+                "speed": 10,
+                "armour": 4,
+                "intelligence": 4,
+                "luck": 7
+            },
+            "uniqueSkillId": "MjolnirsThunder",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": true
+        },
+        {
+            "id": "Thoth",
+            "displayName": "Thoth",
+            "maxHealth": 95,
+            "baseStats": {
+                "attack": 4,
+                "defense": 5,
+                "speed": 12,
+                "armour": 5,
+                "intelligence": 11,
+                "luck": 6
+            },
+            "uniqueSkillId": "ScribesInsight",
+            "attackStyle": 1,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": true
+        },
+        {
+            "id": "Thrym",
+            "displayName": "Thrym",
+            "maxHealth": 165,
+            "baseStats": {
+                "attack": 10,
+                "defense": 8,
+                "speed": 7,
+                "armour": 8,
+                "intelligence": 5,
+                "luck": 5
+            },
+            "uniqueSkillId": "FrozenGrip",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "Troll",
+            "displayName": "Troll",
+            "maxHealth": 100,
+            "baseStats": {
+                "attack": 10,
+                "defense": 5,
+                "speed": 10,
+                "armour": 5,
+                "intelligence": 10,
+                "luck": 5
+            },
+            "uniqueSkillId": "NooseofVaruna",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "TrollFoe",
+            "displayName": "Troll",
+            "maxHealth": 125,
+            "baseStats": {
+                "attack": 8,
+                "defense": 7,
+                "speed": 7,
+                "armour": 7,
+                "intelligence": 5,
+                "luck": 5
+            },
+            "uniqueSkillId": "StoneHide",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
         },
         {
             "id": "Varuna",
@@ -415,7 +1833,9 @@
             },
             "uniqueSkillId": "NooseofVaruna",
             "attackStyle": 0,
-            "rangedShot": 0
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
         },
         {
             "id": "Vayu",
@@ -431,23 +1851,27 @@
             },
             "uniqueSkillId": "SwiftWind",
             "attackStyle": 0,
-            "rangedShot": 0
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
         },
         {
             "id": "Vishnu",
             "displayName": "Vishnu",
-            "maxHealth": 100,
+            "maxHealth": 110,
             "baseStats": {
-                "attack": 10,
-                "defense": 5,
+                "attack": 9,
+                "defense": 7,
                 "speed": 10,
                 "armour": 5,
-                "intelligence": 10,
-                "luck": 5
+                "intelligence": 4,
+                "luck": 6
             },
             "uniqueSkillId": "PreserversGrace",
-            "attackStyle": 0,
-            "rangedShot": 0
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": true
         },
         {
             "id": "Vishvakarma",
@@ -463,7 +1887,45 @@
             },
             "uniqueSkillId": "DivineForge",
             "attackStyle": 0,
-            "rangedShot": 0
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "Vritra",
+            "displayName": "Vritra",
+            "maxHealth": 100,
+            "baseStats": {
+                "attack": 10,
+                "defense": 5,
+                "speed": 10,
+                "armour": 5,
+                "intelligence": 10,
+                "luck": 5
+            },
+            "uniqueSkillId": "Bloodthirst",
+            "attackStyle": 0,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "VritraFoe",
+            "displayName": "Vritra",
+            "maxHealth": 245,
+            "baseStats": {
+                "attack": 12,
+                "defense": 8,
+                "speed": 8,
+                "armour": 8,
+                "intelligence": 5,
+                "luck": 5
+            },
+            "uniqueSkillId": "DroughtCoil",
+            "attackStyle": 2,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
         },
         {
             "id": "Yama",
@@ -479,7 +1941,9 @@
             },
             "uniqueSkillId": "DeathsDecree",
             "attackStyle": 0,
-            "rangedShot": 0
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
         },
         {
             "id": "Yamuna",
@@ -495,7 +1959,27 @@
             },
             "uniqueSkillId": "DarkCurrent",
             "attackStyle": 0,
-            "rangedShot": 0
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": false
+        },
+        {
+            "id": "Zeus",
+            "displayName": "Zeus",
+            "maxHealth": 95,
+            "baseStats": {
+                "attack": 4,
+                "defense": 4,
+                "speed": 10,
+                "armour": 4,
+                "intelligence": 14,
+                "luck": 7
+            },
+            "uniqueSkillId": "Thunderbolt",
+            "attackStyle": 1,
+            "rangedShot": 0,
+            "magicalMelee": false,
+            "playable": true
         }
     ]
 }

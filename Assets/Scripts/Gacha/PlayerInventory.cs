@@ -43,11 +43,12 @@ public class PlayerInventory
 
     // ================================================================ queries
 
-    public bool OwnsHero(string id) => heroes.Contains(id);
+    /// <summary>Owned and playable: a seasonal hero that is switched off stays in the save but counts as not owned.</summary>
+    public bool OwnsHero(string id) => heroes.Contains(id) && !GameCatalog.IsSeasonal(id);
     public bool OwnsSkill(string id) => skills.Contains(id);
     public int HeroShards(string id) => heroShards.FirstOrDefault(s => s.id == id)?.count ?? 0;
     public int SkillShards(string id) => skillShards.FirstOrDefault(s => s.id == id)?.count ?? 0;
-    public bool CanCombineHero(string id) => !OwnsHero(id) && HeroShards(id) >= ShardsPerUnit;
+    public bool CanCombineHero(string id) => !heroes.Contains(id) && HeroShards(id) >= ShardsPerUnit;
     public bool CanCombineSkill(string id) => !OwnsSkill(id) && SkillShards(id) >= ShardsPerUnit;
 
     /// <summary>The owned heroes, in catalog order.</summary>
@@ -141,7 +142,7 @@ public class PlayerInventory
     /// <summary>A whole hero: owned now, or (already owned) 10 of its shards. Returns true if it was new.</summary>
     public bool GrantHero(string id, bool save = true)
     {
-        bool isNew = !OwnsHero(id);
+        bool isNew = !heroes.Contains(id);
         if (isNew) heroes.Add(id);
         else Add(heroShards, id, ShardsPerUnit);
         if (!SaveSync.applyingFromServer) SaveSync.EnqueueHeroOp(SaveSync.HeroOpGrant, id);

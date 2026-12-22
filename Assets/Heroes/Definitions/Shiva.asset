@@ -13,21 +13,25 @@ MonoBehaviour:
   m_Name: Shiva
   m_EditorClassIdentifier: Assembly-CSharp::HeroDefinition
   displayName: Shiva
+  role: 0
+  seasonal: 0
+  artFrom: {fileID: 0}
   maxHealth: 100
   baseStats:
-    attack: 10
+    attack: 4
     defense: 5
     speed: 10
-    armour: 5
-    intelligence: 10
-    luck: 5
+    armour: 4
+    intelligence: 13
+    luck: 7
   skills:
     unique: {fileID: 11400000, guid: 2545f22dae3ca594f8517e7e6becf78b, type: 2}
     equipped:
     - {fileID: 0}
     - {fileID: 0}
-  attackStyle: 0
+  attackStyle: 2
   rangedShot: 0
+  magicalMelee: 1
   animations:
   - animation: 0
     fps: 8

@@ -13,21 +13,25 @@ MonoBehaviour:
   m_Name: Lakshmi
   m_EditorClassIdentifier: Assembly-CSharp::HeroDefinition
   displayName: Lakshmi
+  role: 2
+  seasonal: 0
+  artFrom: {fileID: 0}
   maxHealth: 100
   baseStats:
-    attack: 10
-    defense: 5
+    attack: 4
+    defense: 6
     speed: 10
-    armour: 5
-    intelligence: 10
-    luck: 5
+    armour: 4
+    intelligence: 8
+    luck: 9
   skills:
-    unique: {fileID: 11400000, guid: 8daf1ef254eab874c81b2dda3b3ee460, type: 2}
+    unique: {fileID: 11400000, guid: aefd0e8eb019a2c4bbfcf14152789014, type: 2}
     equipped:
     - {fileID: 0}
     - {fileID: 0}
-  attackStyle: 0
+  attackStyle: 2
   rangedShot: 0
+  magicalMelee: 1
   animations:
   - animation: 0
     fps: 8

@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b243f4a04eb0954792021302b288c1e, type: 3}
+  m_Name: SwiftMessenger
+  m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
+  displayName: Swift Messenger
+  description: '25% chance each round: a random ally gets an extra attack this round. Passive: all allies have +10% speed.'
+  icon: {fileID: 21300000, guid: 84cc5c307fe727745a4c5493a9d0e38b, type: 3}
+  color: {r: 0.60784316, g: 0.8901961, b: 1, a: 1}
+  category: 0
+  type: 0
+  trigger:
+    rid: 6069777469548528187
+  cooldownRounds: 0
+  maxUsesPerBattle: 0
+  resetsEachCycle: 1
+  targeting:
+    side: 1
+    count: 0
+    number: 2
+    pick: 1
+    includeSelf: 0
+    excludeAttackTarget: 0
+    includeSummons: 0
+    row: 0
+    maxHealthPercent: 0
+  delivery: 2
+  vfx:
+    style: 0
+    color: {r: 0, g: 0, b: 0, a: 0}
+    size: 1
+    cameraShake: 0
+    impactPrefab: {fileID: 3696007233179127096, guid: c248f95ffea8b8543bc7ad0fffe0216d, type: 3}
+    impactPrefabSize: 0.4
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
+  actions:
+  - rid: 6069777469548528188
+  passiveEffect: {fileID: 11400000, guid: 641803e3e135a3949816bb56e66dcc7d, type: 2}
+  passiveForTeam: 1
+  references:
+    version: 2
+    RefIds:
+    - rid: 6069777469548528187
+      type: {class: ChanceTrigger, ns: , asm: Assembly-CSharp}
+      data:
+        chancePercent: 25
+        replacesAttack: 0
+    - rid: 6069777469548528188
+      type: {class: ExtraAttackAction, ns: , asm: Assembly-CSharp}
+      data:
+        elsewhere: 0
+        elsewhereTargets:
+          side: 0
+          count: 0
+          number: 2
+          pick: 0
+          includeSelf: 1
+          excludeAttackTarget: 0
+          includeSummons: 0
+          row: 0
+          maxHealthPercent: 0

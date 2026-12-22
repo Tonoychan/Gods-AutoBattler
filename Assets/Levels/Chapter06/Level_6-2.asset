@@ -16,85 +16,85 @@ MonoBehaviour:
   number: 2
   title: Cloud Bridge
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Areas 2-10): enemy stats x2.18, skill level 6.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.34, skill level 6.'
   enemies:
-  - hero: {fileID: 11400000, guid: 37a2a4be73162b54b9daacabc856f657, type: 2}
-    cell: {x: 0, y: 0}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: affd55dcb3b7cb4479ebbe07b1b55337, type: 2}
-    - {fileID: 11400000, guid: 56ad70b8344a3a74e8ecfc44ecf80925, type: 2}
-    skillLevel: 6
-    customStats: 1
-    maxHealth: 218
-    stats:
-      attack: 22
-      defense: 11
-      speed: 22
-      armour: 11
-      intelligence: 22
-      luck: 11
-  - hero: {fileID: 11400000, guid: 6b8c4f55f3c2a87479f14d41611325be, type: 2}
-    cell: {x: 0, y: 1}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: 5d110c5c793653f49ad102b427f68318, type: 2}
-    - {fileID: 11400000, guid: bc2c04dcbaf2f004f8c7cedbfe5873b1, type: 2}
-    skillLevel: 6
-    customStats: 1
-    maxHealth: 218
-    stats:
-      attack: 22
-      defense: 11
-      speed: 22
-      armour: 11
-      intelligence: 22
-      luck: 11
-  - hero: {fileID: 11400000, guid: 5fdbe07a086cf154094e8db4c3ade6d7, type: 2}
+  - hero: {fileID: 11400000, guid: 0a7d2d934c792004e87e6e62f7dd1447, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 01344780f2e6a9545b9a456e76220a4a, type: 2}
-    - {fileID: 0}
+    - {fileID: 11400000, guid: 4b9b88a61ce0e904390eb05c0ff48883, type: 2}
+    - {fileID: 11400000, guid: 57b13f896b8a3c14dae6a2cd11eb331f, type: 2}
     skillLevel: 6
     customStats: 1
-    maxHealth: 218
+    maxHealth: 292
     stats:
-      attack: 22
-      defense: 11
-      speed: 22
-      armour: 11
-      intelligence: 22
-      luck: 11
-  - hero: {fileID: 11400000, guid: d2076ea60b4dc9a4885615e515be1332, type: 2}
-    cell: {x: 2, y: 1}
+      attack: 19
+      defense: 16
+      speed: 16
+      armour: 16
+      intelligence: 12
+      luck: 12
+  - hero: {fileID: 11400000, guid: cd657e1098f34964b8fd98c017c65193, type: 2}
+    cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: f1136f37f0950894eaf5ad8877052a50, type: 2}
-    - {fileID: 0}
+    - {fileID: 11400000, guid: 9a31f1a58dd56e24db45d6aa0a91cd56, type: 2}
+    - {fileID: 11400000, guid: e2a546c3dfadc974fbf9849651000467, type: 2}
     skillLevel: 6
     customStats: 1
-    maxHealth: 218
+    maxHealth: 299
     stats:
-      attack: 22
-      defense: 11
-      speed: 22
-      armour: 11
-      intelligence: 22
-      luck: 11
-  - hero: {fileID: 11400000, guid: 2d77856792315a541a4a0bf7fc893ea3, type: 2}
-    cell: {x: 3, y: 2}
+      attack: 21
+      defense: 16
+      speed: 16
+      armour: 14
+      intelligence: 12
+      luck: 12
+  - hero: {fileID: 11400000, guid: 0a7d2d934c792004e87e6e62f7dd1447, type: 2}
+    cell: {x: 1, y: 3}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: f19d6d61dfcd08045b82ce6ec18d4f4f, type: 2}
+    - {fileID: 11400000, guid: 41c48287bb6d76f478924ba8abf9829b, type: 2}
     - {fileID: 0}
     skillLevel: 6
     customStats: 1
-    maxHealth: 218
+    maxHealth: 292
     stats:
-      attack: 22
-      defense: 11
-      speed: 22
-      armour: 11
-      intelligence: 22
-      luck: 11
+      attack: 19
+      defense: 16
+      speed: 16
+      armour: 16
+      intelligence: 12
+      luck: 12
+  - hero: {fileID: 11400000, guid: 4f3fd5e2fe343e347a1a4dbcf969d37c, type: 2}
+    cell: {x: 1, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 3cb09e8292cc0634396106ead47320a1, type: 2}
+    - {fileID: 0}
+    skillLevel: 6
+    customStats: 1
+    maxHealth: 252
+    stats:
+      attack: 26
+      defense: 14
+      speed: 19
+      armour: 12
+      intelligence: 12
+      luck: 12
+  - hero: {fileID: 11400000, guid: 4f3fd5e2fe343e347a1a4dbcf969d37c, type: 2}
+    cell: {x: 2, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: affd55dcb3b7cb4479ebbe07b1b55337, type: 2}
+    - {fileID: 0}
+    skillLevel: 6
+    customStats: 1
+    maxHealth: 252
+    stats:
+      attack: 26
+      defense: 14
+      speed: 19
+      armour: 12
+      intelligence: 12
+      luck: 12

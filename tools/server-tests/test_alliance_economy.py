@@ -99,9 +99,9 @@ def test(server):
 
     # lending
     check(err(b, "/alliance/lend", {"id": "NotAHero"}) == "You don't own that hero", "can't lend a hero you don't own")
-    check(err(b, "/alliance/lend", {"id": "Agni"}) is None, "lend Agni")
+    check(err(b, "/alliance/lend", {"id": "Athena"}) is None, "lend Athena")
     loans = mine(a)["loans"]
-    check(len(loans) == 1 and loans[0]["hero"] == "Agni" and loans[0]["level"] == 60, "allies see the loan at its server level")
+    check(len(loans) == 1 and loans[0]["hero"] == "Athena" and loans[0]["level"] == 60, "allies see the loan at its server level")
     bc = me(b)["coins"]
     check(err(a, "/alliance/borrow", {"playerId": b.id}) is None and me(b)["coins"] == bc + 10, "borrowing pays the lender")
     a.post("/alliance/borrow", {"playerId": b.id})

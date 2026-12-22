@@ -14,11 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
   chapter: 9
   number: 10
-  title: Throne of Kailash
+  title: The Deathless King
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Areas 2-10): enemy stats x4.82, skill level 11. Area 9 boss.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x4.87, skill level 11. Area 9 boss.'
   enemies:
-  - hero: {fileID: 11400000, guid: 35ba5a64bc5a89c4d83fdbcc765c2436, type: 2}
+  - hero: {fileID: 11400000, guid: 7882dd0ddba0de045b7723f7a2eaba89, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
@@ -26,15 +26,15 @@ MonoBehaviour:
     - {fileID: 11400000, guid: aabaf805d82a7dc488d37e02163871cd, type: 2}
     skillLevel: 11
     customStats: 1
-    maxHealth: 482
+    maxHealth: 731
     stats:
-      attack: 48
-      defense: 24
-      speed: 48
-      armour: 24
-      intelligence: 48
+      attack: 49
+      defense: 44
+      speed: 44
+      armour: 39
+      intelligence: 24
       luck: 24
-  - hero: {fileID: 11400000, guid: b5497ee2386aa0740bb24db465c418d0, type: 2}
+  - hero: {fileID: 11400000, guid: 8e462e2ed4b54494aa4b886eb7e2cea5, type: 2}
     cell: {x: 1, y: 0}
     useUnique: 1
     equipped:
@@ -42,15 +42,15 @@ MonoBehaviour:
     - {fileID: 11400000, guid: b579ce3d0b8edda45929bf918e127405, type: 2}
     skillLevel: 11
     customStats: 1
-    maxHealth: 482
+    maxHealth: 901
     stats:
-      attack: 48
-      defense: 24
-      speed: 48
-      armour: 24
-      intelligence: 48
+      attack: 49
+      defense: 39
+      speed: 24
+      armour: 39
+      intelligence: 24
       luck: 24
-  - hero: {fileID: 11400000, guid: 2d77856792315a541a4a0bf7fc893ea3, type: 2}
+  - hero: {fileID: 11400000, guid: b62ad85f93f84fe449466710612d4440, type: 2}
     cell: {x: 1, y: 2}
     useUnique: 1
     equipped:
@@ -58,15 +58,15 @@ MonoBehaviour:
     - {fileID: 11400000, guid: dee2e542c92096341a315602d39c2c63, type: 2}
     skillLevel: 11
     customStats: 1
-    maxHealth: 482
+    maxHealth: 1144
     stats:
-      attack: 48
-      defense: 24
-      speed: 48
-      armour: 24
-      intelligence: 48
+      attack: 58
+      defense: 34
+      speed: 49
+      armour: 34
+      intelligence: 24
       luck: 24
-  - hero: {fileID: 11400000, guid: 8d1e74a198a9c9c4c9b3321ad475d308, type: 2}
+  - hero: {fileID: 11400000, guid: f2563e5c8db9f504f99b6a9fc12f2af2, type: 2}
     cell: {x: 2, y: 3}
     useUnique: 1
     equipped:
@@ -74,15 +74,15 @@ MonoBehaviour:
     - {fileID: 11400000, guid: fe10424688f04ae449b2285a222be3f0, type: 2}
     skillLevel: 11
     customStats: 1
-    maxHealth: 482
+    maxHealth: 399
     stats:
-      attack: 48
-      defense: 24
-      speed: 48
-      armour: 24
-      intelligence: 48
+      attack: 58
+      defense: 19
+      speed: 54
+      armour: 19
+      intelligence: 24
       luck: 24
-  - hero: {fileID: 11400000, guid: 7ff8d7aa33642dd45935baa8822213fc, type: 2}
+  - hero: {fileID: 11400000, guid: f2563e5c8db9f504f99b6a9fc12f2af2, type: 2}
     cell: {x: 3, y: 1}
     useUnique: 1
     equipped:
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 11400000, guid: f19d6d61dfcd08045b82ce6ec18d4f4f, type: 2}
     skillLevel: 11
     customStats: 1
-    maxHealth: 482
+    maxHealth: 399
     stats:
-      attack: 48
-      defense: 24
-      speed: 48
-      armour: 24
-      intelligence: 48
+      attack: 58
+      defense: 19
+      speed: 54
+      armour: 19
+      intelligence: 24
       luck: 24

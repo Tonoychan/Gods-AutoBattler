@@ -1,3 +1,5 @@
+using BattleSim;
+
 /// <summary>
 /// Beast and High Beast types (user 2026-12-17): each type always has the same look and a small reward twist.
 /// Same table as Unity BeastTypes (Assets/Scripts/WorldMap/BeastTypes.cs): keep the two in step.
@@ -33,6 +35,16 @@ static class BeastTypes
         new("Orochi", "Orochi", "Kali", 1, 2, 1),                // double gems
         new("Vritra", "Vritra", "Kali", 1, 1, 2),                // double hero shards
     };
+
+    static readonly HeroStats MonsterStats = new(10, 5, 10, 5, 10, 5);
+    const int MonsterHealth = 100;
+
+    /// <summary>A stand-in gives a monster its skill and attack style only: its strength stays the same when heroes are rebalanced.</summary>
+    public static void UseMonsterStats(FightUnit unit, int level, int rarity)
+    {
+        unit.Stats = Progression.Stats(MonsterStats, level, (Rarity)rarity);
+        unit.MaxHp = unit.Hp = Progression.MaxHealth(MonsterHealth, level, (Rarity)rarity);
+    }
 
     public static bool IsBeast(string? name) => Beasts.Any(b => b.Name == name);
     public static bool IsBoss(string? name) => Bosses.Any(b => b.Name == name);

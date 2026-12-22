@@ -14,82 +14,71 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
   chapter: 1
   number: 5
-  title: Night of the Moon
+  title: Blood Moon
   maxRounds: 50
-  notes: 'First 5-enemy team: debuffs and poison.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x0.92, skill level 1.'
   enemies:
-  - hero: {fileID: 11400000, guid: 2570b1961127a5442bcd498d6d175b4a, type: 2}
+  - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
+    - {fileID: 11400000, guid: aabaf805d82a7dc488d37e02163871cd, type: 2}
     - {fileID: 0}
-    - {fileID: 0}
+    skillLevel: 1
     customStats: 1
-    maxHealth: 95
+    maxHealth: 124
     stats:
-      attack: 9
-      defense: 4
-      speed: 10
-      armour: 4
-      intelligence: 9
+      attack: 10
+      defense: 6
+      speed: 9
+      armour: 5
+      intelligence: 5
       luck: 5
-  - hero: {fileID: 11400000, guid: 7ff8d7aa33642dd45935baa8822213fc, type: 2}
-    cell: {x: 0, y: 2}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: 4aa74f3f7ebb3174390874ad650d0224, type: 2}
-    - {fileID: 0}
-    customStats: 1
-    maxHealth: 95
-    stats:
-      attack: 9
-      defense: 4
-      speed: 10
-      armour: 4
-      intelligence: 9
-      luck: 5
-  - hero: {fileID: 11400000, guid: b76111cb90242c34a8fdec9a81eb0e8f, type: 2}
+  - hero: {fileID: 11400000, guid: 45f3edf639a9ab74d9fb862afb7ddd92, type: 2}
     cell: {x: 1, y: 0}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: fe10424688f04ae449b2285a222be3f0, type: 2}
+    - {fileID: 11400000, guid: 5d110c5c793653f49ad102b427f68318, type: 2}
     - {fileID: 0}
+    skillLevel: 1
     customStats: 1
-    maxHealth: 95
+    maxHealth: 85
     stats:
       attack: 9
-      defense: 4
-      speed: 10
-      armour: 4
-      intelligence: 9
+      defense: 6
+      speed: 7
+      armour: 6
+      intelligence: 5
       luck: 5
-  - hero: {fileID: 11400000, guid: fe57e649fb1302a4189fa2a1d8bf36b1, type: 2}
-    cell: {x: 1, y: 3}
+  - hero: {fileID: 11400000, guid: 8c1c1db904cb3ad43b5cadeb69461adb, type: 2}
+    cell: {x: 1, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 3cb09e8292cc0634396106ead47320a1, type: 2}
+    - {fileID: 0}
+    skillLevel: 1
+    customStats: 1
+    maxHealth: 85
+    stats:
+      attack: 10
+      defense: 5
+      speed: 9
+      armour: 5
+      intelligence: 5
+      luck: 5
+  - hero: {fileID: 11400000, guid: 8969307d071279943a5a5ff7959e5170, type: 2}
+    cell: {x: 2, y: 3}
     useUnique: 1
     equipped:
     - {fileID: 0}
     - {fileID: 0}
+    skillLevel: 1
     customStats: 1
-    maxHealth: 95
+    maxHealth: 83
     stats:
       attack: 9
-      defense: 4
+      defense: 5
       speed: 10
       armour: 4
-      intelligence: 9
-      luck: 5
-  - hero: {fileID: 11400000, guid: a45afda9ff626bb4fb97dc6531699217, type: 2}
-    cell: {x: 3, y: 1}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: f2c8c235cc03d734b9db081dae193cb7, type: 2}
-    - {fileID: 0}
-    customStats: 1
-    maxHealth: 95
-    stats:
-      attack: 9
-      defense: 4
-      speed: 10
-      armour: 4
-      intelligence: 9
+      intelligence: 5
       luck: 5

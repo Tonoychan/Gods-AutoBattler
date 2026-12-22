@@ -13,21 +13,25 @@ MonoBehaviour:
   m_Name: Krishna
   m_EditorClassIdentifier: Assembly-CSharp::HeroDefinition
   displayName: Krishna
+  role: 3
+  seasonal: 0
+  artFrom: {fileID: 0}
   maxHealth: 100
   baseStats:
-    attack: 10
-    defense: 5
-    speed: 10
+    attack: 9
+    defense: 6
+    speed: 13
     armour: 5
-    intelligence: 10
-    luck: 5
+    intelligence: 4
+    luck: 8
   skills:
-    unique: {fileID: 11400000, guid: ffb2c3e1b86a0c042a05985cbc589e98, type: 2}
+    unique: {fileID: 11400000, guid: ffb86b6dd60d6064fb5c75fd8329bd8f, type: 2}
     equipped:
     - {fileID: 0}
     - {fileID: 0}
-  attackStyle: 0
+  attackStyle: 2
   rangedShot: 0
+  magicalMelee: 0
   animations:
   - animation: 0
     fps: 8

@@ -16,85 +16,85 @@ MonoBehaviour:
   number: 9
   title: Sky Fortress
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Areas 2-10): enemy stats x2.70, skill level 7.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.89, skill level 7.'
   enemies:
-  - hero: {fileID: 11400000, guid: 2d77856792315a541a4a0bf7fc893ea3, type: 2}
-    cell: {x: 0, y: 1}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: b29fa7748ba0fa64bb9f18c168951d46, type: 2}
-    - {fileID: 11400000, guid: f2b1e7491981ae34abe8e34736f7460a, type: 2}
-    skillLevel: 7
-    customStats: 1
-    maxHealth: 270
-    stats:
-      attack: 27
-      defense: 14
-      speed: 27
-      armour: 14
-      intelligence: 27
-      luck: 14
-  - hero: {fileID: 11400000, guid: 8d1e74a198a9c9c4c9b3321ad475d308, type: 2}
+  - hero: {fileID: 11400000, guid: cd657e1098f34964b8fd98c017c65193, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: fd7801cc231a77f40830a9aca557daa3, type: 2}
-    - {fileID: 11400000, guid: 3cb09e8292cc0634396106ead47320a1, type: 2}
-    skillLevel: 7
-    customStats: 1
-    maxHealth: 270
-    stats:
-      attack: 27
-      defense: 14
-      speed: 27
-      armour: 14
-      intelligence: 27
-      luck: 14
-  - hero: {fileID: 11400000, guid: 37a2a4be73162b54b9daacabc856f657, type: 2}
-    cell: {x: 1, y: 1}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: f89052d710443cb4892a628b287b1d8f, type: 2}
-    - {fileID: 11400000, guid: 01344780f2e6a9545b9a456e76220a4a, type: 2}
-    skillLevel: 7
-    customStats: 1
-    maxHealth: 270
-    stats:
-      attack: 27
-      defense: 14
-      speed: 27
-      armour: 14
-      intelligence: 27
-      luck: 14
-  - hero: {fileID: 11400000, guid: 5fdbe07a086cf154094e8db4c3ade6d7, type: 2}
-    cell: {x: 2, y: 0}
-    useUnique: 1
-    equipped:
+    - {fileID: 11400000, guid: df6ee64505cdeed4e8eada502a82660d, type: 2}
     - {fileID: 11400000, guid: 013d18d5debb84b46bed1230abdac9a7, type: 2}
-    - {fileID: 11400000, guid: 975abac6db372024fb4dadc077b1ec96, type: 2}
     skillLevel: 7
     customStats: 1
-    maxHealth: 270
+    maxHealth: 370
     stats:
-      attack: 27
-      defense: 14
-      speed: 27
-      armour: 14
-      intelligence: 27
+      attack: 26
+      defense: 20
+      speed: 20
+      armour: 17
+      intelligence: 14
       luck: 14
-  - hero: {fileID: 11400000, guid: ec1deb92e8b73c048bbcc07c605394dc, type: 2}
-    cell: {x: 2, y: 3}
+  - hero: {fileID: 11400000, guid: 0a7d2d934c792004e87e6e62f7dd1447, type: 2}
+    cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 41c48287bb6d76f478924ba8abf9829b, type: 2}
+    - {fileID: 11400000, guid: f2b1e7491981ae34abe8e34736f7460a, type: 2}
+    - {fileID: 11400000, guid: f1136f37f0950894eaf5ad8877052a50, type: 2}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 361
+    stats:
+      attack: 23
+      defense: 20
+      speed: 20
+      armour: 20
+      intelligence: 14
+      luck: 14
+  - hero: {fileID: 11400000, guid: cd657e1098f34964b8fd98c017c65193, type: 2}
+    cell: {x: 1, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 32fbafda0b502ad4db4cbfe14dc3c45a, type: 2}
+    - {fileID: 11400000, guid: 57b13f896b8a3c14dae6a2cd11eb331f, type: 2}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 370
+    stats:
+      attack: 26
+      defense: 20
+      speed: 20
+      armour: 17
+      intelligence: 14
+      luck: 14
+  - hero: {fileID: 11400000, guid: 0a7d2d934c792004e87e6e62f7dd1447, type: 2}
+    cell: {x: 1, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 952bf8a565561584b82d4981a3c5d806, type: 2}
+    - {fileID: 11400000, guid: 65ca8bd22c085104993e8b3752b4235b, type: 2}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 361
+    stats:
+      attack: 23
+      defense: 20
+      speed: 20
+      armour: 20
+      intelligence: 14
+      luck: 14
+  - hero: {fileID: 11400000, guid: 4f3fd5e2fe343e347a1a4dbcf969d37c, type: 2}
+    cell: {x: 2, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 56289450280a9bf4b80470a786ce4e34, type: 2}
     - {fileID: 0}
     skillLevel: 7
     customStats: 1
-    maxHealth: 270
+    maxHealth: 312
     stats:
-      attack: 27
-      defense: 14
-      speed: 27
+      attack: 32
+      defense: 17
+      speed: 23
       armour: 14
-      intelligence: 27
+      intelligence: 14
       luck: 14

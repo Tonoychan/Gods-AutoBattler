@@ -31,6 +31,7 @@ static class ServerPveTeamBuilder
                 Column = i,
             }, isLeft: false, out var unit, out _))
                 continue;
+            if (beast && i == 0) BeastTypes.UseMonsterStats(unit, level, rarity);
             if (beast && i == 0) (unit.Look, unit.Name, unit.Scale) = (BeastTypes.BeastOf(site.Name).Look, site.Name, 1.2f);
             units.Add(unit);
         }

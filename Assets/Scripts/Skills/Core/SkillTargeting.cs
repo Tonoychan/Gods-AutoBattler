@@ -8,6 +8,7 @@ public enum RowFilter
     [Tooltip("Front and back row.")] Any,
     [Tooltip("Front row only (anyone if it is empty).")] Front,
     [Tooltip("Back row only (anyone if it is empty).")] Back,
+    [Tooltip("The row the attacked enemy stands in (a beam through its line).")] AttackTargetsRow,
 }
 
 public enum TargetSide
@@ -31,7 +32,7 @@ public enum TargetPick
     [Tooltip("Fewest current HP.")] LowestHealth,
     [Tooltip("Lowest % of max HP (best for heals).")] LowestHealthPercent,
     HighestHealth,
-    [Tooltip("Highest Attack.")] HighestAttack,
+    [Tooltip("Highest Attack (or Intelligence, for casters).")] HighestAttack,
     [Tooltip("Closest to the caster.")] Nearest,
     [Tooltip("The hero that set the trigger off (e.g. the ally whose health dropped). Falls back to Lowest HP %.")] TriggerSource,
     [Tooltip("A random hero in the back row; anyone if the back row is empty.")] BackRow,
@@ -59,13 +60,27 @@ public class SkillTargeting
     [Tooltip("Only heroes at or below this % of max HP (0 = no limit).")]
     [Range(0, 100)] public float maxHealthPercent;
 
+    /// <summary>The nearest free cell in the team's front column for a hero further back.</summary>
+    public static bool FreeFrontCell(IEnumerable<HeroCombatant> team, HeroCombatant hero, out Vector2Int cell)
+    {
+        cell = hero.GridCell;
+        var standing = team.Where(h => h != null && !h.IsSummon && !h.Health.IsDead && h.GridCell.x >= 0).ToList();
+        if (hero.GridCell.x < 0 || standing.Count == 0) return false;
+        int front = standing.Min(h => h.GridCell.x);
+        if (hero.GridCell.x == front) return false;
+        for (int d = 0; d < 4; d++)
+            foreach (int y in new[] { hero.GridCell.y - d, hero.GridCell.y + d })
+                if (y >= 0 && y < 4 && !standing.Any(h => h.GridCell.x == front && h.GridCell.y == y)) { cell = new Vector2Int(front, y); return true; }
+        return false;
+    }
+
     public string Describe()
     {
         if (side == TargetSide.Self) return "self";
         string many = side == TargetSide.Enemies ? "enemies" : "allies";
         string one = side == TargetSide.Enemies ? "enemy" : "ally";
         string self = (side == TargetSide.Allies && !includeSelf ? ", not self" : "") + (excludeAttackTarget ? ", not the attacked one" : "") +
-                      (row != RowFilter.Any ? $", {row.ToString().ToLower()} row" : "") +
+                      (row == RowFilter.AttackTargetsRow ? ", the attacked one's row" : row != RowFilter.Any ? $", {row.ToString().ToLower()} row" : "") +
                       (maxHealthPercent > 0f ? $", at or below {maxHealthPercent:0.#}% HP" : "");
         switch (count)
         {
@@ -104,7 +119,8 @@ public class SkillTargeting
             .ToList();
         if (row != RowFilter.Any)
         {
-            var want = row == RowFilter.Front ? FormationRow.Front : FormationRow.Back;
+            var want = row == RowFilter.AttackTargetsRow ? (ctx.AttackTarget != null ? ctx.AttackTarget.Row : FormationRow.Front)
+                     : row == RowFilter.Front ? FormationRow.Front : FormationRow.Back;
             var inRow = pool.Where(h => h.Row == want).ToList();
             if (inRow.Count > 0) pool = inRow;
         }
@@ -178,7 +194,8 @@ public class SkillTargeting
             case TargetPick.HighestHealth:
                 return pool.OrderByDescending(h => h.Health.Current).ThenBy(_ => Rand()).First();
             case TargetPick.HighestAttack:
-                return pool.OrderByDescending(h => h.Hero.Stats.attack).ThenBy(_ => Rand()).First();
+                return pool.OrderByDescending(h => Mathf.Max(h.Hero.Stats.attack, h.Hero.Stats.intelligence))   // a caster's attack is its Intelligence
+                           .ThenBy(_ => Rand()).First();
             case TargetPick.Nearest:
                 float x = caster.transform.position.x;
                 return pool.OrderBy(h => Mathf.Abs(h.transform.position.x - x)).First();

@@ -37,7 +37,7 @@ public static class SignIn
     {
         var heroes = GameCatalog.Instance.heroes.Where(h => h != null).OrderBy(h => h.name, StringComparer.Ordinal).ToList();
         if (heroes.Count == 0) return null;
-        int start = Mathf.Max(0, heroes.FindIndex(h => h.name == "Parvati"));
+        int start = Mathf.Max(0, heroes.FindIndex(h => h.name == "Athena"));
         int months = (when.Year - 2026) * 12 + (when.Month - 12);
         int i = ((start + months) % heroes.Count + heroes.Count) % heroes.Count;
         return heroes[i];

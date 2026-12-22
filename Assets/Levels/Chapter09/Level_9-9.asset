@@ -16,85 +16,85 @@ MonoBehaviour:
   number: 9
   title: Dance of Tandava
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Areas 2-10): enemy stats x4.26, skill level 11.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x4.56, skill level 11.'
   enemies:
-  - hero: {fileID: 11400000, guid: 6b8c4f55f3c2a87479f14d41611325be, type: 2}
+  - hero: {fileID: 11400000, guid: cd657e1098f34964b8fd98c017c65193, type: 2}
     cell: {x: 0, y: 0}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 3f6508a6b475d8740aea13e5f1618000, type: 2}
-    - {fileID: 11400000, guid: fd9e0ea5abe92bd49a5a5e26deed0426, type: 2}
+    - {fileID: 11400000, guid: f89052d710443cb4892a628b287b1d8f, type: 2}
+    - {fileID: 11400000, guid: b579ce3d0b8edda45929bf918e127405, type: 2}
     skillLevel: 11
     customStats: 1
-    maxHealth: 426
+    maxHealth: 583
     stats:
-      attack: 43
-      defense: 21
-      speed: 43
-      armour: 21
-      intelligence: 43
-      luck: 21
-  - hero: {fileID: 11400000, guid: b5497ee2386aa0740bb24db465c418d0, type: 2}
-    cell: {x: 0, y: 1}
+      attack: 41
+      defense: 32
+      speed: 32
+      armour: 27
+      intelligence: 23
+      luck: 23
+  - hero: {fileID: 11400000, guid: 0a7d2d934c792004e87e6e62f7dd1447, type: 2}
+    cell: {x: 0, y: 3}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: fd7801cc231a77f40830a9aca557daa3, type: 2}
-    - {fileID: 11400000, guid: 184d77d925dea184fbc0480080785bd0, type: 2}
-    skillLevel: 11
-    customStats: 1
-    maxHealth: 426
-    stats:
-      attack: 43
-      defense: 21
-      speed: 43
-      armour: 21
-      intelligence: 43
-      luck: 21
-  - hero: {fileID: 11400000, guid: 35ba5a64bc5a89c4d83fdbcc765c2436, type: 2}
-    cell: {x: 0, y: 2}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: f2b1e7491981ae34abe8e34736f7460a, type: 2}
-    - {fileID: 11400000, guid: aabaf805d82a7dc488d37e02163871cd, type: 2}
-    skillLevel: 11
-    customStats: 1
-    maxHealth: 426
-    stats:
-      attack: 43
-      defense: 21
-      speed: 43
-      armour: 21
-      intelligence: 43
-      luck: 21
-  - hero: {fileID: 11400000, guid: ad51500457b783343b6829af2f4e9a26, type: 2}
-    cell: {x: 2, y: 1}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: aa3f797b30b5a4640986d0911074617e, type: 2}
-    - {fileID: 11400000, guid: 32fbafda0b502ad4db4cbfe14dc3c45a, type: 2}
-    skillLevel: 11
-    customStats: 1
-    maxHealth: 426
-    stats:
-      attack: 43
-      defense: 21
-      speed: 43
-      armour: 21
-      intelligence: 43
-      luck: 21
-  - hero: {fileID: 11400000, guid: 8d1e74a198a9c9c4c9b3321ad475d308, type: 2}
-    cell: {x: 3, y: 2}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: 8500efac6b4278c47a479edfe7dd860e, type: 2}
     - {fileID: 11400000, guid: 013d18d5debb84b46bed1230abdac9a7, type: 2}
+    - {fileID: 11400000, guid: 952bf8a565561584b82d4981a3c5d806, type: 2}
     skillLevel: 11
     customStats: 1
-    maxHealth: 426
+    maxHealth: 570
     stats:
-      attack: 43
-      defense: 21
-      speed: 43
-      armour: 21
-      intelligence: 43
-      luck: 21
+      attack: 36
+      defense: 32
+      speed: 32
+      armour: 32
+      intelligence: 23
+      luck: 23
+  - hero: {fileID: 11400000, guid: 18f82d26c96c1234daab69acf81c9860, type: 2}
+    cell: {x: 1, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 3e3614c35cf216441af480f9aa350804, type: 2}
+    - {fileID: 11400000, guid: 3f6508a6b475d8740aea13e5f1618000, type: 2}
+    skillLevel: 11
+    customStats: 1
+    maxHealth: 447
+    stats:
+      attack: 50
+      defense: 23
+      speed: 46
+      armour: 27
+      intelligence: 23
+      luck: 23
+  - hero: {fileID: 11400000, guid: 18f82d26c96c1234daab69acf81c9860, type: 2}
+    cell: {x: 1, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 60285b33d3fbdfe4a8e0bed8017bab50, type: 2}
+    - {fileID: 11400000, guid: f2b1e7491981ae34abe8e34736f7460a, type: 2}
+    skillLevel: 11
+    customStats: 1
+    maxHealth: 447
+    stats:
+      attack: 50
+      defense: 23
+      speed: 46
+      armour: 27
+      intelligence: 23
+      luck: 23
+  - hero: {fileID: 11400000, guid: f2563e5c8db9f504f99b6a9fc12f2af2, type: 2}
+    cell: {x: 3, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 2d1c64c104240b34db2a039e11520e43, type: 2}
+    - {fileID: 11400000, guid: a3a749d56560cae4ba1ab456bace2c16, type: 2}
+    skillLevel: 11
+    customStats: 1
+    maxHealth: 374
+    stats:
+      attack: 55
+      defense: 18
+      speed: 50
+      armour: 18
+      intelligence: 23
+      luck: 23

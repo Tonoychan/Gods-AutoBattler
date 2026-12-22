@@ -14,87 +14,87 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
   chapter: 8
   number: 5
-  title: Hall of Mirrors
+  title: The Forest Witch
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Areas 2-10): enemy stats x3.26, skill level 9.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x3.49, skill level 9.'
   enemies:
-  - hero: {fileID: 11400000, guid: 8b87e7c13b77e7544b8913b3dbd1d624, type: 2}
+  - hero: {fileID: 11400000, guid: 3d5a0300fd3e46b4bb05b217a992fd33, type: 2}
     cell: {x: 0, y: 0}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 3ccc115295b4c0a4e9f74f09798a5de0, type: 2}
-    - {fileID: 11400000, guid: 41c48287bb6d76f478924ba8abf9829b, type: 2}
+    - {fileID: 11400000, guid: bc2c04dcbaf2f004f8c7cedbfe5873b1, type: 2}
+    - {fileID: 11400000, guid: 9a31f1a58dd56e24db45d6aa0a91cd56, type: 2}
     skillLevel: 9
     customStats: 1
-    maxHealth: 326
+    maxHealth: 363
     stats:
-      attack: 33
-      defense: 16
-      speed: 33
-      armour: 16
-      intelligence: 33
-      luck: 16
-  - hero: {fileID: 11400000, guid: 560617804d3535d47b03e93585a9ac10, type: 2}
-    cell: {x: 0, y: 3}
+      attack: 38
+      defense: 21
+      speed: 31
+      armour: 17
+      intelligence: 17
+      luck: 17
+  - hero: {fileID: 11400000, guid: 18f82d26c96c1234daab69acf81c9860, type: 2}
+    cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 184d77d925dea184fbc0480080785bd0, type: 2}
-    - {fileID: 11400000, guid: 5d110c5c793653f49ad102b427f68318, type: 2}
+    - {fileID: 11400000, guid: 60285b33d3fbdfe4a8e0bed8017bab50, type: 2}
+    - {fileID: 11400000, guid: 56289450280a9bf4b80470a786ce4e34, type: 2}
     skillLevel: 9
     customStats: 1
-    maxHealth: 326
+    maxHealth: 342
     stats:
-      attack: 33
-      defense: 16
-      speed: 33
-      armour: 16
-      intelligence: 33
-      luck: 16
-  - hero: {fileID: 11400000, guid: d2076ea60b4dc9a4885615e515be1332, type: 2}
-    cell: {x: 1, y: 1}
+      attack: 38
+      defense: 17
+      speed: 35
+      armour: 21
+      intelligence: 17
+      luck: 17
+  - hero: {fileID: 11400000, guid: 4f3fd5e2fe343e347a1a4dbcf969d37c, type: 2}
+    cell: {x: 0, y: 2}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 4b9b88a61ce0e904390eb05c0ff48883, type: 2}
-    - {fileID: 11400000, guid: 23c3a0a83ef8a4641b4ec47a3edb1eb9, type: 2}
+    - {fileID: 11400000, guid: f19d6d61dfcd08045b82ce6ec18d4f4f, type: 2}
+    - {fileID: 11400000, guid: 3cb09e8292cc0634396106ead47320a1, type: 2}
     skillLevel: 9
     customStats: 1
-    maxHealth: 326
+    maxHealth: 377
     stats:
-      attack: 33
-      defense: 16
-      speed: 33
-      armour: 16
-      intelligence: 33
-      luck: 16
-  - hero: {fileID: 11400000, guid: e0de5282932044f4fb568a508db6c7e2, type: 2}
-    cell: {x: 1, y: 2}
+      attack: 38
+      defense: 21
+      speed: 28
+      armour: 17
+      intelligence: 17
+      luck: 17
+  - hero: {fileID: 11400000, guid: 3d5a0300fd3e46b4bb05b217a992fd33, type: 2}
+    cell: {x: 2, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: e2a546c3dfadc974fbf9849651000467, type: 2}
-    - {fileID: 11400000, guid: 01344780f2e6a9545b9a456e76220a4a, type: 2}
+    - {fileID: 11400000, guid: 7850f13fb22084d46813d88855a91b6b, type: 2}
+    - {fileID: 11400000, guid: aabaf805d82a7dc488d37e02163871cd, type: 2}
     skillLevel: 9
     customStats: 1
-    maxHealth: 326
+    maxHealth: 363
     stats:
-      attack: 33
-      defense: 16
-      speed: 33
-      armour: 16
-      intelligence: 33
-      luck: 16
-  - hero: {fileID: 11400000, guid: ad51500457b783343b6829af2f4e9a26, type: 2}
-    cell: {x: 3, y: 1}
+      attack: 38
+      defense: 21
+      speed: 31
+      armour: 17
+      intelligence: 17
+      luck: 17
+  - hero: {fileID: 11400000, guid: fd829f5c148b3ed438d54b888e940676, type: 2}
+    cell: {x: 3, y: 2}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: affd55dcb3b7cb4479ebbe07b1b55337, type: 2}
+    - {fileID: 11400000, guid: bd2dcc151d9149e43b6a83b1307bb6bc, type: 2}
     - {fileID: 0}
     skillLevel: 9
     customStats: 1
-    maxHealth: 326
+    maxHealth: 419
     stats:
-      attack: 33
-      defense: 16
-      speed: 33
-      armour: 16
-      intelligence: 33
-      luck: 16
+      attack: 17
+      defense: 21
+      speed: 35
+      armour: 17
+      intelligence: 42
+      luck: 17

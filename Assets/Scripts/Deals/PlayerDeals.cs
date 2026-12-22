@@ -82,17 +82,17 @@ public class PlayerDeals
         new DealBundle { id = "warrior", name = "Warrior Pack", kicker = "WEEKLY", hero = "Hanuman", price = "$1.99", value = "300% value",
             color = ParchmentColor("C2672C"), edge = ParchmentColor("FFE3A8"), periodDays = 7, periodOffset = 3, limit = 2,
             items = () => Items(HeroShards("Hanuman", 5), RewardItem.Coins(8000), RewardItem.Gems(100)) },
-        new DealBundle { id = "arena", name = "Arena Champion", kicker = "SEASON", hero = "Kartik", price = "$9.99", value = "400% value",
+        new DealBundle { id = "arena", name = "Arena Champion", kicker = "SEASON", hero = "Ares", price = "$9.99", value = "400% value",
             color = ParchmentColor("2F67A8"), edge = ParchmentColor("FFE3A8"), periodDays = 7, periodOffset = 3, limit = 1,
-            items = () => Items(HeroShards("Kartik", 10), RewardItem.Coins(40000), SkillShards("31_Assassinate", 20), RewardItem.Gems(800)) },
-        new DealBundle { id = "scholar", name = "Scholar's Chest", kicker = "WEEKLY · SKILLS", hero = "Saraswati", price = "$2.99", value = "350% value",
+            items = () => Items(HeroShards("Ares", 10), RewardItem.Coins(40000), SkillShards("31_Assassinate", 20), RewardItem.Gems(800)) },
+        new DealBundle { id = "scholar", name = "Scholar's Chest", kicker = "WEEKLY · SKILLS", hero = "Thoth", price = "$2.99", value = "350% value",
             color = ParchmentColor("2E7D5B"), edge = ParchmentColor("FFE3A8"), periodDays = 7, periodOffset = 3, limit = 3,
             items = () => Items(SkillShards("18_HuntersMark", 15), SkillShards("30_MeteorFall", 10), RewardItem.Coins(10000), RewardItem.Gems(150)) },
     };
 
     public static readonly DealGrowth[] Growth =
     {
-        new DealGrowth { id = "th3", townHall = 3, price = "$0.99", value = "600%", items = () => Items(RewardItem.Coins(5000), HeroShards("Agni", 10), RewardItem.Gems(100)) },
+        new DealGrowth { id = "th3", townHall = 3, price = "$0.99", value = "600%", items = () => Items(RewardItem.Coins(5000), HeroShards("Ra", 10), RewardItem.Gems(100)) },
         new DealGrowth { id = "th5", townHall = 5, price = "$2.99", value = "500%", items = () => Items(RewardItem.Coins(12000), HeroShards("Kali", 10), RewardItem.Gems(200)) },
         new DealGrowth { id = "lv20", playerLevel = 20, price = "$4.99", value = "500%", items = () => Items(RewardItem.Coins(20000), SkillShards("18_HuntersMark", 20), RewardItem.Gems(300)) },
         new DealGrowth { id = "th7", townHall = 7, price = "$7.99", value = "450%", items = () => Items(RewardItem.Coins(40000), HeroShards("Shiva", 10), RewardItem.Gems(500)) },

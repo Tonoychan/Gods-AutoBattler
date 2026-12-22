@@ -43,6 +43,8 @@ public static class HeroCombatBlueprintExport
                 uniqueSkillId = def.skills.unique != null ? def.skills.unique.name : "",
                 attackStyle = (int)def.attackStyle,
                 rangedShot = (int)def.rangedShot,
+                magicalMelee = def.magicalMelee,
+                playable = cat.heroes.Contains(def),
             });
         }
 
@@ -73,6 +75,7 @@ public static class HeroCombatBlueprintExport
         public string uniqueSkillId = "";
         public int attackStyle;
         public int rangedShot;
+        public bool magicalMelee, playable;
     }
 
     [System.Serializable]

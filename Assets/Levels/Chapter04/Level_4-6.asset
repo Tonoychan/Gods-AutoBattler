@@ -16,85 +16,85 @@ MonoBehaviour:
   number: 6
   title: Mirage Palace
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Areas 2-10): enemy stats x1.83, skill level 4.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.96, skill level 4.'
   enemies:
-  - hero: {fileID: 11400000, guid: 8b87e7c13b77e7544b8913b3dbd1d624, type: 2}
+  - hero: {fileID: 11400000, guid: 3d5a0300fd3e46b4bb05b217a992fd33, type: 2}
     cell: {x: 0, y: 0}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 4b9b88a61ce0e904390eb05c0ff48883, type: 2}
-    - {fileID: 11400000, guid: f2b1e7491981ae34abe8e34736f7460a, type: 2}
+    - {fileID: 11400000, guid: f19d6d61dfcd08045b82ce6ec18d4f4f, type: 2}
+    - {fileID: 11400000, guid: 013d18d5debb84b46bed1230abdac9a7, type: 2}
     skillLevel: 4
     customStats: 1
-    maxHealth: 183
+    maxHealth: 204
     stats:
-      attack: 18
-      defense: 9
+      attack: 22
+      defense: 12
       speed: 18
-      armour: 9
-      intelligence: 18
-      luck: 9
-  - hero: {fileID: 11400000, guid: 434d568ec77a7f04c8a2fbfeb53e376c, type: 2}
-    cell: {x: 0, y: 1}
+      armour: 10
+      intelligence: 10
+      luck: 10
+  - hero: {fileID: 11400000, guid: 18f82d26c96c1234daab69acf81c9860, type: 2}
+    cell: {x: 0, y: 3}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 6e5264a056cca17469274e0257579d34, type: 2}
-    - {fileID: 11400000, guid: 9a31f1a58dd56e24db45d6aa0a91cd56, type: 2}
+    - {fileID: 11400000, guid: 5d110c5c793653f49ad102b427f68318, type: 2}
+    - {fileID: 11400000, guid: 869bca64fca3ec845bfed2ffdbdcb190, type: 2}
     skillLevel: 4
     customStats: 1
-    maxHealth: 183
+    maxHealth: 192
     stats:
-      attack: 18
-      defense: 9
-      speed: 18
-      armour: 9
-      intelligence: 18
-      luck: 9
-  - hero: {fileID: 11400000, guid: 6b8c4f55f3c2a87479f14d41611325be, type: 2}
-    cell: {x: 0, y: 2}
+      attack: 22
+      defense: 10
+      speed: 20
+      armour: 12
+      intelligence: 10
+      luck: 10
+  - hero: {fileID: 11400000, guid: 3d5a0300fd3e46b4bb05b217a992fd33, type: 2}
+    cell: {x: 1, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: f89052d710443cb4892a628b287b1d8f, type: 2}
+    - {fileID: 11400000, guid: 32fbafda0b502ad4db4cbfe14dc3c45a, type: 2}
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 183
+    maxHealth: 204
     stats:
-      attack: 18
-      defense: 9
+      attack: 22
+      defense: 12
       speed: 18
-      armour: 9
-      intelligence: 18
-      luck: 9
-  - hero: {fileID: 11400000, guid: 3084cb2481e413a49985bc63b46bb363, type: 2}
-    cell: {x: 2, y: 1}
+      armour: 10
+      intelligence: 10
+      luck: 10
+  - hero: {fileID: 11400000, guid: 18f82d26c96c1234daab69acf81c9860, type: 2}
+    cell: {x: 1, y: 2}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 4aa74f3f7ebb3174390874ad650d0224, type: 2}
+    - {fileID: 11400000, guid: 17d30ed5457971440a4fda7617d408a2, type: 2}
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 183
+    maxHealth: 192
     stats:
-      attack: 18
-      defense: 9
-      speed: 18
-      armour: 9
-      intelligence: 18
-      luck: 9
-  - hero: {fileID: 11400000, guid: 47f9fcf43fefe6a41a26b603f8434269, type: 2}
-    cell: {x: 3, y: 2}
+      attack: 22
+      defense: 10
+      speed: 20
+      armour: 12
+      intelligence: 10
+      luck: 10
+  - hero: {fileID: 11400000, guid: f2563e5c8db9f504f99b6a9fc12f2af2, type: 2}
+    cell: {x: 3, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 952bf8a565561584b82d4981a3c5d806, type: 2}
+    - {fileID: 11400000, guid: 172bdf35501d674458d069ddb7bdba7e, type: 2}
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 183
+    maxHealth: 161
     stats:
-      attack: 18
-      defense: 9
-      speed: 18
-      armour: 9
-      intelligence: 18
-      luck: 9
+      attack: 23
+      defense: 8
+      speed: 22
+      armour: 8
+      intelligence: 10
+      luck: 10

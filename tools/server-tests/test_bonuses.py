@@ -23,7 +23,7 @@ def test(server):
     check(a.get("/alliance")["mine"]["held"] == [2, 0, 0, 1], "two Small ones and the Throne are in the alliance's state")
 
     # a strong squad raids a resource point with Forager I at max (+5%); a weak one loses to a beast
-    weak = Player("weak").setup(heroes=["Agni"], level=1, rarity=0)
+    weak = Player("weak").setup(heroes=["Athena"], level=1, rarity=0)
     a.town(server, levels={"TownHall": 5}, researched=[("forager.1", 5)])
     sites = a.get("/world/map")["sites"]
     point = near(a, [s for s in sites if s["look"] in ("food", "wood", "stone") and s["level"] <= 5])

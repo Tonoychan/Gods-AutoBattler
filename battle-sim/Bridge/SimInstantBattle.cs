@@ -45,4 +45,8 @@ public sealed class SimInstantBattle : IBattle
     public bool HasLiveSummon(HeroCombatant owner, GameObject prefab) => false;
 
     public HeroCombatant? Summon(HeroCombatant owner, GameObject prefab, int maxHealth, int lifetimeRounds, Vector2 offset) => null;
+
+    public void Revive(HeroCombatant hero, int health) => hero.Health.Revive(health);
+
+    public bool PullForward(HeroCombatant hero) => false;
 }

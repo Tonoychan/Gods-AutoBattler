@@ -16,85 +16,85 @@ MonoBehaviour:
   number: 7
   title: Eye of the Storm
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Areas 2-10): enemy stats x2.55, skill level 7.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.73, skill level 7.'
   enemies:
-  - hero: {fileID: 11400000, guid: 2d77856792315a541a4a0bf7fc893ea3, type: 2}
+  - hero: {fileID: 11400000, guid: cd657e1098f34964b8fd98c017c65193, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 01344780f2e6a9545b9a456e76220a4a, type: 2}
-    - {fileID: 11400000, guid: bc2c04dcbaf2f004f8c7cedbfe5873b1, type: 2}
+    - {fileID: 11400000, guid: 57b13f896b8a3c14dae6a2cd11eb331f, type: 2}
+    - {fileID: 11400000, guid: a3a749d56560cae4ba1ab456bace2c16, type: 2}
     skillLevel: 7
     customStats: 1
-    maxHealth: 255
+    maxHealth: 350
     stats:
-      attack: 26
-      defense: 13
-      speed: 26
-      armour: 13
-      intelligence: 26
-      luck: 13
-  - hero: {fileID: 11400000, guid: ec1deb92e8b73c048bbcc07c605394dc, type: 2}
+      attack: 25
+      defense: 19
+      speed: 19
+      armour: 16
+      intelligence: 14
+      luck: 14
+  - hero: {fileID: 11400000, guid: 0a7d2d934c792004e87e6e62f7dd1447, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: f89052d710443cb4892a628b287b1d8f, type: 2}
-    - {fileID: 11400000, guid: 551d7f785fd1f2147b4ee474046b373f, type: 2}
-    skillLevel: 7
-    customStats: 1
-    maxHealth: 255
-    stats:
-      attack: 26
-      defense: 13
-      speed: 26
-      armour: 13
-      intelligence: 26
-      luck: 13
-  - hero: {fileID: 11400000, guid: 37a2a4be73162b54b9daacabc856f657, type: 2}
-    cell: {x: 1, y: 0}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: 2d1c64c104240b34db2a039e11520e43, type: 2}
     - {fileID: 11400000, guid: 32fbafda0b502ad4db4cbfe14dc3c45a, type: 2}
+    - {fileID: 11400000, guid: 5d3b76d29d30a4242a412d261f8e3790, type: 2}
     skillLevel: 7
     customStats: 1
-    maxHealth: 255
+    maxHealth: 342
     stats:
-      attack: 26
-      defense: 13
-      speed: 26
-      armour: 13
-      intelligence: 26
-      luck: 13
-  - hero: {fileID: 11400000, guid: 5fdbe07a086cf154094e8db4c3ade6d7, type: 2}
-    cell: {x: 1, y: 3}
+      attack: 22
+      defense: 19
+      speed: 19
+      armour: 19
+      intelligence: 14
+      luck: 14
+  - hero: {fileID: 11400000, guid: cd657e1098f34964b8fd98c017c65193, type: 2}
+    cell: {x: 1, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: d3c7a502a3c71c4478e2160ccd0e04ff, type: 2}
+    - {fileID: 11400000, guid: fdf5f17ed0b15454384ae66a7227040c, type: 2}
+    - {fileID: 11400000, guid: f2b1e7491981ae34abe8e34736f7460a, type: 2}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 350
+    stats:
+      attack: 25
+      defense: 19
+      speed: 19
+      armour: 16
+      intelligence: 14
+      luck: 14
+  - hero: {fileID: 11400000, guid: 0a7d2d934c792004e87e6e62f7dd1447, type: 2}
+    cell: {x: 2, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 04d727c319c8ff445af6ab3956c0241a, type: 2}
     - {fileID: 0}
     skillLevel: 7
     customStats: 1
-    maxHealth: 255
+    maxHealth: 342
     stats:
-      attack: 26
-      defense: 13
-      speed: 26
-      armour: 13
-      intelligence: 26
-      luck: 13
-  - hero: {fileID: 11400000, guid: 3084cb2481e413a49985bc63b46bb363, type: 2}
-    cell: {x: 2, y: 1}
+      attack: 22
+      defense: 19
+      speed: 19
+      armour: 19
+      intelligence: 14
+      luck: 14
+  - hero: {fileID: 11400000, guid: 4f3fd5e2fe343e347a1a4dbcf969d37c, type: 2}
+    cell: {x: 2, y: 3}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 23c3a0a83ef8a4641b4ec47a3edb1eb9, type: 2}
+    - {fileID: 11400000, guid: aabaf805d82a7dc488d37e02163871cd, type: 2}
     - {fileID: 0}
     skillLevel: 7
     customStats: 1
-    maxHealth: 255
+    maxHealth: 295
     stats:
-      attack: 26
-      defense: 13
-      speed: 26
-      armour: 13
-      intelligence: 26
-      luck: 13
+      attack: 30
+      defense: 16
+      speed: 22
+      armour: 14
+      intelligence: 14
+      luck: 14

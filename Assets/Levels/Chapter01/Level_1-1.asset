@@ -16,50 +16,53 @@ MonoBehaviour:
   number: 1
   title: The Forest Path
   maxRounds: 50
-  notes: 'Tutorial: 3 weak enemies, no equip skills.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x0.70, skill level 1.'
   enemies:
-  - hero: {fileID: 11400000, guid: 6b8c4f55f3c2a87479f14d41611325be, type: 2}
+  - hero: {fileID: 11400000, guid: 45f3edf639a9ab74d9fb862afb7ddd92, type: 2}
+    cell: {x: 0, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 0}
+    - {fileID: 0}
+    skillLevel: 1
+    customStats: 1
+    maxHealth: 64
+    stats:
+      attack: 7
+      defense: 4
+      speed: 6
+      armour: 4
+      intelligence: 4
+      luck: 4
+  - hero: {fileID: 11400000, guid: 8c1c1db904cb3ad43b5cadeb69461adb, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
     - {fileID: 0}
     - {fileID: 0}
+    skillLevel: 1
     customStats: 1
-    maxHealth: 70
+    maxHealth: 64
     stats:
-      attack: 6
-      defense: 3
-      speed: 8
-      armour: 3
-      intelligence: 6
+      attack: 8
+      defense: 4
+      speed: 7
+      armour: 4
+      intelligence: 4
       luck: 4
-  - hero: {fileID: 11400000, guid: 2d77856792315a541a4a0bf7fc893ea3, type: 2}
+  - hero: {fileID: 11400000, guid: 8969307d071279943a5a5ff7959e5170, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
     equipped:
     - {fileID: 0}
     - {fileID: 0}
+    skillLevel: 1
     customStats: 1
-    maxHealth: 70
+    maxHealth: 63
     stats:
-      attack: 6
-      defense: 3
+      attack: 7
+      defense: 4
       speed: 8
       armour: 3
-      intelligence: 6
-      luck: 4
-  - hero: {fileID: 11400000, guid: 459a81ae306f81f4fa64ed40f72032e3, type: 2}
-    cell: {x: 2, y: 1}
-    useUnique: 1
-    equipped:
-    - {fileID: 0}
-    - {fileID: 0}
-    customStats: 1
-    maxHealth: 70
-    stats:
-      attack: 6
-      defense: 3
-      speed: 8
-      armour: 3
-      intelligence: 6
+      intelligence: 4
       luck: 4

@@ -209,6 +209,8 @@ public sealed class SimBattleRunner : IBattle
         // a confused hit on its own side carries no skills
         if (!EnemiesOf(attacker).Contains(defender)) { skills.AttacksMade++; BasicAttack(attacker, defender, null); return; }
 
+        float factor = 1f;
+        if (!defender.IsSummon) defender = Combat.Intercept(this, defender, out factor);
         skills.AttacksMade++;
         var mirrors = new List<MirrorStrike>();
         if (!silenced)
@@ -223,7 +225,7 @@ public sealed class SimBattleRunner : IBattle
                 mirrors.Add(new MirrorStrike(state, ctx, targets));
             }
 
-        BasicAttack(attacker, defender, mirrors);
+        BasicAttack(attacker, defender, mirrors, factor);
         AnnounceDeaths();
         if (mirrors.Count > 0) ResolveReactions();
         AnswerAttack(defender, attacker);
@@ -256,13 +258,13 @@ public sealed class SimBattleRunner : IBattle
         }
     }
 
-    void BasicAttack(HeroCombatant attacker, HeroCombatant defender, List<MirrorStrike>? mirrors)
+    void BasicAttack(HeroCombatant attacker, HeroCombatant defender, List<MirrorStrike>? mirrors, float factor = 1f)
     {
         bool beam = UsesBeam(attacker, defender);
         bool arrow = beam && attacker.ArrowShot;   // an archer's arrow: physical, like a melee swing
-        bool magic = beam && !arrow;
+        bool magic = beam ? !arrow : attacker.MagicalMelee;
         var type = magic ? DamageType.Magical : DamageType.Physical;
-        float raw = CombatFormulas.RawDamage(attacker.Hero.Stats, type) * (magic ? BeamPower : MeleePower);
+        float raw = CombatFormulas.RawDamage(attacker.Hero.Stats, type) * (beam && magic ? BeamPower : MeleePower) * factor;
         Log($"  {NameOf(attacker)} attacks {NameOf(defender)}");
         bool sureCrit = attacker.Effects.HasGuaranteedCrit;
         attacker.Effects.ConsumeOnAttack(this);
@@ -278,9 +280,7 @@ public sealed class SimBattleRunner : IBattle
         {
             var skill = m.State.Definition;
             Log($"  {NameOf(attacker)} uses <color=#{ColorUtility.ToHtmlStringRGB(skill.color)}><b>{skill.DisplayName}</b></color>");
-            foreach (var t in m.Targets)
-                foreach (var action in skill.actions)
-                    action?.Execute(m.Ctx, t);
+            SkillAction.RunAll(m.Ctx, m.Targets);
         }
     }
 
@@ -308,9 +308,7 @@ public sealed class SimBattleRunner : IBattle
         caster.Skills.MarkUsed(state, Round, source);
         if (state.Definition.trigger != null && state.Definition.trigger.IsPassive)
         {
-            foreach (var t in targets)
-                foreach (var action in state.Definition.actions)
-                    action?.Execute(ctx, t);
+            SkillAction.RunAll(ctx, targets);
             return true;
         }
 
@@ -320,9 +318,7 @@ public sealed class SimBattleRunner : IBattle
         bool dashes = def.delivery is SkillDelivery.Melee or SkillDelivery.Mirror or SkillDelivery.WithAttack;
         bool moves = def.delivery != SkillDelivery.Instant && targets[0] != caster && !(dashes && !EnemiesOf(caster).Contains(targets[0]));
         if (!moves && def.vfx != null && SkillVfxPlayer.Travels(def.vfx.style)) targets = SkillVfxPlayer.ChainOrder(caster, targets);
-        foreach (var t in targets)
-            foreach (var action in state.Definition.actions)
-                action?.Execute(ctx, t);
+        SkillAction.RunAll(ctx, targets);
         if (state.Definition.actions.Any(a => a != null && a.DealsDamage)) caster.Effects.ConsumeOnAttack(this);
         return true;
     }
@@ -356,7 +352,8 @@ public sealed class SimBattleRunner : IBattle
         {
             var fx = state.Definition.passiveEffect;
             if (fx == null) continue;
-            c.Effects.Apply(fx, fx.defaultDuration, c);
+            foreach (var h in state.Definition.passiveForTeam ? TeamOf(c).Where(x => !x.IsSummon && !x.Health.IsDead).ToList() : [c])
+                h.Effects.Apply(fx, fx.defaultDuration, c);
         }
     }
 
@@ -518,9 +515,7 @@ public sealed class SimBattleRunner : IBattle
                     saver.Skills.MarkUsed(state, Round, dying);
                     var skill = state.Definition;
                     Log($"  {NameOf(saver)} uses <color=#{ColorUtility.ToHtmlStringRGB(skill.color)}><b>{skill.DisplayName}</b></color> <color=#9aa4b5>— {NameOf(dying)} would have died</color>");
-                    foreach (var t in targets)
-                        foreach (var action in skill.actions)
-                            action?.Execute(ctx, t);
+                    SkillAction.RunAll(ctx, targets);
                 };
             }
         }
@@ -684,6 +679,22 @@ public sealed class SimBattleRunner : IBattle
     public void GrantExtraAttack(HeroCombatant hero)
     {
         if (hero != null) extraAttacks.Add(hero);
+    }
+
+    public void Revive(HeroCombatant hero, int health)
+    {
+        announcedDead.Remove(hero);
+        hero.Health.Revive(health);
+        UpdateFormationRows();
+    }
+
+    public bool PullForward(HeroCombatant hero)
+    {
+        if (!SkillTargeting.FreeFrontCell(TeamOf(hero), hero, out var cell)) return false;
+        hero.GridCell = cell;
+        PlaceOnGrid(hero, left.Contains(hero));
+        UpdateFormationRows();
+        return true;
     }
 
     public bool HasLiveSummon(HeroCombatant owner, GameObject prefab)

@@ -30,6 +30,10 @@ public interface IBattle
     HeroCombatant GuardOf(HeroCombatant target);
     bool HasLiveSummon(HeroCombatant owner, GameObject prefab);
     HeroCombatant? Summon(HeroCombatant owner, GameObject prefab, int maxHealth, int lifetimeRounds, Vector2 offset);
+    /// <summary>Brings a fallen hero back at this HP; it can act again.</summary>
+    void Revive(HeroCombatant hero, int health);
+    /// <summary>Moves a hero to a free cell in its team's front column. False when it stands there already or none is free.</summary>
+    bool PullForward(HeroCombatant hero);
 }
 
 public class SkillContext

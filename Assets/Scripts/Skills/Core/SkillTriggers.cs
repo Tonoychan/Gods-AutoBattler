@@ -75,8 +75,13 @@ public abstract class SkillTrigger
     /// <summary>Passive skills apply quietly (no pause) and show as "passive" in the log.</summary>
     public virtual bool IsPassive => false;
 
-    protected static bool Roll(float percent, System.Random rng)
+    protected static bool Roll(SkillState state, float percent, System.Random rng)
     {
+        // Scribe's Insight: allies' skills trigger more often
+        if (percent > 0f && percent < 100f && state?.Owner?.Effects != null)
+            foreach (var e in state.Owner.Effects.Active)
+                foreach (var c in e.Definition.components)
+                    if (c != null) percent += c.SkillChancePoints(e);
         if (percent >= 100f || (SkillDebug.ForceChances && percent > 0f)) return true;
         float r = rng != null ? (float)rng.NextDouble() : BattleRandom.Value;
         return r * 100f < percent;
@@ -105,7 +110,7 @@ public class ChanceTrigger : SkillTrigger
     public override bool CheckOnTurn(SkillState state, IBattle battle, System.Random rng, out HeroCombatant source)
     {
         source = null;
-        return Roll(chancePercent, rng);
+        return Roll(state, chancePercent, rng);
     }
 }
 
@@ -118,6 +123,8 @@ public class AttackTrigger : SkillTrigger
     [Range(0, 100)] public float chancePercent = 100f;
     [Tooltip("1 = every attack, 4 = every 4th attack, ...")]
     [Min(1)] public int everyNthAttack = 1;
+    [Tooltip("Only while the hero itself is at or below this % HP (0 = always).")]
+    [Range(0, 100)] public float ownerBelowPercent;
     [Tooltip("Fire instead of the normal attack (e.g. 'every 4th attack is Tandava'). Off = fire right after it.")]
     public bool replacesAttack;
 
@@ -127,7 +134,7 @@ public class AttackTrigger : SkillTrigger
     {
         string when = everyNthAttack <= 1 ? "each attack" : $"every {Ordinal(everyNthAttack)} attack";
         string chance = chancePercent >= 100f ? char.ToUpper(when[0]) + when.Substring(1) : $"{Pct(chancePercent)} chance on {when}";
-        return chance + (replacesAttack ? ", instead of that attack" : ", after the attack");
+        return chance + (replacesAttack ? ", instead of that attack" : ", after the attack") + (ownerBelowPercent > 0f ? $", while below {ownerBelowPercent:0.#}% HP" : "");
     }
 
     static string Ordinal(int n) => n + (n % 100 is 11 or 12 or 13 ? "th" : (n % 10) switch { 1 => "st", 2 => "nd", 3 => "rd", _ => "th" });
@@ -138,14 +145,15 @@ public class AttackTrigger : SkillTrigger
     {
         source = null;
         if (!replacesAttack || state.Owner.Skills == null) return false;
-        return IsNth(state.Owner.Skills.AttacksMade + 1) && Roll(chancePercent, rng);   // this turn's attack would be number N
+        return IsNth(state.Owner.Skills.AttacksMade + 1) && Roll(state, chancePercent, rng);   // this turn's attack would be number N
     }
 
     public override bool CheckAfterAttack(SkillState state, IBattle battle, System.Random rng, HeroCombatant attacked, out HeroCombatant source)
     {
         source = null;
         if (replacesAttack || state.Owner.Skills == null) return false;
-        return IsNth(state.Owner.Skills.AttacksMade) && Roll(chancePercent, rng);       // already counted
+        if (ownerBelowPercent > 0f && state.Owner.Health.Normalized * 100f > ownerBelowPercent + 0.001f) return false;
+        return IsNth(state.Owner.Skills.AttacksMade) && Roll(state, chancePercent, rng);       // already counted
     }
 }
 
@@ -162,7 +170,7 @@ public class AttackedTrigger : SkillTrigger
     public override bool CheckAttacked(SkillState state, IBattle battle, System.Random rng, HeroCombatant attacker, out HeroCombatant source)
     {
         source = attacker;
-        return attacker != null && !attacker.Health.IsDead && Roll(chancePercent, rng);
+        return attacker != null && !attacker.Health.IsDead && Roll(state, chancePercent, rng);
     }
 }
 
@@ -287,7 +295,7 @@ public class RoundStartTrigger : SkillTrigger
     {
         source = null;
         bool round = rounds == null || rounds.Count == 0 || rounds.Contains(battle.CycleRound);
-        return round && Roll(chancePercent, null);
+        return round && Roll(state, chancePercent, null);
     }
 }
 
@@ -353,7 +361,7 @@ public class RoundEndTrigger : SkillTrigger
     public override bool CheckRoundEnd(SkillState state, IBattle battle, out HeroCombatant source)
     {
         source = null;
-        return Roll(chancePercent, null);
+        return Roll(state, chancePercent, null);
     }
 }
 

@@ -14,6 +14,10 @@ public sealed class HeroCombatEntry
     public int AttackStyle { get; init; }
     /// <summary>Ranged attacks shoot an arrow (physical) instead of the beam.</summary>
     public bool ArrowShot { get; init; }
+    /// <summary>Melee attacks deal magical damage from Intelligence.</summary>
+    public bool MagicalMelee { get; init; }
+    /// <summary>One of the heroes players and bots use now. False: seasonal heroes, summons and monsters.</summary>
+    public bool Playable { get; init; } = true;
 }
 
 /// <summary>Server-side hero combat data (exported from Unity HeroDefinition assets).</summary>
@@ -25,7 +29,8 @@ public sealed class HeroCombatCatalog
 
     public int Count => byId.Count;
 
-    public IReadOnlyList<string> ListHeroIds() => byId.Keys.ToList();
+    /// <summary>The heroes players and bots use now; TryGet also finds seasonal ones, summons and monsters.</summary>
+    public IReadOnlyList<string> ListHeroIds() => byId.Values.Where(e => e.Playable).Select(e => e.Id).ToList();
 
     public bool TryGet(string heroId, out HeroCombatEntry entry)
     {
@@ -107,6 +112,8 @@ public sealed class HeroCombatCatalog
             UniqueSkillId = uniqueSkill,
             AttackStyle = h.TryGetProperty("attackStyle", out var st) ? st.GetInt32() : 0,
             ArrowShot = h.TryGetProperty("rangedShot", out var rs) && rs.GetInt32() == 1,
+            MagicalMelee = h.TryGetProperty("magicalMelee", out var mm) && mm.ValueKind == JsonValueKind.True,
+            Playable = !h.TryGetProperty("playable", out var pl) || pl.ValueKind != JsonValueKind.False,
         };
     }
 

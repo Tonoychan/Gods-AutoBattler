@@ -14,82 +14,87 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
   chapter: 1
   number: 9
-  title: Mount Kailash
+  title: Horn of War
   maxRounds: 50
-  notes: Stuns and a back-row Shiva.
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.20, skill level 1.'
   enemies:
-  - hero: {fileID: 11400000, guid: b5497ee2386aa0740bb24db465c418d0, type: 2}
-    cell: {x: 0, y: 1}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: 9a31f1a58dd56e24db45d6aa0a91cd56, type: 2}
-    - {fileID: 11400000, guid: fd7801cc231a77f40830a9aca557daa3, type: 2}
-    customStats: 1
-    maxHealth: 115
-    stats:
-      attack: 10
-      defense: 5
-      speed: 12
-      armour: 5
-      intelligence: 10
-      luck: 7
-  - hero: {fileID: 11400000, guid: 2d77856792315a541a4a0bf7fc893ea3, type: 2}
+  - hero: {fileID: 11400000, guid: 45f3edf639a9ab74d9fb862afb7ddd92, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: aabaf805d82a7dc488d37e02163871cd, type: 2}
-    - {fileID: 0}
+    - {fileID: 11400000, guid: df6ee64505cdeed4e8eada502a82660d, type: 2}
+    - {fileID: 11400000, guid: 41c48287bb6d76f478924ba8abf9829b, type: 2}
+    skillLevel: 1
     customStats: 1
-    maxHealth: 115
+    maxHealth: 110
     stats:
-      attack: 10
-      defense: 5
-      speed: 12
-      armour: 5
-      intelligence: 10
-      luck: 7
-  - hero: {fileID: 11400000, guid: 8d1e74a198a9c9c4c9b3321ad475d308, type: 2}
-    cell: {x: 1, y: 0}
+      attack: 12
+      defense: 7
+      speed: 10
+      armour: 7
+      intelligence: 6
+      luck: 6
+  - hero: {fileID: 11400000, guid: 8c1c1db904cb3ad43b5cadeb69461adb, type: 2}
+    cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: f1136f37f0950894eaf5ad8877052a50, type: 2}
+    - {fileID: 11400000, guid: 08f518e834f81a7419b652d9a14cda57, type: 2}
     - {fileID: 0}
+    skillLevel: 1
     customStats: 1
-    maxHealth: 115
+    maxHealth: 110
     stats:
-      attack: 10
-      defense: 5
+      attack: 13
+      defense: 6
       speed: 12
-      armour: 5
-      intelligence: 10
-      luck: 7
-  - hero: {fileID: 11400000, guid: 37a2a4be73162b54b9daacabc856f657, type: 2}
+      armour: 6
+      intelligence: 6
+      luck: 6
+  - hero: {fileID: 11400000, guid: 8969307d071279943a5a5ff7959e5170, type: 2}
     cell: {x: 1, y: 3}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: df6ee64505cdeed4e8eada502a82660d, type: 2}
-    - {fileID: 11400000, guid: 551d7f785fd1f2147b4ee474046b373f, type: 2}
+    - {fileID: 11400000, guid: f89052d710443cb4892a628b287b1d8f, type: 2}
+    - {fileID: 0}
+    skillLevel: 1
     customStats: 1
-    maxHealth: 115
+    maxHealth: 108
     stats:
-      attack: 10
-      defense: 5
-      speed: 12
+      attack: 12
+      defense: 6
+      speed: 13
       armour: 5
-      intelligence: 10
-      luck: 7
-  - hero: {fileID: 11400000, guid: 35ba5a64bc5a89c4d83fdbcc765c2436, type: 2}
-    cell: {x: 3, y: 1}
+      intelligence: 6
+      luck: 6
+  - hero: {fileID: 11400000, guid: 45f3edf639a9ab74d9fb862afb7ddd92, type: 2}
+    cell: {x: 1, y: 0}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 6e5264a056cca17469274e0257579d34, type: 2}
+    - {fileID: 11400000, guid: 65ca8bd22c085104993e8b3752b4235b, type: 2}
     - {fileID: 0}
+    skillLevel: 1
     customStats: 1
-    maxHealth: 115
+    maxHealth: 110
     stats:
-      attack: 10
-      defense: 5
+      attack: 12
+      defense: 7
+      speed: 10
+      armour: 7
+      intelligence: 6
+      luck: 6
+  - hero: {fileID: 11400000, guid: 8c1c1db904cb3ad43b5cadeb69461adb, type: 2}
+    cell: {x: 2, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 3e3614c35cf216441af480f9aa350804, type: 2}
+    - {fileID: 0}
+    skillLevel: 1
+    customStats: 1
+    maxHealth: 110
+    stats:
+      attack: 13
+      defense: 6
       speed: 12
-      armour: 5
-      intelligence: 10
-      luck: 7
+      armour: 6
+      intelligence: 6
+      luck: 6

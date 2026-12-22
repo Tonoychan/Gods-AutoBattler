@@ -13,6 +13,8 @@ public sealed class HeroCombatant
     /// <summary>Unity HeroDefinition.attackStyle: 0 battle default, 1 ranged only, 2 melee only.</summary>
     public int AttackStyle { get; set; }
     public bool ArrowShot { get; set; }
+    /// <summary>Its melee attack is magical (Unity HeroDefinition.magicalMelee).</summary>
+    public bool MagicalMelee { get; set; }
     /// <summary>Formation X for Nearest targeting (grid column or lane index).</summary>
     public float PositionX { get; set; }
     public float PositionY { get; set; }

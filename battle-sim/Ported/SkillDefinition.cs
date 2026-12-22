@@ -14,6 +14,7 @@ public class SkillDefinition
     public SkillVfx vfx = new();
     public List<SkillAction> actions = new();
     public StatusEffectDefinition? passiveEffect;
+    public bool passiveForTeam;
 
     public string DisplayName => displayName;
 }

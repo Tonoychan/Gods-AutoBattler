@@ -12,11 +12,11 @@ static class BotTeamGenerator
     {
         var ids = catalog.ListHeroIds().OrderBy(_ => Random.Shared.Next()).Take(WorldCastleRules.MaxSimHeroes).ToList();
         if (ids.Count == 0)
-            ids = new[] { "Rama", "Sita", "Hanuman", "Krishna", "Lakshmi" }.Where(id => catalog.TryGet(id, out _)).ToList();
+            ids = new[] { "Rama", "Athena", "Hanuman", "Krishna", "Lakshmi" }.Where(id => catalog.TryGet(id, out _)).ToList();
 
         var rng = new Random(key.GetHashCode());
         ids = ids.OrderBy(_ => rng.Next()).Take(WorldCastleRules.MaxSimHeroes).ToList();
-        if (heroes?.Where(h => catalog.TryGet(h, out _)).Distinct().Take(WorldCastleRules.MaxSimHeroes).ToList() is { Count: > 0 } given) ids = given;
+        if (heroes?.Where(h => catalog.TryGet(h, out var e) && e.Playable).Distinct().Take(WorldCastleRules.MaxSimHeroes).ToList() is { Count: > 0 } given) ids = given;
         int level = 1, rarity = 0;
         for (; level < Progression.MaxLevel; level++)
         {

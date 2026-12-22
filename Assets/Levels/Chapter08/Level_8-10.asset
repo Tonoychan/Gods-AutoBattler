@@ -14,11 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
   chapter: 8
   number: 10
-  title: The Golden King
+  title: The Cedar Guardian
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Areas 2-10): enemy stats x4.14, skill level 9. Area 8 boss.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x4.18, skill level 9. Area 8 boss.'
   enemies:
-  - hero: {fileID: 11400000, guid: 74d8fb63b9b82f346aee25e32e887bc6, type: 2}
+  - hero: {fileID: 11400000, guid: 7812fba075401c94a893f1a4866d4177, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
@@ -26,15 +26,15 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 5d3b76d29d30a4242a412d261f8e3790, type: 2}
     skillLevel: 9
     customStats: 1
-    maxHealth: 414
+    maxHealth: 690
     stats:
-      attack: 41
-      defense: 21
-      speed: 41
-      armour: 21
-      intelligence: 41
+      attack: 42
+      defense: 38
+      speed: 29
+      armour: 33
+      intelligence: 21
       luck: 21
-  - hero: {fileID: 11400000, guid: 4744da322e1c09644ab17aa52f5689f0, type: 2}
+  - hero: {fileID: 11400000, guid: ef23830acab04974ea25254d465d86aa, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
     equipped:
@@ -42,15 +42,15 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 6e5264a056cca17469274e0257579d34, type: 2}
     skillLevel: 9
     customStats: 1
-    maxHealth: 414
+    maxHealth: 962
     stats:
-      attack: 41
-      defense: 21
-      speed: 41
-      armour: 21
-      intelligence: 41
+      attack: 50
+      defense: 33
+      speed: 38
+      armour: 29
+      intelligence: 21
       luck: 21
-  - hero: {fileID: 11400000, guid: 560617804d3535d47b03e93585a9ac10, type: 2}
+  - hero: {fileID: 11400000, guid: 18f82d26c96c1234daab69acf81c9860, type: 2}
     cell: {x: 1, y: 1}
     useUnique: 1
     equipped:
@@ -58,15 +58,15 @@ MonoBehaviour:
     - {fileID: 11400000, guid: d3c7a502a3c71c4478e2160ccd0e04ff, type: 2}
     skillLevel: 9
     customStats: 1
-    maxHealth: 414
+    maxHealth: 410
     stats:
-      attack: 41
+      attack: 46
       defense: 21
-      speed: 41
-      armour: 21
-      intelligence: 41
+      speed: 42
+      armour: 25
+      intelligence: 21
       luck: 21
-  - hero: {fileID: 11400000, guid: d2076ea60b4dc9a4885615e515be1332, type: 2}
+  - hero: {fileID: 11400000, guid: 4f3fd5e2fe343e347a1a4dbcf969d37c, type: 2}
     cell: {x: 2, y: 0}
     useUnique: 1
     equipped:
@@ -74,15 +74,15 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 57b13f896b8a3c14dae6a2cd11eb331f, type: 2}
     skillLevel: 9
     customStats: 1
-    maxHealth: 414
+    maxHealth: 452
     stats:
-      attack: 41
-      defense: 21
-      speed: 41
+      attack: 46
+      defense: 25
+      speed: 33
       armour: 21
-      intelligence: 41
+      intelligence: 21
       luck: 21
-  - hero: {fileID: 11400000, guid: 175d67369c7bb4b4a9a1cff3a828981c, type: 2}
+  - hero: {fileID: 11400000, guid: fd829f5c148b3ed438d54b888e940676, type: 2}
     cell: {x: 2, y: 3}
     useUnique: 1
     equipped:
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 41c48287bb6d76f478924ba8abf9829b, type: 2}
     skillLevel: 9
     customStats: 1
-    maxHealth: 414
+    maxHealth: 502
     stats:
-      attack: 41
-      defense: 21
-      speed: 41
+      attack: 21
+      defense: 25
+      speed: 42
       armour: 21
-      intelligence: 41
+      intelligence: 50
       luck: 21

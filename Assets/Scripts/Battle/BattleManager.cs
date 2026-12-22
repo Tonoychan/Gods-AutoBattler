@@ -319,6 +319,10 @@ public class BattleManager : MonoBehaviour, IBattle
         FightStarted?.Invoke();
 
         ClearSummons();
+        fighting = false;   // back to their own cells at once (a skipped fight starts over)
+        foreach (var p in pulled) if (p.Key != null) MoveTo(p.Key, p.Value);
+        fighting = true;
+        pulled.Clear();
         foreach (var c in Everyone)
         {
             c.ResetForBattle();
@@ -588,8 +592,11 @@ public class BattleManager : MonoBehaviour, IBattle
         {
             var fx = state.Definition.passiveEffect;
             if (fx == null || c.Effects == null) continue;
-            c.Effects.Apply(fx, fx.defaultDuration, c);
-            SkillVfxPlayer.EffectApplied(c, fx);
+            foreach (var h in state.Definition.passiveForTeam ? TeamOf(c).Where(x => !x.IsSummon && !x.Health.IsDead).ToList() : new List<HeroCombatant> { c })
+            {
+                h.Effects.Apply(fx, fx.defaultDuration, c);
+                SkillVfxPlayer.EffectApplied(h, fx);
+            }
             string from = fx.DisplayName == state.Definition.DisplayName ? "" : $" <color=#9aa4b5>({SkillName(state.Definition)})</color>";
             Log($"  {Name(c)}'s passive {fx.ColoredName}{from} is active");
         }
@@ -695,6 +702,8 @@ public class BattleManager : MonoBehaviour, IBattle
         // a confused hit on its own side carries no skills
         if (skills == null || !EnemiesOf(attacker).Contains(defender)) { if (skills != null) skills.AttacksMade++; yield return BasicAttack(attacker, defender, null); yield break; }
 
+        float factor = 1f;
+        if (!defender.IsSummon) defender = Combat.Intercept(this, defender, out factor);
         // Mirror skills that fire on this attack roll now, so their mirror images strike together with it
         skills.AttacksMade++;
         var mirrors = new List<MirrorStrike>();
@@ -711,7 +720,7 @@ public class BattleManager : MonoBehaviour, IBattle
                 mirrors.Add(new MirrorStrike { State = state, Ctx = ctx, Targets = targets });
             }
 
-        yield return BasicAttack(attacker, defender, mirrors);
+        yield return BasicAttack(attacker, defender, mirrors, factor);
         AnnounceDeaths();
         if (mirrors.Count > 0) yield return ResolveReactions();
         yield return AnswerAttack(defender, attacker);
@@ -761,15 +770,16 @@ public class BattleManager : MonoBehaviour, IBattle
         public List<HeroCombatant> Targets;
     }
 
-    IEnumerator BasicAttack(HeroCombatant attacker, HeroCombatant defender, List<MirrorStrike> mirrors)
+    IEnumerator BasicAttack(HeroCombatant attacker, HeroCombatant defender, List<MirrorStrike> mirrors, float factor = 1f)
     {
         bool beam = UsesBeam(attacker, defender);
         // an archer's ranged attack shoots an arrow: physical damage like a melee swing
-        bool arrow = beam && attacker.Hero.Definition != null && attacker.Hero.Definition.rangedShot == RangedShot.Arrow;
-        bool magic = beam && !arrow;
+        var kit = attacker.Kit;
+        bool arrow = beam && kit != null && kit.rangedShot == RangedShot.Arrow;
+        bool magic = beam ? !arrow : kit != null && kit.magicalMelee;
         var type = magic ? DamageType.Magical : DamageType.Physical;
         var fx = attacker.Effects;
-        float raw = CombatFormulas.RawDamage(attacker.Hero.Stats, type) * (magic ? beamPower : meleePower);
+        float raw = CombatFormulas.RawDamage(attacker.Hero.Stats, type) * (beam && magic ? beamPower : meleePower) * factor;
         bool sureCrit = fx != null && fx.HasGuaranteedCrit;
         if (fx != null) fx.ConsumeOnAttack(this);
 
@@ -815,9 +825,7 @@ public class BattleManager : MonoBehaviour, IBattle
                     SkillVfxPlayer.PlayImpacts(skill.vfx, skill.vfx.ColorFor(skill), m.Targets, attacker);
                 else if (skill.delivery == SkillDelivery.Mirror)   // With Attack skills without their own vfx show nothing extra
                     SkillVfxPlayer.PlayImpacts(DefaultMirrorVfx, skill.color, m.Targets, attacker);
-                foreach (var t in m.Targets)
-                    foreach (var action in skill.actions)
-                        action?.Execute(m.Ctx, t);
+                SkillAction.RunAll(m.Ctx, m.Targets);
             }
         }, null, arrow ? BasicArrow(attacker) : null);
         foreach (var img in images) if (img != null) img.Dismiss();
@@ -875,9 +883,7 @@ public class BattleManager : MonoBehaviour, IBattle
             // passives switch on quietly: no pause, just the popup and the effect
             Log($"  {Name(caster)}'s passive {SkillName(skill)} is active");
             caster.ShowCallout(skill.DisplayName, skill.color);
-            foreach (var t in targets)
-                foreach (var action in skill.actions)
-                    action?.Execute(ctx, t);
+            SkillAction.RunAll(ctx, targets);
             yield return Wait(0.15f);
             yield break;
         }
@@ -892,9 +898,7 @@ public class BattleManager : MonoBehaviour, IBattle
 
         void Apply()
         {
-            foreach (var t in targets)
-                foreach (var action in skill.actions)
-                    action?.Execute(ctx, t);
+            SkillAction.RunAll(ctx, targets);
             if (caster.Effects != null && skill.actions.Any(a => a != null && a.DealsDamage)) caster.Effects.ConsumeOnAttack(this);
         }
 
@@ -947,8 +951,9 @@ public class BattleManager : MonoBehaviour, IBattle
                 foreach (var t in chain)
                 {
                     yield return Wait(hop);
-                    foreach (var action in skill.actions) action?.Execute(ctx, t);
+                    SkillAction.RunOn(ctx, t);
                 }
+                SkillAction.RunElsewhere(ctx);
                 if (caster.Effects != null && skill.actions.Any(a => a != null && a.DealsDamage)) caster.Effects.ConsumeOnAttack(this);
                 yield return Wait(instantSkillDelay);
                 yield break;
@@ -1020,9 +1025,7 @@ public class BattleManager : MonoBehaviour, IBattle
                     Log($"  {Name(saver)} uses <color=#{ColorUtility.ToHtmlStringRGB(skill.color)}><b>{skill.DisplayName}</b></color> " +
                         $"<color=#9aa4b5>— {Name(dying)} would have died</color>");
                     saver.ShowCallout(skill.DisplayName, skill.color);
-                    foreach (var t in targets)
-                        foreach (var action in skill.actions)
-                            action?.Execute(ctx, t);
+                    SkillAction.RunAll(ctx, targets);
                 };
             }
         }
@@ -1153,6 +1156,30 @@ public class BattleManager : MonoBehaviour, IBattle
 
     // ---------------- IBattle ----------------
 
+    public void Revive(HeroCombatant hero, int health)
+    {
+        announcedDead.Remove(hero);
+        hero.Revive(health);
+        UpdateFormationRows();
+    }
+
+    readonly Dictionary<HeroCombatant, Vector2Int> pulled = new Dictionary<HeroCombatant, Vector2Int>();   // where they stood at the start
+
+    public bool PullForward(HeroCombatant hero)
+    {
+        if (!SkillTargeting.FreeFrontCell(TeamOf(hero), hero, out var cell)) return false;
+        if (!pulled.ContainsKey(hero)) pulled[hero] = hero.GridCell;
+        MoveTo(hero, cell);
+        UpdateFormationRows();
+        return true;
+    }
+
+    void MoveTo(HeroCombatant hero, Vector2Int cell)
+    {
+        hero.GridCell = cell;
+        hero.MoveHome(BattleSetup.CellPosition(cell, IsLeft(hero)), 2 + cell.y * 2, Instant || !fighting);
+    }
+
     public IEnumerable<HeroCombatant> TeamOf(HeroCombatant hero) => IsLeft(hero) ? Left : Right;
     IEnumerable<HeroCombatant> IBattle.EnemiesOf(HeroCombatant hero) => EnemiesOf(hero);
     void IBattle.Log(string line) => Log(line);
@@ -1266,7 +1293,7 @@ public class BattleManager : MonoBehaviour, IBattle
     {
         turnsTaken.TryGetValue(attacker, out int n);
         turnsTaken[attacker] = n + 1;
-        var def = attacker.Hero != null ? attacker.Hero.Definition : null;
+        var def = attacker.Kit;
         if (def != null && def.attackStyle == HeroAttackStyle.RangedOnly) return true;    // e.g. an archer
         if (def != null && def.attackStyle == HeroAttackStyle.MeleeOnly) return false;
         switch (attackMode)

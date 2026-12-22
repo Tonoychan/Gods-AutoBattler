@@ -32,10 +32,10 @@ public static class Onboarding
     internal const string LegacyFirstHeroId = "Hanuman";
     internal const string LegacySecondHeroId = "Ganesha";
     internal const string LegacyFirstSkillId = "20_WarCry";
-    internal const string LegacyThirdHeroId = "Agni";
+    internal const string LegacyThirdHeroId = "Ganesha";
     internal const int LegacyLevel0Coins = 500;
     internal const int LegacyLevel0Xp = 100;
-    internal static readonly string[] LegacyLevel0EnemyIds = { "Kubera", "Kamadeva" };
+    internal static readonly string[] LegacyLevel0EnemyIds = { "DraugrFoe", "RakshasaFoe" };
 
     public static int StartCoins => BlueprintOnboarding.StartCoins;
     public static string FirstHeroName => BlueprintOnboarding.FirstHeroId;

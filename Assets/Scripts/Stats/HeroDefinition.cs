@@ -14,6 +14,14 @@ public class HeroDefinition : ScriptableObject
     [Header("Identity")]
     public string displayName = "Hero";
 
+    [Tooltip("What it does in a team: the icon on its card, and how Auto builds a lineup.")]
+    public HeroRole role = HeroRole.Attacker;
+    [Tooltip("Not playable now: out of the roster, summons, shops and bot teams (a seasonal hero for later). Players keep the ones they own, hidden. " +
+             "Tools > Levels > Refresh Game Catalog after changing it.")]
+    public bool seasonal;
+    [Tooltip("Placeholder art: menus use this hero's pictures until this one has its own.")]
+    public HeroDefinition artFrom;
+
     [Header("Stats")]
     [Min(1)] public int maxHealth = 100;
     public HeroStats baseStats = new HeroStats(10, 5, 10, 5, 10, 5);
@@ -27,6 +35,11 @@ public class HeroDefinition : ScriptableObject
     public HeroAttackStyle attackStyle = HeroAttackStyle.BattleDefault;
     [Tooltip("What its ranged attack shoots: the magic beam (magical damage) or arrows (physical damage, like a melee swing).")]
     public RangedShot rangedShot = RangedShot.Beam;
+    [Tooltip("Its melee attack deals magical damage from Intelligence.")]
+    public bool magicalMelee;
+
+    /// <summary>Its attacks use Intelligence (magical) rather than Attack (physical).</summary>
+    public bool Magical => attackStyle == HeroAttackStyle.RangedOnly ? rangedShot == RangedShot.Beam : magicalMelee;
 
     [Header("Animations")]
     public List<HeroAnimationFrames> animations = new List<HeroAnimationFrames>();
@@ -183,6 +196,9 @@ public class HeroAnimationFrames
         return fps > 0f ? tick / fps : 0f;
     }
 }
+
+/// <summary>A hero's job in the team ("Launch 40 Roles").</summary>
+public enum HeroRole { Attacker, Tank, Healer, Support }
 
 /// <summary>How a hero makes its normal attack.</summary>
 public enum HeroAttackStyle

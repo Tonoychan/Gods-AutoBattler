@@ -73,6 +73,12 @@ public abstract class StatusEffectComponent
     public virtual float ControlResistPercent(StatusEffectInstance effect) => 0f;
     /// <summary>True = the other effect can't be put on this hero.</summary>
     public virtual bool GrantsImmunity(StatusEffectInstance effect, StatusEffectDefinition other) => false;
+    /// <summary>Points added to the hero's skill trigger chances (10: 25% becomes 35%).</summary>
+    public virtual float SkillChancePoints(StatusEffectInstance effect) => 0f;
+    /// <summary>Chance to take a normal attack aimed at an ally instead of it.</summary>
+    public virtual float InterceptChancePercent(StatusEffectInstance effect) => 0f;
+    /// <summary>% less damage from an attack it stepped in for.</summary>
+    public virtual float InterceptReductionPercent(StatusEffectInstance effect) => 0f;
     /// <summary>+/- % of the hero's base max HP.</summary>
     public virtual float MaxHealthPercent(StatusEffectInstance effect) => 0f;
 
@@ -477,4 +483,36 @@ public class CharmComponent : StatusEffectComponent
     public override string Describe() => "Attacks its own ally (itself if none)";
     public override float ConfuseChancePercent(StatusEffectInstance effect) => 100f;
     public override bool ConfuseHitsOwnSide(StatusEffectInstance effect) => true;
+}
+
+[Serializable, SkillPart("Skill Chance", "The hero's chance-based skills trigger more often (percentage points).")]
+public class SkillChanceComponent : StatusEffectComponent
+{
+    [Tooltip("Added to every chance, in points (10: 25% becomes 35%).")]
+    public float points = 10f;
+
+    public override string Describe() => $"{Signed(points)} skill trigger chance";
+    public override float SkillChancePoints(StatusEffectInstance effect) => points * effect.Stacks;
+}
+
+[Serializable, SkillPart("Intercept", "A chance to step in front of an ally an enemy attacks and take the hit instead, with less damage.")]
+public class InterceptComponent : StatusEffectComponent
+{
+    [Range(0, 100)] public float chancePercent = 30f;
+    [Range(0, 100)] public float damageReduction = 50f;
+
+    public override string Describe() => $"{chancePercent:0.#}% chance to take an attack for an ally, with {damageReduction:0.#}% less damage";
+    public override float InterceptChancePercent(StatusEffectInstance effect) => chancePercent;
+    public override float InterceptReductionPercent(StatusEffectInstance effect) => damageReduction;
+}
+
+[Serializable, SkillPart("Rage", "More damage the more HP the hero has lost.")]
+public class RageComponent : StatusEffectComponent
+{
+    [Tooltip("+% damage for every 10% of max HP lost.")]
+    public float percent = 3f;
+
+    public override string Describe() => $"{Signed(percent)} damage dealt per 10% HP lost";
+    public override float DamageDealtPercent(StatusEffectInstance effect, DamageType type) =>
+        effect.Target == null ? 0f : percent * Mathf.FloorToInt((1f - effect.Target.Health.Normalized) * 10f + 0.001f);
 }

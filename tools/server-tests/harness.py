@@ -9,7 +9,7 @@ import json, os, sqlite3, subprocess, sys, tempfile, time, urllib.error, urllib.
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PORT = int(os.environ.get("WORLD_TEST_PORT", 5081))   # another port per test runs them side by side
 BASE = f"http://localhost:{PORT}"
-STRONG = ["Agni", "Durga", "Ganesha", "Chandra", "Brahma"]
+STRONG = ["Athena", "Durga", "Ganesha", "Zeus", "Brahma"]
 
 
 class Server:

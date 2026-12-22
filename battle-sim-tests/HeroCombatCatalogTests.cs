@@ -16,8 +16,10 @@ public class HeroCombatCatalogTests
         var cat = HeroCombatCatalog.Load(HeroCombatPath);
         Assert.True(cat.Count >= 20, $"expected heroes in catalog, got {cat.Count}");
         Assert.True(cat.TryGet("Rama", out var rama));
-        Assert.Equal(100, rama.MaxHealth);
-        Assert.Equal(10, rama.BaseStats.attack);
+        Assert.Equal(90, rama.MaxHealth);
+        Assert.Equal(14, rama.BaseStats.attack);
+        Assert.Equal(40, cat.ListHeroIds().Count);   // the launch heroes: seasonal ones, summons and enemies are found by name only
+        Assert.True(cat.TryGet("Agni", out _));
     }
 
     [Fact]

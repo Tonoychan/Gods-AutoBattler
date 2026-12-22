@@ -19,13 +19,13 @@ function baseOnboarding() {
     firstHeroId: "Hanuman",
     secondHeroId: "Ganesha",
     firstSkillId: "20_WarCry",
-    thirdHeroId: "Agni",
+    thirdHeroId: "Ganesha",
     level0Coins: 500,
     level0XpPerHero: 100,
     level0MaxRounds: 50,
     level0EnemyPower: 0.5,
     level0EnemyHpHalf: true,
-    level0EnemyIds: ["Kubera", "Kamadeva"],
+    level0EnemyIds: ["DraugrFoe", "RakshasaFoe"],
   };
 }
 

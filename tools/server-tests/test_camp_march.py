@@ -24,7 +24,7 @@ try:
     assert arrived, "never arrived"
     assert [x["id"] for x in a.post("/world/tick")["marches"]] == [m["id"]], "it should still be camping"
     for bad in ("t:-1,5", "t:240,5", "t:5", "t:a,b", "t:"):
-        status, _ = a.post("/world/march/start", {"squad": 1, "targetId": bad, "townHallLevel": 25, "heroes": ["Agni"]}, ok=False)
+        status, _ = a.post("/world/march/start", {"squad": 1, "targetId": bad, "townHallLevel": 25, "heroes": ["Athena"]}, ok=False)
         assert status >= 400, (bad, status)
     print("camp march OK")
 finally:

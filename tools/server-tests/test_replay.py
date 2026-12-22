@@ -53,7 +53,7 @@ def test(server):
     check(len(bosses) == 6, f"{len(bosses)} kinds of rally bosses")
     for boss in bosses.values():
         now = datetime.now(timezone.utc)
-        joined = {"members": [{"name": "Ally", "power": 2300, "joinAtUtc": iso(now - timedelta(seconds=60)), "x": 1, "y": 1, "heroes": ["Agni", "Rama", "Sita"]}]}
+        joined = {"members": [{"name": "Ally", "power": 2300, "joinAtUtc": iso(now - timedelta(seconds=60)), "x": 1, "y": 1, "heroes": ["Athena", "Rama", "Isis"]}]}
         f, _ = fight(boss, "rallyFights", rally=True, tag="RPL", joinedJson=json.dumps(joined))
         check(len(f["squads"]) > 0, f"{f['title']}: {len(f['squads'])} squads fought {f['lines']}")
         for s in f["squads"]: kept(s["replayId"], f"T{boss['level']} {boss['name']}, {s['name']}")

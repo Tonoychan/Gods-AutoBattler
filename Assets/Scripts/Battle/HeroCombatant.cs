@@ -63,6 +63,10 @@ public class HeroCombatant : MonoBehaviour
     Vector3 home;
     bool homeSet;
     /// <summary>Where the hero stands between attacks (its spot in the formation).</summary>
+    HeroDefinition kit;
+    /// <summary>Whose attack style it fights with: its own hero's, or the stand-in's of a recorded server beast.</summary>
+    public HeroDefinition Kit { get => kit != null ? kit : Hero != null ? Hero.Definition : null; set => kit = value; }
+
     public Vector3 HomePosition => homeSet ? home : transform.position;
     bool homeFacesLeft;
     int homeSortingOrder;
@@ -188,6 +192,36 @@ public class HeroCombatant : MonoBehaviour
         if (spriteAnimator != null) spriteAnimator.Refresh();
         SetHudLifted(false);
         if (hud != null) hud.ResetView();
+    }
+
+    /// <summary>Back on its feet at this HP.</summary>
+    public void Revive(int health)
+    {
+        Health.Revive(health);
+        if (animator != null) { animator.Rebind(); animator.Update(0f); }
+        if (spriteAnimator != null) spriteAnimator.Refresh();
+        if (hud != null) hud.ResetView();
+    }
+
+    /// <summary>A new spot on the field: it slides there, or stands there at once.</summary>
+    public void MoveHome(Vector3 position, int sortingOrder, bool atOnce)
+    {
+        home = position; homeSet = true;
+        homeSortingOrder = sortingOrder;
+        if (spriteRenderer != null) spriteRenderer.sortingOrder = sortingOrder;
+        if (atOnce || !isActiveAndEnabled) transform.position = position;
+        else StartCoroutine(SlideHome());
+    }
+
+    IEnumerator SlideHome()
+    {
+        var from = transform.position;
+        for (float t = 0f; t < 0.25f; t += Time.deltaTime)
+        {
+            transform.position = Vector3.Lerp(from, home, t / 0.25f);
+            yield return null;
+        }
+        transform.position = home;
     }
 
     /// <summary>After a skipped fight: lying down if it fell, else standing; the hits it took are not acted out.</summary>

@@ -52,6 +52,12 @@ public sealed class HeroHealth
         return result;
     }
 
+    public void Revive(int health)
+    {
+        current = Math.Clamp(health, 1, Max);
+        shield = 0;
+    }
+
     public void AddShield(int amount)
     {
         if (IsDead || amount <= 0) return;
