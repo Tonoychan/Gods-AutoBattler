@@ -190,8 +190,10 @@ Sizes: S = small, M = medium, L = large.
       start to plan, with a chat of their own for those in the fight. The chat is for the own side only. Before the start: teleports inside the own zone only, no marches.
       Temples work as the World Map's Neutral-Buildings (`WorldBuildingFightService`): 5 slots, a march fights one squad and takes its slot, at most 2 wins a player in each temple. A player holds one temple
       only; another squad may still throw an enemy out of a second one, then it walks home. Seats: first come, first served among those who joined; once the most (30) are in, nobody else gets in, no
-      substitutes list. Asked, not answered yet: whether the 2 wins come back during the fight (proposed: 5 minutes after the second); who owns a temple with squads of both sides (proposed: more squads, a
-      tie changes nothing); bots take the empty seats at the start and a real player who comes later takes a bot's seat (proposed).
+      substitutes list. No shield after a temple is won. A squad may leave a temple at any time, so a strong player opens slots
+      for weaker members and goes on to the next temple. The points a minute are shared by the squads inside, both sides can earn in one temple. NO BOTS in this event (user, 2026-12-23): empty seats stay empty.
+      Asked, not answered yet: a fifth of the points a minute for each slot, or all of them split among who is inside; the points for taking a temple once a side and temple (else leaving and coming back
+      pays each time); what an alliance without an opponent gets; bots on a Development server only, to test alone.
 - [ ] 5.3 several kingdoms · 5.4 monthly KvK (36)
 
 Later phase (not now): 2, 4, 12, 26, 27, 31.
