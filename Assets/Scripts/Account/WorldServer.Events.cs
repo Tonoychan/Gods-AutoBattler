@@ -170,12 +170,12 @@ public static partial class WorldServer
     [Serializable] public class LabyrinthRelic { public string id, name, text, rarity, icon; public int price; public bool sold; }
     [Serializable] class LabyrinthWire { public int index; public string hero; public string[] heroes; public string heroesLoadout; }
     [Serializable] public class ManthanReply { public ManthanState state; public EventRewardWire[] rewards; }
-    /// <summary>open: sign-up still runs. min, max, subs: players of a side.</summary>
+    /// <summary>open: sign-up still runs. max: seats of a side; early: seconds the battlefield opens before the start.</summary>
     [Serializable] public class ManthanState
     {
         public string name, closesUtc, endsUtc, note;
         public bool open, inAlliance, leader;
-        public int min, max, subs, minutes;
+        public int min, max, minutes, early;
         public ManthanPays pays;
         public ManthanBattle[] battles;
     }
@@ -184,41 +184,44 @@ public static partial class WorldServer
     [Serializable] public class ManthanSlot { public string startsUtc; public int votes; public bool mine, set; }
     [Serializable] public class ManthanMember { public string name, avatar; public int power; public bool me, leader; }
     [Serializable] public class ManthanSide { public string id, name, tag; public int emblem, color; }
-    /// <summary>A battle that was made; no id = there is none.</summary>
+    /// <summary>A battle that was made; no id = there is none. came: the player has a seat. here: seats taken.</summary>
     [Serializable] public class ManthanFight
     {
-        public string id, startsUtc, endsUtc;
-        public bool started, over, bots, playing, won, paid;
+        public string id, startsUtc, endsUtc, opensUtc;
+        public bool started, over, came, won, paid;
         public ManthanSide mine, foe;
         public ManthanMember[] best, foeBest;
-        public int here, players, foes, power, foePower, score, foeScore, place, xp;
+        public int seats, here, foesHere, players, foes, power, foePower, score, foeScore, place, xp;
         public EventRewardWire[] rewards;
         public bool Made => !string.IsNullOrEmpty(id);
     }
     [Serializable] public class ManthanFieldReply { public ManthanField field; }
-    /// <summary>The battlefield at second t (below 0: not started). Times are seconds of the battle, places in map units (1600 x 720).</summary>
+    /// <summary>The battlefield at second t (below 0: before the start). Times are seconds of the battle, places are tiles.</summary>
     [Serializable] public class ManthanField
     {
-        public string id, name;
-        public int t, length, gather, truce, templeAt, garrison, side, points, buildings, beaten, depots, pots;
-        public float speed;
-        public bool over, playing;
+        public string id, name, me;
+        public int t, length, doubleAt, map, maxTrip, slots, hits, share, winsPerTemple, side, moveAt, points, fromPots, held, beaten, took, castles;
+        public float secondsPerTile;
+        public bool over;
         public ManthanSide[] sides;
         public int[] score;
-        public ManthanWorth worth;
-        public ManthanSite[] sites;
-        public ManthanPot pot;
+        public ManthanTemple[] temples;
+        public ManthanPot[] pots;
+        public ManthanPlayer[] players;
         public ManthanSquad[] squads;
         public ManthanNews[] news;
-        public ManthanScore[] players;
+        public ManthanLine[] chat;
     }
-    [Serializable] public class ManthanWorth { public int building, buildingMinute, temple, templeMinute, depot, pot, squad, defence, guardian; }
-    [Serializable] public class ManthanSite { public string id, name, kind; public int x, y, owner, ready; public bool guarded; }
-    [Serializable] public class ManthanPot { public string stage; public float x, y; public int next; }
-    [Serializable] public class ManthanSquad { public string id, name, avatar, stage, at, hero, loadout; public int n, side, depart, arrive, until, power; public bool me, pot; public float x, y, toX, toY, hp; }
+    /// <summary>wins: squads the player has beaten in it.</summary>
+    [Serializable] public class ManthanTemple { public string id, name, size; public int x, y, opens, minute, wins; }
+    [Serializable] public class ManthanPot { public int id, x, y, value; public string size; }
+    /// <summary>home: squads that defend the castle now.</summary>
+    [Serializable] public class ManthanPlayer { public string id, name, avatar; public int side, x, y, points, fromPots, hits, home, squads; public bool burns, me; }
+    [Serializable] public class ManthanSquad { public string id, name, avatar, stage, at, hero; public int n, side, depart, arrive, until, since, power; public bool me; public float x, y, toX, toY, hp; }
     [Serializable] public class ManthanNews { public int n, t, side; public string text; }
-    [Serializable] public class ManthanScore { public string name, avatar; public int side, points; public bool me; }
-    [Serializable] class ManthanWire { public string id, target, heroesLoadout; public int battle, slot, squad; }
+    /// <summary>A line of the own side's chat; x, y: a shared place, or -1.</summary>
+    [Serializable] public class ManthanLine { public int n, t, x, y; public string name, avatar, text; public bool me; }
+    [Serializable] public class ManthanWire { public string id, target, heroesLoadout, text; public int battle, slot, squad, x = -1, y = -1; public string[] loadouts; }
     [Serializable] class DraftWire { public int index; public string hero; }
     [Serializable] public class MokshaReply { public MokshaState state; public MokshaRollWire roll; }
     [Serializable] public class MokshaState
@@ -367,9 +370,8 @@ public static partial class WorldServer
     public static Task<(ManthanReply reply, string error)> ManthanAsync(string step, int battle = 0, int slot = 0) =>
         EventCall<ManthanReply>("/events/samudraManthan" + step, JsonUtility.ToJson(new ManthanWire { battle = battle, slot = slot }));
     public static Task<(ManthanReply reply, string error)> ManthanRewardAsync(string id) => EventCall<ManthanReply>("/events/samudraManthan/reward", JsonUtility.ToJson(new ManthanWire { id = id }));
-    /// <summary>"" = how it is; /send a squad to a place, "pot" or "squad:id"; /recall it.</summary>
-    public static Task<(ManthanFieldReply reply, string error)> ManthanFieldAsync(string step, string id, int squad = 0, string target = null, string loadout = null) =>
-        EventCall<ManthanFieldReply>("/events/samudraManthan/field" + step, JsonUtility.ToJson(new ManthanWire { id = id, squad = squad, target = target, heroesLoadout = loadout }));
+    /// <summary>"" = how it is; /enter takes a seat; /squads, /send, /recall, /teleport, /chat (world-server SamudraManthan.Field).</summary>
+    public static Task<(ManthanFieldReply reply, string error)> ManthanFieldAsync(string step, ManthanWire body) => EventCall<ManthanFieldReply>("/events/samudraManthan/field" + step, JsonUtility.ToJson(body));
 
     static Task<(DraftReply reply, string error)> DraftCall(string step, object body = null) => EventCall<DraftReply>("/events/kurukshetraDraft" + step, body == null ? "{}" : JsonUtility.ToJson(body));
     public static Task<(DraftReply reply, string error)> KurukshetraDraftAsync() => DraftCall("");
@@ -432,7 +434,7 @@ public static partial class WorldServer
     public static Task<(EventsReply reply, string error)> DebugAllianceDuelAsync(int points) => EventCall<EventsReply>("/debug/alliance-duel", JsonUtility.ToJson(new PointsWire { points = points }));
     /// <summary>win, heal or finish (world-server RelicLabyrinth.Debug).</summary>
     public static Task<(EventsReply reply, string error)> DebugLabyrinthAsync(string action) => EventCall<EventsReply>("/debug/labyrinth", JsonUtility.ToJson(new ActionWire { action = action }));
-    /// <summary>start, skip, points or finish (world-server SamudraManthan.Debug).</summary>
+    /// <summary>lobby, start, skip, points or finish (world-server SamudraManthan.Debug).</summary>
     public static Task<(EventsReply reply, string error)> DebugManthanAsync(string action) => EventCall<EventsReply>("/debug/manthan", JsonUtility.ToJson(new ActionWire { action = action }));
     /// <summary>win, lose or finish: the next fight, or all, without them.</summary>
     public static Task<(EventsReply reply, string error)> DebugDraftAsync(string action) => EventCall<EventsReply>("/debug/draft", JsonUtility.ToJson(new ActionWire { action = action }));

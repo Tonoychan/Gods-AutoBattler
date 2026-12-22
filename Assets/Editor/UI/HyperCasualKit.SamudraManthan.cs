@@ -22,7 +22,7 @@ public static partial class HyperCasualKit
     }
 
     static readonly Color ManSea = ParchmentKit.Hex("1D5F7A"), ManDeep = ParchmentKit.Hex("123F54"), ManFoam = ParchmentKit.Hex("CFE8F0"), ManBlue = ParchmentKit.Hex("2F6FB8"), ManRed = ParchmentKit.Hex("B5382D"),
-        ManGold = ParchmentKit.Hex("FFD877"), ManSand = ParchmentKit.Hex("E6D3B4"), ManDark = new Color(0.11f, 0.08f, 0.055f, 0.9f), ManGreen = ParchmentKit.Hex("1F6135");
+        ManGold = ParchmentKit.Hex("FFD877"), ManSand = ParchmentKit.Hex("E6D3B4"), ManDark = new Color(0.11f, 0.08f, 0.055f, 0.96f), ManGreen = ParchmentKit.Hex("1F6135");
 
     static Image ManBox(Transform parent, string name, Color color, float radius, bool raycast = false)
     {
@@ -166,7 +166,7 @@ public static partial class HyperCasualKit
         v.memberRow.who = Fit(PText(row.transform, "Name", "Meera, leader", 28, ink, TextAlignmentOptions.Left, PFont.Black), 18f);
         Stretch(v.memberRow.who.rectTransform, 96, 0, 190, 3);
         v.memberRow.power = PText(row.transform, "Power", "Power 9,040", 24, soft, TextAlignmentOptions.Right, PFont.Black, MR, new Vector2(-18f, 0f), new Vector2(180f, 50f));
-        v.teamNote = PText(mid.transform, "Note", "The 30 strongest play. Up to 5 more wait as substitutes.", 23, soft, TextAlignmentOptions.Left, PFont.Black);
+        v.teamNote = PText(mid.transform, "Note", "The first 30 to enter the battlefield play.", 23, soft, TextAlignmentOptions.Left, PFont.Black);
         v.teamNote.textWrappingMode = TextWrappingModes.Normal;
         BottomStrip(Fit((TextMeshProUGUI)v.teamNote, 17f).rectTransform, 4, 0, 4, 68);
 
@@ -185,7 +185,7 @@ public static partial class HyperCasualKit
         v.winTiles = Prize(0, "You win", "");
         v.loseTiles = Prize(1, "You lose", "");
         v.bestTiles = Prize(2, "Best three of each side", "on top");
-        v.tookTiles = Prize(3, "Under 100 points", "for coming");
+        v.tookTiles = Prize(3, "Under 1,000 points", "for coming");
         (v.how, _) = PButton(right, "How", "Button_Teal", "How it works", 34, BL, Vector2.zero, new Vector2(300f, 92f));
         BottomStrip((RectTransform)v.how.transform, 20, 18, 20, 92);
     }
@@ -233,7 +233,7 @@ public static partial class HyperCasualKit
         v.here = Fit(PText(page, "Here", "13 of your 18 are here", 28, ManGreen, TextAlignmentOptions.Center, PFont.Black, MC, new Vector2(0f, -132f), new Vector2(550f, 44f)), 18f);
         var hint = ManBox(page, "Hint", ManSand, 22f);
         Pin(hint.rectTransform, MC, new Vector2(0f, -224f), new Vector2(470f, 104f));
-        var ht = PText(hint.transform, "Text", "Who is missing after 10 minutes\nis replaced by a substitute.", 25, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Black);
+        var ht = PText(hint.transform, "Text", "The door opens 5 minutes before the start.\nWhen the seats are taken, it is full.", 25, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Black);
         Stretch(ht.rectTransform, 12, 4, 12, 6);
     }
 
@@ -284,7 +284,7 @@ public static partial class HyperCasualKit
         var right = SideColumn(page, "Reward", ManSand, 1f, 1f, -(P + rightW), -P).transform;
         ManText(right, "Title", "What you did", 38, ink, TextAlignmentOptions.Left, PFont.Title, 26, 12, 26, 50);
         v.did = new TMP_Text[4];
-        string[] what = { "buildings", "squads beaten", "depots", "Amrit pots" };
+        string[] what = { "Amrit pots", "squads beaten", "castles beaten", "temple points" };
         for (int i = 0; i < 4; i++)
         {
             var b = ManBox(right, "Did" + (i + 1), ParchmentKit.Card, 20f);
@@ -305,7 +305,7 @@ public static partial class HyperCasualKit
         var best = ManBox(right, "Best", ManGold, 22f);
         TopStrip(best.rectTransform, 22, 458, 22, 78);
         v.bestBox = best.gameObject;
-        v.bestText = Fit(PText(best.transform, "Text", "Second best player of your side: 60 gems on top", 26, ink, TextAlignmentOptions.Left, PFont.Black), 17f);
+        v.bestText = Fit(PText(best.transform, "Text", "Second of your side: gems on top", 26, ink, TextAlignmentOptions.Left, PFont.Black), 17f);
         Stretch(v.bestText.rectTransform, 22, 4, 22, 6);
         v.xp = ManText(right, "Xp", "Your alliance got 500 alliance XP.", 26, ParchmentKit.InkSoft, TextAlignmentOptions.Left, PFont.Black, 26, 550, 26, 40);
         (v.take, v.takeLabel) = PButton(right, "Take", "Button_Gold", "Take the reward", 46, BL, Vector2.zero, new Vector2(300f, 118f));
@@ -316,91 +316,135 @@ public static partial class HyperCasualKit
 
     // ---------------------------------------------------------------- the battlefield
 
+    static TMP_InputField ManInput(Transform parent, string name, string placeholder, int limit)
+    {
+        var bg = PImage(parent, name, "Card_Outlined", true);
+        CornerRadius(bg, 18f);
+        bg.color = ParchmentKit.Card;
+        var area = NewUI("Area", bg.transform);
+        Stretch((RectTransform)area.transform, 22, 6, 22, 8);
+        area.AddComponent<RectMask2D>();
+        var ph = PText(area.transform, "Placeholder", placeholder, 27, new Color(0.42f, 0.32f, 0.25f, 0.6f), TextAlignmentOptions.Left, PFont.Black);
+        ph.rectTransform.Fill();
+        var text = PText(area.transform, "Text", "", 27, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Black);
+        text.rectTransform.Fill();
+        text.richText = false;
+        var f = bg.gameObject.AddComponent<TMP_InputField>();
+        f.targetGraphic = bg;
+        f.textViewport = (RectTransform)area.transform;
+        f.textComponent = text;
+        f.placeholder = ph;
+        f.richText = false;
+        f.characterLimit = limit;
+        f.lineType = TMP_InputField.LineType.SingleLine;
+        f.caretColor = ParchmentKit.Ink;
+        f.customCaretColor = true;
+        f.caretWidth = 3;
+        return f;
+    }
+
+    static ManthanGround ManGround(Transform parent, string name, Color color)
+    {
+        var go = NewUI(name, parent);
+        ((RectTransform)go.transform).Fill();
+        var g = go.AddComponent<ManthanGround>();
+        g.color = color;
+        g.raycastTarget = false;
+        return g;
+    }
+
     static void MakeManField(SamudraManthanView v, UiScreens reg, Transform page)
     {
         const float P = 24f;
         var ink = ParchmentKit.Ink;
-        var sea = PSolid(page, "Sea", ManSea);
+        var pale = ParchmentKit.Hex("BFE9FF");
+        var yellow = ParchmentKit.Hex("F2D27A");
+        var sea = PSolid(page, "Map", ManSea);
         Stretch(sea.rectTransform, 0, 0, 0, 0);
-        sea.raycastTarget = true;   // drags the map
-        v.scroll = sea.gameObject.AddComponent<ScrollRect>();
-        v.scroll.movementType = ScrollRect.MovementType.Clamped;
-        v.map = (RectTransform)NewUI("Map", sea.transform).transform;
-        v.map.anchorMin = v.map.anchorMax = v.map.pivot = new Vector2(0f, 1f);
-        v.map.sizeDelta = new Vector2(2400f, 1080f);
-        v.scroll.content = v.map;
-        v.scroll.viewport = sea.rectTransform;
-        RectTransform Layer(string name) { var l = (RectTransform)NewUI(name, v.map).transform; Stretch(l, 0, 0, 0, 0); return l; }
+        sea.raycastTarget = true;   // takes drags and taps
+        v.map = sea.gameObject.AddComponent<ManthanMapView>();
+        var content = (RectTransform)NewUI("Content", sea.transform).transform;
+        content.anchorMin = content.anchorMax = content.pivot = new Vector2(0.5f, 0.5f);
+        content.sizeDelta = new Vector2(18000f, 9000f);
+        v.map.content = content;
+        v.ground = ManGround(content, "Ground", Color.white);
+        v.ourZone = ManGround(content, "OurZone", new Color(0.18f, 0.44f, 0.85f, 0.32f));
+        v.theirZone = ManGround(content, "TheirZone", new Color(0.8f, 0.2f, 0.16f, 0.32f));
+        RectTransform Layer(string name) { var l = (RectTransform)NewUI(name, content).transform; l.anchorMin = l.anchorMax = l.pivot = new Vector2(0.5f, 0.5f); l.sizeDelta = Vector2.zero; return l; }
         v.ways = Layer("Ways");
         v.places = Layer("Places");
         v.squadsLayer = Layer("Squads");
+        void Middle(RectTransform rt) => rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
 
-        void Corner(RectTransform rt, Vector2 pivot) { rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f); rt.pivot = pivot; }
-        v.road = PSolid(v.ways, "Road", new Color(1f, 1f, 1f, 0.16f));
-        Corner(v.road.rectTransform, new Vector2(0f, 0.5f));
-        v.road.rectTransform.sizeDelta = new Vector2(300f, 15f);
-        v.road.raycastTarget = false;
+        var spot = PImage(v.ways, "Spot", "Circle");
+        spot.type = Image.Type.Simple;
+        spot.preserveAspect = false;
+        spot.color = new Color(1f, 0.86f, 0.35f, 0.75f);
+        Middle(spot.rectTransform);
+        spot.rectTransform.sizeDelta = new Vector2(150f, 75f);
+        v.spot = spot.rectTransform;
 
-        ManthanSiteView Site(string name, Vector2 land, Color color, string icon, float art, float raise)
+        ManthanSiteView Site(string name, Sprite sprite, float size, float raise)
         {
-            var hit = PSolid(v.places, name, new Color(0f, 0f, 0f, 0.001f));
-            Corner(hit.rectTransform, new Vector2(0.5f, 0.5f));
-            hit.rectTransform.sizeDelta = new Vector2(Mathf.Max(land.x, 150f), Mathf.Max(land.y, 130f) + 50f);
-            hit.raycastTarget = true;
-            var s = hit.gameObject.AddComponent<ManthanSiteView>();
-            ManIsland(hit.transform, "Shore", land + new Vector2(30f, 24f), ParchmentKit.Hex("2C7C99"), -12f);
-            s.land = ManIsland(hit.transform, "Land", land, color);
-            s.ring = ManIsland(hit.transform, "Picked", land + new Vector2(-16f, -12f), new Color(1f, 0.85f, 0.45f, 0.75f)).gameObject;
+            var go = NewUI(name, v.places);
+            Middle((RectTransform)go.transform);
+            ((RectTransform)go.transform).sizeDelta = Vector2.zero;
+            var s = go.AddComponent<ManthanSiteView>();
+            s.ring = ManIsland(go.transform, "Picked", new Vector2(size * 1.25f, size * 0.62f), new Color(1f, 0.86f, 0.35f, 0.7f)).gameObject;
             s.ring.SetActive(false);
-            if (icon != null) { s.art = PIcon(hit.transform, "Art", GameIcon(icon), MC, new Vector2(0f, raise), art, Color.white); s.art.raycastTarget = false; }
-            s.button = PTap(hit.gameObject, (Graphic)s.art ?? s.land, null, 1.03f);
-            if (icon == null)
-            {
-                s.label = PText(hit.transform, "Label", "Our base", 34, ink, TextAlignmentOptions.Center, PFont.Title, MC, Vector2.zero, new Vector2(240f, 50f));
-                return s;
-            }
-            if (name != "Depot")
-            {
-                s.labelBack = PImage(hit.transform, "LabelBack", "Card", MC, new Vector2(0f, -land.y / 2f - 6f), new Vector2(230f, 42f));
-                CornerRadius(s.labelBack, 20f);
-                s.label = Fit(PText(s.labelBack.transform, "Label", "Airavata Gate", 23, Color.white, TextAlignmentOptions.Center, PFont.Black), 15f);
-                Stretch(s.label.rectTransform, 10, 0, 10, 2);
-            }
-            s.sub = PText(hit.transform, "Sub", "Meera +2", 23, Color.white, TextAlignmentOptions.Center, PFont.Black, MC, new Vector2(0f, -land.y / 2f - (name == "Depot" ? 16f : 44f)), new Vector2(280f, 34f));
+            s.art = PIcon(go.transform, "Art", sprite, MC, new Vector2(0f, raise), size, Color.white);
+            s.art.raycastTarget = true;
+            s.button = PTap(s.art.gameObject, s.art, null, 1.04f);
+            var names = NewUI("Names", go.transform);
+            Middle((RectTransform)names.transform);
+            s.names = names.AddComponent<CanvasGroup>();
+            s.names.blocksRaycasts = false;
+            s.labelBack = PImage(names.transform, "Back", "Card", MC, new Vector2(0f, -size * 0.32f), new Vector2(name == "Pot" ? 110f : 230f, 40f));
+            CornerRadius(s.labelBack, 20f);
+            s.label = Fit(PText(s.labelBack.transform, "Label", name, 24, Color.white, TextAlignmentOptions.Center, PFont.Black), 15f);
+            Stretch(s.label.rectTransform, 8, 0, 8, 2);
+            s.sub = PText(names.transform, "Sub", "", 22, Color.white, TextAlignmentOptions.Center, PFont.Black, MC, new Vector2(0f, -size * 0.32f - 38f), new Vector2(320f, 32f));
             return s;
         }
-        v.baseSite = Site("Base", new Vector2(288f, 150f), ParchmentKit.Hex("A9C6E6"), null, 0f, 0f);
-        v.building = Site("Building", new Vector2(198f, 96f), ParchmentKit.Hex("8FB56A"), "Research_TabDevelopment", 130f, 38f);
-        v.temple = Site("Temple", new Vector2(276f, 138f), ParchmentKit.Hex("EBD9A8"), "Tile_Temples", 190f, 58f);
-        v.depot = Site("Depot", new Vector2(114f, 60f), ParchmentKit.Hex("E3CB97"), "CoinPouch", 76f, 24f);
-        var pot = PIcon(v.squadsLayer, "Pot", GameIcon("Research_Kubera"), TL, Vector2.zero, 84f, Color.white);
-        Corner(pot.rectTransform, new Vector2(0.5f, 0.5f));
-        pot.raycastTarget = true;
-        v.pot = PTap(pot.gameObject, pot, null, 1.08f);
+        v.castle = Site("Castle", AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Town/TownHall.png"), 200f, 36f);
+        v.temple = Site("Temple", GameIcon("Tile_Temples"), 230f, 60f);
+        var dome = ManIsland(v.temple.transform, "Shield", new Vector2(330f, 330f), new Color(0.47f, 0.78f, 1f, 0.36f), 56f);
+        ManIsland(dome.transform, "Shine", new Vector2(70f, 34f), new Color(1f, 1f, 1f, 0.6f), 112f).rectTransform.anchoredPosition = new Vector2(-72f, 104f);
+        dome.transform.SetSiblingIndex(2);
+        v.temple.shield = dome.gameObject;
+        var opens = PImage(v.temple.names.transform, "Opens", "Card", MC, new Vector2(0f, -120f), new Vector2(230f, 44f));
+        CornerRadius(opens, 22f);
+        opens.color = ManGold;
+        v.temple.opens = PText(opens.transform, "Text", "Opens in 2:48", 24, ink, TextAlignmentOptions.Center, PFont.Black);
+        Stretch(v.temple.opens.rectTransform, 8, 0, 8, 2);
+        v.pot = Site("Pot", GameIcon("Research_Kubera"), 110f, 20f);
+        v.templeSizes = new Vector3(0.75f, 1f, 1.5f);
+        v.potSizes = new Vector3(0.6f, 0.85f, 1.25f);
 
         var sq = PImage(v.squadsLayer, "Squad", "Circle", true);
         sq.type = Image.Type.Simple;
         sq.color = ManBlue;
-        Corner(sq.rectTransform, new Vector2(0.5f, 0.5f));
-        sq.rectTransform.sizeDelta = new Vector2(82f, 82f);
+        Middle(sq.rectTransform);
+        sq.rectTransform.sizeDelta = new Vector2(84f, 84f);
         v.squad = sq.gameObject.AddComponent<ManthanSquadView>();
         v.squad.ring = sq;
         v.squad.button = PTap(sq.gameObject, sq, null, 1.06f);
         v.squad.face = BrawlFace(sq.transform, "Face", MC, Vector2.zero, 62f);
-        v.squad.who = PText(sq.transform, "Name", "Kabir", 22, Color.white, TextAlignmentOptions.Center, PFont.Black, BC, new Vector2(0f, -32f), new Vector2(200f, 32f));
-        v.squad.pot = PIcon(sq.transform, "Pot", GameIcon("Research_Kubera"), TR, new Vector2(16f, 16f), 46f, Color.white).gameObject;
+        v.squad.who = PText(sq.transform, "Name", "Kabir", 22, Color.white, TextAlignmentOptions.Center, PFont.Black, BC, new Vector2(0f, -32f), new Vector2(220f, 32f));
         v.squad.way = PImage(v.ways, "Way", "Circle");
         v.squad.way.type = Image.Type.Tiled;
-        v.squad.way.pixelsPerUnitMultiplier = v.squad.way.sprite.rect.width / 10f * (100f / v.squad.way.sprite.pixelsPerUnit);   // dots of 10
-        Corner(v.squad.way.rectTransform, new Vector2(0f, 0.5f));
-        v.squad.way.rectTransform.sizeDelta = new Vector2(200f, 10f);
+        v.squad.way.pixelsPerUnitMultiplier = v.squad.way.sprite.rect.width / 12f * (100f / v.squad.way.sprite.pixelsPerUnit);   // dots of 12
+        Middle(v.squad.way.rectTransform);
+        v.squad.way.rectTransform.pivot = new Vector2(0f, 0.5f);
+        v.squad.way.rectTransform.sizeDelta = new Vector2(200f, 12f);
 
         // ---- the top
         v.fieldBack = PHeader(page, "").back;
         var pts = ManBox(page, "Points", ManDark, 26f);
-        Pin(pts.rectTransform, TL, new Vector2(150f, -20f), new Vector2(190f, 100f));
-        ManText(pts.transform, "Label", "My points", 23, ManFoam, TextAlignmentOptions.Center, PFont.Black, 10, 8, 10, 34);
-        v.points = ManText(pts.transform, "Count", "320", 42, ManGold, TextAlignmentOptions.Center, PFont.Title, 10, 40, 10, 52);
+        Pin(pts.rectTransform, TL, new Vector2(138f, -18f), new Vector2(230f, 122f));
+        ManText(pts.transform, "Label", "My points", 22, ManFoam, TextAlignmentOptions.Left, PFont.Black, 22, 6, 12, 32);
+        v.points = ManText(pts.transform, "Count", "6,140", 40, ManGold, TextAlignmentOptions.Left, PFont.Title, 22, 34, 12, 48);
+        v.pointsFrom = ManText(pts.transform, "From", "4,820 from pots", 21, Color.white, TextAlignmentOptions.Left, PFont.Black, 22, 82, 12, 32);
         var top = ManBox(page, "Scores", ManDark, 32f);
         Pin(top.rectTransform, TC, new Vector2(-10f, -16f), new Vector2(980f, 118f));
         (EmblemView, TMP_Text, TMP_Text) FieldSide(string n, bool mine)
@@ -409,15 +453,16 @@ public static partial class HyperCasualKit
             Pin((RectTransform)e.transform, mine ? ML : MR, new Vector2(mine ? 22f : -22f, 0f), new Vector2(80f, 90f));
             var align = mine ? TextAlignmentOptions.Left : TextAlignmentOptions.Right;
             var who = ManText(top.transform, n + "Name", mine ? "Lotus Guard" : "River Kings", 25, ParchmentKit.Hex(mine ? "D6E6F7" : "F7DAD5"), align, PFont.Black, mine ? 116 : 620, 10, mine ? 620 : 116, 36);
-            var sc = ManText(top.transform, n + "Score", "4,820", 50, Color.white, align, PFont.Title, mine ? 116 : 620, 44, mine ? 620 : 116, 62);
+            var sc = ManText(top.transform, n + "Score", "48,250", 50, Color.white, align, PFont.Title, mine ? 116 : 620, 44, mine ? 620 : 116, 62);
             return (e.GetComponent<EmblemView>(), who, sc);
         }
         (v.fieldMine, v.fieldMineName, v.fieldMineScore) = FieldSide("Mine", true);
         (v.fieldFoe, v.fieldFoeName, v.fieldFoeScore) = FieldSide("Foe", false);
-        v.clock = ManText(top.transform, "Clock", "27:41", 54, ManGold, TextAlignmentOptions.Center, PFont.Title, 370, 8, 370, 64);
+        v.clock = ManText(top.transform, "Clock", "12:41", 54, ManGold, TextAlignmentOptions.Center, PFont.Title, 370, 8, 370, 64);
         v.phase = ManText(top.transform, "Phase", "Main fight", 23, Color.white, TextAlignmentOptions.Center, PFont.Black, 370, 72, 370, 34);
         var feed = ManBox(page, "News", ManDark, 26f);
         Pin(feed.rectTransform, TR, new Vector2(-20f, -16f), new Vector2(440f, 128f));
+        v.newsBox = feed.gameObject;
         v.news = new SamudraManthanView.News[3];
         for (int i = 0; i < 3; i++)
         {
@@ -430,43 +475,156 @@ public static partial class HyperCasualKit
             v.news[i] = new SamudraManthanView.News { root = line, dot = dot, text = t };
         }
 
-        // ---- the squads and the small map
-        var bar = ManBox(page, "Squads", ManDark, 32f, true);
-        BottomStrip(bar.rectTransform, 24, 18, 330, 142);
-        v.bar = bar.gameObject;
-        var hl = bar.gameObject.AddComponent<HorizontalLayoutGroup>();
-        hl.padding = new RectOffset(14, 14, 14, 14);
-        hl.spacing = 12f;
-        hl.childControlWidth = hl.childControlHeight = hl.childForceExpandWidth = hl.childForceExpandHeight = true;
-        v.squads = new SamudraManthanView.Squad[4];
+        // ---- marches, as the World Map's tracker
+        var mar = ManBox(page, "Marches", ManDark, 26f);
+        Pin(mar.rectTransform, TL, new Vector2(24f, -154f), new Vector2(526f, 100f));
+        v.marches = mar.gameObject;
+        var ml = mar.gameObject.AddComponent<VerticalLayoutGroup>();
+        ml.padding = new RectOffset(18, 18, 14, 16);
+        ml.spacing = 8f;
+        ml.childControlWidth = ml.childControlHeight = ml.childForceExpandWidth = true;
+        ml.childForceExpandHeight = false;
+        mar.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        var mh = NewUI("Header", mar.transform);
+        mh.AddComponent<LayoutElement>().preferredHeight = 34f;
+        PText(mh.transform, "Title", "Marches", 26, Color.white, TextAlignmentOptions.Left, PFont.Black).rectTransform.Fill();
+        v.marchCount = PText(mh.transform, "Count", "3/4", 26, yellow, TextAlignmentOptions.Right, PFont.Black);
+        v.marchCount.rectTransform.Fill();
+        v.barGood = ParchmentKit.S("Bar_Fill_Green");
+        v.barBad = ParchmentKit.S("Bar_Fill_Red");
+        v.marchRows = new SamudraManthanView.MarchRow[4];
         for (int i = 0; i < 4; i++)
         {
-            var b = ManBox(bar.transform, "Squad" + (i + 1), ParchmentKit.Card, 22f);
-            b.gameObject.AddComponent<LayoutElement>().minWidth = 100f;
-            var s = v.squads[i] = new SamudraManthanView.Squad { root = b.gameObject };
-            var tap = PSolid(b.transform, "Edit", new Color(0f, 0f, 0f, 0.001f));
-            Pin(tap.rectTransform, ML, new Vector2(10f, 0f), new Vector2(82f, 82f));
-            tap.raycastTarget = true;
-            s.edit = PTap(tap.gameObject, tap, null, 1.05f);
-            s.face = BrawlFace(tap.transform, "Face", MC, Vector2.zero, 82f);
-            s.title = Fit(PText(b.transform, "Title", "Squad " + (i + 1), 27, ink, TextAlignmentOptions.Left, PFont.Black), 16f);
-            TopStrip(s.title.rectTransform, 102, 12, 136, 38);
-            s.status = Fit(PText(b.transform, "Status", "On the way, 0:18", 22, ParchmentKit.InkSoft, TextAlignmentOptions.TopLeft, PFont.Black), 14f);
-            s.status.textWrappingMode = TextWrappingModes.Normal;
-            TopStrip(s.status.rectTransform, 102, 48, 136, 58);
-            (s.action, s.label) = PButton(b.transform, "Action", "Button_Gold", "Send", 25, MR, new Vector2(-10f, 0f), new Vector2(122f, 68f));
-            s.actionBack = (Image)s.action.targetGraphic;
+            var go = PSolid(mar.transform, "Squad" + (i + 1), new Color(1f, 1f, 1f, 0.001f));
+            go.raycastTarget = true;
+            go.gameObject.AddComponent<LayoutElement>().preferredHeight = 58f;
+            var m = v.marchRows[i] = new SamudraManthanView.MarchRow { root = go.gameObject, tap = PTap(go.gameObject, go, null, 1.01f) };
+            m.face = BrawlFace(go.transform, "Face", ML, Vector2.zero, 56f);
+            m.title = Fit(PText(go.transform, "Title", "To a pot, 1,450", 23, Color.white, TextAlignmentOptions.Left, PFont.Black), 15f);
+            Stretch(m.title.rectTransform, 70, 0, 150, 24);
+            m.bar = PBar(go.transform, "Bar", "Bar_Fill_Green", 3f);
+            BottomStrip((RectTransform)m.bar.transform, 70, 5, 150, 16);
+            m.fill = m.bar.transform.Find("Fill").GetComponent<Image>();
+            m.time = PText(go.transform, "Time", "0:12", 23, pale, TextAlignmentOptions.Right, PFont.Black, MR, new Vector2(-60f, 0f), new Vector2(84f, 40f));
+            (m.cancel, _) = PButton(go.transform, "Cancel", "Button_Red", "X", 26, MR, Vector2.zero, new Vector2(50f, 50f));
         }
+
+        // ---- the small map
         var small = ManBox(page, "SmallMap", ManDeep, 24f);
-        Pin(small.rectTransform, BR, new Vector2(-20f, 18f), new Vector2(294f, 142f));
+        Pin(small.rectTransform, BR, new Vector2(-20f, 18f), new Vector2(310f, 168f));
         v.small = small.gameObject;
+        small.gameObject.AddComponent<RectMask2D>();
         v.smallMap = (RectTransform)NewUI("Places", small.transform).transform;
-        Stretch(v.smallMap, 12, 8, 12, 8);
+        Middle(v.smallMap);
+        v.smallMap.sizeDelta = new Vector2(280f, 140f);
+        var sg = ManGround(v.smallMap, "Ground", ParchmentKit.Hex("83B84F"));
+        sg.points = new[] { new Vector2(-140f, 0f), new Vector2(0f, 70f), new Vector2(140f, 0f), new Vector2(0f, -70f) };
         v.smallDot = PImage(v.smallMap, "Dot", "Circle");
         v.smallDot.type = Image.Type.Simple;
+        Middle(v.smallDot.rectTransform);
         v.smallView = PImage(v.smallMap, "View", "Outline").rectTransform;
+        Middle(v.smallView);
 
-        // ---- a place's card
+        // ---- the leaderboard, slid in and out by the tab on its left
+        var bd = ManBox(page, "Leaderboard", ManDark, 28f, true);
+        Pin(bd.rectTransform, TR, new Vector2(-20f, -156f), new Vector2(526f, 536f));
+        v.board = bd.gameObject;
+        ManText(bd.transform, "Title", "Best players", 31, Color.white, TextAlignmentOptions.Left, PFont.Black, 22, 10, 180, 46);
+        v.boardCount = ManText(bd.transform, "Count", "20 players", 24, pale, TextAlignmentOptions.Right, PFont.Black, 300, 14, 22, 40);
+        var list = VerticalScroll(bd.transform, "Players", 16, 64, 16, 16, out _);
+        var vl = list.gameObject.AddComponent<VerticalLayoutGroup>();
+        vl.spacing = 6f;
+        vl.childControlHeight = false;
+        vl.childControlWidth = true;
+        vl.childForceExpandHeight = false;
+        var row = ManBox(list, "Player", new Color(1f, 1f, 1f, 0.1f), 18f, true);
+        row.rectTransform.sizeDelta = new Vector2(0f, 64f);
+        v.boardRow = row.gameObject.AddComponent<ManthanMemberView>();
+        v.boardRow.back = row;
+        v.boardRow.button = PTap(row.gameObject, row, null, 1.01f);
+        v.boardRow.edge = ManBox(row.transform, "Side", ManBlue, 5f);
+        Pin(v.boardRow.edge.rectTransform, ML, new Vector2(4f, 0f), new Vector2(10f, 50f));
+        v.boardRow.rank = PText(row.transform, "Rank", "1", 27, Color.white, TextAlignmentOptions.Center, PFont.Black, ML, new Vector2(18f, 0f), new Vector2(48f, 44f));
+        v.boardRow.face = BrawlFace(row.transform, "Face", ML, new Vector2(70f, 0f), 52f);
+        v.boardRow.who = Fit(PText(row.transform, "Name", "Isha", 28, Color.white, TextAlignmentOptions.Left, PFont.Black), 17f);
+        Stretch(v.boardRow.who.rectTransform, 136, 0, 150, 3);
+        v.boardRow.power = PText(row.transform, "Points", "9,870", 29, ManGold, TextAlignmentOptions.Right, PFont.Black, MR, new Vector2(-16f, 0f), new Vector2(150f, 48f));
+        var tab = PImage(page, "LeaderboardTab", "Button_Gold", TR, new Vector2(-546f, -300f), new Vector2(64f, 138f), true);
+        v.boardTab = PTap(tab.gameObject, tab, null, 1.04f);
+        v.boardArrow = PIcon(tab.transform, "Arrow", Baked("Hud_Chevron", SummonArt.Chevron), MC, new Vector2(0f, 4f), 34f, ink).rectTransform;
+
+        // ---- the chat: a strip that grows
+        var strip = PImage(page, "ChatStrip", "Pill_DarkSolid", BL, new Vector2(24f, 24f), new Vector2(780f, 92f), true);
+        v.chatStrip = PTap(strip.gameObject, strip, null, 1.01f);
+        v.chatLines = PText(strip.transform, "Lines", "Meera: Hold Kurma!", 23, Color.white, TextAlignmentOptions.Left, PFont.Black);
+        v.chatLines.overflowMode = TextOverflowModes.Ellipsis;
+        v.chatLines.textWrappingMode = TextWrappingModes.NoWrap;
+        Stretch(v.chatLines.rectTransform, 26, 6, 26, 10);
+        var ct = PImage(strip.transform, "Tab", "Button_Gold", TL, new Vector2(20f, 44f), new Vector2(180f, 48f));
+        Stretch(PText(ct.transform, "Text", "Fight chat", 23, ink, TextAlignmentOptions.Center, PFont.Black).rectTransform, 6, 0, 6, 8);
+        ct.transform.SetAsFirstSibling();
+        var big = ManBox(page, "Chat", new Color(0.11f, 0.08f, 0.055f, 0.96f), 28f, true);
+        Pin(big.rectTransform, BL, new Vector2(24f, 24f), new Vector2(1020f, 580f));
+        v.chatBig = big.gameObject;
+        ManText(big.transform, "Title", "Fight chat", 32, ManGold, TextAlignmentOptions.Left, PFont.Black, 26, 10, 400, 48);
+        ManText(big.transform, "Hint", "Only your side reads it", 23, pale, TextAlignmentOptions.Right, PFont.Black, 400, 16, 110, 38);
+        (v.chatClose, _) = PButton(big.transform, "Close", "Button_Gold", "", 30, TR, new Vector2(-16f, -8f), new Vector2(76f, 58f));
+        PIcon(v.chatClose.transform, "Arrow", Baked("Hud_Chevron", SummonArt.Chevron), MC, new Vector2(0f, 4f), 30f, ink).rectTransform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+        var lines = VerticalScroll(big.transform, "Lines", 18, 72, 18, 108, out v.chatScroll);
+        var cl = lines.gameObject.AddComponent<VerticalLayoutGroup>();
+        cl.spacing = 8f;
+        cl.childControlHeight = cl.childControlWidth = true;
+        cl.childForceExpandHeight = false;
+        var line2 = ManBox(lines, "Line", new Color(1f, 1f, 1f, 0.1f), 18f);
+        line2.gameObject.AddComponent<LayoutElement>().preferredHeight = 78f;
+        v.chatRow = line2.gameObject.AddComponent<ManthanLineView>();
+        v.chatRow.back = line2;
+        v.chatRow.face = BrawlFace(line2.transform, "Face", ML, new Vector2(10f, 0f), 58f);
+        v.chatRow.who = ManText(line2.transform, "Name", "Meera", 22, ManGold, TextAlignmentOptions.Left, PFont.Black, 82, 6, 160, 30);
+        v.chatRow.time = ManText(line2.transform, "Time", "2:10", 21, pale, TextAlignmentOptions.Right, PFont.Black, 700, 6, 18, 30);
+        var chip = PImage(line2.transform, "Place", "Card", BL, new Vector2(80f, 6f), new Vector2(170f, 36f), true);
+        CornerRadius(chip, 18f);
+        chip.color = ManBlue;
+        v.chatRow.place = PTap(chip.gameObject, chip, null, 1.04f);
+        v.chatRow.placeText = PText(chip.transform, "Text", "X 52 · Y 61", 21, Color.white, TextAlignmentOptions.Center, PFont.Black);
+        Stretch(v.chatRow.placeText.rectTransform, 6, 0, 6, 2);
+        v.chatRow.text = Fit(PText(line2.transform, "Text", "Hold Kurma, Arjun is coming!", 26, Color.white, TextAlignmentOptions.Left, PFont.Black), 16f);
+        v.chatRow.text.richText = false;
+        BottomStrip(v.chatRow.text.rectTransform, 82, 4, 18, 40);
+        v.chatInput = ManInput(big.transform, "Write", "Write to your side", 120);
+        BottomStrip((RectTransform)v.chatInput.transform, 18, 18, 230, 76);
+        (v.chatSend, _) = PButton(big.transform, "Send", "Button_Gold", "Send", 32, BR, new Vector2(-18f, 14f), new Vector2(196f, 84f));
+        v.chatBig.SetActive(false);
+
+        // ---- before the start
+        var hint = ManBox(page, "Hint", ManGold, 24f);
+        BottomStrip(hint.rectTransform, 824, 24, 350, 96);
+        v.hint = hint.gameObject;
+        var hintText = Fit(PText(hint.transform, "Text", "Look at the map and plan. Tap an empty field in your zone to move your castle there.\nSquads can march when the fight starts.", 25, ink, TextAlignmentOptions.Center, PFont.Black), 16f);
+        hintText.textWrappingMode = TextWrappingModes.Normal;
+        Stretch(hintText.rectTransform, 24, 6, 24, 8);
+
+        // ---- a tapped field, as the World Map's card, and sharing it
+        var tile = PImage(page, "Field", "Panel", BC, new Vector2(120f, 24f), new Vector2(920f, 236f), true);
+        v.tileCard = tile.gameObject;
+        v.tileTitle = ManText(tile.transform, "Place", "X 52 · Y 61", 36, ink, TextAlignmentOptions.Center, PFont.Title, 80, 18, 80, 48);
+        ManText(tile.transform, "Hint", "Teleporting is free. 60 seconds between two.", 23, ParchmentKit.InkSoft, TextAlignmentOptions.Center, PFont.Black, 60, 66, 60, 34);
+        (v.tileClose, _) = PButton(tile.transform, "Close", "Button_Red", "X", 30, TR, new Vector2(-16f, -16f), new Vector2(62f, 62f));
+        (v.tileShare, _) = PButton(tile.transform, "Share", "Button_Teal", "Share", 30, BL, new Vector2(28f, 26f), new Vector2(276f, 88f));
+        (v.tileTroops, _) = PButton(tile.transform, "Troops", "Button_Gold", "Send troops", 30, BL, new Vector2(322f, 26f), new Vector2(276f, 88f));
+        (v.tileTeleport, _) = PButton(tile.transform, "Teleport", "Button_Gold", "Teleport", 30, BL, new Vector2(616f, 26f), new Vector2(276f, 88f));
+        v.tileCard.SetActive(false);
+        var share = PImage(page, "ShareField", "Panel", BC, new Vector2(120f, 24f), new Vector2(1060f, 250f), true);
+        v.shareCard = share.gameObject;
+        v.shareTitle = ManText(share.transform, "Title", "Share X 52 · Y 61", 36, ink, TextAlignmentOptions.Left, PFont.Title, 34, 20, 110, 48);
+        ManText(share.transform, "Hint", "Why? Your side sees it in the fight chat.", 23, ParchmentKit.InkSoft, TextAlignmentOptions.Left, PFont.Black, 34, 68, 110, 34);
+        (v.shareClose, _) = PButton(share.transform, "Close", "Button_Red", "X", 30, TR, new Vector2(-16f, -16f), new Vector2(62f, 62f));
+        v.shareInput = ManInput(share.transform, "Why", "Meet here", 80);
+        BottomStrip((RectTransform)v.shareInput.transform, 32, 36, 280, 80);
+        (v.shareSend, _) = PButton(share.transform, "Send", "Button_Gold", "Share", 34, BR, new Vector2(-32f, 32f), new Vector2(232f, 90f));
+        v.shareCard.SetActive(false);
+
+        // ---- a card
         var card = PImage(page, "Card", "Card_Outlined", true);
         CornerRadius(card, 30f);
         card.color = ParchmentKit.Parchment;
@@ -475,11 +633,11 @@ public static partial class HyperCasualKit
         card.rectTransform.offsetMin = new Vector2(-(930f + P), 18f);
         card.rectTransform.offsetMax = new Vector2(-P, -154f);
         v.card = card.gameObject;
-        v.cardArt = PIcon(card.transform, "Art", GameIcon("Research_TabDevelopment"), TL, new Vector2(24f, -12f), 112f, Color.white);
-        v.cardTitle = ManText(card.transform, "Title", "Moon Terrace", 45, ink, TextAlignmentOptions.Left, PFont.Title, 152, 14, 120, 56);
+        v.cardArt = PIcon(card.transform, "Art", GameIcon("Tile_Temples"), TL, new Vector2(24f, -12f), 112f, Color.white);
+        v.cardTitle = ManText(card.transform, "Title", "Temple of Kurma", 45, ink, TextAlignmentOptions.Left, PFont.Title, 152, 14, 120, 56);
         v.cardOwnerBack = PImage(card.transform, "Owner", "Card", TL, new Vector2(152f, -74f), new Vector2(380f, 44f));
         CornerRadius(v.cardOwnerBack, 22f);
-        v.cardOwner = Fit(PText(v.cardOwnerBack.transform, "Text", "Held by River Kings", 24, Color.white, TextAlignmentOptions.Center, PFont.Black), 16f);
+        v.cardOwner = Fit(PText(v.cardOwnerBack.transform, "Text", "River Kings", 24, Color.white, TextAlignmentOptions.Center, PFont.Black), 16f);
         Stretch(v.cardOwner.rectTransform, 14, 0, 14, 2);
         (v.cardClose, _) = PButton(card.transform, "Close", "Button_Red", "X", 38, TR, new Vector2(-20f, -20f), new Vector2(80f, 80f));
         TMP_Text Box(string n, float a, float l, float r, string label, out TMP_Text labelText)
@@ -492,24 +650,30 @@ public static partial class HyperCasualKit
             labelText = ManText(b.transform, "Label", label, 22, ParchmentKit.InkSoft, TextAlignmentOptions.Left, PFont.Black, 20, 6, 20, 30);
             return ManText(b.transform, "Value", "+100 points", 29, ink, TextAlignmentOptions.Left, PFont.Black, 20, 36, 20, 42);
         }
-        v.boxAValue = Box("BoxA", 0f, 26f, -8f, "Take it", out v.boxA);
-        v.boxBValue = Box("BoxB", 0.5f, 8f, -26f, "Hold it", out v.boxB);
-        v.inside = ManText(card.transform, "Inside", "Inside: 2 squads", 34, ink, TextAlignmentOptions.Left, PFont.Title, 28, 226, 28, 46);
+        v.boxAValue = Box("BoxA", 0f, 26f, -8f, "Each slot", out v.boxA);
+        v.boxBValue = Box("BoxB", 0.5f, 8f, -26f, "All five", out v.boxB);
+        v.inside = ManText(card.transform, "Inside", "Slots: 2 of 5 taken", 33, ink, TextAlignmentOptions.Left, PFont.Title, 28, 224, 28, 44);
         v.insideRows = new SamudraManthanView.Row[5];
         for (int i = 0; i < 5; i++)
         {
             var b = ManBox(card.transform, "Squad" + (i + 1), ParchmentKit.Card, 18f);
-            TopStrip(b.rectTransform, 26, 274 + i * 70, 26, 64);
+            TopStrip(b.rectTransform, 26, 270 + i * 60, 26, 55);
             var r = v.insideRows[i] = new SamudraManthanView.Row { root = b.gameObject, back = b };
-            r.face = BrawlFace(b.transform, "Face", ML, new Vector2(12f, 0f), 54f);
+            r.face = BrawlFace(b.transform, "Face", ML, new Vector2(12f, 0f), 48f);
             r.name = Fit(PText(b.transform, "Name", "Isha", 26, ink, TextAlignmentOptions.Left, PFont.Black), 17f);
-            Stretch(r.name.rectTransform, 80, 0, 520, 3);
+            Stretch(r.name.rectTransform, 74, 0, 520, 3);
             r.bar = PBar(b.transform, "Health", "Bar_Fill_Green", 0f);
-            Pin((RectTransform)r.bar.transform, MR, new Vector2(-250f, 0f), new Vector2(240f, 22f));
-            r.value = PText(b.transform, "Power", "Power 8,300", 25, ink, TextAlignmentOptions.Right, PFont.Black, MR, new Vector2(-20f, 0f), new Vector2(210f, 46f));
+            Pin((RectTransform)r.bar.transform, MR, new Vector2(-250f, 0f), new Vector2(240f, 20f));
+            r.value = PText(b.transform, "Power", "Power 8,300", 25, ink, TextAlignmentOptions.Right, PFont.Black, MR, new Vector2(-20f, 0f), new Vector2(210f, 44f));
         }
-        var send = Fit(PText(card.transform, "SendTitle", "Send a squad", 34, ink, TextAlignmentOptions.Left, PFont.Title), 22f);
-        BottomStrip(send.rectTransform, 28, 238, 28, 46);
+        var note = ManBox(card.transform, "Note", ManGold, 18f);
+        BottomStrip(note.rectTransform, 26, 286, 26, 58);
+        v.cardNoteBox = note.gameObject;
+        v.cardNote = Fit(PText(note.transform, "Text", "You already hold a temple: here you can only throw enemies out.", 24, ink, TextAlignmentOptions.Left, PFont.Black), 15f);
+        v.cardNote.textWrappingMode = TextWrappingModes.Normal;
+        Stretch(v.cardNote.rectTransform, 20, 2, 20, 4);
+        v.sendTitle = Fit(PText(card.transform, "SendTitle", "Send a squad", 33, ink, TextAlignmentOptions.Left, PFont.Title), 22f);
+        BottomStrip(v.sendTitle.rectTransform, 28, 238, 28, 44);
         v.picks = new SamudraManthanView.Pick[4];
         for (int i = 0; i < 4; i++)
         {

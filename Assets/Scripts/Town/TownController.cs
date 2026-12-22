@@ -1202,9 +1202,10 @@ public partial class TownController : MonoBehaviour, ISceneReady
         debugMenu.Add("LABYRINTH: WIN THIS FIGHT", ui.Green, () => DebugEvent(WorldServer.DebugLabyrinthAsync("win"), "The fight you stand before is won"));
         debugMenu.Add("LABYRINTH: HEAL EVERYONE", ui.Green, () => DebugEvent(WorldServer.DebugLabyrinthAsync("heal"), "All ten are at full health"));
         debugMenu.Add("LABYRINTH: CLEAR ALL FLOORS", ui.Green, () => DebugEvent(WorldServer.DebugLabyrinthAsync("finish"), "All three floors are cleared: take the reward"));
+        debugMenu.Add("SAMUDRA MANTHAN: OPENS NOW", ui.Green, () => DebugEvent(WorldServer.DebugManthanAsync("lobby"), "A battle against bots starts in five minutes, you can enter now (you need an alliance)"));
         debugMenu.Add("SAMUDRA MANTHAN: BATTLE NOW", ui.Green, () => DebugEvent(WorldServer.DebugManthanAsync("start"), "A battle against bots has started: open the event (you need an alliance)"));
         debugMenu.Add("SAMUDRA MANTHAN: 5 MINUTES ON", ui.Orange, () => DebugEvent(WorldServer.DebugManthanAsync("skip"), "Your battle is five minutes further"));
-        debugMenu.Add("SAMUDRA MANTHAN: +500 POINTS", ui.Green, () => DebugEvent(WorldServer.DebugManthanAsync("points"), "+500 points for you and your side"));
+        debugMenu.Add("SAMUDRA MANTHAN: +1,000 POINTS", ui.Green, () => DebugEvent(WorldServer.DebugManthanAsync("points"), "+1,000 points for you and your side"));
         debugMenu.Add("SAMUDRA MANTHAN: END THE BATTLE", ui.Violet, () => DebugEvent(WorldServer.DebugManthanAsync("finish"), "Your battle is over: take the reward"));
         debugMenu.Add("MOKSHA PATAM: +10 DICE", ui.Green, () => DebugEvent(WorldServer.DebugMokshaAsync(10), "+10 dice"));
         debugMenu.Add("TREASURE HUNT: SCOUT EVERY SITE", ui.Orange, () => DebugEvent(WorldServer.DebugTreasureHuntAsync("reveal"), "You know every dig site: World Map"));

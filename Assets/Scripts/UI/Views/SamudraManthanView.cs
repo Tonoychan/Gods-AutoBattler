@@ -11,7 +11,7 @@ public class SamudraManthanView : MonoBehaviour
     [Serializable] public class Battle { public GameObject root; public Button select; public TMP_Text day, note, joined; public Slot[] slots; public Button action; public Image actionBack; public TMP_Text actionLabel; }
     [Serializable] public class Row { public GameObject root; public Image back; public AvatarIconView face; public TMP_Text rank, name, value; public UiProgressBar bar; }
     [Serializable] public class Side { public EmblemView emblem; public TMP_Text name, tag, power, players, best; public AvatarIconView[] faces; }
-    [Serializable] public class Squad { public GameObject root; public Button edit, action; public AvatarIconView face; public TMP_Text title, status, label; public Image actionBack; }
+    [Serializable] public class MarchRow { public GameObject root; public Button tap, cancel; public AvatarIconView face; public TMP_Text title, time; public UiProgressBar bar; public Image fill; }
     [Serializable] public class Pick { public GameObject root; public Button button; public Image back; public AvatarIconView face; public TMP_Text title, status; public CanvasGroup fade; }
     [Serializable] public class News { public GameObject root; public Image dot; public TMP_Text text; }
 
@@ -51,26 +51,60 @@ public class SamudraManthanView : MonoBehaviour
 
     [Header("Battlefield")]
     public Button fieldBack;
-    public ScrollRect scroll;
-    [Tooltip("The map, 2400 x 1080, scaled to the screen.")] public RectTransform map;
+    public ManthanMapView map;
+    public ManthanGround ground, ourZone, theirZone;
     public RectTransform ways, places, squadsLayer;
-    public Image road;
-    public ManthanSiteView baseSite, building, temple, depot;
+    public ManthanSiteView castle, temple, pot;
     public ManthanSquadView squad;
-    public Button pot;
+    [Tooltip("Marks the tapped field.")] public RectTransform spot;
+    [Tooltip("Temples by size and pots by size: how large they stand.")] public Vector3 templeSizes, potSizes;
     public EmblemView fieldMine, fieldFoe;
-    public TMP_Text fieldMineName, fieldMineScore, fieldFoeName, fieldFoeScore, clock, phase, points;
+    public TMP_Text fieldMineName, fieldMineScore, fieldFoeName, fieldFoeScore, clock, phase, points, pointsFrom;
+    public GameObject newsBox, hint;
     public News[] news;
-    public GameObject bar, small;
-    public Squad[] squads;
+
+    [Header("Marches")]
+    public GameObject marches;
+    public TMP_Text marchCount;
+    public MarchRow[] marchRows;
+    public Sprite barGood, barBad;
+
+    [Header("Leaderboard")]
+    public GameObject board;
+    public Button boardTab;
+    public RectTransform boardArrow;
+    public TMP_Text boardCount;
+    public ManthanMemberView boardRow;
+
+    [Header("Chat")]
+    public Button chatStrip;
+    public TMP_Text chatLines;
+    public GameObject chatBig;
+    public Button chatClose, chatSend;
+    public TMP_InputField chatInput;
+    public ScrollRect chatScroll;
+    public ManthanLineView chatRow;
+
+    [Header("The small map")]
+    public GameObject small;
     public RectTransform smallMap, smallView;
     public Image smallDot;
 
-    [Header("A place's card")]
+    [Header("An empty field")]
+    public GameObject tileCard;
+    public TMP_Text tileTitle;
+    public Button tileClose, tileShare, tileTroops, tileTeleport;
+    public GameObject shareCard;
+    public TMP_Text shareTitle;
+    public TMP_InputField shareInput;
+    public Button shareClose, shareSend;
+
+    [Header("A card: castle, temple, pot, field")]
     public GameObject card;
     public Button cardClose;
     public Image cardArt, cardOwnerBack;
-    public TMP_Text cardTitle, cardOwner, boxA, boxAValue, boxB, boxBValue, inside;
+    public TMP_Text cardTitle, cardOwner, boxA, boxAValue, boxB, boxBValue, inside, cardNote, sendTitle;
+    public GameObject cardNoteBox;
     public Row[] insideRows;
     public Pick[] picks;
     public Button march, call;

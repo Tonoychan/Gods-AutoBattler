@@ -352,7 +352,7 @@ sealed class Battleground(FieldRules rules, FieldState s, Random rng, Func<Field
                 s.pots.Remove(pot);
                 int got = Score(q.side, who, pot.value);
                 (who.pots, who.fromPots) = (who.pots + 1, who.fromPots + got);
-                if (pot.size != "small") News(q.side, $"{who.name} took a {pot.size} pot: +{got}");
+                if (pot.size != "small") News(q.side, $"{who.name} took a {pot.size} pot: +{got:N0}");
                 Spawn(pot.size, rules.pots[pot.size]);
             }
             Home(q);
@@ -389,7 +389,7 @@ sealed class Battleground(FieldRules rules, FieldState s, Random rng, Func<Field
         (foe.fromPots, foe.points, who.fromPots, who.points) = (foe.fromPots - take, foe.points - take, who.fromPots + take, who.points + take);
         (s.score[foe.side], s.score[q.side], s.scoredAt[q.side]) = (s.score[foe.side] - take, s.score[q.side] + take, s.t);
         (who.castles, foe.burns, foe.hits) = (who.castles + 1, s.t + BurnSeconds, foe.hits + 1);
-        News(q.side, $"{who.name} beat {foe.name}'s castle: +{take}");
+        News(q.side, $"{who.name} beat {foe.name}'s castle: +{take:N0}");
         if (foe.hits >= rules.hits)
         {
             foe.hits = 0;
@@ -412,7 +412,7 @@ sealed class Battleground(FieldRules rules, FieldState s, Random rng, Func<Field
         var who = Player(winner);
         int got = Score(winner.side, who, !won && inside ? rules.defence : rules.squad);
         who.beaten++;
-        News(winner.side, $"{who.name} beat {Player(loser).name}: +{got}");
+        News(winner.side, $"{who.name} beat {Player(loser).name}: +{got:N0}");
         Down(loser);
         return won;
     }

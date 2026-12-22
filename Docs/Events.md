@@ -180,7 +180,7 @@ Sizes: S = small, M = medium, L = large.
       `EventFightScreen.Reopen` brings the player back. Opening the event goes straight to a battle that is on or starts within 10 minutes, or to a waiting reward. Coming that early counts as being here.
       Debug menu: battle now, 5 minutes on, +500 points, end. Development blueprint: weekly from Thu. Checked in Play mode at 2800x1272 and 1920x1080, from both sides. Not checked: a phone, two real
       games in one battle, a battle with real players on both sides in Unity. Not built: a pop-up in the Town when a battle starts (only the event's card says so); watching the fights.
-- [ ] 5.2b Samudra Manthan's battlefield again (user, 2026-12-23). Boards 1 to 13 of the event on the phase 5 canvas, NOT approved yet. Sign-up, votes, pairing, bots, rewards and the result stay. Decided:
+- [x] 5.2b Samudra Manthan's battlefield again (user, 2026-12-23): this replaces what 5.2 says about the battle. Boards 1 to 13 of the event on the phase 5 canvas. Sign-up, votes, pairing, bots, rewards and the result stay. Decided:
       a map like the World Map, 120 x 120. Everybody who takes part is teleported for free, castle and all, into their side's zone. Temples in columns 3-2-1-2-3: six small, four medium, one big.
       From the start: small temples and small drops; after 5 minutes the medium ones; after 10 minutes the big temple and large drops. 24 drops of each size at a time: 20-60, 100-300, 500-2,000 points, for
       the player and the alliance; a collected one comes back somewhere else. Nothing is guarded: the first squad to arrive has a temple or a drop at once. Free teleports, 60 seconds between two. No safe place, no shields: anyone may attack any
@@ -194,11 +194,15 @@ Sizes: S = small, M = medium, L = large.
       for weaker members and goes on to the next temple. The points a minute are shared by the squads inside, both sides can earn in one temple. NO BOTS in this event (user, 2026-12-23): empty seats stay empty.
       Each of the five slots pays a fifth of the points a minute, empty ones nothing. NO points for taking a temple. An alliance without an opponent gets the losers' reward by Mail. Bots only on a
       Development server (`ManthanBots`, for tests alone).
-      **Server: done (2026-12-23), all five boards' questions answered. Unity: to do, the battlefield page in the game still speaks the old protocol.** `Battleground.cs` was rewritten: castles, pots, temple slots,
+      **Server and game: done (2026-12-23).** `Battleground.cs` was rewritten: castles, pots, temple slots,
       camps on empty fields, teleports, a chat for each side, all numbers in `FieldRules` (blueprint: `config.field`). `/field` + `/enter` (takes a seat, `loadouts` = the lineups that defend), `/squads` (new lineups),
       `/send` (a temple, `pot:7`, `castle:id`, `t:x,y`), `/recall`, `/teleport`, `/chat` (x, y = a shared place). Side 1's corner is the right one: swap x and y in the game to mirror. Time runs from -300. Tests:
       `test_samudra_manthan.py` (no bots), `test_manthan_bots.py`. Cheats: lobby (starts in 5 minutes), start, skip, points, finish. Measured with 20 bots: with 60 / 150 / 500 a minute temples give only 4% of all
       points; ten times as much gives 43% (pots 54%): proposed to the user. The two sides are even over 48 fights. A fight nobody watched is played out in 1.5 s; a poll is 27 KB.
+      Game: the battlefield page of `SamudraManthanScreen`: `ManthanMapView` (drag, pinch, wheel, taps), `ManthanGround` (grass and zones), `ManthanSiteView` (castle, temple, pot), all UI, 75 x 37.5 units for half
+      a tile. A tap on the own castle shows the squads at home and changes their heroes (the World Map's squads, in the Lineup). Checked in Play mode at 2800x1272 and 1920x1080, from both sides: entering early, chat,
+      sharing, teleports, pots, a castle attack, the cards, the Lineup and back, the result. Not checked: a phone (pinching only by code), two real games in one battle, frame rate with 60 players. Not built: a
+      pop-up in the Town when a battle opens (the event's card says it), watching a fight.
 - [ ] 5.3 several kingdoms · 5.4 monthly KvK (36)
 
 Later phase (not now): 2, 4, 12, 26, 27, 31.
