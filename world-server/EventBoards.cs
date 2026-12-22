@@ -1,7 +1,8 @@
 using System.Text.Json;
 
 /// <summary>A reward in the blueprint and on the wire. kind: coins, gems, food, wood, stone, heroShards, skillShards, tokens, and hero
-/// (id = the hero, amount = its shards for a player who already owns it).
+/// (id = the hero, amount = its shards for a player who already owns it), chest (id: common, rare, epic, divine; opens at once),
+/// frame (id), heroChoice (id = the heroes, with commas; when nobody chooses: the first the player lacks).
 /// id: the hero or skill; empty = the server picks one when it pays.</summary>
 sealed record EventReward(string kind, int amount, string id = "");
 sealed record EventTier(int points, List<EventReward> rewards);
@@ -23,7 +24,7 @@ sealed class EventBoards(GameDatabase db, GachaPool pool, ILogger<EventBoards> l
     public List<EventReward> Give(string playerId, IEnumerable<EventReward> rewards)
     {
         var given = new List<EventReward>();
-        foreach (var r in rewards.Where(r => r.amount > 0))
+        foreach (var r in rewards.Where(r => r.amount > 0).SelectMany(r => Open(playerId, r)))
         {
             string id = r.id;
             bool ok;
@@ -32,6 +33,11 @@ sealed class EventBoards(GameDatabase db, GachaPool pool, ILogger<EventBoards> l
                 bool owned = db.OwnsHero(playerId, id);
                 if ((owned ? db.GrantShards(playerId, id, r.amount) : db.GrantHero(playerId, id)) != null) given.Add(new EventReward(owned ? "heroShards" : "hero", owned ? r.amount : 1, id));
                 else log.LogWarning("Event hero {Hero} not given to {Player}", id, playerId);
+                continue;
+            }
+            if (r.kind == "frame")
+            {
+                if (db.TryEventClaim(Frames, playerId, id)) given.Add(r);
                 continue;
             }
             if (r.kind == "heroShards")
@@ -52,7 +58,26 @@ sealed class EventBoards(GameDatabase db, GachaPool pool, ILogger<EventBoards> l
         return given;
     }
 
-    static string TierClaim(int points) => "t" + points;
+    /// <summary>The avatar frames a player has won.</summary>
+    public const string Frames = "frames";
+
+    static readonly Dictionary<string, EventReward[]> Chests = new()
+    {
+        ["common"] = [new("coins", 3000), new("heroShards", 2)], ["rare"] = [new("coins", 5000), new("heroShards", 4), new("skillShards", 3)],
+        ["epic"] = [new("coins", 8000), new("heroShards", 8), new("skillShards", 5), new("gems", 30)],
+        ["divine"] = [new("coins", 15000), new("heroShards", 15), new("skillShards", 10), new("gems", 80)],
+    };
+
+    /// <summary>What a reward turns into when it is given: a chest its contents, a choice nobody made a hero.</summary>
+    IEnumerable<EventReward> Open(string playerId, EventReward r)
+    {
+        if (r.kind == "chest") return Enumerable.Range(0, r.amount).SelectMany(_ => Chests.GetValueOrDefault(r.id) ?? Chests["common"]);
+        if (r.kind != "heroChoice") return [r];
+        var heroes = r.id.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        return heroes.Length == 0 ? [] : [new EventReward("hero", DivinePath.HeroShardsIfOwned, heroes.FirstOrDefault(h => !db.OwnsHero(playerId, h)) ?? heroes[0])];
+    }
+
+    public static string TierClaim(int points) => "t" + points;
 
     public static bool Claimed(HashSet<string> claims, EventTier t) => claims.Contains(TierClaim(t.points));
 
@@ -61,7 +86,9 @@ sealed class EventBoards(GameDatabase db, GachaPool pool, ILogger<EventBoards> l
     {
         if (pays.tiers.FirstOrDefault(t => t.points == points) is not { } tier) return (null, "No such chest");
         if (db.EventStanding(key, playerId).score < points) return (null, "Not enough points yet");
-        return db.TryEventClaim(key, playerId, TierClaim(points)) ? (Give(playerId, tier.rewards), null) : (null, "Already claimed");
+        if (!db.TryEventClaim(key, playerId, TierClaim(points))) return (null, "Already claimed");
+        DivinePath.CountChest(db, playerId, DateTime.UtcNow);
+        return (Merge(Give(playerId, tier.rewards)).ToList(), null);
     }
 
     /// <summary>Pays out boards that ended: each player's unopened chests and rank, in one letter. Every part is claimed
@@ -85,7 +112,7 @@ sealed class EventBoards(GameDatabase db, GachaPool pool, ILogger<EventBoards> l
                         bool ranked = band != null && db.TryEventClaim(key, player, "rank");
                         if (ranked) owed.AddRange(band!.rewards);
                         if (owed.Count == 0) continue;
-                        var given = Give(player, Merge(owed));
+                        var given = Merge(Give(player, Merge(owed))).ToList();
                         string had = pays.unit == "rounds" ? $"Your best: {Tandava.Text(score)}" : $"You had {score:N0} {pays.unit}";
                         string body = $"{pays.name} is over. {had}" + (ranked ? $" and finished #{rank}." : ".")
                                       + (chests ? " The chests you hadn't opened are included." : "");

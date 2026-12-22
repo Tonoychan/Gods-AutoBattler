@@ -38,7 +38,7 @@ def test(server):
     check(rec["right"][0]["rules"] == [0, 0, 0, 30, -1000] and rec["rounds"] <= 20 and rec["left"][0]["level"] == 60 and rec["seed"], "the record has the teams, the seed and the weakness: the game plays the same fight")
     check(all(f"{d:,} damage" in r["fight"]["text"] for d, r in zip(dealt, done)), f"the damage is what the boss lost: {dealt}")
     s = done[-1]["state"]
-    check(s["best"] == max(dealt) and s["board"]["score"] == max(dealt) and s["tries"] == 0, "the best try counts, not the sum")
+    check(s["trials"] == dealt and s["best"] == max(dealt) and s["board"]["score"] == max(dealt) and s["tries"] == 0, "every try shows, the best counts, not the sum")
     check(fight(a, "bossRush")[1]["error"] == "No tries left today", "three a day")
     fight(b, "bossRush")
     check([r["name"] for r in state(b, "bossRush")["board"]["rows"]] == ["strong", "weak"], "the board")
@@ -57,8 +57,8 @@ def test(server):
     key = lambda m: (m["rounds"], -sum(m["leftHp"]))
     best = min(recs, key=key)
     s = state(a, "tandava")
-    check(all(m["outcome"] == "LeftWon" for m in recs) and s["bestText"].startswith(f"Your best: {best['rounds']} round"), f"the fewest rounds count: {[m['rounds'] for m in recs]} -> {s['bestText']}")
-    check(s["board"]["rows"][0]["text"] in s["bestText"], "the board says it in rounds")
+    check(all(m["outcome"] == "LeftWon" for m in recs) and s["rounds"] == best["rounds"] and "tried 8 times" in s["sub"], f"the fewest rounds count: {[m['rounds'] for m in recs]} -> {s['rounds']}, {s['sub']}")
+    check(s["board"]["rows"][0]["text"].startswith(f"{best['rounds']} r, "), "the board says it in rounds")
     st, r = fight(c, "tandava")
     check(r["fight"]["text"] == "Not won this time" and state(c, "tandava")["best"] == 0 and state(c, "tandava")["board"]["rank"] == 0, "a lost fight isn't a result")
     ok = [t for t in s["tiers"] if t["points"] <= s["best"]]

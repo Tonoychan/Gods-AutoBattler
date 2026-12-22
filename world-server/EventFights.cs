@@ -126,10 +126,13 @@ sealed class BossRush(GameDatabase db, EventBoards boards, HeroCombatData heroes
         return new
         {
             name = run.Name, title = Name(boss.hero), rule = string.Join("\n", (boss.weakness ?? []).Select(EventFights.Say)),
-            about = $"It can't be beaten: deal as much damage as you can in {c.rounds} rounds.", next = now.Date.AddDays(1) < run.End ? $"Tomorrow: {Name(next.hero)}" : "",
+            about = $"It can't be beaten. Deal all the damage you can in {c.rounds} rounds.", next = now.Date.AddDays(1) < run.End ? $"Tomorrow: {Name(next.hero)}" : "",
             endsUtc = run.End.ToString("O"), resetUtc = DayEnd(run, now).ToString("O"),
             enemies = new[] { new { boss.hero, c.level, c.rarity } }, tries = Math.Max(0, c.triesPerDay - db.ReportedActivity(playerId, Type, now)), triesPerDay = c.triesPerDay,
             best, bestText = best > 0 ? $"Best today: {best:N0} damage" : "No try yet today",
+            toNext = c.dailyTiers!.FirstOrDefault(t => t.points > best) is { } up ? $"Damage chests: {up.points - best:N0} more for the next one" : "Every damage chest is reached!",
+            trials = db.EventClaims(DayKey(run, now), playerId).Where(x => x.StartsWith("try")).Select(x => x.Split(':')).OrderBy(x => x[0], StringComparer.Ordinal).Select(x => long.Parse(x[1])),
+            coming = Enumerable.Range(1, 5).Select(d => now.Date.AddDays(d)).Where(d => d < run.End).Select(d => new { Today(c, d).hero, day = d.ToString("ddd", System.Globalization.CultureInfo.InvariantCulture) }),
             tiers = EventFights.Tiers(db, DayKey(run, now), playerId, c.dailyTiers!, p => p.ToString("N0")),
             board = boards.Board(TotalKey(run), playerId, 50), ranks = c.weeklyRanks,
         };
@@ -161,6 +164,7 @@ sealed class BossRush(GameDatabase db, EventBoards boards, HeroCombatData heroes
         db.PutEventBoard(TotalKey(run), run.End, EventBoards.ToJson(new EventPays($"{run.Name}, whole week", [], c.weeklyRanks!, "damage")));
         long more = db.RaiseEventScore(DayKey(run, now), playerId, damage, now);
         if (more > 0) db.AddEventScore(TotalKey(run), playerId, more, now);
+        db.TryEventClaim(DayKey(run, now), playerId, $"try{db.ReportedActivity(playerId, Type, now)}:{damage}");
         return (new { record = res.Record, head = $"{damage:N0} DAMAGE", text = $"{damage:N0} damage" + (more > 0 ? ". Your best today!" : ""), best = more > 0 }, null);
     }
 
@@ -209,14 +213,16 @@ sealed class Tandava(GameDatabase db, EventBoards boards, HeroCombatData heroes)
     {
         if (EventSchedule.Active(Type, now) is not { } run) return null;
         var c = Config(run);
-        long best = db.EventStanding(run.Key, playerId).score;
+        long best = db.EventStanding(run.Key, playerId).score, tried = db.EventStanding(run.Key + "#tries", playerId).score;
         return new
         {
-            name = run.Name, title = "Win as fast as you can", rule = "", about = "Fewer rounds win. Equal rounds: more HP left wins.", next = "",
+            name = run.Name, title = "This week's five", rule = $"Level {c.level}, the same for everyone", about = "Win in as few rounds as you can. Same rounds? More HP left ranks higher.", next = "",
+            rounds = best > 0 ? RoundsOf(best) : 0, sub = tried == 0 ? "No try yet" : (best > 0 ? $"{best % 1001 / 10.0:0}% HP left, " : "Not won yet, ") + $"tried {tried} time{(tried == 1 ? "" : "s")}",
+            toNext = c.bands!.FirstOrDefault(b => b.points > best) is not { } up ? "Every chest is reached!" : best <= 0 ? "Win once for the first chest" : $"{RoundsOf(best) - RoundsOf(up.points)} round{(RoundsOf(best) - RoundsOf(up.points) == 1 ? "" : "s")} faster for the next chest",
             endsUtc = run.End.ToString("O"), resetUtc = run.End.ToString("O"),
             enemies = c.enemies!.Select(e => new { e.hero, level = e.level > 0 ? e.level : c.level, rarity = e.rarity >= 0 ? e.rarity : c.rarity }), tries = -1, triesPerDay = 0,
-            best, bestText = best > 0 ? "Your best: " + Text(best) : "Not won yet",
-            tiers = EventFights.Tiers(db, run.Key, playerId, c.bands!, Band), board = boards.Board(run.Key, playerId, 50, Text), ranks = c.ranks,
+            best, bestText = best > 0 ? "Your best win" : "Not won yet",
+            tiers = EventFights.Tiers(db, run.Key, playerId, c.bands!, Band), board = boards.Board(run.Key, playerId, 50, s => $"{RoundsOf(s)} r, {s % 1001 / 10.0:0}%"), ranks = c.ranks,
         };
     }
 
@@ -235,6 +241,7 @@ sealed class Tandava(GameDatabase db, EventBoards boards, HeroCombatData heroes)
         var foes = EventFights.Foes(heroes.Catalog, c.enemies!, c.level, c.rarity);
         if (foes.Count == 0) return (null, "This fight isn't ready");
         var res = EventFights.Fight(db, playerId, mine, foes, run.Name, "Shiva's trial", Rounds);
+        db.AddEventScore(run.Key + "#tries", playerId, 1, now);
         // at the last round the side with more HP wins: that is not a win here
         if (res.Outcome != SimBattleRunner.Outcome.LeftWon || res.RightAlive > 0) return (new { record = res.Record, head = "NOT WON", text = "Not won this time", best = false }, null);
         long hp = res.Record!.leftHp.Sum(h => (long)h), max = Math.Max(1, mine.Sum(u => (long)u.MaxHp));

@@ -12,7 +12,7 @@ function fighterIds() {
 }
 
 const EVENT_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const EVENT_REWARDS = ["coins", "gems", "food", "wood", "stone", "heroShards", "skillShards", "tokens"];
+const EVENT_REWARDS = ["coins", "gems", "food", "wood", "stone", "heroShards", "skillShards", "tokens", "chest", "frame", "heroChoice"];
 
 const NEW_PLAYER_KINDS = ["campaign", "townHall", "heroTop", "inAlliance", "rebuilt", "daysDone", "mapWin", "build", "research", "summon", "heroLevel", "heroStar", "skillUpgrade", "beastKill",
   "pointWin", "buildingWin", "castleWin", "defenceWin", "rallyJoin", "help", "coinsSpent", "campaignWin", "trainHours", "pilgrimage", "collect", "scout", "arenaFight"];
