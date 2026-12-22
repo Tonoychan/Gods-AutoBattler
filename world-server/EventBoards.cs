@@ -98,7 +98,8 @@ sealed class EventBoards(GameDatabase db, GachaPool pool, ILogger<EventBoards> l
         lock (Settling)
             foreach (var (key, json) in db.EndedEventBoards(now))
             {
-                if (key.EndsWith(AllianceBoard) && JsonSerializer.Deserialize<EventPays>(json, Json) is { } shared) SettleAlliances(key, shared);
+                if (key.EndsWith(AllianceDuel.BoardEnd)) services.GetRequiredService<AllianceDuel>().Settle(key, json);
+                else if (key.EndsWith(AllianceBoard) && JsonSerializer.Deserialize<EventPays>(json, Json) is { } shared) SettleAlliances(key, shared);
                 else if (JsonSerializer.Deserialize<EventPays>(json, Json) is { } pays)
                 {
                     int rank = 0;

@@ -9,7 +9,7 @@ static class EventClock
 }
 
 /// <summary>Development only: what is needed to see a whole event in a few minutes (the debug menu's Events page).</summary>
-sealed class EventCheats(GameDatabase db, PowerSurge surge, BossRush rush, Tandava trial, LiftGovardhan hill, TrimurtiTower tower, DivinePath pass, MythQuiz quiz, BattleHonors honors, AsuraInvasion invasion, TreasureHunt hunt)
+sealed class EventCheats(GameDatabase db, PowerSurge surge, BossRush rush, Tandava trial, LiftGovardhan hill, TrimurtiTower tower, DivinePath pass, MythQuiz quiz, BattleHonors honors, AsuraInvasion invasion, TreasureHunt hunt, AllianceDuel duel)
 {
     static readonly string[] Rivals = ["Ravi", "Meera", "Arjun", "Kabir", "Isha", "Dev", "Anya", "Rohan", "Tara", "Vikram", "Leela", "Nikhil", "Priya", "Aarav", "Diya", "Kiran", "Uma", "Sahil", "Zoya", "Om"];
 
@@ -53,6 +53,7 @@ sealed class EventCheats(GameDatabase db, PowerSurge surge, BossRush rush, Tanda
                 pass.Debug(playerId, 4300, now);
                 honors.Debug(playerId, 1800, now);
                 invasion.Debug(playerId, "points", now);
+                duel.Debug(playerId, 3000, now);
                 return null;
             case "rivals":
                 foreach (var (key, mine, spread) in surge.Boards(playerId, now).Concat(rush.Boards(playerId, now)).Concat(trial.Boards(playerId, now)).Concat(honors.Boards(playerId, now)).Concat(invasion.Boards(playerId, now)))

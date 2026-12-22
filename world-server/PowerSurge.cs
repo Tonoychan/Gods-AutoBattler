@@ -49,6 +49,9 @@ sealed class PowerSurge(GameDatabase db, EventBoards boards)
             Or(c?.dailyRanks, Default.dailyRanks), Or(c?.totalRanks, Default.totalRanks));
     }
 
+    /// <summary>The themes day by day: the running Power Surge's, else the built-in ones (the Alliance Duel uses the same).</summary>
+    public static List<SurgeTheme> Themes(DateTime now) => EventSchedule.Active(Type, now) is { } run ? Config(run).themes! : Default.themes!;
+
     static int Day(EventRun run, DateTime now) => (int)(now - run.Start).TotalDays;
     static string DayKey(EventRun run, int day) => $"{run.Key}#d{day}";
     static string TotalKey(EventRun run) => $"{run.Key}#all";
