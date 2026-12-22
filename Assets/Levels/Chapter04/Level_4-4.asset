@@ -16,85 +16,85 @@ MonoBehaviour:
   number: 4
   title: Sandstorm
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.84, skill level 4.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.71, skill level 4.'
   enemies:
-  - hero: {fileID: 11400000, guid: 3d5a0300fd3e46b4bb05b217a992fd33, type: 2}
+  - hero: {fileID: 11400000, guid: a39bd96174e86574b8b5192527a3dd05, type: 2}
     cell: {x: 0, y: 0}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: a3a749d56560cae4ba1ab456bace2c16, type: 2}
-    - {fileID: 11400000, guid: 65ca8bd22c085104993e8b3752b4235b, type: 2}
+    - {fileID: 11400000, guid: fd9e0ea5abe92bd49a5a5e26deed0426, type: 2}
+    - {fileID: 11400000, guid: 869bca64fca3ec845bfed2ffdbdcb190, type: 2}
     skillLevel: 4
     customStats: 1
-    maxHealth: 192
+    maxHealth: 265
     stats:
-      attack: 20
-      defense: 11
-      speed: 17
-      armour: 9
+      attack: 17
+      defense: 14
+      speed: 15
+      armour: 14
       intelligence: 9
       luck: 9
-  - hero: {fileID: 11400000, guid: 18f82d26c96c1234daab69acf81c9860, type: 2}
+  - hero: {fileID: 11400000, guid: 0ef9ed0aa6c61514f9d96f35f42743d3, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: dee2e542c92096341a315602d39c2c63, type: 2}
+    - {fileID: 11400000, guid: 975abac6db372024fb4dadc077b1ec96, type: 2}
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 180
+    maxHealth: 206
     stats:
-      attack: 20
+      attack: 22
       defense: 9
-      speed: 18
-      armour: 11
-      intelligence: 9
-      luck: 9
-  - hero: {fileID: 11400000, guid: 3d5a0300fd3e46b4bb05b217a992fd33, type: 2}
-    cell: {x: 0, y: 2}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: fd7801cc231a77f40830a9aca557daa3, type: 2}
-    - {fileID: 0}
-    skillLevel: 4
-    customStats: 1
-    maxHealth: 192
-    stats:
-      attack: 20
-      defense: 11
-      speed: 17
+      speed: 21
       armour: 9
       intelligence: 9
       luck: 9
-  - hero: {fileID: 11400000, guid: 18f82d26c96c1234daab69acf81c9860, type: 2}
-    cell: {x: 2, y: 1}
+  - hero: {fileID: 11400000, guid: 93e65f2e84c8e374a96ba8579fdadf30, type: 2}
+    cell: {x: 0, y: 2}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: f89052d710443cb4892a628b287b1d8f, type: 2}
+    - {fileID: 11400000, guid: 013d18d5debb84b46bed1230abdac9a7, type: 2}
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 180
+    maxHealth: 248
     stats:
-      attack: 20
-      defense: 9
-      speed: 18
-      armour: 11
+      attack: 22
+      defense: 10
+      speed: 15
+      armour: 10
       intelligence: 9
       luck: 9
   - hero: {fileID: 11400000, guid: f2563e5c8db9f504f99b6a9fc12f2af2, type: 2}
-    cell: {x: 3, y: 2}
+    cell: {x: 2, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 3ccc115295b4c0a4e9f74f09798a5de0, type: 2}
+    - {fileID: 11400000, guid: 60285b33d3fbdfe4a8e0bed8017bab50, type: 2}
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 151
+    maxHealth: 140
     stats:
-      attack: 22
+      attack: 21
       defense: 7
-      speed: 20
+      speed: 19
       armour: 7
       intelligence: 9
+      luck: 9
+  - hero: {fileID: 11400000, guid: 339caf3d7b009ce4fbcb04fedf67427c, type: 2}
+    cell: {x: 3, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 551d7f785fd1f2147b4ee474046b373f, type: 2}
+    - {fileID: 0}
+    skillLevel: 4
+    customStats: 1
+    maxHealth: 231
+    stats:
+      attack: 9
+      defense: 10
+      speed: 15
+      armour: 9
+      intelligence: 21
       luck: 9

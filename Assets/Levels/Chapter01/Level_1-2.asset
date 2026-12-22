@@ -18,27 +18,11 @@ MonoBehaviour:
   maxRounds: 50
   notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x0.80, skill level 1.'
   enemies:
-  - hero: {fileID: 11400000, guid: 8c1c1db904cb3ad43b5cadeb69461adb, type: 2}
-    cell: {x: 0, y: 1}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: 44e656cae3abfbb44bbfb220a1bb04d2, type: 2}
-    - {fileID: 0}
-    skillLevel: 1
-    customStats: 1
-    maxHealth: 74
-    stats:
-      attack: 9
-      defense: 4
-      speed: 8
-      armour: 4
-      intelligence: 4
-      luck: 4
   - hero: {fileID: 11400000, guid: 8969307d071279943a5a5ff7959e5170, type: 2}
-    cell: {x: 1, y: 0}
+    cell: {x: 0, y: 0}
     useUnique: 1
     equipped:
-    - {fileID: 0}
+    - {fileID: 11400000, guid: 32fbafda0b502ad4db4cbfe14dc3c45a, type: 2}
     - {fileID: 0}
     skillLevel: 1
     customStats: 1
@@ -50,7 +34,39 @@ MonoBehaviour:
       armour: 3
       intelligence: 4
       luck: 4
-  - hero: {fileID: 11400000, guid: 45f3edf639a9ab74d9fb862afb7ddd92, type: 2}
+  - hero: {fileID: 11400000, guid: 0ef9ed0aa6c61514f9d96f35f42743d3, type: 2}
+    cell: {x: 0, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 0}
+    - {fileID: 0}
+    skillLevel: 1
+    customStats: 1
+    maxHealth: 96
+    stats:
+      attack: 10
+      defense: 4
+      speed: 10
+      armour: 4
+      intelligence: 4
+      luck: 4
+  - hero: {fileID: 11400000, guid: 8170907f2f0cd9c43b3ce01df895c2de, type: 2}
+    cell: {x: 1, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 0}
+    - {fileID: 0}
+    skillLevel: 1
+    customStats: 1
+    maxHealth: 90
+    stats:
+      attack: 4
+      defense: 4
+      speed: 10
+      armour: 4
+      intelligence: 10
+      luck: 4
+  - hero: {fileID: 11400000, guid: 07fd436480fb664429d24f6b92c3fe49, type: 2}
     cell: {x: 1, y: 2}
     useUnique: 1
     equipped:
@@ -58,27 +74,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 1
     customStats: 1
-    maxHealth: 74
+    maxHealth: 104
     stats:
-      attack: 8
+      attack: 4
       defense: 5
-      speed: 6
-      armour: 5
-      intelligence: 4
-      luck: 4
-  - hero: {fileID: 11400000, guid: 8c1c1db904cb3ad43b5cadeb69461adb, type: 2}
-    cell: {x: 2, y: 3}
-    useUnique: 1
-    equipped:
-    - {fileID: 0}
-    - {fileID: 0}
-    skillLevel: 1
-    customStats: 1
-    maxHealth: 74
-    stats:
-      attack: 9
-      defense: 4
-      speed: 8
+      speed: 10
       armour: 4
-      intelligence: 4
+      intelligence: 10
       luck: 4

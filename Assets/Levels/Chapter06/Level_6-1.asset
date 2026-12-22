@@ -16,85 +16,85 @@ MonoBehaviour:
   number: 1
   title: Thunder Pass
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.26, skill level 6.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.11, skill level 6.'
   enemies:
-  - hero: {fileID: 11400000, guid: cd657e1098f34964b8fd98c017c65193, type: 2}
-    cell: {x: 0, y: 0}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: 04d727c319c8ff445af6ab3956c0241a, type: 2}
-    - {fileID: 11400000, guid: 672a9e20823b40948832bd790a27263d, type: 2}
-    skillLevel: 6
-    customStats: 1
-    maxHealth: 289
-    stats:
-      attack: 20
-      defense: 16
-      speed: 16
-      armour: 14
-      intelligence: 11
-      luck: 11
   - hero: {fileID: 11400000, guid: 0a7d2d934c792004e87e6e62f7dd1447, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: a3a749d56560cae4ba1ab456bace2c16, type: 2}
-    - {fileID: 11400000, guid: f89052d710443cb4892a628b287b1d8f, type: 2}
+    - {fileID: 11400000, guid: 57b13f896b8a3c14dae6a2cd11eb331f, type: 2}
+    - {fileID: 11400000, guid: cefb42327e66f46469a1a780fe67fb23, type: 2}
     skillLevel: 6
     customStats: 1
-    maxHealth: 282
+    maxHealth: 263
     stats:
-      attack: 18
-      defense: 16
-      speed: 16
-      armour: 16
+      attack: 17
+      defense: 15
+      speed: 15
+      armour: 15
       intelligence: 11
       luck: 11
-  - hero: {fileID: 11400000, guid: cd657e1098f34964b8fd98c017c65193, type: 2}
-    cell: {x: 0, y: 2}
+  - hero: {fileID: 11400000, guid: 8e462e2ed4b54494aa4b886eb7e2cea5, type: 2}
+    cell: {x: 1, y: 0}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: b29fa7748ba0fa64bb9f18c168951d46, type: 2}
+    - {fileID: 11400000, guid: 975abac6db372024fb4dadc077b1ec96, type: 2}
+    - {fileID: 11400000, guid: 551d7f785fd1f2147b4ee474046b373f, type: 2}
+    skillLevel: 6
+    customStats: 1
+    maxHealth: 390
+    stats:
+      attack: 21
+      defense: 17
+      speed: 11
+      armour: 17
+      intelligence: 11
+      luck: 11
+  - hero: {fileID: 11400000, guid: e705b169b6be0d74cb3ab7a1a2cf2ab5, type: 2}
+    cell: {x: 1, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: c2b555800d31fee4a8a685d485597019, type: 2}
     - {fileID: 0}
     skillLevel: 6
     customStats: 1
-    maxHealth: 289
+    maxHealth: 284
     stats:
-      attack: 20
-      defense: 16
-      speed: 16
-      armour: 14
-      intelligence: 11
-      luck: 11
-  - hero: {fileID: 11400000, guid: 0a7d2d934c792004e87e6e62f7dd1447, type: 2}
-    cell: {x: 2, y: 1}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: fe10424688f04ae449b2285a222be3f0, type: 2}
-    - {fileID: 0}
-    skillLevel: 6
-    customStats: 1
-    maxHealth: 282
-    stats:
-      attack: 18
-      defense: 16
-      speed: 16
-      armour: 16
-      intelligence: 11
-      luck: 11
-  - hero: {fileID: 11400000, guid: 4f3fd5e2fe343e347a1a4dbcf969d37c, type: 2}
-    cell: {x: 3, y: 2}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: f2b1e7491981ae34abe8e34736f7460a, type: 2}
-    - {fileID: 0}
-    skillLevel: 6
-    customStats: 1
-    maxHealth: 244
-    stats:
-      attack: 25
-      defense: 14
-      speed: 18
+      attack: 27
+      defense: 13
+      speed: 25
       armour: 11
       intelligence: 11
+      luck: 11
+  - hero: {fileID: 11400000, guid: 07fd436480fb664429d24f6b92c3fe49, type: 2}
+    cell: {x: 2, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 8500efac6b4278c47a479edfe7dd860e, type: 2}
+    - {fileID: 0}
+    skillLevel: 6
+    customStats: 1
+    maxHealth: 274
+    stats:
+      attack: 11
+      defense: 13
+      speed: 25
+      armour: 11
+      intelligence: 27
+      luck: 11
+  - hero: {fileID: 11400000, guid: 0773872a84c08694ca1de277c4715683, type: 2}
+    cell: {x: 3, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: f1136f37f0950894eaf5ad8877052a50, type: 2}
+    - {fileID: 0}
+    skillLevel: 6
+    customStats: 1
+    maxHealth: 263
+    stats:
+      attack: 11
+      defense: 13
+      speed: 21
+      armour: 11
+      intelligence: 25
       luck: 11

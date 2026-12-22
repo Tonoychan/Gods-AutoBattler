@@ -16,9 +16,9 @@ MonoBehaviour:
   number: 10
   title: Gaze of Medusa
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.68, skill level 2. Area 2 boss.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.62, skill level 2. Area 2 boss.'
   enemies:
-  - hero: {fileID: 11400000, guid: cd657e1098f34964b8fd98c017c65193, type: 2}
+  - hero: {fileID: 11400000, guid: a2cf36fd804fff549aefa8bced8cf228, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
@@ -26,15 +26,15 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 172bdf35501d674458d069ddb7bdba7e, type: 2}
     skillLevel: 2
     customStats: 1
-    maxHealth: 215
+    maxHealth: 186
     stats:
-      attack: 15
-      defense: 12
-      speed: 12
-      armour: 10
+      attack: 19
+      defense: 8
+      speed: 18
+      armour: 8
       intelligence: 8
       luck: 8
-  - hero: {fileID: 11400000, guid: 8969307d071279943a5a5ff7959e5170, type: 2}
+  - hero: {fileID: 11400000, guid: 4350895dbf26a7a41b56fad75297fb18, type: 2}
     cell: {x: 1, y: 0}
     useUnique: 1
     equipped:
@@ -42,15 +42,15 @@ MonoBehaviour:
     - {fileID: 11400000, guid: f19d6d61dfcd08045b82ce6ec18d4f4f, type: 2}
     skillLevel: 2
     customStats: 1
-    maxHealth: 151
+    maxHealth: 178
     stats:
-      attack: 17
+      attack: 8
       defense: 8
-      speed: 19
-      armour: 7
-      intelligence: 8
+      speed: 18
+      armour: 8
+      intelligence: 19
       luck: 8
-  - hero: {fileID: 11400000, guid: 8969307d071279943a5a5ff7959e5170, type: 2}
+  - hero: {fileID: 11400000, guid: 339caf3d7b009ce4fbcb04fedf67427c, type: 2}
     cell: {x: 1, y: 2}
     useUnique: 1
     equipped:
@@ -58,15 +58,15 @@ MonoBehaviour:
     - {fileID: 11400000, guid: aabaf805d82a7dc488d37e02163871cd, type: 2}
     skillLevel: 2
     customStats: 1
-    maxHealth: 151
+    maxHealth: 219
     stats:
-      attack: 17
-      defense: 8
-      speed: 19
-      armour: 7
-      intelligence: 8
+      attack: 8
+      defense: 10
+      speed: 15
+      armour: 8
+      intelligence: 19
       luck: 8
-  - hero: {fileID: 11400000, guid: a2cf36fd804fff549aefa8bced8cf228, type: 2}
+  - hero: {fileID: 11400000, guid: 8170907f2f0cd9c43b3ce01df895c2de, type: 2}
     cell: {x: 2, y: 3}
     useUnique: 1
     equipped:
@@ -74,13 +74,13 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 2
     customStats: 1
-    maxHealth: 193
+    maxHealth: 181
     stats:
-      attack: 20
+      attack: 8
       defense: 8
       speed: 19
       armour: 8
-      intelligence: 8
+      intelligence: 19
       luck: 8
   - hero: {fileID: 11400000, guid: f2563e5c8db9f504f99b6a9fc12f2af2, type: 2}
     cell: {x: 3, y: 1}
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 2
     customStats: 1
-    maxHealth: 138
+    maxHealth: 133
     stats:
-      attack: 20
-      defense: 7
-      speed: 19
-      armour: 7
+      attack: 19
+      defense: 6
+      speed: 18
+      armour: 6
       intelligence: 8
       luck: 8

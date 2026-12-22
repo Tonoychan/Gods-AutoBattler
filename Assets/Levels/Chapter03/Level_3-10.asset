@@ -16,9 +16,9 @@ MonoBehaviour:
   number: 10
   title: Flames of Ragnarok
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.96, skill level 3. Area 3 boss.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.89, skill level 3. Area 3 boss.'
   enemies:
-  - hero: {fileID: 11400000, guid: cd657e1098f34964b8fd98c017c65193, type: 2}
+  - hero: {fileID: 11400000, guid: 93e65f2e84c8e374a96ba8579fdadf30, type: 2}
     cell: {x: 0, y: 0}
     useUnique: 1
     equipped:
@@ -26,15 +26,15 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 7850f13fb22084d46813d88855a91b6b, type: 2}
     skillLevel: 3
     customStats: 1
-    maxHealth: 251
+    maxHealth: 274
     stats:
-      attack: 18
-      defense: 14
-      speed: 14
-      armour: 12
-      intelligence: 10
-      luck: 10
-  - hero: {fileID: 11400000, guid: 93e65f2e84c8e374a96ba8579fdadf30, type: 2}
+      attack: 25
+      defense: 11
+      speed: 17
+      armour: 11
+      intelligence: 9
+      luck: 9
+  - hero: {fileID: 11400000, guid: 0ef9ed0aa6c61514f9d96f35f42743d3, type: 2}
     cell: {x: 0, y: 3}
     useUnique: 1
     equipped:
@@ -42,15 +42,15 @@ MonoBehaviour:
     - {fileID: 11400000, guid: fd7801cc231a77f40830a9aca557daa3, type: 2}
     skillLevel: 3
     customStats: 1
-    maxHealth: 284
+    maxHealth: 227
     stats:
       attack: 25
-      defense: 12
-      speed: 18
-      armour: 12
-      intelligence: 10
-      luck: 10
-  - hero: {fileID: 11400000, guid: 4f3fd5e2fe343e347a1a4dbcf969d37c, type: 2}
+      defense: 9
+      speed: 23
+      armour: 9
+      intelligence: 9
+      luck: 9
+  - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
     cell: {x: 1, y: 1}
     useUnique: 1
     equipped:
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: df6ee64505cdeed4e8eada502a82660d, type: 2}
     skillLevel: 3
     customStats: 1
-    maxHealth: 211
+    maxHealth: 255
     stats:
-      attack: 22
-      defense: 12
-      speed: 16
-      armour: 10
-      intelligence: 10
-      luck: 10
+      attack: 21
+      defense: 11
+      speed: 19
+      armour: 9
+      intelligence: 9
+      luck: 9
   - hero: {fileID: 11400000, guid: 4f3fd5e2fe343e347a1a4dbcf969d37c, type: 2}
     cell: {x: 1, y: 2}
     useUnique: 1
@@ -74,15 +74,15 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 672a9e20823b40948832bd790a27263d, type: 2}
     skillLevel: 3
     customStats: 1
-    maxHealth: 211
+    maxHealth: 204
     stats:
-      attack: 22
-      defense: 12
-      speed: 16
-      armour: 10
-      intelligence: 10
-      luck: 10
-  - hero: {fileID: 11400000, guid: 8c1c1db904cb3ad43b5cadeb69461adb, type: 2}
+      attack: 21
+      defense: 11
+      speed: 15
+      armour: 9
+      intelligence: 9
+      luck: 9
+  - hero: {fileID: 11400000, guid: a2cf36fd804fff549aefa8bced8cf228, type: 2}
     cell: {x: 3, y: 1}
     useUnique: 1
     equipped:
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 3
     customStats: 1
-    maxHealth: 180
+    maxHealth: 217
     stats:
-      attack: 22
-      defense: 10
-      speed: 20
-      armour: 10
-      intelligence: 10
-      luck: 10
+      attack: 23
+      defense: 9
+      speed: 21
+      armour: 9
+      intelligence: 9
+      luck: 9

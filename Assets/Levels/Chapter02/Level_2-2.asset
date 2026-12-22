@@ -16,85 +16,85 @@ MonoBehaviour:
   number: 2
   title: The Ghats
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.27, skill level 1.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.18, skill level 1.'
   enemies:
-  - hero: {fileID: 11400000, guid: 8c1c1db904cb3ad43b5cadeb69461adb, type: 2}
-    cell: {x: 0, y: 0}
+  - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 04d727c319c8ff445af6ab3956c0241a, type: 2}
+    - {fileID: 0}
+    skillLevel: 1
+    customStats: 1
+    maxHealth: 159
+    stats:
+      attack: 13
+      defense: 7
+      speed: 12
+      armour: 6
+      intelligence: 6
+      luck: 6
+  - hero: {fileID: 11400000, guid: f2563e5c8db9f504f99b6a9fc12f2af2, type: 2}
+    cell: {x: 0, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 7850f13fb22084d46813d88855a91b6b, type: 2}
+    - {fileID: 0}
+    skillLevel: 1
+    customStats: 1
+    maxHealth: 97
+    stats:
+      attack: 14
+      defense: 5
+      speed: 13
+      armour: 5
+      intelligence: 6
+      luck: 6
+  - hero: {fileID: 11400000, guid: 07fd436480fb664429d24f6b92c3fe49, type: 2}
+    cell: {x: 1, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 56289450280a9bf4b80470a786ce4e34, type: 2}
+    - {fileID: 0}
+    skillLevel: 1
+    customStats: 1
+    maxHealth: 153
+    stats:
+      attack: 6
+      defense: 7
+      speed: 14
+      armour: 6
+      intelligence: 15
+      luck: 6
+  - hero: {fileID: 11400000, guid: 8170907f2f0cd9c43b3ce01df895c2de, type: 2}
+    cell: {x: 1, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 184d77d925dea184fbc0480080785bd0, type: 2}
+    - {fileID: 0}
+    skillLevel: 1
+    customStats: 1
+    maxHealth: 132
+    stats:
+      attack: 6
+      defense: 6
+      speed: 14
+      armour: 6
+      intelligence: 14
+      luck: 6
+  - hero: {fileID: 11400000, guid: 339caf3d7b009ce4fbcb04fedf67427c, type: 2}
+    cell: {x: 2, y: 1}
     useUnique: 1
     equipped:
     - {fileID: 11400000, guid: 2d1c64c104240b34db2a039e11520e43, type: 2}
     - {fileID: 0}
     skillLevel: 1
     customStats: 1
-    maxHealth: 117
+    maxHealth: 159
     stats:
-      attack: 14
-      defense: 6
-      speed: 13
+      attack: 6
+      defense: 7
+      speed: 11
       armour: 6
-      intelligence: 6
-      luck: 6
-  - hero: {fileID: 11400000, guid: 8969307d071279943a5a5ff7959e5170, type: 2}
-    cell: {x: 0, y: 3}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: 952bf8a565561584b82d4981a3c5d806, type: 2}
-    - {fileID: 0}
-    skillLevel: 1
-    customStats: 1
-    maxHealth: 115
-    stats:
-      attack: 13
-      defense: 6
-      speed: 14
-      armour: 5
-      intelligence: 6
-      luck: 6
-  - hero: {fileID: 11400000, guid: 8c1c1db904cb3ad43b5cadeb69461adb, type: 2}
-    cell: {x: 1, y: 1}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: 9a31f1a58dd56e24db45d6aa0a91cd56, type: 2}
-    - {fileID: 0}
-    skillLevel: 1
-    customStats: 1
-    maxHealth: 117
-    stats:
-      attack: 14
-      defense: 6
-      speed: 13
-      armour: 6
-      intelligence: 6
-      luck: 6
-  - hero: {fileID: 11400000, guid: f2563e5c8db9f504f99b6a9fc12f2af2, type: 2}
-    cell: {x: 1, y: 2}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: b579ce3d0b8edda45929bf918e127405, type: 2}
-    - {fileID: 0}
-    skillLevel: 1
-    customStats: 1
-    maxHealth: 104
-    stats:
-      attack: 15
-      defense: 5
-      speed: 14
-      armour: 5
-      intelligence: 6
-      luck: 6
-  - hero: {fileID: 11400000, guid: f2563e5c8db9f504f99b6a9fc12f2af2, type: 2}
-    cell: {x: 3, y: 1}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: 60285b33d3fbdfe4a8e0bed8017bab50, type: 2}
-    - {fileID: 0}
-    skillLevel: 1
-    customStats: 1
-    maxHealth: 104
-    stats:
-      attack: 15
-      defense: 5
-      speed: 14
-      armour: 5
-      intelligence: 6
+      intelligence: 14
       luck: 6

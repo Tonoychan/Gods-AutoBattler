@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 10
   title: The Buffalo Demon
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.25, skill level 1. Area 1 boss.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.15, skill level 1. Area 1 boss.'
   enemies:
   - hero: {fileID: 11400000, guid: a39bd96174e86574b8b5192527a3dd05, type: 2}
     cell: {x: 0, y: 1}
@@ -26,15 +26,15 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 20f35aff3b26f5f4b8bc09419f404159, type: 2}
     skillLevel: 1
     customStats: 1
-    maxHealth: 194
+    maxHealth: 178
     stats:
       attack: 12
-      defense: 10
-      speed: 11
-      armour: 10
+      defense: 9
+      speed: 10
+      armour: 9
       intelligence: 6
       luck: 6
-  - hero: {fileID: 11400000, guid: 8c1c1db904cb3ad43b5cadeb69461adb, type: 2}
+  - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
     equipped:
@@ -42,15 +42,15 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 1
     customStats: 1
-    maxHealth: 115
+    maxHealth: 155
     stats:
-      attack: 14
-      defense: 6
+      attack: 13
+      defense: 7
       speed: 12
       armour: 6
       intelligence: 6
       luck: 6
-  - hero: {fileID: 11400000, guid: 8c1c1db904cb3ad43b5cadeb69461adb, type: 2}
+  - hero: {fileID: 11400000, guid: 0ef9ed0aa6c61514f9d96f35f42743d3, type: 2}
     cell: {x: 1, y: 1}
     useUnique: 1
     equipped:
@@ -58,15 +58,15 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 1
     customStats: 1
-    maxHealth: 115
+    maxHealth: 138
     stats:
-      attack: 14
+      attack: 15
       defense: 6
-      speed: 12
+      speed: 14
       armour: 6
       intelligence: 6
       luck: 6
-  - hero: {fileID: 11400000, guid: 8969307d071279943a5a5ff7959e5170, type: 2}
+  - hero: {fileID: 11400000, guid: 8c1c1db904cb3ad43b5cadeb69461adb, type: 2}
     cell: {x: 2, y: 0}
     useUnique: 1
     equipped:
@@ -74,15 +74,15 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 1
     customStats: 1
-    maxHealth: 112
+    maxHealth: 106
     stats:
-      attack: 12
+      attack: 13
       defense: 6
-      speed: 14
-      armour: 5
+      speed: 12
+      armour: 6
       intelligence: 6
       luck: 6
-  - hero: {fileID: 11400000, guid: 45f3edf639a9ab74d9fb862afb7ddd92, type: 2}
+  - hero: {fileID: 11400000, guid: 4350895dbf26a7a41b56fad75297fb18, type: 2}
     cell: {x: 2, y: 3}
     useUnique: 1
     equipped:
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 1
     customStats: 1
-    maxHealth: 115
+    maxHealth: 126
     stats:
-      attack: 12
-      defense: 8
-      speed: 10
-      armour: 8
-      intelligence: 6
+      attack: 6
+      defense: 6
+      speed: 13
+      armour: 6
+      intelligence: 14
       luck: 6

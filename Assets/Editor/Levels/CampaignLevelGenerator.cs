@@ -7,8 +7,9 @@ using UnityEngine;
 /// Builds the whole campaign, levels 1-1 to 10-10, from the tables and the difficulty curve below: Tools > Levels >
 /// Generate Campaign. Re-running overwrites every level, so tune the numbers here.
 ///
-/// Enemies come from Assets/Heroes/Enemies (Tools > Heroes > Build Launch Roster): beasts are the rank and file, a villain
-/// leads levels X-5 (and stands in X-8 again) and X-10, high beasts join the bosses from Area 5 on.
+/// Enemies come from Assets/Heroes/Enemies (Tools > Heroes > Build Launch Roster): the villains are the
+/// everyday enemies with one beast a level (user, 2026-12-22); a new villain leads X-5 (and stands in X-8 again), the area's
+/// boss leads X-10, high beasts join the bosses from Area 5 on.
 /// Enemy strength is a multiplier on each enemy's base stats, the same way a player hero's level and rarity scale them
 /// (a Mythic Lv 60 hero is about x5.9): AreaStart, x AreaGrowth per area, + PerLevel per level, + BossBonus on X-10;
 /// Area 1 has its own easy ramp. Check the result with Tools > Levels > Measure Difficulty.
@@ -17,26 +18,27 @@ using UnityEngine;
 public static class CampaignLevelGenerator
 {
     const int LastArea = 10, LevelsPerArea = 10;
-    const float AreaStart = 1.23f, AreaGrowth = 1.164f, PerLevel = 0.035f, BossBonus = 0.04f;
+    const float AreaStart = 1.14f, AreaGrowth = 1.166f, PerLevel = 0.035f, BossBonus = 0.08f;
 
     // Area 1, level by level: strength, number of enemies, equip skills
-    static readonly float[] FirstStrength = { 0.70f, 0.80f, 0.90f, 0.98f, 0.92f, 1.05f, 1.10f, 1.12f, 1.20f, 1.25f };
+    static readonly float[] FirstStrength = { 0.70f, 0.80f, 0.90f, 0.98f, 0.92f, 1.05f, 1.05f, 1.06f, 1.10f, 1.15f };
     static readonly int[] FirstCount = { 3, 4, 4, 4, 4, 5, 5, 5, 5, 5 };
     static readonly int[] FirstSkills = { 0, 1, 2, 3, 3, 4, 5, 6, 6, 6 };
 
-    /// <summary>An area's beasts, the villain of X-5, and the team of X-10 (its first name is the boss).</summary>
-    static readonly Dictionary<int, (string[] beasts, string villain, string[] boss)> Areas = new Dictionary<int, (string[], string, string[])>
+    /// <summary>An area's everyday villains, its beasts (one a level), the villain that leads X-5, and the team of X-10
+    /// (its first name is the boss). A boss is an everyday villain only in areas after its own.</summary>
+    static readonly Dictionary<int, (string[] villains, string[] beasts, string lead, string[] boss)> Areas = new Dictionary<int, (string[], string[], string, string[])>
     {
-        { 1, (new[] { "RakshasaFoe", "NagaFoe", "DraugrFoe" }, "Raktabija", new[] { "Mahishasura", "RakshasaFoe", "RakshasaFoe", "NagaFoe", "DraugrFoe" }) },
-        { 2, (new[] { "NagaFoe", "ScorpionManFoe", "RakshasaFoe" }, "Circe", new[] { "Medusa", "NagaFoe", "NagaFoe", "ScorpionManFoe", "CyclopsFoe" }) },
-        { 3, (new[] { "OniFoe", "RakshasaFoe", "CyclopsFoe" }, "Bhasmasura", new[] { "Surtr", "OniFoe", "OniFoe", "CyclopsFoe", "RakshasaFoe" }) },
-        { 4, (new[] { "ScorpionManFoe", "AmmitFoe", "MinotaurFoe" }, "Pazuzu", new[] { "Sekhmet", "AmmitFoe", "AmmitFoe", "ScorpionManFoe", "Pazuzu" }) },
-        { 5, (new[] { "DraugrFoe", "RakshasaFoe", "AmmitFoe" }, "Eris", new[] { "Hel", "CerberusFoe", "DraugrFoe", "DraugrFoe", "Eris" }) },
-        { 6, (new[] { "TrollFoe", "OniFoe", "CyclopsFoe" }, "Thrym", new[] { "Kronos", "FenrirFoe", "Thrym", "TrollFoe", "OniFoe" }) },
-        { 7, (new[] { "NagaFoe", "CyclopsFoe", "DraugrFoe" }, "Echidna", new[] { "Narakasura", "JormungandrFoe", "NagaFoe", "NagaFoe", "Echidna" }) },
-        { 8, (new[] { "MinotaurFoe", "OniFoe", "AmmitFoe" }, "BabaYaga", new[] { "Humbaba", "HydraFoe", "MinotaurFoe", "OniFoe", "BabaYaga" }) },
-        { 9, (new[] { "TrollFoe", "MinotaurFoe", "CyclopsFoe", "ScorpionManFoe" }, "Kumbhakarna", new[] { "Hiranyakashipu", "OrochiFoe", "Kumbhakarna", "ScorpionManFoe", "ScorpionManFoe" }) },
-        { 10, (new[] { "RakshasaFoe", "OniFoe", "NagaFoe", "ScorpionManFoe", "TrollFoe", "AmmitFoe" }, "Medusa", new[] { "Ravana", "Kumbhakarna", "VritraFoe", "Mahishasura", "Raktabija" }) },
+        { 1, (new[] { "Bhasmasura", "Circe", "Eris", "Pazuzu", "Thrym" }, new[] { "RakshasaFoe", "NagaFoe", "DraugrFoe" }, "Raktabija", new[] { "Mahishasura", "Raktabija", "Bhasmasura", "Circe", "RakshasaFoe" }) },
+        { 2, (new[] { "Echidna", "Eris", "Raktabija", "Mahishasura", "Pazuzu" }, new[] { "NagaFoe", "ScorpionManFoe", "RakshasaFoe" }, "Circe", new[] { "Medusa", "Circe", "Echidna", "Eris", "ScorpionManFoe" }) },
+        { 3, (new[] { "Raktabija", "Medusa", "Mahishasura", "Pazuzu", "Eris" }, new[] { "OniFoe", "RakshasaFoe", "CyclopsFoe" }, "Bhasmasura", new[] { "Surtr", "Bhasmasura", "Raktabija", "Medusa", "OniFoe" }) },
+        { 4, (new[] { "Surtr", "Echidna", "Bhasmasura", "Mahishasura", "Circe" }, new[] { "ScorpionManFoe", "AmmitFoe", "MinotaurFoe" }, "Pazuzu", new[] { "Sekhmet", "Pazuzu", "Surtr", "Circe", "AmmitFoe" }) },
+        { 5, (new[] { "BabaYaga", "Medusa", "Sekhmet", "Circe", "Raktabija" }, new[] { "DraugrFoe", "RakshasaFoe", "AmmitFoe" }, "Eris", new[] { "Hel", "Eris", "BabaYaga", "Sekhmet", "CerberusFoe" }) },
+        { 6, (new[] { "Surtr", "Hel", "Pazuzu", "Kumbhakarna", "Sekhmet" }, new[] { "TrollFoe", "OniFoe", "CyclopsFoe" }, "Thrym", new[] { "Kronos", "Thrym", "Surtr", "Hel", "FenrirFoe" }) },
+        { 7, (new[] { "Medusa", "Kronos", "Circe", "Hel", "Thrym" }, new[] { "NagaFoe", "CyclopsFoe", "DraugrFoe" }, "Echidna", new[] { "Narakasura", "Echidna", "Medusa", "Kronos", "JormungandrFoe" }) },
+        { 8, (new[] { "Narakasura", "Eris", "Sekhmet", "Thrym", "Echidna" }, new[] { "MinotaurFoe", "OniFoe", "AmmitFoe" }, "BabaYaga", new[] { "Humbaba", "BabaYaga", "Narakasura", "Sekhmet", "HydraFoe" }) },
+        { 9, (new[] { "Humbaba", "Thrym", "Hel", "Surtr", "Kronos" }, new[] { "TrollFoe", "MinotaurFoe", "CyclopsFoe", "ScorpionManFoe" }, "Kumbhakarna", new[] { "Hiranyakashipu", "Kumbhakarna", "Thrym", "Kronos", "OrochiFoe" }) },
+        { 10, (new[] { "Hiranyakashipu", "Kumbhakarna", "Humbaba", "Narakasura", "Sekhmet", "Surtr", "Kronos", "Hel" }, new[] { "RakshasaFoe", "OniFoe", "NagaFoe", "ScorpionManFoe", "TrollFoe", "AmmitFoe" }, "Medusa", new[] { "Ravana", "Kumbhakarna", "Hiranyakashipu", "Raktabija", "VritraFoe" }) },
     };
 
     static readonly Dictionary<int, string[]> Titles = new Dictionary<int, string[]>
@@ -89,12 +91,13 @@ public static class CampaignLevelGenerator
 
     static List<string> Team(int area, int number, System.Random rng)
     {
-        var (beasts, villain, boss) = Areas[area];
+        var (villains, beasts, lead, boss) = Areas[area];
         if (number == LevelsPerArea) return boss.ToList();
         int count = area == 1 ? FirstCount[number - 1] : FormationGrid.MaxUnits;
         var team = new List<string>();
-        if (number == 5 || (number == 8 && area > 1)) team.Add(villain);
-        for (int i = rng.Next(beasts.Length); team.Count < count; i++) team.Add(beasts[i % beasts.Length]);   // all kinds in turn
+        if (number == 5 || (number == 8 && area > 1)) team.Add(lead);
+        team.Add(beasts[(number - 1) % beasts.Length]);
+        team.AddRange(villains.OrderBy(_ => rng.Next()).Take(count - team.Count));   // nobody twice
         return team;
     }
 

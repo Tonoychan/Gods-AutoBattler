@@ -16,85 +16,85 @@ MonoBehaviour:
   number: 9
   title: The Sacred Confluence
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.57, skill level 2.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.46, skill level 2.'
   enemies:
-  - hero: {fileID: 11400000, guid: 8969307d071279943a5a5ff7959e5170, type: 2}
+  - hero: {fileID: 11400000, guid: 8c1c1db904cb3ad43b5cadeb69461adb, type: 2}
     cell: {x: 0, y: 0}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 6e5264a056cca17469274e0257579d34, type: 2}
-    - {fileID: 11400000, guid: dee2e542c92096341a315602d39c2c63, type: 2}
+    - {fileID: 11400000, guid: 65ca8bd22c085104993e8b3752b4235b, type: 2}
+    - {fileID: 11400000, guid: bd2dcc151d9149e43b6a83b1307bb6bc, type: 2}
     skillLevel: 2
     customStats: 1
-    maxHealth: 142
+    maxHealth: 134
     stats:
       attack: 16
-      defense: 8
-      speed: 17
-      armour: 6
-      intelligence: 8
-      luck: 8
-  - hero: {fileID: 11400000, guid: 8c1c1db904cb3ad43b5cadeb69461adb, type: 2}
+      defense: 7
+      speed: 15
+      armour: 7
+      intelligence: 7
+      luck: 7
+  - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
     cell: {x: 0, y: 3}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: aa3f797b30b5a4640986d0911074617e, type: 2}
-    - {fileID: 11400000, guid: 56289450280a9bf4b80470a786ce4e34, type: 2}
+    - {fileID: 11400000, guid: f2c8c235cc03d734b9db081dae193cb7, type: 2}
+    - {fileID: 11400000, guid: 5d3b76d29d30a4242a412d261f8e3790, type: 2}
     skillLevel: 2
     customStats: 1
-    maxHealth: 145
+    maxHealth: 197
     stats:
-      attack: 17
-      defense: 8
-      speed: 16
-      armour: 8
-      intelligence: 8
-      luck: 8
-  - hero: {fileID: 11400000, guid: 8969307d071279943a5a5ff7959e5170, type: 2}
+      attack: 16
+      defense: 9
+      speed: 15
+      armour: 7
+      intelligence: 7
+      luck: 7
+  - hero: {fileID: 11400000, guid: 07fd436480fb664429d24f6b92c3fe49, type: 2}
     cell: {x: 1, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 8500efac6b4278c47a479edfe7dd860e, type: 2}
+    - {fileID: 0}
+    skillLevel: 2
+    customStats: 1
+    maxHealth: 190
+    stats:
+      attack: 7
+      defense: 9
+      speed: 18
+      armour: 7
+      intelligence: 19
+      luck: 7
+  - hero: {fileID: 11400000, guid: 339caf3d7b009ce4fbcb04fedf67427c, type: 2}
+    cell: {x: 1, y: 2}
     useUnique: 1
     equipped:
     - {fileID: 11400000, guid: 41c48287bb6d76f478924ba8abf9829b, type: 2}
     - {fileID: 0}
     skillLevel: 2
     customStats: 1
-    maxHealth: 142
+    maxHealth: 197
     stats:
-      attack: 16
-      defense: 8
-      speed: 17
-      armour: 6
-      intelligence: 8
-      luck: 8
-  - hero: {fileID: 11400000, guid: f2563e5c8db9f504f99b6a9fc12f2af2, type: 2}
-    cell: {x: 1, y: 2}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: fe10424688f04ae449b2285a222be3f0, type: 2}
-    - {fileID: 0}
-    skillLevel: 2
-    customStats: 1
-    maxHealth: 129
-    stats:
-      attack: 19
-      defense: 6
-      speed: 17
-      armour: 6
-      intelligence: 8
-      luck: 8
-  - hero: {fileID: 11400000, guid: f2563e5c8db9f504f99b6a9fc12f2af2, type: 2}
+      attack: 7
+      defense: 9
+      speed: 13
+      armour: 7
+      intelligence: 18
+      luck: 7
+  - hero: {fileID: 11400000, guid: 8170907f2f0cd9c43b3ce01df895c2de, type: 2}
     cell: {x: 3, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: affd55dcb3b7cb4479ebbe07b1b55337, type: 2}
+    - {fileID: 11400000, guid: 013d18d5debb84b46bed1230abdac9a7, type: 2}
     - {fileID: 0}
     skillLevel: 2
     customStats: 1
-    maxHealth: 129
+    maxHealth: 163
     stats:
-      attack: 19
-      defense: 6
-      speed: 17
-      armour: 6
-      intelligence: 8
-      luck: 8
+      attack: 7
+      defense: 7
+      speed: 18
+      armour: 7
+      intelligence: 18
+      luck: 7

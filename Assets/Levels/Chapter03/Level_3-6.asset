@@ -16,81 +16,81 @@ MonoBehaviour:
   number: 6
   title: Forge of the Gods
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.68, skill level 3.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.56, skill level 3.'
   enemies:
   - hero: {fileID: 11400000, guid: cd657e1098f34964b8fd98c017c65193, type: 2}
-    cell: {x: 0, y: 2}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: 17d30ed5457971440a4fda7617d408a2, type: 2}
-    - {fileID: 11400000, guid: 3e3614c35cf216441af480f9aa350804, type: 2}
-    skillLevel: 3
-    customStats: 1
-    maxHealth: 215
-    stats:
-      attack: 15
-      defense: 12
-      speed: 12
-      armour: 10
-      intelligence: 8
-      luck: 8
-  - hero: {fileID: 11400000, guid: 4f3fd5e2fe343e347a1a4dbcf969d37c, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 01344780f2e6a9545b9a456e76220a4a, type: 2}
-    - {fileID: 11400000, guid: 60285b33d3fbdfe4a8e0bed8017bab50, type: 2}
-    skillLevel: 3
-    customStats: 1
-    maxHealth: 182
-    stats:
-      attack: 19
-      defense: 10
-      speed: 13
-      armour: 8
-      intelligence: 8
-      luck: 8
-  - hero: {fileID: 11400000, guid: 8c1c1db904cb3ad43b5cadeb69461adb, type: 2}
-    cell: {x: 1, y: 3}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: 04d727c319c8ff445af6ab3956c0241a, type: 2}
-    - {fileID: 0}
-    skillLevel: 3
-    customStats: 1
-    maxHealth: 155
-    stats:
-      attack: 19
-      defense: 8
-      speed: 17
-      armour: 8
-      intelligence: 8
-      luck: 8
-  - hero: {fileID: 11400000, guid: 4f3fd5e2fe343e347a1a4dbcf969d37c, type: 2}
-    cell: {x: 1, y: 0}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: 23c3a0a83ef8a4641b4ec47a3edb1eb9, type: 2}
-    - {fileID: 0}
-    skillLevel: 3
-    customStats: 1
-    maxHealth: 182
-    stats:
-      attack: 19
-      defense: 10
-      speed: 13
-      armour: 8
-      intelligence: 8
-      luck: 8
-  - hero: {fileID: 11400000, guid: 8c1c1db904cb3ad43b5cadeb69461adb, type: 2}
-    cell: {x: 2, y: 2}
-    useUnique: 1
-    equipped:
     - {fileID: 11400000, guid: dee2e542c92096341a315602d39c2c63, type: 2}
+    - {fileID: 11400000, guid: 172bdf35501d674458d069ddb7bdba7e, type: 2}
+    skillLevel: 3
+    customStats: 1
+    maxHealth: 200
+    stats:
+      attack: 14
+      defense: 11
+      speed: 11
+      armour: 9
+      intelligence: 8
+      luck: 8
+  - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
+    cell: {x: 0, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: bc2c04dcbaf2f004f8c7cedbfe5873b1, type: 2}
+    - {fileID: 11400000, guid: 2d1c64c104240b34db2a039e11520e43, type: 2}
+    skillLevel: 3
+    customStats: 1
+    maxHealth: 211
+    stats:
+      attack: 17
+      defense: 9
+      speed: 16
+      armour: 8
+      intelligence: 8
+      luck: 8
+  - hero: {fileID: 11400000, guid: 07fd436480fb664429d24f6b92c3fe49, type: 2}
+    cell: {x: 1, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 57b13f896b8a3c14dae6a2cd11eb331f, type: 2}
     - {fileID: 0}
     skillLevel: 3
     customStats: 1
-    maxHealth: 155
+    maxHealth: 203
+    stats:
+      attack: 8
+      defense: 9
+      speed: 19
+      armour: 8
+      intelligence: 20
+      luck: 8
+  - hero: {fileID: 11400000, guid: 8170907f2f0cd9c43b3ce01df895c2de, type: 2}
+    cell: {x: 2, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 3e3614c35cf216441af480f9aa350804, type: 2}
+    - {fileID: 0}
+    skillLevel: 3
+    customStats: 1
+    maxHealth: 175
+    stats:
+      attack: 8
+      defense: 8
+      speed: 19
+      armour: 8
+      intelligence: 19
+      luck: 8
+  - hero: {fileID: 11400000, guid: a2cf36fd804fff549aefa8bced8cf228, type: 2}
+    cell: {x: 2, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 013d18d5debb84b46bed1230abdac9a7, type: 2}
+    - {fileID: 0}
+    skillLevel: 3
+    customStats: 1
+    maxHealth: 180
     stats:
       attack: 19
       defense: 8

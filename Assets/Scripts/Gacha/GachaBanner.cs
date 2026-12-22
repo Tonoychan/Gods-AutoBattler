@@ -99,6 +99,7 @@ public class GachaBanner : ScriptableObject
             {
                 ForcedHero = ForcedHeroShards = ForcedSkillShards = null;
                 SaveSync.ApplyGachaSummon(reply);
+                Quests.Report(Quests.Spend, cost);   // the server took the coins, so SpendCoins never ran
                 Quests.Report(Quests.Summon, pulls);
                 return GachaSummonWire.ToRewards(reply, cat);
             }

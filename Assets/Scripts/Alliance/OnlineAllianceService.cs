@@ -139,8 +139,11 @@ public class OnlineAllianceService : LocalAllianceService
         Route(() =>
         {
             if (!TownFeatures.IsUnlocked(TownFeatures.Alliances)) return $"Alliances open at Town Hall {TownFeatures.RequiredTownHall(TownFeatures.Alliances)}";
-            var err = Act("/alliance/create", new WorldServer.AllianceCreateBody { name = name, tag = tag, emblem = emblem, color = color, notice = notice, approval = approval, minPower = minPower });
-            if (err == null) _ = SaveSync.SyncWalletAsync();   // the server took the coins: pull the wallet
+            var err = Act("/alliance/create", new WorldServer.AllianceCreateBody { name = name, tag = tag, emblem = emblem, color = color, notice = notice, approval = approval, minPower = minPower }, () =>
+            {
+                _ = SaveSync.SyncWalletAsync();   // the server took the coins: pull the wallet
+                Quests.Report(Quests.Spend, Alliance.CreateCost);
+            });
             return err;
         }, () => base.Create(name, tag, emblem, color, notice, approval, minPower));
 

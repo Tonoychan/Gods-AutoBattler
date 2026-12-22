@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 10
   title: The World Serpent
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x3.59, skill level 8. Area 7 boss.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x3.49, skill level 8. Area 7 boss.'
   enemies:
   - hero: {fileID: 11400000, guid: 21ea348e9d92b2949bddaa7f91a5315f, type: 2}
     cell: {x: 0, y: 2}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 5d110c5c793653f49ad102b427f68318, type: 2}
     skillLevel: 8
     customStats: 1
-    maxHealth: 863
+    maxHealth: 837
     stats:
-      attack: 43
-      defense: 29
-      speed: 29
-      armour: 29
-      intelligence: 18
-      luck: 18
+      attack: 42
+      defense: 28
+      speed: 28
+      armour: 28
+      intelligence: 17
+      luck: 17
   - hero: {fileID: 11400000, guid: 3cf6c1bc590021542870b01be5e9d24c, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
@@ -42,15 +42,15 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 172bdf35501d674458d069ddb7bdba7e, type: 2}
     skillLevel: 8
     customStats: 1
-    maxHealth: 503
+    maxHealth: 489
     stats:
-      attack: 43
-      defense: 25
-      speed: 36
-      armour: 25
-      intelligence: 18
-      luck: 18
-  - hero: {fileID: 11400000, guid: 8969307d071279943a5a5ff7959e5170, type: 2}
+      attack: 42
+      defense: 24
+      speed: 35
+      armour: 24
+      intelligence: 17
+      luck: 17
+  - hero: {fileID: 11400000, guid: 339caf3d7b009ce4fbcb04fedf67427c, type: 2}
     cell: {x: 1, y: 3}
     useUnique: 1
     equipped:
@@ -58,15 +58,15 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 551d7f785fd1f2147b4ee474046b373f, type: 2}
     skillLevel: 8
     customStats: 1
-    maxHealth: 323
+    maxHealth: 471
     stats:
-      attack: 36
-      defense: 18
-      speed: 40
-      armour: 14
-      intelligence: 18
-      luck: 18
-  - hero: {fileID: 11400000, guid: 8969307d071279943a5a5ff7959e5170, type: 2}
+      attack: 17
+      defense: 21
+      speed: 31
+      armour: 17
+      intelligence: 42
+      luck: 17
+  - hero: {fileID: 11400000, guid: a2cf36fd804fff549aefa8bced8cf228, type: 2}
     cell: {x: 1, y: 0}
     useUnique: 1
     equipped:
@@ -74,15 +74,15 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 672a9e20823b40948832bd790a27263d, type: 2}
     skillLevel: 8
     customStats: 1
-    maxHealth: 323
+    maxHealth: 401
     stats:
-      attack: 36
-      defense: 18
-      speed: 40
-      armour: 14
-      intelligence: 18
-      luck: 18
-  - hero: {fileID: 11400000, guid: 339caf3d7b009ce4fbcb04fedf67427c, type: 2}
+      attack: 42
+      defense: 17
+      speed: 38
+      armour: 17
+      intelligence: 17
+      luck: 17
+  - hero: {fileID: 11400000, guid: 8f2a7ebfb6dd5884ea423b5bc20b547d, type: 2}
     cell: {x: 2, y: 2}
     useUnique: 1
     equipped:
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 11400000, guid: dee2e542c92096341a315602d39c2c63, type: 2}
     skillLevel: 8
     customStats: 1
-    maxHealth: 485
+    maxHealth: 558
     stats:
-      attack: 18
-      defense: 22
-      speed: 32
-      armour: 18
-      intelligence: 43
-      luck: 18
+      attack: 17
+      defense: 24
+      speed: 28
+      armour: 21
+      intelligence: 45
+      luck: 17

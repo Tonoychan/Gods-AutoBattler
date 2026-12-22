@@ -16,85 +16,85 @@ MonoBehaviour:
   number: 7
   title: Demon Vanguard
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.10, skill level 1.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.05, skill level 1.'
   enemies:
-  - hero: {fileID: 11400000, guid: 45f3edf639a9ab74d9fb862afb7ddd92, type: 2}
+  - hero: {fileID: 11400000, guid: 8c1c1db904cb3ad43b5cadeb69461adb, type: 2}
     cell: {x: 0, y: 0}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: fe10424688f04ae449b2285a222be3f0, type: 2}
+    - {fileID: 11400000, guid: 8500efac6b4278c47a479edfe7dd860e, type: 2}
     - {fileID: 0}
     skillLevel: 1
     customStats: 1
-    maxHealth: 101
-    stats:
-      attack: 11
-      defense: 7
-      speed: 9
-      armour: 7
-      intelligence: 6
-      luck: 6
-  - hero: {fileID: 11400000, guid: 8c1c1db904cb3ad43b5cadeb69461adb, type: 2}
-    cell: {x: 0, y: 3}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: affd55dcb3b7cb4479ebbe07b1b55337, type: 2}
-    - {fileID: 0}
-    skillLevel: 1
-    customStats: 1
-    maxHealth: 101
+    maxHealth: 97
     stats:
       attack: 12
-      defense: 6
-      speed: 11
-      armour: 6
-      intelligence: 6
-      luck: 6
-  - hero: {fileID: 11400000, guid: 8969307d071279943a5a5ff7959e5170, type: 2}
-    cell: {x: 1, y: 1}
+      defense: 5
+      speed: 10
+      armour: 5
+      intelligence: 5
+      luck: 5
+  - hero: {fileID: 11400000, guid: 0ef9ed0aa6c61514f9d96f35f42743d3, type: 2}
+    cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: fd7801cc231a77f40830a9aca557daa3, type: 2}
+    - {fileID: 11400000, guid: 41c48287bb6d76f478924ba8abf9829b, type: 2}
     - {fileID: 0}
     skillLevel: 1
     customStats: 1
-    maxHealth: 99
+    maxHealth: 126
     stats:
-      attack: 11
-      defense: 6
+      attack: 14
+      defense: 5
+      speed: 13
+      armour: 5
+      intelligence: 5
+      luck: 5
+  - hero: {fileID: 11400000, guid: 4350895dbf26a7a41b56fad75297fb18, type: 2}
+    cell: {x: 0, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 60285b33d3fbdfe4a8e0bed8017bab50, type: 2}
+    - {fileID: 0}
+    skillLevel: 1
+    customStats: 1
+    maxHealth: 115
+    stats:
+      attack: 5
+      defense: 5
       speed: 12
-      armour: 4
-      intelligence: 6
-      luck: 6
-  - hero: {fileID: 11400000, guid: 45f3edf639a9ab74d9fb862afb7ddd92, type: 2}
-    cell: {x: 1, y: 2}
+      armour: 5
+      intelligence: 13
+      luck: 5
+  - hero: {fileID: 11400000, guid: 07fd436480fb664429d24f6b92c3fe49, type: 2}
+    cell: {x: 2, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: f2c8c235cc03d734b9db081dae193cb7, type: 2}
+    - {fileID: 11400000, guid: 5d110c5c793653f49ad102b427f68318, type: 2}
     - {fileID: 0}
     skillLevel: 1
     customStats: 1
-    maxHealth: 101
+    maxHealth: 136
     stats:
-      attack: 11
-      defense: 7
-      speed: 9
-      armour: 7
-      intelligence: 6
-      luck: 6
-  - hero: {fileID: 11400000, guid: 8c1c1db904cb3ad43b5cadeb69461adb, type: 2}
-    cell: {x: 3, y: 1}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: 08f518e834f81a7419b652d9a14cda57, type: 2}
-    - {fileID: 0}
-    skillLevel: 1
-    customStats: 1
-    maxHealth: 101
-    stats:
-      attack: 12
+      attack: 5
       defense: 6
-      speed: 11
-      armour: 6
-      intelligence: 6
-      luck: 6
+      speed: 13
+      armour: 5
+      intelligence: 14
+      luck: 5
+  - hero: {fileID: 11400000, guid: 8170907f2f0cd9c43b3ce01df895c2de, type: 2}
+    cell: {x: 3, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: b29fa7748ba0fa64bb9f18c168951d46, type: 2}
+    - {fileID: 0}
+    skillLevel: 1
+    customStats: 1
+    maxHealth: 118
+    stats:
+      attack: 5
+      defense: 5
+      speed: 13
+      armour: 5
+      intelligence: 13
+      luck: 5

@@ -16,85 +16,85 @@ MonoBehaviour:
   number: 4
   title: Palace Guard
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x3.38, skill level 9.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x3.17, skill level 9.'
   enemies:
   - hero: {fileID: 11400000, guid: 18f82d26c96c1234daab69acf81c9860, type: 2}
-    cell: {x: 0, y: 1}
+    cell: {x: 0, y: 0}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 16be575155be402468748f7a9a334f72, type: 2}
-    - {fileID: 11400000, guid: 44e656cae3abfbb44bbfb220a1bb04d2, type: 2}
+    - {fileID: 11400000, guid: 3cb09e8292cc0634396106ead47320a1, type: 2}
+    - {fileID: 11400000, guid: 20f35aff3b26f5f4b8bc09419f404159, type: 2}
     skillLevel: 9
     customStats: 1
-    maxHealth: 331
+    maxHealth: 310
     stats:
-      attack: 37
-      defense: 17
-      speed: 34
-      armour: 20
-      intelligence: 17
-      luck: 17
-  - hero: {fileID: 11400000, guid: 4f3fd5e2fe343e347a1a4dbcf969d37c, type: 2}
-    cell: {x: 0, y: 2}
+      attack: 35
+      defense: 16
+      speed: 32
+      armour: 19
+      intelligence: 16
+      luck: 16
+  - hero: {fileID: 11400000, guid: 3cf6c1bc590021542870b01be5e9d24c, type: 2}
+    cell: {x: 0, y: 3}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: aabaf805d82a7dc488d37e02163871cd, type: 2}
-    - {fileID: 11400000, guid: f89052d710443cb4892a628b287b1d8f, type: 2}
+    - {fileID: 11400000, guid: 12c61572ef1789041b13a7f8be19866a, type: 2}
+    - {fileID: 11400000, guid: 32fbafda0b502ad4db4cbfe14dc3c45a, type: 2}
     skillLevel: 9
     customStats: 1
-    maxHealth: 365
+    maxHealth: 443
     stats:
-      attack: 37
-      defense: 20
-      speed: 27
-      armour: 17
-      intelligence: 17
-      luck: 17
-  - hero: {fileID: 11400000, guid: 3d5a0300fd3e46b4bb05b217a992fd33, type: 2}
+      attack: 38
+      defense: 22
+      speed: 32
+      armour: 22
+      intelligence: 16
+      luck: 16
+  - hero: {fileID: 11400000, guid: e705b169b6be0d74cb3ab7a1a2cf2ab5, type: 2}
     cell: {x: 1, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: a3a749d56560cae4ba1ab456bace2c16, type: 2}
-    - {fileID: 11400000, guid: cefb42327e66f46469a1a780fe67fb23, type: 2}
+    - {fileID: 11400000, guid: d3c7a502a3c71c4478e2160ccd0e04ff, type: 2}
+    - {fileID: 11400000, guid: 551d7f785fd1f2147b4ee474046b373f, type: 2}
     skillLevel: 9
     customStats: 1
-    maxHealth: 352
+    maxHealth: 427
     stats:
-      attack: 37
-      defense: 20
-      speed: 30
-      armour: 17
-      intelligence: 17
-      luck: 17
-  - hero: {fileID: 11400000, guid: 18f82d26c96c1234daab69acf81c9860, type: 2}
-    cell: {x: 2, y: 0}
+      attack: 41
+      defense: 19
+      speed: 38
+      armour: 16
+      intelligence: 16
+      luck: 16
+  - hero: {fileID: 11400000, guid: 8170907f2f0cd9c43b3ce01df895c2de, type: 2}
+    cell: {x: 1, y: 2}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: e2a546c3dfadc974fbf9849651000467, type: 2}
+    - {fileID: 11400000, guid: 975abac6db372024fb4dadc077b1ec96, type: 2}
     - {fileID: 0}
     skillLevel: 9
     customStats: 1
-    maxHealth: 331
+    maxHealth: 355
     stats:
-      attack: 37
-      defense: 17
-      speed: 34
-      armour: 20
-      intelligence: 17
-      luck: 17
-  - hero: {fileID: 11400000, guid: 4f3fd5e2fe343e347a1a4dbcf969d37c, type: 2}
-    cell: {x: 2, y: 3}
+      attack: 16
+      defense: 16
+      speed: 38
+      armour: 16
+      intelligence: 38
+      luck: 16
+  - hero: {fileID: 11400000, guid: 339caf3d7b009ce4fbcb04fedf67427c, type: 2}
+    cell: {x: 3, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 3f6508a6b475d8740aea13e5f1618000, type: 2}
+    - {fileID: 11400000, guid: affd55dcb3b7cb4479ebbe07b1b55337, type: 2}
     - {fileID: 0}
     skillLevel: 9
     customStats: 1
-    maxHealth: 365
+    maxHealth: 427
     stats:
-      attack: 37
-      defense: 20
-      speed: 27
-      armour: 17
-      intelligence: 17
-      luck: 17
+      attack: 16
+      defense: 19
+      speed: 28
+      armour: 16
+      intelligence: 38
+      luck: 16

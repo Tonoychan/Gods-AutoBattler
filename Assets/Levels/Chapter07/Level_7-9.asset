@@ -16,85 +16,85 @@ MonoBehaviour:
   number: 9
   title: Ocean's Heart
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x3.36, skill level 8.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x3.14, skill level 8.'
   enemies:
-  - hero: {fileID: 11400000, guid: cd657e1098f34964b8fd98c017c65193, type: 2}
+  - hero: {fileID: 11400000, guid: 4fdae07bd0530e34092fb1dfe1ed25c8, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: f89052d710443cb4892a628b287b1d8f, type: 2}
-    - {fileID: 11400000, guid: 013d18d5debb84b46bed1230abdac9a7, type: 2}
-    skillLevel: 8
-    customStats: 1
-    maxHealth: 431
-    stats:
-      attack: 30
-      defense: 24
-      speed: 24
-      armour: 20
-      intelligence: 17
-      luck: 17
-  - hero: {fileID: 11400000, guid: cd657e1098f34964b8fd98c017c65193, type: 2}
-    cell: {x: 0, y: 2}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: 20f35aff3b26f5f4b8bc09419f404159, type: 2}
-    - {fileID: 11400000, guid: 869bca64fca3ec845bfed2ffdbdcb190, type: 2}
-    skillLevel: 8
-    customStats: 1
-    maxHealth: 431
-    stats:
-      attack: 30
-      defense: 24
-      speed: 24
-      armour: 20
-      intelligence: 17
-      luck: 17
-  - hero: {fileID: 11400000, guid: 45f3edf639a9ab74d9fb862afb7ddd92, type: 2}
-    cell: {x: 1, y: 1}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: 975abac6db372024fb4dadc077b1ec96, type: 2}
-    - {fileID: 11400000, guid: c2b555800d31fee4a8a685d485597019, type: 2}
-    skillLevel: 8
-    customStats: 1
-    maxHealth: 310
-    stats:
-      attack: 34
-      defense: 20
-      speed: 27
-      armour: 20
-      intelligence: 17
-      luck: 17
-  - hero: {fileID: 11400000, guid: 8969307d071279943a5a5ff7959e5170, type: 2}
-    cell: {x: 2, y: 0}
-    useUnique: 1
-    equipped:
+    - {fileID: 11400000, guid: 551d7f785fd1f2147b4ee474046b373f, type: 2}
     - {fileID: 11400000, guid: e2a546c3dfadc974fbf9849651000467, type: 2}
+    skillLevel: 8
+    customStats: 1
+    maxHealth: 519
+    stats:
+      attack: 31
+      defense: 25
+      speed: 22
+      armour: 25
+      intelligence: 16
+      luck: 16
+  - hero: {fileID: 11400000, guid: 45f3edf639a9ab74d9fb862afb7ddd92, type: 2}
+    cell: {x: 1, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 17d30ed5457971440a4fda7617d408a2, type: 2}
+    - {fileID: 11400000, guid: aa3f797b30b5a4640986d0911074617e, type: 2}
+    skillLevel: 8
+    customStats: 1
+    maxHealth: 289
+    stats:
+      attack: 31
+      defense: 19
+      speed: 25
+      armour: 19
+      intelligence: 16
+      luck: 16
+  - hero: {fileID: 11400000, guid: 8f2a7ebfb6dd5884ea423b5bc20b547d, type: 2}
+    cell: {x: 1, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 3f6508a6b475d8740aea13e5f1618000, type: 2}
     - {fileID: 11400000, guid: 08f518e834f81a7419b652d9a14cda57, type: 2}
     skillLevel: 8
     customStats: 1
-    maxHealth: 303
+    maxHealth: 503
     stats:
-      attack: 34
-      defense: 17
-      speed: 37
-      armour: 13
-      intelligence: 17
-      luck: 17
-  - hero: {fileID: 11400000, guid: 45f3edf639a9ab74d9fb862afb7ddd92, type: 2}
+      attack: 16
+      defense: 22
+      speed: 25
+      armour: 19
+      intelligence: 41
+      luck: 16
+  - hero: {fileID: 11400000, guid: a2cf36fd804fff549aefa8bced8cf228, type: 2}
     cell: {x: 2, y: 3}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 3cb09e8292cc0634396106ead47320a1, type: 2}
-    - {fileID: 11400000, guid: 6e5264a056cca17469274e0257579d34, type: 2}
+    - {fileID: 11400000, guid: affd55dcb3b7cb4479ebbe07b1b55337, type: 2}
+    - {fileID: 11400000, guid: 4b9b88a61ce0e904390eb05c0ff48883, type: 2}
     skillLevel: 8
     customStats: 1
-    maxHealth: 310
+    maxHealth: 362
     stats:
-      attack: 34
-      defense: 20
-      speed: 27
-      armour: 20
-      intelligence: 17
-      luck: 17
+      attack: 38
+      defense: 16
+      speed: 35
+      armour: 16
+      intelligence: 16
+      luck: 16
+  - hero: {fileID: 11400000, guid: 0773872a84c08694ca1de277c4715683, type: 2}
+    cell: {x: 3, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 56ad70b8344a3a74e8ecfc44ecf80925, type: 2}
+    - {fileID: 11400000, guid: b29fa7748ba0fa64bb9f18c168951d46, type: 2}
+    skillLevel: 8
+    customStats: 1
+    maxHealth: 393
+    stats:
+      attack: 16
+      defense: 19
+      speed: 31
+      armour: 16
+      intelligence: 38
+      luck: 16

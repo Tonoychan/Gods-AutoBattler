@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 10
   title: Ravana
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x5.67, skill level 11. Area 10 boss.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x5.53, skill level 11. Area 10 boss.'
   enemies:
   - hero: {fileID: 11400000, guid: 8e462e2ed4b54494aa4b886eb7e2cea5, type: 2}
     cell: {x: 0, y: 0}
@@ -26,15 +26,15 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 4b9b88a61ce0e904390eb05c0ff48883, type: 2}
     skillLevel: 11
     customStats: 1
-    maxHealth: 1049
+    maxHealth: 1023
     stats:
-      attack: 57
-      defense: 45
+      attack: 55
+      defense: 44
       speed: 28
-      armour: 45
+      armour: 44
       intelligence: 28
       luck: 28
-  - hero: {fileID: 11400000, guid: 36a40e8e55450204d80a31b2672d108d, type: 2}
+  - hero: {fileID: 11400000, guid: 7882dd0ddba0de045b7723f7a2eaba89, type: 2}
     cell: {x: 0, y: 3}
     useUnique: 1
     equipped:
@@ -42,15 +42,15 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 65ca8bd22c085104993e8b3752b4235b, type: 2}
     skillLevel: 11
     customStats: 1
-    maxHealth: 1389
+    maxHealth: 830
     stats:
-      attack: 68
-      defense: 45
-      speed: 45
-      armour: 45
+      attack: 55
+      defense: 50
+      speed: 50
+      armour: 44
       intelligence: 28
       luck: 28
-  - hero: {fileID: 11400000, guid: a39bd96174e86574b8b5192527a3dd05, type: 2}
+  - hero: {fileID: 11400000, guid: 36a40e8e55450204d80a31b2672d108d, type: 2}
     cell: {x: 1, y: 1}
     useUnique: 1
     equipped:
@@ -58,12 +58,12 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 3e3614c35cf216441af480f9aa350804, type: 2}
     skillLevel: 11
     customStats: 1
-    maxHealth: 879
+    maxHealth: 1355
     stats:
-      attack: 57
-      defense: 45
-      speed: 51
-      armour: 45
+      attack: 66
+      defense: 44
+      speed: 44
+      armour: 44
       intelligence: 28
       luck: 28
   - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
@@ -74,11 +74,11 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 16be575155be402468748f7a9a334f72, type: 2}
     skillLevel: 11
     customStats: 1
-    maxHealth: 765
+    maxHealth: 747
     stats:
-      attack: 62
-      defense: 34
-      speed: 57
+      attack: 61
+      defense: 33
+      speed: 55
       armour: 28
       intelligence: 28
       luck: 28
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 11400000, guid: a3a749d56560cae4ba1ab456bace2c16, type: 2}
     skillLevel: 11
     customStats: 1
-    maxHealth: 850
+    maxHealth: 830
     stats:
       attack: 28
-      defense: 40
-      speed: 62
-      armour: 34
-      intelligence: 74
+      defense: 39
+      speed: 61
+      armour: 33
+      intelligence: 72
       luck: 28

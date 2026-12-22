@@ -16,85 +16,85 @@ MonoBehaviour:
   number: 7
   title: Caravan of Gold
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.02, skill level 4.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.88, skill level 4.'
   enemies:
-  - hero: {fileID: 11400000, guid: 3d5a0300fd3e46b4bb05b217a992fd33, type: 2}
+  - hero: {fileID: 11400000, guid: 93e65f2e84c8e374a96ba8579fdadf30, type: 2}
     cell: {x: 0, y: 0}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 20f35aff3b26f5f4b8bc09419f404159, type: 2}
-    - {fileID: 11400000, guid: fe10424688f04ae449b2285a222be3f0, type: 2}
+    - {fileID: 11400000, guid: 17d30ed5457971440a4fda7617d408a2, type: 2}
+    - {fileID: 11400000, guid: 8500efac6b4278c47a479edfe7dd860e, type: 2}
     skillLevel: 4
     customStats: 1
-    maxHealth: 210
-    stats:
-      attack: 22
-      defense: 12
-      speed: 18
-      armour: 10
-      intelligence: 10
-      luck: 10
-  - hero: {fileID: 11400000, guid: 18f82d26c96c1234daab69acf81c9860, type: 2}
-    cell: {x: 0, y: 1}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: 9a31f1a58dd56e24db45d6aa0a91cd56, type: 2}
-    - {fileID: 11400000, guid: 56ad70b8344a3a74e8ecfc44ecf80925, type: 2}
-    skillLevel: 4
-    customStats: 1
-    maxHealth: 198
-    stats:
-      attack: 22
-      defense: 10
-      speed: 20
-      armour: 12
-      intelligence: 10
-      luck: 10
-  - hero: {fileID: 11400000, guid: 3d5a0300fd3e46b4bb05b217a992fd33, type: 2}
-    cell: {x: 0, y: 2}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: d3c7a502a3c71c4478e2160ccd0e04ff, type: 2}
-    - {fileID: 0}
-    skillLevel: 4
-    customStats: 1
-    maxHealth: 210
-    stats:
-      attack: 22
-      defense: 12
-      speed: 18
-      armour: 10
-      intelligence: 10
-      luck: 10
-  - hero: {fileID: 11400000, guid: f2563e5c8db9f504f99b6a9fc12f2af2, type: 2}
-    cell: {x: 2, y: 1}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: f89052d710443cb4892a628b287b1d8f, type: 2}
-    - {fileID: 0}
-    skillLevel: 4
-    customStats: 1
-    maxHealth: 165
+    maxHealth: 272
     stats:
       attack: 24
-      defense: 8
-      speed: 22
-      armour: 8
-      intelligence: 10
-      luck: 10
-  - hero: {fileID: 11400000, guid: f2563e5c8db9f504f99b6a9fc12f2af2, type: 2}
-    cell: {x: 3, y: 2}
+      defense: 11
+      speed: 17
+      armour: 11
+      intelligence: 9
+      luck: 9
+  - hero: {fileID: 11400000, guid: 0ef9ed0aa6c61514f9d96f35f42743d3, type: 2}
+    cell: {x: 0, y: 3}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: dee2e542c92096341a315602d39c2c63, type: 2}
+    - {fileID: 11400000, guid: 56289450280a9bf4b80470a786ce4e34, type: 2}
+    - {fileID: 11400000, guid: b579ce3d0b8edda45929bf918e127405, type: 2}
+    skillLevel: 4
+    customStats: 1
+    maxHealth: 225
+    stats:
+      attack: 24
+      defense: 9
+      speed: 23
+      armour: 9
+      intelligence: 9
+      luck: 9
+  - hero: {fileID: 11400000, guid: f2563e5c8db9f504f99b6a9fc12f2af2, type: 2}
+    cell: {x: 1, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 01344780f2e6a9545b9a456e76220a4a, type: 2}
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 165
+    maxHealth: 154
     stats:
-      attack: 24
+      attack: 23
       defense: 8
-      speed: 22
+      speed: 21
       armour: 8
-      intelligence: 10
-      luck: 10
+      intelligence: 9
+      luck: 9
+  - hero: {fileID: 11400000, guid: 4350895dbf26a7a41b56fad75297fb18, type: 2}
+    cell: {x: 1, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 551d7f785fd1f2147b4ee474046b373f, type: 2}
+    - {fileID: 0}
+    skillLevel: 4
+    customStats: 1
+    maxHealth: 206
+    stats:
+      attack: 9
+      defense: 9
+      speed: 21
+      armour: 9
+      intelligence: 23
+      luck: 9
+  - hero: {fileID: 11400000, guid: 339caf3d7b009ce4fbcb04fedf67427c, type: 2}
+    cell: {x: 3, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 013d18d5debb84b46bed1230abdac9a7, type: 2}
+    - {fileID: 0}
+    skillLevel: 4
+    customStats: 1
+    maxHealth: 253
+    stats:
+      attack: 9
+      defense: 11
+      speed: 17
+      armour: 9
+      intelligence: 23
+      luck: 9

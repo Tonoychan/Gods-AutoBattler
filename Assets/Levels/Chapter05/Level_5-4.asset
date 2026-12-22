@@ -16,85 +16,85 @@ MonoBehaviour:
   number: 4
   title: Shadow Court
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.14, skill level 5.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.00, skill level 5.'
   enemies:
-  - hero: {fileID: 11400000, guid: 3d5a0300fd3e46b4bb05b217a992fd33, type: 2}
+  - hero: {fileID: 11400000, guid: 45f3edf639a9ab74d9fb862afb7ddd92, type: 2}
+    cell: {x: 0, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 32fbafda0b502ad4db4cbfe14dc3c45a, type: 2}
+    - {fileID: 11400000, guid: 3e3614c35cf216441af480f9aa350804, type: 2}
+    skillLevel: 5
+    customStats: 1
+    maxHealth: 184
+    stats:
+      attack: 20
+      defense: 12
+      speed: 16
+      armour: 12
+      intelligence: 10
+      luck: 10
+  - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 44e656cae3abfbb44bbfb220a1bb04d2, type: 2}
-    - {fileID: 11400000, guid: 23c3a0a83ef8a4641b4ec47a3edb1eb9, type: 2}
+    - {fileID: 11400000, guid: 952bf8a565561584b82d4981a3c5d806, type: 2}
+    - {fileID: 11400000, guid: 8500efac6b4278c47a479edfe7dd860e, type: 2}
     skillLevel: 5
     customStats: 1
-    maxHealth: 223
+    maxHealth: 270
     stats:
-      attack: 24
-      defense: 13
-      speed: 19
-      armour: 11
-      intelligence: 11
-      luck: 11
-  - hero: {fileID: 11400000, guid: 45f3edf639a9ab74d9fb862afb7ddd92, type: 2}
+      attack: 22
+      defense: 12
+      speed: 20
+      armour: 10
+      intelligence: 10
+      luck: 10
+  - hero: {fileID: 11400000, guid: e705b169b6be0d74cb3ab7a1a2cf2ab5, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 8500efac6b4278c47a479edfe7dd860e, type: 2}
-    - {fileID: 11400000, guid: fe10424688f04ae449b2285a222be3f0, type: 2}
-    skillLevel: 5
-    customStats: 1
-    maxHealth: 197
-    stats:
-      attack: 21
-      defense: 13
-      speed: 17
-      armour: 13
-      intelligence: 11
-      luck: 11
-  - hero: {fileID: 11400000, guid: 8c1c1db904cb3ad43b5cadeb69461adb, type: 2}
-    cell: {x: 1, y: 0}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: b579ce3d0b8edda45929bf918e127405, type: 2}
+    - {fileID: 11400000, guid: 184d77d925dea184fbc0480080785bd0, type: 2}
     - {fileID: 0}
     skillLevel: 5
     customStats: 1
-    maxHealth: 197
+    maxHealth: 270
     stats:
-      attack: 24
-      defense: 11
-      speed: 21
-      armour: 11
-      intelligence: 11
-      luck: 11
-  - hero: {fileID: 11400000, guid: 3d5a0300fd3e46b4bb05b217a992fd33, type: 2}
-    cell: {x: 1, y: 3}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: 5d3b76d29d30a4242a412d261f8e3790, type: 2}
-    - {fileID: 0}
-    skillLevel: 5
-    customStats: 1
-    maxHealth: 223
-    stats:
-      attack: 24
-      defense: 13
-      speed: 19
-      armour: 11
-      intelligence: 11
-      luck: 11
-  - hero: {fileID: 11400000, guid: 45f3edf639a9ab74d9fb862afb7ddd92, type: 2}
+      attack: 26
+      defense: 12
+      speed: 24
+      armour: 10
+      intelligence: 10
+      luck: 10
+  - hero: {fileID: 11400000, guid: a2cf36fd804fff549aefa8bced8cf228, type: 2}
     cell: {x: 2, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: c2b555800d31fee4a8a685d485597019, type: 2}
+    - {fileID: 11400000, guid: 23c3a0a83ef8a4641b4ec47a3edb1eb9, type: 2}
     - {fileID: 0}
     skillLevel: 5
     customStats: 1
-    maxHealth: 197
+    maxHealth: 230
     stats:
-      attack: 21
-      defense: 13
-      speed: 17
-      armour: 13
-      intelligence: 11
-      luck: 11
+      attack: 24
+      defense: 10
+      speed: 22
+      armour: 10
+      intelligence: 10
+      luck: 10
+  - hero: {fileID: 11400000, guid: 4350895dbf26a7a41b56fad75297fb18, type: 2}
+    cell: {x: 3, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 4b9b88a61ce0e904390eb05c0ff48883, type: 2}
+    - {fileID: 0}
+    skillLevel: 5
+    customStats: 1
+    maxHealth: 220
+    stats:
+      attack: 10
+      defense: 10
+      speed: 22
+      armour: 10
+      intelligence: 24
+      luck: 10

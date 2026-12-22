@@ -16,85 +16,85 @@ MonoBehaviour:
   number: 8
   title: Dance of Shadows
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.42, skill level 5.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.25, skill level 5.'
   enemies:
-  - hero: {fileID: 11400000, guid: 45f3edf639a9ab74d9fb862afb7ddd92, type: 2}
-    cell: {x: 0, y: 0}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: 08f518e834f81a7419b652d9a14cda57, type: 2}
-    - {fileID: 11400000, guid: fd9e0ea5abe92bd49a5a5e26deed0426, type: 2}
-    skillLevel: 5
-    customStats: 1
-    maxHealth: 222
-    stats:
-      attack: 24
-      defense: 14
-      speed: 19
-      armour: 14
-      intelligence: 12
-      luck: 12
   - hero: {fileID: 11400000, guid: 8c1c1db904cb3ad43b5cadeb69461adb, type: 2}
-    cell: {x: 0, y: 3}
+    cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 3f6508a6b475d8740aea13e5f1618000, type: 2}
-    - {fileID: 11400000, guid: cefb42327e66f46469a1a780fe67fb23, type: 2}
+    - {fileID: 11400000, guid: b29fa7748ba0fa64bb9f18c168951d46, type: 2}
+    - {fileID: 11400000, guid: fdf5f17ed0b15454384ae66a7227040c, type: 2}
     skillLevel: 5
     customStats: 1
-    maxHealth: 222
+    maxHealth: 207
     stats:
-      attack: 27
-      defense: 12
-      speed: 24
-      armour: 12
-      intelligence: 12
-      luck: 12
-  - hero: {fileID: 11400000, guid: 3d5a0300fd3e46b4bb05b217a992fd33, type: 2}
-    cell: {x: 1, y: 1}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: bd2dcc151d9149e43b6a83b1307bb6bc, type: 2}
-    - {fileID: 11400000, guid: 5d3b76d29d30a4242a412d261f8e3790, type: 2}
-    skillLevel: 5
-    customStats: 1
-    maxHealth: 251
-    stats:
-      attack: 27
-      defense: 14
+      attack: 25
+      defense: 11
       speed: 22
-      armour: 12
-      intelligence: 12
-      luck: 12
-  - hero: {fileID: 11400000, guid: 45f3edf639a9ab74d9fb862afb7ddd92, type: 2}
-    cell: {x: 1, y: 2}
+      armour: 11
+      intelligence: 11
+      luck: 11
+  - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
+    cell: {x: 0, y: 2}
     useUnique: 1
     equipped:
+    - {fileID: 11400000, guid: 20f35aff3b26f5f4b8bc09419f404159, type: 2}
     - {fileID: 11400000, guid: 6e5264a056cca17469274e0257579d34, type: 2}
-    - {fileID: 0}
     skillLevel: 5
     customStats: 1
-    maxHealth: 222
+    maxHealth: 304
     stats:
-      attack: 24
-      defense: 14
-      speed: 19
-      armour: 14
-      intelligence: 12
-      luck: 12
+      attack: 25
+      defense: 13
+      speed: 22
+      armour: 11
+      intelligence: 11
+      luck: 11
   - hero: {fileID: 11400000, guid: 8170907f2f0cd9c43b3ce01df895c2de, type: 2}
-    cell: {x: 3, y: 1}
+    cell: {x: 1, y: 0}
     useUnique: 1
     equipped:
     - {fileID: 11400000, guid: 65ca8bd22c085104993e8b3752b4235b, type: 2}
+    - {fileID: 11400000, guid: 23c3a0a83ef8a4641b4ec47a3edb1eb9, type: 2}
+    skillLevel: 5
+    customStats: 1
+    maxHealth: 252
+    stats:
+      attack: 11
+      defense: 11
+      speed: 27
+      armour: 11
+      intelligence: 27
+      luck: 11
+  - hero: {fileID: 11400000, guid: fd829f5c148b3ed438d54b888e940676, type: 2}
+    cell: {x: 1, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: fd7801cc231a77f40830a9aca557daa3, type: 2}
     - {fileID: 0}
     skillLevel: 5
     customStats: 1
     maxHealth: 270
     stats:
-      attack: 12
-      defense: 12
-      speed: 29
-      armour: 12
-      intelligence: 29
-      luck: 12
+      attack: 11
+      defense: 13
+      speed: 22
+      armour: 11
+      intelligence: 27
+      luck: 11
+  - hero: {fileID: 11400000, guid: a2cf36fd804fff549aefa8bced8cf228, type: 2}
+    cell: {x: 2, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: f89052d710443cb4892a628b287b1d8f, type: 2}
+    - {fileID: 0}
+    skillLevel: 5
+    customStats: 1
+    maxHealth: 259
+    stats:
+      attack: 27
+      defense: 11
+      speed: 25
+      armour: 11
+      intelligence: 11
+      luck: 11

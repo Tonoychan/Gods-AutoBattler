@@ -16,85 +16,85 @@ MonoBehaviour:
   number: 4
   title: Lightning Spire
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.50, skill level 6.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.33, skill level 6.'
   enemies:
-  - hero: {fileID: 11400000, guid: cd657e1098f34964b8fd98c017c65193, type: 2}
-    cell: {x: 0, y: 0}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: 04d727c319c8ff445af6ab3956c0241a, type: 2}
-    - {fileID: 11400000, guid: 9a31f1a58dd56e24db45d6aa0a91cd56, type: 2}
-    skillLevel: 6
-    customStats: 1
-    maxHealth: 319
-    stats:
-      attack: 22
-      defense: 17
-      speed: 17
-      armour: 15
-      intelligence: 12
-      luck: 12
   - hero: {fileID: 11400000, guid: 0a7d2d934c792004e87e6e62f7dd1447, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: affd55dcb3b7cb4479ebbe07b1b55337, type: 2}
-    - {fileID: 11400000, guid: b29fa7748ba0fa64bb9f18c168951d46, type: 2}
+    - {fileID: 11400000, guid: 57b13f896b8a3c14dae6a2cd11eb331f, type: 2}
+    - {fileID: 11400000, guid: c2b555800d31fee4a8a685d485597019, type: 2}
     skillLevel: 6
     customStats: 1
-    maxHealth: 312
+    maxHealth: 291
     stats:
-      attack: 20
-      defense: 17
-      speed: 17
-      armour: 17
+      attack: 19
+      defense: 16
+      speed: 16
+      armour: 16
       intelligence: 12
       luck: 12
-  - hero: {fileID: 11400000, guid: cd657e1098f34964b8fd98c017c65193, type: 2}
+  - hero: {fileID: 11400000, guid: 8e462e2ed4b54494aa4b886eb7e2cea5, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: d3c7a502a3c71c4478e2160ccd0e04ff, type: 2}
-    - {fileID: 0}
+    - {fileID: 11400000, guid: 41c48287bb6d76f478924ba8abf9829b, type: 2}
+    - {fileID: 11400000, guid: 4aa74f3f7ebb3174390874ad650d0224, type: 2}
     skillLevel: 6
     customStats: 1
-    maxHealth: 319
+    maxHealth: 431
     stats:
-      attack: 22
-      defense: 17
-      speed: 17
-      armour: 15
+      attack: 23
+      defense: 19
+      speed: 12
+      armour: 19
       intelligence: 12
       luck: 12
-  - hero: {fileID: 11400000, guid: 4f3fd5e2fe343e347a1a4dbcf969d37c, type: 2}
-    cell: {x: 2, y: 1}
+  - hero: {fileID: 11400000, guid: 93e65f2e84c8e374a96ba8579fdadf30, type: 2}
+    cell: {x: 1, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: f1136f37f0950894eaf5ad8877052a50, type: 2}
+    - {fileID: 11400000, guid: 01344780f2e6a9545b9a456e76220a4a, type: 2}
     - {fileID: 0}
     skillLevel: 6
     customStats: 1
-    maxHealth: 269
+    maxHealth: 338
     stats:
-      attack: 27
-      defense: 15
-      speed: 20
-      armour: 12
+      attack: 30
+      defense: 14
+      speed: 21
+      armour: 14
       intelligence: 12
       luck: 12
-  - hero: {fileID: 11400000, guid: 4f3fd5e2fe343e347a1a4dbcf969d37c, type: 2}
-    cell: {x: 3, y: 2}
+  - hero: {fileID: 11400000, guid: 07fd436480fb664429d24f6b92c3fe49, type: 2}
+    cell: {x: 2, y: 0}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 5d110c5c793653f49ad102b427f68318, type: 2}
+    - {fileID: 11400000, guid: 44e656cae3abfbb44bbfb220a1bb04d2, type: 2}
     - {fileID: 0}
     skillLevel: 6
     customStats: 1
-    maxHealth: 269
+    maxHealth: 303
     stats:
-      attack: 27
-      defense: 15
-      speed: 20
+      attack: 12
+      defense: 14
+      speed: 28
       armour: 12
-      intelligence: 12
+      intelligence: 30
+      luck: 12
+  - hero: {fileID: 11400000, guid: 0773872a84c08694ca1de277c4715683, type: 2}
+    cell: {x: 2, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 56289450280a9bf4b80470a786ce4e34, type: 2}
+    - {fileID: 0}
+    skillLevel: 6
+    customStats: 1
+    maxHealth: 291
+    stats:
+      attack: 12
+      defense: 14
+      speed: 23
+      armour: 12
+      intelligence: 28
       luck: 12

@@ -16,85 +16,85 @@ MonoBehaviour:
   number: 1
   title: Riverbank Shrine
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.23, skill level 1.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.14, skill level 1.'
   enemies:
-  - hero: {fileID: 11400000, guid: 8969307d071279943a5a5ff7959e5170, type: 2}
-    cell: {x: 0, y: 2}
+  - hero: {fileID: 11400000, guid: a39bd96174e86574b8b5192527a3dd05, type: 2}
+    cell: {x: 0, y: 0}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 08f518e834f81a7419b652d9a14cda57, type: 2}
+    - {fileID: 11400000, guid: b29fa7748ba0fa64bb9f18c168951d46, type: 2}
     - {fileID: 0}
     skillLevel: 1
     customStats: 1
-    maxHealth: 111
+    maxHealth: 177
     stats:
-      attack: 12
+      attack: 11
+      defense: 9
+      speed: 10
+      armour: 9
+      intelligence: 6
+      luck: 6
+  - hero: {fileID: 11400000, guid: 8969307d071279943a5a5ff7959e5170, type: 2}
+    cell: {x: 0, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 975abac6db372024fb4dadc077b1ec96, type: 2}
+    - {fileID: 0}
+    skillLevel: 1
+    customStats: 1
+    maxHealth: 103
+    stats:
+      attack: 11
       defense: 6
-      speed: 14
+      speed: 13
       armour: 5
       intelligence: 6
       luck: 6
-  - hero: {fileID: 11400000, guid: 8c1c1db904cb3ad43b5cadeb69461adb, type: 2}
-    cell: {x: 0, y: 1}
+  - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
+    cell: {x: 1, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: a3a749d56560cae4ba1ab456bace2c16, type: 2}
+    - {fileID: 11400000, guid: 551d7f785fd1f2147b4ee474046b373f, type: 2}
     - {fileID: 0}
     skillLevel: 1
     customStats: 1
-    maxHealth: 113
+    maxHealth: 154
     stats:
-      attack: 14
-      defense: 6
-      speed: 12
+      attack: 13
+      defense: 7
+      speed: 11
       armour: 6
       intelligence: 6
       luck: 6
-  - hero: {fileID: 11400000, guid: 8969307d071279943a5a5ff7959e5170, type: 2}
-    cell: {x: 1, y: 3}
+  - hero: {fileID: 11400000, guid: 339caf3d7b009ce4fbcb04fedf67427c, type: 2}
+    cell: {x: 1, y: 2}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: f89052d710443cb4892a628b287b1d8f, type: 2}
+    - {fileID: 11400000, guid: fd7801cc231a77f40830a9aca557daa3, type: 2}
     - {fileID: 0}
     skillLevel: 1
     customStats: 1
-    maxHealth: 111
+    maxHealth: 154
     stats:
-      attack: 12
-      defense: 6
-      speed: 14
-      armour: 5
-      intelligence: 6
+      attack: 6
+      defense: 7
+      speed: 10
+      armour: 6
+      intelligence: 14
       luck: 6
-  - hero: {fileID: 11400000, guid: f2563e5c8db9f504f99b6a9fc12f2af2, type: 2}
-    cell: {x: 1, y: 0}
+  - hero: {fileID: 11400000, guid: 07fd436480fb664429d24f6b92c3fe49, type: 2}
+    cell: {x: 3, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 12c61572ef1789041b13a7f8be19866a, type: 2}
+    - {fileID: 11400000, guid: df6ee64505cdeed4e8eada502a82660d, type: 2}
     - {fileID: 0}
     skillLevel: 1
     customStats: 1
-    maxHealth: 101
+    maxHealth: 148
     stats:
-      attack: 15
-      defense: 5
+      attack: 6
+      defense: 7
       speed: 14
-      armour: 5
-      intelligence: 6
-      luck: 6
-  - hero: {fileID: 11400000, guid: f2563e5c8db9f504f99b6a9fc12f2af2, type: 2}
-    cell: {x: 2, y: 2}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: 3cb09e8292cc0634396106ead47320a1, type: 2}
-    - {fileID: 0}
-    skillLevel: 1
-    customStats: 1
-    maxHealth: 101
-    stats:
-      attack: 15
-      defense: 5
-      speed: 14
-      armour: 5
-      intelligence: 6
+      armour: 6
+      intelligence: 15
       luck: 6

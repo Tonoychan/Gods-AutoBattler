@@ -16,85 +16,85 @@ MonoBehaviour:
   number: 8
   title: Wheel of Time
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x5.16, skill level 11.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x4.85, skill level 11.'
   enemies:
-  - hero: {fileID: 11400000, guid: 8c1c1db904cb3ad43b5cadeb69461adb, type: 2}
+  - hero: {fileID: 11400000, guid: 7882dd0ddba0de045b7723f7a2eaba89, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 5d110c5c793653f49ad102b427f68318, type: 2}
-    - {fileID: 11400000, guid: 2d1c64c104240b34db2a039e11520e43, type: 2}
+    - {fileID: 11400000, guid: 6e5264a056cca17469274e0257579d34, type: 2}
+    - {fileID: 11400000, guid: 17d30ed5457971440a4fda7617d408a2, type: 2}
     skillLevel: 11
     customStats: 1
-    maxHealth: 475
+    maxHealth: 727
     stats:
-      attack: 57
-      defense: 26
-      speed: 52
-      armour: 26
-      intelligence: 26
-      luck: 26
-  - hero: {fileID: 11400000, guid: 4f3fd5e2fe343e347a1a4dbcf969d37c, type: 2}
+      attack: 48
+      defense: 44
+      speed: 44
+      armour: 39
+      intelligence: 24
+      luck: 24
+  - hero: {fileID: 11400000, guid: 7812fba075401c94a893f1a4866d4177, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: affd55dcb3b7cb4479ebbe07b1b55337, type: 2}
-    - {fileID: 11400000, guid: c2b555800d31fee4a8a685d485597019, type: 2}
+    - {fileID: 11400000, guid: f2c8c235cc03d734b9db081dae193cb7, type: 2}
+    - {fileID: 11400000, guid: aabaf805d82a7dc488d37e02163871cd, type: 2}
     skillLevel: 11
     customStats: 1
-    maxHealth: 557
+    maxHealth: 800
     stats:
-      attack: 57
-      defense: 31
-      speed: 41
-      armour: 26
-      intelligence: 26
-      luck: 26
-  - hero: {fileID: 11400000, guid: 8969307d071279943a5a5ff7959e5170, type: 2}
-    cell: {x: 1, y: 1}
+      attack: 48
+      defense: 44
+      speed: 34
+      armour: 39
+      intelligence: 24
+      luck: 24
+  - hero: {fileID: 11400000, guid: 4f3fd5e2fe343e347a1a4dbcf969d37c, type: 2}
+    cell: {x: 1, y: 0}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: aa3f797b30b5a4640986d0911074617e, type: 2}
-    - {fileID: 11400000, guid: 23c3a0a83ef8a4641b4ec47a3edb1eb9, type: 2}
-    skillLevel: 11
-    customStats: 1
-    maxHealth: 464
-    stats:
-      attack: 52
-      defense: 26
-      speed: 57
-      armour: 21
-      intelligence: 26
-      luck: 26
-  - hero: {fileID: 11400000, guid: a2cf36fd804fff549aefa8bced8cf228, type: 2}
-    cell: {x: 2, y: 0}
-    useUnique: 1
-    equipped:
-    - {fileID: 11400000, guid: 60285b33d3fbdfe4a8e0bed8017bab50, type: 2}
-    - {fileID: 11400000, guid: fd7801cc231a77f40830a9aca557daa3, type: 2}
-    skillLevel: 11
-    customStats: 1
-    maxHealth: 593
-    stats:
-      attack: 62
-      defense: 26
-      speed: 57
-      armour: 26
-      intelligence: 26
-      luck: 26
-  - hero: {fileID: 11400000, guid: f2563e5c8db9f504f99b6a9fc12f2af2, type: 2}
-    cell: {x: 2, y: 3}
-    useUnique: 1
-    equipped:
+    - {fileID: 11400000, guid: 672a9e20823b40948832bd790a27263d, type: 2}
     - {fileID: 11400000, guid: fe10424688f04ae449b2285a222be3f0, type: 2}
-    - {fileID: 11400000, guid: 57b13f896b8a3c14dae6a2cd11eb331f, type: 2}
     skillLevel: 11
     customStats: 1
-    maxHealth: 423
+    maxHealth: 524
     stats:
-      attack: 62
-      defense: 21
-      speed: 57
-      armour: 21
-      intelligence: 26
-      luck: 26
+      attack: 53
+      defense: 29
+      speed: 39
+      armour: 24
+      intelligence: 24
+      luck: 24
+  - hero: {fileID: 11400000, guid: a2cf36fd804fff549aefa8bced8cf228, type: 2}
+    cell: {x: 1, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 184d77d925dea184fbc0480080785bd0, type: 2}
+    - {fileID: 11400000, guid: b579ce3d0b8edda45929bf918e127405, type: 2}
+    skillLevel: 11
+    customStats: 1
+    maxHealth: 558
+    stats:
+      attack: 58
+      defense: 24
+      speed: 53
+      armour: 24
+      intelligence: 24
+      luck: 24
+  - hero: {fileID: 11400000, guid: 8f2a7ebfb6dd5884ea423b5bc20b547d, type: 2}
+    cell: {x: 2, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 3cb09e8292cc0634396106ead47320a1, type: 2}
+    - {fileID: 11400000, guid: 01344780f2e6a9545b9a456e76220a4a, type: 2}
+    skillLevel: 11
+    customStats: 1
+    maxHealth: 776
+    stats:
+      attack: 24
+      defense: 34
+      speed: 39
+      armour: 29
+      intelligence: 63
+      luck: 24
