@@ -10,7 +10,7 @@ partial class GameDatabase
         ("hero_owned", "player_id"), ("hero_shards", "player_id"), ("hero_progress", "player_id"),
         ("skill_owned", "player_id"), ("skill_shards", "player_id"), ("skill_level", "player_id"),
         ("world_march", "player_id"), ("world_notice", "player_id"), ("world_player_castle", "player_id"),
-        ("world_hero_down", "player_id"), ("player_progress", "player_id"), ("event_score", "owner_id"), ("event_claim", "owner_id"), ("activity_day", "player_id"), ("event_mail", "player_id"), ("new_player", "player_id"), ("shard_chat", "player_id"), ("fight_replay", "player_id"), ("players", "id"),
+        ("world_hero_down", "player_id"), ("player_progress", "player_id"), ("event_score", "owner_id"), ("event_claim", "owner_id"), ("activity_day", "player_id"), ("event_mail", "player_id"), ("event_note", "player_id"), ("new_player", "player_id"), ("shard_chat", "player_id"), ("fight_replay", "player_id"), ("players", "id"),
     };
 
     /// <summary>Deletes every row of this player (call after they left their alliance). Returns rows deleted.</summary>

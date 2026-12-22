@@ -67,6 +67,7 @@ builder.Services.AddSingleton<BossRush>();
 builder.Services.AddSingleton<Tandava>();
 builder.Services.AddSingleton<TrimurtiTower>();
 builder.Services.AddSingleton<DivinePath>();
+builder.Services.AddSingleton<BattleHonors>();
 builder.Services.AddSingleton<EventCheats>();
 builder.Services.AddSingleton<WorldShopService>();
 builder.Services.AddSingleton<WorldMarchService>();
@@ -319,7 +320,7 @@ if (app.Environment.IsDevelopment())
         TownReply(PlayerId(user), db, id => Town.Debug(db, id, body.action ?? ""))).RequireAuthorization();
 
 // events (Docs/Events.md): the ones running now and in the next 7 days
-app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBoards boards, PowerSurge surge, TokenShop tokens, NewPlayer first, MythQuiz quiz, LiftGovardhan hill, BossRush rush, Tandava trial, TrimurtiTower tower, DivinePath pass, GameDatabase db) =>
+app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBoards boards, PowerSurge surge, TokenShop tokens, NewPlayer first, MythQuiz quiz, LiftGovardhan hill, BossRush rush, Tandava trial, TrimurtiTower tower, DivinePath pass, BattleHonors honors, GameDatabase db) =>
 {
     if (PlayerId(user) is not { } id) return Results.Unauthorized();
     var now = EventClock.Now;
@@ -336,7 +337,8 @@ app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBo
             var card = !on ? ("", 0L, 0L, 0) : r.Type switch
             {
                 PowerSurge.Type => surge.Card(id, r, now), MythQuiz.Type => quiz.Card(id, now), LiftGovardhan.Type => hill.Card(r, now),
-                BossRush.Type => rush.Card(id, r, now), Tandava.Type => trial.Card(id, r, now), DivinePath.Type => pass.Card(id, r, now), _ => ("", 0L, 0L, 0),
+                BossRush.Type => rush.Card(id, r, now), Tandava.Type => trial.Card(id, r, now), DivinePath.Type => pass.Card(id, r, now),
+                BattleHonors.Type => honors.Card(id, r, now), _ => ("", 0L, 0L, 0),
             };
             return new
             {
@@ -436,6 +438,8 @@ if (app.Environment.IsDevelopment())
         PlayerId(user) is not { } id ? Results.Unauthorized() : cheats.Do(id, body.action ?? "") is { } error ? Results.BadRequest(new { error }) : Results.Ok(new { daysAhead = EventClock.DaysAhead })).RequireAuthorization();
     app.MapPost("/debug/divine-path", (ClaimsPrincipal user, DivinePath pass, EventPointsBody body) =>
         PlayerId(user) is not { } id ? Results.Unauthorized() : pass.Debug(id, body.points, EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
+    app.MapPost("/debug/battle-honors", (ClaimsPrincipal user, BattleHonors honors, EventPointsBody body) =>
+        PlayerId(user) is not { } id ? Results.Unauthorized() : honors.Debug(id, body.points, EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
     app.MapPost("/debug/tower", (ClaimsPrincipal user, TrimurtiTower tower, EventPointsBody body) =>
         PlayerId(user) is not { } id ? Results.Unauthorized() : tower.Debug(id, body.points, EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
 }
@@ -446,6 +450,15 @@ if (app.Environment.IsDevelopment())
     app.MapPost("/debug/govardhan", (ClaimsPrincipal user, LiftGovardhan hill, EventPointsBody body) =>
         PlayerId(user) is not { } id ? Results.Unauthorized()
         : hill.Debug(id, body.points, EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
+app.MapPost("/events/battleHonors", (ClaimsPrincipal user, BattleHonors honors) =>
+    PlayerId(user) is not { } id ? Results.Unauthorized()
+    : honors.State(id, EventClock.Now) is { } state ? Results.Ok(new { state }) : Results.BadRequest(new { error = "Battle Honors is over" })).RequireAuthorization();
+app.MapPost("/events/battleHonors/claim", (ClaimsPrincipal user, BattleHonors honors, EventPointsBody body) =>
+{
+    if (PlayerId(user) is not { } id) return Results.Unauthorized();
+    var (rewards, error) = honors.Claim(id, body.points, EventClock.Now);
+    return error != null ? Results.BadRequest(new { error }) : Results.Ok(new { state = honors.State(id, EventClock.Now), rewards });
+}).RequireAuthorization();
 app.MapPost("/events/quiz", (ClaimsPrincipal user, MythQuiz quiz) =>
     PlayerId(user) is not { } id ? Results.Unauthorized()
     : quiz.State(id, EventClock.Now) is { } state ? Results.Ok(new { state }) : Results.BadRequest(new { error = "The Myth Quiz is over" })).RequireAuthorization();

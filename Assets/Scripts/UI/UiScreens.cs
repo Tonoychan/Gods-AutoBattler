@@ -68,6 +68,8 @@ public class UiScreens : ScriptableObject
     public TrimurtiTowerView trimurtiTower;
     [Tooltip("Divine Path (Tools > UI > Parchment > Rebuild Divine Path).")]
     public DivinePathView divinePath;
+    [Tooltip("Battle Honors (Tools > UI > Parchment > Rebuild Battle Honors).")]
+    public BattleHonorsView battleHonors;
     [Tooltip("Chat: World / Alliance / Private (Tools > UI > Parchment > Rebuild Chat Screen).")]
     public ChatView chat;
 

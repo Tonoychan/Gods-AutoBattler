@@ -125,6 +125,7 @@ sealed class WorldRallyFightService
 
         if (rep.won)
         {
+            Activity.ReportWin(db, playerId, Activity.RallyWin, rep.lines, bossName);
             boss.Spawn++;
             boss.RespawnUntilUtc = march.ArriveUtc.AddMinutes(WorldRallyRules.RespawnMinutes).ToString("O");
             boss.Hp = 0;

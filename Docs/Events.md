@@ -107,7 +107,11 @@ Sizes: S = small, M = medium, L = large.
 - [x] 3.0 One alliance per player (user, 2026-12-22): the first alliance a player takes part with keeps their part in that activity until it ends; in another
       alliance they can't go on with it, back in the first one they can. `alliance_tie` + `TieAlliance` / `AllianceTie` (GameDatabase.AllianceEconomy.cs). Covers
       weekly quests, boss, expedition and war; **every alliance event must use it, with the run's key as the activity**. Test: `test_alliance_tie.py`.
-- [ ] 3.1 Battle Honors (17) · 3.2 Asura Invasion (15) · 3.3 Treasure Hunt (16) · 3.4 Alliance Duel (20) · 3.5 Moksha Patam (33)
+- [x] 3.1 Battle Honors (17): `BattleHonors.cs`, a schedule entry of type `battleHonors`. Won map fights report through `Activity.ReportWin` (target, strength), which adds
+      "+10 Battle Honors points" to the fight's report; a castle under 70% of the player's power gives a quarter. Two boards: players, and alliances
+      (`EventBoards.AllianceBoard`, owner = the alliance; `SettleAlliances` pays everybody tied to it, wherever they are now). `BattleHonorsScreen` +
+      `HyperCasualKit.BattleHonors.cs`. Test: `test_battle_honors.py`. Debug menu: +200 points. Scheduled Tue-Thu in the Development blueprint only.
+- [ ] 3.2 Asura Invasion (15) · 3.3 Treasure Hunt (16) · 3.4 Alliance Duel (20) · 3.5 Moksha Patam (33)
 
 **Phase 4: PvP**
 - [ ] 4.1 Mirror Brawl (10) · 4.2 Kurukshetra Draft (9)

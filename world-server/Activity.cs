@@ -9,7 +9,7 @@ static class Activity
         Research = "research",          // amount = the research's tier, 1-5
         Summon = "summon", HeroLevel = "heroLevel", HeroStar = "heroStar", SkillUpgrade = "skillUpgrade",
         BeastKill = "beastKill", PointWin = "pointWin", BuildingWin = "buildingWin", CastleWin = "castleWin", DefenceWin = "defenceWin",
-        RallyJoin = "rallyJoin", Help = "help", CoinsSpent = "coinsSpent",
+        RallyJoin = "rallyJoin", RallyWin = "rallyWin", Help = "help", CoinsSpent = "coinsSpent",
         // the game reports these: they still happen on the device (Docs/ServerAuthority.md)
         CampaignWin = "campaignWin", TrainHours = "trainHours", Pilgrimage = "pilgrimage",
         Collect = "collect", Scout = "scout", ArenaFight = "arenaFight",
@@ -19,17 +19,27 @@ static class Activity
     // shortcut: the game's word up to a cap; drop a line here when that action moves to the server
     static readonly Dictionary<string, int> Reported = new() { [CampaignWin] = 60, [TrainHours] = 72, [Pilgrimage] = 12, [Collect] = 50, [Scout] = 50, [ArenaFight] = 20, [QuestDaily] = 8, [QuestWeekly] = 8 };
 
-    public static void Report(GameDatabase db, string playerId, string kind, int amount = 1)
+    /// <summary>target, strength: who was beaten in a map fight, and their power as a share of the player's.
+    /// Returns the Battle Honors points it gave.</summary>
+    public static int Report(GameDatabase db, string playerId, string kind, int amount = 1, string target = "", float strength = 1f)
     {
-        if (amount <= 0) return;
+        if (amount <= 0) return 0;
         try
         {
             PowerSurge.Count(db, playerId, kind, amount, EventClock.Now);
             LiftGovardhan.Count(db, playerId, kind, amount, EventClock.Now);
             DivinePath.Count(db, playerId, kind, amount, EventClock.Now);
             NewPlayer.Count(db, playerId, kind, amount, EventClock.Now);
+            return BattleHonors.Count(db, playerId, kind, target, strength, EventClock.Now);
         }
-        catch (Exception e) { Console.Error.WriteLine($"Activity {kind} not counted for {playerId}: {e}"); }   // never break the action it is about
+        catch (Exception e) { Console.Error.WriteLine($"Activity {kind} not counted for {playerId}: {e}"); return 0; }   // never break the action it is about
+    }
+
+    /// <summary>A map fight won: its report says what it gave in Battle Honors.</summary>
+    public static void ReportWin(GameDatabase db, string playerId, string kind, List<string> lines, string target, float strength = 1f)
+    {
+        int points = Report(db, playerId, kind, 1, target, strength);
+        if (points > 0) lines.Add($"+{points} Battle Honors points");
     }
 
     /// <summary>The game says it happened. Null, or why it is refused.</summary>

@@ -3,6 +3,8 @@ using BattleSim;
 
 sealed class WorldCastleFightService
 {
+    static int Power(IEnumerable<FightUnit> team) => team.Sum(u => WorldCastleRules.UnitPower(u.Stats, u.MaxHp));
+
     readonly GameDatabase db;
     readonly HeroCombatCatalog catalog;
     readonly ILogger<WorldCastleFightService> log;
@@ -79,7 +81,7 @@ sealed class WorldCastleFightService
         if (rep.won)
         {
             rep.honor = WorldCastleRules.HonorPerWin + defPower / WorldCastleRules.PowerPerExtraHonor;
-            Activity.Report(db, playerId, Activity.CastleWin);
+            Activity.ReportWin(db, playerId, Activity.CastleWin, rep.lines, castle.Name, defPower / (float)Math.Max(1, Power(attackers)));
             foreach (var (kind, amount) in WorldCastleRules.BotLoot(power))
             {
                 if (amount <= 0) continue;
@@ -169,11 +171,11 @@ sealed class WorldCastleFightService
             rep.replayId = db.SaveReplay(playerId, sim.Record!, castle.Name, db.PlayerName(playerId), castle.Name);
         }
         rep.title = (rep.won ? "Victory · " : "Defeat · ") + castle.Name;
-        int defPower = defenders.Sum(u => WorldCastleRules.UnitPower(u.Stats, u.MaxHp));
+        int defPower = Power(defenders);
 
         if (rep.won)
         {
-            Activity.Report(db, playerId, Activity.CastleWin);
+            Activity.ReportWin(db, playerId, Activity.CastleWin, rep.lines, castle.Name, defPower / (float)Math.Max(1, Power(attackers)));
             // the loot moves from the defender to the winner
             foreach (var (kind, amount) in WorldCastleRules.PlayerLoot(db, defenderId))
             {
@@ -198,7 +200,7 @@ sealed class WorldCastleFightService
         else
         {
             db.AddDefencePoints(defenderId, WorldCastleRules.DefencePointsPerWin);
-            Activity.Report(db, defenderId, Activity.DefenceWin);
+            Activity.Report(db, defenderId, Activity.DefenceWin, target: "Your castle held");
             rep.downHeroes = heroes;
             rep.lines.Add($"Your {heroes.Count} hero{(heroes.Count == 1 ? "" : "es")} are down for {WorldCastleRules.DownMinutes} min.");
         }

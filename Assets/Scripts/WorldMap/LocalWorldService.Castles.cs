@@ -316,6 +316,7 @@ public partial class LocalWorldService
         else
         {
             tally.lost++;
+            tally.moved |= Hit(me, t);   // only a beaten castle burns, as on the server; before the losses: an older fire takes its share first
             var inv = PlayerInventory.Current;
             int take = Mathf.Min(WorldRules.CastleCoinCap, Mathf.RoundToInt(inv.coins * WorldRules.CastleCoinSlice));
             if (take > 0) SaveSync.ChangeWallet(SaveSync.Currency.Coins, -take, "raided");   // AddCoins ignores a negative amount
@@ -332,6 +333,5 @@ public partial class LocalWorldService
             }
         }
         PlayerMail.SendReport(won ? $"{foe.name} attacked you: defence held" : $"{foe.name} beat your defence", report);
-        tally.moved |= Hit(me, t);
     }
 }

@@ -171,7 +171,7 @@ public class PowerSurgeScreen
         v.points.text = s.results ? $"{have:N0} points this week" : $"{have:N0} points today";
         var next = s.results ? null : s.tiers.FirstOrDefault(t => t.points > have);
         v.toNext.text = s.results ? "" : next != null ? $"{next.points - have:N0} to the next chest" : "Every chest is reached!";
-        v.bar.Value = s.results ? 1f : BarAt(have);
+        v.bar.Value = s.results ? 1f : BarAt(s.tiers, have);
         if (looking < 0) looking = Mathf.Max(0, Array.FindIndex(s.tiers, t => !t.claimed));   // the next one to open
         for (int i = 0; i < v.chests.Length; i++)
         {
@@ -193,16 +193,16 @@ public class PowerSurgeScreen
     }
 
     /// <summary>The chests stand evenly under the bar: between two of them the bar grows with the points between them.</summary>
-    float BarAt(long have)
+    public static float BarAt(WorldServer.SurgeTier[] tiers, long have)
     {
-        int n = s.tiers.Length;
+        int n = tiers.Length;
         float before = 0f;
         long from = 0;
         for (int i = 0; i < n; i++)
         {
             float at = (i + 0.5f) / n;
-            if (have < s.tiers[i].points) return Mathf.Lerp(before, at, (have - from) / (float)(s.tiers[i].points - from));
-            (before, from) = (at, s.tiers[i].points);
+            if (have < tiers[i].points) return Mathf.Lerp(before, at, (have - from) / (float)(tiers[i].points - from));
+            (before, from) = (at, tiers[i].points);
         }
         return 1f;
     }

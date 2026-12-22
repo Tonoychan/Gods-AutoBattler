@@ -42,6 +42,15 @@ partial class GameDatabase
                 rewards_json TEXT NOT NULL,
                 created_utc TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS event_note (
+                id TEXT NOT NULL PRIMARY KEY,
+                run_key TEXT NOT NULL,
+                player_id TEXT NOT NULL,
+                text TEXT NOT NULL,
+                points INTEGER NOT NULL,
+                created_utc TEXT NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS ix_event_note_player ON event_note(player_id, run_key);
             CREATE TABLE IF NOT EXISTS new_player (
                 player_id TEXT NOT NULL PRIMARY KEY,
                 start_utc TEXT NOT NULL,
@@ -94,7 +103,18 @@ partial class GameDatabase
             EventExec($"DELETE FROM {table} WHERE (owner_id = $p AND board_key NOT LIKE 'new_player%') OR owner_id LIKE $r", ("$p", playerId), ("$r", rivals + "%"));
         EventExec("DELETE FROM activity_day WHERE player_id = $p", ("$p", playerId));
         EventExec("DELETE FROM kingdom_goal");
+        EventExec("DELETE FROM event_note WHERE player_id = $p", ("$p", playerId));
+        EventExec("DELETE FROM alliance_tie WHERE player_id = $p AND activity LIKE '%@%'", ("$p", playerId));   // the runs' keys
     }
+
+    /// <summary>A line of what gave the player points in a run.</summary>
+    public void AddEventNote(string runKey, string playerId, string text, int points, DateTime now) => EventExec(
+        "INSERT INTO event_note (id, run_key, player_id, text, points, created_utc) VALUES ($i, $r, $p, $t, $n, $c)",
+        ("$i", Guid.NewGuid().ToString("N")), ("$r", runKey), ("$p", playerId), ("$t", text), ("$n", points), ("$c", now.ToString("O")));
+
+    /// <summary>The newest first.</summary>
+    public List<(string text, int points)> EventNotes(string runKey, string playerId, int limit) => EventQuery(
+        $"SELECT text, points FROM event_note WHERE player_id = $p AND run_key = $r ORDER BY created_utc DESC LIMIT {limit}", r => (r.GetString(0), r.GetInt32(1)), ("$p", playerId), ("$r", runKey));
 
     /// <summary>All scores of a board together.</summary>
     // shortcut: added up on every ask; keep a running total when a board has tens of thousands of players

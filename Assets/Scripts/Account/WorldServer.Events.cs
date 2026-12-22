@@ -70,6 +70,18 @@ public static partial class WorldServer
     [Serializable] public class QuizState { public string text, fact, heroId, nextUtc; public string[] answers; public bool answered; public int choice, correct; public EventRewardWire[] right, wrong; }
     [Serializable] public class GovardhanReply { public GovardhanState state; }
     [Serializable] public class GovardhanState { public string name, endsUtc; public long total, goal, mine; public int percent, helperPoints; public SurgeTier[] tiers; public EventRewardWire[] helper; }
+    [Serializable] public class HonorsReply { public HonorsState state; public EventRewardWire[] rewards; }
+    [Serializable] public class HonorsState
+    {
+        public string name, endsUtc, weak, note;
+        public HonorItem[] items;
+        public SurgeTier[] tiers;
+        public EventBoardWire players, alliances;
+        public HonorFight[] fights;
+        public RankBandWire[] ranks, allianceRanks;
+    }
+    [Serializable] public class HonorItem { public string kind, text, sub; public int points; }
+    [Serializable] public class HonorFight { public string text; public int points; }
     [Serializable] public class FightReply { public FightState state; public FightResult fight; public EventRewardWire[] rewards; }
     [Serializable] public class FightResult { public MatchRecord record; public string head, text; public bool best, won; public EventRewardWire[] rewards; }
     [Serializable] public class FightState
@@ -163,6 +175,10 @@ public static partial class WorldServer
 
     public static Task<(GovardhanReply reply, string error)> GovardhanAsync() => EventCall<GovardhanReply>("/events/govardhan", "{}");
 
+    public static Task<(HonorsReply reply, string error)> BattleHonorsAsync() => EventCall<HonorsReply>("/events/battleHonors", "{}");
+    public static Task<(HonorsReply reply, string error)> ClaimBattleHonorsAsync(int points) =>
+        EventCall<HonorsReply>("/events/battleHonors/claim", JsonUtility.ToJson(new PointsWire { points = points }));
+
     public static Task<(TowerReply reply, string error)> TowerAsync() => EventCall<TowerReply>("/events/tower", "{}");
     public static Task<(TowerReply reply, string error)> FightTowerAsync(string loadout) => EventCall<TowerReply>("/events/tower/fight", JsonUtility.ToJson(new LoadoutWire { heroesLoadout = loadout }));
     public static Task<(TowerReply reply, string error)> ClaimTowerAsync(int points) => EventCall<TowerReply>("/events/tower/claim", JsonUtility.ToJson(new PointsWire { points = points }));
@@ -193,6 +209,7 @@ public static partial class WorldServer
     /// <summary>What it can do: world-server/EventCheats.cs.</summary>
     public static Task<(EventsReply reply, string error)> DebugEventsAsync(string action) => EventCall<EventsReply>("/debug/events", JsonUtility.ToJson(new ActionWire { action = action }));
     public static Task<(EventsReply reply, string error)> DebugTowerAsync(int floors) => EventCall<EventsReply>("/debug/tower", JsonUtility.ToJson(new PointsWire { points = floors }));
+    public static Task<(EventsReply reply, string error)> DebugBattleHonorsAsync(int points) => EventCall<EventsReply>("/debug/battle-honors", JsonUtility.ToJson(new PointsWire { points = points }));
     public static Task<(EventsReply reply, string error)> DebugDivinePathAsync(int points) => EventCall<EventsReply>("/debug/divine-path", JsonUtility.ToJson(new PointsWire { points = points }));
     public static Task<(EventsReply reply, string error)> DebugGovardhanAsync(int points) =>
         EventCall<EventsReply>("/debug/govardhan", JsonUtility.ToJson(new PointsWire { points = points }));

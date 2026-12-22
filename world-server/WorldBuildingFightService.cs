@@ -91,6 +91,7 @@ sealed class WorldBuildingFightService
                     rep.won ? (foe.MarchId.Length > 0 ? $"Your squad is coming home; its heroes are down for {WorldPveRules.DownMinutes} min." : "Your alliance can win the slot back before the fight ends.") : $"[{tag}] attacked and lost.", rep.replayId);
             if (!rep.won)
             {
+                if (foe.PlayerId.Length > 0) Activity.Report(db, foe.PlayerId, Activity.BuildingWin, target: building.Name + " held");
                 rep.downHeroes = heroes;
                 rep.lines.Add($"Your {heroes.Count} hero{(heroes.Count == 1 ? "" : "es")} are down for {WorldPveRules.DownMinutes} min.");
                 CopyBuildingState(rep, building, playerId);
@@ -99,7 +100,7 @@ sealed class WorldBuildingFightService
             }
             w.Beats[playerId] = w.Beats.GetValueOrDefault(playerId) + 1;
             building.PlayerBeat = true;
-            Activity.Report(db, playerId, Activity.BuildingWin);
+            Activity.ReportWin(db, playerId, Activity.BuildingWin, rep.lines, building.Name);
             rep.coins = WorldBuildingRules.FightCoins[size];
             if (db.Grant(playerId, "coins", rep.coins) == null) log.LogWarning("Building fight coin grant failed for {Player}", playerId);
             rep.rewards.Add(new RewardLineDto { kind = "coins", amount = rep.coins });

@@ -98,7 +98,8 @@ sealed class EventBoards(GameDatabase db, GachaPool pool, ILogger<EventBoards> l
         lock (Settling)
             foreach (var (key, json) in db.EndedEventBoards(now))
             {
-                if (JsonSerializer.Deserialize<EventPays>(json, Json) is { } pays)
+                if (key.EndsWith(AllianceBoard) && JsonSerializer.Deserialize<EventPays>(json, Json) is { } shared) SettleAlliances(key, shared);
+                else if (JsonSerializer.Deserialize<EventPays>(json, Json) is { } pays)
                 {
                     int rank = 0;
                     foreach (var (player, score) in db.EventScores(key))
@@ -125,6 +126,24 @@ sealed class EventBoards(GameDatabase db, GachaPool pool, ILogger<EventBoards> l
             }
     }
 
+    /// <summary>Ends the key of a board whose owners are alliances: the run's key + this.</summary>
+    public const string AllianceBoard = "#alliances";
+
+    /// <summary>An alliance's rank pays everybody who scored for it, wherever they are now: their part belongs to one alliance only.</summary>
+    void SettleAlliances(string key, EventPays pays)
+    {
+        int rank = 0;
+        foreach (var (alliance, score) in db.EventScores(key))
+        {
+            rank++;
+            if (alliance.StartsWith(Rival) || pays.ranks.OrderBy(b => b.rankUpTo).FirstOrDefault(b => rank <= b.rankUpTo) is not { } band) continue;
+            foreach (string player in db.TiedPlayers(key[..^AllianceBoard.Length], alliance))
+                if (db.TryEventClaim(key, player, "rank"))
+                    db.AddEventMail(player, $"{pays.name}: your alliance is #{rank}", $"{Name(alliance)} finished #{rank} with {score:N0} {pays.unit}. Thank you for fighting with them!",
+                        JsonSerializer.Serialize(Merge(Give(player, band.rewards)), Json));
+        }
+    }
+
     public static IEnumerable<EventReward> Merge(List<EventReward> list) =>
         list.GroupBy(r => (r.kind, r.id)).Select(g => new EventReward(g.Key.kind, g.Sum(r => r.amount), g.Key.id));
 
@@ -147,5 +166,5 @@ sealed class EventBoards(GameDatabase db, GachaPool pool, ILogger<EventBoards> l
     public const string Rival = "rival:";
 
     string Name(string playerId) => playerId.StartsWith(Rival) ? playerId[Rival.Length..] : db.GetPlayerCastle(playerId) is { } c && !string.IsNullOrEmpty(c.Name)
-        ? c.Name + (string.IsNullOrEmpty(c.Tag) ? "" : $" [{c.Tag}]") : "Player";
+        ? c.Name + (string.IsNullOrEmpty(c.Tag) ? "" : $" [{c.Tag}]") : db.GetAlliance(playerId) is { } a ? $"[{a.Tag}] {a.Name}" : "Player";
 }

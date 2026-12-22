@@ -26,7 +26,7 @@ public static partial class HyperCasualKit
         {
             K("build", "Research_Builder"), K("research", "Research_Scholar"), K("summon", "Nav_Summon"), K("heroLevel", "XpTome"), K("heroStar", "HeroShard"),
             K("trainHours", "Training"), K("pilgrimage", "TempleKey"), K("campaignWin", "Nav_Campaign"), K("beastKill", "Research_Might"), K("pointWin", "Food"),
-            K("buildingWin", "Tile_Temples"), K("castleWin", "Tile_War"), K("defenceWin", "Research_Guard"), K("rallyJoin", "Nav_Alliance"), K("skillUpgrade", "SkillBook"),
+            K("buildingWin", "Tile_Temples"), K("castleWin", "Tile_War"), K("defenceWin", "Research_Guard"), K("rallyJoin", "Nav_Alliance"), K("rallyWin", "Nav_Alliance"), K("skillUpgrade", "SkillBook"),
             K("campaign", "Nav_Campaign"), K("townHall", "Research_Builder"), K("rebuilt", "Research_Masonry"), K("collect", "CoinPouch"), K("coinsSpent", "CoinStack"),
             K("inAlliance", "Nav_Alliance"), K("help", "Tile_Gifts"), K("scout", "Find"), K("heroTop", "Nav_Heroes"), K("arenaFight", "Research_Arena"), K("mapWin", "Tile_War"), K("daysDone", "Tile_Quests"),
         };

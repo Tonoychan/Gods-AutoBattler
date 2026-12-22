@@ -29,6 +29,12 @@ partial class GameDatabase
         cmd.ExecuteNonQuery();
     }
 
+    public AllianceRow? AllianceOf(string playerId) => GetAllianceMember(playerId) is { } m ? GetAlliance(m.AllianceId) : null;
+
+    /// <summary>Everybody whose part in an activity belongs to an alliance, also when they left it since.</summary>
+    public List<string> TiedPlayers(string activity, string allianceId) =>
+        EventQuery("SELECT player_id FROM alliance_tie WHERE activity = $a AND alliance_id = $i", r => r.GetString(0), ("$a", activity), ("$i", allianceId));
+
     /// <summary>The one alliance a player's part in an activity belongs to until it ends, or null when they took no part yet.
     /// activity: "quests", "boss", "expedition", "war", or an event run's key.</summary>
     public (string id, string name)? AllianceTie(string playerId, string activity, DateTime now)

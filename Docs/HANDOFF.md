@@ -21,6 +21,10 @@ below that disagrees with it is older history.
 
 ### Where things stand
 - **NEXT (started 2026-12-22): 19 events, one at a time. Plan, status and decisions: `Docs/Events.md`.** Design board first for every screen.
+- **2026-12-22: fixed, a castle burned after a defence that held** (bot attacks, `LocalWorldService.BotAttack`): only a beaten castle takes a hit now, as on the server.
+- **Testing in Play mode on a copied `game.db`:** back up the save, pair it with a FRESH copy each time (the save's unsent wallet changes are sent again otherwise: "out of step"),
+  and after restoring the save run `EditorUtility.RequestScriptReload()`: the editor keeps the game's state in memory between Plays.
+- **2026-12-22: one alliance per player in every alliance activity** (user's rule): `alliance_tie`, see Docs/Events.md 3.0.
 - **2026-12-22: fixed, the Town broke when the blueprint server (port 3000) was off:** `PlayerInventory.ShardsPerUnit` and
   `BlueprintLiveOps.ShardsPerUnit` called each other forever without a blueprint. A fallback must use the `Legacy...` constant.
 - **2026-12-22: fixed, the admin refused every save** since the launch roster: the tutorial's enemies (Draugr, Rakshasa) aren't heroes;
