@@ -2,6 +2,8 @@ using BattleSim;
 
 static class ServerRallyBossBuilder
 {
+    /// <summary>The High Beast first, then its two villains behind it at 5 levels a tier (Unity LocalWorldService.BossTeam).
+    /// Only the beast's HP carries over in a rally: every squad meets fresh villains.</summary>
     public static List<FightUnit> BossTeam(HeroCombatCatalog catalog, MapBossRow boss, long hp)
     {
         string heroId = BeastTypes.BossOf(boss.Name).Stats;   // the beast's look has no combat stats here
@@ -31,7 +33,16 @@ static class ServerRallyBossBuilder
         unit.Look = boss.Look;
         unit.Name = boss.Name;
         unit.Scale = 1.45f;   // as the game shows it
-        return [unit];
+        var team = new List<FightUnit> { unit };
+        int escort = 5 * boss.Level, k = 0;
+        foreach (var villain in BeastTypes.Villains($"{boss.Id}:{boss.Spawn}", 2))
+            if (HeroCombatFactory.TryBuildFightUnit(catalog, new MeleeUnitDesc { HeroId = villain, Level = escort, Rarity = (escort - 1) / Progression.LevelsPerRarity },
+                    isLeft: false, out var v, out _))
+            {
+                (v.Column, v.Row) = (2, 2 * k++);
+                team.Add(v);
+            }
+        return team;
     }
 
     static HeroStats ScaleStats(HeroStats s, float boost)

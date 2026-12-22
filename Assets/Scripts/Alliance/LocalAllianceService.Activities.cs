@@ -81,17 +81,15 @@ public partial class LocalAllianceService
 
     public bool ExpeditionFoughtToday => s.expeditionDay == Today;
 
-    /// <summary>The enemy team at a stage: five heroes, stronger each stage (the same for everyone).</summary>
+    /// <summary>The enemy team at a stage: five villains, stronger each stage (the same for everyone).</summary>
     public static List<CustomBattle.Unit> ExpeditionTeam(int stage)
     {
-        var rng = new System.Random(stage * 7919);
-        var heroes = GameCatalog.Instance.heroes.Where(h => h != null).OrderBy(_ => rng.Next()).ToList();   // five different heroes
+        var villains = BeastTypes.Villains($"expedition:{stage}", 5);
         var cells = new[] { new Vector2Int(0, 0), new Vector2Int(0, 2), new Vector2Int(1, 1), new Vector2Int(1, 3), new Vector2Int(2, 2) };
         var list = new List<CustomBattle.Unit>();
         for (int i = 0; i < 5; i++)
         {
-            var h = heroes[i % heroes.Count];
-            list.Add(new CustomBattle.Unit { hero = h.name, cell = cells[i], level = 1 + (stage - 1) * 5, rarity = Mathf.Min(5, (stage - 1) / 2), skillLevel = Mathf.Min(11, stage) });
+            list.Add(new CustomBattle.Unit { hero = villains[i], cell = cells[i], level = 1 + (stage - 1) * 5, rarity = Mathf.Min(5, (stage - 1) / 2), skillLevel = Mathf.Min(11, stage) });
         }
         return list;
     }

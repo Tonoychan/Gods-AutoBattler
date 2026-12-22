@@ -57,5 +57,21 @@ static class BeastTypes
     public static Beast BeastOf(string? name) => Beasts.FirstOrDefault(b => b.Name == name) ?? Beasts[Stable(name) % Beasts.Length];
     public static Boss BossOf(string? name) => Bosses.FirstOrDefault(b => b.Name == name) ?? Bosses[Stable(name) % Bosses.Length];
 
+    /// <summary>The campaign's villains (user 2026-12-22): they also fight at resource points, as building guards, beside
+    /// beasts and High Beasts, and in expeditions. Same order in Unity and world-server: a team is picked by place in it.</summary>
+    public static readonly string[] AllVillains =
+    {
+        "BabaYaga", "Bhasmasura", "Circe", "Echidna", "Eris", "Hel", "Hiranyakashipu", "Humbaba", "Kronos", "Kumbhakarna",
+        "Mahishasura", "Medusa", "Narakasura", "Pazuzu", "Raktabija", "Ravana", "Sekhmet", "Surtr", "Thrym",
+    };
+
+    /// <summary>Different villains for a place: the same key gives the same ones in the game and on the server, so a scout
+    /// report shows who will fight. Their number is prime, so any step visits each once.</summary>
+    public static string[] Villains(string key, int count)
+    {
+        int h = Stable(key), n = AllVillains.Length, step = 1 + h / n % (n - 1);
+        return Enumerable.Range(0, count).Select(i => AllVillains[(h % n + i * step) % n]).ToArray();
+    }
+
     static int Stable(string? s) { int h = 0; foreach (char ch in s ?? "") h = h * 31 + ch; return h & 0x7fffffff; }
 }

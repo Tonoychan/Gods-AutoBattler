@@ -14,8 +14,8 @@ public static class RallyRules
     /// <summary>Squads in a rally at most, its leader's included (user 2026-12-22; world-server: same).</summary>
     public const int MaxSquads = 5;
 
-    /// <summary>T1 3,700 (a new alliance's rally or two), T5 about 104,000. The server's WorldRallyRules.Hp is the same.</summary>
-    public static long Hp(int tier) => (long)(3700 * Math.Pow(2.303, tier - 1));
+    /// <summary>T1 2,800 (a new alliance's rally or two), T5 about 104,000. The server's WorldRallyRules.Hp is the same.</summary>
+    public static long Hp(int tier) => (long)(2800 * Math.Pow(2.47, tier - 1));
 }
 
 [Serializable]
@@ -204,17 +204,28 @@ public partial class LocalWorldService
 
     static bool Alone(March m) => !m.joined.Any(j => j.joinAt <= m.start);
 
-    static List<CustomBattle.Unit> BossTeam(MapSite boss, long hp) => new List<CustomBattle.Unit>
+    /// <summary>The High Beast first, then its two villains behind it at 5 levels a tier (world-server ServerRallyBossBuilder).
+    /// Only the beast's HP carries over in a rally: every squad meets fresh villains.</summary>
+    static List<CustomBattle.Unit> BossTeam(MapSite boss, long hp)
     {
-        new CustomBattle.Unit
+        int level = Mathf.Min(Progression.MaxLevel, 10 + 10 * boss.level), escort = 5 * boss.level;
+        var team = new List<CustomBattle.Unit>
         {
-            hero = boss.look, cell = new Vector2Int(1, 1), level = Mathf.Min(Progression.MaxLevel, 10 + 10 * boss.level), rarity = Mathf.Min(5, boss.level),
-            displayName = boss.name, hp = (int)Math.Min(int.MaxValue, Math.Max(1, hp)), power = 1.6f, scale = 1.45f,
-            tint = new Color(1f, 0.72f, 0.72f), skillLevel = Mathf.Min(11, boss.level * 2),
-            // Bloodthirst heals 15% of max HP for every fallen hero: on a boss's HP that undid whole squads (server: same)
-            useUnique = GameCatalog.Instance.Hero(boss.look)?.skills.unique?.name != "Bloodthirst",
-        },
-    };
+            new CustomBattle.Unit
+            {
+                hero = boss.look, cell = new Vector2Int(1, 1), level = level, rarity = Mathf.Min(5, boss.level),
+                displayName = boss.name, hp = (int)Math.Min(int.MaxValue, Math.Max(1, hp)), power = 1.6f, scale = 1.45f,
+                tint = new Color(1f, 0.72f, 0.72f), skillLevel = Mathf.Min(11, boss.level * 2),
+                // Bloodthirst heals 15% of max HP for every fallen hero: on a boss's HP that undid whole squads (server: same)
+                useUnique = GameCatalog.Instance.Hero(boss.look)?.skills.unique?.name != "Bloodthirst",
+            },
+        };
+        team.AddRange(BeastTypes.Villains($"{boss.id}:{boss.spawn}", 2).Select((v, i) => new CustomBattle.Unit
+        {
+            hero = v, cell = new Vector2Int(2, 2 * i), level = escort, rarity = (escort - 1) / Progression.LevelsPerRarity, skills = new string[0],
+        }));
+        return team;
+    }
 
     /// <summary>Why the player can't rally on this boss, or null.</summary>
     string CanRally(MapSite boss, long now)
@@ -266,7 +277,7 @@ public partial class LocalWorldService
             var res = f.mine != null
                 ? QuickBattle.Run(new CustomBattle.Request { enemies = foe, playerTeam = f.mine, enemyName = boss.name, maxRounds = 30 }, seed++)
                 : QuickBattle.Run(f.bot, foe, seed++, f.name, boss.name);
-            long left = res.rightAlive == 0 ? 0 : Math.Min(hp, res.rightHp);   // a fight decided on health still leaves the boss standing
+            long left = Math.Min(hp, res.record.rightHp[0]);   // the beast's own: its villains don't count
             if (f.mine != null) rep.fallen = res.leftFallen;
             squads.Add(RallySquadOf(f.name, f.mine != null, f.power, hp - left, KeepReplay(res, bossName, boss.name, f.mine != null ? null : f.name)));
             hp = left;

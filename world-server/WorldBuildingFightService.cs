@@ -72,7 +72,7 @@ sealed class WorldBuildingFightService
                 defenders = WorldMarchFightTeams.BuildAttackers(db, catalog, foe.PlayerId, defHeroes, foe.Lineup, isLeft: false);
             }
             else
-                defenders = BotTeamGenerator.TeamOfPower(catalog, $"{building.Id}:{defIndex}:{foe.Name}", Math.Max(100, foe.Power));
+                defenders = BotTeamGenerator.TeamOfPower(catalog, $"{building.Id}:{foe.Name}", Math.Max(100, foe.Power), villains: string.IsNullOrEmpty(foe.Tag));   // no alliance = its first guards
             long arriveTicks = at.ToUniversalTime().Ticks;
             int seed = unchecked((int)(arriveTicks ^ (arriveTicks >> 32)) ^ building.Id.GetHashCode() ^ defIndex);
             rep.won = defenders.Count == 0;

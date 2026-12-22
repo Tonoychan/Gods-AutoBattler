@@ -20,6 +20,13 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **2026-12-22: villains outside the campaign (user's request).** They replace heroes in alliance expeditions, Coin / Food / Wood / Stone
+  Points, the first guards of Neutral-Buildings, beside beasts, and two stand behind each High Beast (level 5 a tier). Bot castles, alliance
+  members' building lineups and rally allies keep heroes: they are players. `BeastTypes.Villains(key, count)` picks them, the same code and
+  list order in Unity and world-server, so a scout report shows who will fight; keep the two in step. No equipped skills, their own
+  innate skill on. In a rally only the High Beast's HP carries over (`record.rightHp[0]`: it must stay first in its team). High Beast HP
+  now 2,800 x2.47 a tier (T5 still ~104,000), as the villains slow low rallies. Measured old against new: beasts and points need at most
+  ~4 hero levels more, expeditions at most 4; rally length about the same. 25 of 25 server fights end the same in Unity.
 - **2026-12-22: the campaign is fought against the 19 villains only (user's decision).** No beasts or high beasts in X-1 to X-10; the user
   will make boss levels with beasts later (X-11, e.g. 1-11): NOT built, don't add them unasked. The "...Foe" assets stay for that. Nobody
   appears twice in a level; X-5 / X-8 have their lead villain, X-10 its boss, and a boss is an everyday enemy only in later areas

@@ -443,23 +443,24 @@ public partial class LocalWorldService
 
     static readonly Vector2Int[] EnemyCells = { new Vector2Int(0, 1), new Vector2Int(0, 2), new Vector2Int(1, 0), new Vector2Int(1, 3), new Vector2Int(2, 1) };
 
+    /// <summary>Who fights at a site: a beast with villains beside it, a resource point's villains, or a High Beast's team.
+    /// Villains bring their own skill and no equipped ones, as on the server.</summary>
     public List<CustomBattle.Unit> Enemies(MapSite site)
     {
         if (site.kind == SiteKind.Boss) return BossTeam(site, site.hp);
-        var rng = new System.Random(site.id.GetHashCode() * 31 + site.spawn);
-        var pool = GameCatalog.Instance.heroes.Where(h => h != null && h.name != site.look).OrderBy(_ => rng.Next()).ToList();
         bool beast = site.kind == SiteKind.Beast;
         int count = beast ? Mathf.Clamp(3 + site.level / 10, 3, 5) : 3;
         int level = beast ? Mathf.Clamp(site.level * 2, 1, 60) : Mathf.Clamp(site.level * 4, 1, 60);
         int rarity = Mathf.Min(5, level / 12);
+        var villains = BeastTypes.Villains($"{site.id}:{site.spawn}", count);
         var list = new List<CustomBattle.Unit>();
         for (int i = 0; i < count; i++)
         {
             // a beast leads with its own look, bigger and named
-            string hero = beast && i == 0 && !string.IsNullOrEmpty(site.look) ? site.look : pool[i % pool.Count].name;
+            string hero = beast && i == 0 && !string.IsNullOrEmpty(site.look) ? site.look : villains[i];
             list.Add(new CustomBattle.Unit
             {
-                hero = hero, cell = EnemyCells[i], level = level, rarity = rarity, skillLevel = Mathf.Clamp(1 + level / 6, 1, 11), skills = PickSkills(rng),
+                hero = hero, cell = EnemyCells[i], level = level, rarity = rarity, skillLevel = 1, skills = new string[0],
                 displayName = beast && i == 0 ? site.name : null, scale = beast && i == 0 ? 1.2f : 1f,
             });
         }

@@ -8,7 +8,8 @@ static class BotTeamGenerator
         HeroCombatCatalog catalog,
         string key,
         int targetPower,
-        IReadOnlyList<string>? heroes = null)   // the heroes to use (a rally ally's, as the game shows them); null = any
+        IReadOnlyList<string>? heroes = null,   // the heroes to use (a rally ally's, as the game shows them); null = any
+        bool villains = false)   // building guards: villains picked by the key, with their own skills
     {
         var ids = catalog.ListHeroIds().OrderBy(_ => Random.Shared.Next()).Take(WorldCastleRules.MaxSimHeroes).ToList();
         if (ids.Count == 0)
@@ -17,6 +18,7 @@ static class BotTeamGenerator
         var rng = new Random(key.GetHashCode());
         ids = ids.OrderBy(_ => rng.Next()).Take(WorldCastleRules.MaxSimHeroes).ToList();
         if (heroes?.Where(h => catalog.TryGet(h, out var e) && e.Playable).Distinct().Take(WorldCastleRules.MaxSimHeroes).ToList() is { Count: > 0 } given) ids = given;
+        if (villains) ids = BeastTypes.Villains(key, WorldCastleRules.MaxSimHeroes).ToList();
         int level = 1, rarity = 0;
         for (; level < Progression.MaxLevel; level++)
         {
@@ -42,7 +44,7 @@ static class BotTeamGenerator
             {
                 Id = id,
                 HeroId = id,
-                UseUnique = false,   // bots are tuned to fight without signature skills
+                UseUnique = villains,   // bots are tuned to fight without signature skills
                 Level = level,
                 Rarity = rarity,
                 IsLeft = false,

@@ -181,6 +181,7 @@ public partial class LocalWorldService
             d.isPlayer = w.isPlayer;
             d.stationed = w.stationed;
             d.power = w.power;
+            if (!d.isPlayer && d.tag == "") d.team = TeamOfPower($"{site.id}:{d.name}", d.power, true);   // the server's guards: same key, same villains
         }
         while (site.defenders.Count > wire.Length)
             site.defenders.RemoveAt(site.defenders.Count - 1);
@@ -206,11 +207,13 @@ public partial class LocalWorldService
     /// <summary>The player's campaign lineup power: what garrisons are measured against.</summary>
     static int PlayerSquadPower() => Mathf.Max(1000, BestFivePower());
 
-    /// <summary>Five heroes (picked from the key) levelled until they reach a power; at most level 60 Mythic, as a player's.</summary>
-    static List<CustomBattle.Unit> TeamOfPower(string key, int power)
+    /// <summary>Five heroes (picked from the key) levelled until they reach a power; at most level 60 Mythic, as a player's.
+    /// <paramref name="villains"/>: building guards, with their own skill and no equipped ones, as on the server.</summary>
+    static List<CustomBattle.Unit> TeamOfPower(string key, int power, bool villains = false)
     {
         var rng = new System.Random(key.GetHashCode());
-        var heroes = GameCatalog.Instance.heroes.Where(h => h != null).OrderBy(_ => rng.Next()).Take(EnemyCells.Length).ToList();
+        var heroes = villains ? BeastTypes.Villains(key, EnemyCells.Length).Select(GameCatalog.Instance.Hero).ToList()
+            : GameCatalog.Instance.heroes.Where(h => h != null).OrderBy(_ => rng.Next()).Take(EnemyCells.Length).ToList();
         int level = 1, rarity = 0;
         for (; level < Progression.MaxLevel; level++)
         {
@@ -219,7 +222,7 @@ public partial class LocalWorldService
         }
         return heroes.Select((h, i) => new CustomBattle.Unit
         {
-            hero = h.name, cell = EnemyCells[i], level = level, rarity = rarity, skillLevel = Mathf.Clamp(1 + level / 6, 1, 11), skills = PickSkills(rng),
+            hero = h.name, cell = EnemyCells[i], level = level, rarity = rarity, skillLevel = Mathf.Clamp(1 + level / 6, 1, 11), skills = villains ? new string[0] : PickSkills(rng),
         }).ToList();
     }
 
@@ -228,13 +231,17 @@ public partial class LocalWorldService
     /// <summary>A building nobody has taken yet is held by a 5-lineup bot garrison.</summary>
     void EnsureGarrison(MapSite b)
     {
-        if (b.kind != SiteKind.Building || !string.IsNullOrEmpty(b.owner) || b.defenders.Count > 0 || b.Locked(Now)) return;
+        if (b.kind != SiteKind.Building || !string.IsNullOrEmpty(b.owner) || b.Locked(Now)) return;
+        // guards saved before they were villains
+        if (b.defenders.All(d => !d.isPlayer && string.IsNullOrEmpty(d.tag) && (d.team ?? new List<CustomBattle.Unit>()).Any(u => !BeastTypes.AllVillains.Contains(u.hero)))) b.defenders.Clear();
+        if (b.defenders.Count > 0) return;
         var rng = new System.Random(b.id.GetHashCode());
         int basePower = Mathf.RoundToInt(PlayerSquadPower() * BuildingRules.GarrisonPower[(int)b.size]);
         for (int i = 0; i < BuildingRules.Slots; i++)
         {
-            var team = TeamOfPower(b.id + "g" + i, Mathf.RoundToInt(basePower * (0.8f + 0.4f * (float)rng.NextDouble())));
-            b.defenders.Add(new BuildingDefender { name = $"Guard {i + 1}", tag = "", team = team, power = TeamPower(team) });
+            string guard = $"Guard {i + 1}";
+            var team = TeamOfPower($"{b.id}:{guard}", Mathf.RoundToInt(basePower * (0.8f + 0.4f * (float)rng.NextDouble())), true);
+            b.defenders.Add(new BuildingDefender { name = guard, tag = "", team = team, power = TeamPower(team) });
         }
     }
 

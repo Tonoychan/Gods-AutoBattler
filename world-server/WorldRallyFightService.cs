@@ -99,7 +99,7 @@ sealed class WorldRallyFightService
 
             var sim = QuickBattleSim.RunMelee(attackers, defenders, new MeleeSimRequest { Seed = seed++, MaxRounds = 30 });
             if (f.IsPlayer) fallen = sim.LeftFallen;
-            long left = sim.RightAlive == 0 ? 0 : Math.Min(hp, sim.RightHp);
+            long left = Math.Min(hp, sim.Record!.rightHp[0]);   // the beast's own: its villains don't count
             rep.damageLines.Add($"{f.Name}: {hp - left:N0} damage");
             rep.squads.Add(new RallySquadDto
             {
