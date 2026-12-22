@@ -186,7 +186,7 @@ Sizes: S = small, M = medium, L = large.
       the player and the alliance; a collected one comes back somewhere else. Nothing is guarded: the first squad to arrive has a temple or a drop at once. Free teleports, 60 seconds between two. No safe place, no shields: anyone may attack any
       castle. The winner takes a share of the points its owner has from drops, no coins or resources; after three hits it burns and goes back to its own zone; heroes are out for 90 seconds. The real castle on
       the World Map stays where it is. That share is 25%. Temples pay 300 + 60 a minute, 800 + 150, 2,500 + 500.
-      The fight is 30 minutes (was an hour), points double in the last 5; 1,000 points for the full reward. The Amrit pot isn't carried any more: it is taken like a drop. Players may enter 5 minutes before the
+      The fight is 30 minutes (was an hour), points double in the last 5; 1,000 points for the full reward. A temple that is still closed stands under a shield with its opening time on it. The Amrit pot isn't carried any more: it is taken like a drop. Players may enter 5 minutes before the
       start to plan, with a chat of their own for those in the fight. Asked, not answered yet: that chat for one side only; teleports inside the own zone only before the start; the pot from minute 15,
       3,000 points, again 5 minutes after it was taken; a missing player replaced after 5 minutes (was 10).
 - [ ] 5.3 several kingdoms · 5.4 monthly KvK (36)
