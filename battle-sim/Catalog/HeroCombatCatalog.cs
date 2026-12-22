@@ -18,6 +18,8 @@ public sealed class HeroCombatEntry
     public bool MagicalMelee { get; init; }
     /// <summary>One of the heroes players and bots use now. False: seasonal heroes, summons and monsters.</summary>
     public bool Playable { get; init; } = true;
+    /// <summary>Unity HeroRole: Attacker, Tank, Healer or Support.</summary>
+    public string Role { get; init; } = "Attacker";
 }
 
 /// <summary>Server-side hero combat data (exported from Unity HeroDefinition assets).</summary>
@@ -114,6 +116,7 @@ public sealed class HeroCombatCatalog
             ArrowShot = h.TryGetProperty("rangedShot", out var rs) && rs.GetInt32() == 1,
             MagicalMelee = h.TryGetProperty("magicalMelee", out var mm) && mm.ValueKind == JsonValueKind.True,
             Playable = !h.TryGetProperty("playable", out var pl) || pl.ValueKind != JsonValueKind.False,
+            Role = h.TryGetProperty("role", out var ro) ? ro.GetString() ?? "Attacker" : "Attacker",
         };
     }
 

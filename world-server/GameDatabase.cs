@@ -56,6 +56,7 @@ partial class GameDatabase
         InitDuelSchema(c);
         InitMokshaSchema(c);
         InitBrawlSchema(c);
+        InitDraftSchema(c);
         InitMapCastleSchema(c);
         InitMapSiteSchema(c);
         InitMapBuildingSchema(c);

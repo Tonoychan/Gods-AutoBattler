@@ -45,6 +45,7 @@ public static class HeroCombatBlueprintExport
                 rangedShot = (int)def.rangedShot,
                 magicalMelee = def.magicalMelee,
                 playable = cat.heroes.Contains(def),
+                role = def.role.ToString(),
             });
         }
 
@@ -76,6 +77,7 @@ public static class HeroCombatBlueprintExport
         public int attackStyle;
         public int rangedShot;
         public bool magicalMelee, playable;
+        public string role;
     }
 
     [System.Serializable]
