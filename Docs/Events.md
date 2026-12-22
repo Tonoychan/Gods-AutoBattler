@@ -1,0 +1,59 @@
+# Events: build plan
+
+Spec (rules, numbers, "done when"): https://claude.ai/artifact/BTmGAcqLumKHEKbip7kSYP (user, 2026-12-22). This file is the order of
+work, what the code already has, and where the spec and the code don't meet. Status is kept here.
+
+**How we work:** one step at a time. Each step: server + test in `tools/server-tests`, then the game, then a quick look in Play mode,
+commit, the user checks, next step. All numbers go in the blueprint (`events.*`), all times are UTC, the server decides.
+
+## What the code has today
+| Spec part | Already there | Missing |
+|---|---|---|
+| F1 schedule | `events` in the blueprint (Arena, PvP only), `world-server/Blueprint.cs` reads the file live | `events.schedule`, `/events/active` |
+| F2 tokens | wallet columns coins, gems, food, wood, stone (`GameDatabase`, `SaveSync.Currency`) | `eventTokens`, the shop, the weekly conversion |
+| F3 counters | quest kinds counted on the DEVICE (`Quests.Report`) | a server stream |
+| F4 boards, tiers | `TierRewards` popup, Arena / PvP rows; notices reach Mail as text only | score tables, claims, Mail with rewards from the server |
+| F5 modifiers | nothing shared | both sims + golden fixtures |
+| F6 hub | Events screen with 4 tabs (Calendar, Arena, Unranked, Ranked) | a Live tab, Town banner |
+
+## Where the spec and the code don't meet
+1. **Some counted actions still happen on the device** (campaign wins, hero levels, Gurukul, Tirtha, Arena / PvP wins: phase 2-4 of
+   `ServerAuthority.md`). The server counts by itself everything it does (summons, building and research starts, skill upgrades, star-ups,
+   map fights, rallies, castles). For the rest the game reports, and the server caps each kind per day. Close them as fights move over.
+2. **Summon tickets, avatar frames and speed-up items don't exist.** Shop and prizes start with what exists (shards, resources, gems,
+   coins); each new item is its own small step.
+3. **There is one kingdom** (`DefaultShardId`). Kingdom boards and Lift Govardhan work with it. KvK (36) needs several: its own step first.
+4. **Few real players:** boards list real players only; bots stand in where the spec says so (Duel, Draft, Samudra Manthan).
+5. Daily quests reset at LOCAL midnight, events at 00:00 UTC. Left as it is; the hub shows event countdowns.
+
+## Steps
+Sizes: S = small, M = medium, L = large.
+
+**Phase 1: foundation and the first week**
+- [ ] 1.1 (S) F1 schedule: `events.schedule[]` with fixed dates or weekly / monthly repeats, `GET /events/active`, debug start / end.
+- [ ] 1.2 (S) F6 hub: Live tab, one card per running event (timer, progress, red dot), coming-soon cards.
+- [ ] 1.3 (S) F3 counters: `Activity.Report` on the server, device reports with daily caps.
+- [ ] 1.4 (M) F4: `event_score`, tier claims, boards, rank rewards sent as Mail with items.
+- [ ] 1.5 (M) F2 + event 24: tokens in the wallet, token shop with weekly stock, conversion on Monday.
+- [ ] 1.6 (S) Power Surge (23)
+- [ ] 1.7 (S) 7-day login (32)
+- [ ] 1.8 (S) Lift Govardhan (21), with the meter on the Town HUD
+- [ ] 1.9 (S) Myth Quiz (34), 60 questions; Town banner for the week's headline events
+
+**Phase 2: solo fights and the pass**
+- [ ] 2.1 (M) F5 battle modifiers in Unity and battle-sim, 3+ golden fixtures
+- [ ] 2.2 Boss Rush (3) · 2.3 Tandava (6) · 2.4 Trimurti tower (1) · 2.5 Divine Path pass (25)
+
+**Phase 3: map and alliance**
+- [ ] 3.1 Battle Honors (17) · 3.2 Asura Invasion (15) · 3.3 Treasure Hunt (16) · 3.4 Alliance Duel (20) · 3.5 Moksha Patam (33)
+
+**Phase 4: PvP**
+- [ ] 4.1 Mirror Brawl (10) · 4.2 Kurukshetra Draft (9)
+
+**Phase 5: big modes**
+- [ ] 5.1 Relic Labyrinth (8) · 5.2 battle scene + Samudra Manthan (19) · 5.3 several kingdoms · 5.4 monthly KvK (36)
+
+Later phase (not now): 2, 4, 12, 26, 27, 31.
+
+## Decisions
+Open until the user answers; the spec's default is used only after asking (spec, "Open questions").
