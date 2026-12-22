@@ -80,11 +80,15 @@ sealed class WorldCastleFightService
 
         if (rep.won)
         {
-            rep.coins = Math.Min(WorldCastleRules.CastleCoinCap,
-                (int)MathF.Round(castle.Power * WorldCastleRules.BotCoinsPerPower * WorldCastleRules.CastleCoinSlice));
             rep.honor = WorldCastleRules.HonorPerWin + castle.Power / WorldCastleRules.PowerPerExtraHonor;
-            if (db.Grant(playerId, "coins", rep.coins) == null)
-                log.LogWarning("Castle win coin grant failed for {Player}", playerId);
+            foreach (var (kind, amount) in WorldCastleRules.BotLoot(castle.Power))
+            {
+                if (amount <= 0) continue;
+                if (db.Grant(playerId, kind, amount) == null)
+                    log.LogWarning("Castle win {Kind} grant failed for {Player}", kind, playerId);
+                if (kind == "coins") rep.coins = amount;
+                rep.rewards.Add(new RewardLineDto { kind = kind, amount = amount });
+            }
             db.AddPlayerHonor(playerId, rep.honor);
             rep.lines.Add($"+{rep.honor} Honor");
             if (RecordHit(castle, march.ArriveUtc))
@@ -95,7 +99,6 @@ sealed class WorldCastleFightService
                 rep.lines.Add($"{castle.Name} was hit {WorldCastleRules.HitsToTeleport} times this hour and teleported away.");
             }
             db.SaveMapCastle(castle, GameDatabase.DefaultShardId);
-            rep.rewards.Add(new RewardLineDto { kind = "coins", amount = rep.coins });
         }
         else
         {
@@ -171,12 +174,14 @@ sealed class WorldCastleFightService
 
         if (rep.won)
         {
-            // a slice of the defender's coins moves to the winner
-            int theirCoins = db.GetWallet(defenderId)?.Coins ?? 0;
-            int slice = Math.Min(WorldCastleRules.CastleCoinCap, (int)MathF.Round(theirCoins * WorldCastleRules.CastleCoinSlice));
-            if (slice > 0 && db.Spend(defenderId, "coins", slice).ok) db.Grant(playerId, "coins", slice);
-            else slice = 0;
-            rep.coins = slice;
+            // the loot moves from the defender to the winner
+            foreach (var (kind, amount) in WorldCastleRules.PlayerLoot(db, defenderId))
+            {
+                if (amount <= 0 || !db.Spend(defenderId, kind, amount).ok) continue;
+                db.Grant(playerId, kind, amount);
+                if (kind == "coins") rep.coins = amount;
+                rep.rewards.Add(new RewardLineDto { kind = kind, amount = amount });
+            }
             rep.honor = WorldCastleRules.HonorPerWin + defPower / WorldCastleRules.PowerPerExtraHonor;
             db.AddPlayerHonor(playerId, rep.honor);
             rep.lines.Add($"+{rep.honor} Honor");
@@ -188,18 +193,6 @@ sealed class WorldCastleFightService
                 rep.targetX = nx;
                 rep.targetY = ny;
                 rep.lines.Add($"{castle.Name} was hit {WorldCastleRules.HitsToTeleport} times this hour and teleported away.");
-            }
-            if (slice > 0) rep.rewards.Add(new RewardLineDto { kind = "coins", amount = slice });
-            // Food, Wood and Stone above the defender's Storehouse raid-safe amount
-            var wallet = db.GetWallet(defenderId);
-            int storehouse = WorldCastleRules.BuildingLevel(db.GetProgress(defenderId)?.BuildingsJson, "Storehouse");
-            foreach (var (kind, have) in new[] { ("food", wallet?.Food ?? 0), ("wood", wallet?.Wood ?? 0), ("stone", wallet?.Stone ?? 0) })
-            {
-                int take = Math.Min(WorldCastleRules.RaidCap, (int)MathF.Round(Math.Max(0, have - WorldCastleRules.RaidSafe(kind, storehouse)) * WorldCastleRules.RaidSlice));
-                if (take <= 0 || !db.Spend(defenderId, kind, take).ok) continue;
-                db.Grant(playerId, kind, take);
-                rep.rewards.Add(new RewardLineDto { kind = kind, amount = take });
-                rep.lines.Add($"+{take:N0} {char.ToUpper(kind[0]) + kind[1..]}");
             }
         }
         else

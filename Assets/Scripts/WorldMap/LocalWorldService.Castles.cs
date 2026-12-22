@@ -121,6 +121,7 @@ public partial class LocalWorldService
                 target.shieldUntil = System.DateTime.UtcNow.AddHours(WorldRules.ShieldHours).Ticks;
                 target.hits.Clear();
             }
+            else target?.hits.Add(DateTime.UtcNow.Ticks);   // burns at once; the next map load brings the server's own time
         }
         else if (!fight.noFight && !fight.won && fight.downHeroes != null && fight.downHeroes.Length > 0)
             PutDown(fight.downHeroes, System.DateTime.UtcNow.Ticks);
@@ -145,11 +146,16 @@ public partial class LocalWorldService
         rep.title = (rep.won ? "Victory · " : "Defeat · ") + target.name;
         if (rep.won)
         {
-            int coins = Mathf.Min(WorldRules.CastleCoinCap, Mathf.RoundToInt(target.power * WorldRules.BotCoinsPerPower * WorldRules.CastleCoinSlice));
+            var loot = WorldRules.BotLoot(target.power);
             int honor = WorldRules.HonorPerWin + target.power / WorldRules.PowerPerExtraHonor;
-            PlayerInventory.Current.AddCoins(coins);
+            PlayerInventory.Current.AddCoins(loot.coins);
             s.honor += honor;
-            rep.rewards.Add(RewardItem.Coins(coins));
+            rep.rewards.Add(RewardItem.Coins(loot.coins));
+            foreach (var (c, n) in new[] { (SaveSync.Currency.Food, loot.food), (SaveSync.Currency.Wood, loot.wood), (SaveSync.Currency.Stone, loot.stone) })
+            {
+                PlayerInventory.Current.AddResource(c, n, "raid");
+                rep.rewards.Add(RewardItem.Of(c, n));
+            }
             rep.lines.Add($"+{honor} Honor");
             if (Hit(target, m.arrive)) rep.lines.Add($"{target.name} was hit {WorldRules.HitsToTeleport} times this hour and teleported away.");
         }

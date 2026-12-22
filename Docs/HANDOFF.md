@@ -20,6 +20,14 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **2026-12-22: castle loot in scout reports, bot castles give resources, NEW tag in Mail.** A castle's scout report shows
+  "Loot if you win" (`ScoutReport.loot`, `LootView`). Real players: the server counts it with the same rule the fight uses
+  (`WorldCastleRules.PlayerLoot`: 3% of coins, max 15,000; 5% of Food / Wood / Stone above the Storehouse's raid-safe amount, max
+  50,000 each). Bots: `BotLoot`, now also resources (30 Food, 30 Wood, 24 Stone per power, 5% of it; same numbers in Unity
+  `WorldRules.BotLoot`). A beaten castle burns on the winner's map at once; a server notice (raided, scouted) makes the
+  defender's game refresh castle and wallet. Test: `test_castle_loot.py`. Mail rows: a red NEW tag instead of the dot, until
+  tapped; the mail the screen opens by itself keeps it while open. Badge = NEW mails + unclaimed rewards.
+  Not checked: the defender's screen with two real games running.
 - **2026-12-22: the launch roster (user's workbook "Hindu Gods & Goddesses 2.xlsx"; every hero, enemy and skill: `Docs/Roster.md`).**
   - **40 heroes**, 30 of them new. `HeroDefinition` has `role` (Tank / Healer / Support / Attacker), attack style, `magicalMelee`,
     `artFrom` (placeholder pictures; importing a hero's own art clears it) and `seasonal` = switched off. The 20 old heroes not

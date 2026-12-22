@@ -3,7 +3,7 @@ using BattleSim;
 
 /// <summary>
 /// A Hamsa scouting another player's castle: the server's copy of their Castle Defence lineup (levels, stars and skills
-/// from the server's own records), and a notice so they know they were scouted. Beasts, bosses, bot castles and
+/// from the server's own records) and what a raid would take, and a notice so they know they were scouted. Beasts, bosses, bot castles and
 /// buildings are scouted from the map data the game already has.
 /// </summary>
 sealed class WorldScoutService(GameDatabase db, HeroCombatData heroData)
@@ -39,9 +39,10 @@ sealed class WorldScoutService(GameDatabase db, HeroCombatData heroData)
         var me = db.GetPlayerCastle(playerId);
         string who = me == null ? "Someone" : string.IsNullOrEmpty(me.Tag) ? me.Name : $"{me.Name} [{me.Tag}]";
         string where = me == null ? "" : $" at X {me.X} · Y {me.Y}";
-        db.AddNotice(defenderId, "Your castle was scouted", $"{who}{where} sent a Hamsa and saw your Castle Defence lineup.");
+        db.AddNotice(defenderId, "Your castle was scouted", $"{who}{where} sent a Hamsa and saw your Castle Defence lineup and what could be looted.");
 
-        return (true, new { name = castle.Name, tag = castle.Tag, units = heroes }, null);
+        var loot = WorldCastleRules.PlayerLoot(db, defenderId).ToDictionary(l => l.kind, l => l.amount);
+        return (true, new { name = castle.Name, tag = castle.Tag, units = heroes, loot }, null);
     }
 }
 

@@ -4,6 +4,8 @@ static class WorldCastleRules
     public const float CastleCoinSlice = 0.03f;
     public const int CastleCoinCap = 15000;
     public const int BotCoinsPerPower = 5;
+    /// <summary>A bot's Food and Wood (Stone: BotStonePerPower) above its raid-safe amount, per point of power.</summary>
+    public const int BotResourcePerPower = 30, BotStonePerPower = 24;
     public const int CastleXp = 300;
     public const float LossXp = 0.25f;
     public const int HonorPerWin = 10;
@@ -32,6 +34,26 @@ static class WorldCastleRules
     }
     public const float RaidSlice = 0.05f;
     public const int RaidCap = 50000;
+
+    static int CoinLoot(int coins) => Math.Min(CastleCoinCap, (int)MathF.Round(coins * CastleCoinSlice));
+    static int ResourceLoot(int unsafeAmount) => Math.Min(RaidCap, (int)MathF.Round(Math.Max(0, unsafeAmount) * RaidSlice));
+
+    /// <summary>What beating a bot castle gives (Unity WorldRules.BotLoot).</summary>
+    public static (string kind, int amount)[] BotLoot(int power) =>
+    [
+        ("coins", CoinLoot(power * BotCoinsPerPower)), ("food", ResourceLoot(power * BotResourcePerPower)),
+        ("wood", ResourceLoot(power * BotResourcePerPower)), ("stone", ResourceLoot(power * BotStonePerPower)),
+    ];
+
+    /// <summary>What beating this player's castle would take now: a slice of the coins, and of each resource above the
+    /// Storehouse's raid-safe amount. The fight takes it and a scout report shows it.</summary>
+    public static (string kind, int amount)[] PlayerLoot(GameDatabase db, string playerId)
+    {
+        var w = db.GetWallet(playerId);
+        int storehouse = BuildingLevel(db.GetProgress(playerId)?.BuildingsJson, "Storehouse");
+        int Take(string kind, int have) => ResourceLoot(have - RaidSafe(kind, storehouse));
+        return [("coins", CoinLoot(w?.Coins ?? 0)), ("food", Take("food", w?.Food ?? 0)), ("wood", Take("wood", w?.Wood ?? 0)), ("stone", Take("stone", w?.Stone ?? 0))];
+    }
 
     /// <summary>A building's level in the player's progress copy (Unity PlayerBuildings JSON); 1 when missing or ruined.</summary>
     public static int BuildingLevel(string? buildingsJson, string id)

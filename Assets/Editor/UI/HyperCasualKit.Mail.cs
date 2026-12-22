@@ -193,18 +193,8 @@ public static partial class HyperCasualKit
         v.reportNote = PText(rep.transform, "Note", "", 26, ParchmentKit.InkSoft, TextAlignmentOptions.TopLeft, PFont.Black);
         Stretch(v.reportNote.rectTransform, P + 4, 390, P + 4, 150);
         v.reportNote.textWrappingMode = TextWrappingModes.Normal;
-        v.reportLoot = MakeLoot(rep.transform, 4, new Vector2(190f, 64f), 12f, 46f, 30f);
+        v.reportLoot = MakeLootRow(rep.transform, "Lost in the raid", ParchmentKit.Hex("F6E0DC"));
         TopStrip((RectTransform)v.reportLoot.transform, P, 390, P, 110);
-        PText(v.reportLoot.transform, "Label", "Lost in the raid", 26, ParchmentKit.InkSoft, TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(4f, 0f), new Vector2(500f, 36f));
-        foreach (var c in v.reportLoot.chips)
-        {
-            ((RectTransform)c.transform).anchoredPosition += new Vector2(0f, -44f);   // under the label
-            var back = AddImage(c, ParchmentKit.S("Card"), false);
-            back.color = ParchmentKit.Hex("F6E0DC");
-            back.preserveAspect = false;
-            back.type = Image.Type.Sliced;
-            CornerRadius(back, 16f);
-        }
         var won = NewUI("Rewards", rep.transform);
         v.reportRewards = won;
         TopStrip((RectTransform)won.transform, P, 390, P, 176);
@@ -349,7 +339,13 @@ public static partial class HyperCasualKit
         ci.preserveAspect = true;
         ci.raycastTarget = false;
         v.reward = coin;
-        v.unread = PDot(go.transform, MR, new Vector2(-12f, 0f), 24f);
+        var fresh = PImage(go.transform, "New", "Chip", TL, new Vector2(4f, -4f), new Vector2(70f, 32f));   // on the picture's corner
+        CornerRadius(fresh, 12f);
+        fresh.color = ParchmentKit.Hex("E0453A");
+        fresh.raycastTarget = false;
+        var freshText = PText(fresh.transform, "Text", "NEW", 20, Color.white, TextAlignmentOptions.Center, PFont.Black);
+        Stretch(freshText.rectTransform, 0, 0, 0, 2);
+        v.unread = fresh.gameObject;
         return v;
     }
 
@@ -380,6 +376,23 @@ public static partial class HyperCasualKit
             v.chips[i] = c;
         }
         go.SetActive(false);
+        return v;
+    }
+
+    /// <summary>A label over one row of four loot chips.</summary>
+    static LootView MakeLootRow(Transform parent, string label, Color chip)
+    {
+        var v = MakeLoot(parent, 4, new Vector2(190f, 64f), 12f, 46f, 30f);
+        PText(v.transform, "Label", label, 26, ParchmentKit.InkSoft, TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(4f, 0f), new Vector2(500f, 36f));
+        foreach (var c in v.chips)
+        {
+            ((RectTransform)c.transform).anchoredPosition += new Vector2(0f, -44f);   // under the label
+            var back = AddImage(c, ParchmentKit.S("Card"), false);
+            back.color = chip;
+            back.preserveAspect = false;
+            back.type = Image.Type.Sliced;
+            CornerRadius(back, 16f);
+        }
         return v;
     }
 
@@ -490,6 +503,9 @@ public static partial class HyperCasualKit
             v.rowSkills[i].overflowMode = TextOverflowModes.Ellipsis;
             v.rowPowers[i] = PText(row.transform, "Power", "0", 20, ParchmentKit.Ink, TextAlignmentOptions.Right, PFont.Black, MR, new Vector2(-12f, 0f), new Vector2(110f, 30f));
         }
+
+        v.loot = MakeLootRow(bt, "Loot if you win", ParchmentKit.Hex("E3F1E2"));
+        TopStrip((RectTransform)v.loot.transform, 0, 448, 0, 110);
 
         TMP_Text attackLabel, goLabel;
         (v.attack, attackLabel) = PButton(t, "Attack", "Button_Teal", "Attack", 36, BR, new Vector2(-P, P), new Vector2(260f, 96f));

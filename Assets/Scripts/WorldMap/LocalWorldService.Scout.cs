@@ -58,6 +58,11 @@ public partial class LocalWorldService
             rep.tag = castle.tag ?? "";
             rep.x = castle.x; rep.y = castle.y;
             rep.info = "Castle Defence";
+            if (!castle.id.StartsWith("u:", StringComparison.Ordinal))   // a real player's loot is known to the server only
+            {
+                var l = WorldRules.BotLoot(castle.power);
+                rep.loot = LootText(l.coins, l.food, l.wood, l.stone);
+            }
             rep.lineups.Add(Lineup("Castle Defence", castle.name, false, CastleTeam(castle)));
             return rep;
         }
@@ -91,6 +96,8 @@ public partial class LocalWorldService
         rep.lineups.Add(Lineup(rep.kind, site.name, false, Enemies(site)));
         return rep;
     }
+
+    static string LootText(int coins, int food, int wood, int stone) => $"+{coins:N0} coins, +{food:N0} Food, +{wood:N0} Wood, +{stone:N0} Stone";
 
     static string Clock(long ticks)
     {
@@ -126,6 +133,7 @@ public partial class LocalWorldService
         {
             target = targetId, kind = "Castle", name = reply.name, tag = reply.tag ?? "", info = "Castle Defence",
             x = castle != null ? castle.x : t.toX, y = castle != null ? castle.y : t.toY, taken = t.arrive,
+            loot = reply.loot != null ? LootText(reply.loot.coins, reply.loot.food, reply.loot.wood, reply.loot.stone) : "",
         };
         t.report.lineups.Add(l);
         Save();

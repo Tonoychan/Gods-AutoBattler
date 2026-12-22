@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>One mail in the Mail list: icon (or the opponent's face on reports), title, sender and age, reward coin, unread dot.</summary>
+/// <summary>One mail in the Mail list: icon (or the opponent's face on reports), title, sender and age, reward chest, NEW tag while unread.</summary>
 public class MailRowView : MonoBehaviour
 {
     public Button button;

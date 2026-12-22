@@ -336,6 +336,11 @@ public sealed class OnlineWorldService : IWorldService
         if (tick.notices != null)
             foreach (var n in tick.notices)
                 if (n != null) _ = Notice(n);
+        if (tick.notices != null && tick.notices.Length > 0)   // maybe raided: show the fire and what was taken now
+        {
+            _ = RefreshShardAsync();
+            _ = SaveSync.SyncWalletAsync();
+        }
         if (tick.castleFights != null)
         {
             foreach (var cf in tick.castleFights)

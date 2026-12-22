@@ -47,6 +47,15 @@ public static class WorldRules
     public const int CastleCoinCap = 15000;
     /// <summary>Bots have no coin balance: they count as holding this many coins per point of power.</summary>
     public const int BotCoinsPerPower = 5;
+    /// <summary>A bot's Food and Wood (Stone: BotStonePerPower) above its raid-safe amount, per point of power.</summary>
+    public const int BotResourcePerPower = 30, BotStonePerPower = 24;
+    /// <summary>What beating a bot castle gives (world-server WorldCastleRules.BotLoot).</summary>
+    public static (int coins, int food, int wood, int stone) BotLoot(int power)
+    {
+        int Take(int have) => Mathf.Min(Buildings.RaidCap, Mathf.RoundToInt(have * Buildings.RaidSlice));
+        int food = Take(power * BotResourcePerPower);
+        return (Mathf.Min(CastleCoinCap, Mathf.RoundToInt(power * BotCoinsPerPower * CastleCoinSlice)), food, food, Take(power * BotStonePerPower));
+    }
     /// <summary>A burning castle loses this share of its Food, Wood and Stone over a full hour, minute by minute.</summary>
     public const float BurnPerHour = 0.1f;
     public static int BurnLoss(int have, int minutes) => Mathf.RoundToInt(have * (1f - Mathf.Pow(1f - BurnPerHour, minutes / 60f)));

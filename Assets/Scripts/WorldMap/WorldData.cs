@@ -181,6 +181,8 @@ public class ScoutReport
     public float hp;
     public int x, y;
     public long taken;
+    /// <summary>A castle: what winning would take, for LootView ("+1,200 coins, +900 Food, ..."); "" = not known.</summary>
+    public string loot = "";
     public List<ScoutLineup> lineups = new List<ScoutLineup>();
     public bool Has => !string.IsNullOrEmpty(target);
 }

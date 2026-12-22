@@ -24,6 +24,7 @@ public class ScoutReportView : MonoBehaviour
     public TMP_Text[] rowNames, rowSkills, rowPowers;
     public Button goTo, attack, delete;
     public RectTransform body;
+    [Tooltip("A castle: what winning would take.")] public LootView loot;
 
     ScoutReport shown;
     int tab;
@@ -64,6 +65,7 @@ public class ScoutReportView : MonoBehaviour
         info.text = line == null ? r.info
             : r.kind == "Building" ? (line.beaten ? "Beaten this lock" : $"Placed by {line.placedBy}")
             : $"{line.units.Count} hero{(line.units.Count == 1 ? "" : "es")} defending";
+        loot.Show(r.loot, new Color(0.18f, 0.49f, 0.2f));
         bool boss = !string.IsNullOrEmpty(r.hpLine);
         hpRoot.SetActive(boss);
         if (boss) { hpBar.SetInstant(r.hp); hpText.text = r.hpLine; }

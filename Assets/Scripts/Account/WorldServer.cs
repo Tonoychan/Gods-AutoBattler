@@ -473,7 +473,8 @@ public static partial class WorldServer
 
     [System.Serializable] public class WorldScoutBody { public string targetId; }
     [System.Serializable] public class WorldScoutUnitWire { public string hero; public int column, level, rarity, power; public string[] skills; }
-    [System.Serializable] public class WorldScoutReply { public string name, tag; public WorldScoutUnitWire[] units; }
+    [System.Serializable] public class WorldScoutReply { public string name, tag; public WorldScoutUnitWire[] units; public WorldLootWire loot; }
+    [System.Serializable] public class WorldLootWire { public int coins, food, wood, stone; }
     [System.Serializable] public class WorldNoticeWire { public string title, body, createdUtc, replayId; }
 
     public static async Task<(WorldMarchWire march, string error)> StartMarchAsync(WorldMarchStartBody body)
