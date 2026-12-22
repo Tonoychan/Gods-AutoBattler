@@ -88,6 +88,7 @@ sealed class EventBoards(GameDatabase db, GachaPool pool, ILogger<EventBoards> l
         if (db.EventStanding(key, playerId).score < points) return (null, "Not enough points yet");
         if (!db.TryEventClaim(key, playerId, TierClaim(points))) return (null, "Already claimed");
         DivinePath.CountChest(db, playerId, EventClock.Now);
+        MokshaPatam.CountChest(db, playerId, EventClock.Now);
         return (Merge(Give(playerId, tier.rewards)).ToList(), null);
     }
 

@@ -9,7 +9,7 @@ static class EventClock
 }
 
 /// <summary>Development only: what is needed to see a whole event in a few minutes (the debug menu's Events page).</summary>
-sealed class EventCheats(GameDatabase db, PowerSurge surge, BossRush rush, Tandava trial, LiftGovardhan hill, TrimurtiTower tower, DivinePath pass, MythQuiz quiz, BattleHonors honors, AsuraInvasion invasion, TreasureHunt hunt, AllianceDuel duel)
+sealed class EventCheats(GameDatabase db, PowerSurge surge, BossRush rush, Tandava trial, LiftGovardhan hill, TrimurtiTower tower, DivinePath pass, MythQuiz quiz, BattleHonors honors, AsuraInvasion invasion, TreasureHunt hunt, AllianceDuel duel, MokshaPatam moksha)
 {
     static readonly string[] Rivals = ["Ravi", "Meera", "Arjun", "Kabir", "Isha", "Dev", "Anya", "Rohan", "Tara", "Vikram", "Leela", "Nikhil", "Priya", "Aarav", "Diya", "Kiran", "Uma", "Sahil", "Zoya", "Om"];
 
@@ -29,6 +29,7 @@ sealed class EventCheats(GameDatabase db, PowerSurge surge, BossRush rush, Tanda
                 {
                     EventSchedule.Force(run.Id, "end", 0, now);
                     db.EndEventBoards(run.Key, now);
+                    db.EndMoksha(run.Key, now);
                 }
                 db.EndEventBoards("asura_week@", now);   // the invasion's week of two event days
                 return null;
@@ -54,13 +55,14 @@ sealed class EventCheats(GameDatabase db, PowerSurge surge, BossRush rush, Tanda
                 honors.Debug(playerId, 1800, now);
                 invasion.Debug(playerId, "points", now);
                 duel.Debug(playerId, 3000, now);
+                moksha.Debug(playerId, 20, now);
                 return null;
             case "rivals":
                 foreach (var (key, mine, spread) in surge.Boards(playerId, now).Concat(rush.Boards(playerId, now)).Concat(trial.Boards(playerId, now)).Concat(honors.Boards(playerId, now)).Concat(invasion.Boards(playerId, now)))
                     foreach (string name in Rivals)
                         db.RaiseEventScore(key, EventBoards.Rival + name + (key.EndsWith(EventBoards.AllianceBoard) ? "'s Clan" : ""), spread(mine), now);
                 return null;
-            case "startOver": db.ForgetEvents(playerId, EventBoards.Rival); return null;
+            case "startOver": db.ForgetEvents(playerId, EventBoards.Rival); db.ForgetMoksha(playerId); return null;
             default: return "unknown_action";
         }
     }

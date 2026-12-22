@@ -72,6 +72,7 @@ builder.Services.AddSingleton<AsuraInvasion>();
 builder.Services.AddSingleton<InvasionFightService>();
 builder.Services.AddSingleton<TreasureHunt>();
 builder.Services.AddSingleton<AllianceDuel>();
+builder.Services.AddSingleton<MokshaPatam>();
 builder.Services.AddSingleton<EventCheats>();
 builder.Services.AddSingleton<WorldShopService>();
 builder.Services.AddSingleton<WorldMarchService>();
@@ -325,12 +326,13 @@ if (app.Environment.IsDevelopment())
         TownReply(PlayerId(user), db, id => Town.Debug(db, id, body.action ?? ""))).RequireAuthorization();
 
 // events (Docs/Events.md): the ones running now and in the next 7 days
-app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBoards boards, PowerSurge surge, TokenShop tokens, NewPlayer first, MythQuiz quiz, LiftGovardhan hill, BossRush rush, Tandava trial, TrimurtiTower tower, DivinePath pass, BattleHonors honors, AsuraInvasion invasion, TreasureHunt hunt, AllianceDuel duel, GameDatabase db) =>
+app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBoards boards, PowerSurge surge, TokenShop tokens, NewPlayer first, MythQuiz quiz, LiftGovardhan hill, BossRush rush, Tandava trial, TrimurtiTower tower, DivinePath pass, BattleHonors honors, AsuraInvasion invasion, TreasureHunt hunt, AllianceDuel duel, MokshaPatam moksha, GameDatabase db) =>
 {
     if (PlayerId(user) is not { } id) return Results.Unauthorized();
     var now = EventClock.Now;
     boards.Settle(now);
     hill.PayDue(id, now);
+    moksha.PayDue(id, now);
     first.Close(id, now);
     int have = tokens.Tokens(id, now);   // last week's become coins: before the letters are taken
     return Results.Ok(new
@@ -343,7 +345,7 @@ app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBo
             {
                 PowerSurge.Type => surge.Card(id, r, now), MythQuiz.Type => quiz.Card(id, now), LiftGovardhan.Type => hill.Card(r, now),
                 BossRush.Type => rush.Card(id, r, now), Tandava.Type => trial.Card(id, r, now), DivinePath.Type => pass.Card(id, r, now),
-                BattleHonors.Type => honors.Card(id, r, now), AsuraInvasion.Type => invasion.Card(id, r, now), TreasureHunt.Type => hunt.Card(id, r, now), AllianceDuel.Type => duel.Card(id, r, now), _ => ("", 0L, 0L, 0),
+                BattleHonors.Type => honors.Card(id, r, now), AsuraInvasion.Type => invasion.Card(id, r, now), TreasureHunt.Type => hunt.Card(id, r, now), AllianceDuel.Type => duel.Card(id, r, now), MokshaPatam.Type => moksha.Card(id, r), _ => ("", 0L, 0L, 0),
             };
             return new
             {
@@ -449,6 +451,8 @@ if (app.Environment.IsDevelopment())
         PlayerId(user) is not { } id ? Results.Unauthorized() : hunt.Debug(id, body.action ?? "", EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
     app.MapPost("/debug/alliance-duel", (ClaimsPrincipal user, AllianceDuel duel, EventPointsBody body) =>
         PlayerId(user) is not { } id ? Results.Unauthorized() : duel.Debug(id, body.points, EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
+    app.MapPost("/debug/moksha", (ClaimsPrincipal user, MokshaPatam moksha, EventPointsBody body) =>
+        PlayerId(user) is not { } id ? Results.Unauthorized() : moksha.Debug(id, body.points, EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
     app.MapPost("/debug/battle-honors", (ClaimsPrincipal user, BattleHonors honors, EventPointsBody body) =>
         PlayerId(user) is not { } id ? Results.Unauthorized() : honors.Debug(id, body.points, EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
     app.MapPost("/debug/tower", (ClaimsPrincipal user, TrimurtiTower tower, EventPointsBody body) =>
@@ -494,6 +498,18 @@ app.MapPost("/events/allianceDuel/claim", (ClaimsPrincipal user, AllianceDuel du
     var (rewards, error) = duel.Claim(id, body.points, EventClock.Now);
     return error != null ? Results.BadRequest(new { error }) : Results.Ok(new { state = duel.State(id, EventClock.Now), rewards });
 }).RequireAuthorization();
+app.MapPost("/events/mokshaPatam", (ClaimsPrincipal user, MokshaPatam moksha) =>
+    PlayerId(user) is not { } id ? Results.Unauthorized()
+    : moksha.State(id, EventClock.Now) is { } state ? Results.Ok(new { state }) : Results.BadRequest(new { error = "Moksha Patam is over" })).RequireAuthorization();
+app.MapPost("/events/mokshaPatam/roll", (ClaimsPrincipal user, MokshaPatam moksha) =>
+{
+    if (PlayerId(user) is not { } id) return Results.Unauthorized();
+    var (roll, error) = moksha.Roll(id, EventClock.Now);
+    return error != null ? Results.BadRequest(new { error }) : Results.Ok(new { state = moksha.State(id, EventClock.Now), roll });
+}).RequireAuthorization();
+app.MapPost("/events/mokshaPatam/buy", (ClaimsPrincipal user, MokshaPatam moksha, MokshaBuyBody body) =>
+    PlayerId(user) is not { } id ? Results.Unauthorized()
+    : moksha.Buy(id, body.with ?? "", EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok(new { state = moksha.State(id, EventClock.Now) })).RequireAuthorization();
 // the map asks this every few seconds while a hunt runs: no hunt is an answer, not an error
 app.MapPost("/events/treasureHunt", (ClaimsPrincipal user, TreasureHunt hunt) =>
     PlayerId(user) is not { } id ? Results.Unauthorized() : Results.Ok(new { state = hunt.State(id, EventClock.Now) })).RequireAuthorization();

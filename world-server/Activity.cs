@@ -31,6 +31,7 @@ static class Activity
             DivinePath.Count(db, playerId, kind, amount, EventClock.Now);
             NewPlayer.Count(db, playerId, kind, amount, EventClock.Now);
             AllianceDuel.Count(db, playerId, kind, amount, EventClock.Now);
+            MokshaPatam.Count(db, playerId, kind, amount, EventClock.Now);
             return BattleHonors.Count(db, playerId, kind, target, strength, EventClock.Now);
         }
         catch (Exception e) { Console.Error.WriteLine($"Activity {kind} not counted for {playerId}: {e}"); return 0; }   // never break the action it is about
