@@ -166,6 +166,9 @@ Sizes: S = small, M = medium, L = large.
       `BattleModifier`s. **New fight rules (`FightRules`, both sides, kept in replays): `wounds`, `roundHeal`, `firstSweep`**: any event can use them. Measured: 281 of 281 run fights end the same in
       Unity; a simple automatic player without equipped skills clears one floor or two, a maxed account mostly three, with 10 to 14 fights a run. `RelicLabyrinthScreen` + `HyperCasualKit.RelicLabyrinth.cs`. Relic pictures are
       stand-ins (`icon` names one of eleven). Test: `test_relic_labyrinth.py`. Debug menu: win this fight, heal everyone, clear all floors. Development blueprint only.
+- Samudra Manthan's design board: six screens under the Labyrinth's on the phase 5 canvas (link above). NOT approved yet. Decided (user, 2026-12-23): Saturday and Sunday, an hour each, the leader
+      sets the time, the members vote on it. Proposed there, to confirm: three times to choose from (12:30, 18:30, 22:30 in India), most votes win when no time is set, rewards, fewer players needed at first
+      with bots in the empty seats, building the server's battle first.
 - [ ] 5.2 battle scene + Samudra Manthan (19; user, 2026-12-23: Saturday and Sunday, one hour each, the alliance leader picks the time) · 5.3 several kingdoms · 5.4 monthly KvK (36)
 
 Later phase (not now): 2, 4, 12, 26, 27, 31.
