@@ -102,6 +102,7 @@ Sizes: S = small, M = medium, L = large.
 **Phase 3: map and alliance**
 - Phase 3 design board (Battle Honors, Asura Invasion + its map view, Treasure Hunt, Alliance Duel, Moksha Patam): https://claude.ai/artifact/EQaoJbJ64a7jaiRd4XyJga
   WAITING for the user's approval (2026-12-22); build nothing of phase 3 before it. Asked with it: dice for gems (33), real members joining rallies (15).
+  Moksha Patam (user, 2026-12-22): a Monopoly-style loop instead of the spec's 100 squares with snakes and ladders: 30 squares, virtues move forward, vices back.
 - [ ] 3.1 Battle Honors (17) · 3.2 Asura Invasion (15) · 3.3 Treasure Hunt (16) · 3.4 Alliance Duel (20) · 3.5 Moksha Patam (33)
 
 **Phase 4: PvP**
