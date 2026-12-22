@@ -42,6 +42,11 @@ partial class GameDatabase
                 rewards_json TEXT NOT NULL,
                 created_utc TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS new_player (
+                player_id TEXT NOT NULL PRIMARY KEY,
+                start_utc TEXT NOT NULL,
+                closed INTEGER NOT NULL DEFAULT 0
+            );
             CREATE INDEX IF NOT EXISTS ix_event_mail_player ON event_mail(player_id);
             """;
         cmd.ExecuteNonQuery();
@@ -52,6 +57,27 @@ partial class GameDatabase
             alter.CommandText = "ALTER TABLE players ADD COLUMN " + (provider == GameDbProvider.Postgres ? "IF NOT EXISTS " : "") + col;
             alter.ExecuteNonQuery();
         }
+    }
+
+    /// <summary>The player's first seven days (NewPlayer.cs), or null when they never started.</summary>
+    public (DateTime start, bool closed)? NewPlayerRun(string playerId)
+    {
+        var r = EventQuery("SELECT start_utc, closed FROM new_player WHERE player_id = $p",
+            r => (DateTime.Parse(r.GetString(0), null, System.Globalization.DateTimeStyles.RoundtripKind).ToUniversalTime(), SeedFlag(r.GetValue(1))), ("$p", playerId));
+        return r.Count > 0 ? r[0] : null;
+    }
+
+    /// <summary>Starts them, or (debug) moves their start.</summary>
+    public void StartNewPlayer(string playerId, DateTime start) => EventExec(
+        "INSERT INTO new_player (player_id, start_utc) VALUES ($p, $s) ON CONFLICT (player_id) DO UPDATE SET start_utc = excluded.start_utc", ("$p", playerId), ("$s", start.ToString("O")));
+
+    public void CloseNewPlayer(string playerId) => EventExec("UPDATE new_player SET closed = 1 WHERE player_id = $p", ("$p", playerId));
+
+    public void ForgetNewPlayer(string playerId, string claims)
+    {
+        EventExec("DELETE FROM new_player WHERE player_id = $p", ("$p", playerId));
+        EventExec("DELETE FROM event_claim WHERE owner_id = $p AND board_key = $k", ("$p", playerId), ("$k", claims));
+        EventExec("DELETE FROM event_score WHERE owner_id = $p AND board_key LIKE $k", ("$p", playerId), ("$k", claims + "#%"));
     }
 
     public int EventTokens(string playerId) =>

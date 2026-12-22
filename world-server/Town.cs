@@ -335,6 +335,10 @@ static class Town
         return p == null ? 1 : Load(db, playerId, p.Value).Level(id);
     }
 
+    /// <summary>The building is there: not a ruin (a rebuilt one counts once it is finished).</summary>
+    public static bool Stands(GameDatabase db, string playerId, string id) =>
+        db.GetProgress(playerId) is { } p && !Load(db, playerId, p).Ruined(id);
+
     /// <summary>When this build or research started (ticks), null when it isn't running on the server (alliance help requests are only for real jobs).</summary>
     public static long? Started(GameDatabase db, string playerId, string kind, string target)
     {

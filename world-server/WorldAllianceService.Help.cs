@@ -126,6 +126,7 @@ sealed partial class WorldAllianceService
         db.SetAllianceClock(playerId, k with { HelpDay = Today, HelpsToday = (k.HelpDay == Today ? k.HelpsToday : 0) + 1 });
         db.AddHelper(h.Id, playerId);
         Town.Help(db, h.PlayerId, h.Kind, h.Target);   // the owner's timer is cut on the server
+        Activity.Report(db, playerId, Activity.Help);
         Pay(playerId, CoinsPerHelp, PointsPerHelp);
         Quest(a, "helps", 1);
         AddXp(a, XpPerHelp);

@@ -11,6 +11,8 @@ public class LiveEvent
     public DateTime start, end;
     /// <summary>The player's part, for the card: what it is about now, points of the next goal, things to claim.</summary>
     public string note = "";
+    /// <summary>The hero on its card, when the event names one (else its EventLook's).</summary>
+    public string hero = "";
     public long score, goal;
     public int claimable;
     public bool Active => start <= LiveEvents.Now && LiveEvents.Now < end;
@@ -81,7 +83,7 @@ public static class LiveEvents
         ahead = Utc(reply.serverTime) - DateTime.UtcNow;
         List = (reply.events ?? new WorldServer.EventWire[0]).Where(e => e != null)
             .Select(e => new LiveEvent { id = e.id, key = e.key, type = e.type, name = e.name, start = Utc(e.startUtc), end = Utc(e.endUtc),
-                note = e.note ?? "", score = e.score, goal = e.goal, claimable = e.claimable })
+                note = e.note ?? "", hero = e.hero ?? "", score = e.score, goal = e.goal, claimable = e.claimable })
             .GroupBy(e => e.id).Select(g => g.OrderBy(e => e.start).First())   // next week's run waits until this one is over
             .ToList();
         Loaded = true;

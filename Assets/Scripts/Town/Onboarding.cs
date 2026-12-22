@@ -66,7 +66,12 @@ public static class Onboarding
             }
             return PlayerPrefs.GetInt(Key);
         }
-        set { PlayerPrefs.SetInt(Key, value); PlayerPrefs.Save(); }
+        set
+        {
+            if (value >= Done && PlayerPrefs.GetInt(Key, Done) < Done) NewPlayerScreen.TutorialFinished();   // not an older save that skips it
+            PlayerPrefs.SetInt(Key, value);
+            PlayerPrefs.Save();
+        }
     }
 
     public static bool IsDone => !LiveGameData.AllowTutorial || Step >= Done;

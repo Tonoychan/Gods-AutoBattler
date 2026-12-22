@@ -54,7 +54,7 @@ public class LiveEventsPage
     {
         shown[c] = e;
         var look = e.Look;
-        var hero = GameCatalog.Instance != null ? GameCatalog.Instance.Hero(look.hero) : null;
+        var hero = GameCatalog.Instance != null ? GameCatalog.Instance.Hero(e.hero.Length > 0 ? e.hero : look.hero) : null;
         c.tint.color = look.color;
         c.art.sprite = hero != null ? HeroMenuArt.Portrait(hero) : null;
         c.art.enabled = c.art.sprite != null;

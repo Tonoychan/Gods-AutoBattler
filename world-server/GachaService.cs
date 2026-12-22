@@ -28,6 +28,7 @@ sealed class GachaService(GachaPool pool, GachaConfig cfg, GameDatabase db)
         var heroes = db.GetHeroes(playerId);
         var skills = db.GetSkills(playerId);
         Activity.Report(db, playerId, Activity.Summon, results.Count);
+        Activity.Report(db, playerId, Activity.CoinsSpent, req.CoinCost);
         return (true, new GachaSummonResponse(wallet!.Value, heroes!.Value, skills!.Value, results), null);
     }
 

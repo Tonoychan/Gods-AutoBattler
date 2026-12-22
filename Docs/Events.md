@@ -51,7 +51,12 @@ Sizes: S = small, M = medium, L = large.
 - [x] 1.6 (S) Power Surge (23): `PowerSurge.cs` (built-in numbers, overridden by the entry's `config`), `PowerSurgeScreen` + `HyperCasualKit.PowerSurge.cs`
       (Rebuild Power Surge). Test: `test_power_surge.py`. Debug menu: start now, back to schedule, +500 points.
       Building points count when an upgrade starts. To check: point the Dev profile of `GameEnvironment` at a server on a copy of `game.db`.
-- [ ] 1.7 (M) New player 7-day tasks (32): replaces the 7-day login (user, 2026-12-22)
+- [x] 1.7 (M) New player 7-day tasks (32): `NewPlayer.cs` (built-in tasks, or `events.newPlayer` from the admin; the hero is in the last chest).
+      Starts from `Onboarding.Step` reaching Done (`NewPlayerScreen.TellServer`, kept until the server answers); refused above Town Hall II. Task
+      kinds are `Activity` kinds, counted from day 1, or states read from the account (campaign, townHall, heroTop, inAlliance, rebuilt, daysDone).
+      Reward kind `hero`: its `amount` = shards for an owner. Not on the schedule: `/events/active` adds it per player. `NewPlayerScreen` +
+      `HyperCasualKit.NewPlayer.cs`. Test: `test_new_player.py`. Debug menu: start again, next day, finish open days, end. Town Hall III takes
+      minutes, so days 4-6 are reachable. Not checked: a brand new account through the whole tutorial in the running game.
 - [ ] 1.8 (S) Lift Govardhan (21), with the meter on the Town HUD
 - [ ] 1.9 (S) Myth Quiz (34), 60 questions; Town banner for the week's headline events
 

@@ -60,6 +60,7 @@ builder.Services.AddSingleton<WorldMapService>();
 builder.Services.AddSingleton<EventBoards>();
 builder.Services.AddSingleton<PowerSurge>();
 builder.Services.AddSingleton<TokenShop>();
+builder.Services.AddSingleton<NewPlayer>();
 builder.Services.AddSingleton<WorldShopService>();
 builder.Services.AddSingleton<WorldMarchService>();
 builder.Services.AddSingleton<WorldScoutService>();
@@ -122,6 +123,7 @@ app.MapPost("/wallet/spend", (ClaimsPrincipal user, GameDatabase db, WalletChang
     if (body.amount <= 0 || !WalletRules.Kinds.Contains(body.kind))
         return Results.BadRequest(new { error = "invalid_body" });
     var (ok, wallet) = db.Spend(id, body.kind, body.amount);
+    if (ok && body.kind == "coins" && body.reason is not ("raided" or "burned")) Activity.Report(db, id, Activity.CoinsSpent, body.amount);
     return ok
         ? Results.Ok(WalletJson(wallet!.Value))
         : Results.Conflict(new { error = "insufficient", wallet = wallet == null ? null : WalletJson(wallet.Value) });
@@ -244,8 +246,13 @@ app.MapPost("/skills/upgrade", (ClaimsPrincipal user, GameDatabase db, SkillIdBo
 {
     string? id = PlayerId(user);
     if (id == null) return Results.Unauthorized();
+    var before = db.GetWallet(id);
     var (ok, snap, wallet, error) = db.UpgradeSkill(id, body.skillId);
-    if (ok) Activity.Report(db, id, Activity.SkillUpgrade);
+    if (ok)
+    {
+        Activity.Report(db, id, Activity.SkillUpgrade);
+        Activity.Report(db, id, Activity.CoinsSpent, (before?.Coins ?? 0) - (wallet?.Coins ?? 0));
+    }
     object? Skills() => snap == null ? null : SkillsJson(snap.Value);
     object? Wallet() => wallet == null ? null : new { coins = wallet.Value.Coins, gems = wallet.Value.Gems };
     return ok ? Results.Ok(new { skills = Skills(), wallet = Wallet() })
@@ -305,16 +312,17 @@ if (app.Environment.IsDevelopment())
         TownReply(PlayerId(user), db, id => Town.Debug(db, id, body.action ?? ""))).RequireAuthorization();
 
 // events (Docs/Events.md): the ones running now and in the next 7 days
-app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBoards boards, PowerSurge surge, TokenShop tokens) =>
+app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBoards boards, PowerSurge surge, TokenShop tokens, NewPlayer first) =>
 {
     if (PlayerId(user) is not { } id) return Results.Unauthorized();
     var now = DateTime.UtcNow;
     boards.Settle(now);
+    first.Close(id, now);
     int have = tokens.Tokens(id, now);   // last week's become coins: before the letters are taken
     return Results.Ok(new
     {
         serverTime = now.ToString("O"),
-        events = EventSchedule.Runs(now, logs.CreateLogger("Events")).Select(r =>
+        events = First().Concat(EventSchedule.Runs(now, logs.CreateLogger("Events")).Select(r =>
         {
             bool on = r.ActiveAt(now);
             var card = on && r.Type == PowerSurge.Type ? surge.Card(id, r, now) : ("", 0L, 0L, 0);
@@ -323,11 +331,42 @@ app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBo
                 id = r.Id, key = r.Key, type = r.Type, name = r.Name, startUtc = r.Start.ToString("O"), endUtc = r.End.ToString("O"), active = on,
                 note = card.Item1, score = card.Item2, goal = card.Item3, claimable = card.Item4,
             };
-        }),
+        })),
         tokens = have,
         mails = boards.TakeMail(id),
     });
+
+    // the player's own event: not on the schedule
+    IEnumerable<object> First()
+    {
+        if (first.Card(id, now) is { } c)
+            yield return new
+            {
+                id = "new_player", key = "new_player", type = NewPlayer.Type, name = "Your First 7 Days", startUtc = c.start.ToString("O"), endUtc = c.end.ToString("O"), active = true,
+                c.note, c.score, c.goal, c.claimable, c.hero,
+            };
+    }
 }).RequireAuthorization();
+app.MapPost("/events/new-player/start", (ClaimsPrincipal user, NewPlayer first) =>
+    PlayerId(user) is not { } id ? Results.Unauthorized()
+    : first.Start(id, DateTime.UtcNow) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
+app.MapPost("/events/new-player", (ClaimsPrincipal user, NewPlayer first) =>
+    PlayerId(user) is not { } id ? Results.Unauthorized()
+    : first.State(id, DateTime.UtcNow) is { } state ? Results.Ok(new { state }) : Results.BadRequest(new { error = "Your first 7 days are over" })).RequireAuthorization();
+app.MapPost("/events/new-player/claim", (ClaimsPrincipal user, NewPlayer first, NewPlayerClaimBody body) =>
+{
+    if (PlayerId(user) is not { } id) return Results.Unauthorized();
+    var now = DateTime.UtcNow;
+    List<EventReward>? rewards = null;
+    string? error;
+    if (!string.IsNullOrEmpty(body.task)) error = first.ClaimTask(id, body.task, now);
+    else (rewards, error) = first.ClaimChest(id, body.chest, now);
+    return error != null ? Results.BadRequest(new { error }) : Results.Ok(new { state = first.State(id, now), rewards });
+}).RequireAuthorization();
+if (app.Environment.IsDevelopment())
+    app.MapPost("/debug/new-player", (ClaimsPrincipal user, NewPlayer first, NewPlayerDebugBody body) =>
+        PlayerId(user) is not { } id ? Results.Unauthorized()
+        : first.Debug(id, body.action ?? "", DateTime.UtcNow) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
 app.MapPost("/events/power-surge", (ClaimsPrincipal user, PowerSurge surge) =>
     PlayerId(user) is not { } id ? Results.Unauthorized()
     : surge.State(id, DateTime.UtcNow) is { } state ? Results.Ok(new { state }) : Results.BadRequest(new { error = "Power Surge is over" })).RequireAuthorization();

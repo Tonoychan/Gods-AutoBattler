@@ -604,6 +604,7 @@ public class PlayerBuildings
         }
         Save();
         if (n > 0) Quests.Report(Quests.Mine);   // any producer counts ("Collect from a producer")
+        if (n > 0) WorldServer.ReportActivity("collect");
         return n;
     }
 

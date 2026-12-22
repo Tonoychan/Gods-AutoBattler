@@ -20,6 +20,7 @@ public static partial class WorldServer
             {
                 "heroShards" => RewardItem.HeroShards(cat != null ? cat.Hero(id) : null, amount),
                 "skillShards" => RewardItem.SkillShards(cat != null ? cat.Skill(id) : null, amount),
+                "hero" => RewardItem.NewHero(cat != null ? cat.Hero(id) : null),
                 "gems" => RewardItem.Gems(amount),
                 "tokens" => RewardItem.EventTokens(amount),
                 "food" => RewardItem.Of(SaveSync.Currency.Food, amount),
@@ -34,7 +35,7 @@ public static partial class WorldServer
     }
 
     [Serializable] public class EventsReply { public string serverTime; public EventWire[] events; public EventMailWire[] mails; public int tokens; }
-    [Serializable] public class EventWire { public string id, key, type, name, startUtc, endUtc, note; public long score, goal; public int claimable; }
+    [Serializable] public class EventWire { public string id, key, type, name, startUtc, endUtc, note, hero; public long score, goal; public int claimable; }
     [Serializable] public class EventMailWire { public string title, body; public EventRewardWire[] rewards; }
 
     [Serializable] public class SurgeReply { public SurgeState state; public EventRewardWire[] rewards; }
@@ -58,6 +59,12 @@ public static partial class WorldServer
     [Serializable] public class TokenShopState { public int tokens, coinsPerToken; public string weekEndsUtc; public TokenItemWire[] items; }
     [Serializable] public class TokenItemWire { public string id, name, icon; public int price, stock, left; public EventRewardWire[] rewards; }
     [Serializable] class TokenBuyWire { public string id; }
+    [Serializable] public class NewPlayerReply { public NewPlayerState state; public EventRewardWire[] rewards; }
+    [Serializable] public class NewPlayerState { public int day, points; public string endsUtc, nextDayUtc; public NewPlayerDay[] days; public SurgeTier[] chests; }
+    [Serializable] public class NewPlayerDay { public string name, opensUtc; public bool open; public NewPlayerTask[] tasks; }
+    [Serializable] public class NewPlayerTask { public string id, kind, text; public int goal, points; public long progress; public bool claimed; }
+    [Serializable] class NewPlayerClaimWire { public string task; public int chest; }
+    [Serializable] class ActionWire { public string action; }
     [Serializable] class PointsWire { public int points; }
     [Serializable] class ActivityWire { public string kind; public int amount; }
     [Serializable] class EventDebugWire { public string id, action; public float days; }
@@ -92,6 +99,13 @@ public static partial class WorldServer
     public static Task<(TokenShopReply reply, string error)> BuyWithTokensAsync(string id) =>
         EventCall<TokenShopReply>("/events/token-shop/buy", JsonUtility.ToJson(new TokenBuyWire { id = id }));
 
+    /// <summary>The tutorial is finished: the first seven days start (once per account).</summary>
+    public static async Task<Sent> StartNewPlayerAsync() => (await SendAsync("/events/new-player/start", "{}")).sent;
+    public static Task<(NewPlayerReply reply, string error)> NewPlayerAsync() => EventCall<NewPlayerReply>("/events/new-player", "{}");
+    /// <summary>Claims a task (its id) or a chest (its points).</summary>
+    public static Task<(NewPlayerReply reply, string error)> ClaimNewPlayerAsync(string task, int chest) =>
+        EventCall<NewPlayerReply>("/events/new-player/claim", JsonUtility.ToJson(new NewPlayerClaimWire { task = task, chest = chest }));
+
     /// <summary>Tells the server about something that still happens on the device, for events (its Activity.Reported).</summary>
     // shortcut: not sent again when the server can't be reached: those points are lost; queue it with the wallet if players notice
     public static void ReportActivity(string kind, int amount = 1)
@@ -102,6 +116,8 @@ public static partial class WorldServer
     // Development servers only (the debug menu)
     public static Task<(EventsReply reply, string error)> DebugEventAsync(string id, string action, float days) =>
         EventCall<EventsReply>("/debug/event", JsonUtility.ToJson(new EventDebugWire { id = id, action = action, days = days }));
+    public static Task<(EventsReply reply, string error)> DebugNewPlayerAsync(string action) =>
+        EventCall<EventsReply>("/debug/new-player", JsonUtility.ToJson(new ActionWire { action = action }));
     public static Task<(EventsReply reply, string error)> DebugTokensAsync(int tokens) =>
         EventCall<EventsReply>("/debug/tokens", JsonUtility.ToJson(new PointsWire { points = tokens }));
     public static Task<(EventsReply reply, string error)> DebugEventPointsAsync(int points) =>

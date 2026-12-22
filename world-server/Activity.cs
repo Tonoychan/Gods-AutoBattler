@@ -9,18 +9,23 @@ static class Activity
         Research = "research",          // amount = the research's tier, 1-5
         Summon = "summon", HeroLevel = "heroLevel", HeroStar = "heroStar", SkillUpgrade = "skillUpgrade",
         BeastKill = "beastKill", PointWin = "pointWin", BuildingWin = "buildingWin", CastleWin = "castleWin", DefenceWin = "defenceWin",
-        RallyJoin = "rallyJoin",
+        RallyJoin = "rallyJoin", Help = "help", CoinsSpent = "coinsSpent",
         // the game reports these: they still happen on the device (Docs/ServerAuthority.md)
-        CampaignWin = "campaignWin", TrainHours = "trainHours", Pilgrimage = "pilgrimage";
+        CampaignWin = "campaignWin", TrainHours = "trainHours", Pilgrimage = "pilgrimage",
+        Collect = "collect", Scout = "scout", ArenaFight = "arenaFight";
 
     /// <summary>What the game may report, and how much of it counts a day.</summary>
     // shortcut: the game's word up to a cap; drop a line here when that action moves to the server
-    static readonly Dictionary<string, int> Reported = new() { [CampaignWin] = 60, [TrainHours] = 72, [Pilgrimage] = 12 };
+    static readonly Dictionary<string, int> Reported = new() { [CampaignWin] = 60, [TrainHours] = 72, [Pilgrimage] = 12, [Collect] = 50, [Scout] = 50, [ArenaFight] = 20 };
 
     public static void Report(GameDatabase db, string playerId, string kind, int amount = 1)
     {
         if (amount <= 0) return;
-        try { PowerSurge.Count(db, playerId, kind, amount, DateTime.UtcNow); }
+        try
+        {
+            PowerSurge.Count(db, playerId, kind, amount, DateTime.UtcNow);
+            NewPlayer.Count(db, playerId, kind, amount, DateTime.UtcNow);
+        }
         catch (Exception e) { Console.Error.WriteLine($"Activity {kind} not counted for {playerId}: {e}"); }   // never break the action it is about
     }
 

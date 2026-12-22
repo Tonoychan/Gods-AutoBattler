@@ -1,6 +1,7 @@
 using System.Text.Json;
 
-/// <summary>A reward in the blueprint and on the wire. kind: coins, gems, food, wood, stone, heroShards, skillShards, tokens.
+/// <summary>A reward in the blueprint and on the wire. kind: coins, gems, food, wood, stone, heroShards, skillShards, tokens, and hero
+/// (id = the hero, amount = its shards for a player who already owns it).
 /// id: the hero or skill; empty = the server picks one when it pays.</summary>
 sealed record EventReward(string kind, int amount, string id = "");
 sealed record EventTier(int points, List<EventReward> rewards);
@@ -26,6 +27,13 @@ sealed class EventBoards(GameDatabase db, GachaPool pool, ILogger<EventBoards> l
         {
             string id = r.id;
             bool ok;
+            if (r.kind == "hero")
+            {
+                bool owned = db.OwnsHero(playerId, id);
+                if ((owned ? db.GrantShards(playerId, id, r.amount) : db.GrantHero(playerId, id)) != null) given.Add(new EventReward(owned ? "heroShards" : "hero", owned ? r.amount : 1, id));
+                else log.LogWarning("Event hero {Hero} not given to {Player}", id, playerId);
+                continue;
+            }
             if (r.kind == "heroShards")
             {
                 if (id.Length == 0 && pool.Heroes.Count > 0) id = pool.Heroes[Random.Shared.Next(pool.Heroes.Count)];
@@ -88,7 +96,7 @@ sealed class EventBoards(GameDatabase db, GachaPool pool, ILogger<EventBoards> l
             }
     }
 
-    static IEnumerable<EventReward> Merge(List<EventReward> list) =>
+    public static IEnumerable<EventReward> Merge(List<EventReward> list) =>
         list.GroupBy(r => (r.kind, r.id)).Select(g => new EventReward(g.Key.kind, g.Sum(r => r.amount), g.Key.id));
 
     /// <summary>The letters waiting for the player (handed over once).</summary>

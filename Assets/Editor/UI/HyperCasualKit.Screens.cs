@@ -192,6 +192,7 @@ public static partial class HyperCasualKit
         BuildEvents(reg, overwrite);
         BuildPowerSurge(reg, overwrite);
         BuildTokenShop(reg, overwrite);
+        BuildNewPlayer(reg, overwrite);
         BuildBackpack(reg, overwrite);
         BuildAvatars(reg, overwrite);
         BuildBuildings(reg, overwrite);

@@ -14,6 +14,45 @@ function fighterIds() {
 const EVENT_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const EVENT_REWARDS = ["coins", "gems", "food", "wood", "stone", "heroShards", "skillShards", "tokens"];
 
+const NEW_PLAYER_KINDS = ["campaign", "townHall", "heroTop", "inAlliance", "rebuilt", "daysDone", "mapWin", "build", "research", "summon", "heroLevel", "heroStar", "skillUpgrade", "beastKill",
+  "pointWin", "buildingWin", "castleWin", "defenceWin", "rallyJoin", "help", "coinsSpent", "campaignWin", "trainHours", "pilgrimage", "collect", "scout", "arenaFight"];
+
+/** events.newPlayer: the rules of world-server/NewPlayer.cs, and the screen's room (7 days, 5 tasks a day, 5 chests). */
+function checkNewPlayer(c, heroIds, require) {
+  if (c == null) return;
+  require(typeof c === "object" && !Array.isArray(c), "events.newPlayer: object");
+  const whole = (n) => Number.isInteger(n) && n > 0;
+  let total = 0;
+  if (c.days != null) {
+    require(Array.isArray(c.days) && c.days.length === 7, "events.newPlayer: days has 7 days");
+    for (const d of Array.isArray(c.days) ? c.days : []) {
+      const tasks = Array.isArray(d?.tasks) ? d.tasks : [];
+      require(typeof d?.name === "string" && d.name.trim() && tasks.length >= 1 && tasks.length <= 5, "events.newPlayer: a day has a name and 1 to 5 tasks");
+      const seen = new Set();
+      for (const t of tasks) {
+        const at = `events.newPlayer '${d.name}', task '${t?.text}'`;
+        require(NEW_PLAYER_KINDS.includes(t?.kind), `${at}: kind is one of ${NEW_PLAYER_KINDS.join(", ")}`);
+        require(whole(t?.goal) && whole(t?.points) && typeof t?.text === "string" && t.text.trim(), `${at}: needs a text, and goal and points above 0`);
+        require(!seen.has(`${t?.kind}:${t?.goal}`), `${at}: the same task twice in one day`);
+        seen.add(`${t?.kind}:${t?.goal}`);
+        total += t?.points || 0;
+      }
+    }
+  }
+  if (c.chests != null) {
+    require(Array.isArray(c.chests) && c.chests.length >= 1 && c.chests.length <= 5, "events.newPlayer: 1 to 5 chests");
+    for (const ch of Array.isArray(c.chests) ? c.chests : []) {
+      require(whole(ch?.points), "events.newPlayer: a chest needs its points");
+      if (c.days != null) require(ch?.points <= total, `events.newPlayer: the ${ch?.points} chest can't be reached, all tasks give ${total}`);
+      const rewards = Array.isArray(ch?.rewards) ? ch.rewards : [];
+      require(rewards.length > 0, `events.newPlayer: the ${ch?.points} chest is empty`);
+      for (const r of rewards) {
+        require(whole(r?.amount) && (r.kind === "hero" ? heroIds.has(r.id) : EVENT_REWARDS.includes(r?.kind)), `events.newPlayer: the ${ch?.points} chest: a reward is ${EVENT_REWARDS.join(", ")} with an amount, or hero with a hero's id (amount = shards if already owned)`);
+      }
+    }
+  }
+}
+
 /** events.tokenShop: the rules of world-server/TokenShop.cs. */
 function checkTokenShop(shop, require) {
   if (shop == null) return;
@@ -435,6 +474,7 @@ function validateBlueprint(data) {
     require(ev && typeof ev === "object", "events: object");
     checkEventSchedule(ev.schedule, require);
     checkTokenShop(ev.tokenShop, require);
+    checkNewPlayer(ev.newPlayer, new Set((data.heroes || []).map((h) => h.id)), require);
     function checkEventTiers(label, tiers) {
       if (!tiers) return;
       require(Array.isArray(tiers), `events.${label}.rewardTiers: array`);

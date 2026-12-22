@@ -41,6 +41,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
     EventsScreen events;
     PowerSurgeScreen powerSurge;
     TokenShopScreen tokenShop;
+    NewPlayerScreen newPlayer;
     DebugMenu debugMenu;
     BuildingPanel buildingPanel;
     BuildingMenu buildingMenu;
@@ -150,6 +151,8 @@ public partial class TownController : MonoBehaviour, ISceneReady
         EventLook.Of("powerSurge").open = _ => powerSurge.Open();   // from its card on the Live tab
         tokenShop = new TokenShopScreen(canvasRoot);
         events.OpenShop = tokenShop.Open;
+        newPlayer = new NewPlayerScreen(canvasRoot, QuestGoTo);
+        EventLook.Of("newPlayer").open = _ => newPlayer.Open();
         LiveEvents.Refresh(true);
 
         // every building: a name tag (level, upgrade arrow, build timer); tapping opens its panel
@@ -608,6 +611,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         gurukul?.Tick();
         yagna?.Tick();
         tirtha?.Tick();
+        NewPlayerScreen.TellServer();
         LiveEvents.Refresh();   // once a minute: prizes by Mail, the red dots
         TickQuestsTutorial();
         TickTownHall3Tutorial();
@@ -1120,6 +1124,10 @@ public partial class TownController : MonoBehaviour, ISceneReady
         debugMenu.Add("POWER SURGE: START NOW", ui.Orange, () => DebugEvent(WorldServer.DebugEventAsync("power_surge", "start", 7f), "Power Surge starts now: today is day 1"));
         debugMenu.Add("POWER SURGE: BACK TO SCHEDULE", ui.Orange, () => DebugEvent(WorldServer.DebugEventAsync("power_surge", "reset", 0f), "Power Surge follows its schedule again"));
         debugMenu.Add("POWER SURGE: +500 POINTS", ui.Green, () => DebugEvent(WorldServer.DebugEventPointsAsync(500), "+500 points today"));
+        debugMenu.Add("FIRST 7 DAYS: START (AGAIN)", ui.Orange, () => DebugEvent(WorldServer.DebugNewPlayerAsync("start"), "Your first 7 days start now: Events > Live"));
+        debugMenu.Add("FIRST 7 DAYS: NEXT DAY", ui.Orange, () => DebugEvent(WorldServer.DebugNewPlayerAsync("nextDay"), "The next day is open"));
+        debugMenu.Add("FIRST 7 DAYS: FINISH OPEN DAYS", ui.Green, () => DebugEvent(WorldServer.DebugNewPlayerAsync("finishDay"), "Every open task is claimed"));
+        debugMenu.Add("FIRST 7 DAYS: END", ui.Orange, () => DebugEvent(WorldServer.DebugNewPlayerAsync("end"), "They are over: unopened chests come by Mail"));
         debugMenu.Add("+500 EVENT TOKENS", ui.Green, () => DebugEvent(WorldServer.DebugTokensAsync(500), "+500 event tokens"));
         debugMenu.Add("+1M FOOD/WOOD/STONE", ui.Green, () =>
         {
@@ -1273,6 +1281,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
             else if (tirtha.IsOpen) tirtha.Back();
             else if (mailScreen.IsOpen) { if (mailScreen.PopupOpen) mailScreen.CloseDetails(); else mailScreen.Close(); }
             else if (quests.IsOpen) quests.Close();
+            else if (newPlayer.IsOpen) newPlayer.Close();
             else if (tokenShop.IsOpen) tokenShop.Close();
             else if (powerSurge.IsOpen) powerSurge.Close();
             else if (events.IsOpen) events.Close();
@@ -1296,6 +1305,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         skills.Close();
         campaign.Close();
         quests.Close();
+        newPlayer.Close();
         tokenShop.Close();
         powerSurge.Close();
         events.Close();
@@ -1354,6 +1364,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
             case QuestGo.Tirtha: OpenBuildingScreen(Buildings.TirthaHall); break;
             case QuestGo.Skills: skills.Open(); break;
             case QuestGo.World: OpenWorldMap(); break;
+            case QuestGo.Arena: events.Open(EventsTab.Arena); break;
         }
     }
 

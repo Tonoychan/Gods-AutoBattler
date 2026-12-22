@@ -78,6 +78,7 @@ public sealed class OnlineWorldService : IWorldService
     public string StartScout(string targetId)
     {
         var err = local.StartScout(targetId);
+        if (err == null) WorldServer.ReportActivity("scout");
         if (err == null && UseServerMarches && targetId.StartsWith("u:", StringComparison.Ordinal)) _ = FetchScout(targetId);
         return err;
     }

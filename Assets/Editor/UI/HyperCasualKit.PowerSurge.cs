@@ -112,12 +112,7 @@ public static partial class HyperCasualKit
             var (go, _) = PButton(row.transform, "Go", "Button_Teal", "Go", 28, MR, new Vector2(-12f, 0f), new Vector2(100f, 64f));
             v.items[i] = new PowerSurgeView.ItemRow { root = row.gameObject, icon = icon, text = text, points = pts, go = go };
         }
-        v.icons = new[]
-        {
-            Kind("build", "Research_Builder"), Kind("research", "Research_Scholar"), Kind("summon", "Nav_Summon"), Kind("heroLevel", "XpTome"), Kind("heroStar", "HeroShard"),
-            Kind("trainHours", "Training"), Kind("pilgrimage", "TempleKey"), Kind("campaignWin", "Nav_Campaign"), Kind("beastKill", "Research_Might"), Kind("pointWin", "Food"),
-            Kind("buildingWin", "Tile_Temples"), Kind("castleWin", "Tile_War"), Kind("defenceWin", "Research_Guard"), Kind("rallyJoin", "Nav_Alliance"), Kind("skillUpgrade", "SkillBook"),
-        };
+        v.icons = ActivityIcons();
         var tomorrow = PImage(left, "Tomorrow", "Card");
         CornerRadius(tomorrow, 20f);
         tomorrow.color = ParchmentKit.Card;
@@ -209,7 +204,6 @@ public static partial class HyperCasualKit
         v.callout = PCallout(root.transform);
         return root;
 
-        PowerSurgeView.KindIcon Kind(string kind, string sprite) => new PowerSurgeView.KindIcon { kind = kind, icon = GameIcon(sprite) };
     }
 
     static BoardRowView MakeBoardRow(Transform parent)

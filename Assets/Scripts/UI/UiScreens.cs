@@ -56,6 +56,8 @@ public class UiScreens : ScriptableObject
     public PowerSurgeView powerSurge;
     [Tooltip("Token shop (Tools > UI > Parchment > Rebuild Token Shop).")]
     public TokenShopView tokenShop;
+    [Tooltip("The new player's first 7 days (Tools > UI > Parchment > Rebuild New Player Tasks).")]
+    public NewPlayerView newPlayer;
     [Tooltip("Chat: World / Alliance / Private (Tools > UI > Parchment > Rebuild Chat Screen).")]
     public ChatView chat;
 

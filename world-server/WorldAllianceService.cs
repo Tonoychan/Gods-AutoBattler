@@ -111,6 +111,7 @@ sealed partial class WorldAllianceService(GameDatabase db, GachaPool pool, ILogg
             if (db.AllianceTagTaken(Shard, tag) || MapBotTags().Contains(tag)) return "That tag is taken";
             var (ok, _) = db.Spend(playerId, "coins", CreateCost);
             if (!ok) return $"Not enough coins: needs {CreateCost:N0}";
+            Activity.Report(db, playerId, Activity.CoinsSpent, CreateCost);
             var a = new GameDatabase.AllianceRow
             {
                 Id = "al" + Guid.NewGuid().ToString("N")[..12], ShardId = Shard, Name = name, Tag = tag,
