@@ -24,6 +24,8 @@ below that disagrees with it is older history.
 - **2026-12-22: fixed, a castle burned after a defence that held** (bot attacks, `LocalWorldService.BotAttack`): only a beaten castle takes a hit now, as on the server.
 - **Testing in Play mode on a copied `game.db`:** back up the save, pair it with a FRESH copy each time (the save's unsent wallet changes are sent again otherwise: "out of step"),
   and after restoring the save run `EditorUtility.RequestScriptReload()`: the editor keeps the game's state in memory between Plays.
+- **2026-12-22: castle battle mails show every gain and loss:** a won raid lists all its loot on the mail row; "Lost in the raid" also shows for one resource, and for raids by
+  real players (read from the notice's "Lost: ..." text, `OnlineWorldService.Notice`). Nobody home = no replay = still a System mail with the text only.
 - **2026-12-22: one alliance per player in every alliance activity** (user's rule): `alliance_tie`, see Docs/Events.md 3.0.
 - **2026-12-22: fixed, the Town broke when the blueprint server (port 3000) was off:** `PlayerInventory.ShardsPerUnit` and
   `BlueprintLiveOps.ShardsPerUnit` called each other forever without a blueprint. A fallback must use the `Legacy...` constant.

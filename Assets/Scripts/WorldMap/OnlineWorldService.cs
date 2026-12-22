@@ -55,8 +55,13 @@ public sealed class OnlineWorldService : IWorldService
         {
             name = name, heroes = team.Select((u, i) => new ReportHero { hero = u.hero, level = u.level, fell = i < hp.Count && hp[i] <= 0 }).ToList(),
         };
+        bool lost = r.outcome == "LeftWon";
+        // the server writes "Lost: 3,000 coins, 5,000 food."
+        var took = System.Text.RegularExpressions.Regex.Matches(n.body ?? "", @"(\d[\d,.]*) (coins|food|wood|stone)")
+            .Cast<System.Text.RegularExpressions.Match>().Select(x => $"-{x.Groups[1].Value} {(x.Groups[2].Value == "coins" ? "coins" : char.ToUpper(x.Groups[2].Value[0]) + x.Groups[2].Value.Substring(1))}");
         PlayerMail.SendReport(n.title, new MailReport
         {
+            delta = lost ? string.Join(", ", took) : n.title.EndsWith("defence held") ? $"+{WorldRules.DefencePointsPerHold} defence points" : "",   // else a building's lineup
             mode = "World Map", outcome = r.outcome == "LeftWon" ? MailReport.Outcome.DefenceLost : MailReport.Outcome.DefenceHeld,
             opponent = r.leftName, opponentHero = r.left.Count > 0 ? r.left[0].hero : null, round = r.rounds, maxRounds = r.maxRounds, simulated = true,
             info = n.body, replay = n.replayId, mineRight = true, mine = Side(PlayerProfile.Name, r.right, r.rightHp), theirs = Side(r.leftName, r.left, r.leftHp),

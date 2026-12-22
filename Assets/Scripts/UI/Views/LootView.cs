@@ -14,11 +14,11 @@ public class LootView : MonoBehaviour
 
     static readonly Regex Part = new Regex(@"^([+-])(\D*\d[\d\D]*) (coins|Food|Wood|Stone)$");
 
-    /// <summary>Shows the chips when the text lists two or more resources; hides itself for anything else ("+5", "Won").</summary>
-    public bool Show(string delta, Color color)
+    /// <summary>Shows the chips when the text lists at least that many resources; hides itself for anything else ("+5", "Won").</summary>
+    public bool Show(string delta, Color color, int atLeast = 2)
     {
         var parts = (delta ?? "").Split(new[] { ", " }, StringSplitOptions.None).Select(p => Part.Match(p)).ToArray();
-        bool on = parts.Length > 1 && parts.Length <= chips.Length && parts.All(m => m.Success);
+        bool on = parts.Length >= atLeast && parts.Length <= chips.Length && parts.All(m => m.Success);
         gameObject.SetActive(on);
         if (!on) return false;
         var theme = UiTheme.Instance;

@@ -116,7 +116,7 @@ public partial class LocalWorldService
             // shortcut: the server sends no rounds; the squad comes from our copy of the march (else the downed heroes)
             var march = s.marches.FirstOrDefault(x => !string.IsNullOrEmpty(fight.marchId) && x.marchId == fight.marchId);
             AttackReport(Castle(fight.targetId), fight.won, march?.heroes ?? (IEnumerable<string>)fight.downHeroes, 0,
-                fight.won ? $"+{fight.coins:N0} coins" : "Squad down", rep);
+                fight.won ? Gained(rep) : "Squad down", rep);
         }
         if (!fight.noFight && fight.won)
         {
@@ -178,7 +178,7 @@ public partial class LocalWorldService
         HeroFights.Count(squad.Select(e => e.hero));
         rep.lines.Add($"+{xp} XP to each hero");
         AttackReport(target, rep.won, squad.Select(e => e.hero), res.rounds,
-            rep.won ? $"+{rep.rewards[0].amount:N0} coins" : "Squad down", rep);
+            rep.won ? Gained(rep) : "Squad down", rep);
         return rep;
     }
 
@@ -188,6 +188,10 @@ public partial class LocalWorldService
         if (target == null) return;
         AttackReport(target.name, target.avatar, CastleTeam(target), target.power, won, heroes, rounds, delta, false, rep);
     }
+
+    /// <summary>"+140 coins, +500 Food": a raid's loot for the mail row (LootView draws it).</summary>
+    static string Gained(WorldReport rep) => rep.rewards.Count == 0 ? "Won"
+        : string.Join(", ", rep.rewards.Select(r => $"+{r.amount:N0} {(r.kind == RewardKind.Coins ? "coins" : r.kind.ToString())}"));
 
     /// <summary>Your attack on anything (castle, beast, Coin Point) as a Mail report; <paramref name="pve"/>: not a player (no Player card).</summary>
     void AttackReport(string name, string face, List<CustomBattle.Unit> team, int power, bool won, IEnumerable<string> heroes,

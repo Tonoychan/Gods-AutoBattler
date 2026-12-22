@@ -320,9 +320,9 @@ public class MailScreen
         v.reportTitle.text = m.title;
         v.reportDelta.text = r.delta;
         v.reportDelta.color = r.Good ? Green : r.outcome == MailReport.Outcome.Draw ? Grey : Red;
-        bool loot = v.reportLoot.Show(r.delta, v.reportDelta.color);
-        v.reportDelta.gameObject.SetActive(!loot);
+        bool loot = v.reportLoot.Show(r.outcome == MailReport.Outcome.DefenceLost ? r.delta : "", v.reportDelta.color, 1);   // the row says "Lost in the raid"
         int won = r.rewards != null ? r.rewards.Count : 0;   // none in older mails
+        v.reportDelta.gameObject.SetActive(!loot && won == 0);   // the tiles say it all
         v.reportRewards.SetActive(won > 0);
         FillTiles(reportTiles, v.reportRewardRow, r.rewards, won, 120f);
         v.reportNote.rectTransform.offsetMax = new Vector2(v.reportNote.rectTransform.offsetMax.x, won > 0 ? -596f : loot ? -524f : -390f);   // under the tiles or the loot row
