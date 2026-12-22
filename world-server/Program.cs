@@ -62,6 +62,7 @@ builder.Services.AddSingleton<PowerSurge>();
 builder.Services.AddSingleton<TokenShop>();
 builder.Services.AddSingleton<NewPlayer>();
 builder.Services.AddSingleton<MythQuiz>();
+builder.Services.AddSingleton<LiftGovardhan>();
 builder.Services.AddSingleton<WorldShopService>();
 builder.Services.AddSingleton<WorldMarchService>();
 builder.Services.AddSingleton<WorldScoutService>();
@@ -313,11 +314,12 @@ if (app.Environment.IsDevelopment())
         TownReply(PlayerId(user), db, id => Town.Debug(db, id, body.action ?? ""))).RequireAuthorization();
 
 // events (Docs/Events.md): the ones running now and in the next 7 days
-app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBoards boards, PowerSurge surge, TokenShop tokens, NewPlayer first, MythQuiz quiz) =>
+app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBoards boards, PowerSurge surge, TokenShop tokens, NewPlayer first, MythQuiz quiz, LiftGovardhan hill) =>
 {
     if (PlayerId(user) is not { } id) return Results.Unauthorized();
     var now = DateTime.UtcNow;
     boards.Settle(now);
+    hill.PayDue(id, now);
     first.Close(id, now);
     int have = tokens.Tokens(id, now);   // last week's become coins: before the letters are taken
     return Results.Ok(new
@@ -328,7 +330,7 @@ app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBo
             bool on = r.ActiveAt(now);
             var card = !on ? ("", 0L, 0L, 0) : r.Type switch
             {
-                PowerSurge.Type => surge.Card(id, r, now), MythQuiz.Type => quiz.Card(id, now), _ => ("", 0L, 0L, 0),
+                PowerSurge.Type => surge.Card(id, r, now), MythQuiz.Type => quiz.Card(id, now), LiftGovardhan.Type => hill.Card(r, now), _ => ("", 0L, 0L, 0),
             };
             return new
             {
@@ -380,6 +382,13 @@ app.MapPost("/events/power-surge/claim", (ClaimsPrincipal user, PowerSurge surge
     var (rewards, error) = surge.Claim(id, body.points, DateTime.UtcNow);
     return error != null ? Results.BadRequest(new { error }) : Results.Ok(new { state = surge.State(id, DateTime.UtcNow), rewards });
 }).RequireAuthorization();
+app.MapPost("/events/govardhan", (ClaimsPrincipal user, LiftGovardhan hill) =>
+    PlayerId(user) is not { } id ? Results.Unauthorized()
+    : hill.State(id, DateTime.UtcNow) is { } state ? Results.Ok(new { state }) : Results.BadRequest(new { error = "Lift Govardhan is over" })).RequireAuthorization();
+if (app.Environment.IsDevelopment())
+    app.MapPost("/debug/govardhan", (ClaimsPrincipal user, LiftGovardhan hill, EventPointsBody body) =>
+        PlayerId(user) is not { } id ? Results.Unauthorized()
+        : hill.Debug(id, body.points, DateTime.UtcNow) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
 app.MapPost("/events/quiz", (ClaimsPrincipal user, MythQuiz quiz) =>
     PlayerId(user) is not { } id ? Results.Unauthorized()
     : quiz.State(id, DateTime.UtcNow) is { } state ? Results.Ok(new { state }) : Results.BadRequest(new { error = "The Myth Quiz is over" })).RequireAuthorization();

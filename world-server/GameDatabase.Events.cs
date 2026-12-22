@@ -47,6 +47,12 @@ partial class GameDatabase
                 start_utc TEXT NOT NULL,
                 closed INTEGER NOT NULL DEFAULT 0
             );
+            CREATE TABLE IF NOT EXISTS kingdom_goal (
+                run_key TEXT NOT NULL PRIMARY KEY,
+                ends_utc TEXT NOT NULL,
+                goal BIGINT NOT NULL,
+                pays_json TEXT NOT NULL
+            );
             CREATE INDEX IF NOT EXISTS ix_event_mail_player ON event_mail(player_id);
             """;
         cmd.ExecuteNonQuery();
@@ -58,6 +64,29 @@ partial class GameDatabase
             alter.ExecuteNonQuery();
         }
     }
+
+    /// <summary>What the whole kingdom must reach in a run (LiftGovardhan.cs); the first to set it wins.</summary>
+    public void PutKingdomGoal(string key, DateTime ends, long goal, string paysJson) => EventExec(
+        InsertOrIgnore("kingdom_goal", "run_key, ends_utc, goal, pays_json", "$k, $e, $g, $p"), ("$k", key), ("$e", ends.ToString("O")), ("$g", goal), ("$p", paysJson));
+
+    public (long goal, string paysJson)? KingdomGoal(string key)
+    {
+        var r = EventQuery("SELECT goal, pays_json FROM kingdom_goal WHERE run_key = $k", r => (r.GetInt64(0), r.GetString(1)), ("$k", key));
+        return r.Count > 0 ? r[0] : null;
+    }
+
+    /// <summary>The goals that run or ended after a time.</summary>
+    public List<(string key, long goal, string paysJson)> KingdomGoals(DateTime endedAfter) => EventQuery(
+        "SELECT run_key, goal, pays_json FROM kingdom_goal WHERE ends_utc > $e ORDER BY ends_utc", r => (r.GetString(0), r.GetInt64(1), r.GetString(2)), ("$e", endedAfter.ToString("O")));
+
+    /// <summary>All scores of a board together.</summary>
+    // shortcut: added up on every ask; keep a running total when a board has tens of thousands of players
+    public long EventTotal(string key) =>
+        EventQuery("SELECT COALESCE(SUM(score), 0) FROM event_score WHERE board_key = $k", r => Convert.ToInt64(r.GetValue(0)), ("$k", key))[0];
+
+    /// <summary>Players whose account changed since then.</summary>
+    public int ActivePlayers(DateTime since) =>
+        EventQuery("SELECT COUNT(*) FROM players WHERE updated_utc >= $s", r => Convert.ToInt32(r.GetValue(0)), ("$s", since.ToString("O")))[0];
 
     /// <summary>The player's first seven days (NewPlayer.cs), or null when they never started.</summary>
     public (DateTime start, bool closed)? NewPlayerRun(string playerId)

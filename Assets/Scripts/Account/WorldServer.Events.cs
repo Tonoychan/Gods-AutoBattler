@@ -65,6 +65,8 @@ public static partial class WorldServer
     [Serializable] public class NewPlayerTask { public string id, kind, text; public int goal, points; public long progress; public bool claimed; }
     [Serializable] public class QuizReply { public QuizState state; public EventRewardWire[] rewards; }
     [Serializable] public class QuizState { public string text, fact, heroId, nextUtc; public string[] answers; public bool answered; public int choice, correct; public EventRewardWire[] right, wrong; }
+    [Serializable] public class GovardhanReply { public GovardhanState state; }
+    [Serializable] public class GovardhanState { public string name, endsUtc; public long total, goal, mine; public int percent, helperPoints; public SurgeTier[] tiers; public EventRewardWire[] helper; }
     [Serializable] class QuizAnswerWire { public int choice; }
     [Serializable] class NewPlayerClaimWire { public string task; public int chest; }
     [Serializable] class ActionWire { public string action; }
@@ -113,6 +115,8 @@ public static partial class WorldServer
     public static Task<(QuizReply reply, string error)> AnswerQuizAsync(int choice) =>
         EventCall<QuizReply>("/events/quiz/answer", JsonUtility.ToJson(new QuizAnswerWire { choice = choice }));
 
+    public static Task<(GovardhanReply reply, string error)> GovardhanAsync() => EventCall<GovardhanReply>("/events/govardhan", "{}");
+
     /// <summary>Tells the server about something that still happens on the device, for events (its Activity.Reported).</summary>
     // shortcut: not sent again when the server can't be reached: those points are lost; queue it with the wallet if players notice
     public static void ReportActivity(string kind, int amount = 1)
@@ -125,6 +129,8 @@ public static partial class WorldServer
         EventCall<EventsReply>("/debug/event", JsonUtility.ToJson(new EventDebugWire { id = id, action = action, days = days }));
     public static Task<(EventsReply reply, string error)> DebugNewPlayerAsync(string action) =>
         EventCall<EventsReply>("/debug/new-player", JsonUtility.ToJson(new ActionWire { action = action }));
+    public static Task<(EventsReply reply, string error)> DebugGovardhanAsync(int points) =>
+        EventCall<EventsReply>("/debug/govardhan", JsonUtility.ToJson(new PointsWire { points = points }));
     public static Task<(EventsReply reply, string error)> DebugQuizAgainAsync() => EventCall<EventsReply>("/debug/quiz-again", "{}");
     public static Task<(EventsReply reply, string error)> DebugTokensAsync(int tokens) =>
         EventCall<EventsReply>("/debug/tokens", JsonUtility.ToJson(new PointsWire { points = tokens }));

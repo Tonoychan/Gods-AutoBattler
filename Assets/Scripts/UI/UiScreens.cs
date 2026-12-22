@@ -60,6 +60,8 @@ public class UiScreens : ScriptableObject
     public NewPlayerView newPlayer;
     [Tooltip("Myth Quiz (Tools > UI > Parchment > Rebuild Myth Quiz).")]
     public MythQuizView mythQuiz;
+    [Tooltip("Lift Govardhan (Tools > UI > Parchment > Rebuild Lift Govardhan).")]
+    public LiftGovardhanView liftGovardhan;
     [Tooltip("Chat: World / Alliance / Private (Tools > UI > Parchment > Rebuild Chat Screen).")]
     public ChatView chat;
 

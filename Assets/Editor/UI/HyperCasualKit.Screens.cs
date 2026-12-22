@@ -194,6 +194,7 @@ public static partial class HyperCasualKit
         BuildTokenShop(reg, overwrite);
         BuildNewPlayer(reg, overwrite);
         BuildMythQuiz(reg, overwrite);
+        BuildLiftGovardhan(reg, overwrite);
         BuildBackpack(reg, overwrite);
         BuildAvatars(reg, overwrite);
         BuildBuildings(reg, overwrite);

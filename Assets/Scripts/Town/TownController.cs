@@ -43,6 +43,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
     TokenShopScreen tokenShop;
     NewPlayerScreen newPlayer;
     MythQuizScreen mythQuiz;
+    LiftGovardhanScreen liftGovardhan;
     DebugMenu debugMenu;
     BuildingPanel buildingPanel;
     BuildingMenu buildingMenu;
@@ -156,6 +157,8 @@ public partial class TownController : MonoBehaviour, ISceneReady
         EventLook.Of("newPlayer").open = _ => newPlayer.Open();
         mythQuiz = new MythQuizScreen(canvasRoot);
         EventLook.Of("mythQuiz").open = _ => mythQuiz.Open();
+        liftGovardhan = new LiftGovardhanScreen(canvasRoot);
+        EventLook.Of("liftGovardhan").open = _ => liftGovardhan.Open();
         LiveEvents.Refresh(true);
 
         // every building: a name tag (level, upgrade arrow, build timer); tapping opens its panel
@@ -623,7 +626,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         if (toast != null && toast.text.Length > 0 && Time.unscaledTime > toastUntil) toast.text = "";
 
         // a full-screen screen hides the town completely: stop drawing the world under it (GPU and battery on phones)
-        bool covered = backpack.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen || quests.IsOpen || events.IsOpen || mailScreen.IsOpen || dealsScreen.IsOpen || storeScreen.IsOpen || (gacha != null && gacha.IsOpen)
+        bool covered = backpack.IsOpen || powerSurge.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen || quests.IsOpen || events.IsOpen || mailScreen.IsOpen || dealsScreen.IsOpen || storeScreen.IsOpen || (gacha != null && gacha.IsOpen)
                        || researchScreen.IsOpen || allianceScreen.IsOpen || BuildingScreenOpen;
         SetWorldVisible(!covered);
         if (!covered) PlaceNameTags();
@@ -1131,6 +1134,8 @@ public partial class TownController : MonoBehaviour, ISceneReady
         debugMenu.Add("FIRST 7 DAYS: NEXT DAY", ui.Orange, () => DebugEvent(WorldServer.DebugNewPlayerAsync("nextDay"), "The next day is open"));
         debugMenu.Add("FIRST 7 DAYS: FINISH OPEN DAYS", ui.Green, () => DebugEvent(WorldServer.DebugNewPlayerAsync("finishDay"), "Every open task is claimed"));
         debugMenu.Add("FIRST 7 DAYS: END", ui.Orange, () => DebugEvent(WorldServer.DebugNewPlayerAsync("end"), "They are over: unopened chests come by Mail"));
+        debugMenu.Add("LIFT GOVARDHAN: START NOW", ui.Orange, () => DebugEvent(WorldServer.DebugEventAsync("lift_govardhan", "start", 4f), "Lift Govardhan starts now"));
+        debugMenu.Add("LIFT GOVARDHAN: +200 POINTS", ui.Green, () => DebugEvent(WorldServer.DebugGovardhanAsync(200), "+200 points for the hill"));
         debugMenu.Add("MYTH QUIZ: ANSWER AGAIN", ui.Orange, () => DebugEvent(WorldServer.DebugQuizAgainAsync(), "Today's question is open again"));
         debugMenu.Add("+500 EVENT TOKENS", ui.Green, () => DebugEvent(WorldServer.DebugTokensAsync(500), "+500 event tokens"));
         debugMenu.Add("+1M FOOD/WOOD/STONE", ui.Green, () =>
@@ -1285,6 +1290,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
             else if (tirtha.IsOpen) tirtha.Back();
             else if (mailScreen.IsOpen) { if (mailScreen.PopupOpen) mailScreen.CloseDetails(); else mailScreen.Close(); }
             else if (quests.IsOpen) quests.Close();
+            else if (liftGovardhan.IsOpen) liftGovardhan.Close();
             else if (mythQuiz.IsOpen) mythQuiz.Close();
             else if (newPlayer.IsOpen) newPlayer.Close();
             else if (tokenShop.IsOpen) tokenShop.Close();
@@ -1310,6 +1316,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         skills.Close();
         campaign.Close();
         quests.Close();
+        liftGovardhan.Close();
         mythQuiz.Close();
         newPlayer.Close();
         tokenShop.Close();
@@ -1475,6 +1482,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
     {
         toast.text = msg;
         toast.transform.SetAsLastSibling();   // over any open screen
+        toast.rectTransform.anchoredPosition = new Vector2(0f, hud != null && hud.BannerShown ? -212f : -112f);
         toastUntil = Time.unscaledTime + 2.5f;
     }
 }

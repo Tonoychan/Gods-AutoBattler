@@ -89,6 +89,8 @@ public static partial class HyperCasualKit
         Ref("stone", stoneText);
         Ref("stonePill", stoneText.transform.parent.gameObject);
 
+        Ref("eventBanner", EventBanner(root.transform));   // top middle, under the coins
+
         // ---------------------------------------------------------------- the castle burns (top middle, under the toast line)
         var burn = PImage(root.transform, "Burning", "Pill_Dark", TC, new Vector2(0f, -170f), new Vector2(720f, 92f), true);
         var burnText = PText(burn.transform, "Text", "Your town is burning · 59:59", 26, ParchmentKit.Hex("FF9A6B"), TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(30f, -12f), new Vector2(440f, 36f));

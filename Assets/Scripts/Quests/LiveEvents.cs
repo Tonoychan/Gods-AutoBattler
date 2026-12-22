@@ -24,7 +24,7 @@ public class EventLook
 {
     public string type, sub, hero;
     public Color color;
-    /// <summary>Gets the large card on the left when it runs.</summary>
+    /// <summary>One of the week's main events: the large card on the left and the Town's banner.</summary>
     public bool headline;
     /// <summary>Opens the event's screen; null = not built yet (the button says Soon).</summary>
     public Action<LiveEvent> open;
@@ -35,7 +35,7 @@ public class EventLook
     {
         new EventLook { type = "powerSurge", sub = "Each day another activity gives points.", hero = "Durga", color = C("7A4FC8"), headline = true },
         new EventLook { type = "newPlayer", sub = "Do tasks, open chests, unlock a hero.", hero = "Durga", color = C("A8443C") },
-        new EventLook { type = "liftGovardhan", sub = "The whole kingdom lifts the hill together.", hero = "Krishna", color = C("2F6FB0") },
+        new EventLook { type = "liftGovardhan", sub = "The whole kingdom lifts the hill together.", hero = "Krishna", color = C("2F6FB0"), headline = true },
         new EventLook { type = "mythQuiz", sub = "One question a day about gods and heroes.", hero = "Ganesha", color = C("3D9A5A") },
     };
     static readonly EventLook Unknown = new EventLook { type = "", sub = "", hero = "", color = C("6B5240") };

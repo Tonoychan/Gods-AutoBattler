@@ -67,6 +67,12 @@ public class TownHudView : MonoBehaviour
     [Header("Chat ticker")]
     [SerializeField] ChatTickerView ticker;
 
+    [Header("Event banner")]
+    [SerializeField] EventBannerView eventBanner;
+    /// <summary>The event banner shows: short messages go under it.</summary>
+    public bool BannerShown => eventBanner != null && eventBanner.gameObject.activeSelf;
+    void RefreshBanner() { if (eventBanner != null) eventBanner.Refresh(!burning.activeSelf && Onboarding.Reached(BlueprintOnboarding.UnlockEvents)); }
+
     [Header("Burning banner")]
     [SerializeField] GameObject burning;
     [SerializeField] TMP_Text burningText, douseLabel;
@@ -75,7 +81,8 @@ public class TownHudView : MonoBehaviour
     /// <summary>The castle burns: time left and the gems to put it out; 0 seconds hides the banner.</summary>
     public void SetBurning(double secondsLeft, int gems, Action putOut)
     {
-        burning.SetActive(secondsLeft > 0);
+        bool on = secondsLeft > 0;
+        if (burning.activeSelf != on) { burning.SetActive(on); RefreshBanner(); }   // a fire takes the event banner's place
         if (secondsLeft <= 0) return;
         burningText.text = $"Your town is burning · {Clock(secondsLeft)}";
         douseLabel.text = $"Put out · {gems}";
@@ -235,6 +242,7 @@ public class TownHudView : MonoBehaviour
             if (questsCount != null) questsCount.text = ready.ToString();
         }
         if (eventsDot != null) eventsDot.SetActive(PlayerSignIn.Current.CanClaimToday || LiveEvents.Claimable > 0);
+        RefreshBanner();
         if (mailDot != null)
         {
             int waiting = PlayerMail.Current.WaitingAll();

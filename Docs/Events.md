@@ -16,6 +16,8 @@ commit, the user checks, next step. All numbers go in the blueprint (`events.*`)
 | F5 modifiers | nothing shared | both sims + golden fixtures |
 | F6 hub | Events screen with 4 tabs (Calendar, Arena, Unranked, Ranked) | a Live tab, Town banner |
 
+**The user reviews all events together at the end (2026-12-22): keep building, don't wait for a look after each one.**
+
 ## Where the spec and the code don't meet
 1. **Some counted actions still happen on the device** (campaign wins, hero levels, Gurukul, Tirtha, Arena / PvP wins: phase 2-4 of
    `ServerAuthority.md`). The server counts by itself everything it does (summons, building and research starts, skill upgrades, star-ups,
@@ -57,11 +59,16 @@ Sizes: S = small, M = medium, L = large.
       Reward kind `hero`: its `amount` = shards for an owner. Not on the schedule: `/events/active` adds it per player. `NewPlayerScreen` +
       `HyperCasualKit.NewPlayer.cs`. Test: `test_new_player.py`. Debug menu: start again, next day, finish open days, end. Town Hall III takes
       minutes, so days 4-6 are reachable. Not checked: a brand new account through the whole tutorial in the running game.
-- [ ] 1.8 (S) Lift Govardhan (21), with the meter on the Town HUD
+- [x] 1.8 (S) Lift Govardhan (21): `LiftGovardhan.cs`. One meter for the whole server; the target (players whose account changed in the last 7 days
+      x `pointsPerActivePlayer`) and the gifts are fixed in `kingdom_goal` when the run starts. Each gift is paid with its letter when the player next asks
+      `/events/active`, up to 7 days after the end. `LiftGovardhanScreen` + `HyperCasualKit.LiftGovardhan.cs`. Test: `test_govardhan.py`. Debug menu: start
+      now, +200 points. The hill is drawn from circles until its art is made. The entry's `config`: weights, pointsPerActivePlayer, tiers (percent), helperPoints, helper.
 - [x] 1.9 (S) Myth Quiz (34): `MythQuiz.cs`, 60 questions in `server/myth-quiz.json` (readable list: `Docs/MythQuiz.md`), or `events.quiz` from the
       admin. One question a day by UTC date, one try; the answer and the fact leave the server only after the try. `MythQuizScreen` +
       `HyperCasualKit.MythQuiz.cs`. Test: `test_myth_quiz.py`. Debug menu: answer again.
-- [ ] 1.10 (S) Town banner for the week's headline events. Waits for the user: where it goes in the Town (see the design board note above).
+- [x] 1.10 (S) Town banner (user, 2026-12-22: top centre): `EventBannerView` in the Town HUD, under the coins. Turns every 6 s through the running events
+      with `EventLook.headline` (Power Surge, Lift Govardhan) and carries their bar, so Govardhan's meter needs no second piece. A burning town takes
+      its place; short messages move under it.
 
 **Phase 2: solo fights and the pass**
 - [ ] 2.1 (M) F5 battle modifiers in Unity and battle-sim, 3+ golden fixtures

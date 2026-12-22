@@ -116,7 +116,11 @@ function checkEventSchedule(schedule, require) {
       require(Date.parse(e.endUtc) > Date.parse(e.startUtc), `${at}: needs startUtc and a later endUtc, or repeat`);
     }
     const c = e.config || {};
-    for (const part of [...(c.dailyTiers || []), ...(c.dailyRanks || []), ...(c.totalRanks || [])]) {
+    if (e.type === "liftGovardhan") {
+      for (const n of [c.pointsPerActivePlayer, c.helperPoints, ...Object.values(c.weights || {})]) require(n == null || (Number.isInteger(n) && n > 0), `${at}: points are whole numbers above 0`);
+      require((c.tiers || []).length <= 4 && (c.tiers || []).every((t) => t.points > 0 && t.points <= 100), `${at}: up to 4 tiers, their points are percent (1 to 100)`);
+    }
+    for (const part of [...(c.dailyTiers || []), ...(c.dailyRanks || []), ...(c.totalRanks || []), ...(c.tiers || []), { rewards: c.helper }]) {
       for (const r of part.rewards || []) {
         require(EVENT_REWARDS.includes(r.kind) && Number.isInteger(r.amount) && r.amount > 0, `${at}: a reward is one of ${EVENT_REWARDS.join(", ")} with an amount`);
       }

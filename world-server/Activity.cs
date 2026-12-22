@@ -24,6 +24,7 @@ static class Activity
         try
         {
             PowerSurge.Count(db, playerId, kind, amount, DateTime.UtcNow);
+            LiftGovardhan.Count(db, playerId, kind, amount, DateTime.UtcNow);
             NewPlayer.Count(db, playerId, kind, amount, DateTime.UtcNow);
         }
         catch (Exception e) { Console.Error.WriteLine($"Activity {kind} not counted for {playerId}: {e}"); }   // never break the action it is about
