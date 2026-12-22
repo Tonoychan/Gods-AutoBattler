@@ -22,20 +22,46 @@ public static class HeroDuties
     public static string Tag(string hero) =>
         string.IsNullOrEmpty(hero) ? null : PlayerGurukul.Current.IsTraining(hero) ? "TRAINING" : PlayerTirtha.Current.IsAway(hero) ? "AWAY" : null;
 
-    /// <summary>The teams each hero fights in, one tag a line ("LINEUP", "SQUAD 2"): shown when picking heroes for a duty.
-    /// Arena and PvP teams are left out: a hero on a duty still fights there.</summary>
-    public static Dictionary<string, string> Teams()
+    public const string Campaign = "CAMPAIGN", ArenaTeam = "ARENA", Unranked = "PVP", Ranked = "RANKED";
+
+    /// <summary>The teams each hero fights in ("CAMPAIGN", "SQUAD 2"): shown when picking heroes for a duty, which takes them
+    /// out of these. A hero on a duty still fights in Arena and PvP.</summary>
+    public static Dictionary<string, List<string>> Teams()
     {
-        var teams = new Dictionary<string, string>();
-        void Add(List<LineupEntry> team, string tag)
-        {
-            foreach (var e in team) teams[e.hero] = teams.TryGetValue(e.hero, out var had) ? had + "\n" + tag : tag;
-        }
-        Add(PlayerLineup.Load().entries, "LINEUP");
+        var teams = new Dictionary<string, List<string>>();
+        Add(teams, PlayerLineup.Load().entries, Campaign);
+        AddSquads(teams);
         if (!TownFeatures.IsUnlocked(TownFeatures.WorldMap)) return teams;
-        for (int i = 0; i < WorldRules.MaxSquads; i++) Add(World.Service.Squad(i).team, $"SQUAD {i + 1}");
-        Add(World.Service.Squad(WorldRules.CastleDefence).team, "CASTLE");
-        Add(World.Service.Squad(WorldRules.BuildingDefence).team, "BUILDING");
+        Add(teams, World.Service.Squad(WorldRules.CastleDefence).team, "CASTLE");
+        Add(teams, World.Service.Squad(WorldRules.BuildingDefence).team, "BUILDING");
         return teams;
+    }
+
+    /// <summary>For the Heroes screen: campaign, Arena, PvP and World Map march lineups.</summary>
+    public static Dictionary<string, List<string>> Lineups()
+    {
+        var teams = new Dictionary<string, List<string>>();
+        Add(teams, PlayerLineup.Load().entries, Campaign);
+        Add(teams, Arena.Lineup, ArenaTeam);
+        Add(teams, Pvp.Lineup(false), Unranked);
+        Add(teams, Pvp.Lineup(true), Ranked);
+        AddSquads(teams);
+        return teams;
+    }
+
+    static void AddSquads(Dictionary<string, List<string>> teams)
+    {
+        if (!TownFeatures.IsUnlocked(TownFeatures.WorldMap)) return;
+        for (int i = 0; i < WorldRules.MaxSquads; i++) Add(teams, World.Service.Squad(i).team, $"SQUAD {i + 1}");
+    }
+
+    static void Add(Dictionary<string, List<string>> teams, List<LineupEntry> team, string tag)
+    {
+        foreach (var e in team)
+        {
+            if (e == null || string.IsNullOrEmpty(e.hero)) continue;
+            if (!teams.TryGetValue(e.hero, out var list)) teams[e.hero] = list = new List<string>();
+            list.Add(tag);
+        }
     }
 }

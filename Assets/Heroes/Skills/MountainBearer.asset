@@ -19,7 +19,7 @@ MonoBehaviour:
   category: 0
   type: 0
   trigger:
-    rid: 6069777469548528197
+    rid: 6069777469548528402
   cooldownRounds: 0
   maxUsesPerBattle: 1
   resetsEachCycle: 1
@@ -45,20 +45,20 @@ MonoBehaviour:
     beamSize: 1
     beamEveryTarget: 0
   actions:
-  - rid: 6069777469548528198
+  - rid: 6069777469548528403
   passiveEffect: {fileID: 0}
   passiveForTeam: 0
   references:
     version: 2
     RefIds:
-    - rid: 6069777469548528197
+    - rid: 6069777469548528402
       type: {class: HealthThresholdTrigger, ns: , asm: Assembly-CSharp}
       data:
         watch: 0
         healthPercent: 50
         timing: 0
         oncePerHero: 1
-    - rid: 6069777469548528198
+    - rid: 6069777469548528403
       type: {class: ApplyEffectAction, ns: , asm: Assembly-CSharp}
       data:
         elsewhere: 0

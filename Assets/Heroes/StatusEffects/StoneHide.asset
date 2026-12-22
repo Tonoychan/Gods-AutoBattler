@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Stone Hide
   description: -20% physical damage taken; heals 3% each round.
   kind: 0
-  icon: {fileID: 0}
+  icon: {fileID: -214298916, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: STN
   color: {r: 0.5529412, g: 0.5529412, b: 0.47843137, a: 1}
   defaultDuration: 1
@@ -37,17 +37,17 @@ MonoBehaviour:
   bindMark: 0
   woundMark: 0
   components:
-  - rid: 6069777469548528143
-  - rid: 6069777469548528144
+  - rid: 6069777469548528348
+  - rid: 6069777469548528349
   references:
     version: 2
     RefIds:
-    - rid: 6069777469548528143
+    - rid: 6069777469548528348
       type: {class: DamageTakenModifierComponent, ns: , asm: Assembly-CSharp}
       data:
         appliesTo: 1
         percent: -20
-    - rid: 6069777469548528144
+    - rid: 6069777469548528349
       type: {class: HealOverTimeComponent, ns: , asm: Assembly-CSharp}
       data:
         amount:

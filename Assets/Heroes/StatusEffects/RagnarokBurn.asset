@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Ragnarok's Fire
   description: Burns for 15% of Surtr's attack each round.
   kind: 1
-  icon: {fileID: 0}
+  icon: {fileID: 695775810, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: RAG
   color: {r: 1, g: 0.3529412, b: 0.101960786, a: 1}
   defaultDuration: 3
@@ -37,11 +37,11 @@ MonoBehaviour:
   bindMark: 0
   woundMark: 0
   components:
-  - rid: 6069777469548528327
+  - rid: 6069777469548528532
   references:
     version: 2
     RefIds:
-    - rid: 6069777469548528327
+    - rid: 6069777469548528532
       type: {class: DamageOverTimeComponent, ns: , asm: Assembly-CSharp}
       data:
         amount:

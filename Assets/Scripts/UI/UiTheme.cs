@@ -40,6 +40,7 @@ public class UiTheme : ScriptableObject
         SaveSync.Currency.Food => foodIcon, SaveSync.Currency.Wood => woodIcon, SaveSync.Currency.Stone => stoneIcon,
         SaveSync.Currency.Gems => gemIcon, _ => coinIcon,
     };
+    [Tooltip("As HeroRole: Attacker, Tank, Healer, Support.")] public Sprite[] roleIcons;
     public Sprite settingsIcon, storeIcon, backIcon, closeIcon, lockIcon, starIcon, infoIcon;
 
     [Header("Fonts")]

@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Queen's Decree
   description: +15% attack, +10% defence.
   kind: 0
-  icon: {fileID: 0}
+  icon: {fileID: 2062015785, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: DEC
   color: {r: 0.6901961, g: 0.41568628, b: 0.8509804, a: 1}
   defaultDuration: 2
@@ -37,25 +37,25 @@ MonoBehaviour:
   bindMark: 0
   woundMark: 0
   components:
-  - rid: 6069777469548528233
-  - rid: 6069777469548528234
-  - rid: 6069777469548528235
+  - rid: 6069777469548528438
+  - rid: 6069777469548528439
+  - rid: 6069777469548528440
   references:
     version: 2
     RefIds:
-    - rid: 6069777469548528233
+    - rid: 6069777469548528438
       type: {class: StatModifierComponent, ns: , asm: Assembly-CSharp}
       data:
         stat: 0
         percent: 15
         flat: 0
-    - rid: 6069777469548528234
+    - rid: 6069777469548528439
       type: {class: StatModifierComponent, ns: , asm: Assembly-CSharp}
       data:
         stat: 4
         percent: 15
         flat: 0
-    - rid: 6069777469548528235
+    - rid: 6069777469548528440
       type: {class: StatModifierComponent, ns: , asm: Assembly-CSharp}
       data:
         stat: 1

@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Witch's Hex
   description: +20% damage taken, -40% healing received.
   kind: 1
-  icon: {fileID: 0}
+  icon: {fileID: -606357570, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: HEX
   color: {r: 0.5411765, g: 0.2901961, b: 0.8156863, a: 1}
   defaultDuration: 2
@@ -37,17 +37,17 @@ MonoBehaviour:
   bindMark: 0
   woundMark: 0
   components:
-  - rid: 6069777469548528325
-  - rid: 6069777469548528326
+  - rid: 6069777469548528530
+  - rid: 6069777469548528531
   references:
     version: 2
     RefIds:
-    - rid: 6069777469548528325
+    - rid: 6069777469548528530
       type: {class: DamageTakenModifierComponent, ns: , asm: Assembly-CSharp}
       data:
         appliesTo: 0
         percent: 20
-    - rid: 6069777469548528326
+    - rid: 6069777469548528531
       type: {class: HealingReceivedComponent, ns: , asm: Assembly-CSharp}
       data:
         percent: -40

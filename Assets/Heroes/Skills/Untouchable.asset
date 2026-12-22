@@ -19,7 +19,7 @@ MonoBehaviour:
   category: 0
   type: 0
   trigger:
-    rid: 6069777469548528171
+    rid: 6069777469548528376
   cooldownRounds: 0
   maxUsesPerBattle: 0
   resetsEachCycle: 1
@@ -45,17 +45,17 @@ MonoBehaviour:
     beamSize: 1
     beamEveryTarget: 0
   actions:
-  - rid: 6069777469548528172
+  - rid: 6069777469548528377
   passiveEffect: {fileID: 11400000, guid: af07d186cd6f46a4189cce20a65c8ba8, type: 2}
   passiveForTeam: 0
   references:
     version: 2
     RefIds:
-    - rid: 6069777469548528171
+    - rid: 6069777469548528376
       type: {class: AttackedTrigger, ns: , asm: Assembly-CSharp}
       data:
         chancePercent: 20
-    - rid: 6069777469548528172
+    - rid: 6069777469548528377
       type: {class: ApplyEffectAction, ns: , asm: Assembly-CSharp}
       data:
         elsewhere: 0

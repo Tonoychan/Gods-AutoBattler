@@ -19,7 +19,7 @@ MonoBehaviour:
   category: 0
   type: 0
   trigger:
-    rid: 6069777469548528246
+    rid: 6069777469548528451
   cooldownRounds: 0
   maxUsesPerBattle: 0
   resetsEachCycle: 1
@@ -45,20 +45,20 @@ MonoBehaviour:
     beamSize: 1
     beamEveryTarget: 0
   actions:
-  - rid: 6069777469548528247
-  - rid: 6069777469548528248
-  - rid: 6069777469548528249
+  - rid: 6069777469548528452
+  - rid: 6069777469548528453
+  - rid: 6069777469548528454
   passiveEffect: {fileID: 0}
   passiveForTeam: 0
   references:
     version: 2
     RefIds:
-    - rid: 6069777469548528246
+    - rid: 6069777469548528451
       type: {class: ChanceTrigger, ns: , asm: Assembly-CSharp}
       data:
         chancePercent: 30
         replacesAttack: 0
-    - rid: 6069777469548528247
+    - rid: 6069777469548528452
       type: {class: RemoveEffectsAction, ns: , asm: Assembly-CSharp}
       data:
         elsewhere: 0
@@ -75,7 +75,7 @@ MonoBehaviour:
         kind: 1
         count: 0
         onlyIfSomethingToRemove: 0
-    - rid: 6069777469548528248
+    - rid: 6069777469548528453
       type: {class: ShieldAction, ns: , asm: Assembly-CSharp}
       data:
         elsewhere: 0
@@ -97,7 +97,7 @@ MonoBehaviour:
         chancePercent: 100
         maxStacks: 0
         randomAllyInstead: 0
-    - rid: 6069777469548528249
+    - rid: 6069777469548528454
       type: {class: RemoveEffectsAction, ns: , asm: Assembly-CSharp}
       data:
         elsewhere: 1

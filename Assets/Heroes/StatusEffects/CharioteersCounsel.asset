@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Charioteer's Counsel
   description: +20% crit chance.
   kind: 0
-  icon: {fileID: 0}
+  icon: {fileID: -214298916, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: CRT
   color: {r: 1, g: 0.827451, b: 0.2901961, a: 1}
   defaultDuration: 1
@@ -37,11 +37,11 @@ MonoBehaviour:
   bindMark: 0
   woundMark: 0
   components:
-  - rid: 6069777469548528202
+  - rid: 6069777469548528407
   references:
     version: 2
     RefIds:
-    - rid: 6069777469548528202
+    - rid: 6069777469548528407
       type: {class: CritModifierComponent, ns: , asm: Assembly-CSharp}
       data:
         critChance: 20

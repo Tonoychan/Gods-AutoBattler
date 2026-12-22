@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Unchained
   description: +4% damage per 10% HP lost.
   kind: 0
-  icon: {fileID: 0}
+  icon: {fileID: -214298916, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: FEN
   color: {r: 0.47843137, g: 0.5411765, b: 0.6901961, a: 1}
   defaultDuration: 1
@@ -37,11 +37,11 @@ MonoBehaviour:
   bindMark: 0
   woundMark: 0
   components:
-  - rid: 6069777469548528307
+  - rid: 6069777469548528512
   references:
     version: 2
     RefIds:
-    - rid: 6069777469548528307
+    - rid: 6069777469548528512
       type: {class: RageComponent, ns: , asm: Assembly-CSharp}
       data:
         percent: 4

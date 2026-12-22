@@ -60,7 +60,7 @@ public static class Pvp
             string month = now.ToString("yyyy-MM", CultureInfo.InvariantCulture);
             string key = month + ":" + Window(now);
             if (state.month != month) RollMonth(now, key);
-            else if (state.rosterKey != key) RollRoster(now, key);
+            else if (state.rosterKey != key || state.heroes.Exists(GameCatalog.IsSeasonal)) RollRoster(now, key);   // also when heroes were switched off
             string today = DayKey(now);
             if (state.simDay != today) CatchUp(now);
             if (state.tourneyOpen && !BracketReady()) ClearBracket();
@@ -511,6 +511,9 @@ public static class Pvp
         };
         Finish(res);
     }
+
+    /// <summary>The Unranked or Ranked team.</summary>
+    public static List<LineupEntry> Lineup(bool ranked) { if (state == null) Load(); return Line(ranked) ?? new List<LineupEntry>(); }
 
     public static PlayerLineup LoadTeam()
     {

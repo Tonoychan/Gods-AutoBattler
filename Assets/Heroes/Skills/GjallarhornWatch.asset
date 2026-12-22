@@ -19,7 +19,7 @@ MonoBehaviour:
   category: 0
   type: 0
   trigger:
-    rid: 6069777469548528274
+    rid: 6069777469548528479
   cooldownRounds: 0
   maxUsesPerBattle: 0
   resetsEachCycle: 1
@@ -45,19 +45,19 @@ MonoBehaviour:
     beamSize: 1
     beamEveryTarget: 0
   actions:
-  - rid: 6069777469548528275
-  - rid: 6069777469548528276
+  - rid: 6069777469548528480
+  - rid: 6069777469548528481
   passiveEffect: {fileID: 0}
   passiveForTeam: 0
   references:
     version: 2
     RefIds:
-    - rid: 6069777469548528274
+    - rid: 6069777469548528479
       type: {class: RoundStartTrigger, ns: , asm: Assembly-CSharp}
       data:
         rounds: 01000000i
         chancePercent: 100
-    - rid: 6069777469548528275
+    - rid: 6069777469548528480
       type: {class: ShieldAction, ns: , asm: Assembly-CSharp}
       data:
         elsewhere: 0
@@ -79,7 +79,7 @@ MonoBehaviour:
         chancePercent: 100
         maxStacks: 0
         randomAllyInstead: 0
-    - rid: 6069777469548528276
+    - rid: 6069777469548528481
       type: {class: ApplyEffectAction, ns: , asm: Assembly-CSharp}
       data:
         elsewhere: 0

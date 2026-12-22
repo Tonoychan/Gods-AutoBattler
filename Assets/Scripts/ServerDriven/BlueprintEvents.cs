@@ -117,7 +117,8 @@ public static class BlueprintEvents
         var block = ActiveSeasonBlock(now);
         if (block?.heroIds == null || block.heroIds.Length == 0) return false;
         if (!SeasonBlockActive(block, now)) return false;
-        heroes = block.heroIds;
+        heroes = System.Array.FindAll(block.heroIds, id => !GameCatalog.IsSeasonal(id));   // switched-off heroes can't be in it
+        if (heroes.Length == 0) return false;
         skills = block.skillIds != null && block.skillIds.Length > 0 ? block.skillIds : null;
         return true;
     }

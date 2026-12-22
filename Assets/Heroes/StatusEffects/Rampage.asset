@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Rampage
   description: +4% damage per 10% HP lost; 12% lifesteal.
   kind: 0
-  icon: {fileID: 0}
+  icon: {fileID: -214298916, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: RMP
   color: {r: 0.8156863, g: 0.1882353, b: 0.16470589, a: 1}
   defaultDuration: 1
@@ -37,16 +37,16 @@ MonoBehaviour:
   bindMark: 0
   woundMark: 0
   components:
-  - rid: 6069777469548528315
-  - rid: 6069777469548528316
+  - rid: 6069777469548528522
+  - rid: 6069777469548528523
   references:
     version: 2
     RefIds:
-    - rid: 6069777469548528315
+    - rid: 6069777469548528522
       type: {class: RageComponent, ns: , asm: Assembly-CSharp}
       data:
         percent: 4
-    - rid: 6069777469548528316
+    - rid: 6069777469548528523
       type: {class: LifestealComponent, ns: , asm: Assembly-CSharp}
       data:
         percent: 12

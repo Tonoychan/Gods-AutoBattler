@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Drought
   description: -50% healing received.
   kind: 1
-  icon: {fileID: 0}
+  icon: {fileID: -606357570, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: DRY
   color: {r: 0.7529412, g: 0.5647059, b: 0.22745098, a: 1}
   defaultDuration: 2
@@ -37,11 +37,11 @@ MonoBehaviour:
   bindMark: 0
   woundMark: 0
   components:
-  - rid: 6069777469548528306
+  - rid: 6069777469548528511
   references:
     version: 2
     RefIds:
-    - rid: 6069777469548528306
+    - rid: 6069777469548528511
       type: {class: HealingReceivedComponent, ns: , asm: Assembly-CSharp}
       data:
         percent: -50

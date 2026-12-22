@@ -344,6 +344,7 @@ public static class ProductionSpriteImporter
             def.animations.Sort((a, b) => ((int)a.animation).CompareTo((int)b.animation));
             if (firePoint.HasValue) def.firePoint = firePoint.Value;
             def.hudOffsetX = 0f;   // the pivot is between the feet now
+            def.artFrom = null;   // its own art now, no placeholder
             EditorUtility.SetDirty(def);
             FacePortraitGenerator.Generate(def, 0.46f, 0.24f);   // chibi production art: big head, tall headwear
             AssetDatabase.SaveAssets();

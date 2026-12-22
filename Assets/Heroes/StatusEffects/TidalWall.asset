@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Tidal Wall
   description: Enemies must attack him; -30% damage taken.
   kind: 0
-  icon: {fileID: 0}
+  icon: {fileID: -214298916, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: TID
   color: {r: 0.24705882, g: 0.6627451, b: 0.9607843, a: 1}
   defaultDuration: 1
@@ -37,15 +37,15 @@ MonoBehaviour:
   bindMark: 0
   woundMark: 0
   components:
-  - rid: 6069777469548528137
-  - rid: 6069777469548528138
+  - rid: 6069777469548528342
+  - rid: 6069777469548528343
   references:
     version: 2
     RefIds:
-    - rid: 6069777469548528137
+    - rid: 6069777469548528342
       type: {class: TauntComponent, ns: , asm: Assembly-CSharp}
       data: 
-    - rid: 6069777469548528138
+    - rid: 6069777469548528343
       type: {class: DamageTakenModifierComponent, ns: , asm: Assembly-CSharp}
       data:
         appliesTo: 0

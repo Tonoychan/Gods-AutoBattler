@@ -31,6 +31,7 @@ public class HeroesView : MonoBehaviour
     public Image hero;
     public TMP_Text heroName;
     public TMP_Text rarity;
+    [Tooltip("Role, attack style and damage type.")] public RoleBadgeView role;
     public RectTransform stars;
     public GameObject lockedBanner;
     public TMP_Text lockedText;

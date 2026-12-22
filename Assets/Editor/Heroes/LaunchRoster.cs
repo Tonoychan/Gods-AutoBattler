@@ -36,6 +36,7 @@ public static partial class RosterHeroGenerator
             Enemies40();
         }
         finally { overwrite = false; }
+        foreach (var g in AssetDatabase.FindAssets("t:StatusEffectDefinition", new[] { EffectDir })) BorrowIcon(AssetDatabase.LoadAssetAtPath<StatusEffectDefinition>(AssetDatabase.GUIDToAssetPath(g)));
         foreach (var g in AssetDatabase.FindAssets("t:HeroDefinition", new[] { DefDir }))
         {
             var h = AssetDatabase.LoadAssetAtPath<HeroDefinition>(AssetDatabase.GUIDToAssetPath(g));
@@ -47,6 +48,52 @@ public static partial class RosterHeroGenerator
         var cat = LevelEditorWindow.RefreshCatalog();
         report.Add($"{cat.heroes.Count} heroes, {cat.seasonal.Count} seasonal, {cat.enemies.Count} enemies");
         return string.Join("\n", report);
+    }
+
+    /// <summary>An effect without an icon shows the one of an older effect that does the same kind of thing.</summary>
+    static void BorrowIcon(StatusEffectDefinition e)
+    {
+        if (e.icon != null || e.components.Count == 0) return;
+        string like = null;
+        foreach (var c in e.components)
+            like ??= c switch
+            {
+                TauntComponent => "Taunt", InterceptComponent => "Guard", SilenceComponent => "Silence", MissChanceComponent => "Blind",
+                CritModifierComponent => "CriticalEye", SkillChanceComponent => "ArcaneFocus", RageComponent => "Executioner",
+                HealOverTimeComponent => "Regeneration", HealingReceivedComponent => "HealBreak", DamageOverTimeComponent => "Burn",
+                DamageTakenModifierComponent t => t.percent < 0f ? "IronSkin" : "HuntersMark",
+                DamageDealtModifierComponent => "WarCry",
+                StatModifierComponent s => s.percent < 0f ? "Weakness" : s.stat == HeroStatType.Speed ? "SwiftWind" : "WarCry",
+                _ => null,
+            };
+        var from = like != null ? Status(like) : null;
+        if (from == null || from.icon == null) return;
+        e.icon = from.icon;
+        EditorUtility.SetDirty(e);
+    }
+
+    /// <summary>Docs/Roster.md: every hero and campaign enemy with its role, stats and innate skill.</summary>
+    [MenuItem("Tools/Heroes/Write Roster Document")]
+    public static void WriteDocument()
+    {
+        var cat = GameCatalog.Instance;
+        var sb = new System.Text.StringBuilder("# Roster\n\nWritten by Tools > Heroes > Write Roster Document; the numbers live in `Assets/Editor/Heroes/LaunchRoster.cs`.\n");
+        void Table(string title, IEnumerable<HeroDefinition> list, bool enemies)
+        {
+            sb.Append($"\n## {title}\n\n| {(enemies ? "Enemy" : "Hero")} | Role | Attack | HP | ATK | INT | DEF | ARM | SPD | LUK | Innate skill | What it does |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n");
+            foreach (var h in list)
+            {
+                var s = h.baseStats;
+                sb.Append($"| {h.displayName} | {h.role} | {(h.attackStyle == HeroAttackStyle.RangedOnly ? "Ranged" : "Melee")}, {(h.Magical ? "magical" : "physical")} | {h.maxHealth} | {s.attack} | {s.intelligence} | {s.defense} | {s.armour} | {s.speed} | {s.luck} | {h.skills.unique.DisplayName} | {h.skills.unique.description} |\n");
+            }
+        }
+        Table("Launch heroes (40)", cat.heroes.OrderBy(h => h.role == HeroRole.Attacker ? 9 : (int)h.role).ThenBy(h => h.displayName), false);
+        Table("Campaign enemies (34)", cat.enemies.OrderBy(h => h.displayName), true);
+        sb.Append("\nEnemy stats are before the level's multiplier (x0.7 in 1-1 to about x5.7 in 10-10).\n\n## Switched off for now (seasonal)\n\n" + string.Join(", ", cat.seasonal.Select(h => h.displayName)) + "\n\n## Campaign\n\n| Level | Name | Enemies |\n|---|---|---|\n");
+        var db = LevelDatabase.Instance;
+        for (int i = 0; i < db.Count; i++)
+            if (db.Get(i) is { } l && (l.number == 1 || l.number % 5 == 0)) sb.Append($"| {l.Id} | {l.title} | {string.Join(", ", l.enemies.Select(e => e.hero.displayName))} |\n");
+        System.IO.File.WriteAllText("Docs/Roster.md", sb.ToString());
     }
 
     static readonly HashSet<string> launch = new HashSet<string>();
@@ -354,12 +401,12 @@ public static partial class RosterHeroGenerator
         E("Kumbhakarna", "Kumbhakarna", T, Style.Melee, "Troll", New("WakingGiant", "Waking Giant", "#6f8f5a", "19_Earthshaker", "Every 3rd attack shakes the whole front row for 90% physical damage. Always takes 10% less damage.",
             new AttackTrigger { chancePercent = 100, everyNthAttack = 3 }, Row(Enemies(TargetCount.All), RowFilter.Front), V("Impacts/CFXR2 Ground Hit", 0.5f, SkillVfxStyle.Shockwave, "#6f8f5a"), Hit(Phys, 0.9f))
             .With(Eff("GiantsHide", "Giant's Hide", Buff, "GIA", "#6f8f5a", 1, "-10% damage taken.", C(Taken(-10)), whole: true, removable: false)), 185, 10, 8, 8, 5, 1.3f);
-        var raktabija = E("Raktabija", "Raktabija", A, Style.Melee, "Rakshasa", null, 135, 11, 6, 5, 10, 1.1f);
+        var raktabija = E("Raktabija", "Raktabija", A, Style.Melee, "Oni", null, 135, 11, 6, 5, 10, 1.1f);
         HeroCreatorWindow.CreateOrUpdatePrefab(raktabija);
-        E("Raktabija", "Raktabija", A, Style.Melee, "Rakshasa", New("BloodClones", "Blood Clones", "#c0001a", "37_VampiricAura", "35% chance when attacked: his blood becomes a clone with 15% of his HP that takes hits for him for 2 rounds (one at a time).",
+        E("Raktabija", "Raktabija", A, Style.Melee, "Oni", New("BloodClones", "Blood Clones", "#c0001a", "37_VampiricAura", "35% chance when attacked: his blood becomes a clone with 15% of his HP that takes hits for him for 2 rounds (one at a time).",
             new AttackedTrigger { chancePercent = 35 }, Self(), V("Liquids/CFXR2 Blood Shape Splash", 0.4f),
             new SummonAction { prefab = SummonPrefab("Raktabija"), healthPercentOfCaster = 15, lifetimeRounds = 2, onlyOneAtATime = true, applyEffect = guard }), 135, 11, 6, 5, 10, 1.1f);
-        E("Narakasura", "Narakasura", A, Style.Melee, "Oni", New("TyrantsAssault", "Tyrant's Assault", "#a02a3a", "03_RendingBlow", "30% chance on each attack: strikes again for 60% physical damage and makes the target bleed for 2 rounds.",
+        E("Narakasura", "Narakasura", A, Style.Melee, "Yama", New("TyrantsAssault", "Tyrant's Assault", "#a02a3a", "03_RendingBlow", "30% chance on each attack: strikes again for 60% physical damage and makes the target bleed for 2 rounds.",
             AfterAttack(30), AttackTarget(), V("Impacts/CFXR Hit A (Red)", 0.4f), Hit(Phys, 0.6f), Apply(bleed, 2)), 140, 12, 7, 7, 10, 1.15f);
         E("Bhasmasura", "Bhasmasura", A, Style.Melee, "Draugr", New("TouchOfAsh", "Touch of Ash", "#9a9a9a", "31_Assassinate", "When he attacks an enemy below 15% HP: turns it to ash.",
             AfterAttack(100), AttackTarget(), V("Fire/CFXR3 Hit Fire B (Air)", 0.45f, shake: true), new ExecuteAction { healthPercent = 15 }), 120, 13, 5, 5, 12, 1.1f);

@@ -191,7 +191,8 @@ public class HeroesScreen
         shown.Clear();
         shown.AddRange(Ordered());
         Clear(v.rosterContent);
-        foreach (var h in shown) Card(h, team.Of(h.name) != null, inv.OwnsHero(h.name), inv.HeroShards(h.name));
+        var teams = HeroDuties.Lineups();
+        foreach (var h in shown) Card(h, teams.TryGetValue(h.name, out var inTeams) ? inTeams : null, inv.OwnsHero(h.name), inv.HeroShards(h.name));
         if (shown.Count == 0) Say(filter == Filter.All ? "Summon heroes at the Summon Shrine" : "No heroes here", (RectTransform)v.filters[(int)filter].transform);
 
         if (DetailsOpen)
@@ -201,7 +202,7 @@ public class HeroesScreen
         }
     }
 
-    void Card(HeroDefinition h, bool inTeam, bool owned, int shards)
+    void Card(HeroDefinition h, List<string> inTeams, bool owned, int shards)
     {
         var t = Object.Instantiate(UiScreens.Instance.heroTile, v.rosterContent, false);
         t.name = h.name;
@@ -223,7 +224,8 @@ public class HeroesScreen
             }
         if (t.upBadge != null) t.upBadge.SetActive(owned && PlayerHeroes.Current.CanStarUp(h.name));
         if (t.dot != null) t.dot.SetActive(PlayerInventory.Current.CanCombineHero(h.name));
-        t.inTeam.SetActive(inTeam);
+        t.role.Show(h);
+        t.ShowTeams(owned ? inTeams : null);
         t.lockedTag.SetActive(!owned);
         t.lockedText.text = PlayerInventory.Current.CanCombineHero(h.name) ? "COMBINE"
                           : shards > 0 ? $"{shards}/{PlayerInventory.ShardsPerUnit}" : "LOCKED";
@@ -283,6 +285,7 @@ public class HeroesScreen
         v.lockedBanner.SetActive(!owned);
         v.lockedText.text = shardCount > 0 ? $"Not yet summoned · {shardCount}/{PlayerInventory.ShardsPerUnit} shards" : "Not yet summoned";
         v.heroName.text = LiveGameData.DisplayName(h);
+        v.role.Show(h);
 
         v.rarity.text = Progression.RarityName(prog.rarity);
         int total = (int)Progression.TopRarity + 1;

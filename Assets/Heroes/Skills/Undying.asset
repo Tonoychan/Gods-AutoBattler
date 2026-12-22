@@ -19,7 +19,7 @@ MonoBehaviour:
   category: 0
   type: 0
   trigger:
-    rid: 6069777469548528222
+    rid: 6069777469548528427
   cooldownRounds: 0
   maxUsesPerBattle: 1
   resetsEachCycle: 0
@@ -45,17 +45,17 @@ MonoBehaviour:
     beamSize: 1
     beamEveryTarget: 0
   actions:
-  - rid: 6069777469548528223
+  - rid: 6069777469548528428
   passiveEffect: {fileID: 0}
   passiveForTeam: 0
   references:
     version: 2
     RefIds:
-    - rid: 6069777469548528222
+    - rid: 6069777469548528427
       type: {class: WouldDieTrigger, ns: , asm: Assembly-CSharp}
       data:
         watch: 0
-    - rid: 6069777469548528223
+    - rid: 6069777469548528428
       type: {class: HealAction, ns: , asm: Assembly-CSharp}
       data:
         elsewhere: 0

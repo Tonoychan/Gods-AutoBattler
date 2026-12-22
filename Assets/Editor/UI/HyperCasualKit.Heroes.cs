@@ -73,11 +73,20 @@ public static partial class HyperCasualKit
         var up = PImage(go.transform, "UpBadge", "Badge_Up", BR, new Vector2(-10f, 54f), new Vector2(46f, 46f));
         PArrow(up.transform, "Arrow", Color.white, -90f, MC, Vector2.zero, new Vector2(30f, 22f));
         view.upBadge = up.gameObject;
-        view.dot = PDot(go.transform, TR, new Vector2(-8f, -8f), 28f);
+        view.dot = PDot(go.transform, TL, new Vector2(8f, -8f), 28f);   // only on heroes you don't have: no team tags there
+        view.role = PRole(go.transform, TR, new Vector2(-8f, -8f), 52f);
 
-        var team = PImage(go.transform, "InTeam", "Role_Badge", TL, new Vector2(8f, -8f), new Vector2(96f, 36f));
-        PText(team.transform, "Text", "TEAM", 18, Color.white, TextAlignmentOptions.Center, PFont.Black).rectTransform.Fill();
-        view.inTeam = team.gameObject;
+        view.teamTags = new Image[6];
+        view.teamTexts = new TMP_Text[6];
+        for (int i = 0; i < view.teamTags.Length; i++)
+        {
+            var tag = PImage(go.transform, "Team" + i, "Card", TL, new Vector2(8f, -8f - i * 33f), new Vector2(112f, 30f));
+            CornerRadius(tag, 9f);
+            view.teamTags[i] = tag;
+            view.teamTexts[i] = PText(tag.transform, "Text", "CAMPAIGN", 17, Color.white, TextAlignmentOptions.Center, PFont.Black);
+            view.teamTexts[i].rectTransform.Fill();
+            tag.gameObject.SetActive(false);
+        }
 
         var locked = PImage(go.transform, "Locked", "Pill_Dark", MC, new Vector2(0f, 30f), new Vector2(170f, 48f));
         locked.enabled = false;   // outlined text alone: a dark pill was lost on dark portraits
@@ -87,6 +96,23 @@ public static partial class HyperCasualKit
 
         view.button = PTap(go, view.frame, null, 1.03f);
         return go;
+    }
+
+    /// <summary>The role badge: a coloured disc with a dark rim and the role's icon.</summary>
+    static RoleBadgeView PRole(Transform parent, Vector2 anchor, Vector2 pos, float size)
+    {
+        var rim = PImage(parent, "Role", "Circle", anchor, pos, new Vector2(size, size));
+        rim.color = ParchmentKit.Hex("F6ECDB");
+        var v = rim.gameObject.AddComponent<RoleBadgeView>();
+        v.back = PImage(rim.transform, "Back", "Circle", MC, Vector2.zero, new Vector2(size - 6f, size - 6f));
+        v.icon = PIcon(v.back.transform, "Icon", GameIcon("Research_Guard"), MC, Vector2.zero, size * 0.62f, Color.white);
+        var theme = UiTheme.Instance;
+        if (theme.roleIcons == null || theme.roleIcons.Length != 4)
+        {
+            theme.roleIcons = new[] { GameIcon("Research_Might"), GameIcon("Research_Guard"), GameIcon("Research_Healer"), GameIcon("Research_Blessing") };
+            EditorUtility.SetDirty(theme);
+        }
+        return v;
     }
 
     static GameObject MakeSkillRow()
@@ -266,6 +292,8 @@ public static partial class HyperCasualKit
         TopStrip((RectTransform)v.expBar.transform, 176, 84, 36, 40);
 
         TopStrip(PText(irt, "StatsTitle", "Stats", 34, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Title).rectTransform, 36, 152, 36, 44);
+        v.role = PRole(irt, TR, new Vector2(-36f, -146f), 48f);
+        v.role.label = PText(irt, "RoleText", "Tank · Melee · Physical", 26, ParchmentKit.InkSoft, TextAlignmentOptions.Right, PFont.Black, TR, new Vector2(-96f, -148f), new Vector2(520f, 44f));
         var sg = NewUI("Stats", irt);
         v.statsGrid = TopStrip((RectTransform)sg.transform, 36, 200, 36, 140);
         var g = sg.AddComponent<GridLayoutGroup>();

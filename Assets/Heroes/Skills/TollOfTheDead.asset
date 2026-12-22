@@ -19,7 +19,7 @@ MonoBehaviour:
   category: 0
   type: 0
   trigger:
-    rid: 6069777469548528238
+    rid: 6069777469548528443
   cooldownRounds: 0
   maxUsesPerBattle: 0
   resetsEachCycle: 1
@@ -45,18 +45,18 @@ MonoBehaviour:
     beamSize: 1
     beamEveryTarget: 0
   actions:
-  - rid: 6069777469548528239
-  - rid: 6069777469548528240
+  - rid: 6069777469548528444
+  - rid: 6069777469548528445
   passiveEffect: {fileID: 0}
   passiveForTeam: 0
   references:
     version: 2
     RefIds:
-    - rid: 6069777469548528238
+    - rid: 6069777469548528443
       type: {class: HeroFallsTrigger, ns: , asm: Assembly-CSharp}
       data:
         watch: 2
-    - rid: 6069777469548528239
+    - rid: 6069777469548528444
       type: {class: ApplyEffectAction, ns: , asm: Assembly-CSharp}
       data:
         elsewhere: 0
@@ -74,7 +74,7 @@ MonoBehaviour:
         durationRounds: 0
         chancePercent: 100
         onlyIfDamageLanded: 0
-    - rid: 6069777469548528240
+    - rid: 6069777469548528445
       type: {class: HealAction, ns: , asm: Assembly-CSharp}
       data:
         elsewhere: 0

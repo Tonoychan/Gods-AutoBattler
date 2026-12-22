@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: King's Fury
   description: +3% attack per stack, up to 10.
   kind: 0
-  icon: {fileID: 0}
+  icon: {fileID: 2062015785, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: FRY
   color: {r: 0.8784314, g: 0.6627451, b: 0.22745098, a: 1}
   defaultDuration: 1
@@ -37,18 +37,18 @@ MonoBehaviour:
   bindMark: 0
   woundMark: 0
   components:
-  - rid: 6069777469548528258
-  - rid: 6069777469548528259
+  - rid: 6069777469548528463
+  - rid: 6069777469548528464
   references:
     version: 2
     RefIds:
-    - rid: 6069777469548528258
+    - rid: 6069777469548528463
       type: {class: StatModifierComponent, ns: , asm: Assembly-CSharp}
       data:
         stat: 0
         percent: 3
         flat: 0
-    - rid: 6069777469548528259
+    - rid: 6069777469548528464
       type: {class: StatModifierComponent, ns: , asm: Assembly-CSharp}
       data:
         stat: 4

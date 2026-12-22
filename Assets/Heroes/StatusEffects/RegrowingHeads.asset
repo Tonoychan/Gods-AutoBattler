@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Regrowing Heads
   description: Heals 4% of max HP each round.
   kind: 0
-  icon: {fileID: 0}
+  icon: {fileID: -651057808, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: HED
   color: {r: 0.22745098, g: 0.627451, b: 0.5411765, a: 1}
   defaultDuration: 1
@@ -37,11 +37,11 @@ MonoBehaviour:
   bindMark: 0
   woundMark: 0
   components:
-  - rid: 6069777469548528308
+  - rid: 6069777469548528513
   references:
     version: 2
     RefIds:
-    - rid: 6069777469548528308
+    - rid: 6069777469548528513
       type: {class: HealOverTimeComponent, ns: , asm: Assembly-CSharp}
       data:
         amount:

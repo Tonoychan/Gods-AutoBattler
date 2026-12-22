@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Valkyrie's Choice
   description: +25% attack per stack.
   kind: 0
-  icon: {fileID: 0}
+  icon: {fileID: 2062015785, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: VAL
   color: {r: 1, g: 0.6901961, b: 0.8156863, a: 1}
   defaultDuration: 1
@@ -37,18 +37,18 @@ MonoBehaviour:
   bindMark: 0
   woundMark: 0
   components:
-  - rid: 6069777469548528244
-  - rid: 6069777469548528245
+  - rid: 6069777469548528449
+  - rid: 6069777469548528450
   references:
     version: 2
     RefIds:
-    - rid: 6069777469548528244
+    - rid: 6069777469548528449
       type: {class: StatModifierComponent, ns: , asm: Assembly-CSharp}
       data:
         stat: 0
         percent: 25
         flat: 0
-    - rid: 6069777469548528245
+    - rid: 6069777469548528450
       type: {class: StatModifierComponent, ns: , asm: Assembly-CSharp}
       data:
         stat: 4

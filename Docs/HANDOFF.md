@@ -20,6 +20,23 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **2026-12-22: the launch roster (user's workbook "Hindu Gods & Goddesses 2.xlsx"; every hero, enemy and skill: `Docs/Roster.md`).**
+  - **40 heroes**, 30 of them new. `HeroDefinition` has `role` (Tank / Healer / Support / Attacker), attack style, `magicalMelee`,
+    `artFrom` (placeholder pictures; importing a hero's own art clears it) and `seasonal` = switched off. The 20 old heroes not
+    in the 40 are seasonal: `GameCatalog.seasonal`, found by name only; players keep the ones they own, hidden
+    (`PlayerInventory.OwnsHero` is false). To bring one back: untick `seasonal`, Refresh Game Catalog, export both combat JSONs,
+    `node server/scripts/launch-40-heroes.js`. Old innate skills keep their assets, unused.
+  - Data: `Assets/Editor/Heroes/LaunchRoster.cs` (Tools > Heroes > Build Launch Roster resets heroes, enemies and skills to it).
+  - **34 campaign enemies** in `Assets/Heroes/Enemies` (`GameCatalog.enemies`), campaign only; "...Foe" = a beast that also
+    lives on the World Map. All 100 levels come from `CampaignLevelGenerator` (Area 1 too). Difficulty before / after is within a
+    few hero levels: Tools > Levels > Measure Difficulty.
+  - New skill parts, same code in Unity and battle-sim: Revive, Steal Buff, Pull Forward, Intercept, Rage, Skill Chance, actions
+    that go "elsewhere", passives for the team. 24 parity fights cover all 74 innate skills.
+  - Server: `playable` in hero-combat.json; bots, summons and squads use only those. World beasts and rally bosses keep their old
+    strength (`BeastTypes.UseMonsterStats`). Heroes hit harder than before, so tier 1 rally bosses die faster.
+  - UI: `RoleBadgeView` (hero cards, hero page, Lineup), team tags one under the other on hero cards (campaign, Arena, PvP,
+    Ranked, squads), Auto = 2 tanks, 1 healer / support, 2 attackers (`LineupController.PickTeam`).
+  - OPEN: art for 30 heroes and 19 villains; own skill icons (borrowed now); the user's review of the enemy skills.
 - **2026-12-22: Battles tab in the Profile popup** (approved design: https://claude.ai/artifact/NWHNL7g8ALTphTSBkriP8u):
   the last 100 fights of every mode, both teams with damage, the battle log and Watch replay. Data: `BattleHistory`
   (`battles.json` beside the replays, this device only), filled by `PlayerMail.SendReport` (Arena, PvP, World Map, defences)

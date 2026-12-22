@@ -41,6 +41,7 @@ public static partial class HyperCasualKit
         var icon = NestItem(AvatarIconPrefab(), go.transform, "Avatar");
         Stretch((RectTransform)icon.transform, 8, 8, 8, 8);
         v.avatar = icon.GetComponent<AvatarIconView>();
+        v.role = PRole(go.transform, TL, new Vector2(4f, -4f), 42f);
         (v.dutyTag, v.dutyText) = DutyTag(go.transform, BC, new Vector2(0f, 14f), 124f);
         return go;
     }
@@ -71,6 +72,7 @@ public static partial class HyperCasualKit
         v.heroName.enableAutoSizing = true;
         v.heroName.fontSizeMin = 12;
         v.heroName.fontSizeMax = 21;
+        v.role = PRole(go.transform, TL, new Vector2(4f, -4f), 40f);
         (v.dutyTag, v.dutyText) = DutyTag(go.transform, TC, new Vector2(0f, -100f), 116f);
         var tag = PImage(go.transform, "CellTag", "Pill_Dark", TR, new Vector2(-6f, -6f), new Vector2(64f, 38f));
         v.cellTag = tag.gameObject;

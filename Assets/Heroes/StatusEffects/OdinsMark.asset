@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Odin's Mark
   description: +20% damage taken.
   kind: 1
-  icon: {fileID: 0}
+  icon: {fileID: -606357570, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: EYE
   color: {r: 0.41568628, g: 0.627451, b: 1, a: 1}
   defaultDuration: 2
@@ -37,11 +37,11 @@ MonoBehaviour:
   bindMark: 0
   woundMark: 0
   components:
-  - rid: 6069777469548528230
+  - rid: 6069777469548528435
   references:
     version: 2
     RefIds:
-    - rid: 6069777469548528230
+    - rid: 6069777469548528435
       type: {class: DamageTakenModifierComponent, ns: , asm: Assembly-CSharp}
       data:
         appliesTo: 0

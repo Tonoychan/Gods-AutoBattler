@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Mountain Bearer
   description: +40% defence; enemies must attack him.
   kind: 0
-  icon: {fileID: 0}
+  icon: {fileID: 2062015785, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: GNT
   color: {r: 0.8509804, g: 0.5411765, b: 0.22745098, a: 1}
   defaultDuration: 2
@@ -37,17 +37,17 @@ MonoBehaviour:
   bindMark: 0
   woundMark: 0
   components:
-  - rid: 6069777469548528158
-  - rid: 6069777469548528159
+  - rid: 6069777469548528363
+  - rid: 6069777469548528364
   references:
     version: 2
     RefIds:
-    - rid: 6069777469548528158
+    - rid: 6069777469548528363
       type: {class: StatModifierComponent, ns: , asm: Assembly-CSharp}
       data:
         stat: 1
         percent: 40
         flat: 0
-    - rid: 6069777469548528159
+    - rid: 6069777469548528364
       type: {class: TauntComponent, ns: , asm: Assembly-CSharp}
       data: 

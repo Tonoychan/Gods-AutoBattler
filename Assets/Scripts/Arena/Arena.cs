@@ -457,6 +457,9 @@ public static class Arena
         PlayerMail.SendReport(title, r);
     }
 
+    /// <summary>The Arena team (attack and defence).</summary>
+    public static List<LineupEntry> Lineup { get { if (state == null) Load(); return state?.lineup ?? new List<LineupEntry>(); } }
+
     public static PlayerLineup LoadTeam()
     {
         Ensure();
@@ -917,6 +920,29 @@ public static class Arena
         for (int i = 0; i < state.fighters.Count; i++)
             if (state.fighters[i] != null && state.fighters[i].team == null)
                 state.fighters[i].team = new List<ArenaUnit>();
+        ReplaceSeasonal();
+    }
+
+    /// <summary>Heroes that were switched off since the save leave the player's team; bots field others in their place.</summary>
+    static void ReplaceSeasonal()
+    {
+        state.lineup.RemoveAll(e => e == null || GameCatalog.IsSeasonal(e.hero));
+        if (GameCatalog.IsSeasonal(state.featured)) state.featured = PickFeatured();
+        var heroes = Heroes();
+        for (int i = 0; i < state.fighters.Count && heroes.Count > 0; i++)
+        {
+            var f = state.fighters[i];
+            if (f == null || f.player) continue;
+            if (GameCatalog.IsSeasonal(f.hero)) f.hero = heroes[i % heroes.Count].name;
+            if (!f.team.Exists(u => u != null && GameCatalog.IsSeasonal(u.hero))) continue;
+            f.power = 0;
+            for (int k = 0; k < f.team.Count; k++)
+            {
+                var u = f.team[k];
+                for (int j = 0; GameCatalog.IsSeasonal(u.hero) || f.team.FindIndex(x => x.hero == u.hero) < k; j++) u.hero = heroes[(i * 3 + k + j) % heroes.Count].name;
+                f.power += UnitPower(GameCatalog.Instance.Hero(u.hero), u.level, u.rarity);
+            }
+        }
     }
 
     static void Save()

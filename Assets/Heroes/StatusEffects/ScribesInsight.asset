@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Scribe's Insight
   description: +10% skill trigger chance.
   kind: 0
-  icon: {fileID: 0}
+  icon: {fileID: -214298916, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: INS
   color: {r: 0.9098039, g: 0.78431374, b: 0.41568628, a: 1}
   defaultDuration: 2
@@ -37,11 +37,11 @@ MonoBehaviour:
   bindMark: 0
   woundMark: 0
   components:
-  - rid: 6069777469548528211
+  - rid: 6069777469548528416
   references:
     version: 2
     RefIds:
-    - rid: 6069777469548528211
+    - rid: 6069777469548528416
       type: {class: SkillChanceComponent, ns: , asm: Assembly-CSharp}
       data:
         points: 10

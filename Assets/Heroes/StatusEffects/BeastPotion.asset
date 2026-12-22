@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Beast Potion
   description: No skills, -30% attack.
   kind: 1
-  icon: {fileID: 0}
+  icon: {fileID: 1019859777, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: PIG
   color: {r: 0.6901961, g: 0.41568628, b: 0.8509804, a: 1}
   defaultDuration: 1
@@ -37,24 +37,24 @@ MonoBehaviour:
   bindMark: 0
   woundMark: 0
   components:
-  - rid: 6069777469548528291
-  - rid: 6069777469548528292
-  - rid: 6069777469548528293
+  - rid: 6069777469548528496
+  - rid: 6069777469548528497
+  - rid: 6069777469548528498
   references:
     version: 2
     RefIds:
-    - rid: 6069777469548528291
+    - rid: 6069777469548528496
       type: {class: StatModifierComponent, ns: , asm: Assembly-CSharp}
       data:
         stat: 0
         percent: -30
         flat: 0
-    - rid: 6069777469548528292
+    - rid: 6069777469548528497
       type: {class: StatModifierComponent, ns: , asm: Assembly-CSharp}
       data:
         stat: 4
         percent: -30
         flat: 0
-    - rid: 6069777469548528293
+    - rid: 6069777469548528498
       type: {class: SilenceComponent, ns: , asm: Assembly-CSharp}
       data: 

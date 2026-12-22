@@ -286,18 +286,30 @@ public class LineupController : MonoBehaviour
             Say("Copied. This team keeps these heroes and skills.", v.count.transform);
     }
 
-    /// <summary>Replaces the team with the strongest free heroes: the tankiest melee in front, ranged at the back.
+    /// <summary>The team Auto picks from heroes sorted by power: the strongest 2 tanks, 1 healer or support and 2 attackers;
+    /// a missing role's place goes to the strongest hero left.</summary>
+    public static List<HeroDefinition> PickTeam(IEnumerable<HeroDefinition> byPower)
+    {
+        var all = byPower.ToList();
+        var team = all.Where(d => d.role == HeroRole.Tank).Take(2)
+            .Concat(all.Where(d => d.role is HeroRole.Healer or HeroRole.Support).Take(1))
+            .Concat(all.Where(d => d.role == HeroRole.Attacker).Take(2)).ToList();
+        return team.Concat(all.Where(d => !team.Contains(d))).Take(FormationGrid.MaxUnits).ToList();
+    }
+
+    /// <summary>Replaces the team with the strongest free heroes by role (PickTeam): tanks in front, ranged at the back.
     /// Skills they already had stay; empty slots get the highest-level unused skills, the strongest heroes first.</summary>
     void AutoLineup()
     {
         var ph = PlayerHeroes.Current;
         var picks = rosterCards.Keys.Where(d => Duty(d).tag == null)
-            .OrderByDescending(d => PlayerPower.HeroPower(d)).Take(FormationGrid.MaxUnits).ToList();
+            .OrderByDescending(d => PlayerPower.HeroPower(d)).ToList();
+        picks = PickTeam(picks);
         if (picks.Count == 0) { Say("No free heroes to place", v.auto.transform); return; }
 
         int Tank(HeroDefinition d) { var s = ph.StatsOf(d); return ph.MaxHealthOf(d) + PlayerPower.HeroStatWeight * (s.defense + s.armour); }
         bool Ranged(HeroDefinition d) => d.attackStyle == HeroAttackStyle.RangedOnly;
-        var order = picks.Where(d => !Ranged(d)).OrderByDescending(Tank).Concat(picks.Where(Ranged).OrderByDescending(Tank)).ToList();
+        var order = picks.OrderBy(d => d.role == HeroRole.Tank ? 0 : Ranged(d) ? 2 : 1).ThenByDescending(Tank).ToList();
         // front to back (column 0 is the front line), centre rows first
         Vector2Int[] slots = { new(0, 1), new(0, 2), new(1, 1), new(1, 2), new(2, 1) };
 
@@ -329,7 +341,8 @@ public class LineupController : MonoBehaviour
         held = null;
         selected = null;
         Save();
-        Say($"Auto team: {lineup.entries.Count} heroes, tanks in front", v.auto.transform);
+        int Count(params HeroRole[] roles) => order.Count(d => roles.Contains(d.role));
+        Say($"Auto team: {Count(HeroRole.Tank)} tank, {Count(HeroRole.Healer, HeroRole.Support)} healer / support, {Count(HeroRole.Attacker)} attacker", v.auto.transform);
     }
 
     // ================================================================ layout
@@ -367,6 +380,7 @@ public class LineupController : MonoBehaviour
             var card = Instantiate(UiScreens.Instance.rosterCard, v.rosterContent, false);
             card.name = "Card " + def.name;
             card.avatar.Show(def);
+            card.role.Show(def);
             card.heroName.text = def.displayName;
             card.button.onClick.AddListener(() => OnRosterClicked(def, card));
             rosterCards[def] = card;
@@ -548,6 +562,7 @@ public class LineupController : MonoBehaviour
             var c = kv.Value;
             bool has = def != null, isSelected = selected == kv.Key;
             c.avatar.gameObject.SetActive(has);
+            c.role.Show(has ? def : null);
             c.dutyTag.SetActive(false);
             if (has) { ShowDuty(c.avatar, c.dutyTag, c.dutyText, def, Duty(def).tag); c.avatar.SetPicked(isSelected); }
             if (c.heroName != null) c.heroName.text = has ? def.displayName : "";

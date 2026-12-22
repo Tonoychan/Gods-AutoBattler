@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Feathered Gale
   description: -10% attack.
   kind: 1
-  icon: {fileID: 0}
+  icon: {fileID: 1019859777, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: GAL
   color: {r: 0.30980393, g: 0.81960785, b: 0.64705884, a: 1}
   defaultDuration: 2
@@ -37,18 +37,18 @@ MonoBehaviour:
   bindMark: 0
   woundMark: 0
   components:
-  - rid: 6069777469548528231
-  - rid: 6069777469548528232
+  - rid: 6069777469548528436
+  - rid: 6069777469548528437
   references:
     version: 2
     RefIds:
-    - rid: 6069777469548528231
+    - rid: 6069777469548528436
       type: {class: StatModifierComponent, ns: , asm: Assembly-CSharp}
       data:
         stat: 0
         percent: -10
         flat: 0
-    - rid: 6069777469548528232
+    - rid: 6069777469548528437
       type: {class: StatModifierComponent, ns: , asm: Assembly-CSharp}
       data:
         stat: 4
