@@ -1,4 +1,5 @@
-/// <summary>The time events go by: the real one, or (development) moved ahead to see the next day, week or season.</summary>
+/// <summary>The time events and the alliances' days and weeks go by: the real one, or (development) moved ahead to see the next day, week or
+/// season. The game's own days follow it (Unity GameClock).</summary>
 static class EventClock
 {
     // shortcut: forgotten when the server restarts, like the forced starts of EventSchedule
@@ -60,13 +61,15 @@ sealed class EventCheats(GameDatabase db, PowerSurge surge, BossRush rush, Tanda
                 duel.Debug(playerId, 3000, now);
                 moksha.Debug(playerId, 20, now);
                 brawl.Debug(playerId, 25, now);
+                draft.Debug(playerId, "finish", now);
+                hunt.Debug(playerId, "finish", now);
                 return null;
             case "rivals":
                 foreach (var (key, mine, spread) in surge.Boards(playerId, now).Concat(rush.Boards(playerId, now)).Concat(trial.Boards(playerId, now)).Concat(honors.Boards(playerId, now)).Concat(invasion.Boards(playerId, now)).Concat(brawl.Boards(playerId, now)))
                     foreach (string name in Rivals)
                         db.RaiseEventScore(key, EventBoards.Rival + name + (key.EndsWith(EventBoards.AllianceBoard) ? "'s Clan" : ""), spread(mine), now);
                 return null;
-            case "startOver": db.ForgetEvents(playerId, EventBoards.Rival); db.ForgetMoksha(playerId); db.ForgetBrawl(playerId); db.ForgetDraft(playerId); return null;
+            case "startOver": db.ForgetEvents(playerId, EventBoards.Rival); db.ForgetMoksha(playerId); db.ForgetBrawl(playerId); db.ForgetDraft(playerId); db.ForgetDigs(playerId); return null;
             default: return "unknown_action";
         }
     }

@@ -30,6 +30,7 @@ below that disagrees with it is older history.
   `TownController.OpenEvent(type)`, which loads the Town and opens the screen there. A new event with a Town screen needs nothing extra.
 - **2026-12-22: events 3.1 Battle Honors, 3.2 Asura Invasion, 3.3 Treasure Hunt, 3.4 Alliance Duel and 3.5 Moksha Patam are built: phase 3 is done. So are 4.1 Mirror Brawl (and a Reroll in the Arena) and 4.2 Kurukshetra Draft: phase 4 is done. Next: phase 5, 5.1 Relic Labyrinth, whose design board comes first** (not made yet). Details: Docs/Events.md. Not checked: a phone, two real games
   at once. To rebuild only the map HUD prefab without touching the open scene: `MakeWorldMapHud` + `SaveAsPrefabAsset` (the menu item also rebuilds the map scene).
+- **2026-12-23: the debug menu has tabs** (`DebugMenu.Tab`, then `Add`), and a GAME DATE cheat: `GameClock`, see "Testing events" in Docs/Events.md. A server restart brings today back.
 - **2026-12-22: real alliance members join rallies, in every environment; bots only in Development** (user's decision). `POST /world/march/start` with `rallyOf` = the
   leader's march: the squad gets its own `world_march` row (`rally_of`), goes with the rally and walks home to its own castle. Five squads; a member takes a bot's place.
   The first of its players to tick has it fought (`WorldRallyFightService.Fight`, under `Gate`), pays all at once and keeps each one's report in `result_json` until they ask.

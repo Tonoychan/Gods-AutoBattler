@@ -56,7 +56,7 @@ public static class Pvp
         busy = true;
         try
         {
-            var now = DateTime.Now;
+            var now = GameClock.Now;
             string month = now.ToString("yyyy-MM", CultureInfo.InvariantCulture);
             string key = month + ":" + Window(now);
             if (state.month != month) RollMonth(now, key);
@@ -78,14 +78,14 @@ public static class Pvp
 
     public static string MonthLeft()
     {
-        var now = DateTime.Now;
+        var now = GameClock.Now;
         var next = new DateTime(now.Year, now.Month, 1).AddMonths(1);
         return Span(next - now);
     }
 
     public static string RosterLeft()
     {
-        var now = DateTime.Now;
+        var now = GameClock.Now;
         DateTime end = now.Day <= 10 ? new DateTime(now.Year, now.Month, 11)
             : now.Day <= 20 ? new DateTime(now.Year, now.Month, 21)
             : new DateTime(now.Year, now.Month, 1).AddMonths(1);
@@ -259,7 +259,7 @@ public static class Pvp
     public static List<Rival> Board()
     {
         Ensure();
-        return Board(MonthProgress(DateTime.Now));
+        return Board(MonthProgress(GameClock.Now));
     }
 
     static List<Rival> Board(float progress)

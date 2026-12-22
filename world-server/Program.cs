@@ -340,7 +340,7 @@ app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBo
     int have = tokens.Tokens(id, now);   // last week's become coins: before the letters are taken
     return Results.Ok(new
     {
-        serverTime = now.ToString("O"),
+        serverTime = now.ToString("O"), daysAhead = EventClock.DaysAhead,
         events = First().Concat(EventSchedule.Runs(now, logs.CreateLogger("Events")).Select(r =>
         {
             bool on = r.ActiveAt(now);

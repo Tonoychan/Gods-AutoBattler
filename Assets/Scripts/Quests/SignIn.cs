@@ -110,7 +110,7 @@ public class PlayerSignIn
 
     public enum DayState { Future, Today, Missed, Claimed }
 
-    public static DateTime Now => DateTime.Now;
+    public static DateTime Now => GameClock.Now;
     static string MonthKey(DateTime d) => d.ToString("yyyy-MM");
 
     /// <summary>Today's calendar date (day of month). Slots 29–31 only become Today in months that long.</summary>

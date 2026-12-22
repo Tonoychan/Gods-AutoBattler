@@ -93,7 +93,7 @@ def test(server):
     check(s["wins"] == 7 and s["heroPrize"] and s["best"] == 7, "over at seven wins")
     mine = s["team"][2]["hero"]
     before = a.get("/events/active")["tokens"]
-    check(a.post(URL + "/reward", {"hero": "Loki"}, ok=False)[1]["error"] == "Choose one of your five heroes", "one of the five")
+    check(a.post(URL + "/reward", {"hero": "Nobody"}, ok=False)[1]["error"] == "Choose one of your five heroes", "one of the five")
     with ThreadPoolExecutor(6) as pool: out = [x for x in pool.map(lambda _: a.post(URL + "/reward", {"hero": mine}, ok=False), range(6))]
     paid = [x[1]["rewards"] for x in out if x[0] == 200]
     check(len(paid) == 1 and {(r["kind"], r["id"]) for r in paid[0]} == {("tokens", ""), ("hero", mine)} and mine in a.get("/heroes")["owned"], f"800 tokens and the hero, once: {paid[:1]}")

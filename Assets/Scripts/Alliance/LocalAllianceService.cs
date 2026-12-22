@@ -40,8 +40,8 @@ public partial class LocalAllianceService : IAllianceService
     public event Action Changed;
 
     static DateTime Now => DateTime.UtcNow;
-    static string Today => Now.ToString("yyyy-MM-dd");
-    static string Week => $"{Now.Year}-{System.Globalization.CultureInfo.InvariantCulture.Calendar.GetWeekOfYear(Now, System.Globalization.CalendarWeekRule.FirstFourDayWeek, DayOfWeek.Monday)}";
+    static string Today => GameClock.UtcNow.ToString("yyyy-MM-dd");
+    static string Week => $"{GameClock.UtcNow.Year}-{System.Globalization.CultureInfo.InvariantCulture.Calendar.GetWeekOfYear(GameClock.UtcNow, System.Globalization.CalendarWeekRule.FirstFourDayWeek, DayOfWeek.Monday)}";
 
     public LocalAllianceService()
     {

@@ -292,11 +292,18 @@ public class PlayerQuests
     /// <summary>Refresh quest UI after server blueprint reload (lists may have changed).</summary>
     public static void NotifyBlueprintReloaded() => Changed?.Invoke();
 
+    /// <summary>The debug menu moved the game's date. Back: the tabs' ends are too far ahead, so they start over.</summary>
+    public static void ClockMoved(bool back)
+    {
+        if (back) Current.daily.resetsAt = Current.weekly.resetsAt = 0;
+        Changed?.Invoke();
+    }
+
     QuestTabSave Tab(QuestTab tab)
     {
         if (tab == QuestTab.Story) return story;
         var t = tab == QuestTab.Daily ? daily : weekly;
-        var now = DateTime.Now;
+        var now = GameClock.Now;
         if (t.resetsAt == 0 || now.Ticks >= t.resetsAt)
         {
             t.progress.Clear();

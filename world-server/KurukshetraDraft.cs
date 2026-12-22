@@ -314,10 +314,22 @@ sealed class KurukshetraDraft(GameDatabase db, EventBoards boards, HeroCombatDat
 
     // ---------------------------------------------------------------- development
 
-    /// <summary>win or lose: the next fight, without it. again: today's runs are free again.</summary>
+    /// <summary>win or lose: the next fight, without it. again: today's runs are free again.
+    /// finish: a run with every win, waiting for its reward (first picks, a new one when there is none).</summary>
     public string? Debug(string playerId, string action, DateTime now)
     {
         if (action == "again") { db.ForgetActivity(playerId, Type, now); return null; }
+        if (action == "finish")
+        {
+            if (db.Draft(playerId) == null)
+            {
+                db.ForgetActivity(playerId, Type, now);   // the free one
+                if (Start(playerId, now) is { } why) return why;
+            }
+            for (int i = 0; i < 50 && JsonSerializer.Deserialize<DraftState>(db.Draft(playerId)!.StateJson, Json)! is { stage: not "over" } s; i++)
+                if ((s.stage switch { "pick" => Pick(playerId, 0, now), "shop" => Take(playerId, 0, s.team[0].hero, now), _ => Debug(playerId, "win", now) }) is { } stuck) return stuck;
+            return null;
+        }
         return action is not ("win" or "lose") ? "unknown_action" : Act(playerId, "run", now, (run, c, s) => { End(run, c, playerId, s, action == "win", now); return null; });
     }
 }

@@ -35,7 +35,7 @@ public static class KuberaMarket
         State s = null;
         try { s = JsonUtility.FromJson<State>(PlayerPrefs.GetString(Key, "")); } catch { }
         s ??= new State();
-        long today = DateTime.Now.Date.Ticks;
+        long today = GameClock.Now.Date.Ticks;
         if (s.day != today) { s.day = today; s.received = 0; }
         return s;
     }
@@ -44,7 +44,7 @@ public static class KuberaMarket
 
     /// <summary>Received from trades today.</summary>
     public static int ReceivedToday => Load().received;
-    public static DateTime ResetsAt => Quests.NextReset(QuestTab.Daily, DateTime.Now);
+    public static DateTime ResetsAt => Quests.NextReset(QuestTab.Daily, GameClock.Now);
 
     public static int Get(int give, int level) => Mathf.FloorToInt(give * Rate(level));
 

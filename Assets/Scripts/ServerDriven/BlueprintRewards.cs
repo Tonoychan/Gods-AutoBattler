@@ -108,7 +108,7 @@ public static class BlueprintRewards
                 if (grant) inv.GrantSkill(s.name, true);
                 return RewardItem.NewSkill(s);
             case "monthhero":
-                var monthH = BlueprintSignIn.MonthHero(System.DateTime.Now);
+                var monthH = BlueprintSignIn.MonthHero(GameClock.Now);
                 if (monthH == null) return null;
                 if (grant)
                 {
@@ -122,7 +122,7 @@ public static class BlueprintRewards
                     return RewardItem.HeroShards(monthH, BlueprintSignIn.OwnedHeroShards);
                 return RewardItem.NewHero(monthH);
             case "monthheroshards":
-                var monthHs = BlueprintSignIn.MonthHero(System.DateTime.Now);
+                var monthHs = BlueprintSignIn.MonthHero(GameClock.Now);
                 if (monthHs == null) return null;
                 if (grant) inv.AddHeroShards(monthHs.name, amount);
                 return RewardItem.HeroShards(monthHs, amount);

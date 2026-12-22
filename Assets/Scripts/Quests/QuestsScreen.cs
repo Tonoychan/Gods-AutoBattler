@@ -488,7 +488,7 @@ public class QuestsScreen
     {
         if (!IsOpen || v.resetTimer == null) return;
         if (Story) { v.resetTimer.text = "Never resets"; return; }
-        var left = PlayerQuests.Current.ResetsAt(tab) - DateTime.Now;
+        var left = PlayerQuests.Current.ResetsAt(tab) - GameClock.Now;
         if (left.TotalSeconds <= 0) { Refresh(); return; }
         v.resetTimer.text = left.TotalDays >= 1
             ? $"Resets in {(int)left.TotalDays}d {left.Hours:00}h"

@@ -49,7 +49,7 @@ public static class Arena
         busy = true;
         try
         {
-            string today = DayKey(DateTime.Now);
+            string today = DayKey(GameClock.Now);
             if (!Open) { Wait(today); return; }
             if (state.season != SeasonKey()) Roll();
             else
@@ -63,7 +63,7 @@ public static class Arena
                     Save();
                 }
                 // Finished days only. Today stays open so a defence can be set before bots resolve it.
-                if (state.simulatedDay != DayKey(DateTime.Now.Date.AddDays(-1))) CatchUp();
+                if (state.simulatedDay != DayKey(GameClock.Now.Date.AddDays(-1))) CatchUp();
             }
             TouchPlayer();
         }
@@ -79,7 +79,7 @@ public static class Arena
     /// </summary>
     static void Wait(string today)
     {
-        string yesterday = DayKey(DateTime.Now.Date.AddDays(-1));
+        string yesterday = DayKey(GameClock.Now.Date.AddDays(-1));
         bool changed = false;
         if (state.season != SeasonKey())
         {
@@ -121,8 +121,8 @@ public static class Arena
 
     public static string Countdown()
     {
-        var end = SeasonStart(DateTime.Now).AddDays(7);
-        var left = end - DateTime.Now;
+        var end = SeasonStart(GameClock.Now).AddDays(7);
+        var left = end - GameClock.Now;
         if (left.TotalSeconds < 0) left = TimeSpan.Zero;
         if (left.TotalHours >= 24) return $"{(int)left.TotalDays}d {left.Hours}h";
         return $"{(int)left.TotalHours}h {left.Minutes:00}m";
@@ -538,7 +538,7 @@ public static class Arena
         state.pendingRank = pendingRank;
         state.pendingFeatured = pendingHero;
         state.season = SeasonKey();
-        state.day = DayKey(DateTime.Now);
+        state.day = DayKey(GameClock.Now);
         state.featured = PickFeatured();
         state.fighters = MakePool();
         Log("A new Arena week started. Set a lineup before the day ends.");
@@ -548,7 +548,7 @@ public static class Arena
     /// <summary>Resolves bot fights for days that have already ended (up to a week). The current day is still open.</summary>
     static void CatchUp()
     {
-        var through = DateTime.Now.Date.AddDays(-1);
+        var through = GameClock.Now.Date.AddDays(-1);
         DateTime from;
         if (!TryDay(state.simulatedDay, out from)) from = through;
         int guard = 0;
@@ -900,7 +900,7 @@ public static class Arena
         return Epoch.AddDays((days / 7) * 7);
     }
 
-    static string SeasonKey() => DayKey(SeasonStart(DateTime.Now));
+    static string SeasonKey() => DayKey(SeasonStart(GameClock.Now));
 
     static string DayKey(DateTime day) => day.ToString(DayFormat, CultureInfo.InvariantCulture);
 

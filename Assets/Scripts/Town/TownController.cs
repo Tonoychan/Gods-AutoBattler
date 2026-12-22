@@ -1144,7 +1144,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         toast.transform.SetAsLastSibling();   // messages show over the HUD
     }
 
-    /// <summary>The cheats, in the hidden debug menu (Space x3).</summary>
+    /// <summary>A cheat the server does; the menu says how it went.</summary>
     string DebugEvent(System.Threading.Tasks.Task<(WorldServer.EventsReply reply, string error)> call, string done)
     {
         Show();
@@ -1153,57 +1153,62 @@ public partial class TownController : MonoBehaviour, ISceneReady
         {
             var (_, error) = await call;
             if (this == null) return;
-            Toast(error == null ? done : "Not done: " + error);
+            string said = error == null ? done : "Not done: " + error;
+            if (debugMenu.IsOpen) debugMenu.Say(said); else Toast(said);   // the menu covers the toast
             LiveEvents.Refresh(true);
         }
     }
 
-    /// <summary>Everything to see a whole event in a few minutes (development server only: world-server/EventCheats.cs).</summary>
-    void BuildEventCheats(DebugMenu m)
-    {
-        void All(string label, Sprite look, string action, string done) => m.Add(label, look, () => DebugEvent(WorldServer.DebugEventsAsync(action), done));
-        All("START ALL EVENTS (7 DAYS)", ui.Green, "startAll", "Every event runs now: Events > Live");
-        All("END ALL: PRIZES BY MAIL", ui.Orange, "endAll", "Every event is over: look in the Mail");
-        All("BACK TO THE SCHEDULE", ui.Violet, "schedule", "Events follow their schedule again");
-        All("START MY EVENTS OVER", ui.Violet, "startOver", "Your part in every event is gone (also the tower and the pass)");
-        All("CLOCK: NEXT DAY", ui.Orange, "nextDay", "It is a day later: new boss, new question");
-        All("CLOCK: A WEEK LATER", ui.Orange, "nextWeek", "It is a week later: weekly resets and prizes");
-        All("CLOCK: BACK TO TODAY", ui.Violet, "today", "Events go by the real time again");
-        All("FILL EVERY CHEST", ui.Green, "fill", "Every chest can be opened, the pass is at level 40");
-        All("20 RIVALS ON THE BOARDS", ui.Green, "rivals", "20 made-up players are on the boards");
-        All("BOSS RUSH + QUIZ: TRY AGAIN", ui.Green, "tries", "Three tries, today's question, brawl fights and draft runs again");
-        m.Add("+500 EVENT TOKENS", ui.Green, () => DebugEvent(WorldServer.DebugTokensAsync(500), "+500 event tokens"));
-        m.Add("POWER SURGE: +500 POINTS", ui.Green, () => DebugEvent(WorldServer.DebugEventPointsAsync(500), "+500 points today"));
-        m.Add("LIFT GOVARDHAN: +200 POINTS", ui.Green, () => DebugEvent(WorldServer.DebugGovardhanAsync(200), "+200 points for the hill"));
-        m.Add("TOWER: +10 FLOORS", ui.Green, () => DebugEvent(WorldServer.DebugTowerAsync(10), "+10 floors, without their first-win rewards"));
-        m.Add("BATTLE HONORS: +200 POINTS", ui.Green, () => DebugEvent(WorldServer.DebugBattleHonorsAsync(200), "+200 points for you and your alliance"));
-        m.Add("ASURA INVASION: START NOW", ui.Orange, () => DebugEvent(WorldServer.DebugInvasionAsync("start"), "Demon camps stand around your alliance's castles: World Map"));
-        m.Add("ASURA INVASION: DEMON LORD", ui.Orange, () => DebugEvent(WorldServer.DebugInvasionAsync("lord"), "The last half hour: the Demon Lord is on the World Map"));
-        m.Add("ASURA INVASION: END", ui.Violet, () => DebugEvent(WorldServer.DebugInvasionAsync("end"), "The invasion is over"));
-        m.Add("ASURA INVASION: CHOOSE AGAIN", ui.Violet, () => DebugEvent(WorldServer.DebugInvasionAsync("forget"), "Today's start can be chosen again"));
-        m.Add("ALLIANCE DUEL: +500 POINTS", ui.Green, () => DebugEvent(WorldServer.DebugAllianceDuelAsync(500), "+500 points for you and your alliance (from the day after you joined it)"));
-        m.Add("KURUKSHETRA DRAFT: WIN THE NEXT", ui.Green, () => DebugEvent(WorldServer.DebugDraftAsync("win"), "Your draft has one more win"));
-        m.Add("KURUKSHETRA DRAFT: LOSE THE NEXT", ui.Orange, () => DebugEvent(WorldServer.DebugDraftAsync("lose"), "Your draft has one more loss"));
-        m.Add("MOKSHA PATAM: +10 DICE", ui.Green, () => DebugEvent(WorldServer.DebugMokshaAsync(10), "+10 dice"));
-        m.Add("TREASURE HUNT: SCOUT EVERY SITE", ui.Orange, () => DebugEvent(WorldServer.DebugTreasureHuntAsync("reveal"), "You know every dig site: World Map"));
-        m.Add("TREASURE HUNT: FINISH DIGGING", ui.Green, () => DebugEvent(WorldServer.DebugTreasureHuntAsync("finish"), "Your squads are done digging"));
-        m.Add("TREASURE HUNT: DIG AGAIN", ui.Green, () => DebugEvent(WorldServer.DebugTreasureHuntAsync("again"), "Five new digs today"));
-        m.Add("DIVINE PATH: +500 POINTS", ui.Green, () => DebugEvent(WorldServer.DebugDivinePathAsync(500), "+5 levels"));
-        m.Add("FIRST 7 DAYS: START (AGAIN)", ui.Orange, () => DebugEvent(WorldServer.DebugNewPlayerAsync("start"), "Your first 7 days start now: Events > Live"));
-        m.Add("FIRST 7 DAYS: NEXT DAY", ui.Orange, () => DebugEvent(WorldServer.DebugNewPlayerAsync("nextDay"), "The next day is open"));
-        m.Add("FIRST 7 DAYS: FINISH OPEN DAYS", ui.Green, () => DebugEvent(WorldServer.DebugNewPlayerAsync("finishDay"), "Every open task is claimed"));
-        m.Add("FIRST 7 DAYS: END", ui.Orange, () => DebugEvent(WorldServer.DebugNewPlayerAsync("end"), "They are over: unopened chests come by Mail"));
-    }
-
+    /// <summary>The cheats, a tab for each kind. Date and events: development server only (world-server/EventCheats.cs).</summary>
     void BuildDebugMenu()
     {
         debugMenu = new DebugMenu(ui, canvasRoot);
+        void Event(string label, Sprite look, string action, string done) => debugMenu.Add(label, look, () => DebugEvent(WorldServer.DebugEventsAsync(action), done));
+
+        debugMenu.Tab("DATE");
+        Event("GAME DATE: +1 DAY", ui.Orange, "nextDay", "It is a day later: quests, sign-in, deals, Arena, alliance and events");
+        Event("GAME DATE: +7 DAYS", ui.Orange, "nextWeek", "It is a week later: weekly resets and prizes");
+        Event("GAME DATE: BACK TO TODAY", ui.Violet, "today", "The game goes by the real date again");
+
+        debugMenu.Tab("EVENTS");
+        Event("START ALL EVENTS (7 DAYS)", ui.Green, "startAll", "Every event runs now: Events > Live");
+        Event("END ALL: PRIZES BY MAIL", ui.Orange, "endAll", "Every event is over: look in the Mail");
+        Event("BACK TO THE SCHEDULE", ui.Violet, "schedule", "Events follow their schedule again");
+        Event("CLEAR ALL EVENTS", ui.Green, "fill", "Every chest can be opened, the draft has 7 wins, the pass is at level 40");
+        Event("TRIES AND FIGHTS AGAIN", ui.Green, "tries", "Three tries, today's question, brawl fights and draft runs again");
+        Event("20 RIVALS ON THE BOARDS", ui.Green, "rivals", "20 made-up players are on the boards");
+        debugMenu.Add("+500 EVENT TOKENS", ui.Green, () => DebugEvent(WorldServer.DebugTokensAsync(500), "+500 event tokens"));
+        Event("RESET MY EVENTS", ui.Violet, "startOver", "Your part in every event is gone (also the tower and the pass)");
+
+        debugMenu.Tab("EACH EVENT");
+        debugMenu.Add("POWER SURGE: +500 POINTS", ui.Green, () => DebugEvent(WorldServer.DebugEventPointsAsync(500), "+500 points today"));
+        debugMenu.Add("LIFT GOVARDHAN: +200 POINTS", ui.Green, () => DebugEvent(WorldServer.DebugGovardhanAsync(200), "+200 points for the hill"));
+        debugMenu.Add("TOWER: +10 FLOORS", ui.Green, () => DebugEvent(WorldServer.DebugTowerAsync(10), "+10 floors, without their first-win rewards"));
+        debugMenu.Add("BATTLE HONORS: +200 POINTS", ui.Green, () => DebugEvent(WorldServer.DebugBattleHonorsAsync(200), "+200 points for you and your alliance"));
+        debugMenu.Add("ASURA INVASION: START NOW", ui.Orange, () => DebugEvent(WorldServer.DebugInvasionAsync("start"), "Demon camps stand around your alliance's castles: World Map"));
+        debugMenu.Add("ASURA INVASION: DEMON LORD", ui.Orange, () => DebugEvent(WorldServer.DebugInvasionAsync("lord"), "The last half hour: the Demon Lord is on the World Map"));
+        debugMenu.Add("ASURA INVASION: END", ui.Violet, () => DebugEvent(WorldServer.DebugInvasionAsync("end"), "The invasion is over"));
+        debugMenu.Add("ASURA INVASION: CHOOSE AGAIN", ui.Violet, () => DebugEvent(WorldServer.DebugInvasionAsync("forget"), "Today's start can be chosen again"));
+        debugMenu.Add("ALLIANCE DUEL: +500 POINTS", ui.Green, () => DebugEvent(WorldServer.DebugAllianceDuelAsync(500), "+500 points for you and your alliance (from the day after you joined it)"));
+        debugMenu.Add("KURUKSHETRA DRAFT: 7 WINS", ui.Green, () => DebugEvent(WorldServer.DebugDraftAsync("finish"), "Your draft is over with 7 wins: take the reward"));
+        debugMenu.Add("KURUKSHETRA DRAFT: WIN THE NEXT", ui.Green, () => DebugEvent(WorldServer.DebugDraftAsync("win"), "Your draft has one more win"));
+        debugMenu.Add("KURUKSHETRA DRAFT: LOSE THE NEXT", ui.Orange, () => DebugEvent(WorldServer.DebugDraftAsync("lose"), "Your draft has one more loss"));
+        debugMenu.Add("MOKSHA PATAM: +10 DICE", ui.Green, () => DebugEvent(WorldServer.DebugMokshaAsync(10), "+10 dice"));
+        debugMenu.Add("TREASURE HUNT: SCOUT EVERY SITE", ui.Orange, () => DebugEvent(WorldServer.DebugTreasureHuntAsync("reveal"), "You know every dig site: World Map"));
+        debugMenu.Add("TREASURE HUNT: FINISH DIGGING", ui.Green, () => DebugEvent(WorldServer.DebugTreasureHuntAsync("finish"), "Your squads are done digging"));
+        debugMenu.Add("TREASURE HUNT: DIG AGAIN", ui.Green, () => DebugEvent(WorldServer.DebugTreasureHuntAsync("again"), "Five new digs today"));
+        debugMenu.Add("DIVINE PATH: +500 POINTS", ui.Green, () => DebugEvent(WorldServer.DebugDivinePathAsync(500), "+5 levels"));
+        debugMenu.Add("FIRST 7 DAYS: START (AGAIN)", ui.Orange, () => DebugEvent(WorldServer.DebugNewPlayerAsync("start"), "Your first 7 days start now: Events > Live"));
+        debugMenu.Add("FIRST 7 DAYS: NEXT DAY", ui.Orange, () => DebugEvent(WorldServer.DebugNewPlayerAsync("nextDay"), "The next day is open"));
+        debugMenu.Add("FIRST 7 DAYS: FINISH OPEN DAYS", ui.Green, () => DebugEvent(WorldServer.DebugNewPlayerAsync("finishDay"), "Every open task is claimed"));
+        debugMenu.Add("FIRST 7 DAYS: END", ui.Orange, () => DebugEvent(WorldServer.DebugNewPlayerAsync("end"), "They are over: unopened chests come by Mail"));
+
+        debugMenu.Tab("RESOURCES");
         debugMenu.Add("+10,000 COINS", ui.Green, () =>
         {
             PlayerInventory.Current.AddCoins(10000);
             return $"+10,000 coins (now {PlayerInventory.Current.coins:N0})";
         });
-        BuildEventCheats(debugMenu.Page("EVENTS...", ui.Orange, "EVENT CHEATS"));
         debugMenu.Add("+1M FOOD/WOOD/STONE", ui.Green, () =>
         {
             PlayerInventory.Current.Grant(new ResourceCost(1000000, 1000000, 1000000), "debug");
@@ -1215,6 +1220,8 @@ public partial class TownController : MonoBehaviour, ISceneReady
             PlayerBuildings.Current.FillProducers();
             return "Every producer is full";
         });
+
+        debugMenu.Tab("TOWN");
         debugMenu.Add("FINISH ALL BUILDS", ui.Orange, () =>
         {
             int n = PlayerBuildings.Current.FinishAll();
@@ -1225,6 +1232,19 @@ public partial class TownController : MonoBehaviour, ISceneReady
             int n = PlayerBuildings.Current.MaxAll();
             return n > 0 ? $"{n} building{(n == 1 ? "" : "s")} now at level {Buildings.MaxLevel}" : "Every building is already at the max";
         });
+        debugMenu.Add("FINISH RESEARCH", ui.Orange, () =>
+        {
+            var n = PlayerResearch.Current.FinishNow();
+            return n != null ? $"{n.name} reached level {PlayerResearch.Current.Level(n.id)}" : "Nothing is being researched";
+        });
+        debugMenu.Add("FINISH TRAINING + PILGRIMAGES", ui.Orange, () =>
+        {
+            PlayerGurukul.Current.FinishAll();
+            PlayerTirtha.Current.ReturnAll();
+            return "Gurukul trainings done, pilgrims back: claim them";
+        });
+
+        debugMenu.Tab("HEROES");
         debugMenu.Add("+5 RANDOM HEROES", ui.Orange, () =>
         {
             // five random heroes you don't own yet, to test the Town walkers / Lineup without summoning
@@ -1254,6 +1274,11 @@ public partial class TownController : MonoBehaviour, ISceneReady
             PlayerHeroes.Current.Save();
             return $"+500 XP to {owned.Count} heroes";
         });
+        debugMenu.Add("MAX ALL HEROES + SKILLS", ui.Orange, () =>
+        {
+            int n = PlayerHeroes.Current.MaxAllOwned();
+            return n > 0 ? $"{n} owned heroes and skills at their max" : "You own no heroes or skills";
+        });
         debugMenu.Add("+50 SHARDS TO ALL HEROES", ui.Green, () =>
         {
             // every hero, owned or not: unowned ones can then be combined
@@ -1271,11 +1296,8 @@ public partial class TownController : MonoBehaviour, ISceneReady
             inv.Save();
             return $"+50 shards to {all.Count} skills";
         });
-        debugMenu.Add("MAX ALL HEROES + SKILLS", ui.Orange, () =>
-        {
-            int n = PlayerHeroes.Current.MaxAllOwned();
-            return n > 0 ? $"{n} owned heroes and skills at their max" : "You own no heroes or skills";
-        });
+
+        debugMenu.Tab("RESET");
         debugMenu.Add("RESET COLLECTION", ui.Violet, () =>
         {
             PlayerInventory.ResetAll();
@@ -1288,22 +1310,6 @@ public partial class TownController : MonoBehaviour, ISceneReady
             hud?.Refresh();
             return "Fight progress reset: back to level 1-1, nothing cleared";
         });
-        debugMenu.Add("RESET ALLIANCE", ui.Violet, () =>
-        {
-            Alliance.Reset();
-            return "Out of any alliance, no cooldown, alliances regenerated";
-        });
-        debugMenu.Add("FINISH RESEARCH", ui.Orange, () =>
-        {
-            var n = PlayerResearch.Current.FinishNow();
-            return n != null ? $"{n.name} reached level {PlayerResearch.Current.Level(n.id)}" : "Nothing is being researched";
-        });
-        debugMenu.Add("FINISH TRAINING + PILGRIMAGES", ui.Orange, () =>
-        {
-            PlayerGurukul.Current.FinishAll();
-            PlayerTirtha.Current.ReturnAll();
-            return "Gurukul trainings done, pilgrims back: claim them";
-        });
         debugMenu.Add("RESET RESEARCH", ui.Violet, () =>
         {
             PlayerResearch.ResetAll();
@@ -1313,6 +1319,11 @@ public partial class TownController : MonoBehaviour, ISceneReady
         {
             PlayerBuildings.ResetAll();
             return "Every building is back to level I";
+        });
+        debugMenu.Add("RESET ALLIANCE", ui.Violet, () =>
+        {
+            Alliance.Reset();
+            return "Out of any alliance, no cooldown, alliances regenerated";
         });
         debugMenu.Add("RESET ALL GAME DATA", ui.Orange, () =>
         {

@@ -204,15 +204,15 @@ public class PlayerDeals
 
     // ================================================================ time
 
-    public static int Today => (int)(DateTime.Now.Date - new DateTime(2000, 1, 1)).TotalDays;
-    public static TimeSpan UntilTomorrow => DateTime.Now.Date.AddDays(1) - DateTime.Now;
+    public static int Today => (int)(GameClock.Now.Date - new DateTime(2000, 1, 1)).TotalDays;
+    public static TimeSpan UntilTomorrow => GameClock.Now.Date.AddDays(1) - GameClock.Now;
 
     static int Period(DealBundle b) => (Today + b.periodOffset) / b.periodDays;
 
     public static TimeSpan BundleEndsIn(DealBundle b)
     {
         int endDay = (Period(b) + 1) * b.periodDays - b.periodOffset;
-        return new DateTime(2000, 1, 1).AddDays(endDay) - DateTime.Now;
+        return new DateTime(2000, 1, 1).AddDays(endDay) - GameClock.Now;
     }
 
     public static string Span(TimeSpan t)

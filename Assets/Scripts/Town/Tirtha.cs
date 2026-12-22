@@ -55,7 +55,7 @@ public class PlayerTirtha
     }
 
     public static int Level => PlayerBuildings.Current.Level(Buildings.TirthaHall);
-    public static DateTime NewListAt => Quests.NextReset(QuestTab.Daily, DateTime.Now);
+    public static DateTime NewListAt => Quests.NextReset(QuestTab.Daily, GameClock.Now);
     /// <summary>The Hall level that adds the next pilgrimage, or 0 at the top.</summary>
     public static int NextOfferAt(int level) => level < 9 ? 9 : level < 17 ? 17 : level < 25 ? 25 : 0;
 
@@ -63,7 +63,7 @@ public class PlayerTirtha
     /// level-up adds its extra one at once.</summary>
     void Roll()
     {
-        long today = DateTime.Now.Date.Ticks;
+        long today = GameClock.Now.Date.Ticks;
         int want = Buildings.TirthaOffers(Level);
         if (day != today)
         {

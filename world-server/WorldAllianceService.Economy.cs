@@ -23,7 +23,7 @@ sealed partial class WorldAllianceService
     {
         get
         {
-            var now = DateTime.UtcNow;   // same as Unity LocalAllianceService.Week
+            var now = EventClock.Now;   // same as Unity LocalAllianceService.Week
             return $"{now.Year}-{CultureInfo.InvariantCulture.Calendar.GetWeekOfYear(now, CalendarWeekRule.FirstFourDayWeek, DayOfWeek.Monday)}";
         }
     }
@@ -82,7 +82,7 @@ sealed partial class WorldAllianceService
     {
         get
         {
-            var today = DateTime.UtcNow.Date;
+            var today = EventClock.Now.Date;
             DateTime monday = today.AddDays(7 - ((int)today.DayOfWeek + 6) % 7), newYear = new(today.Year + 1, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             return monday < newYear ? monday : newYear;
         }
@@ -90,10 +90,11 @@ sealed partial class WorldAllianceService
 
     /// <summary>Null when the player's part is free or belongs to this alliance, else the sentence that says where it is.</summary>
     string? TiedElsewhere(string playerId, GameDatabase.AllianceRow a, string activity) =>
-        db.AllianceTie(playerId, activity, DateTime.UtcNow) is { } t && t.id != a.Id
+        db.AllianceTie(playerId, activity, TieNow(activity)) is { } t && t.id != a.Id
             ? $"You took part in {Ties.First(x => x.activity == activity).label} with {t.name}. You can only go on with it there." : null;
 
-    bool Tie(string playerId, GameDatabase.AllianceRow a, string activity, DateTime until) => db.TieAlliance(playerId, activity, a, until, DateTime.UtcNow);
+    bool Tie(string playerId, GameDatabase.AllianceRow a, string activity, DateTime until) => db.TieAlliance(playerId, activity, a, until, TieNow(activity));
+    static DateTime TieNow(string activity) => activity == WarTie ? DateTime.UtcNow : EventClock.Now;   // a war goes by the real time
 
     /// <summary>A player's action adds to the alliance's weekly quests, unless their part belongs to another alliance.</summary>
     void Quest(string playerId, GameDatabase.AllianceRow a, string kind, long amount)

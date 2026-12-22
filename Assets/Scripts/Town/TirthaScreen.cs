@@ -100,7 +100,7 @@ public class TirthaScreen
         if (art != null && art.sprite != null) v.picture.sprite = art.sprite;
         v.picture.enabled = v.picture.sprite != null;
         v.perDay.text = Buildings.TirthaOffers(level).ToString();
-        v.newList.text = Buildings.Duration((PlayerTirtha.NewListAt - System.DateTime.Now).TotalSeconds);
+        v.newList.text = Buildings.Duration((PlayerTirtha.NewListAt - GameClock.Now).TotalSeconds);
         int nextAt = PlayerTirtha.NextOfferAt(level);
         v.next.text = level >= Buildings.MaxLevel ? "Max level"
                     : nextAt > 0 && nextAt <= Buildings.MaxLevel ? $"Level {nextAt}: pilgrimage {Buildings.TirthaOffers(nextAt)}"

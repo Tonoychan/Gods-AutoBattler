@@ -140,7 +140,7 @@ public class MarketScreen
         v.addFill.anchorMax = new Vector2(Mathf.Min(1f, u + a), 1f);
         v.usedFill.gameObject.SetActive(u > 0f);
         v.addFill.gameObject.SetActive(a > 0f);
-        var left = KuberaMarket.ResetsAt - System.DateTime.Now;
+        var left = KuberaMarket.ResetsAt - GameClock.Now;
         v.resets.text = $"Limit resets in {Buildings.Duration(left.TotalSeconds)}";
         v.tradeImage.sprite = got > 0 ? v.goldSprite : v.disabledSprite;
     }

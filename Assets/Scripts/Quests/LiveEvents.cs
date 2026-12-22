@@ -92,6 +92,7 @@ public static class LiveEvents
     public static void Apply(WorldServer.EventsReply reply)
     {
         ahead = Utc(reply.serverTime) - DateTime.UtcNow;
+        GameClock.DaysAhead = reply.daysAhead;
         List = (reply.events ?? new WorldServer.EventWire[0]).Where(e => e != null)
             .Select(e => new LiveEvent { id = e.id, key = e.key, type = e.type, name = e.name, start = Utc(e.startUtc), end = Utc(e.endUtc),
                 note = e.note ?? "", hero = e.hero ?? "", score = e.score, goal = e.goal, claimable = e.claimable })

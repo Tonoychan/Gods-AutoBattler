@@ -56,7 +56,7 @@ public partial class AllianceScreen
         bossName.text = LocalAllianceService.BossName(b.tier);
         bossBar.Value = b.maxHp > 0 ? b.hp / (float)b.maxHp : 0f;
         bossHp.text = $"HP {b.hp:N0} / {b.maxHp:N0}";
-        var now = DateTime.UtcNow;
+        var now = GameClock.UtcNow;
         int toMonday = ((int)DayOfWeek.Monday - (int)now.DayOfWeek + 7) % 7;
         var reset = now.Date.AddDays(toMonday == 0 ? 7 : toMonday);
         bossEnds.text = $"new boss in {Buildings.Duration((reset - now).TotalSeconds)}";

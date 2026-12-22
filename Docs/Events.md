@@ -93,8 +93,10 @@ Sizes: S = small, M = medium, L = large.
       event chests. `DivinePathScreen` + `HyperCasualKit.DivinePath.cs`. Test: `test_divine_path.py`. Debug menu: start now, +500 points.
       **The purchase is a mock**: `/events/divinePath/buy` only works on a development server until billing is real. Claiming a quest sends stars into a
       pass pill on the Quests header. Not built: buying levels with gems (off in the spec).
-- **Testing events (development server):** debug menu (Space x3) > EVENTS...: start all, end all (prizes by Mail), next day / a week later / back to today, fill every
-      chest, 20 rivals on the boards, start my events over. `world-server/EventCheats.cs`; `EventClock.Now` is the events' time (never `DateTime.UtcNow` in event code).
+- **Testing events (development server):** debug menu (Space x3), tabs DATE, EVENTS and EACH EVENT: start all, end all (prizes by Mail), clear all, 20 rivals on the boards, reset
+      mine, the game date +1 / +7 days / back to today. `world-server/EventCheats.cs`; `EventClock.Now` is the events' time (never `DateTime.UtcNow` in event code).
+      The date moves the whole game: the server tells how many days it is ahead, Unity's `GameClock` follows (quests, sign-in, deals, Arena, PvP, Market, pilgrimages; the alliance's
+      days and weeks on the server). Anything that starts over by day, week or month uses `GameClock.Now`; timers (building, training, marches, wars) stay on the real time.
       A new event joins `EventCheats` ("fill", "rivals"). Test: `test_event_cheats.py`. The Development blueprint schedules every event built so far.
 - Reward kinds added: `chest` (id common / rare / epic / divine, opens at once), `frame`, `heroChoice`. "Your team" strip: `TeamStripView`. The rupee sign
       comes from `Assets/UI/Fonts/Rupee SDF.asset`, the fallback in TMP Settings.

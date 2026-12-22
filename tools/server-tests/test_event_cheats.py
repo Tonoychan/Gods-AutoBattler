@@ -8,13 +8,13 @@ FILE = os.path.join(tempfile.mkdtemp(prefix="blueprint-"), "blueprint.json")
 data = json.load(open(os.path.join(ROOT, "server", "blueprint.json"), encoding="utf-8"))
 # all of them far in the past: only the cheats make them run
 past = {"startUtc": "2026-01-01T00:00:00Z", "endUtc": "2026-01-02T00:00:00Z"}
-TYPES = {"power_surge": "powerSurge", "myth_quiz": "mythQuiz", "lift_govardhan": "liftGovardhan", "boss_rush": "bossRush", "tandava": "tandava", "divine_path": "divinePath"}
+TYPES = {"power_surge": "powerSurge", "myth_quiz": "mythQuiz", "lift_govardhan": "liftGovardhan", "boss_rush": "bossRush", "tandava": "tandava", "divine_path": "divinePath", "draft": "kurukshetraDraft"}
 data["events"]["schedule"] = [{"id": i, "type": t, "name": i, **past} for i, t in TYPES.items()]
 with open(FILE, "w", encoding="utf-8") as f: json.dump(data, f)
 
 
 def test(server):
-    a, other = Player("tester").setup(), Player("bystander").setup()
+    a, other = Player("tester").setup(tag="CHT"), Player("bystander").setup()
     a.town(server, {"TownHall": 5})
     do = lambda what, ok=True: a.post("/debug/events", {"action": what}, ok=ok)
     events = lambda p=a: {e["type"]: e for e in p.get("/events/active")["events"]}
@@ -36,9 +36,12 @@ def test(server):
     e = events()
     check(e["bossRush"]["claimable"] == 5 and e["tandava"]["claimable"] == 5 and e["powerSurge"]["claimable"] == 5 and e["tower"]["claimable"] == 3 and e["divinePath"]["claimable"] >= 40
           and e["liftGovardhan"]["note"] == "The hill is 100% up", "fill: every chest can be opened")
+    check(e["kurukshetraDraft"]["claimable"] == 1 and (state("kurukshetraDraft")["wins"], state("kurukshetraDraft")["stage"]) == (7, "over"), "the draft has its seven wins")
     server_time = lambda: a.get("/events/active")["serverTime"][:10]
     t0 = server_time()
-    do("nextDay")
+    checkin = lambda: a.post("/alliance/checkin", ok=False)[0]
+    check(checkin() == 200 and checkin() == 400 and a.get("/events/active")["daysAhead"] == 0, "one alliance check-in a day")
+    check(do("nextDay")["daysAhead"] == 1 and a.get("/events/active")["daysAhead"] == 1 and checkin() == 200, "+1 day: the game hears it, the alliance has a new day too")
     check(server_time() > t0 and state("quiz")["text"] != q0 and state("bossRush")["title"] != b0 and state("bossRush")["tries"] == 3, "the next day: another question, another boss")
     check(state("bossRush")["board"]["score"] >= 10000, "the week's board goes on")
     do("today")
@@ -54,6 +57,7 @@ def test(server):
     rivals = server.sql("SELECT COUNT(*) FROM event_score WHERE owner_id LIKE 'rival:%'")[0][0]
     check(rivals == 0, "the rivals are gone")
     do("startAll")
+    check(state("kurukshetraDraft")["stage"] == "none" and state("kurukshetraDraft")["free"], "no draft")
     check(state("divinePath")["level"] == 0 and state("bossRush")["best"] == 0 and state("bossRush")["tries"] == 3, "a fresh start")
 
 

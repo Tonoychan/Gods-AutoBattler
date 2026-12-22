@@ -37,7 +37,7 @@ public static partial class WorldServer
             (list ?? new EventRewardWire[0]).Where(r => r != null).Select(r => r.Item()).ToList();
     }
 
-    [Serializable] public class EventsReply { public string serverTime; public EventWire[] events; public EventMailWire[] mails; public int tokens; public string[] frames; }
+    [Serializable] public class EventsReply { public string serverTime; public EventWire[] events; public EventMailWire[] mails; public int tokens, daysAhead; public string[] frames; }
     [Serializable] public class EventWire { public string id, key, type, name, startUtc, endUtc, note, hero; public long score, goal; public int claimable; }
     [Serializable] public class EventMailWire { public string title, body; public EventRewardWire[] rewards; }
 
@@ -331,7 +331,12 @@ public static partial class WorldServer
     public static Task<(EventsReply reply, string error)> DebugNewPlayerAsync(string action) =>
         EventCall<EventsReply>("/debug/new-player", JsonUtility.ToJson(new ActionWire { action = action }));
     /// <summary>What it can do: world-server/EventCheats.cs.</summary>
-    public static Task<(EventsReply reply, string error)> DebugEventsAsync(string action) => EventCall<EventsReply>("/debug/events", JsonUtility.ToJson(new ActionWire { action = action }));
+    public static async Task<(EventsReply reply, string error)> DebugEventsAsync(string action)
+    {
+        var (reply, error) = await EventCall<EventsReply>("/debug/events", JsonUtility.ToJson(new ActionWire { action = action }));
+        if (reply != null) GameClock.DaysAhead = reply.daysAhead;
+        return (reply, error);
+    }
     public static Task<(EventsReply reply, string error)> DebugTowerAsync(int floors) => EventCall<EventsReply>("/debug/tower", JsonUtility.ToJson(new PointsWire { points = floors }));
     /// <summary>start, lord, end, forget or points (world-server AsuraInvasion.Debug).</summary>
     public static Task<(EventsReply reply, string error)> DebugInvasionAsync(string action) => EventCall<EventsReply>("/debug/invasion", JsonUtility.ToJson(new ActionWire { action = action }));
