@@ -34,7 +34,7 @@ sealed partial class WorldAllianceService(GameDatabase db, GachaPool pool, ILogg
         if (a != null)
         {
             BotsHelp(a.Id);
-            mine = WithRequests(Wire(a, full: true), playerId);
+            mine = WithRequests(Wire(a, full: true, viewer: playerId), playerId);
             mine.quests = sh!.quests; mine.questWeek = sh.questWeek; mine.boss = sh.boss; mine.research = sh.research;
             mine.expeditionStage = sh.expeditionStage; mine.expeditionWins = sh.expeditionWins;
             mine.war = sh.war; sh.war.attacksUsed = me.warAttacks;
@@ -59,10 +59,10 @@ sealed partial class WorldAllianceService(GameDatabase db, GachaPool pool, ILogg
     {
         lock (Lock) EnsureBotAlliances();
         string mine = db.GetAllianceMember(playerId)?.AllianceId ?? "";
-        return new AllianceBrowseDto { alliances = db.ListAlliances(Shard).Where(a => a.Id != mine).Select(a => Wire(a, full: true, applicants: false)).ToList() };
+        return new AllianceBrowseDto { alliances = db.ListAlliances(Shard).Where(a => a.Id != mine).Select(a => Wire(a, full: true, applicants: false, viewer: playerId)).ToList() };
     }
 
-    AllianceWireDto Wire(GameDatabase.AllianceRow a, bool full, bool applicants = true)
+    AllianceWireDto Wire(GameDatabase.AllianceRow a, bool full, bool applicants = true, string viewer = "")
     {
         var castles = db.ListPlayerCastles().ToDictionary(p => p.PlayerId);
         AllianceMemberWireDto Person(string id, int rank, string lastSeen)
@@ -70,7 +70,7 @@ sealed partial class WorldAllianceService(GameDatabase db, GachaPool pool, ILogg
             castles.TryGetValue(id, out var p);
             var bot = p == null ? db.GetMapCastle(Shard, id) : null;   // a bot alliance's member is a bot castle
             var ap = db.GetAlliancePlayer(id);
-            return new AllianceMemberWireDto { id = id, name = p?.Name ?? bot?.Name ?? "Player", hero = p?.Avatar ?? BotFace(id), rank = rank, power = p?.Power ?? bot?.Power ?? 0, lastSeenUtc = lastSeen,
+            return new AllianceMemberWireDto { id = id, name = p?.Name ?? bot?.Name ?? "Player", hero = p?.Avatar ?? BotFace(id), rank = rank, power = p?.Power ?? (bot != null ? WorldCastleRules.BotPower(db, viewer, bot.Power) : 0), lastSeenUtc = lastSeen,
                 weeklyPoints = ap.week == Week ? ap.weeklyPoints : 0 };
         }
         var members = db.ListAllianceMembers(a.Id);

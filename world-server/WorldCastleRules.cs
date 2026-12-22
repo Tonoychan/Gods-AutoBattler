@@ -5,7 +5,7 @@ static class WorldCastleRules
     public const int CastleCoinCap = 15000;
     public const int BotCoinsPerPower = 5;
     /// <summary>A bot's Food and Wood (Stone: BotStonePerPower) above its raid-safe amount, per point of power.</summary>
-    public const int BotResourcePerPower = 30, BotStonePerPower = 24;
+    public const int BotResourcePerPower = 10, BotStonePerPower = 8;
     public const int CastleXp = 300;
     public const float LossXp = 0.25f;
     public const int HonorPerWin = 10;
@@ -19,11 +19,21 @@ static class WorldCastleRules
     public const int HeroStatWeight = 4;
     public const int MaxSimHeroes = 5;
 
-    public static float SquadShare(int squadPower, int accountPower)
-    {
-        if (accountPower <= 0 || squadPower <= 0) return 0.1f;
-        return Math.Clamp((float)squadPower / accountPower, 0.02f, 1f);
-    }
+    /// <summary>How strong a bot castle is next to the player looking at it: 0.7 to 1.3 of them, from its rank on the map
+    /// (its stored power, 300..2500).</summary>
+    public static float BotStrength(int stored) => 0.7f + 0.6f * Math.Clamp((stored - 300) / 2200f, 0f, 1f);
+
+    /// <summary>A bot castle's power for one player: it grows with them.</summary>
+    // shortcut: the player's power is the one their game reports; loot is capped. Compute it here when the server owns it.
+    public static int BotPower(GameDatabase db, string playerId, int stored) =>
+        (int)MathF.Round(Math.Max(1000, db.GetPlayerCastle(playerId)?.Power ?? 0) * BotStrength(stored));
+
+    /// <summary>The player's five strongest heroes, without equipped skills: what a bot castle's defenders are measured by
+    /// (not the squad sent, or one weak hero would meet a weak defence).</summary>
+    public static int BestFivePower(GameDatabase db, BattleSim.HeroCombatCatalog catalog, string playerId) =>
+        (db.GetHeroes(playerId)?.Progress ?? []).Select(p => p.Hero).Where(h => db.OwnsHero(playerId, h))
+            .Chunk(MaxSimHeroes).SelectMany(five => WorldMarchFightTeams.BuildAttackers(db, catalog, playerId, five.ToList()))   // a squad at a time: the grid has 16 cells
+            .Select(u => UnitPower(u.Stats, u.MaxHp)).OrderByDescending(p => p).Take(MaxSimHeroes).Sum();
 
     /// <summary>Raid-safe amount of a resource at a Storehouse level (Unity Buildings.RaidSafe): never raided.</summary>
     public static int RaidSafe(string kind, int storehouseLevel)

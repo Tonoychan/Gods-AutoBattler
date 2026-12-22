@@ -48,7 +48,7 @@ public static class WorldRules
     /// <summary>Bots have no coin balance: they count as holding this many coins per point of power.</summary>
     public const int BotCoinsPerPower = 5;
     /// <summary>A bot's Food and Wood (Stone: BotStonePerPower) above its raid-safe amount, per point of power.</summary>
-    public const int BotResourcePerPower = 30, BotStonePerPower = 24;
+    public const int BotResourcePerPower = 10, BotStonePerPower = 8;
     /// <summary>What beating a bot castle gives (world-server WorldCastleRules.BotLoot).</summary>
     public static (int coins, int food, int wood, int stone) BotLoot(int power)
     {

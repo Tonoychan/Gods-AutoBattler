@@ -248,7 +248,11 @@ public partial class LocalWorldService : IWorldService
     {
         var me = Player;
         me.name = PlayerProfile.Name;
-        me.power = PlayerPower.Total();
+        int power = PlayerPower.Total();
+        if (me.power > 0 && me.power != power)   // bot castles grow with the player (online the server's numbers replace these)
+            foreach (var c in s.castles.Where(c => !c.isPlayer && !c.id.StartsWith("u:")))
+                c.power = Mathf.RoundToInt(c.power * (Mathf.Max(1000f, power) / Mathf.Max(1000f, me.power)));
+        me.power = power;
         me.avatar = PlayerAvatar.Current()?.name ?? me.avatar;
         var mine = Alliance.Service.Mine;
         me.tag = mine != null ? mine.tag : "";
@@ -345,7 +349,7 @@ public partial class LocalWorldService : IWorldService
             w.castles.Add(new MapCastle
             {
                 id = "c" + w.castles.Count, name = name, tag = tag, x = p.x, y = p.y, avatar = RandomHero(),
-                power = Mathf.RoundToInt(basePower * (0.3f + 2.2f * (float)Math.Pow(rng.NextDouble(), 1.6))),
+                power = Mathf.RoundToInt(basePower * (0.7f + 0.6f * (float)Math.Pow(rng.NextDouble(), 1.6))),
             });
         }
         var mine = Alliance.Service.Mine;

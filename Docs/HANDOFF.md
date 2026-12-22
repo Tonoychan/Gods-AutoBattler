@@ -20,10 +20,17 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **2026-12-22: bot castles follow each player's progress.** Every player sees them at 70-130% of their own power
+  (`WorldCastleRules.BotPower`; the stored power, 300-2,500, is only a rank), also in the alliance lists. Defenders = that share of the
+  player's five strongest heroes (`BestFivePower`, Unity `SquadShare`), whatever squad is sent; no equipped or signature skills on
+  either side (`CastleTeam` had both, so scouted and attacking bots were stronger than fought ones). Loot rate now 10 Food, 10 Wood,
+  8 Stone per power (5% of it); Honor from the defenders' power. Offline maps: `LocalWorldService.Refresh` scales them.
+  Measured with the user's five best heroes: wins nearly all up to 1.0, about 2 in 3 at 1.15, rarely at 1.3. Bots attacking the
+  player are this strong too. Alliance wars against bot clans still use the stored power.
 - **2026-12-22: castle loot in scout reports, bot castles give resources, NEW tag in Mail.** A castle's scout report shows
   "Loot if you win" (`ScoutReport.loot`, `LootView`). Real players: the server counts it with the same rule the fight uses
   (`WorldCastleRules.PlayerLoot`: 3% of coins, max 15,000; 5% of Food / Wood / Stone above the Storehouse's raid-safe amount, max
-  50,000 each). Bots: `BotLoot`, now also resources (30 Food, 30 Wood, 24 Stone per power, 5% of it; same numbers in Unity
+  50,000 each). Bots: `BotLoot`, now also resources (rate: see above; same numbers in Unity
   `WorldRules.BotLoot`). A beaten castle burns on the winner's map at once; a server notice (raided, scouted) makes the
   defender's game refresh castle and wallet. Test: `test_castle_loot.py`. Mail rows: a red NEW tag instead of the dot, until
   tapped; the mail the screen opens by itself keeps it while open. Badge = NEW mails + unclaimed rewards.

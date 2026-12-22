@@ -29,17 +29,23 @@ public partial class LocalWorldService
 
     public bool IsAlly(MapCastle c) => !c.isPlayer && !string.IsNullOrEmpty(c.tag) && c.tag == Player.tag;
 
-    /// <summary>A bot castle's defenders: five heroes levelled until they reach its power.</summary>
-    public List<CustomBattle.Unit> CastleTeam(MapCastle c) => TeamOfPower(c.id, Mathf.RoundToInt(c.power * SquadShare()));
+    /// <summary>A bot castle's defenders: five heroes levelled until they reach its power, without skills, as the
+    /// server's (BotTeamGenerator): their power counts the heroes only.</summary>
+    public List<CustomBattle.Unit> CastleTeam(MapCastle c)
+    {
+        var team = TeamOfPower(c.id, Mathf.RoundToInt(c.power * SquadShare()));
+        foreach (var u in team) { u.skills = new string[0]; u.useUnique = false; }
+        return team;
+    }
 
     /// <summary>
-    /// Castle power is account power (heroes, skills, buildings); a squad is a slice of it. Bots get the player's slice.
-    /// shortcut: bots borrow the player's ratio; real players on the server bring their own lineups.
+    /// Castle power is account power (heroes, skills, buildings); a squad is a slice of it. Bots get the player's slice:
+    /// their five strongest heroes, whatever squad they send (world-server WorldCastleRules.BestFivePower).
     /// </summary>
     static float SquadShare()
     {
         int total = PlayerPower.Total();
-        int squad = Pvp.LineupPower(PlayerLineup.Load().entries);
+        int squad = PlayerInventory.Current.OwnedHeroes(GameCatalog.Instance).Select(h => PlayerPower.HeroPower(h)).OrderByDescending(p => p).Take(5).Sum();
         return total <= 0 || squad <= 0 ? 0.1f : Mathf.Clamp((float)squad / total, 0.02f, 1f);
     }
 
@@ -147,7 +153,7 @@ public partial class LocalWorldService
         if (rep.won)
         {
             var loot = WorldRules.BotLoot(target.power);
-            int honor = WorldRules.HonorPerWin + target.power / WorldRules.PowerPerExtraHonor;
+            int honor = WorldRules.HonorPerWin + Mathf.RoundToInt(target.power * SquadShare()) / WorldRules.PowerPerExtraHonor;
             PlayerInventory.Current.AddCoins(loot.coins);
             s.honor += honor;
             rep.rewards.Add(RewardItem.Coins(loot.coins));

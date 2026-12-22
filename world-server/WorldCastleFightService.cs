@@ -65,10 +65,8 @@ sealed class WorldCastleFightService
             return rep;
         }
 
-        int squadPower = meta?.SquadPower ?? attackers.Sum(u => WorldCastleRules.UnitPower(u.Stats, u.MaxHp));
-        int accountPower = Math.Max(squadPower, meta?.AccountPower ?? squadPower);
-        float share = WorldCastleRules.SquadShare(squadPower, accountPower);
-        int defPower = (int)MathF.Round(castle.Power * share);
+        int power = WorldCastleRules.BotPower(db, playerId, castle.Power);
+        int defPower = (int)MathF.Round(WorldCastleRules.BestFivePower(db, catalog, playerId) * WorldCastleRules.BotStrength(castle.Power));
         var defenders = BotTeamGenerator.TeamOfPower(catalog, castle.Id, Math.Max(100, defPower));
 
         long arriveTicks = march.ArriveUtc.ToUniversalTime().Ticks;
@@ -80,8 +78,8 @@ sealed class WorldCastleFightService
 
         if (rep.won)
         {
-            rep.honor = WorldCastleRules.HonorPerWin + castle.Power / WorldCastleRules.PowerPerExtraHonor;
-            foreach (var (kind, amount) in WorldCastleRules.BotLoot(castle.Power))
+            rep.honor = WorldCastleRules.HonorPerWin + defPower / WorldCastleRules.PowerPerExtraHonor;
+            foreach (var (kind, amount) in WorldCastleRules.BotLoot(power))
             {
                 if (amount <= 0) continue;
                 if (db.Grant(playerId, kind, amount) == null)

@@ -224,6 +224,8 @@ sealed class WorldMapService
 
     public object Map(string shard, string? viewerId = null)
     {
+        int mine = Math.Max(1000, viewerId == null ? 0 : db.GetPlayerCastle(viewerId)?.Power ?? 0);
+        int BotPower(int stored) => (int)MathF.Round(mine * WorldCastleRules.BotStrength(stored));   // as WorldCastleRules.BotPower, one read for all
         // shortcut: one query per row (~250 rows), fine for SQLite on localhost; batch it when the shard is hosted.
         var castles = db.ListMapIds("world_map_castle", "castle_id", shard).Select(id => db.GetMapCastle(shard, id)).Where(c => c != null);
         var sites = db.ListMapIds("world_map_site", "site_id", shard).Select(id => db.GetMapSite(shard, id)).Where(s => s != null);
@@ -234,9 +236,9 @@ sealed class WorldMapService
             shardId = shard,
             castles = castles.Select(c => new
             {
-                id = c!.Id, name = c.Name, power = c.Power, x = c.X, y = c.Y, tag = c.Tag,
+                id = c!.Id, name = c.Name, power = BotPower(c.Power), x = c.X, y = c.Y, tag = c.Tag,
                 shieldUntilUtc = c.ShieldUntilUtc ?? "", hitsJson = c.HitsJson, dousedUtc = "", isPlayer = false, avatar = "", realPlayer = false,
-                honor = WorldCastleRules.BotHonor(c.Power), cardJson = "",
+                honor = WorldCastleRules.BotHonor(BotPower(c.Power)), cardJson = "",
             }).Concat(db.ListPlayerCastles().Where(p => p.PlayerId != viewerId && p.X >= 0 && p.Y >= 0).Select(p => new   // not on the map until they open it
             {
                 id = WorldCastleFightService.PlayerCastlePrefix + p.PlayerId, name = p.Name, power = p.Power, x = p.X, y = p.Y,
@@ -337,7 +339,7 @@ sealed class WorldMapService
         for (int i = 0; i < SmallBuildings; i++) Building(MapBuildingSize.Small, $"Shrine of {gods[(i + 2) % gods.Count]}", Spot(2, () => Ring(88)));
 
         // bot castles: bot alliances, then loners (real players get theirs from EnsurePlayerCastle)
-        const int basePower = 1000; // shortcut: bots scale from a fixed base, not each player's power; tune with the blueprint
+        const int basePower = 1000; // a rank, 300..2500: each player sees WorldCastleRules.BotPower of it
         var names = new HashSet<string>();
         string BotName()
         {
