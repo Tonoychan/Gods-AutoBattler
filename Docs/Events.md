@@ -180,13 +180,15 @@ Sizes: S = small, M = medium, L = large.
       `EventFightScreen.Reopen` brings the player back. Opening the event goes straight to a battle that is on or starts within 10 minutes, or to a waiting reward. Coming that early counts as being here.
       Debug menu: battle now, 5 minutes on, +500 points, end. Development blueprint: weekly from Thu. Checked in Play mode at 2800x1272 and 1920x1080, from both sides. Not checked: a phone, two real
       games in one battle, a battle with real players on both sides in Unity. Not built: a pop-up in the Town when a battle starts (only the event's card says so); watching the fights.
-- [ ] 5.2b Samudra Manthan's battlefield again (user, 2026-12-23). Boards 4 to 10 of the event on the phase 5 canvas, NOT approved yet. Sign-up, votes, pairing, bots, rewards and the result stay. Decided:
+- [ ] 5.2b Samudra Manthan's battlefield again (user, 2026-12-23). Boards 1 to 11 of the event on the phase 5 canvas, NOT approved yet. Sign-up, votes, pairing, bots, rewards and the result stay. Decided:
       a map like the World Map, 120 x 120. Everybody who takes part is teleported for free, castle and all, into their side's zone. Temples in columns 3-2-1-2-3: six small, four medium, one big.
       From the start: small temples and small drops; after 5 minutes the medium ones; after 10 minutes the big temple and large drops. 24 drops of each size at a time: 20-60, 100-300, 500-2,000 points, for
-      the player and the alliance; a collected one comes back somewhere else. Collecting takes 10, 20, 40 seconds. Free teleports, 60 seconds between two. No safe place, no shields: anyone may attack any
+      the player and the alliance; a collected one comes back somewhere else. Nothing is guarded: the first squad to arrive has a temple or a drop at once. Free teleports, 60 seconds between two. No safe place, no shields: anyone may attack any
       castle. The winner takes a share of the points its owner has from drops, no coins or resources; after three hits it burns and goes back to its own zone; heroes are out for 90 seconds. The real castle on
-      the World Map stays where it is. Proposed on the board, to confirm: that share is 10%; temples pay 300 + 60 a minute, 800 + 150, 2,500 + 500; doubling in the last 15 minutes stays; the Amrit pot
-      and the guardians stay, the quiet first 5 minutes go; the line for the full reward goes from 100 to 1,000 points.
+      the World Map stays where it is. That share is 25%. Temples pay 300 + 60 a minute, 800 + 150, 2,500 + 500.
+      The fight is 30 minutes (was an hour), points double in the last 5; 1,000 points for the full reward. The Amrit pot isn't carried any more: it is taken like a drop. Players may enter 5 minutes before the
+      start to plan, with a chat of their own for those in the fight. Asked, not answered yet: that chat for one side only; teleports inside the own zone only before the start; the pot from minute 15,
+      3,000 points, again 5 minutes after it was taken; a missing player replaced after 5 minutes (was 10).
 - [ ] 5.3 several kingdoms · 5.4 monthly KvK (36)
 
 Later phase (not now): 2, 4, 12, 26, 27, 31.
