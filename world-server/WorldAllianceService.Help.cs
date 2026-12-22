@@ -70,6 +70,24 @@ sealed partial class WorldAllianceService
         db.UpdateAlliance(a);
     }
 
+    /// <summary>What an event pays an alliance. One that is gone gets nothing.</summary>
+    public void GiveXp(string allianceId, int xp)
+    {
+        lock (Lock) if (db.GetAlliance(allianceId) is { } a) AddXp(a, xp);
+    }
+
+    /// <summary>Alliance coins from an event: the player's own, in whatever alliance.</summary>
+    public bool GiveCoins(string playerId, int amount)
+    {
+        lock (Lock)
+        {
+            var p = Player(playerId);
+            p.coins += amount;
+            db.SetAlliancePlayer(playerId, p);
+            return true;
+        }
+    }
+
     // ---------------------------------------------------------------- help
 
     /// <summary>Asks for help with one build or research that runs on the server (Town).</summary>

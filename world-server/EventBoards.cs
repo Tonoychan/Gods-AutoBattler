@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-/// <summary>A reward in the blueprint and on the wire. kind: coins, gems, food, wood, stone, heroShards, skillShards, tokens, and hero
+/// <summary>A reward in the blueprint and on the wire. kind: coins, gems, food, wood, stone, heroShards, skillShards, tokens, allianceCoins, and hero
 /// (id = the hero, amount = its shards for a player who already owns it), chest (id: common, rare, epic, divine; opens at once),
 /// frame (id), heroChoice (id = the heroes, with commas; when nobody chooses: the first the player lacks).
 /// id: the hero or skill; empty = the server picks one when it pays.</summary>
@@ -51,6 +51,7 @@ sealed class EventBoards(GameDatabase db, GachaPool pool, ILogger<EventBoards> l
                 ok = id.Length > 0 && db.GrantSkillShards(playerId, id, r.amount) != null;
             }
             else if (r.kind == "tokens") ok = services.GetRequiredService<TokenShop>().Add(playerId, r.amount, EventClock.Now);
+            else if (r.kind == "allianceCoins") ok = services.GetRequiredService<WorldAllianceService>().GiveCoins(playerId, r.amount);
             else ok = r.kind is "coins" or "gems" or "food" or "wood" or "stone" && db.Grant(playerId, r.kind, r.amount) != null;
             if (ok) given.Add(r with { id = id });
             else log.LogWarning("Event reward {Kind} x{Amount} not given to {Player}", r.kind, r.amount, playerId);

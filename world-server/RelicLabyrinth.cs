@@ -186,7 +186,7 @@ sealed class RelicLabyrinth(GameDatabase db, EventBoards boards, HeroCombatData 
         return team.Where(u => s.foes.All(x => x.hero != u.HeroId || x.hp > 0f)).ToList();
     }
 
-    static void Wound(FightUnit u, float hp) { if (hp < 1f) BattleModifier.Apply([u], [M("all", "wounds", (1f - hp) * 100f)]); }
+    public static void Wound(FightUnit u, float hp) { if (hp < 1f) BattleModifier.Apply([u], [M("all", "wounds", (1f - hp) * 100f)]); }
     static int Power(FightUnit u, float hp = 1f) => (int)(WorldCastleRules.UnitPower(u.Stats, u.MaxHp) * hp);
 
     /// <summary>The player's own strength: their best five, less when nobody good stands behind them, as ten heroes fight here.
@@ -358,7 +358,7 @@ sealed class RelicLabyrinth(GameDatabase db, EventBoards boards, HeroCombatData 
     }
 
     /// <summary>What the fight left of everybody's health.</summary>
-    static void Keep(List<FightUnit> team, List<int> hp, List<LabyrinthUnit> into)
+    public static void Keep(List<FightUnit> team, List<int> hp, List<LabyrinthUnit> into)
     {
         for (int i = 0; i < team.Count; i++)
             into.First(x => x.hero.Equals(team[i].HeroId, StringComparison.OrdinalIgnoreCase)).hp = Math.Clamp(hp[i] / (float)Math.Max(1, team[i].MaxHp), 0f, 1f);

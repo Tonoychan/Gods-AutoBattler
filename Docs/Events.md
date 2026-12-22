@@ -166,10 +166,16 @@ Sizes: S = small, M = medium, L = large.
       `BattleModifier`s. **New fight rules (`FightRules`, both sides, kept in replays): `wounds`, `roundHeal`, `firstSweep`**: any event can use them. Measured: 281 of 281 run fights end the same in
       Unity; a simple automatic player without equipped skills clears one floor or two, a maxed account mostly three, with 10 to 14 fights a run. `RelicLabyrinthScreen` + `HyperCasualKit.RelicLabyrinth.cs`. Relic pictures are
       stand-ins (`icon` names one of eleven). Test: `test_relic_labyrinth.py`. Debug menu: win this fight, heal everyone, clear all floors. Development blueprint only.
-- Samudra Manthan's design board: six screens under the Labyrinth's on the phase 5 canvas (link above). NOT approved yet. Decided (user, 2026-12-23): Saturday and Sunday, an hour each, the leader
-      sets the time, the members vote on it. Proposed there, to confirm: three times to choose from (12:30, 18:30, 22:30 in India), most votes win when no time is set, rewards, fewer players needed at first
-      with bots in the empty seats, building the server's battle first.
-- [ ] 5.2 battle scene + Samudra Manthan (19; user, 2026-12-23: Saturday and Sunday, one hour each, the alliance leader picks the time) · 5.3 several kingdoms · 5.4 monthly KvK (36)
+- Samudra Manthan's design board: six screens under the Labyrinth's on the phase 5 canvas (link above). Approved (2026-12-23) with: Saturday and Sunday, an hour each; the leader sets the time, the
+      members vote on it, most votes win when none is set; 12:30, 18:30 or 22:30 in India; 3 players are enough, bots fill up to 10 a side; the rewards of `Pays` in `SamudraManthan.cs`; the server first.
+- [ ] 5.2 battle scene + Samudra Manthan (19). **Server: done (2026-12-23). Unity: to do** (sign-up page, battlefield, result, debug menu, the entry in the Development blueprint).
+      `Battleground.cs`: one battle on a map of its own, for this and later the KvK: played out second by second up to now whenever somebody asks, knows no database, every number in `FieldRules`.
+      `SamudraManthan.cs`: a schedule entry of type `samudraManthan` (Thu 00:00 UTC, 4 days: sign-up closes after `signupHours` 48, the battles are on the days after). The first to ask after that pairs
+      alliances of the same time by strength; one left over meets a made-up alliance, for smaller rewards as the spec says (rare chest, 200, 200 for a win: not on the board, tell the user). Gems for the best three count
+      real players only. A reward not taken comes by Mail 6 hours after the battle. `ManthanInfo` keeps a battle's rules and rewards as they were when it was made. New reward kind `allianceCoins`.
+      `/events/samudraManthan` + `/join /leave /vote /time /reward`, `/field` + `/send /recall` (poll it each 1-2 s: 7 ms, 43 KB with 30 a side). Side 1 sees its base on the right: mirror x in the game.
+      Tables `war_*`. Test: `test_samudra_manthan.py`. Cheats: `/debug/manthan` start, skip (5 minutes), points, finish. An hour nobody watched with 30 a side is played out in 4.5 s.
+- 5.3 several kingdoms · 5.4 monthly KvK (36)
 
 Later phase (not now): 2, 4, 12, 26, 27, 31.
 

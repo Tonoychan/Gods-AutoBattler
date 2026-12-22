@@ -10,7 +10,7 @@ static class EventClock
 }
 
 /// <summary>Development only: what is needed to see a whole event in a few minutes (the debug menu's Events page).</summary>
-sealed class EventCheats(GameDatabase db, PowerSurge surge, BossRush rush, Tandava trial, LiftGovardhan hill, TrimurtiTower tower, DivinePath pass, MythQuiz quiz, BattleHonors honors, AsuraInvasion invasion, TreasureHunt hunt, AllianceDuel duel, MokshaPatam moksha, MirrorBrawl brawl, KurukshetraDraft draft, RelicLabyrinth labyrinth)
+sealed class EventCheats(GameDatabase db, PowerSurge surge, BossRush rush, Tandava trial, LiftGovardhan hill, TrimurtiTower tower, DivinePath pass, MythQuiz quiz, BattleHonors honors, AsuraInvasion invasion, TreasureHunt hunt, AllianceDuel duel, MokshaPatam moksha, MirrorBrawl brawl, KurukshetraDraft draft, RelicLabyrinth labyrinth, SamudraManthan manthan)
 {
     static readonly string[] Rivals = ["Ravi", "Meera", "Arjun", "Kabir", "Isha", "Dev", "Anya", "Rohan", "Tara", "Vikram", "Leela", "Nikhil", "Priya", "Aarav", "Diya", "Kiran", "Uma", "Sahil", "Zoya", "Om"];
 
@@ -66,13 +66,14 @@ sealed class EventCheats(GameDatabase db, PowerSurge surge, BossRush rush, Tanda
                 draft.Debug(playerId, "finish", now);
                 labyrinth.Debug(playerId, "finish", now);
                 hunt.Debug(playerId, "finish", now);
+                foreach (string step in new[] { "start", "points", "finish" }) manthan.Debug(playerId, step, now);
                 return null;
             case "rivals":
                 foreach (var (key, mine, spread) in surge.Boards(playerId, now).Concat(rush.Boards(playerId, now)).Concat(trial.Boards(playerId, now)).Concat(honors.Boards(playerId, now)).Concat(invasion.Boards(playerId, now)).Concat(brawl.Boards(playerId, now)))
                     foreach (string name in Rivals)
                         db.RaiseEventScore(key, EventBoards.Rival + name + (key.EndsWith(EventBoards.AllianceBoard) ? "'s Clan" : ""), spread(mine), now);
                 return null;
-            case "startOver": db.ForgetEvents(playerId, EventBoards.Rival); db.ForgetMoksha(playerId); db.ForgetBrawl(playerId); db.ForgetDraft(playerId); db.ForgetDraft(playerId, GameDatabase.LabyrinthRuns); db.ForgetDigs(playerId); return null;
+            case "startOver": db.ForgetEvents(playerId, EventBoards.Rival); db.ForgetMoksha(playerId); db.ForgetBrawl(playerId); db.ForgetDraft(playerId); db.ForgetDraft(playerId, GameDatabase.LabyrinthRuns); db.ForgetDigs(playerId); db.ForgetWar(playerId); return null;
             default: return "unknown_action";
         }
     }
