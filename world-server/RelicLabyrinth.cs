@@ -23,6 +23,8 @@ sealed class LabyrinthState
     public List<LabyrinthUnit> heroes { get; set; } = [];
     /// <summary>What the enemies are measured by, from the start of the run on.</summary>
     public int power { get; set; }
+    /// <summary>The map this run goes by: rooms of every step, as it was when the run began (a changed config is for the next run).</summary>
+    public List<List<string>> steps { get; set; } = [];
     /// <summary>Which room of each step was entered; the last one is where the player is.</summary>
     public List<int> path { get; set; } = [];
     public List<string> relics { get; set; } = [];
@@ -38,9 +40,9 @@ sealed class LabyrinthState
 /// <summary>A relic: modifiers on the player's team in every fight of the run. icon: which picture the game shows.</summary>
 sealed record Relic(string id, string name, string rarity, string icon, string text, List<BattleModifier> modifiers);
 
-/// <summary>One floor. rooms: four kinds, two and two before the boss, shuffled by the week. fight, elite, bossPower: the enemies' power as a
+/// <summary>One floor. rooms: its steps before the boss, up to nine, each with one to three kinds of room beside each other (the week shuffles which is where). fight, elite, bossPower: the enemies' power as a
 /// share of the player's.</summary>
-sealed record LabyrinthFloor(string boss, List<string> rooms, float fight, float elite, float bossPower, List<EventReward> rewards);
+sealed record LabyrinthFloor(string boss, List<List<string>> rooms, float fight, float elite, float bossPower, List<EventReward> rewards);
 sealed record LabyrinthConfig(int heroes, int shrineHeal, int shopHeal, int healOnePrice, int healAllPrice, int fightGold, int eliteGold, int bossGold, List<LabyrinthFloor>? floors, List<Relic>? relics);
 
 /// <summary>
@@ -52,7 +54,7 @@ sealed class RelicLabyrinth(GameDatabase db, EventBoards boards, HeroCombatData 
 {
     public const string Type = "relicLabyrinth";
     const string Runs = GameDatabase.LabyrinthRuns;
-    const int StepsPerFloor = 3, Offers = 3, Rounds = 30, HealOne = 3, HealAll = 4;
+    const int Offers = 3, MaxSteps = 9, MaxLanes = 3, Rounds = 30, HealOne = 3, HealAll = 4;
     static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
 
     static EventReward R(string kind, int amount, string id = "") => new(kind, amount, id);
@@ -92,11 +94,16 @@ sealed class RelicLabyrinth(GameDatabase db, EventBoards boards, HeroCombatData 
         L("Narayana", "epic", "War", "+30% damage for the front row", M("front", "damage", 30)),
     ];
     static int Price(string rarity) => rarity switch { "epic" => 160, "rare" => 90, _ => 50 };
+    // steps 1, 3 and 5 are fights only, so nobody gets around them; before the boss there is a rest
+    static readonly List<List<string>> FloorRooms =
+    [
+        ["fight", "fight", "fight"], ["fight", "elite", "heal"], ["fight", "fight", "elite"], ["fight", "relic", "shop"], ["fight", "fight", "elite"], ["fight", "elite", "heal"], ["heal", "relic", "shop"],
+    ];
     static readonly LabyrinthConfig Default = new(10, 30, 20, 40, 70, 40, 60, 80,
     [
-        new("Mahishasura", ["fight", "elite", "heal", "relic"], 0.6f, 0.75f, 0.85f, [R("tokens", 50), R("chest", 1, "rare")]),
-        new("Kumbhakarna", ["fight", "elite", "relic", "shop"], 0.85f, 1f, 1.1f, [R("tokens", 100), R("chest", 1, "epic")]),
-        new("Ravana", ["fight", "elite", "heal", "shop"], 1.15f, 1.3f, 1.45f, [R("tokens", 200), R("chest", 1, "divine")]),
+        new("Mahishasura", FloorRooms, 0.6f, 0.75f, 0.85f, [R("tokens", 50), R("chest", 1, "rare")]),
+        new("Kumbhakarna", FloorRooms, 0.9f, 1.05f, 1.2f, [R("tokens", 100), R("chest", 1, "epic")]),
+        new("Ravana", FloorRooms, 1.3f, 1.5f, 1.7f, [R("tokens", 200), R("chest", 1, "divine")]),
     ], Relics);
 
     static LabyrinthConfig Config(EventRun? run)
@@ -104,7 +111,7 @@ sealed class RelicLabyrinth(GameDatabase db, EventBoards boards, HeroCombatData 
         var c = run == null ? null : EventFights.Config<LabyrinthConfig>(run);
         static int Num(int? mine, int built) => mine > 0 ? mine.Value : built;
         var d = Default;
-        var floors = c?.floors?.Where(f => f.rooms is { Count: 4 } && !string.IsNullOrEmpty(f.boss) && f.rewards != null).ToList();
+        var floors = c?.floors?.Where(f => f.rooms is { Count: >= 1 and <= MaxSteps } && f.rooms.All(r => r is { Count: >= 1 and <= MaxLanes }) && !string.IsNullOrEmpty(f.boss) && f.rewards != null).ToList();
         return new LabyrinthConfig(Num(c?.heroes, d.heroes), Num(c?.shrineHeal, d.shrineHeal), Num(c?.shopHeal, d.shopHeal), Num(c?.healOnePrice, d.healOnePrice), Num(c?.healAllPrice, d.healAllPrice),
             Num(c?.fightGold, d.fightGold), Num(c?.eliteGold, d.eliteGold), Num(c?.bossGold, d.bossGold), EventFights.Or(floors, d.floors!), EventFights.Or(c?.relics, d.relics!));
     }
@@ -113,20 +120,40 @@ sealed class RelicLabyrinth(GameDatabase db, EventBoards boards, HeroCombatData 
 
     static int Stable(string s) { int h = 17; foreach (char ch in s) h = unchecked(h * 31 + ch); return h & 0x7fffffff; }
 
-    /// <summary>The rooms of every step, the same for everybody in a run: two and two on each floor, then its boss. Any room leads to both of the next step.</summary>
+    /// <summary>The rooms of every step, the same for everybody in a week: those of each floor, then its boss.</summary>
     static List<List<string>> Rooms(EventRun run, LabyrinthConfig c)
     {
         var rng = new Random(Stable(run.Key));   // a seeded Random gives the same numbers in every process
         var steps = new List<List<string>>();
         foreach (var f in c.floors!)
         {
-            var kinds = f.rooms.OrderBy(_ => rng.Next()).ToList();
-            steps.AddRange([kinds[..2], kinds[2..], ["boss"]]);
+            steps.AddRange(f.rooms.Select(step => step.OrderBy(_ => rng.Next()).ToList()));
+            steps.Add(["boss"]);
         }
         return steps;
     }
 
-    static string Room(EventRun run, LabyrinthConfig c, LabyrinthState s) => Rooms(run, c)[s.path.Count - 1][s.path[^1]];
+    static string Room(LabyrinthState s) => s.steps[s.path.Count - 1][s.path[^1]];
+    /// <summary>The floor of the room the player is in, from 0: as many as there are bosses behind them.</summary>
+    static int Floor(LabyrinthConfig c, LabyrinthState s) => Math.Min(c.floors!.Count - 1, s.steps.Take(s.path.Count - 1).Count(x => x[0] == "boss"));
+
+    /// <summary>The rooms the player can go into now. A room leads to the one ahead and its neighbours; a boss to every room of the next floor
+    /// (Unity RelicLabyrinthScreen.Leads).</summary>
+    static List<int> Open(LabyrinthState s)
+    {
+        if (s.stage != "map" || s.path.Count >= s.steps.Count) return [];
+        var next = Enumerable.Range(0, s.steps[s.path.Count].Count);
+        int lanes = s.path.Count == 0 ? 1 : s.steps[s.path.Count - 1].Count;
+        return next.Where(i => lanes != s.steps[s.path.Count].Count || Math.Abs(i - s.path[^1]) <= 1).ToList();
+    }
+
+    /// <summary>A stored run. One from before runs kept their map can't go on: it is over, at the floors it has cleared.</summary>
+    static LabyrinthState Read(DraftRow row)
+    {
+        var s = JsonSerializer.Deserialize<LabyrinthState>(row.StateJson, Json)!;
+        if (s.steps.Count == 0) s.stage = "over";
+        return s;
+    }
 
     // ---------------------------------------------------------------- the fights
 
@@ -135,15 +162,15 @@ sealed class RelicLabyrinth(GameDatabase db, EventBoards boards, HeroCombatData 
         int step = s.path.Count - 1;
         string key = $"{run.Key}:{step}:{s.path[^1]}";
         if (kind != "boss") return [.. BeastTypes.Villains(key, kind == "elite" ? 5 : 4)];
-        string lead = c.floors![step / StepsPerFloor].boss;
+        string lead = c.floors![Floor(c, s)].boss;
         return [lead, .. BeastTypes.Villains(key, 5).Where(v => v != lead).Take(4)];
     }
 
     /// <summary>The enemies of the room the player is in, with the wounds they have. The fallen ones are left out.</summary>
     List<FightUnit> Foes(EventRun run, LabyrinthConfig c, LabyrinthState s)
     {
-        string kind = Room(run, c, s);
-        var f = c.floors![(s.path.Count - 1) / StepsPerFloor];
+        string kind = Room(s);
+        var f = c.floors![Floor(c, s)];
         int power = Math.Max(300, (int)(s.power * (kind == "boss" ? f.bossPower : kind == "elite" ? f.elite : f.fight)));
         var team = BotTeamGenerator.TeamOfPower(heroes.Catalog, run.Key, power, villains: true, cast: Cast(run, c, s, kind));
         // past the highest level they keep growing by their numbers
@@ -182,7 +209,7 @@ sealed class RelicLabyrinth(GameDatabase db, EventBoards boards, HeroCombatData 
     {
         if (EventSchedule.Active(Type, now) is not { } run) return "Relic Labyrinth is over";
         if (db.Draft(playerId, Runs) is not { } row || row.RunKey != run.Key) return "Start a run first";
-        var s = JsonSerializer.Deserialize<LabyrinthState>(row.StateJson, Json)!;
+        var s = Read(row);
         if (stage == "" ? s.stage == "over" : s.stage != stage) return "The run has moved on. Look again.";
         if (change(run, Config(run), s) is { } why) return why;
         return db.SaveDraft(playerId, row.Version, JsonSerializer.Serialize(s), Runs) ? null : "One thing at a time";
@@ -198,7 +225,7 @@ sealed class RelicLabyrinth(GameDatabase db, EventBoards boards, HeroCombatData 
         if (names.Count > c.heroes) return $"At most {c.heroes} heroes";
         if (names.Any(n => !db.OwnsHero(playerId, n) || !heroes.Catalog.TryGet(n, out var e) || !e.Playable)) return "You don't own one of these heroes";
         if (db.ReportedActivity(playerId, Type, now) > 0) return "One run a day. The next one is ready tomorrow.";
-        var s = new LabyrinthState { heroes = names.Select(n => new LabyrinthUnit { hero = n }).ToList(), power = Strength(playerId) };
+        var s = new LabyrinthState { heroes = names.Select(n => new LabyrinthUnit { hero = n }).ToList(), power = Strength(playerId), steps = Rooms(run, c) };
         if (!db.StartDraft(playerId, run, JsonSerializer.Serialize(s), Runs)) return "You already have a run";
         db.AddReportedActivity(playerId, Type, 1, 1, now);
         return null;
@@ -207,8 +234,8 @@ sealed class RelicLabyrinth(GameDatabase db, EventBoards boards, HeroCombatData 
     /// <summary>Goes into one of the rooms of the next step.</summary>
     public string? Enter(string playerId, int index, DateTime now) => Act(playerId, "map", now, (run, c, s) =>
     {
-        var next = Rooms(run, c)[s.path.Count];
-        if (index < 0 || index >= next.Count) return "Choose one of the bright rooms";
+        if (!Open(s).Contains(index)) return "Choose one of the bright rooms";
+        var next = s.steps[s.path.Count];
         s.path.Add(index);
         switch (next[index])
         {
@@ -231,7 +258,7 @@ sealed class RelicLabyrinth(GameDatabase db, EventBoards boards, HeroCombatData 
     /// <summary>Three relics the player doesn't have; better ones on the higher floors.</summary>
     static List<Relic> Draw(LabyrinthConfig c, LabyrinthState s)
     {
-        int floor = Math.Min(2, (s.path.Count - 1) / StepsPerFloor);
+        int floor = Math.Min(2, Floor(c, s));
         int Weight(string rarity) => rarity switch { "epic" => new[] { 10, 18, 30 }[floor], "rare" => new[] { 30, 42, 45 }[floor], _ => new[] { 60, 40, 25 }[floor] };
         var left = c.relics!.Where(r => !s.relics.Contains(r.id)).ToList();
         var got = new List<Relic>();
@@ -305,7 +332,7 @@ sealed class RelicLabyrinth(GameDatabase db, EventBoards boards, HeroCombatData 
             foreach (var u in team) Wound(u, s.heroes.First(h => h.hero.Equals(u.HeroId, StringComparison.OrdinalIgnoreCase)).hp);
             BattleModifier.Apply(team, c.relics!.Where(r => s.relics.Contains(r.id)).SelectMany(r => r.modifiers));
             var foes = Foes(run, c, s);
-            string kind = Room(run, c, s), title = kind == "boss" ? "Floor boss" : kind == "elite" ? "Elite fight" : "Fight";
+            string kind = Room(s), title = kind == "boss" ? "Floor boss" : kind == "elite" ? "Elite fight" : "Fight";
             var res = EventFights.Fight(db, playerId, team, foes, run.Name, title, Rounds);
             Keep(team, res.Record!.leftHp, s.heroes);
             Keep(foes, res.Record.rightHp, s.foes);
@@ -351,7 +378,7 @@ sealed class RelicLabyrinth(GameDatabase db, EventBoards boards, HeroCombatData 
     public (List<EventReward>? given, string? error) Reward(string playerId, DateTime now)
     {
         if (db.Draft(playerId, Runs) is not { } row) return (null, "No run to pay");
-        var s = JsonSerializer.Deserialize<LabyrinthState>(row.StateJson, Json)!;
+        var s = Read(row);
         if (s.stage != "over") return (null, "The run isn't over");
         return db.EndDraft(playerId, row.Version, Runs) ? (Pay(playerId, Config(EventSchedule.Active(Type, now)), s), null) : (null, "Already paid");
     }
@@ -362,7 +389,7 @@ sealed class RelicLabyrinth(GameDatabase db, EventBoards boards, HeroCombatData 
     public void PayDue(string playerId, DateTime now)
     {
         if (db.Draft(playerId, Runs) is not { } row || row.Ends > now || !db.EndDraft(playerId, row.Version, Runs)) return;
-        var s = JsonSerializer.Deserialize<LabyrinthState>(row.StateJson, Json)!;
+        var s = Read(row);
         if (s.floors == 0) return;
         db.AddEventMail(playerId, $"{row.RunName}: your last run", $"The map has changed. Your run had cleared {s.floors} floor{(s.floors == 1 ? "" : "s")}: here is its reward.",
             JsonSerializer.Serialize(Pay(playerId, Config(EventSchedule.Active(Type, now)), s), Json));
@@ -374,7 +401,7 @@ sealed class RelicLabyrinth(GameDatabase db, EventBoards boards, HeroCombatData 
     {
         if (EventSchedule.Active(Type, now) is not { } run) return null;
         var c = Config(run);
-        var s = db.Draft(playerId, Runs) is { } row && row.RunKey == run.Key ? JsonSerializer.Deserialize<LabyrinthState>(row.StateJson, Json)! : null;
+        var s = db.Draft(playerId, Runs) is { } row && row.RunKey == run.Key ? Read(row) : null;
         var day = now.Date.AddDays(1);
         var powers = s == null ? [] : Powers(playerId, s.heroes.Select(h => h.hero).ToList());
         var foes = s?.stage == "fight" ? Foes(run, c, s) : [];
@@ -383,11 +410,11 @@ sealed class RelicLabyrinth(GameDatabase db, EventBoards boards, HeroCombatData 
         return new
         {
             name = run.Name, endsUtc = run.End.ToString("O"), resetUtc = (day < run.End ? day : run.End).ToString("O"), stage = s?.stage ?? "none", canStart = s == null && db.ReportedActivity(playerId, Type, now) == 0,
-            maxHeroes = c.heroes, best = db.EventStanding(run.Key, playerId).score, steps = Rooms(run, c).Select(r => new { rooms = r }), path = s?.path ?? [],
+            maxHeroes = c.heroes, best = db.EventStanding(run.Key, playerId).score, steps = (s?.steps ?? []).Select(r => new { rooms = r }), path = s?.path ?? [], open = s == null ? [] : Open(s),
             floors = c.floors!.Select(f => new { f.boss, f.rewards }), cleared = s?.floors ?? 0,
             heroes = (s?.heroes ?? []).Select(h => new { h.hero, h.hp, power = powers.GetValueOrDefault(h.hero) }), relics = (s?.relics ?? []).Select(id => Show(id)),
             gold = s?.gold ?? 0, earned = s?.earned ?? 0, fights = s?.fights ?? 0,
-            foes = foes.Select(u => new { hero = u.HeroId, u.Level, hp = Left(u), power = Power(u) }), winGold = s?.stage != "fight" ? 0 : Room(run, c, s) switch { "boss" => c.bossGold, "elite" => c.eliteGold, _ => c.fightGold },
+            foes = foes.Select(u => new { hero = u.HeroId, u.Level, hp = Left(u), power = Power(u) }), winGold = s?.stage != "fight" ? 0 : Room(s) switch { "boss" => c.bossGold, "elite" => c.eliteGold, _ => c.fightGold },
             offer = (s?.offer ?? []).Select(id => Show(id)), shop = (s?.shop ?? []).Select(w => Show(w.id, w.price, w.sold)), c.healOnePrice, c.healAllPrice, c.shopHeal, c.shrineHeal,
             prize = s == null ? [] : Prize(c, s),
         };
@@ -395,7 +422,7 @@ sealed class RelicLabyrinth(GameDatabase db, EventBoards boards, HeroCombatData 
 
     public (string note, long score, long goal, int claimable) Card(string playerId, EventRun run, DateTime now)
     {
-        var s = db.Draft(playerId, Runs) is { } row && row.RunKey == run.Key ? JsonSerializer.Deserialize<LabyrinthState>(row.StateJson, Json) : null;
+        var s = db.Draft(playerId, Runs) is { } row && row.RunKey == run.Key ? Read(row) : null;
         int floors = Config(run).floors!.Count;
         if (s == null) return (db.ReportedActivity(playerId, Type, now) == 0 ? "Today's run is ready" : "The next run is ready tomorrow", 0, 0, 0);
         return s.stage == "over" ? ("Your run is over: take the reward", s.floors, floors, 1) : ($"On floor {Math.Min(floors, s.floors + 1)}, {s.heroes.Count(h => h.hp > 0f)} heroes standing", s.floors, floors, 0);
@@ -410,7 +437,7 @@ sealed class RelicLabyrinth(GameDatabase db, EventBoards boards, HeroCombatData 
         switch (action)
         {
             case "again": db.ForgetActivity(playerId, Type, now); return null;
-            case "win": return Act(playerId, "fight", now, (run, c, s) => { Win(run, c, playerId, s, Room(run, c, s), now); return null; });
+            case "win": return Act(playerId, "fight", now, (run, c, s) => { Win(run, c, playerId, s, Room(s), now); return null; });
             case "heal": return Act(playerId, "", now, (_, _, s) => { s.heroes.ForEach(h => h.hp = 1f); return null; });
             case "finish":
                 if (db.Draft(playerId, Runs) == null)

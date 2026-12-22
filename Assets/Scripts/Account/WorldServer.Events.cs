@@ -147,7 +147,8 @@ public static partial class WorldServer
     [Serializable] public class DraftUpgrade { public string kind, id; }
     [Serializable] public class DraftPrize { public int wins; public EventRewardWire[] rewards; }
     [Serializable] public class LabyrinthReply { public LabyrinthState state; public FightResult fight; public EventRewardWire[] rewards; }
-    /// <summary>stage: none (no run), map, fight, relic, shop or over. path: which room of each step was entered.</summary>
+    /// <summary>stage: none (no run), map, fight, relic, shop or over. steps: every floor's, each floor ends with its boss. path: which room of
+    /// each step was entered; open: those of the next step the player can go into.</summary>
     [Serializable] public class LabyrinthState
     {
         public string name, endsUtc, resetUtc, stage;
@@ -155,7 +156,7 @@ public static partial class WorldServer
         public int maxHeroes, cleared, gold, earned, fights, winGold, healOnePrice, healAllPrice, shopHeal, shrineHeal;
         public long best;
         public LabyrinthStep[] steps;
-        public int[] path;
+        public int[] path, open;
         public LabyrinthFloor[] floors;
         public LabyrinthHero[] heroes, foes;
         public LabyrinthRelic[] relics, offer, shop;

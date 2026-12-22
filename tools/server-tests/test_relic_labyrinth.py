@@ -30,18 +30,23 @@ def test(server):
 
     # the start
     s = state(a)
-    check(s["stage"] == "none" and s["canStart"] and len(s["steps"]) == 9 and sum(len(x["rooms"]) for x in s["steps"]) == 15, "fifteen rooms over three floors")
-    check(s["steps"] == state(b)["steps"] and all(s["steps"][i]["rooms"] == ["boss"] for i in (2, 5, 8)), "the same map for everybody, a boss ends each floor")
+    check(s["stage"] == "none" and s["canStart"], "no run yet")
     check(do(a, "start", heroes=TEN + ["Zeus"]) == "At most 10 heroes" and do(a, "start", heroes=["Loki"]) == "You don't own one of these heroes" and do(a, "start") == "Choose your heroes first", "ten owned heroes at most")
     s = do(a, "start", heroes=TEN)
     check(s["stage"] == "map" and len(s["heroes"]) == 10 and all(h["hp"] == 1 and h["power"] > 0 for h in s["heroes"]), "ten healthy heroes")
+    floor = [x["rooms"] for x in s["steps"][:8]]
+    check(len(s["steps"]) == 24 and all(sum(len(x["rooms"]) for x in s["steps"][f * 8:f * 8 + 8]) == 22 and s["steps"][f * 8 + 7]["rooms"] == ["boss"] for f in range(3)), "22 rooms on each of three floors, the last one its boss")
+    check(all(k in ("fight", "elite") for i in (0, 2, 4) for k in floor[i]), "three steps are fights whichever way one goes")
     check(do(a, "start", heroes=TEN) == "You already have a run" and do(a, "enter", index=5) == "Choose one of the bright rooms" and do(a, "relic", index=0) == "The run has moved on. Look again.", "in order")
 
     def rooms(kind):   # a and its run, standing before a room of this kind: path and index
         for step, x in enumerate(s0["steps"]):
-            if kind in x["rooms"]: return [0] * step, x["rooms"].index(kind)
+            if kind in x["rooms"]: return [x["rooms"].index(kind) if step < 7 else 0] * step, x["rooms"].index(kind)
     s0 = s
     def at(p, kind, **more): path, i = rooms(kind); put(p, stage="map", path=path, **more); return do(p, "enter", index=i)
+
+    check(s["open"] == [0, 1, 2] and put(a, path=[0])["open"] == [0, 1] and do(a, "enter", index=2) == "Choose one of the bright rooms", "a room leads ahead and to its neighbours")
+    check(put(a, path=[1])["open"] == [0, 1, 2] and put(a, path=[0] * 7)["open"] == [0] and put(a, path=[0] * 8)["open"] == [0, 1, 2], "to the boss, and from there to every room of the next floor")
 
     # a fight: health carries over, on both sides
     s = at(a, "elite")
@@ -86,6 +91,7 @@ def test(server):
 
     # the enemies follow the player, not the heroes sent in
     do(weak, "start", heroes=TEN); do(b, "start", heroes=TEN[5:])
+    check(state(weak)["steps"] == state(a)["steps"], "the same map for everybody")
     check(raw(weak)["power"] < raw(b)["power"] / 2 and raw(b)["power"] > raw(a)["power"] * 0.9, "as strong as the account, whoever goes in")
 
     # all fall
@@ -103,6 +109,10 @@ def test(server):
     check(out.count(200) == 1 and a.get("/events/active")["tokens"] - before == 50, "paid once")
     debug(a, "finish"); s = state(a)
     check(s["stage"] == "over" and s["cleared"] == 3 and s["prize"][0]["amount"] == 350, "all three floors: 350 tokens")
+
+    # a run from before runs kept their map
+    debug(b, "again"); do(b, "start", heroes=TEN)
+    s = put(b, steps=[], floors=1); check(s["stage"] == "over" and s["cleared"] == 1 and {"kind": "tokens", "amount": 50, "id": ""} in b.post(URL + "/reward")["rewards"], "it is over, and paid")
 
     # another day the same run; the week's end pays it
     put(weak, floors=2); weak.post("/debug/events", {"action": "nextDay"})

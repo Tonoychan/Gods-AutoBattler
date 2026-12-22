@@ -14,6 +14,7 @@ public class RelicLabyrinthView : MonoBehaviour
     [Serializable] public class RelicTile { public GameObject root; public Button button; public Image rim, back, icon; }
     [Serializable] public class Floor { public GameObject root; public AvatarIconView face; public TMP_Text title, sub; public RectTransform items; public CanvasGroup fade; }
     [Serializable] public class Node { public RectTransform root; public Button button; public Image ring, back, icon; public TMP_Text label; public CanvasGroup fade; }
+    [Serializable] public class FloorTab { public Button button; public Image back; public TMP_Text label; }
     [Serializable] public class Rest { public GameObject root; public AvatarIconView face; public TMP_Text title, power, percent, fallen; public HealthBar health; public Button send; public CanvasGroup fade; }
     [Serializable] public class Foe { public GameObject root; public AvatarIconView face; public TMP_Text level; public HealthBar health; }
     [Serializable] public class RelicRow { public GameObject root; public RelicTile tile; public TMP_Text title, text; }
@@ -36,11 +37,14 @@ public class RelicLabyrinthView : MonoBehaviour
     public Floor[] floors;
 
     [Header("The map")]
-    public RectTransform map;
+    public FloorTab[] floorTabs;
+    public Sprite tabOn, tabOff;
+    public TMP_Text roomNow;
+    public ScrollRect mapScroll;
+    [Tooltip("The scroll's content: rooms three to a step (top, middle, bottom).")] public RectTransform map;
     public Node[] nodes;
     public Image[] lines;
-    public TMP_Text[] floorTitles;
-    public Image[] dividers;
+    [Tooltip("Space between two steps.")] public float stepWidth = 300f, roomSize = 106f;
     [Tooltip("fight, elite, heal, relic, shop, boss")] public Color[] roomColors;
     public Sprite[] roomIcons;
     public Color lineDone, lineNext, lineLater, ringDone, ringNext, ringLater, textNext;

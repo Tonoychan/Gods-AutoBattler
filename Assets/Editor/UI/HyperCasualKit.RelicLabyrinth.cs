@@ -21,7 +21,7 @@ public static partial class HyperCasualKit
         reg.relicLabyrinth = SavePrefab<RelicLabyrinthView>(MakeRelicLabyrinth(reg.rewardTile), ScreenDir, "RelicLabyrinth", overwrite);
     }
 
-    const int LabHeroes = 10, LabRelics = 14, LabRoster = 40;
+    const int LabHeroes = 10, LabRelics = 30, LabRoster = 40;
     static readonly Color LabJade = ParchmentKit.Hex("24483F"), LabDark = ParchmentKit.Hex("17322B"), LabPale = ParchmentKit.Hex("CFE5DC"), LabGreen = ParchmentKit.Hex("2F8F52"), LabRed = ParchmentKit.Hex("A8322A");
 
     static GameObject MakeRelicLabyrinth(RewardTileView tile)
@@ -217,13 +217,30 @@ public static partial class HyperCasualKit
 
     static void MakeLabMap(RelicLabyrinthView v, Transform page)
     {
-        const float P = 24f, bottomH = 286f, teamW = 1020f, sideW = 320f;
+        const float P = 24f, bottomH = 236f, teamW = 1020f, sideW = 320f;
         var ink = ParchmentKit.Ink;
         var card = PImage(page, "Map", "Card");
         CornerRadius(card, 26f);
         card.color = LabJade;
         Stretch(card.rectTransform, P, P, P, P + bottomH + 20f);
-        v.map = card.rectTransform;
+        v.tabOn = ParchmentKit.S("Button_Gold");
+        v.tabOff = ParchmentKit.S("Button_Teal");
+        v.floorTabs = new RelicLabyrinthView.FloorTab[3];
+        for (int i = 0; i < 3; i++)
+        {
+            var (b, label) = PButton(card.transform, "Tab" + (i + 1), "Button_Teal", "Floor " + (i + 1), 32, TL, new Vector2(18f + i * 306f, -14f), new Vector2(296f, 72f));
+            v.floorTabs[i] = new RelicLabyrinthView.FloorTab { button = b, back = (Image)b.targetGraphic, label = label };
+        }
+        v.roomNow = Fit(PText(card.transform, "Where", "You are on floor 1, room 3 of 8", 27, LabPale, TextAlignmentOptions.Right, PFont.Black), 18f);
+        TopStrip(v.roomNow.rectTransform, 960, 24, 26, 48);
+        v.map = VerticalScroll(card.transform, "Rooms", 12, 96, 12, 12, out v.mapScroll);
+        v.mapScroll.vertical = false;   // it goes sideways
+        v.mapScroll.horizontal = true;
+        Object.DestroyImmediate(v.map.GetComponent<ContentSizeFitter>());
+        v.map.anchorMin = Vector2.zero;
+        v.map.anchorMax = new Vector2(0f, 1f);
+        v.map.pivot = new Vector2(0f, 0.5f);
+        v.map.sizeDelta = new Vector2(2400f, 0f);
         v.lineDone = v.ringDone = ParchmentKit.Hex("F5A623");
         v.lineNext = v.ringNext = Color.white;
         v.lineLater = ParchmentKit.Hex("4F7A6D");
@@ -231,36 +248,26 @@ public static partial class HyperCasualKit
         v.textNext = DraftGold;
         v.roomColors = new[] { ParchmentKit.Hex("C8553D"), ParchmentKit.Hex("7A2E6B"), LabGreen, ParchmentKit.Hex("2F6FB8"), ParchmentKit.Hex("B07A1E"), ParchmentKit.Hex("8A1F1F") };
         v.roomIcons = new[] { AssetDatabase.LoadAssetAtPath<Sprite>(IconDir + "/Hud_Swords.png"), GameIcon("Tile_War"), GameIcon("Research_Vitality"), GameIcon("Research_Ascension"), GameIcon("Nav_Shop"), null };
-        v.floorTitles = new TMP_Text[3];
-        v.dividers = new Image[3];
-        for (int i = 0; i < 3; i++)
-        {
-            v.dividers[i] = PSolid(card.transform, "Divider" + (i + 1), v.lineLater);
-            v.dividers[i].rectTransform.anchorMin = Vector2.zero;
-            v.dividers[i].rectTransform.anchorMax = new Vector2(0f, 1f);
-            v.dividers[i].rectTransform.sizeDelta = new Vector2(4f, -36f);
-            v.floorTitles[i] = PText(card.transform, "Floor" + (i + 1), "Floor " + (i + 1), 36, Color.white, TextAlignmentOptions.Left, PFont.Title, TL, Vector2.zero, new Vector2(400f, 50f));
-        }
-        v.lines = new Image[4 * 8];
+        v.lines = new Image[9 * 9];
         for (int i = 0; i < v.lines.Length; i++)
         {
-            v.lines[i] = PSolid(card.transform, "Line" + (i + 1), v.lineLater);
+            v.lines[i] = PSolid(v.map, "Line" + (i + 1), v.lineLater);
             var rt = v.lines[i].rectTransform;
             rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
             rt.pivot = new Vector2(0f, 0.5f);
         }
-        v.nodes = new RelicLabyrinthView.Node[2 * 9];
+        v.nodes = new RelicLabyrinthView.Node[3 * 10];
         for (int i = 0; i < v.nodes.Length; i++)
         {
-            var hit = PImage(card.transform, "Room" + (i + 1), "Circle", true);
+            var hit = PImage(v.map, "Room" + (i + 1), "Circle", true);
             var rt = hit.rectTransform;
             rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
             rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.sizeDelta = new Vector2(124f, 124f);
+            rt.sizeDelta = new Vector2(106f, 106f);
             var n = v.nodes[i] = new RelicLabyrinthView.Node { root = rt, ring = hit, button = PTap(hit.gameObject, hit, null, 1.06f), fade = hit.gameObject.AddComponent<CanvasGroup>() };
-            n.back = PImage(hit.transform, "Back", "Circle", MC, Vector2.zero, new Vector2(108f, 108f));
-            n.icon = PIcon(n.back.transform, "Icon", v.roomIcons[0], MC, Vector2.zero, 70f, Color.white);
-            n.label = PText(hit.transform, "Label", "Healing shrine", 24, Color.white, TextAlignmentOptions.Center, PFont.Black, BC, new Vector2(0f, -36f), new Vector2(210f, 34f));
+            n.back = PImage(hit.transform, "Back", "Circle", MC, Vector2.zero, new Vector2(92f, 92f));
+            n.icon = PIcon(n.back.transform, "Icon", v.roomIcons[0], MC, Vector2.zero, 60f, Color.white);
+            n.label = PText(hit.transform, "Label", "Healing shrine", 24, Color.white, TextAlignmentOptions.Center, PFont.Black, BC, new Vector2(0f, -33f), new Vector2(210f, 32f));
         }
 
         var team = PImage(page, "Heroes", "Card");
@@ -270,7 +277,7 @@ public static partial class HyperCasualKit
         PText(team.transform, "Title", "My heroes", 36, Color.white, TextAlignmentOptions.Left, PFont.Title, TL, new Vector2(26f, -14f), new Vector2(400f, 50f));
         v.standing = PText(team.transform, "Standing", "9 of 10 standing", 26, LabPale, TextAlignmentOptions.Right, PFont.Black, TR, new Vector2(-26f, -18f), new Vector2(400f, 42f));
         var grid = LabGrid(team.transform, "Row", new Vector2(92f, 130f), 5f, TextAnchor.MiddleCenter);
-        Stretch((RectTransform)grid.transform, 20, 84, 20, 20);
+        Stretch((RectTransform)grid.transform, 20, 72, 20, 12);
         v.mapHeroes = LabMates(grid.transform, 88f);
 
         var relics = PImage(page, "Relics", "Card");
@@ -279,16 +286,17 @@ public static partial class HyperCasualKit
         BottomStrip(relics.rectTransform, P + teamW + 20f, P, P + sideW + 20f, bottomH);
         PText(relics.transform, "Title", "Relics", 36, ink, TextAlignmentOptions.Left, PFont.Title, TL, new Vector2(24f, -14f), new Vector2(200f, 50f));
         PText(relics.transform, "Hint", "Tap to read", 24, ParchmentKit.InkSoft, TextAlignmentOptions.Right, PFont.Black, TR, new Vector2(-24f, -18f), new Vector2(200f, 42f));
-        var rg = LabGrid(relics.transform, "Row", new Vector2(62f, 62f), 7f, TextAnchor.UpperLeft);
-        Stretch((RectTransform)rg.transform, 22, 72, 14, 10);
+        var rg = VerticalScroll(relics.transform, "Row", 20, 68, 12, 12, out _).gameObject.AddComponent<GridLayoutGroup>();
+        rg.cellSize = new Vector2(62f, 62f);
+        rg.spacing = new Vector2(7f, 7f);
         v.mapRelics = LabRelicGrid(rg.transform, 62f);
 
-        var gold = PImage(page, "Gold", "Card", BR, new Vector2(-P, P + 112f), new Vector2(sideW, bottomH - 112f));
+        var gold = PImage(page, "Gold", "Card", BR, new Vector2(-P, P + 102f), new Vector2(sideW, bottomH - 102f));
         CornerRadius(gold, 26f);
         gold.color = ParchmentKit.Card;
-        v.gold = LabGold(gold.transform, MC, new Vector2(0f, 20f), new Vector2(190f, 64f), "140", 48, ink);
-        PText(gold.transform, "Label", "run gold", 26, ParchmentKit.InkSoft, TextAlignmentOptions.Center, PFont.Black, BC, new Vector2(0f, 18f), new Vector2(240f, 38f));
-        (v.stop, v.stopLabel) = PButton(page, "Stop", "Button_Teal", "End the run", 34, BR, new Vector2(-P, P), new Vector2(sideW, 94f));
+        v.gold = LabGold(gold.transform, MC, new Vector2(0f, 20f), new Vector2(190f, 58f), "140", 46, ink);
+        PText(gold.transform, "Label", "run gold", 26, ParchmentKit.InkSoft, TextAlignmentOptions.Center, PFont.Black, BC, new Vector2(0f, 8f), new Vector2(240f, 36f));
+        (v.stop, v.stopLabel) = PButton(page, "Stop", "Button_Teal", "End the run", 34, BR, new Vector2(-P, P), new Vector2(sideW, 90f));
     }
 
     static void MakeLabFight(RelicLabyrinthView v, Transform page)
@@ -421,11 +429,9 @@ public static partial class HyperCasualKit
         bar.color = LabJade;
         BottomStrip(bar.rectTransform, P, P, P, haveH);
         PText(bar.transform, "Title", "My relics", 36, Color.white, TextAlignmentOptions.Left, PFont.Title, ML, new Vector2(28f, 0f), new Vector2(190f, 60f));
-        var g = LabGrid(bar.transform, "Row", new Vector2(82f, 82f), 10f, TextAnchor.MiddleLeft);
-        Stretch((RectTransform)g.transform, 224, 10, 340, 10);
-        g.constraint = GridLayoutGroup.Constraint.FixedRowCount;
-        g.constraintCount = 1;
-        v.offerRelics = LabRelicGrid(g.transform, 82f);
+        var g = LabGrid(bar.transform, "Row", new Vector2(52f, 52f), 7f, TextAnchor.MiddleLeft);
+        Stretch((RectTransform)g.transform, 224, 6, 340, 6);
+        v.offerRelics = LabRelicGrid(g.transform, 52f);
         Wrapped(PText(bar.transform, "Note", "They work in every fight until the run ends.", 25, LabPale, TextAlignmentOptions.Right, PFont.Black, MR, new Vector2(-28f, 0f), new Vector2(300f, 90f)), 17f);
     }
 
@@ -523,9 +529,9 @@ public static partial class HyperCasualKit
         var g = LabGrid(left, "Heroes", new Vector2(94f, 134f), 8f, TextAnchor.MiddleCenter);
         TopStrip((RectTransform)g.transform, 10, 388, 10, 140);
         v.overHeroes = LabMates(g.transform, 90f);
-        var r = LabGrid(left, "Relics", new Vector2(88f, 88f), 12f, TextAnchor.UpperCenter);
-        TopStrip((RectTransform)r.transform, 30, 556, 30, 200);
-        v.overRelics = LabRelicGrid(r.transform, 88f);
+        var r = LabGrid(left, "Relics", new Vector2(70f, 70f), 10f, TextAnchor.UpperCenter);
+        TopStrip((RectTransform)r.transform, 30, 546, 30, 240);
+        v.overRelics = LabRelicGrid(r.transform, 70f);
         v.overNote = Fit(PText(left, "Note", "All your heroes have fallen. They are well again for your next run.", 26, LabPale, TextAlignmentOptions.Center, PFont.Black), 17f);
         BottomStrip(v.overNote.rectTransform, 24, 26, 24, 44);
 
