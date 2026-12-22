@@ -80,6 +80,8 @@ public class UiScreens : ScriptableObject
     public KurukshetraDraftView kurukshetraDraft;
     [Tooltip("Relic Labyrinth (Tools > UI > Parchment > Rebuild Relic Labyrinth).")]
     public RelicLabyrinthView relicLabyrinth;
+    [Tooltip("Samudra Manthan (Tools > UI > Parchment > Rebuild Samudra Manthan).")]
+    public SamudraManthanView samudraManthan;
     [Tooltip("Asura Invasion (Tools > UI > Parchment > Rebuild Asura Invasion).")]
     public AsuraInvasionView asuraInvasion;
     [Tooltip("Chat: World / Alliance / Private (Tools > UI > Parchment > Rebuild Chat Screen).")]

@@ -168,14 +168,23 @@ Sizes: S = small, M = medium, L = large.
       stand-ins (`icon` names one of eleven). Test: `test_relic_labyrinth.py`. Debug menu: win this fight, heal everyone, clear all floors. Development blueprint only.
 - Samudra Manthan's design board: six screens under the Labyrinth's on the phase 5 canvas (link above). Approved (2026-12-23) with: Saturday and Sunday, an hour each; the leader sets the time, the
       members vote on it, most votes win when none is set; 12:30, 18:30 or 22:30 in India; 3 players are enough, bots fill up to 10 a side; the rewards of `Pays` in `SamudraManthan.cs`; the server first.
-- [ ] 5.2 battle scene + Samudra Manthan (19). **Server: done (2026-12-23). Unity: to do** (sign-up page, battlefield, result, debug menu, the entry in the Development blueprint).
+- [x] 5.2 battle scene + Samudra Manthan (19).
       `Battleground.cs`: one battle on a map of its own, for this and later the KvK: played out second by second up to now whenever somebody asks, knows no database, every number in `FieldRules`.
       `SamudraManthan.cs`: a schedule entry of type `samudraManthan` (Thu 00:00 UTC, 4 days: sign-up closes after `signupHours` 48, the battles are on the days after). The first to ask after that pairs
-      alliances of the same time by strength; one left over meets a made-up alliance, for smaller rewards as the spec says (rare chest, 200, 200 for a win: not on the board, tell the user). Gems for the best three count
+      alliances of the same time by strength; one left over meets a made-up alliance, for smaller rewards as the spec says (rare chest, 200, 200 for a win; common, 80, 60 for a loss: not on the board). Gems for the best three count
       real players only. A reward not taken comes by Mail 6 hours after the battle. `ManthanInfo` keeps a battle's rules and rewards as they were when it was made. New reward kind `allianceCoins`.
       `/events/samudraManthan` + `/join /leave /vote /time /reward`, `/field` + `/send /recall` (poll it each 1-2 s: 7 ms, 43 KB with 30 a side). Side 1 sees its base on the right: mirror x in the game.
       Tables `war_*`. Test: `test_samudra_manthan.py`. Cheats: `/debug/manthan` start, skip (5 minutes), points, finish. An hour nobody watched with 30 a side is played out in 4.5 s.
-- 5.3 several kingdoms · 5.4 monthly KvK (36)
+      Game: `SamudraManthanScreen` + `HyperCasualKit.SamudraManthan.cs` (Rebuild Samudra Manthan): one prefab with the sign-up, call, result and battlefield pages. The battlefield is a UI page, not a
+      Unity scene (the spec said a scene): the map is 2400 x 1080, scaled to cover the screen, and drags when it is wider. The World Map's saved squads fight; tapping a squad's face opens the Lineup, and
+      `EventFightScreen.Reopen` brings the player back. Opening the event goes straight to a battle that is on or starts within 10 minutes, or to a waiting reward. Coming that early counts as being here.
+      Debug menu: battle now, 5 minutes on, +500 points, end. Development blueprint: weekly from Thu. Checked in Play mode at 2800x1272 and 1920x1080, from both sides. Not checked: a phone, two real
+      games in one battle, a battle with real players on both sides in Unity. Not built: a pop-up in the Town when a battle starts (only the event's card says so); watching the fights.
+- [ ] 5.2b Samudra Manthan's battlefield again (user, 2026-12-23; design board first, more may come). Sign-up, votes, pairing, rewards and the result stay. The map becomes like the World Map, half its size:
+      everybody who takes part is teleported for free into their side's zone, castle and all; from there they capture temples and collect drops. About 24 drops of different values lie on the map at a time; a
+      collected one gives its points to the player and the alliance, and another appears somewhere else. Free teleports, e.g. next to a temple. No safe place: anyone may attack any castle, with the same
+      effect as on the World Map. No shields. Open questions were asked the same day (what a beaten castle loses, half of what, teleport limits, whether pot, guardians and truce stay).
+- [ ] 5.3 several kingdoms · 5.4 monthly KvK (36)
 
 Later phase (not now): 2, 4, 12, 26, 27, 31.
 

@@ -232,7 +232,7 @@ public class LineupController : MonoBehaviour
         if (World)
         {
             global::World.EditingSquad = -1;
-            SceneTransition.Load(GameScenes.WorldMap);
+            SceneTransition.Load(EventFightScreen.Reopen != null ? GameScenes.Town : GameScenes.WorldMap);   // Samudra Manthan fights with the map's squads
             return;
         }
         // switched teams with the chips: back to where the Lineup was opened (the Town, or Events on Arena / PvP)

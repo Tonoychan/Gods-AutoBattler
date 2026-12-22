@@ -26,6 +26,7 @@ sealed record ManthanInfo(string name, ManthanSide a, ManthanSide b, FieldRules 
 sealed class SamudraManthan(GameDatabase db, EventBoards boards, WorldAllianceService alliances, HeroCombatData heroes, ILogger<SamudraManthan> log)
 {
     public const string Type = "samudraManthan", Bot = "bot:";
+    const int HereMinutes = 10;   // opening the event so long before the start counts as having come
     const int Rounds = 30, ClaimHours = 6;   // so long after a battle the reward waits on the screen, then it comes by Mail
     static readonly object Pairing = new();
     // shortcut: one server fights a battle; with several, lock it in the database
@@ -266,7 +267,7 @@ sealed class SamudraManthan(GameDatabase db, EventBoards boards, WorldAllianceSe
         var r = info.rules;
         return new
         {
-            id = w.Id, name = info.name, startsUtc = w.Starts.ToString("O"), t = (int)Math.Min((now - w.Starts).TotalSeconds, r.length), r.length, r.truce, r.templeAt, r.speed, r.garrison,
+            id = w.Id, name = info.name, startsUtc = w.Starts.ToString("O"), t = (int)Math.Min((now - w.Starts).TotalSeconds, r.length), r.length, r.gather, r.truce, r.templeAt, r.speed, r.garrison,
             s.over, side = me.side, me.playing, sides = new[] { info.a, info.b }, s.score,
             worth = new { r.building, r.buildingMinute, r.temple, r.templeMinute, r.depot, r.pot, r.squad, r.defence, r.guardian },
             sites = r.sites.Select(x => (x, p: s.places.First(p => p.id == x.id))).Select(x => new { x.x.id, x.x.name, x.x.kind, x.x.x, x.x.y, x.p.owner, x.p.guarded, x.p.ready }),
@@ -376,12 +377,14 @@ sealed class SamudraManthan(GameDatabase db, EventBoards boards, WorldAllianceSe
         {
             var s = f.State;
             var me = s.players.First(p => p.id == playerId);
+            if (!s.over && now >= w.Starts.AddMinutes(-HereMinutes)) me.came = true;
+            object[] Best(int side) => s.players.Where(p => p.side == side && p.playing).OrderByDescending(p => p.power).Take(5).Select(p => (object)new { p.name, p.avatar, me = p == me }).ToArray();
             var (rewards, place) = s.over ? Owed(info, f, playerId) : ([], 0);
             var (us, them) = me.side == 0 ? (info.a, info.b) : (info.b, info.a);
             view = new
             {
                 id = w.Id, startsUtc = w.Starts.ToString("O"), endsUtc = w.Starts.AddSeconds(info.rules.length).ToString("O"), started = now >= w.Starts, s.over, bots = info.Bots, me.playing,
-                mine = us, foe = them, players = s.players.Count(p => p.side == me.side && p.playing), foes = s.players.Count(p => p.side != me.side && p.playing),
+                mine = us, foe = them, best = Best(me.side), foeBest = Best(1 - me.side), here = s.players.Count(p => p.side == me.side && p.playing && p.came), players = s.players.Count(p => p.side == me.side && p.playing), foes = s.players.Count(p => p.side != me.side && p.playing),
                 power = s.players.Where(p => p.side == me.side && p.playing).Sum(p => p.power), foePower = s.players.Where(p => p.side != me.side && p.playing).Sum(p => p.power),
                 score = s.score[me.side], foeScore = s.score[1 - me.side], won = s.over && f.Winner() == me.side, rewards, place, paid = db.WarPaid(w.Id, playerId),
                 xp = !s.over ? 0 : f.Winner() == me.side ? info.pays.xpWin : info.pays.xpLose,

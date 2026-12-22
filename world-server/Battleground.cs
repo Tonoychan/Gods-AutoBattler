@@ -41,8 +41,8 @@ sealed class FieldRules
     [
         new("base0", "", "base", 150, 400), new("base1", "", "base", 1450, 400), new("temple", "Mount Mandara", "temple", 800, 360),
         new("b1", "Airavata Gate", "building", 430, 215), new("b2", "Kamadhenu Hall", "building", 430, 505), new("b3", "Kalpavriksha", "building", 690, 170),
-        new("b4", "Kaustubha Mine", "building", 910, 550), new("b5", "Moon Terrace", "building", 1170, 215), new("b6", "Shankha Tower", "building", 1170, 505),
-        new("d1", "Depot", "depot", 300, 290), new("d2", "Depot", "depot", 300, 520), new("d3", "Depot", "depot", 560, 370), new("d4", "Depot", "depot", 640, 560),
+        new("b4", "Kaustubha Mine", "building", 910, 520), new("b5", "Moon Terrace", "building", 1170, 215), new("b6", "Shankha Tower", "building", 1170, 505),
+        new("d1", "Depot", "depot", 300, 290), new("d2", "Depot", "depot", 300, 520), new("d3", "Depot", "depot", 560, 370), new("d4", "Depot", "depot", 640, 545),
         new("d5", "Depot", "depot", 960, 160), new("d6", "Depot", "depot", 1040, 370), new("d7", "Depot", "depot", 1300, 290), new("d8", "Depot", "depot", 1300, 520),
     ];
 }

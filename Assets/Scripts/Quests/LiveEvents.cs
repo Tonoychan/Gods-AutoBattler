@@ -44,6 +44,7 @@ public class EventLook
         new EventLook { type = MirrorBrawlScreen.Type, sub = "The same five heroes for everyone: outplay the others.", hero = "Hanuman", color = C("1F4E5F"), headline = true },
         new EventLook { type = KurukshetraDraftScreen.Type, sub = "Draft five heroes and win as often as you can.", hero = "Krishna", color = C("732F2B"), headline = true },
         new EventLook { type = RelicLabyrinthScreen.Type, sub = "Three floors, ten heroes, and relics that add up.", hero = "Vishnu", color = C("24483F"), headline = true },
+        new EventLook { type = SamudraManthanScreen.Type, sub = "An hour's battle against another alliance for the Amrit pot.", hero = "Vishnu", color = C("1D5F7A"), headline = true },
         new EventLook { type = "mokshaPatam", sub = "Roll the dice around a board of rewards.", hero = "Vishnu", color = C("7A2E4F") },
         new EventLook { type = TreasureHunt.Type, sub = "Find dig sites on the World Map and send a squad to dig.", hero = "Hamsa", color = C("8A5410"), headline = true },
         new EventLook { type = "tower", sub = "Climb 90 floors of villains.", hero = "Brahma", color = C("6A4FA0") },
