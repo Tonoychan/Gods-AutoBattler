@@ -40,7 +40,7 @@ public static partial class WorldServer
     }
 
     [Serializable] public class EventsReply { public string serverTime; public EventWire[] events; public EventMailWire[] mails; public int tokens, daysAhead, blessing; public string[] frames; }
-    [Serializable] public class EventWire { public string id, key, type, name, startUtc, endUtc, note, hero; public long score, goal; public int claimable; }
+    [Serializable] public class EventWire { public string id, key, type, name, startUtc, endUtc, note, hero; public long score, goal; public int townHall, claimable; }
     [Serializable] public class EventMailWire { public string title, body; public EventRewardWire[] rewards; }
 
     [Serializable] public class SurgeReply { public SurgeState state; public EventRewardWire[] rewards; }

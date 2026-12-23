@@ -29,7 +29,7 @@ sealed class KingdomKnockout(GameDatabase db, EventBoards boards, HeroCombatData
 
     static EventReward R(string kind, int amount, string id = "") => new(kind, amount, id);
     // places are ranks: 5 to 8 lost a quarterfinal, 9 to 16 in the round of 16, each by seed
-    static readonly KnockoutConfig Default = new(3, 37f, 60, 10, 100, 100, 10, 100, 100, true,
+    static readonly KnockoutConfig Default = new(5, 37f, 60, 10, 100, 100, 10, 100, 100, true,
         [new(1, [R("chest", 2, "divine"), R("gems", 300), R("tokens", 200), R("frame", 1, "champion")]), new(2, [R("chest", 1, "divine"), R("gems", 200), R("frame", 1, "finalist")]),
             new(3, [R("chest", 1, "divine"), R("gems", 120), R("frame", 1, "third")]), new(10, [R("chest", 1, "epic"), R("gems", 60)]), new(16, [R("chest", 1, "epic")]),
             new(32, [R("chest", 1, "rare"), R("tokens", 40)]), new(int.MaxValue, [R("chest", 1, "rare")])],

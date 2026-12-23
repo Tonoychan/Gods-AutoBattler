@@ -508,6 +508,7 @@ function validateBlueprint(data) {
   if (ev != null) {
     require(ev && typeof ev === "object", "events: object");
     checkEventSchedule(ev.schedule, data.heroes || [], require);
+    if (ev.levels != null) require(typeof ev.levels === "object" && !Array.isArray(ev.levels) && Object.values(ev.levels).every((n) => Number.isInteger(n) && n >= 1 && n <= 25), "events.levels: a Town Hall level (1 to 25) by event type");
     checkTokenShop(ev.tokenShop, require);
     checkQuiz(ev.quiz, require);
     checkNewPlayer(ev.newPlayer, new Set((data.heroes || []).map((h) => h.id)), require);

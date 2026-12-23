@@ -256,10 +256,17 @@ Sizes: S = small, M = medium, L = large.
       Game: `KingdomKnockoutScreen` + View, `KnockoutRowView`, `HyperCasualKit.KingdomKnockout.cs` (Rebuild Kingdom Knockout): sign-up, next opponent, bracket, match, my bets, laurel shop (also from the Token Shop, always open).
       `AvatarFrames`: five frames now, the avatar wears the rarest. Cheats: rivals join, next round, rivals bet, all rounds, +500 laurels, start again. Development schedule: Tuesday 00:00 UTC, 3 days. Checked in Play mode at 2800x1272 and
       1920x1080. Not checked: a phone, two real games, Postgres. Not built: the Champion and Prophet titles (one step of its own, with those of the siege and the dragon), a choice between frames. Stand-in: `Laurel.png`.
+- [x] **Town Hall levels (user, 2026-12-23):** events open step by step, `world-server/EventLevels.cs` (built in; the blueprint's `events.levels` changes one, admin: Events > Schedule). 1: Myth Quiz, Summon
+      Festival; 2: Power Surge, Lift Govardhan, Divine Path, Moksha Patam; 3: tower, Boss Rush, Tandava, Battle Honors, Treasure Hunt, Alliance Duel, Asura Invasion; 4: Mirror Brawl, Kurukshetra Draft,
+      Barbarian Siege, Dragon Feast; 5: Relic Labyrinth, Samudra Manthan, Kingdom Knockout (was 3), Kingdom War. Below it: a "Coming soon" card in the Live tab (`LiveEvent.Locked`, not hidden: user's wish), no banner,
+      routes refused (Program.cs), no points, no letters, nothing on the map. **A new event adds its level there** (left out = level 1). Tests: `test_event_levels.py`; the other tests run with the levels off (harness, `EVENT_LEVELS`).
+- [ ] **Four-week plan and Kubera's Wheel (31):** boards in the last row of the phase 5 canvas (`PlanMonth`, `WheelMain`, `WheelOdds`, `WheelWin`), WAITING FOR APPROVAL (2026-12-23). The user wants big events by week, not the same
+      ones every week. The plan needs a new repeat in `EventSchedule` (weeks of a 28-day cycle; Divine Path as one 28-day season). Wheel: a free spin a day, 10 more for 30 tokens each (never gems: spins bought with money's
+      worth are gambling, as with laurels), eight prizes with their chances shown, chests at 3, 7, 15, 30, 50 spins, Town Hall 2.
 - [ ] The live schedule: `server/blueprint.json` has no event yet, all entries are in the Development blueprint only.
 - Closed (2026-12-23): `/gacha/summon` takes the Shrine's level from the server, and forced heroes and shards only from an account in the tutorial (at most two heroes, first 7 days not started).
 
-Not planned yet: 2, 4, 12, 27, 31.
+Not planned yet: 2, 4, 12, 27.
 
 ## Decisions (user, 2026-12-22)
 - Weekly reset Monday 00:00 UTC; unspent tokens become coins then, 10 tokens = 100 coins, with a warning on Sunday.

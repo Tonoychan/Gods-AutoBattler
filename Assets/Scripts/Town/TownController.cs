@@ -661,6 +661,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
             {
                 FindObjectsByType<BuildFx>(FindObjectsSortMode.None).FirstOrDefault(f => f.GetComponent<TownBuilding>().id == id)?.Finish();
                 Toast(PlayerBuildings.Current.Level(id) <= 1 ? $"{Buildings.Name(id)} rebuilt!" : $"{Buildings.Name(id)} reached level {PlayerBuildings.Current.Level(id)}!");
+                if (id == Buildings.TownHall) LiveEvents.Refresh(true);   // events open with it
             }
         buildingPanel?.Tick();
         buildingMenu?.Tick();

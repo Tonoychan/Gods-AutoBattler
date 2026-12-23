@@ -114,11 +114,17 @@ if (app.Environment.IsDevelopment() && app.Configuration.GetValue("DevAuth", fal
     });
 app.UseAuthentication();
 app.UseAuthorization();
+EventLevels.On = app.Configuration.GetValue("EventLevels", true);   // the setting is for tests
 GameDatabase.KingdomSize = app.Configuration.GetValue("KingdomSize", GameDatabase.KingdomSize);
 app.Use((ctx, next) =>
 {
     // everything this request does is in its player's kingdom
-    if (PlayerId(ctx.User) is { } id) Kingdom.Enter(ctx.RequestServices.GetRequiredService<GameDatabase>().KingdomOf(id));
+    if (PlayerId(ctx.User) is not { } id) return next(ctx);
+    var db = ctx.RequestServices.GetRequiredService<GameDatabase>();
+    Kingdom.Enter(db.KingdomOf(id));
+    // the map asks for its hunt every few seconds: none is an answer, not an error
+    if (EventLevels.Refused(db, id, ctx.Request.Path) is { } why)
+        return ctx.Request.Path == "/events/treasureHunt" ? ctx.Response.WriteAsJsonAsync(new { state = (object?)null }) : Results.BadRequest(new { error = why }).ExecuteAsync(ctx);
     return next(ctx);
 });
 
@@ -348,6 +354,7 @@ app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBo
 {
     if (PlayerId(user) is not { } id) return Results.Unauthorized();
     var now = EventClock.Now;
+    Town.Refresh(db, id);   // a Town Hall that is due by now opens its events
     knockout.Upkeep(now);
     siege.Upkeep(now);   // its last waves count for the boards that are paid now
     war.PayDue(id, now);
@@ -365,7 +372,7 @@ app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBo
         events = First().Concat(EventSchedule.Runs(now, logs.CreateLogger("Events")).Select(r =>
         {
             bool on = r.ActiveAt(now);
-            var card = !on ? ("", 0L, 0L, 0) : r.Type switch
+            var card = !on || !EventLevels.Open(db, id, r.Type) ? ("", 0L, 0L, 0) : r.Type switch
             {
                 PowerSurge.Type => surge.Card(id, r, now), MythQuiz.Type => quiz.Card(id, now), LiftGovardhan.Type => hill.Card(r, now),
                 BossRush.Type => rush.Card(id, r, now), Tandava.Type => trial.Card(id, r, now), DivinePath.Type => pass.Card(id, r, now),
@@ -375,6 +382,7 @@ app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBo
             {
                 id = r.Id, key = r.Key, type = r.Type, name = r.Name, startUtc = r.Start.ToString("O"), endUtc = r.End.ToString("O"), active = on,
                 note = card.Item1, score = card.Item2, goal = card.Item3, claimable = card.Item4, hero = r.Type == SummonFestival.Type ? SummonFestival.Hero(r) : "",
+                townHall = EventLevels.On ? EventLevels.Of(r.Type) : 1,
             };
         })),
         tokens = have, frames = war.IsKing(id) ? db.EventClaims(EventBoards.Frames, id).Append(KingdomWar.KingFrame) : db.EventClaims(EventBoards.Frames, id), blessing = KingdomWar.Blessed(db, now) ? KingdomWar.BlessingPercent : 0,
@@ -388,13 +396,19 @@ app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBo
             yield return new
             {
                 id = "tower", key = "tower", type = TrimurtiTower.Type, name = TrimurtiTower.Name, startUtc = t.start.ToString("O"), endUtc = t.end.ToString("O"), active = true,
-                t.note, t.score, t.goal, t.claimable, hero = "",
+                t.note, t.score, t.goal, t.claimable, hero = "", townHall = 1,
+            };
+        else if (!EventLevels.Open(db, id, TrimurtiTower.Type))
+            yield return new
+            {
+                id = "tower", key = "tower", type = TrimurtiTower.Type, name = TrimurtiTower.Name, startUtc = now.Date.ToString("O"), endUtc = now.Date.AddDays(7).ToString("O"), active = true,
+                note = "", score = 0L, goal = 0L, claimable = 0, hero = "", townHall = EventLevels.Of(TrimurtiTower.Type),
             };
         if (first.Card(id, now) is { } c)
             yield return new
             {
                 id = "new_player", key = "new_player", type = NewPlayer.Type, name = "Your First 7 Days", startUtc = c.start.ToString("O"), endUtc = c.end.ToString("O"), active = true,
-                c.note, c.score, c.goal, c.claimable, c.hero,
+                c.note, c.score, c.goal, c.claimable, c.hero, townHall = 1,
             };
     }
 }).RequireAuthorization();

@@ -65,6 +65,7 @@ sealed class LiftGovardhan(GameDatabase db, EventBoards boards)
     public void PayDue(string playerId, DateTime now)
     {
         if (EventSchedule.Active(Type, now) is { } run) Goal(db, run, Config(run), now);
+        if (!EventLevels.Open(db, playerId, Type)) return;   // the gifts wait: they are paid up to PayDays after the end
         foreach (var (key, goal, json) in db.KingdomGoals(now.AddDays(-PayDays)))
         {
             var pays = JsonSerializer.Deserialize<GoalPays>(json, Json)!;

@@ -590,7 +590,7 @@ public class KingdomKnockoutScreen
         int gift = s?.gift ?? 100, sign = s?.signGift ?? 100;
         string[] rules =
         {
-            $"{gift} for everyone at Town Hall III when a knockout's bracket opens.", $"{sign} more for players who signed up.", "More from bets on the right winner.",
+            $"{gift} for everyone the knockout is open to, when its bracket opens.", $"{sign} more for players who signed up.", "More from bets on the right winner.",
             "They can't be bought, and they can't be changed into gems or coins.", "You keep them when the knockout is over. The shop fills up again with the next one.",
         };
         for (int i = 0; i < v.shopRules.Length; i++) v.shopRules[i].text = rules[i];

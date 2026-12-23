@@ -79,9 +79,9 @@ sealed class BarbarianSiege(GameDatabase db, EventBoards boards, HeroCombatData 
         foreach (var m in Homes(allianceId)) db.AddNotice(m.PlayerId, title, body);
     }
 
-    /// <summary>The members with a castle on the map. Bots of a Development alliance have none.</summary>
+    /// <summary>The members with a castle on the map whose Town Hall has opened the event. Bots of a Development alliance have none.</summary>
     List<GameDatabase.PlayerCastle> Homes(string allianceId) =>
-        db.ListAllianceMembers(allianceId).Select(m => db.GetPlayerCastle(m.PlayerId)).Where(p => p is { X: >= 0, Y: >= 0 }).Select(p => p!).ToList();
+        db.ListAllianceMembers(allianceId).Select(m => db.GetPlayerCastle(m.PlayerId)).Where(p => p is { X: >= 0, Y: >= 0 } && EventLevels.Open(db, p.PlayerId, Type)).Select(p => p!).ToList();
 
     // ---------------------------------------------------------------- running it
 

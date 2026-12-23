@@ -24,15 +24,16 @@ public class LiveEventsPage
     void Wire(EventCardView c) => c.open.onClick.AddListener(() =>
     {
         if (!shown.TryGetValue(c, out var e)) return;
-        if (!e.Active) callout.Say($"{e.name} starts in {LiveEvents.Left(e.start)}.", (RectTransform)c.open.transform);
+        if (e.Locked) callout.Say($"{e.name} opens at Town Hall {e.townHall}.", (RectTransform)c.open.transform);
+        else if (!e.Active) callout.Say($"{e.name} starts in {LiveEvents.Left(e.start)}.", (RectTransform)c.open.transform);
         else if (e.Look.open == null) callout.Say($"{e.name} is coming soon.", (RectTransform)c.open.transform);
         else (OpenEvent ?? e.Look.open)(e);
     });
 
     public void Refresh()
     {
-        var list = LiveEvents.List.OrderBy(e => e.Active ? 0 : 1).ThenBy(e => e.start).ToList();
-        var head = list.FirstOrDefault(e => e.Look.headline) ?? list.FirstOrDefault();
+        var list = LiveEvents.List.OrderBy(e => e.Locked ? 1 + e.townHall : e.Active ? 0 : 1).ThenBy(e => e.start).ToList();
+        var head = list.FirstOrDefault(e => e.Look.headline && !e.Locked) ?? list.FirstOrDefault();
         v.headline.gameObject.SetActive(head != null);
         v.empty.gameObject.SetActive(head == null);
         v.empty.text = LiveEvents.Loaded ? "No events right now.\nNew ones start soon." : "Events need a connection to the server.";
@@ -61,6 +62,7 @@ public class LiveEventsPage
         c.tint.color = look.color;
         c.art.sprite = hero != null ? HeroMenuArt.Portrait(hero) : null;
         c.art.enabled = c.art.sprite != null;
+        c.art.color = e.Locked ? new Color(0.35f, 0.35f, 0.35f) : Color.white;
         c.title.text = e.name;
         c.sub.text = e.note.Length > 0 ? e.note : look.sub;
         bool progress = e.Active && e.goal > 0;
@@ -81,8 +83,8 @@ public class LiveEventsPage
         foreach (var (c, e) in shown)
         {
             bool on = e.Active, ready = on && e.Look.open != null;
-            c.timer.text = LiveEvents.Left(on ? e.end : e.start);
-            c.status.text = c.bar.gameObject.activeSelf && c != v.headline ? "" : e.claimable > 0 ? $"{e.claimable} to claim" : on ? "On now" : $"Starts on {e.start.ToLocalTime():dddd}";
+            c.timer.text = e.Locked ? $"Town Hall {e.townHall}" : LiveEvents.Left(on ? e.end : e.start);
+            c.status.text = c.bar.gameObject.activeSelf && c != v.headline ? "" : e.Locked ? "Coming soon" : e.claimable > 0 ? $"{e.claimable} to claim" : on ? "On now" : $"Starts on {e.start.ToLocalTime():dddd}";
             c.openLabel.text = ready ? "Open" : "Soon";
             c.openImage.sprite = ready ? v.openButton : v.soonButton;
             turned |= e.end <= LiveEvents.Now;

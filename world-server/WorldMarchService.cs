@@ -86,6 +86,7 @@ sealed class WorldMarchService
         // positions come from the server's map, never from the client
         var target = TargetPosition(req.targetId.Trim());
         if (target == null) return (false, null, "invalid_target");
+        if (EventLevels.OfTarget(req.targetId.Trim()) is { } ofEvent && !EventLevels.Open(db, playerId, ofEvent)) return (false, null, EventLevels.Why(ofEvent));
         if (AsuraInvasion.IsCamp(req.targetId.Trim()) && invasion.CanMarch(playerId, req.targetId.Trim(), rally) is { } why) return (false, null, why);
         if (TreasureHunt.IsSite(req.targetId.Trim()) && hunt.CanMarch(playerId, req.targetId.Trim(), rally) is { } noDig) return (false, null, noDig);
         var home = db.GetWorldCastle(playerId);
@@ -317,9 +318,9 @@ sealed class WorldMarchService
             buildingFights = buildingFights,
             rallyFights = rallyFights,
             others = OtherMarches(playerId, now),
-            invasion = invasion.OnMap(playerId, EventClock.Now),
-            siege = siege.OnMap(playerId, EventClock.Now),
-            dragon = dragon.OnMap(playerId, EventClock.Now),
+            invasion = EventLevels.Open(db, playerId, AsuraInvasion.Type) ? invasion.OnMap(playerId, EventClock.Now) : null,
+            siege = EventLevels.Open(db, playerId, BarbarianSiege.Type) ? siege.OnMap(playerId, EventClock.Now) : null,
+            dragon = EventLevels.Open(db, playerId, DragonFeast.Type) ? dragon.OnMap(playerId, EventClock.Now) : null,
             notices = db.TakeNotices(playerId).Select(n => new WorldNoticeDto { title = n.title, body = n.body, createdUtc = n.createdUtc, replayId = n.replayId }).ToList(),
         };
     }

@@ -54,7 +54,7 @@ sealed class DragonFeast(GameDatabase db, EventBoards boards, HeroCombatData her
                       where !taken.Any(o => Math.Abs(o.x - x) <= o.r + 2 && Math.Abs(o.y - y) <= o.r + 2) select (x, y)).DefaultIfEmpty((mid, mid - 8)).First();
             db.TryEventClaim(run.Key, Kingdom, $"at:{at.Item1}:{at.Item2}");
             string name = Name(Dragon(run, c));
-            foreach (var p in db.ListPlayerCastles())
+            foreach (var p in db.ListPlayerCastles().Where(p => EventLevels.Open(db, p.PlayerId, Type)))
                 db.AddNotice(p.PlayerId, $"{name} is coming!", $"A dragon flies to the middle of the World Map (X {at.Item1}, Y {at.Item2}). You have {c.attacks} attacks and only the best one counts. Marches to it take seconds, and your heroes never need rest after it.");
             log.LogInformation("Dragon Feast {Run}: {Dragon} at {X},{Y}", run.Key, name, at.Item1, at.Item2);
             return at;

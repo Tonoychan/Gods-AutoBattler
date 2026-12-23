@@ -15,7 +15,11 @@ public class LiveEvent
     public string hero = "";
     public long score, goal;
     public int claimable;
-    public bool Active => start <= LiveEvents.Now && LiveEvents.Now < end;
+    /// <summary>The Town Hall level it opens at: a coming-soon card below it (the server refuses it too, EventLevels.cs).</summary>
+    public int townHall;
+    public bool Locked => PlayerBuildings.Current.Level(Buildings.TownHall) < townHall;
+    /// <summary>On now, and open to this player.</summary>
+    public bool Active => !Locked && start <= LiveEvents.Now && LiveEvents.Now < end;
     public EventLook Look => EventLook.Of(type);
 }
 
@@ -102,7 +106,7 @@ public static class LiveEvents
         GameClock.DaysAhead = reply.daysAhead;
         List = (reply.events ?? new WorldServer.EventWire[0]).Where(e => e != null)
             .Select(e => new LiveEvent { id = e.id, key = e.key, type = e.type, name = e.name, start = Utc(e.startUtc), end = Utc(e.endUtc),
-                note = e.note ?? "", hero = e.hero ?? "", score = e.score, goal = e.goal, claimable = e.claimable })
+                note = e.note ?? "", hero = e.hero ?? "", score = e.score, goal = e.goal, claimable = e.claimable, townHall = e.townHall })
             .GroupBy(e => e.id).Select(g => g.OrderBy(e => e.start).First())   // next week's run waits until this one is over
             .ToList();
         Loaded = true;

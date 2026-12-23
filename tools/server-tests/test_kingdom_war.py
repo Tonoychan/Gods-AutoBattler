@@ -12,7 +12,8 @@ FILE = os.path.join(tempfile.mkdtemp(prefix="blueprint-"), "blueprint.json")
 data = json.load(open(os.path.join(ROOT, "server", "blueprint.json"), encoding="utf-8"))
 z = lambda t: t.strftime("%Y-%m-%dT%H:%M:%SZ")
 D0 = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=1)   # the war begins tomorrow: the kingdoms are made older before it
-data["events"]["schedule"] = [{"id": "war", "type": "kingdomWar", "name": "Kingdom War", "startUtc": z(D0), "endUtc": z(D0 + timedelta(days=7)), "config": {"minAgeDays": 5, "seats": 2, "substitutes": 1}},
+HOUR = min((datetime.now(timezone.utc) + timedelta(minutes=30)).strftime("%H:%M"), "23:58") if datetime.now(timezone.utc).hour < 23 else "23:58"   # still ahead when day 7 comes, whatever the time is
+data["events"]["schedule"] = [{"id": "war", "type": "kingdomWar", "name": "Kingdom War", "startUtc": z(D0), "endUtc": z(D0 + timedelta(days=7)), "config": {"minAgeDays": 5, "seats": 2, "substitutes": 1, "slots": [HOUR, "23:59"]}},
     {"id": "churn", "type": "samudraManthan", "name": "Samudra Manthan", "startUtc": z(D0), "endUtc": z(D0 + timedelta(days=4))}]
 with open(FILE, "w", encoding="utf-8") as f: json.dump(data, f)
 W = "/events/kingdomWar"
@@ -90,7 +91,7 @@ def test(server):
 
     # ---- day 7
     nextday(); s, t = state(ann), state(eva)
-    check(s["battle"]["id"] == t["battle"]["id"] and s["battle"]["startsUtc"][:16] == (D0 + timedelta(days=6, hours=7)).strftime("%Y-%m-%dT%H:%M") and s["battle"]["mine"] and state(hal)["battle"]["mine"] is False, "one battle for both kingdoms at 07:00")
+    check(s["battle"]["id"] == t["battle"]["id"] and s["battle"]["startsUtc"][:16] == (D0 + timedelta(days=6)).strftime("%Y-%m-%dT") + HOUR and s["battle"]["mine"] and state(hal)["battle"]["mine"] is False, "one battle for both kingdoms at the chosen hour")
     team = {p["id"]: p["sub"] for p in json.loads(server.sql("SELECT state_json FROM war_battle")[0][0])["players"]}
     check(team == {dan.id: False, ann.id: False, bob.id: True, eva.id: False, fay.id: False}, "the King's choice, the empty seat filled with the strongest")
     field = lambda p, step, **b: p.post("/events/samudraManthan/field" + step, {"id": s["battle"]["id"], "loadouts": [lineup(p)], **b}, ok=False)

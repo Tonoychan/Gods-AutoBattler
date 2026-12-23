@@ -21,9 +21,9 @@ E = "/events/kingdomKnockout"
 
 def test(server):
     team = lambda heroes=SQUAD: {"heroesLoadout": json.dumps([{"Hero": h, "Equipped": []} for h in heroes])}
-    def player(name, level, hall=3): return Player(name).setup(heroes=SQUAD, level=level, rarity=min(5, (level - 1) // 10)).town(server, {"TownHall": hall})
+    def player(name, level, hall=5): return Player(name).setup(heroes=SQUAD, level=level, rarity=min(5, (level - 1) // 10)).town(server, {"TownHall": hall})
     ann, bob, cem, dan, eva = [player(n, l) for n, l in (("ann", 60), ("bob", 50), ("cem", 40), ("dan", 30), ("eva", 20))]
-    fan, kid = player("fan", 10), player("kid", 10, hall=2)
+    fan, kid = player("fan", 10), player("kid", 10, hall=4)
     state = lambda p: p.post(E)["state"]
     debug = lambda p, what: p.post("/debug/knockout", {"action": what})
     err = lambda r: r[1].get("error")
@@ -38,7 +38,7 @@ def test(server):
     # ---- sign-up
     s = state(ann)
     check(s["phase"] == "signup" and s["canSign"] and not s["signed"] and [r["name"] for r in s["rounds"]][0] == "Round of 128" and s["laurels"] == 0, "sign-up is open")
-    check(sign(kid) == "Opens at Town Hall 3" and sign(ann, team(["Zeus"])) == "You don't own one of these heroes", "Town Hall III, own heroes only")
+    check(sign(kid) == "Opens at Town Hall 5" and sign(ann, team(["Zeus"])) == "You don't own one of these heroes", "Town Hall V, own heroes only")
     for p in (ann, bob, cem, dan, eva): check(sign(p) is None, f"{p.name} is in")
     check(sign(ann, team(SQUAD[:4])) is None and state(ann)["players"] == 5 and len(state(ann)["me"]["heroes"]) == 4 and sign(ann) is None, "the team can be changed")
 

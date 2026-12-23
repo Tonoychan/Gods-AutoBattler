@@ -26,13 +26,14 @@ static class Activity
         if (amount <= 0) return 0;
         try
         {
-            PowerSurge.Count(db, playerId, kind, amount, EventClock.Now);
-            LiftGovardhan.Count(db, playerId, kind, amount, EventClock.Now);
-            DivinePath.Count(db, playerId, kind, amount, EventClock.Now);
+            bool Open(string type) => EventLevels.Open(db, playerId, type);
+            if (Open(PowerSurge.Type)) PowerSurge.Count(db, playerId, kind, amount, EventClock.Now);
+            if (Open(LiftGovardhan.Type)) LiftGovardhan.Count(db, playerId, kind, amount, EventClock.Now);
+            if (Open(DivinePath.Type)) DivinePath.Count(db, playerId, kind, amount, EventClock.Now);
             NewPlayer.Count(db, playerId, kind, amount, EventClock.Now);
-            AllianceDuel.Count(db, playerId, kind, amount, EventClock.Now);
-            MokshaPatam.Count(db, playerId, kind, amount, EventClock.Now);
-            return BattleHonors.Count(db, playerId, kind, target, strength, EventClock.Now);
+            if (Open(AllianceDuel.Type)) AllianceDuel.Count(db, playerId, kind, amount, EventClock.Now);
+            if (Open(MokshaPatam.Type)) MokshaPatam.Count(db, playerId, kind, amount, EventClock.Now);
+            return Open(BattleHonors.Type) ? BattleHonors.Count(db, playerId, kind, target, strength, EventClock.Now) : 0;
         }
         catch (Exception e) { Console.Error.WriteLine($"Activity {kind} not counted for {playerId}: {e}"); return 0; }   // never break the action it is about
     }

@@ -60,7 +60,7 @@ def test(server):
     check(pairs[first] == bob.get("/alliance")["mine"]["id"] and pairs[second].startswith("bot:"), "a rival from the own kingdom")
     for p in (ann, cem): p.post("/world/tick")
     check(server.sql("SELECT COUNT(DISTINCT board_key) FROM event_claim WHERE owner_id = '*dragon'")[0][0] == 2, "a dragon in each")
-    for p in (ann, bob, cem): p.town(server, {"TownHall": 3})
+    for p in (ann, bob, cem): p.town(server, {"TownHall": 5})
     for p in (ann, bob, cem): p.post("/events/kingdomKnockout/team", {"heroesLoadout": json.dumps([{"Hero": h, "Equipped": []} for h in p.heroes])})
     ko = lambda p: p.post("/events/kingdomKnockout")["state"]
     ann.post("/debug/knockout", {"action": "next"})

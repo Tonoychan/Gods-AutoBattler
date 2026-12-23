@@ -22,6 +22,7 @@ class Server:
         self.proc = subprocess.Popen(
             (["dotnet", dll] if dll else ["dotnet", "run", "--no-build", "--"]) + ["--environment", "Development", "--DevAuth=true",
              f"--Database:Path={self.db_path}", f"--Urls={BASE}", "--DevHttpTrace=false",
+             f"--EventLevels={os.environ.get('EVENT_LEVELS', 'false')}",   # most test players have no Town: test_event_levels.py turns it on
              f"--Gacha:BlueprintPath={blueprint or os.path.join(ROOT, 'server', 'blueprint.json')}"],   # not the dev version: it changes
             cwd=os.path.join(ROOT, "world-server"), stdout=self.log, stderr=subprocess.STDOUT)
         for _ in range(120):
