@@ -247,13 +247,20 @@ public class ResearchScreen
             v.tabCounts[i].text = $"{done}/{all}";
         }
 
+        int pickedTier = Research.Get(selected).tier;
         foreach (var (band, label, sub, t) in rows)
         {
             bool open = t <= academy;
-            band.color = open ? new Color(1f, 1f, 1f, t % 2 == 0 ? 0.3f : 0f) : new Color(0.36f, 0.27f, 0.21f, 0.1f);
+            band.color = t == pickedTier ? new Color(Teal.r, Teal.g, Teal.b, 0.16f)   // the picked research's row (canvas)
+                : open ? new Color(1f, 1f, 1f, t % 2 == 0 ? 0.3f : 0f) : new Color(0.36f, 0.27f, 0.21f, 0.1f);
             label.color = open ? Ink : InkSoft;
             sub.color = open ? InkSoft : Bad;
             sub.text = !open ? "Upgrade the Academy" : t == academy ? "Your level" : "Open";
+        }
+        if (v.selectedPointer != null)
+        {
+            v.selectedPointer.anchoredPosition = new Vector2(v.selectedPointer.anchoredPosition.x, -(TopPad + (pickedTier - 0.5f) * RowH));
+            v.selectedPointer.SetAsLastSibling();
         }
         foreach (var (line, parent) in lines)
             if (parent.tab == tab) line.color = pr.IsMaxed(parent) ? Gold : Line;

@@ -101,12 +101,24 @@ public static partial class HyperCasualKit
             v.tabs[i] = PTap(bg.gameObject, bg, v.tabLabels[i], 1.02f);
         }
 
-        // ---------------------------------------------------------------- tree (left)
+        // ---------------------------------------------------------------- one panel (canvas): tree left, details right behind a divider
+        const float side = detailW + 36f;   // the tree's right edge, from the panel's right
         var panel = PImage(root.transform, "Panel", "Panel");
-        Stretch(panel.rectTransform, 24, 116 + tabH - 6, 24 + detailW + 20, 24);
+        Stretch(panel.rectTransform, 24, 116 + tabH - 6, 24, 24);
+        var divider = PImage(panel.transform, "Divider", "Card");
+        divider.sprite = null;
+        divider.type = Image.Type.Simple;
+        divider.color = ParchmentKit.Hex("D8C4A4");
+        divider.raycastTarget = false;
+        var drt = divider.rectTransform;
+        drt.anchorMin = new Vector2(1f, 0f);
+        drt.anchorMax = Vector2.one;
+        drt.pivot = new Vector2(1f, 0.5f);
+        drt.offsetMin = new Vector2(-side + 16f, 16f);
+        drt.offsetMax = new Vector2(-side + 20f, -16f);
         var header = NewUI("Lines", panel.transform);
         v.laneHeader = (RectTransform)header.transform;
-        TopStrip(v.laneHeader, 16, 16, 16, 84);
+        TopStrip(v.laneHeader, 16, 16, side, 84);
         var headerBg = header.AddComponent<Image>();
         headerBg.color = ParchmentKit.Hex("E6D4B8");
         headerBg.raycastTarget = false;
@@ -117,21 +129,22 @@ public static partial class HyperCasualKit
         v.laneNameTemplate.gameObject.SetActive(false);
         v.laneTotalTemplate = PText(header.transform, "LineTotal", "+45%", 22, ParchmentKit.Hex("1F6F75"), TextAlignmentOptions.Center, PFont.Black);
         v.laneTotalTemplate.gameObject.SetActive(false);
-        v.treeContent = VerticalScroll(panel.transform, "Tree", 16, 16 + 84, 16, 16, out v.treeScroll);
+        v.treeContent = VerticalScroll(panel.transform, "Tree", 16, 16 + 84, side, 16, out v.treeScroll);
         Object.DestroyImmediate(v.treeContent.GetComponent<ContentSizeFitter>());
+        // points from the picked research's row into the details; the screen moves it to that row
+        v.selectedPointer = PArrow(v.treeContent, "SelectedPointer", ParchmentKit.Teal, 180f, TR, new Vector2(-4f, -87f), new Vector2(30f, 40f)).rectTransform;
         v.rowLabelTemplate = PText(panel.transform, "RowLabel", "Academy I", 36, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Title);
         v.rowLabelTemplate.gameObject.SetActive(false);
         v.rowSubTemplate = PText(panel.transform, "RowSub", "Open", 24, ParchmentKit.InkSoft, TextAlignmentOptions.Left, PFont.Black);
         v.rowSubTemplate.gameObject.SetActive(false);
 
         // ---------------------------------------------------------------- details (right)
-        var info = PImage(root.transform, "Detail", "Panel");
-        var irt = info.rectTransform;
+        var irt = (RectTransform)NewUI("Detail", root.transform).transform;
         irt.anchorMin = new Vector2(1f, 0f);
         irt.anchorMax = Vector2.one;
         irt.pivot = new Vector2(1f, 0.5f);
         irt.offsetMin = new Vector2(-24f - detailW, 24f);
-        irt.offsetMax = new Vector2(-24f, -116f);
+        irt.offsetMax = new Vector2(-24f, -(116f + tabH - 6f));
         var content = NewUI("Content", irt);
         Stretch((RectTransform)content.transform, 0, 0, 0, 0);
         var d = content.transform;

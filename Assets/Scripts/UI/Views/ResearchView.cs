@@ -38,6 +38,8 @@ public class ResearchView : MonoBehaviour
     [Tooltip("Strip over the tree with each line's name and total; the screen copies the hidden templates.")]
     public RectTransform laneHeader;
     public TMP_Text laneNameTemplate, laneTotalTemplate;
+    [Tooltip("Arrow at the tree's right edge, moved to the picked research's row.")]
+    public RectTransform selectedPointer;
     [Tooltip("The painted research icons (Assets/UI/Icons/Game/Research_*).")]
     public Sprite[] icons;
     [Tooltip("Finishes the running research for gems.")]
