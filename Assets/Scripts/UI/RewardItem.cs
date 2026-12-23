@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>What kind of thing a reward is: picks its tile's icon and colour in the Rewards popup.</summary>
-public enum RewardKind { Coins, Gems, AllianceCoins, HeroShards, SkillShards, Hero, Skill, XpScroll, UpgradeStone, HeroXp, Food, Wood, Stone, EventTokens, Chest, Frame, HeroChoice }   // saved as numbers in Mail: only add at the end
+public enum RewardKind { Coins, Gems, AllianceCoins, HeroShards, SkillShards, Hero, Skill, XpScroll, UpgradeStone, HeroXp, Food, Wood, Stone, EventTokens, Chest, Frame, HeroChoice, Laurels }   // saved as numbers in Mail: only add at the end
 
 /// <summary>One reward to show in the "Rewards Obtained" popup (RewardsPopup.Show). Only describes it: the game
 /// has already given it to the player.</summary>
@@ -29,6 +29,7 @@ public class RewardItem
     /// <summary>XP every hero of the squad got (shown only: it is already added).</summary>
     public static RewardItem HeroXp(int n) => new RewardItem { kind = RewardKind.HeroXp, amount = n };
     public static RewardItem EventTokens(int n) => new RewardItem { kind = RewardKind.EventTokens, amount = n };
+    public static RewardItem Laurels(int n) => new RewardItem { kind = RewardKind.Laurels, amount = n };
     public static RewardItem AllianceCoins(int n) => new RewardItem { kind = RewardKind.AllianceCoins, amount = n };
     public static RewardItem HeroShards(HeroDefinition h, int n) => new RewardItem { kind = RewardKind.HeroShards, hero = h, amount = n };
     public static RewardItem SkillShards(SkillDefinition s, int n) => new RewardItem { kind = RewardKind.SkillShards, skill = s, amount = n };
@@ -43,7 +44,7 @@ public class RewardItem
         RewardKind.AllianceCoins => "Alliance coins",
         RewardKind.EventTokens => "Event tokens",
         RewardKind.Chest => id switch { "divine" => "Divine chest", "epic" => "Epic chest", "rare" => "Rare chest", _ => "Chest" },
-        RewardKind.Frame => "Golden frame",
+        RewardKind.Frame => AvatarFrames.Name(id),
         RewardKind.HeroChoice => "Choose a hero",
         RewardKind.HeroShards => hero != null ? $"{hero.displayName} shards" : "Hero shards",
         RewardKind.SkillShards => skill != null ? $"{skill.DisplayName} shards" : "Skill shards",
@@ -56,7 +57,7 @@ public class RewardItem
     };
 
     /// <summary>The count in the tile's corner: "12K" for currencies, "x10" for items.</summary>
-    public string Quantity => kind is RewardKind.Coins or RewardKind.Gems or RewardKind.AllianceCoins or RewardKind.HeroXp or RewardKind.Food or RewardKind.Wood or RewardKind.Stone or RewardKind.EventTokens ? Short(amount) : kind is RewardKind.Frame or RewardKind.HeroChoice ? "" : $"x{amount}";
+    public string Quantity => kind is RewardKind.Coins or RewardKind.Gems or RewardKind.AllianceCoins or RewardKind.HeroXp or RewardKind.Food or RewardKind.Wood or RewardKind.Stone or RewardKind.EventTokens or RewardKind.Laurels ? Short(amount) : kind is RewardKind.Frame or RewardKind.HeroChoice ? "" : $"x{amount}";
 
     /// <summary>The tile colour, by how special the reward is.</summary>
     public Rarity Tier => kind switch
@@ -67,7 +68,7 @@ public class RewardItem
         RewardKind.Skill => Rarity.Epic,
         RewardKind.SkillShards => Rarity.Epic,
         RewardKind.Gems => Rarity.Epic,
-        RewardKind.AllianceCoins or RewardKind.EventTokens => Rarity.Rare,
+        RewardKind.AllianceCoins or RewardKind.EventTokens or RewardKind.Laurels => Rarity.Rare,
         RewardKind.XpScroll or RewardKind.HeroXp => Rarity.Uncommon,
         _ => Rarity.Common,
     };
@@ -79,6 +80,7 @@ public class RewardItem
         RewardKind.Gems => $"{amount:N0} gem{(amount == 1 ? "" : "s")}",
         RewardKind.AllianceCoins => $"{amount:N0} alliance coins",
         RewardKind.EventTokens => $"{amount:N0} event token{(amount == 1 ? "" : "s")}",
+        RewardKind.Laurels => $"{amount:N0} laurel{(amount == 1 ? "" : "s")}",
         RewardKind.HeroShards => $"{amount} {(hero != null ? hero.displayName : "hero")} shard{(amount == 1 ? "" : "s")}",
         RewardKind.SkillShards => $"{amount} {(skill != null ? skill.DisplayName : "skill")} shard{(amount == 1 ? "" : "s")}",
         RewardKind.Hero => $"{Label} (new hero)",

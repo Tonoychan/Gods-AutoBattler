@@ -163,9 +163,10 @@ sealed class KingdomKnockout(GameDatabase db, EventBoards boards, HeroCombatData
         return k;
     }
 
-    void Tell(string playerId, string title, string body, string replayId = "")
+    // without the replay: the game would make a castle defence report of it; the event shows the fight
+    void Tell(string playerId, string title, string body)
     {
-        if (!playerId.StartsWith(EventBoards.Rival)) db.AddNotice(playerId, title, body, replayId);
+        if (!playerId.StartsWith(EventBoards.Rival)) db.AddNotice(playerId, title, body);
     }
 
     static int Seed(string s) { int h = 17; foreach (char ch in s) h = unchecked(h * 31 + ch); return h; }
@@ -201,7 +202,7 @@ sealed class KingdomKnockout(GameDatabase db, EventBoards boards, HeroCombatData
                 db.EndKnockoutMatch(k.RunKey, m);
                 foreach (var (me, foe) in new[] { (m.A, m.B), (m.B, m.A) })
                     Tell(me, m.Winner == me ? $"{k.Name}: you won!" : $"{k.Name}: you lost", $"{MatchName(m)}: {boards.NameOf(m.Winner)} beat {boards.NameOf(m.Winner == me ? foe : me)}."
-                        + (m.Winner == me && round > 1 ? $" The next round is in {c.roundMinutes} minutes." : ""), m.ReplayId);
+                        + (m.Winner == me && round > 1 ? $" The next round is in {c.roundMinutes} minutes." : "") + (m.ReplayId != "" ? " Watch the fight in the event." : ""));
             }
             fought.Add(m);
         }

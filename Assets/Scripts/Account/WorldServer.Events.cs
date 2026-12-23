@@ -23,6 +23,7 @@ public static partial class WorldServer
                 "hero" => RewardItem.NewHero(cat != null ? cat.Hero(id) : null),
                 "gems" => RewardItem.Gems(amount),
                 "tokens" => RewardItem.EventTokens(amount),
+                "laurels" => RewardItem.Laurels(amount),
                 "allianceCoins" => RewardItem.AllianceCoins(amount),
                 "chest" => new RewardItem { kind = RewardKind.Chest, id = id, amount = amount },
                 "frame" => new RewardItem { kind = RewardKind.Frame, id = id, amount = 1 },
@@ -62,6 +63,28 @@ public static partial class WorldServer
     [Serializable] public class TokenShopReply { public TokenShopState state; public EventRewardWire[] rewards; }
     [Serializable] public class TokenShopState { public int tokens, coinsPerToken; public string weekEndsUtc; public TokenItemWire[] items; }
     [Serializable] public class TokenItemWire { public string id, name, icon; public int price, stock, left; public EventRewardWire[] rewards; }
+    [Serializable] public class KnockoutReply { public KnockoutState state; }
+    /// <summary>world-server KingdomKnockout.State. phase: signup, rounds or over. round: how many rounds are left (1 = the final). team: the lineup signed up.</summary>
+    [Serializable] public class KnockoutState
+    {
+        public string name, phase, closesUtc, endsUtc, roundName, nextUtc, locksUtc, team;
+        public int lockMinutes, roundMinutes, townHall, players, still, round, place, minBet, maxBet, gift, signGift, laurels;
+        public bool signed, canSign, open, betting;
+        public KnockoutSeat me;
+        public KnockoutRound[] rounds;
+        public KnockoutMatch[] mine, bracket;
+        public RankBandWire[] places, prophetRewards;
+        public EventBoardWire prophets;
+    }
+    [Serializable] public class KnockoutRound { public int round; public string name, atUtc; }
+    /// <summary>seed 0 = nobody (JsonUtility makes an empty one of a missing one).</summary>
+    [Serializable] public class KnockoutSeat { public string name, tag, hero; public int seed, power; public string[] heroes; public bool me; }
+    /// <summary>winner, mySide: a seed, 0 = none. paid: -1 = the bet is still open.</summary>
+    [Serializable] public class KnockoutMatch { public int round, slot, winner, betA, betB, mySide, myBet, paid; public string title, atUtc, replay; public KnockoutSeat a, b; public bool canBet; }
+    [Serializable] public class LaurelShopReply { public LaurelShopState state; public EventRewardWire[] rewards; }
+    [Serializable] public class LaurelShopState { public int laurels; public LaurelItemWire[] items; }
+    [Serializable] public class LaurelItemWire { public string id, name; public int price, stock, left; public bool owned; public EventRewardWire[] rewards; }
+    [Serializable] class KnockoutBetWire { public int round, slot, amount; public string side; }
     [Serializable] class TokenBuyWire { public string id; }
     [Serializable] public class NewPlayerReply { public NewPlayerState state; public EventRewardWire[] rewards; }
     [Serializable] public class NewPlayerState { public int day, points; public string endsUtc, nextDayUtc; public NewPlayerDay[] days; public SurgeTier[] chests; }
@@ -410,6 +433,14 @@ public static partial class WorldServer
 
     public static Task<(DragonReply reply, string error)> DragonFeastAsync() => EventCall<DragonReply>("/events/dragonFeast", "{}");
 
+    public static Task<(KnockoutReply reply, string error)> KnockoutAsync() => EventCall<KnockoutReply>("/events/kingdomKnockout", "{}");
+    /// <summary>Signs up with this lineup, or changes the team.</summary>
+    public static Task<(KnockoutReply reply, string error)> KnockoutTeamAsync(string loadout) => EventCall<KnockoutReply>("/events/kingdomKnockout/team", JsonUtility.ToJson(new LoadoutWire { heroesLoadout = loadout }));
+    public static Task<(KnockoutReply reply, string error)> KnockoutBetAsync(int round, int slot, int seed, int amount) =>
+        EventCall<KnockoutReply>("/events/kingdomKnockout/bet", JsonUtility.ToJson(new KnockoutBetWire { round = round, slot = slot, side = seed.ToString(), amount = amount }));
+    public static Task<(LaurelShopReply reply, string error)> LaurelShopAsync() => EventCall<LaurelShopReply>("/events/laurel-shop", "{}");
+    public static Task<(LaurelShopReply reply, string error)> BuyWithLaurelsAsync(string id) => EventCall<LaurelShopReply>("/events/laurel-shop/buy", JsonUtility.ToJson(new TokenBuyWire { id = id }));
+
     public static Task<(SiegeReply reply, string error)> BarbarianSiegeAsync() => EventCall<SiegeReply>("/events/barbarianSiege", "{}");
     public static Task<(SiegeReply reply, string error)> ChooseSiegeAsync(string day, string startUtc) =>
         EventCall<SiegeReply>("/events/barbarianSiege/choose", JsonUtility.ToJson(new InvasionChooseWire { day = day, startUtc = startUtc }));
@@ -505,6 +536,8 @@ public static partial class WorldServer
     public static Task<(EventsReply reply, string error)> DebugLabyrinthAsync(string action) => EventCall<EventsReply>("/debug/labyrinth", JsonUtility.ToJson(new ActionWire { action = action }));
     /// <summary>again or hit (world-server DragonFeast.Debug).</summary>
     public static Task<(EventsReply reply, string error)> DebugDragonAsync(string action) => EventCall<EventsReply>("/debug/dragon", JsonUtility.ToJson(new ActionWire { action = action }));
+    /// <summary>fill, next, bets, finish, laurels or forget (world-server KingdomKnockout.Debug).</summary>
+    public static Task<(EventsReply reply, string error)> DebugKnockoutAsync(string action) => EventCall<EventsReply>("/debug/knockout", JsonUtility.ToJson(new ActionWire { action = action }));
     /// <summary>camp, start, waves, end, forget or held (world-server BarbarianSiege.Debug).</summary>
     public static Task<(EventsReply reply, string error)> DebugSiegeAsync(string action) => EventCall<EventsReply>("/debug/siege", JsonUtility.ToJson(new ActionWire { action = action }));
     /// <summary>next or summons (world-server SummonFestival.Debug).</summary>

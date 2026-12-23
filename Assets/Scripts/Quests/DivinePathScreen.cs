@@ -152,7 +152,7 @@ public class DivinePathScreen
         v.owned.SetActive(s.owned);
         v.choiceArt.sprite = HeroMenuArt.Portrait(Hero(s.choice[0].id));
         v.frameFace.Show(PlayerAvatar.Current());
-        v.frameFace.SetOrnate(true);
+        v.frameFace.SetOrnate("golden");
 
         while (levels.Count < s.levels + 1)
         {

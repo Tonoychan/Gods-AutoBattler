@@ -10,6 +10,8 @@ public class TokenShopScreen
     bool busy;
     float asked;
 
+    /// <summary>To the shop for laurels (Kingdom Knockout), which is open all the time.</summary>
+    public Action OpenLaurels;
     public bool IsOpen => v.gameObject.activeSelf;
 
     public TokenShopScreen(RectTransform canvasRoot)
@@ -18,6 +20,7 @@ public class TokenShopScreen
         v.name = "TokenShop";
         UiKit.Stretch((RectTransform)v.transform);
         v.back.onClick.AddListener(Close);
+        v.laurels.onClick.AddListener(() => OpenLaurels?.Invoke());
         for (int i = 0; i < v.items.Length; i++)
         {
             int n = i;

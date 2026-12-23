@@ -232,12 +232,17 @@ Sizes: S = small, M = medium, L = large.
       attack, 1,000, 2,500, 5,000, 10,000. All paid by Mail at the end. Test: `test_dragon_feast.py`. Cheats: start all events, five attacks again.
       Game: `DragonFeastScreen` + View, `DragonResultView` (after an attack; who did how much comes from fighting the replay again on the device), on the map `DragonFeast`, `WorldMapController.Dragon.cs`,
       `DragonBannerView`. Development schedule: Sunday 14:30 UTC. Checked in Play mode at 2800x1272 and 1920x1080. Not checked: a phone, two real games.
-- [ ] 6.4 Kingdom Knockout (40). Changed by the user: until 16 players are left a player sees only their own next opponent, the bracket and the betting open with the last 16; one fight decides a match; all
-      rounds on one day, an hour apart; teams and bets lock 10 minutes before a round. **Betting uses a new coin made only for the knockout**, with its own shop, kept when the event is over. It must never be
-      sold, directly or through gems or coins: India's Online Gaming Act 2025 counts virtual coins bought with money as stakes, and Google Play bans simulated gambling. The coin, the bet
-      and its shop are on the board since 2026-12-23, WAITING FOR THE USER'S APPROVAL, nothing is built. Proposed: the coin is called laurels; 100 for everyone at Town Hall III when the bracket
-      opens, 100 more for who signed up; 10 to 100 on a match, can be raised but not taken back, never on the own match; the whole pool goes to the winner's side by share, no cut, and the kingdom adds
-      100 on each side; a shop that is always open and fills up with each knockout: a frame 600, hero shards 100, skill shards 80, Food / Wood / Stone 30, never gems, coins or chests.
+- [x] 6.4 Kingdom Knockout (40). Changed by the user: until 16 players are left a player sees only their own next opponent, the bracket and the betting open with the last 16; one fight decides a match; all
+      rounds on one day, an hour apart; teams and bets lock 10 minutes before a round. Bets are made with **laurels**, a coin only for the knockout, with its own shop, kept when the event is over (board approved 2026-12-23).
+      **Laurels must never be sold, directly or through gems or coins, nor buy anything with a money value**: India's Online Gaming Act 2025 counts virtual coins bought with money as stakes, and Google Play bans simulated
+      gambling. `KingdomKnockout.Fair` refuses shop items with gems, coins or chests, whatever the admin enters. Have both rules checked by somebody who knows them before release; `betting: false` in the entry's config turns bets off.
+      Server: `KingdomKnockout.cs`, tables `knockout*`, `players.laurels`, reward kind `laurels`. `Round` counts down: 4 = the last 16, 1 = the final and the match for the third place, 0 = over. The final is always seven rounds after
+      sign-up closes (`signupHours` 37), smaller fields start later; at most 256 fight. Nothing runs by itself (`Upkeep`, also before a team or a bet is taken). A tournament keeps its config from the first sign-up. Bets: 10 to 100 on a
+      match, more but never back, not on the own match; the pool goes to the winner's side by share, the kingdom adds 100 on each side; no fight = all paid back. 100 laurels for everyone at Town Hall III when the bracket opens, 100 more
+      for who signed up. All places are paid by Mail after the final, the best prophets in laurels. No bots outside the cheats. Test: `test_kingdom_knockout.py`.
+      Game: `KingdomKnockoutScreen` + View, `KnockoutRowView`, `HyperCasualKit.KingdomKnockout.cs` (Rebuild Kingdom Knockout): sign-up, next opponent, bracket, match, my bets, laurel shop (also from the Token Shop, always open).
+      `AvatarFrames`: five frames now, the avatar wears the rarest. Cheats: rivals join, next round, rivals bet, all rounds, +500 laurels, start again. Development schedule: Tuesday 00:00 UTC, 3 days. Checked in Play mode at 2800x1272 and
+      1920x1080. Not checked: a phone, two real games, Postgres. Not built: the Champion and Prophet titles (one step of its own, with those of the siege and the dragon), a choice between frames. Stand-in: `Laurel.png`.
 - [ ] The live schedule: `server/blueprint.json` has no event yet, all entries are in the Development blueprint only.
 - Closed (2026-12-23): `/gacha/summon` takes the Shrine's level from the server, and forced heroes and shards only from an account in the tutorial (at most two heroes, first 7 days not started).
 

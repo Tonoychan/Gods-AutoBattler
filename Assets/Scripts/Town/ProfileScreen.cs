@@ -111,7 +111,7 @@ public class ProfileScreen
         var n = PlayerProfile.Name;
         v.avatar.Show(current, true, n.Length > 0 ? n.Substring(0, 1).ToUpper() : "?");
         v.avatar.SetPicked(true);
-        v.avatar.SetOrnate(LiveEvents.HasFrame("golden"));
+        v.avatar.SetOrnate(AvatarFrames.Worn);
         v.playerName.text = n;
         v.power.text = PlayerPower.Total().ToString("N0");
         if (v.xpBar != null)

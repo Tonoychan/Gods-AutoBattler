@@ -67,6 +67,8 @@ public static partial class HyperCasualKit
         v.tokens = PText(pill.transform, "Count", "340", 32, Color.white, TextAlignmentOptions.Left, PFont.Black);
         Stretch(v.tokens.rectTransform, 78, 0, 14, 3);
 
+        (v.laurels, _) = PButton(root.transform, "Laurels", "Button_Teal", "Laurel shop", 28, TR, new Vector2(-288f, -22f), new Vector2(250f, 74f));
+
         var panel = PImage(root.transform, "Panel", "Card");
         CornerRadius(panel, 26f);
         panel.color = ParchmentKit.Parchment;

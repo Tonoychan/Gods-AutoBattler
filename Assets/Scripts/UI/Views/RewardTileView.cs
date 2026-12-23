@@ -22,7 +22,7 @@ public class RewardTileView : MonoBehaviour
         if (tierBacks != null && t < tierBacks.Length && tierBacks[t] != null) background.sprite = tierBacks[t];
         icon.sprite = Icon(r);
         icon.preserveAspect = true;
-        icon.color = r.kind == RewardKind.Frame ? new Color(0.96f, 0.65f, 0.14f) : Color.white;
+        icon.color = r.kind == RewardKind.Frame ? AvatarFrames.Tint(r.id) : Color.white;
         // a hero's face or a skill's art fills the tile edge to edge; item pictures keep a thin margin
         bool picture = (r.kind is RewardKind.HeroShards or RewardKind.Hero && r.hero != null && r.hero.FaceSprite != null)
                     || (r.kind is RewardKind.SkillShards or RewardKind.Skill && r.skill != null && r.skill.icon != null);
@@ -50,6 +50,7 @@ public class RewardTileView : MonoBehaviour
         RewardKind.Wood => UiTheme.Instance.woodIcon,
         RewardKind.Stone => UiTheme.Instance.stoneIcon,
         RewardKind.EventTokens => UiTheme.Instance.eventTokenIcon,
+        RewardKind.Laurels => UiTheme.Instance.laurelIcon,
         RewardKind.Chest when chests != null && chests.Length == 4 => chests[r.id switch { "divine" => 3, "epic" => 2, "rare" => 1, _ => 0 }],
         RewardKind.Frame => frame,
         RewardKind.HeroChoice => heroChoice,

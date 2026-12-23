@@ -20,7 +20,7 @@ public class TokenShopView : MonoBehaviour
         [NonSerialized] public RewardTileView tile;
     }
 
-    public Button back;
+    public Button back, laurels;
     public TMP_Text timer, tokens, warning, message;
     public GameObject warningRoot;
     public RectTransform grid;

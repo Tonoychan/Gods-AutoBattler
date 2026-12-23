@@ -72,7 +72,7 @@ def test(server):
     check(sum(b[0] for b in server.sql("SELECT paid FROM knockout_bet")) <= pool, "never more than was bet")
     board = {r["name"]: r["score"] for r in s["prophets"]["rows"]}
     check(board == {"fan": 60, "ann": 40, "bob": -100}, f"the prophets: {board}")
-    check(state(eva)["place"] == 5 and sign(eva) == "You are out of the knockout" and any("you lost" in n["title"] for n in eva.post("/world/tick")["notices"]), "who lost is out, with a Mail")
+    check(state(eva)["place"] == 5 and sign(eva) == "You are out of the knockout" and any("you lost" in n["title"] and "Watch the fight" in n["body"] and not n["replayId"] for n in eva.post("/world/tick")["notices"]), "who lost is out, with a Mail")
 
     # ---- nobody online: the rest is fought at once
     semi = [(x["a"]["seed"], x["b"]["seed"]) for x in s["bracket"] if x["round"] == 2]

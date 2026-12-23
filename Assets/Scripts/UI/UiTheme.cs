@@ -32,7 +32,7 @@ public class UiTheme : ScriptableObject
     public Sprite gemIcon;
     [Tooltip("Town resources (placeholders drawn by HyperCasualKit until the art arrives).")]
     public Sprite foodIcon, woodIcon, stoneIcon;
-    public Sprite eventTokenIcon;
+    public Sprite eventTokenIcon, laurelIcon;
     [Tooltip("Ready bubbles over the Gurukul (training done) and Tirtha Hall (pilgrims back).")]
     public Sprite trainingIcon, pilgrimageIcon;
 
