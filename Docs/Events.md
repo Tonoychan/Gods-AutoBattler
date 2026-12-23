@@ -203,7 +203,9 @@ Sizes: S = small, M = medium, L = large.
       a tile. A tap on the own castle shows the squads at home and changes their heroes (the World Map's squads, in the Lineup). Checked in Play mode at 2800x1272 and 1920x1080, from both sides: entering early, chat,
       sharing, teleports, pots, a castle attack, the cards, the Lineup and back, the result. Not checked: a phone (pinching only by code), two real games in one battle, frame rate with 60 players. Not built: a
       pop-up in the Town when a battle opens (the event's card says it), watching a fight.
-- [ ] 5.3 several kingdoms · 5.4 monthly KvK (36)
+- [ ] 5.3 several kingdoms. Decided (user, 2026-12-23): new players join the newest kingdom, the next one opens when it is full; small kingdoms of 100 to 200 players; nobody moves between kingdoms, quiet ones
+      are merged instead. Checked: the map has room for about 1,800 castles, at 200 half of it is still free, at 1,000 only 13%; 790 beasts and points are 4 each for 200 players. Proposed: 200.
+- [ ] 5.4 monthly KvK (36): the user wants it as the LAST event, needs 5.3.
 
 Later phase (not now): 2, 4, 12, 26, 27, 31.
 
