@@ -234,8 +234,10 @@ Sizes: S = small, M = medium, L = large.
       `DragonBannerView`. Development schedule: Sunday 14:30 UTC. Checked in Play mode at 2800x1272 and 1920x1080. Not checked: a phone, two real games.
 - [ ] 6.4 Kingdom Knockout (40). Changed by the user: until 16 players are left a player sees only their own next opponent, the bracket and the betting open with the last 16; one fight decides a match; all
       rounds on one day, an hour apart; teams and bets lock 10 minutes before a round. **Betting uses a new coin made only for the knockout**, with its own shop, kept when the event is over. It must never be
-      sold, directly or through gems or coins: India's Online Gaming Act 2025 counts virtual coins bought with money as stakes, and Google Play bans simulated gambling. Add the coin, the bet and
-      its shop to the board before building (drawn there: free picks for event tokens).
+      sold, directly or through gems or coins: India's Online Gaming Act 2025 counts virtual coins bought with money as stakes, and Google Play bans simulated gambling. The coin, the bet
+      and its shop are on the board since 2026-12-23, WAITING FOR THE USER'S APPROVAL, nothing is built. Proposed: the coin is called laurels; 100 for everyone at Town Hall III when the bracket
+      opens, 100 more for who signed up; 10 to 100 on a match, can be raised but not taken back, never on the own match; the whole pool goes to the winner's side by share, no cut, and the kingdom adds
+      100 on each side; a shop that is always open and fills up with each knockout: a frame 600, hero shards 100, skill shards 80, Food / Wood / Stone 30, never gems, coins or chests.
 - [ ] The live schedule: `server/blueprint.json` has no event yet, all entries are in the Development blueprint only.
 - Closed (2026-12-23): `/gacha/summon` takes the Shrine's level from the server, and forced heroes and shards only from an account in the tutorial (at most two heroes, first 7 days not started).
 
