@@ -569,7 +569,7 @@ public class KingdomKnockoutScreen
             if (it == null) continue;
             bool frame = it.rewards[0].kind == "frame", sold = it.left <= 0;
             c.title.text = it.name;
-            c.text.text = frame ? "For your avatar" : it.rewards[0].amount.ToString("N0") + (it.rewards[0].kind.EndsWith("Shards") ? " shards" : " " + it.rewards[0].Item().Label);
+            c.text.text = frame ? "For your avatar" : RewardItem.Short(it.rewards[0].amount) + (it.rewards[0].kind.EndsWith("Shards") ? " shards" : " " + it.rewards[0].Item().Label);
             c.stock.text = frame ? "Only here, once" : $"{it.left} of {it.stock} left";
             c.price.text = it.owned ? "Yours" : sold ? "Sold out" : it.price.ToString("N0");
             c.coin.SetActive(!sold);

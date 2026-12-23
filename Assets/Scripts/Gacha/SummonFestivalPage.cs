@@ -153,8 +153,8 @@ public class SummonFestivalPage
         v.sureLabel.text = $"{s.heroName} for sure in";
         v.left.text = $"{s.left:N0} summon{(s.left == 1 ? "" : "s")}";
         v.bar.Value = 1f - s.left / (float)Mathf.Max(1, s.guarantee);
-        v.pullOneLabel.text = $"Summon x1\n<size=58%>{s.price:N0} coins</size>";
-        v.pullTenLabel.text = $"Summon x10\n<size=58%>{s.price * 10:N0} coins</size>";
+        v.pullOneLabel.text = $"Summon x1\n<size=58%>{RewardItem.Short(s.price)} coins</size>";
+        v.pullTenLabel.text = $"Summon x10\n<size=58%>{RewardItem.Short(s.price * 10)} coins</size>";
 
         v.count.text = $"{s.count:N0} summon{(s.count == 1 ? "" : "s")}";
         for (int i = 0; i < v.rewards.Length; i++)
@@ -214,7 +214,7 @@ public class SummonFestivalPage
         v.winHero.sprite = HeroMenuArt.Portrait(hero.hero);
         v.winName.text = hero.Name;
         v.alsoLabel.SetActive(pulls > 1);
-        v.again.GetComponentInChildren<TMPro.TMP_Text>().text = $"Summon x{pulls}\n<size=58%>{cost:N0} coins</size>";
+        v.again.GetComponentInChildren<TMPro.TMP_Text>().text = $"Summon x{pulls}\n<size=58%>{RewardItem.Short(cost)} coins</size>";
     }
 
     public RectTransform Also => v.also;

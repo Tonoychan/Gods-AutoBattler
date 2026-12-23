@@ -187,7 +187,7 @@ public class EventsScreen
             : $"Sign in every day this month to claim {hero?.displayName ?? "the hero"}.";
         v.progressText.text = $"{s.ClaimedCount} / {SignIn.Days}";
         v.progress.Value = s.ClaimedCount / (float)SignIn.Days;
-        v.makeUpNote.text = $"Missed a day? Make it up for {SignIn.MakeUpCost:N0} coins.";
+        v.makeUpNote.text = $"Missed a day? Make it up for {RewardItem.Short(SignIn.MakeUpCost)} coins.";
 
         for (int i = 0; i < days.Count; i++)
         {
@@ -195,7 +195,7 @@ public class EventsScreen
             var d = days[i];
             d.Set(n, SignIn.IsBig(n), s.State(n));
             d.tile.Show(SignIn.Preview(n, now));
-            d.missedPrice.text = SignIn.MakeUpCost.ToString("N0");
+            d.missedPrice.text = RewardItem.Short(SignIn.MakeUpCost);
         }
         UpdateTimer();
     }
@@ -236,7 +236,7 @@ public class EventsScreen
                 var got = s.Claim(n, out bool shortOfCoins);
                 if (shortOfCoins)
                 {
-                    Say($"You need {SignIn.MakeUpCost:N0} coins to make up day {n}.", (RectTransform)d.transform);
+                    Say($"You need {RewardItem.Short(SignIn.MakeUpCost)} coins to make up day {n}.", (RectTransform)d.transform);
                     return;
                 }
                 if (got == null) return;

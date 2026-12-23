@@ -254,7 +254,7 @@ public class BarbarianSiegeScreen
         var list = w.members ?? new WorldServer.SiegeMemberWire[0];
         v.standing.text = $"{w.standing} of {list.Length} still stand{(w.standing == 1 ? "s" : "")}";
         v.total.text = $"Waves held together: {w.total:N0}";
-        v.totalCoins.text = $"{w.coins:N0} each so far";
+        v.totalCoins.text = $"{RewardItem.Short(w.coins)} each so far";
         while (members.Count < list.Length) members.Add(UnityEngine.Object.Instantiate(v.memberTemplate, v.members, false));
         for (int i = 0; i < members.Count; i++)
         {

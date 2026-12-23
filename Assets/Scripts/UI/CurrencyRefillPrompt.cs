@@ -70,7 +70,7 @@ public static class CurrencyRefillPrompt
     {
         if (view == null) return;
         var inv = PlayerInventory.Current;
-        view.gemBalance.text = inv.gems.ToString("N0");
+        view.gemBalance.text = RewardItem.Short(inv.gems);
         if (view.gemIcon != null && UiTheme.Instance != null && UiTheme.Instance.gemIcon != null)
             view.gemIcon.sprite = UiTheme.Instance.gemIcon;
 
@@ -82,9 +82,9 @@ public static class CurrencyRefillPrompt
                 int gemCost = Gems.GemsForCoinShortfall(shortfall);
                 int gain = Gems.CoinsForShortfall(shortfall);
                 view.title.text = "Need more coins?";
-                view.body.text = $"You need <b>{pendingNeed:N0}</b> coins and have <b>{inv.coins:N0}</b>.\n" +
-                                 $"Spend <b>{gemCost}</b> gem{(gemCost == 1 ? "" : "s")} to receive <b>{gain:N0}</b> coins.";
-                view.confirmLabel.text = $"Get {gain:N0} coins · {gemCost} gems";
+                view.body.text = $"You need <b>{RewardItem.Short(pendingNeed)}</b> coins and have <b>{RewardItem.Short(inv.coins)}</b>.\n" +
+                                 $"Spend <b>{gemCost}</b> gem{(gemCost == 1 ? "" : "s")} to receive <b>{RewardItem.Short(gain)}</b> coins.";
+                view.confirmLabel.text = $"Get {RewardItem.Short(gain)} coins · {gemCost} gems";
                 bool afford = inv.gems >= gemCost;
                 view.confirm.interactable = afford;
                 view.shortfall.text = afford ? "" : $"Need {gemCost - inv.gems} more gems";

@@ -79,9 +79,9 @@ public class TirthaScreen
     void Refresh()
     {
         var inv = PlayerInventory.Current;
-        v.food.text = inv.food.ToString("N0");
-        v.wood.text = inv.wood.ToString("N0");
-        v.stone.text = inv.stone.ToString("N0");
+        v.food.text = RewardItem.Short(inv.food);
+        v.wood.text = RewardItem.Short(inv.wood);
+        v.stone.text = RewardItem.Short(inv.stone);
         var t = PlayerTirtha.Current;
         if (offer >= t.offers.Count || (offer >= 0 && t.offers[offer].Sent)) offer = -1;
         v.listPage.SetActive(offer < 0);
@@ -159,7 +159,7 @@ public class TirthaScreen
             if (!on) continue;
             var rw = o.rewards[r];
             icons[r].sprite = Icon(rw);
-            amounts[r].text = rw.amount.ToString("N0");
+            amounts[r].text = RewardItem.Short(rw.amount);
         }
     }
 

@@ -150,7 +150,7 @@ public partial class AllianceScreen
         previewName = R.Text("previewName");
         previewTag = R.Text("previewTag");
         R.Button("createButton").onClick.AddListener(DoCreate);
-        R.Text("createButtonLabel").text = $"CREATE  ·  {Alliance.CreateCost:N0} coins";
+        R.Text("createButtonLabel").text = $"CREATE  ·  {RewardItem.Short(Alliance.CreateCost)} coins";
 
         // ================================================================ in an alliance (the hub)
         inside = view.inside.gameObject;
@@ -308,8 +308,8 @@ public partial class AllianceScreen
 
     void RefreshAll()
     {
-        coins.text = PlayerInventory.Current.coins.ToString("N0");
-        allianceCoins.text = $"{S.Coins:N0}";
+        coins.text = RewardItem.Short(PlayerInventory.Current.coins);
+        allianceCoins.text = $"{RewardItem.Short(S.Coins)}";
         var a = S.Mine;
         outside.SetActive(a == null);
         inside.SetActive(a != null);

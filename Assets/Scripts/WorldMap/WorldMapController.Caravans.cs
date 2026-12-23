@@ -69,7 +69,7 @@ public partial class WorldMapController
             picture = CartSprite, name = c.site.name, coords = place,
             kind = guard != null && now < guard.arrive ? "Guard on its way" : guarded ? "Guarded" : "No guard", kindColor = guarded ? new Color(0.18f, 0.44f, 0.72f) : new Color(0.71f, 0.22f, 0.18f),
             level = HomeIn(c, now), power = w.guardPower, rewardsLabel = "IT CARRIES" + (string.IsNullOrEmpty(w.tag) || w.mine ? "" : $"  ·  ALLIANCE [{w.tag}]"),
-            rewards = new List<SiteCardView.Reward> { new SiteCardView.Reward { kind = TreasureKind(w.kind), amount = w.amount.ToString("N0") } },
+            rewards = new List<SiteCardView.Reward> { new SiteCardView.Reward { kind = TreasureKind(w.kind), amount = RewardItem.Short(w.amount) } },
             note = w.mine ? (guarded ? "Your squad walks with it, fights for it, and is free again when it is home." : "Other players can raid it on the way. A guard fights for it; without one it is lost at once.")
                 : w.ally ? "It belongs to a member of your alliance: you can't raid it."
                 : guarded ? $"You win: all of it is yours, and +{w.honor} Honor. You lose: your heroes rest for {WorldRules.DownMinutes} minutes." : $"Nobody guards it: no fight, all of it is yours, and +{w.honor} Honor.",

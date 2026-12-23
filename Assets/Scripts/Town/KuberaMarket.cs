@@ -79,7 +79,7 @@ public static class KuberaMarket
     {
         if (!Open(c)) return StoneLocked;
         var inv = PlayerInventory.Current;
-        if (inv.gems < PackPrice(i)) return $"Not enough gems: needs {PackPrice(i) - inv.gems:N0} more";
+        if (inv.gems < PackPrice(i)) return $"Not enough gems: needs {RewardItem.Short(PackPrice(i) - inv.gems)} more";
         if (!inv.SpendGems(PackPrice(i))) return "Not enough gems";
         inv.AddResource(c, PackAmount(c, i), "market_gems");
         return null;

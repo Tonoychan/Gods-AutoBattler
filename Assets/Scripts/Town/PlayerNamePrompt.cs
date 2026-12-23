@@ -56,7 +56,7 @@ public class PlayerNamePrompt
     {
         int c = HasName ? RenameCost : 0;
         Show(c > 0 ? "Change name" : "Choose your name",
-             c > 0 ? $"A new name costs {c:N0} coins · you have {PlayerInventory.Current.coins:N0}" : "What should the gods call you?",
+             c > 0 ? $"A new name costs {RewardItem.Short(c)} coins · you have {RewardItem.Short(PlayerInventory.Current.coins)}" : "What should the gods call you?",
              current, c);
     }
 
@@ -68,7 +68,7 @@ public class PlayerNamePrompt
         bool rename = HasName;
         v.okLabel.text = price > 0 ? "Change name" : "Begin";
         v.okCostRow.SetActive(price > 0);
-        if (price > 0) v.okCost.text = price.ToString("N0");
+        if (price > 0) v.okCost.text = RewardItem.Short(price);
         v.close.gameObject.SetActive(rename);
         v.cancel.gameObject.SetActive(rename);
         var okRt = (RectTransform)v.ok.transform;
@@ -95,7 +95,7 @@ public class PlayerNamePrompt
         if (name.Length < MinLength) { Say($"At least {MinLength} characters"); return; }
         if (HasName && name == PlayerPrefs.GetString(Key, "")) { Close(); return; }   // unchanged: no charge
         if (cost > 0 && !Gems.EnsureCoins(cost, (RectTransform)v.transform, Confirm)) return;
-        if (cost > 0 && !PlayerInventory.Current.SpendCoins(cost)) { Say($"Not enough coins: a new name costs {cost:N0}"); return; }
+        if (cost > 0 && !PlayerInventory.Current.SpendCoins(cost)) { Say($"Not enough coins: a new name costs {RewardItem.Short(cost)}"); return; }
         PlayerPrefs.SetString(Key, name);
         PlayerPrefs.Save();
         Close();

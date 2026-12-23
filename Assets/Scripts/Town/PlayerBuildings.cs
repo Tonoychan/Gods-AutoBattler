@@ -160,13 +160,13 @@ public static class Buildings
     {
         TownHall => $"Other buildings up to level {level}",
         SummonShrine => $"Summon: {SummonCost(level)} coins  ·  x10: {SummonCost(level) * 10}",
-        CoinMine => $"{MineRate(level):N0} coins/hour  ·  stores {Capacity(id, level):N0}",
+        CoinMine => $"{RewardItem.Short(MineRate(level))} coins/hour  ·  stores {RewardItem.Short(Capacity(id, level))}",
         Academy => $"Research rows 1-{ResearchTier(level)} open  ·  research -{ResearchDiscount(level)}% cost",
         AllianceTower => $"Each ally's help: -{HelpMinutes(level)} min build time",
-        Farm or LumberMill or Quarry => $"{ProduceRate(id, level):N0} {Product(id)}/hour  ·  stores {Capacity(id, level):N0}",
+        Farm or LumberMill or Quarry => $"{RewardItem.Short(ProduceRate(id, level))} {Product(id)}/hour  ·  stores {RewardItem.Short(Capacity(id, level))}",
         Workshop => $"Build and research time -{WorkshopCut(level)}%",
         Storehouse => $"Producers store {StoreHours(level):0.#} h",
-        KuberaMarket => $"Trades give {MarketBack(level)}% back  ·  {MarketLimit(level):N0} a day",
+        KuberaMarket => $"Trades give {MarketBack(level)}% back  ·  {RewardItem.Short(MarketLimit(level))} a day",
         Gurukul => $"{GurukulSlots(level)} training slot{(GurukulSlots(level) == 1 ? "" : "s")}  ·  +{PlayerGurukul.BonusPercent(level)}% XP",
         YagnaAltar => $"Blessings last {Duration(60 * YagnaBlessings.Minutes(level))}  ·  strength +{Mathf.RoundToInt((YagnaBlessings.Strength(level) - 1f) * 100f)}%",
         TirthaHall => $"{TirthaOffers(level)} pilgrimages a day",
@@ -179,14 +179,14 @@ public static class Buildings
         TownHall => new[] { ("Building level cap", level.ToString()), ("Features unlocked", $"{TownFeatures.UnlockedAt(level)} / {TownFeatures.All.Length}") },
         SummonShrine => new[]
         {
-            ("Summon x1", $"{SummonCost(level):N0}"),
-            ("Summon x10", $"{SummonCost(level) * 10:N0}"),
+            ("Summon x1", $"{RewardItem.Short(SummonCost(level))}"),
+            ("Summon x10", $"{RewardItem.Short(SummonCost(level) * 10)}"),
             ("Discount", level <= 1 ? "0%" : $"-{ShrineCut(level):0.##}%"),
         },
         CoinMine => new[]
         {
-            ("Coins per hour", $"{MineRate(level):N0}"),
-            ("Storage", $"{Capacity(id, level):N0}"),
+            ("Coins per hour", $"{RewardItem.Short(MineRate(level))}"),
+            ("Storage", $"{RewardItem.Short(Capacity(id, level))}"),
         },
         Academy => new[]
         {
@@ -196,8 +196,8 @@ public static class Buildings
         AllianceTower => new[] { ("Help per ally", $"-{HelpMinutes(level)} min") },
         Farm or LumberMill or Quarry => new[]
         {
-            ($"{Product(id)} per hour", $"{ProduceRate(id, level):N0}"),
-            ("Storage", $"{Capacity(id, level):N0}"),
+            ($"{Product(id)} per hour", $"{RewardItem.Short(ProduceRate(id, level))}"),
+            ("Storage", $"{RewardItem.Short(Capacity(id, level))}"),
         },
         Workshop => new[]
         {
@@ -206,7 +206,7 @@ public static class Buildings
             ("A 10h build takes", Duration(36000 * (1f - WorkshopCut(level) / 100f))),
         },
         Storehouse => StoreRows(level),
-        KuberaMarket => new[] { ("Trade rate", $"{MarketBack(level)}%"), ("Daily limit", $"{MarketLimit(level):N0}") },
+        KuberaMarket => new[] { ("Trade rate", $"{MarketBack(level)}%"), ("Daily limit", $"{RewardItem.Short(MarketLimit(level))}") },
         Gurukul => new[] { ("Training slots", $"{GurukulSlots(level)}"), ("XP bonus", $"+{PlayerGurukul.BonusPercent(level)}%") },
         YagnaAltar => new[]
         {
@@ -223,7 +223,7 @@ public static class Buildings
     static (string, string)[] StoreRows(int level)
     {
         var pb = PlayerBuildings.Current;
-        string Holds(string id) => $"{Mathf.RoundToInt(ProduceRate(id, pb.Level(id)) * StoreHours(level)):N0}";
+        string Holds(string id) => $"{RewardItem.Short(Mathf.RoundToInt(ProduceRate(id, pb.Level(id)) * StoreHours(level)))}";
         var rows = new List<(string, string)> { ("Storage time", $"{StoreHours(level):0.#}h") };
         if (pb.Level(Farm) == pb.Level(LumberMill)) rows.Add(("Farm and Lumber Mill hold", Holds(Farm)));
         else { rows.Add(("Farm holds", Holds(Farm))); rows.Add(("Lumber Mill holds", Holds(LumberMill))); }
@@ -449,7 +449,7 @@ public class PlayerBuildings
         var c = inv.Short(cost);
         if (c == null) return null;
         int need = c == SaveSync.Currency.Food ? cost.food : c == SaveSync.Currency.Wood ? cost.wood : cost.stone;
-        return $"Not enough {c}: needs {need - inv.Amount(c.Value):N0} more";
+        return $"Not enough {c}: needs {RewardItem.Short(need - inv.Amount(c.Value))} more";
     }
 
     /// <summary>True when an upgrade can start right now (the green arrow).</summary>

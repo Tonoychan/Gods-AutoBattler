@@ -533,7 +533,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
                 break;
             case Onboarding.HeroesIntro:
                 Ensure(heroes.IsOpen, heroes.Open);
-                AtStep(step, null, $"These are all the heroes in the game. The bright ones are yours; the rest wait to be summoned. Here are {R($"{tenCost * 2:N0} coins")}: enough for {R("two Summon x10")}!",
+                AtStep(step, null, $"These are all the heroes in the game. The bright ones are yours; the rest wait to be summoned. Here are {R($"{RewardItem.Short(tenCost * 2)} coins")}: enough for {R("two Summon x10")}!",
                     () => { PlayerInventory.Current.AddCoins(tenCost * 2); Next(Onboarding.HeroesToSummon); });
                 break;
             case Onboarding.HeroesToSummon:
@@ -1004,7 +1004,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
     void Collect(string id)
     {
         int n = PlayerBuildings.Current.Collect(id);
-        if (n > 0) Toast($"+{n:N0} {Buildings.Product(id)} from the {Buildings.Name(id)}");
+        if (n > 0) Toast($"+{RewardItem.Short(n)} {Buildings.Product(id)} from the {Buildings.Name(id)}");
     }
 
     void PlaceNameTags()
@@ -1281,13 +1281,13 @@ public partial class TownController : MonoBehaviour, ISceneReady
         debugMenu.Add("+10,000 COINS", ui.Green, () =>
         {
             PlayerInventory.Current.AddCoins(10000);
-            return $"+10,000 coins (now {PlayerInventory.Current.coins:N0})";
+            return $"+10,000 coins (now {RewardItem.Short(PlayerInventory.Current.coins)})";
         });
         debugMenu.Add("+1M FOOD/WOOD/STONE", ui.Green, () =>
         {
             PlayerInventory.Current.Grant(new ResourceCost(1000000, 1000000, 1000000), "debug");
             var inv = PlayerInventory.Current;
-            return $"+1,000,000 of each (now {inv.food:N0} Food, {inv.wood:N0} Wood, {inv.stone:N0} Stone)";
+            return $"+1,000,000 of each (now {RewardItem.Short(inv.food)} Food, {RewardItem.Short(inv.wood)} Wood, {RewardItem.Short(inv.stone)} Stone)";
         });
         debugMenu.Add("FILL MINE, FARM, MILL, QUARRY", ui.Green, () =>
         {

@@ -621,10 +621,10 @@ public class LevelBattleController : MonoBehaviour
         if (rewards != null)
         {
             r.coinTile.SetActive(rewards.coins > 0);
-            r.coinValue.text = rewards.coins.ToString("N0");
+            r.coinValue.text = RewardItem.Short(rewards.coins);
             r.xpTile.SetActive(rewards.heroes.Count > 0);
             r.xpValue.text = "+" + rewards.xp;
-            if (r.gemTile != null) { r.gemTile.SetActive(rewards.gems > 0); r.gemValue.text = rewards.gems.ToString("N0"); }
+            if (r.gemTile != null) { r.gemTile.SetActive(rewards.gems > 0); r.gemValue.text = RewardItem.Short(rewards.gems); }
             var lines = new List<string>();
             if (!won) lines.Add("No coins on a loss · heroes still get 25% XP");
             else lines.Add(rewards.replay ? "Replay: 50% coins" : "First clear bonus included · replays give 50% coins");

@@ -139,13 +139,13 @@ public class BackpackScreen
             c.cardName.text = "Coins";
             c.sub.text = "Summons and skills";
             c.countRoot.SetActive(true);
-            c.countText.text = inv.coins.ToString("N0");
+            c.countText.text = RewardItem.Short(inv.coins);
             var g = Card(used++, "gems");   // gems were missing from the list
             ShowIcon(g, UiTheme.Instance.gemIcon);
             g.cardName.text = "Gems";
             g.sub.text = "Speed-ups and shields";
             g.countRoot.SetActive(true);
-            g.countText.text = inv.gems.ToString("N0");
+            g.countText.text = RewardItem.Short(inv.gems);
             // Town resources (Stone once the Quarry opens)
             var res = new[] { (SaveSync.Currency.Food, "Food", "From the Farm"), (SaveSync.Currency.Wood, "Wood", "From the Lumber Mill"),
                               (SaveSync.Currency.Stone, "Stone", "From the Quarry") };
@@ -157,7 +157,7 @@ public class BackpackScreen
                 r.cardName.text = name;
                 r.sub.text = what;
                 r.countRoot.SetActive(true);
-                r.countText.text = inv.Amount(cur).ToString("N0");
+                r.countText.text = RewardItem.Short(inv.Amount(cur));
             }
             HideRest(used);
             return;

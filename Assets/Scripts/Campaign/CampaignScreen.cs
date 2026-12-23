@@ -81,7 +81,7 @@ public class CampaignScreen : IDisposable
     void Refresh()
     {
         if (!IsOpen) return;
-        v.coins.text = PlayerInventory.Current.coins.ToString("N0");
+        v.coins.text = RewardItem.Short(PlayerInventory.Current.coins);
     }
 
     // ================================================================ area select
@@ -90,7 +90,7 @@ public class CampaignScreen : IDisposable
     {
         v.areaView.SetActive(true);
         v.mapView.SetActive(false);
-        v.coins.text = PlayerInventory.Current.coins.ToString("N0");
+        v.coins.text = RewardItem.Short(PlayerInventory.Current.coins);
         foreach (Transform c in v.areaRow) UnityEngine.Object.Destroy(c.gameObject);
         var cfg = CampaignAreas.Instance;
         int count = Mathf.Max(10, cfg != null ? cfg.areas.Count : 0);
@@ -327,7 +327,7 @@ public class CampaignScreen : IDisposable
         }
 
         int coins = Progression.FirstClearCoins(index);
-        v.coinValue.text = (done ? Mathf.RoundToInt(coins * Progression.ReplayCoinFactor) : coins).ToString("N0");
+        v.coinValue.text = RewardItem.Short((done ? Mathf.RoundToInt(coins * Progression.ReplayCoinFactor) : coins));
         v.coinNote.text = done ? "coins (50%)" : "coins";
         int chapterGems = !done ? Gems.ChapterFirstClearGems(index) : 0;
         if (v.gemValue != null)
@@ -336,7 +336,7 @@ public class CampaignScreen : IDisposable
             v.gemValue.transform.parent.gameObject.SetActive(showGem);
             if (showGem)
             {
-                v.gemValue.text = chapterGems.ToString("N0");
+                v.gemValue.text = RewardItem.Short(chapterGems);
                 if (v.gemNote != null) v.gemNote.text = Gems.IsChapterBossLevel(index) ? "gems · boss" : "gems";
             }
         }

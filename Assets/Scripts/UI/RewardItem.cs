@@ -76,9 +76,9 @@ public class RewardItem
     /// <summary>For toasts and logs: "600 coins", "2 Kali shards".</summary>
     public override string ToString() => kind switch
     {
-        RewardKind.Coins => $"{amount:N0} coins",
-        RewardKind.Gems => $"{amount:N0} gem{(amount == 1 ? "" : "s")}",
-        RewardKind.AllianceCoins => $"{amount:N0} alliance coins",
+        RewardKind.Coins => $"{RewardItem.Short(amount)} coins",
+        RewardKind.Gems => $"{RewardItem.Short(amount)} gem{(amount == 1 ? "" : "s")}",
+        RewardKind.AllianceCoins => $"{RewardItem.Short(amount)} alliance coins",
         RewardKind.EventTokens => $"{amount:N0} event token{(amount == 1 ? "" : "s")}",
         RewardKind.Laurels => $"{amount:N0} laurel{(amount == 1 ? "" : "s")}",
         RewardKind.HeroShards => $"{amount} {(hero != null ? hero.displayName : "hero")} shard{(amount == 1 ? "" : "s")}",
@@ -105,7 +105,7 @@ public class RewardItem
     }
 
     /// <summary>999 · 6.6K · 386.2K · 3.4M. Rounds down, so a balance never looks bigger than it is.</summary>
-    public static string Short(int n) =>
+    public static string Short(long n) =>
         n >= 1_000_000 ? (n / 100_000 / 10f).ToString("0.#") + "M"
         : n >= 1_000 ? (n / 100 / 10f).ToString("0.#") + "K"   // from a thousand (user, canvas): 6,660 is 6.6K
         : n.ToString("N0");

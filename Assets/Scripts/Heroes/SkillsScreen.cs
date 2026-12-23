@@ -262,7 +262,7 @@ public class SkillsScreen
         if (!showCost) return;
         var cost = v.upgradeCoin.GetComponentInChildren<TMPro.TMP_Text>();
         if (cost == null) return;
-        cost.text = $"{coins:N0} · {shardsHave}/{shardsNeed} shards";
+        cost.text = $"{RewardItem.Short(coins)} · {shardsHave}/{shardsNeed} shards";
         cost.enableAutoSizing = true;
         cost.fontSizeMin = 14;
         cost.fontSizeMax = 28;
@@ -295,7 +295,7 @@ public class SkillsScreen
         if (have < shardCost) { Say($"Need {shardCost} shards to upgrade ({have} now)", v.upgrade); return; }
         int coins = Progression.SkillUpgradeCost(lvl);
         if (!Gems.EnsureCoins(coins, canvas, () => Upgrade())) return;
-        if (!PlayerHeroes.Current.UpgradeSkill(s.name)) { Say($"Need {coins:N0} coins", v.upgrade); return; }
+        if (!PlayerHeroes.Current.UpgradeSkill(s.name)) { Say($"Need {RewardItem.Short(coins)} coins", v.upgrade); return; }
         Say($"{s.DisplayName} is now level {lvl + 1}", v.upgrade);
         Populate();   // shard and coin spends refresh before the level is saved, so draw the new level here
     }

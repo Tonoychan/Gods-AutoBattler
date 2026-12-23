@@ -145,22 +145,22 @@ public class GachaScreen
     {
         if (v == null) return;
         int t = PlayerInventory.Current.coins;
-        v.coins.text = t.ToString("N0");
-        if (v.resultsCoins != null) v.resultsCoins.text = t.ToString("N0");
+        v.coins.text = RewardItem.Short(t);
+        if (v.resultsCoins != null) v.resultsCoins.text = RewardItem.Short(t);
         int ten = banner.Cost(10), one = banner.Cost(1);
-        v.hint.text = t < one ? $"Not enough coins  ·  a summon costs {one:N0}"
-                    : t >= ten && ten > 0 ? $"You have {t:N0} coins  ·  enough for {t / ten} x10 summon{(t / ten == 1 ? "" : "s")}"
-                    : $"You have {t:N0} coins  ·  enough for {(one > 0 ? t / one : t)} x1 summon{(one > 0 && t / one == 1 ? "" : "s")}";
+        v.hint.text = t < one ? $"Not enough coins  ·  a summon costs {RewardItem.Short(one)}"
+                    : t >= ten && ten > 0 ? $"You have {RewardItem.Short(t)} coins  ·  enough for {t / ten} x10 summon{(t / ten == 1 ? "" : "s")}"
+                    : $"You have {RewardItem.Short(t)} coins  ·  enough for {(one > 0 ? t / one : t)} x1 summon{(one > 0 && t / one == 1 ? "" : "s")}";
         bool busy = reveal != null;
         v.done.interactable = v.again.interactable = !busy;
         festival?.SetButtons(!busy);
-        v.againLabel.text = $"Summon x{lastPulls}\n<size=58%>{banner.Cost(lastPulls):N0} coins</size>";
+        v.againLabel.text = $"Summon x{lastPulls}\n<size=58%>{RewardItem.Short(banner.Cost(lastPulls))} coins</size>";
     }
 
     void SetPullLabels()
     {
-        v.pullOneLabel.text = $"Summon x1\n<size=58%>{banner.Cost(1):N0} coins</size>";
-        v.pullTenLabel.text = $"Summon x10\n<size=58%>{banner.Cost(10):N0} coins</size>";
+        v.pullOneLabel.text = $"Summon x1\n<size=58%>{RewardItem.Short(banner.Cost(1))} coins</size>";
+        v.pullTenLabel.text = $"Summon x10\n<size=58%>{RewardItem.Short(banner.Cost(10))} coins</size>";
         if (v.pullHundredLabel != null) v.pullHundredLabel.text = $"Summon x100\n<size=58%>{RewardItem.Short(banner.Cost(100))} coins</size>";
     }
 
@@ -175,7 +175,7 @@ public class GachaScreen
         {
             if (!Gems.EnsureCoins(cost, (RectTransform)v.transform, () => Summon(pulls)))
             {
-                Say($"Not enough coins: x{pulls} needs {cost:N0}, you have {inv.coins:N0}.");
+                Say($"Not enough coins: x{pulls} needs {RewardItem.Short(cost)}, you have {RewardItem.Short(inv.coins)}.");
                 if (v.resultsView.activeSelf) ShowMain();
             }
             return;
@@ -483,7 +483,7 @@ public class GachaScreen
         int pulls = entries.Sum(e => e.pulls), spent = entries.Sum(e => e.cost);
         int heroes = entries.Sum(e => e.items.Count(i => i.kind == GachaRewardKind.Hero));
         int skills = entries.Sum(e => e.items.Count(i => i.kind == GachaRewardKind.Skill));
-        log.totals.text = $"{pulls} pull{(pulls == 1 ? "" : "s")}  ·  {spent:N0} coins spent  ·  " +
+        log.totals.text = $"{pulls} pull{(pulls == 1 ? "" : "s")}  ·  {RewardItem.Short(spent)} coins spent  ·  " +
                           $"{heroes} hero{(heroes == 1 ? "" : "es")}  ·  {skills} skill{(skills == 1 ? "" : "s")}";
         log.empty.SetActive(entries.Count == 0);
 
@@ -493,7 +493,7 @@ public class GachaScreen
             var row = Object.Instantiate(UiScreens.Instance.logEntry, log.list, false);
             row.kind.text = $"Summon x{e.pulls}";
             row.when.text = When(e.When);
-            row.cost.text = $"{e.cost:N0} coins";
+            row.cost.text = $"{RewardItem.Short(e.cost)} coins";
             row.items.text = string.Join("   ", e.items.Select(it => LogItem(it, cat)));
         }
         log.scroll.verticalNormalizedPosition = 1f;

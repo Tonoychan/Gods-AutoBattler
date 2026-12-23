@@ -129,12 +129,12 @@ public class ProducerScreen : BuildingScreen<CoinMineView>
         int cap = Buildings.Capacity(id, lv), n = pb.Stored(id), perHour = Buildings.ProduceRate(id, lv);
         string what = Buildings.Product(id);
         v.subtitle.text = $"Level {lv} · keeps working while you're away";
-        v.rate.text = $"{perHour:N0} {what} / hour";
-        v.stored.text = $"{n:N0} / {cap:N0}";
+        v.rate.text = $"{RewardItem.Short(perHour)} {what} / hour";
+        v.stored.text = $"{RewardItem.Short(n)} / {RewardItem.Short(cap)}";
         v.bar.Value = Mathf.Max(0.02f, cap > 0 ? (float)n / cap : 0f);
         v.fullIn.text = n >= cap ? "Full: collect to keep going" : $"Full in {Buildings.Duration((cap - n) * 3600.0 / perHour)}";
         v.collect.interactable = n > 0;
-        v.collectLabel.text = n > 0 ? $"Collect {n:N0}" : "Nothing to collect";
+        v.collectLabel.text = n > 0 ? $"Collect {RewardItem.Short(n)}" : "Nothing to collect";
     }
 
     void Collect()

@@ -90,8 +90,8 @@ public class StoreScreen
     {
         var inv = PlayerInventory.Current;
         var store = PlayerStore.Current;
-        v.coins.text = inv.coins.ToString("N0");
-        v.gems.text = inv.gems.ToString("N0");
+        v.coins.text = RewardItem.Short(inv.coins);
+        v.gems.text = RewardItem.Short(inv.gems);
         for (int i = 0; i < v.tabs.Length; i++)
         {
             bool on = i == tab;
@@ -118,8 +118,8 @@ public class StoreScreen
             pv.ribbon.SetActive(first);
             pv.tag.SetActive(!string.IsNullOrEmpty(p.tag));
             pv.tagText.text = p.tag;
-            pv.amount.text = p.amount.ToString("N0");
-            pv.bonus.text = first ? $"+{p.amount:N0} on first buy" : p.extraPercent > 0 ? $"+{p.extraPercent}% extra" : "";
+            pv.amount.text = RewardItem.Short(p.amount);
+            pv.bonus.text = first ? $"+{RewardItem.Short(p.amount)} on first buy" : p.extraPercent > 0 ? $"+{p.extraPercent}% extra" : "";
             pv.bonus.color = first ? v.firstInk : v.extraInk;
             pv.buyLabel.text = p.price;
         }

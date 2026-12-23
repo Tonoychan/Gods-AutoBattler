@@ -58,7 +58,7 @@ public class DragonResultView : MonoBehaviour
             var def = GameCatalog.Instance != null ? GameCatalog.Instance.Hero(list[i].hero) : null;
             faces[i].Show(def);
             names[i].text = def != null ? def.displayName : list[i].hero;
-            amounts[i].text = list[i].amount.ToString("N0");
+            amounts[i].text = RewardItem.Short(list[i].amount);
             bars[i].Value = list[i].amount / (float)Mathf.Max(1, list[0].amount);
         }
     }

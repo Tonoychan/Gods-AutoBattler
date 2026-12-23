@@ -125,8 +125,8 @@ public class DealsScreen
     {
         var d = PlayerDeals.Current;
         var inv = PlayerInventory.Current;
-        v.coins.text = inv.coins.ToString("N0");
-        v.gems.text = inv.gems.ToString("N0");
+        v.coins.text = RewardItem.Short(inv.coins);
+        v.gems.text = RewardItem.Short(inv.gems);
         for (int i = 0; i < v.tabs.Length; i++)
         {
             bool on = i == tab;
@@ -210,8 +210,8 @@ public class DealsScreen
 
     static string Line(RewardItem r) => r.kind switch
     {
-        RewardKind.Coins => $"{r.amount:N0} coins",
-        RewardKind.Gems => $"{r.amount:N0} gems",
+        RewardKind.Coins => $"{RewardItem.Short(r.amount)} coins",
+        RewardKind.Gems => $"{RewardItem.Short(r.amount)} gems",
         RewardKind.HeroShards => $"{(r.hero != null ? r.hero.displayName : "Hero")} shards x{r.amount}",
         RewardKind.SkillShards => $"{(r.skill != null ? r.skill.DisplayName : "Skill")} shards x{r.amount}",
         _ => r.Label,
@@ -282,9 +282,9 @@ public class DealsScreen
             cv.art.enabled = cv.art.sprite != null;
             cv.size.text = c.size;
             cv.title.text = c.name;
-            cv.now.text = $"{c.nowCoins:N0} coins" + (c.nowGems > 0 ? $" + {c.nowGems} gems" : "") + " right away";
-            cv.daily.text = $"+ {c.dailyCoins:N0} coins every day for {PlayerDeals.CardDays} days";
-            cv.total.text = $"{c.TotalCoins:N0} coins in total";
+            cv.now.text = $"{RewardItem.Short(c.nowCoins)} coins" + (c.nowGems > 0 ? $" + {c.nowGems} gems" : "") + " right away";
+            cv.daily.text = $"+ {RewardItem.Short(c.dailyCoins)} coins every day for {PlayerDeals.CardDays} days";
+            cv.total.text = $"{RewardItem.Short(c.TotalCoins)} coins in total";
             cv.extra.text = c.extra;
             int day = d.CardDay(c);
             bool active = day > 0;
@@ -294,7 +294,7 @@ public class DealsScreen
             float fill = active ? day / (float)PlayerDeals.CardDays : 0f;
             cv.bar.Value = fill;   // slides when a day passes while open; snaps on open (UiProgressBar)
             if (!active) SetButton(cv.button, cv.buttonImage, cv.buttonLabel, "Buy " + c.price, v.goldButton);
-            else if (d.CardCollectable(c)) SetButton(cv.button, cv.buttonImage, cv.buttonLabel, $"Collect {c.dailyCoins:N0} today", v.tealButton);
+            else if (d.CardCollectable(c)) SetButton(cv.button, cv.buttonImage, cv.buttonLabel, $"Collect {RewardItem.Short(c.dailyCoins)} today", v.tealButton);
             else SetButton(cv.button, cv.buttonImage, cv.buttonLabel, "Collected today", v.greyButton);
         }
     }
@@ -348,12 +348,12 @@ public class DealsScreen
             else
             {
                 var r = first ? p.resources * 2f : p.resources;
-                if (r.food > 0) lines.Add($"{r.food:N0} Food");
-                if (r.wood > 0) lines.Add($"{r.wood:N0} Wood");
-                if (r.stone > 0) lines.Add($"{r.stone:N0} Stone");
+                if (r.food > 0) lines.Add($"{RewardItem.Short(r.food)} Food");
+                if (r.wood > 0) lines.Add($"{RewardItem.Short(r.wood)} Wood");
+                if (r.stone > 0) lines.Add($"{RewardItem.Short(r.stone)} Stone");
             }
             if (p.giftCoins > 0 || p.giftGems > 0)
-                lines.Add("Gift: " + string.Join(" + ", new[] { p.giftCoins > 0 ? $"{p.giftCoins:N0} coins" : null, p.giftGems > 0 ? $"{p.giftGems:N0} gems" : null }.Where(x => x != null)));
+                lines.Add("Gift: " + string.Join(" + ", new[] { p.giftCoins > 0 ? $"{RewardItem.Short(p.giftCoins)} coins" : null, p.giftGems > 0 ? $"{RewardItem.Short(p.giftGems)} gems" : null }.Where(x => x != null)));
             pv.items.text = string.Join("\n", lines);
             pv.value.text = first ? "FIRST x2" : p.tag ?? "";
             pv.value.transform.parent.gameObject.SetActive(pv.value.text.Length > 0);

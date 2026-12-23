@@ -331,7 +331,7 @@ public partial class AllianceScreen
     void RefreshShop(AllianceInfo a)
     {
         var now = DateTime.UtcNow;
-        shopHead.text = $"New stock in {Buildings.Duration((now.Date.AddDays(1) - now).TotalSeconds)}  ·  you have <color={GreenHex}>{S.Coins:N0} alliance coins</color>";
+        shopHead.text = $"New stock in {Buildings.Duration((now.Date.AddDays(1) - now).TotalSeconds)}  ·  you have <color={GreenHex}>{RewardItem.Short(S.Coins)} alliance coins</color>";
         Clear(shopGrid);
         foreach (var it in S.Shop())
         {
@@ -353,7 +353,7 @@ public partial class AllianceScreen
             card.itemName.color = locked ? LockedInk : Ink;
             card.note.text = locked ? $"Alliance level {it.unlockLevel}" : $"{it.note}\n{it.stock - it.bought} left today";
             string id = it.id;
-            SetButton(card.button, card.buttonLabel, locked ? "Locked" : sold ? "Sold out" : $"{it.price:N0} AC", St.orange,
+            SetButton(card.button, card.buttonLabel, locked ? "Locked" : sold ? "Sold out" : $"{RewardItem.Short(it.price)} AC", St.orange,
                       !locked && !sold && S.Coins >= it.price, () => Act(S.Buy(id), $"Bought {it.name}"), 250f, 60f);
         }
     }

@@ -53,9 +53,9 @@ public class YagnaScreen
     void Refresh()
     {
         var inv = PlayerInventory.Current;
-        v.food.text = inv.food.ToString("N0");
-        v.wood.text = inv.wood.ToString("N0");
-        v.stone.text = inv.stone.ToString("N0");
+        v.food.text = RewardItem.Short(inv.food);
+        v.wood.text = RewardItem.Short(inv.wood);
+        v.stone.text = RewardItem.Short(inv.stone);
         int level = YagnaBlessings.Level;
         v.levelPill.text = $"Level {level}";
         var art = TownBuildingArt.Instance?.For(Buildings.YagnaAltar, level);
@@ -97,7 +97,7 @@ public class YagnaScreen
             else
                 for (int r = 0; r < 3; r++)
                 {
-                    c.costs[r].text = amounts[r].ToString("N0");
+                    c.costs[r].text = RewardItem.Short(amounts[r]);
                     c.costs[r].color = inv.Amount(KuberaMarket.Resources[r]) >= amounts[r] ? v.inkColor : v.badInk;
                 }
         }

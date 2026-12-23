@@ -22,9 +22,9 @@ public struct ResourceCost
     public override string ToString()
     {
         var parts = new System.Collections.Generic.List<string>();
-        if (food > 0) parts.Add($"{food:N0} Food");
-        if (wood > 0) parts.Add($"{wood:N0} Wood");
-        if (stone > 0) parts.Add($"{stone:N0} Stone");
+        if (food > 0) parts.Add($"{RewardItem.Short(food)} Food");
+        if (wood > 0) parts.Add($"{RewardItem.Short(wood)} Wood");
+        if (stone > 0) parts.Add($"{RewardItem.Short(stone)} Stone");
         return parts.Count == 0 ? "free" : string.Join(", ", parts);
     }
 }

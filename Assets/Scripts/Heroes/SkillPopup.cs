@@ -80,7 +80,7 @@ public class SkillPopup
             v.upgradeCoin.SetActive(!max);
             if (!max)
             {
-                v.upgradeCost.text = $"{coins:N0} · {have}/{shardCost} shards";
+                v.upgradeCost.text = $"{RewardItem.Short(coins)} · {have}/{shardCost} shards";
                 v.upgradeCost.enableAutoSizing = true;
                 v.upgradeCost.fontSizeMin = 14;
                 v.upgradeCost.fontSizeMax = 28;
@@ -105,7 +105,7 @@ public class SkillPopup
         if (have < shardCost) { Say($"Need {shardCost} shards to upgrade ({have} now)"); return; }
         int coins = Progression.SkillUpgradeCost(lvl);
         if (!Gems.EnsureCoins(coins, (RectTransform)v.transform, Upgrade)) return;
-        if (!PlayerHeroes.Current.UpgradeSkill(skill.name)) { Say($"Need {coins:N0} coins"); return; }
+        if (!PlayerHeroes.Current.UpgradeSkill(skill.name)) { Say($"Need {RewardItem.Short(coins)} coins"); return; }
         Say($"{skill.DisplayName} is now level {lvl + 1}");
         Show(skill, slot, heroName, change, unequip, _ => { });
     }

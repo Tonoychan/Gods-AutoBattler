@@ -235,7 +235,7 @@ public class MokshaPatamScreen
         v.eventChests.amount.text = $"+{s.dicePerChest} each";
         v.withTokens.amount.text = s.tokenPrice.ToString("N0");
         v.withGems.button.gameObject.SetActive(s.gemPrice > 0);
-        v.withGems.amount.text = s.gemPrice.ToString("N0");
+        v.withGems.amount.text = RewardItem.Short(s.gemPrice);
         v.leftovers.text = $"Each one left at the end becomes {s.tokensPerDie} event tokens.";
         for (int i = 0; i < v.laps.Length; i++)
         {

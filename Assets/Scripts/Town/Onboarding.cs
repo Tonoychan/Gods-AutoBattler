@@ -120,7 +120,7 @@ public static class Onboarding
             }
             inv.AddCoins(Level0Coins);
             Level0Rewards.Add(RewardItem.Coins(Level0Coins));
-            res.lines.Add($"+{Level0Coins:N0} coins");
+            res.lines.Add($"+{RewardItem.Short(Level0Coins)} coins");
             var team = PlayerLineup.Load().entries;
             foreach (var e in team) PlayerHeroes.Current.AddXp(e.hero, Level0Xp);
             if (team.Count > 0) res.lines.Add($"+{Level0Xp} hero XP for each hero in your team");

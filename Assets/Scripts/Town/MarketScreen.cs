@@ -85,10 +85,10 @@ public class MarketScreen
     void Refresh()
     {
         var inv = PlayerInventory.Current;
-        v.food.text = inv.food.ToString("N0");
-        v.wood.text = inv.wood.ToString("N0");
-        v.stone.text = inv.stone.ToString("N0");
-        v.gems.text = inv.gems.ToString("N0");
+        v.food.text = RewardItem.Short(inv.food);
+        v.wood.text = RewardItem.Short(inv.wood);
+        v.stone.text = RewardItem.Short(inv.stone);
+        v.gems.text = RewardItem.Short(inv.gems);
         v.gemPill.SetActive(tab == 1);
         for (int i = 0; i < v.tabs.Length; i++)
         {
@@ -110,8 +110,8 @@ public class MarketScreen
         v.picture.enabled = v.picture.sprite != null;
         int limit = KuberaMarket.Limit(level);
         v.rate.text = $"{Buildings.MarketBack(level)}%";
-        v.limit.text = limit.ToString("N0");
-        v.next.text = maxLevel ? "Max level" : $"Level {level + 1}: {Buildings.MarketBack(level + 1)}% rate, {KuberaMarket.Limit(level + 1):N0} a day";
+        v.limit.text = RewardItem.Short(limit);
+        v.next.text = maxLevel ? "Max level" : $"Level {level + 1}: {Buildings.MarketBack(level + 1)}% rate, {RewardItem.Short(KuberaMarket.Limit(level + 1))} a day";
 
         int max = KuberaMarket.MaxGive(R(from), level);
         give = Mathf.Clamp(give, 0, max);
@@ -121,19 +121,19 @@ public class MarketScreen
             Paint(v.gives[i], i == from, KuberaMarket.Open(R(i)));
             Paint(v.gets[i], i == to, KuberaMarket.Open(R(i)));
         }
-        v.haveGive.text = $"You have {inv.Amount(R(from)):N0}";
-        v.haveGet.text = $"You have {inv.Amount(R(to)):N0}";
+        v.haveGive.text = $"You have {RewardItem.Short(inv.Amount(R(from)))}";
+        v.haveGet.text = $"You have {RewardItem.Short(inv.Amount(R(to)))}";
         v.giveIcon.sprite = v.resourceIcons[from];
         v.getIcon.sprite = v.resourceIcons[to];
-        v.give.text = give.ToString("N0");
-        v.get.text = $"+{got:N0}";
+        v.give.text = RewardItem.Short(give);
+        v.get.text = $"+{RewardItem.Short(got)}";
         v.rateArrow.text = $"{Buildings.MarketBack(level)}%";
         v.amount.SetValueWithoutNotify(0);   // max first, so the value isn't clamped by an older max
         v.amount.maxValue = Mathf.Max(1, max);
         v.amount.SetValueWithoutNotify(give);
         v.amount.interactable = max > 0;
 
-        v.received.text = $"{used + got:N0} / {limit:N0}";
+        v.received.text = $"{RewardItem.Short(used + got)} / {RewardItem.Short(limit)}";
         float u = Mathf.Clamp01(used / (float)limit), a = Mathf.Clamp01(got / (float)limit);
         v.usedFill.anchorMax = new Vector2(u, 1f);
         v.addFill.anchorMin = new Vector2(u, 0f);
@@ -160,11 +160,11 @@ public class MarketScreen
         {
             var col = v.columns[c];
             bool open = KuberaMarket.Open(R(c));
-            col.own.text = open ? $"You have {inv.Amount(R(c)):N0}" : $"Opens at Town Hall {TownFeatures.RequiredTownHall(TownFeatures.Quarry)}";
+            col.own.text = open ? $"You have {RewardItem.Short(inv.Amount(R(c)))}" : $"Opens at Town Hall {TownFeatures.RequiredTownHall(TownFeatures.Quarry)}";
             for (int p = 0; p < 3; p++)
             {
-                col.amounts[p].text = KuberaMarket.PackAmount(R(c), p).ToString("N0");
-                col.prices[p].text = KuberaMarket.PackPrice(p).ToString("N0");
+                col.amounts[p].text = RewardItem.Short(KuberaMarket.PackAmount(R(c), p));
+                col.prices[p].text = RewardItem.Short(KuberaMarket.PackPrice(p));
                 col.buys[p].GetComponent<UnityEngine.UI.Image>().sprite = open ? v.goldSprite : v.disabledSprite;
             }
         }

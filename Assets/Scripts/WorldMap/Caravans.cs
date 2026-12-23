@@ -22,7 +22,7 @@ public static class Caravans
             float k = home <= start ? 1f : Mathf.Clamp01((float)((double)(now - start) / (home - start)));
             return Vector2.Lerp(new Vector2(wire.fromX, wire.fromY), new Vector2(wire.toX, wire.toY), k);
         }
-        public string Load => $"{wire.amount:N0} {(wire.kind == "coins" ? "coins" : WorldRules.ResourceName(wire.kind))}";
+        public string Load => $"{RewardItem.Short(wire.amount)} {(wire.kind == "coins" ? "coins" : WorldRules.ResourceName(wire.kind))}";
     }
 
     public static readonly List<Caravan> List = new List<Caravan>();

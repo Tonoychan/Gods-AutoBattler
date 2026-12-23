@@ -79,9 +79,9 @@ public class GurukulScreen
     void Refresh()
     {
         var inv = PlayerInventory.Current;
-        v.food.text = inv.food.ToString("N0");
-        v.wood.text = inv.wood.ToString("N0");
-        v.stone.text = inv.stone.ToString("N0");
+        v.food.text = RewardItem.Short(inv.food);
+        v.wood.text = RewardItem.Short(inv.wood);
+        v.stone.text = RewardItem.Short(inv.stone);
         v.slotsPage.SetActive(slot < 0);
         v.pickPage.SetActive(slot >= 0);
         v.title.text = slot < 0 ? "Gurukul" : "Train a hero";
@@ -213,7 +213,7 @@ public class GurukulScreen
         }
         int h = PlayerGurukul.Hours[hours];
         int cost = PlayerGurukul.Cost(h);
-        v.cost.text = cost.ToString("N0");
+        v.cost.text = RewardItem.Short(cost);
         v.cost.color = PlayerInventory.Current.food >= cost ? v.inkColor : v.badInk;
         v.startImage.sprite = hero != null ? v.goldSprite : v.disabledSprite;
 
