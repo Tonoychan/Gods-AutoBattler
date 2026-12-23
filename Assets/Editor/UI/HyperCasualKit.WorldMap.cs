@@ -547,27 +547,42 @@ public static partial class HyperCasualKit
         v.hpText = PText(hp.transform, "Text", "HP", 18, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined);
         Stretch(v.hpText.rectTransform, 6, 0, 6, 2);
 
-        var row = NewUI("Rewards", t);
-        v.rewardsRow = (RectTransform)row.transform;
-        Pin(v.rewardsRow, TL, new Vector2(230f, -160f), new Vector2(524f, 122f));
-        v.rewardsLabel = PText(row.transform, "Label", "WIN REWARDS", 17, ParchmentKit.InkSoft, TextAlignmentOptions.MidlineLeft, PFont.Black, TL, new Vector2(0f, 0f), new Vector2(524f, 24f));
+        // the rewards in a framed box (canvas WorldMap_Beast): a title, the type's twist as a green tag, wide chips
+        var box = PImage(t, "Rewards", "Card", TL, new Vector2(230f, -154f), new Vector2(524f, 128f));
+        CornerRadius(box, 18f);
+        box.color = ParchmentKit.Hex("F3E4C8");
+        box.raycastTarget = false;
+        v.rewardsRow = box.rectTransform;
+        v.rewardsLabel = PText(box.transform, "Label", "Win rewards", 24, ParchmentKit.Ink, TextAlignmentOptions.MidlineLeft, PFont.Title, TL, new Vector2(12f, -8f), new Vector2(330f, 32f));
+        v.rewardsLabel.enableAutoSizing = true;
+        v.rewardsLabel.fontSizeMin = 13;
+        v.rewardsLabel.fontSizeMax = 24;
+        var tag = PImage(box.transform, "Tag", "Card", TR, new Vector2(-12f, -11f), new Vector2(150f, 26f));
+        CornerRadius(tag, 13f);
+        tag.color = ParchmentKit.Hex("4F7426");
+        tag.raycastTarget = false;
+        v.rewardsTag = tag.rectTransform;
+        v.rewardsTagText = PText(tag.transform, "Text", "Pays Food", 16, Color.white, TextAlignmentOptions.Center, PFont.Black);
+        Stretch(v.rewardsTagText.rectTransform, 10, 0, 10, 1);
+        var chips = NewUI("Chips", box.transform);
+        Pin((RectTransform)chips.transform, TL, new Vector2(12f, -52f), new Vector2(500f, 64f));
+        HRow(chips, 12f, TextAnchor.MiddleLeft);
         v.tiles = new SiteRewardView[6];
         for (int i = 0; i < v.tiles.Length; i++)
         {
-            var tile = PImage(row.transform, "Reward" + (i + 1), "Button_Square", TL, new Vector2(i * 98f, -32f), new Vector2(88f, 88f));
+            var tile = PImage(chips.transform, "Reward" + (i + 1), "Card_Outlined", true);
+            tile.color = ParchmentKit.Hex("FFFAF0");
+            tile.raycastTarget = false;
+            tile.gameObject.AddComponent<LayoutElement>().preferredWidth = 116f;
             var rv = tile.gameObject.AddComponent<SiteRewardView>();
-            var ic = NewUI("Icon", tile.transform);
-            Pin((RectTransform)ic.transform, TC, new Vector2(0f, -6f), new Vector2(56f, 56f));
-            rv.icon = AddImage(ic, null, false);
-            rv.icon.preserveAspect = true;
-            rv.icon.raycastTarget = false;
-            rv.amount = PText(tile.transform, "Amount", "0", 20, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, BC, new Vector2(0f, 4f), new Vector2(84f, 26f));
+            rv.icon = PIcon(tile.transform, "Icon", null, ML, new Vector2(8f, 0f), 42f, Color.white);
+            rv.amount = PText(tile.transform, "Amount", "0", 26, ParchmentKit.Ink, TextAlignmentOptions.MidlineLeft, PFont.Title, ML, new Vector2(56f, 0f), new Vector2(56f, 32f));
             rv.amount.textWrappingMode = TextWrappingModes.NoWrap;
-            var tg = PImage(tile.transform, "Tag", "Pill_Dark", TR, new Vector2(10f, 10f), new Vector2(54f, 26f));
-            tg.color = ParchmentKit.Hex("7A4FC0");
-            rv.tagChip = tg.gameObject;
-            rv.tagText = PText(tg.transform, "Text", "20%", 15, Color.white, TextAlignmentOptions.Center, PFont.Black);
-            Stretch(rv.tagText.rectTransform, 2, 0, 2, 2);
+            rv.amount.enableAutoSizing = true;
+            rv.amount.fontSizeMin = 14;
+            rv.amount.fontSizeMax = 26;
+            rv.tagText = PText(tile.transform, "Tag", "each", 13, ParchmentKit.Hex("8A5A2B"), TextAlignmentOptions.MidlineLeft, PFont.Black, ML, new Vector2(56f, -16f), new Vector2(56f, 18f));
+            rv.tagChip = rv.tagText.gameObject;
             v.tiles[i] = rv;
         }
         v.coinIcon = GameIcon("Coin");

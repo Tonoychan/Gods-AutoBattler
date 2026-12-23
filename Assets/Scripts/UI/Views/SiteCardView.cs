@@ -22,6 +22,8 @@ public class SiteCardView : MonoBehaviour
         public string hpText;
         public float hp;
         public string rewardsLabel;
+        /// <summary>A green tag right of the rewards' title (a beast's twist, "Pays Food"); null = none.</summary>
+        public string rewardsTag;
         public List<Reward> rewards;
         public string actionLabel;
         /// <summary>Null hides the button.</summary>
@@ -37,7 +39,8 @@ public class SiteCardView : MonoBehaviour
     public Image picture;
     public TMP_Text title, coords, kind, level, power, hpText, rewardsLabel, actionLabel, shareTitle;
     public Image kindChip;
-    public RectTransform levelChip, powerPill, rewardsRow;
+    public RectTransform levelChip, powerPill, rewardsRow, rewardsTag;
+    public TMP_Text rewardsTagText;
     public GameObject hpRoot, sharePanel;
     public UiProgressBar hpBar;
     public SiteRewardView[] tiles;
@@ -94,10 +97,34 @@ public class SiteCardView : MonoBehaviour
         panel.sizeDelta = new Vector2(panel.sizeDelta.x, d.note != null ? (d.action == null && d.scout == null && d.scoutBusy == null ? 416f : 512f) : boss ? 450f : 404f);
         noteStrip.gameObject.SetActive(d.note != null);
         if (d.note != null) SetRaids(d.raidsLeft, d.raidsPerDay, d.note);
-        rewardsRow.anchoredPosition = new Vector2(rewardsRow.anchoredPosition.x, boss ? -206f : -160f);
+        rewardsRow.anchoredPosition = new Vector2(rewardsRow.anchoredPosition.x, boss ? -206f : -154f);
 
         rewardsLabel.text = d.rewardsLabel;
-        rewardsRow.localScale = Vector3.one * (d.rewards != null && d.rewards.Count > 4 ? 0.88f : 1f);   // six fit
+        bool tagged = !string.IsNullOrEmpty(d.rewardsTag);
+        if (rewardsTag != null)
+        {
+            rewardsTag.gameObject.SetActive(tagged);
+            if (tagged)
+            {
+                rewardsTagText.text = d.rewardsTag;
+                rewardsTag.sizeDelta = new Vector2(rewardsTagText.GetPreferredValues(d.rewardsTag).x + 24f, rewardsTag.sizeDelta.y);
+            }
+            rewardsLabel.rectTransform.sizeDelta = new Vector2(500f - (tagged ? rewardsTag.sizeDelta.x + 12f : 0f), rewardsLabel.rectTransform.sizeDelta.y);
+        }
+        // four chips are 116 wide; five or six share the row (500) and get a smaller icon
+        int count = d.rewards?.Count ?? 0;
+        float w = count <= 4 ? 116f : (500f - (count - 1) * 12f) / count, ic = count <= 4 ? 42f : 30f;
+        for (int i = 0; i < tiles.Length; i++)
+        {
+            if (tiles[i].GetComponent<LayoutElement>() is LayoutElement le) le.preferredWidth = w;
+            tiles[i].icon.rectTransform.sizeDelta = new Vector2(ic, ic);
+            foreach (var txt in new[] { tiles[i].amount, tiles[i].tagText })
+            {
+                var rt = txt.rectTransform;
+                rt.anchoredPosition = new Vector2(ic + 12f, rt.anchoredPosition.y);
+                rt.sizeDelta = new Vector2(w - ic - 16f, rt.sizeDelta.y);
+            }
+        }
         for (int i = 0; i < tiles.Length; i++)
         {
             bool on = d.rewards != null && i < d.rewards.Count;
@@ -115,8 +142,11 @@ public class SiteCardView : MonoBehaviour
                 _ => coinIcon,
             };
             tiles[i].amount.text = r.amount;
-            tiles[i].tagChip.SetActive(!string.IsNullOrEmpty(r.tag));
+            bool sub = !string.IsNullOrEmpty(r.tag);
+            tiles[i].tagChip.SetActive(sub);
             tiles[i].tagText.text = r.tag ?? "";
+            var art = tiles[i].amount.rectTransform;   // with a line under it ("each", "20%") the amount sits higher
+            art.anchoredPosition = new Vector2(art.anchoredPosition.x, sub ? 7f : 0f);
         }
 
         action.gameObject.SetActive(d.action != null);
