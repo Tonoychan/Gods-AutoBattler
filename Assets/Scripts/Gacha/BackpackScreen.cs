@@ -118,7 +118,15 @@ public class BackpackScreen
         if (w > 0f) grid.constraintCount = Mathf.Max(1, Mathf.FloorToInt((w - grid.padding.horizontal + grid.spacing.x) / (CardW + grid.spacing.x)));
         var inv = PlayerInventory.Current;
         var cat = GameCatalog.Instance;
-        v.coins.text = inv.coins.ToString("N0");
+        v.coins.text = RewardItem.Short(inv.coins);
+        if (v.gems != null) v.gems.text = RewardItem.Short(inv.gems);
+        if (v.food != null) v.food.text = RewardItem.Short(inv.food);
+        if (v.wood != null) v.wood.text = RewardItem.Short(inv.wood);
+        if (v.stone != null)
+        {
+            v.stone.text = RewardItem.Short(inv.stone);
+            v.stone.transform.parent.gameObject.SetActive(TownFeatures.IsUnlocked(TownFeatures.Quarry));
+        }
         StyleTabsAndFilters(inv, cat);
         v.empty.gameObject.SetActive(false);
         int used = 0;

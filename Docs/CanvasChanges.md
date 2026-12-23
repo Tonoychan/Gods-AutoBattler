@@ -21,8 +21,8 @@ hand-edit prefabs. Tick a line when it is built (the user then checks it in Unit
 - [x] Summon Shrine: panel top middle, "Divine Summon" no longer looks like a button, the "Can drop" strip removed, a third button Summon x100, 100 x the shrine price, no discount; its results add up the same rewards into one card each (server allows 1, 10 or 100 pulls; restart the world server) (`Summon`).
 - [x] Skill picker: "Free to equip" removed (`Heroes_SkillPicker`).
 - [x] Summon results: total coins shown (`Summon_Results`).
-- [ ] Backpack: the header shows Food, Wood, Stone and Gems beside the coins (`Backpack`).
-- [ ] Every resource amount (coins, gems, food, wood, stone; prices, costs, rewards, production) in short form: one decimal rounded down, no ".0", K and M (6,660 → 6.6K). Power, points, HP stay full (`RewardItem.Short`).
+- [x] Backpack: the header shows Food, Wood, Stone and Gems beside the coins (`Backpack`).
+- [ ] Every resource amount (coins, gems, food, wood, stone; prices, costs, rewards, production) in short form: one decimal rounded down, no ".0", K and M (6,660 → 6.6K). Power, points, HP stay full (`RewardItem.Short`). Started 2026-12-24: `Short` now starts at 1,000, so every place already using it (HUDs, pills) follows; places that still print full amounts with N0 are left to change.
 - [ ] Lineup: a better place for power and Auto; hero level and stars on the faces (`Lineup`).
 - [x] Skills: cards as wide as the hero cards (236 instead of 200), 6 a row (`Skills`).
 - [x] Coin refill popup: "Your gems" bigger (`Popup_CurrencyRefill`).

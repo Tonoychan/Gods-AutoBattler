@@ -104,9 +104,9 @@ public class RewardItem
         return list;
     }
 
-    /// <summary>9,999 · 25K · 386.2K · 3.4M. Rounds down, so a balance never looks bigger than it is.</summary>
+    /// <summary>999 · 6.6K · 386.2K · 3.4M. Rounds down, so a balance never looks bigger than it is.</summary>
     public static string Short(int n) =>
         n >= 1_000_000 ? (n / 100_000 / 10f).ToString("0.#") + "M"
-        : n >= 10_000 ? (n / 100 / 10f).ToString("0.#") + "K"
+        : n >= 1_000 ? (n / 100 / 10f).ToString("0.#") + "K"   // from a thousand (user, canvas): 6,660 is 6.6K
         : n.ToString("N0");
 }

@@ -28,9 +28,9 @@ public static partial class HyperCasualKit
     }
 
     /// <summary>The coin counter pill (dark pill, coin, amount), top-right of a parchment screen.</summary>
-    static TMP_Text PCoinPill(Transform parent, Vector2 anchor, Vector2 pos)
+    static TMP_Text PCoinPill(Transform parent, Vector2 anchor, Vector2 pos, float width = 300f)
     {
-        var pill = PImage(parent, "Coins", "Pill_Dark", anchor, pos, new Vector2(300f, 64f));
+        var pill = PImage(parent, "Coins", "Pill_Dark", anchor, pos, new Vector2(width, 64f));
         var coin = NewUI("Coin", pill.transform);
         Pin((RectTransform)coin.transform, ML, new Vector2(12f, 0f), new Vector2(46f, 46f));
         AddImage(coin, UiTheme.Instance.coinIcon, false).raycastTarget = false;
@@ -133,7 +133,26 @@ public static partial class HyperCasualKit
             var dot = PImage(v.tabs[i].transform, "ReadyDot", "Badge", TR, new Vector2(10f, 10f), new Vector2(30f, 30f));
             v.tabDots[i] = dot.gameObject;
         }
-        v.coins = PCoinPill(root.transform, TR, new Vector2(-28f, -26f));
+        // every resource beside the coins (canvas), short amounts; narrow so they clear the tabs at 1920 wide
+        v.coins = PCoinPill(root.transform, TR, new Vector2(-28f, -26f), 200f);
+        float x = -28f - 200f - 8f;
+        TMP_Text Res(string name, Sprite icon, float w)
+        {
+            var pill = PImage(root.transform, name, "Pill_Dark", TR, new Vector2(x, -26f), new Vector2(w, 64f));
+            x -= w + 8f;
+            var ic = NewUI("Icon", pill.transform);
+            Pin((RectTransform)ic.transform, ML, new Vector2(8f, 0f), new Vector2(40f, 40f));
+            var img = AddImage(ic, icon, false);
+            img.preserveAspect = true;
+            img.raycastTarget = false;
+            var t = PText(pill.transform, "Value", "0", 28, Color.white, TextAlignmentOptions.Right, PFont.TitleOutlined);
+            Stretch(t.rectTransform, 50, 0, 14, 2);
+            return t;
+        }
+        v.gems = Res("Gems", UiTheme.Instance.gemIcon, 140f);
+        v.stone = Res("Stone", GameIcon("Stone"), 124f);
+        v.wood = Res("Wood", GameIcon("Wood"), 124f);
+        v.food = Res("Food", GameIcon("Food"), 124f);
 
         var panel = PImage(root.transform, "Panel", "Panel");
         Stretch(panel.rectTransform, 24, 116, 24, 24);

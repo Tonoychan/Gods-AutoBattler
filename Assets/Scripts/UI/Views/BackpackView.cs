@@ -7,6 +7,7 @@ public class BackpackView : MonoBehaviour
 {
     public Button back;
     public TMP_Text coins, caption, empty;
+    [Tooltip("The other resources beside the coins, short amounts (canvas). Stone shows from the Quarry on.")] public TMP_Text gems, food, wood, stone;
 
     [Header("Tabs: Resources, Hero shards, Skill shards")]
     public Button[] tabs;
