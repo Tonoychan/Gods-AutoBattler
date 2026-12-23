@@ -174,7 +174,7 @@ public static partial class HyperCasualKit
         Side("quests", "Quests", "Tile_Quests", -112f);
         Side("events", "Events", "Nav_Events", -258f);
         Side("mail", "Mail", "Nav_Mail", -404f);
-        Side("deals", "Deals", "Tile_Gifts", -550f);
+        Side("deals", "Shop", "Tile_Gifts", -550f);   // named Shop (user, 2026-12-23); opens Deals
 
         // chat strip bottom left, as on the Town HUD
         var chatStrip = ChatTicker(root.transform, new Vector2(24f, 24f));
