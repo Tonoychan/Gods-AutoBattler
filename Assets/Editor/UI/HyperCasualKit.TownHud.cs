@@ -90,7 +90,7 @@ public static partial class HyperCasualKit
         Ref("stone", stoneText);
         Ref("stonePill", stoneText.transform.parent.gameObject);
 
-        Ref("eventBanner", EventBanner(root.transform));   // top middle, under the coins
+        // the event banner is now a callout over the Events tab (bottom bar, below)
 
         // ---------------------------------------------------------------- the castle burns (top middle, under the toast line)
         var burn = PImage(root.transform, "Burning", "Pill_DarkSolid", TC, new Vector2(0f, -170f), new Vector2(720f, 92f), true);
@@ -125,7 +125,7 @@ public static partial class HyperCasualKit
                 Ref(field + "Count", n);
                 dot.SetActive(false);
             }
-            if (field == "events" || field == "deals")
+            if (field == "calendar" || field == "deals")
             {
                 // today's sign-in is waiting
                 var dot = PDot(b.transform, TR, new Vector2(8f, 8f), 34f);
@@ -148,10 +148,12 @@ public static partial class HyperCasualKit
             Ref(field + "Lock", lk.gameObject);
             lk.gameObject.SetActive(false);
         }
+        // canvas design (2026-12-23): Events and PvP went to the bar, Lineup and the 30-day Calendar came here; Deals is named Shop
         Side("quests", "Quests", "Tile_Quests", -128f);
-        Side("events", "Events", "Nav_Events", -274f);
-        Side("deals", "Deals", "Tile_Gifts", -420f);
-        Side("mail", "Mail", "Nav_Mail", -566f);   // no Summon here: the Summon Shrine is one tap away on the map
+        Side("deals", "Shop", "Tile_Gifts", -274f);
+        Side("mail", "Mail", "Nav_Mail", -420f);   // no Summon here: the Summon Shrine is one tap away on the map
+        Side("lineup", "Lineup", "Tile_War", -566f);
+        Side("calendar", "Calendar", "Chest_Epic", -712f);
 
         // ---------------------------------------------------------------- chat ticker (above the bar)
         var ticker = ChatTicker(root.transform, new Vector2(302f, 150f));   // right of the Campaign button
@@ -174,8 +176,9 @@ public static partial class HyperCasualKit
             ("heroes", "Heroes", "Nav_Heroes", "heroesDot"),
             ("skills", "Skills", "SkillBook", "skillsDot"),
             ("backpack", "Backpack", "Nav_Backpack", "backpackDot"),
-            ("lineup", "Lineup", "Tile_War", null),
+            ("events", "Events", "Nav_Events", "eventsDot"),
             ("alliance", "Alliance", "Nav_Alliance", null),
+            ("pvp", "PvP", "Research_Arena", "pvpDot"),
         };
         // the dividers sit on their own layer behind the tabs: a tab grows on hover, its neighbours' dividers don't
         var seps = NewUI("Separators", root.transform);
@@ -205,15 +208,39 @@ public static partial class HyperCasualKit
                 Ref(it.dot, PDot(tab.transform, TC, new Vector2(44f, -4f), 30f));
             HudLock(tab.transform, it.field, 0f);
             Ref(it.field, PTap(tab, hit, null, 1.06f));
+            if (it.field == "alliance")
+            {
+                // one tap helps every ally request (canvas design): a teal button riding on the tab's top edge
+                var ha = PImage(tab.transform, "HelpAll", "Button_Teal", TC, new Vector2(0f, 40f), new Vector2(170f, 52f), true);
+                var hai = NewUI("Icon", ha.transform);
+                Pin((RectTransform)hai.transform, ML, new Vector2(14f, 3f), new Vector2(30f, 30f));
+                var haImg = AddImage(hai, GameIcon("Nav_Alliance"), false);
+                haImg.preserveAspect = true;
+                haImg.raycastTarget = false;
+                var hat = PText(ha.transform, "Label", "Help all", 24, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined);
+                Stretch(hat.rectTransform, 46, 0, 10, 6);
+                Ref("helpAll", PTap(ha.gameObject, ha, null, 1.08f));
+                ha.gameObject.SetActive(false);
+            }
+            if (it.field == "events")
+            {
+                // the running event's callout points down at this tab (canvas design); on the dividers' layer, which has no layout
+                var callout = EventBanner(seps.transform);
+                var crt = callout.GetComponent<RectTransform>();
+                crt.anchorMin = crt.anchorMax = new Vector2((i + 0.5f) / items.Length, 1f);
+                crt.pivot = new Vector2(0.4f, 0f);   // the tail sits 40% along, as drawn
+                crt.anchoredPosition = new Vector2(0f, 40f);
+                Ref("eventBanner", callout);
+            }
         }
 
         // the big Campaign button (bottom left)
-        var big = PImage(root.transform, "Campaign", "Button_Gold", BL, new Vector2(22f, 14f), new Vector2(bigW, 204f), true);
+        var big = PImage(root.transform, "Campaign", "Button_Gold", BL, new Vector2(22f, 4f), new Vector2(bigW, 188f), true);   // lower (canvas)
         var map = NewUI("Icon", big.transform);
         Pin((RectTransform)map.transform, TC, new Vector2(0f, -6f), new Vector2(112f, 104f));
         AddImage(map, GameIcon("Nav_Campaign"), false).raycastTarget = false;
-        PText(big.transform, "Label", "Campaign", 40, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, BC, new Vector2(0f, 46f), new Vector2(bigW, 48f));
-        var lvl = PText(big.transform, "Level", "Level 1-1", 22, ParchmentKit.Hex("5B3A12"), TextAlignmentOptions.Center, PFont.Black, BC, new Vector2(0f, 18f), new Vector2(bigW, 30f));
+        PText(big.transform, "Label", "Campaign", 40, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, BC, new Vector2(0f, 38f), new Vector2(bigW, 48f));
+        var lvl = PText(big.transform, "Level", "Level 1-1", 22, ParchmentKit.Hex("5B3A12"), TextAlignmentOptions.Center, PFont.Black, BC, new Vector2(0f, 12f), new Vector2(bigW, 30f));
         var fightBtn = PTap(big.gameObject, big, null, 1.05f);
         var fxo = new SerializedObject(big.GetComponent<UiButtonFx>());
         fxo.FindProperty("idlePulse").boolValue = false;   // reacts on hover only
@@ -222,11 +249,11 @@ public static partial class HyperCasualKit
         Ref("fightLevel", lvl);
 
         // the big World Map button (bottom right, where Campaign was)
-        var world = PImage(root.transform, "WorldMap", "Button_Square", BR, new Vector2(-22f, 14f), new Vector2(bigW, 204f), true);
+        var world = PImage(root.transform, "WorldMap", "Button_Gold", BR, new Vector2(-22f, 4f), new Vector2(bigW, 188f), true);   // Campaign's style (canvas)
         var worldIcon = NewUI("Icon", world.transform);
         Pin((RectTransform)worldIcon.transform, TC, new Vector2(0f, -10f), new Vector2(120f, 120f));
         AddImage(worldIcon, GameIcon("Tile_Expedition"), false).raycastTarget = false;
-        PText(world.transform, "Label", "World", 40, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, BC, new Vector2(0f, 30f), new Vector2(bigW, 48f));
+        PText(world.transform, "Label", "World", 40, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, BC, new Vector2(0f, 38f), new Vector2(bigW, 48f));
         HudLock(world.transform, "worldMap", 0f);   // the World Map opens with the Town Hall (TownFeatures.WorldMap)
         Ref("worldMap", PTap(world.gameObject, world, null, 1.05f));
 

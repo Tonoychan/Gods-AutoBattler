@@ -36,10 +36,10 @@ public partial class TownController
         Say($"Well done! Your {R("Town Hall")} has reached level {R("3")}.", () =>
         onboarding.ShowBoth($"The {R("Academy")} for research and the {R("Alliance Tower")} are now unlocked. Rebuild them!",
             BuildingRect(Buildings.Academy), BuildingRect(Buildings.AllianceTower), () =>
-        Point(hud.Tab("events"), $"Now tap {R("Events")}.", () =>
+        Point(hud.Tab("pvp"), $"Now tap {R("PvP")}.", () =>
         {
             CloseScreens();
-            events.Open();
+            events.Open(EventsTab.Arena);
             Point(events.TabRect(EventsTab.Arena), $"Tap {R("Arena")}.", () =>
             {
                 events.ShowTab(EventsTab.Arena);

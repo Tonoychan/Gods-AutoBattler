@@ -15,13 +15,35 @@ public class EventBannerView : MonoBehaviour
     public Image art;
     public TMP_Text title, sub, timer, percent;
     public UiProgressBar bar;
+    [Header("Callout (canvas design)")]
+    [Tooltip("The full card; hidden while small.")] public GameObject card;
+    [Tooltip("The small pill: name, time and percent.")] public GameObject pill;
+    public Image pillTint, tailTint;
+    public RectTransform tail;
+    public TMP_Text pillTitle, pillSub;
+    [Tooltip("\"–\" on the card / \"+\" on the pill.")] public Button minimize, expand;
+
+    /// <summary>Made small by the player: stays small for the session.</summary>
+    static bool small;
 
     List<LiveEvent> list = new List<LiveEvent>();
     int at;
     string shownId;
     float turn, tick;
 
-    void Awake() => button.onClick.AddListener(() => { if (at < list.Count) list[at].Look.open(list[at]); });
+    void Awake()
+    {
+        button.onClick.AddListener(() => { if (at < list.Count) list[at].Look.open(list[at]); });
+        if (minimize != null) minimize.onClick.AddListener(() => { small = true; Size(); });
+        if (expand != null) expand.onClick.AddListener(() => { small = false; Size(); });
+        Size();
+    }
+
+    void Size()
+    {
+        if (card != null) card.SetActive(!small);
+        if (pill != null) pill.SetActive(small);
+    }
 
     /// <summary>Takes the running events; hides itself when there are none, or not allowed.</summary>
     public void Refresh(bool allowed)
@@ -52,6 +74,17 @@ public class EventBannerView : MonoBehaviour
         }
         shownId = e.id;
         timer.text = LiveEvents.Left(e.end);
+        if (pillTint != null) pillTint.color = e.Look.color;
+        if (tailTint != null) tailTint.color = e.Look.color;
+        if (pillTitle != null) pillTitle.text = e.name;
+        PillSub();
+    }
+
+    void PillSub()
+    {
+        if (pillSub == null || at >= list.Count) return;
+        var e = list[at];
+        pillSub.text = e.goal > 0 ? $"{timer.text} · {percent.text}" : timer.text;
     }
 
     void Update()
@@ -66,5 +99,6 @@ public class EventBannerView : MonoBehaviour
             Show();
         }
         timer.text = LiveEvents.Left(list[at].end);
+        PillSub();
     }
 }

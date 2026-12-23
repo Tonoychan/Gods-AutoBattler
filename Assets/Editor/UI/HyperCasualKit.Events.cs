@@ -111,6 +111,7 @@ public static partial class HyperCasualKit
         // header: back, title, tabs, countdown
         var header = PHeader(root.transform, "Events");
         v.back = header.back;
+        v.title = header.title;
         header.title.rectTransform.sizeDelta = new Vector2(240f, 76f);
         string[] names = { "Live", "Calendar", "Arena", "Unranked", "Ranked" };
         int n = names.Length;

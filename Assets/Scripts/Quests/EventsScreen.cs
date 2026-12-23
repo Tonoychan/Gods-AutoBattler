@@ -74,12 +74,27 @@ public class EventsScreen
         LiveEvents.Changed -= Refresh;
     }
 
-    /// <summary>Opens a tab; without one, Live while an event runs, else the Calendar.</summary>
+    /// <summary>The screen shows one group (canvas design, 2026-12-23): Events = Live, PvP = Arena, Unranked and Ranked,
+    /// Calendar = the Daily Sign-in, each opened from its own HUD button.</summary>
+    static EventsTab[] Group(EventsTab t) => t switch
+    {
+        EventsTab.Calendar => new[] { EventsTab.Calendar },
+        EventsTab.Arena or EventsTab.Unranked or EventsTab.Ranked => new[] { EventsTab.Arena, EventsTab.Unranked, EventsTab.Ranked },
+        _ => new[] { EventsTab.Live },
+    };
+    static string GroupTitle(EventsTab t) => t switch
+    {
+        EventsTab.Calendar => "Calendar",
+        EventsTab.Arena or EventsTab.Unranked or EventsTab.Ranked => "PvP",
+        _ => "Events",
+    };
+
+    /// <summary>Opens a tab and its group; without one, the Events group (Live).</summary>
     public void Open(EventsTab? which = null)
     {
         v.gameObject.SetActive(true);
         v.transform.SetAsLastSibling();
-        tab = which ?? (LiveEvents.AnyActive ? EventsTab.Live : EventsTab.Calendar);
+        tab = which ?? EventsTab.Live;
         LiveEvents.Refresh();
         Opened();
         Refresh();
@@ -123,6 +138,19 @@ public class EventsScreen
         if (!IsOpen) return;
         var s = PlayerSignIn.Current;
         var now = PlayerSignIn.Now;
+        var group = Group(tab);
+        if (v.title != null) v.title.text = GroupTitle(tab);
+        // a group of one needs no tab; the others line up from the first tab's place (HyperCasualKit.MakeEventsScreen)
+        for (int i = 0, k = 0; i < v.tabs.Length; i++)
+        {
+            bool shown = group.Length > 1 && System.Array.IndexOf(group, (EventsTab)i) >= 0;
+            v.tabs[i].gameObject.SetActive(shown);
+            if (shown)
+            {
+                var trt = (RectTransform)v.tabs[i].transform;
+                trt.anchoredPosition = new Vector2(400f + k++ * 212f, trt.anchoredPosition.y);
+            }
+        }
         for (int i = 0; i < v.tabs.Length; i++)
         {
             bool on = i == (int)tab;

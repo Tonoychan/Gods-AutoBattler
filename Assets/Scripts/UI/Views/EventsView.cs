@@ -11,6 +11,7 @@ using UnityEngine.UI;
 public class EventsView : MonoBehaviour
 {
     public Button back;
+    [Tooltip("Events, PvP or Calendar: the screen shows one group of tabs (EventsScreen).")] public TMP_Text title;
     [Tooltip("Countdown at the top right (Calendar tab only).")]
     public GameObject timerPill;
     public TMP_Text timer;

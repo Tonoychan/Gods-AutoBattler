@@ -127,13 +127,30 @@ public static partial class HyperCasualKit
         return root;
     }
 
-    /// <summary>The Town's event banner: colour, hero, name, one line, time left and a thin bar.</summary>
+    /// <summary>The Town's event callout over the Events tab (canvas design): colour, hero, name, one line, time left and a
+    /// thin bar, a tail pointing down at the tab, and a "–" that shrinks it to a small pill ("+" opens it again).
+    /// The caller places the root (pivot at the tail).</summary>
     static EventBannerView EventBanner(Transform parent)
     {
-        var frame = PImage(parent, "EventBanner", "Card", TC, new Vector2(0f, -104f), new Vector2(600f, 100f), true);
+        var dark = ParchmentKit.Hex("3A2A1E");
+        var rootGo = NewUI("EventCallout", parent);
+        ((RectTransform)rootGo.transform).sizeDelta = new Vector2(600f, 140f);
+        var b = rootGo.AddComponent<EventBannerView>();
+        // the tail: a square turned 45°, its two lower edges dark, under the card and the pill (drawn first)
+        var tail = PSolid(rootGo.transform, "Tail", dark);
+        Pin(tail.rectTransform, TL, new Vector2(226f, -86f), new Vector2(34f, 34f));
+        tail.rectTransform.localEulerAngles = new Vector3(0f, 0f, 45f);
+        tail.raycastTarget = false;
+        b.tail = tail.rectTransform;
+        var tailFill = PSolid(tail.transform, "Fill", Color.white);
+        Stretch(tailFill.rectTransform, 0, 4, 4, 0);
+        tailFill.raycastTarget = false;
+        b.tailTint = tailFill;
+
+        var frame = PImage(rootGo.transform, "EventCard", "Card", TL, Vector2.zero, new Vector2(600f, 100f), true);
         CornerRadius(frame, 24f);
-        frame.color = ParchmentKit.Hex("3A2A1E");
-        var b = frame.gameObject.AddComponent<EventBannerView>();
+        frame.color = dark;
+        b.card = frame.gameObject;
         b.button = PTap(frame.gameObject, frame, null, 1.03f);
         b.tint = PImage(frame.transform, "Tint", "Card");
         CornerRadius(b.tint, 20f);
@@ -149,7 +166,21 @@ public static partial class HyperCasualKit
         b.bar = PBar(frame.transform, "Bar", "Bar_Fill_Gold", 3f);
         Pin((RectTransform)b.bar.transform, BL, new Vector2(136f, 10f), new Vector2(360f, 18f));
         b.percent = PText(b.bar.transform, "Percent", "58%", 20, Color.white, TextAlignmentOptions.Right, PFont.Black, MR, new Vector2(88f, 0f), new Vector2(80f, 26f));
-        frame.gameObject.SetActive(false);
+        (b.minimize, _) = PButton(frame.transform, "Minimize", "Button_Gold", "–", 30, TR, new Vector2(18f, 18f), new Vector2(48f, 48f));
+
+        // small: name and "time · percent" in a pill, "+" opens the card again
+        var pill = PImage(rootGo.transform, "EventPill", "Card", TL, new Vector2(99f, -40f), new Vector2(280f, 60f), true);
+        CornerRadius(pill, 20f);
+        pill.color = dark;
+        b.pill = pill.gameObject;
+        b.pillTint = PImage(pill.transform, "Tint", "Card");
+        CornerRadius(b.pillTint, 16f);
+        Stretch(b.pillTint.rectTransform, 4, 4, 4, 4);
+        b.pillTitle = PText(pill.transform, "Title", "Battle Honors", 22, Color.white, TextAlignmentOptions.Left, PFont.TitleOutlined, TL, new Vector2(16f, -5f), new Vector2(196f, 28f));
+        b.pillSub = PText(pill.transform, "Sub", "1d 06h · 0%", 18, Color.white, TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(16f, -31f), new Vector2(196f, 24f));
+        (b.expand, _) = PButton(pill.transform, "Expand", "Button_Gold", "+", 30, MR, new Vector2(-10f, 0f), new Vector2(48f, 48f));
+        pill.gameObject.SetActive(false);
+        rootGo.SetActive(false);
         return b;
     }
 }

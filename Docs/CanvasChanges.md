@@ -3,15 +3,15 @@
 The user comments on the design canvas (https://claude.ai/artifact/2Kza9Cax9FNvcK9HeJuBPx). Flow (user, 2026-12-24):
 each comment is first changed on the canvas, then everything is built in Unity, where the user checks it.
 The canvas artboard named on each line is the design to copy. Change the builders (`Assets/Editor/UI`), rebuild, never
-hand-edit prefabs. Tick a line when it is built and checked in Unity.
+hand-edit prefabs. Tick a line when it is built (the user then checks it in Unity). The Calendar button uses the Chest_Epic icon until a calendar icon exists.
 
 ## Town (home screen) — artboard `Main`
-- [ ] Bottom bar: Heroes, Skills, Backpack, Events, Alliance, PvP (Shop is gone from the bar).
-- [ ] Right column: no Events; Deals is named Shop; a Lineup button; a Calendar button (the 30-day calendar leaves Events).
-- [ ] The running-event banner becomes a callout beside the Events button that can be made small and large again.
+- [x] Bottom bar: Heroes, Skills, Backpack, Events, Alliance, PvP (Shop is gone from the bar).
+- [x] Right column: no Events; Deals is named Shop; a Lineup button; a Calendar button (the 30-day calendar leaves Events).
+- [x] The running-event banner becomes a callout beside the Events button that can be made small and large again.
 - [x] Builders / Research / Marches fold into one bar ("Builders · Research · Marches", arrow); tap opens, arrow closes. Same on the World Map.
-- [ ] A small "help all" button over Alliance (one tap helps every request); it must look like a button, not a badge.
-- [ ] Campaign and World buttons in the same style, sitting lower.
+- [x] A small "help all" button over Alliance (one tap helps every request); it must look like a button, not a badge.
+- [x] Campaign and World buttons in the same style, sitting lower.
 
 ## Other screens (artboard name in brackets)
 - [ ] Storehouse: the level number centred (`Storehouse`).
@@ -28,8 +28,8 @@ hand-edit prefabs. Tick a line when it is built and checked in Unity.
 - [ ] Battle result: VICTORY no longer looks like a button, stars bigger than the word; a Defeat screen beside it; a win shows level select instead of Town, Town on a loss (`Battle_Result`, `Battle_Defeat`).
 - [ ] Quests: the top rewards bar bigger on Daily and Weekly, the Divine Path bar above it; none on Story (`Quests_Daily`, `Quests_Weekly`, `Quests_Story`).
 - [x] Battle: 3-2-1 countdown at any speed (built 2026-12-23).
-- [ ] Events: Arena, Unranked and Ranked move to a PvP screen (`Events_Live` and the PvP artboard).
-- [ ] Calendar: its own screen from the Calendar button (`Events_Calendar`).
+- [x] Events: Arena, Unranked and Ranked move to a PvP screen (`Events_Live` and the PvP artboard).
+- [x] Calendar: its own screen from the Calendar button (`Events_Calendar`).
 - [ ] Alliance (not a member): header text no longer runs under Join / Create (`Alliance`).
 
 ## World Map

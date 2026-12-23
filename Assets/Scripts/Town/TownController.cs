@@ -1163,7 +1163,13 @@ public partial class TownController : MonoBehaviour, ISceneReady
             research = () => { CloseScreens(); OpenBuildingScreen(Buildings.Academy); },
             helpAsked = () => Toast("Your allies have been asked for help"),
             toast = t => Toast(t),
-            events = Gate(BlueprintOnboarding.UnlockEvents, OpenEvents),
+            events = Gate(BlueprintOnboarding.UnlockEvents, () => OpenEvents(EventsTab.Live)),
+            calendar = Gate(BlueprintOnboarding.UnlockEvents, () => OpenEvents(EventsTab.Calendar)),
+            pvp = () =>
+            {
+                if (TownFeatures.IsUnlocked(TownFeatures.Arena)) OpenEvents(EventsTab.Arena);
+                else Toast($"PvP opens at Town Hall {TownFeatures.RequiredTownHall(TownFeatures.Arena)}");
+            },
             quests = OpenQuests,
             deals = DealsEntry(Gate(BlueprintOnboarding.UnlockDeals, () => Toggle(dealsScreen.IsOpen, dealsScreen.Open))),
             mail = Gate(BlueprintOnboarding.UnlockMail, () => Toggle(mailScreen.IsOpen, mailScreen.Open)),
@@ -1512,12 +1518,12 @@ public partial class TownController : MonoBehaviour, ISceneReady
 
     // ================================================================ actions
 
-    /// <summary>The Events side button: Calendar (Daily Sign-in), Arena, Unranked, Ranked.</summary>
-    void OpenEvents()
+    /// <summary>The Events, PvP and Calendar buttons: one screen showing that group's tabs (EventsScreen.Group).</summary>
+    void OpenEvents(EventsTab tab)
     {
         bool wasOpen = events.IsOpen;
         CloseScreens();
-        if (!wasOpen) events.Open();
+        if (!wasOpen) events.Open(tab);
     }
 
     /// <summary>The Quests side button (Daily Quests unlock with the Town Hall).</summary>
@@ -1672,7 +1678,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         toastPill.gameObject.SetActive(!string.IsNullOrEmpty(msg));
         toastPill.transform.SetAsLastSibling();   // over any open screen
         toastPill.rectTransform.sizeDelta = toast.GetPreferredValues(msg, 1300f, 0f) + new Vector2(60f, 24f);
-        toastPill.rectTransform.anchoredPosition = new Vector2(0f, hud != null && hud.BannerShown ? -212f : -112f);
+        toastPill.rectTransform.anchoredPosition = new Vector2(0f, -112f);   // the event callout moved to the bottom bar
         toastUntil = Time.unscaledTime + 2.5f;
     }
 }

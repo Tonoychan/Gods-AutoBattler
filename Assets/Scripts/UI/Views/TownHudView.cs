@@ -9,15 +9,15 @@ using UnityEngine.UI;
 /// The Town's HUD (parchment look), laid out in Assets/UI/Prefabs/Screens/TownHud.prefab.
 ///   Top left: avatar, power, "Town Hall VII · name". Top right: coins (+ opens the Store). Settings will live in the profile screen.
 ///   Left: what is upgrading (buildings, research) with timers; tap a line to go there.
-///   Right: Quests, Events, Deals, Summon, Mail (Events, Deals and Mail are placeholders for now). Above the bar: the last alliance chat lines.
-///   Bottom bar: Heroes, Skills, Backpack, Lineup, Alliance, and the big Campaign button.
+///   Right: Quests, Shop (Deals), Mail, Lineup, Calendar. Above the bar: the last alliance chat lines and the running event's callout.
+///   Bottom bar: Heroes, Skills, Backpack, Events, Alliance (Help all over it), PvP, and the big Campaign and World buttons.
 /// This script only wires the buttons and fills in the values; move and restyle things in the prefab.
 /// </summary>
 public class TownHudView : MonoBehaviour
 {
     public struct Actions
     {
-        public Action profile, store, coinStore, builders, resources, fight, heroes, skills, backpack, lineup, alliance, summon, chat, research, events, deals, mail, quests, worldMap;
+        public Action profile, store, coinStore, builders, resources, fight, heroes, skills, backpack, lineup, alliance, summon, chat, research, events, deals, mail, quests, worldMap, pvp, calendar;
         /// <summary>A building line in the tracker was tapped.</summary>
         public Action<string> building;
         /// <summary>A march line in the tracker was tapped (squad index).</summary>
@@ -32,7 +32,8 @@ public class TownHudView : MonoBehaviour
 
     [Header("Buttons")]
     [SerializeField] Button profile;
-    [SerializeField] Button store, coinStore, gemStore, fight, heroes, skills, backpack, lineup, alliance, summon, chat, events, deals, mail, quests, worldMap;
+    [SerializeField] Button store, coinStore, gemStore, fight, heroes, skills, backpack, lineup, alliance, summon, chat, events, deals, mail, quests, worldMap, pvp, calendar;
+    [Tooltip("Over the Alliance tab: helps every ally request at once; shown while there is one to help.")] [SerializeField] Button helpAll;
 
     [Header("Values")]
     [SerializeField] Image avatar;
@@ -49,14 +50,15 @@ public class TownHudView : MonoBehaviour
     [Tooltip("Red badge on Quests: quests to claim and chests to open.")]
     [SerializeField] GameObject questsDot, eventsDot;
     [SerializeField] TMP_Text questsCount;
-    [SerializeField] GameObject mailDot, dealsDot;
+    [SerializeField] GameObject mailDot, dealsDot, calendarDot, pvpDot;
     [Tooltip("Lock covers on the bottom bar (the right-hand column hides locked buttons instead).")]
-    [SerializeField] GameObject allianceLock, heroesLock, skillsLock, backpackLock, lineupLock, worldMapLock;
+    [SerializeField] GameObject allianceLock, heroesLock, skillsLock, backpackLock, lineupLock, worldMapLock, eventsLock, pvpLock;
 
     /// <summary>A bottom-bar tab, for the tutorial to point at.</summary>
     public RectTransform Tab(string name) => (RectTransform)(name switch
     {
-        "heroes" => heroes, "skills" => skills, "backpack" => backpack, "lineup" => lineup, "fight" => fight, "quests" => quests, "events" => events, _ => alliance,
+        "heroes" => heroes, "skills" => skills, "backpack" => backpack, "lineup" => lineup, "fight" => fight, "quests" => quests, "events" => events,
+        "pvp" => pvp, "calendar" => calendar, _ => alliance,
     }).transform;
     [SerializeField] TMP_Text mailCount;
 
@@ -114,6 +116,14 @@ public class TownHudView : MonoBehaviour
         Wire(mail, a.mail);
         Wire(quests, a.quests);
         Wire(worldMap, a.worldMap);
+        Wire(pvp, a.pvp);
+        Wire(calendar, a.calendar);
+        Wire(helpAll, () =>
+        {
+            int helped = Alliance.Service.HelpAll();
+            a.toast?.Invoke(helped > 0 ? $"Helped {helped} all{(helped == 1 ? "y" : "ies")}: +{helped * Alliance.CoinsPerHelp} alliance coins" : "No one to help");
+            Refresh();
+        });
         Wire(foodStore, a.resources);
         Wire(woodStore, a.resources);
         Wire(stoneStore, a.resources);
@@ -242,7 +252,11 @@ public class TownHudView : MonoBehaviour
             questsDot.SetActive(ready > 0);
             if (questsCount != null) questsCount.text = ready.ToString();
         }
-        if (eventsDot != null) eventsDot.SetActive(PlayerSignIn.Current.CanClaimToday || LiveEvents.Claimable > 0);
+        if (eventsDot != null) eventsDot.SetActive(LiveEvents.Claimable > 0);
+        if (calendarDot != null) calendarDot.SetActive(PlayerSignIn.Current.CanClaimToday);
+        bool pvpOpen = TownFeatures.IsUnlocked(TownFeatures.Arena);
+        if (pvpDot != null) pvpDot.SetActive(pvpOpen && (Arena.HasBadge() || Pvp.TournamentOpen(false) || Pvp.TournamentOpen(true)));
+        if (helpAll != null) helpAll.gameObject.SetActive(CanHelpAll());
         RefreshBanner();
         if (mailDot != null)
         {
@@ -259,9 +273,10 @@ public class TownHudView : MonoBehaviour
         if (dealsDot != null) dealsDot.SetActive(shopOpen && PlayerDeals.Current.AnythingReady);
         SetDealsEntryPoints(shopOpen);
         LayoutSide(TownFeatures.IsUnlocked(TownFeatures.DailyQuests),
-            Onboarding.Reached(BlueprintOnboarding.UnlockEvents),
             shopOpen,
-            Onboarding.Reached(BlueprintOnboarding.UnlockMail));
+            Onboarding.Reached(BlueprintOnboarding.UnlockMail),
+            Onboarding.Reached(BlueprintOnboarding.UnlockLineup),
+            Onboarding.Reached(BlueprintOnboarding.UnlockEvents));   // the Daily Sign-in came with Events
         // Alliance opens with its Town Hall level and a rebuilt Alliance Tower
         Lock(allianceLock, null, !TownFeatures.IsUnlocked(TownFeatures.Alliances) || PlayerBuildings.Current.IsRuined(Buildings.AllianceTower));
         Lock(worldMapLock, null, !LiveGameData.AllowWorldMap || !Onboarding.IsDone || !TownFeatures.IsUnlocked(TownFeatures.WorldMap));
@@ -269,6 +284,8 @@ public class TownHudView : MonoBehaviour
         Lock(skillsLock, skillsDot, !Onboarding.Reached(BlueprintOnboarding.UnlockSkills));
         Lock(backpackLock, backpackDot, !Onboarding.Reached(BlueprintOnboarding.UnlockBackpack));
         Lock(lineupLock, null, !Onboarding.Reached(BlueprintOnboarding.UnlockLineup));
+        Lock(eventsLock, eventsDot, !Onboarding.Reached(BlueprintOnboarding.UnlockEvents));
+        Lock(pvpLock, pvpDot, !pvpOpen);
 
         if (trackers != null) trackers.Refresh();
         RefreshChat();
@@ -280,11 +297,19 @@ public class TownHudView : MonoBehaviour
             if (b != null) b.gameObject.SetActive(shopOpen);
     }
 
+    /// <summary>An ally asks for help that this player hasn't given yet, and helps are left today (as the Alliance screen's Help all).</summary>
+    static bool CanHelpAll()
+    {
+        var s = Alliance.Service;
+        var a = s.Mine;
+        return a != null && s.HelpsLeftToday > 0 && a.requests.Any(r => r.memberId != s.PlayerId && !r.helpers.Contains(s.PlayerId));
+    }
+
     /// <summary>The right-hand column: a locked button is hidden (not covered) and the ones left close up from the top.</summary>
-    void LayoutSide(bool questsOpen, bool eventsOpen, bool dealsOpen, bool mailOpen)
+    void LayoutSide(bool questsOpen, bool dealsOpen, bool mailOpen, bool lineupOpen, bool calendarOpen)
     {
         float y = -128f;   // HyperCasualKit.MakeTownHud: first button at -128, 146 apart
-        foreach (var (b, open) in new[] { (quests, questsOpen), (events, eventsOpen), (deals, dealsOpen), (mail, mailOpen) })
+        foreach (var (b, open) in new[] { (quests, questsOpen), (deals, dealsOpen), (mail, mailOpen), (lineup, lineupOpen), (calendar, calendarOpen) })
         {
             if (b == null) continue;
             b.gameObject.SetActive(open);
