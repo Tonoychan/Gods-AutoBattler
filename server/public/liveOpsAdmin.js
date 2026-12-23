@@ -7,10 +7,71 @@ function mergeLiveOpsClient(bp) {
     campaign: bp.campaign,
     townFeatures: bp.townFeatures,
     townSystems: bp.townSystems,
+    gameRules: bp.gameRules,
     progression: bp.progression,
     mail: bp.mail,
     strings: bp.strings,
   };
+}
+
+/** Live ops > Game rules: [key, title, note, fields]; a field is [name, label, value built into the server and the game]. true / false = a switch. */
+const GAME_RULES = [
+  ["depots", "Depot raids", "Coin, Food, Wood and Stone Points count together, only a win uses one. Days start at 00:00 UTC. Beasts have no limit.", [
+    ["limitOn", "Daily limit on", true],
+    ["raidsPerDay", "Won raids a day", 9],
+  ]],
+  ["caravans", "Caravans", "After a won depot raid a caravan brings part of the loot once more. Others can raid it, a squad can guard it. Off: no new ones set off, those on their way still arrive.", [
+    ["live", "On", true],
+    ["loadPercent", "Load, % of the loot", 30],
+    ["minMinutes", "Shortest walk, minutes", 5],
+    ["maxMinutes", "Longest walk, minutes", 15],
+    ["honorUnguarded", "Honor for one without a guard", 5],
+    ["honorGuarded", "Honor for beating a guard (+1 for each 1,000 of its power)", 10],
+    ["bots", "Bots take part (development server only)", true],
+    ["botCaravans", "Bot caravans on the map", 4],
+    ["botRaidPercent", "Chance that a bot raids a player's caravan, %", 35],
+  ]],
+  ["allianceResearch", "Alliance research", "Paid with coins. Level 3 costs three times the coins per level.", [
+    ["limitOn", "Daily limit on", true],
+    ["coinsPerDay", "Coins a player can give a day", 20000],
+    ["coinsPerLevel", "Coins per level", 20000],
+    ["coinsPerAllianceCoin", "Coins for one alliance coin back", 100],
+  ]],
+  ["battleCountdown", "Countdown before a fight", "3, 2, 1, Fight! A tap skips it.", [
+    ["live", "On", true],
+    ["secondsPerNumber", "Seconds per number", 0.8],
+  ]],
+];
+
+function renderLoGameRules(rules) {
+  const el = document.getElementById("liveops-subtab-rules");
+  el.innerHTML = `
+    <h2>Game rules</h2>
+    <p class="hint">Switches and numbers of single features. 0 or empty uses the built-in number: use the switch to turn something off. The world server follows a saved version at once, the game when it loads it. Events (Kubera's Wheel, Treasure Hunt...) are on Events &gt; Schedule.</p>
+    <div class="signin-settings">${GAME_RULES.map(([key, title, note, fields]) => `
+      <details open><summary>${title}</summary>
+        <p class="hint">${note}</p>
+        ${fields.map(([name, label, builtIn]) => {
+          const id = `lo-rule-${key}-${name}`, v = rules?.[key]?.[name] ?? builtIn;
+          return typeof builtIn === "boolean"
+            ? `<label class="tutorial-toggle"><input type="checkbox" id="${id}" ${v ? "checked" : ""} /> ${label}</label>`
+            : `<label>${label} <input type="number" step="any" min="0" id="${id}" value="${Number(v)}" /></label>`;
+        }).join("")}
+      </details>`).join("")}
+    </div>`;
+  el.querySelectorAll("input").forEach((i) => i.addEventListener("change", () => markUiDirty()));
+}
+
+function collectLoGameRules() {
+  const out = { ...(blueprint?.gameRules || {}) };   // keeps what the form doesn't show
+  for (const [key, , , fields] of GAME_RULES) {
+    out[key] = { ...(out[key] || {}) };
+    for (const [name, , builtIn] of fields) {
+      const id = `lo-rule-${key}-${name}`;
+      out[key][name] = typeof builtIn === "boolean" ? loCheck(id, builtIn) : loNum(id, 0) || builtIn;
+    }
+  }
+  return out;
 }
 
 function loNum(id, fallback) {
@@ -32,7 +93,7 @@ function loText(id, fallback = "") {
 
 function renderLiveOpsPanel() {
   const lo = mergeLiveOpsClient(blueprint);
-  const mounts = ["gacha", "campaign", "features", "systems", "progression", "mail", "strings"];
+  const mounts = ["gacha", "campaign", "features", "systems", "rules", "progression", "mail", "strings"];
   if (!lo) {
     mounts.forEach((id) => {
       const el = document.getElementById("liveops-subtab-" + id);
@@ -158,6 +219,8 @@ function renderLiveOpsPanel() {
     )
     .join("");
   sm.querySelectorAll("input").forEach((el) => el.addEventListener("change", () => markUiDirty()));
+
+  renderLoGameRules(lo.gameRules);
 
   const p = lo.progression;
   document.getElementById("liveops-subtab-progression").innerHTML = `
@@ -358,6 +421,7 @@ function collectLiveOpsFromUI() {
     },
     townFeatures: { features },
     townSystems: collectLoTownSystems(),
+    gameRules: collectLoGameRules(),
     progression: {
       shardsPerUnit: loNum("lo-prog-shards", 10),
       coinsPerGem: loNum("lo-prog-cpg", 500),
@@ -370,6 +434,8 @@ function collectLiveOpsFromUI() {
 
 function validateLiveOpsFromUI(lo, rewardCatalog) {
   if (!lo?.gacha) return "Live ops: run npm run ensure-liveops.";
+  const walk = lo.gameRules?.caravans;
+  if (walk && walk.minMinutes > walk.maxMinutes) return "Caravans: the shortest walk cannot be longer than the longest.";
   const rewardIds = new Set((rewardCatalog || []).map((r) => r.id));
   if (lo.gacha.shardsMin > lo.gacha.shardsMax) return "Gacha: shards min cannot exceed max.";
   for (const row of lo.campaign.levelOverrides || []) {
@@ -398,7 +464,7 @@ function activateLiveOpsSubtab(name) {
   );
   root
     .querySelectorAll(
-      "#liveops-subtab-gacha, #liveops-subtab-campaign, #liveops-subtab-features, #liveops-subtab-systems, #liveops-subtab-progression, #liveops-subtab-mail, #liveops-subtab-strings"
+      "#liveops-subtab-gacha, #liveops-subtab-campaign, #liveops-subtab-features, #liveops-subtab-systems, #liveops-subtab-rules, #liveops-subtab-progression, #liveops-subtab-mail, #liveops-subtab-strings"
     )
     .forEach((p) => p.classList.remove("active"));
   document.getElementById("liveops-subtab-" + name)?.classList.add("active");

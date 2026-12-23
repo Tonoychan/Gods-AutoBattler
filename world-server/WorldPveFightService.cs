@@ -53,7 +53,7 @@ sealed class WorldPveFightService
         {
             rep.noFight = true;
             rep.title = "No raids left today";
-            rep.lines.Add($"You have won {Caravans.RaidsPerDay} raids on Coin, Food, Wood and Stone Points today. Your squad is coming back.");
+            rep.lines.Add($"You have won {GameRules.DepotRaidsPerDay} raids on Coin, Food, Wood and Stone Points today. Your squad is coming back.");
             return rep;
         }
 

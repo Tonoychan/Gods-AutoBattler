@@ -205,6 +205,7 @@ function validateBlueprint(data) {
     "campaign",
     "townFeatures",
     "townSystems",
+    "gameRules",
     "progression",
     "mail",
     "strings",
@@ -646,6 +647,14 @@ function validateBlueprint(data) {
     }
   }
   if (data?.townSystems != null) require(typeof data.townSystems === "object", "townSystems: object");
+  if (data?.gameRules != null) {
+    require(typeof data.gameRules === "object" && !Array.isArray(data.gameRules), "gameRules: object");
+    for (const [key, rule] of Object.entries(data.gameRules)) {
+      require(rule && typeof rule === "object", `gameRules.${key}: object`);
+      for (const [name, v] of Object.entries(rule || {}))
+        require(typeof v === "boolean" || (typeof v === "number" && Number.isFinite(v) && v >= 0), `gameRules.${key}.${name}: a switch or a number >= 0`);
+    }
+  }
   if (data?.progression != null) {
     const p = data.progression;
     require(p.shardsPerUnit >= 1, "progression.shardsPerUnit");

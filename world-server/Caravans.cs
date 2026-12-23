@@ -17,7 +17,7 @@ sealed record Caravan(string Id, string PlayerId, string Name, string Tag, strin
 }
 
 /// <summary>
-/// Coin, Food, Wood and Stone Points: a few wins a day, all four together, and after each win a caravan that brings part of the loot once more, slowly
+/// Coin, Food, Wood and Stone Points (numbers: GameRules): a few wins a day, all four together, and after each win a caravan that brings part of the loot once more, slowly
 /// enough for others to raid it. Its owner can send a squad along as a guard. Nothing runs by itself: the tick of its owner pays it out, the tick of a raider fights for it.
 /// </summary>
 sealed class Caravans(GameDatabase db, HeroCombatData heroes, ILogger<Caravans> log)
@@ -25,26 +25,23 @@ sealed class Caravans(GameDatabase db, HeroCombatData heroes, ILogger<Caravans> 
     /// <summary>Bots send caravans and raid the players': development only.</summary>
     public static bool Bots;
 
-    public const int RaidsPerDay = 9;
     const string DepotWin = "depotWin";
-    const float Share = 0.3f;
-    const double MinMinutes = 5, MaxMinutes = 15, FarTiles = 170;   // that far away, or farther: the longest walk
-    const int Honor = 5, BotCaravans = 4;
-    const double BotRaidOdds = 0.35;
+    const double FarTiles = 170;   // that far away, or farther: the longest walk
     static readonly object Gate = new();   // one raid takes all, and a caravan that is home can't be raided any more
 
     // ---------------------------------------------------------------- the daily limit
 
+    static int RaidsPerDay => GameRules.DepotRaidsPerDay;
     static int Won(GameDatabase db, string playerId, DateTime day) => db.ReportedActivity(playerId, DepotWin, day);
     static bool IsPoint(string targetId) => targetId.StartsWith('p');
 
     /// <summary>Why no squad can set off to a point now, or null. Squads on their way count: they may all win.</summary>
-    public string? CanRaidPoint(string playerId, string targetId) => !IsPoint(targetId) ? null
+    public string? CanRaidPoint(string playerId, string targetId) => !IsPoint(targetId) || RaidsPerDay == 0 ? null
         : Won(db, playerId, EventClock.Now) + db.ListMarches(playerId).Count(m => IsPoint(m.TargetId) && !m.Fought) >= RaidsPerDay ? "depot_limit" : null;
 
-    /// <summary>Uses up one of the day's raids for a win. False = there is none left.</summary>
-    public static bool CountWin(GameDatabase db, string playerId) => db.AddReportedActivity(playerId, DepotWin, 1, RaidsPerDay, EventClock.Now) == 1;
-    public static bool DayDone(GameDatabase db, string playerId) => Won(db, playerId, EventClock.Now) >= RaidsPerDay;
+    /// <summary>Counted without a limit too: it may be turned on during the day.</summary>
+    public static void CountWin(GameDatabase db, string playerId) => db.AddReportedActivity(playerId, DepotWin, 1, int.MaxValue, EventClock.Now);
+    public static bool DayDone(GameDatabase db, string playerId) => RaidsPerDay > 0 && Won(db, playerId, EventClock.Now) >= RaidsPerDay;
 
     // ---------------------------------------------------------------- setting off
 
@@ -53,11 +50,11 @@ sealed class Caravans(GameDatabase db, HeroCombatData heroes, ILogger<Caravans> 
     /// <summary>A point was won: part of its loot follows. Returns the line for the fight's report.</summary>
     public static string? SetOff(GameDatabase db, string playerId, MapSiteRow site, string kind, int loot)
     {
-        int amount = (int)MathF.Round(loot * Share);
-        if (amount <= 0 || db.GetWorldCastle(playerId) is not { X: >= 0 } home) return null;
+        int amount = (int)MathF.Round(loot * GameRules.CaravanShare);
+        if (!GameRules.Caravans || amount <= 0 || db.GetWorldCastle(playerId) is not { X: >= 0 } home) return null;
         var now = DateTime.UtcNow;   // not when the squad won: a player who asks hours later would have it home, safe from everybody
         var v = Make(playerId, db.PlayerName(playerId), db.AllianceTagOf(playerId), kind, amount, site.X, site.Y, home.X, home.Y, now);
-        if (Bots && Random.Shared.NextDouble() < BotRaidOdds) v = v with { BotRaid = now + (v.Home - now) * (0.4 + 0.5 * Random.Shared.NextDouble()) };
+        if (Bots && GameRules.CaravanBots && Random.Shared.NextDouble() < GameRules.BotRaidOdds) v = v with { BotRaid = now + (v.Home - now) * (0.4 + 0.5 * Random.Shared.NextDouble()) };
         db.AddCaravan(v);
         return $"A caravan brings {amount:N0} {Word(kind)} more, home in {Math.Round((v.Home - now).TotalMinutes)} min. Others can raid it: guard it!";
     }
@@ -65,7 +62,7 @@ sealed class Caravans(GameDatabase db, HeroCombatData heroes, ILogger<Caravans> 
     static Caravan Make(string playerId, string name, string tag, string kind, int amount, int fromX, int fromY, int toX, int toY, DateTime start)
     {
         double far = Math.Sqrt((toX - fromX) * (toX - fromX) + (toY - fromY) * (toY - fromY));
-        return new("v" + Guid.NewGuid().ToString("N")[..12], playerId, name, tag, kind, amount, fromX, fromY, toX, toY, start, start.AddMinutes(MinMinutes + (MaxMinutes - MinMinutes) * Math.Min(1, far / FarTiles)));
+        return new("v" + Guid.NewGuid().ToString("N")[..12], playerId, name, tag, kind, amount, fromX, fromY, toX, toY, start, start.AddMinutes(GameRules.CaravanMinMinutes + (GameRules.CaravanMaxMinutes - GameRules.CaravanMinMinutes) * Math.Min(1, far / FarTiles)));
     }
 
     static string Word(string kind) => kind == "coins" ? "coins" : WorldPveRules.ResourceName(kind);
@@ -143,7 +140,7 @@ sealed class Caravans(GameDatabase db, HeroCombatData heroes, ILogger<Caravans> 
                 if (!db.TakeCaravan(v.Id)) throw new InvalidOperationException("unreachable: caravans are taken under the gate");
                 db.Grant(playerId, v.Kind, v.Amount);
                 rep.rewards.Add(new RewardLineDto { kind = v.Kind, amount = v.Amount });
-                int honor = guards.Count == 0 ? Honor : HonorFor(Power(guards));
+                int honor = guards.Count == 0 ? GameRules.CaravanHonor : HonorFor(Power(guards));
                 db.AddPlayerHonor(playerId, honor);
                 rep.lines.Add(guards.Count == 0 ? "Nobody guarded it." : "You beat its guard.");
                 rep.lines.Add($"+{honor} Honor");
@@ -160,7 +157,7 @@ sealed class Caravans(GameDatabase db, HeroCombatData heroes, ILogger<Caravans> 
         }
     }
 
-    static int HonorFor(int guardPower) => WorldCastleRules.HonorPerWin + guardPower / WorldCastleRules.PowerPerExtraHonor;
+    static int HonorFor(int guardPower) => GameRules.CaravanGuardHonor + guardPower / WorldCastleRules.PowerPerExtraHonor;
 
     /// <summary>Who defends it at a moment; guard: the owner's squad that does.</summary>
     List<FightUnit> Guards(Caravan v, DateTime at, out WorldMarchRow? guard)
@@ -240,18 +237,19 @@ sealed class Caravans(GameDatabase db, HeroCombatData heroes, ILogger<Caravans> 
     /// <summary>Keeps a few bots' caravans on the road, their guards measured by the player who looks.</summary>
     void BotUpkeep(string playerId, DateTime now)
     {
-        if (!Bots || db.Caravans().Count(v => v.Bot && v.Home > now) >= BotCaravans) return;
+        int want = GameRules.BotCaravans;
+        if (!Bots || !GameRules.Caravans || !GameRules.CaravanBots || db.Caravans().Count(v => v.Bot && v.Home > now) >= want) return;
         lock (Gate)
         {
             var bots = db.Caravans().Where(v => v.Bot).ToList();
             foreach (var old in bots.Where(v => v.Home <= now)) db.TakeCaravan(old.Id);
             var points = db.ListMapIds("world_map_site", "site_id", Kingdom.Id).Where(IsPoint).ToList();
-            for (int n = bots.Count(v => v.Home > now); n < BotCaravans && points.Count > 0; n++)
+            for (int n = bots.Count(v => v.Home > now); n < want && points.Count > 0; n++)
             {
                 if (BotCastle("") is not { } bot || db.GetMapSite(Kingdom.Id, points[Random.Shared.Next(points.Count)]) is not { } p) return;
                 bool resource = WorldPveRules.IsResource(p.Look);
                 int loot = p.Level * (resource ? WorldPveRules.ResourcePerLevel(p.Look) : WorldPveRules.CoinPointCoinsPerLevel);
-                var v = Make("", bot.Name, bot.Tag, resource ? p.Look : "coins", (int)MathF.Round(loot * Share), p.X, p.Y, bot.X, bot.Y, now);
+                var v = Make("", bot.Name, bot.Tag, resource ? p.Look : "coins", (int)MathF.Round(loot * GameRules.CaravanShare), p.X, p.Y, bot.X, bot.Y, now);
                 if (Random.Shared.Next(2) == 0) v = v with { GuardPower = BotPower(playerId, bot), GuardFrom = now };
                 db.AddCaravan(v);
             }
@@ -267,13 +265,13 @@ sealed class Caravans(GameDatabase db, HeroCombatData heroes, ILogger<Caravans> 
         string tag = db.AllianceTagOf(playerId);
         return new
         {
-            used = Won(db, playerId, EventClock.Now), perDay = RaidsPerDay,
+            used = Won(db, playerId, EventClock.Now), perDay = RaidsPerDay, load = GameRules.Caravans ? GameRules.CaravanShare : 0f,
             list = db.Caravans().Where(v => v.Home > now).Select(v => new
             {
                 id = v.Id, name = v.Name, tag = v.Tag, kind = v.Kind, amount = v.Amount, fromX = v.FromX, fromY = v.FromY, toX = v.ToX, toY = v.ToY,
                 startUtc = v.Start.ToString("O"), homeUtc = v.Home.ToString("O"), mine = v.PlayerId == playerId, ally = v.PlayerId != playerId && tag != "" && v.Tag == tag,
                 // a guard on its way is only its owner's to know
-                guardPower = v.Guarded(now) || v.PlayerId == playerId ? v.GuardPower : 0, honor = v.Guarded(now) ? HonorFor(v.GuardPower) : Honor,
+                guardPower = v.Guarded(now) || v.PlayerId == playerId ? v.GuardPower : 0, honor = v.Guarded(now) ? HonorFor(v.GuardPower) : GameRules.CaravanHonor,
             }).ToList(),
         };
     }

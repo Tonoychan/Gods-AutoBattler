@@ -1,12 +1,22 @@
 """Caravans (Docs/WorldMap.md): nine won raids a day on Coin, Food, Wood and Stone Points together, a lost one is free, beasts have no limit;
 each win sends a caravan with 30% more, others raid it, the owner's squad can guard it, and the bots' caravans.
 Run from the repo root:  python -I tools/server-tests/test_caravans.py"""
-import os, sys, time
+import json, os, sys, tempfile, time
 from datetime import datetime, timedelta, timezone
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 os.environ["CaravanBots"] = os.environ.get("CARAVAN_BOTS", "false")   # the server reads it as a setting
-from harness import Player, check, run
+from harness import ROOT, Player, check, run
 
+FILE = os.path.join(tempfile.mkdtemp(prefix="blueprint-"), "blueprint.json")
+data = json.load(open(os.path.join(ROOT, "server", "blueprint.json"), encoding="utf-8"))
+def save(**rules):
+    """The admin saves Live ops > Game rules."""
+    data["gameRules"] = rules
+    with open(FILE, "w", encoding="utf-8") as f: json.dump(data, f)
+    save.n += 1
+    os.utime(FILE, (time.time() + save.n,) * 2)   # a new time stamp even when saved twice in one tick
+save.n = 0
+save()
 SQUAD = ["Shiva", "Durga", "Vishnu", "Isis", "Lakshmi"]
 now = lambda: datetime.now(timezone.utc)
 iso = lambda t: t.strftime("%Y-%m-%dT%H:%M:%S.%f0Z")
@@ -112,6 +122,27 @@ def test(server):
     check(send(a, others[0]["id"], ok=False) == "depot_limit", "no tenth")
     check(fight(a, beast["id"])["won"], "beasts have no limit")
 
+    # the admin's switches
+    home(); server.sql("DELETE FROM caravan")
+    save(depots={"limitOn": False}, caravans={"live": False})
+    f = fight(a, coin["id"])
+    s = on_map(a)
+    check(f["won"] and s["perDay"] == 0 and s["used"] == 10 and s["list"] == [], "limit off: a tenth win; caravans off: none sets off")
+    home()
+    save(depots={"limitOn": True, "raidsPerDay": 11}, caravans={"live": True, "loadPercent": 50, "minMinutes": 2, "maxMinutes": 2})
+    f = fight(a, coin["id"])
+    s = on_map(a)
+    v = s["list"][0]
+    check(s["perDay"] == 11 and s["used"] == 11 and v["amount"] == round(f["rewards"][0]["amount"] * 0.5), "other numbers: 11 a day, half the loot")
+    check(abs((when(v["homeUtc"]) - when(v["startUtc"])).total_seconds() - 120) < 1, "in 2 minutes")
+
+    # alliance research
+    a.post("/wallet/grant", {"kind": "coins", "amount": 90000, "reason": "test"})
+    fund = lambda coins: a.post("/alliance/research/fund", {"id": "might", "coins": coins}, ok=False)
+    check(fund(25000)[0] >= 400, "25,000 coins are too many for a day")
+    save(allianceResearch={"limitOn": False})
+    check(fund(25000)[0] == 200, "not without the limit")
+
 
 def test_bots(server):
     a = Player("a").setup("AAA", SQUAD)
@@ -134,4 +165,4 @@ def test_bots(server):
     check(len([n for n in notes if n["replayId"]]) == 1 and len(left) == (1 if "tried" in notes[0]["title"] else 0), f"a guard fights for it: {notes[0]['title']}")
 
 
-run(test_bots if os.environ["CaravanBots"] == "true" else test)
+run(test_bots if os.environ["CaravanBots"] == "true" else test, FILE)

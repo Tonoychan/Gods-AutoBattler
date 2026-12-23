@@ -64,6 +64,7 @@ function applyAdminEdits(config, edits) {
   if (edits.campaign !== undefined) config.campaign = edits.campaign;
   if (edits.townFeatures !== undefined) config.townFeatures = edits.townFeatures;
   if (edits.townSystems !== undefined) config.townSystems = edits.townSystems;
+  if (edits.gameRules !== undefined) config.gameRules = edits.gameRules;
   if (edits.progression !== undefined) config.progression = edits.progression;
   if (edits.mail !== undefined) config.mail = edits.mail;
   if (edits.strings !== undefined) config.strings = edits.strings;

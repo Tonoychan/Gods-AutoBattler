@@ -1,0 +1,26 @@
+/// <summary>The admin page's Live ops > Game rules (blueprint "gameRules"): switches and numbers of single features. What is missing is as built in; the page shows the same numbers.</summary>
+static class GameRules
+{
+    static float N(float builtIn, string feature, string name) => Blueprint.Number(builtIn, "gameRules", feature, name);
+    static bool On(string feature, string name) => Blueprint.On(true, "gameRules", feature, name);
+
+    /// <summary>Won raids a day on Coin, Food, Wood and Stone Points together; 0 = no limit.</summary>
+    public static int DepotRaidsPerDay => On("depots", "limitOn") ? (int)N(9, "depots", "raidsPerDay") : 0;
+
+    /// <summary>Off: no new ones set off; those on their way still get home.</summary>
+    public static bool Caravans => On("caravans", "live");
+    public static float CaravanShare => N(30, "caravans", "loadPercent") / 100f;
+    public static float CaravanMinMinutes => N(5, "caravans", "minMinutes");
+    public static float CaravanMaxMinutes => Math.Max(CaravanMinMinutes, N(15, "caravans", "maxMinutes"));
+    public static int CaravanHonor => (int)N(5, "caravans", "honorUnguarded");
+    public static int CaravanGuardHonor => (int)N(10, "caravans", "honorGuarded");
+    /// <summary>Bots only ever do this in Development.</summary>
+    public static bool CaravanBots => On("caravans", "bots");
+    public static int BotCaravans => (int)N(4, "caravans", "botCaravans");
+    public static float BotRaidOdds => N(35, "caravans", "botRaidPercent") / 100f;
+
+    /// <summary>Coins a player may give to alliance research in a day; int.MaxValue = no limit.</summary>
+    public static int ResearchPerDay => On("allianceResearch", "limitOn") ? (int)N(20000, "allianceResearch", "coinsPerDay") : int.MaxValue;
+    public static int ResearchCostPerLevel => (int)N(20000, "allianceResearch", "coinsPerLevel");
+    public static int ResearchCoinsPerAllianceCoin => (int)N(100, "allianceResearch", "coinsPerAllianceCoin");
+}

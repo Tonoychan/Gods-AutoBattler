@@ -16,11 +16,9 @@ sealed partial class WorldAllianceService
     public const int WinsPerDay = 40;   // campaign wins the quest counts from one player a day (the game reports them)
     static readonly (string id, string name, int maxLevel)[] Researches =
         { ("might", "United Might", 5), ("vitality", "United Vitality", 5), ("guard", "United Guard", 5), ("swift", "Swift Hands", 5), ("veins", "Golden Veins", 5) };
-    static int ResearchCost(int toLevel) => 20_000 * toLevel;
-    /// <summary>Coins put into research: the least at once, and how many give one alliance coin.</summary>
-    const int ResearchLeast = 1000, ResearchCoinsPerAllianceCoin = 100;
-    /// <summary>So many coins a player may give in a day, in whatever alliance (the game has the same number).</summary>
-    const int ResearchPerDay = 20_000;
+    static int ResearchCost(int toLevel) => GameRules.ResearchCostPerLevel * toLevel;
+    /// <summary>The least coins to put into research at once.</summary>
+    const int ResearchLeast = 1000;
     static int ShopSlots(int level) => level >= TempleLevel ? 8 : level >= ExpeditionLevel ? 6 : 4;
 
     static string Week
@@ -295,13 +293,13 @@ sealed partial class WorldAllianceService
             if (coins < ResearchLeast) return $"At least {ResearchLeast:N0} coins";
             int left = Enumerable.Range(r.level + 1, def.maxLevel - r.level).Sum(ResearchCost) - r.funded;
             coins = Math.Min(coins, left);   // never more than the last level needs
-            int today = p.researchDay == Today ? p.researchToday : 0, more = ResearchPerDay - today;
-            if (coins > more) return more <= 0 ? $"You gave {ResearchPerDay:N0} coins today: come back tomorrow" : $"You can give {more:N0} more coins today";
+            int today = p.researchDay == Today ? p.researchToday : 0, more = GameRules.ResearchPerDay - today;   // in whatever alliance
+            if (coins > more) return more <= 0 ? $"You gave {today:N0} coins today: come back tomorrow" : $"You can give {more:N0} more coins today";
             if (!db.Spend(playerId, "coins", coins).ok) return $"Needs {coins:N0} coins";
             paid = coins;
             p.researchDay = Today;
             p.researchToday = today + coins;
-            p.coins += coins / ResearchCoinsPerAllianceCoin;
+            p.coins += coins / GameRules.ResearchCoinsPerAllianceCoin;
             p.weeklyPoints += coins / 200;
             db.SetAlliancePlayer(playerId, p);
             r.funded += coins;

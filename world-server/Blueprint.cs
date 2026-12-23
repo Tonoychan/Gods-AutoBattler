@@ -51,12 +51,17 @@ static class Blueprint
     /// above 0, as in the game (BlueprintLiveOps.Or).</summary>
     public static float Number(float fallback, params string[] at) => Raw(at) is { } v && v > 0 ? v : fallback;
 
+    /// <summary>A switch at a path; the fallback when it is missing.</summary>
+    public static bool On(bool fallback, params string[] at) => At(at) is { ValueKind: JsonValueKind.True or JsonValueKind.False } e ? e.GetBoolean() : fallback;
+
     /// <summary>A number at a path as it is (0 counts), or null when missing.</summary>
-    public static float? Raw(params string[] at)
+    public static float? Raw(params string[] at) => At(at) is { ValueKind: JsonValueKind.Number } e ? e.GetSingle() : null;
+
+    static JsonElement? At(string[] at)
     {
         if (Root is not { } e) return null;
         foreach (var name in at)
             if (e.ValueKind != JsonValueKind.Object || !e.TryGetProperty(name, out e)) return null;
-        return e.ValueKind == JsonValueKind.Number ? e.GetSingle() : null;
+        return e;
     }
 }
