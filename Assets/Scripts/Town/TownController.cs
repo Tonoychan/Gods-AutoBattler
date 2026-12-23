@@ -401,6 +401,13 @@ public partial class TownController : MonoBehaviour, ISceneReady
         RunOnboarding();
     }
 
+    IEnumerator CoinsFromCallout()
+    {
+        yield return new WaitForSecondsRealtime(onboarding.StepDelay + 0.35f);   // the callout is up and read for a moment
+        if (Onboarding.Step == Onboarding.GotCoins) hud?.FlyCoins(onboarding.Bubble);
+        else hud?.ReleaseCoins();
+    }
+
     IEnumerator RunOnboardingSoon()
     {
         yield return null;   // the screen the tap opened draws first; the overlay adds its own step delay
@@ -499,6 +506,9 @@ public partial class TownController : MonoBehaviour, ISceneReady
                     });
                 break;
             case Onboarding.GotCoins:
+                // the 200 coins fly out of the callout onto the coin pill, which counts 0 -> 200 (user)
+                hud?.HoldCoins(Mathf.Max(0, PlayerInventory.Current.coins - Onboarding.StartCoins));
+                StartCoroutine(CoinsFromCallout());
                 ShowStep(step, ShrineRect, $"The Shrine stands again! Here are {R(Onboarding.StartCoins + " coins")}. We use coins to call heroes at the Shrine: {R($"one summon costs {GachaBanner.Standard.Cost(1)}")}. Tap the Shrine to go in.",
                     () => { CloseScreens(); OpenGacha(); Next(Onboarding.SummonOnce); });
                 break;

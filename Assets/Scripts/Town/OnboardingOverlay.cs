@@ -19,6 +19,9 @@ public class OnboardingOverlay
     readonly Vector2 guidePos, bubblePos;
 
     public bool IsOpen => v.gameObject.activeSelf;
+    /// <summary>The speech bubble (what coins fly out of) and how long a step waits before it shows.</summary>
+    public RectTransform Bubble => v.bubble;
+    public float StepDelay => v.stepDelay;
 
     public OnboardingOverlay(RectTransform canvasRoot)
     {

@@ -1,3 +1,4 @@
+using System.Collections;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -229,7 +230,7 @@ public class TownHudView : MonoBehaviour
             shownLevel = lv;
         }
         if (power != null) power.text = PlayerPower.Total().ToString("N0");
-        if (coins != null) coins.text = RewardItem.Short(inv.coins);
+        if (coins != null) coins.text = RewardItem.Short(heldCoins ?? inv.coins);
         if (gems != null) gems.text = RewardItem.Short(inv.gems);
         if (food != null) food.text = RewardItem.Short(inv.food);
         if (wood != null) wood.text = RewardItem.Short(inv.wood);
@@ -294,6 +295,76 @@ public class TownHudView : MonoBehaviour
 
         if (trackers != null) trackers.Refresh();
         RefreshChat();
+    }
+
+    int? heldCoins;   // while coins fly in, the pill shows this instead of the wallet
+
+    /// <summary>The coin pill keeps showing <paramref name="shown"/> until <see cref="FlyCoins"/> brings the rest in.</summary>
+    public void HoldCoins(int shown) { heldCoins = shown; if (coins != null) coins.text = RewardItem.Short(shown); }
+    public void ReleaseCoins() { heldCoins = null; Refresh(); }
+
+    /// <summary>Coins fly from <paramref name="from"/> (the tutorial's callout) onto the coin pill, which counts up from the
+    /// held number to the wallet (user; the Town's claims fly and count up, see Docs ui-motion).</summary>
+    public void FlyCoins(RectTransform from) => StartCoroutine(FlyCoinsRoutine(from));
+
+    IEnumerator FlyCoinsRoutine(RectTransform from)
+    {
+        var pill = coins != null ? coins.transform.parent as RectTransform : null;
+        var layer = coins != null && coins.canvas != null ? (RectTransform)coins.canvas.rootCanvas.transform : null;
+        if (pill == null || layer == null || from == null) { heldCoins = null; Refresh(); yield break; }
+        const int Pieces = 8;
+        const float Flight = 0.7f, Gap = 0.06f, Count = 0.8f;
+        Vector2 a = layer.InverseTransformPoint(from.TransformPoint(from.rect.center));
+        var icon = (RectTransform)pill.Find("Icon");
+        var end = icon != null ? icon : pill;
+        Vector2 b = layer.InverseTransformPoint(end.TransformPoint(end.rect.center));
+        var flying = new List<(RectTransform rt, Vector2 ctrl)>();
+        for (int i = 0; i < Pieces; i++)
+        {
+            var go = new GameObject("FlyingCoin", typeof(RectTransform), typeof(Image));
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(layer, false);
+            rt.SetAsLastSibling();   // over the tutorial's dim and callout
+            rt.sizeDelta = new Vector2(72f, 72f);
+            rt.anchoredPosition = a;
+            rt.localScale = Vector3.zero;
+            var img = go.GetComponent<Image>();
+            img.sprite = UiTheme.Instance.coinIcon;
+            img.preserveAspect = true;
+            img.raycastTarget = false;
+            flying.Add((rt, (a + b) * 0.5f + new Vector2(UnityEngine.Random.Range(-220f, 220f), UnityEngine.Random.Range(120f, 300f))));
+        }
+        int start = heldCoins ?? 0, landed = 0;
+        float t0 = Time.unscaledTime;
+        while (landed < Pieces)
+        {
+            float now = Time.unscaledTime - t0;
+            landed = 0;
+            for (int i = 0; i < flying.Count; i++)
+            {
+                var (rt, ctrl) = flying[i];
+                float k = Mathf.Clamp01((now - i * Gap) / Flight);
+                if (k >= 1f) { landed++; if (rt.gameObject.activeSelf) { rt.gameObject.SetActive(false); pill.localScale = Vector3.one * 1.15f; } continue; }
+                if (k <= 0f) continue;
+                float e = k * k * (3f - 2f * k);
+                rt.anchoredPosition = (1 - e) * (1 - e) * a + 2 * (1 - e) * e * ctrl + e * e * b;
+                rt.localScale = Vector3.one * Mathf.Lerp(0.6f, 1.2f, Mathf.Sin(k * Mathf.PI)) * Mathf.Min(1f, k / 0.15f);
+            }
+            pill.localScale = Vector3.MoveTowards(pill.localScale, Vector3.one, Time.unscaledDeltaTime * 2f);
+            yield return null;
+        }
+        foreach (var (rt, _) in flying) Destroy(rt.gameObject);
+        int target = PlayerInventory.Current.coins;
+        for (float t = 0f; t < Count; t += Time.unscaledDeltaTime)
+        {
+            heldCoins = Mathf.RoundToInt(Mathf.Lerp(start, target, t / Count));
+            coins.text = RewardItem.Short(heldCoins.Value);
+            pill.localScale = Vector3.MoveTowards(pill.localScale, Vector3.one, Time.unscaledDeltaTime * 2f);
+            yield return null;
+        }
+        heldCoins = null;
+        pill.localScale = Vector3.one;
+        Refresh();
     }
 
     void SetDealsEntryPoints(bool shopOpen)
