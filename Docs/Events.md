@@ -210,7 +210,11 @@ Sizes: S = small, M = medium, L = large.
       query over all rows of a run table `Kingdom.Owns(column)`. Who asks first pays their own kingdom's boards. A newcomer has a kingdom with their first request; places are counted from castles on the map plus whoever was here in the
       last day. Setting `KingdomSize`. Bot alliances only in Kingdom 1. Test: `test_kingdoms.py`. Cheats (tab DATE): new kingdom with me, back to Kingdom 1. Shown on the World Map's pill and in Profile > Settings.
 - [ ] 5.3b merging quiet kingdoms: not built, no kingdom needs it before launch. To decide first: when one counts as quiet, how long before players are told, what happens to held buildings and equal alliance tags.
-- [ ] 5.4 monthly KvK (36): the user wants it as the LAST event, needs 5.3.
+- [ ] 5.4 monthly KvK (36), the LAST event. Decided (user, 2026-12-23): 40 fighters a side ("try"); alliance leaders elect the King, a vote counts the members active in the last 7 days ("try"); it only runs once two
+      kingdoms are at least 30 days old. Design board: eight screens "Kingdom War" at the bottom of the phase 5 canvas, WAITING FOR THE USER'S APPROVAL, nothing is built. The battle as proposed: `Battleground.cs` with its own
+      numbers, 140 x 140 fields, 45 minutes in three parts: 8 shrines and pots; after 15 minutes 4 guardian temples, each with a blessing for the side with more squads inside (Indra damage, Agni marches, Varuna rest, Yama points
+      from castles); after 30 minutes the Svarga Gate with 10 slots, 8,000 a minute and 20,000 at the end for its holder. New beside Samudra Manthan: blessings, the gate's slots, the King's orders on the map, substitutes. The Attacker
+      (more preparation days won, the best 50 players of each kingdom count) rests 60 seconds instead of 90, starts nearer the middle, and its King picks the hour. All numbers to be measured with bots first.
 
 **Phase 6: before KvK (user, 2026-12-23)**
 - [x] 6.1 Rate-up summon festival (26). Design board: three screens at the bottom of the phase 5 canvas, approved (user, 2026-12-23), one week a month, Shiva first. 7 days, a second banner at the Shrine for the Shrine's coin price; the
