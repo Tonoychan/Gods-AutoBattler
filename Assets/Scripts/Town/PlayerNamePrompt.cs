@@ -75,7 +75,6 @@ public class PlayerNamePrompt
         okRt.anchoredPosition = new Vector2(rename ? 180f : 0f, okRt.anchoredPosition.y);
         v.callout.Hide();
         backdrop.color = rename ? dimColor : Color.black;   // first launch: nothing of the Town shows behind the name window
-        if (v.palace != null) v.palace.SetActive(!rename);   // ...but the palace picture does
         v.gameObject.SetActive(true);
         v.transform.SetAsLastSibling();
         v.field.text = current ?? "";

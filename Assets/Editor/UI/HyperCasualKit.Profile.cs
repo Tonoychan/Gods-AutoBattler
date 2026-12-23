@@ -69,31 +69,38 @@ public static partial class HyperCasualKit
         img.color = Color.black;
         img.raycastTarget = true;   // nothing behind it can be tapped while loading
         var v = root.AddComponent<LoadingView>();
-        // canvas P_Loading: the heavenly palace behind a light dim, five big hero faces on each side of the title (user: faces only)
+        // canvas P_Loading: the heavenly palace behind a light dim, five heroes on each side of the title, so big (user)
+        // that they stand below the bottom edge and mostly their heads and shoulders show
         PalaceBackdrop(root.transform);
         var heroes = NewUI("Heroes", root.transform);
         ((RectTransform)heroes.transform).Fill();
         var anim = heroes.AddComponent<LoadingHeroes>();
-        // name, left edge in the 1920 frame, centre height (from the middle), size: the back row first so the front draws over it
-        (string name, float x, float y, float size)[] lefts = { ("Vishnu", 40, 190, 240), ("Rama", 290, 230, 230), ("Shiva", 0, -120, 260), ("Hanuman", 330, -110, 250), ("Krishna", 150, -190, 270) };
-        (string name, float x, float y, float size)[] rights = { ("Durga", 1640, 190, 240), ("Indra", 1400, 230, 230), ("Kali", 1660, -120, 260), ("Agni", 1340, -110, 250), ("Ganesha", 1500, -190, 270) };
-        AvatarIconView Face((string name, float x, float y, float size) e, bool right, out RectTransform move)
+        // name, picture centre in the 1920 frame, bottom edge (below the screen), size: the back row first, the front draws over it
+        (string name, float x, float bottom, float size)[] lefts = { ("Vishnu", 170, -180, 620), ("Rama", 390, -200, 600), ("Shiva", 40, -330, 660), ("Hanuman", 470, -340, 640), ("Krishna", 250, -380, 680) };
+        RectTransform Hero((string name, float x, float bottom, float size) e, bool right)
         {
             var slot = NewUI(e.name, heroes.transform);
-            Pin((RectTransform)slot.transform, right ? MR : ML, new Vector2(right ? -(1920f - e.x - e.size) : e.x, e.y), new Vector2(e.size, e.size));
-            var icon = NestItem(AvatarIconPrefab(), slot.transform, "Face");
-            move = (RectTransform)icon.transform;
-            Stretch(move, 0, 0, 0, 0);
-            return icon.GetComponent<AvatarIconView>();
+            var at = right ? new Vector2(1f, 0f) : Vector2.zero;
+            Pin((RectTransform)slot.transform, at, new Vector2(right ? -(e.x - e.size / 2f) : e.x - e.size / 2f, e.bottom), new Vector2(e.size, e.size));
+            var move = NewUI("Hero", slot.transform);
+            ((RectTransform)move.transform).Fill();
+            var def = GameCatalog.Instance != null ? GameCatalog.Instance.Hero(e.name) : null;
+            var img = AddImage(move, def != null ? HeroMenuArt.Portrait(def) : null, false);
+            img.preserveAspect = true;
+            img.raycastTarget = false;
+            if (def == null) img.enabled = false;
+            if (right) move.transform.localScale = new Vector3(-1f, 1f, 1f);   // the right side looks in, at the title
+            return (RectTransform)move.transform;
         }
-        var all = new System.Collections.Generic.List<(string, float, float, float)>(lefts);
-        all.AddRange(rights);
-        anim.heroes = System.Array.ConvertAll(all.ToArray(), e => e.Item1);
-        anim.faces = new AvatarIconView[all.Count];
+        // the right side mirrors the left: same places measured from the right edge
+        string[] rightNames = { "Durga", "Indra", "Kali", "Agni", "Ganesha" };
         anim.left = new RectTransform[lefts.Length];
-        anim.right = new RectTransform[rights.Length];
-        for (int i = 0; i < lefts.Length; i++) anim.faces[i] = Face(lefts[i], false, out anim.left[i]);
-        for (int i = 0; i < rights.Length; i++) anim.faces[lefts.Length + i] = Face(rights[i], true, out anim.right[i]);
+        anim.right = new RectTransform[lefts.Length];
+        for (int i = 0; i < lefts.Length; i++)
+        {
+            anim.left[i] = Hero(lefts[i], false);
+            anim.right[i] = Hero((rightNames[i], lefts[i].x, lefts[i].bottom, lefts[i].size), true);
+        }
         PText(root.transform, "Title", "Gods AutoBattler", 120, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, MC, new Vector2(0f, 110f), new Vector2(1600f, 170f));
         v.bar = PBar(root.transform, "Bar", "Bar_Fill_Green", 4f);
         Pin((RectTransform)v.bar.transform, MC, new Vector2(0f, -50f), new Vector2(820f, 44f));
@@ -213,10 +220,6 @@ public static partial class HyperCasualKit
         Stretch((RectTransform)root.transform, 0, 0, 0, 0);
         var v = root.AddComponent<NamePromptView>();
         var p = PModal(root, new Vector2(1100f, 640f), "Welcome, traveller", out v.dim, out v.close, out var title);
-        // first launch: the loading screen's palace behind the window instead of black (user)
-        v.palace = PalaceBackdrop(root.transform);
-        v.palace.transform.SetAsFirstSibling();
-        v.palace.SetActive(false);
         v.title = title;
         v.sub = PText(p, "Sub", "What should the gods call you?", 32, ParchmentKit.InkSoft, TextAlignmentOptions.Center, PFont.Black);
         TopStrip(v.sub.rectTransform, 40, 40, 40, 48);
