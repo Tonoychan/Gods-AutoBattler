@@ -203,11 +203,21 @@ Sizes: S = small, M = medium, L = large.
       a tile. A tap on the own castle shows the squads at home and changes their heroes (the World Map's squads, in the Lineup). Checked in Play mode at 2800x1272 and 1920x1080, from both sides: entering early, chat,
       sharing, teleports, pots, a castle attack, the cards, the Lineup and back, the result. Not checked: a phone (pinching only by code), two real games in one battle, frame rate with 60 players. Not built: a
       pop-up in the Town when a battle opens (the event's card says it), watching a fight.
-- [ ] 5.3 several kingdoms. Decided (user, 2026-12-23): new players join the newest kingdom, the next one opens when it is full; small kingdoms of 100 to 200 players; nobody moves between kingdoms, quiet ones
-      are merged instead. Checked: the map has room for about 1,800 castles, at 200 half of it is still free, at 1,000 only 13%; 790 beasts and points are 4 each for 200 players. Proposed: 200.
+- [ ] 5.3 several kingdoms. Decided (user, 2026-12-23): new players join the newest kingdom, the next one opens when it is full; 200 players a kingdom; nobody moves between kingdoms, quiet ones
+      are merged instead. Checked: the map has room for about 1,800 castles, at 200 half of it is still free, at 1,000 only 13%; 790 beasts and points are 4 each for 200 players.
 - [ ] 5.4 monthly KvK (36): the user wants it as the LAST event, needs 5.3.
 
-Later phase (not now): 2, 4, 12, 26, 27, 31.
+**Phase 6: before KvK (user, 2026-12-23)**
+- [ ] 6.1 Rate-up summon festival (26). Design board: three screens at the bottom of the phase 5 canvas, NOT approved yet. Proposed: 7 days, a second banner at the Shrine for the Shrine's coin price; the
+      festival's hero 1% (usually 0.025%), other heroes 0.5%, skills 4%, hero shards 45% (every second one the hero's), skill shards 49.5%; the hero for sure with the 150th summon, the count is kept for the
+      next festival; rewards at 10, 30, 60, 100, 200 summons. Mean without luck counted: about 78 summons, 15,600 coins at Shrine level 1.
+- [ ] New in the spec (user, 2026-12-23), read it there: 38 Barbarian Siege (60 waves against every member's castle defence), 39 Dragon Feast (a dragon on the map, 5 attacks, the best hit counts), 40 Kingdom
+      Knockout (a 1v1 bracket with coin bets; check gambling rules first). Their boards are for a kingdom, so 5.3 comes before or they start with the one there is.
+- [ ] The live schedule: `server/blueprint.json` has no event yet, all entries are in the Development blueprint only.
+- OPEN, security: `/gacha/summon` takes `forcedHero`, `forcedHeroShards`, `forcedSkillShards` and `shrineLevel` from the game (tutorial and debug menu). A changed game can choose its hero and the lowest price.
+  Close it before launch: forced ones only during the tutorial, the level from `Town.BuildingLevel`.
+
+Not planned yet: 2, 4, 12, 27, 31.
 
 ## Decisions (user, 2026-12-22)
 - Weekly reset Monday 00:00 UTC; unspent tokens become coins then, 10 tokens = 100 coins, with a warning on Sunday.
