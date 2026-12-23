@@ -111,7 +111,7 @@ def test(server):
     send(a[1], "s2"); at(200); f = ok(a[1])
     check(mine(f)["stage"] == "in" and f["points"] == 0, "an empty temple is entered, that alone pays nothing")
     at(mine(f)["since"] + 61); f = ok(a[1])
-    check(f["points"] == f["held"] == 12, f"a slot of a small one pays 12 a minute: {f['points']}")
+    check(f["points"] == f["held"] == 120, f"a slot of a small one pays 120 a minute: {f['points']}")
     send(a[1], "s1", 1, OTHER); at(330); f = ok(a[1])
     check(mine(f, 1)["stage"] != "in" and mine(f)["stage"] == "in", "a player holds one temple only")
     check(len(f["pots"]) == 48 and all(100 <= p["value"] <= 300 for p in f["pots"] if p["size"] == "medium"), "after five minutes the medium pots")

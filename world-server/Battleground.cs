@@ -33,7 +33,7 @@ sealed class FieldRules
     public int share { get; set; } = 25;
     public int squad { get; set; } = 20;
     public int defence { get; set; } = 15;
-    public Dictionary<string, FieldTempleKind> temples { get; set; } = new() { ["small"] = new(0, 60), ["medium"] = new(300, 150), ["big"] = new(600, 500) };
+    public Dictionary<string, FieldTempleKind> temples { get; set; } = new() { ["small"] = new(0, 600), ["medium"] = new(300, 1500), ["big"] = new(600, 5000) };
     public Dictionary<string, FieldPotKind> pots { get; set; } = new() { ["small"] = new(0, 24, 20, 60), ["medium"] = new(300, 24, 100, 300), ["large"] = new(600, 24, 500, 2000) };
     public List<FieldSite> sites { get; set; } =
     [
