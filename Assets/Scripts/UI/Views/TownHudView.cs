@@ -235,6 +235,11 @@ public class TownHudView : MonoBehaviour
         if (wood != null) wood.text = RewardItem.Short(inv.wood);
         if (stone != null) stone.text = RewardItem.Short(inv.stone);
         if (stonePill != null) stonePill.SetActive(TownFeatures.IsUnlocked(TownFeatures.Quarry));
+        // the first tutorial keeps the HUD simple: Food, Wood and the Builders · Research · Marches bar come after it (user)
+        bool intro = !Onboarding.IsDone;
+        if (food != null) food.transform.parent.gameObject.SetActive(!intro);
+        if (wood != null) wood.transform.parent.gameObject.SetActive(!intro);
+        if (trackers != null) trackers.gameObject.SetActive(!intro);
 
         if (fightLevel != null)
         {

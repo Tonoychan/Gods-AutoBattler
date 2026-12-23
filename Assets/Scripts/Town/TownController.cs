@@ -319,7 +319,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
                 "Buildings and research are now paid with Food, Wood and Stone instead of coins. Here are 5,000 Food, 5,000 Wood and 2,000 Stone to start. Farms, mills and quarries are on their way.",
                 "Vishvakarma");
         }
-        else inv.Grant(new ResourceCost(1000, 1000), "starting_resources");
+        else inv.Grant(new ResourceCost(5000, 5000), "starting_resources");   // a new player's Food and Wood (user)
     }
 
     public const string ResourcesWelcomeKey = "town.resourcesWelcome";
