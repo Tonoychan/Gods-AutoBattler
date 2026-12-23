@@ -171,12 +171,10 @@ public static partial class HyperCasualKit
                 dot.SetActive(false);
             }
         }
-        Side("mail", "Mail", "Nav_Mail", -112f);
-        Side("quests", "Quests", "Tile_Quests", -258f);
-        Side("events", "Events", "Nav_Events", -404f);
+        Side("quests", "Quests", "Tile_Quests", -112f);
+        Side("events", "Events", "Nav_Events", -258f);
+        Side("mail", "Mail", "Nav_Mail", -404f);
         Side("deals", "Deals", "Tile_Gifts", -550f);
-        EnsureFindIcon();
-        Side("find", "Find", "Find", -696f);   // beasts, High Beasts and resource points by level
 
         // chat strip bottom left, as on the Town HUD
         var chatStrip = ChatTicker(root.transform, new Vector2(24f, 24f));
@@ -354,6 +352,15 @@ public static partial class HyperCasualKit
         AddImage(si, GameIcon("Tile_War"), false).raycastTarget = false;
         PText(sq.transform, "Label", "Squads", 24, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, BC, new Vector2(0f, 6f), new Vector2(170f, 32f));
         Ref("squadsButton", PTap(sq.gameObject, sq, null, 1.05f));
+
+        // Find beside Squads (user, 2026-12-23): beasts, High Beasts and resource points by level
+        EnsureFindIcon();
+        var fd = PImage(root.transform, "Find", "Button_Square", BR, new Vector2(-526f, 24f), new Vector2(132f, 132f), true);
+        var fi = NewUI("Icon", fd.transform);
+        Pin((RectTransform)fi.transform, MC, new Vector2(0f, 12f), new Vector2(84f, 84f));
+        AddImage(fi, GameIcon("Find"), false).raycastTarget = false;
+        PText(fd.transform, "Label", "Find", 24, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, BC, new Vector2(0f, 6f), new Vector2(170f, 32f));
+        Ref("find", PTap(fd.gameObject, fd, null, 1.05f));
 
         // ---------------------------------------------------------------- Squads panel (middle)
         var panel = PImage(root.transform, "SquadsPanel", "Panel", MC, new Vector2(0f, 0f), new Vector2(1340f, 930f), true);
