@@ -26,7 +26,7 @@ hand-edit prefabs. Tick a line when it is built (the user then checks it in Unit
 - [x] Lineup: a better place for power and Auto; hero level and stars on the faces (`Lineup`).
 - [x] Skills: cards as wide as the hero cards (236 instead of 200), 6 a row (`Skills`).
 - [x] Coin refill popup: "Your gems" bigger (`Popup_CurrencyRefill`).
-- [ ] Battle result: VICTORY no longer looks like a button, stars bigger than the word; a Defeat screen beside it; a win shows level select instead of Town, Town on a loss (`Battle_Result`, `Battle_Defeat`).
+- [x] Battle result: VICTORY no longer looks like a button, stars bigger than the word; a Defeat screen beside it; a win shows level select instead of Town, Town on a loss (`Battle_Result`, `Battle_Defeat`).
 - [x] Quests: the top rewards bar bigger on Daily and Weekly, the Divine Path bar above it; none on Story (`Quests_Daily`, `Quests_Weekly`, `Quests_Story`).
 - [x] Battle: 3-2-1 countdown at any speed (built 2026-12-23).
 - [x] Events: Arena, Unranked and Ranked move to a PvP screen (`Events_Live` and the PvP artboard).

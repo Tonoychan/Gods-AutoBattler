@@ -192,22 +192,35 @@ public static partial class HyperCasualKit
         v.starOn = ParchmentKit.S("Star");
         v.starOff = ParchmentKit.S("Star_Off");
         v.stars = new Image[3];
-        float[] sx = { -150f, 0f, 150f }, ss = { 110f, 140f, 110f }, sy = { -40f, -18f, -40f };
+        float[] sx = { -195f, 0f, 195f }, ss = { 170f, 210f, 170f }, sy = { -30f, 0f, -30f };   // bigger than the word (canvas)
         for (int i = 0; i < 3; i++)
         {
             v.stars[i] = PImage(root.transform, "Star" + i, "Star", TC, new Vector2(sx[i], sy[i]), new Vector2(ss[i], ss[i]));
             v.stars[i].preserveAspect = true;
         }
-        v.ribbonWin = ParchmentKit.S("Button_Gold");
-        v.ribbonLose = ParchmentKit.S("Button_Red");
-        v.ribbonDraw = ParchmentKit.S("Button_Grey");
-        v.ribbon = PImage(root.transform, "Ribbon", "Button_Gold", TC, new Vector2(0f, -140f), new Vector2(660f, 128f));
+        // a flat ribbon with a dark edge and a shine line (canvas): a title, not a button; LevelBattleController colours it
+        v.ribbon = PImage(root.transform, "Ribbon", "Card", TC, new Vector2(0f, -182f), new Vector2(620f, 90f));
+        CornerRadius(v.ribbon, 12f);
+        v.ribbon.color = ParchmentKit.Hex("5A3510");
+        v.ribbon.raycastTarget = false;
+        v.ribbonFill = PImage(v.ribbon.transform, "RibbonFill", "Card");
+        CornerRadius(v.ribbonFill, 8f);
+        v.ribbonFill.color = ParchmentKit.Hex("E9A52D");
+        v.ribbonFill.raycastTarget = false;
+        Stretch(v.ribbonFill.rectTransform, 9, 6, 9, 6);
+        var shine = PSolid(v.ribbon.transform, "RibbonShine", new Color(1f, 0.93f, 0.71f, 0.7f));
+        TopStrip(shine.rectTransform, 50, 12, 50, 4);
+        shine.raycastTarget = false;
         v.ribbon.transform.SetAsFirstSibling();
+        var tint = PSolid(root.transform, "DefeatTint", new Color(0.27f, 0.03f, 0.03f, 0.4f));
+        tint.rectTransform.Fill();
+        tint.raycastTarget = false;
+        tint.transform.SetAsFirstSibling();
+        v.defeatTint = tint.gameObject;
         dim.transform.SetAsFirstSibling();
         foreach (var st in v.stars) st.transform.SetAsLastSibling();   // stars overlap the ribbon's top edge
-        float shadow = v.ribbon.sprite != null ? v.ribbon.sprite.border.y - v.ribbon.sprite.border.w : 0f;
-        v.head = PText(v.ribbon.transform, "Head", "VICTORY", 86, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined);
-        Stretch(v.head.rectTransform, 10, 0, 10, shadow + 4);
+        v.head = PText(v.ribbon.transform, "Head", "VICTORY", 62, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined);
+        Stretch(v.head.rectTransform, 10, 0, 10, 0);
         v.head.characterSpacing = 6f;
         v.subtitle = PText(root.transform, "Subtitle", "Stage 1-2 · River Crossing · Round 12", 30, PCream, TextAlignmentOptions.Center, PFont.Black,
                            TC, new Vector2(0f, -276f), new Vector2(1200f, 44f));
@@ -286,7 +299,7 @@ public static partial class HyperCasualKit
         float bw = (RightW - 14f) / 2f;
         TMP_Text lbl;
         (v.log, v.logLabel) = PButton(right.transform, "BattleLog", "Button_Grey", "Battle Log", 30, BL, new Vector2(0f, 136f), new Vector2(bw, 100f));
-        (v.town, _) = PButton(right.transform, "Town", "Button_Grey", "Town", 32, BL, new Vector2(bw + 14f, 136f), new Vector2(bw, 100f));
+        (v.town, v.townLabel) = PButton(right.transform, "Town", "Button_Grey", "Town", 32, BL, new Vector2(bw + 14f, 136f), new Vector2(bw, 100f));
         (v.primary, lbl) = PButton(right.transform, "Primary", "Button_Teal", "Next Stage", 46, BL, new Vector2(0f, 0f), new Vector2(RightW, 120f));
         v.primaryLabel = lbl;
 

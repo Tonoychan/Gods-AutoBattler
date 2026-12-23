@@ -446,7 +446,10 @@ public class LevelBattleController : MonoBehaviour
     static void SetHead(BattleResultView r, string text, int kind)   // 0 win, 1 lose, 2 draw / neutral
     {
         r.head.text = text;
-        r.ribbon.sprite = kind == 0 ? r.ribbonWin : kind == 1 ? r.ribbonLose : r.ribbonDraw;
+        // canvas: gold for a win, dark red for a defeat (with a red wash), grey otherwise
+        r.ribbon.color = kind == 0 ? new Color32(0x5A, 0x35, 0x10, 255) : kind == 1 ? new Color32(0x3A, 0x15, 0x12, 255) : new Color32(0x3B, 0x3B, 0x3B, 255);
+        if (r.ribbonFill != null) r.ribbonFill.color = kind == 0 ? new Color32(0xE9, 0xA5, 0x2D, 255) : kind == 1 ? new Color32(0x9A, 0x2E, 0x24, 255) : new Color32(0x8A, 0x8A, 0x8A, 255);
+        if (r.defeatTint != null) r.defeatTint.SetActive(kind == 1);
     }
 
     /// <summary>A row per hero on your side: damage dealt (bar against the best), the MVP, and XP from this fight.</summary>
@@ -642,10 +645,12 @@ public class LevelBattleController : MonoBehaviour
             r.endNote.text = "That was the last level so far.";
         }
 
+        // a win goes back to the level select (the Town reopens the campaign map), a loss to the Town (canvas)
+        if (r.townLabel != null) r.townLabel.text = won ? "Levels" : "Town";
         r.town.onClick.AddListener(() =>
         {
             if (hasNext) PlayerProgress.SelectedLevel = levelIndex + 1;    // the Campaign button in the Town goes on to the next level
-            GoHome();
+            if (won) SceneTransition.Load(GameScenes.Town); else GoHome();
         });
         if (hasNext)
         {

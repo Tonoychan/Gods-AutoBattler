@@ -13,7 +13,8 @@ public class BattleResultView : MonoBehaviour
 
     [Header("Banner")]
     public Image ribbon;
-    public Sprite ribbonWin, ribbonLose, ribbonDraw;
+    [Tooltip("The ribbon's coloured middle (the ribbon itself is its dark edge).")] public Image ribbonFill;
+    [Tooltip("A red wash over the whole screen on a defeat.")] public GameObject defeatTint;
     public Image[] stars;
     public Sprite starOn, starOff;
 
@@ -33,7 +34,7 @@ public class BattleResultView : MonoBehaviour
     public Button log, town;
     [Tooltip("The big teal button: Next Stage, Try Again, Town or Back to Alliance.")]
     public Button primary;
-    public TMP_Text primaryLabel, logLabel;
+    public TMP_Text primaryLabel, logLabel, townLabel;
 
     // kept so older code and prefabs still load; the big button replaces them
     [HideInInspector] public Button next, back;
