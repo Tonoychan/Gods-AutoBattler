@@ -145,6 +145,7 @@ public static partial class HyperCasualKit
         template.text = PText(row.transform, "Text", "You beat Shakti", 22, ParchmentKit.InkSoft, TextAlignmentOptions.Left, PFont.Black);
         Stretch(template.text.rectTransform, 96, 0, 76, 0);
         template.text.overflowMode = TextOverflowModes.Ellipsis;
+        template.text.enableAutoSizing = true; template.text.fontSizeMin = 15; template.text.fontSizeMax = 22;
         template.delta = PText(row.transform, "Delta", "+5", 24, PvGreen, TextAlignmentOptions.Right, PFont.Black, MR, Vector2.zero, new Vector2(70f, 40f));
         row.SetActive(false);
         return list;
@@ -215,6 +216,7 @@ public static partial class HyperCasualKit
             s.value = PvSpan(PText(seat, "Value", "0", 22, ParchmentKit.InkSoft, TextAlignmentOptions.Center, PFont.Black, BC, new Vector2(0f, stand[i] + 4f), new Vector2(100f, 30f)), 0f, 0f);
             s.title = PvSpan(PText(seat, "Name", "Name", 24, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Black, BC, new Vector2(0f, stand[i] + 32f), new Vector2(100f, 40f)), 0f, 0f);
             s.title.overflowMode = TextOverflowModes.Ellipsis;
+            s.title.enableAutoSizing = true; s.title.fontSizeMin = 15; s.title.fontSizeMax = 24;
             s.face = PvFace(seat, "Face", BC, new Vector2(0f, stand[i] + 74f), face[i]);
             if (i == 0) PIcon(seat, "Trophy", GameIcon("Tile_Rankings"), BC, new Vector2(0f, stand[i] + 76f + face[i]), 44f, Color.white);
             seats[i] = s;
@@ -348,6 +350,7 @@ public static partial class HyperCasualKit
                 float x = 24f + (i % 5) * 100f, y = -156f + dy - (i / 5) * 140f;
                 v.roster[i] = PvFace(heroes, "Hero" + i, TL, new Vector2(x, y), 88f);
                 v.rosterNames[i] = PvLabel(heroes, "HeroName" + i, "", 18, soft, PFont.Black, TL, new Vector2(x - 6f, y - 92f), new Vector2(100f, 28f), TextAlignmentOptions.Center);
+                v.rosterNames[i].enableAutoSizing = true; v.rosterNames[i].fontSizeMin = 13; v.rosterNames[i].fontSizeMax = 18;
             }
             // the same card, skills instead: 5 x 6 icons with names, greyed when not owned
             var skills = (RectTransform)NewUI("Skills", card).transform;
@@ -598,6 +601,7 @@ public static partial class HyperCasualKit
             s.title = PText(rt, "Name", "Name", 24, ParchmentKit.Ink, TextAlignmentOptions.BottomLeft, PFont.Black);
             Stretch(s.title.rectTransform, face + 22f, 2, 104, hy[i] * 0.5f - 6f);
             s.title.overflowMode = TextOverflowModes.Ellipsis;
+            s.title.enableAutoSizing = true; s.title.fontSizeMin = 15; s.title.fontSizeMax = 24;
             s.sub = PText(rt, "Sub", "", 18, ParchmentKit.InkSoft, TextAlignmentOptions.TopLeft, PFont.Black);
             Stretch(s.sub.rectTransform, face + 22f, hy[i] * 0.5f - 2f, 104, 0);
             s.sub.overflowMode = TextOverflowModes.Ellipsis;

@@ -93,7 +93,7 @@ public class NewPlayerScreen
         v.transform.SetAsLastSibling();
         day = -1;
         opened = true;
-        if (s != null) Fill();
+        if (s != null) Fill(); else { v.transform.Wait(v.ends); v.nextDay.text = "..."; }
         Load();
     }
 
@@ -196,6 +196,7 @@ public class NewPlayerScreen
 
     void Fill()
     {
+        v.transform.Ready();
         // the first open day with something to claim, else today
         if (day < 0) day = Mathf.Max(0, Array.FindIndex(s.days, d => d.open && d.tasks.Any(Ready)) is var i and >= 0 ? i : s.day);
         int max = s.chests[Last].points;

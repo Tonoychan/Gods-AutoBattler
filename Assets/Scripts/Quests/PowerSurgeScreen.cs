@@ -65,7 +65,7 @@ public class PowerSurgeScreen
         v.transform.SetAsLastSibling();
         total = s != null && s.results;
         looking = -1;
-        if (s != null) Fill();
+        if (s != null) Fill(); else v.transform.Wait(v.timer);
         Load();
     }
 
@@ -132,6 +132,7 @@ public class PowerSurgeScreen
 
     void Fill()
     {
+        v.transform.Ready();
         v.title.text = s.name;
         for (int i = 0; i < v.days.Length; i++)
         {

@@ -629,7 +629,7 @@ public static class Pvp
             }
         }
         if (empty > 0) Log(true, empty == 1 ? "A fighter beat your empty lineup." : empty + " fighters beat your empty lineup.");
-        if (held + broke > 0) Log(true, $"Your lineup: {held} held, {broke} lost.");
+        if (held + broke > 0) Log(true, $"Defence: {held} held, {broke} lost");
     }
 
     /// <summary>A battle report in the mail (Reports tab). Without a result it is a fight that ran while you were away.</summary>

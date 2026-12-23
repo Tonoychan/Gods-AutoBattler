@@ -259,7 +259,7 @@ public class KingdomWarScreen
 
     void FillClock()
     {
-        if (s == null) { v.timer.text = "Asking the server..."; return; }
+        if (s == null) { v.timer.text = busy ? "Asking the server..." : "No war now"; return; }
         v.timer.text = s.over ? "The war is over" : page == Page.Vote && s.electing ? "Ends in " + LiveEvents.Left(Utc(s.electionUtc))
             : Is(s.battle) ? LiveEvents.Now < Utc(s.battle.startsUtc) ? "The battle starts in " + LiveEvents.Left(Utc(s.battle.startsUtc)) : "The battle is on!" : $"Day {s.day} of {s.days.Length + 1}, ends in {LiveEvents.Left(Utc(s.dayEndsUtc))}";
     }

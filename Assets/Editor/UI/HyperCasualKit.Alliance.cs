@@ -36,18 +36,18 @@ public static partial class HyperCasualKit
         var panels = new List<AlliancePanelView>();
         void P(string file, string title, Vector2 size, Action<RectTransform, UiRefs> fill) =>
             panels.Add(SavePrefab<AlliancePanelView>(AllianceWindow(title, size, fill), AllianceDir, file, overwrite));
-        P("HelpPanel", "HELP", Big, FillHelp);
-        P("MembersPanel", "MEMBERS", Big, FillMembers);
-        P("ChatPanel", "CHAT", Big, FillChat);
-        P("SettingsPanel", "SETTINGS", Big, (w, r) => FillSettings(w, r, reg));
-        P("MemberPanel", "MEMBER", new Vector2(760f, 520f), FillMember);
-        P("DonationsPanel", "DONATIONS", Big, FillDonations);
-        P("ShopPanel", "ALLIANCE SHOP", Big, FillShop);
-        P("PickerPanel", "CHOOSE", new Vector2(1000f, 820f), FillPicker);
-        P("BossPanel", "ALLIANCE BOSS", Big, FillBoss);
-        P("QuestsPanel", "QUESTS", Big, FillQuests);
-        P("ResearchPanel", "ALLIANCE RESEARCH", Big, FillAllianceResearch);
-        P("WarsPanel", "WARS", Big, FillWars);
+        P("HelpPanel", "Help", Big, FillHelp);
+        P("MembersPanel", "Members", Big, FillMembers);
+        P("ChatPanel", "Chat", Big, FillChat);
+        P("SettingsPanel", "Settings", Big, (w, r) => FillSettings(w, r, reg));
+        P("MemberPanel", "Member", new Vector2(760f, 520f), FillMember);
+        P("DonationsPanel", "Donations", Big, FillDonations);
+        P("ShopPanel", "Alliance Shop", Big, FillShop);
+        P("PickerPanel", "Choose", new Vector2(1000f, 820f), FillPicker);
+        P("BossPanel", "Alliance Boss", Big, FillBoss);
+        P("QuestsPanel", "Quests", Big, FillQuests);
+        P("ResearchPanel", "Alliance Research", Big, FillAllianceResearch);
+        P("WarsPanel", "Wars", Big, FillWars);
         reg.alliancePanels = panels.ToArray();
     }
 
@@ -397,9 +397,9 @@ public static partial class HyperCasualKit
         Fix(v.value.gameObject, 200f, 36f);
         v.value2 = Txt("Value2", go.transform, 20, true, ParchmentKit.Hex("2E8B3E"), TextAlignmentOptions.Right);
         Fix(v.value2.gameObject, 140f, 32f);
-        (v.button2, v.button2Label) = AButton(go.transform, "Button_Red", "Button2", "REJECT", 18, MC, Vector2.zero, new Vector2(130f, 56f));
+        (v.button2, v.button2Label) = AButton(go.transform, "Button_Red", "Button2", "Reject", 18, MC, Vector2.zero, new Vector2(130f, 56f));
         Fix(v.button2.gameObject, 130f, 56f);
-        (v.button, v.buttonLabel) = AButton(go.transform, "Button_Green", "Button", "HELP", 20, MC, Vector2.zero, new Vector2(170f, 62f));
+        (v.button, v.buttonLabel) = AButton(go.transform, "Button_Green", "Button", "Help", 20, MC, Vector2.zero, new Vector2(170f, 62f));
         Fix(v.button.gameObject, 170f, 62f);
         return go;
     }
@@ -509,7 +509,7 @@ public static partial class HyperCasualKit
 
         // header: back, title, subtitle, coins and alliance coins
         (v.back, _) = PHeader(root.transform, "Alliance");
-        v.subtitle = PText(root.transform, "Subtitle", "", 24, new Color(1f, 1f, 1f, 0.75f), TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(870f, -30f), new Vector2(500f, 60f));   // one line for "... cuts 2 min"
+        v.subtitle = PText(root.transform, "Subtitle", "", 24, new Color(1f, 1f, 1f, 0.75f), TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(640f, -30f), new Vector2(620f, 60f));   // one line for "... cuts 2 min"
         v.subtitle.textWrappingMode = TextWrappingModes.Normal;
         v.subtitle.enableAutoSizing = true;
         v.subtitle.fontSizeMin = 16;
@@ -600,7 +600,7 @@ public static partial class HyperCasualKit
         pn.fontSizeMax = 44;
         RText(r, "previewTag", pv, "", 24, true, ASoft, TC, new Vector2(0f, -410f), new Vector2(540f, 34f), TextAlignmentOptions.Center);
         RText(null, "Note", pv, "You become the Leader. Bot members join over the next few minutes (prototype).", 20, false, ASoft, BC, new Vector2(0f, 150f), new Vector2(520f, 64f), TextAlignmentOptions.Center);
-        RButton(r, "createButton", pv, "Button_Orange", "CREATE", 28, BC, new Vector2(0f, 36f), new Vector2(526f, 96f));
+        RButton(r, "createButton", pv, "Button_Orange", "Create", 28, BC, new Vector2(0f, 36f), new Vector2(526f, 96f));
 
         // ---------------------------------------------------------------- inside: the hub
         v.inside = Area(panel.transform, "Inside", 0, 0, 0, 0);
@@ -648,7 +648,7 @@ public static partial class HyperCasualKit
         fh.childAlignment = TextAnchor.MiddleCenter;
         fh.childControlWidth = fh.childControlHeight = false;
         r.Add("onlineFaces", faces.transform);
-        RButton(r, "checkIn", id, "Button_Green", "CHECK-IN", 24, TC, new Vector2(0f, -620f), new Vector2(440f, 80f));
+        RButton(r, "checkIn", id, "Button_Green", "Check-in", 24, TC, new Vector2(0f, -620f), new Vector2(440f, 80f));
 
         (string id, string label, Sprite icon)[] hexes =
         {
@@ -835,7 +835,7 @@ public static partial class HyperCasualKit
         CornerRadius(sheet, 22f);
         sheet.color = ParchmentKit.Parchment;
         Stretch(sheet.rectTransform, 16, 96, 16, 16);
-        v.title = PText(win.transform, "Title", "PANEL", 46, Color.white, TextAlignmentOptions.Left, PFont.TitleOutlined, TL, new Vector2(36f, -12f), new Vector2(700f, 70f));
+        v.title = PText(win.transform, "Title", "Panel", 46, Color.white, TextAlignmentOptions.Left, PFont.TitleOutlined, TL, new Vector2(36f, -12f), new Vector2(700f, 70f));
         (v.close, _) = PButton(win.transform, "Close", "Button_Red", "X", 40, TR, new Vector2(-14f, -10f), new Vector2(76f, 76f));
         return root;
     }
@@ -843,10 +843,10 @@ public static partial class HyperCasualKit
     static void FillHelp(RectTransform w, UiRefs r)
     {
         ALabel(w, "MineLabel", "Your requests", 26, true, TextAlignmentOptions.Left, AHead, TL, new Vector2(40f, -110f), new Vector2(500f, 36f));
-        RButton(r, "ask", w, "Button_Orange", "ASK FOR HELP", 22, TR, new Vector2(-40f, -100f), new Vector2(290f, 64f));
+        RButton(r, "ask", w, "Button_Orange", "Ask for help", 22, TR, new Vector2(-40f, -108f), new Vector2(290f, 58f));
         RList(r, "mine", w, 40f, 168f, 40f, Big.y - 378f, 10f);   // scrolls above "Allies need help" (3+ requests overflowed it)
         ALabel(w, "AlliesLabel", "Allies need help", 26, true, TextAlignmentOptions.Left, AHead, TL, new Vector2(40f, -384f), new Vector2(500f, 36f));
-        RButton(r, "helpAll", w, "Button_Green", "HELP ALL", 22, TR, new Vector2(-40f, -374f), new Vector2(240f, 64f));
+        RButton(r, "helpAll", w, "Button_Green", "Help all", 22, TR, new Vector2(-40f, -374f), new Vector2(240f, 64f));
         RList(r, "allies", w, 40f, 446f, 40f, 70f, 10f);
         RText(r, "footer", w, "", 19, false, ASoft, BL, new Vector2(40f, 22f), new Vector2(1220f, 40f));
     }
@@ -854,15 +854,15 @@ public static partial class HyperCasualKit
     static void FillMembers(RectTransform w, UiRefs r)
     {
         RList(r, "list", w, 40f, 104f, 40f, 110f, 8f);
-        RButton(r, "leave", w, "Button_Red", "LEAVE ALLIANCE", 22, BC, new Vector2(0f, 24f), new Vector2(420f, 70f));
-        RButton(r, "settings", w, "Button_Blue", "SETTINGS", 22, TR, new Vector2(-120f, -28f), new Vector2(230f, 64f));
+        RButton(r, "leave", w, "Button_Red", "Leave alliance", 22, BC, new Vector2(0f, 24f), new Vector2(420f, 70f));
+        RButton(r, "settings", w, "Button_Blue", "Settings", 22, TR, new Vector2(-120f, -28f), new Vector2(230f, 64f));
     }
 
     static void FillChat(RectTransform w, UiRefs r)
     {
         RList(r, "list", w, 40f, 104f, 40f, 120f, 12f);
         RField(r, "field", w, new Vector2(40f, -742f), new Vector2(1040f, 76f), "Say something...", 120, false);
-        RButton(r, "send", w, "Button_Orange", "SEND", 24, TR, new Vector2(-40f, -742f), new Vector2(170f, 76f));
+        RButton(r, "send", w, "Button_Orange", "Send", 24, TR, new Vector2(-40f, -742f), new Vector2(170f, 76f));
     }
 
     static void FillSettings(RectTransform w, UiRefs r, UiScreens reg)
@@ -881,7 +881,7 @@ public static partial class HyperCasualKit
         RChip(r, "approval", left, "Approval", 20, TL, new Vector2(310f, -470f), new Vector2(270f, 56f));
         L("Minimum power (leader)", -540f);
         RField(r, "power", left, new Vector2(24f, -576f), new Vector2(240f, 64f), "0", 7, false);
-        RButton(r, "save", left, "Button_Orange", "SAVE", 24, TL, new Vector2(300f, -572f), new Vector2(296f, 72f));
+        RButton(r, "save", left, "Button_Orange", "Save", 24, TL, new Vector2(300f, -572f), new Vector2(296f, 72f));
 
         var right = PanelBox(w, "Right", new Vector2(680f, -110f), new Vector2(580f, 710f), false);
         ALabel(right, "Applicants", "APPLICANTS", 18, true, TextAlignmentOptions.Left, ASoft, TL, new Vector2(24f, -18f), new Vector2(400f, 28f));
@@ -895,20 +895,20 @@ public static partial class HyperCasualKit
         RAvatar(r, "face", w, TL, new Vector2(40f, -110f), 124f);
         RText(r, "name", w, "", 36, true, AInk, TL, new Vector2(186f, -112f), new Vector2(520f, 48f));
         RText(r, "info", w, "", 20, false, ASoft, TL, new Vector2(186f, -168f), new Vector2(520f, 76f));
-        RButton(r, "promote", w, "Button_Green", "PROMOTE", 22, TL, new Vector2(40f, -276f), new Vector2(330f, 74f));
-        RButton(r, "demote", w, "Button_Blue", "DEMOTE", 22, TL, new Vector2(390f, -276f), new Vector2(330f, 74f));
-        RButton(r, "kick", w, "Button_Red", "REMOVE FROM ALLIANCE", 22, TL, new Vector2(40f, -366f), new Vector2(680f, 74f));
+        RButton(r, "promote", w, "Button_Green", "Promote", 22, TL, new Vector2(40f, -276f), new Vector2(330f, 74f));
+        RButton(r, "demote", w, "Button_Blue", "Demote", 22, TL, new Vector2(390f, -276f), new Vector2(330f, 74f));
+        RButton(r, "kick", w, "Button_Red", "Remove from alliance", 22, TL, new Vector2(40f, -366f), new Vector2(680f, 74f));
         RText(null, "Note", w, "Leader: promote, demote, remove anyone, hand over leadership.  Officers: remove Members, accept applicants, edit the notice.",
               17, false, ASoft, BL, new Vector2(40f, 20f), new Vector2(680f, 54f));
     }
 
     static void FillDonations(RectTransform w, UiRefs r)
     {
-        RTabs(r, "tab", w, new[] { "SHARDS", "LEND A HERO" }, -56f);
+        RTabs(r, "tab", w, new[] { "Shards", "Lend a hero" }, -56f);
         var sv = Area(w, "Shards", 0, 0, 0, 0);
         r.Add("shardsView", sv.gameObject);
         ALabel(sv, "MineLabel", "Your request", 26, true, TextAlignmentOptions.Left, AHead, TL, new Vector2(40f, -120f), new Vector2(500f, 36f));
-        RButton(r, "request", sv, "Button_Orange", "REQUEST SHARDS", 22, TR, new Vector2(-40f, -114f), new Vector2(310f, 64f));
+        RButton(r, "request", sv, "Button_Orange", "Request shards", 22, TR, new Vector2(-40f, -114f), new Vector2(310f, 64f));
         RStack(r, "mine", sv, new Vector2(40f, -190f), new Vector2(1220f, 100f), 0f);
         ALabel(sv, "AlliesLabel", "Allies need shards", 26, true, TextAlignmentOptions.Left, AHead, TL, new Vector2(40f, -300f), new Vector2(500f, 36f));
         RList(r, "shards", sv, 40f, 346f, 40f, 70f, 10f);
@@ -921,7 +921,7 @@ public static partial class HyperCasualKit
         var lf = RAvatar(r, "lentFace", lbox, TC, new Vector2(0f, -60f), 170f);
         r.Add("lentFaceRoot", lf.gameObject);
         RText(r, "lendInfo", lbox, "", 21, true, AInk, TC, new Vector2(0f, -250f), new Vector2(370f, 170f), TextAlignmentOptions.Top);
-        RButton(r, "chooseLend", lbox, "Button_Orange", "CHOOSE HERO TO LEND", 20, BC, new Vector2(0f, 30f), new Vector2(370f, 70f));
+        RButton(r, "chooseLend", lbox, "Button_Orange", "Choose hero to lend", 20, BC, new Vector2(0f, 30f), new Vector2(370f, 70f));
         ALabel(lv, "OffersLabel", "BORROW FOR YOUR NEXT CAMPAIGN BATTLE", 18, true, TextAlignmentOptions.Left, ASoft, TL, new Vector2(490f, -120f), new Vector2(770f, 28f));
         RList(r, "offers", lv, 490f, 160f, 40f, 96f, 10f);
         RText(r, "lendFooter", lv, "", 18, false, ASoft, BL, new Vector2(490f, 22f), new Vector2(770f, 64f));
@@ -960,7 +960,7 @@ public static partial class HyperCasualKit
         RText(r, "hp", left, "", 20, true, AInk, TL, new Vector2(40f, -410f), new Vector2(400f, 30f));
         RText(r, "ends", left, "", 20, true, ASoft, TR, new Vector2(-40f, -410f), new Vector2(320f, 30f), TextAlignmentOptions.Right);
         RText(r, "desc", left, "", 19, false, AInk, TC, new Vector2(0f, -456f), new Vector2(680f, 84f), TextAlignmentOptions.Center);
-        RButton(r, "attack", left, "Button_Orange", "ATTACK", 28, BC, new Vector2(0f, 34f), new Vector2(440f, 88f));
+        RButton(r, "attack", left, "Button_Orange", "Attack", 28, BC, new Vector2(0f, 34f), new Vector2(440f, 88f));
 
         var right = PanelBox(w, "Right", new Vector2(820f, -110f), new Vector2(440f, 710f), false);
         ALabel(right, "Label", "DAMAGE THIS WEEK", 18, true, TextAlignmentOptions.Left, ASoft, TL, new Vector2(24f, -18f), new Vector2(380f, 28f));
@@ -970,7 +970,7 @@ public static partial class HyperCasualKit
 
     static void FillQuests(RectTransform w, UiRefs r)
     {
-        RTabs(r, "tab", w, new[] { "WEEKLY QUESTS", "EXPEDITION", "GIFTS" }, -56f);
+        RTabs(r, "tab", w, new[] { "Weekly quests", "Expedition", "Gifts" }, -56f);
         var qv = Area(w, "Quests", 0, 0, 0, 0);
         r.Add("questsView", qv.gameObject);
         RText(r, "questHead", qv, "", 20, true, ASoft, TL, new Vector2(40f, -118f), new Vector2(1220f, 34f));
@@ -1025,12 +1025,12 @@ public static partial class HyperCasualKit
         th.childControlWidth = th.childControlHeight = false;
         r.Add("team", team);
         RText(r, "teamNote", teamCard, "", 18, true, ASoft, BL, new Vector2(22f, 14f), new Vector2(400f, 28f));
-        RButton(r, "fight", ev, "Button_Orange", "FIGHT", 28, BC, new Vector2(0f, 30f), new Vector2(520f, 86f));
+        RButton(r, "fight", ev, "Button_Orange", "Fight", 28, BC, new Vector2(0f, 30f), new Vector2(520f, 86f));
 
         var gv = Area(w, "Gifts", 0, 0, 0, 0);
         r.Add("giftsView", gv.gameObject);
-        RText(r, "giftHead", gv, "", 20, true, ASoft, TL, new Vector2(40f, -118f), new Vector2(900f, 34f));
-        RButton(r, "openAll", gv, "Button_Green", "OPEN ALL", 22, TR, new Vector2(-40f, -108f), new Vector2(240f, 64f));
+        RText(r, "giftHead", gv, "", 20, true, ASoft, TL, new Vector2(40f, -110f), new Vector2(900f, 60f));
+        RButton(r, "openAll", gv, "Button_Green", "Open all", 22, TR, new Vector2(-40f, -108f), new Vector2(240f, 64f));
         RList(r, "gifts", gv, 40f, 180f, 40f, 40f, 10f);
     }
 
@@ -1042,7 +1042,7 @@ public static partial class HyperCasualKit
 
     static void FillWars(RectTransform w, UiRefs r)
     {
-        RTabs(r, "tab", w, new[] { "ALLIANCE WAR", "TEMPLES", "RANKINGS" }, -56f);
+        RTabs(r, "tab", w, new[] { "Alliance war", "Temples", "Rankings" }, -56f);
         var wv = Area(w, "War", 0, 0, 0, 0);
         r.Add("warView", wv.gameObject);
         var score = PanelBox(wv, "Score", new Vector2(40f, -116f), new Vector2(1220f, 124f), false);
@@ -1061,7 +1061,7 @@ public static partial class HyperCasualKit
         g.constraintCount = 4;
         r.Add("defenceFaces", faces);
         RText(r, "defenceNote", def, "", 17, false, ASoft, TL, new Vector2(22f, -250f), new Vector2(390f, 170f));
-        RButton(r, "saveDefence", def, "Button_Orange", "SAVE LINEUP AS DEFENCE", 20, BC, new Vector2(0f, 24f), new Vector2(380f, 72f));
+        RButton(r, "saveDefence", def, "Button_Orange", "Save lineup as defence", 20, BC, new Vector2(0f, 24f), new Vector2(380f, 72f));
 
         var tv = Area(w, "Temples", 0, 0, 0, 0);
         r.Add("templeView", tv.gameObject);
@@ -1070,7 +1070,7 @@ public static partial class HyperCasualKit
 
         var rv = Area(w, "Rankings", 0, 0, 0, 0);
         r.Add("rankView", rv.gameObject);
-        string[] rn = { "POWER", "WAR WINS", "BOSS DAMAGE" };
+        string[] rn = { "Power", "War wins", "Boss damage" };
         for (int i = 0; i < rn.Length; i++) RChip(r, "rank" + i, rv, rn[i], 18, TL, new Vector2(40f + i * 230f, -116f), new Vector2(214f, 56f));
         RText(r, "rankHead", rv, "", 18, true, ASoft, TR, new Vector2(-40f, -128f), new Vector2(480f, 30f), TextAlignmentOptions.Right);
         RList(r, "ranks", rv, 40f, 186f, 40f, 40f, 8f);

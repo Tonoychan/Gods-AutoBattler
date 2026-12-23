@@ -120,7 +120,7 @@ public class PvpBoard
             v.lineupNote.color = team.Count == 0 ? PvpUi.Red : PvpUi.InkSoft;
             v.lineupNote.text = owned == 0 ? "None of the season heroes are yours yet."
                 : team.Count == 0 ? "Set a lineup from the season heroes you own."
-                : ranked ? $"Season heroes and skills only. Fighters also earn Hero XP: +{BlueprintEvents.UnrankedHeroXpPerWin} a win, +{BlueprintEvents.UnrankedHeroXpPerLoss} a loss."
+                : ranked ? $"Season heroes and skills only. Hero XP: +{BlueprintEvents.UnrankedHeroXpPerWin} a win, +{BlueprintEvents.UnrankedHeroXpPerLoss} a loss."
                 : "Kept apart from your campaign lineup and its skills.";
         }
 

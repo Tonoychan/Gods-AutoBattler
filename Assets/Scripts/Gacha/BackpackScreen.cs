@@ -129,18 +129,18 @@ public class BackpackScreen
             var c = Card(used++, "coins");
             ShowIcon(c, UiTheme.Instance.coinIcon);
             c.cardName.text = "Coins";
-            c.sub.text = "Summons and skill upgrades";
+            c.sub.text = "Summons and skills";
             c.countRoot.SetActive(true);
             c.countText.text = inv.coins.ToString("N0");
             var g = Card(used++, "gems");   // gems were missing from the list
             ShowIcon(g, UiTheme.Instance.gemIcon);
             g.cardName.text = "Gems";
-            g.sub.text = "Coins, speed-ups and shields";
+            g.sub.text = "Speed-ups and shields";
             g.countRoot.SetActive(true);
             g.countText.text = inv.gems.ToString("N0");
             // Town resources (Stone once the Quarry opens)
-            var res = new[] { (SaveSync.Currency.Food, "Food", "Farm · upgrades and research"), (SaveSync.Currency.Wood, "Wood", "Lumber Mill · upgrades and research"),
-                              (SaveSync.Currency.Stone, "Stone", "Quarry · upgrades from level V") };
+            var res = new[] { (SaveSync.Currency.Food, "Food", "From the Farm"), (SaveSync.Currency.Wood, "Wood", "From the Lumber Mill"),
+                              (SaveSync.Currency.Stone, "Stone", "From the Quarry") };
             foreach (var (cur, name, what) in res)
             {
                 if (cur == SaveSync.Currency.Stone && !TownFeatures.IsUnlocked(TownFeatures.Quarry)) continue;

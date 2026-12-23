@@ -49,7 +49,7 @@ public class BattleHonorsScreen
         v.gameObject.SetActive(true);
         v.transform.SetAsLastSibling();
         looking = -1;
-        if (s != null) Fill();
+        if (s != null) Fill(); else v.transform.Wait(v.timer);
         Load();
     }
 
@@ -109,6 +109,7 @@ public class BattleHonorsScreen
 
     void Fill()
     {
+        v.transform.Ready();
         v.title.text = s.name;
         for (int i = 0; i < v.items.Length; i++)
         {

@@ -77,7 +77,7 @@ public class ArenaBoard
         v.defencePower.text = "Power " + myPower.ToString("N0");
         // one lineup does both jobs: it attacks your challengers and defends when others attack you
         bool empty = Arena.DefenceEmpty();
-        v.defenceWarning.text = empty ? "No lineup set. Attacks on you are losses." : "Used as both your attack and defence lineup.";
+        v.defenceWarning.text = empty ? "No lineup set. Attacks on you are losses." : "This team attacks and defends.";
         v.defenceWarning.color = empty ? PvpUi.Red : PvpUi.InkSoft;
 
         // hero of the week

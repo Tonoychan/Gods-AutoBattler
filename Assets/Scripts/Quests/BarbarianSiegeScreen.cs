@@ -54,7 +54,7 @@ public class BarbarianSiegeScreen
         v.gameObject.SetActive(true);
         v.transform.SetAsLastSibling();
         away = false;
-        if (s != null) Fill();
+        if (s != null) Fill(); else v.transform.Wait(v.timer);
         Load();
     }
 
@@ -163,6 +163,7 @@ public class BarbarianSiegeScreen
 
     void Fill()
     {
+        v.transform.Ready();
         times = Times();
         if (!times.Contains(picked)) picked = times.FirstOrDefault(t => t.ToLocalTime().Hour == UsualHour) is var usual && usual != default ? usual : times.FirstOrDefault();
         v.title.text = s.name;

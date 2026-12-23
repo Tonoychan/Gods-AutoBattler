@@ -191,8 +191,8 @@ public static partial class HyperCasualKit
         // ---------------------------------------------------------------- grid (left)
         const float detailW = 720f;
         var panel = PImage(root.transform, "Panel", "Panel");
-        Stretch(panel.rectTransform, 24, 116, 24 + detailW + 20, -40);
-        v.gridContent = VerticalScroll(panel.transform, "Cards", 28, 28, 28, 40 + 20, out v.gridScroll);
+        Stretch(panel.rectTransform, 24, 116, 24 + detailW + 20, 24);
+        v.gridContent = VerticalScroll(panel.transform, "Cards", 28, 28, 28, 20, out v.gridScroll);
         var grid = v.gridContent.gameObject.AddComponent<GridLayoutGroup>();
         grid.cellSize = new Vector2(SkillTileW, SkillTileH);
         grid.spacing = new Vector2(18f, 18f);
@@ -207,11 +207,11 @@ public static partial class HyperCasualKit
         irt.anchorMin = new Vector2(1f, 0f);
         irt.anchorMax = Vector2.one;
         irt.pivot = new Vector2(1f, 0.5f);
-        irt.offsetMin = new Vector2(-24f - detailW, -40f);
+        irt.offsetMin = new Vector2(-24f - detailW, 24f);
         irt.offsetMax = new Vector2(-24f, -116f);
 
         var content = NewUI("Content", irt);
-        Stretch((RectTransform)content.transform, 0, 0, 0, 40);
+        Stretch((RectTransform)content.transform, 0, 0, 0, 0);
         v.detailRoot = content;
         var c = content.transform;
 

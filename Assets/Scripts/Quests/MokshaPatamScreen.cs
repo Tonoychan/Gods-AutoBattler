@@ -47,7 +47,8 @@ public class MokshaPatamScreen
         v.gameObject.SetActive(true);
         v.transform.SetAsLastSibling();
         v.gain.text = "";
-        if (s != null) Fill(true);
+        v.head.text = "Roll the dice!";
+        if (s != null) Fill(true); else v.transform.Wait(v.timer);
         Load();
     }
 
@@ -221,6 +222,7 @@ public class MokshaPatamScreen
 
     void Fill(bool place)
     {
+        v.transform.Ready();
         v.title.text = s.name;
         for (int i = 0; i < v.squares.Length; i++) FillSquare(v.squares[i], s.squares[i], i);
         Light(s.place);

@@ -153,7 +153,7 @@ public static partial class HyperCasualKit
             return c;
         }
         var a = Half("Rating", true).transform;
-        TopStrip(PText(a, "Label", "Your rating", 24, soft, TextAlignmentOptions.Left, PFont.Black).rectTransform, 24, 12, 24, 34);
+        TopStrip(PText(a, "Label", "Rating", 24, soft, TextAlignmentOptions.Left, PFont.Black).rectTransform, 24, 12, 24, 34);
         v.rating = PText(a, "Value", "1,240", 54, ink, TextAlignmentOptions.Left, PFont.Title);
         TopStrip(v.rating.rectTransform, 24, 44, 24, 66);
         var place = PImage(a, "Place", "Card", TR, new Vector2(-16f, -14f), new Vector2(210f, 44f));

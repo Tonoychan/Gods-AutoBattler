@@ -55,7 +55,7 @@ public class AsuraInvasionScreen
         v.gameObject.SetActive(true);
         v.transform.SetAsLastSibling();
         day = 0;
-        if (s != null) Fill();
+        if (s != null) Fill(); else v.transform.Wait(v.timer);
         Load();
     }
 
@@ -164,6 +164,7 @@ public class AsuraInvasionScreen
 
     void Fill()
     {
+        v.transform.Ready();
         day = Mathf.Clamp(day, 0, Mathf.Max(0, s.days.Length - 1));
         times = Times();
         if (!times.Contains(picked)) picked = times.FirstOrDefault(t => t.ToLocalTime().Hour == UsualHour) is var usual && usual != default ? usual : times.FirstOrDefault();

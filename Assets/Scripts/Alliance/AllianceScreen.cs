@@ -360,7 +360,7 @@ public partial class AllianceScreen
         Show(row.sub2, $"{al.members.Count}/{al.MaxMembers} members     Power {al.TotalPower:N0}     {rule}     {activity}");
 
         bool full = al.members.Count >= al.MaxMembers, weak = power < al.minPower, pending = S.PendingApplication == al.id;
-        string label = pending ? "APPLIED" : full ? "FULL" : al.approval ? "APPLY" : "JOIN";
+        string label = pending ? "Applied" : full ? "Full" : al.approval ? "Apply" : "Join";
         bool live = !pending && !full && S.JoinCooldown <= 0;
         var b = RowButton(row, label, al.approval ? St.orange : St.green, live, () =>
         {
@@ -429,7 +429,7 @@ public partial class AllianceScreen
 
         bool done = S.CheckedInToday;
         Look(checkBtn, St.green, !done);
-        checkLabel.text = done ? "CHECKED IN" : $"CHECK-IN  +{Alliance.CheckInCoins}";
+        checkLabel.text = done ? "Checked in" : $"Check-in  +{Alliance.CheckInCoins}";
     }
 
     string ChatLine(AllianceInfo a, ChatMessage c)
@@ -487,7 +487,7 @@ public partial class AllianceScreen
         ShowBar(row, r.helps / (float)Mathf.Max(1, r.maxHelps), mine ? Gold : Green);
         Show(row.sub2, count);
         if (mine) return;
-        RowButton(row, helpId != null ? "HELP" : "HELPED", St.green, helpId != null && S.HelpsLeftToday > 0, () =>
+        RowButton(row, helpId != null ? "Help" : "Helped", St.green, helpId != null && S.HelpsLeftToday > 0, () =>
         {
             var err = S.Help(helpId);
             if (err != null) toast?.Invoke(err);
@@ -519,7 +519,7 @@ public partial class AllianceScreen
             Show(row.value, $"Power {m.power:N0}");
             Show(row.value2, $"{m.weeklyPoints:N0} pts", Green);
         }
-        leaveLabel.text = Time.unscaledTime < leaveArmedUntil ? "TAP AGAIN TO LEAVE" : "LEAVE ALLIANCE";
+        leaveLabel.text = Time.unscaledTime < leaveArmedUntil ? "Tap again to leave" : "Leave alliance";
     }
 
     void RefreshChat(AllianceInfo a)
@@ -589,7 +589,7 @@ public partial class AllianceScreen
         if (Time.unscaledTime >= leaveArmedUntil)
         {
             leaveArmedUntil = Time.unscaledTime + 3f;
-            leaveLabel.text = "TAP AGAIN TO LEAVE";
+            leaveLabel.text = "Tap again to leave";
             toast?.Invoke("Quests, boss, expedition and war you already took part in only go on in this alliance");
             return;
         }

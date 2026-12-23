@@ -48,7 +48,7 @@ public static partial class HyperCasualKit
         v.tabOff = ParchmentKit.S("Tab_Inactive");
         for (int i = 0; i < 2; i++)
         {
-            var t = PImage(root.transform, "Tab" + i, i == 0 ? "Tab_Active" : "Tab_Inactive", TL, new Vector2(296f + i * 240f, -(head - 84f)), new Vector2(230f, 84f), true);
+            var t = PImage(root.transform, "Tab" + i, i == 0 ? "Tab_Active" : "Tab_Inactive", TL, new Vector2(316f + i * 240f, -(head - 84f)), new Vector2(230f, 84f), true);
             v.tabImages[i] = t;
             v.tabLabels[i] = PText(t.transform, "Label", names[i], 32, i == 0 ? v.tabOnText : v.tabOffText, TextAlignmentOptions.Center, PFont.Title);
             Stretch(v.tabLabels[i].rectTransform, 6, 0, 6, 6);

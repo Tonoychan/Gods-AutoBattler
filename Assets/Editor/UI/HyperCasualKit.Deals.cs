@@ -45,7 +45,7 @@ public static partial class HyperCasualKit
 
         // ---------------------------------------------------------------- tabs
         // seven tabs between the title and the coin / gem pills (narrower tabs, labels shrink to fit)
-        string[] names = { "Bundles", "Daily gift", "Growth", "Monthly card", "Hero Packs", "Skill Packs", "Resources" };
+        string[] names = { "Bundles", "Daily gift", "Growth", "Monthly", "Hero packs", "Skill packs", "Resources" };
         int n = names.Length;
         v.tabs = new Button[n];
         v.tabImages = new Image[n];
@@ -55,12 +55,12 @@ public static partial class HyperCasualKit
         v.tabOff = ParchmentKit.S("Tab_Inactive");
         for (int i = 0; i < n; i++)
         {
-            var t = PImage(root.transform, "Tab" + i, i == 0 ? "Tab_Active" : "Tab_Inactive", TL, new Vector2(290f + i * 148f, -(head - 84f)), new Vector2(144f, 84f), true);
+            var t = PImage(root.transform, "Tab" + i, i == 0 ? "Tab_Active" : "Tab_Inactive", TL, new Vector2(308f + i * 146f, -(head - 84f)), new Vector2(142f, 84f), true);
             v.tabImages[i] = t;
             v.tabLabels[i] = PText(t.transform, "Label", names[i], 28, i == 0 ? v.tabOnText : v.tabOffText, TextAlignmentOptions.Center, PFont.Title);
             v.tabLabels[i].enableAutoSizing = true;
             v.tabLabels[i].fontSizeMin = 16f;
-            v.tabLabels[i].fontSizeMax = 28f;
+            v.tabLabels[i].fontSizeMax = 24f;
             Stretch(v.tabLabels[i].rectTransform, 6, 0, 6, 6);
             v.tabs[i] = PTap(t.gameObject, t, null, 1.03f);
             v.tabDots[i] = PDot(t.transform, TR, new Vector2(8f, 8f), 34f);

@@ -88,10 +88,10 @@ public partial class AllianceScreen
             Face(row.avatar, d.hero, 76f);
             Show(row.title, d.name);
             var u = d.team.FirstOrDefault();
-            Show(row.sub, $"Power {d.power:N0}  ·  {d.team.Count} heroes  ·  Lv {u?.level ?? 1} {(Rarity)(u?.rarity ?? 0)}");
+            Show(row.sub, $"Power {d.power:N0}  ·  {d.team.Count} heroes  ·  Lv {u?.level ?? 1}");
             row.ShowStars(3, d.starsLost, Faint);
             string id = d.memberId;
-            RowButton(row, "ATTACK", St.red, battle && S.WarAttacksLeft > 0 && d.starsLost < 3 && tied == null, () =>
+            RowButton(row, "Attack", St.red, battle && S.WarAttacksLeft > 0 && d.starsLost < 3 && tied == null, () =>
             {
                 var err = S.StartWarAttack(id);
                 if (err != null) { Act(err); return; }

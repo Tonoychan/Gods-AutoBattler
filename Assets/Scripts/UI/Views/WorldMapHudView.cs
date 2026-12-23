@@ -101,6 +101,7 @@ public class WorldMapHudView : MonoBehaviour
     [Header("Toast")]
     [SerializeField] TMP_Text toast;
     float toastUntil;
+    RectTransform ToastPill => (RectTransform)toast.transform.parent;
 
     Action onCardAction;
 
@@ -160,19 +161,24 @@ public class WorldMapHudView : MonoBehaviour
     public void Toast(string msg)
     {
         toast.text = msg;
-        toast.gameObject.SetActive(true);
+        ToastPill.sizeDelta = toast.GetPreferredValues(msg, 1300f, 0f) + new Vector2(60f, 22f);
+        ToastPill.gameObject.SetActive(true);
         toastUntil = Time.unscaledTime + 2.5f;
     }
 
     void Update()
     {
-        if (toast != null && toast.gameObject.activeSelf && Time.unscaledTime > toastUntil) toast.gameObject.SetActive(false);
+        if (toast != null && ToastPill.gameObject.activeSelf && Time.unscaledTime > toastUntil) ToastPill.gameObject.SetActive(false);
         // the chat strip sits where the panels and cards reach (bottom left): hidden while one is open
         if (chat != null)
         {
             bool covered = CardOpen || ShopOpen || BuildingOpen || FindOpen || (squads != null && squads.activeSelf);
             if (chat.gameObject.activeSelf == covered) chat.gameObject.SetActive(!covered);
         }
+        // the event banners stick out above the large panels: scaled away (each banner's own tick decides if it is active)
+        var size = ShopOpen || BuildingOpen || SquadsOpen ? Vector3.zero : Vector3.one;
+        foreach (var b in new Component[] { invasion, siege, dragon, hunt })
+            if (b != null) b.transform.localScale = size;
     }
 
     public void Bind(Actions a)
@@ -202,7 +208,7 @@ public class WorldMapHudView : MonoBehaviour
         HideSquads();
         HideBuilding();
         HideShop();
-        toast.gameObject.SetActive(false);
+        ToastPill.gameObject.SetActive(false);
         Refresh();
     }
 
@@ -264,25 +270,28 @@ public class WorldMapHudView : MonoBehaviour
         rallyPill.SetActive(text != null);
         if (text != null) rallyText.text = text;
         // one under the other: the invasion's banner, the siege's, the dragon's, the treasure hunt's, the rally, a message
+        // on a 16:9 screen the middle is too narrow: a little to the right, clear of the trackers (they end at 564)
+        float x = Mathf.Max(0f, 576f + 490f - ((RectTransform)transform).rect.width / 2f);
+        if (invasion != null) ((RectTransform)invasion.transform.Find("Banner")).anchoredPosition = new Vector2(x, -88f);
         float y = invasion != null && invasion.gameObject.activeSelf ? -198f : -88f;
         if (siege != null)
         {
-            ((RectTransform)siege.transform).anchoredPosition = new Vector2(0f, y);
+            ((RectTransform)siege.transform).anchoredPosition = new Vector2(x, y);
             if (siege.gameObject.activeSelf) y -= 146f;
         }
         if (dragon != null)
         {
-            ((RectTransform)dragon.transform).anchoredPosition = new Vector2(0f, y);
+            ((RectTransform)dragon.transform).anchoredPosition = new Vector2(x, y);
             if (dragon.gameObject.activeSelf) y -= 110f;
         }
         if (hunt != null)
         {
-            ((RectTransform)hunt.transform).anchoredPosition = new Vector2(0f, y);
+            ((RectTransform)hunt.transform).anchoredPosition = new Vector2(x, y);
             if (hunt.gameObject.activeSelf) y -= 110f;
         }
-        ((RectTransform)rallyPill.transform).anchoredPosition = new Vector2(0f, y);
+        ((RectTransform)rallyPill.transform).anchoredPosition = new Vector2(x, y);
         if (rallyPill.activeSelf) y -= 94f;
-        toast.rectTransform.anchoredPosition = new Vector2(0f, y - 22f);
+        ToastPill.anchoredPosition = new Vector2(x, y - 22f);
     }
 
     public void SetCoords(string kingdom, Vector2Int tile) { if (coords != null) coords.text = $"{(string.IsNullOrEmpty(kingdom) ? "Kingdom" : kingdom)} · X {tile.x} · Y {tile.y}"; }

@@ -143,7 +143,7 @@ public partial class AllianceScreen
             if (it.stars > 0) row.ShowStars(it.stars, it.stars, Faint, 24f);
             if (!it.enabled) continue;
             string id = it.id;
-            RowButton(row, "CHOOSE", St.orange, true, () => { pickerPanel.overlay.SetActive(false); onPick(id); }, 170f, 58f);
+            RowButton(row, "Choose", St.orange, true, () => { pickerPanel.overlay.SetActive(false); onPick(id); }, 170f, 58f);
         }
         OpenPanel(pickerPanel);
     }

@@ -209,6 +209,11 @@ public static partial class HyperCasualKit
             var st = PText(cell.transform, "State", "Claimed", 24, ParchmentKit.Hex("2C6B3E"), TextAlignmentOptions.Center, PFont.Black);
             TopStrip(st.rectTransform, 0, artH + 50f, 0, 66);
             var (claim, _) = PButton(cell.transform, "Claim", "Button_Gold", "Claim", 27, TC, new Vector2(0f, -(artH + 48f)), new Vector2(136f, 72f));
+            if (count >= 5)   // as wide as its chest: five of 136 overlap on a 16:9 screen
+            {
+                var crt = (RectTransform)claim.transform;
+                crt.anchorMin = new Vector2(0.03f, 1f); crt.anchorMax = new Vector2(0.97f, 1f); crt.sizeDelta = new Vector2(0f, 72f);
+            }
             chests[i] = new PowerSurgeView.Chest { root = cell, tap = tap, art = art, points = need, state = st, claim = claim };
         }
         return chests;

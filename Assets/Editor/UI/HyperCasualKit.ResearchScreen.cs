@@ -103,7 +103,7 @@ public static partial class HyperCasualKit
 
         // ---------------------------------------------------------------- tree (left)
         var panel = PImage(root.transform, "Panel", "Panel");
-        Stretch(panel.rectTransform, 24, 116 + tabH - 6, 24 + detailW + 20, -40);
+        Stretch(panel.rectTransform, 24, 116 + tabH - 6, 24 + detailW + 20, 24);
         var header = NewUI("Lines", panel.transform);
         v.laneHeader = (RectTransform)header.transform;
         TopStrip(v.laneHeader, 16, 16, 16, 84);
@@ -117,7 +117,7 @@ public static partial class HyperCasualKit
         v.laneNameTemplate.gameObject.SetActive(false);
         v.laneTotalTemplate = PText(header.transform, "LineTotal", "+45%", 22, ParchmentKit.Hex("1F6F75"), TextAlignmentOptions.Center, PFont.Black);
         v.laneTotalTemplate.gameObject.SetActive(false);
-        v.treeContent = VerticalScroll(panel.transform, "Tree", 16, 16 + 84, 16, 40 + 16, out v.treeScroll);
+        v.treeContent = VerticalScroll(panel.transform, "Tree", 16, 16 + 84, 16, 16, out v.treeScroll);
         Object.DestroyImmediate(v.treeContent.GetComponent<ContentSizeFitter>());
         v.rowLabelTemplate = PText(panel.transform, "RowLabel", "Academy I", 36, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Title);
         v.rowLabelTemplate.gameObject.SetActive(false);
@@ -130,10 +130,10 @@ public static partial class HyperCasualKit
         irt.anchorMin = new Vector2(1f, 0f);
         irt.anchorMax = Vector2.one;
         irt.pivot = new Vector2(1f, 0.5f);
-        irt.offsetMin = new Vector2(-24f - detailW, -40f);
+        irt.offsetMin = new Vector2(-24f - detailW, 24f);
         irt.offsetMax = new Vector2(-24f, -116f);
         var content = NewUI("Content", irt);
-        Stretch((RectTransform)content.transform, 0, 0, 0, 40);
+        Stretch((RectTransform)content.transform, 0, 0, 0, 0);
         var d = content.transform;
 
         v.iconBg = PImage(d, "Icon", "Circle", TL, new Vector2(P, -P), new Vector2(150f, 150f));

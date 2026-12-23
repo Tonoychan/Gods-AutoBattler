@@ -39,7 +39,7 @@ public class DragonFeastScreen
     {
         v.gameObject.SetActive(true);
         v.transform.SetAsLastSibling();
-        if (s != null) Fill();
+        if (s != null) Fill(); else v.transform.Wait(v.timer);
         Load();
     }
 
@@ -88,6 +88,7 @@ public class DragonFeastScreen
 
     void Fill()
     {
+        v.transform.Ready();
         v.title.text = s.name;
         var def = GameCatalog.Instance != null ? GameCatalog.Instance.Hero(s.hero) : null;
         v.dragon.sprite = HeroMenuArt.Portrait(def);

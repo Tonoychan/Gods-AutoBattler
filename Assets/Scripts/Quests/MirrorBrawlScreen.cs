@@ -72,7 +72,7 @@ public class MirrorBrawlScreen
         ShowPage(false);
         v.last.text = lastResult ?? "";
         lastResult = null;
-        if (s != null) Fill();
+        if (s != null) Fill(); else v.transform.Wait(v.timer);
         Load();
     }
 
@@ -172,6 +172,7 @@ public class MirrorBrawlScreen
 
     void Fill()
     {
+        v.transform.Ready();
         if (!v.teamPage.activeSelf) v.title.text = s.name;
         v.weekSub.text = $"The same for everyone: level {s.level}, {s.star} star{(s.star == 1 ? "" : "s")}";
         for (int i = 0; i < v.heroes.Length; i++)

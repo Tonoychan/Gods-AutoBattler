@@ -102,12 +102,12 @@ public partial class AllianceScreen
             {
                 var q = a.quests[i];
                 bool done = q.progress >= q.goal, claimed = S.QuestClaimed(i);
-                var row = NewRow(questList, 100f, claimed ? DoneTint : RowTint);
+                var row = NewRow(questList, 124f, claimed ? DoneTint : RowTint);
                 Show(row.title, LocalAllianceService.QuestText(q)).fontSize = 24;
                 ShowBar(row, q.progress / (float)Mathf.Max(1, q.goal), done ? Gold : Green);
                 Show(row.sub2, $"{q.progress:N0} / {q.goal:N0}");
                 int k = i;
-                RowButton(row, claimed ? "CLAIMED" : tied != null ? "NOT HERE" : done ? $"CLAIM {Alliance.QuestCoins}" : "IN PROGRESS", St.orange, done && !claimed && tied == null,
+                RowButton(row, claimed ? "Claimed" : tied != null ? "Not here" : done ? $"Claim {Alliance.QuestCoins}" : "In progress", St.orange, done && !claimed && tied == null,
                           () => Act(S.ClaimQuest(k), $"+{Alliance.QuestCoins} alliance coins"), 230f, 64f);
             }
         }
@@ -125,7 +125,7 @@ public partial class AllianceScreen
                 Show(row.title, $"From {g.from}");
                 Show(row.sub, g.reason);
                 string id = g.id;
-                RowButton(row, "OPEN", St.green, true, async () =>
+                RowButton(row, "Open", St.green, true, async () =>
                 {
                     var (err, rw) = await S.OpenGiftAsync(id);
                     if (root == null) return;
@@ -179,7 +179,7 @@ public partial class AllianceScreen
             expeditionWinsText.text = "";
             expeditionInfo.text = $"The expedition opens at alliance level {Alliance.ExpeditionLevel}.";
             Look(expeditionBtn, St.orange, false);
-            expeditionLabel.text = $"OPENS AT LEVEL {Alliance.ExpeditionLevel}";
+            expeditionLabel.text = $"Opens at level {Alliance.ExpeditionLevel}";
             return;
         }
         expeditionStage.text = done ? "Expedition complete!" : $"Stage {stage} of {total}";
@@ -190,7 +190,7 @@ public partial class AllianceScreen
             ? "Every stage has fallen. A new expedition starts with the new week."
             : $"Each member fights once a day. When the alliance wins {Alliance.ExpeditionWinsPerStage} fights, the stage falls.");
         Look(expeditionBtn, St.orange, !done && !fought && tied == null);
-        expeditionLabel.text = tied != null ? OtherAlliance : done ? "COMPLETE" : fought ? "FOUGHT TODAY  ·  BACK TOMORROW" : $"FIGHT STAGE {stage}";
+        expeditionLabel.text = tied != null ? OtherAlliance : done ? "Complete" : fought ? "Fought today  ·  back tomorrow" : $"Fight stage {stage}";
     }
 
     int expeditionBuilt = int.MinValue;
@@ -282,7 +282,7 @@ public partial class AllianceScreen
             var entry = a.research.Find(x => x.id == def.id);
             bool max = lv >= def.maxLevel;
             int cost = Alliance.ResearchCost(lv + 1), funded = entry?.funded ?? 0;
-            var row = NewRow(researchList, max ? 96f : 128f, max ? MineTint : RowTint);
+            var row = NewRow(researchList, max ? 96f : 152f, max ? MineTint : RowTint);
             string effect = def.id == "swift" ? $"-{def.perLevel * lv:0}% building time" : def.id == "veins" ? $"+{def.perLevel * lv:0}% Coin Mine" : $"+{def.perLevel * lv:0}% {def.text.Split(' ')[0]}";
             Show(row.title, $"{def.name}  <size=75%><color={SoftHex}>Lv {lv} / {def.maxLevel}</color></size>").fontSize = 24;
             Show(row.sub, $"{effect} for every member  <color={SoftHex}>({(def.id == "swift" ? "-" : "+")}{def.perLevel:0}% a level)</color>", Green);

@@ -213,8 +213,8 @@ public static partial class HyperCasualKit
         }
 
         var panel = PImage(root.transform, "Panel", "Panel");
-        Stretch(panel.rectTransform, 24, 116, 24, -40);
-        v.rosterContent = VerticalScroll(panel.transform, "Cards", 28, 28, 28, 40 + 140, out v.rosterScroll);
+        Stretch(panel.rectTransform, 24, 116, 24, 24);
+        v.rosterContent = VerticalScroll(panel.transform, "Cards", 28, 28, 28, 140, out v.rosterScroll);
         var grid = v.rosterContent.gameObject.AddComponent<GridLayoutGroup>();
         grid.cellSize = new Vector2(CardW, CardH);
         grid.spacing = new Vector2(20f, 20f);
@@ -222,9 +222,9 @@ public static partial class HyperCasualKit
         grid.padding = new RectOffset(0, 0, 4, 24);
 
         var line = PSolid(panel.transform, "FooterLine", ParchmentKit.Line);
-        BottomStrip(line.rectTransform, 0, 40 + 136, 0, 4);
-        (v.lineup, _) = PButton(panel.transform, "Lineup", "Button_Teal", "Lineup", 40, BC, new Vector2(-264f, 40f + 20f), new Vector2(480f, 100f));
-        (v.summon, _) = PButton(panel.transform, "Summon", "Button_Teal", "Summon Heroes", 40, BC, new Vector2(264f, 40f + 20f), new Vector2(480f, 100f));
+        BottomStrip(line.rectTransform, 0, 136, 0, 4);
+        (v.lineup, _) = PButton(panel.transform, "Lineup", "Button_Teal", "Lineup", 40, BC, new Vector2(-264f, 20f), new Vector2(480f, 100f));
+        (v.summon, _) = PButton(panel.transform, "Summon", "Button_Teal", "Summon Heroes", 40, BC, new Vector2(264f, 20f), new Vector2(480f, 100f));
 
         // ---------------------------------------------------------------- details page
         var details = PRoot("Details");

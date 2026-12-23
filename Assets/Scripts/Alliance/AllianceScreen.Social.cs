@@ -171,8 +171,8 @@ public partial class AllianceScreen
             Show(row.title, ap.name).fontSize = 21;
             Show(row.sub, $"Power {ap.power:N0}{(ap.power < a.minPower ? "  · below minimum" : "")}", ap.power < a.minPower ? Red : Muted);
             string id = ap.id;
-            SetButton(row.button2, row.button2Label, "REJECT", St.red, true, () => Act(S.Reject(id)), 112f, 52f);
-            RowButton(row, "ACCEPT", St.green, true, () => Act(S.Accept(id)), 120f, 52f);
+            SetButton(row.button2, row.button2Label, "Reject", St.red, true, () => Act(S.Reject(id)), 112f, 52f);
+            RowButton(row, "Accept", St.green, true, () => Act(S.Accept(id)), 120f, 52f);
         }
 
         Clear(perkList);
@@ -217,10 +217,10 @@ public partial class AllianceScreen
         memberInfo.text = $"{m.rank}  ·  Power {m.power:N0}  ·  {m.weeklyPoints:N0} pts this week\n{Seen(m)}";
         var me = S.MyRank;
         promoteBtn.gameObject.SetActive(me == AllianceRank.Leader);
-        promoteLabel.text = m.rank == AllianceRank.Officer ? "MAKE LEADER" : "MAKE OFFICER";
+        promoteLabel.text = m.rank == AllianceRank.Officer ? "Make leader" : "Make officer";
         demoteBtn.gameObject.SetActive(me == AllianceRank.Leader && m.rank == AllianceRank.Officer);
         kickBtn.gameObject.SetActive(me > m.rank);
-        kickLabel.text = Time.unscaledTime < kickArmedUntil ? "TAP AGAIN TO REMOVE" : "REMOVE FROM ALLIANCE";
+        kickLabel.text = Time.unscaledTime < kickArmedUntil ? "Tap again to remove" : "Remove from alliance";
     }
 
     // ================================================================ donations
@@ -237,7 +237,7 @@ public partial class AllianceScreen
             var mine = a.shardRequests.Find(x => x.memberId == S.PlayerId);
             double cd = S.ShardRequestCooldown;
             Look(requestBtn, St.orange, cd <= 0);
-            requestLabel.text = cd > 0 ? $"NEXT IN {Buildings.Duration(cd)}" : "REQUEST SHARDS";
+            requestLabel.text = cd > 0 ? $"Next in {Buildings.Duration(cd)}" : "Request shards";
             if (mine == null)
                 Note(myShardBox, cd > 0 ? "Your last request is complete." : "Ask your allies for shards of a hero or skill you are collecting.");
             else
@@ -262,7 +262,7 @@ public partial class AllianceScreen
                 Show(row.sub2, $"{rq.got} / {rq.max}  ·  you have {have}", have > 0 ? Green : Muted);
                 string id = rq.id;
                 double wait = S.DonateCooldown;
-                RowButton(row, have <= 0 ? "NONE SPARE" : wait > 0 ? Buildings.Duration(wait) : "DONATE 1", St.green, have > 0 && wait <= 0,
+                RowButton(row, have <= 0 ? "None spare" : wait > 0 ? Buildings.Duration(wait) : "Donate 1", St.green, have > 0 && wait <= 0,
                           () => Act(S.Donate(id), $"Donated: +{Alliance.CoinsPerDonation} alliance coins"), 210f, 64f);
             }
             if (others.Count == 0) Note(shardList, "No one is asking for shards right now.");
@@ -291,7 +291,7 @@ public partial class AllianceScreen
             Show(row.title, $"{ItemName(o.hero, false)}  Lv {o.level} {(Rarity)o.rarity}");
             Show(row.sub, $"from {o.memberName}");
             string id = o.memberId;
-            RowButton(row, "BORROW", St.green, borrowed == null && S.BorrowsLeftToday > 0,
+            RowButton(row, "Borrow", St.green, borrowed == null && S.BorrowsLeftToday > 0,
                       () => Act(S.Borrow(id), "Borrowed: it joins your next campaign battle"), 170f, 60f);
         }
         lendFooter.text = borrowed != null
@@ -311,7 +311,7 @@ public partial class AllianceScreen
                 .OrderByDescending(p => inv.SkillShards(p.id)))
             .ToList();
         if (items.Count == 0) { toast?.Invoke("You have no heroes or skills yet"); return; }
-        OpenPicker("REQUEST SHARDS", $"Allies send up to {Alliance.ShardRequestSize} shards. Your heroes first, then your skills.", items,
+        OpenPicker("Request shards", $"Allies send up to {Alliance.ShardRequestSize} shards. Your heroes first, then your skills.", items,
             id => Act(S.RequestShards(id, cat.Hero(id) == null), "Request posted"));
     }
 
@@ -323,7 +323,7 @@ public partial class AllianceScreen
             .Select(h => { var e = PlayerHeroes.Current.Hero(h.name); return new PickItem { id = h.name, label = h.displayName, sub = $"Lv {e.level}  ·  {e.rarity}", stars = (int)e.rarity + 1, enabled = true }; })
             .ToList();
         if (items.Count == 0) { toast?.Invoke("You have no heroes to lend yet"); return; }
-        OpenPicker("LEND A HERO", "Allies can borrow this hero for one battle at a time.", items, id => Act(S.Lend(id), "Hero lent"));
+        OpenPicker("Lend a hero", "Allies can borrow this hero for one battle at a time.", items, id => Act(S.Lend(id), "Hero lent"));
     }
 
     // ================================================================ shop
@@ -331,7 +331,7 @@ public partial class AllianceScreen
     void RefreshShop(AllianceInfo a)
     {
         var now = DateTime.UtcNow;
-        shopHead.text = $"New stock in {Buildings.Duration((now.Date.AddDays(1) - now).TotalSeconds)}  ·  you have <color={GreenHex}>{S.Coins:N0} alliance coins</color>  ·  more items at alliance levels {Alliance.ExpeditionLevel} and {Alliance.TempleLevel}";
+        shopHead.text = $"New stock in {Buildings.Duration((now.Date.AddDays(1) - now).TotalSeconds)}  ·  you have <color={GreenHex}>{S.Coins:N0} alliance coins</color>";
         Clear(shopGrid);
         foreach (var it in S.Shop())
         {
@@ -353,7 +353,7 @@ public partial class AllianceScreen
             card.itemName.color = locked ? LockedInk : Ink;
             card.note.text = locked ? $"Alliance level {it.unlockLevel}" : $"{it.note}\n{it.stock - it.bought} left today";
             string id = it.id;
-            SetButton(card.button, card.buttonLabel, locked ? "LOCKED" : sold ? "SOLD OUT" : $"{it.price:N0} AC", St.orange,
+            SetButton(card.button, card.buttonLabel, locked ? "Locked" : sold ? "Sold out" : $"{it.price:N0} AC", St.orange,
                       !locked && !sold && S.Coins >= it.price, () => Act(S.Buy(id), $"Bought {it.name}"), 250f, 60f);
         }
     }

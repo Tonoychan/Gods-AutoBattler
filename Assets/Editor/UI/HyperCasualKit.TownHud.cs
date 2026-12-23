@@ -34,7 +34,7 @@ public static partial class HyperCasualKit
         Ref("profile", PTap(icon, avatarHit, null, 1.04f));
         Ref("avatarIcon", icon.GetComponent<AvatarIconView>());
 
-        var powerPill = PImage(root.transform, "Power", "Pill_Dark", TL, new Vector2(170f, -72f), new Vector2(330f, 50f));
+        var powerPill = PImage(root.transform, "Power", "Pill_DarkSolid", TL, new Vector2(170f, -72f), new Vector2(330f, 50f));
         var bolt = NewUI("Bolt", powerPill.transform);
         Pin((RectTransform)bolt.transform, ML, new Vector2(14f, 0f), new Vector2(38f, 38f));
         var bi = AddImage(bolt, HudIcon("Bolt"), false);
@@ -54,7 +54,7 @@ public static partial class HyperCasualKit
         // (the player level is only on the Profile; the HUD shows name · Town Hall, then power)
 
         // ---------------------------------------------------------------- gems (top right) then coins to its left; settings will live in the profile
-        var gemPill = PImage(root.transform, "Gems", "Pill_Dark", TR, new Vector2(-24f, -30f), new Vector2(300f, 62f));
+        var gemPill = PImage(root.transform, "Gems", "Pill_DarkSolid", TR, new Vector2(-24f, -30f), new Vector2(300f, 62f));
         var gem = NewUI("Gem", gemPill.transform);
         Pin((RectTransform)gem.transform, ML, new Vector2(10f, 0f), new Vector2(46f, 46f));
         var gemSprite = t.gemIcon != null ? t.gemIcon : GameIcon("GemPile");
@@ -65,7 +65,7 @@ public static partial class HyperCasualKit
         Ref("gems", gems);
         Ref("gemStore", gemMore);
 
-        var coinPill = PImage(root.transform, "Coins", "Pill_Dark", TR, new Vector2(-334f, -30f), new Vector2(300f, 62f));
+        var coinPill = PImage(root.transform, "Coins", "Pill_DarkSolid", TR, new Vector2(-334f, -30f), new Vector2(300f, 62f));
         var coin = NewUI("Coin", coinPill.transform);
         Pin((RectTransform)coin.transform, ML, new Vector2(10f, 0f), new Vector2(46f, 46f));
         AddImage(coin, t.coinIcon, false).raycastTarget = false;
@@ -82,6 +82,7 @@ public static partial class HyperCasualKit
         Ref("food", foodText);
         Ref("wood", woodText);
         var stoneText = ResourcePill(root.transform, "Stone", t.stoneIcon, -1084f, true);
+        foreach (var x in new[] { foodText, woodText, stoneText }) x.transform.parent.GetComponent<Image>().sprite = ParchmentKit.S("Pill_DarkSolid");   // the town shows through the other one
         Button More(TMP_Text pillText) => pillText.transform.parent.Find("More").GetComponent<Button>();
         Ref("foodStore", More(foodText));
         Ref("woodStore", More(woodText));
@@ -92,7 +93,7 @@ public static partial class HyperCasualKit
         Ref("eventBanner", EventBanner(root.transform));   // top middle, under the coins
 
         // ---------------------------------------------------------------- the castle burns (top middle, under the toast line)
-        var burn = PImage(root.transform, "Burning", "Pill_Dark", TC, new Vector2(0f, -170f), new Vector2(720f, 92f), true);
+        var burn = PImage(root.transform, "Burning", "Pill_DarkSolid", TC, new Vector2(0f, -170f), new Vector2(720f, 92f), true);
         var burnText = PText(burn.transform, "Text", "Your town is burning · 59:59", 26, ParchmentKit.Hex("FF9A6B"), TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(30f, -12f), new Vector2(440f, 36f));
         PText(burn.transform, "Sub", "It eats your Food, Wood and Stone", 20, Color.white, TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(30f, -48f), new Vector2(440f, 28f));
         (var douse, var douseLabel) = DouseButton(burn.transform, MR, new Vector2(-16f, 0f), new Vector2(214f, 62f));
@@ -261,7 +262,7 @@ public static partial class HyperCasualKit
         // one dark pill: a "Title  n/m" header, then its rows
         (Image pill, TextMeshProUGUI count) Pill(string name, string title)
         {
-            var p = PImage(column.transform, name, "Pill_Dark");
+            var p = PImage(column.transform, name, "Pill_DarkSolid");
             var vl = VList(p.gameObject, 10f);
             vl.padding = new RectOffset(18, 18, 16, 16);
             vl.childControlWidth = vl.childControlHeight = true;
@@ -389,7 +390,7 @@ public static partial class HyperCasualKit
     /// <summary>The chat strip (last two lines) with World / Alliance tabs on top, pinned bottom left at pos. Town and World Map HUDs.</summary>
     static ChatTickerView ChatTicker(Transform root, Vector2 pos)
     {
-        var chat = PImage(root, "Chat", "Pill_Dark", BL, pos, new Vector2(780f, 92f), true);
+        var chat = PImage(root, "Chat", "Pill_DarkSolid", BL, pos, new Vector2(780f, 92f), true);
         var lines = PText(chat.transform, "Lines", "[Alliance] Hello", 22, Color.white, TextAlignmentOptions.Left, PFont.Black);
         Stretch(lines.rectTransform, 20, 10, 20, 12);
         lines.textWrappingMode = TextWrappingModes.NoWrap;

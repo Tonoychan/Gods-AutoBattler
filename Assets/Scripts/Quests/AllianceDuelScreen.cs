@@ -45,7 +45,7 @@ public class AllianceDuelScreen
     {
         v.gameObject.SetActive(true);
         v.transform.SetAsLastSibling();
-        if (s != null) Fill();
+        if (s != null) Fill(); else v.transform.Wait(v.timer);
         Load();
     }
 
@@ -116,6 +116,7 @@ public class AllianceDuelScreen
 
     void Fill()
     {
+        v.transform.Ready();
         v.title.text = s.name;
         FillSide(v.mine, s.inAlliance ? s.mine : null, "No alliance");
         FillSide(v.foe, s.inAlliance ? s.foe : null, "No rival yet");

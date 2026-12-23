@@ -417,7 +417,9 @@ public static partial class HyperCasualKit
         // ---------------------------------------------------------------- toast (over the map, under the coords)
         Ref("findPanel", MakeFindPanel(root.transform));   // over the chat strip and corner buttons, under the toast
 
-        var toast = PText(root.transform, "Toast", "Message", 34, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, TC, new Vector2(0f, -110f), new Vector2(1400f, 50f));
+        var toastPill = PImage(root.transform, "Toast", "Pill_DarkSolid", TC, new Vector2(0f, -110f), new Vector2(600f, 64f));   // readable over an open panel too
+        toastPill.raycastTarget = false;
+        var toast = PText(toastPill.transform, "Text", "Message", 32, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined);
         toast.raycastTarget = false;
         Ref("toast", toast);
 

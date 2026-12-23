@@ -44,7 +44,7 @@ public partial class AllianceScreen
     }
 
     /// <summary>On the button of an activity the player began with another alliance.</summary>
-    const string OtherAlliance = "WITH ANOTHER ALLIANCE";
+    const string OtherAlliance = "With another alliance";
 
     static int Pct(long v, long max) => max <= 0 ? 0 : (int)Math.Ceiling(100.0 * v / max);
 
@@ -64,7 +64,7 @@ public partial class AllianceScreen
         string tied = S.TiedElsewhere("boss");
         bossDesc.text = tied ?? bossRules;
         Look(bossAttack, St.orange, left > 0 && tied == null);
-        bossAttackLabel.text = tied != null ? OtherAlliance : left > 0 ? $"ATTACK  ·  {left} LEFT" : "NO ATTACKS LEFT TODAY";
+        bossAttackLabel.text = tied != null ? OtherAlliance : left > 0 ? $"Attack  ·  {left} left" : "No attacks left today";
 
         Clear(bossRanking);
         var list = b.hits.Where(h => h.damage > 0).OrderByDescending(h => h.damage).ToList();

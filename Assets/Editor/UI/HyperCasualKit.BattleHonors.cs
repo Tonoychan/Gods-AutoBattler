@@ -75,10 +75,10 @@ public static partial class HyperCasualKit
         // ---------------------------------------------------------------- the points
         var mid = SideColumn(panel.transform, "Chests", ParchmentKit.Card, 0f, 1f, P + leftW + gap, -(P + rightW + gap)).transform;
         v.points = PText(mid, "Points", "640 points", 52, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Title);
-        TopStrip(v.points.rectTransform, 28, 16, 380, 62);
+        TopStrip(v.points.rectTransform, 28, 16, 290, 62);
         v.toNext = PText(mid, "ToNext", "360 to the next chest", 25, ParchmentKit.InkSoft, TextAlignmentOptions.Left, PFont.Black);
         TopStrip(v.toNext.rectTransform, 28, 76, 28, 36);
-        var place = PImage(mid, "Place", "Card", TR, new Vector2(-28f, -28f), new Vector2(330f, 60f));
+        var place = PImage(mid, "Place", "Card", TR, new Vector2(-28f, -28f), new Vector2(250f, 60f));
         CornerRadius(place, 30f);
         place.color = ParchmentKit.Hex("E6D3B4");
         v.place = Fit(PText(place.transform, "Text", "Your place: #14", 27, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Black), 18f);
