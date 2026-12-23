@@ -12,7 +12,7 @@ using UnityEngine.UI;
 /// </summary>
 public static partial class HyperCasualKit
 {
-    const float SkillTileW = 200f, SkillTileH = 270f;
+    const float SkillTileW = 236f, SkillTileH = 318f;   // as wide as the hero cards (canvas: 18% bigger)
 
     [MenuItem("Tools/UI/Parchment/Rebuild Skills Screen", priority = 48)]
     public static void RebuildSkillsScreen()
@@ -69,7 +69,7 @@ public static partial class HyperCasualKit
         v.icon = PIconSquare(go.transform, "IconHolder", 16f, out var holder);
         TopStrip(holder, 8, 8, 8, SkillTileW - 16f);
 
-        var typeChip = PChip(go.transform, "Type", "Assault", 18, TL, new Vector2(14f, -14f), new Vector2(108f, 32f));
+        var typeChip = PChip(go.transform, "Type", "Assault", 21, TL, new Vector2(14f, -14f), new Vector2(128f, 38f));
         v.typeChip = typeChip.chip;
         v.type = typeChip.text;
 
@@ -86,13 +86,13 @@ public static partial class HyperCasualKit
         PText(locked.transform, "Text", "Locked", 26, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined).rectTransform.Fill();
         v.locked = locked.gameObject;
 
-        v.skillName = PText(go.transform, "Name", "Skill", 24, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Title);
-        TopStrip(v.skillName.rectTransform, 8, SkillTileW - 2f, 8, 34);
+        v.skillName = PText(go.transform, "Name", "Skill", 28, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Title);
+        TopStrip(v.skillName.rectTransform, 8, SkillTileW - 2f, 8, 40);
         v.skillName.enableAutoSizing = true;
         v.skillName.fontSizeMin = 15;
-        v.skillName.fontSizeMax = 24;
-        v.sub = PText(go.transform, "Sub", "Lv 1", 19, ParchmentKit.InkSoft, TextAlignmentOptions.Center, PFont.Black);
-        TopStrip(v.sub.rectTransform, 8, SkillTileW + 32f, 8, 28);
+        v.skillName.fontSizeMax = 28;
+        v.sub = PText(go.transform, "Sub", "Lv 1", 22, ParchmentKit.InkSoft, TextAlignmentOptions.Center, PFont.Black);
+        TopStrip(v.sub.rectTransform, 8, SkillTileW + 38f, 8, 32);
 
         // selected: the gold-edged highlight card, a little larger, under the icon and text
         var sel = PImage(go.transform, "Selection", "Card_Highlight");

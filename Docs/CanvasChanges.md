@@ -17,13 +17,14 @@ hand-edit prefabs. Tick a line when it is built (the user then checks it in Unit
 - [x] Storehouse: the level number centred at max level, also on the Workshop and every building panel (`Storehouse`).
 - [x] Story popup: the tutorial character 50% bigger (`Town_StoryPopup`).
 - [ ] Town Hall: each newly unlocked feature gives 10 gems, with a Claim button beside it (`TownHall`).
-- [ ] Research: the tabs and the details look joined (`Research`).
+- [ ] Research: one panel under the tabs, the details a column on its right behind a divider; the picked node's row tinted teal with an arrow into the details (`Research`).
 - [x] Summon Shrine: panel top middle, "Divine Summon" no longer looks like a button, the "Can drop" strip removed, a third button Summon x100, 100 x the shrine price, no discount; its results add up the same rewards into one card each (server allows 1, 10 or 100 pulls; restart the world server) (`Summon`).
 - [x] Skill picker: "Free to equip" removed (`Heroes_SkillPicker`).
 - [x] Summon results: total coins shown (`Summon_Results`).
-- [ ] Backpack: resources shown (`Backpack`).
+- [ ] Backpack: the header shows Food, Wood, Stone and Gems beside the coins (`Backpack`).
+- [ ] Every resource amount (coins, gems, food, wood, stone; prices, costs, rewards, production) in short form: one decimal rounded down, no ".0", K and M (6,660 → 6.6K). Power, points, HP stay full (`RewardItem.Short`).
 - [ ] Lineup: a better place for power and Auto; hero level and stars on the faces (`Lineup`).
-- [ ] Skills: icons as big as the hero faces (`Skills`).
+- [x] Skills: cards as wide as the hero cards (236 instead of 200), 6 a row (`Skills`).
 - [x] Coin refill popup: "Your gems" bigger (`Popup_CurrencyRefill`).
 - [ ] Battle result: VICTORY no longer looks like a button, stars bigger than the word; a Defeat screen beside it; a win shows level select instead of Town, Town on a loss (`Battle_Result`, `Battle_Defeat`).
 - [ ] Quests: the top rewards bar bigger on Daily and Weekly, the Divine Path bar above it; none on Story (`Quests_Daily`, `Quests_Weekly`, `Quests_Story`).
