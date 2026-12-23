@@ -42,4 +42,4 @@ hand-edit prefabs. Tick a line when it is built (the user then checks it in Unit
 - [x] Honor Shop: 4-column scrolling grid of upright cards, filter tabs (All, Castle, Heroes & coins), Honor pill (`WorldMap_Shop`).
 
 ## Loading
-- [ ] Background, 5 heroes slide in from each side, stop beside the title and float until loading ends (`P_Loading`).
+- [x] Background, 5 heroes slide in from each side, stop beside the title and float until loading ends (`P_Loading`).

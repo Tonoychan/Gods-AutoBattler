@@ -69,11 +69,58 @@ public static partial class HyperCasualKit
         img.color = Color.black;
         img.raycastTarget = true;   // nothing behind it can be tapped while loading
         var v = root.AddComponent<LoadingView>();
+        // canvas P_Loading: the heavenly palace behind a light dim, five heroes on each side of the title
+        var bg = NewUI("Background", root.transform);
+        ((RectTransform)bg.transform).Fill();
+        var bgImg = AddImage(bg, LoadingBackground(), false);
+        bgImg.raycastTarget = false;
+        var fit = bg.AddComponent<AspectRatioFitter>();
+        fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+        fit.aspectRatio = bgImg.sprite != null ? bgImg.sprite.rect.width / bgImg.sprite.rect.height : 16f / 9f;
+        PSolid(root.transform, "Dim", new Color(0.08f, 0.05f, 0.02f, 0.35f)).rectTransform.Fill();
+        var heroes = NewUI("Heroes", root.transform);
+        ((RectTransform)heroes.transform).Fill();
+        var anim = heroes.AddComponent<LoadingHeroes>();
+        // name, left (in the 1920 frame), top, height: the back row first so the front row draws over it
+        (string name, float x, float top, float h)[] lefts = { ("Vishnu", 40, 250, 270), ("Rama", 190, 240, 270), ("Shiva", 0, 400, 300), ("Hanuman", 220, 400, 300), ("Krishna", 110, 420, 300) };
+        (string name, float x, float top, float h)[] rights = { ("Durga", 1600, 250, 270), ("Indra", 1490, 240, 270), ("Kali", 1620, 400, 300), ("Agni", 1400, 400, 300), ("Ganesha", 1510, 420, 300) };
+        RectTransform Hero((string name, float x, float top, float h) e, bool right)
+        {
+            var slot = NewUI(e.name, heroes.transform);
+            float cy = 540f - (e.top + e.h / 2f);
+            Pin((RectTransform)slot.transform, right ? MR : ML, new Vector2(right ? -(1920f - e.x - 300f) : e.x, cy), new Vector2(300f, e.h + 40f));
+            var move = NewUI("Hero", slot.transform);
+            Stretch((RectTransform)move.transform, 0, 0, 0, 40);
+            var def = GameCatalog.Instance != null ? GameCatalog.Instance.Hero(e.name) : null;
+            var img = AddImage(move, def != null ? HeroMenuArt.Portrait(def) : null, false);
+            img.preserveAspect = true;
+            img.raycastTarget = false;
+            if (def == null) img.enabled = false;
+            if (right) move.transform.localScale = new Vector3(-1f, 1f, 1f);   // the right side looks in, at the title
+            return (RectTransform)move.transform;
+        }
+        anim.left = System.Array.ConvertAll(lefts, e => Hero(e, false));
+        anim.right = System.Array.ConvertAll(rights, e => Hero(e, true));
         PText(root.transform, "Title", "Gods AutoBattler", 120, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, MC, new Vector2(0f, 110f), new Vector2(1600f, 170f));
         v.bar = PBar(root.transform, "Bar", "Bar_Fill_Green", 4f);
         Pin((RectTransform)v.bar.transform, MC, new Vector2(0f, -50f), new Vector2(820f, 44f));
-        v.status = PText(root.transform, "Status", "Loading…", 34, PCream, TextAlignmentOptions.Center, PFont.Black, MC, new Vector2(0f, -120f), new Vector2(1200f, 60f));
+        v.status = PText(root.transform, "Status", "Loading…", 34, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, MC, new Vector2(0f, -120f), new Vector2(1200f, 60f));
         return root;
+    }
+
+    const string LoadingBackgroundPath = "Assets/Art/LoadingBackground.jpg";
+
+    /// <summary>The loading screen's picture (from the design canvas), imported as a sprite.</summary>
+    static Sprite LoadingBackground()
+    {
+        if (AssetImporter.GetAtPath(LoadingBackgroundPath) is TextureImporter imp && imp.textureType != TextureImporterType.Sprite)
+        {
+            imp.textureType = TextureImporterType.Sprite;
+            imp.mipmapEnabled = false;
+            imp.maxTextureSize = 2048;
+            imp.SaveAndReimport();
+        }
+        return AssetDatabase.LoadAssetAtPath<Sprite>(LoadingBackgroundPath);
     }
 
     /// <summary>A volume slider: dark track, gold fill, round cream knob with a dark rim.</summary>

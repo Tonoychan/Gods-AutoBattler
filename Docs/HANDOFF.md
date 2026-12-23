@@ -21,6 +21,10 @@ below that disagrees with it is older history.
 
 ### Where things stand
 - **NEXT (2026-12-24): build the UI canvas changes in Unity, checklist `Docs/CanvasChanges.md`** (canvas first, then Unity; the user checks in Unity).
+- **2026-12-24: every line of `Docs/CanvasChanges.md` is built** (Town Hall gem claims, Research one panel, short amounts, Lineup, Battle result / Defeat,
+  Find panel, Beast card, Honor Shop, Loading). Waiting for the user to check them in Unity; new canvas comments go on that list. Town Hall claims are kept
+  on the device (`townhall.claimed`, like the quests'). `Tools > UI > Parchment > Rebuild World Map HUD only` rebuilds the map HUD without the scene.
+  Agent helper `.ai-game-dev/snippets/Rebuild.cs`. Not checked: a phone, 1920x1080 for these screens, a Town Hall save high enough to see Claim.
 - **Before: NEXT (started 2026-12-22): 19 events, one at a time. Plan, status and decisions: `Docs/Events.md`.** Design board first for every screen.
 - **2026-12-22: fixed, a castle burned after a defence that held** (bot attacks, `LocalWorldService.BotAttack`): only a beaten castle takes a hit now, as on the server.
 - **Testing in Play mode on a copied `game.db`:** back up the save, pair it with a FRESH copy each time (the save's unsent wallet changes are sent again otherwise: "out of step"),
