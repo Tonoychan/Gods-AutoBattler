@@ -259,10 +259,30 @@ public static partial class HyperCasualKit
         var so = new SerializedObject(v);
         void Ref(string field, Object value) => so.FindProperty(field).objectReferenceValue = value;
 
+        // one bar that folds the three pills away (user, canvas 2026-12-23): tap it to open, again to close
+        var fold = PImage(column.transform, "Fold", "Pill_DarkSolid");
+        fold.gameObject.AddComponent<LayoutElement>().preferredHeight = 58f;
+        var foldText = PText(fold.transform, "Title", "Builders · Research · Marches", 26, Color.white, TextAlignmentOptions.Left, PFont.TitleOutlined);
+        Stretch(foldText.rectTransform, 22, 0, 70, 0);
+        var ab = PImage(fold.transform, "Arrow", "Button_Gold", MR, new Vector2(-10f, 0f), new Vector2(46f, 46f));
+        ab.raycastTarget = false;
+        var arrowGo = NewUI("Chevron", ab.transform);
+        Pin((RectTransform)arrowGo.transform, MC, new Vector2(0f, 2f), new Vector2(24f, 24f));
+        var arrowImg = AddImage(arrowGo, Baked("Hud_Chevron", SummonArt.Chevron), false);
+        arrowImg.preserveAspect = true;
+        arrowImg.color = ParchmentKit.Ink;
+        arrowImg.raycastTarget = false;
+        Ref("fold", PTap(fold.gameObject, fold, null, 1.02f));
+        Ref("foldArrow", (RectTransform)arrowGo.transform);
+        var body = NewUI("Body", column.transform);
+        VList(body, 12f);
+        body.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        Ref("body", body);
+
         // one dark pill: a "Title  n/m" header, then its rows
         (Image pill, TextMeshProUGUI count) Pill(string name, string title)
         {
-            var p = PImage(column.transform, name, "Pill_DarkSolid");
+            var p = PImage(body.transform, name, "Pill_DarkSolid");
             var vl = VList(p.gameObject, 10f);
             vl.padding = new RectOffset(18, 18, 16, 16);
             vl.childControlWidth = vl.childControlHeight = true;

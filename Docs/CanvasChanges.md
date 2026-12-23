@@ -9,7 +9,7 @@ hand-edit prefabs. Tick a line when it is built and checked in Unity.
 - [ ] Bottom bar: Heroes, Skills, Backpack, Events, Alliance, PvP (Shop is gone from the bar).
 - [ ] Right column: no Events; Deals is named Shop; a Lineup button; a Calendar button (the 30-day calendar leaves Events).
 - [ ] The running-event banner becomes a callout beside the Events button that can be made small and large again.
-- [ ] Builders / Research / Marches fold into one bar ("Builders · Research · Marches", arrow); tap opens, arrow closes. Same on the World Map.
+- [x] Builders / Research / Marches fold into one bar ("Builders · Research · Marches", arrow); tap opens, arrow closes. Same on the World Map.
 - [ ] A small "help all" button over Alliance (one tap helps every request); it must look like a button, not a badge.
 - [ ] Campaign and World buttons in the same style, sitting lower.
 
@@ -36,7 +36,7 @@ hand-edit prefabs. Tick a line when it is built and checked in Unity.
 - [x] Right column Quests, Events, Mail, Shop (Deals renamed); Find beside Squads (built 2026-12-24).
 - [x] Squads: an Auto button on each squad (built 2026-12-24, not yet tried in Play).
 - [ ] Find panel: beast tiles in a grid, chosen beast on top, big level stepper, full-width Find (`WorldMap_Find`).
-- [ ] Folding Builders / Research / Marches bar (all `WorldMap_*`).
+- [x] Folding Builders / Research / Marches bar (all `WorldMap_*`).
 - [ ] Beast card: framed rewards with "Win rewards", "Pays Food" tag and wide reward chips (`WorldMap_Beast`).
 - [ ] Honor Shop: 4-column scrolling grid of upright cards, filter tabs (All, Castle, Heroes & coins), Honor pill (`WorldMap_Shop`).
 

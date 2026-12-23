@@ -40,6 +40,12 @@ public class JobTrackersView : MonoBehaviour
     [SerializeField] RallySquadView squadTemplate;
     [SerializeField] TownJobRowView jobTemplate;
     [SerializeField] Sprite researchIcon;
+    [Tooltip("The bar above the pills: a tap folds them away or opens them.")] [SerializeField] Button fold;
+    [SerializeField] RectTransform foldArrow;
+    [Tooltip("Holds the three pills; hidden while folded.")] [SerializeField] GameObject body;
+
+    /// <summary>Folded or open, the same on the Town and the World Map; starts folded each session.</summary>
+    static bool open;
 
     enum Kind { Build, Research, March }
     readonly List<(TownJobRowView row, Kind kind, string id)> rows = new List<(TownJobRowView, Kind, string)>();
@@ -55,12 +61,24 @@ public class JobTrackersView : MonoBehaviour
         act = a;
         if (jobTemplate != null) jobTemplate.gameObject.SetActive(false);
         if (squadTemplate != null) squadTemplate.gameObject.SetActive(false);
+        if (fold != null)
+        {
+            fold.onClick.RemoveAllListeners();
+            fold.onClick.AddListener(() => { open = !open; ShowFold(); });
+            ShowFold();
+        }
         if (buildersPlus != null)
         {
             buildersPlus.onClick.RemoveAllListeners();
             if (a.builders != null) buildersPlus.onClick.AddListener(() => a.builders());
         }
         Refresh();
+    }
+
+    void ShowFold()
+    {
+        if (body != null) body.SetActive(open);
+        if (foldArrow != null) foldArrow.localEulerAngles = new Vector3(0f, 0f, open ? -90f : 90f);   // as TownJobRowView: down while folded
     }
 
     /// <summary>Once a second: rebuild the rows when a job starts or ends, else just move the timers.</summary>
