@@ -14,4 +14,5 @@ public class NamePromptView : MonoBehaviour
     public GameObject okCostRow;
     [Tooltip("Only when renaming: back out without paying.")] public Button cancel;
     public CalloutView callout;
+    [Tooltip("First launch only: the palace picture behind the window.")] public GameObject palace;
 }
