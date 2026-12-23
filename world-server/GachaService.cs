@@ -10,13 +10,16 @@ sealed class GachaService(GachaPool pool, GachaConfig cfg, GameDatabase db)
             return (false, null, "not_ready");
         if (req.Pulls is < 1 or > 10) return (false, null, "invalid_pulls");
 
-        int expected = SummonCost.PerPull(req.ShrineLevel) * req.Pulls;
+        // the server's own Shrine level: a changed game can't ask for a lower price
+        int expected = SummonCost.PerPull(Town.BuildingLevel(db, playerId, "SummonShrine")) * req.Pulls;
         if (req.CoinCost != expected) return (false, null, "cost_mismatch");
         if (pool.Heroes.Count == 0 && pool.Skills.Count == 0) return (false, null, "empty_pool");
 
         var (spent, wallet) = db.Spend(playerId, "coins", req.CoinCost);
         if (!spent) return (false, null, "insufficient_coins");
 
+        // the tutorial chooses what its summons give: only an account that is in it may
+        if (!InTutorial(playerId)) req = req with { ForcedHero = null, ForcedHeroShards = null, ForcedSkillShards = null };
         string? forcedHero = string.IsNullOrWhiteSpace(req.ForcedHero) ? null : req.ForcedHero.Trim();
         string? forcedHeroShards = string.IsNullOrWhiteSpace(req.ForcedHeroShards) ? null : req.ForcedHeroShards.Trim();
         string? forcedSkillShards = string.IsNullOrWhiteSpace(req.ForcedSkillShards) ? null : req.ForcedSkillShards.Trim();
@@ -31,6 +34,9 @@ sealed class GachaService(GachaPool pool, GachaConfig cfg, GameDatabase db)
         Activity.Report(db, playerId, Activity.CoinsSpent, req.CoinCost);
         return (true, new GachaSummonResponse(wallet!.Value, heroes!.Value, skills!.Value, results), null);
     }
+
+    /// <summary>The tutorial ends with two heroes, and its end starts the new player's tasks.</summary>
+    bool InTutorial(string playerId) => db.NewPlayerRun(playerId) == null && (db.GetHeroes(playerId)?.Owned.Count ?? 0) <= 2;
 
     GachaResultWire Roll(string playerId, ref string? forcedHero, string? forcedHeroShards, string? forcedSkillShards)
     {
@@ -56,48 +62,98 @@ sealed class GachaService(GachaPool pool, GachaConfig cfg, GameDatabase db)
             forcedHero = null;
         }
 
-        switch (kind)
+        if (kind == "Hero")
         {
-            case "Hero":
-            {
-                string id = forcedHero ?? Pick(pool.Heroes);
-                forcedHero = null;
-                bool owned = db.OwnsHero(playerId, id);
-                if (!owned)
-                {
-                    db.GrantHero(playerId, id);
-                    return new GachaResultWire("Hero", id, null, 1, true, false);
-                }
-                db.GrantShards(playerId, id, ShardsPerUnit);
-                return new GachaResultWire("Hero", id, null, ShardsPerUnit, false, true);
-            }
-            case "Skill":
-            {
-                string id = Pick(pool.Skills);
-                bool owned = db.OwnsSkill(playerId, id);
-                if (!owned)
-                {
-                    db.GrantSkill(playerId, id);
-                    return new GachaResultWire("Skill", null, id, 1, true, false);
-                }
-                db.GrantSkillShards(playerId, id, ShardsPerUnit);
-                return new GachaResultWire("Skill", null, id, ShardsPerUnit, false, true);
-            }
-            case "HeroShards":
-            {
-                string id = Pick(pool.Heroes);
-                int n = Random.Shared.Next(cfg.ShardsMin, cfg.ShardsMax + 1);
-                db.GrantShards(playerId, id, n);
-                return new GachaResultWire("HeroShards", id, null, n, false, false);
-            }
-            default:
-            {
-                string id = Pick(pool.Skills);
-                int n = Random.Shared.Next(cfg.ShardsMin, cfg.ShardsMax + 1);
-                db.GrantSkillShards(playerId, id, n);
-                return new GachaResultWire("SkillShards", null, id, n, false, false);
-            }
+            string id = forcedHero ?? Pick(pool.Heroes);
+            forcedHero = null;
+            return Hero(playerId, id);
         }
+        return kind == "Skill" ? Skill(playerId) : kind == "HeroShards" ? HeroShards(playerId, Pick(pool.Heroes)) : SkillShards(playerId);
+    }
+
+    /// <summary>A whole hero, or its shards for who owns it.</summary>
+    GachaResultWire Hero(string playerId, string id)
+    {
+        if (!db.OwnsHero(playerId, id))
+        {
+            db.GrantHero(playerId, id);
+            return new GachaResultWire("Hero", id, null, 1, true, false);
+        }
+        db.GrantShards(playerId, id, ShardsPerUnit);
+        return new GachaResultWire("Hero", id, null, ShardsPerUnit, false, true);
+    }
+
+    GachaResultWire Skill(string playerId)
+    {
+        string id = Pick(pool.Skills);
+        if (!db.OwnsSkill(playerId, id))
+        {
+            db.GrantSkill(playerId, id);
+            return new GachaResultWire("Skill", null, id, 1, true, false);
+        }
+        db.GrantSkillShards(playerId, id, ShardsPerUnit);
+        return new GachaResultWire("Skill", null, id, ShardsPerUnit, false, true);
+    }
+
+    int Shards() => Random.Shared.Next(cfg.ShardsMin, cfg.ShardsMax + 1);
+
+    GachaResultWire HeroShards(string playerId, string id)
+    {
+        int n = Shards();
+        db.GrantShards(playerId, id, n);
+        return new GachaResultWire("HeroShards", id, null, n, false, false);
+    }
+
+    GachaResultWire SkillShards(string playerId)
+    {
+        string id = Pick(pool.Skills);
+        int n = Shards();
+        db.GrantSkillShards(playerId, id, n);
+        return new GachaResultWire("SkillShards", null, id, n, false, false);
+    }
+
+    // ---------------------------------------------------------------- the summon festival
+
+    /// <summary>Summons on the festival's banner. count: summons since its hero last came, moved on here.</summary>
+    public (GachaSummonResponse? body, string? error) Festival(string playerId, int pulls, FestivalConfig c, ref int count)
+    {
+        if (!pool.AllowSummon || pool.Heroes.Count == 0 || pool.Skills.Count == 0) return (null, "Summoning is closed for now");
+        if (!db.WalletReady(playerId) || !db.PlayerHeroesSeededPublic(playerId)) return (null, "Your account isn't ready yet");
+        if (pulls is not (1 or 10)) return (null, "Summon 1 or 10 at a time");
+        int cost = SummonCost.PerPull(Town.BuildingLevel(db, playerId, "SummonShrine")) * pulls;
+        var (spent, wallet) = db.Spend(playerId, "coins", cost);
+        if (!spent) return (null, "Not enough coins");
+        var results = new List<GachaResultWire>();
+        for (int i = 0; i < pulls; i++) results.Add(FestivalRoll(playerId, c, ref count));
+        Activity.Report(db, playerId, Activity.Summon, pulls);
+        Activity.Report(db, playerId, Activity.CoinsSpent, cost);
+        return (new GachaSummonResponse(wallet!.Value, db.GetHeroes(playerId)!.Value, db.GetSkills(playerId)!.Value, results), null);
+    }
+
+    GachaResultWire FestivalRoll(string playerId, FestivalConfig c, ref int count)
+    {
+        double roll = Random.Shared.NextDouble() * 100;
+        if (++count >= c.guarantee || (roll -= c.heroRate) < 0) { count = 0; return Hero(playerId, c.hero!); }
+        if ((roll -= c.otherRate) < 0) return Hero(playerId, Other(c));
+        if ((roll -= c.skillRate) < 0) return Skill(playerId);
+        if ((roll -= c.heroShardRate) < 0) return HeroShards(playerId, Random.Shared.NextDouble() * 100 < c.ownShards ? c.hero! : Other(c));
+        return SkillShards(playerId);
+    }
+
+    string Other(FestivalConfig c) => pool.Heroes.Where(h => h != c.hero).ToList() is { Count: > 0 } rest ? Pick(rest) : c.hero!;
+
+    /// <summary>What the player may read before paying: every chance of the festival beside the usual one, in percent.</summary>
+    public IEnumerable<object> Chances(FestivalConfig c)
+    {
+        float all = cfg.HeroWeight + cfg.SkillWeight + cfg.HeroShardWeight + cfg.SkillShardWeight, k = all > 0f ? 100f / all : 0f;
+        int others = pool.Heroes.Count(h => h != c.hero), total = Math.Max(1, pool.Heroes.Count);
+        float usual = pool.Heroes.Contains(c.hero!) ? cfg.HeroWeight * k / total : 0f;
+        object Row(string kind, float festival, float normal, int n = 0) => new { kind, festival, normal, count = n };
+        return
+        [
+            Row("hero", c.heroRate, usual), Row("others", c.otherRate, cfg.HeroWeight * k - usual, others), Row("skill", c.skillRate, cfg.SkillWeight * k), Row("heroShards", c.heroShardRate, cfg.HeroShardWeight * k, (int)c.ownShards),
+            Row("skillShards", 100f - c.heroRate - c.otherRate - c.skillRate - c.heroShardRate, cfg.SkillShardWeight * k),
+        ];
     }
 
     string RollKind(bool anyHero, bool anySkill)

@@ -58,6 +58,7 @@ partial class GameDatabase
         InitBrawlSchema(c);
         InitDraftSchema(c);
         InitManthanSchema(c);
+        InitFestivalSchema(c);
         InitMapCastleSchema(c);
         InitMapSiteSchema(c);
         InitMapBuildingSchema(c);

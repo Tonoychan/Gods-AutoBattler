@@ -77,6 +77,7 @@ builder.Services.AddSingleton<MirrorBrawl>();
 builder.Services.AddSingleton<KurukshetraDraft>();
 builder.Services.AddSingleton<RelicLabyrinth>();
 builder.Services.AddSingleton<SamudraManthan>();
+builder.Services.AddSingleton<SummonFestival>();
 builder.Services.AddSingleton<EventCheats>();
 builder.Services.AddSingleton<WorldShopService>();
 builder.Services.AddSingleton<WorldMarchService>();
@@ -331,7 +332,7 @@ if (app.Environment.IsDevelopment())
         TownReply(PlayerId(user), db, id => Town.Debug(db, id, body.action ?? ""))).RequireAuthorization();
 
 // events (Docs/Events.md): the ones running now and in the next 7 days
-app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBoards boards, PowerSurge surge, TokenShop tokens, NewPlayer first, MythQuiz quiz, LiftGovardhan hill, BossRush rush, Tandava trial, TrimurtiTower tower, DivinePath pass, BattleHonors honors, AsuraInvasion invasion, TreasureHunt hunt, AllianceDuel duel, MokshaPatam moksha, MirrorBrawl brawl, KurukshetraDraft draft, RelicLabyrinth labyrinth, SamudraManthan manthan, GameDatabase db) =>
+app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBoards boards, PowerSurge surge, TokenShop tokens, NewPlayer first, MythQuiz quiz, LiftGovardhan hill, BossRush rush, Tandava trial, TrimurtiTower tower, DivinePath pass, BattleHonors honors, AsuraInvasion invasion, TreasureHunt hunt, AllianceDuel duel, MokshaPatam moksha, MirrorBrawl brawl, KurukshetraDraft draft, RelicLabyrinth labyrinth, SamudraManthan manthan, SummonFestival festival, GameDatabase db) =>
 {
     if (PlayerId(user) is not { } id) return Results.Unauthorized();
     var now = EventClock.Now;
@@ -353,12 +354,12 @@ app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBo
             {
                 PowerSurge.Type => surge.Card(id, r, now), MythQuiz.Type => quiz.Card(id, now), LiftGovardhan.Type => hill.Card(r, now),
                 BossRush.Type => rush.Card(id, r, now), Tandava.Type => trial.Card(id, r, now), DivinePath.Type => pass.Card(id, r, now),
-                BattleHonors.Type => honors.Card(id, r, now), AsuraInvasion.Type => invasion.Card(id, r, now), TreasureHunt.Type => hunt.Card(id, r, now), AllianceDuel.Type => duel.Card(id, r, now), MokshaPatam.Type => moksha.Card(id, r), MirrorBrawl.Type => brawl.Card(id, r, now), KurukshetraDraft.Type => draft.Card(id, r, now), RelicLabyrinth.Type => labyrinth.Card(id, r, now), SamudraManthan.Type => manthan.Card(id, r, now), _ => ("", 0L, 0L, 0),
+                BattleHonors.Type => honors.Card(id, r, now), AsuraInvasion.Type => invasion.Card(id, r, now), TreasureHunt.Type => hunt.Card(id, r, now), AllianceDuel.Type => duel.Card(id, r, now), MokshaPatam.Type => moksha.Card(id, r), MirrorBrawl.Type => brawl.Card(id, r, now), KurukshetraDraft.Type => draft.Card(id, r, now), RelicLabyrinth.Type => labyrinth.Card(id, r, now), SamudraManthan.Type => manthan.Card(id, r, now), SummonFestival.Type => festival.Card(id, r, now), _ => ("", 0L, 0L, 0),
             };
             return new
             {
                 id = r.Id, key = r.Key, type = r.Type, name = r.Name, startUtc = r.Start.ToString("O"), endUtc = r.End.ToString("O"), active = on,
-                note = card.Item1, score = card.Item2, goal = card.Item3, claimable = card.Item4,
+                note = card.Item1, score = card.Item2, goal = card.Item3, claimable = card.Item4, hero = r.Type == SummonFestival.Type ? SummonFestival.Hero(r) : "",
             };
         })),
         tokens = have, frames = db.EventClaims(EventBoards.Frames, id),
@@ -465,6 +466,8 @@ if (app.Environment.IsDevelopment())
         PlayerId(user) is not { } id ? Results.Unauthorized() : draft.Debug(id, body.action ?? "", EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
     app.MapPost("/debug/labyrinth", (ClaimsPrincipal user, RelicLabyrinth labyrinth, NewPlayerDebugBody body) =>
         PlayerId(user) is not { } id ? Results.Unauthorized() : labyrinth.Debug(id, body.action ?? "", EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
+    app.MapPost("/debug/festival", (ClaimsPrincipal user, SummonFestival festival, NewPlayerDebugBody body) =>
+        PlayerId(user) is not { } id ? Results.Unauthorized() : festival.Debug(id, body.action ?? "", EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
     app.MapPost("/debug/manthan", (ClaimsPrincipal user, SamudraManthan manthan, NewPlayerDebugBody body) =>
         PlayerId(user) is not { } id ? Results.Unauthorized() : manthan.Debug(id, body.action ?? "", EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
     app.MapPost("/debug/battle-honors", (ClaimsPrincipal user, BattleHonors honors, EventPointsBody body) =>
@@ -550,6 +553,21 @@ app.MapPost("/events/relicLabyrinth/fight", (ClaimsPrincipal user, RelicLabyrint
     if (PlayerId(user) is not { } id) return Results.Unauthorized();
     var (fight, error) = labyrinth.Fight(id, body.heroesLoadout, EventClock.Now);
     return error != null ? Results.BadRequest(new { error }) : Results.Ok(new { state = labyrinth.State(id, EventClock.Now), fight });
+}).RequireAuthorization();
+// the summon festival: a second banner at the Shrine
+app.MapPost("/events/summonFestival", (ClaimsPrincipal user, SummonFestival festival) =>
+    PlayerId(user) is not { } id ? Results.Unauthorized() : festival.State(id, EventClock.Now) is { } state ? Results.Ok(new { state }) : Results.BadRequest(new { error = "The festival is over" })).RequireAuthorization();
+app.MapPost("/events/summonFestival/summon", (ClaimsPrincipal user, SummonFestival festival, FestivalBody body) =>
+{
+    if (PlayerId(user) is not { } id) return Results.Unauthorized();
+    var (result, error) = festival.Summon(id, body.pulls, EventClock.Now);
+    return result == null ? Results.BadRequest(new { error }) : Results.Ok(new { state = festival.State(id, EventClock.Now), summon = GachaSummonJson(result) });
+}).RequireAuthorization();
+app.MapPost("/events/summonFestival/claim", (ClaimsPrincipal user, SummonFestival festival, FestivalBody body) =>
+{
+    if (PlayerId(user) is not { } id) return Results.Unauthorized();
+    var (rewards, error) = festival.Claim(id, body.points, EventClock.Now);
+    return error != null ? Results.BadRequest(new { error }) : Results.Ok(new { state = festival.State(id, EventClock.Now), rewards });
 }).RequireAuthorization();
 // Samudra Manthan: sign-up answers with the event, the battlefield with the field
 foreach (string step in new[] { "", "join", "leave", "vote", "time" })
