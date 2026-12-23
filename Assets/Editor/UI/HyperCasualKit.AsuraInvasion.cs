@@ -73,7 +73,7 @@ public static partial class HyperCasualKit
         header.title.rectTransform.sizeDelta = new Vector2(760f, 76f);
         (v.tokens, v.tokensText) = TokenPill(root.transform);
         var timer = PImage(root.transform, "Timer", "Pill_Dark", TR, new Vector2(-378f, -30f), new Vector2(340f, 58f));
-        v.timer = PText(timer.transform, "Text", "Twice a week", 26, Color.white, TextAlignmentOptions.Center, PFont.Black);
+        v.timer = PText(timer.transform, "Text", "Every week", 26, Color.white, TextAlignmentOptions.Center, PFont.Black);
         Stretch(v.timer.rectTransform, 10, 0, 10, 3);
         var panel = PImage(root.transform, "Panel", "Card");
         CornerRadius(panel, 26f);

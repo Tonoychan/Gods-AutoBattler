@@ -8,7 +8,7 @@ from harness import ROOT, Player, check, run
 
 NOW = datetime.now(timezone.utc)
 at = lambda **d: (NOW + timedelta(**d)).strftime("%Y-%m-%dT%H:%M:%SZ")
-NEEDS = {"mythQuiz": 1, "summonFestival": 1, "powerSurge": 2, "liftGovardhan": 2, "divinePath": 2, "mokshaPatam": 2, "bossRush": 3, "tandava": 3, "battleHonors": 3,
+NEEDS = {"mythQuiz": 1, "summonFestival": 1, "powerSurge": 2, "liftGovardhan": 2, "divinePath": 2, "mokshaPatam": 2, "kuberasWheel": 2, "bossRush": 3, "tandava": 3, "battleHonors": 3,
          "treasureHunt": 3, "allianceDuel": 3, "asuraInvasion": 3, "tower": 3, "mirrorBrawl": 4, "kurukshetraDraft": 4, "barbarianSiege": 4, "dragonFeast": 5,
          "relicLabyrinth": 5, "samudraManthan": 5, "kingdomKnockout": 5}
 ROUTE = {"powerSurge": "power-surge", "liftGovardhan": "govardhan", "mythQuiz": "quiz"}

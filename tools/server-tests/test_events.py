@@ -25,7 +25,13 @@ data["events"]["schedule"] = [
     {"id": "badday", "type": "x", "repeat": "weekly", "startDay": "Funday", "days": 1},
     {"id": "backwards", "type": "x", "startUtc": at(days=1), "endUtc": at(days=-1)},
     {"type": "noid"},
+    {"id": "odd", "type": "o", "repeat": "weekly", "startDay": "Mon", "days": 7, "weeks": [1, 3]},
+    {"id": "even", "type": "e", "repeat": "weekly", "startDay": "Mon", "days": 7, "weeks": [2, 4]},
+    {"id": "fourth", "type": "f", "repeat": "weekly", "startDay": "Mon", "days": 7, "weeks": [4]},
+    {"id": "season", "type": "s", "repeat": "weekly", "startDay": "Mon", "days": 28, "weeks": [1]},
+    {"id": "badweek", "type": "x", "repeat": "weekly", "startDay": "Mon", "days": 7, "weeks": [5]},
 ]
+ROUND = datetime(2026, 12, 28, tzinfo=timezone.utc)   # EventSchedule.Round
 json.dump(data, open(FILE, "w", encoding="utf-8"))
 
 
@@ -51,6 +57,19 @@ def test(server):
     p.call("POST", "/debug/event", {"id": "soon", "action": "reset"}, ok=False)
     check(runs("soon") and not runs("soon")[0]["active"], "debug: back to the schedule")
     check(p.post("/debug/event", {"id": "nope", "action": "start"}, ok=False)[1]["error"] == "unknown_event", "an unknown event can't be started")
+
+    # the four weeks that go round
+    good, seasons, d = True, set(), datetime.now(timezone.utc)
+    for k in range(9):
+        week = (d + timedelta(days=7 * k) - ROUND).days // 7 % 4 + 1
+        on = {e["id"]: e for e in p.get("/events/active")["events"] if e["active"]}
+        good &= ("odd" in on, "even" in on, "fourth" in on, "season" in on) == (week in (1, 3), week in (2, 4), week == 4, True)
+        seasons.add(on["season"]["key"]); mon = utc(on["season"]["startUtc"])
+        good &= mon.weekday() == 0 and (mon - ROUND).days % 28 == 0
+        p.post("/debug/events", {"action": "nextWeek"})
+    p.post("/debug/events", {"action": "today"})
+    check(good and len(seasons) == 3, "nine weeks: 1 and 3, 2 and 4, only 4, and a season of 28 days")
+    check(not runs("badweek"), "there is no week 5")
 
 
 run(test, FILE)

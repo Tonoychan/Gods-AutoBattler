@@ -74,6 +74,8 @@ public class UiScreens : ScriptableObject
     public AllianceDuelView allianceDuel;
     [Tooltip("Moksha Patam (Tools > UI > Parchment > Rebuild Moksha Patam).")]
     public MokshaPatamView mokshaPatam;
+    [Tooltip("Kubera's Wheel (Tools > UI > Parchment > Rebuild Kubera's Wheel).")]
+    public KuberasWheelView kuberasWheel;
     [Tooltip("Mirror Brawl (Tools > UI > Parchment > Rebuild Mirror Brawl).")]
     public MirrorBrawlView mirrorBrawl;
     [Tooltip("Kurukshetra Draft (Tools > UI > Parchment > Rebuild Kurukshetra Draft).")]

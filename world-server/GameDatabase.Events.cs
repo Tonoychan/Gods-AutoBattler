@@ -241,6 +241,8 @@ partial class GameDatabase
     public void ForgetEventClaims(string key, string ownerId, string startsWith = "") =>
         EventExec("DELETE FROM event_claim WHERE board_key = $k AND owner_id = $o AND claim LIKE $c", ("$k", key), ("$o", ownerId), ("$c", startsWith + "%"));
 
+    public void ForgetEventScore(string key, string ownerId) => EventExec("DELETE FROM event_score WHERE board_key = $k AND owner_id = $o", ("$k", key), ("$o", ownerId));
+
     /// <summary>How much of a kind counts today already.</summary>
     public int ReportedActivity(string playerId, string kind, DateTime now) => EventQuery("SELECT amount FROM activity_day WHERE player_id = $p AND day = $d AND kind = $k",
         r => r.GetInt32(0), ("$p", playerId), ("$d", now.ToString("yyyyMMdd")), ("$k", kind)).FirstOrDefault();

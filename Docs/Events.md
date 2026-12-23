@@ -260,10 +260,15 @@ Sizes: S = small, M = medium, L = large.
       Festival; 2: Power Surge, Lift Govardhan, Divine Path, Moksha Patam; 3: tower, Boss Rush, Tandava, Battle Honors, Treasure Hunt, Alliance Duel, Asura Invasion; 4: Mirror Brawl, Kurukshetra Draft,
       Barbarian Siege, Dragon Feast; 5: Relic Labyrinth, Samudra Manthan, Kingdom Knockout (was 3), Kingdom War. Below it: a "Coming soon" card in the Live tab (`LiveEvent.Locked`, not hidden: user's wish), no banner,
       routes refused (Program.cs), no points, no letters, nothing on the map. **A new event adds its level there** (left out = level 1). Tests: `test_event_levels.py`; the other tests run with the levels off (harness, `EVENT_LEVELS`).
-- [ ] **Four-week plan and Kubera's Wheel (31):** boards in the last row of the phase 5 canvas (`PlanMonth`, `WheelMain`, `WheelOdds`, `WheelWin`), WAITING FOR APPROVAL (2026-12-23). Every week on the same days (user): Barbarian Siege Thu, Asura Invasion Fri, Dragon Feast Sat, as in the Kingdom War, whose scoring days they are. Weeks 1 and 3 are the same, 2 and 4 too (user). 1 and 3: Alliance Duel, Knockout, Samudra Manthan, Power Surge, Boss Rush, Draft, Tandava. 2 and 4: Battle Honors, Treasure Hunt, Mirror Brawl, Labyrinth, Govardhan, Moksha Patam (7 days), the wheel. Once a month: Summon Festival (week 3), Kingdom War (week 4). The user wants big events by week, not the same
-      ones every week. The plan needs a new repeat in `EventSchedule` (weeks of a 28-day cycle; Divine Path as one 28-day season). Wheel: a free spin a day, 10 more for 30 tokens each (never gems: spins bought with money's
-      worth are gambling, as with laurels), eight prizes with their chances shown, chests at 3, 7, 15, 30, 50 spins, Town Hall 2.
-- [ ] The live schedule: `server/blueprint.json` has no event yet, all entries are in the Development blueprint only.
+- [x] **The event plan (user, 2026-12-23; board `PlanMonth` on the phase 5 canvas): two kinds of weeks take turns**, four weeks a round. In `events.schedule` a weekly entry with `weeks: [1, 3]` runs only in those weeks
+      (`EventSchedule.Round`: a week 1 began on Monday 2026-12-28; such an entry may be up to 28 days long). Weeks 1 and 3: Alliance Duel, Knockout, Samudra Manthan, Power Surge, Boss Rush, Kurukshetra Draft, Tandava.
+      Weeks 2 and 4: Battle Honors, Treasure Hunt, Mirror Brawl, Relic Labyrinth, Lift Govardhan, Moksha Patam (7 days now), Kubera's Wheel. Every week: Barbarian Siege Thu, Asura Invasion Fri (once a week now), Dragon
+      Feast Sat 14:30 UTC, the days they score on in the Kingdom War. Once a round: Summon Festival (3), Kingdom War (4). Always: Myth Quiz, tower, Divine Path (a season = the round's 28 days).
+      The same schedule is in the Development blueprint and in `server/blueprint.json` (live). Test: `test_events.py` (nine weeks).
+- [x] **Kubera's Wheel (31).** `KuberasWheel.cs`, type `kuberasWheel`, Town Hall 2. A free spin a day, 10 more for 30 tokens each (one or five at once), eight prizes with their chances shown (config `prizes`: exactly eight, together
+      100 percent), chests at 3, 7, 15, 30, 50 spins (a board of `EventBoards`, unit "spins"; by Mail at the end). **Never for gems or money** (gambling, as with the laurels). `KuberasWheelScreen` + View +
+      `HyperCasualKit.KuberasWheel.cs` (Rebuild Kubera's Wheel; it bakes `Wheel_Disc` and `Wheel_Pointer`). The jackpot uses the usual rewards popup instead of a window of its own. Test: `test_kuberas_wheel.py`.
+      Cheats: +10 spins, today again. Checked in Play mode at 2800x1272 and 1920x1080. Not checked: a phone.
 - Closed (2026-12-23): `/gacha/summon` takes the Shrine's level from the server, and forced heroes and shards only from an account in the tutorial (at most two heroes, first 7 days not started).
 
 Not planned yet: 2, 4, 12, 27.

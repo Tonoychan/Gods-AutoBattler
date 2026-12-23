@@ -10,7 +10,7 @@ static class EventClock
 }
 
 /// <summary>Development only: what is needed to see a whole event in a few minutes (the debug menu's Events page).</summary>
-sealed class EventCheats(GameDatabase db, PowerSurge surge, BossRush rush, Tandava trial, LiftGovardhan hill, TrimurtiTower tower, DivinePath pass, MythQuiz quiz, BattleHonors honors, AsuraInvasion invasion, BarbarianSiege siege, DragonFeast dragon, TreasureHunt hunt, AllianceDuel duel, MokshaPatam moksha, MirrorBrawl brawl, KurukshetraDraft draft, RelicLabyrinth labyrinth, SamudraManthan manthan, SummonFestival festival, KingdomKnockout knockout, KingdomWar war)
+sealed class EventCheats(GameDatabase db, PowerSurge surge, BossRush rush, Tandava trial, LiftGovardhan hill, TrimurtiTower tower, DivinePath pass, MythQuiz quiz, BattleHonors honors, AsuraInvasion invasion, BarbarianSiege siege, DragonFeast dragon, TreasureHunt hunt, AllianceDuel duel, MokshaPatam moksha, KuberasWheel wheel, MirrorBrawl brawl, KurukshetraDraft draft, RelicLabyrinth labyrinth, SamudraManthan manthan, SummonFestival festival, KingdomKnockout knockout, KingdomWar war)
 {
     public static readonly string[] Rivals = ["Ravi", "Meera", "Arjun", "Kabir", "Isha", "Dev", "Anya", "Rohan", "Tara", "Vikram", "Leela", "Nikhil", "Priya", "Aarav", "Diya", "Kiran", "Uma", "Sahil", "Zoya", "Om"];
 
@@ -50,6 +50,7 @@ sealed class EventCheats(GameDatabase db, PowerSurge surge, BossRush rush, Tanda
                 draft.Debug(playerId, "again", now);
                 labyrinth.Debug(playerId, "again", now);
                 rush.ForgetTries(playerId, now);
+                wheel.Debug(playerId, "again", now);
                 quiz.Forget(playerId, now);
                 hunt.Debug(playerId, "again", now);
                 dragon.Debug(playerId, "again", now);
@@ -69,6 +70,7 @@ sealed class EventCheats(GameDatabase db, PowerSurge surge, BossRush rush, Tanda
                 war.Debug(playerId, "points", now);
                 duel.Debug(playerId, 3000, now);
                 moksha.Debug(playerId, 20, now);
+                for (int i = 0; i < 5; i++) wheel.Debug(playerId, "spins", now);
                 brawl.Debug(playerId, 25, now);
                 draft.Debug(playerId, "finish", now);
                 labyrinth.Debug(playerId, "finish", now);

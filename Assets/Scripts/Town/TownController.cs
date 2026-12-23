@@ -47,6 +47,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
     BattleHonorsScreen battleHonors;
     AllianceDuelScreen allianceDuel;
     MokshaPatamScreen mokshaPatam;
+    KuberasWheelScreen kuberasWheel;
     MirrorBrawlScreen mirrorBrawl;
     KurukshetraDraftScreen kurukshetraDraft;
     RelicLabyrinthScreen relicLabyrinth;
@@ -183,6 +184,8 @@ public partial class TownController : MonoBehaviour, ISceneReady
         EventLook.Of("allianceDuel").open = _ => allianceDuel.Open();
         mokshaPatam = new MokshaPatamScreen(canvasRoot) { OpenShop = tokenShop.Open, OpenQuests = () => { mokshaPatam.Close(); events.Close(); quests.Open(); } };
         EventLook.Of("mokshaPatam").open = _ => mokshaPatam.Open();
+        kuberasWheel = new KuberasWheelScreen(canvasRoot) { OpenShop = tokenShop.Open };
+        EventLook.Of(KuberasWheelScreen.Type).open = _ => kuberasWheel.Open();
         mirrorBrawl = new MirrorBrawlScreen(canvasRoot) { OpenShop = tokenShop.Open };
         EventLook.Of(MirrorBrawlScreen.Type).open = _ => mirrorBrawl.Open();
         kurukshetraDraft = new KurukshetraDraftScreen(canvasRoot) { OpenShop = tokenShop.Open };
@@ -687,7 +690,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         if (toast != null && toast.text.Length > 0 && Time.unscaledTime > toastUntil) toast.text = "";
 
         // a full-screen screen hides the town completely: stop drawing the world under it (GPU and battery on phones)
-        bool covered = backpack.IsOpen || kurukshetraDraft.IsOpen || relicLabyrinth.IsOpen || samudraManthan.IsOpen || powerSurge.IsOpen || eventFight.IsOpen || tower.IsOpen || divinePath.IsOpen || battleHonors.IsOpen || allianceDuel.IsOpen || mokshaPatam.IsOpen || mirrorBrawl.IsOpen || asuraInvasion.IsOpen || barbarianSiege.IsOpen || dragonFeast.IsOpen || knockout.IsOpen || kingdomWar.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen || quests.IsOpen || events.IsOpen || mailScreen.IsOpen || dealsScreen.IsOpen || storeScreen.IsOpen || (gacha != null && gacha.IsOpen)
+        bool covered = backpack.IsOpen || kurukshetraDraft.IsOpen || relicLabyrinth.IsOpen || samudraManthan.IsOpen || powerSurge.IsOpen || eventFight.IsOpen || tower.IsOpen || divinePath.IsOpen || battleHonors.IsOpen || allianceDuel.IsOpen || mokshaPatam.IsOpen || kuberasWheel.IsOpen || mirrorBrawl.IsOpen || asuraInvasion.IsOpen || barbarianSiege.IsOpen || dragonFeast.IsOpen || knockout.IsOpen || kingdomWar.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen || quests.IsOpen || events.IsOpen || mailScreen.IsOpen || dealsScreen.IsOpen || storeScreen.IsOpen || (gacha != null && gacha.IsOpen)
                        || researchScreen.IsOpen || allianceScreen.IsOpen || BuildingScreenOpen;
         SetWorldVisible(!covered);
         if (!covered) PlaceNameTags();
@@ -1247,6 +1250,8 @@ public partial class TownController : MonoBehaviour, ISceneReady
         debugMenu.Add("SAMUDRA MANTHAN: END THE BATTLE", ui.Violet, () => DebugEvent(WorldServer.DebugManthanAsync("finish"), "Your battle is over: take the reward"));
         debugMenu.Add("SUMMON FESTIVAL: HERO WITH THE NEXT", ui.Green, () => DebugEvent(WorldServer.DebugFestivalAsync("next"), "The festival's hero comes with your next summon: open the Shrine again"));
         debugMenu.Add("SUMMON FESTIVAL: +100 SUMMONS", ui.Green, () => DebugEvent(WorldServer.DebugFestivalAsync("summons"), "+100 summons towards the rewards: open the Shrine again"));
+        debugMenu.Add("KUBERA'S WHEEL: +10 SPINS", ui.Green, () => DebugEvent(WorldServer.DebugWheelAsync("spins"), "+10 spins towards the chests"));
+        debugMenu.Add("KUBERA'S WHEEL: TODAY AGAIN", ui.Green, () => DebugEvent(WorldServer.DebugWheelAsync("again"), "The free spin and the ten for tokens are back"));
         debugMenu.Add("MOKSHA PATAM: +10 DICE", ui.Green, () => DebugEvent(WorldServer.DebugMokshaAsync(10), "+10 dice"));
         debugMenu.Add("TREASURE HUNT: SCOUT EVERY SITE", ui.Orange, () => DebugEvent(WorldServer.DebugTreasureHuntAsync("reveal"), "You know every dig site: World Map"));
         debugMenu.Add("TREASURE HUNT: FINISH DIGGING", ui.Green, () => DebugEvent(WorldServer.DebugTreasureHuntAsync("finish"), "Your squads are done digging"));
@@ -1422,12 +1427,13 @@ public partial class TownController : MonoBehaviour, ISceneReady
             else if (mailScreen.IsOpen) { if (mailScreen.PopupOpen) mailScreen.CloseDetails(); else mailScreen.Close(); }
             else if (quests.IsOpen) quests.Close();
             else if (knockout.IsOpen) knockout.Back();
-            else if (tokenShop.IsOpen && (eventFight.IsOpen || tower.IsOpen || battleHonors.IsOpen || allianceDuel.IsOpen || mokshaPatam.IsOpen || mirrorBrawl.IsOpen || kurukshetraDraft.IsOpen || relicLabyrinth.IsOpen || samudraManthan.IsOpen || asuraInvasion.IsOpen || barbarianSiege.IsOpen || dragonFeast.IsOpen)) tokenShop.Close();   // opened over them
+            else if (tokenShop.IsOpen && (eventFight.IsOpen || tower.IsOpen || battleHonors.IsOpen || allianceDuel.IsOpen || mokshaPatam.IsOpen || kuberasWheel.IsOpen || mirrorBrawl.IsOpen || kurukshetraDraft.IsOpen || relicLabyrinth.IsOpen || samudraManthan.IsOpen || asuraInvasion.IsOpen || barbarianSiege.IsOpen || dragonFeast.IsOpen)) tokenShop.Close();   // opened over them
             else if (divinePath.IsOpen) { if (divinePath.PopupOpen) divinePath.ClosePopup(); else divinePath.Close(); }
             else if (tower.IsOpen) tower.Close();
             else if (battleHonors.IsOpen) battleHonors.Close();
             else if (allianceDuel.IsOpen) allianceDuel.Close();
             else if (mokshaPatam.IsOpen) mokshaPatam.Close();
+            else if (kuberasWheel.IsOpen) kuberasWheel.Back();
             else if (mirrorBrawl.IsOpen) mirrorBrawl.Back();
             else if (kurukshetraDraft.IsOpen) kurukshetraDraft.Close();
             else if (relicLabyrinth.IsOpen) relicLabyrinth.Close();
@@ -1469,6 +1475,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         battleHonors.Close();
         allianceDuel.Close();
         mokshaPatam.Close();
+        kuberasWheel.Close();
         mirrorBrawl.Close();
         kurukshetraDraft.Close();
         relicLabyrinth.Close();

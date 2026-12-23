@@ -317,6 +317,21 @@ public static partial class WorldServer
     [Serializable] public class ManthanLine { public int n, t, x, y; public string name, avatar, text; public bool me; }
     [Serializable] public class ManthanWire { public string id, target, heroesLoadout, text; public int battle, slot, squad, x = -1, y = -1; public string[] loadouts; }
     [Serializable] class DraftWire { public int index; public string hero; }
+    [Serializable] public class WheelReply { public WheelState state; public WheelSpinWire[] spins; public EventRewardWire[] rewards; }
+    [Serializable] public class WheelState
+    {
+        public string name, endsUtc, dayEndsUtc;
+        public long spins;
+        public bool free;
+        public int paidLeft, paidPerDay, tokenPrice;
+        public WheelPrizeWire[] prizes;
+        public WheelChestWire[] chests;
+    }
+    [Serializable] public class WheelPrizeWire { public string name; public float chance; public EventRewardWire[] rewards; public bool oneOf; }
+    [Serializable] public class WheelChestWire { public int points; public EventRewardWire[] rewards; public bool claimed; }
+    [Serializable] public class WheelSpinWire { public int slice; public EventRewardWire[] rewards; }
+    [Serializable] class WheelCountWire { public int count; }
+
     [Serializable] public class MokshaReply { public MokshaState state; public MokshaRollWire roll; }
     [Serializable] public class MokshaState
     {
@@ -514,6 +529,9 @@ public static partial class WorldServer
     public static Task<(DraftReply reply, string error)> StopDraftAsync() => DraftCall("/stop");
     public static Task<(DraftReply reply, string error)> RewardDraftAsync(string hero) => DraftCall("/reward", new DraftWire { hero = hero });
 
+    public static Task<(WheelReply reply, string error)> WheelAsync() => EventCall<WheelReply>("/events/kuberasWheel", "{}");
+    public static Task<(WheelReply reply, string error)> SpinWheelAsync(int count) => EventCall<WheelReply>("/events/kuberasWheel/spin", JsonUtility.ToJson(new WheelCountWire { count = count }));
+    public static Task<(WheelReply reply, string error)> ClaimWheelAsync(int spins) => EventCall<WheelReply>("/events/kuberasWheel/claim", JsonUtility.ToJson(new PointsWire { points = spins }));
     public static Task<(MokshaReply reply, string error)> MokshaPatamAsync() => EventCall<MokshaReply>("/events/mokshaPatam", "{}");
     public static Task<(MokshaReply reply, string error)> RollMokshaAsync() => EventCall<MokshaReply>("/events/mokshaPatam/roll", "{}");
     /// <summary>One of the dice for "tokens" or "gems".</summary>
@@ -581,6 +599,7 @@ public static partial class WorldServer
     public static Task<(EventsReply reply, string error)> DebugManthanAsync(string action) => EventCall<EventsReply>("/debug/manthan", JsonUtility.ToJson(new ActionWire { action = action }));
     /// <summary>win, lose or finish: the next fight, or all, without them.</summary>
     public static Task<(EventsReply reply, string error)> DebugDraftAsync(string action) => EventCall<EventsReply>("/debug/draft", JsonUtility.ToJson(new ActionWire { action = action }));
+    public static Task<(EventsReply reply, string error)> DebugWheelAsync(string action) => EventCall<EventsReply>("/debug/wheel", JsonUtility.ToJson(new ActionWire { action = action }));
     public static Task<(EventsReply reply, string error)> DebugMokshaAsync(int dice) => EventCall<EventsReply>("/debug/moksha", JsonUtility.ToJson(new PointsWire { points = dice }));
     public static Task<(EventsReply reply, string error)> DebugBattleHonorsAsync(int points) => EventCall<EventsReply>("/debug/battle-honors", JsonUtility.ToJson(new PointsWire { points = points }));
     public static Task<(EventsReply reply, string error)> DebugDivinePathAsync(int points) => EventCall<EventsReply>("/debug/divine-path", JsonUtility.ToJson(new PointsWire { points = points }));

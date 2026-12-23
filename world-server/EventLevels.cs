@@ -10,7 +10,7 @@ static class EventLevels
 
     static readonly Dictionary<string, int> Default = new()
     {
-        [PowerSurge.Type] = 2, [LiftGovardhan.Type] = 2, [DivinePath.Type] = 2, [MokshaPatam.Type] = 2,
+        [PowerSurge.Type] = 2, [LiftGovardhan.Type] = 2, [DivinePath.Type] = 2, [MokshaPatam.Type] = 2, [KuberasWheel.Type] = 2,
         [TrimurtiTower.Type] = 3, [BossRush.Type] = 3, [Tandava.Type] = 3, [BattleHonors.Type] = 3, [TreasureHunt.Type] = 3, [AllianceDuel.Type] = 3, [AsuraInvasion.Type] = 3,
         [MirrorBrawl.Type] = 4, [KurukshetraDraft.Type] = 4, [BarbarianSiege.Type] = 4, [DragonFeast.Type] = 4,
         [RelicLabyrinth.Type] = 5, [SamudraManthan.Type] = 5, [KingdomKnockout.Type] = 5, [KingdomWar.Type] = 5,

@@ -13,11 +13,13 @@ sealed record EventRun(string Id, string Type, string Name, DateTime Start, Date
 /// <summary>
 /// When events run (Docs/Events.md, F1): the blueprint's <c>events.schedule[]</c>, times in UTC. An entry has
 /// id, type, name, config and either startUtc + endUtc, or repeat "weekly" (startDay "Mon") / "monthly" (startDay 1-28)
-/// with startTime "00:00" and days. An entry that can't be read is left out and logged once a blueprint version.
+/// with startTime "00:00" and days. A weekly entry with weeks [1, 3] runs only in those weeks of a round of four (see <see cref="Round"/>), up to 28 days long. An entry that can't be read is left out and logged once a blueprint version.
 /// </summary>
 static class EventSchedule
 {
     public const int AheadDays = 7;
+    /// <summary>The Monday a week 1 began: the event plan's four weeks go round from here (Docs/Events.md).</summary>
+    static readonly DateTime Round = new(2026, 12, 28, 0, 0, 0, DateTimeKind.Utc);
 
     // shortcut: debug starts and ends are forgotten when the server restarts; store them if a test ever needs longer
     static readonly Dictionary<string, (DateTime start, DateTime end)> Forced = new(StringComparer.OrdinalIgnoreCase);
@@ -81,7 +83,7 @@ static class EventSchedule
 
     static DateTime Minute(DateTime t) => new(t.Ticks - t.Ticks % TimeSpan.TicksPerMinute, DateTimeKind.Utc);
 
-    /// <summary>This run and the next one, or null when the entry's times can't be read.</summary>
+    /// <summary>The runs around now, or null when the entry's times can't be read.</summary>
     static List<(DateTime, DateTime)>? Times(JsonElement e, string id, DateTime now)
     {
         lock (Forced) if (Forced.TryGetValue(id, out var f)) return [f];
@@ -93,7 +95,21 @@ static class EventSchedule
         if (!e.TryGetProperty("days", out var d) || d.ValueKind != JsonValueKind.Number || d.GetSingle() is not (> 0 and var days)) return null;
         if (repeat == "weekly")
         {
-            if (days > 7 || Array.FindIndex(CultureInfo.InvariantCulture.DateTimeFormat.AbbreviatedDayNames, x => x.Equals(Text(e, "startDay"), StringComparison.OrdinalIgnoreCase)) is not (>= 0 and var day)) return null;
+            var weeks = new List<int>();
+            if (e.TryGetProperty("weeks", out var w))
+            {
+                if (w.ValueKind != JsonValueKind.Array || w.GetArrayLength() == 0) return null;
+                foreach (var x in w.EnumerateArray())
+                    if (x.ValueKind == JsonValueKind.Number && x.TryGetInt32(out int n) && n is >= 1 and <= 4) weeks.Add(n); else return null;
+            }
+            if (days > (weeks.Count > 0 ? 28 : 7) || Array.FindIndex(CultureInfo.InvariantCulture.DateTimeFormat.AbbreviatedDayNames, x => x.Equals(Text(e, "startDay"), StringComparison.OrdinalIgnoreCase)) is not (>= 0 and var day)) return null;
+            if (weeks.Count > 0)
+            {
+                var round = Round.AddDays(28 * Math.Floor((now - Round).TotalDays / 28));   // the four weeks now is in
+                return (from r in new[] { -1, 0, 1 } from n in weeks.Order()
+                        let start = round.AddDays(28 * r + 7 * (n - 1) + (day + 6) % 7) + time
+                        select (start, start.AddDays(days))).ToList();
+            }
             var first = now.Date.AddDays(-(((int)now.DayOfWeek - day + 7) % 7)) + time;
             if (first > now) first = first.AddDays(-7);
             return [(first, first.AddDays(days)), (first.AddDays(7), first.AddDays(7 + days))];

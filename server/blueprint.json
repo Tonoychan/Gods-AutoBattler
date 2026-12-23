@@ -5669,7 +5669,266 @@
           ]
         }
       ]
-    }
+    },
+    "schedule": [
+      {
+        "id": "myth_quiz",
+        "type": "mythQuiz",
+        "name": "Myth Quiz",
+        "repeat": "weekly",
+        "startDay": "Mon",
+        "startTime": "00:00",
+        "days": 7
+      },
+      {
+        "id": "divine_path",
+        "type": "divinePath",
+        "name": "Divine Path",
+        "repeat": "weekly",
+        "startDay": "Mon",
+        "startTime": "00:00",
+        "days": 28,
+        "weeks": [
+          1
+        ]
+      },
+      {
+        "id": "barbarian_siege",
+        "type": "barbarianSiege",
+        "name": "Barbarian Siege",
+        "repeat": "weekly",
+        "startDay": "Thu",
+        "startTime": "00:00",
+        "days": 1
+      },
+      {
+        "id": "asura_invasion",
+        "type": "asuraInvasion",
+        "name": "Asura Invasion",
+        "repeat": "weekly",
+        "startDay": "Fri",
+        "startTime": "00:00",
+        "days": 1
+      },
+      {
+        "id": "dragon_feast",
+        "type": "dragonFeast",
+        "name": "Dragon Feast",
+        "repeat": "weekly",
+        "startDay": "Sat",
+        "startTime": "14:30",
+        "days": 0.0416667
+      },
+      {
+        "id": "alliance_duel",
+        "type": "allianceDuel",
+        "name": "Alliance Duel",
+        "repeat": "weekly",
+        "startDay": "Mon",
+        "startTime": "00:00",
+        "days": 7,
+        "weeks": [
+          1,
+          3
+        ]
+      },
+      {
+        "id": "kingdom_knockout",
+        "type": "kingdomKnockout",
+        "name": "Kingdom Knockout",
+        "repeat": "weekly",
+        "startDay": "Tue",
+        "startTime": "00:00",
+        "days": 3,
+        "weeks": [
+          1,
+          3
+        ]
+      },
+      {
+        "id": "samudra_manthan",
+        "type": "samudraManthan",
+        "name": "Samudra Manthan",
+        "repeat": "weekly",
+        "startDay": "Thu",
+        "startTime": "00:00",
+        "days": 4,
+        "weeks": [
+          1,
+          3
+        ]
+      },
+      {
+        "id": "power_surge",
+        "type": "powerSurge",
+        "name": "Power Surge",
+        "repeat": "weekly",
+        "startDay": "Mon",
+        "startTime": "00:00",
+        "days": 7,
+        "weeks": [
+          1,
+          3
+        ]
+      },
+      {
+        "id": "boss_rush",
+        "type": "bossRush",
+        "name": "Asura Boss Rush",
+        "repeat": "weekly",
+        "startDay": "Mon",
+        "startTime": "00:00",
+        "days": 7,
+        "weeks": [
+          1,
+          3
+        ]
+      },
+      {
+        "id": "kurukshetra_draft",
+        "type": "kurukshetraDraft",
+        "name": "Kurukshetra Draft",
+        "repeat": "weekly",
+        "startDay": "Mon",
+        "startTime": "00:00",
+        "days": 7,
+        "weeks": [
+          1,
+          3
+        ]
+      },
+      {
+        "id": "tandava",
+        "type": "tandava",
+        "name": "Shiva's Tandava",
+        "repeat": "weekly",
+        "startDay": "Mon",
+        "startTime": "00:00",
+        "days": 7,
+        "weeks": [
+          1,
+          3
+        ]
+      },
+      {
+        "id": "summon_festival",
+        "type": "summonFestival",
+        "name": "Festival of Shiva",
+        "repeat": "weekly",
+        "startDay": "Mon",
+        "startTime": "00:00",
+        "days": 7,
+        "weeks": [
+          3
+        ],
+        "config": {
+          "hero": "Shiva"
+        }
+      },
+      {
+        "id": "battle_honors",
+        "type": "battleHonors",
+        "name": "Battle Honors",
+        "repeat": "weekly",
+        "startDay": "Tue",
+        "startTime": "00:00",
+        "days": 3,
+        "weeks": [
+          2,
+          4
+        ]
+      },
+      {
+        "id": "treasure_hunt",
+        "type": "treasureHunt",
+        "name": "Treasure Hunt",
+        "repeat": "weekly",
+        "startDay": "Fri",
+        "startTime": "00:00",
+        "days": 3,
+        "weeks": [
+          2,
+          4
+        ]
+      },
+      {
+        "id": "mirror_brawl",
+        "type": "mirrorBrawl",
+        "name": "Mirror Brawl",
+        "repeat": "weekly",
+        "startDay": "Mon",
+        "startTime": "00:00",
+        "days": 7,
+        "weeks": [
+          2,
+          4
+        ]
+      },
+      {
+        "id": "relic_labyrinth",
+        "type": "relicLabyrinth",
+        "name": "Relic Labyrinth",
+        "repeat": "weekly",
+        "startDay": "Mon",
+        "startTime": "00:00",
+        "days": 7,
+        "weeks": [
+          2,
+          4
+        ]
+      },
+      {
+        "id": "lift_govardhan",
+        "type": "liftGovardhan",
+        "name": "Lift Govardhan",
+        "repeat": "weekly",
+        "startDay": "Thu",
+        "startTime": "00:00",
+        "days": 4,
+        "weeks": [
+          2,
+          4
+        ]
+      },
+      {
+        "id": "moksha_patam",
+        "type": "mokshaPatam",
+        "name": "Moksha Patam",
+        "repeat": "weekly",
+        "startDay": "Mon",
+        "startTime": "00:00",
+        "days": 7,
+        "weeks": [
+          2,
+          4
+        ]
+      },
+      {
+        "id": "kuberas_wheel",
+        "type": "kuberasWheel",
+        "name": "Kubera's Wheel",
+        "repeat": "weekly",
+        "startDay": "Mon",
+        "startTime": "00:00",
+        "days": 7,
+        "weeks": [
+          2,
+          4
+        ]
+      },
+      {
+        "id": "kingdom_war",
+        "type": "kingdomWar",
+        "name": "Kingdom War",
+        "repeat": "weekly",
+        "startDay": "Mon",
+        "startTime": "00:00",
+        "days": 7,
+        "weeks": [
+          4
+        ]
+      }
+    ]
   },
   "shop": {
     "bundles": [

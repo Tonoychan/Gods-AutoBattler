@@ -110,7 +110,8 @@ function checkEventSchedule(schedule, heroes, require) {
       require(e.repeat === "weekly" || e.repeat === "monthly", `${at}: repeat is "weekly" or "monthly"`);
       const weekly = e.repeat === "weekly";
       require(weekly ? EVENT_DAYS.includes(e.startDay) : Number.isInteger(e.startDay) && e.startDay >= 1 && e.startDay <= 28, `${at}: startDay is ${weekly ? "Mon to Sun" : "1 to 28"}`);
-      require(typeof e.days === "number" && e.days > 0 && e.days <= (weekly ? 7 : 28), `${at}: days is 1 to ${weekly ? 7 : 28}`);
+      require(typeof e.days === "number" && e.days > 0 && e.days <= (weekly && !e.weeks ? 7 : 28), `${at}: days is 1 to ${weekly && !e.weeks ? 7 : 28}`);
+      require(e.weeks == null || (weekly && Array.isArray(e.weeks) && e.weeks.length > 0 && e.weeks.every((n) => Number.isInteger(n) && n >= 1 && n <= 4)), `${at}: weeks is a list of 1 to 4, for a weekly event`);
       require(e.startTime == null || /^([01]\d|2[0-3]):[0-5]\d$/.test(e.startTime), `${at}: startTime looks like "05:30"`);
     } else {
       require(Date.parse(e.endUtc) > Date.parse(e.startUtc), `${at}: needs startUtc and a later endUtc, or repeat`);
@@ -119,6 +120,10 @@ function checkEventSchedule(schedule, heroes, require) {
     if (e.type === "liftGovardhan") {
       for (const n of [c.pointsPerActivePlayer, c.helperPoints, ...Object.values(c.weights || {})]) require(n == null || (Number.isInteger(n) && n > 0), `${at}: points are whole numbers above 0`);
       require((c.tiers || []).length <= 4 && (c.tiers || []).every((t) => t.points > 0 && t.points <= 100), `${at}: up to 4 tiers, their points are percent (1 to 100)`);
+    }
+    if (e.type === "kuberasWheel" && c.prizes != null) {
+      require(c.prizes.length === 8 && c.prizes.every((p) => p.name && p.chance > 0 && p.rewards?.length), `${at}: eight prizes, each with a name, a chance and rewards`);
+      require(Math.abs(c.prizes.reduce((a, p) => a + p.chance, 0) - 100) < 0.01, `${at}: the chances are 100 percent together`);
     }
     if (e.type === "summonFestival") {
       // the rules of world-server/SummonFestival.cs: what is left out is 1, 0.5, 4 and 45 percent, half of the shards, 150 summons

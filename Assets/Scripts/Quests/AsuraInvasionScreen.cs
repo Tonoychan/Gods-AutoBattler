@@ -158,7 +158,7 @@ public class AsuraInvasionScreen
 
     void FillClock()
     {
-        v.timer.text = Live ? "Ends in " + LiveEvents.Left(Utc(s.liveEndsUtc)) : "Twice a week";
+        v.timer.text = Live ? "Ends in " + LiveEvents.Left(Utc(s.liveEndsUtc)) : "Every week";
         v.bigSub.text = LiveShown ? $"{Mathf.Min(s.cleared, s.needed)} of {s.needed} camps cleared" : Chosen && !Day.over ? "Starts in " + LiveEvents.Left(Utc(Day.chosenUtc)) : "";
     }
 

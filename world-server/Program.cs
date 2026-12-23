@@ -77,6 +77,7 @@ builder.Services.AddSingleton<InvasionFightService>();
 builder.Services.AddSingleton<TreasureHunt>();
 builder.Services.AddSingleton<AllianceDuel>();
 builder.Services.AddSingleton<MokshaPatam>();
+builder.Services.AddSingleton<KuberasWheel>();
 builder.Services.AddSingleton<MirrorBrawl>();
 builder.Services.AddSingleton<KurukshetraDraft>();
 builder.Services.AddSingleton<RelicLabyrinth>();
@@ -350,7 +351,7 @@ if (app.Environment.IsDevelopment())
         TownReply(PlayerId(user), db, id => Town.Debug(db, id, body.action ?? ""))).RequireAuthorization();
 
 // events (Docs/Events.md): the ones running now and in the next 7 days
-app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBoards boards, PowerSurge surge, TokenShop tokens, NewPlayer first, MythQuiz quiz, LiftGovardhan hill, BossRush rush, Tandava trial, TrimurtiTower tower, DivinePath pass, BattleHonors honors, AsuraInvasion invasion, TreasureHunt hunt, AllianceDuel duel, MokshaPatam moksha, MirrorBrawl brawl, KurukshetraDraft draft, RelicLabyrinth labyrinth, SamudraManthan manthan, SummonFestival festival, BarbarianSiege siege, DragonFeast dragon, KingdomKnockout knockout, KingdomWar war, GameDatabase db) =>
+app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBoards boards, PowerSurge surge, TokenShop tokens, NewPlayer first, MythQuiz quiz, LiftGovardhan hill, BossRush rush, Tandava trial, TrimurtiTower tower, DivinePath pass, BattleHonors honors, AsuraInvasion invasion, TreasureHunt hunt, AllianceDuel duel, MokshaPatam moksha, KuberasWheel wheel, MirrorBrawl brawl, KurukshetraDraft draft, RelicLabyrinth labyrinth, SamudraManthan manthan, SummonFestival festival, BarbarianSiege siege, DragonFeast dragon, KingdomKnockout knockout, KingdomWar war, GameDatabase db) =>
 {
     if (PlayerId(user) is not { } id) return Results.Unauthorized();
     var now = EventClock.Now;
@@ -376,7 +377,7 @@ app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBo
             {
                 PowerSurge.Type => surge.Card(id, r, now), MythQuiz.Type => quiz.Card(id, now), LiftGovardhan.Type => hill.Card(r, now),
                 BossRush.Type => rush.Card(id, r, now), Tandava.Type => trial.Card(id, r, now), DivinePath.Type => pass.Card(id, r, now),
-                BattleHonors.Type => honors.Card(id, r, now), AsuraInvasion.Type => invasion.Card(id, r, now), BarbarianSiege.Type => siege.Card(id, r, now), DragonFeast.Type => dragon.Card(id, r, now), KingdomKnockout.Type => knockout.Card(id, r, now), KingdomWar.Type => war.Card(id, r, now), TreasureHunt.Type => hunt.Card(id, r, now), AllianceDuel.Type => duel.Card(id, r, now), MokshaPatam.Type => moksha.Card(id, r), MirrorBrawl.Type => brawl.Card(id, r, now), KurukshetraDraft.Type => draft.Card(id, r, now), RelicLabyrinth.Type => labyrinth.Card(id, r, now), SamudraManthan.Type => manthan.Card(id, r, now), SummonFestival.Type => festival.Card(id, r, now), _ => ("", 0L, 0L, 0),
+                BattleHonors.Type => honors.Card(id, r, now), AsuraInvasion.Type => invasion.Card(id, r, now), BarbarianSiege.Type => siege.Card(id, r, now), DragonFeast.Type => dragon.Card(id, r, now), KingdomKnockout.Type => knockout.Card(id, r, now), KingdomWar.Type => war.Card(id, r, now), TreasureHunt.Type => hunt.Card(id, r, now), AllianceDuel.Type => duel.Card(id, r, now), MokshaPatam.Type => moksha.Card(id, r), KuberasWheel.Type => wheel.Card(id, r, now), MirrorBrawl.Type => brawl.Card(id, r, now), KurukshetraDraft.Type => draft.Card(id, r, now), RelicLabyrinth.Type => labyrinth.Card(id, r, now), SamudraManthan.Type => manthan.Card(id, r, now), SummonFestival.Type => festival.Card(id, r, now), _ => ("", 0L, 0L, 0),
             };
             return new
             {
@@ -497,6 +498,8 @@ if (app.Environment.IsDevelopment())
         PlayerId(user) is not { } id ? Results.Unauthorized() : hunt.Debug(id, body.action ?? "", EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
     app.MapPost("/debug/alliance-duel", (ClaimsPrincipal user, AllianceDuel duel, EventPointsBody body) =>
         PlayerId(user) is not { } id ? Results.Unauthorized() : duel.Debug(id, body.points, EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
+    app.MapPost("/debug/wheel", (ClaimsPrincipal user, KuberasWheel wheel, NewPlayerDebugBody body) =>
+        PlayerId(user) is not { } id ? Results.Unauthorized() : wheel.Debug(id, body.action ?? "", EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
     app.MapPost("/debug/moksha", (ClaimsPrincipal user, MokshaPatam moksha, EventPointsBody body) =>
         PlayerId(user) is not { } id ? Results.Unauthorized() : moksha.Debug(id, body.points, EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
     app.MapPost("/debug/draft", (ClaimsPrincipal user, KurukshetraDraft draft, NewPlayerDebugBody body) =>
@@ -704,6 +707,21 @@ app.MapPost("/events/mokshaPatam/roll", (ClaimsPrincipal user, MokshaPatam moksh
 app.MapPost("/events/mokshaPatam/buy", (ClaimsPrincipal user, MokshaPatam moksha, MokshaBuyBody body) =>
     PlayerId(user) is not { } id ? Results.Unauthorized()
     : moksha.Buy(id, body.with ?? "", EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok(new { state = moksha.State(id, EventClock.Now) })).RequireAuthorization();
+app.MapPost("/events/kuberasWheel", (ClaimsPrincipal user, KuberasWheel wheel) =>
+    PlayerId(user) is not { } id ? Results.Unauthorized()
+    : wheel.State(id, EventClock.Now) is { } state ? Results.Ok(new { state }) : Results.BadRequest(new { error = "The wheel has stopped" })).RequireAuthorization();
+app.MapPost("/events/kuberasWheel/spin", (ClaimsPrincipal user, KuberasWheel wheel, WheelSpinBody body) =>
+{
+    if (PlayerId(user) is not { } id) return Results.Unauthorized();
+    var (spins, error) = wheel.Spin(id, body.count, EventClock.Now);
+    return error != null ? Results.BadRequest(new { error }) : Results.Ok(new { state = wheel.State(id, EventClock.Now), spins });
+}).RequireAuthorization();
+app.MapPost("/events/kuberasWheel/claim", (ClaimsPrincipal user, KuberasWheel wheel, EventPointsBody body) =>
+{
+    if (PlayerId(user) is not { } id) return Results.Unauthorized();
+    var (rewards, error) = wheel.Claim(id, body.points, EventClock.Now);
+    return error != null ? Results.BadRequest(new { error }) : Results.Ok(new { state = wheel.State(id, EventClock.Now), rewards });
+}).RequireAuthorization();
 // the map asks this every few seconds while a hunt runs: no hunt is an answer, not an error
 app.MapPost("/events/treasureHunt", (ClaimsPrincipal user, TreasureHunt hunt) =>
     PlayerId(user) is not { } id ? Results.Unauthorized() : Results.Ok(new { state = hunt.State(id, EventClock.Now) })).RequireAuthorization();
