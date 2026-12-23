@@ -95,6 +95,7 @@ public class QuestsScreen
         tab = t;
         v.chestTip.gameObject.SetActive(false);
         snapBars = true;
+        RefreshPass();   // none on Story
         Refresh();
         v.scroll.verticalNormalizedPosition = 1f;
     }
@@ -120,7 +121,7 @@ public class QuestsScreen
             v.tabBadgeTexts[i].text = ready.ToString();
         }
         v.activityPanel.SetActive(!Story);
-        v.listArea.offsetMax = new Vector2(v.listArea.offsetMax.x, -(Story ? v.listTopAlone : v.listTopWithActivity));
+        Layout();
         UpdateTimer();
 
         if (!Story)
@@ -294,11 +295,23 @@ public class QuestsScreen
     int passTotal = -1;   // points of the whole season as shown; -1: nothing shown yet
 
     /// <summary>The season's level and points, from its card's data; hidden while no season runs.</summary>
+    /// <summary>Daily and Weekly: the Divine Path bar (while a season runs), the activity strip under it, then the list;
+    /// Story: the list alone (canvas: the pass doesn't help the story along).</summary>
+    void Layout()
+    {
+        bool pass = v.passPill.activeSelf;
+        float room = pass ? v.passRoom : 0f;
+        var act = (RectTransform)v.activityPanel.transform;
+        act.anchoredPosition = new Vector2(act.anchoredPosition.x, -(24f + room));
+        v.listArea.offsetMax = new Vector2(v.listArea.offsetMax.x, -(Story ? v.listTopAlone : v.listTopWithActivity + room));
+    }
+
     void RefreshPass()
     {
         if (!IsOpen) return;
         var e = LiveEvents.List.FirstOrDefault(x => x.type == "divinePath" && x.Active);
-        v.passPill.SetActive(e != null);
+        v.passPill.SetActive(e != null && !Story);
+        Layout();
         if (e == null || e.goal <= 0) return;
         string level = e.note.Split(new[] { " of " }, StringSplitOptions.None)[0];   // "Level 14 of 40"
         int.TryParse(level.Replace("Level ", ""), out int n);
@@ -307,6 +320,7 @@ public class QuestsScreen
         passTotal = total;
         v.passLevel.text = level;
         v.passBar.Value = e.score / (float)e.goal;
+        if (v.passProgress != null) v.passProgress.text = $"{e.score:N0} / {e.goal:N0} to level {n + 1}";
     }
 
     /// <summary>A few stars for the pass too; the server has the points by the time they land.</summary>

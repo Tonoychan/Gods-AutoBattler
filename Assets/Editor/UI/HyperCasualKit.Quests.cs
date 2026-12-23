@@ -123,18 +123,6 @@ public static partial class HyperCasualKit
         v.resetTimer = PText(timer.transform, "Text", "Resets in 00:00:00", 26, Color.white, TextAlignmentOptions.Center, PFont.Black);
         Stretch(v.resetTimer.rectTransform, 10, 0, 10, 3);
 
-        // the season pass: quests fill it, so stars fly here too
-        var pass = PImage(root.transform, "DivinePath", "Card", TR, new Vector2(-442f, -24f), new Vector2(262f, 72f));
-        CornerRadius(pass, 24f);
-        pass.color = ParchmentKit.Hex("8A5410");
-        v.passPill = pass.gameObject;
-        v.passLevel = PText(pass.transform, "Level", "Level 14", 26, Color.white, TextAlignmentOptions.Left, PFont.Title, TL, new Vector2(18f, -5f), new Vector2(140f, 34f));
-        v.passName = PText(pass.transform, "Name", "Pass", 21, ParchmentKit.Hex("FFD877"), TextAlignmentOptions.Right, PFont.Black, TR, new Vector2(-18f, -7f), new Vector2(90f, 30f));
-        v.passBar = PBar(pass.transform, "Bar", "Bar_Fill_Gold", 3f);
-        BottomStrip((RectTransform)v.passBar.transform, 16, 9, 16, 20);
-        v.passGain = PText(pass.transform, "Gain", "+20", 30, ParchmentKit.Hex("FFD877"), TextAlignmentOptions.Right, PFont.Title, TR, new Vector2(-18f, -4f), new Vector2(110f, 36f));   // in the name's place
-        v.passGain.alpha = 0f;
-        pass.gameObject.SetActive(false);
 
         // the parchment panel (square top-left corner under the active tab, as in the design)
         var panel = PImage(root.transform, "Panel", "Card");
@@ -145,22 +133,48 @@ public static partial class HyperCasualKit
         var content = NewUI("Content", panel.transform);
         Stretch((RectTransform)content.transform, 0, 0, 0, 0);
 
-        // ---------------------------------------------------------------- activity track
+        // ---------------------------------------------------------------- Divine Path (canvas): a full-width bar above the activity
+        // strip on Daily and Weekly; quests fill it, so stars fly here too. QuestsScreen.Layout moves the strip under it.
+        var pass = PImage(content.transform, "DivinePath", "Card");
+        CornerRadius(pass, 22f);
+        pass.color = ParchmentKit.Hex("8A5410");
+        TopStrip(pass.rectTransform, 24, 24, 24, 84);
+        v.passPill = pass.gameObject;
+        v.passName = PText(pass.transform, "Name", "Divine Path", 32, Color.white, TextAlignmentOptions.Left, PFont.TitleOutlined, ML, new Vector2(24f, 2f), new Vector2(230f, 44f));
+        var lvChip = PImage(pass.transform, "LevelChip", "Card", ML, new Vector2(262f, 0f), new Vector2(150f, 50f));
+        CornerRadius(lvChip, 16f);
+        lvChip.color = ParchmentKit.Hex("5B3A12");
+        v.passLevel = PText(lvChip.transform, "Level", "Level 0", 26, ParchmentKit.Hex("FFD877"), TextAlignmentOptions.Center, PFont.Title);
+        Stretch(v.passLevel.rectTransform, 6, 0, 6, 3);
+        v.passBar = PBar(pass.transform, "Bar", "Bar_Fill_Gold", 4f);
+        var pbr = (RectTransform)v.passBar.transform;
+        pbr.anchorMin = new Vector2(0f, 0.5f);
+        pbr.anchorMax = new Vector2(1f, 0.5f);
+        pbr.pivot = new Vector2(0.5f, 0.5f);
+        pbr.offsetMin = new Vector2(432f, -15f);
+        pbr.offsetMax = new Vector2(-290f, 15f);
+        v.passProgress = PText(pass.transform, "Progress", "0 / 100 to level 1", 24, ParchmentKit.Hex("FFE7B0"), TextAlignmentOptions.Right, PFont.Black, MR, new Vector2(-24f, 0f), new Vector2(250f, 40f));
+        v.passGain = PText(pass.transform, "Gain", "+20", 32, ParchmentKit.Hex("FFD877"), TextAlignmentOptions.Left, PFont.Title, ML, new Vector2(24f, 2f), new Vector2(230f, 44f));   // in the name's place
+        v.passGain.alpha = 0f;
+        pass.gameObject.SetActive(false);
+        v.passRoom = 84f + 12f;
+
+        // ---------------------------------------------------------------- activity track (bigger, canvas: 222 tall, bar 48, chests 130 x 119)
         var act = PImage(content.transform, "Activity", "Card");
         CornerRadius(act, 22f);
         act.color = ParchmentKit.Card;
-        TopStrip(act.rectTransform, 24, 24, 24, 150);
+        TopStrip(act.rectTransform, 24, 24, 24, 222);
         v.activityPanel = act.gameObject;
-        PText(act.transform, "Label", "ACTIVITY", 22, ParchmentKit.Hex("8A6A4C"), TextAlignmentOptions.Center, PFont.Black,
-              ML, new Vector2(20f, 34f), new Vector2(160f, 30f));
-        v.activity = PText(act.transform, "Value", "0", 72, ParchmentKit.Hex("E0862A"), TextAlignmentOptions.Center, PFont.Title,
-                           ML, new Vector2(20f, -16f), new Vector2(160f, 80f));
+        PText(act.transform, "Label", "ACTIVITY", 24, ParchmentKit.Hex("8A6A4C"), TextAlignmentOptions.Center, PFont.Black,
+              ML, new Vector2(20f, 46f), new Vector2(160f, 30f));
+        v.activity = PText(act.transform, "Value", "0", 84, ParchmentKit.Hex("E0862A"), TextAlignmentOptions.Center, PFont.Title,
+                           ML, new Vector2(20f, -14f), new Vector2(160f, 96f));
 
         var track = NewUI("Track", act.transform);
         var trt = (RectTransform)track.transform;
-        Stretch(trt, 210, 12, 70, 14);
+        Stretch(trt, 210, 12, 84, 14);   // room for the last, bigger chest
         v.activityBar = PBar(track.transform, "Bar", "Bar_Fill_Gold", 4f);
-        BottomStrip((RectTransform)v.activityBar.transform, 0, 22, 0, 30);
+        BottomStrip((RectTransform)v.activityBar.transform, 0, 22, 0, 48);
 
         int n = Quests.ChestPoints.Length;
         v.chests = new Button[n];
@@ -176,8 +190,8 @@ public static partial class HyperCasualKit
             var hrt = (RectTransform)holder.transform;
             hrt.anchorMin = hrt.anchorMax = new Vector2(x, 1f);
             hrt.pivot = new Vector2(0.5f, 0f);   // rocks on its base when it shakes
-            hrt.sizeDelta = new Vector2(92f, 84f);
-            hrt.anchoredPosition = new Vector2(0f, 4f - 84f);
+            hrt.sizeDelta = new Vector2(130f, 119f);
+            hrt.anchoredPosition = new Vector2(0f, 4f - 119f);
             // the button (grows on hover) holds the picture as a child, so the picture can be mirrored on its own
             var pic = NewUI("Button", holder.transform);
             Stretch((RectTransform)pic.transform, 0, 0, 0, 0);
@@ -194,12 +208,13 @@ public static partial class HyperCasualKit
             var prt = pts.rectTransform;
             prt.anchorMin = prt.anchorMax = new Vector2(x, 0f);
             prt.pivot = new Vector2(0.5f, 0.5f);
-            prt.anchoredPosition = new Vector2(0f, 37f);
+            prt.anchoredPosition = new Vector2(0f, 46f);   // on the bar (22 + 48 / 2)
             prt.sizeDelta = new Vector2(90f, 34f);
             v.chestPoints[i] = pts;
         }
 
         // ---------------------------------------------------------------- quest list (one column, scrolls)
+        v.listTopWithActivity = 24f + 222f + 16f;   // under the bigger activity strip (the pass bar's room is added at runtime)
         v.list = VerticalScroll(content.transform, "Quests", 24, v.listTopWithActivity, 24, 20, out v.scroll);
         v.listArea = (RectTransform)v.list.parent.parent;
         var vl = v.list.gameObject.AddComponent<VerticalLayoutGroup>();

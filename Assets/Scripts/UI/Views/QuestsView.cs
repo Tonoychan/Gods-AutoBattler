@@ -16,6 +16,7 @@ public class QuestsView : MonoBehaviour
     [Header("Divine Path (hidden while no season runs)")]
     public GameObject passPill;
     public TMP_Text passLevel, passName, passGain;
+    [Tooltip("\"40 / 100 to level 15\" on the Divine Path bar.")] public TMP_Text passProgress;
     public UiProgressBar passBar;
 
     [Header("Tabs (Daily, Weekly, Story)")]
@@ -51,6 +52,7 @@ public class QuestsView : MonoBehaviour
     [Tooltip("The scroll area: its top moves up on the Story tab, where there is no activity bar.")]
     public RectTransform listArea;
     public float listTopWithActivity = 194f, listTopAlone = 24f;
+    [Tooltip("The Divine Path bar's room above the activity strip (0 while no season runs).")] public float passRoom = 96f;
     public ScrollRect scroll;
     public RectTransform list;
     public QuestRowView rowPrefab;
