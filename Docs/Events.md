@@ -217,8 +217,9 @@ Sizes: S = small, M = medium, L = large.
       Game: `SummonFestivalPage` + `SummonFestivalView` on the Summon screen (`HyperCasualKit.SummonFestival.cs`, part of the Summon prefab); `GachaScreen` plays the summon. Not shown during the tutorial.
       Cheats: hero with the next summon, +100 summons. Checked in Play mode at 2800x1272 and 1920x1080: x1, x10, a new and an owned hero, a claim, the normal banner beside it, the end while it is open.
       Not checked: a phone.
-- [ ] New in the spec (user, 2026-12-23), read it there: 38 Barbarian Siege (60 waves against every member's castle defence), 39 Dragon Feast (a dragon on the map, 5 attacks, the best hit counts), 40 Kingdom
-      Knockout (a 1v1 bracket with coin bets; check gambling rules first). Their boards are for a kingdom, so 5.3 comes before or they start with the one there is.
+- [ ] 6.2 Barbarian Siege (38), 6.3 Dragon Feast (39), 6.4 Kingdom Knockout (40): user, 2026-12-23: these three next, for the one kingdom there is, then 5.3. Rules: the spec. Design board: ten screens
+      under the festival on the phase 5 canvas, NOT approved yet. Open: betting. Drawn as one FREE pick a match that pays event tokens, not coin bets: India's Online Gaming Act 2025 counts virtual coins
+      bought with money as stakes (how far is disputed), and Google Play bans simulated gambling.
 - [ ] The live schedule: `server/blueprint.json` has no event yet, all entries are in the Development blueprint only.
 - Closed (2026-12-23): `/gacha/summon` takes the Shrine's level from the server, and forced heroes and shards only from an account in the tutorial (at most two heroes, first 7 days not started).
 
