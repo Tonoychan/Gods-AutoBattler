@@ -220,6 +220,7 @@ Sizes: S = small, M = medium, L = large.
 - [ ] 6.2 Barbarian Siege (38), 6.3 Dragon Feast (39), 6.4 Kingdom Knockout (40): user, 2026-12-23: these three next, for the one kingdom there is, then 5.3. Rules: the spec. Design board: ten screens
       under the festival on the phase 5 canvas, NOT approved yet. Open: betting. Drawn as one FREE pick a match that pays event tokens, not coin bets: India's Online Gaming Act 2025 counts virtual coins
       bought with money as stakes (how far is disputed), and Google Play bans simulated gambling.
+      Decided (user, 2026-12-23): until 16 players are left a player sees only their own next opponent; the bracket and the betting / picks open with the last 16 (the spec shows it from the start).
 - [ ] The live schedule: `server/blueprint.json` has no event yet, all entries are in the Development blueprint only.
 - Closed (2026-12-23): `/gacha/summon` takes the Shrine's level from the server, and forced heroes and shards only from an account in the tutorial (at most two heroes, first 7 days not started).
 
