@@ -39,7 +39,7 @@ hand-edit prefabs. Tick a line when it is built (the user then checks it in Unit
 - [x] Find panel: beast tiles in a grid, chosen beast on top, big level stepper, full-width Find (`WorldMap_Find`).
 - [x] Folding Builders / Research / Marches bar (all `WorldMap_*`).
 - [x] Beast card: framed rewards with "Win rewards", "Pays Food" tag and wide reward chips (`WorldMap_Beast`).
-- [ ] Honor Shop: 4-column scrolling grid of upright cards, filter tabs (All, Castle, Heroes & coins), Honor pill (`WorldMap_Shop`).
+- [x] Honor Shop: 4-column scrolling grid of upright cards, filter tabs (All, Castle, Heroes & coins), Honor pill (`WorldMap_Shop`).
 
 ## Loading
 - [ ] Background, 5 heroes slide in from each side, stop beside the title and float until loading ends (`P_Loading`).

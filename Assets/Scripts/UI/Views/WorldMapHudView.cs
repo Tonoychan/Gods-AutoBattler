@@ -86,6 +86,8 @@ public class WorldMapHudView : MonoBehaviour
     [SerializeField] GameObject shop;
     [SerializeField] TMP_Text shopHonor;
     [SerializeField] ShopCardView[] shopCards;
+    [Tooltip("All, Castle (shield, teleport), Heroes & coins.")] [SerializeField] Button[] shopTabs;
+    [SerializeField] Image[] shopTabImages;
     [SerializeField] Button shopClose;
 
     [Header("Neutral-Building panel")]
@@ -109,7 +111,21 @@ public class WorldMapHudView : MonoBehaviour
     public ShopCardView[] ShopCards => shopCards;
     public bool ShopOpen => shop != null && shop.activeSelf;
     public void HideShop() { if (shop != null) shop.SetActive(false); }
-    public void ShowShop(string honorText) { HideCard(); HideSquads(); HideBuilding(); HideFind(); shop.SetActive(true); shopHonor.text = honorText; }
+    public void ShowShop(string honorText) { HideCard(); HideSquads(); HideBuilding(); HideFind(); shop.SetActive(true); shopHonor.text = honorText; ShopFilter(shopFilter); }
+
+    int shopFilter;
+    /// <summary>Shows the cards of one tab: 0 all, 1 the castle's (shield, teleport), 2 heroes and coins.</summary>
+    void ShopFilter(int tab)
+    {
+        shopFilter = tab;
+        for (int i = 0; i < shopTabImages.Length; i++)
+            shopTabImages[i].color = i == tab ? new Color32(0xF2, 0xD2, 0x7A, 255) : new Color32(0xFF, 0xF8, 0xEA, 255);
+        for (int i = 0; i < shopCards.Length && i < HonorShop.Items.Length; i++)
+        {
+            bool castle = HonorShop.Items[i].kind is HonorShop.Kind.Shield or HonorShop.Kind.Teleport;
+            shopCards[i].gameObject.SetActive(tab == 0 || (tab == 1) == castle);
+        }
+    }
 
     /// <summary>One panel at a time: anything that opens closes Find (WorldMapController drops its ring then).</summary>
     public void HideFind() { if (findPanel != null) findPanel.gameObject.SetActive(false); }
@@ -202,6 +218,7 @@ public class WorldMapHudView : MonoBehaviour
         Wire(healButton, a.heal);
         Wire(honorButton, a.honorShop);
         Wire(shopClose, HideShop);
+        for (int i = 0; i < shopTabs.Length; i++) { int tab = i; Wire(shopTabs[i], () => ShopFilter(tab)); }
         Wire(cardAction, () => onCardAction?.Invoke());
         if (tileCard != null) Wire(tileCard.close, HideCard);
         HideCard();

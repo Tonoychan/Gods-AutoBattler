@@ -399,8 +399,39 @@ public static partial class HyperCasualKit
         // ---------------------------------------------------------------- Honor shop (middle)
         var sp = PImage(root.transform, "HonorShop", "Panel", MC, Vector2.zero, new Vector2(1340f, 800f), true);
         Ref("shop", sp.gameObject);
-        PText(sp.transform, "Title", "Honor Shop", 44, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Title, TC, new Vector2(0f, -24f), new Vector2(1000f, 56f));
-        Ref("shopHonor", PText(sp.transform, "Honor", "Honor 0", 26, ParchmentKit.Hex("8A5A2B"), TextAlignmentOptions.Center, PFont.Black, TC, new Vector2(0f, -84f), new Vector2(1200f, 36f)));
+        // canvas WorldMap_Shop: title and where Honor comes from on the left, the Honor pill on the right, filter tabs, a 4-column grid
+        PText(sp.transform, "Title", "Honor Shop", 46, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Title, TL, new Vector2(40f, -26f), new Vector2(800f, 56f));
+        PText(sp.transform, "Sub", "Earned by beating Player-Castles", 20, ParchmentKit.Hex("8A5A2B"), TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(40f, -84f), new Vector2(800f, 30f));
+        var bal = PImage(sp.transform, "Balance", "Card", TL, new Vector2(900f, -30f), new Vector2(330f, 60f));
+        CornerRadius(bal, 30f);
+        bal.color = ParchmentKit.Hex("2B1F17");
+        bal.raycastTarget = false;
+        PText(bal.transform, "Label", "HONOR", 20, ParchmentKit.Hex("F2D27A"), TextAlignmentOptions.Left, PFont.Black, ML, new Vector2(22f, 0f), new Vector2(90f, 50f));
+        Ref("shopHonor", PText(bal.transform, "Value", "0", 34, Color.white, TextAlignmentOptions.Left, PFont.Title, ML, new Vector2(124f, 0f), new Vector2(190f, 56f)));
+        string[] filters = { "All", "Castle", "Heroes & coins" };
+        float[] fw = { 110f, 150f, 250f };
+        var tabsProp = so.FindProperty("shopTabs");
+        var tabImgProp = so.FindProperty("shopTabImages");
+        tabsProp.arraySize = tabImgProp.arraySize = filters.Length;
+        for (int i = 0, x = 40; i < filters.Length; x += (int)fw[i] + 12, i++)
+        {
+            var tab = PImage(sp.transform, "Tab" + filters[i].Split(' ')[0], "Card", TL, new Vector2(x, -128f), new Vector2(fw[i], 52f));
+            CornerRadius(tab, 26f);
+            tab.color = ParchmentKit.Hex(i == 0 ? "F2D27A" : "FFF8EA");
+            var tl = PText(tab.transform, "Label", filters[i], 24, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Title);
+            tl.rectTransform.Fill();
+            tabsProp.GetArrayElementAtIndex(i).objectReferenceValue = PTap(tab.gameObject, tab, null, 1.03f);
+            tabImgProp.GetArrayElementAtIndex(i).objectReferenceValue = tab;
+        }
+        var itemsArea = NewUI("Items", sp.transform);
+        Pin((RectTransform)itemsArea.transform, TL, new Vector2(40f, -200f), new Vector2(1268f, 576f));
+        var items = VerticalScroll(itemsArea.transform, "Grid", 0, 0, 0, 0, out _).gameObject;
+        var grid = items.AddComponent<GridLayoutGroup>();
+        grid.cellSize = new Vector2(290f, 330f);
+        grid.spacing = new Vector2(20f, 20f);
+        grid.padding = new RectOffset(2, 18, 2, 12);
+        grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        grid.constraintCount = 4;
         var sc = PImage(sp.transform, "Close", "Button_Square", TR, new Vector2(-18f, -18f), new Vector2(64f, 64f), true);
         var sci = NewUI("Icon", sc.transform);
         Stretch((RectTransform)sci.transform, 14, 14, 14, 14);
@@ -409,8 +440,7 @@ public static partial class HyperCasualKit
         var cardsProp = so.FindProperty("shopCards");
         cardsProp.arraySize = HonorShop.Items.Length;
         for (int i = 0; i < HonorShop.Items.Length; i++)
-            cardsProp.GetArrayElementAtIndex(i).objectReferenceValue = MakeShopCard(sp.transform, HonorShop.Items[i], i,
-                new Vector2(-430f + (i % 3) * 430f, -140f - (i / 3) * 310f));
+            cardsProp.GetArrayElementAtIndex(i).objectReferenceValue = MakeShopCard(items.transform, HonorShop.Items[i], i);
 
         // ---------------------------------------------------------------- Neutral-Building panel (middle)
         var bp = PImage(root.transform, "BuildingPanel", "Panel", MC, Vector2.zero, new Vector2(1340f, 930f), true);
@@ -456,21 +486,22 @@ public static partial class HyperCasualKit
         return root;
     }
 
-    static ShopCardView MakeShopCard(Transform parent, HonorShop.Item it, int index, Vector2 pos)
+    /// <summary>An upright card in the Honor Shop's grid: icon, name, what it does, the price button.</summary>
+    static ShopCardView MakeShopCard(Transform parent, HonorShop.Item it, int index)
     {
-        var bg = PImage(parent, "Item" + (index + 1), "Card_Outlined", TC, pos, new Vector2(410f, 290f));
+        var bg = PImage(parent, "Item" + (index + 1), "Card_Outlined", true);
         var card = bg.gameObject.AddComponent<ShopCardView>();
         card.background = bg;
         var ic = NewUI("Icon", bg.transform);
-        Pin((RectTransform)ic.transform, TL, new Vector2(18f, -18f), new Vector2(110f, 110f));
+        Pin((RectTransform)ic.transform, TC, new Vector2(0f, -18f), new Vector2(96f, 96f));
         card.icon = AddImage(ic, AssetDatabase.LoadAssetAtPath<Sprite>($"{IconDir}/{it.icon}.png"), false);
         card.icon.preserveAspect = true;
         if (it.icon.StartsWith("Hud_")) card.icon.color = ParchmentKit.Hex("5AA8E6");   // HUD icons are white shapes made for tinting
         card.icon.raycastTarget = false;
-        card.itemName = PText(bg.transform, "Title", it.name, 28, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Title, TL, new Vector2(140f, -20f), new Vector2(256f, 40f));
-        card.note = PText(bg.transform, "Desc", it.desc, 20, ParchmentKit.Hex("8A5A2B"), TextAlignmentOptions.TopLeft, PFont.Body, TL, new Vector2(140f, -64f), new Vector2(256f, 110f));
+        card.itemName = PText(bg.transform, "Title", it.name, 28, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Title, TC, new Vector2(0f, -122f), new Vector2(250f, 36f));
+        card.note = PText(bg.transform, "Desc", it.desc, 17, ParchmentKit.Hex("8A5A2B"), TextAlignmentOptions.Top, PFont.Black, TC, new Vector2(0f, -164f), new Vector2(250f, 66f));
         card.note.textWrappingMode = TextWrappingModes.Normal;
-        (card.button, card.buttonLabel) = PButton(bg.transform, "Buy", it.honor > 0 ? "Button_Gold" : "Button_Teal", it.Price, 28, BC, new Vector2(0f, 18f), new Vector2(370f, 84f));
+        (card.button, card.buttonLabel) = PButton(bg.transform, "Buy", it.honor > 0 ? "Button_Gold" : "Button_Teal", it.Price, 30, BC, new Vector2(0f, 16f), new Vector2(250f, 76f));
         return card;
     }
 

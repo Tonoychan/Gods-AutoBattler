@@ -29,7 +29,7 @@ public static class HonorShop
         new Item { kind = Kind.Teleport, name = "Teleport", desc = "Move your castle to an empty spot you pick.", icon = "Game/Tile_Expedition", honor = 40 },
         new Item { kind = Kind.Teleport, name = "Teleport", desc = "Move your castle to an empty spot you pick.", icon = "Game/Tile_Expedition", gems = 120 },
         new Item { kind = Kind.Shards, name = $"Hero shards x{ShardCount}", desc = "Shards for a random hero you own.", icon = "Game/HeroShard", honor = 30 },
-        new Item { kind = Kind.Coins, name = $"{CoinAmount:N0} coins", desc = "Coins for summons and skill upgrades.", icon = "Game/CoinStack", honor = 25 },
+        new Item { kind = Kind.Coins, name = $"{RewardItem.Short(CoinAmount)} coins", desc = "Coins for summons and skill upgrades.", icon = "Game/CoinStack", honor = 25 },
     };
 
     /// <summary>Gems to get a down hero back now: 1 per minute left, rounded up.</summary>

@@ -971,7 +971,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
     {
         StopPlacing();
         var w = World.Service;
-        hud.ShowShop($"Honor {w.Honor:N0} · earned by beating Player-Castles");
+        hud.ShowShop(w.Honor.ToString("N0"));
         var cards = hud.ShopCards;
         for (int i = 0; i < cards.Length && i < HonorShop.Items.Length; i++)
         {
