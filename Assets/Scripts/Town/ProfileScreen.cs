@@ -100,7 +100,8 @@ public class ProfileScreen
             : "";
         string account = Account.SignedIn ? $"Guest account {Account.PlayerId}" : $"Player ID {GameSettings.PlayerId} (offline)";
         string stage = GameEnvironment.Stage == GameStage.Production ? "" : $" ({GameEnvironment.Stage})";
-        v.info.text = $"Version {Application.version}{stage}  ·  {account}{bp}";
+        string kingdom = string.IsNullOrEmpty(World.Online?.Shard.kingdom) ? "" : World.Online.Shard.kingdom + "  ·  ";
+        v.info.text = $"{kingdom}Version {Application.version}{stage}  ·  {account}{bp}";
     }
 
     public void Refresh()

@@ -147,7 +147,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
 
         float span = w.size * World.HalfW;
         var bounds = new Bounds(World.TileToWorld((w.size - 1) * 0.5f, (w.size - 1) * 0.5f), new Vector3(2f * span, span, 1f));
-        mapCamera.Moved += () => hud.SetCoords(w.server, World.WorldToTile(mapCamera.transform.position));
+        mapCamera.Moved += () => hud.SetCoords(World.Online?.Shard.kingdom, World.WorldToTile(mapCamera.transform.position));
         mapCamera.Tapped += OnTap;
         // opened from a scout report: start on its target, with its card (and the Squads panel to attack)
         string focus = World.FocusTarget;

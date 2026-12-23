@@ -63,7 +63,7 @@ partial class GameDatabase
     public sealed record PlayerCastle(string PlayerId, string Name, string Avatar, string Tag, int Power, int X, int Y,
         DateTime? ShieldUntil, string DefenceJson, string HitsJson, int Honor, string CardJson, string DousedUtc);
 
-    /// <summary>Real players' castles: named ones (a player shows up once they sent a profile), placed on the map or not yet
+    /// <summary>The kingdom's real players' castles (one asked for by id: of any kingdom): named ones (a player shows up once they sent a profile), placed on the map or not yet
     /// (a castle is placed when its player first opens the World Map; the map itself lists placed ones only).</summary>
     public List<PlayerCastle> ListPlayerCastles(string? onlyPlayerId = null)
     {
@@ -72,8 +72,9 @@ partial class GameDatabase
         cmd.CommandText = """
             SELECT player_id, name, avatar, tag, power, x, y, shield_until_utc, defence_json, hits_json, honor, card_json, doused_utc
             FROM world_player_castle WHERE name <> ''
-            """ + (onlyPlayerId != null ? " AND player_id = $p" : "");
+            """ + (onlyPlayerId != null ? " AND player_id = $p" : " AND shard_id = $sh");
         if (onlyPlayerId != null) SetParam(cmd, "$p", onlyPlayerId);
+        else SetParam(cmd, "$sh", Kingdom.Id);
         using var r = cmd.ExecuteReader();
         var list = new List<PlayerCastle>();
         while (r.Read())
@@ -85,6 +86,8 @@ partial class GameDatabase
     }
 
     public PlayerCastle? GetPlayerCastle(string playerId) => ListPlayerCastles(playerId).FirstOrDefault();
+    /// <summary>A castle that can be reached: on this kingdom's map.</summary>
+    public PlayerCastle? CastleHere(string playerId) => GetWorldCastle(playerId)?.ShardId == Kingdom.Id ? GetPlayerCastle(playerId) : null;
 
     public void SetCastleHits(string playerId, string hitsJson)
     {

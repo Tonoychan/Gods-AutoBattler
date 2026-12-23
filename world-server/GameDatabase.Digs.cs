@@ -60,7 +60,7 @@ partial class GameDatabase
     /// <summary>Takes away the sites of earlier runs; one that is still being dug stays until it is paid.</summary>
     public void DropOldDigs(string runKey)
     {
-        EventExec("DELETE FROM dig_site WHERE run_key <> $r AND (digger = '' OR paid = 1)", ("$r", runKey));
+        EventExec($"DELETE FROM dig_site WHERE run_key <> $r AND {Kingdom.Owns("run_key")} AND (digger = '' OR paid = 1)", ("$r", runKey));
         EventExec("DELETE FROM dig_scout WHERE site_id NOT IN (SELECT id FROM dig_site)");
     }
 
@@ -73,7 +73,7 @@ partial class GameDatabase
 
     /// <summary>Tiles that events hold now: open dig sites, demon camps and barbarian camps.</summary>
     public List<(int x, int y)> EventSpots() => EventQuery(
-        "SELECT x, y FROM dig_site WHERE paid = 0 AND run_ends_utc > $n UNION ALL SELECT x, y FROM invasion_camp WHERE cleared_utc = '' UNION ALL SELECT x, y FROM siege WHERE x >= 0 AND state < 3",
+        $"SELECT x, y FROM dig_site WHERE paid = 0 AND run_ends_utc > $n AND {Kingdom.Owns("run_key")} UNION ALL SELECT x, y FROM invasion_camp WHERE cleared_utc = '' AND {Kingdom.Owns("run_key")} UNION ALL SELECT x, y FROM siege WHERE x >= 0 AND state < 3 AND {Kingdom.Owns("run_key")}",
         r => (r.GetInt32(0), r.GetInt32(1)), ("$n", EventClock.Now.ToString("O")));
 
     /// <summary>Development: today's digs don't count any more.</summary>

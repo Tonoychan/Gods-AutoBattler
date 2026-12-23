@@ -11,7 +11,7 @@ sealed class WorldChatService
 
     public (bool ok, ShardChatMessageDto? msg, string? error) Send(string playerId, ShardChatSendRequest req)
     {
-        string shard = string.IsNullOrWhiteSpace(req.shardId) ? GameDatabase.DefaultShardId : req.shardId.Trim();
+        string shard = Kingdom.Id;   // the player's own, whatever the game says
         if (!TryChannel(req.channel, out var channel, out var parseErr))
             return (false, null, parseErr);
         string body = (req.text ?? "").Trim();
@@ -33,7 +33,7 @@ sealed class WorldChatService
 
     public ShardChatFeedDto Fetch(string playerId, string? shardId, string? channelName, string? allianceTag, long sinceId)
     {
-        string shard = string.IsNullOrWhiteSpace(shardId) ? GameDatabase.DefaultShardId : shardId.Trim();
+        string shard = Kingdom.Id;
         if (!TryChannel(channelName, out var channel, out _))
             return new ShardChatFeedDto { messages = [] };
         string tag = channel == ShardChatChannel.Alliance ? db.AllianceTagOf(playerId) : "";

@@ -19,6 +19,7 @@ partial class GameDatabase
         int n = 0;
         foreach (var (table, column) in PlayerRows)
             n += Exec($"DELETE FROM {table} WHERE {column} = $p", ("$p", playerId));
+        kingdomOf.TryRemove(playerId, out _);   // the next request joins the newest kingdom again
         return n;
     }
 }

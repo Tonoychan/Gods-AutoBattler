@@ -492,6 +492,7 @@ public sealed class OnlineWorldService : IWorldService
         Shard = new WorldShardInfo
         {
             shardId = reply.shardId,
+            kingdom = reply.kingdom,
             serverTimeUtc = reply.serverTime,
             playerId = reply.playerId,
             online = reply.online,
@@ -593,6 +594,7 @@ public sealed class OnlineWorldService : IWorldService
 public struct WorldShardInfo
 {
     public string shardId;
+    public string kingdom;
     public string serverTimeUtc;
     public string playerId;
     public bool online;

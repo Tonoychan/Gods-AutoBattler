@@ -865,6 +865,7 @@ public static partial class WorldServer
     public class WorldShardReply
     {
         public string shardId;
+        public string kingdom;   // "Kingdom 2"
         public string serverTime;
         public string playerId;
         public bool online;

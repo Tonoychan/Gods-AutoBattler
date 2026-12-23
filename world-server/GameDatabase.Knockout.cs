@@ -77,10 +77,10 @@ partial class GameDatabase
     public Knockout? GetKnockout(string runKey) => EventQuery($"SELECT {KnockoutColumns} FROM knockout WHERE run_key = $r", ReadKnockout, ("$r", runKey)).FirstOrDefault();
 
     /// <summary>Those that aren't over.</summary>
-    public List<Knockout> OpenKnockouts() => EventQuery($"SELECT {KnockoutColumns} FROM knockout WHERE round <> 0", ReadKnockout);
+    public List<Knockout> OpenKnockouts() => EventQuery($"SELECT {KnockoutColumns} FROM knockout WHERE round <> 0 AND {Kingdom.Owns("run_key")}", ReadKnockout);
 
     /// <summary>The latest tournament whose bracket was drawn: the shop's stock belongs to it.</summary>
-    public string LastKnockout() => EventQuery("SELECT run_key FROM knockout WHERE size > 0 ORDER BY run_end_utc DESC LIMIT 1", r => r.GetString(0)).FirstOrDefault() ?? "none";
+    public string LastKnockout() => EventQuery($"SELECT run_key FROM knockout WHERE size > 0 AND {Kingdom.Owns("run_key")} ORDER BY run_end_utc DESC LIMIT 1", r => r.GetString(0)).FirstOrDefault() ?? "none";
 
     /// <summary>Signs a player up, or changes their team.</summary>
     public void SaveKnockoutTeam(string runKey, string playerId, string teamJson, string heroes, int power) => EventExec("""

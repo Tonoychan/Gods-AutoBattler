@@ -49,8 +49,8 @@ partial class GameDatabase
     /// <summary>An alliance's sieges, the latest first.</summary>
     public List<Siege> Sieges(string allianceId) => EventQuery($"SELECT {SiegeColumns} FROM siege WHERE alliance_id = $a ORDER BY start_utc DESC", ReadSiege, ("$a", allianceId));
 
-    /// <summary>Every siege that isn't over.</summary>
-    public List<Siege> OpenSieges() => EventQuery($"SELECT {SiegeColumns} FROM siege WHERE state < {(int)SiegeState.Over}", ReadSiege);
+    /// <summary>Every siege of the kingdom that isn't over.</summary>
+    public List<Siege> OpenSieges() => EventQuery($"SELECT {SiegeColumns} FROM siege WHERE state < {(int)SiegeState.Over} AND {Kingdom.Owns("run_key")}", ReadSiege);
 
     /// <summary>The strength of the last wave, once the first alliance of the day has begun: the same for all of them.</summary>
     public int SiegeTopPower(string runKey) => EventQuery("SELECT MAX(top_power) FROM siege WHERE run_key = $r", r => r.IsDBNull(0) ? 0 : Convert.ToInt32(r.GetValue(0)), ("$r", runKey)).FirstOrDefault();

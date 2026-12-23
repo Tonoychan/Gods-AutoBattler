@@ -3,7 +3,8 @@ using System.Text.Json;
 
 partial class GameDatabase
 {
-    public const string DefaultShardId = "dev-1";
+    /// <summary>The kingdom of this request's player.</summary>
+    public static string DefaultShardId => Kingdom.Id;
 
     void InitMapCastleSchema(DbConnection c)
     {

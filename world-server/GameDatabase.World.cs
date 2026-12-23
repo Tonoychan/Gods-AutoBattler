@@ -34,23 +34,11 @@ partial class GameDatabase
         return new WorldCastleRow(r.GetString(0), r.GetInt32(1), r.GetInt32(2), r.GetInt32(3), r.GetInt32(4));
     }
 
+    /// <summary>The player's castle row; somebody new joins the newest kingdom with it.</summary>
     public void EnsureWorldCastleRow(string playerId)
     {
-        using var c = Open();
-        using var cmd = c.CreateCommand();
-        cmd.CommandText = provider == GameDbProvider.Postgres
-            ? """
-              INSERT INTO world_player_castle (player_id, updated_utc)
-              VALUES ($id, $utc)
-              ON CONFLICT (player_id) DO NOTHING
-              """
-            : """
-              INSERT OR IGNORE INTO world_player_castle (player_id, updated_utc)
-              VALUES ($id, $utc)
-              """;
-        SetParam(cmd, "$id", playerId);
-        SetParam(cmd, "$utc", DateTime.UtcNow.ToString("O"));
-        cmd.ExecuteNonQuery();
+        if (GetWorldCastle(playerId) != null) return;
+        EventExec(InsertOrIgnore("world_player_castle", "player_id, shard_id, updated_utc", "$id, $s, $utc"), ("$id", playerId), ("$s", KingdomForNewcomer()), ("$utc", DateTime.UtcNow.ToString("O")));
     }
 
     /// <summary>Row ids of one shard's map table. table/idColumn are compile-time names from WorldMapService, never input.</summary>
@@ -70,7 +58,8 @@ partial class GameDatabase
     {
         using var c = Open();
         using var cmd = c.CreateCommand();
-        cmd.CommandText = "SELECT x, y FROM world_player_castle WHERE x >= 0 AND y >= 0";
+        cmd.CommandText = "SELECT x, y FROM world_player_castle WHERE x >= 0 AND y >= 0 AND shard_id = $sh";
+        SetParam(cmd, "$sh", Kingdom.Id);
         using var r = cmd.ExecuteReader();
         var list = new List<(int, int)>();
         while (r.Read()) list.Add((r.GetInt32(0), r.GetInt32(1)));
@@ -85,7 +74,8 @@ partial class GameDatabase
     {
         foreach (var table in new[] { "world_map_castle", "world_map_site", "world_map_building", "world_map_boss" })
             Exec($"DELETE FROM {table} WHERE shard_id = $s", ("$s", shard));
-        Exec("DELETE FROM world_march");   // shortcut: one shard today; filter by shard when there are more
+        Exec("DELETE FROM world_march WHERE player_id IN (SELECT player_id FROM world_player_castle WHERE shard_id = $s)", ("$s", shard));
+        if (shard != Kingdom.First) return;   // only it has bot alliances
         Exec("DELETE FROM alliance_member WHERE alliance_id LIKE 'bot%'");
         Exec("DELETE FROM alliance WHERE id LIKE 'bot%'");
     }

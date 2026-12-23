@@ -73,7 +73,7 @@ sealed class TrimurtiTower(GameDatabase db, EventBoards boards, HeroCombatData h
     int Top(string playerId) => (int)db.EventStanding(TopKey, playerId).score;
     bool Open(string playerId, TowerConfig c) => Town.BuildingLevel(db, playerId, Town.TownHall) >= c.townHall;
     static DateTime Monday(DateTime now) => now.Date.AddDays(-(((int)now.DayOfWeek + 6) % 7));
-    static string WeekKey(DateTime now) => $"tower@{Monday(now):yyyyMMdd}";
+    static string WeekKey(DateTime now) => $"tower@{Monday(now):yyyyMMdd}{Kingdom.KeyPart}";
     static EventPays WeekPays(TowerConfig c) => new(Name, c.weeklyChests!, [], "floors this week");
 
     object Floor(TowerConfig c, int n) => new { floor = n, boss = Boss(n), level = Level(c, n), enemies = Names(c, n) };

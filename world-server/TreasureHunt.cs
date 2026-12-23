@@ -96,7 +96,7 @@ sealed class TreasureHunt(GameDatabase db, EventBoards boards, HeroCombatData he
     }
 
     /// <summary>Where a squad would go, or null when the site is gone.</summary>
-    public (int x, int y)? Position(string siteId) => db.DigSite(siteId) is { Digger.Length: 0 } s && s.RunEnds > EventClock.Now ? (s.X, s.Y) : null;
+    public (int x, int y)? Position(string siteId) => db.DigSite(siteId) is { Digger.Length: 0 } s && (Kingdom.KeyPart == "" ? !s.RunKey.Contains('~') : s.RunKey.Contains(Kingdom.KeyPart)) && s.RunEnds > EventClock.Now ? (s.X, s.Y) : null;
 
     // ---------------------------------------------------------------- scouting
 

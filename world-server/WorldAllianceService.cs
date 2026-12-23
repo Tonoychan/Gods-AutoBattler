@@ -134,7 +134,7 @@ sealed partial class WorldAllianceService(GameDatabase db, GachaPool pool, ILogg
             var err = CanJoin(playerId);
             if (err != null) return err;
             var a = db.GetAlliance(allianceId ?? "");
-            if (a == null) return "That alliance no longer exists";
+            if (a == null || a.ShardId != Shard) return "That alliance no longer exists";
             if (db.ListAllianceMembers(a.Id).Count >= MaxMembers(a.Level)) return "That alliance is full";
             int power = db.GetPlayerCastle(playerId)?.Power ?? 0;   // shortcut: the client's display power; compute it on the server when power gates more than joining
             if (power < a.MinPower) return $"Needs {a.MinPower:N0} power (you have {power:N0})";

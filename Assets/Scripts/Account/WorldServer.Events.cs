@@ -536,6 +536,8 @@ public static partial class WorldServer
     public static Task<(EventsReply reply, string error)> DebugLabyrinthAsync(string action) => EventCall<EventsReply>("/debug/labyrinth", JsonUtility.ToJson(new ActionWire { action = action }));
     /// <summary>again or hit (world-server DragonFeast.Debug).</summary>
     public static Task<(EventsReply reply, string error)> DebugDragonAsync(string action) => EventCall<EventsReply>("/debug/dragon", JsonUtility.ToJson(new ActionWire { action = action }));
+    /// <summary>new: opens another kingdom and puts the player there; first: back to Kingdom 1. Leaves the alliance.</summary>
+    public static Task<(EventsReply reply, string error)> DebugKingdomAsync(string action) => EventCall<EventsReply>("/debug/kingdom", JsonUtility.ToJson(new ActionWire { action = action }));
     /// <summary>fill, next, bets, finish, laurels or forget (world-server KingdomKnockout.Debug).</summary>
     public static Task<(EventsReply reply, string error)> DebugKnockoutAsync(string action) => EventCall<EventsReply>("/debug/knockout", JsonUtility.ToJson(new ActionWire { action = action }));
     /// <summary>camp, start, waves, end, forget or held (world-server BarbarianSiege.Debug).</summary>

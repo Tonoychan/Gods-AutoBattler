@@ -48,6 +48,7 @@ partial class GameDatabase
         InitSkillsSchema(c);
         InitProgressSchema(c);
         InitWorldSchema(c);
+        InitKingdomSchema(c);
         InitMarchSchema(c);
         InitNoticeSchema(c);
         InitEventSchema(c);

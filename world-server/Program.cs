@@ -112,6 +112,13 @@ if (app.Environment.IsDevelopment() && app.Configuration.GetValue("DevAuth", fal
     });
 app.UseAuthentication();
 app.UseAuthorization();
+GameDatabase.KingdomSize = app.Configuration.GetValue("KingdomSize", GameDatabase.KingdomSize);
+app.Use((ctx, next) =>
+{
+    // everything this request does is in its player's kingdom
+    if (PlayerId(ctx.User) is { } id) Kingdom.Enter(ctx.RequestServices.GetRequiredService<GameDatabase>().KingdomOf(id));
+    return next(ctx);
+});
 
 app.MapGet("/health", (GameDatabase db) =>
     Results.Ok(new { ok = true, time = DateTime.UtcNow, database = db.ProviderName }));
@@ -737,7 +744,15 @@ app.MapPost("/heroes/star-up", (ClaimsPrincipal user, GameDatabase db, HeroIdBod
         : Results.Conflict(new { error = "cannot_star_up", heroes = snap == null ? null : HeroesJson(snap.Value) });
 }).RequireAuthorization();
 
-// Step 5.1 stub — real shard state comes in later slices (Docs/BattleSim.md).
+if (app.Environment.IsDevelopment())
+    app.MapPost("/debug/kingdom", (ClaimsPrincipal user, GameDatabase db, WorldAllianceService alliances, NewPlayerDebugBody body) =>
+    {
+        if (PlayerId(user) is not { } id) return Results.Unauthorized();
+        if (body.action is not ("new" or "first")) return Results.BadRequest(new { error = "unknown_action" });
+        alliances.Leave(id);
+        return Results.Ok(new { kingdom = Kingdom.Name(db.DebugMoveKingdom(id, body.action == "new")) });
+    }).RequireAuthorization();
+// The player's kingdom and castle.
 app.MapGet("/world/shard", (ClaimsPrincipal user, GameDatabase db, WorldMapService map) =>
 {
     string? id = PlayerId(user);
@@ -747,7 +762,8 @@ app.MapGet("/world/shard", (ClaimsPrincipal user, GameDatabase db, WorldMapServi
     var mine = db.GetPlayerCastle(id);
     return Results.Ok(new
     {
-        shardId = castle?.ShardId ?? "dev-1",
+        shardId = Kingdom.Id,
+        kingdom = Kingdom.Name(Kingdom.Id),
         serverTime = DateTime.UtcNow.ToString("O"),
         playerId = id,
         online = true,

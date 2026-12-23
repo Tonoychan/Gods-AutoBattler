@@ -86,7 +86,7 @@ partial class GameDatabase
 
     /// <summary>The goals that run or ended after a time.</summary>
     public List<(string key, long goal, string paysJson)> KingdomGoals(DateTime endedAfter) => EventQuery(
-        "SELECT run_key, goal, pays_json FROM kingdom_goal WHERE ends_utc > $e ORDER BY ends_utc", r => (r.GetString(0), r.GetInt64(1), r.GetString(2)), ("$e", endedAfter.ToString("O")));
+        $"SELECT run_key, goal, pays_json FROM kingdom_goal WHERE ends_utc > $e AND {Kingdom.Owns("run_key")} ORDER BY ends_utc", r => (r.GetString(0), r.GetInt64(1), r.GetString(2)), ("$e", endedAfter.ToString("O")));
 
     /// <summary>Development: the run's boards are over now.</summary>
     public void EndEventBoards(string runKey, DateTime now) =>
@@ -121,9 +121,9 @@ partial class GameDatabase
     public long EventTotal(string key) =>
         EventQuery("SELECT COALESCE(SUM(score), 0) FROM event_score WHERE board_key = $k", r => Convert.ToInt64(r.GetValue(0)), ("$k", key))[0];
 
-    /// <summary>Players whose account changed since then.</summary>
+    /// <summary>The kingdom's players whose account changed since then.</summary>
     public int ActivePlayers(DateTime since) =>
-        EventQuery("SELECT COUNT(*) FROM players WHERE updated_utc >= $s", r => Convert.ToInt32(r.GetValue(0)), ("$s", since.ToString("O")))[0];
+        EventQuery("SELECT COUNT(*) FROM players WHERE updated_utc >= $s AND id IN (SELECT player_id FROM world_player_castle WHERE shard_id = $k)", r => Convert.ToInt32(r.GetValue(0)), ("$s", since.ToString("O")), ("$k", Kingdom.Id))[0];
 
     /// <summary>The player's first seven days (NewPlayer.cs), or null when they never started.</summary>
     public (DateTime start, bool closed)? NewPlayerRun(string playerId)
@@ -192,7 +192,7 @@ partial class GameDatabase
         """, ("$k", key), ("$e", ends.ToString("O")), ("$p", paysJson));
 
     public List<(string key, string paysJson)> EndedEventBoards(DateTime now) => EventQuery(
-        "SELECT board_key, pays_json FROM event_board WHERE settled = 0 AND ends_utc <= $n", r => (r.GetString(0), r.GetString(1)), ("$n", now.ToString("O")));
+        $"SELECT board_key, pays_json FROM event_board WHERE settled = 0 AND ends_utc <= $n AND {Kingdom.Owns("board_key")}", r => (r.GetString(0), r.GetString(1)), ("$n", now.ToString("O")));
 
     public void SettleEventBoard(string key) => EventExec("UPDATE event_board SET settled = 1 WHERE board_key = $k", ("$k", key));
 

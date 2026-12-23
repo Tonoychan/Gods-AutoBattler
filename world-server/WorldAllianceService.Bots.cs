@@ -26,7 +26,7 @@ sealed partial class WorldAllianceService
     /// </summary>
     void BotsHelp(string allianceId)
     {
-        if (!BotAlliances) return;
+        if (!BotAlliances || Shard != Kingdom.First) return;   // bot castles have the same ids in every kingdom
         var bots = db.ListAllianceMembers(allianceId).Select(m => m.PlayerId).Where(id => db.GetMapCastle(Shard, id) != null).ToList();
         if (bots.Count == 0) return;
         foreach (var h in LiveHelps(allianceId))
@@ -42,7 +42,7 @@ sealed partial class WorldAllianceService
 
     void EnsureBotAlliances()
     {
-        if (!BotAlliances) return;
+        if (!BotAlliances || Shard != Kingdom.First) return;   // bot castles have the same ids in every kingdom
         var bots = db.ListMapIds("world_map_castle", "castle_id", Shard)
             .Select(id => db.GetMapCastle(Shard, id)).Where(c => c != null && c.Tag.Length > 0)
             .GroupBy(c => c!.Tag.ToUpperInvariant());

@@ -203,8 +203,13 @@ Sizes: S = small, M = medium, L = large.
       a tile. A tap on the own castle shows the squads at home and changes their heroes (the World Map's squads, in the Lineup). Checked in Play mode at 2800x1272 and 1920x1080, from both sides: entering early, chat,
       sharing, teleports, pots, a castle attack, the cards, the Lineup and back, the result. Not checked: a phone (pinching only by code), two real games in one battle, frame rate with 60 players. Not built: a
       pop-up in the Town when a battle opens (the event's card says it), watching a fight.
-- [ ] 5.3 several kingdoms. Decided (user, 2026-12-23): new players join the newest kingdom, the next one opens when it is full; 200 players a kingdom; nobody moves between kingdoms, quiet ones
+- [x] 5.3 several kingdoms. Decided (user, 2026-12-23): new players join the newest kingdom, the next one opens when it is full; 200 players a kingdom; nobody moves between kingdoms, quiet ones
       are merged instead. Checked: the map has room for about 1,800 castles, at 200 half of it is still free, at 1,000 only 13%; 790 beasts and points are 4 each for 200 players.
+      Server: `Kingdom.Id` = the kingdom of the request's player, set once a request in Program.cs; `GameDatabase.DefaultShardId` is the same. **Shared code never asks for the player's kingdom: it is already in it.** Ids: `dev-1`
+      (Kingdom 1), `k2`, `k3`; table `kingdom`. `EventRun.Key` ends with `~k2~` after the first kingdom, so boards, sieges, tournaments and dig sites are apart by themselves; a new key that is not a run's needs `Kingdom.KeyPart`, a
+      query over all rows of a run table `Kingdom.Owns(column)`. Who asks first pays their own kingdom's boards. A newcomer has a kingdom with their first request; places are counted from castles on the map plus whoever was here in the
+      last day. Setting `KingdomSize`. Bot alliances only in Kingdom 1. Test: `test_kingdoms.py`. Cheats (tab DATE): new kingdom with me, back to Kingdom 1. Shown on the World Map's pill and in Profile > Settings.
+- [ ] 5.3b merging quiet kingdoms: not built, no kingdom needs it before launch. To decide first: when one counts as quiet, how long before players are told, what happens to held buildings and equal alliance tags.
 - [ ] 5.4 monthly KvK (36): the user wants it as the LAST event, needs 5.3.
 
 **Phase 6: before KvK (user, 2026-12-23)**

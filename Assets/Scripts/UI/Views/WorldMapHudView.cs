@@ -285,7 +285,7 @@ public class WorldMapHudView : MonoBehaviour
         toast.rectTransform.anchoredPosition = new Vector2(0f, y - 22f);
     }
 
-    public void SetCoords(int server, Vector2Int tile) { if (coords != null) coords.text = $"Server #{server} · X {tile.x} · Y {tile.y}"; }
+    public void SetCoords(string kingdom, Vector2Int tile) { if (coords != null) coords.text = $"{(string.IsNullOrEmpty(kingdom) ? "Kingdom" : kingdom)} · X {tile.x} · Y {tile.y}"; }
 
     void SetCardPortrait(Sprite sprite, HeroDefinition heroAvatar)
     {

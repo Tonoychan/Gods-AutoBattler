@@ -88,8 +88,7 @@ partial class GameDatabase
         "UPDATE world_march SET result_json = $r, from_x = $x, from_y = $y, start_utc = $s WHERE id = $id",
         ("$r", resultJson), ("$x", homeX), ("$y", homeY), ("$s", startUtc.ToString("O")), ("$id", marchId));
 
-    /// <summary>Every other player's march still on the map (not yet home), for drawing.</summary>
-    // shortcut: all players' marches, no shard filter (one shard today); filter by shard when there are several.
+    /// <summary>Every other player of the kingdom's march still on the map (not yet home), for drawing.</summary>
     public List<WorldMarchRow> ListOtherActiveMarches(string playerId, DateTime now)
     {
         using var c = Open();
@@ -97,9 +96,10 @@ partial class GameDatabase
         cmd.CommandText = """
             SELECT id, player_id, squad, target_id, from_x, from_y, to_x, to_y,
                    start_utc, arrive_utc, back_utc, fought, rally, heroes_json, joined_json, meta_json, rally_of, result_json
-            FROM world_march WHERE player_id <> $id
+            FROM world_march WHERE player_id <> $id AND player_id IN (SELECT player_id FROM world_player_castle WHERE shard_id = $sh)
             """;
         SetParam(cmd, "$id", playerId);
+        SetParam(cmd, "$sh", Kingdom.Id);
         using var r = cmd.ExecuteReader();
         var list = new List<WorldMarchRow>();
         while (r.Read()) { var m = ReadMarch(r); if (m.BackUtc > now) list.Add(m); }

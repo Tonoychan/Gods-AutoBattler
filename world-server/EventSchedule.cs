@@ -1,10 +1,10 @@
 using System.Globalization;
 using System.Text.Json;
 
-/// <summary>One run of an event: this week's Power Surge. Its key marks everything stored for it (scores, claims).</summary>
+/// <summary>One run of an event: this week's Power Surge. Its key marks everything stored for it (scores, claims) in the kingdom of the request.</summary>
 sealed record EventRun(string Id, string Type, string Name, DateTime Start, DateTime End, JsonElement Config)
 {
-    public string Key => $"{Id}@{Start:yyyyMMddHHmm}";
+    public string Key => $"{Id}@{Start:yyyyMMddHHmm}{Kingdom.KeyPart}";
     public bool ActiveAt(DateTime at) => Start <= at && at < End;
 }
 

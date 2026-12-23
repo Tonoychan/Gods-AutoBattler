@@ -59,7 +59,7 @@ sealed class AsuraInvasion(GameDatabase db, EventBoards boards, HeroCombatData h
     /// <summary>Points of an alliance's own members in one invasion.</summary>
     static string MembersKey(Invasion i) => $"{i.RunKey}#{i.AllianceId}";
     /// <summary>The week's board of alliances; without its ending: what the players are tied by.</summary>
-    static string WeekKey(DateTime now) => $"asura_week@{Monday(now):yyyyMMdd}";
+    static string WeekKey(DateTime now) => $"asura_week@{Monday(now):yyyyMMdd}{Kingdom.KeyPart}";
     static DateTime Monday(DateTime now) => now.Date.AddDays(-(((int)now.DayOfWeek + 6) % 7));
     static EventPays Pays(InvasionConfig c) => new("Asura Invasion", c.tiers!, []);
 

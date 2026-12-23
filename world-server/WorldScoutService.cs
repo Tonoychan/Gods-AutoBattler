@@ -16,7 +16,7 @@ sealed class WorldScoutService(GameDatabase db, HeroCombatData heroData)
             return (false, null, "not_a_player_castle");
         string defenderId = targetId[WorldCastleFightService.PlayerCastlePrefix.Length..];
         if (defenderId == playerId) return (false, null, "own_castle");
-        var castle = db.GetPlayerCastle(defenderId);
+        var castle = db.CastleHere(defenderId);
         if (castle == null) return (false, null, "castle_not_found");
 
         var defence = JsonSerializer.Deserialize<List<SquadHeroLoadout>>(castle.DefenceJson, JsonOpts) ?? [];

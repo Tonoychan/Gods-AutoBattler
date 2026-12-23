@@ -1187,6 +1187,9 @@ public partial class TownController : MonoBehaviour, ISceneReady
         Event("GAME DATE: +7 DAYS", ui.Orange, "nextWeek", "It is a week later: weekly resets and prizes");
         Event("GAME DATE: BACK TO TODAY", ui.Violet, "today", "The game goes by the real date again");
 
+        debugMenu.Add("NEW KINGDOM WITH ME", ui.Orange, () => DebugEvent(WorldServer.DebugKingdomAsync("new"), "You left your alliance and are alone in a new kingdom: open the World Map"));
+        debugMenu.Add("BACK TO KINGDOM 1", ui.Violet, () => DebugEvent(WorldServer.DebugKingdomAsync("first"), "You left your alliance and are in Kingdom 1 again: open the World Map"));
+
         debugMenu.Tab("EVENTS");
         Event("START ALL EVENTS (7 DAYS)", ui.Green, "startAll", "Every event runs now: Events > Live");
         Event("END ALL: PRIZES BY MAIL", ui.Orange, "endAll", "Every event is over: look in the Mail");
