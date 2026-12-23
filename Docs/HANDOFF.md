@@ -36,6 +36,16 @@ below that disagrees with it is older history.
   `test_caravans.py`, also with `CARAVAN_BOTS=true`. Game: `Caravans.cs`, `WorldMapController.Caravans.cs`, the strip on `SiteCardView`. Debug menu: DEPOT RAIDS: TODAY AGAIN, CARAVAN: SEND ONE. The squad is picked in the
   Squads panel, not on the card as drawn.  Known limit: a raider whose game is closed on the way can come too late (fought when their game asks, like a castle attack).
   Checked in Play mode at 2800x1272. Not checked: 1920x1080, a phone, two real games, Postgres.
+- **2026-12-23 (evening): placeholder art in progress.** Map/event lot 1 is FINAL and saved (green-screen sources, not imported yet) in
+  `Assets/Art/MapSource/`: CampSmall, CampBig, BarbarianCamp, DigSite, DigRich (slab repaired by hand to match DigSite), Caravan (isometric,
+  drawn facing bottom-LEFT: mirror on import), GovardhanHill, KrishnaLifting (finger recoloured). Import still to do: key the green, replace
+  `Resources/Map/*`, wire `BarbarianCamp` (now `CampBig`), Krishna and the hill (move Krishna ~90 px left in `HyperCasualKit.LiftGovardhan` so the
+  fingertip is under the hill's centre). Icon-sheet name files `Assets/UI/IconSheets/Relics1-4.txt`, `Skills1-9.txt` are written.
+  Villains are made by the agent driving the Gemini desktop app (computer use), saved in `D:\God-Autobatter New Art\Villains\<Name>\`:
+  11 animations each (Idle, Walk, Run, Attack, RangedAttack, Cast, Hit, Stunned, Death, Victory, MenuAction; MenuAction is NOT in
+  `HeroAnimation` yet), facing LEFT, ~60% of the cell, blue weapons. Done: Hiranyakashipu, Kumbhakarna, Mahishasura, Ravana (all 11);
+  Raktabija has Idle, Walk, Run, the other 8 wait (Gemini stopped making images 2026-12-23). 14 villains not started. Every sheet: start and
+  end in the Idle pose, checked against the Idle sheet (size, feet line, edges, weapon hand).
 - **2026-12-23: art for every placeholder: `Docs/Art/PlaceholderPrompts.md`** (map and event pictures, 30 heroes, 19 villains, relics, skill icons; the user makes them with Gemini). To do with the first batch: the importer must read
   `Assets/SpriteSheets/Villains` into `Assets/Heroes/Enemies`, the icon sheets `Relics1-4` and `Skills1-9` with their names files. **Part 1 (map, Krishna and the hill) is in:** sources in `Assets/Art/MapSource`,
   cut by Tools > UI > Import Map Pictures into `Resources/Map` and `Art/Events`. The caravan's picture faces LEFT.
