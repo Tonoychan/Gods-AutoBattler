@@ -53,6 +53,12 @@ The same dig site, but rich: the same mound and pit with an ancient golden chest
 ```
 Different view for this one: straight from the SIDE, facing RIGHT, landscape 3:2 image. A trade caravan: one white humped Indian ox with a red-and-gold blanket and a bell pulls a sturdy two-wheeled wooden cart piled high with tied grain sacks, a small crate and a saffron pennant. No driver. The hooves and wheels stand on one straight line.
 ```
+The `Caravan.png` that came back is a 3/4 view going DOWN-LEFT (ox towards the viewer), so the game uses it for carts going down the screen and needs a second view for carts going up:
+
+### 1.6b Caravan going away → `CaravanBack.png`
+```
+Attach Caravan.png as the reference: the SAME ox, blanket, bell, cart, sacks, crate and pennant, same style and size. Turn the whole caravan around: 3/4 view from behind, going UP-LEFT, away from the viewer. We see the ox's back, rump and tail on the left going into the picture, and the back of the cart with its sacks in front of it, nearer to us. No driver. Square image, the same isometric camera angle as the reference.
+```
 
 ### 1.7 and 1.8 Lift Govardhan
 

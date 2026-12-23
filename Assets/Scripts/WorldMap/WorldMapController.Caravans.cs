@@ -10,6 +10,8 @@ public partial class WorldMapController
     class Cart { public Transform root; public LineRenderer path; public TMP_Text label; public Vector3 lift; }
     readonly Dictionary<string, Cart> carts = new Dictionary<string, Cart>();
     static Sprite CartSprite => Resources.Load<Sprite>("Map/Caravan");
+    // Caravan.png faces down-left (towards the viewer); CaravanBack.png faces up-left. Flip for right.
+    static Sprite CartSpriteGoing(bool up) => up && Resources.Load<Sprite>("Map/CaravanBack") is { } back ? back : CartSprite;
 
     /// <summary>Puts up new caravans, takes away those that are home or raided, and moves the rest. Every frame.</summary>
     void MoveCaravans(long now)
@@ -24,7 +26,7 @@ public partial class WorldMapController
             {
                 var color = c.wire.mine ? Mine : c.wire.ally ? Ally : Hostile;
                 var home = World.TileToWorld(c.wire.toX, c.wire.toY);
-                var root = Place("Caravan", CartSprite, at.x, at.y, 2f, "", color, home.x > feet.x);
+                var root = Place("Caravan", CartSpriteGoing(home.y > feet.y), at.x, at.y, 2f, "", color, home.x > feet.x);
                 carts[c.wire.id] = cart = new Cart { root = root, label = root.GetComponentInChildren<TMP_Text>(), lift = root.position - feet };
                 cart.path = DottedPath("CaravanPath", World.TileToWorld(c.wire.fromX, c.wire.fromY), home, 0.12f, new Color(color.r, color.g, color.b, 0.6f));
                 var mine = c;
