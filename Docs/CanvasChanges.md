@@ -36,7 +36,7 @@ hand-edit prefabs. Tick a line when it is built (the user then checks it in Unit
 ## World Map
 - [x] Right column Quests, Events, Mail, Shop (Deals renamed); Find beside Squads (built 2026-12-24).
 - [x] Squads: an Auto button on each squad (built 2026-12-24, not yet tried in Play).
-- [ ] Find panel: beast tiles in a grid, chosen beast on top, big level stepper, full-width Find (`WorldMap_Find`).
+- [x] Find panel: beast tiles in a grid, chosen beast on top, big level stepper, full-width Find (`WorldMap_Find`).
 - [x] Folding Builders / Research / Marches bar (all `WorldMap_*`).
 - [ ] Beast card: framed rewards with "Win rewards", "Pays Food" tag and wide reward chips (`WorldMap_Beast`).
 - [ ] Honor Shop: 4-column scrolling grid of upright cards, filter tabs (All, Castle, Heroes & coins), Honor pill (`WorldMap_Shop`).

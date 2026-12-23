@@ -22,6 +22,10 @@ public class FindPanelView : MonoBehaviour
     [Tooltip("Inactive template, cloned per type.")] public FindTypeRowView typeTemplate;
     [Tooltip("Beast, High Beast, Coin Depot.")] public Sprite[] typeIcons;
 
+    [Header("The chosen type, over the level")]
+    public Image chosenIcon;
+    public TMP_Text chosenName;
+
     [Header("Level")]
     public TMP_Text levelWord, onMap, level, min, max;
     public UiProgressBar bar;

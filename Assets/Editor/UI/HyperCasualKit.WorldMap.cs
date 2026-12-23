@@ -28,6 +28,16 @@ public static partial class HyperCasualKit
         BuildWorldMapScene(path);
     }
 
+    /// <summary>Only the HUD prefab: the map scene is left as it is.</summary>
+    [MenuItem("Tools/UI/Parchment/Rebuild World Map HUD only", priority = 61)]
+    public static void RebuildWorldMapHud()
+    {
+        BuildKit(false);
+        var root = MakeWorldMapHud();
+        PrefabUtility.SaveAsPrefabAsset(root, $"{ScreenDir}/WorldMapHud.prefab");
+        Object.DestroyImmediate(root);
+    }
+
     /// <summary>The card for a tapped empty spot (bottom middle): its coordinates over a row of buttons.</summary>
     static TileCardView MakeTileCard(Transform root)
     {

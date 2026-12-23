@@ -21,7 +21,7 @@ public partial class WorldMapController
             && (kind != SiteKind.CoinPoint || (WorldRules.IsResource(s.look) ? s.look : "") == (resource ?? ""))
             && (string.IsNullOrEmpty(type) || s.name == type);
         public int tab, min, max;
-        public string Range => (kind == SiteKind.Boss ? "Tier " : "Level ") + min + "–" + max;
+        public string Range => (kind == SiteKind.Boss ? "Tier " : "Lv ") + min + "–" + max;
         public string Tag(int level) => (kind == SiteKind.Boss ? "Tier " : "Lv ") + level + " " + name;
     }
 
@@ -140,16 +140,18 @@ public partial class WorldMapController
             else if (v.typeIcons != null && v.typeIcons.Length > 2 && v.typeIcons[2] != null && string.IsNullOrEmpty(FindKinds[i].resource)) row.icon.sprite = v.typeIcons[2];
             else if (!string.IsNullOrEmpty(FindKinds[i].resource)) row.icon.sprite = PointSprite(new MapSite { kind = SiteKind.CoinPoint, look = FindKinds[i].resource });
             row.back.color = i == findKind ? new Color(1f, 0.86f, 0.5f) : Color.white;
+            if (i == findKind && v.chosenIcon != null) v.chosenIcon.sprite = row.icon.sprite;
             row.button.onClick.AddListener(() => { findKind = kind; ClearFind(); });
         }
         v.typeWord.text = k.typeWord;
-        v.levelWord.text = k.levelWord;
+        v.levelWord.text = k.kind == SiteKind.Boss ? "TIER" : "LEVEL";
+        if (v.chosenName != null) v.chosenName.text = k.name;
         v.level.text = level.ToString();
         v.min.text = k.min.ToString();
         v.max.text = k.max.ToString();
         v.bar.SetInstant(k.max > k.min ? (level - k.min) / (float)(k.max - k.min) : 1f);
         int onMap = World.Service.State.sites.Count(s => k.Matches(s) && s.level == level);
-        v.onMap.text = $"{onMap} on the map";
+        v.onMap.text = $"{onMap} on the map · nearest first";
         bool found = findResults.Count > 0;
         v.searchGroup.SetActive(!found);
         v.resultGroup.SetActive(found);

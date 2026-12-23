@@ -15,7 +15,7 @@ public static partial class HyperCasualKit
 
     static FindPanelView MakeFindPanel(Transform parent)
     {
-        var p = PImage(parent, "FindPanel", "Panel", BC, new Vector2(0f, 24f), new Vector2(1240f, 400f), true);
+        var p = PImage(parent, "FindPanel", "Panel", BC, new Vector2(0f, 24f), new Vector2(1240f, 430f), true);
         var v = p.gameObject.AddComponent<FindPanelView>();
         var ink = ParchmentKit.Ink;
         var soft = ParchmentKit.Hex("8A5A2B");
@@ -43,45 +43,56 @@ public static partial class HyperCasualKit
         AddImage(ci, UiTheme.Instance.closeIcon, false).raycastTarget = false;
         v.close = PTap(close.gameObject, close, null, 1.06f);
 
-        // ---- left: the open tab's types
-        v.typeWord = PText(p.transform, "TypeWord", "BEAST TYPE", 22, soft, TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(40f, -34f), new Vector2(340f, 30f));
-        // the types scroll: the Resource tab has four (Coin Depot, Food, Wood, Stone)
+        // ---- left: the open tab's types as a grid of tiles (canvas WorldMap_Find)
+        v.typeWord = PText(p.transform, "TypeWord", "BEAST TYPE", 20, soft, TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(36f, -22f), new Vector2(340f, 30f));
         var area = NewUI("TypesArea", p.transform);
-        Pin((RectTransform)area.transform, TL, new Vector2(40f, -72f), new Vector2(340f, 290f));
+        Pin((RectTransform)area.transform, TL, new Vector2(36f, -62f), new Vector2(668f, 308f));
         var list = VerticalScroll(area.transform, "Types", 0, 0, 0, 0, out _).gameObject;
         v.typeList = (RectTransform)list.transform;
-        var vl = list.AddComponent<VerticalLayoutGroup>();
-        vl.spacing = 8f;
-        vl.childControlWidth = true; vl.childControlHeight = false;
-        vl.childForceExpandWidth = true; vl.childForceExpandHeight = false;
+        var grid = list.AddComponent<GridLayoutGroup>();
+        grid.cellSize = new Vector2(124f, 148f);
+        grid.spacing = new Vector2(12f, 12f);
+        grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        grid.constraintCount = 5;
         v.typeTemplate = MakeFindTypeRow(list.transform);
         v.typeTemplate.gameObject.SetActive(false);
         v.typeIcons = new[] { GameIcon("Tile_War"), GameIcon("Tile_Expedition"), GameIcon("CoinStack") };
+        var divider = PSolid(p.transform, "Divider", ParchmentKit.Hex("DCC7A6"));
+        Pin(divider.rectTransform, TL, new Vector2(730f, -30f), new Vector2(3f, 370f));
+        divider.raycastTarget = false;
 
-        // ---- middle: the level
-        v.levelWord = PText(p.transform, "LevelWord", "Beast level", 32, ink, TextAlignmentOptions.Left, PFont.Title, TL, new Vector2(420f, -30f), new Vector2(260f, 40f));
-        v.onMap = PText(p.transform, "OnMap", "12 on the map", 22, soft, TextAlignmentOptions.Right, PFont.Black, TL, new Vector2(680f, -36f), new Vector2(190f, 30f));
-        (v.minus, _) = PButton(p.transform, "Minus", "Button_Teal", "−", 52, TL, new Vector2(420f, -104f), new Vector2(96f, 96f));
-        (v.plus, _) = PButton(p.transform, "Plus", "Button_Teal", "+", 52, TL, new Vector2(774f, -104f), new Vector2(96f, 96f));
-        v.level = PText(p.transform, "Level", "12", 64, ink, TextAlignmentOptions.Center, PFont.Title, TL, new Vector2(526f, -92f), new Vector2(238f, 70f));
-        v.bar = PBar(p.transform, "Bar", "Bar_Fill_Gold", 4f);
-        Pin((RectTransform)v.bar.transform, TL, new Vector2(526f, -170f), new Vector2(238f, 26f));
-        v.min = PText(p.transform, "Min", "1", 22, soft, TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(526f, -202f), new Vector2(110f, 28f));
-        v.max = PText(p.transform, "Max", "30", 22, soft, TextAlignmentOptions.Right, PFont.Black, TL, new Vector2(654f, -202f), new Vector2(110f, 28f));
+        // ---- right: the chosen type on top, a big level stepper, then a full-width Find
+        const float X = 760f, W = 436f;
+        v.chosenIcon = PIcon(p.transform, "ChosenIcon", GameIcon("Tile_War"), TL, new Vector2(X, -26f), 72f, Color.white);
+        v.chosenName = PText(p.transform, "ChosenName", "Rakshasa", 36, ink, TextAlignmentOptions.Left, PFont.Title, TL, new Vector2(X + 88f, -26f), new Vector2(W - 88f, 40f));
+        v.onMap = PText(p.transform, "OnMap", "6 on the map · nearest first", 18, soft, TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(X + 88f, -68f), new Vector2(W - 88f, 26f));
+        v.levelWord = PText(p.transform, "LevelWord", "LEVEL", 20, soft, TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(X, -116f), new Vector2(200f, 28f));
+        (v.minus, _) = PButton(p.transform, "Minus", "Button_Teal", "−", 52, TL, new Vector2(X, -150f), new Vector2(88f, 88f));
+        (v.plus, _) = PButton(p.transform, "Plus", "Button_Teal", "+", 52, TL, new Vector2(X + W - 88f, -150f), new Vector2(88f, 88f));
+        var box = PImage(p.transform, "LevelBox", "Card", TL, new Vector2(X + 100f, -150f), new Vector2(236f, 80f));
+        CornerRadius(box, 18f);
+        box.color = ParchmentKit.Hex("F8EFDF");
+        box.raycastTarget = false;
+        v.level = PText(box.transform, "Level", "1", 58, ink, TextAlignmentOptions.Center, PFont.Title);
+        v.level.rectTransform.Fill();
 
-        // ---- right: Find, then the result
         var search = NewUI("Search", p.transform);
         Stretch((RectTransform)search.transform, 0, 0, 0, 0);
         v.searchGroup = search;
-        (v.find, _) = PButton(search.transform, "Find", "Button_Gold", "Find", 46, TL, new Vector2(910f, -96f), new Vector2(290f, 120f));
-        v.hint = PText(search.transform, "Hint", "Nearest to your castle first", 22, soft, TextAlignmentOptions.Center, PFont.Black, TL, new Vector2(910f, -226f), new Vector2(290f, 60f));
+        v.bar = PBar(search.transform, "Bar", "Bar_Fill_Gold", 3f);
+        Pin((RectTransform)v.bar.transform, TL, new Vector2(X, -256f), new Vector2(W, 18f));
+        v.min = PText(search.transform, "Min", "1", 17, soft, TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(X, -276f), new Vector2(110f, 26f));
+        v.max = PText(search.transform, "Max", "30", 17, soft, TextAlignmentOptions.Right, PFont.Black, TL, new Vector2(X + W - 110f, -276f), new Vector2(110f, 26f));
+        (v.find, _) = PButton(search.transform, "Find", "Button_Gold", "Find", 44, TL, new Vector2(X, -314f), new Vector2(W, 92f));
+
+        // after a search the bar and Find give way to the result: where it is, Prev / Next and the action
         var res = NewUI("Result", p.transform);
         Stretch((RectTransform)res.transform, 0, 0, 0, 0);
         v.resultGroup = res;
-        v.result = PText(res.transform, "Line", "1 of 12 · 6 tiles away", 24, ink, TextAlignmentOptions.Center, PFont.Black, TL, new Vector2(900f, -88f), new Vector2(300f, 60f));   // under the close button
-        (v.prev, _) = PButton(res.transform, "Prev", "Button_Brown", "Prev", 30, TL, new Vector2(900f, -158f), new Vector2(145f, 76f));
-        (v.next, _) = PButton(res.transform, "Next", "Button_Brown", "Next", 30, TL, new Vector2(1055f, -158f), new Vector2(145f, 76f));
-        (v.action, v.actionLabel) = PButton(res.transform, "Action", "Button_Teal", "March", 34, TL, new Vector2(900f, -248f), new Vector2(300f, 96f));
+        v.result = PText(res.transform, "Line", "1 of 12 · 6 tiles away", 20, ink, TextAlignmentOptions.Center, PFont.Black, TL, new Vector2(X, -248f), new Vector2(W, 60f));
+        (v.prev, _) = PButton(res.transform, "Prev", "Button_Brown", "Prev", 28, TL, new Vector2(X, -314f), new Vector2(104f, 92f));
+        (v.next, _) = PButton(res.transform, "Next", "Button_Brown", "Next", 28, TL, new Vector2(X + 114f, -314f), new Vector2(104f, 92f));
+        (v.action, v.actionLabel) = PButton(res.transform, "Action", "Button_Teal", "March", 34, TL, new Vector2(X + 228f, -314f), new Vector2(W - 228f, 92f));
         res.SetActive(false);
 
         p.gameObject.SetActive(false);
@@ -91,16 +102,15 @@ public static partial class HyperCasualKit
     static FindTypeRowView MakeFindTypeRow(Transform parent)
     {
         var back = PImage(parent, "Type", "Button_Square", true);
-        ((RectTransform)back.transform).sizeDelta = new Vector2(340f, 64f);   // four fit the list (the Resource tab has four types)
+        ((RectTransform)back.transform).sizeDelta = new Vector2(124f, 148f);
         var v = back.gameObject.AddComponent<FindTypeRowView>();
         v.back = back;
-        var ic = NewUI("Icon", back.transform);
-        Pin((RectTransform)ic.transform, ML, new Vector2(16f, 1f), new Vector2(44f, 44f));   // inside the row's frame
-        v.icon = AddImage(ic, GameIcon("Tile_War"), false);
-        v.icon.preserveAspect = true;
-        v.icon.raycastTarget = false;
-        v.title = PText(back.transform, "Title", "Beast", 26, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Title, ML, new Vector2(72f, 10f), new Vector2(250f, 32f));
-        v.range = PText(back.transform, "Range", "Level 1–30", 18, ParchmentKit.Hex("8A5A2B"), TextAlignmentOptions.Left, PFont.Black, ML, new Vector2(72f, -14f), new Vector2(250f, 24f));
+        v.icon = PIcon(back.transform, "Icon", GameIcon("Tile_War"), TC, new Vector2(0f, -10f), 80f, Color.white);
+        v.title = PText(back.transform, "Title", "Beast", 23, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Title, TC, new Vector2(0f, -90f), new Vector2(116f, 28f));
+        v.title.enableAutoSizing = true;
+        v.title.fontSizeMin = 14;
+        v.title.fontSizeMax = 23;
+        v.range = PText(back.transform, "Range", "Lv 1–30", 15, ParchmentKit.Hex("8A5A2B"), TextAlignmentOptions.Center, PFont.Black, TC, new Vector2(0f, -116f), new Vector2(116f, 22f));
         v.button = PTap(back.gameObject, back, null, 1.03f);
         return v;
     }
