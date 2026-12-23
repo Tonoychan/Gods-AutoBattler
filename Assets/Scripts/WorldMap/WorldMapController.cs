@@ -225,6 +225,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         long now = System.DateTime.UtcNow.Ticks;
         SyncCamps(now);
         TickInvasion();
+        TickSiege();
         TickHunt(now);
         foreach (var t in tappables)
             if (t.site != null && !creatures.ContainsKey(t.site.id) && siteObjects.TryGetValue(t.site.id, out var go)) go.SetActive(!t.site.Gone(now));
@@ -502,6 +503,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
                 hud.Toast($"{m.owner} is marching on your castle! Arrives in {Clock(m.arrive - now)}");
             DrawMarch(key, m, null, m.hostile ? Hostile : ally ? Ally : Neutral, now);   // null: "[TAG] owner", built only when the label changes
         }
+        DrawSiege(now);
         var scout = w.Scout;
         if (scout.Out && now < scout.back)
         {

@@ -84,6 +84,8 @@ public class UiScreens : ScriptableObject
     public SamudraManthanView samudraManthan;
     [Tooltip("Asura Invasion (Tools > UI > Parchment > Rebuild Asura Invasion).")]
     public AsuraInvasionView asuraInvasion;
+    [Tooltip("Barbarian Siege (Tools > UI > Parchment > Rebuild Barbarian Siege).")]
+    public BarbarianSiegeView barbarianSiege;
     [Tooltip("Chat: World / Alliance / Private (Tools > UI > Parchment > Rebuild Chat Screen).")]
     public ChatView chat;
 

@@ -402,6 +402,7 @@ public sealed class OnlineWorldService : IWorldService
                 _ = SaveSync.SyncHeroesAsync();
             }
         }
+        Siege.Apply(tick.siege);
         Invasion.Apply(tick.invasion);   // after the fights: their reports still need the camps they cleared
         if (home.Count > 0) { local.State.marches.RemoveAll(home.Contains); local.Save(); }
         foreach (var m in local.State.marches)

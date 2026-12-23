@@ -94,6 +94,30 @@ public static partial class WorldServer
         public RankBandWire[] ranks;
     }
     [Serializable] public class AsuraDay { public string key, startUtc, endUtc, chosenUtc; public bool over; }
+    [Serializable] public class SiegeReply { public SiegeState state; public EventRewardWire[] rewards; }
+    [Serializable] public class SiegeState
+    {
+        public string name, note;
+        public bool canChoose, inAlliance;
+        /// <summary>held: the last wave of today's siege; last: of the latest siege, -1 = none yet. A tier's points are its wave.</summary>
+        public int waves, seconds, minutes, aheadMinutes, coinsPerWave, held, last;
+        public AsuraDay[] days;
+        public SurgeTier[] tiers;
+        public EventBoardWire board;
+        public RankBandWire[] ranks;
+        public SiegeWire live;
+    }
+    /// <summary>A siege whose camp stands. On the map also only startsUtc, while it is still to come.</summary>
+    [Serializable] public class SiegeWire
+    {
+        public string startsUtc, nextUtc;
+        public bool on, inIt, fallen;
+        /// <summary>wave: how many have hit. hp: percent left of the own team after the last one it held.</summary>
+        public int wave, waves, x, y, standing, total, coins, held, hp, nextPower, nextLevel, defencePower;
+        public string[] nextHeroes, defence;
+        public SiegeMemberWire[] members;
+    }
+    [Serializable] public class SiegeMemberWire { public string name, hero; public int x, y, held; public bool fallen, me; }
     [Serializable] class InvasionChooseWire { public string day, startUtc; }
     /// <summary>The alliance's invasion in the map's news: only startsUtc while it is still to come.</summary>
     [Serializable] public class InvasionWire { public string startsUtc, endsUtc, lordUtc; public bool late, lordBeaten; public int cleared, needed; public CampWire[] camps; public InvasionTopWire[] top; }
@@ -365,6 +389,11 @@ public static partial class WorldServer
     public static Task<(AsuraReply reply, string error)> ClaimInvasionAsync(int points) =>
         EventCall<AsuraReply>("/events/asuraInvasion/claim", JsonUtility.ToJson(new PointsWire { points = points }));
 
+    public static Task<(SiegeReply reply, string error)> BarbarianSiegeAsync() => EventCall<SiegeReply>("/events/barbarianSiege", "{}");
+    public static Task<(SiegeReply reply, string error)> ChooseSiegeAsync(string day, string startUtc) =>
+        EventCall<SiegeReply>("/events/barbarianSiege/choose", JsonUtility.ToJson(new InvasionChooseWire { day = day, startUtc = startUtc }));
+    public static Task<(SiegeReply reply, string error)> ClaimSiegeAsync(int wave) => EventCall<SiegeReply>("/events/barbarianSiege/claim", JsonUtility.ToJson(new PointsWire { points = wave }));
+
     public static Task<(DuelReply reply, string error)> AllianceDuelAsync() => EventCall<DuelReply>("/events/allianceDuel", "{}");
     public static Task<(DuelReply reply, string error)> ClaimAllianceDuelAsync(int points) =>
         EventCall<DuelReply>("/events/allianceDuel/claim", JsonUtility.ToJson(new PointsWire { points = points }));
@@ -453,6 +482,8 @@ public static partial class WorldServer
     public static Task<(EventsReply reply, string error)> DebugAllianceDuelAsync(int points) => EventCall<EventsReply>("/debug/alliance-duel", JsonUtility.ToJson(new PointsWire { points = points }));
     /// <summary>win, heal or finish (world-server RelicLabyrinth.Debug).</summary>
     public static Task<(EventsReply reply, string error)> DebugLabyrinthAsync(string action) => EventCall<EventsReply>("/debug/labyrinth", JsonUtility.ToJson(new ActionWire { action = action }));
+    /// <summary>camp, start, waves, end, forget or held (world-server BarbarianSiege.Debug).</summary>
+    public static Task<(EventsReply reply, string error)> DebugSiegeAsync(string action) => EventCall<EventsReply>("/debug/siege", JsonUtility.ToJson(new ActionWire { action = action }));
     /// <summary>next or summons (world-server SummonFestival.Debug).</summary>
     public static Task<(EventsReply reply, string error)> DebugFestivalAsync(string action) => EventCall<EventsReply>("/debug/festival", JsonUtility.ToJson(new ActionWire { action = action }));
     /// <summary>lobby, start, skip, points or finish (world-server SamudraManthan.Debug).</summary>

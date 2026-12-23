@@ -249,6 +249,8 @@ public class WorldMapHudView : MonoBehaviour
     [SerializeField] Button rallyTap;
     [SerializeField] InvasionBannerView invasion;
     public InvasionBannerView Invasion => invasion;
+    [SerializeField] SiegeBannerView siege;
+    public SiegeBannerView Siege => siege;
     [SerializeField] HuntBannerView hunt;
     public HuntBannerView Hunt => hunt;
     /// <summary>The player's rally, or an ally's to join, under the coords; null hides it. tap: goes to it.</summary>
@@ -259,8 +261,13 @@ public class WorldMapHudView : MonoBehaviour
         if (tap != null) rallyTap.onClick.AddListener(tap);
         rallyPill.SetActive(text != null);
         if (text != null) rallyText.text = text;
-        // one under the other: the invasion's banner, the treasure hunt's, the rally, a message
+        // one under the other: the invasion's banner, the siege's, the treasure hunt's, the rally, a message
         float y = invasion != null && invasion.gameObject.activeSelf ? -198f : -88f;
+        if (siege != null)
+        {
+            ((RectTransform)siege.transform).anchoredPosition = new Vector2(0f, y);
+            if (siege.gameObject.activeSelf) y -= 146f;
+        }
         if (hunt != null)
         {
             ((RectTransform)hunt.transform).anchoredPosition = new Vector2(0f, y);

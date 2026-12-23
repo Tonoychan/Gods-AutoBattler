@@ -219,7 +219,13 @@ Sizes: S = small, M = medium, L = large.
       Not checked: a phone.
 - 6.2 to 6.4: user, 2026-12-23: these three next, for the one kingdom there is, then 5.3. Rules: the spec. Design board: under the festival on the phase 5 canvas, APPROVED (user, 2026-12-23).
       Days and hours are set later by the user (blueprint); any will do until then.
-- [ ] 6.2 Barbarian Siege (38).
+- [x] 6.2 Barbarian Siege (38). Server: `BarbarianSiege.cs`, tables `siege` (keeps its config from when the time was chosen) and `siege_member`. Nothing runs by itself: whoever asks next has the due waves fought
+      (`Upkeep`; also before boards are paid and before a new Castle Defence is saved, so old waves meet the old defence). Members fight side by side with fixed seeds: 100 members x 60 waves in about 5 s.
+      Waves: power 800 for the first to 1.5 x the kingdom's strongest squad (at least 4,000) for the last, set by the day's first siege and the same for all; 2 villains at first, 5 from wave 10. No defence set
+      = the five highest heroes. Score = wave, then health left. Test: `test_barbarian_siege.py`. Cheats: camp now, 10 waves on, all waves, choose again.
+      Game: `BarbarianSiegeScreen` + View (prefab BarbarianSiege), on the map `Siege`, `WorldMapController.Siege.cs`, `SiegeBannerView` (part of the map HUD). Development schedule: Saturday.
+      Checked in Play mode at 2800x1272 and 1920x1080 with eight made-up allies. Not checked: a phone, two real games. Not built: the titles and frames for the top three (there are no titles yet; the
+      Dragon Feast and the Knockout need them too: one step of its own), bots of Development alliances don't take part.
 - [ ] 6.3 Dragon Feast (39).
 - [ ] 6.4 Kingdom Knockout (40). Changed by the user: until 16 players are left a player sees only their own next opponent, the bracket and the betting open with the last 16; one fight decides a match; all
       rounds on one day, an hour apart; teams and bets lock 10 minutes before a round. **Betting uses a new coin made only for the knockout**, with its own shop, kept when the event is over. It must never be

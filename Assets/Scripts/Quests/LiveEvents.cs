@@ -40,6 +40,7 @@ public class EventLook
         new EventLook { type = "tandava", sub = "Win one fight as fast as you can.", hero = "Shiva", color = C("2B4C8C") },
         new EventLook { type = "battleHonors", sub = "Win fights on the World Map, alone and as an alliance.", hero = "Durga", color = C("B4532A"), headline = true },
         new EventLook { type = "asuraInvasion", sub = "Two hours of demon camps around your alliance.", hero = "Ravana", color = C("6B2A5B"), headline = true },
+        new EventLook { type = BarbarianSiegeScreen.Type, sub = "Sixty waves against every castle of your alliance.", hero = "Kumbhakarna", color = C("6B2F1E"), headline = true },
         new EventLook { type = "allianceDuel", sub = "Your alliance against another: win more days of the week.", hero = "Kartikeya", color = C("3E3A78"), headline = true },
         new EventLook { type = MirrorBrawlScreen.Type, sub = "The same five heroes for everyone: outplay the others.", hero = "Hanuman", color = C("1F4E5F"), headline = true },
         new EventLook { type = KurukshetraDraftScreen.Type, sub = "Draft five heroes and win as often as you can.", hero = "Krishna", color = C("732F2B"), headline = true },

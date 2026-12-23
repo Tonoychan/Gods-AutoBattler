@@ -26,7 +26,7 @@ sealed class BarbarianSiege(GameDatabase db, EventBoards boards, HeroCombatData 
     static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
 
     static EventReward R(string kind, int amount, string id = "") => new(kind, amount, id);
-    static readonly SiegeConfig Default = new(60, 60, 10, 500, 1.2f, 4000, 1,
+    static readonly SiegeConfig Default = new(60, 60, 10, 800, 1.5f, 4000, 1,
         [new(5, [R("tokens", 10)]), new(10, [R("tokens", 20), R("coins", 5000)]), new(20, [R("chest", 1, "rare")]), new(30, [R("chest", 1, "rare"), R("gems", 30)]),
             new(40, [R("chest", 1, "epic")]), new(50, [R("chest", 1, "epic"), R("gems", 60)]), new(60, [R("chest", 1, "divine"), R("tokens", 100)])],
         [new(1, [R("chest", 2, "divine"), R("gems", 200), R("tokens", 150)]), new(3, [R("chest", 1, "divine"), R("gems", 120), R("tokens", 100)]), new(10, [R("chest", 1, "epic"), R("gems", 50), R("tokens", 50)])]);
@@ -118,7 +118,7 @@ sealed class BarbarianSiege(GameDatabase db, EventBoards boards, HeroCombatData 
                 }
                 if (s.State == SiegeState.Camp && now >= s.Start) s = Begin(s, c, now);
                 if (s.State == SiegeState.On) s = Waves(s, c, now);
-                if (s.State != SiegeState.Over) standing = s;
+                if (s.State != SiegeState.Over) standing ??= s;   // the latest first
             }
             return standing;
         }
@@ -340,10 +340,11 @@ sealed class BarbarianSiege(GameDatabase db, EventBoards boards, HeroCombatData 
             return null;
         }
         if (action is "forget" or "camp" or "start") db.ForgetSiege(day.Key, a.Id);
+        if (action is "camp" or "start") foreach (var old in db.OpenSieges().Where(o => o.AllianceId == a.Id)) db.SaveSiege(old with { State = SiegeState.Over });   // left by an earlier "start all"
         if (action is "camp" or "start") db.ChooseSiege(day, a.Id, action == "camp" ? now.AddMinutes(1) : now, JsonSerializer.Serialize(c));
         if (action is "waves" or "end")
         {
-            if (Upkeep(a.Id, now) is not { } s) return "no_siege";
+            if (Upkeep(a.Id, now) is not { } s || s.RunKey != day.Key) return "no_siege";
             db.SaveSiege(s with { Start = s.Start.AddSeconds(-c.seconds * (action == "end" ? c.waves : 10)) });
         }
         if (action is not ("forget" or "camp" or "start" or "waves" or "end")) return "unknown_action";

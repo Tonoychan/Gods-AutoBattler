@@ -111,6 +111,7 @@ public static partial class HyperCasualKit
         rallyPill.gameObject.SetActive(false);
         Ref("rallyPill", rallyPill.gameObject);
         Ref("invasion", MakeInvasionBanner(root.transform));
+        Ref("siege", MakeSiegeBanner(root.transform));
         Ref("hunt", MakeHuntBanner(root.transform));
         Ref("rallyTap", PTap(rallyPill.gameObject, rallyPill, null, 1.02f));
         Ref("rallyText", rallyText);
