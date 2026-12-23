@@ -20,6 +20,11 @@ public class BattleHeaderView : MonoBehaviour
     public Button pause, speed, skip;
     public TMP_Text speedLabel;
 
+    [Header("Countdown")]
+    [Tooltip("Covers the fight, under the buttons: a tap starts it at once.")] public Button countdown;
+    public TMP_Text countdownText;
+    public GameObject countdownHint;
+
     [Header("Pause panel")]
     public GameObject pausePanel;
     public Button resume;

@@ -21,8 +21,6 @@ public class LevelBattleController : MonoBehaviour
     [Tooltip("The sprite behind the fight; replaced by the level's area painting. Empty: finds 'Backdrop'.")]
     [SerializeField] SpriteRenderer backdrop;
 
-    [SerializeField] float startDelay = 0.8f;
-
     readonly List<HeroCombatant> left = new List<HeroCombatant>();
     readonly List<HeroCombatant> right = new List<HeroCombatant>();
     int myPower;
@@ -197,9 +195,37 @@ public class LevelBattleController : MonoBehaviour
             RunOnboarding();
             while (Onboarding.Step < Onboarding.Fighting) yield return null;
         }
-        yield return new WaitForSeconds(startDelay);
+        yield return Countdown();
         battle.Fight();
     }
+
+    /// <summary>3, 2, 1, Fight! in real seconds, whatever speed the battle has: time to see both teams. A tap starts at once.</summary>
+    IEnumerator Countdown()
+    {
+        var h = header;
+        if (h == null || h.countdown == null) yield break;
+        bool now = false;
+        h.countdown.onClick.RemoveAllListeners();
+        h.countdown.onClick.AddListener(() => now = true);
+        h.countdown.gameObject.SetActive(true);
+        h.countdownHint.SetActive(!Tutorial);   // the tutorial takes the taps
+        foreach (string text in new[] { "3", "2", "1" })
+        {
+            h.countdownText.text = text;
+            for (float t = 0f; t < CountSeconds && !now; t += battle.Paused ? 0f : Time.unscaledDeltaTime)
+            {
+                h.countdownText.transform.localScale = Vector3.one * Mathf.Lerp(1.35f, 1f, t / 0.2f);
+                yield return null;
+            }
+        }
+        h.countdownText.text = "Fight!";
+        h.countdownHint.SetActive(false);
+        for (float t = 0f; t < 0.5f && !now; t += battle.Paused ? 0f : Time.unscaledDeltaTime) yield return null;
+        while (battle.Paused) yield return null;
+        h.countdown.gameObject.SetActive(false);
+    }
+
+    const float CountSeconds = 0.8f;
 
     // ------------------------------------------------------------------ spawning
 

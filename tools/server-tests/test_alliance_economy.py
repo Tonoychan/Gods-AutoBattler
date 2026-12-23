@@ -63,10 +63,16 @@ def test(server):
     check(err(a, "/alliance/shop/buy", {"id": shop[3]["id"]}) == "Sold out today", "stock runs out")
 
     # research
-    check(err(a, "/alliance/research/fund", {"id": "might", "coins": 1000}) is None, "fund research")
+    server.sql("UPDATE players SET coins = 25000 WHERE id = ?", (a.id,)); had = me(a)["coins"]
+    check(err(a, "/alliance/research/fund", {"id": "might", "coins": 20000}) is None, "fund research with coins")
+    check(coins(a) == 5000 and me(a)["coins"] == had + 200, "20,000 coins gone, 200 alliance coins as thanks")
     r = next(x for x in mine(a)["research"] if x["id"] == "might")
-    check(r["level"] == 1 and r["funded"] == 0, f"1,000 coins = United Might I ({r})")
-    check(err(a, "/alliance/research/fund", {"id": "might", "coins": 99999}) == "Needs 99,999 alliance coins", "can't fund more than you have")
+    check(r["level"] == 1 and r["funded"] == 0, f"20,000 coins = United Might I ({r})")
+    check(err(a, "/alliance/research/fund", {"id": "might", "coins": 9000}) == "Needs 9,000 coins" and coins(a) == 5000, "can't fund more than you have")
+    check(err(a, "/alliance/research/fund", {"id": "might", "coins": 10}) == "At least 1,000 coins", "no crumbs")
+    server.sql("UPDATE players SET coins = 1000000 WHERE id = ?", (a.id,))
+    err(a, "/alliance/research/fund", {"id": "might", "coins": 900000})
+    check(coins(a) == 1000000 - 280000 and next(x for x in mine(a)["research"] if x["id"] == "might")["level"] == 5, "the last level takes no more than it needs")
 
     # boss
     boss = mine(a)["boss"]

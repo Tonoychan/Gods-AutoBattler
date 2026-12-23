@@ -226,7 +226,11 @@ public class OnlineAllianceService : LocalAllianceService
         Route(() => Act("/alliance/quest/claim", new WorldServer.AllianceAmountBody { index = index }), () => base.ClaimQuest(index));
 
     public override string FundResearch(string id, int coins) =>
-        Route(() => Act("/alliance/research/fund", new WorldServer.AllianceAmountBody { id = id, coins = coins }), () => base.FundResearch(id, coins));
+        Route(() => Act("/alliance/research/fund", new WorldServer.AllianceAmountBody { id = id, coins = coins }, () =>
+        {
+            _ = SaveSync.SyncWalletAsync();   // the server took the coins: pull the wallet
+            Quests.Report(Quests.Spend, coins);
+        }), () => base.FundResearch(id, coins));
 
     /// <summary>Online the server rolls the shop each day; the device shows what it sent.</summary>
     public override IReadOnlyList<AllianceShopItem> Shop() => ServerOwned || Online ? ServerShop() : base.Shop();

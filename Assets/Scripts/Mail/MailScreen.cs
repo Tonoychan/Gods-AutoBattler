@@ -72,7 +72,6 @@ public class MailScreen
         }
     }
 
-    string autoRead;   // read by the screen opening it, not by a tap: still tagged NEW while it is open
     static string reopen;   // the report whose replay is being watched
     bool watching;
 
@@ -149,7 +148,6 @@ public class MailScreen
             {
                 refreshing = true;
                 box.MarkRead(list[0]);
-                autoRead = picked;
                 refreshing = false;
             }
         }
@@ -205,7 +203,7 @@ public class MailScreen
         r.background.color = sel ? RowPicked : RowNormal;
         r.group.alpha = !m.read || m.Claimable || sel ? 1f : 0.72f;
         r.title.text = m.title;
-        r.unread.SetActive(!m.read || sel && m.id == autoRead);
+        r.unread.SetActive(!m.read);
         r.reward.SetActive(m.Claimable);
 
         var rep = m.report;

@@ -96,10 +96,11 @@ public static partial class HyperCasualKit
         // ---------------------------------------------------------------- Builders, Research, Marches (left, under the player), as on the Town HUD
         Ref("trackers", Trackers(root.transform, new Vector2(24f, -204f)));
 
-        // ---------------------------------------------------------------- server + tile (top middle)
-        var coordPill = PImage(root.transform, "Coords", "Pill_DarkSolid", TC, new Vector2(0f, -24f), new Vector2(420f, 56f));
+        // ---------------------------------------------------------------- server + tile (beside the player: the resources need the middle)
+        var coordPill = PImage(root.transform, "Coords", "Pill_DarkSolid", TL, new Vector2(464f, -24f), new Vector2(344f, 58f));
         var coords = PText(coordPill.transform, "Text", "Server #1 · X 0 · Y 0", 26, Color.white, TextAlignmentOptions.Center, PFont.Black);
         Stretch(coords.rectTransform, 12, 0, 12, 3);
+        Fit(coords, 18f);
         Ref("coords", coords);
 
         // ---------------------------------------------------------------- your rally: who joined, when it sets off (under the coords)
@@ -131,6 +132,17 @@ public static partial class HyperCasualKit
         }
         Currency("gems", "Gems", t.gemIcon != null ? t.gemIcon : GameIcon("GemPile"), -24f);
         Currency("coins", "Coins", t.coinIcon, -286f);
+        // the Town's resources left of them; Stone last: hidden until the Quarry opens, so no gap
+        EnsureResourceIcons();
+        int slot = 0;
+        foreach (var (field, sprite) in new[] { ("food", t.foodIcon), ("wood", t.woodIcon), ("stone", t.stoneIcon) })
+        {
+            var text = ResourcePill(root.transform, char.ToUpper(field[0]) + field.Substring(1), sprite, 0f);
+            var pill = text.transform.parent.GetComponent<Image>();
+            pill.sprite = ParchmentKit.S("Pill_DarkSolid");
+            Pin(pill.rectTransform, TR, new Vector2(-546f - 178f * slot++, -24f), new Vector2(170f, 58f));
+            Ref(field, text);
+        }
 
         // ---------------------------------------------------------------- Mail, Quests, Events, Deals (right, as on the Town HUD)
         void Side(string field, string label, string icon, float y)

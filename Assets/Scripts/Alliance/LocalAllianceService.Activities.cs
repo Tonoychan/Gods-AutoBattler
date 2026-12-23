@@ -151,10 +151,12 @@ public partial class LocalAllianceService
         var def = Alliance.Researches.FirstOrDefault(x => x.id == id);
         if (def.id == null) return "Unknown research";
         if (a.ResearchLevel(id) >= def.maxLevel) return "Already at max level";
-        if (coins <= 0 || s.coins < coins) return $"Needs {coins:N0} alliance coins";
-        s.coins -= coins;
+        int left = Enumerable.Range(a.ResearchLevel(id) + 1, def.maxLevel - a.ResearchLevel(id)).Sum(Alliance.ResearchCost) - (a.research.Find(x => x.id == id)?.funded ?? 0);
+        coins = Mathf.Min(coins, left);   // never more than the last level needs
+        if (coins <= 0 || !PlayerInventory.Current.SpendCoins(coins)) return $"Needs {coins:N0} coins";
+        s.coins += coins / Alliance.ResearchCoinsPerAllianceCoin;
         var me = a.Member(PlayerMemberId);
-        if (me != null) me.weeklyPoints += coins / 10;
+        if (me != null) me.weeklyPoints += coins / 200;
         Fund(id, coins, PlayerProfile.Name);
         Save();
         return null;
@@ -230,7 +232,7 @@ public partial class LocalAllianceService
             if (a.level >= Alliance.ResearchLevel && Random.value < 0.0015f * b.activity)
             {
                 var open = Alliance.Researches.Where(x => a.ResearchLevel(x.id) < x.maxLevel).ToList();
-                if (open.Count > 0) Fund(open[Random.Range(0, open.Count)].id, Random.Range(5, 21) * 10, b.name);
+                if (open.Count > 0) Fund(open[Random.Range(0, open.Count)].id, Random.Range(5, 21) * 200, b.name);
             }
             if (Random.value < 0.0012f * b.activity)
             {

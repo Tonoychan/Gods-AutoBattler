@@ -114,7 +114,7 @@ public class AllianceQuest
     public int goal, progress;
 }
 
-/// <summary>A level of one alliance research, funded together with alliance coins.</summary>
+/// <summary>A level of one alliance research, funded together with coins.</summary>
 [Serializable]
 public class AllianceResearchLevel
 {

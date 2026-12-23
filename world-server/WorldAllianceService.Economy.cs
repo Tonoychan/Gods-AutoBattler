@@ -3,7 +3,7 @@ using System.Globalization;
 /// <summary>
 /// Step 6.3: the alliance economy on the server. Same rules as Unity LocalAllianceService (Social / Activities):
 /// alliance coins and weekly points per player, daily check-in, a daily shop per player (rewards land in the server
-/// wallet / inventories), weekly alliance quests, alliance research funded with alliance coins, gift chests.
+/// wallet / inventories), weekly alliance quests, alliance research paid with coins (alliance coins are the thanks for it), gift chests.
 /// Helps and donations pay their alliance coins here too.
 /// </summary>
 sealed partial class WorldAllianceService
@@ -16,7 +16,9 @@ sealed partial class WorldAllianceService
     public const int WinsPerDay = 40;   // campaign wins the quest counts from one player a day (the game reports them)
     static readonly (string id, string name, int maxLevel)[] Researches =
         { ("might", "United Might", 5), ("vitality", "United Vitality", 5), ("guard", "United Guard", 5), ("swift", "Swift Hands", 5), ("veins", "Golden Veins", 5) };
-    static int ResearchCost(int toLevel) => 1000 * toLevel;
+    static int ResearchCost(int toLevel) => 20_000 * toLevel;
+    /// <summary>Coins put into research: the least at once, and how many give one alliance coin.</summary>
+    const int ResearchLeast = 1000, ResearchCoinsPerAllianceCoin = 100;
     static int ShopSlots(int level) => level >= TempleLevel ? 8 : level >= ExpeditionLevel ? 6 : 4;
 
     static string Week
@@ -265,7 +267,16 @@ sealed partial class WorldAllianceService
 
     // ---------------------------------------------------------------- research
 
+    /// <summary>Puts a player's own coins into a research; every 100 give one alliance coin back.</summary>
     public string? FundResearch(string playerId, string id, int coins)
+    {
+        int paid = 0;
+        string? error = Fund(playerId, id, coins, ref paid);
+        if (paid > 0) Activity.Report(db, playerId, Activity.CoinsSpent, paid);   // outside the lock: events count it
+        return error;
+    }
+
+    string? Fund(string playerId, string id, int coins, ref int paid)
     {
         lock (Lock)
         {
@@ -279,9 +290,13 @@ sealed partial class WorldAllianceService
             if (r == null) sh.research.Add(r = new AllianceResearchDto { id = id });
             if (r.level >= def.maxLevel) return "Already at max level";
             var p = Player(playerId);
-            if (coins <= 0 || p.coins < coins) return $"Needs {coins:N0} alliance coins";
-            p.coins -= coins;
-            p.weeklyPoints += coins / 10;
+            if (coins < ResearchLeast) return $"At least {ResearchLeast:N0} coins";
+            int left = Enumerable.Range(r.level + 1, def.maxLevel - r.level).Sum(ResearchCost) - r.funded;
+            coins = Math.Min(coins, left);   // never more than the last level needs
+            if (!db.Spend(playerId, "coins", coins).ok) return $"Needs {coins:N0} coins";
+            paid = coins;
+            p.coins += coins / ResearchCoinsPerAllianceCoin;
+            p.weeklyPoints += coins / 200;
             db.SetAlliancePlayer(playerId, p);
             r.funded += coins;
             int levels = 0;

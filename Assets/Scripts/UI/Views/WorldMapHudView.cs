@@ -23,7 +23,7 @@ public class WorldMapHudView : MonoBehaviour
     [SerializeField] GameObject mailDot, questsDot, eventsDot, dealsDot;
     [SerializeField] TMP_Text mailCount, questsCount;
     [SerializeField] AvatarIconView avatarIcon;
-    [SerializeField] TMP_Text playerName, power, coins, gems, coords, honor;
+    [SerializeField] TMP_Text playerName, power, coins, gems, food, wood, stone, coords, honor;
 
     [Header("Info card")]
     [SerializeField] GameObject card;
@@ -209,7 +209,26 @@ public class WorldMapHudView : MonoBehaviour
         HideBuilding();
         HideShop();
         ToastPill.gameObject.SetActive(false);
+        if (!bound)
+        {
+            PlayerMail.Changed += Refresh;   // a mail that was read leaves the badge at once
+            PlayerInventory.Changed += Refresh;
+            PlayerQuests.Changed += Refresh;
+            LiveEvents.Changed += Refresh;
+            bound = true;
+        }
         Refresh();
+    }
+
+    bool bound;
+
+    void OnDestroy()
+    {
+        if (!bound) return;
+        PlayerMail.Changed -= Refresh;
+        PlayerInventory.Changed -= Refresh;
+        PlayerQuests.Changed -= Refresh;
+        LiveEvents.Changed -= Refresh;
     }
 
     static void Wire(Button b, Action a)
@@ -229,6 +248,13 @@ public class WorldMapHudView : MonoBehaviour
         var inv = PlayerInventory.Current;
         if (coins != null) coins.text = RewardItem.Short(inv.coins);
         if (gems != null) gems.text = RewardItem.Short(inv.gems);
+        if (food != null) food.text = RewardItem.Short(inv.food);
+        if (wood != null) wood.text = RewardItem.Short(inv.wood);
+        if (stone != null)
+        {
+            stone.text = RewardItem.Short(inv.stone);
+            stone.transform.parent.gameObject.SetActive(TownFeatures.IsUnlocked(TownFeatures.Quarry));
+        }
         if (honor != null) honor.text = World.Service.Honor.ToString("N0");
         if (mailDot != null)
         {

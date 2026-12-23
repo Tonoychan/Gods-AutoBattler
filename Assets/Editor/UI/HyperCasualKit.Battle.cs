@@ -32,6 +32,19 @@ public static partial class HyperCasualKit
         var dark = ParchmentKit.Hex("2E2118");
         var rim = ParchmentKit.Hex("C9A97E");
 
+        // ---- 3, 2, 1, Fight! before every fight: first, so the buttons stay on top of it
+        var count = NewUI("Countdown", go.transform);
+        Stretch((RectTransform)count.transform, 0, 0, 0, 0);
+        var veil = count.AddComponent<Image>();
+        veil.color = new Color(0f, 0f, 0f, 0.35f);
+        v.countdown = count.AddComponent<Button>();
+        v.countdown.transition = Selectable.Transition.None;
+        v.countdownText = PText(count.transform, "Number", "3", 260, ParchmentKit.Hex("FFD877"), TextAlignmentOptions.Center, PFont.TitleOutlined, MC, new Vector2(0f, 20f), new Vector2(1400f, 340f));
+        v.countdownText.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+        var hint = PText(count.transform, "Hint", "Tap to start now", 36, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, BC, new Vector2(0f, 70f), new Vector2(900f, 56f));
+        v.countdownHint = hint.gameObject;
+        count.SetActive(false);
+
         // ---- top left: pause + stage plate
         var pause = PImage(go.transform, "Pause", "Button_Square", TL, new Vector2(24f, -20f), new Vector2(84f, 84f), true);
         var bars = NewUI("Bars", pause.transform);

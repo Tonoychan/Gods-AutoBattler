@@ -222,7 +222,9 @@ public static class Alliance
         ("swift", "Swift Hands", "building time (less)", ResearchStat.All, 3f, 5),
         ("veins", "Golden Veins", "Coin Mine output", ResearchStat.All, 4f, 5),
     };
-    public static int ResearchCost(int toLevel) => 1000 * toLevel;
+    /// <summary>Paid with coins; every 100 give the player one alliance coin (the server has the same numbers).</summary>
+    public static int ResearchCost(int toLevel) => 20000 * toLevel;
+    public const int ResearchCoinsPerAllianceCoin = 100;
 
     // ---- wars
     public const int WarAttacks = 2;
