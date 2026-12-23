@@ -212,7 +212,7 @@ Sizes: S = small, M = medium, L = large.
 - [ ] 5.3b merging quiet kingdoms: not built, no kingdom needs it before launch. To decide first: when one counts as quiet, how long before players are told, what happens to held buildings and equal alliance tags.
 - [ ] 5.4 monthly KvK (36), the LAST event. Decided (user, 2026-12-23): one week. Days 1 to 6 are scored by an event each, day 7 is an all-out Samudra Manthan battle, all scores together make the winner. 40 fighters a side
       ("try"); alliance leaders elect the King, a vote counts the members active in the last 7 days ("try"); it only runs once two kingdoms are at least 30 days old.
-      Design board: six screens "Kingdom War" at the bottom of the phase 5 canvas, WAITING FOR THE USER'S APPROVAL, nothing is built. Proposed there: Power Surge, Boss Rush, Battle Honors, Barbarian Siege, Asura Invasion, Dragon
+      Design board: six screens "Kingdom War" at the bottom of the phase 5 canvas, APPROVED (user, 2026-12-23); the alliance Samudra Manthan pauses in the war week. The days: Power Surge, Boss Rush, Battle Honors, Barbarian Siege, Asura Invasion, Dragon
       Feast, one a day; a day is worth 100 war points and the battle 300, shared by the two scores (raw scores can't be added: damage and waves are different sizes); the best 50 players of each kingdom count; the battle is
       `Battleground.cs` as it is, with room for 40 a side; the King picks fighters, substitutes and, if the kingdom leads after day 5, the hour. The personal ranking of the week needs the same evening out between days.
 

@@ -109,6 +109,11 @@ partial class GameDatabase
 
     /// <summary>Development: moves a battle's start, or forgets an alliance's part in a run.</summary>
     public void MoveWarBattle(string id, DateTime starts) => EventExec("UPDATE war_battle SET starts_utc = $u WHERE id = $i", ("$u", starts.ToString("O")), ("$i", id));
+    public void DropWarBattle(string id)
+    {
+        EventExec("DELETE FROM war_seat WHERE battle_id = $i", ("$i", id));
+        EventExec("DELETE FROM war_battle WHERE id = $i", ("$i", id));
+    }
     public void ForgetWar(string playerId)
     {
         foreach (string table in new[] { "war_signup", "war_vote", "war_seat" }) EventExec($"DELETE FROM {table} WHERE player_id = $p", ("$p", playerId));

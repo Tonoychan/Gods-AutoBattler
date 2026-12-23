@@ -110,7 +110,9 @@ sealed class DragonFeast(GameDatabase db, EventBoards boards, HeroCombatData her
 
         var before = db.EventStanding(run.Key, playerId);
         db.PutEventBoard(run.Key, run.End, EventBoards.ToJson(Pays(run, c)));
-        bool best = db.RaiseEventScore(run.Key, playerId, damage, now) > 0;
+        long more = db.RaiseEventScore(run.Key, playerId, damage, now);
+        bool best = more > 0;
+        KingdomWar.Count(db, playerId, Type, more, now);
         int number = Enumerable.Range(1, c.attacks).First(n => n == c.attacks || !db.EventClaims(run.Key, playerId).Any(x => x.StartsWith($"hit{n}:")));
         db.TryEventClaim(run.Key, playerId, $"hit{number}:{mine[0].HeroId}:{damage}");
         var after = db.EventStanding(run.Key, playerId);

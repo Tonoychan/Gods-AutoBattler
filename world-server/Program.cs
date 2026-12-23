@@ -71,6 +71,7 @@ builder.Services.AddSingleton<BattleHonors>();
 builder.Services.AddSingleton<AsuraInvasion>();
 builder.Services.AddSingleton<BarbarianSiege>();
 builder.Services.AddSingleton<KingdomKnockout>();
+builder.Services.AddSingleton<KingdomWar>();
 builder.Services.AddSingleton<DragonFeast>();
 builder.Services.AddSingleton<InvasionFightService>();
 builder.Services.AddSingleton<TreasureHunt>();
@@ -94,6 +95,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(o =>
 var app = builder.Build();
 Blueprint.Use(app.Configuration, app.Logger);   // the live game data, the same version the game loads
 app.UseForwardedHeaders();
+EventSchedule.War = app.Services.GetRequiredService<KingdomWar>().Change;
 WorldAllianceService.BotAlliances = app.Environment.IsDevelopment();   // the map's bot alliances are joinable on Dev only
 SamudraManthan.Bots = app.Configuration.GetValue("ManthanBots", app.Environment.IsDevelopment());
 WorldRallyRules.Bots = app.Configuration.GetValue("RallyBots", app.Environment.IsDevelopment());   // the setting is for tests
@@ -342,12 +344,13 @@ if (app.Environment.IsDevelopment())
         TownReply(PlayerId(user), db, id => Town.Debug(db, id, body.action ?? ""))).RequireAuthorization();
 
 // events (Docs/Events.md): the ones running now and in the next 7 days
-app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBoards boards, PowerSurge surge, TokenShop tokens, NewPlayer first, MythQuiz quiz, LiftGovardhan hill, BossRush rush, Tandava trial, TrimurtiTower tower, DivinePath pass, BattleHonors honors, AsuraInvasion invasion, TreasureHunt hunt, AllianceDuel duel, MokshaPatam moksha, MirrorBrawl brawl, KurukshetraDraft draft, RelicLabyrinth labyrinth, SamudraManthan manthan, SummonFestival festival, BarbarianSiege siege, DragonFeast dragon, KingdomKnockout knockout, GameDatabase db) =>
+app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBoards boards, PowerSurge surge, TokenShop tokens, NewPlayer first, MythQuiz quiz, LiftGovardhan hill, BossRush rush, Tandava trial, TrimurtiTower tower, DivinePath pass, BattleHonors honors, AsuraInvasion invasion, TreasureHunt hunt, AllianceDuel duel, MokshaPatam moksha, MirrorBrawl brawl, KurukshetraDraft draft, RelicLabyrinth labyrinth, SamudraManthan manthan, SummonFestival festival, BarbarianSiege siege, DragonFeast dragon, KingdomKnockout knockout, KingdomWar war, GameDatabase db) =>
 {
     if (PlayerId(user) is not { } id) return Results.Unauthorized();
     var now = EventClock.Now;
     knockout.Upkeep(now);
     siege.Upkeep(now);   // its last waves count for the boards that are paid now
+    war.PayDue(id, now);
     boards.Settle(now);
     hill.PayDue(id, now);
     moksha.PayDue(id, now);
@@ -366,7 +369,7 @@ app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBo
             {
                 PowerSurge.Type => surge.Card(id, r, now), MythQuiz.Type => quiz.Card(id, now), LiftGovardhan.Type => hill.Card(r, now),
                 BossRush.Type => rush.Card(id, r, now), Tandava.Type => trial.Card(id, r, now), DivinePath.Type => pass.Card(id, r, now),
-                BattleHonors.Type => honors.Card(id, r, now), AsuraInvasion.Type => invasion.Card(id, r, now), BarbarianSiege.Type => siege.Card(id, r, now), DragonFeast.Type => dragon.Card(id, r, now), KingdomKnockout.Type => knockout.Card(id, r, now), TreasureHunt.Type => hunt.Card(id, r, now), AllianceDuel.Type => duel.Card(id, r, now), MokshaPatam.Type => moksha.Card(id, r), MirrorBrawl.Type => brawl.Card(id, r, now), KurukshetraDraft.Type => draft.Card(id, r, now), RelicLabyrinth.Type => labyrinth.Card(id, r, now), SamudraManthan.Type => manthan.Card(id, r, now), SummonFestival.Type => festival.Card(id, r, now), _ => ("", 0L, 0L, 0),
+                BattleHonors.Type => honors.Card(id, r, now), AsuraInvasion.Type => invasion.Card(id, r, now), BarbarianSiege.Type => siege.Card(id, r, now), DragonFeast.Type => dragon.Card(id, r, now), KingdomKnockout.Type => knockout.Card(id, r, now), KingdomWar.Type => war.Card(id, r, now), TreasureHunt.Type => hunt.Card(id, r, now), AllianceDuel.Type => duel.Card(id, r, now), MokshaPatam.Type => moksha.Card(id, r), MirrorBrawl.Type => brawl.Card(id, r, now), KurukshetraDraft.Type => draft.Card(id, r, now), RelicLabyrinth.Type => labyrinth.Card(id, r, now), SamudraManthan.Type => manthan.Card(id, r, now), SummonFestival.Type => festival.Card(id, r, now), _ => ("", 0L, 0L, 0),
             };
             return new
             {
@@ -374,7 +377,7 @@ app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBo
                 note = card.Item1, score = card.Item2, goal = card.Item3, claimable = card.Item4, hero = r.Type == SummonFestival.Type ? SummonFestival.Hero(r) : "",
             };
         })),
-        tokens = have, frames = db.EventClaims(EventBoards.Frames, id),
+        tokens = have, frames = war.IsKing(id) ? db.EventClaims(EventBoards.Frames, id).Append(KingdomWar.KingFrame) : db.EventClaims(EventBoards.Frames, id), blessing = KingdomWar.Blessed(db, now) ? KingdomWar.BlessingPercent : 0,
         mails = boards.TakeMail(id),
     });
 
@@ -468,6 +471,8 @@ if (app.Environment.IsDevelopment())
         PlayerId(user) is not { } id ? Results.Unauthorized() : pass.Debug(id, body.points, EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
     app.MapPost("/debug/dragon", (ClaimsPrincipal user, DragonFeast dragon, NewPlayerDebugBody body) =>
         PlayerId(user) is not { } id ? Results.Unauthorized() : dragon.Debug(id, body.action ?? "", EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
+    app.MapPost("/debug/kingdom-war", (ClaimsPrincipal user, KingdomWar war, NewPlayerDebugBody body) =>
+        PlayerId(user) is not { } id ? Results.Unauthorized() : war.Debug(id, body.action ?? "", EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
     app.MapPost("/debug/knockout", (ClaimsPrincipal user, KingdomKnockout knockout, NewPlayerDebugBody body) =>
         PlayerId(user) is not { } id ? Results.Unauthorized() : knockout.Debug(id, body.action ?? "", EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
     app.MapPost("/debug/siege", (ClaimsPrincipal user, BarbarianSiege siege, NewPlayerDebugBody body) =>
@@ -511,6 +516,19 @@ app.MapPost("/events/battleHonors/claim", (ClaimsPrincipal user, BattleHonors ho
 }).RequireAuthorization();
 app.MapPost("/events/dragonFeast", (ClaimsPrincipal user, DragonFeast dragon) =>
     PlayerId(user) is not { } id ? Results.Unauthorized() : dragon.State(id, EventClock.Now) is { } state ? Results.Ok(new { state }) : Results.BadRequest(new { error = "No dragon is near" })).RequireAuthorization();
+// Kingdom War: every step answers with the war as it is then; its battle is played over /events/samudraManthan/field
+void MapWar(string step, Func<KingdomWar, string, KingdomWarBody, (List<EventReward>? given, string? error)> act) => app.MapPost("/events/kingdomWar" + step, (ClaimsPrincipal user, KingdomWar war, KingdomWarBody body) =>
+{
+    if (PlayerId(user) is not { } id) return Results.Unauthorized();
+    var (rewards, error) = act(war, id, body);
+    return error != null ? Results.BadRequest(new { error }) : war.State(id, EventClock.Now) is { } state ? Results.Ok(new { state, rewards }) : Results.BadRequest(new { error = "There is no war now" });
+}).RequireAuthorization();
+MapWar("", (_, _, _) => (null, null));
+MapWar("/vote", (w, id, b) => (null, w.Vote(id, b.candidate, EventClock.Now)));
+MapWar("/sign", (w, id, b) => (null, w.SignUp(id, b.join, EventClock.Now)));
+MapWar("/pick", (w, id, b) => (null, w.Pick(id, b.fighters, b.subs, b.slot, EventClock.Now)));
+MapWar("/claim", (w, id, b) => w.Claim(id, b.points, EventClock.Now));
+MapWar("/reward", (w, id, _) => w.Reward(id, EventClock.Now));
 // Kingdom Knockout: every step answers with the tournament as it is then
 void MapKnockout<T>(string step, Func<KingdomKnockout, string, T, string?> act) => app.MapPost("/events/kingdomKnockout" + step, (ClaimsPrincipal user, KingdomKnockout knockout, T body) =>
     PlayerId(user) is not { } id ? Results.Unauthorized() : act(knockout, id, body) is { } error ? Results.BadRequest(new { error })

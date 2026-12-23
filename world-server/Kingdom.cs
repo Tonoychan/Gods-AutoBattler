@@ -11,7 +11,17 @@ static class Kingdom
     public static void Enter(string id) => current.Value = id;
 
     /// <summary>Part of the key of everything stored for a run of an event here ("" for the first kingdom, whose keys are older than this).</summary>
-    public static string KeyPart => Id == First ? "" : $"~{Id}~";
+    public static string KeyPart => KeyPartOf(Id);
+    public static string KeyPartOf(string id) => id == First ? "" : $"~{id}~";
+
+    /// <summary>Does something in another kingdom than the request's own.</summary>
+    public static T In<T>(string id, Func<T> act)
+    {
+        var mine = current.Value;
+        current.Value = id;
+        try { return act(); }
+        finally { current.Value = mine; }
+    }
 
     /// <summary>SQL: only rows whose key belongs to this kingdom. column is a name from the code, never input.</summary>
     public static string Owns(string column) => Id == First ? $"{column} NOT LIKE '%~%'" : $"{column} LIKE '%{KeyPart}%'";

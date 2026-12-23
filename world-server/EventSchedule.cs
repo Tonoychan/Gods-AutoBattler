@@ -4,7 +4,9 @@ using System.Text.Json;
 /// <summary>One run of an event: this week's Power Surge. Its key marks everything stored for it (scores, claims) in the kingdom of the request.</summary>
 sealed record EventRun(string Id, string Type, string Name, DateTime Start, DateTime End, JsonElement Config)
 {
-    public string Key => $"{Id}@{Start:yyyyMMddHHmm}{Kingdom.KeyPart}";
+    public string Key => SharedKey + Kingdom.KeyPart;
+    /// <summary>The same for every kingdom: only for what kingdoms do together (KingdomWar.cs).</summary>
+    public string SharedKey => $"{Id}@{Start:yyyyMMddHHmm}";
     public bool ActiveAt(DateTime at) => Start <= at && at < End;
 }
 
@@ -21,8 +23,14 @@ static class EventSchedule
     static readonly Dictionary<string, (DateTime start, DateTime end)> Forced = new(StringComparer.OrdinalIgnoreCase);
     static int loggedVersion = -1;
 
-    /// <summary>The runs that are on now or start within <see cref="AheadDays"/>, the soonest first.</summary>
-    public static List<EventRun> Runs(DateTime now, ILogger? log = null)
+    /// <summary>What a kingdom at war changes in its schedule (KingdomWar.Change), set at startup.</summary>
+    public static Func<List<EventRun>, DateTime, List<EventRun>>? War;
+
+    /// <summary>The kingdom's runs that are on now or start within <see cref="AheadDays"/>, the soonest first.</summary>
+    public static List<EventRun> Runs(DateTime now, ILogger? log = null) => Scheduled(now, log) is var list && War != null ? War(list, now) : list;
+
+    /// <summary>As the blueprint has them, for every kingdom.</summary>
+    public static List<EventRun> Scheduled(DateTime now, ILogger? log = null)
     {
         var list = new List<EventRun>();
         if (Blueprint.Root is not { } root || !root.TryGetProperty("events", out var ev) || ev.ValueKind != JsonValueKind.Object
@@ -48,6 +56,11 @@ static class EventSchedule
     public static List<string> Ids() =>
         Blueprint.Root is { } root && root.TryGetProperty("events", out var ev) && ev.ValueKind == JsonValueKind.Object && ev.TryGetProperty("schedule", out var s) && s.ValueKind == JsonValueKind.Array
             ? s.EnumerateArray().Select(e => Text(e, "id")).Where(id => id.Length > 0).ToList() : [];
+
+    /// <summary>The ids of the entries of a type.</summary>
+    public static List<string> Entries(string type) =>
+        Blueprint.Root is { } root && root.TryGetProperty("events", out var ev) && ev.ValueKind == JsonValueKind.Object && ev.TryGetProperty("schedule", out var s) && s.ValueKind == JsonValueKind.Array
+            ? s.EnumerateArray().Where(e => Text(e, "type") == type).Select(e => Text(e, "id")).Where(id => id.Length > 0).ToList() : [];
 
     /// <summary>The running event of a type, or null.</summary>
     public static EventRun? Active(string type, DateTime now) => Runs(now).FirstOrDefault(r => r.Type == type && r.ActiveAt(now));

@@ -51,6 +51,8 @@ sealed class FieldPlayer
     public string avatar { get; set; } = "";
     public int side { get; set; }
     public bool bot { get; set; }
+    /// <summary>A substitute: gets in only later, when a seat is free (SamudraManthan.SubsAt).</summary>
+    public bool sub { get; set; }
     /// <summary>Has a seat and a castle on the map. Who only joined has neither.</summary>
     public bool came { get; set; }
     public int slots { get; set; } = 1;

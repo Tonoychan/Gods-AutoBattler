@@ -22,7 +22,7 @@ sealed record ManthanInfo(string name, ManthanSide a, ManthanSide b, FieldRules 
 sealed class SamudraManthan(GameDatabase db, EventBoards boards, WorldAllianceService alliances, HeroCombatData heroes, ILogger<SamudraManthan> log)
 {
     public const string Type = "samudraManthan", Bot = "bot:";
-    const int Rounds = 30, ClaimHours = 6;   // so long after a battle the reward waits on the screen, then it comes by Mail
+    const int Rounds = 30, ClaimHours = 6, SubsAt = 300;   // so long after a battle the reward waits on the screen, then it comes by Mail
     /// <summary>Set at startup: bots fill empty seats and stand in for a missing alliance, to test alone. Never in production.</summary>
     public static bool Bots;
     static readonly object Pairing = new();
@@ -161,6 +161,33 @@ sealed class SamudraManthan(GameDatabase db, EventBoards boards, WorldAllianceSe
             JsonSerializer.Serialize(state, Json), false), players.Where(p => !p.bot).Select(p => p.id));
     }
 
+    /// <summary>The kingdom war's battle (KingdomWar.cs): the same field, two kingdoms. subs: who may only come in for somebody who isn't there. bots: seats a side they fill (tests).</summary>
+    public void MakeWar(string id, string runKey, DateTime starts, ManthanInfo info, List<(string player, int power, bool sub)>[] teams, int bots)
+    {
+        var players = teams.SelectMany((team, side) => team.Select(p => new FieldPlayer
+        {
+            id = p.player, name = db.PlayerName(p.player), avatar = db.GetPlayerCastle(p.player)?.Avatar ?? "", side = side, power = p.power, sub = p.sub,
+            slots = WorldMarchRules.MarchSlots(Town.BuildingLevel(db, p.player, Town.TownHall)),
+        })).ToList();
+        if (bots > 0 && players.Count > 0) AddBots(players, bots);
+        var state = Battleground.New(info.rules, players);
+        var field = new Battleground(info.rules, state, Random.Shared, (_, _) => true);
+        foreach (var bot in players.Where(p => p.bot)) field.Enter(bot, int.MaxValue);
+        db.AddWarBattle(new WarBattle(id, runKey, 0, starts, info.a.id, info.b.id, JsonSerializer.Serialize(info, Json), JsonSerializer.Serialize(state, Json), false), players.Where(p => !p.bot).Select(p => p.id));
+    }
+
+    /// <summary>How a battle stands now, played out up to it; null = there is none.</summary>
+    public (long a, long b, bool over, int winner, List<(string player, int side, int points)> players)? Standing(string id, DateTime now)
+    {
+        (long, long, bool, int, List<(string, int, int)>)? got = null;
+        Play(id, now, (_, _, f) =>
+        {
+            got = (f.State.score[0], f.State.score[1], f.State.over, f.Winner(), f.State.players.Where(p => p.came).Select(p => (p.id, p.side, p.points)).ToList());
+            return null;
+        });
+        return got;
+    }
+
     /// <summary>Bots of about the players' own strength.</summary>
     void AddBots(List<FieldPlayer> players, int seats)
     {
@@ -240,6 +267,7 @@ sealed class SamudraManthan(GameDatabase db, EventBoards boards, WorldAllianceSe
             var s = f.State;
             if (s.players.FirstOrDefault(p => p.id == playerId) is not { } me) return "You didn't join this battle";
             if (!s.over && now < w.Starts.AddSeconds(-info.rules.early)) return $"The battlefield opens {info.rules.early / 60} minutes before the start";
+            if (what == "enter" && me.sub && !me.came && !s.over && s.t < SubsAt) return $"Substitutes get in {SubsAt / 60} minutes after the start, when a place is free";
             if (what == "enter" && f.Enter(me, info.seats) is { } full) return full;
             if (!me.came && !s.over) return "Enter the battlefield first";
             if (what is "enter" or "squads") SetSquads(s, me, b.loadouts);

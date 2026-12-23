@@ -64,6 +64,8 @@ sealed class PowerSurge(GameDatabase db, EventBoards boards)
     /// <summary>Points for an action, when today's theme has it.</summary>
     public static void Count(GameDatabase db, string playerId, string kind, int amount, DateTime now)
     {
+        // on its day of a kingdom war everything any theme counts is worth points for the kingdom
+        KingdomWar.Count(db, playerId, Type, (long)amount * Default.themes!.SelectMany(t => t.items).Where(i => i.kind == kind).Select(i => i.points).DefaultIfEmpty(0).Max(), now);
         if (EventSchedule.Active(Type, now) is not { } run) return;
         var c = Config(run);
         int day = Day(run, now);

@@ -93,6 +93,7 @@ sealed class WorldMarchService
         req.fromX = home.Value.X; req.fromY = home.Value.Y;
         (req.toX, req.toY) = target.Value;
         double tripSec = WorldMarchRules.TripSeconds(req.fromX, req.fromY, req.toX, req.toY);
+        if (KingdomWar.Blessed(db, EventClock.Now)) tripSec /= 1 + KingdomWar.BlessingPercent / 100.0;
         if (req.targetId.Trim() == DragonFeast.Target)   // the last check: it uses up an attack
         {
             var (no, speed) = dragon.SetOff(playerId, rally, tripSec, EventClock.Now);

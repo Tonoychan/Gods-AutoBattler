@@ -20,7 +20,7 @@ E = "/events/barbarianSiege"
 def test(server):
     lead = Player("lead").setup(tag="AAA", heroes=SQUAD)
     weak = Player("weak").setup(tag="AAA", heroes=SQUAD, level=12, rarity=1)
-    away = Player("away").setup(tag="AAA", heroes=SQUAD, level=30, rarity=3)
+    away = Player("away").setup(tag="AAA", heroes=SQUAD, level=40, rarity=4)   # stands past wave 40 in every hour: the seeds change with the start
     foe, lone = Player("foe").setup(tag="BBB", heroes=SQUAD, level=40, rarity=4), Player("lone").setup(heroes=SQUAD)
     state = lambda p: p.post(E)["state"]
     debug = lambda p, what: p.post("/debug/siege", {"action": what})

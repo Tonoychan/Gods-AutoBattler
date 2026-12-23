@@ -66,6 +66,7 @@ sealed class BattleHonors(GameDatabase db, EventBoards boards)
     {
         db.PutEventBoard(PlayersKey(run), run.End, EventBoards.ToJson(Pays(run, c)));
         db.AddEventScore(PlayersKey(run), playerId, points, now);
+        KingdomWar.Count(db, playerId, Type, points, now);
         if (db.AllianceOf(playerId) is not { } a || !db.TieAlliance(playerId, run.Key, a, run.End, now)) return;
         string key = run.Key + EventBoards.AllianceBoard;
         db.PutEventBoard(key, run.End, EventBoards.ToJson(new EventPays(run.Name, [], c.allianceRankRewards!)));

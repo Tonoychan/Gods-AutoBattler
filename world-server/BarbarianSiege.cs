@@ -147,6 +147,7 @@ sealed class BarbarianSiege(GameDatabase db, EventBoards boards, HeroCombatData 
         {
             // nobody's fights depend on another member's: side by side, each to their last wave, and one save for each
             int from = s.Wave + 1;
+            var had = members.ToDictionary(m => m.PlayerId, m => m.Held);
             var siege = s;
             members = members.AsParallel().AsOrdered().Select(m =>
             {
@@ -161,6 +162,7 @@ sealed class BarbarianSiege(GameDatabase db, EventBoards boards, HeroCombatData 
             {
                 db.SaveSiegeMember(s.RunKey, m);
                 if (m.Held >= from) db.RaiseEventScore(s.RunKey, m.PlayerId, Score(m.Held, m.Hp), now);
+                KingdomWar.Count(db, m.PlayerId, Type, m.Held - had[m.PlayerId], s.Start);   // the day it was on, whenever its waves are fought
             }
             s = s with { Wave = members.All(m => m.Fallen) ? Math.Max(s.Wave, members.Select(m => m.Held + 1).DefaultIfEmpty(0).Max()) : due };
             db.SaveSiege(s);

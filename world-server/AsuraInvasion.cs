@@ -222,6 +222,7 @@ sealed class AsuraInvasion(GameDatabase db, EventBoards boards, HeroCombatData h
         if (Days(now).FirstOrDefault(r => r.Key == runKey) is { } day) db.PutEventBoard(PlayersKey(runKey), day.End, EventBoards.ToJson(Pays(c)));
         db.PutEventBoard(week + EventBoards.AllianceBoard, ends, EventBoards.ToJson(new EventPays("Asura Invasion", [], c.allianceRankRewards!)));
         db.AddEventScore(PlayersKey(runKey), playerId, points, now);
+        KingdomWar.Count(db, playerId, Type, points, now);
         db.AddEventScore($"{runKey}#{allianceId}", playerId, points, now);
         db.AddEventScore(week + EventBoards.AllianceBoard, allianceId, points, now);
     }

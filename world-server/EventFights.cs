@@ -152,6 +152,7 @@ sealed class BossRush(GameDatabase db, EventBoards boards, HeroCombatData heroes
         db.PutEventBoard(TotalKey(run), run.End, EventBoards.ToJson(new EventPays($"{run.Name}, whole week", [], c.weeklyRanks!, "damage")));
         long more = db.RaiseEventScore(DayKey(run, now), playerId, damage, now);
         if (more > 0) db.AddEventScore(TotalKey(run), playerId, more, now);
+        KingdomWar.Count(db, playerId, Type, more, now);
         return more;
     }
 
