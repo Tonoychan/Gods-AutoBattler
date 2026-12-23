@@ -9,12 +9,13 @@ sealed class WorldMarchService
     readonly WorldRallyFightService rallyFightSvc;
     readonly WorldChatService chat;
     readonly AsuraInvasion invasion;
+    readonly BarbarianSiege siege;
     readonly InvasionFightService campFightSvc;
     readonly TreasureHunt hunt;
     readonly ILogger<WorldMarchService> log;
 
     public WorldMarchService(GameDatabase db, WorldCastleFightService castleFightSvc, WorldPveFightService pveFightSvc,
-        WorldBuildingFightService buildingFightSvc, WorldRallyFightService rallyFightSvc, WorldChatService chat, AsuraInvasion invasion, InvasionFightService campFightSvc, TreasureHunt hunt, ILogger<WorldMarchService> log)
+        WorldBuildingFightService buildingFightSvc, WorldRallyFightService rallyFightSvc, WorldChatService chat, AsuraInvasion invasion, BarbarianSiege siege, InvasionFightService campFightSvc, TreasureHunt hunt, ILogger<WorldMarchService> log)
     {
         this.db = db;
         this.castleFightSvc = castleFightSvc;
@@ -23,6 +24,7 @@ sealed class WorldMarchService
         this.rallyFightSvc = rallyFightSvc;
         this.chat = chat;
         this.invasion = invasion;
+        this.siege = siege;
         this.campFightSvc = campFightSvc;
         this.hunt = hunt;
         this.log = log;
@@ -306,6 +308,7 @@ sealed class WorldMarchService
             rallyFights = rallyFights,
             others = OtherMarches(playerId, now),
             invasion = invasion.OnMap(playerId, EventClock.Now),
+            siege = siege.OnMap(playerId, EventClock.Now),
             notices = db.TakeNotices(playerId).Select(n => new WorldNoticeDto { title = n.title, body = n.body, createdUtc = n.createdUtc, replayId = n.replayId }).ToList(),
         };
     }
@@ -431,6 +434,8 @@ sealed class WorldTickResult
     public List<WorldNoticeDto> notices { get; set; } = [];
     /// <summary>The Asura Invasion of the player's alliance, while it runs.</summary>
     public object? invasion { get; set; }
+    /// <summary>The Barbarian Siege of the player's alliance, from its camp to its last wave.</summary>
+    public object? siege { get; set; }
 }
 
 sealed class WorldNoticeDto

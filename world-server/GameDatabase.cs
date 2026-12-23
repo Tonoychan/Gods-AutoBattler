@@ -52,6 +52,7 @@ partial class GameDatabase
         InitNoticeSchema(c);
         InitEventSchema(c);
         InitInvasionSchema(c);
+        InitSiegeSchema(c);
         InitDigSchema(c);
         InitDuelSchema(c);
         InitMokshaSchema(c);

@@ -69,6 +69,7 @@ builder.Services.AddSingleton<TrimurtiTower>();
 builder.Services.AddSingleton<DivinePath>();
 builder.Services.AddSingleton<BattleHonors>();
 builder.Services.AddSingleton<AsuraInvasion>();
+builder.Services.AddSingleton<BarbarianSiege>();
 builder.Services.AddSingleton<InvasionFightService>();
 builder.Services.AddSingleton<TreasureHunt>();
 builder.Services.AddSingleton<AllianceDuel>();
@@ -332,10 +333,11 @@ if (app.Environment.IsDevelopment())
         TownReply(PlayerId(user), db, id => Town.Debug(db, id, body.action ?? ""))).RequireAuthorization();
 
 // events (Docs/Events.md): the ones running now and in the next 7 days
-app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBoards boards, PowerSurge surge, TokenShop tokens, NewPlayer first, MythQuiz quiz, LiftGovardhan hill, BossRush rush, Tandava trial, TrimurtiTower tower, DivinePath pass, BattleHonors honors, AsuraInvasion invasion, TreasureHunt hunt, AllianceDuel duel, MokshaPatam moksha, MirrorBrawl brawl, KurukshetraDraft draft, RelicLabyrinth labyrinth, SamudraManthan manthan, SummonFestival festival, GameDatabase db) =>
+app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBoards boards, PowerSurge surge, TokenShop tokens, NewPlayer first, MythQuiz quiz, LiftGovardhan hill, BossRush rush, Tandava trial, TrimurtiTower tower, DivinePath pass, BattleHonors honors, AsuraInvasion invasion, TreasureHunt hunt, AllianceDuel duel, MokshaPatam moksha, MirrorBrawl brawl, KurukshetraDraft draft, RelicLabyrinth labyrinth, SamudraManthan manthan, SummonFestival festival, BarbarianSiege siege, GameDatabase db) =>
 {
     if (PlayerId(user) is not { } id) return Results.Unauthorized();
     var now = EventClock.Now;
+    siege.Upkeep(now);   // its last waves count for the boards that are paid now
     boards.Settle(now);
     hill.PayDue(id, now);
     moksha.PayDue(id, now);
@@ -354,7 +356,7 @@ app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBo
             {
                 PowerSurge.Type => surge.Card(id, r, now), MythQuiz.Type => quiz.Card(id, now), LiftGovardhan.Type => hill.Card(r, now),
                 BossRush.Type => rush.Card(id, r, now), Tandava.Type => trial.Card(id, r, now), DivinePath.Type => pass.Card(id, r, now),
-                BattleHonors.Type => honors.Card(id, r, now), AsuraInvasion.Type => invasion.Card(id, r, now), TreasureHunt.Type => hunt.Card(id, r, now), AllianceDuel.Type => duel.Card(id, r, now), MokshaPatam.Type => moksha.Card(id, r), MirrorBrawl.Type => brawl.Card(id, r, now), KurukshetraDraft.Type => draft.Card(id, r, now), RelicLabyrinth.Type => labyrinth.Card(id, r, now), SamudraManthan.Type => manthan.Card(id, r, now), SummonFestival.Type => festival.Card(id, r, now), _ => ("", 0L, 0L, 0),
+                BattleHonors.Type => honors.Card(id, r, now), AsuraInvasion.Type => invasion.Card(id, r, now), BarbarianSiege.Type => siege.Card(id, r, now), TreasureHunt.Type => hunt.Card(id, r, now), AllianceDuel.Type => duel.Card(id, r, now), MokshaPatam.Type => moksha.Card(id, r), MirrorBrawl.Type => brawl.Card(id, r, now), KurukshetraDraft.Type => draft.Card(id, r, now), RelicLabyrinth.Type => labyrinth.Card(id, r, now), SamudraManthan.Type => manthan.Card(id, r, now), SummonFestival.Type => festival.Card(id, r, now), _ => ("", 0L, 0L, 0),
             };
             return new
             {
@@ -454,6 +456,8 @@ if (app.Environment.IsDevelopment())
         PlayerId(user) is not { } id ? Results.Unauthorized() : cheats.Do(id, body.action ?? "") is { } error ? Results.BadRequest(new { error }) : Results.Ok(new { daysAhead = EventClock.DaysAhead })).RequireAuthorization();
     app.MapPost("/debug/divine-path", (ClaimsPrincipal user, DivinePath pass, EventPointsBody body) =>
         PlayerId(user) is not { } id ? Results.Unauthorized() : pass.Debug(id, body.points, EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
+    app.MapPost("/debug/siege", (ClaimsPrincipal user, BarbarianSiege siege, NewPlayerDebugBody body) =>
+        PlayerId(user) is not { } id ? Results.Unauthorized() : siege.Debug(id, body.action ?? "", EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
     app.MapPost("/debug/invasion", (ClaimsPrincipal user, AsuraInvasion invasion, NewPlayerDebugBody body) =>
         PlayerId(user) is not { } id ? Results.Unauthorized() : invasion.Debug(id, body.action ?? "", EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
     app.MapPost("/debug/treasure-hunt", (ClaimsPrincipal user, TreasureHunt hunt, NewPlayerDebugBody body) =>
@@ -490,6 +494,20 @@ app.MapPost("/events/battleHonors/claim", (ClaimsPrincipal user, BattleHonors ho
     if (PlayerId(user) is not { } id) return Results.Unauthorized();
     var (rewards, error) = honors.Claim(id, body.points, EventClock.Now);
     return error != null ? Results.BadRequest(new { error }) : Results.Ok(new { state = honors.State(id, EventClock.Now), rewards });
+}).RequireAuthorization();
+app.MapPost("/events/barbarianSiege", (ClaimsPrincipal user, BarbarianSiege siege) =>
+    PlayerId(user) is not { } id ? Results.Unauthorized() : siege.State(id, EventClock.Now) is { } state ? Results.Ok(new { state }) : Results.BadRequest(new { error = "No siege is planned" })).RequireAuthorization();
+app.MapPost("/events/barbarianSiege/choose", (ClaimsPrincipal user, BarbarianSiege siege, InvasionChooseBody body) =>
+{
+    if (PlayerId(user) is not { } id) return Results.Unauthorized();
+    if (!DateTime.TryParse(body.startUtc, null, System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal, out var start)) return Results.BadRequest(new { error = "Choose a time" });
+    return siege.Choose(id, body.day ?? "", start, EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok(new { state = siege.State(id, EventClock.Now) });
+}).RequireAuthorization();
+app.MapPost("/events/barbarianSiege/claim", (ClaimsPrincipal user, BarbarianSiege siege, EventPointsBody body) =>
+{
+    if (PlayerId(user) is not { } id) return Results.Unauthorized();
+    var (rewards, error) = siege.Claim(id, body.points, EventClock.Now);
+    return error != null ? Results.BadRequest(new { error }) : Results.Ok(new { state = siege.State(id, EventClock.Now), rewards });
 }).RequireAuthorization();
 app.MapPost("/events/asuraInvasion", (ClaimsPrincipal user, AsuraInvasion invasion) =>
     PlayerId(user) is not { } id ? Results.Unauthorized()
@@ -731,10 +749,11 @@ app.MapGet("/world/map", (ClaimsPrincipal user, WorldMapService map) =>
     return Results.Ok(map.Map(GameDatabase.DefaultShardId, id));
 }).RequireAuthorization();
 
-app.MapPost("/world/castle/profile", (ClaimsPrincipal user, WorldMapService map, GameDatabase db, CastleProfileBody body) =>
+app.MapPost("/world/castle/profile", (ClaimsPrincipal user, WorldMapService map, GameDatabase db, BarbarianSiege siege, CastleProfileBody body) =>
 {
     string? id = PlayerId(user);
     if (id == null) return Results.Unauthorized();
+    siege.UpkeepFor(id, EventClock.Now);   // the waves until now meet the defence as it was
     db.EnsureWorldCastleRow(id);   // the profile only: the castle is placed when the player first opens the World Map
     var error = map.SaveProfile(id, body);
     return error == null ? Results.Ok(new { ok = true }) : Results.BadRequest(new { error });

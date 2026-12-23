@@ -118,7 +118,7 @@ sealed class EventBoards(GameDatabase db, GachaPool pool, ILogger<EventBoards> l
                         if (ranked) owed.AddRange(band!.rewards);
                         if (owed.Count == 0) continue;
                         var given = Merge(Give(player, Merge(owed))).ToList();
-                        string had = pays.unit == "rounds" ? $"Your best: {Tandava.Text(score)}" : $"You had {score:N0} {pays.unit}";
+                        string had = pays.unit == "rounds" ? $"Your best: {Tandava.Text(score)}" : pays.unit == "waves" ? $"Your castle held {BarbarianSiege.WaveOf(score)} waves" : $"You had {score:N0} {pays.unit}";
                         string body = $"{pays.name} is over. {had}" + (ranked ? $" and finished #{rank}." : ".")
                                       + (chests ? " The chests you hadn't opened are included." : "");
                         db.AddEventMail(player, pays.name + (ranked ? $": rank #{rank}" : ": your chests"), body, JsonSerializer.Serialize(given, Json));

@@ -71,9 +71,9 @@ partial class GameDatabase
     public Dictionary<string, DigScout> DigScouts(string playerId) => EventQuery("SELECT site_id, seen_utc, power, level FROM dig_scout WHERE player_id = $p",
         r => (r.GetString(0), new DigScout(ParseUtc(r.GetString(1)), r.GetInt32(2), r.GetInt32(3))), ("$p", playerId)).ToDictionary(x => x.Item1, x => x.Item2);
 
-    /// <summary>Tiles that events hold now: open dig sites and demon camps.</summary>
+    /// <summary>Tiles that events hold now: open dig sites, demon camps and barbarian camps.</summary>
     public List<(int x, int y)> EventSpots() => EventQuery(
-        "SELECT x, y FROM dig_site WHERE paid = 0 AND run_ends_utc > $n UNION ALL SELECT x, y FROM invasion_camp WHERE cleared_utc = ''",
+        "SELECT x, y FROM dig_site WHERE paid = 0 AND run_ends_utc > $n UNION ALL SELECT x, y FROM invasion_camp WHERE cleared_utc = '' UNION ALL SELECT x, y FROM siege WHERE x >= 0 AND state < 3",
         r => (r.GetInt32(0), r.GetInt32(1)), ("$n", EventClock.Now.ToString("O")));
 
     /// <summary>Development: today's digs don't count any more.</summary>
