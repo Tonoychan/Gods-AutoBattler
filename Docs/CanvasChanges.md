@@ -1,0 +1,44 @@
+# UI canvas changes to build in Unity
+
+The user comments on the design canvas (https://claude.ai/artifact/2Kza9Cax9FNvcK9HeJuBPx). Flow (user, 2026-12-24):
+each comment is first changed on the canvas, then everything is built in Unity, where the user checks it.
+The canvas artboard named on each line is the design to copy. Change the builders (`Assets/Editor/UI`), rebuild, never
+hand-edit prefabs. Tick a line when it is built and checked in Unity.
+
+## Town (home screen) — artboard `Main`
+- [ ] Bottom bar: Heroes, Skills, Backpack, Events, Alliance, PvP (Shop is gone from the bar).
+- [ ] Right column: no Events; Deals is named Shop; a Lineup button; a Calendar button (the 30-day calendar leaves Events).
+- [ ] The running-event banner becomes a callout beside the Events button that can be made small and large again.
+- [ ] Builders / Research / Marches fold into one bar ("Builders · Research · Marches", arrow); tap opens, arrow closes. Same on the World Map.
+- [ ] A small "help all" button over Alliance (one tap helps every request); it must look like a button, not a badge.
+- [ ] Campaign and World buttons in the same style, sitting lower.
+
+## Other screens (artboard name in brackets)
+- [ ] Storehouse: the level number centred (`Storehouse`).
+- [ ] Story popup: the tutorial character 50% bigger (`Town_StoryPopup`).
+- [ ] Town Hall: each newly unlocked feature gives 10 gems, with a Claim button beside it (`TownHall`).
+- [ ] Research: the tabs and the details look joined (`Research`).
+- [ ] Summon Shrine: panel top middle, "Divine Summon" no longer looks like a button, the "Can drop" strip removed, a third button Summon x100 (`Summon`).
+- [ ] Skill picker: "Free to equip" removed (`Heroes_SkillPicker`).
+- [ ] Summon results: total coins shown (`Summon_Results`).
+- [ ] Backpack: resources shown (`Backpack`).
+- [ ] Lineup: a better place for power and Auto; hero level and stars on the faces (`Lineup`).
+- [ ] Skills: icons as big as the hero faces (`Skills`).
+- [ ] Coin refill popup: "Your gems" bigger (`Popup_CurrencyRefill`).
+- [ ] Battle result: VICTORY no longer looks like a button, stars bigger than the word; a Defeat screen beside it; a win shows level select instead of Town, Town on a loss (`Battle_Result`, `Battle_Defeat`).
+- [ ] Quests: the top rewards bar bigger on Daily and Weekly, the Divine Path bar above it; none on Story (`Quests_Daily`, `Quests_Weekly`, `Quests_Story`).
+- [x] Battle: 3-2-1 countdown at any speed (built 2026-12-23).
+- [ ] Events: Arena, Unranked and Ranked move to a PvP screen (`Events_Live` and the PvP artboard).
+- [ ] Calendar: its own screen from the Calendar button (`Events_Calendar`).
+- [ ] Alliance (not a member): header text no longer runs under Join / Create (`Alliance`).
+
+## World Map
+- [x] Right column Quests, Events, Mail, Shop (Deals renamed); Find beside Squads (built 2026-12-24).
+- [x] Squads: an Auto button on each squad (built 2026-12-24, not yet tried in Play).
+- [ ] Find panel: beast tiles in a grid, chosen beast on top, big level stepper, full-width Find (`WorldMap_Find`).
+- [ ] Folding Builders / Research / Marches bar (all `WorldMap_*`).
+- [ ] Beast card: framed rewards with "Win rewards", "Pays Food" tag and wide reward chips (`WorldMap_Beast`).
+- [ ] Honor Shop: 4-column scrolling grid of upright cards, filter tabs (All, Castle, Heroes & coins), Honor pill (`WorldMap_Shop`).
+
+## Loading
+- [ ] Background, 5 heroes slide in from each side, stop beside the title and float until loading ends (`P_Loading`).

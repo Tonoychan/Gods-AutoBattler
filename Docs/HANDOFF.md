@@ -20,7 +20,8 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
-- **NEXT (started 2026-12-22): 19 events, one at a time. Plan, status and decisions: `Docs/Events.md`.** Design board first for every screen.
+- **NEXT (2026-12-24): build the UI canvas changes in Unity, checklist `Docs/CanvasChanges.md`** (canvas first, then Unity; the user checks in Unity).
+- **Before: NEXT (started 2026-12-22): 19 events, one at a time. Plan, status and decisions: `Docs/Events.md`.** Design board first for every screen.
 - **2026-12-22: fixed, a castle burned after a defence that held** (bot attacks, `LocalWorldService.BotAttack`): only a beaten castle takes a hit now, as on the server.
 - **Testing in Play mode on a copied `game.db`:** back up the save, pair it with a FRESH copy each time (the save's unsent wallet changes are sent again otherwise: "out of step"),
   and after restoring the save run `EditorUtility.RequestScriptReload()`: the editor keeps the game's state in memory between Plays.
