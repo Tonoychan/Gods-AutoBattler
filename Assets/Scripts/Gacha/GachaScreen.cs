@@ -77,6 +77,7 @@ public class GachaScreen
         v.bannerTitle.text = banner.displayName;
         v.pullOne.onClick.AddListener(() => Summon(1));
         v.pullTen.onClick.AddListener(() => Summon(10));
+        if (v.pullHundred != null) v.pullHundred.onClick.AddListener(() => Summon(100));
         SetPullLabels();
 
         v.skip.onClick.AddListener(() => skipReveal = true);
@@ -145,6 +146,7 @@ public class GachaScreen
         if (v == null) return;
         int t = PlayerInventory.Current.coins;
         v.coins.text = t.ToString("N0");
+        if (v.resultsCoins != null) v.resultsCoins.text = t.ToString("N0");
         int ten = banner.Cost(10), one = banner.Cost(1);
         v.hint.text = t < one ? $"Not enough coins  ·  a summon costs {one:N0}"
                     : t >= ten && ten > 0 ? $"You have {t:N0} coins  ·  enough for {t / ten} x10 summon{(t / ten == 1 ? "" : "s")}"
@@ -159,6 +161,7 @@ public class GachaScreen
     {
         v.pullOneLabel.text = $"Summon x1\n<size=58%>{banner.Cost(1):N0} coins</size>";
         v.pullTenLabel.text = $"Summon x10\n<size=58%>{banner.Cost(10):N0} coins</size>";
+        if (v.pullHundredLabel != null) v.pullHundredLabel.text = $"Summon x100\n<size=58%>{RewardItem.Short(banner.Cost(100))} coins</size>";
     }
 
     // ================================================================ summoning
@@ -220,7 +223,13 @@ public class GachaScreen
         }
 
         v.resultsView.SetActive(true);
-        v.resultsTitle.text = $"Summon x{results.Count}";
+        v.resultsTitle.text = $"Summon x{pulls}";
+        // x100: the same rewards are added up into one card each, smaller cards in rows of nine that scroll
+        bool big = pulls > 10 && grid == v.grid;
+        if (big) results = Merge(results);
+        var gl = v.grid.GetComponent<GridLayoutGroup>();
+        if (gl != null) gl.constraintCount = big ? 9 : 5;
+        v.grid.localScale = Vector3.one * (big ? 0.6f : 1f);
         skipReveal = false;
         var lib = BattleFxLibrary.Instance;
 
@@ -261,6 +270,22 @@ public class GachaScreen
         reveal = null;
         Refresh();
         RevealDone?.Invoke();
+    }
+
+    /// <summary>One reward per hero / skill and kind, its shards added up; new heroes and skills stay single.</summary>
+    static List<GachaReward> Merge(List<GachaReward> results)
+    {
+        var merged = new List<GachaReward>();
+        foreach (var r in results)
+        {
+            var same = r.isNew ? null : merged.Find(m => !m.isNew && m.kind == r.kind && m.duplicate == r.duplicate && m.hero == r.hero && m.skill == r.skill
+                                                         && m.wireHeroId == r.wireHeroId && m.wireSkillId == r.wireSkillId);
+            if (same != null) { same.amount += r.amount; continue; }
+            merged.Add(new GachaReward { kind = r.kind, hero = r.hero, skill = r.skill, wireHeroId = r.wireHeroId, wireSkillId = r.wireSkillId,
+                                         amount = r.amount, isNew = r.isNew, duplicate = r.duplicate });
+        }
+        // the best first: new heroes and skills, then the biggest piles
+        return merged.OrderByDescending(m => m.isNew).ThenByDescending(m => m.amount).ToList();
     }
 
     static string Summary(List<GachaReward> results)

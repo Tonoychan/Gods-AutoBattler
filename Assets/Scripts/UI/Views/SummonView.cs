@@ -11,13 +11,14 @@ public class SummonView : MonoBehaviour
     public Button back, log, info, addCoins;
     public TMP_Text coins, bannerTitle, message, hint;
     [Tooltip("'Shrine II': the Summon Shrine's level, which sets the price.")] public TMP_Text shrineLevel;
-    public Button pullOne, pullTen;
-    public TMP_Text pullOneLabel, pullTenLabel;
+    public Button pullOne, pullTen, pullHundred;
+    public TMP_Text pullOneLabel, pullTenLabel, pullHundredLabel;
 
     [Header("Results")]
     public GameObject resultsView;
     public Button skip;
     public TMP_Text resultsTitle, resultsSummary;
+    [Tooltip("The coins left, top right of the results (canvas).")] public TMP_Text resultsCoins;
     public RectTransform grid;
     public Button done, again;
     public TMP_Text againLabel;

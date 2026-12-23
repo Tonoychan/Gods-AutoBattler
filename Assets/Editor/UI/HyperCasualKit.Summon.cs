@@ -203,14 +203,25 @@ public static partial class HyperCasualKit
         Stretch(logLabel.rectTransform, 8, 0, 8, 8);
         v.log = PTap(logBtn.gameObject, logBtn, null, 1.05f);
 
-        // the banner ribbon over the altar, with the drop-rates button
-        var ribbon = PImage(main.transform, "BannerTitle", "Button_Red", BC, new Vector2(0f, 262f), new Vector2(740f, 100f));
+        // the banner's name at the top middle (canvas): a flat dark-edged ribbon with a shine line, so it reads as a title, not a button
+        var ribbon = PImage(main.transform, "BannerTitle", "Card", TC, new Vector2(0f, -136f), new Vector2(740f, 100f));
+        CornerRadius(ribbon, 14f);
+        ribbon.color = ParchmentKit.Hex("4A1A12");
+        ribbon.raycastTarget = false;
+        var ribbonFill = PImage(ribbon.transform, "Ribbon", "Card");
+        CornerRadius(ribbonFill, 10f);
+        ribbonFill.color = ParchmentKit.Hex("C0392B");
+        Stretch(ribbonFill.rectTransform, 10, 6, 10, 6);
+        ribbonFill.raycastTarget = false;
+        var shine = PSolid(ribbon.transform, "Shine", new Color(1f, 0.86f, 0.63f, 0.55f));
+        TopStrip(shine.rectTransform, 60, 12, 60, 4);
+        shine.raycastTarget = false;
         v.bannerTitle = PText(ribbon.transform, "Text", "Divine Summon", 50, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined);
         Stretch(v.bannerTitle.rectTransform, 40, 0, 40, 12);
         v.bannerTitle.enableAutoSizing = true;
         v.bannerTitle.fontSizeMin = 26;
         v.bannerTitle.fontSizeMax = 50;
-        var info = PImage(main.transform, "Info", "Button_Square", BC, new Vector2(422f, 276f), new Vector2(76f, 76f), true);
+        var info = PImage(main.transform, "Info", "Button_Square", TC, new Vector2(422f, -146f), new Vector2(76f, 76f), true);
         CornerRadius(info, 38f);
         var iLabel = PText(info.transform, "Label", "i", 46, ParchmentKit.Hex("2A6F74"), TextAlignmentOptions.Center, PFont.Title);
         Stretch(iLabel.rectTransform, 0, 0, 0, 6);
@@ -218,42 +229,20 @@ public static partial class HyperCasualKit
 
         v.message = PText(main.transform, "Message", "", 28, ParchmentKit.Hex("FFE7B0"), TextAlignmentOptions.Center, PFont.TitleOutlined, BC, new Vector2(0f, 372f), new Vector2(1400f, 40f));
         // a dark pill behind the coins line: it sits over the altar's lamps and was hard to read
-        var hintBack = PImage(main.transform, "HintBack", "Pill_Dark", BC, new Vector2(0f, 216f), new Vector2(680f, 44f));
+        var hintBack = PImage(main.transform, "HintBack", "Pill_Dark", TC, new Vector2(0f, -240f), new Vector2(680f, 44f));   // under the title (canvas)
         hintBack.raycastTarget = false;
-        v.hint = PText(main.transform, "Hint", "", 22, ParchmentKit.Hex("FFF3D6"), TextAlignmentOptions.Center, PFont.Black, BC, new Vector2(0f, 222f), new Vector2(1000f, 32f));
+        v.hint = PText(main.transform, "Hint", "", 22, ParchmentKit.Hex("FFF3D6"), TextAlignmentOptions.Center, PFont.Black, TC, new Vector2(0f, -246f), new Vector2(1000f, 32f));
         var hs = v.hint.gameObject.AddComponent<Shadow>();
         hs.effectColor = new Color(0f, 0f, 0f, 0.6f);
         hs.effectDistance = new Vector2(0f, -2f);
         v.hint.gameObject.SetActive(true);
 
-        // what a pull can give (bottom left)
-        var drops = PImage(main.transform, "CanDrop", "Pill_Dark", BL, new Vector2(side + 20f, side + 20f), new Vector2(436f, 156f));
-        PText(drops.transform, "Title", "Can drop", 24, ParchmentKit.Hex("FFE7B0"), TextAlignmentOptions.TopLeft, PFont.Black, TL, new Vector2(18f, -10f), new Vector2(300f, 32f));
-        var agni = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Resources/HeroUi/Agni_Portrait.png");
-        var skillIcon = AssetDatabase.FindAssets("t:Sprite", new[] { "Assets/500FreeSkillIcons/Icons" }).Take(1)
-            .Select(g => AssetDatabase.LoadAssetAtPath<Sprite>(AssetDatabase.GUIDToAssetPath(g))).FirstOrDefault();
-        (string name, Sprite pic, bool face)[] kinds =
-        {
-            ("Hero", agni, true), ("Equip skill", skillIcon, false), ("Hero shards", GameIcon("HeroShard"), false), ("Skill shards", GameIcon("SkillBook"), false),
-        };
-        for (int i = 0; i < kinds.Length; i++)
-        {
-            var tile = PImage(drops.transform, kinds[i].name, "Card", BL, new Vector2(18f + i * 102f, 16f), new Vector2(90f, 90f));
-            CornerRadius(tile, 14f);
-            tile.color = kinds[i].face ? ParchmentKit.Hex("FFD27A") : ParchmentKit.Parchment;
-            tile.gameObject.AddComponent<Mask>().showMaskGraphic = true;
-            var ic = NewUI("Icon", tile.transform);
-            if (kinds[i].face) Pin((RectTransform)ic.transform, TC, new Vector2(0f, 6f), new Vector2(150f, 150f));
-            else { float pad = kinds[i].name == "Equip skill" ? 0f : 6f; Stretch((RectTransform)ic.transform, pad, pad, pad, pad); }
-            var im = AddImage(ic, kinds[i].pic, false);
-            im.preserveAspect = true;
-            im.raycastTarget = false;
-        }
-
-        // the pull buttons (bottom right): teal x1, gold x10
-        (v.pullTen, v.pullTenLabel) = PButton(main.transform, "SummonTen", "Button_Gold", "Summon x10", 46, BR, new Vector2(-side - 20f, side + 20f), new Vector2(400f, 150f));
-        (v.pullOne, v.pullOneLabel) = PButton(main.transform, "SummonOne", "Button_Teal", "Summon x1", 46, BR, new Vector2(-side - 440f, side + 20f), new Vector2(380f, 150f));
-        v.pullOneLabel.lineSpacing = v.pullTenLabel.lineSpacing = -12f;
+        // the pull buttons (bottom right, one row of three; the "Can drop" strip is gone): teal x1, gold x10, purple x100
+        (v.pullHundred, v.pullHundredLabel) = PButton(main.transform, "SummonHundred", "Button_Grey", "Summon x100", 46, BR, new Vector2(-side - 20f, side + 20f), new Vector2(380f, 150f));
+        v.pullHundred.image.color = ParchmentKit.Hex("A77BFF");   // the kit has no purple button: the grey one, tinted
+        (v.pullTen, v.pullTenLabel) = PButton(main.transform, "SummonTen", "Button_Gold", "Summon x10", 46, BR, new Vector2(-side - 420f, side + 20f), new Vector2(380f, 150f));
+        (v.pullOne, v.pullOneLabel) = PButton(main.transform, "SummonOne", "Button_Teal", "Summon x1", 46, BR, new Vector2(-side - 820f, side + 20f), new Vector2(380f, 150f));
+        v.pullOneLabel.lineSpacing = v.pullTenLabel.lineSpacing = v.pullHundredLabel.lineSpacing = -12f;
 
         // ---------------------------------------------------------------- results view
         var results = NewUI("Results", root.transform);
@@ -271,17 +260,37 @@ public static partial class HyperCasualKit
         banner.color = new Color(0.12f, 0.07f, 0.04f, 0.82f);
         v.resultsTitle = PText(banner.transform, "Title", "Summon x10", 58, ParchmentKit.Hex("FFC23A"), TextAlignmentOptions.Center, PFont.TitleOutlined);
         Stretch(v.resultsTitle.rectTransform, 20, 0, 20, 6);
-        var grid = NewUI("Grid", cards.transform);
+        // the coins left (canvas), as on the shrine
+        var rCoins = PImage(cards.transform, "Coins", "Pill_Dark", TR, new Vector2(-24f, -28f), new Vector2(330f, 62f));
+        var rCoin = NewUI("Coin", rCoins.transform);
+        Pin((RectTransform)rCoin.transform, ML, new Vector2(10f, 0f), new Vector2(46f, 46f));
+        AddImage(rCoin, t.coinIcon, false).raycastTarget = false;
+        v.resultsCoins = PText(rCoins.transform, "Value", "0", 30, Color.white, TextAlignmentOptions.Left, PFont.Black);
+        Stretch(v.resultsCoins.rectTransform, 66, 0, 16, 3);
+        // the cards scroll when there are more than fit (a Summon x100 shows up to 9 a row, smaller: GachaScreen.Reveal)
+        var gridView = NewUI("GridView", cards.transform);
+        Pin((RectTransform)gridView.transform, MC, new Vector2(0f, 20f), new Vector2(1720f, 700f));
+        gridView.AddComponent<RectMask2D>();
+        var gScroll = gridView.AddComponent<ScrollRect>();
+        gScroll.horizontal = false;
+        gScroll.movementType = ScrollRect.MovementType.Clamped;
+        gScroll.scrollSensitivity = 45;
+        var grid = NewUI("Grid", gridView.transform);
         v.grid = (RectTransform)grid.transform;
-        Pin(v.grid, MC, new Vector2(0f, 20f), new Vector2(260f * 5 + 24f * 4, 336f * 2 + 24f));
-        v.grid.pivot = new Vector2(0.5f, 0.5f);
-        v.grid.anchoredPosition = new Vector2(0f, 20f);
+        v.grid.anchorMin = new Vector2(0f, 1f);
+        v.grid.anchorMax = Vector2.one;
+        v.grid.pivot = new Vector2(0.5f, 1f);
+        v.grid.sizeDelta = Vector2.zero;
+        v.grid.anchoredPosition = Vector2.zero;
+        grid.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        gScroll.viewport = (RectTransform)gridView.transform;
+        gScroll.content = v.grid;
         var g = grid.AddComponent<GridLayoutGroup>();
         g.cellSize = new Vector2(260f, 336f);
         g.spacing = new Vector2(24f, 24f);
         g.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
         g.constraintCount = 5;
-        g.childAlignment = TextAnchor.MiddleCenter;
+        g.childAlignment = TextAnchor.UpperCenter;
         v.resultsSummary = PText(cards.transform, "Summary", "", 26, ParchmentKit.Hex("FFE7B0"), TextAlignmentOptions.Center, PFont.Black, BC, new Vector2(0f, 146f), new Vector2(1700f, 36f));
         var ss = v.resultsSummary.gameObject.AddComponent<Shadow>();
         ss.effectColor = new Color(0f, 0f, 0f, 0.6f);
@@ -293,7 +302,7 @@ public static partial class HyperCasualKit
         (v.again, v.againLabel) = PButton(cards.transform, "Again", "Button_Gold", "Summon x10", 40, BC, new Vector2(190f, 26f), new Vector2(420f, 104f));
         v.againLabel.lineSpacing = -14f;
         results.SetActive(false);
-        var normal = new[] { ribbon.gameObject, info.gameObject, hintBack.gameObject, v.hint.gameObject, drops.gameObject, v.pullOne.gameObject, v.pullTen.gameObject };
+        var normal = new[] { ribbon.gameObject, info.gameObject, hintBack.gameObject, v.hint.gameObject, v.pullOne.gameObject, v.pullTen.gameObject, v.pullHundred.gameObject };
         v.festival = MakeSummonFestival(root, main.transform, results.transform, cards, normal, rewardTile);
         return root;
     }

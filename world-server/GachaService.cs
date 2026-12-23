@@ -8,7 +8,7 @@ sealed class GachaService(GachaPool pool, GachaConfig cfg, GameDatabase db)
         if (!pool.AllowSummon) return (false, null, "summon_disabled");
         if (!db.WalletReady(playerId) || !db.PlayerHeroesSeededPublic(playerId))
             return (false, null, "not_ready");
-        if (req.Pulls is < 1 or > 10) return (false, null, "invalid_pulls");
+        if (req.Pulls is not (1 or 10 or 100)) return (false, null, "invalid_pulls");   // x100: the Shrine's third button (canvas, 2026-12-23)
 
         // the server's own Shrine level: a changed game can't ask for a lower price
         int expected = SummonCost.PerPull(Town.BuildingLevel(db, playerId, "SummonShrine")) * req.Pulls;

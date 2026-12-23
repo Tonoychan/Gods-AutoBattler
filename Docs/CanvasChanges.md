@@ -18,9 +18,9 @@ hand-edit prefabs. Tick a line when it is built (the user then checks it in Unit
 - [x] Story popup: the tutorial character 50% bigger (`Town_StoryPopup`).
 - [ ] Town Hall: each newly unlocked feature gives 10 gems, with a Claim button beside it (`TownHall`).
 - [ ] Research: the tabs and the details look joined (`Research`).
-- [ ] Summon Shrine: panel top middle, "Divine Summon" no longer looks like a button, the "Can drop" strip removed, a third button Summon x100 (`Summon`).
+- [x] Summon Shrine: panel top middle, "Divine Summon" no longer looks like a button, the "Can drop" strip removed, a third button Summon x100, 100 x the shrine price, no discount; its results add up the same rewards into one card each (server allows 1, 10 or 100 pulls; restart the world server) (`Summon`).
 - [x] Skill picker: "Free to equip" removed (`Heroes_SkillPicker`).
-- [ ] Summon results: total coins shown (`Summon_Results`).
+- [x] Summon results: total coins shown (`Summon_Results`).
 - [ ] Backpack: resources shown (`Backpack`).
 - [ ] Lineup: a better place for power and Auto; hero level and stars on the faces (`Lineup`).
 - [ ] Skills: icons as big as the hero faces (`Skills`).
