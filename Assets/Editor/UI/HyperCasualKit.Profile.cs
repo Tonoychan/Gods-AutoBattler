@@ -76,7 +76,7 @@ public static partial class HyperCasualKit
         ((RectTransform)heroes.transform).Fill();
         var anim = heroes.AddComponent<LoadingHeroes>();
         // name, picture centre in the 1920 frame, bottom edge (below the screen), size: the back row first, the front draws over it
-        (string name, float x, float bottom, float size)[] lefts = { ("Vishnu", 170, -180, 620), ("Rama", 390, -200, 600), ("Shiva", 40, -330, 660), ("Hanuman", 470, -340, 640), ("Krishna", 250, -380, 680) };
+        (string name, float x, float bottom, float size)[] lefts = { ("Vishnu", 210, -40, 600), ("Rama", 490, -70, 600), ("Shiva", 60, -290, 660), ("Krishna", 340, -310, 670), ("Hanuman", 620, -320, 650) };
         RectTransform Hero((string name, float x, float bottom, float size) e, bool right)
         {
             var slot = NewUI(e.name, heroes.transform);
@@ -93,7 +93,7 @@ public static partial class HyperCasualKit
             return (RectTransform)move.transform;
         }
         // the right side mirrors the left: same places measured from the right edge
-        string[] rightNames = { "Durga", "Indra", "Kali", "Agni", "Ganesha" };
+        string[] rightNames = { "Durga", "Indra", "Kali", "Ganesha", "Agni" };
         anim.left = new RectTransform[lefts.Length];
         anim.right = new RectTransform[lefts.Length];
         for (int i = 0; i < lefts.Length; i++)
