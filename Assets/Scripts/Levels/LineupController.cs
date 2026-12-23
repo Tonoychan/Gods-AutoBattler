@@ -573,6 +573,7 @@ public class LineupController : MonoBehaviour
             c.role.Show(has ? def : null);
             c.dutyTag.SetActive(false);
             if (has) { ShowDuty(c.avatar, c.dutyTag, c.dutyText, def, Duty(def).tag); c.avatar.SetPicked(isSelected); }
+            if (c.rank != null) c.rank.Show(def);
             if (c.heroName != null) c.heroName.text = has ? def.displayName : "";
             c.cellLabel.gameObject.SetActive(!has);
             c.background.sprite = isSelected ? v.cellSelected : v.cellNormal;
@@ -593,6 +594,7 @@ public class LineupController : MonoBehaviour
             var placed = lineup.Of(kv.Key.name);
             var card = kv.Value;
             ShowDuty(card.avatar, card.dutyTag, card.dutyText, kv.Key, Duty(kv.Key).tag);
+            if (card.rank != null) card.rank.Show(kv.Key);
             card.cellTag.SetActive(placed != null);
             if (placed != null) card.cellText.text = FormationGrid.CellName(placed.cell);
             bool picked = held == kv.Key || (Selected != null && Selected.hero == kv.Key.name);

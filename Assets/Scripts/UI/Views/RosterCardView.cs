@@ -9,6 +9,7 @@ public class RosterCardView : MonoBehaviour
     public Image background;
     public AvatarIconView avatar;
     public RoleBadgeView role;
+    [Tooltip("Level and stars over the face.")] public FaceRankView rank;
     [Tooltip("Over the face: the hero is training, on a pilgrimage or in another squad.")]
     public GameObject dutyTag;
     public TMP_Text dutyText;

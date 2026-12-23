@@ -42,8 +42,34 @@ public static partial class HyperCasualKit
         Stretch((RectTransform)icon.transform, 8, 8, 8, 8);
         v.avatar = icon.GetComponent<AvatarIconView>();
         v.role = PRole(go.transform, TL, new Vector2(4f, -4f), 42f);
+        v.rank = FaceRank(go.transform, 8f, 8f);
         (v.dutyTag, v.dutyText) = DutyTag(go.transform, BC, new Vector2(0f, 14f), 124f);
         return go;
+    }
+
+    /// <summary>Level and stars along the bottom of a face, on a dark fade so they read over any art.</summary>
+    static FaceRankView FaceRank(Transform face, float side, float bottom)
+    {
+        var go = NewUI("Rank", face);
+        BottomStrip((RectTransform)go.transform, side, bottom, side, 38);
+        var fade = go.AddComponent<Image>();
+        fade.color = new Color(0f, 0f, 0f, 0.45f);
+        fade.raycastTarget = false;
+        var v = go.AddComponent<FaceRankView>();
+        v.level = PText(go.transform, "Level", "Lv.1", 22, Color.white, TextAlignmentOptions.Left, PFont.TitleOutlined, ML, new Vector2(6f, 0f), new Vector2(64f, 34f));
+        var row = NewUI("Stars", go.transform);
+        Pin((RectTransform)row.transform, MR, new Vector2(-4f, 0f), new Vector2(100f, 26f));
+        var h = HRow(row, -9f, TextAnchor.MiddleRight);
+        h.childControlWidth = h.childControlHeight = false;
+        v.stars = new Image[RarityNames.Length];
+        for (int i = 0; i < v.stars.Length; i++)
+        {
+            var s = NewUI("Star" + (i + 1), row.transform);
+            Size(s, 24f, 24f);
+            v.stars[i] = AddImage(s, ParchmentKit.S("Star"), false);
+            v.stars[i].raycastTarget = false;
+        }
+        return v;
     }
 
     /// <summary>"TRAINING" / "AWAY" / "SQUAD 2" over a hero's face.</summary>
@@ -73,6 +99,7 @@ public static partial class HyperCasualKit
         v.heroName.fontSizeMin = 12;
         v.heroName.fontSizeMax = 21;
         v.role = PRole(go.transform, TL, new Vector2(4f, -4f), 40f);
+        v.rank = FaceRank(go.transform, 13f, 44f);
         (v.dutyTag, v.dutyText) = DutyTag(go.transform, TC, new Vector2(0f, -100f), 116f);
         var tag = PImage(go.transform, "CellTag", "Pill_Dark", TR, new Vector2(-6f, -6f), new Vector2(64f, 38f));
         v.cellTag = tag.gameObject;
@@ -89,7 +116,12 @@ public static partial class HyperCasualKit
         v.cellSelected = ParchmentKit.S("Card_Highlight");
         (v.back, _) = PHeader(root.transform, "Lineup");
         v.count = PText(root.transform, "Count", "0 / 5 heroes", 28, PCream, TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(370f, -36f), new Vector2(420f, 48f));
-        (v.copyCampaign, _) = PButton(root.transform, "CopyCampaign", "Button_Teal", "Copy campaign", 28, TR, new Vector2(-24f, -14f), new Vector2(300f, 72f));   // Arena / PvP teams only
+        (v.copyCampaign, _) = PButton(root.transform, "CopyCampaign", "Button_Teal", "Copy campaign", 28, TR, new Vector2(-1080f, -14f), new Vector2(260f, 72f));   // Arena / PvP teams only, left of the modes
+        (v.auto, _) = PButton(root.transform, "Auto", "Button_Gold", "Auto", 32, TR, new Vector2(-24f, -18f), new Vector2(300f, 70f));
+        var powerPill = PImage(root.transform, "TeamPower", "Pill_DarkSolid", TL, new Vector2(560f, -28f), new Vector2(330f, 60f));
+        var bolt = PIcon(powerPill.transform, "Bolt", HudIcon("Bolt"), ML, new Vector2(14f, 0f), 40f, ParchmentKit.Hex("9FE0FF"));
+        PText(powerPill.transform, "Label", "Team power", 22, PCream, TextAlignmentOptions.Left, PFont.Black, ML, new Vector2(62f, 0f), new Vector2(140f, 50f));
+        v.power = PText(powerPill.transform, "Power", "0", 30, Color.white, TextAlignmentOptions.Right, PFont.Title, MR, new Vector2(-16f, 0f), new Vector2(110f, 50f));
 
         // which team: chips like the Heroes screen's filters, left of Copy campaign
         v.chipOn = ParchmentKit.S("Card_Highlight");
@@ -181,15 +213,8 @@ public static partial class HyperCasualKit
         // ---------------------------------------------------------------- roster (bottom)
         var roster = PImage(root.transform, "Roster", "Panel");
         BottomStrip(roster.rectTransform, 24, 24, 24, rosterH);
-        const float sideW = 280f;   // team power + Auto, at the strip's right end
-        var side = NewUI("Team", roster.transform);
-        Pin((RectTransform)side.transform, MR, new Vector2(-22f, 0f), new Vector2(sideW, rosterH - 36f));
-        PText(side.transform, "Label", "Team power", 24, ParchmentKit.InkSoft, TextAlignmentOptions.Center, PFont.Black, TC, new Vector2(0f, 0f), new Vector2(sideW, 32f));
-        v.power = PText(side.transform, "Power", "0", 40, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Title, TC, new Vector2(0f, -30f), new Vector2(sideW, 50f));
-        (v.auto, _) = PButton(side.transform, "Auto", "Button_Gold", "Auto", 32, BC, Vector2.zero, new Vector2(sideW, 84f));
-
         var area = NewUI("Area", roster.transform);
-        Stretch((RectTransform)area.transform, 22, 18, 22 + sideW + 16, 18);
+        Stretch((RectTransform)area.transform, 22, 18, 22, 18);
         var scroll = area.AddComponent<ScrollRect>();
         scroll.horizontal = true;
         scroll.vertical = false;

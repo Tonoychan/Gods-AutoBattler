@@ -23,7 +23,7 @@ hand-edit prefabs. Tick a line when it is built (the user then checks it in Unit
 - [x] Summon results: total coins shown (`Summon_Results`).
 - [x] Backpack: the header shows Food, Wood, Stone and Gems beside the coins (`Backpack`).
 - [x] Every resource amount (coins, gems, food, wood, stone; prices, costs, rewards, production) in short form: one decimal rounded down, no ".0", K and M (6,660 → 6.6K). Power, points, HP stay full (`RewardItem.Short`). Started 2026-12-24: `Short` now starts at 1,000, so every place already using it (HUDs, pills) follows; 2026-12-24: every screen's coins, gems, food, wood, stone, prices, costs, rewards and rates now use it too; event tokens, scores, HP and the mail texts (the server writes them too) stay full. The World Map cards follow with the Beast card.
-- [ ] Lineup: a better place for power and Auto; hero level and stars on the faces (`Lineup`).
+- [x] Lineup: a better place for power and Auto; hero level and stars on the faces (`Lineup`).
 - [x] Skills: cards as wide as the hero cards (236 instead of 200), 6 a row (`Skills`).
 - [x] Coin refill popup: "Your gems" bigger (`Popup_CurrencyRefill`).
 - [ ] Battle result: VICTORY no longer looks like a button, stars bigger than the word; a Defeat screen beside it; a win shows level select instead of Town, Town on a loss (`Battle_Result`, `Battle_Defeat`).
