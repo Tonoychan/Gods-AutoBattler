@@ -90,8 +90,12 @@ public static partial class HyperCasualKit
         v.description.enableAutoSizing = true;
         v.description.fontSizeMin = 14;
         v.description.fontSizeMax = 22;
-        v.icon = PIcon(go.transform, "Icon", Baked("Hud_Check", HudIcons.Check), MR, new Vector2(-236f, 0f), 34f, BGreen);
-        v.status = PText(go.transform, "Status", "Unlocked", 24, BGreen, TextAlignmentOptions.Left, PFont.Title, MR, new Vector2(-20f, 0f), new Vector2(206f, 76f));
+        // canvas (TownHall): gem +10 in front of a Claim button; "Claimed" or the lock's level in the button's place
+        PIcon(go.transform, "RewardIcon", UiTheme.Instance.gemIcon, MR, new Vector2(-342f, 0f), 40f, Color.white);
+        v.reward = PText(go.transform, "Reward", "+10", 30, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Title, MR, new Vector2(-242f, 0f), new Vector2(92f, 44f));
+        (v.claim, _) = PButton(go.transform, "Claim", "Button_Gold", "Claim", 32, MR, new Vector2(-22f, 0f), new Vector2(200f, 64f));
+        v.icon = PIcon(go.transform, "Icon", Baked("Hud_Check", HudIcons.Check), MR, new Vector2(-186f, 0f), 30f, BGreen);
+        v.status = PText(go.transform, "Status", "Claimed", 24, BGreen, TextAlignmentOptions.Center, PFont.Black, MR, new Vector2(-22f, 0f), new Vector2(146f, 64f));
         v.status.enableAutoSizing = true;
         v.status.fontSizeMin = 14;
         v.status.fontSizeMax = 24;

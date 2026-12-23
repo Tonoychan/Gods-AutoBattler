@@ -63,6 +63,8 @@ public class TownHallScreen : BuildingScreen<TownHallView>
             r.badgeText.text = $"TH {f.townHall}";
             r.featureName.text = f.name;
             r.description.text = f.description;
+            r.reward.text = $"+{TownFeatures.UnlockGems}";
+            r.claim.onClick.AddListener(() => Claim(f));
             rows[i] = (f, r);
         }
     }
@@ -77,14 +79,24 @@ public class TownHallScreen : BuildingScreen<TownHallView>
         foreach (var (f, r) in rows)
         {
             bool on = th >= f.townHall;
-            bool live = f.built;   // built features say Unlocked; the rest add "coming soon"
+            bool claimable = on && f.built && !TownFeatures.Claimed(f.id);   // a coming-soon feature pays when it's built
             r.background.color = on ? Color.white : new Color(0.93f, 0.89f, 0.83f);
             r.badge.color = on ? Teal : new Color(0.6f, 0.53f, 0.47f);
+            r.claim.gameObject.SetActive(claimable);
+            r.icon.gameObject.SetActive(!claimable);
+            r.status.gameObject.SetActive(!claimable);
             r.icon.sprite = on ? HudIcons.Check : HudIcons.Lock;
             r.icon.color = on ? Green : Soft;
             r.status.color = on ? Green : Soft;
-            r.status.text = on ? (live ? "Unlocked" : "Unlocked\n<size=75%>coming soon</size>") : $"Town Hall {f.townHall}";
+            r.status.text = !on ? $"Town Hall {f.townHall}" : f.built ? "Claimed" : "Coming soon";
         }
+    }
+
+    void Claim(TownFeatures.Feature f)
+    {
+        if (!TownFeatures.Claim(f.id)) return;
+        Refresh();
+        RewardsPopup.Show(v.transform, RewardItem.Gems(TownFeatures.UnlockGems), f.name);
     }
 }
 

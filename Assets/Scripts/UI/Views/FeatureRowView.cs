@@ -6,5 +6,6 @@ using UnityEngine.UI;
 public class FeatureRowView : MonoBehaviour
 {
     public Image background, badge, icon;
-    public TMP_Text badgeText, featureName, description, status;
+    public TMP_Text badgeText, featureName, description, status, reward;
+    public Button claim;
 }

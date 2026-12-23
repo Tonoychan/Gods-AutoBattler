@@ -1,4 +1,5 @@
 using System.Linq;
+using UnityEngine;
 
 /// <summary>
 /// Game features the Town Hall unlocks as it levels up. A feature with built = false shows in the
@@ -38,6 +39,23 @@ public static class TownFeatures
         new Feature { id = UnrankedPvp, name = "Unranked PvP", townHall = 4, built = true, description = "Battle other players' teams for practice." },
         new Feature { id = RankedPvp, name = "Ranked PvP", townHall = 4, built = true, description = "Climb the ranks against other players." },
     }.OrderBy(f => f.townHall).ToArray();   // the Town Hall's list reads in unlock order (OrderBy keeps ties in place)
+
+    /// <summary>Gems for each feature the Town Hall unlocks, claimed on its row once.</summary>
+    public const int UnlockGems = 10;
+    const string ClaimedKey = "townhall.claimed";
+    // shortcut: kept on the device like the quests' claims; move to the server's progress if gems ever need guarding
+    public static bool Claimed(string id) => ("," + PlayerPrefs.GetString(ClaimedKey, "") + ",").Contains("," + id + ",");
+
+    /// <summary>Pays a feature's gems once; false when it's already claimed.</summary>
+    public static bool Claim(string id)
+    {
+        if (Claimed(id)) return false;
+        var have = PlayerPrefs.GetString(ClaimedKey, "");
+        PlayerPrefs.SetString(ClaimedKey, have.Length == 0 ? id : have + "," + id);
+        PlayerPrefs.Save();
+        PlayerInventory.Current.AddGems(UnlockGems);
+        return true;
+    }
 
     public static Feature Get(string id) => All.FirstOrDefault(f => f.id == id);
 

@@ -16,7 +16,7 @@ hand-edit prefabs. Tick a line when it is built (the user then checks it in Unit
 ## Other screens (artboard name in brackets)
 - [x] Storehouse: the level number centred at max level, also on the Workshop and every building panel (`Storehouse`).
 - [x] Story popup: the tutorial character 50% bigger (`Town_StoryPopup`).
-- [ ] Town Hall: each newly unlocked feature gives 10 gems, with a Claim button beside it (`TownHall`).
+- [x] Town Hall: each newly unlocked feature gives 10 gems, with a Claim button beside it (`TownHall`).
 - [ ] Research: one panel under the tabs, the details a column on its right behind a divider; the picked node's row tinted teal with an arrow into the details (`Research`).
 - [x] Summon Shrine: panel top middle, "Divine Summon" no longer looks like a button, the "Can drop" strip removed, a third button Summon x100, 100 x the shrine price, no discount; its results add up the same rewards into one card each (server allows 1, 10 or 100 pulls; restart the world server) (`Summon`).
 - [x] Skill picker: "Free to equip" removed (`Heroes_SkillPicker`).
