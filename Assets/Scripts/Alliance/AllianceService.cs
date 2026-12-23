@@ -96,6 +96,8 @@ public interface IAllianceService
     bool ExpeditionFoughtToday { get; }
     string StartExpedition();
     string FundResearch(string id, int coins);
+    /// <summary>Coins the player may still give to research today.</summary>
+    int ResearchLeftToday { get; }
     IReadOnlyList<AllianceGift> Gifts { get; }
     string OpenGift(string giftId, out RewardItem reward);
     /// <summary>The same without blocking (online it waits for the server in the background).</summary>
@@ -224,7 +226,7 @@ public static class Alliance
     };
     /// <summary>Paid with coins; every 100 give the player one alliance coin (the server has the same numbers).</summary>
     public static int ResearchCost(int toLevel) => 20000 * toLevel;
-    public const int ResearchCoinsPerAllianceCoin = 100;
+    public const int ResearchCoinsPerAllianceCoin = 100, ResearchPerDay = 20000;
 
     // ---- wars
     public const int WarAttacks = 2;

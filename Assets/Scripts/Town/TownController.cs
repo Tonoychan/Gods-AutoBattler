@@ -73,6 +73,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
     OnboardingOverlay onboarding;
     TownHudView hud;
     TMP_Text toast;
+    Image toastPill;
     float toastUntil;
 
     bool booted;   // BootTown waits for the blueprint before it builds the screens; Update must wait too
@@ -687,7 +688,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         TickTownHall3Tutorial();
         var researched = PlayerResearch.Current.Tick();   // the research slot finishes (also while away)
         if (researched != null) Toast($"{researched.name} reached level {PlayerResearch.Current.Level(researched.id)}!");
-        if (toast != null && toast.text.Length > 0 && Time.unscaledTime > toastUntil) toast.text = "";
+        if (toastPill != null && toastPill.gameObject.activeSelf && Time.unscaledTime > toastUntil) toastPill.gameObject.SetActive(false);
 
         // a full-screen screen hides the town completely: stop drawing the world under it (GPU and battery on phones)
         bool covered = backpack.IsOpen || kurukshetraDraft.IsOpen || relicLabyrinth.IsOpen || samudraManthan.IsOpen || powerSurge.IsOpen || eventFight.IsOpen || tower.IsOpen || divinePath.IsOpen || battleHonors.IsOpen || allianceDuel.IsOpen || mokshaPatam.IsOpen || kuberasWheel.IsOpen || mirrorBrawl.IsOpen || asuraInvasion.IsOpen || barbarianSiege.IsOpen || dragonFeast.IsOpen || knockout.IsOpen || kingdomWar.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen || quests.IsOpen || events.IsOpen || mailScreen.IsOpen || dealsScreen.IsOpen || storeScreen.IsOpen || (gacha != null && gacha.IsOpen)
@@ -1116,15 +1117,21 @@ public partial class TownController : MonoBehaviour, ISceneReady
     /// <summary>The HUD prefab (see <see cref="TownHudView"/>) and a toast line for short messages.</summary>
     void BuildHud()
     {
-        toast = ui.Text(canvasRoot, "", 28, new Color(1f, 0.85f, 0.55f), TextAlignmentOptions.Center, true);
-        var trt = toast.rectTransform;
+        toastPill = new GameObject("Toast", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+        toastPill.transform.SetParent(canvasRoot, false);
+        toastPill.sprite = UiTheme.Instance.messagePill;
+        toastPill.type = Image.Type.Sliced;
+        toastPill.raycastTarget = false;
+        toast = ui.Text(toastPill.rectTransform, "", 28, new Color(1f, 0.85f, 0.55f), TextAlignmentOptions.Center, true);
+        UiKit.Stretch(toast.rectTransform);
+        var trt = toastPill.rectTransform;
         trt.anchorMin = trt.anchorMax = new Vector2(0.5f, 1f);
         trt.pivot = new Vector2(0.5f, 1f);
         trt.anchoredPosition = new Vector2(0f, -112f);   // under the HUD's coin counter
-        trt.sizeDelta = new Vector2(1400f, 50f);
         toast.outlineWidth = 0.2f;
         toast.outlineColor = new Color(0.17f, 0.1f, 0.06f);   // parchment dark brown
         toast.raycastTarget = false;
+        toastPill.gameObject.SetActive(false);   // last: a text can't be styled while it is hidden
 
 
         hud = Instantiate(hudPrefab, canvasRoot, false);
@@ -1165,7 +1172,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
             march = squad => { World.FollowSquad = squad; SceneTransition.Load(GameScenes.WorldMap); },
             buildingSprite = id => FindObjectsByType<TownBuilding>(FindObjectsSortMode.None).FirstOrDefault(x => x.id == id)?.GetComponent<SpriteRenderer>()?.sprite,
         });
-        toast.transform.SetAsLastSibling();   // messages show over the HUD
+        toastPill.transform.SetAsLastSibling();   // messages show over the HUD
     }
 
     /// <summary>A cheat the server does; the menu says how it went.</summary>
@@ -1660,8 +1667,10 @@ public partial class TownController : MonoBehaviour, ISceneReady
     void Toast(string msg)
     {
         toast.text = msg;
-        toast.transform.SetAsLastSibling();   // over any open screen
-        toast.rectTransform.anchoredPosition = new Vector2(0f, hud != null && hud.BannerShown ? -212f : -112f);
+        toastPill.gameObject.SetActive(!string.IsNullOrEmpty(msg));
+        toastPill.transform.SetAsLastSibling();   // over any open screen
+        toastPill.rectTransform.sizeDelta = toast.GetPreferredValues(msg, 1300f, 0f) + new Vector2(60f, 24f);
+        toastPill.rectTransform.anchoredPosition = new Vector2(0f, hud != null && hud.BannerShown ? -212f : -112f);
         toastUntil = Time.unscaledTime + 2.5f;
     }
 }

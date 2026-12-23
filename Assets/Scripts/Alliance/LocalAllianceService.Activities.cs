@@ -143,6 +143,8 @@ public partial class LocalAllianceService
 
     // ================================================================ alliance research
 
+    public int ResearchLeftToday => Math.Max(0, Alliance.ResearchPerDay - (s.researchDay == Today ? s.researchToday : 0));
+
     public virtual string FundResearch(string id, int coins)
     {
         if (!s.inAlliance) return "You are not in an alliance";
@@ -153,7 +155,10 @@ public partial class LocalAllianceService
         if (a.ResearchLevel(id) >= def.maxLevel) return "Already at max level";
         int left = Enumerable.Range(a.ResearchLevel(id) + 1, def.maxLevel - a.ResearchLevel(id)).Sum(Alliance.ResearchCost) - (a.research.Find(x => x.id == id)?.funded ?? 0);
         coins = Mathf.Min(coins, left);   // never more than the last level needs
+        if (coins > ResearchLeftToday) return $"You can give {ResearchLeftToday:N0} more coins today";
         if (coins <= 0 || !PlayerInventory.Current.SpendCoins(coins)) return $"Needs {coins:N0} coins";
+        s.researchToday = Alliance.ResearchPerDay - ResearchLeftToday + coins;
+        s.researchDay = Today;
         s.coins += coins / Alliance.ResearchCoinsPerAllianceCoin;
         var me = a.Member(PlayerMemberId);
         if (me != null) me.weeklyPoints += coins / 200;

@@ -32,8 +32,8 @@ public static partial class WorldServer
     /// <summary>The player's part (LocalAllianceService.State fields of the same names).</summary>
     [System.Serializable] public class AllianceMeWire
     {
-        public int coins, bossAttacks, lendUses, borrowsToday, warAttacks;
-        public string checkInDay, questClaimWeek, shopDay, expeditionDay, bossDay, lent, lendDay, borrowDay;
+        public int coins, bossAttacks, lendUses, borrowsToday, researchToday, warAttacks;
+        public string checkInDay, questClaimWeek, shopDay, expeditionDay, bossDay, lent, lendDay, borrowDay, researchDay;
         public int[] questClaimed;
         public AllianceShopItem[] shop;
         public AllianceGift[] gifts;

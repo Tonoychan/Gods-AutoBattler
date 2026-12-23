@@ -68,11 +68,20 @@ def test(server):
     check(coins(a) == 5000 and me(a)["coins"] == had + 200, "20,000 coins gone, 200 alliance coins as thanks")
     r = next(x for x in mine(a)["research"] if x["id"] == "might")
     check(r["level"] == 1 and r["funded"] == 0, f"20,000 coins = United Might I ({r})")
-    check(err(a, "/alliance/research/fund", {"id": "might", "coins": 9000}) == "Needs 9,000 coins" and coins(a) == 5000, "can't fund more than you have")
-    check(err(a, "/alliance/research/fund", {"id": "might", "coins": 10}) == "At least 1,000 coins", "no crumbs")
+    fund = lambda p, n: err(p, "/alliance/research/fund", {"id": "might", "coins": n})
+    check(fund(a, 1000) == "You gave 20,000 coins today: come back tomorrow" and coins(a) == 5000, "20,000 coins a day")
+    a.post("/debug/events", {"action": "nextDay"})
+    check(fund(a, 9000) == "Needs 9,000 coins" and coins(a) == 5000, "can't fund more than you have")
+    check(fund(a, 10) == "At least 1,000 coins", "no crumbs")
     server.sql("UPDATE players SET coins = 1000000 WHERE id = ?", (a.id,))
-    err(a, "/alliance/research/fund", {"id": "might", "coins": 900000})
-    check(coins(a) == 1000000 - 280000 and next(x for x in mine(a)["research"] if x["id"] == "might")["level"] == 5, "the last level takes no more than it needs")
+    check(fund(a, 15000) is None and fund(a, 10000) == "You can give 5,000 more coins today" and fund(a, 5000) is None, "a new day, and the rest of it")
+    days = 0
+    while next(x for x in mine(a)["research"] if x["id"] == "might")["level"] < 5 and days < 20:
+        a.post("/debug/events", {"action": "nextDay"}); fund(a, 20000); days += 1
+    check(coins(a) == 1000000 - 280000 and days == 13, f"all five levels take 300,000 coins ({days} more days alone)")
+    a.post("/debug/events", {"action": "nextDay"})
+    check(fund(a, 5000) == "Already at max level", "then no more")
+    a.post("/debug/events", {"action": "today"})
 
     # boss
     boss = mine(a)["boss"]

@@ -274,7 +274,7 @@ public partial class AllianceScreen
 
     void RefreshResearch(AllianceInfo a)
     {
-        researchHead.text = $"Put coins into research: every level helps all members. You have <color={GreenHex}>{PlayerInventory.Current.coins:N0} coins</color>.\nThe alliance thanks you: 1 alliance coin for every {Alliance.ResearchCoinsPerAllianceCoin} coins.";
+        researchHead.text = $"Put coins into research: every level helps all members. You have <color={GreenHex}>{PlayerInventory.Current.coins:N0} coins</color>.\nThe alliance thanks you: 1 alliance coin for every {Alliance.ResearchCoinsPerAllianceCoin} coins. {(S.ResearchLeftToday > 0 ? $"You can give {S.ResearchLeftToday:N0} more today." : $"You gave {Alliance.ResearchPerDay:N0} today: come back tomorrow.")}";
         Clear(researchList);
         foreach (var def in Alliance.Researches)
         {
@@ -292,7 +292,7 @@ public partial class AllianceScreen
                 Show(row.sub2, $"{funded:N0} / {cost:N0} to level {lv + 1}");
             }
             string id = def.id;
-            int have = PlayerInventory.Current.coins;
+            int have = Mathf.Min(PlayerInventory.Current.coins, S.ResearchLeftToday);
             SetButton(row.button2, row.button2Label, "+2,000", St.blue, !max && have >= 2000, () => Give(2000), 150f, 60f);
             RowButton(row, "+10,000", St.orange, !max && have >= 10000, () => Give(10000), 150f, 60f);
             void Give(int coins) => Act(S.FundResearch(id, coins), $"+{coins / Alliance.ResearchCoinsPerAllianceCoin:N0} alliance coins");

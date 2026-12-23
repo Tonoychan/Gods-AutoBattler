@@ -254,6 +254,8 @@ public partial class LocalAllianceService : IAllianceService
         s.lendUses = m.lendUses;
         s.borrowDay = m.borrowDay ?? "";
         s.borrowsToday = m.borrowsToday;
+        s.researchDay = m.researchDay ?? "";
+        s.researchToday = m.researchToday;
         Save();
     }
 

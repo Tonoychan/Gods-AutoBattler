@@ -53,6 +53,7 @@ public class UiTheme : ScriptableObject
     [Tooltip("Font of the building names, level plaques and build timers on the town map.")] public TMP_FontAsset labelFont;
     [Tooltip("Outlined material for labelFont.")] public Material labelMaterial;
     [Tooltip("Plate behind a building's name.")] public Sprite labelPlate;
+    [Tooltip("Solid dark pill behind the Town's short messages: they also show over open panels.")] public Sprite messagePill;
 
     static UiTheme instance;
     public static UiTheme Instance => instance != null ? instance : instance = Resources.Load<UiTheme>(ResourcePath);

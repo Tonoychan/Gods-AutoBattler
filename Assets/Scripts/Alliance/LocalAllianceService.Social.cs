@@ -18,6 +18,8 @@ public partial class LocalAllianceService
         public int lendUses;
         public string borrowDay = "";
         public int borrowsToday;
+        public string researchDay = "";
+        public int researchToday;
         public LoanOffer borrowed = new LoanOffer();
     }
 

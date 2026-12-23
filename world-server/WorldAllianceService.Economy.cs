@@ -19,6 +19,8 @@ sealed partial class WorldAllianceService
     static int ResearchCost(int toLevel) => 20_000 * toLevel;
     /// <summary>Coins put into research: the least at once, and how many give one alliance coin.</summary>
     const int ResearchLeast = 1000, ResearchCoinsPerAllianceCoin = 100;
+    /// <summary>So many coins a player may give in a day, in whatever alliance (the game has the same number).</summary>
+    const int ResearchPerDay = 20_000;
     static int ShopSlots(int level) => level >= TempleLevel ? 8 : level >= ExpeditionLevel ? 6 : 4;
 
     static string Week
@@ -128,7 +130,7 @@ sealed partial class WorldAllianceService
             shopDay = p.shopDay, shop = p.shop, gifts = p.gifts, expeditionDay = p.expeditionDay, bossDay = p.bossDay,
             bossAttacks = p.bossAttacks, lent = p.lent, lendDay = p.lendDay, lendUses = p.lendUses, borrowDay = p.borrowDay,
             ties = a == null ? [] : Ties.Select(t => new AllianceTieDto { activity = t.activity, text = TiedElsewhere(playerId, a, t.activity) ?? "" }).Where(t => t.text.Length > 0).ToList(),
-            borrowsToday = p.borrowsToday, warAttacks = a != null && sh != null && p.warKey == WarKey(a, sh) ? p.warAttacks : 0,
+            borrowsToday = p.borrowsToday, researchDay = p.researchDay, researchToday = p.researchToday, warAttacks = a != null && sh != null && p.warKey == WarKey(a, sh) ? p.warAttacks : 0,
         };
     }
 
@@ -293,8 +295,12 @@ sealed partial class WorldAllianceService
             if (coins < ResearchLeast) return $"At least {ResearchLeast:N0} coins";
             int left = Enumerable.Range(r.level + 1, def.maxLevel - r.level).Sum(ResearchCost) - r.funded;
             coins = Math.Min(coins, left);   // never more than the last level needs
+            int today = p.researchDay == Today ? p.researchToday : 0, more = ResearchPerDay - today;
+            if (coins > more) return more <= 0 ? $"You gave {ResearchPerDay:N0} coins today: come back tomorrow" : $"You can give {more:N0} more coins today";
             if (!db.Spend(playerId, "coins", coins).ok) return $"Needs {coins:N0} coins";
             paid = coins;
+            p.researchDay = Today;
+            p.researchToday = today + coins;
             p.coins += coins / ResearchCoinsPerAllianceCoin;
             p.weeklyPoints += coins / 200;
             db.SetAlliancePlayer(playerId, p);
@@ -381,6 +387,8 @@ sealed class AlliancePlayerState
     public int lendUses { get; set; }
     public string borrowDay { get; set; } = "";
     public int borrowsToday { get; set; }
+    public string researchDay { get; set; } = "";
+    public int researchToday { get; set; }
     public string warKey { get; set; } = "";
     public int warAttacks { get; set; }
     public string fight { get; set; } = "";        // the boss / expedition / war fight started and not reported yet
@@ -468,6 +476,8 @@ sealed class AllianceMeDto
     public int lendUses { get; set; }
     public string borrowDay { get; set; } = "";
     public int borrowsToday { get; set; }
+    public string researchDay { get; set; } = "";
+    public int researchToday { get; set; }
     public int warAttacks { get; set; }
     public List<AllianceTieDto> ties { get; set; } = [];
 }
