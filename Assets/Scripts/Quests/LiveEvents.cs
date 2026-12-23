@@ -45,6 +45,7 @@ public class EventLook
         new EventLook { type = KurukshetraDraftScreen.Type, sub = "Draft five heroes and win as often as you can.", hero = "Krishna", color = C("732F2B"), headline = true },
         new EventLook { type = RelicLabyrinthScreen.Type, sub = "Three floors, ten heroes, and relics that add up.", hero = "Vishnu", color = C("24483F"), headline = true },
         new EventLook { type = SamudraManthanScreen.Type, sub = "Your alliance against another on a map of its own: temples and Amrit pots.", hero = "Vishnu", color = C("1D5F7A"), headline = true },
+        new EventLook { type = SummonFestivalPage.Type, sub = "One hero comes far more often at the Summon Shrine.", hero = "Shiva", color = C("8A1F1F"), headline = true },
         new EventLook { type = "mokshaPatam", sub = "Roll the dice around a board of rewards.", hero = "Vishnu", color = C("7A2E4F") },
         new EventLook { type = TreasureHunt.Type, sub = "Find dig sites on the World Map and send a squad to dig.", hero = "Hamsa", color = C("8A5410"), headline = true },
         new EventLook { type = "tower", sub = "Climb 90 floors of villains.", hero = "Brahma", color = C("6A4FA0") },

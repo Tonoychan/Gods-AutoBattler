@@ -187,6 +187,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         EventLook.Of(RelicLabyrinthScreen.Type).open = _ => relicLabyrinth.Open();
         samudraManthan = new SamudraManthanScreen(canvasRoot) { OpenShop = tokenShop.Open };
         EventLook.Of(SamudraManthanScreen.Type).open = _ => samudraManthan.Open();
+        EventLook.Of(SummonFestivalPage.Type).open = _ => { CloseScreens(); OpenGacha(); };   // the Shrine's second banner
         asuraInvasion = new AsuraInvasionScreen(canvasRoot, QuestGoTo) { OpenShop = tokenShop.Open };
         EventLook.Of("asuraInvasion").open = _ => asuraInvasion.Open();
         EventLook.Of(TreasureHunt.Type).open = _ => OpenWorldMap();   // it has no screen of its own: it is on the map
@@ -1207,6 +1208,8 @@ public partial class TownController : MonoBehaviour, ISceneReady
         debugMenu.Add("SAMUDRA MANTHAN: 5 MINUTES ON", ui.Orange, () => DebugEvent(WorldServer.DebugManthanAsync("skip"), "Your battle is five minutes further"));
         debugMenu.Add("SAMUDRA MANTHAN: +1,000 POINTS", ui.Green, () => DebugEvent(WorldServer.DebugManthanAsync("points"), "+1,000 points for you and your side"));
         debugMenu.Add("SAMUDRA MANTHAN: END THE BATTLE", ui.Violet, () => DebugEvent(WorldServer.DebugManthanAsync("finish"), "Your battle is over: take the reward"));
+        debugMenu.Add("SUMMON FESTIVAL: HERO WITH THE NEXT", ui.Green, () => DebugEvent(WorldServer.DebugFestivalAsync("next"), "The festival's hero comes with your next summon: open the Shrine again"));
+        debugMenu.Add("SUMMON FESTIVAL: +100 SUMMONS", ui.Green, () => DebugEvent(WorldServer.DebugFestivalAsync("summons"), "+100 summons towards the rewards: open the Shrine again"));
         debugMenu.Add("MOKSHA PATAM: +10 DICE", ui.Green, () => DebugEvent(WorldServer.DebugMokshaAsync(10), "+10 dice"));
         debugMenu.Add("TREASURE HUNT: SCOUT EVERY SITE", ui.Orange, () => DebugEvent(WorldServer.DebugTreasureHuntAsync("reveal"), "You know every dig site: World Map"));
         debugMenu.Add("TREASURE HUNT: FINISH DIGGING", ui.Green, () => DebugEvent(WorldServer.DebugTreasureHuntAsync("finish"), "Your squads are done digging"));

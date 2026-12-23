@@ -28,6 +28,7 @@ public class GachaScreen
     readonly GachaBanner banner;
     readonly SummonView v;
     readonly PortalFx portal;
+    readonly SummonFestivalPage festival;
     SummonInfoView info;
     SummonLogView log;
     Coroutine reveal;
@@ -82,6 +83,7 @@ public class GachaScreen
         v.done.onClick.AddListener(ShowMain);
         v.again.onClick.AddListener(() => Summon(lastPulls));
         v.resultsView.SetActive(false);
+        festival = new SummonFestivalPage(v.festival, Summon, ShowMain, () => Summon(lastPulls));
 
         PlayerInventory.Changed += Refresh;
         v.gameObject.SetActive(false);
@@ -97,11 +99,13 @@ public class GachaScreen
         if (v.shrineLevel != null) v.shrineLevel.text = $"Shrine {PlayerBuildings.Current.Level(Buildings.SummonShrine)}";
         ShowMain();
         Refresh();
+        festival.Open();
     }
 
     public void Close()
     {
         StopReveal();
+        festival.Close();
         if (info != null) info.gameObject.SetActive(false);
         if (log != null) log.gameObject.SetActive(false);
         v.gameObject.SetActive(false);
@@ -110,6 +114,7 @@ public class GachaScreen
     public void Tick()
     {
         if (v.message.text.Length > 0 && Time.unscaledTime > messageUntil) v.message.text = "";
+        if (IsOpen && reveal == null && !ShowingResults) festival.Tick();
     }
 
     public void Dispose() => PlayerInventory.Changed -= Refresh;
@@ -120,6 +125,7 @@ public class GachaScreen
         portal.Close();
         v.resultsView.SetActive(false);
         v.mainView.SetActive(true);
+        festival.Fill();
         Refresh();
     }
 
@@ -145,6 +151,7 @@ public class GachaScreen
                     : $"You have {t:N0} coins  ·  enough for {(one > 0 ? t / one : t)} x1 summon{(one > 0 && t / one == 1 ? "" : "s")}";
         bool busy = reveal != null;
         v.done.interactable = v.again.interactable = !busy;
+        festival?.SetButtons(!busy);
         v.againLabel.text = $"Summon x{lastPulls}\n<size=58%>{banner.Cost(lastPulls):N0} coins</size>";
     }
 
@@ -171,7 +178,7 @@ public class GachaScreen
             return;
         }
         // the server's answer comes while the portal opens: the game never waits on it
-        var summon = banner.SummonAsync(pulls, inv, GameCatalog.Instance);
+        var summon = festival.Showing ? festival.SummonAsync(pulls, cost) : banner.SummonAsync(pulls, inv, GameCatalog.Instance);
         lastPulls = pulls;
         portal.Burst();
         reveal = host.StartCoroutine(Reveal(summon, pulls, cost));
@@ -179,10 +186,12 @@ public class GachaScreen
 
     IEnumerator Reveal(System.Threading.Tasks.Task<List<GachaReward>> summon, int pulls, int cost)
     {
+        bool atFestival = festival.Showing;   // a refusal may take the festival away meanwhile
         // the portal opens over the altar and flares; then the results fly out of it
         v.mainView.SetActive(false);
         v.resultsSummary.text = "";
         foreach (Transform child in v.grid) Object.Destroy(child.gameObject);
+        foreach (Transform child in festival.Also) Object.Destroy(child.gameObject);
         bool wasOpen = portal.IsOpen;
         portal.Open();
         portal.Burst();
@@ -194,11 +203,21 @@ public class GachaScreen
             if (summon.IsFaulted) Debug.LogException(summon.Exception);
             reveal = null;
             ShowMain();
-            Say("The summon didn't go through. Try again.");
+            Say(atFestival && festival.Error != null ? festival.Error : "The summon didn't go through. Try again.");
             yield break;
         }
         SummonLog.Current.Add(banner, pulls, cost, results);
         Refresh();
+
+        // the festival's hero gets a page of its own, the rest of the summon beside it
+        var star = atFestival ? results.Find(r => r.kind == GachaRewardKind.Hero && r.hero != null && r.hero.name == festival.HeroId) : null;
+        festival.ShowWin(star, pulls, cost);
+        var grid = star != null ? festival.Also : v.grid;
+        if (star != null)
+        {
+            results = results.Where(r => r != star).ToList();
+            BattleSfx.Play(BattleFxLibrary.Instance != null ? BattleFxLibrary.Instance.victorySound : null, 0.6f);
+        }
 
         v.resultsView.SetActive(true);
         v.resultsTitle.text = $"Summon x{results.Count}";
@@ -212,7 +231,7 @@ public class GachaScreen
             var bgColor = r.kind == GachaRewardKind.Hero && !r.duplicate ? GachaCards.HeroCardBg
                         : r.kind == GachaRewardKind.Skill && !r.duplicate ? GachaCards.SkillCardBg
                         : GachaCards.CardBg;
-            var slot = UiKit.Make("Slot", v.grid);
+            var slot = UiKit.Make("Slot", grid);
             var c = GachaCards.Make(ui, slot, bgColor);
             c.root.GetComponent<RewardCardView>()?.SetKind(r.kind == GachaRewardKind.Hero && !r.duplicate ? RewardCardView.Kind.Hero
                 : r.kind == GachaRewardKind.Skill && !r.duplicate ? RewardCardView.Kind.Skill : RewardCardView.Kind.Shards);
@@ -221,7 +240,7 @@ public class GachaScreen
             c.root.localScale = Vector3.zero;
             cards.Add(c);
         }
-        LayoutRebuilder.ForceRebuildLayoutImmediate(v.grid);
+        LayoutRebuilder.ForceRebuildLayoutImmediate(grid);
         var from = portal.transform.position;
 
         for (int i = 0; i < cards.Count; i++)

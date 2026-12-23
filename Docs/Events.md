@@ -208,14 +208,18 @@ Sizes: S = small, M = medium, L = large.
 - [ ] 5.4 monthly KvK (36): the user wants it as the LAST event, needs 5.3.
 
 **Phase 6: before KvK (user, 2026-12-23)**
-- [ ] 6.1 Rate-up summon festival (26). Design board: three screens at the bottom of the phase 5 canvas, NOT approved yet. Proposed: 7 days, a second banner at the Shrine for the Shrine's coin price; the
+- [x] 6.1 Rate-up summon festival (26). Design board: three screens at the bottom of the phase 5 canvas, approved (user, 2026-12-23), one week a month, Shiva first. 7 days, a second banner at the Shrine for the Shrine's coin price; the
       festival's hero 1% (usually 0.025%), other heroes 0.5%, skills 4%, hero shards 45% (every second one the hero's), skill shards 49.5%; the hero for sure with the 150th summon, the count is kept for the
       next festival; rewards at 10, 30, 60, 100, 200 summons. Mean without luck counted: about 78 summons, 15,600 coins at Shrine level 1.
+      Server: `SummonFestival.cs`, the rolls in `GachaService.Festival`, `festival_count` = summons since the hero last came. Config: hero, heroRate, otherRate, skillRate, heroShardRate, ownShards,
+      guarantee, tiers; a part left out is the built-in one. Test: `test_summon_festival.py`. **A new hero each month is a new schedule entry** (monthly repeats the same hero); the count goes over to it.
+      Game: `SummonFestivalPage` + `SummonFestivalView` on the Summon screen (`HyperCasualKit.SummonFestival.cs`, part of the Summon prefab); `GachaScreen` plays the summon. Not shown during the tutorial.
+      Cheats: hero with the next summon, +100 summons. Checked in Play mode at 2800x1272 and 1920x1080: x1, x10, a new and an owned hero, a claim, the normal banner beside it, the end while it is open.
+      Not checked: a phone.
 - [ ] New in the spec (user, 2026-12-23), read it there: 38 Barbarian Siege (60 waves against every member's castle defence), 39 Dragon Feast (a dragon on the map, 5 attacks, the best hit counts), 40 Kingdom
       Knockout (a 1v1 bracket with coin bets; check gambling rules first). Their boards are for a kingdom, so 5.3 comes before or they start with the one there is.
 - [ ] The live schedule: `server/blueprint.json` has no event yet, all entries are in the Development blueprint only.
-- OPEN, security: `/gacha/summon` takes `forcedHero`, `forcedHeroShards`, `forcedSkillShards` and `shrineLevel` from the game (tutorial and debug menu). A changed game can choose its hero and the lowest price.
-  Close it before launch: forced ones only during the tutorial, the level from `Town.BuildingLevel`.
+- Closed (2026-12-23): `/gacha/summon` takes the Shrine's level from the server, and forced heroes and shards only from an account in the tutorial (at most two heroes, first 7 days not started).
 
 Not planned yet: 2, 4, 12, 27, 31.
 

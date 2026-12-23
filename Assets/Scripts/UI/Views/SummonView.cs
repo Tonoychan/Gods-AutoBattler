@@ -21,4 +21,7 @@ public class SummonView : MonoBehaviour
     public RectTransform grid;
     public Button done, again;
     public TMP_Text againLabel;
+
+    [Header("Summon festival")]
+    public SummonFestivalView festival;
 }

@@ -25,7 +25,8 @@ public static partial class HyperCasualKit
         reg.rewardCard = SavePrefab<RewardCardView>(MakeRewardCard(), ItemDir, "RewardCard", overwrite);
         reg.infoRow = SavePrefab<InfoRowView>(MakeInfoRow(), ItemDir, "InfoRow", overwrite);
         reg.logEntry = SavePrefab<LogEntryView>(MakeLogEntry(), ItemDir, "LogEntry", overwrite);
-        reg.summon = SavePrefab<SummonView>(MakeSummonScreen(), ScreenDir, "Summon", overwrite);
+        if (reg.rewardTile == null) BuildRewards(reg, false);
+        reg.summon = SavePrefab<SummonView>(MakeSummonScreen(reg.rewardTile), ScreenDir, "Summon", overwrite);
         reg.summonInfo = SavePrefab<SummonInfoView>(MakeSummonInfo(), ScreenDir, "SummonInfo", overwrite);
         reg.summonLog = SavePrefab<SummonLogView>(MakeSummonLog(), ScreenDir, "SummonLog", overwrite);
     }
@@ -134,7 +135,7 @@ public static partial class HyperCasualKit
 
     // ---------------------------------------------------------------- Summon screen
 
-    static GameObject MakeSummonScreen()
+    static GameObject MakeSummonScreen(RewardTileView rewardTile)
     {
         var t = UiTheme.Instance;
         var root = NewUI("Summon");
@@ -263,12 +264,14 @@ public static partial class HyperCasualKit
         v.skip = results.AddComponent<Button>();
         v.skip.transition = Selectable.Transition.None;
         v.skip.targetGraphic = dim;
+        var cards = NewUI("Cards", results.transform);   // hidden while the festival's hero arrives
+        Stretch((RectTransform)cards.transform, 0, 0, 0, 0);
         // a dark title plate with gold lettering, so the heading doesn't read as another gold button
-        var banner = PImage(results.transform, "TitlePlate", "Pill_Dark", TC, new Vector2(0f, -26f), new Vector2(760f, 100f));
+        var banner = PImage(cards.transform, "TitlePlate", "Pill_Dark", TC, new Vector2(0f, -26f), new Vector2(760f, 100f));
         banner.color = new Color(0.12f, 0.07f, 0.04f, 0.82f);
         v.resultsTitle = PText(banner.transform, "Title", "Summon x10", 58, ParchmentKit.Hex("FFC23A"), TextAlignmentOptions.Center, PFont.TitleOutlined);
         Stretch(v.resultsTitle.rectTransform, 20, 0, 20, 6);
-        var grid = NewUI("Grid", results.transform);
+        var grid = NewUI("Grid", cards.transform);
         v.grid = (RectTransform)grid.transform;
         Pin(v.grid, MC, new Vector2(0f, 20f), new Vector2(260f * 5 + 24f * 4, 336f * 2 + 24f));
         v.grid.pivot = new Vector2(0.5f, 0.5f);
@@ -279,17 +282,19 @@ public static partial class HyperCasualKit
         g.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
         g.constraintCount = 5;
         g.childAlignment = TextAnchor.MiddleCenter;
-        v.resultsSummary = PText(results.transform, "Summary", "", 26, ParchmentKit.Hex("FFE7B0"), TextAlignmentOptions.Center, PFont.Black, BC, new Vector2(0f, 146f), new Vector2(1700f, 36f));
+        v.resultsSummary = PText(cards.transform, "Summary", "", 26, ParchmentKit.Hex("FFE7B0"), TextAlignmentOptions.Center, PFont.Black, BC, new Vector2(0f, 146f), new Vector2(1700f, 36f));
         var ss = v.resultsSummary.gameObject.AddComponent<Shadow>();
         ss.effectColor = new Color(0f, 0f, 0f, 0.6f);
         ss.effectDistance = new Vector2(0f, -2f);
-        var doneImg = PImage(results.transform, "Done", "Button_Square", BC, new Vector2(-230f, 26f), new Vector2(320f, 104f), true);
+        var doneImg = PImage(cards.transform, "Done", "Button_Square", BC, new Vector2(-230f, 26f), new Vector2(320f, 104f), true);
         var doneLabel = PText(doneImg.transform, "Label", "Done", 40, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Title);
         Stretch(doneLabel.rectTransform, 8, 0, 8, 10);
         v.done = PTap(doneImg.gameObject, doneImg, null, 1.04f);
-        (v.again, v.againLabel) = PButton(results.transform, "Again", "Button_Gold", "Summon x10", 40, BC, new Vector2(190f, 26f), new Vector2(420f, 104f));
+        (v.again, v.againLabel) = PButton(cards.transform, "Again", "Button_Gold", "Summon x10", 40, BC, new Vector2(190f, 26f), new Vector2(420f, 104f));
         v.againLabel.lineSpacing = -14f;
         results.SetActive(false);
+        var normal = new[] { ribbon.gameObject, info.gameObject, hintBack.gameObject, v.hint.gameObject, drops.gameObject, v.pullOne.gameObject, v.pullTen.gameObject };
+        v.festival = MakeSummonFestival(root, main.transform, results.transform, cards, normal, rewardTile);
         return root;
     }
 

@@ -295,6 +295,21 @@ public static partial class WorldServer
     [Serializable] class NewPlayerClaimWire { public string task; public int chest; }
     [Serializable] class ActionWire { public string action; }
     [Serializable] class PointsWire { public int points; }
+    [Serializable] class PullsWire { public int pulls; }
+
+    [Serializable] public class FestivalReply { public FestivalState state; public GachaSummonReply summon; public EventRewardWire[] rewards; }
+    [Serializable] public class FestivalState
+    {
+        public string name, endsUtc, hero, heroName;
+        public bool owned;
+        /// <summary>guarantee: the hero comes with this summon at the latest; left: how many until then; count: made in this festival.</summary>
+        public int guarantee, left, price;
+        public long count;
+        public FestivalChance[] chances;
+        public SurgeTier[] tiers;
+    }
+    /// <summary>In percent, in the festival and in a normal summon. count: how many other heroes; of hero shards, the percent that are the festival hero's.</summary>
+    [Serializable] public class FestivalChance { public string kind; public float festival, normal; public int count; }
     [Serializable] class ActivityWire { public string kind; public int amount; }
     [Serializable] class EventErrorWire { public string error; }
 
@@ -373,6 +388,10 @@ public static partial class WorldServer
     /// <summary>"" = how it is; /enter takes a seat; /squads, /send, /recall, /teleport, /chat (world-server SamudraManthan.Field).</summary>
     public static Task<(ManthanFieldReply reply, string error)> ManthanFieldAsync(string step, ManthanWire body) => EventCall<ManthanFieldReply>("/events/samudraManthan/field" + step, JsonUtility.ToJson(body));
 
+    public static Task<(FestivalReply reply, string error)> SummonFestivalAsync() => EventCall<FestivalReply>("/events/summonFestival", "{}");
+    public static Task<(FestivalReply reply, string error)> SummonAtFestivalAsync(int pulls) => EventCall<FestivalReply>("/events/summonFestival/summon", JsonUtility.ToJson(new PullsWire { pulls = pulls }));
+    public static Task<(FestivalReply reply, string error)> ClaimFestivalAsync(int summons) => EventCall<FestivalReply>("/events/summonFestival/claim", JsonUtility.ToJson(new PointsWire { points = summons }));
+
     static Task<(DraftReply reply, string error)> DraftCall(string step, object body = null) => EventCall<DraftReply>("/events/kurukshetraDraft" + step, body == null ? "{}" : JsonUtility.ToJson(body));
     public static Task<(DraftReply reply, string error)> KurukshetraDraftAsync() => DraftCall("");
     public static Task<(DraftReply reply, string error)> StartDraftAsync() => DraftCall("/start");
@@ -434,6 +453,8 @@ public static partial class WorldServer
     public static Task<(EventsReply reply, string error)> DebugAllianceDuelAsync(int points) => EventCall<EventsReply>("/debug/alliance-duel", JsonUtility.ToJson(new PointsWire { points = points }));
     /// <summary>win, heal or finish (world-server RelicLabyrinth.Debug).</summary>
     public static Task<(EventsReply reply, string error)> DebugLabyrinthAsync(string action) => EventCall<EventsReply>("/debug/labyrinth", JsonUtility.ToJson(new ActionWire { action = action }));
+    /// <summary>next or summons (world-server SummonFestival.Debug).</summary>
+    public static Task<(EventsReply reply, string error)> DebugFestivalAsync(string action) => EventCall<EventsReply>("/debug/festival", JsonUtility.ToJson(new ActionWire { action = action }));
     /// <summary>lobby, start, skip, points or finish (world-server SamudraManthan.Debug).</summary>
     public static Task<(EventsReply reply, string error)> DebugManthanAsync(string action) => EventCall<EventsReply>("/debug/manthan", JsonUtility.ToJson(new ActionWire { action = action }));
     /// <summary>win, lose or finish: the next fight, or all, without them.</summary>
