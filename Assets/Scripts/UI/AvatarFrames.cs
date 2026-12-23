@@ -7,6 +7,7 @@ public static class AvatarFrames
 {
     static readonly (string id, string name, Color tint)[] All =
     {
+        ("king", "King's frame", new Color(0.62f, 0.2f, 0.85f)),
         ("champion", "Champion's frame", new Color(0.86f, 0.22f, 0.16f)), ("finalist", "Silver frame", new Color(0.78f, 0.82f, 0.87f)), ("third", "Bronze frame", new Color(0.72f, 0.43f, 0.2f)),
         ("golden", "Golden frame", new Color(0.96f, 0.65f, 0.14f)), ("laurel", "Laurel frame", new Color(0.18f, 0.62f, 0.42f)),
     };

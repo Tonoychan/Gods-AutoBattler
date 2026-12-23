@@ -68,7 +68,8 @@ public static class Buildings
     };
     /// <summary>"coins", "Food"...: what a producer makes, for its texts.</summary>
     public static string Product(string id) => IsProducer(id) && id != CoinMine ? Produces(id).ToString() : "coins";
-    public static int ProduceRate(string id, int level) => id switch
+    public static int ProduceRate(string id, int level) => Mathf.RoundToInt(PlainRate(id, level) * (1f + LiveEvents.Blessing / 100f));
+    static int PlainRate(string id, int level) => id switch
     {
         Farm => Boost(FoodRate(level), ResearchEffect.Food), LumberMill => Boost(WoodRate(level), ResearchEffect.Wood),
         Quarry => Boost(StoneRate(level), ResearchEffect.Stone), _ => MineRate(level),

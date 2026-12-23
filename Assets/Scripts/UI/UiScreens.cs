@@ -91,6 +91,8 @@ public class UiScreens : ScriptableObject
     public DragonResultView dragonResult;
     [Tooltip("Kingdom Knockout with the laurel shop (Tools > UI > Parchment > Rebuild Kingdom Knockout).")]
     public KingdomKnockoutView kingdomKnockout;
+    [Tooltip("Kingdom War (Tools > UI > Parchment > Rebuild Kingdom War).")]
+    public KingdomWarView kingdomWar;
     [Tooltip("Chat: World / Alliance / Private (Tools > UI > Parchment > Rebuild Chat Screen).")]
     public ChatView chat;
 

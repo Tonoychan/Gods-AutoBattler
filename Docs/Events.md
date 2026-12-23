@@ -210,11 +210,15 @@ Sizes: S = small, M = medium, L = large.
       query over all rows of a run table `Kingdom.Owns(column)`. Who asks first pays their own kingdom's boards. A newcomer has a kingdom with their first request; places are counted from castles on the map plus whoever was here in the
       last day. Setting `KingdomSize`. Bot alliances only in Kingdom 1. Test: `test_kingdoms.py`. Cheats (tab DATE): new kingdom with me, back to Kingdom 1. Shown on the World Map's pill and in Profile > Settings.
 - [ ] 5.3b merging quiet kingdoms: not built, no kingdom needs it before launch. To decide first: when one counts as quiet, how long before players are told, what happens to held buildings and equal alliance tags.
-- [ ] 5.4 monthly KvK (36), the LAST event. Decided (user, 2026-12-23): one week. Days 1 to 6 are scored by an event each, day 7 is an all-out Samudra Manthan battle, all scores together make the winner. 40 fighters a side
-      ("try"); alliance leaders elect the King, a vote counts the members active in the last 7 days ("try"); it only runs once two kingdoms are at least 30 days old.
-      Design board: six screens "Kingdom War" at the bottom of the phase 5 canvas, APPROVED (user, 2026-12-23); the alliance Samudra Manthan pauses in the war week. The days: Power Surge, Boss Rush, Battle Honors, Barbarian Siege, Asura Invasion, Dragon
-      Feast, one a day; a day is worth 100 war points and the battle 300, shared by the two scores (raw scores can't be added: damage and waves are different sizes); the best 50 players of each kingdom count; the battle is
-      `Battleground.cs` as it is, with room for 40 a side; the King picks fighters, substitutes and, if the kingdom leads after day 5, the hour. The personal ranking of the week needs the same evening out between days.
+- [x] 5.4 monthly KvK (36), "Kingdom War". Decided (user, 2026-12-23): one week. Days 1 to 6 are scored by an event each, day 7 is an all-out Samudra Manthan battle (40 a side), all scores together make the winner; alliance
+      leaders elect the King, a vote counts the members active in the last 7 days; it only runs once two kingdoms are at least 30 days old; the alliance Samudra Manthan pauses in that week. Design board: six screens "Kingdom War" on the
+      phase 5 canvas, approved. Server: `KingdomWar.cs`, a schedule entry of type `kingdomWar` (monthly, 7 days); tables `kingdom_war`, `kingdom_vote`, `kingdom_pick`, sign-ups, hour and battle in Samudra Manthan's `war_*`. Things the
+      two kingdoms share use `EventRun.SharedKey`; each kingdom's day is a board `<shared key>#war<day>` + `Kingdom.KeyPartOf`. `EventSchedule.Runs` = the blueprint's runs (`Scheduled`) after `KingdomWar.Change`: it adds each day's event
+      where the schedule has none, takes the alliances' battle out, and hides the war from a kingdom without a rival. The six events call `KingdomWar.Count`. A day is worth 100 war points, the battle 300, shared by the two scores; the best
+      50 players of a kingdom count. The hour is set by the King of the kingdom that leads after day 5; places the King leaves empty go to the strongest who signed up; substitutes get in from minute 5. The King wears the frame `king`.
+      The winners' blessing (5% production in the game, `LiveEvents.Blessing`; 5% march speed on the server) lasts until the next war. Rewards on the result page, after 6 hours by Mail. Test: `test_kingdom_war.py` (a whole week).
+      Game: `KingdomWarScreen` + View, `WarSignView`, `HyperCasualKit.KingdomWar.cs`; the battle is `SamudraManthanScreen.OpenWar`. Cheats (EACH EVENT): start now (a made-up Kingdom 99), points, I am the King, battle now / in 5 minutes
+      (day 7), end, forget; DATE +1 day goes on. Checked in Play mode at 2800x1272: every page, the battle, the end. Not checked: a phone, two real kingdoms in the running game, Postgres, 80 players' frame rate.
 
 **Phase 6: before KvK (user, 2026-12-23)**
 - [x] 6.1 Rate-up summon festival (26). Design board: three screens at the bottom of the phase 5 canvas, approved (user, 2026-12-23), one week a month, Shiva first. 7 days, a second banner at the Shrine for the Shrine's coin price; the

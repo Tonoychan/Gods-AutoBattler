@@ -61,6 +61,8 @@ public class SamudraManthanView : MonoBehaviour
     public EmblemView fieldMine, fieldFoe;
     public TMP_Text fieldMineName, fieldMineScore, fieldFoeName, fieldFoeScore, clock, phase, points, pointsFrom;
     public GameObject newsBox, hint;
+    [Tooltip("Kingdom War: how the whole war stands.")] public GameObject warPill;
+    public TMP_Text warText;
     public News[] news;
 
     [Header("Marches")]

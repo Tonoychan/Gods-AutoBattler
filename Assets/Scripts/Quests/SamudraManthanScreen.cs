@@ -43,6 +43,39 @@ public class SamudraManthanScreen
     public Action OpenShop;
     public bool IsOpen => v.gameObject.activeSelf;
 
+    // ---- the kingdom war's battle (KingdomWarScreen): only the battlefield, then back to the war
+    Action warClosed;
+    int warMine, warFoe, warWorth;   // the war points before the battle, and what it is worth
+    string refused;
+
+    /// <summary>Enters the war's battlefield. Null when it is open, else why not.</summary>
+    public async Task<string> OpenWar(WorldServer.WarBattleWire battle, int mine, int foe, int worth, Action closed)
+    {
+        (warClosed, warMine, warFoe, warWorth) = (closed, mine, foe, worth);
+        fight = new WorldServer.ManthanFight { id = battle.id, startsUtc = battle.startsUtc, opensUtc = battle.opensUtc };
+        field = null;
+        refused = null;
+        v.gameObject.SetActive(true);
+        v.transform.SetAsLastSibling();
+        Show(null);
+        v.title.text = "Kingdom War";
+        v.chip.text = "The last battle";
+        if (await AskField("/enter", new WorldServer.ManthanWire { loadouts = Loadouts() }, At(v.chip))) return null;
+        LeaveWar(false);
+        return refused ?? "The battlefield can't be entered now";
+    }
+
+    void LeaveWar(bool tell)
+    {
+        var closed = warClosed;
+        warClosed = null;
+        v.callout.Hide();
+        CloseCard();
+        v.gameObject.SetActive(false);
+        (field, fight) = (null, null);
+        if (tell) closed?.Invoke();
+    }
+
     public SamudraManthanScreen(RectTransform canvasRoot)
     {
         v = UnityEngine.Object.Instantiate(UiScreens.Instance.samudraManthan, canvasRoot, false);
@@ -140,6 +173,7 @@ public class SamudraManthanScreen
         CloseCard();
         v.gameObject.SetActive(false);
         field = null;
+        warClosed = null;
         LiveEvents.Refresh(true);   // the card and the red dots follow
     }
 
@@ -149,6 +183,7 @@ public class SamudraManthanScreen
         v.callout.Hide();
         if (CardOpen) { CloseCard(); return; }
         if (v.fieldPage.activeSelf && v.chatBig.activeSelf) { v.chatBig.SetActive(false); Panels(); return; }
+        if (warClosed != null) { LeaveWar(true); return; }
         if (v.signPage.activeSelf && !v.fieldPage.activeSelf) { Close(); return; }
         Show(v.signPage);
         if (s != null) FillSign();
@@ -226,7 +261,7 @@ public class SamudraManthanScreen
             return;
         }
         v.tokensText.text = LiveEvents.Tokens.ToString("N0");
-        if (s == null) return;
+        if (s == null || warClosed != null) return;
         SignClock();
         if (v.callPage.activeSelf) CallClock();
         if (Time.unscaledTime - asked > (v.callPage.activeSelf ? 5f : StateSeconds) && !v.endPage.activeSelf) Load();
@@ -441,10 +476,12 @@ public class SamudraManthanScreen
         if (LiveEvents.Now < Utc(fight.opensUtc)) { v.callout.Say($"The battlefield opens {Utc(fight.opensUtc).ToLocalTime().ToString("HH:mm", En)}", At(v.enter)); return; }
         field = null;
         // a seat, and the lineups that defend the castle while they are at home
-        var body = new WorldServer.ManthanWire { loadouts = Enumerable.Range(0, v.picks.Length).Select(i => Team(i) is { Count: > 0 } team ? SquadLoadoutWrap.Json(team) : "").ToArray() };
+        var body = new WorldServer.ManthanWire { loadouts = Loadouts() };
         if (!await AskField("/enter", body, At(v.enter))) return;
         fight.came = true;
     }
+
+    string[] Loadouts() => Enumerable.Range(0, v.picks.Length).Select(i => Team(i) is { Count: > 0 } team ? SquadLoadoutWrap.Json(team) : "").ToArray();
 
     async Task<bool> AskField(string step, WorldServer.ManthanWire body = null, RectTransform at = null)
     {
@@ -457,8 +494,8 @@ public class SamudraManthanScreen
         try
         {
             var (reply, error) = await WorldServer.ManthanFieldAsync(step, body);
-            if (v == null || !IsOpen || fight.id != body.id || step != "/enter" && !v.fieldPage.activeSelf) return false;
-            if (reply?.field == null) { v.callout.Say(error, at ?? At(v.clock)); return false; }
+            if (v == null || !IsOpen || fight?.id != body.id || step != "/enter" && !v.fieldPage.activeSelf) return false;
+            if (reply?.field == null) { refused = error; v.callout.Say(error, at ?? At(v.clock)); return false; }
             field = reply.field;
             answered = Time.unscaledTime;
             if (field.over) { End(); return true; }
@@ -471,6 +508,7 @@ public class SamudraManthanScreen
 
     async void End()
     {
+        if (warClosed != null) { LeaveWar(true); return; }
         var (reply, _) = await WorldServer.ManthanAsync("");
         if (v == null || !IsOpen || reply?.state == null) return;
         s = reply.state;
@@ -735,6 +773,13 @@ public class SamudraManthanScreen
     void FieldClocks()
     {
         float t = T;
+        v.warPill.SetActive(warClosed != null);
+        if (warClosed != null)
+        {
+            long a = field.score[field.side], b = field.score[1 - field.side];
+            int now = a + b == 0 ? warWorth / 2 : (int)Math.Round((double)warWorth * a / (a + b), MidpointRounding.AwayFromZero);
+            v.warText.text = $"The war: {warMine} : {warFoe}. This battle is worth {warWorth}: <color=#FFD877>{now} : {warWorth - now} now</color>";
+        }
         v.clock.text = Clock(t < 0 ? -t : field.length - t);
         string next = field.temples.Where(x => x.opens > t).OrderBy(x => x.opens).Select(x => x.size).FirstOrDefault();
         v.phase.text = t < 0 ? "Until the start" : t >= field.doubleAt ? "Double points" : next == "medium" ? "Small temples only" : next == "big" ? "Small and medium" : "Main fight";
@@ -940,8 +985,8 @@ public class SamudraManthanScreen
     {
         if (Mine(n) is not { } q) return;
         if (q.stage != "home") { v.callout.Say("Change its heroes when it is at home", At(v.picks[n].button)); return; }
-        backToField = true;
-        EventFightScreen.Reopen = Type;
+        if (warClosed != null) { KingdomWarScreen.BackToField = true; EventFightScreen.Reopen = KingdomWarScreen.Type; }
+        else { backToField = true; EventFightScreen.Reopen = Type; }
         World.EditingSquad = n;
         SceneTransition.Load(GameScenes.Lineup);
     }

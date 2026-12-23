@@ -43,6 +43,7 @@ public class EventLook
         new EventLook { type = BarbarianSiegeScreen.Type, sub = "Sixty waves against every castle of your alliance.", hero = "Kumbhakarna", color = C("6B2F1E"), headline = true },
         new EventLook { type = DragonFeastScreen.Type, sub = "One dragon, five attacks: only your best one counts.", hero = "VritraFoe", color = C("23304F"), headline = true },
         new EventLook { type = KingdomKnockoutScreen.Type, sub = "One team against another until only the champion is left.", hero = "Kartikeya", color = C("4B2A5E"), headline = true },
+        new EventLook { type = KingdomWarScreen.Type, sub = "Seven days against another kingdom: every score counts.", hero = "Kartikeya", color = C("4A1D3A"), headline = true },
         new EventLook { type = "allianceDuel", sub = "Your alliance against another: win more days of the week.", hero = "Kartikeya", color = C("3E3A78"), headline = true },
         new EventLook { type = MirrorBrawlScreen.Type, sub = "The same five heroes for everyone: outplay the others.", hero = "Hanuman", color = C("1F4E5F"), headline = true },
         new EventLook { type = KurukshetraDraftScreen.Type, sub = "Draft five heroes and win as often as you can.", hero = "Krishna", color = C("732F2B"), headline = true },
@@ -106,6 +107,7 @@ public static class LiveEvents
             .ToList();
         Loaded = true;
         Tokens = reply.tokens;
+        PlayerPrefs.SetInt(BlessingKey, reply.blessing);
         if (reply.frames != null) PlayerPrefs.SetString(FramesKey, string.Join(",", reply.frames));   // also shown without a connection
         foreach (var m in reply.mails ?? new WorldServer.EventMailWire[0])
             PlayerMail.SendReceived(MailKind.System, m.title, m.body, "Events", WorldServer.EventRewardWire.Items(m.rewards));
@@ -113,7 +115,9 @@ public static class LiveEvents
         Changed?.Invoke();
     }
 
-    const string FramesKey = "player.frames";
+    const string FramesKey = "player.frames", BlessingKey = "player.blessing";
+    /// <summary>The blessing of the kingdom that won the last Kingdom War: percent more production and march speed (the server keeps it, and speeds the marches).</summary>
+    public static int Blessing => PlayerPrefs.GetInt(BlessingKey, 0);
     /// <summary>The player has won this avatar frame (the server keeps them).</summary>
     public static bool HasFrame(string id) => PlayerPrefs.GetString(FramesKey, "").Split(',').Contains(id);
 

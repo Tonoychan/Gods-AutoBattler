@@ -39,7 +39,7 @@ public static partial class WorldServer
             (list ?? new EventRewardWire[0]).Where(r => r != null).Select(r => r.Item()).ToList();
     }
 
-    [Serializable] public class EventsReply { public string serverTime; public EventWire[] events; public EventMailWire[] mails; public int tokens, daysAhead; public string[] frames; }
+    [Serializable] public class EventsReply { public string serverTime; public EventWire[] events; public EventMailWire[] mails; public int tokens, daysAhead, blessing; public string[] frames; }
     [Serializable] public class EventWire { public string id, key, type, name, startUtc, endUtc, note, hero; public long score, goal; public int claimable; }
     [Serializable] public class EventMailWire { public string title, body; public EventRewardWire[] rewards; }
 
@@ -84,6 +84,34 @@ public static partial class WorldServer
     [Serializable] public class LaurelShopReply { public LaurelShopState state; public EventRewardWire[] rewards; }
     [Serializable] public class LaurelShopState { public int laurels; public LaurelItemWire[] items; }
     [Serializable] public class LaurelItemWire { public string id, name; public int price, stock, left; public bool owned; public EventRewardWire[] rewards; }
+    [Serializable] public class WarReply { public WarState state; public EventRewardWire[] rewards; }
+    /// <summary>world-server KingdomWar.State. day: 1 to 7. picked and pick: 0 no, 1 fighter, 2 substitute.</summary>
+    [Serializable] public class WarState
+    {
+        public string name, dayEndsUtc, endsUtc, kingdom, foe, today, electionUtc, myVote;
+        public int day, points, foePoints, dayPoints, battlePoints, top, voteCounts, signCount, townHall, seats, substitutes, picked, myPlace, bestPlaces, blessing;
+        public long myWeek;
+        public bool isKing, over, won, paid, electing, canVote, signed, canSign, choosing, setsHour, hourOpen;
+        public WarWho king, foeKing;
+        public WarDay[] days;
+        public EventBoardWire best;
+        public SurgeTier[] tiers;
+        public WarCandidate[] candidates;
+        public WarHour[] slots;
+        public WarSign[] signups;
+        public WarBattleWire battle;
+        public BoardRowWire[] week;
+        public EventRewardWire[] win, lose, bestRewards;
+    }
+    [Serializable] public class WarWho { public string name, avatar; }
+    /// <summary>points: -1 = the day is still to come.</summary>
+    [Serializable] public class WarDay { public string type, name; public long mine, foe; public int points, foePoints; }
+    [Serializable] public class WarCandidate { public string id, alliance, tag; public long power; public int votes; public WarWho who; }
+    [Serializable] public class WarHour { public string startsUtc; public bool set; }
+    [Serializable] public class WarSign { public string id, name, avatar, tag; public int power, pick; }
+    /// <summary>mine: the player is a fighter or a substitute.</summary>
+    [Serializable] public class WarBattleWire { public string id, startsUtc, opensUtc; public bool over, mine; public long score, foeScore; public int points, foePoints; }
+    [Serializable] public class WarWire { public string candidate; public string[] fighters, subs; public int slot = -1, points; public bool join = true; }
     [Serializable] class KnockoutBetWire { public int round, slot, amount; public string side; }
     [Serializable] class TokenBuyWire { public string id; }
     [Serializable] public class NewPlayerReply { public NewPlayerState state; public EventRewardWire[] rewards; }
@@ -441,6 +469,9 @@ public static partial class WorldServer
     public static Task<(LaurelShopReply reply, string error)> LaurelShopAsync() => EventCall<LaurelShopReply>("/events/laurel-shop", "{}");
     public static Task<(LaurelShopReply reply, string error)> BuyWithLaurelsAsync(string id) => EventCall<LaurelShopReply>("/events/laurel-shop/buy", JsonUtility.ToJson(new TokenBuyWire { id = id }));
 
+    /// <summary>step: "", /vote, /sign, /pick, /claim or /reward.</summary>
+    public static Task<(WarReply reply, string error)> KingdomWarAsync(string step, WarWire body = null) => EventCall<WarReply>("/events/kingdomWar" + step, JsonUtility.ToJson(body ?? new WarWire()));
+
     public static Task<(SiegeReply reply, string error)> BarbarianSiegeAsync() => EventCall<SiegeReply>("/events/barbarianSiege", "{}");
     public static Task<(SiegeReply reply, string error)> ChooseSiegeAsync(string day, string startUtc) =>
         EventCall<SiegeReply>("/events/barbarianSiege/choose", JsonUtility.ToJson(new InvasionChooseWire { day = day, startUtc = startUtc }));
@@ -536,6 +567,8 @@ public static partial class WorldServer
     public static Task<(EventsReply reply, string error)> DebugLabyrinthAsync(string action) => EventCall<EventsReply>("/debug/labyrinth", JsonUtility.ToJson(new ActionWire { action = action }));
     /// <summary>again or hit (world-server DragonFeast.Debug).</summary>
     public static Task<(EventsReply reply, string error)> DebugDragonAsync(string action) => EventCall<EventsReply>("/debug/dragon", JsonUtility.ToJson(new ActionWire { action = action }));
+    /// <summary>start, points, king, battle, lobby, finish or forget (world-server KingdomWar.Debug).</summary>
+    public static Task<(EventsReply reply, string error)> DebugKingdomWarAsync(string action) => EventCall<EventsReply>("/debug/kingdom-war", JsonUtility.ToJson(new ActionWire { action = action }));
     /// <summary>new: opens another kingdom and puts the player there; first: back to Kingdom 1. Leaves the alliance.</summary>
     public static Task<(EventsReply reply, string error)> DebugKingdomAsync(string action) => EventCall<EventsReply>("/debug/kingdom", JsonUtility.ToJson(new ActionWire { action = action }));
     /// <summary>fill, next, bets, finish, laurels or forget (world-server KingdomKnockout.Debug).</summary>

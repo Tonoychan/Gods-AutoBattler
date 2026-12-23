@@ -459,6 +459,11 @@ public static partial class HyperCasualKit
         (v.fieldMine, v.fieldMineName, v.fieldMineScore) = FieldSide("Mine", true);
         (v.fieldFoe, v.fieldFoeName, v.fieldFoeScore) = FieldSide("Foe", false);
         v.clock = ManText(top.transform, "Clock", "12:41", 54, ManGold, TextAlignmentOptions.Center, PFont.Title, 370, 8, 370, 64);
+        var war = PImage(top.transform.parent, "War", "Pill_Dark", TC, new Vector2(0f, -140f), new Vector2(900f, 48f));
+        v.warPill = war.gameObject;
+        v.warText = Fit(PText(war.transform, "Text", "The war: 310 : 290", 25, Color.white, TextAlignmentOptions.Center, PFont.Black), 16f);
+        Stretch(v.warText.rectTransform, 18, 0, 18, 3);
+        war.gameObject.SetActive(false);
         v.phase = ManText(top.transform, "Phase", "Main fight", 23, Color.white, TextAlignmentOptions.Center, PFont.Black, 370, 72, 370, 34);
         var feed = ManBox(page, "News", ManDark, 26f);
         Pin(feed.rectTransform, TR, new Vector2(-20f, -16f), new Vector2(440f, 128f));

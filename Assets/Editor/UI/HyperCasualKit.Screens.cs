@@ -209,6 +209,7 @@ public static partial class HyperCasualKit
         BuildBarbarianSiege(reg, overwrite);
         BuildDragonFeast(reg, overwrite);
         BuildKingdomKnockout(reg, overwrite);
+        BuildKingdomWar(reg, overwrite);
         BuildBackpack(reg, overwrite);
         BuildAvatars(reg, overwrite);
         BuildBuildings(reg, overwrite);

@@ -55,6 +55,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
     BarbarianSiegeScreen barbarianSiege;
     DragonFeastScreen dragonFeast;
     KingdomKnockoutScreen knockout;
+    KingdomWarScreen kingdomWar;
     EventFightScreen eventFight;
     TrimurtiTowerScreen tower;
     DivinePathScreen divinePath;
@@ -200,6 +201,8 @@ public partial class TownController : MonoBehaviour, ISceneReady
         knockout = new KingdomKnockoutScreen(canvasRoot);
         EventLook.Of(KingdomKnockoutScreen.Type).open = _ => knockout.Open();
         tokenShop.OpenLaurels = knockout.OpenShop;
+        kingdomWar = new KingdomWarScreen(canvasRoot, samudraManthan);
+        EventLook.Of(KingdomWarScreen.Type).open = _ => kingdomWar.Open();
         EventLook.Of(TreasureHunt.Type).open = _ => OpenWorldMap();   // it has no screen of its own: it is on the map
         EventLook.Of(TrimurtiTowerScreen.Type).open = _ => tower.Open();
         EventLook.Of("divinePath").open = _ => divinePath.Open();
@@ -237,7 +240,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         // back from an event's fight, or from setting its team
         if (EventFightScreen.Reopen != null)
         {
-            if (EventFightScreen.Reopen == TrimurtiTowerScreen.Type) tower.Open(); else if (EventFightScreen.Reopen == MirrorBrawlScreen.Type) mirrorBrawl.Open(); else if (EventFightScreen.Reopen == KurukshetraDraftScreen.Type) kurukshetraDraft.Open(); else if (EventFightScreen.Reopen == RelicLabyrinthScreen.Type) relicLabyrinth.Open(); else if (EventFightScreen.Reopen == SamudraManthanScreen.Type) samudraManthan.Open(); else if (EventFightScreen.Reopen == BarbarianSiegeScreen.Type) barbarianSiege.Open(); else if (EventFightScreen.Reopen == KingdomKnockoutScreen.Type) knockout.Open(); else eventFight.Open(EventFightScreen.Reopen);
+            if (EventFightScreen.Reopen == TrimurtiTowerScreen.Type) tower.Open(); else if (EventFightScreen.Reopen == MirrorBrawlScreen.Type) mirrorBrawl.Open(); else if (EventFightScreen.Reopen == KurukshetraDraftScreen.Type) kurukshetraDraft.Open(); else if (EventFightScreen.Reopen == RelicLabyrinthScreen.Type) relicLabyrinth.Open(); else if (EventFightScreen.Reopen == SamudraManthanScreen.Type) samudraManthan.Open(); else if (EventFightScreen.Reopen == BarbarianSiegeScreen.Type) barbarianSiege.Open(); else if (EventFightScreen.Reopen == KingdomKnockoutScreen.Type) knockout.Open(); else if (EventFightScreen.Reopen == KingdomWarScreen.Type) kingdomWar.Open(); else eventFight.Open(EventFightScreen.Reopen);
             EventFightScreen.Reopen = null;
         }
         // back from an Arena fight or from setting an Arena team: reopen Events on the Arena tab
@@ -683,7 +686,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         if (toast != null && toast.text.Length > 0 && Time.unscaledTime > toastUntil) toast.text = "";
 
         // a full-screen screen hides the town completely: stop drawing the world under it (GPU and battery on phones)
-        bool covered = backpack.IsOpen || kurukshetraDraft.IsOpen || relicLabyrinth.IsOpen || samudraManthan.IsOpen || powerSurge.IsOpen || eventFight.IsOpen || tower.IsOpen || divinePath.IsOpen || battleHonors.IsOpen || allianceDuel.IsOpen || mokshaPatam.IsOpen || mirrorBrawl.IsOpen || asuraInvasion.IsOpen || barbarianSiege.IsOpen || dragonFeast.IsOpen || knockout.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen || quests.IsOpen || events.IsOpen || mailScreen.IsOpen || dealsScreen.IsOpen || storeScreen.IsOpen || (gacha != null && gacha.IsOpen)
+        bool covered = backpack.IsOpen || kurukshetraDraft.IsOpen || relicLabyrinth.IsOpen || samudraManthan.IsOpen || powerSurge.IsOpen || eventFight.IsOpen || tower.IsOpen || divinePath.IsOpen || battleHonors.IsOpen || allianceDuel.IsOpen || mokshaPatam.IsOpen || mirrorBrawl.IsOpen || asuraInvasion.IsOpen || barbarianSiege.IsOpen || dragonFeast.IsOpen || knockout.IsOpen || kingdomWar.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen || quests.IsOpen || events.IsOpen || mailScreen.IsOpen || dealsScreen.IsOpen || storeScreen.IsOpen || (gacha != null && gacha.IsOpen)
                        || researchScreen.IsOpen || allianceScreen.IsOpen || BuildingScreenOpen;
         SetWorldVisible(!covered);
         if (!covered) PlaceNameTags();
@@ -1210,6 +1213,14 @@ public partial class TownController : MonoBehaviour, ISceneReady
         debugMenu.Add("ASURA INVASION: END", ui.Violet, () => DebugEvent(WorldServer.DebugInvasionAsync("end"), "The invasion is over"));
         debugMenu.Add("ASURA INVASION: CHOOSE AGAIN", ui.Violet, () => DebugEvent(WorldServer.DebugInvasionAsync("forget"), "Today's start can be chosen again"));
         void Knockout(string label, Sprite look, string action, string done) => debugMenu.Add("KNOCKOUT: " + label, look, () => DebugEvent(WorldServer.DebugKnockoutAsync(action), done));
+        void War(string label, Sprite look, string action, string done) => debugMenu.Add("KINGDOM WAR: " + label, look, () => DebugEvent(WorldServer.DebugKingdomWarAsync(action), done));
+        War("START NOW", ui.Orange, "start", "A war against a made-up kingdom, day 1. DATE: +1 DAY goes on");
+        War("POINTS FOR BOTH", ui.Orange, "points", "Points on every day so far, for you and both kingdoms");
+        War("I AM THE KING", ui.Orange, "king", "You are the King: pick the fighters from day 4 on");
+        War("BATTLE IN 5 MINUTES", ui.Orange, "lobby", "Day 7 only: the battlefield is open, with bots on both sides");
+        War("BATTLE NOW", ui.Orange, "battle", "Day 7 only: the last battle, with bots on both sides");
+        War("END THE BATTLE", ui.Violet, "finish", "The battle and the war are over");
+        War("FORGET IT", ui.Violet, "forget", "This war never was");
         Knockout("86 RIVALS JOIN", ui.Orange, "fill", "You and 86 made-up players are signed up");
         Knockout("NEXT ROUND NOW", ui.Orange, "next", "Sign-up is closed, or the next round is fought: open the event");
         Knockout("RIVALS BET", ui.Orange, "bets", "Made-up players bet on the open matches (from the last 16 on)");
@@ -1429,6 +1440,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
             else if (newPlayer.IsOpen) newPlayer.Close();
             else if (tokenShop.IsOpen) tokenShop.Close();
             else if (powerSurge.IsOpen) powerSurge.Close();
+            else if (kingdomWar.IsOpen) kingdomWar.Back();   // after the events that open over it
             else if (events.IsOpen) events.Close();
             else if (heroes.IsOpen) heroes.Back();
             else if (skills.IsOpen) skills.Back();
@@ -1464,6 +1476,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         barbarianSiege.Close();
         dragonFeast.Close();
         knockout.Close();
+        kingdomWar.Close();
         liftGovardhan.Close();
         mythQuiz.Close();
         newPlayer.Close();

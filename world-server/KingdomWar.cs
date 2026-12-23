@@ -266,7 +266,7 @@ sealed class KingdomWar(GameDatabase db, EventBoards boards, SamudraManthan fiel
     void MakeBattle(EventRun run, KingdomWarConfig c, string foe, DateTime starts, int bots)
     {
         var (a, b) = string.CompareOrdinal(Kingdom.Id, foe) < 0 ? (Kingdom.Id, foe) : (foe, Kingdom.Id);
-        ManthanSide Side(string k) => new(k, Kingdom.Name(k), "", 0, 0);
+        ManthanSide Side(string k) => new(k, Kingdom.Name(k), "", Kingdom.Number(k) % 8, Kingdom.Number(k) % 8);
         // the week's rewards come from the war; the battle itself pays its fighters event tokens
         var pays = new ManthanPays([R("tokens", 200)], [R("tokens", 100)], [R("tokens", 30)], [], 1000, 0, 0);
         field.MakeWar(BattleId(run, a, b), run.SharedKey, starts, new ManthanInfo(run.Name, Side(a), Side(b), c.field!, pays, c.seats), [Team(run, c, a), Team(run, c, b)], bots);
