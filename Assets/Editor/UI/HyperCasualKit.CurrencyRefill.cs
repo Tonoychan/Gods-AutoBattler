@@ -27,15 +27,16 @@ public static partial class HyperCasualKit
         TopStrip(v.body.rectTransform, 40, 98, 40, 100);
         v.body.textWrappingMode = TextWrappingModes.Normal;
 
-        var bal = PImage(p, "Gems", "Pill_Dark", TC, new Vector2(0f, -22f), new Vector2(360f, 56f));
+        // 35% bigger than before (canvas): 486 x 76, gem 54, label 30, amount 38
+        var bal = PImage(p, "Gems", "Pill_Dark", TC, new Vector2(0f, -14f), new Vector2(486f, 76f));
         var gem = NewUI("Icon", bal.transform);
-        Pin((RectTransform)gem.transform, ML, new Vector2(12f, 0f), new Vector2(40f, 40f));
+        Pin((RectTransform)gem.transform, ML, new Vector2(16f, 0f), new Vector2(54f, 54f));
         v.gemIcon = AddImage(gem, t != null && t.gemIcon != null ? t.gemIcon : GameIcon("GemPile"), false);
         v.gemIcon.raycastTarget = false;
-        var balLbl = PText(bal.transform, "Label", "Your gems", 22, Color.white, TextAlignmentOptions.Left, PFont.Black);
-        Stretch(balLbl.rectTransform, 64, 0, 140, 4);
-        v.gemBalance = PText(bal.transform, "Value", "0", 28, Color.white, TextAlignmentOptions.Right, PFont.Black);
-        Stretch(v.gemBalance.rectTransform, 200, 0, 16, 4);
+        var balLbl = PText(bal.transform, "Label", "Your gems", 30, Color.white, TextAlignmentOptions.Left, PFont.Black);
+        Stretch(balLbl.rectTransform, 86, 0, 190, 4);
+        v.gemBalance = PText(bal.transform, "Value", "0", 38, Color.white, TextAlignmentOptions.Right, PFont.Black);
+        Stretch(v.gemBalance.rectTransform, 270, 0, 22, 4);
 
         v.shortfall = PText(p, "Short", "", 24, ParchmentKit.Hex("C07A1A"), TextAlignmentOptions.Center, PFont.Black);
         TopStrip(v.shortfall.rectTransform, 40, 204, 40, 34);

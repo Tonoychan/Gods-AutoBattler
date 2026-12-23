@@ -100,6 +100,11 @@ public class BuildingPanel
         v.toLevel.text = max ? "" : (level + 1).ToString();
         v.toBadge.SetActive(!max);
         v.levelArrow.SetActive(!max);
+        // at max level the one badge sits in the middle, not on the left of an empty row (canvas)
+        var fromChip = (RectTransform)v.fromLevel.transform.parent;
+        float ax = max ? 0.5f : 0f;
+        fromChip.anchorMin = fromChip.anchorMax = fromChip.pivot = new Vector2(ax, 0.5f);
+        fromChip.anchoredPosition = Vector2.zero;
 
         // requirement and time chips
         bool needsHall = !max && !building && id != Buildings.TownHall && level + 1 > pb.Level(Buildings.TownHall);

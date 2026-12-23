@@ -195,7 +195,7 @@ public class SkillPicker
         bool inSlot = s == current;
         v.detailOwner.text = inSlot ? $"<color=#{InSlot}>Equipped in this slot</color>"
                            : owner.Length > 0 ? $"<color=#{Taken}>{owner}</color><color=#{Muted}>: equipping it here moves it</color>"
-                           : $"<color=#{Muted}>Free to equip</color>";
+                           : "";   // nothing to say for a free skill (canvas: "Free to equip" removed)
         v.equip.interactable = !inSlot;
         v.equipLabel.text = inSlot ? "Equipped" : "Equip";
     }

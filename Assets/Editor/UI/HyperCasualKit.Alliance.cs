@@ -509,7 +509,7 @@ public static partial class HyperCasualKit
 
         // header: back, title, subtitle, coins and alliance coins
         (v.back, _) = PHeader(root.transform, "Alliance");
-        v.subtitle = PText(root.transform, "Subtitle", "", 24, new Color(1f, 1f, 1f, 0.75f), TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(640f, -30f), new Vector2(620f, 60f));   // one line for "... cuts 2 min"
+        v.subtitle = PText(root.transform, "Subtitle", "", 24, new Color(1f, 1f, 1f, 0.75f), TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(900f, -30f), new Vector2(820f, 60f));   // right of the Join / Create tabs (canvas), one line
         v.subtitle.textWrappingMode = TextWrappingModes.Normal;
         v.subtitle.enableAutoSizing = true;
         v.subtitle.fontSizeMin = 16;

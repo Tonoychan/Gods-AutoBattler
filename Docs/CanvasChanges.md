@@ -14,23 +14,23 @@ hand-edit prefabs. Tick a line when it is built (the user then checks it in Unit
 - [x] Campaign and World buttons in the same style, sitting lower.
 
 ## Other screens (artboard name in brackets)
-- [ ] Storehouse: the level number centred (`Storehouse`).
-- [ ] Story popup: the tutorial character 50% bigger (`Town_StoryPopup`).
+- [x] Storehouse: the level number centred at max level, also on the Workshop and every building panel (`Storehouse`).
+- [x] Story popup: the tutorial character 50% bigger (`Town_StoryPopup`).
 - [ ] Town Hall: each newly unlocked feature gives 10 gems, with a Claim button beside it (`TownHall`).
 - [ ] Research: the tabs and the details look joined (`Research`).
 - [ ] Summon Shrine: panel top middle, "Divine Summon" no longer looks like a button, the "Can drop" strip removed, a third button Summon x100 (`Summon`).
-- [ ] Skill picker: "Free to equip" removed (`Heroes_SkillPicker`).
+- [x] Skill picker: "Free to equip" removed (`Heroes_SkillPicker`).
 - [ ] Summon results: total coins shown (`Summon_Results`).
 - [ ] Backpack: resources shown (`Backpack`).
 - [ ] Lineup: a better place for power and Auto; hero level and stars on the faces (`Lineup`).
 - [ ] Skills: icons as big as the hero faces (`Skills`).
-- [ ] Coin refill popup: "Your gems" bigger (`Popup_CurrencyRefill`).
+- [x] Coin refill popup: "Your gems" bigger (`Popup_CurrencyRefill`).
 - [ ] Battle result: VICTORY no longer looks like a button, stars bigger than the word; a Defeat screen beside it; a win shows level select instead of Town, Town on a loss (`Battle_Result`, `Battle_Defeat`).
 - [ ] Quests: the top rewards bar bigger on Daily and Weekly, the Divine Path bar above it; none on Story (`Quests_Daily`, `Quests_Weekly`, `Quests_Story`).
 - [x] Battle: 3-2-1 countdown at any speed (built 2026-12-23).
 - [x] Events: Arena, Unranked and Ranked move to a PvP screen (`Events_Live` and the PvP artboard).
 - [x] Calendar: its own screen from the Calendar button (`Events_Calendar`).
-- [ ] Alliance (not a member): header text no longer runs under Join / Create (`Alliance`).
+- [x] Alliance (not a member): header text no longer runs under Join / Create (`Alliance`).
 
 ## World Map
 - [x] Right column Quests, Events, Mail, Shop (Deals renamed); Find beside Squads (built 2026-12-24).

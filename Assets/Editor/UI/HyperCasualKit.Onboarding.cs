@@ -48,13 +48,13 @@ public static partial class HyperCasualKit
         v.pointer = ptr.rectTransform;
 
         var guide = NewUI("Vishvakarma", root.transform);
-        Pin((RectTransform)guide.transform, BL, new Vector2(-30f, -20f), new Vector2(460f, 620f));
+        Pin((RectTransform)guide.transform, BL, new Vector2(-30f, -20f), new Vector2(690f, 930f));   // 50% bigger (canvas), grows upwards
         v.guide = guide.AddComponent<Image>();
         v.guide.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Resources/HeroUi/Vishvakarma_Portrait.png");
         v.guide.preserveAspect = true;
         v.guide.raycastTarget = false;
 
-        var bubble = PImage(root.transform, "Bubble", "Card", BL, new Vector2(380f, 200f), new Vector2(780f, 230f));
+        var bubble = PImage(root.transform, "Bubble", "Card", BL, new Vector2(610f, 200f), new Vector2(780f, 230f));   // 230 right, clear of the bigger guide
         CornerRadius(bubble, 26f);
         bubble.color = ParchmentKit.Parchment;
         bubble.raycastTarget = false;
