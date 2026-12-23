@@ -14,7 +14,8 @@ public static class IconSheetImporter
 {
     const string SheetDir = "Assets/UI/IconSheets";
     const string OutDir = "Assets/UI/Icons/Game";
-    const int Cols = 4, Rows = 2, MaxSize = 256, Pad = 4, MinPiece = 60;
+    const int Pad = 4, MinPiece = 60;
+    const string PictureDir = "Assets/Art/MapSource", EventDir = "Assets/Art/Events";
 
     [MenuItem("Tools/UI/Import Icon Sheets", priority = 40)]
     static void ImportAll()
@@ -25,12 +26,31 @@ public static class IconSheetImporter
         AssetDatabase.Refresh();
     }
 
+    /// <summary>Whole pictures (Docs/Art/PlaceholderPrompts.md part 1): the map's to Resources/Map, Krishna and his hill to Art/Events.</summary>
+    [MenuItem("Tools/UI/Import Map Pictures", priority = 41)]
+    public static void ImportPictures()
+    {
+        Directory.CreateDirectory(EventDir);
+        foreach (var png in Directory.GetFiles(PictureDir, "*.png"))
+        {
+            string name = Path.GetFileNameWithoutExtension(png);
+            bool ui = name is "KrishnaLifting" or "GovardhanHill";
+            Debug.Log(Cut(png.Replace('\\', '/'), new[] { name }, 1, 1, ui ? EventDir : "Assets/Resources/Map", ui ? 900 : 512, 6));
+        }
+    }
+
     public static string Import(string pngPath)
     {
         string namesPath = Path.ChangeExtension(pngPath, ".txt");
         if (!File.Exists(namesPath)) return $"{pngPath}: no {Path.GetFileName(namesPath)} with the icon names, skipped";
         var names = File.ReadAllLines(namesPath).Select(l => l.Trim()).Where(l => l.Length > 0).ToArray();
 
+        return Cut(pngPath, names, 4, 2, OutDir, 256, 0);
+    }
+
+    /// <summary>edge: only pixels this close to the background can be see-through (a picture with green in it); 0 = anywhere (glows).</summary>
+    static string Cut(string pngPath, string[] names, int Cols, int Rows, string outDir, int MaxSize, int edge)
+    {
         var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
         tex.LoadImage(File.ReadAllBytes(pngPath));
         int W = tex.width, H = tex.height, N = W * H;
@@ -40,14 +60,24 @@ public static class IconSheetImporter
         // ---- key: pure green is background; pixels next to it get alpha from their excess green
         var px = new Color[N];
         var solid = new bool[N];
+        bool Background(Color32 p) => p.g > 190 && (p.g - Mathf.Max(p.r, p.b)) / 255f > 0.43f;
+        bool NearBackground(int i)
+        {
+            if (edge == 0) return true;
+            int x = i % W, y = i / W;
+            for (int yy = Math.Max(0, y - edge); yy <= Math.Min(H - 1, y + edge); yy++)
+                for (int xx = Math.Max(0, x - edge); xx <= Math.Min(W - 1, x + edge); xx++)
+                    if (Background(src[yy * W + xx])) return true;
+            return false;
+        }
         for (int i = 0; i < N; i++)
         {
             var p = src[i];
             float r = p.r / 255f, g = p.g / 255f, b = p.b / 255f;
             float excess = Mathf.Max(0f, g - Mathf.Max(r, b));
-            if (p.g > 190 && excess > 0.43f) continue;                  // background
+            if (Background(p)) continue;
             float a = 1f;
-            if (p.g > 150 && excess > 0.06f)
+            if (p.g > 150 && excess > 0.06f && NearBackground(i))
             {
                 // bright green-tinted: an edge or a soft glow painted over the green screen.
                 // p = a·F + (1-a)·green, and F has no excess green, so the excess is the background share
@@ -93,7 +123,7 @@ public static class IconSheetImporter
             }
             if (count < MinPiece) continue;
             // the Gemini watermark sparkle sits in the bottom-right corner
-            if (count < 4000 && minX > W * 0.9f && maxY < H * 0.12f) continue;
+            if ((count < 4000 || Cols == 1) && minX > W * 0.9f && maxY < H * 0.12f) continue;
             int col = Mathf.Clamp((int)(sx / count) / cw, 0, Cols - 1);
             int row = Mathf.Clamp((H - 1 - (int)(sy / count)) / ch, 0, Rows - 1);
             cells[row * Cols + col].Add((minX, minY, maxX, maxY));
@@ -116,7 +146,7 @@ public static class IconSheetImporter
             cut.Apply();
             float k = Mathf.Min(1f, MaxSize / (float)Mathf.Max(w, h));
             var outTex = k < 1f ? Scale(cut, Mathf.RoundToInt(w * k), Mathf.RoundToInt(h * k)) : cut;
-            string path = $"{OutDir}/{names[c]}.png";
+            string path = $"{outDir}/{names[c]}.png";
             File.WriteAllBytes(path, outTex.EncodeToPNG());
             if (outTex != cut) UnityEngine.Object.DestroyImmediate(outTex);
             UnityEngine.Object.DestroyImmediate(cut);
@@ -125,7 +155,7 @@ public static class IconSheetImporter
             imp.textureType = TextureImporterType.Sprite;
             imp.spriteImportMode = SpriteImportMode.Single;
             imp.alphaIsTransparency = true;
-            imp.mipmapEnabled = false;
+            imp.mipmapEnabled = outDir.Contains("/Map");   // the map is seen from far away
             imp.SaveAndReimport();
             log.Add($"  {names[c]}: {w}x{h}{(k < 1f ? $" → {Mathf.RoundToInt(w * k)}x{Mathf.RoundToInt(h * k)}" : "")}");
         }

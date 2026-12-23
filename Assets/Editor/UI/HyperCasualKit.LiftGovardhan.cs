@@ -3,8 +3,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>The Lift Govardhan window (design board "Lift Govardhan"). Prefab: Screens/LiftGovardhan. The hill is drawn from
-/// plain shapes until its picture is made.</summary>
+/// <summary>The Lift Govardhan window (design board "Lift Govardhan"). Prefab: Screens/LiftGovardhan. Art: Assets/Art/Events (Tools > UI > Import Map Pictures).</summary>
 public static partial class HyperCasualKit
 {
     [MenuItem("Tools/UI/Parchment/Rebuild Lift Govardhan", priority = 46)]
@@ -70,21 +69,22 @@ public static partial class HyperCasualKit
             return b;
         }
         Blob(clip, "Ground", "79AF5C", BC, new Vector2(0f, -250f), new Vector2(1100f, 420f));
-        v.heroArt = AddImage(NewUI("Krishna", clip), null, false);
-        v.heroArt.preserveAspect = true;
-        v.heroArt.raycastTarget = false;
-        Pin(v.heroArt.rectTransform, BC, new Vector2(10f, 104f), new Vector2(330f, 390f));
-        var hill = NewUI("Hill", clip);
-        v.hill = (RectTransform)hill.transform;
-        v.hillLow = 410f;    // on Krishna's head
-        v.hillHigh = 560f;   // high over it
-        Pin(v.hill, BC, new Vector2(0f, v.hillLow), new Vector2(520f, 230f));
-        Blob(hill.transform, "Earth", "8A6A4C", BC, new Vector2(0f, 0f), new Vector2(470f, 90f));
-        Blob(hill.transform, "Left", "568546", BC, new Vector2(-130f, 26f), new Vector2(250f, 140f));
-        Blob(hill.transform, "Right", "568546", BC, new Vector2(130f, 26f), new Vector2(250f, 130f));
-        Blob(hill.transform, "Top", "5F924D", BC, new Vector2(0f, 30f), new Vector2(330f, 196f));
-        foreach (var (x, y, d) in new[] { (-130f, 90f, 40f), (-20f, 140f, 54f), (96f, 100f, 46f) })
-            Blob(hill.transform, "Tree", "7DB263", BC, new Vector2(x, y), new Vector2(d, d));
+        // Krishna and the hill on his finger rise together
+        Image Art(Transform parent, string name, Vector2 pos, Vector2 size)
+        {
+            var im = AddImage(NewUI(name, parent), AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/Art/Events/{name}.png"), false);
+            im.preserveAspect = true;
+            im.raycastTarget = false;
+            Pin(im.rectTransform, BC, pos, size);
+            return im;
+        }
+        var lift = NewUI("Hill", clip);
+        v.hill = (RectTransform)lift.transform;
+        v.hillLow = 0f;
+        v.hillHigh = 90f;
+        Pin(v.hill, BC, new Vector2(0f, v.hillLow), new Vector2(540f, 610f));
+        Art(lift.transform, "GovardhanHill", new Vector2(0f, 358f), new Vector2(540f, 234f));
+        Art(lift.transform, "KrishnaLifting", new Vector2(-92f, 0f), new Vector2(194f, 400f));   // his finger, at 97% of the picture's width, is under the hill's middle
         v.bar = PBar(sky.transform, "Bar", "Bar_Fill_Gold", 5f);
         BottomStrip((RectTransform)v.bar.transform, 22, 22, 22, 50);
         v.barText = PText(v.bar.transform, "Text", "58% lifted", 28, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined);

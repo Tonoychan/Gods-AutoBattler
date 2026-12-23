@@ -24,7 +24,7 @@ public partial class WorldMapController
             {
                 var color = c.wire.mine ? Mine : c.wire.ally ? Ally : Hostile;
                 var home = World.TileToWorld(c.wire.toX, c.wire.toY);
-                var root = Place("Caravan", CartSprite, at.x, at.y, 1.5f, "", color, home.x < feet.x);
+                var root = Place("Caravan", CartSprite, at.x, at.y, 2f, "", color, home.x > feet.x);
                 carts[c.wire.id] = cart = new Cart { root = root, label = root.GetComponentInChildren<TMP_Text>(), lift = root.position - feet };
                 cart.path = DottedPath("CaravanPath", World.TileToWorld(c.wire.fromX, c.wire.fromY), home, 0.12f, new Color(color.r, color.g, color.b, 0.6f));
                 var mine = c;

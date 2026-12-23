@@ -44,7 +44,7 @@ public partial class WorldMapController
         if (siegeCamp == null)
         {
             siegeAt = new Vector2Int(w.x, w.y);
-            siegeCamp = Place("BarbarianCamp", Resources.Load<Sprite>("Map/CampBig"), w.x, w.y, 3.4f, "", Hostile);
+            siegeCamp = Place("BarbarianCamp", Resources.Load<Sprite>("Map/BarbarianCamp"), w.x, w.y, 3.4f, "", Hostile);
             siegeLabel = siegeCamp.GetComponentInChildren<TMP_Text>();
             tappables.Add(siegeTap = (() => siegeAt, 1.8f, OpenSiege, null));
         }
@@ -83,7 +83,7 @@ public partial class WorldMapController
         var w = Siege.Now;
         if (w == null) return;
         Select(w.x, w.y, 3.2f);
-        hud.ShowCard(Resources.Load<Sprite>("Map/CampBig"), "Barbarian camp", $"X {w.x} · Y {w.y}", "A wave a minute hits every member of your alliance. Your Castle Defence fights by itself, and nothing is lost.", "Who still stands", OpenSiegeEvent);
+        hud.ShowCard(Resources.Load<Sprite>("Map/BarbarianCamp"), "Barbarian camp", $"X {w.x} · Y {w.y}", "A wave a minute hits every member of your alliance. Your Castle Defence fights by itself, and nothing is lost.", "Who still stands", OpenSiegeEvent);
     }
 
     static void OpenSiegeEvent() => TownController.OpenEvent(BarbarianSiegeScreen.Type);

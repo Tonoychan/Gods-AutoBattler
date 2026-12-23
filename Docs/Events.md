@@ -63,7 +63,7 @@ Sizes: S = small, M = medium, L = large.
 - [x] 1.8 (S) Lift Govardhan (21): `LiftGovardhan.cs`. One meter for the whole server; the target (players whose account changed in the last 7 days
       x `pointsPerActivePlayer`) and the gifts are fixed in `kingdom_goal` when the run starts. Each gift is paid with its letter when the player next asks
       `/events/active`, up to 7 days after the end. `LiftGovardhanScreen` + `HyperCasualKit.LiftGovardhan.cs`. Test: `test_govardhan.py`. Debug menu: start
-      now, +200 points. The hill is drawn from circles until its art is made. The entry's `config`: weights, pointsPerActivePlayer, tiers (percent), helperPoints, helper.
+      now, +200 points. Krishna holds the hill on his finger and rises with it (`Assets/Art/Events`). The entry's `config`: weights, pointsPerActivePlayer, tiers (percent), helperPoints, helper.
 - [x] 1.9 (S) Myth Quiz (34): `MythQuiz.cs`, 60 questions in `server/myth-quiz.json` (readable list: `Docs/MythQuiz.md`), or `events.quiz` from the
       admin. One question a day by UTC date, one try; the answer and the fact leave the server only after the try. `MythQuizScreen` +
       `HyperCasualKit.MythQuiz.cs`. Test: `test_myth_quiz.py`. Debug menu: answer again.
@@ -118,12 +118,12 @@ Sizes: S = small, M = medium, L = large.
       the Demon Lord are rallies (`WorldRallyFightService`, the camp stands in for a boss row). Strength = the real members' average best squad: an average squad beats most small camps,
       a big one takes about 3 squads, the Demon Lord about 10. Points of a week belong to one alliance (`asura_week@...`). The map gets it in `/world/tick` (`invasion`):
       `Invasion` (game, never saved), `WorldMapController.Invasion.cs`, `InvasionBannerView` on the HUD. Screen: `AsuraInvasionScreen` + `HyperCasualKit.AsuraInvasion.cs`.
-      Test: `test_asura_invasion.py`. Debug menu: start now, Demon Lord, end, choose again (an event day must run: START ALL EVENTS). Stand-ins: the tents (`Resources/Map`).
+      Test: `test_asura_invasion.py`. Debug menu: start now, Demon Lord, end, choose again (an event day must run: START ALL EVENTS).
 - [x] 3.3 Treasure Hunt (16): `TreasureHunt.cs`, a schedule entry of type `treasureHunt` (3 days). 30 dig sites for the whole server, 10 more each event day (`dig_site`; ids start
       with `d`). What a site is (poor, rich, guarded) leaves the server only once that player's Hamsa is there (`dig_scout`). A dig is a march that stays 30 minutes; the digger's own
       tick rolls and pays it. Five digs a day; a lost guard fight uses none. Guards have the strength of the player's best five (measured: a best squad wins nearly always, weaker squads
       not). Game: `TreasureHunt` (never saved, asked every 10 s on the map), `WorldMapController.Treasure.cs`, `HuntBannerView` + `HyperCasualKit.TreasureHunt.cs` (part of the World
-      Map HUD). No screen of its own: its card opens the map. Test: `test_treasure_hunt.py`. Debug menu: scout every site, finish digging, dig again. Stand-ins: `Resources/Map/Dig*`.
+      Map HUD). No screen of its own: its card opens the map. Test: `test_treasure_hunt.py`. Debug menu: scout every site, finish digging, dig again.
       Scheduled Fri-Sun in the Development blueprint only.
 - [x] 3.4 Alliance Duel (20): `AllianceDuel.cs`, a schedule entry of type `allianceDuel` (Mon, 7 days). The first to ask in a week pairs all alliances with real players by their top 20
       members' best squads (`alliance_duel`, a row a side); one left over, or founded later, gets a made-up rival (`bot:`) whose points follow its members and their strength. Themes:

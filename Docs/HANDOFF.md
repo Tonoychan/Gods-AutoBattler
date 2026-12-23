@@ -34,10 +34,11 @@ below that disagrees with it is older history.
   limit. A win sends a caravan with 30% more, 5 to 15 minutes on the way: a squad meets it where it will be (`Caravans.Meet`), the first raid takes all, own alliance can't, 5 Honor or 10 + guard power / 1,000, losers rest
   15 minutes; the owner's squad can guard it and is home with it. Bots (4 caravans, 35% raids on players') only in Development. Server: `Caravans.cs`, `GameDatabase.Caravans.cs`, march targets start with `v`; test
   `test_caravans.py`, also with `CARAVAN_BOTS=true`. Game: `Caravans.cs`, `WorldMapController.Caravans.cs`, the strip on `SiteCardView`. Debug menu: DEPOT RAIDS: TODAY AGAIN, CARAVAN: SEND ONE. The squad is picked in the
-  Squads panel, not on the card as drawn. `Map/Caravan.png` is a stand-in. Known limit: a raider whose game is closed on the way can come too late (fought when their game asks, like a castle attack).
+  Squads panel, not on the card as drawn.  Known limit: a raider whose game is closed on the way can come too late (fought when their game asks, like a castle attack).
   Checked in Play mode at 2800x1272. Not checked: 1920x1080, a phone, two real games, Postgres.
 - **2026-12-23: art for every placeholder: `Docs/Art/PlaceholderPrompts.md`** (map and event pictures, 30 heroes, 19 villains, relics, skill icons; the user makes them with Gemini). To do with the first batch: the importer must read
-  `Assets/SpriteSheets/Villains` into `Assets/Heroes/Enemies`, `BarbarianCamp.png` (now `CampBig`), the icon sheets `Relics1-4` and `Skills1-9` with their names files.
+  `Assets/SpriteSheets/Villains` into `Assets/Heroes/Enemies`, the icon sheets `Relics1-4` and `Skills1-9` with their names files. **Part 1 (map, Krishna and the hill) is in:** sources in `Assets/Art/MapSource`,
+  cut by Tools > UI > Import Map Pictures into `Resources/Map` and `Art/Events`. The caravan's picture faces LEFT.
 - **2026-12-23: admin, Live ops > Game rules** (blueprint `gameRules`; what is missing = built in, so old versions need no change): switches and numbers for the depot limit, caravans, alliance research (daily limit, coins per
   level, coins per alliance coin) and the 3-2-1 countdown. Server: `GameRules.cs`, read live. Game: depots and caravans come with every `/world/tick`; research and countdown from the blueprint it loads (`BlueprintLiveOps`), so
   they need `ServerBlueprintSettings.fetchOnPlay`. A new feature's switch: a line in `GAME_RULES` (`server/public/liveOpsAdmin.js`) and in `GameRules.cs`.

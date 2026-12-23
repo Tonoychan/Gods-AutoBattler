@@ -14,9 +14,8 @@ public class LiftGovardhanView : MonoBehaviour
     public GameObject content;
 
     [Header("The hill")]
-    public Image heroArt;
-    public RectTransform hill;
-    [Tooltip("The hill's height at 0% and at 100%.")] public float hillLow, hillHigh;
+    [Tooltip("Krishna with the hill on his finger.")] public RectTransform hill;
+    [Tooltip("Its height at 0% and at 100%.")] public float hillLow, hillHigh;
     public UiProgressBar bar;
     public TMP_Text barText;
 

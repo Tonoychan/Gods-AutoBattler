@@ -70,9 +70,6 @@ public class LiftGovardhanScreen
         v.message.text = s == null ? message : "";
         if (s == null) return;
         v.title.text = s.name;
-        var hero = GameCatalog.Instance != null ? GameCatalog.Instance.Hero(EventLook.Of("liftGovardhan").hero) : null;
-        v.heroArt.sprite = hero != null ? HeroMenuArt.Portrait(hero) : null;
-        v.heroArt.enabled = v.heroArt.sprite != null;
         v.bar.Value = Mathf.Clamp01(s.total / (float)Math.Max(1, s.goal));
         v.barText.text = $"{s.percent}% lifted";
         int next = Array.FindIndex(s.tiers, t => t.points > s.percent);
