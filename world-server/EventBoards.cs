@@ -168,6 +168,7 @@ sealed class EventBoards(GameDatabase db, GachaPool pool, ILogger<EventBoards> l
     /// <summary>A made-up player on a board (EventCheats): rival:Ravi. Gets no prizes.</summary>
     public const string Rival = "rival:";
 
+    public string NameOf(string playerId) => Name(playerId);
     string Name(string playerId) => playerId.StartsWith(Rival) ? playerId[Rival.Length..] : db.GetPlayerCastle(playerId) is { } c && !string.IsNullOrEmpty(c.Name)
         ? c.Name + (string.IsNullOrEmpty(c.Tag) ? "" : $" [{c.Tag}]") : db.GetAlliance(playerId) is { } a ? $"[{a.Tag}] {a.Name}" : "Player";
 }

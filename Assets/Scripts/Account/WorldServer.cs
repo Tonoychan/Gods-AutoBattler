@@ -543,6 +543,7 @@ public static partial class WorldServer
         public WorldNoticeWire[] notices;
         public InvasionWire invasion;
         public SiegeWire siege;
+        public DragonWire dragon;
     }
 
     [System.Serializable]
@@ -628,6 +629,7 @@ public static partial class WorldServer
     public class WorldPveFightWire
     {
         public string[] foes; public int foeLevel;   // a dig site's guards
+        public DragonHit dragon;
         public string replayId;
         public string marchId;
         public string targetId;

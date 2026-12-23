@@ -10,12 +10,13 @@ sealed class WorldMarchService
     readonly WorldChatService chat;
     readonly AsuraInvasion invasion;
     readonly BarbarianSiege siege;
+    readonly DragonFeast dragon;
     readonly InvasionFightService campFightSvc;
     readonly TreasureHunt hunt;
     readonly ILogger<WorldMarchService> log;
 
     public WorldMarchService(GameDatabase db, WorldCastleFightService castleFightSvc, WorldPveFightService pveFightSvc,
-        WorldBuildingFightService buildingFightSvc, WorldRallyFightService rallyFightSvc, WorldChatService chat, AsuraInvasion invasion, BarbarianSiege siege, InvasionFightService campFightSvc, TreasureHunt hunt, ILogger<WorldMarchService> log)
+        WorldBuildingFightService buildingFightSvc, WorldRallyFightService rallyFightSvc, WorldChatService chat, AsuraInvasion invasion, BarbarianSiege siege, DragonFeast dragon, InvasionFightService campFightSvc, TreasureHunt hunt, ILogger<WorldMarchService> log)
     {
         this.db = db;
         this.castleFightSvc = castleFightSvc;
@@ -25,6 +26,7 @@ sealed class WorldMarchService
         this.chat = chat;
         this.invasion = invasion;
         this.siege = siege;
+        this.dragon = dragon;
         this.campFightSvc = campFightSvc;
         this.hunt = hunt;
         this.log = log;
@@ -91,6 +93,12 @@ sealed class WorldMarchService
         req.fromX = home.Value.X; req.fromY = home.Value.Y;
         (req.toX, req.toY) = target.Value;
         double tripSec = WorldMarchRules.TripSeconds(req.fromX, req.fromY, req.toX, req.toY);
+        if (req.targetId.Trim() == DragonFeast.Target)   // the last check: it uses up an attack
+        {
+            var (no, speed) = dragon.SetOff(playerId, rally, tripSec, EventClock.Now);
+            if (no != null) return (false, null, no);
+            tripSec /= speed;
+        }
         var arrive = setOff.AddSeconds(tripSec);
         var back = arrive.AddSeconds(tripSec);
         if (WorldMarchRules.Tile(req.targetId.Trim()) != null) back = back.AddMinutes(WorldMarchRules.CampMinutes);
@@ -171,6 +179,7 @@ sealed class WorldMarchService
         if (WorldMarchRules.Tile(id) is { } tile) return tile;
         if (AsuraInvasion.IsCamp(id)) return invasion.Position(id);
         if (TreasureHunt.IsSite(id)) return hunt.Position(id);
+        if (id == DragonFeast.Target) return dragon.Position(EventClock.Now);
         string sh = GameDatabase.DefaultShardId;
         if (db.GetMapCastle(sh, id) is { } c) return (c.X, c.Y);
         if (db.GetMapSite(sh, id) is { } s) return (s.X, s.Y);
@@ -238,7 +247,7 @@ sealed class WorldMarchService
                 }
 
                 var pveFight = pveFightSvc.TryResolveOnArrive(playerId, m, meta) ?? campFightSvc.TryResolveOnArrive(playerId, m, meta)
-                    ?? (TreasureHunt.IsSite(m.TargetId) ? hunt.Arrive(playerId, m, meta) : null);
+                    ?? (TreasureHunt.IsSite(m.TargetId) ? hunt.Arrive(playerId, m, meta) : m.TargetId == DragonFeast.Target ? dragon.Arrive(playerId, m, meta) : null);
                 if (pveFight != null)
                 {
                     PutDown(playerId, pveFight.downHeroes);
@@ -309,6 +318,7 @@ sealed class WorldMarchService
             others = OtherMarches(playerId, now),
             invasion = invasion.OnMap(playerId, EventClock.Now),
             siege = siege.OnMap(playerId, EventClock.Now),
+            dragon = dragon.OnMap(playerId, EventClock.Now),
             notices = db.TakeNotices(playerId).Select(n => new WorldNoticeDto { title = n.title, body = n.body, createdUtc = n.createdUtc, replayId = n.replayId }).ToList(),
         };
     }
@@ -436,6 +446,8 @@ sealed class WorldTickResult
     public object? invasion { get; set; }
     /// <summary>The Barbarian Siege of the player's alliance, from its camp to its last wave.</summary>
     public object? siege { get; set; }
+    /// <summary>The Dragon Feast's dragon, from its warning until it flies away.</summary>
+    public object? dragon { get; set; }
 }
 
 sealed class WorldNoticeDto

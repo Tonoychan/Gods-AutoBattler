@@ -226,7 +226,12 @@ Sizes: S = small, M = medium, L = large.
       Game: `BarbarianSiegeScreen` + View (prefab BarbarianSiege), on the map `Siege`, `WorldMapController.Siege.cs`, `SiegeBannerView` (part of the map HUD). Development schedule: Saturday.
       Checked in Play mode at 2800x1272 and 1920x1080 with eight made-up allies. Not checked: a phone, two real games. Not built: the titles and frames for the top three (there are no titles yet; the
       Dragon Feast and the Knockout need them too: one step of its own), bots of Development alliances don't take part.
-- [ ] 6.3 Dragon Feast (39).
+- [x] 6.3 Dragon Feast (39). Server: `DragonFeast.cs`, no table: an attack is a claim `go<n>` when the march sets off and `hit<n>:<hero>:<damage>` when it is fought, the dragon's place a claim of `*dragon`.
+      Target id `wdragon`; `WorldMarchService` asks `SetOff` (uses up an attack, 20 x as fast) and `Arrive`. The run of the schedule IS the hour (`days` 0.0416667 = 1 hour); 10 minutes before, everybody gets a Mail.
+      The dragons take turns by week: Vritra, Jormungandr, Orochi (config `dragons`). Level 40, 3 stars, 20 rounds. Measured without skills: beginner ~700, mid ~2,000, maxed squad ~4,500 damage; chests at any
+      attack, 1,000, 2,500, 5,000, 10,000. All paid by Mail at the end. Test: `test_dragon_feast.py`. Cheats: start all events, five attacks again.
+      Game: `DragonFeastScreen` + View, `DragonResultView` (after an attack; who did how much comes from fighting the replay again on the device), on the map `DragonFeast`, `WorldMapController.Dragon.cs`,
+      `DragonBannerView`. Development schedule: Sunday 14:30 UTC. Checked in Play mode at 2800x1272 and 1920x1080. Not checked: a phone, two real games.
 - [ ] 6.4 Kingdom Knockout (40). Changed by the user: until 16 players are left a player sees only their own next opponent, the bracket and the betting open with the last 16; one fight decides a match; all
       rounds on one day, an hour apart; teams and bets lock 10 minutes before a round. **Betting uses a new coin made only for the knockout**, with its own shop, kept when the event is over. It must never be
       sold, directly or through gems or coins: India's Online Gaming Act 2025 counts virtual coins bought with money as stakes, and Google Play bans simulated gambling. Add the coin, the bet and

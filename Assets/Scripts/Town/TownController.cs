@@ -53,6 +53,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
     SamudraManthanScreen samudraManthan;
     AsuraInvasionScreen asuraInvasion;
     BarbarianSiegeScreen barbarianSiege;
+    DragonFeastScreen dragonFeast;
     EventFightScreen eventFight;
     TrimurtiTowerScreen tower;
     DivinePathScreen divinePath;
@@ -193,6 +194,8 @@ public partial class TownController : MonoBehaviour, ISceneReady
         EventLook.Of("asuraInvasion").open = _ => asuraInvasion.Open();
         barbarianSiege = new BarbarianSiegeScreen(canvasRoot) { OpenShop = tokenShop.Open };
         EventLook.Of(BarbarianSiegeScreen.Type).open = _ => barbarianSiege.Open();
+        dragonFeast = new DragonFeastScreen(canvasRoot) { OpenShop = tokenShop.Open };
+        EventLook.Of(DragonFeastScreen.Type).open = _ => dragonFeast.Open();
         EventLook.Of(TreasureHunt.Type).open = _ => OpenWorldMap();   // it has no screen of its own: it is on the map
         EventLook.Of(TrimurtiTowerScreen.Type).open = _ => tower.Open();
         EventLook.Of("divinePath").open = _ => divinePath.Open();
@@ -676,7 +679,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         if (toast != null && toast.text.Length > 0 && Time.unscaledTime > toastUntil) toast.text = "";
 
         // a full-screen screen hides the town completely: stop drawing the world under it (GPU and battery on phones)
-        bool covered = backpack.IsOpen || kurukshetraDraft.IsOpen || relicLabyrinth.IsOpen || samudraManthan.IsOpen || powerSurge.IsOpen || eventFight.IsOpen || tower.IsOpen || divinePath.IsOpen || battleHonors.IsOpen || allianceDuel.IsOpen || mokshaPatam.IsOpen || mirrorBrawl.IsOpen || asuraInvasion.IsOpen || barbarianSiege.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen || quests.IsOpen || events.IsOpen || mailScreen.IsOpen || dealsScreen.IsOpen || storeScreen.IsOpen || (gacha != null && gacha.IsOpen)
+        bool covered = backpack.IsOpen || kurukshetraDraft.IsOpen || relicLabyrinth.IsOpen || samudraManthan.IsOpen || powerSurge.IsOpen || eventFight.IsOpen || tower.IsOpen || divinePath.IsOpen || battleHonors.IsOpen || allianceDuel.IsOpen || mokshaPatam.IsOpen || mirrorBrawl.IsOpen || asuraInvasion.IsOpen || barbarianSiege.IsOpen || dragonFeast.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen || quests.IsOpen || events.IsOpen || mailScreen.IsOpen || dealsScreen.IsOpen || storeScreen.IsOpen || (gacha != null && gacha.IsOpen)
                        || researchScreen.IsOpen || allianceScreen.IsOpen || BuildingScreenOpen;
         SetWorldVisible(!covered);
         if (!covered) PlaceNameTags();
@@ -1203,6 +1206,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         debugMenu.Add("BARBARIAN SIEGE: 10 WAVES ON", ui.Orange, () => DebugEvent(WorldServer.DebugSiegeAsync("waves"), "Ten waves further: open the event"));
         debugMenu.Add("BARBARIAN SIEGE: ALL WAVES", ui.Violet, () => DebugEvent(WorldServer.DebugSiegeAsync("end"), "The siege is over: chests in the event, alliance coins by Mail"));
         debugMenu.Add("BARBARIAN SIEGE: CHOOSE AGAIN", ui.Violet, () => DebugEvent(WorldServer.DebugSiegeAsync("forget"), "Today's start can be chosen again"));
+        debugMenu.Add("DRAGON FEAST: FIVE ATTACKS AGAIN", ui.Green, () => DebugEvent(WorldServer.DebugDragonAsync("again"), "Five new attacks (the best one stays)"));
         debugMenu.Add("ALLIANCE DUEL: +500 POINTS", ui.Green, () => DebugEvent(WorldServer.DebugAllianceDuelAsync(500), "+500 points for you and your alliance (from the day after you joined it)"));
         debugMenu.Add("KURUKSHETRA DRAFT: 7 WINS", ui.Green, () => DebugEvent(WorldServer.DebugDraftAsync("finish"), "Your draft is over with 7 wins: take the reward"));
         debugMenu.Add("KURUKSHETRA DRAFT: WIN THE NEXT", ui.Green, () => DebugEvent(WorldServer.DebugDraftAsync("win"), "Your draft has one more win"));
@@ -1391,7 +1395,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
             else if (tirtha.IsOpen) tirtha.Back();
             else if (mailScreen.IsOpen) { if (mailScreen.PopupOpen) mailScreen.CloseDetails(); else mailScreen.Close(); }
             else if (quests.IsOpen) quests.Close();
-            else if (tokenShop.IsOpen && (eventFight.IsOpen || tower.IsOpen || battleHonors.IsOpen || allianceDuel.IsOpen || mokshaPatam.IsOpen || mirrorBrawl.IsOpen || kurukshetraDraft.IsOpen || relicLabyrinth.IsOpen || samudraManthan.IsOpen || asuraInvasion.IsOpen)) tokenShop.Close();   // opened over them
+            else if (tokenShop.IsOpen && (eventFight.IsOpen || tower.IsOpen || battleHonors.IsOpen || allianceDuel.IsOpen || mokshaPatam.IsOpen || mirrorBrawl.IsOpen || kurukshetraDraft.IsOpen || relicLabyrinth.IsOpen || samudraManthan.IsOpen || asuraInvasion.IsOpen || barbarianSiege.IsOpen || dragonFeast.IsOpen)) tokenShop.Close();   // opened over them
             else if (divinePath.IsOpen) { if (divinePath.PopupOpen) divinePath.ClosePopup(); else divinePath.Close(); }
             else if (tower.IsOpen) tower.Close();
             else if (battleHonors.IsOpen) battleHonors.Close();
@@ -1403,6 +1407,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
             else if (samudraManthan.IsOpen) samudraManthan.Back();
             else if (asuraInvasion.IsOpen) asuraInvasion.Close();
             else if (barbarianSiege.IsOpen) barbarianSiege.Close();
+            else if (dragonFeast.IsOpen) dragonFeast.Close();
             else if (eventFight.IsOpen) eventFight.Close();
             else if (liftGovardhan.IsOpen) liftGovardhan.Close();
             else if (mythQuiz.IsOpen) mythQuiz.Close();
@@ -1442,6 +1447,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         samudraManthan.Close();
         asuraInvasion.Close();
         barbarianSiege.Close();
+        dragonFeast.Close();
         liftGovardhan.Close();
         mythQuiz.Close();
         newPlayer.Close();

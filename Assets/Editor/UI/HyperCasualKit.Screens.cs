@@ -207,6 +207,7 @@ public static partial class HyperCasualKit
         BuildSamudraManthan(reg, overwrite);
         BuildAsuraInvasion(reg, overwrite);
         BuildBarbarianSiege(reg, overwrite);
+        BuildDragonFeast(reg, overwrite);
         BuildBackpack(reg, overwrite);
         BuildAvatars(reg, overwrite);
         BuildBuildings(reg, overwrite);

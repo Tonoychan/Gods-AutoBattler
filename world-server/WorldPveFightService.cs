@@ -170,4 +170,6 @@ sealed class WorldPveFightDto
     /// <summary>A dig site's guards: the player may not have scouted them.</summary>
     public List<string> foes { get; set; } = [];
     public int foeLevel { get; set; }
+    /// <summary>What an attack on the dragon did (DragonFeast.Arrive).</summary>
+    public object? dragon { get; set; }
 }

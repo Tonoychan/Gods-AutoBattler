@@ -226,6 +226,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         SyncCamps(now);
         TickInvasion();
         TickSiege();
+        TickDragon();
         TickHunt(now);
         foreach (var t in tappables)
             if (t.site != null && !creatures.ContainsKey(t.site.id) && siteObjects.TryGetValue(t.site.id, out var go)) go.SetActive(!t.site.Gone(now));

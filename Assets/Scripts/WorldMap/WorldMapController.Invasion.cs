@@ -25,7 +25,8 @@ public partial class WorldMapController
             c.label.text = Invasion.Label(s) + (s.camp.rally ? $"\n<size=80%>HP {Mathf.CeilToInt(100f * s.hp / Math.Max(1, s.maxHp))}%</size>" : "");
         }
         SyncDigs(now);
-        if (camps.Count == Invasion.Camps.Count + TreasureHunt.Sites.Count) return;
+        SyncDragon();
+        if (camps.Count == Invasion.Camps.Count + TreasureHunt.Sites.Count + (DragonFeast.Site != null ? 1 : 0)) return;
         long fight = TimeSpan.FromSeconds(FightSec).Ticks;
         var marches = Enumerable.Range(0, WorldRules.MaxSquads).Select(World.Service.MarchOf).Where(m => m != null).Concat(World.Service.OtherMarches).ToList();
         foreach (string id in camps.Keys.Where(k => World.Service.Site(k) == null).ToList())
@@ -53,7 +54,7 @@ public partial class WorldMapController
     void OpenCamp(MapSite s) { Select(s.x, s.y, s.camp.rally ? 3f : 2.2f); hud.ShowSiteCard(CampData(s)); }
 
     /// <summary>A place that is on the map now: its card (the rally pill, a chat link).</summary>
-    void OpenSite(MapSite s) { if (s.kind == SiteKind.Camp) OpenCamp(s); else if (s.kind == SiteKind.Dig) OpenDig(s); else OpenBoss(s); }
+    void OpenSite(MapSite s) { if (s == DragonFeast.Site) OpenDragon(); else if (s.kind == SiteKind.Camp) OpenCamp(s); else if (s.kind == SiteKind.Dig) OpenDig(s); else OpenBoss(s); }
 
     SiteCardView.Data CampData(MapSite s)
     {

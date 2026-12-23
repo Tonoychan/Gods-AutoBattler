@@ -363,6 +363,12 @@ public sealed class OnlineWorldService : IWorldService
             foreach (var pf in tick.pveFights)
             {
                 if (pf == null) continue;
+                if (pf.siteKind == DragonFeast.Kind && !pf.noFight)   // no win or loss: it has a page of its own
+                {
+                    DragonFeast.LastHit = pf;
+                    if (!string.IsNullOrEmpty(pf.marchId)) resolvedServerFights.Add(pf.marchId);
+                    continue;
+                }
                 Report(local.ApplyServerPveFight(pf), pf.marchId);
                 if (!string.IsNullOrEmpty(pf.marchId)) resolvedServerFights.Add(pf.marchId);
             }
@@ -403,6 +409,7 @@ public sealed class OnlineWorldService : IWorldService
             }
         }
         Siege.Apply(tick.siege);
+        DragonFeast.Apply(tick.dragon);
         Invasion.Apply(tick.invasion);   // after the fights: their reports still need the camps they cleared
         if (home.Count > 0) { local.State.marches.RemoveAll(home.Contains); local.Save(); }
         foreach (var m in local.State.marches)
@@ -460,6 +467,8 @@ public sealed class OnlineWorldService : IWorldService
         "rally_full" => $"That rally is full: {RallyRules.MaxSquads} squads",
         "already_rallying" => "You already have a rally going",
         "invasion_elsewhere" => "You took part in the invasion with another alliance this week. You can only go on with it there",
+        "dragon_gone" => "The dragon is gone before your squad could be there",
+        "dragon_no_attacks" => "You have no attacks left",
         "dig_limit" => "You have no digs left today",
         "camp_needs_rally" => "A big camp takes a rally",
         "camp_no_rally" => "One squad is enough for a small camp",
