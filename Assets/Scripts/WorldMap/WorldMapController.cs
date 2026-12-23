@@ -307,7 +307,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
 
     static string Clock(long ticks)
     {
-        var t = System.TimeSpan.FromTicks(System.Math.Max(0, ticks));
+        var t = System.TimeSpan.FromSeconds(System.Math.Ceiling(System.Math.Max(0, ticks) / (double)System.TimeSpan.TicksPerSecond));   // rounded up, as in the march tracker
         return t.TotalHours >= 1 ? $"{(int)t.TotalHours}:{t.Minutes:00}:{t.Seconds:00}" : $"{t.Minutes}:{t.Seconds:00}";
     }
 
@@ -397,7 +397,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
             var away = team.FirstOrDefault(e => HeroDuties.IsBusy(e.hero));   // on a pilgrimage or training
             int awayCount = team.Count(e => HeroDuties.IsBusy(e.hero));
             row.status.text = team.Count == 0 ? "No heroes yet"
-                : m != null ? (m.fought ? (now < m.back - (m.arrive - m.start) ? $"{(World.Staying(m.target) is "Holding" ? "Holding a slot" : World.Staying(m.target))} · {Clock(m.back - (m.arrive - m.start) - now)}" : $"Coming back · {Clock(m.back - now)}") : m.rally && now < m.start ? $"Rally gathering · {Clock(m.start - now)}" : $"Marching · {Clock(m.arrive - now)}")
+                : m != null ? (m.fought ? (now < World.StayEnds(m) ? $"{(World.Staying(m.target) is "Holding" ? "Holding a slot" : World.Staying(m.target))} · {Clock(World.StayEnds(m) - now)}" : $"Coming back · {Clock(m.back - now)}") : m.rally && now < m.start ? $"Rally gathering · {Clock(m.start - now)}" : $"Marching · {Clock(m.arrive - now)}")
                 : down == team.Count ? $"All down · {Clock(backUp - now)}"
                 : awayCount > 1 ? $"{awayCount} heroes away"
                 : away != null ? $"{cat.Hero(away.hero)?.displayName ?? away.hero}: {HeroDuties.Busy(away.hero)}"

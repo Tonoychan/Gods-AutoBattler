@@ -280,7 +280,7 @@ public class JobTrackersView : MonoBehaviour
     /// <summary>What a march is doing now, how far into that step, and the seconds the step has left (as the map's labels).</summary>
     public static (string phase, float progress, double secondsLeft) MarchPhase(March m, long now)
     {
-        long trip = m.arrive - m.start, holdEnds = m.back - trip;
+        long holdEnds = World.StayEnds(m);
         if (m.rally && now < m.start)
         {
             long gather = TimeSpan.FromSeconds(RallyRules.GatherSeconds).Ticks;

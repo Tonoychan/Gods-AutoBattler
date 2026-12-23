@@ -153,6 +153,12 @@ public static class World
 
     /// <summary>A march target that is empty ground: the squad camps there, no fight ("t:114,42"; the server reads it too).</summary>
     public static string TileId(int x, int y) => $"t:{x},{y}";
+    /// <summary>Until when a squad stays at its target; then it walks home. A caravan's guard is with it all the way home.</summary>
+    public static long StayEnds(March m)
+    {
+        long leaves = m.back - (m.arrive - m.start);
+        return Caravans.IsCaravan(m.target) && leaves > m.arrive + TimeSpan.TicksPerSecond ? m.back : leaves;   // a raider turns back at once
+    }
     /// <summary>What a squad does that stays at its target for a while.</summary>
     public static string Staying(string target) => TryTile(target, out _) ? "Camping" : TreasureHunt.IsSite(target) ? "Digging" : Caravans.IsCaravan(target) ? "Guarding" : "Holding";
     public static bool TryTile(string target, out Vector2Int tile)
