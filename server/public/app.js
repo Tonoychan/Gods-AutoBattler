@@ -750,6 +750,7 @@ function mkSearchableCatalogIdSelect(currentValue, field, catalogOptions, emptyL
         updateTriggerLabel();
         closeIdCombobox(wrap);
         markUiDirty();
+        opts.onPick?.(o.value);
       });
       li.appendChild(pick);
       list.appendChild(li);
@@ -1405,9 +1406,6 @@ function validateOnboardingFromUI(ob, heroes, skills) {
   if (!ob.firstSkillId || !skillIds.has(ob.firstSkillId)) return "Tutorial: pick a valid first skill.";
   if (ob.level0EnemyIds.length < 1 || ob.level0EnemyIds.length > 5) {
     return "Tutorial: Level 0 needs 1–5 enemy hero ids (comma-separated).";
-  }
-  for (const id of ob.level0EnemyIds) {
-    if (!heroIds.has(id)) return `Tutorial: Level 0 enemy "${id}" is not in the hero roster.`;
   }
   if (ob.level0MaxRounds < 1) return "Tutorial: Level 0 max rounds must be >= 1.";
   if (ob.level0EnemyPower <= 0) return "Tutorial: Level 0 enemy power must be > 0.";
@@ -2469,11 +2467,100 @@ function readEventSchedule() {
   return { list };
 }
 
+// The summon festivals of the schedule as a table. The JSON box stays the one place they are kept: a change here is written into it.
+const FESTIVAL = "summonFestival";
+const festivalName = (heroId) => `Festival of ${heroId.replace(/([a-z])([A-Z])/g, "$1 $2")}`;
+
+function changeSchedule(change) {
+  const { list, error } = readEventSchedule();
+  if (error || !Array.isArray(list)) return;
+  change(list);
+  document.getElementById("ev-schedule-json").value = JSON.stringify(list, null, 2);
+  markUiDirty();
+  renderFestivals();
+}
+
+function renderFestivals() {
+  const body = document.getElementById("ev-festivals");
+  const { list, error } = readEventSchedule();
+  const broken = !!error || !Array.isArray(list);
+  document.getElementById("ev-festival-add").disabled = broken;
+  body.innerHTML = broken ? `<tr><td colspan="7">The schedule below can't be read: fix its JSON first.</td></tr>` : "";
+  if (broken) return;
+  const live = new Set((blueprint?.heroes || []).filter((h) => h?.live !== false).map((h) => h.id));
+  list.forEach((e, i) => {
+    if (e?.type !== FESTIVAL) return;
+    const tr = document.createElement("tr");
+    const cell = (...els) => { const td = document.createElement("td"); td.append(...els); tr.appendChild(td); };
+    const edit = (fn) => changeSchedule((l) => fn(l[i]));
+    const config = (key, value) => edit((x) => { x.config = { ...x.config }; if (value > 0) x.config[key] = value; else delete x.config[key]; });
+    const input = (type, value, label, onChange, attrs = {}) => {
+      const el = Object.assign(document.createElement("input"), { type, value: value ?? "", ...attrs });
+      el.setAttribute("aria-label", label);
+      el.addEventListener("change", () => onChange(type === "number" ? Number(el.value) : el.value));
+      return el;
+    };
+    cell(mkSearchableCatalogIdSelect(e.config?.hero || "", "heroId", blueprintHeroOptions().filter((o) => live.has(o.value)), "Shiva (built-in)", {
+      allowEmpty: false,
+      onPick: (hero) => edit((x) => {
+        if (!x.name || x.name.startsWith("Festival of ")) x.name = festivalName(hero);
+        x.config = { ...x.config, hero };
+      }),
+    }));
+    cell(input("text", e.name, "Name", (v) => edit((x) => { x.name = v.trim(); })));
+    const monthly = e.repeat === "monthly";
+    const start = (e.startUtc || "").slice(0, 10);
+    const once = (date, days) => ({ startUtc: `${date}T00:00:00Z`, endUtc: new Date(Date.parse(`${date}T00:00:00Z`) + days * 864e5).toISOString().replace(".000", "") });
+    const days = e.repeat ? e.days : Math.round((Date.parse(e.endUtc) - Date.parse(e.startUtc)) / 8640000) / 10;
+    const when = document.createElement("select");
+    when.setAttribute("aria-label", "How often");
+    when.innerHTML = `<option value="once">Once, on</option><option value="monthly">Every month, on day</option>`;
+    when.value = monthly ? "monthly" : "once";
+    when.addEventListener("change", () => edit((x) => {
+      const today = new Date().toISOString().slice(0, 10);
+      if (when.value === "monthly") { delete x.startUtc; delete x.endUtc; Object.assign(x, { repeat: "monthly", startDay: Math.min(28, Number(start.slice(8)) || 1), startTime: "00:00", days: days || 7 }); }
+      else { for (const k of ["repeat", "startDay", "startTime", "days"]) delete x[k]; Object.assign(x, once(today, days || 7)); }
+    }));
+    if (e.repeat && !monthly) cell("Every week (change it in the JSON)");
+    else cell(when, monthly
+      ? input("number", e.startDay, "Day of the month", (v) => edit((x) => { x.startDay = v; }), { min: 1, max: 28 })
+      : input("date", start, "Start date", (v) => v && edit((x) => Object.assign(x, once(v, days || 7)))));
+    cell(input("number", days, "Days", (v) => v > 0 && edit((x) => (x.repeat ? (x.days = v) : Object.assign(x, once(start, v)))), { min: 1, max: 28 }));
+    cell(input("number", e.config?.heroRate, "Chance of the hero in percent", (v) => config("heroRate", v), { min: 0, max: 100, step: "any", placeholder: "1" }));
+    cell(input("number", e.config?.guarantee, "For sure with summon", (v) => config("guarantee", v), { min: 1, placeholder: "150" }));
+    const del = Object.assign(document.createElement("button"), { type: "button", className: "btn-danger btn-sm", textContent: "×" });
+    del.setAttribute("aria-label", "Remove this festival");
+    del.addEventListener("click", () => changeSchedule((l) => l.splice(i, 1)));
+    cell(del);
+    body.appendChild(tr);
+  });
+}
+
+function addFestival() {
+  changeSchedule((list) => {
+    let n = 1;
+    while (list.some((e) => e.id === `summon_festival_${n}`)) n++;
+    const now = new Date();
+    const first = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1);
+    const iso = (t) => new Date(t).toISOString().replace(".000", "");
+    list.push({ id: `summon_festival_${n}`, type: FESTIVAL, name: festivalName("Shiva"), startUtc: iso(first), endUtc: iso(first + 7 * 864e5), config: { hero: "Shiva" } });
+  });
+}
+
 function renderEventsPanel() {
   const ev = mergeEventsClient(blueprint?.events);
   const scheduleMount = document.getElementById("events-subtab-schedule");
   if (scheduleMount) {
     scheduleMount.innerHTML = `
+      <h2>Summon festival</h2>
+      <p>The hero who comes more often at the Summon Shrine. Add a row for each month's hero, or let one repeat. Times are UTC, from midnight. If two
+      overlap, the one that began first counts. Changing the hero of a running festival changes it for everyone at once. An empty chance or
+      guarantee uses the built-in 1% and 150. Other chances and the rewards: <code>config</code> in the schedule below.</p>
+      <div class="table-wrap"><table class="data-table"><thead><tr>
+        <th>Hero</th><th>Name</th><th>Starts</th><th>Days</th><th>Chance %</th><th>For sure with summon</th><th></th>
+      </tr></thead><tbody id="ev-festivals"></tbody></table></div>
+      <button type="button" class="btn-secondary btn-sm" id="ev-festival-add">+ Festival</button>
+      <h2>All events</h2>
       <p>When events run and their numbers. Times are UTC (Monday 00:00 UTC = 05:30 in India). An event repeats
       <code>"weekly"</code> (<code>startDay</code> "Mon" to "Sun") or <code>"monthly"</code> (<code>startDay</code> 1 to 28) for
       <code>days</code> days, or runs once from <code>startUtc</code> to <code>endUtc</code>. Its own points, chests and prizes are in
@@ -2496,6 +2583,9 @@ function renderEventsPanel() {
     document.getElementById("ev-newplayer-json").value = ev.newPlayer ? JSON.stringify(ev.newPlayer, null, 2) : "";
     document.getElementById("ev-tokenshop-json").value = ev.tokenShop ? JSON.stringify(ev.tokenShop, null, 2) : "";
     document.getElementById("ev-schedule-json").value = JSON.stringify(ev.schedule || [], null, 2);
+    document.getElementById("ev-schedule-json").addEventListener("change", renderFestivals);
+    document.getElementById("ev-festival-add").addEventListener("click", addFestival);
+    renderFestivals();
   }
   const arenaMount = document.getElementById("events-subtab-arena");
   const unrankedMount = document.getElementById("events-subtab-unranked");

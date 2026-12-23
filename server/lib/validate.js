@@ -97,7 +97,7 @@ function checkTokenShop(shop, require) {
 }
 
 /** events.schedule: the rules of world-server/EventSchedule.cs, which leaves out an entry it can't read. */
-function checkEventSchedule(schedule, require) {
+function checkEventSchedule(schedule, heroes, require) {
   if (schedule == null) return;
   require(Array.isArray(schedule), "events.schedule: array");
   const ids = new Set();
@@ -119,6 +119,15 @@ function checkEventSchedule(schedule, require) {
     if (e.type === "liftGovardhan") {
       for (const n of [c.pointsPerActivePlayer, c.helperPoints, ...Object.values(c.weights || {})]) require(n == null || (Number.isInteger(n) && n > 0), `${at}: points are whole numbers above 0`);
       require((c.tiers || []).length <= 4 && (c.tiers || []).every((t) => t.points > 0 && t.points <= 100), `${at}: up to 4 tiers, their points are percent (1 to 100)`);
+    }
+    if (e.type === "summonFestival") {
+      // the rules of world-server/SummonFestival.cs: what is left out is 1, 0.5, 4 and 45 percent, half of the shards, 150 summons
+      require(c.hero == null || heroes.some((h) => h.id === c.hero && h.live !== false), `${at}: '${c.hero}' isn't a live hero`);
+      const rates = [c.heroRate ?? 1, c.otherRate ?? 0.5, c.skillRate ?? 4, c.heroShardRate ?? 45];
+      require(rates.every((r) => typeof r === "number" && r > 0) && rates.reduce((a, b) => a + b, 0) <= 100, `${at}: chances are above 0 and together at most 100 percent`);
+      require(c.ownShards == null || (c.ownShards > 0 && c.ownShards <= 100), `${at}: ownShards is a percent`);
+      require(c.guarantee == null || (Number.isInteger(c.guarantee) && c.guarantee > 0), `${at}: guarantee is a whole number of summons`);
+      require((c.tiers || []).length <= 5, `${at}: up to 5 rewards`);
     }
     for (const part of [...(c.dailyTiers || []), ...(c.dailyRanks || []), ...(c.totalRanks || []), ...(c.tiers || []), { rewards: c.helper }]) {
       for (const r of part.rewards || []) {
@@ -498,7 +507,7 @@ function validateBlueprint(data) {
   const ev = data?.events;
   if (ev != null) {
     require(ev && typeof ev === "object", "events: object");
-    checkEventSchedule(ev.schedule, require);
+    checkEventSchedule(ev.schedule, data.heroes || [], require);
     checkTokenShop(ev.tokenShop, require);
     checkQuiz(ev.quiz, require);
     checkNewPlayer(ev.newPlayer, new Set((data.heroes || []).map((h) => h.id)), require);

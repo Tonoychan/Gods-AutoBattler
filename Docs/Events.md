@@ -212,7 +212,8 @@ Sizes: S = small, M = medium, L = large.
       festival's hero 1% (usually 0.025%), other heroes 0.5%, skills 4%, hero shards 45% (every second one the hero's), skill shards 49.5%; the hero for sure with the 150th summon, the count is kept for the
       next festival; rewards at 10, 30, 60, 100, 200 summons. Mean without luck counted: about 78 summons, 15,600 coins at Shrine level 1.
       Server: `SummonFestival.cs`, the rolls in `GachaService.Festival`, `festival_count` = summons since the hero last came. Config: hero, heroRate, otherRate, skillRate, heroShardRate, ownShards,
-      guarantee, tiers; a part left out is the built-in one. Test: `test_summon_festival.py`. **A new hero each month is a new schedule entry** (monthly repeats the same hero); the count goes over to it.
+      guarantee, tiers; a part left out is the built-in one. Test: `test_summon_festival.py`. **The hero is set in the admin: Events > Schedule > Summon festival**, a row for each month (or one that repeats with the same hero), with
+      start, days, chance and guarantee; only live heroes. The count to the hero goes over to the next festival.
       Game: `SummonFestivalPage` + `SummonFestivalView` on the Summon screen (`HyperCasualKit.SummonFestival.cs`, part of the Summon prefab); `GachaScreen` plays the summon. Not shown during the tutorial.
       Cheats: hero with the next summon, +100 summons. Checked in Play mode at 2800x1272 and 1920x1080: x1, x10, a new and an owned hero, a claim, the normal banner beside it, the end while it is open.
       Not checked: a phone.

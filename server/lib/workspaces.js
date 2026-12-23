@@ -210,7 +210,8 @@ async function commitDraftToSaved(environment, name) {
   const saved = await readSavedConfig(env, name);
   const next = { ...draft, version: (saved.version || 0) + 1 };
   await writeSavedConfig(env, name, next);
-  await fsp.writeFile(draftFilePath(env, name), JSON.stringify(next, null, 2), "utf8");
+  // no draft stays behind: it would hide later changes to the saved file, and the next save would undo them
+  await fsp.rm(draftFilePath(env, name), { force: true });
 
   const entries = (await readIndex()).map(normalizeEntry);
   const entry = findEntry(entries, env, name);
