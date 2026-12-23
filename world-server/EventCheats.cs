@@ -10,9 +10,9 @@ static class EventClock
 }
 
 /// <summary>Development only: what is needed to see a whole event in a few minutes (the debug menu's Events page).</summary>
-sealed class EventCheats(GameDatabase db, PowerSurge surge, BossRush rush, Tandava trial, LiftGovardhan hill, TrimurtiTower tower, DivinePath pass, MythQuiz quiz, BattleHonors honors, AsuraInvasion invasion, BarbarianSiege siege, DragonFeast dragon, TreasureHunt hunt, AllianceDuel duel, MokshaPatam moksha, MirrorBrawl brawl, KurukshetraDraft draft, RelicLabyrinth labyrinth, SamudraManthan manthan, SummonFestival festival)
+sealed class EventCheats(GameDatabase db, PowerSurge surge, BossRush rush, Tandava trial, LiftGovardhan hill, TrimurtiTower tower, DivinePath pass, MythQuiz quiz, BattleHonors honors, AsuraInvasion invasion, BarbarianSiege siege, DragonFeast dragon, TreasureHunt hunt, AllianceDuel duel, MokshaPatam moksha, MirrorBrawl brawl, KurukshetraDraft draft, RelicLabyrinth labyrinth, SamudraManthan manthan, SummonFestival festival, KingdomKnockout knockout)
 {
-    static readonly string[] Rivals = ["Ravi", "Meera", "Arjun", "Kabir", "Isha", "Dev", "Anya", "Rohan", "Tara", "Vikram", "Leela", "Nikhil", "Priya", "Aarav", "Diya", "Kiran", "Uma", "Sahil", "Zoya", "Om"];
+    public static readonly string[] Rivals = ["Ravi", "Meera", "Arjun", "Kabir", "Isha", "Dev", "Anya", "Rohan", "Tara", "Vikram", "Leela", "Nikhil", "Priya", "Aarav", "Diya", "Kiran", "Uma", "Sahil", "Zoya", "Om"];
 
     static IEnumerable<EventRun> Running(DateTime now) => EventSchedule.Runs(now).Where(r => r.ActiveAt(now));
 
@@ -31,6 +31,7 @@ sealed class EventCheats(GameDatabase db, PowerSurge surge, BossRush rush, Tanda
                     EventSchedule.Force(run.Id, "end", 0, now);
                     db.EndEventBoards(run.Key, now);
                     siege.Stop(run.Key, now);
+                    knockout.Stop(run.Key, now);
                     db.EndMoksha(run.Key, now);
                     db.EndDrafts(run.Key, now);
                     db.EndDrafts(run.Key, now, GameDatabase.LabyrinthRuns);
@@ -64,6 +65,7 @@ sealed class EventCheats(GameDatabase db, PowerSurge surge, BossRush rush, Tanda
                 invasion.Debug(playerId, "points", now);
                 siege.Debug(playerId, "held", now);
                 dragon.Debug(playerId, "hit", now);
+                knockout.Debug(playerId, "fill", now);
                 duel.Debug(playerId, 3000, now);
                 moksha.Debug(playerId, 20, now);
                 brawl.Debug(playerId, 25, now);
@@ -78,7 +80,7 @@ sealed class EventCheats(GameDatabase db, PowerSurge surge, BossRush rush, Tanda
                     foreach (string name in Rivals)
                         db.RaiseEventScore(key, EventBoards.Rival + name + (key.EndsWith(EventBoards.AllianceBoard) ? "'s Clan" : ""), spread(mine), now);
                 return null;
-            case "startOver": db.ForgetEvents(playerId, EventBoards.Rival); db.ForgetMoksha(playerId); db.ForgetBrawl(playerId); db.ForgetDraft(playerId); db.ForgetDraft(playerId, GameDatabase.LabyrinthRuns); db.ForgetDigs(playerId); db.ForgetWar(playerId); return null;
+            case "startOver": knockout.Debug(playerId, "forget", now); db.ForgetEvents(playerId, EventBoards.Rival); db.ForgetMoksha(playerId); db.ForgetBrawl(playerId); db.ForgetDraft(playerId); db.ForgetDraft(playerId, GameDatabase.LabyrinthRuns); db.ForgetDigs(playerId); db.ForgetWar(playerId); return null;
             default: return "unknown_action";
         }
     }
