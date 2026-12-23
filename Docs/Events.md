@@ -217,10 +217,14 @@ Sizes: S = small, M = medium, L = large.
       Game: `SummonFestivalPage` + `SummonFestivalView` on the Summon screen (`HyperCasualKit.SummonFestival.cs`, part of the Summon prefab); `GachaScreen` plays the summon. Not shown during the tutorial.
       Cheats: hero with the next summon, +100 summons. Checked in Play mode at 2800x1272 and 1920x1080: x1, x10, a new and an owned hero, a claim, the normal banner beside it, the end while it is open.
       Not checked: a phone.
-- [ ] 6.2 Barbarian Siege (38), 6.3 Dragon Feast (39), 6.4 Kingdom Knockout (40): user, 2026-12-23: these three next, for the one kingdom there is, then 5.3. Rules: the spec. Design board: ten screens
-      under the festival on the phase 5 canvas, NOT approved yet. Open: betting. Drawn as one FREE pick a match that pays event tokens, not coin bets: India's Online Gaming Act 2025 counts virtual coins
-      bought with money as stakes (how far is disputed), and Google Play bans simulated gambling.
-      Decided (user, 2026-12-23): until 16 players are left a player sees only their own next opponent; the bracket and the betting / picks open with the last 16 (the spec shows it from the start). One fight decides a match, not best of three. All rounds on one day, an hour apart; drawn 14:00 to 20:00 on a Wednesday, teams and picks locked 10 minutes before a round (hours and day: not confirmed).
+- 6.2 to 6.4: user, 2026-12-23: these three next, for the one kingdom there is, then 5.3. Rules: the spec. Design board: under the festival on the phase 5 canvas, APPROVED (user, 2026-12-23).
+      Days and hours are set later by the user (blueprint); any will do until then.
+- [ ] 6.2 Barbarian Siege (38).
+- [ ] 6.3 Dragon Feast (39).
+- [ ] 6.4 Kingdom Knockout (40). Changed by the user: until 16 players are left a player sees only their own next opponent, the bracket and the betting open with the last 16; one fight decides a match; all
+      rounds on one day, an hour apart; teams and bets lock 10 minutes before a round. **Betting uses a new coin made only for the knockout**, with its own shop, kept when the event is over. It must never be
+      sold, directly or through gems or coins: India's Online Gaming Act 2025 counts virtual coins bought with money as stakes, and Google Play bans simulated gambling. Add the coin, the bet and
+      its shop to the board before building (drawn there: free picks for event tokens).
 - [ ] The live schedule: `server/blueprint.json` has no event yet, all entries are in the Development blueprint only.
 - Closed (2026-12-23): `/gacha/summon` takes the Shrine's level from the server, and forced heroes and shards only from an account in the tutorial (at most two heroes, first 7 days not started).
 
