@@ -871,6 +871,9 @@ Campaign area chest, Alliance). QuestsView.mirroredChests is now empty; don't ad
 **Optimization pass (branch feature/optimization, 2026-12-11):**
 - Build scenes are Town, Lineup, Battle only (SampleScene and FightTest stay in the project as editor test benches).
 - Deleted the three Vefects Demo/Resources folders (~127 MB that Unity always shipped; the game used none of it).
+- 2026-12-23: deleted the store packs that only work in a 3D / built-in pipeline project (Hovl Studio, Travis Game
+  Assets, Magic Pig Games HOVL projectiles, GabrielAguiarProductions installers) and the 3D packages ProBuilder, AI
+  Navigation, the terrain/terrainphysics/cloth/vehicles/wind modules and the MCP probuilder/navigation/terrain extensions.
 - Block compression needs sizes in multiples of 4: 79 used pictures (campaign backgrounds, hero portraits, ...) were
   padded by 1-3 px at top/right (edge-copied for opaque art, transparent otherwise) so they compress (MountKailash
   27 MB -> 3 MB). 9-sliced panels were skipped. Rule for new art: make sizes multiples of 4 (8 if Unity downscales it).
