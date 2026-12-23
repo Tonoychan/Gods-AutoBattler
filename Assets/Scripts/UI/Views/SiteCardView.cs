@@ -28,6 +28,9 @@ public class SiteCardView : MonoBehaviour
         public Action action, scout, shareGlobal, shareAlliance;
         /// <summary>Set while the Hamsa is out: Scout is grey and tapping it says this.</summary>
         public string scoutBusy;
+        /// <summary>A strip with a few words over the buttons; null = none. raidsPerDay above 0: the day's raids on top of it.</summary>
+        public string note;
+        public int raidsLeft, raidsPerDay;
     }
 
     public RectTransform panel;
@@ -40,6 +43,10 @@ public class SiteCardView : MonoBehaviour
     public SiteRewardView[] tiles;
     public Button action, scout, share, close, shareGlobal, shareAlliance;
     public Image scoutImage;
+    public RectTransform noteStrip;
+    public TMP_Text note, raids;
+    public GameObject raidsRow;
+    public Image[] pips;
     public Sprite coinIcon, gemIcon, xpIcon, shardIcon;
 
     /// <summary>Tells the HUD the card was closed with its X.</summary>
@@ -84,7 +91,9 @@ public class SiteCardView : MonoBehaviour
         hpRoot.SetActive(boss);
         if (boss) { hpBar.SetInstant(Mathf.Clamp01(d.hp)); hpText.text = d.hpText; }
         // the boss card is taller: the HP bar sits above the rewards
-        panel.sizeDelta = new Vector2(panel.sizeDelta.x, boss ? 450f : 404f);
+        panel.sizeDelta = new Vector2(panel.sizeDelta.x, d.note != null ? (d.action == null && d.scout == null && d.scoutBusy == null ? 416f : 512f) : boss ? 450f : 404f);
+        noteStrip.gameObject.SetActive(d.note != null);
+        if (d.note != null) SetRaids(d.raidsLeft, d.raidsPerDay, d.note);
         rewardsRow.anchoredPosition = new Vector2(rewardsRow.anchoredPosition.x, boss ? -206f : -160f);
 
         rewardsLabel.text = d.rewardsLabel;
@@ -124,6 +133,21 @@ public class SiteCardView : MonoBehaviour
         shareAlliance.interactable = d.shareAlliance != null;
         Wire(shareAlliance, () => { sharePanel.SetActive(false); d.shareAlliance?.Invoke(); });
     }
+
+    /// <summary>The strip over the buttons.</summary>
+    public void SetRaids(int left, int perDay, string text)
+    {
+        note.text = text;
+        raidsRow.SetActive(perDay > 0);
+        note.rectTransform.offsetMax = new Vector2(note.rectTransform.offsetMax.x, perDay > 0 ? -36f : -6f);
+        raids.text = $"{left} of {perDay}";
+        for (int i = 0; i < pips.Length; i++)
+        {
+            pips[i].gameObject.SetActive(i < perDay && perDay <= pips.Length);
+            pips[i].color = i < perDay - left ? UsedPip : LeftPip;   // used up from the left
+        }
+    }
+    static readonly Color LeftPip = new Color(0.88f, 0.57f, 0.16f), UsedPip = new Color(0.85f, 0.69f, 0.44f, 0.45f);
 
     /// <summary>Only the HP line and the Scout state, so an open card can tick.</summary>
     public void SetLive(float hp, string hpLine, string scoutBusy, Action scoutAction)

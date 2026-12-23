@@ -54,7 +54,7 @@ public partial class WorldMapController
     void OpenCamp(MapSite s) { Select(s.x, s.y, s.camp.rally ? 3f : 2.2f); hud.ShowSiteCard(CampData(s)); }
 
     /// <summary>A place that is on the map now: its card (the rally pill, a chat link).</summary>
-    void OpenSite(MapSite s) { if (s == DragonFeast.Site) OpenDragon(); else if (s.kind == SiteKind.Camp) OpenCamp(s); else if (s.kind == SiteKind.Dig) OpenDig(s); else OpenBoss(s); }
+    void OpenSite(MapSite s) { if (s == DragonFeast.Site) OpenDragon(); else if (s.kind == SiteKind.Camp) OpenCamp(s); else if (s.kind == SiteKind.Dig) OpenDig(s); else if (Caravans.Find(s.id) is { } c) OpenCaravan(c); else OpenBoss(s); }
 
     SiteCardView.Data CampData(MapSite s)
     {

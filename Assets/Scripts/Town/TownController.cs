@@ -1260,6 +1260,8 @@ public partial class TownController : MonoBehaviour, ISceneReady
         debugMenu.Add("KUBERA'S WHEEL: +10 SPINS", ui.Green, () => DebugEvent(WorldServer.DebugWheelAsync("spins"), "+10 spins towards the chests"));
         debugMenu.Add("KUBERA'S WHEEL: TODAY AGAIN", ui.Green, () => DebugEvent(WorldServer.DebugWheelAsync("again"), "The free spin and the ten for tokens are back"));
         debugMenu.Add("MOKSHA PATAM: +10 DICE", ui.Green, () => DebugEvent(WorldServer.DebugMokshaAsync(10), "+10 dice"));
+        debugMenu.Add("DEPOT RAIDS: TODAY AGAIN", ui.Green, () => DebugEvent(WorldServer.DebugCaravanAsync("again"), "All of today's depot raids are back"));
+        debugMenu.Add("CARAVAN: SEND ONE", ui.Green, () => DebugEvent(WorldServer.DebugCaravanAsync("mine"), "A caravan with 2,700 Food is on its way to you"));
         debugMenu.Add("TREASURE HUNT: SCOUT EVERY SITE", ui.Orange, () => DebugEvent(WorldServer.DebugTreasureHuntAsync("reveal"), "You know every dig site: World Map"));
         debugMenu.Add("TREASURE HUNT: FINISH DIGGING", ui.Green, () => DebugEvent(WorldServer.DebugTreasureHuntAsync("finish"), "Your squads are done digging"));
         debugMenu.Add("TREASURE HUNT: DIG AGAIN", ui.Green, () => DebugEvent(WorldServer.DebugTreasureHuntAsync("again"), "Five new digs today"));

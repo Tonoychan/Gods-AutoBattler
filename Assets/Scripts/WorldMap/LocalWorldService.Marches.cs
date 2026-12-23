@@ -79,6 +79,8 @@ public class WorldReport
 {
     public string title;
     public bool won, noFight;
+    /// <summary>About a caravan: it may come at any time, so no panel over an open screen.</summary>
+    public bool caravan;
     /// <summary>A rally: the player's heroes that died in it (faded in the report).</summary>
     public List<string> fallen = new List<string>();
     /// <summary>The fight, for Replays.Watch.</summary>
@@ -260,13 +262,14 @@ public partial class LocalWorldService
             won = fight.won,
             title = fight.title,
             replay = fight.replayId ?? "",
+            caravan = fight.siteKind == Caravans.Kind,
         };
         if (fight.lines != null) rep.lines.AddRange(fight.lines);
 
         var site = Site(fight.targetId);
-        if (fight.foes != null && fight.foes.Length > 0)   // a dig site's guards, maybe never scouted
+        if (fight.foes != null && fight.foes.Length > 0)   // a dig site's guards, maybe never scouted, or a caravan's
         {
-            site ??= new MapSite { id = fight.targetId, kind = SiteKind.Dig, name = TreasureHunt.SiteName };
+            site ??= fight.siteKind == Caravans.Kind ? new MapSite { id = fight.targetId, kind = SiteKind.Caravan, name = "A caravan" } : new MapSite { id = fight.targetId, kind = SiteKind.Dig, name = TreasureHunt.SiteName };
             TreasureHunt.SetGuards(site, fight.foes, fight.foeLevel, 0);
         }
         if (fight.rewards != null)
@@ -303,7 +306,7 @@ public partial class LocalWorldService
         {
             // shortcut: the server sends no rounds or team; the team is ours rebuilt (matches unless it respawned since)
             var march = s.marches.FirstOrDefault(x => !string.IsNullOrEmpty(fight.marchId) && x.marchId == fight.marchId);
-            string name = site.kind == SiteKind.Dig ? $"Lv {site.level} Treasure guards" : site.kind == SiteKind.Beast || site.kind == SiteKind.Camp ? $"Lv {site.level} {site.name}" : $"Lv {site.level} {WorldRules.PointName(site)}";
+            string name = site.kind == SiteKind.Dig ? $"Lv {site.level} Treasure guards" : site.kind == SiteKind.Caravan ? site.name : site.kind == SiteKind.Beast || site.kind == SiteKind.Camp ? $"Lv {site.level} {site.name}" : $"Lv {site.level} {WorldRules.PointName(site)}";
             PveReport(site, name, Enemies(site), rep, march?.heroes ?? (IEnumerable<string>)fight.downHeroes, 0);
         }
         else MailOutcome(rep);
@@ -345,6 +348,8 @@ public partial class LocalWorldService
             if (site.kind == SiteKind.Building) { var why = CanAttackBuilding(site, Now, true); if (why != null) return why; }
             else if (site.NeedsRally) { var why = CanRally(site, Now); if (why != null) return why; }
             else if (site.Gone(Now)) return "It's gone. Wait for it to come back";
+            else if (site.kind == SiteKind.CoinPoint && Caravans.RaidsLeft(s) == 0) return Caravans.NoneLeft;
+            else if (site.kind == SiteKind.Caravan && !World.AuthoritativeWorld) return "The World Map server can't be reached";
         }
         if (Squad(squad).team.Count == 0) return "This squad has no heroes. Tap Edit";
         if (Squad(squad).team.Any(e => DownUntil(e.hero) > 0)) return WorldRules.DownHeroMessage;
@@ -390,6 +395,7 @@ public partial class LocalWorldService
         {
             site.spawn++;
             site.respawnAt = m.arrive + TimeSpan.FromMinutes(beast ? WorldRules.BeastRespawnMinutes : WorldRules.CoinPointRespawnMinutes).Ticks;
+            if (!beast) Caravans.CountWin(s);
             if (!beast && WorldRules.IsResource(site.look))
             {
                 // a Food / Wood / Stone point pays its resource instead of coins

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>What stands on a World Map tile (besides Player-Castles).</summary>
-public enum SiteKind { Beast, CoinPoint, Building, Boss, Camp, Dig }   // saved as numbers: only add at the end
+public enum SiteKind { Beast, CoinPoint, Building, Boss, Camp, Dig, Caravan }   // saved as numbers: only add at the end
 
 /// <summary>Neutral-Building sizes (10 small, 6 medium, 4 big, 1 Throne per server).</summary>
 public enum BuildingSize { Small, Medium, Big, Throne }
@@ -246,6 +246,9 @@ public class WorldState
     public int honor;
     /// <summary>Earned when your castle holds against an attack.</summary>
     public int defencePoints;
+    /// <summary>Won raids on Coin, Food, Wood and Stone Points on a day (Caravans).</summary>
+    public string depotDay = "";
+    public int depotWins;
     /// <summary>Bot attacks have been simulated up to this UTC tick.</summary>
     public long lastSim;
     /// <summary>When the player first opened the World Map (UTC ticks), 0 before: no attacks until then.</summary>

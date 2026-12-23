@@ -544,6 +544,17 @@ public static partial class WorldServer
         public InvasionWire invasion;
         public SiegeWire siege;
         public DragonWire dragon;
+        public CaravansWire caravans;
+    }
+
+    /// <summary>used of perDay won raids on points (0 = no limit); load: a caravan's share of the loot, 0 = none are sent.</summary>
+    [System.Serializable] public class CaravansWire { public int used, perDay; public float load; public CaravanWire[] list; }
+    [System.Serializable]
+    public class CaravanWire
+    {
+        public string id, name, tag, kind, startUtc, homeUtc;
+        public int amount, fromX, fromY, toX, toY, guardPower, honor;
+        public bool mine, ally;
     }
 
     [System.Serializable]

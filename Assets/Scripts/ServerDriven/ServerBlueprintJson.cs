@@ -23,6 +23,7 @@ public class ServerBlueprintFile
     public ServerCampaignConfig campaign;
     public ServerTownFeaturesConfig townFeatures;
     public ServerTownSystemsConfig townSystems;
+    public ServerGameRulesConfig gameRules;
     public ServerProgressionConfig progression;
     public ServerMailTemplatesConfig mail;
     public ServerStringsConfig strings;
@@ -395,6 +396,15 @@ public class ServerTownFeatureEntry
     public bool built;
     public string description;
 }
+
+/// <summary>Admin: Live ops > Game rules. The depots' and caravans' part is the world server's (GameRules.cs), which tells the game.</summary>
+[Serializable]
+public class ServerGameRulesConfig { public ServerResearchRules allianceResearch; public ServerCountdownRules battleCountdown; }
+/// <summary>JsonUtility makes an empty one of a missing one: without its numbers a switch means nothing.</summary>
+[Serializable]
+public class ServerResearchRules { public bool limitOn; public int coinsPerDay, coinsPerLevel, coinsPerAllianceCoin; }
+[Serializable]
+public class ServerCountdownRules { public bool live; public float secondsPerNumber; }
 
 [Serializable]
 public class ServerTownSystemsConfig

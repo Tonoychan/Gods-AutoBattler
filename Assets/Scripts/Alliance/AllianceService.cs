@@ -224,9 +224,11 @@ public static class Alliance
         ("swift", "Swift Hands", "building time (less)", ResearchStat.All, 3f, 5),
         ("veins", "Golden Veins", "Coin Mine output", ResearchStat.All, 4f, 5),
     };
-    /// <summary>Paid with coins; every 100 give the player one alliance coin (the server has the same numbers).</summary>
-    public static int ResearchCost(int toLevel) => 20000 * toLevel;
-    public const int ResearchCoinsPerAllianceCoin = 100, ResearchPerDay = 20000;
+    /// <summary>Paid with coins; some of them give one alliance coin back (numbers: admin, Game rules; the server follows the same).</summary>
+    public static int ResearchCost(int toLevel) => BlueprintLiveOps.ResearchCoinsPerLevel * toLevel;
+    public static int ResearchCoinsPerAllianceCoin => BlueprintLiveOps.ResearchCoinsPerAllianceCoin;
+    /// <summary>int.MaxValue = no limit.</summary>
+    public static int ResearchPerDay => BlueprintLiveOps.ResearchPerDay;
 
     // ---- wars
     public const int WarAttacks = 2;

@@ -558,6 +558,25 @@ public static partial class HyperCasualKit
         v.xpIcon = GameIcon("XpScroll");
         v.shardIcon = GameIcon("HeroShard");
 
+        // over the buttons: what to know first, for a depot with the day's raids
+        var strip = PImage(t, "Note", "Card", TL, new Vector2(26f, -302f), new Vector2(728f, 90f));
+        CornerRadius(strip, 16f);
+        v.noteStrip = strip.rectTransform;
+        v.note = PText(strip.transform, "Text", "", 18, ParchmentKit.InkSoft, TextAlignmentOptions.MidlineLeft, PFont.Black);
+        v.note.textWrappingMode = TextWrappingModes.Normal;
+        Stretch(v.note.rectTransform, 18, 6, 18, 6);
+        var raidsRow = NewUI("Raids", strip.transform);
+        Pin((RectTransform)raidsRow.transform, TL, new Vector2(18f, -6f), new Vector2(692f, 32f));
+        v.raidsRow = raidsRow;
+        PText(raidsRow.transform, "Label", "Raids left today", 22, ParchmentKit.Ink, TextAlignmentOptions.MidlineLeft, PFont.Black, TL, Vector2.zero, new Vector2(200f, 32f));
+        v.raids = PText(raidsRow.transform, "Count", "9 of 9", 22, ParchmentKit.Ink, TextAlignmentOptions.MidlineRight, PFont.Black, TR, Vector2.zero, new Vector2(100f, 32f));
+        v.pips = new Image[12];
+        for (int i = 0; i < v.pips.Length; i++)
+        {
+            v.pips[i] = PImage(raidsRow.transform, "Pip" + (i + 1), "Chip", TL, new Vector2(204f + i * 32f, -8f), new Vector2(26f, 16f));
+            CornerRadius(v.pips[i], 8f);
+        }
+
         (v.action, v.actionLabel) = PButton(t, "Action", "Button_Teal", "Attack", 32, BR, new Vector2(-30f, 28f), new Vector2(210f, 84f));
         TextMeshProUGUI scoutLabel;
         (v.scout, scoutLabel) = PButton(t, "Scout", "Button_Gold", "Scout", 30, BR, new Vector2(-256f, 28f), new Vector2(180f, 84f));

@@ -274,7 +274,7 @@ public partial class AllianceScreen
 
     void RefreshResearch(AllianceInfo a)
     {
-        researchHead.text = $"Put coins into research: every level helps all members. You have <color={GreenHex}>{PlayerInventory.Current.coins:N0} coins</color>.\nThe alliance thanks you: 1 alliance coin for every {Alliance.ResearchCoinsPerAllianceCoin} coins. {(S.ResearchLeftToday > 0 ? $"You can give {S.ResearchLeftToday:N0} more today." : $"You gave {Alliance.ResearchPerDay:N0} today: come back tomorrow.")}";
+        researchHead.text = $"Put coins into research: every level helps all members. You have <color={GreenHex}>{PlayerInventory.Current.coins:N0} coins</color>.\nThe alliance thanks you: 1 alliance coin for every {Alliance.ResearchCoinsPerAllianceCoin} coins. {(Alliance.ResearchPerDay == int.MaxValue ? "" : S.ResearchLeftToday > 0 ? $"You can give {S.ResearchLeftToday:N0} more today." : $"You gave {Alliance.ResearchPerDay:N0} today: come back tomorrow.")}";
         Clear(researchList);
         foreach (var def in Alliance.Researches)
         {

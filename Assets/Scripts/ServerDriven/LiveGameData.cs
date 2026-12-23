@@ -105,7 +105,7 @@ public static class LiveGameData
         BlueprintOnboarding.SetConfig(file?.onboarding);
         BlueprintEvents.SetConfig(file?.events);
         BlueprintShop.SetConfig(file?.shop);
-        BlueprintLiveOps.SetConfig(file?.gacha, file?.campaign, file?.townFeatures, file?.townSystems, file?.progression, file?.mail, file?.strings);
+        BlueprintLiveOps.SetConfig(file?.gacha, file?.campaign, file?.townFeatures, file?.townSystems, file?.gameRules, file?.progression, file?.mail, file?.strings);
         PlayerDeals.InvalidateCatalogCaches();
         PlayerQuests.NotifyBlueprintReloaded();
         Changed?.Invoke();

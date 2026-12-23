@@ -408,6 +408,8 @@ public sealed class OnlineWorldService : IWorldService
                 _ = SaveSync.SyncHeroesAsync();
             }
         }
+        if (tick.pveFights != null && tick.pveFights.Any(f => f != null && f.siteKind == Caravans.Kind && !string.IsNullOrEmpty(f.marchId))) _ = RefreshShardAsync();   // a raid gives Honor
+        Caravans.Apply(tick.caravans, local.State);   // after the fights: a report still needs the caravan it was about
         Siege.Apply(tick.siege);
         DragonFeast.Apply(tick.dragon);
         Invasion.Apply(tick.invasion);   // after the fights: their reports still need the camps they cleared
@@ -469,6 +471,10 @@ public sealed class OnlineWorldService : IWorldService
         "invasion_elsewhere" => "You took part in the invasion with another alliance this week. You can only go on with it there",
         "dragon_gone" => "The dragon is gone before your squad could be there",
         "dragon_no_attacks" => "You have no attacks left",
+        "depot_limit" => $"You have {Caravans.PerDay} won depot raids a day, and squads on their way count",
+        "caravan_gone" => "The caravan is home before your squad could be there",
+        "caravan_guarded" => "Your caravan already has a guard",
+        "caravan_ally" => "You can't raid your own alliance",
         "dig_limit" => "You have no digs left today",
         "camp_needs_rally" => "A big camp takes a rally",
         "camp_no_rally" => "One squad is enough for a small camp",

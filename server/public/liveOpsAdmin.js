@@ -54,7 +54,7 @@ function renderLoGameRules(rules) {
         ${fields.map(([name, label, builtIn]) => {
           const id = `lo-rule-${key}-${name}`, v = rules?.[key]?.[name] ?? builtIn;
           return typeof builtIn === "boolean"
-            ? `<label class="tutorial-toggle"><input type="checkbox" id="${id}" ${v ? "checked" : ""} /> ${label}</label>`
+            ? `<label class="tutorial-toggle" style="display:flex;gap:0.5rem;align-items:center"><input type="checkbox" style="width:auto" id="${id}" ${v ? "checked" : ""} /> ${label}</label>`
             : `<label>${label} <input type="number" step="any" min="0" id="${id}" value="${Number(v)}" /></label>`;
         }).join("")}
       </details>`).join("")}

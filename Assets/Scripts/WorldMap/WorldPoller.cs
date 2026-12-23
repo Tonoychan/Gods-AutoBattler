@@ -36,7 +36,7 @@ public class WorldPoller : MonoBehaviour
         if (World.AuthoritativeWorld)
         {
             if (World.Online != null && World.Online.ConsumePollRequest()) next = 0f;
-            else if (!map && !marches.Any(Due)) return;
+            else if (!map && !marches.Any(Due) && !Caravans.Due(DateTime.UtcNow.Ticks)) return;
             if (Time.unscaledTime < next) return;
             next = Time.unscaledTime + (!map ? AwaySec : marches.Any(Moving) ? MapMarchSec : MapIdleSec);
             Poll();

@@ -8,6 +8,7 @@ public static class BlueprintLiveOps
     static ServerCampaignConfig campaign;
     static ServerTownFeaturesConfig townFeatures;
     static ServerTownSystemsConfig townSystems;
+    static ServerGameRulesConfig rules;
     static ServerProgressionConfig progression;
     static ServerMailTemplatesConfig mail;
     static ServerStringsConfig strings;
@@ -19,6 +20,7 @@ public static class BlueprintLiveOps
         ServerCampaignConfig c,
         ServerTownFeaturesConfig tf,
         ServerTownSystemsConfig ts,
+        ServerGameRulesConfig gr,
         ServerProgressionConfig p,
         ServerMailTemplatesConfig m,
         ServerStringsConfig s)
@@ -27,6 +29,7 @@ public static class BlueprintLiveOps
         campaign = c;
         townFeatures = tf;
         townSystems = ts;
+        rules = gr;
         progression = p;
         mail = m;
         strings = s;
@@ -105,6 +108,13 @@ public static class BlueprintLiveOps
     /// <summary>A blueprint number, or the built-in one when it is missing (0). The world server does the same (Blueprint.Number).</summary>
     public static int Or(int? v, int fallback) => v > 0 ? v.Value : fallback;
     public static float Or(float? v, float fallback) => v > 0f ? v.Value : fallback;
+
+    /// <summary>Coins a player may give to alliance research a day; int.MaxValue = no limit. The world server has the same rules (GameRules.cs).</summary>
+    public static int ResearchPerDay => rules?.allianceResearch is { coinsPerDay: > 0 } r ? r.limitOn ? r.coinsPerDay : int.MaxValue : 20000;
+    public static int ResearchCoinsPerLevel => Or(rules?.allianceResearch?.coinsPerLevel, 20000);
+    public static int ResearchCoinsPerAllianceCoin => Or(rules?.allianceResearch?.coinsPerAllianceCoin, 100);
+    /// <summary>Seconds for each of 3, 2, 1 before a fight; 0 = no countdown.</summary>
+    public static float CountdownSeconds => rules?.battleCountdown is { secondsPerNumber: > 0f } c ? c.live ? c.secondsPerNumber : 0f : 0.8f;
 
     public static ServerCoinMineConfig CoinMine => townSystems?.coinMine;
     public static ServerKuberaMarketConfig Market => townSystems?.kuberaMarket;

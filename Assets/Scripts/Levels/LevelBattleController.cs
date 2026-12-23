@@ -203,7 +203,8 @@ public class LevelBattleController : MonoBehaviour
     IEnumerator Countdown()
     {
         var h = header;
-        if (h == null || h.countdown == null) yield break;
+        float seconds = BlueprintLiveOps.CountdownSeconds;   // admin: Game rules
+        if (h == null || h.countdown == null || seconds <= 0f) yield break;
         bool now = false;
         h.countdown.onClick.RemoveAllListeners();
         h.countdown.onClick.AddListener(() => now = true);
@@ -212,7 +213,7 @@ public class LevelBattleController : MonoBehaviour
         foreach (string text in new[] { "3", "2", "1" })
         {
             h.countdownText.text = text;
-            for (float t = 0f; t < CountSeconds && !now; t += battle.Paused ? 0f : Time.unscaledDeltaTime)
+            for (float t = 0f; t < seconds && !now; t += battle.Paused ? 0f : Time.unscaledDeltaTime)
             {
                 h.countdownText.transform.localScale = Vector3.one * Mathf.Lerp(1.35f, 1f, t / 0.2f);
                 yield return null;
@@ -224,8 +225,6 @@ public class LevelBattleController : MonoBehaviour
         while (battle.Paused) yield return null;
         h.countdown.gameObject.SetActive(false);
     }
-
-    const float CountSeconds = 0.8f;
 
     // ------------------------------------------------------------------ spawning
 

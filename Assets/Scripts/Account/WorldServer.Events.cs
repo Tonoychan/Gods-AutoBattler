@@ -580,6 +580,8 @@ public static partial class WorldServer
     public static Task<(EventsReply reply, string error)> DebugInvasionAsync(string action) => EventCall<EventsReply>("/debug/invasion", JsonUtility.ToJson(new ActionWire { action = action }));
     /// <summary>reveal, finish or again (world-server TreasureHunt.Debug).</summary>
     public static Task<(EventsReply reply, string error)> DebugTreasureHuntAsync(string action) => EventCall<EventsReply>("/debug/treasure-hunt", JsonUtility.ToJson(new ActionWire { action = action }));
+    /// <summary>again or mine (world-server Caravans.Debug).</summary>
+    public static Task<(EventsReply reply, string error)> DebugCaravanAsync(string action) => EventCall<EventsReply>("/debug/caravan", JsonUtility.ToJson(new ActionWire { action = action }));
     public static Task<(EventsReply reply, string error)> DebugAllianceDuelAsync(int points) => EventCall<EventsReply>("/debug/alliance-duel", JsonUtility.ToJson(new PointsWire { points = points }));
     /// <summary>win, heal or finish (world-server RelicLabyrinth.Debug).</summary>
     public static Task<(EventsReply reply, string error)> DebugLabyrinthAsync(string action) => EventCall<EventsReply>("/debug/labyrinth", JsonUtility.ToJson(new ActionWire { action = action }));

@@ -140,7 +140,7 @@ sealed class Caravans(GameDatabase db, HeroCombatData heroes, ILogger<Caravans> 
                 if (!db.TakeCaravan(v.Id)) throw new InvalidOperationException("unreachable: caravans are taken under the gate");
                 db.Grant(playerId, v.Kind, v.Amount);
                 rep.rewards.Add(new RewardLineDto { kind = v.Kind, amount = v.Amount });
-                int honor = guards.Count == 0 ? GameRules.CaravanHonor : HonorFor(Power(guards));
+                int honor = guards.Count == 0 ? GameRules.CaravanHonor : HonorFor(v.GuardPower);   // as its card said
                 db.AddPlayerHonor(playerId, honor);
                 rep.lines.Add(guards.Count == 0 ? "Nobody guarded it." : "You beat its guard.");
                 rep.lines.Add($"+{honor} Honor");

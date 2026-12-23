@@ -157,7 +157,7 @@ public partial class LocalAllianceService
         coins = Mathf.Min(coins, left);   // never more than the last level needs
         if (coins > ResearchLeftToday) return $"You can give {ResearchLeftToday:N0} more coins today";
         if (coins <= 0 || !PlayerInventory.Current.SpendCoins(coins)) return $"Needs {coins:N0} coins";
-        s.researchToday = Alliance.ResearchPerDay - ResearchLeftToday + coins;
+        s.researchToday = (s.researchDay == Today ? s.researchToday : 0) + coins;
         s.researchDay = Today;
         s.coins += coins / Alliance.ResearchCoinsPerAllianceCoin;
         var me = a.Member(PlayerMemberId);

@@ -289,7 +289,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         if (reportOpen || reports.Count == 0 || Time.unscaledTime < reportsHoldUntil) return;
         var r = reports.Dequeue();
         hud.Refresh();
-        if (r.march != null && UiOpen) { ShowNextReport(); return; }   // busy with something else: its mail is there
+        if ((r.march != null || r.caravan) && UiOpen) { ShowNextReport(); return; }   // busy with something else: its mail is there
         string extra = string.Join("\n", r.lines);
         if (r.won && r.rewards.Count > 0)
         {
@@ -316,7 +316,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         marchTarget = targetId;
         marchName = targetName;
         joining = null;
-        hud.ShowSquads(targetId == null ? "Tap Edit to set a squad's heroes. A hero is in one squad only." : World.TryTile(targetId, out _) ? $"Pick a squad to camp at {targetName} for {WorldRules.CampMinutes} minutes" : $"Pick a squad to march on {targetName}");
+        hud.ShowSquads(targetId == null ? "Tap Edit to set a squad's heroes. A hero is in one squad only." : World.TryTile(targetId, out _) ? $"Pick a squad to camp at {targetName} for {WorldRules.CampMinutes} minutes" : Caravans.Find(targetId)?.wire.mine == true ? "Pick a squad to guard your caravan" : $"Pick a squad to march on {targetName}");
         FillSquads();
     }
 
@@ -467,7 +467,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         for (int i = 0; i < WorldRules.MaxSquads; i++)
         {
             var m = w.MarchOf(i);
-            if (m == null) continue;
+            if (m == null || Caravans.WalksAlong(m, now)) continue;
             live.Add(SquadKeys[i]);
             DrawMarch(SquadKeys[i], m, m.rally && !m.fought ? "Rally" : $"Squad {i + 1}", Mine, now);
         }
@@ -495,7 +495,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         string myTag = w.Player.tag ?? "";
         foreach (var m in w.OtherMarches)
         {
-            if (m.fought && m.back <= now) continue;
+            if (m.fought && m.back <= now || Caravans.WalksAlong(m, now)) continue;
             if (rally != null && m.marchId == rally.rallyOf) continue;   // the rally I joined: my own march shows it
             if (!otherKeys.TryGetValue(m.marchId ?? "", out var key)) otherKeys[m.marchId ?? ""] = key = "o" + m.marchId;
             live.Add(key);
@@ -505,6 +505,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
             DrawMarch(key, m, null, m.hostile ? Hostile : ally ? Ally : Neutral, now);   // null: "[TAG] owner", built only when the label changes
         }
         DrawSiege(now);
+        MoveCaravans(now);
         var scout = w.Scout;
         if (scout.Out && now < scout.back)
         {
@@ -1256,8 +1257,15 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
             if (WorldRules.IsResource(s.look))
                 Add(s.look == "food" ? RewardKind.Food : s.look == "wood" ? RewardKind.Wood : RewardKind.Stone, (s.level * WorldRules.ResourcePerLevel(s.look)).ToString("N0"));
             else Add(RewardKind.Coins, (s.level * WorldRules.CoinPointCoinsPerLevel).ToString("N0"));
+            if (Caravans.Load > 0f)
+            {
+                int follows = Mathf.RoundToInt(int.Parse(d.rewards[0].amount, System.Globalization.NumberStyles.AllowThousands) * Caravans.Load);
+                d.rewardsLabel = "YOU WIN, THEN A CARAVAN BRINGS MORE";
+                Add(d.rewards[0].kind, "+" + follows.ToString("N0"));
+            }
+            AddRaids(ref d);
             d.actionLabel = "Raid";
-            d.action = () => OpenSquads(s.id, label);
+            d.action = () => { if (Caravans.RaidsLeft(World.Service.State) > 0) OpenSquads(s.id, label); else hud.Toast(Caravans.NoneLeft); };
         }
         else
         {
@@ -1284,6 +1292,14 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         if (card == null || !card.Open || openSite == null) { openSite = null; return; }
         var s = openSite;
         if (s.kind == SiteKind.Dig && DigState(s) != shownDig) { hud.ShowSiteCard(DigData(s)); return; }   // scouted, or somebody digs now
+        if (Caravans.Find(s.id) is { } c)
+        {
+            if (CaravanState(c) != shownCaravan) { hud.ShowSiteCard(CaravanData(c)); return; }   // a guard came or left
+            card.level.text = HomeIn(c, now);
+            card.coords.text = $"X {s.x} · Y {s.y}";
+            return;
+        }
+        if (s.kind == SiteKind.CoinPoint && Caravans.PerDay > 0) card.SetRaids(Caravans.RaidsLeft(World.Service.State), Caravans.PerDay, RaidsNote());
         card.SetLive(s.maxHp > 0 ? (float)s.hp / s.maxHp : 0f, s.NeedsRally ? BossHpLine(s, now) : null, ScoutBusy(now), () => StartScout(s.id));
     }
 }
