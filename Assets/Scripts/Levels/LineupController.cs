@@ -297,15 +297,13 @@ public class LineupController : MonoBehaviour
         return team.Concat(all.Where(d => !team.Contains(d))).Take(FormationGrid.MaxUnits).ToList();
     }
 
-    /// <summary>Replaces the team with the strongest free heroes by role (PickTeam): tanks in front, ranged at the back.
-    /// Skills they already had stay; empty slots get the highest-level unused skills, the strongest heroes first.</summary>
-    void AutoLineup()
+    /// <summary>Auto's team from these free heroes, written into <paramref name="lineup"/> (also used by the World Map's squad Auto).
+    /// Returns the heroes placed, front to back, or null when there is none.</summary>
+    public static List<HeroDefinition> AutoTeam(IEnumerable<HeroDefinition> free, PlayerLineup lineup, IEnumerable<SkillDefinition> skills, bool campaign)
     {
         var ph = PlayerHeroes.Current;
-        var picks = rosterCards.Keys.Where(d => Duty(d).tag == null)
-            .OrderByDescending(d => PlayerPower.HeroPower(d)).ToList();
-        picks = PickTeam(picks);
-        if (picks.Count == 0) { Say("No free heroes to place", v.auto.transform); return; }
+        var picks = PickTeam(free.OrderByDescending(d => PlayerPower.HeroPower(d)));
+        if (picks.Count == 0) return null;
 
         int Tank(HeroDefinition d) { var s = ph.StatsOf(d); return ph.MaxHealthOf(d) + PlayerPower.HeroStatWeight * (s.defense + s.armour); }
         bool Ranged(HeroDefinition d) => d.attackStyle == HeroAttackStyle.RangedOnly;
@@ -314,7 +312,6 @@ public class LineupController : MonoBehaviour
         Vector2Int[] slots = { new(0, 1), new(0, 2), new(1, 1), new(1, 2), new(2, 1) };
 
         var old = lineup.entries.ToDictionary(e => e.hero);
-        bool campaign = !arena && !pvp && !World;   // campaign skills live on the heroes (PlayerLoadouts)
         lineup.entries.Clear();
         for (int i = 0; i < order.Count; i++)
         {
@@ -325,19 +322,29 @@ public class LineupController : MonoBehaviour
         }
 
         // each skill once per team and legal here; then fill the empty slots
-        var pool = (pvp ? Pvp.LegalSkills() : PlayerInventory.Current.OwnedSkills(cat)).ToList();
+        var pool = skills.ToList();
         var used = new HashSet<string>();
         foreach (var e in lineup.entries)
             for (int k = 0; k < SkillLoadout.EquipSlotCount; k++)
                 if (e.GetEquipped(k) is string s && s != "" && (!pool.Any(p => p.name == s) || !used.Add(s))) e.SetEquipped(k, null);
-        var free = new Queue<SkillDefinition>(pool.Where(s => !used.Contains(s.name)).OrderByDescending(s => ph.SkillLevel(s.name)));
+        var left = new Queue<SkillDefinition>(pool.Where(s => !used.Contains(s.name)).OrderByDescending(s => ph.SkillLevel(s.name)));
         foreach (var d in picks)
         {
             var e = lineup.Of(d.name);
-            for (int k = 0; k < SkillLoadout.EquipSlotCount && free.Count > 0; k++)
-                if (string.IsNullOrEmpty(e.GetEquipped(k))) e.SetEquipped(k, free.Dequeue().name);
+            for (int k = 0; k < SkillLoadout.EquipSlotCount && left.Count > 0; k++)
+                if (string.IsNullOrEmpty(e.GetEquipped(k))) e.SetEquipped(k, left.Dequeue().name);
         }
+        return order;
+    }
 
+    /// <summary>Replaces the team with the strongest free heroes by role (PickTeam): tanks in front, ranged at the back.
+    /// Skills they already had stay; empty slots get the highest-level unused skills, the strongest heroes first.</summary>
+    void AutoLineup()
+    {
+        var picks = rosterCards.Keys.Where(d => Duty(d).tag == null).ToList();
+        var pool = pvp ? Pvp.LegalSkills() : PlayerInventory.Current.OwnedSkills(cat);
+        var order = AutoTeam(picks, lineup, pool, !arena && !pvp && !World);   // campaign skills live on the heroes (PlayerLoadouts)
+        if (order == null) { Say("No free heroes to place", v.auto.transform); return; }
         held = null;
         selected = null;
         Save();

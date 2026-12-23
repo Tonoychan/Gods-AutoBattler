@@ -657,15 +657,15 @@ public static partial class HyperCasualKit
         for (int f = 0; f < 5; f++)
         {
             var face = NestItem(AvatarIconPrefab(), bt, "Hero" + (f + 1));
-            Pin((RectTransform)face.transform, ML, new Vector2(270f + f * 108f, 4f), new Vector2(98f, 98f));
+            Pin((RectTransform)face.transform, ML, new Vector2(250f + f * 108f, 4f), new Vector2(98f, 98f));
             face.GetComponent<Image>().raycastTarget = false;
             row.faces[f] = face.GetComponent<AvatarIconView>();
 
-            (row.dutyTags[f], row.dutyTexts[f]) = DutyTag(bt, ML, new Vector2(270f + f * 108f, -30f), 98f);
+            (row.dutyTags[f], row.dutyTexts[f]) = DutyTag(bt, ML, new Vector2(250f + f * 108f, -30f), 98f);
             // a down hero: red DOWN ribbon, the time left, and a gold button that heals just this hero
             // a sibling over the face, not a child: the avatar icon clips its children, and the heal button hangs below it
             var dm = NewUI("Down" + (f + 1), bt);
-            Pin((RectTransform)dm.transform, ML, new Vector2(270f + f * 108f, 4f), new Vector2(98f, 98f));
+            Pin((RectTransform)dm.transform, ML, new Vector2(250f + f * 108f, 4f), new Vector2(98f, 98f));
             row.downMarks[f] = dm;
             var rib = PImage(dm.transform, "Ribbon", "Pill_Dark", TC, new Vector2(0f, -8f), new Vector2(86f, 30f));
             rib.color = ParchmentKit.Hex("D64545");
@@ -683,8 +683,10 @@ public static partial class HyperCasualKit
             gi.raycastTarget = false;
             dm.SetActive(false);
         }
-        (row.edit, _) = PButton(bt, "Edit", "Button_Gold", "Edit", 30, MR, new Vector2(-236f, 0f), new Vector2(150f, 84f));
-        (row.march, row.marchLabel) = PButton(bt, "March", "Button_Teal", "March", 30, MR, new Vector2(-24f, 0f), new Vector2(196f, 84f));
+        // Auto, Edit, March; the faces moved 20 left to make room for Auto
+        (row.auto, _) = PButton(bt, "Auto", "Button_Gold", "Auto", 30, MR, new Vector2(-352f, 0f), new Vector2(120f, 84f));
+        (row.edit, _) = PButton(bt, "Edit", "Button_Gold", "Edit", 30, MR, new Vector2(-208f, 0f), new Vector2(130f, 84f));
+        (row.march, row.marchLabel) = PButton(bt, "March", "Button_Teal", "March", 30, MR, new Vector2(-24f, 0f), new Vector2(170f, 84f));
 
         // tapped March with a down hero in the squad: a callout over the button
         var co = PImage(bt, "MarchCallout", "Pill_Dark", MR, new Vector2(-8f, 92f), new Vector2(330f, 78f));

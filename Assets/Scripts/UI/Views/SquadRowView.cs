@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>One World Map squad in the HUD's Squads panel: name, power, heroes (down ones with a heal button), Edit and March.</summary>
+/// <summary>One World Map squad in the HUD's Squads panel: name, power, heroes (down ones with a heal button), Edit, Auto and March.</summary>
 public class SquadRowView : MonoBehaviour
 {
     public TMP_Text title, power, status;
@@ -14,7 +14,7 @@ public class SquadRowView : MonoBehaviour
     [Tooltip("Per face: the hero is training or on a pilgrimage.")]
     public GameObject[] dutyTags;
     public TMP_Text[] dutyTexts;
-    public Button edit, march;
+    public Button edit, auto, march;
     public TMP_Text marchLabel;
     [Tooltip("Shown a few seconds when March is tapped on a squad with a down hero.")]
     public GameObject marchCallout;

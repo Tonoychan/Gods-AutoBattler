@@ -409,6 +409,21 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
                 World.EditingSquad = index;
                 SceneTransition.Load(GameScenes.Lineup);
             });
+            // Auto: the Lineup screen's Auto, here: the strongest free heroes by role, skills filled (user, 2026-12-23)
+            row.auto.onClick.RemoveAllListeners();
+            row.auto.onClick.AddListener(() =>
+            {
+                if (w.MarchOf(index) != null) { hud.Toast("This squad is marching. Set it when it is home."); return; }
+                bool Taken(string hero) => Enumerable.Range(0, WorldRules.MaxSquads).Any(j => j != index
+                    && (w.Squad(j).team.Any(e => e.hero == hero) || w.MarchOf(j) is March mj && mj.heroes.Contains(hero)));
+                var free = PlayerInventory.Current.OwnedHeroes(cat).Where(h => h != null && HeroDuties.Busy(h.name) == null && !Taken(h.name));
+                var lineup = new PlayerLineup { entries = w.Squad(index).team.Select(e => new LineupEntry { hero = e.hero, cell = e.cell, equipped = (string[])e.equipped?.Clone() }).ToList() };
+                lineup.Sanitize();
+                if (LineupController.AutoTeam(free, lineup, PlayerInventory.Current.OwnedSkills(cat), false) == null) { hud.Toast("No free heroes to place"); return; }
+                w.SaveSquad(index, lineup);
+                hud.Toast($"Squad {index + 1} is set");
+                FillSquads();
+            });
 
             // March: grey while a hero is down or away, or the squad is out; tapping it then explains why
             bool blocked = down > 0 || m != null || away != null;
