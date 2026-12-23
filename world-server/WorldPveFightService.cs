@@ -49,6 +49,14 @@ sealed class WorldPveFightService
             return rep;
         }
 
+        if (site.Kind == MapSiteKind.CoinPoint && Caravans.DayDone(db, playerId))
+        {
+            rep.noFight = true;
+            rep.title = "No raids left today";
+            rep.lines.Add($"You have won {Caravans.RaidsPerDay} raids on Coin, Food, Wood and Stone Points today. Your squad is coming back.");
+            return rep;
+        }
+
         var heroes = JsonSerializer.Deserialize<List<string>>(march.HeroesJson) ?? [];
         var attackers = WorldMarchFightTeams.BuildAttackers(db, catalog, playerId, heroes, meta?.SquadLoadout);
         if (attackers.Count == 0)
@@ -98,6 +106,11 @@ sealed class WorldPveFightService
                 if (db.Grant(playerId, "coins", coins) == null)
                     log.LogWarning("PVE coin grant failed for {Player}", playerId);
                 rep.rewards.Add(new RewardLineDto { kind = "coins", amount = coins });
+            }
+            if (!beast)
+            {
+                Caravans.CountWin(db, playerId);
+                if (Caravans.SetOff(db, playerId, site, rep.rewards[0].kind, rep.rewards[0].amount) is { } follows) rep.lines.Add(follows);
             }
 
             if (beast)

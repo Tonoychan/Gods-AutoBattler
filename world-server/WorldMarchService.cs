@@ -13,10 +13,11 @@ sealed class WorldMarchService
     readonly DragonFeast dragon;
     readonly InvasionFightService campFightSvc;
     readonly TreasureHunt hunt;
+    readonly Caravans caravans;
     readonly ILogger<WorldMarchService> log;
 
     public WorldMarchService(GameDatabase db, WorldCastleFightService castleFightSvc, WorldPveFightService pveFightSvc,
-        WorldBuildingFightService buildingFightSvc, WorldRallyFightService rallyFightSvc, WorldChatService chat, AsuraInvasion invasion, BarbarianSiege siege, DragonFeast dragon, InvasionFightService campFightSvc, TreasureHunt hunt, ILogger<WorldMarchService> log)
+        WorldBuildingFightService buildingFightSvc, WorldRallyFightService rallyFightSvc, WorldChatService chat, AsuraInvasion invasion, BarbarianSiege siege, DragonFeast dragon, InvasionFightService campFightSvc, TreasureHunt hunt, Caravans caravans, ILogger<WorldMarchService> log)
     {
         this.db = db;
         this.castleFightSvc = castleFightSvc;
@@ -29,6 +30,7 @@ sealed class WorldMarchService
         this.dragon = dragon;
         this.campFightSvc = campFightSvc;
         this.hunt = hunt;
+        this.caravans = caravans;
         this.log = log;
     }
 
@@ -84,17 +86,22 @@ sealed class WorldMarchService
         bool rally = req.rally;
         var setOff = rally ? now.AddSeconds(WorldRallyRules.GatherSeconds) : now;
         // positions come from the server's map, never from the client
-        var target = TargetPosition(req.targetId.Trim());
-        if (target == null) return (false, null, "invalid_target");
+        var home = db.GetWorldCastle(playerId);
+        double blessed = KingdomWar.Blessed(db, EventClock.Now) ? 1 + KingdomWar.BlessingPercent / 100.0 : 1;
+        bool caravan = Caravans.IsCaravan(req.targetId.Trim());
+        if (caravan && caravans.CanMarch(playerId, req.targetId.Trim(), rally) is { } noCaravan) return (false, null, noCaravan);
+        if (caravan && home is not { X: >= 0 }) return (false, null, "no_castle");
+        var target = caravan ? caravans.Meet(req.targetId.Trim(), home!.Value.X, home.Value.Y, blessed, now) : TargetPosition(req.targetId.Trim());
+        if (target == null) return (false, null, caravan ? "caravan_gone" : "invalid_target");
+        if (caravans.CanRaidPoint(playerId, req.targetId.Trim()) is { } noRaid) return (false, null, noRaid);
         if (EventLevels.OfTarget(req.targetId.Trim()) is { } ofEvent && !EventLevels.Open(db, playerId, ofEvent)) return (false, null, EventLevels.Why(ofEvent));
         if (AsuraInvasion.IsCamp(req.targetId.Trim()) && invasion.CanMarch(playerId, req.targetId.Trim(), rally) is { } why) return (false, null, why);
         if (TreasureHunt.IsSite(req.targetId.Trim()) && hunt.CanMarch(playerId, req.targetId.Trim(), rally) is { } noDig) return (false, null, noDig);
-        var home = db.GetWorldCastle(playerId);
         if (home == null || home.Value.X < 0) return (false, null, "no_castle");
         req.fromX = home.Value.X; req.fromY = home.Value.Y;
         (req.toX, req.toY) = target.Value;
         double tripSec = WorldMarchRules.TripSeconds(req.fromX, req.fromY, req.toX, req.toY);
-        if (KingdomWar.Blessed(db, EventClock.Now)) tripSec /= 1 + KingdomWar.BlessingPercent / 100.0;
+        tripSec /= blessed;
         if (req.targetId.Trim() == DragonFeast.Target)   // the last check: it uses up an attack
         {
             var (no, speed) = dragon.SetOff(playerId, rally, tripSec, EventClock.Now);
@@ -142,6 +149,7 @@ sealed class WorldMarchService
                 JoinedAt = req.joinedAt,
             }),
         };
+        caravans.Left(row, MarchLoadoutJson.Parse(req.heroesLoadout));
         db.InsertMarch(row);
         if (row.TargetId.StartsWith('c') || row.TargetId.StartsWith(WorldCastleFightService.PlayerCastlePrefix)) db.SetCastleShield(playerId, null); // attacking breaks your own shield
         if (rally && leader == null)
@@ -249,7 +257,7 @@ sealed class WorldMarchService
                 }
 
                 var pveFight = pveFightSvc.TryResolveOnArrive(playerId, m, meta) ?? campFightSvc.TryResolveOnArrive(playerId, m, meta)
-                    ?? (TreasureHunt.IsSite(m.TargetId) ? hunt.Arrive(playerId, m, meta) : m.TargetId == DragonFeast.Target ? dragon.Arrive(playerId, m, meta) : null);
+                    ?? (TreasureHunt.IsSite(m.TargetId) ? hunt.Arrive(playerId, m, meta) : m.TargetId == DragonFeast.Target ? dragon.Arrive(playerId, m, meta) : Caravans.IsCaravan(m.TargetId) ? caravans.Arrive(playerId, m, meta) : null);
                 if (pveFight != null)
                 {
                     PutDown(playerId, pveFight.downHeroes);
@@ -300,6 +308,7 @@ sealed class WorldMarchService
             }
         }
 
+        pveFights.AddRange(caravans.Finished(playerId, now));
         pveFights.AddRange(hunt.Finished(playerId, now));   // before a squad that is home again is forgotten
         foreach (var m in db.ListMarches(playerId).Where(m => m.Fought && m.BackUtc <= now).ToList())
         {
@@ -318,6 +327,7 @@ sealed class WorldMarchService
             buildingFights = buildingFights,
             rallyFights = rallyFights,
             others = OtherMarches(playerId, now),
+            caravans = caravans.OnMap(playerId, now),
             invasion = EventLevels.Open(db, playerId, AsuraInvasion.Type) ? invasion.OnMap(playerId, EventClock.Now) : null,
             siege = EventLevels.Open(db, playerId, BarbarianSiege.Type) ? siege.OnMap(playerId, EventClock.Now) : null,
             dragon = EventLevels.Open(db, playerId, DragonFeast.Type) ? dragon.OnMap(playerId, EventClock.Now) : null,
@@ -444,6 +454,8 @@ sealed class WorldTickResult
     public List<WorldRallyFightDto> rallyFights { get; set; } = [];
     public List<WorldOtherMarchDto> others { get; set; } = [];
     public List<WorldNoticeDto> notices { get; set; } = [];
+    /// <summary>Caravans on their way, and how many of the day's raids on points are used.</summary>
+    public object? caravans { get; set; }
     /// <summary>The Asura Invasion of the player's alliance, while it runs.</summary>
     public object? invasion { get; set; }
     /// <summary>The Barbarian Siege of the player's alliance, from its camp to its last wave.</summary>

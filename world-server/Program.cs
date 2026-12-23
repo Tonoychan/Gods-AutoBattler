@@ -75,6 +75,7 @@ builder.Services.AddSingleton<KingdomWar>();
 builder.Services.AddSingleton<DragonFeast>();
 builder.Services.AddSingleton<InvasionFightService>();
 builder.Services.AddSingleton<TreasureHunt>();
+builder.Services.AddSingleton<Caravans>();
 builder.Services.AddSingleton<AllianceDuel>();
 builder.Services.AddSingleton<MokshaPatam>();
 builder.Services.AddSingleton<KuberasWheel>();
@@ -100,6 +101,7 @@ EventSchedule.War = app.Services.GetRequiredService<KingdomWar>().Change;
 WorldAllianceService.BotAlliances = app.Environment.IsDevelopment();   // the map's bot alliances are joinable on Dev only
 SamudraManthan.Bots = app.Configuration.GetValue("ManthanBots", app.Environment.IsDevelopment());
 WorldRallyRules.Bots = app.Configuration.GetValue("RallyBots", app.Environment.IsDevelopment());   // the setting is for tests
+Caravans.Bots = app.Configuration.GetValue("CaravanBots", app.Environment.IsDevelopment());
 // request tracing only when asked for (--DevHttpTrace=true): on in all of Development it flooded the log and slowed replies
 if (app.Configuration.GetValue("DevHttpTrace", false))
     app.UseMiddleware<DevHttpTraceMiddleware>();
@@ -496,6 +498,8 @@ if (app.Environment.IsDevelopment())
         PlayerId(user) is not { } id ? Results.Unauthorized() : invasion.Debug(id, body.action ?? "", EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
     app.MapPost("/debug/treasure-hunt", (ClaimsPrincipal user, TreasureHunt hunt, NewPlayerDebugBody body) =>
         PlayerId(user) is not { } id ? Results.Unauthorized() : hunt.Debug(id, body.action ?? "", EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
+    app.MapPost("/debug/caravan", (ClaimsPrincipal user, Caravans caravans, NewPlayerDebugBody body) =>
+        PlayerId(user) is not { } id ? Results.Unauthorized() : caravans.Debug(id, body.action ?? "") is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
     app.MapPost("/debug/alliance-duel", (ClaimsPrincipal user, AllianceDuel duel, EventPointsBody body) =>
         PlayerId(user) is not { } id ? Results.Unauthorized() : duel.Debug(id, body.points, EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
     app.MapPost("/debug/wheel", (ClaimsPrincipal user, KuberasWheel wheel, NewPlayerDebugBody body) =>
