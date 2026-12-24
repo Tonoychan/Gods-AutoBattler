@@ -129,7 +129,14 @@ already checks a spend can be afforded).
    coins a ranked win, hero XP, 8-person tournaments with the others pre-decided by power, 15 minutes, gems for a won
    final, forfeit, bots 8 fights a day, real players' lineups defend with a notice and the replay, the month's chest by
    rank from `ranked.rewardTiers`). Routes `GET /pvp`, `/pvp/lineup`, `/pvp/fight`, `/pvp/tournament/open|fight|forfeit`,
-   `/pvp/chest`. Test `test_pvp.py` (SQLite + Postgres). Left: the device (`Pvp.cs`, PvpBoard, the bracket screen).
+   `/pvp/chest`. Test `test_pvp.py` (SQLite + Postgres).
+   **3b device done 2026-12-24:** `Pvp.ServerMode` (signed in): `Pvp.TakeServer` copies the server's answer into the
+   device state (roster, ELO, logs, the ladder's fighters, the bracket with the player's id as "you"), so every read
+   works as before and the local season logic is skipped; `Board()` / `LadderPlayers` are the server's; `SaveTeam`
+   also sends the lineup (device-only ones once); `PvpBoard.ServerQueue` (quick match / open a tournament),
+   `PvpBracket.ServerFight` / `ServerGiveUp`, `PvpUi.Watch` plays a server fight; the ranked board claims a month's
+   chest. Play mode: the server's roster and ladder (50), a ranked match played the same on the device (defeat, round
+   11), a tournament's bracket from the server, a forfeit. **Step 3 is done.**
 4. Quest counters on the server, then quest and chest rewards.
 5. Mail on the server; store and deals with real receipts.
 6. Remove the grant endpoints (the server refuses them in Production from here).

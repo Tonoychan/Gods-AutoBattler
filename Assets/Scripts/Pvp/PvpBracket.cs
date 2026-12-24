@@ -115,8 +115,31 @@ public class PvpBracket
         Hide();
     }
 
+    bool busy;
+
+    async void ServerFight()
+    {
+        if (busy) return;
+        busy = true;
+        try
+        {
+            var (reply, error) = await WorldServer.PvpTourneyFightAsync();
+            if (reply?.fight == null) { if (v.callout != null) v.callout.Say(error ?? "The fight didn't start", (RectTransform)v.fight.transform); return; }
+            PvpUi.Watch(reply, reply.state?.tourney?.ranked ?? false, true);
+        }
+        finally { busy = false; }
+    }
+
+    async void ServerGiveUp()
+    {
+        var (reply, _) = await WorldServer.PvpForfeitAsync();
+        Pvp.TakeServer(reply);
+        Refresh();
+    }
+
     void Fight()
     {
+        if (Pvp.ServerMode) { ServerFight(); return; }
         bool go = Pvp.ContinueTournament(out string error);
         if (!string.IsNullOrEmpty(error))
         {
@@ -128,6 +151,7 @@ public class PvpBracket
 
     void GiveUp()
     {
+        if (Pvp.ServerMode) { ServerGiveUp(); return; }
         Pvp.ForfeitRun();
         Refresh();
     }

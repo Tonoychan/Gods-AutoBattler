@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using UnityEngine;
 
 /// <summary>
@@ -14,7 +15,7 @@ public static class Pvp
     public enum Mode { None, Unranked, Ranked }
 
     public const int BotCount = 49;
-    public static int LadderPlayers => BlueprintEvents.RankedLadderPlayers;   // everyone on the season ladder (the server's players later), bots included
+    public static int LadderPlayers => ServerMode && server?.board != null ? server.board.Length : BlueprintEvents.RankedLadderPlayers;   // everyone on the season ladder (the server's players later), bots included
     public const int BotFightsPerDay = 8;
     public const int RosterHeroes = 10;
     public const int RosterSkills = 30;
@@ -40,6 +41,70 @@ public static class Pvp
     static int pendingMyPower, pendingTheirPower, pendingTeam, pendingEnemy;
     static List<string> pendingHeroes = new List<string>();
 
+    // ---------------------------------------------------------------- the server's PvP (Docs/ServerRewards.md step 3b)
+    /// <summary>Signed in: PvP is the server's (one ladder per kingdom a month). Its answer is copied into the state below,
+    /// so the roster, ELO, logs and the bracket read as before; offline, the device's own season runs.</summary>
+    public static bool ServerMode => Account.SignedIn && SaveSync.ServerReachable;
+    static WorldServer.PvpReply server;
+    static float serverAt = -999f;
+    static bool fetching, rankedSent, unrankedSent;
+    /// <summary>The server's PvP answered: screens refresh.</summary>
+    public static event Action Changed;
+    public static int ChestsWaiting => ServerMode && server?.chests != null ? server.chests.Length : 0;
+
+    public static void TakeServer(WorldServer.PvpReply r)
+    {
+        if (r == null) return;
+        server = r;
+        serverAt = Time.unscaledTime;
+        if (state == null) Load();
+        string me = r.board?.FirstOrDefault(x => x.player)?.id ?? "";
+        string Mine(string id) => id == me ? YouId : id ?? "";
+        state.month = r.month ?? "";
+        state.heroes = r.heroes != null ? new List<string>(r.heroes) : new List<string>();
+        state.skills = r.skills != null ? new List<string>(r.skills) : new List<string>();
+        state.playerElo = r.elo;
+        state.playerWins = r.wins;
+        state.rankedLog = r.rankedLog != null ? new List<string>(r.rankedLog) : new List<string>();
+        state.unrankedLog = r.unrankedLog != null ? new List<string>(r.unrankedLog) : new List<string>();
+        state.fighters = new List<Fighter>();
+        if (r.board != null)
+            foreach (var x in r.board)
+                if (!x.player) state.fighters.Add(new Fighter { id = x.id, name = x.name, hero = x.hero, elo = x.elo, wins = x.wins, power = x.power });
+        var t = r.tourney;
+        state.tourneyOpen = t != null && t.open;
+        state.tourneyRanked = t != null && t.ranked;
+        state.tourneyRound = t?.round ?? 0;
+        state.tourneyDeadline = t != null && DateTime.TryParse(t.deadlineUtc, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var d) ? d.Ticks : 0;
+        state.bracketIds = t?.ids != null ? t.ids.Select(Mine).ToList() : new List<string>();
+        state.bracketWinners = t?.winners != null ? t.winners.Select(Mine).ToList() : new List<string>();
+        KeepLegal(state.ranked);
+        KeepLegal(state.unranked);
+        Save();
+        // lineups kept only on this device before PvP moved to the server: the server gets them once
+        if (string.IsNullOrEmpty(r.ranked) && !rankedSent && state.ranked.Count > 0) { rankedSent = true; _ = SendLineup(true, state.ranked); }
+        if (string.IsNullOrEmpty(r.unranked) && !unrankedSent && state.unranked.Count > 0) { unrankedSent = true; _ = SendLineup(false, state.unranked); }
+        Changed?.Invoke();
+    }
+
+    public static void RefreshServer() { serverAt = -999f; Fetch(); }
+    static void Fetch()
+    {
+        if (fetching || Time.unscaledTime - serverAt < 15f) return;
+        fetching = true;
+        _ = FetchAsync();
+    }
+    static async System.Threading.Tasks.Task FetchAsync()
+    {
+        try { var (r, _) = await WorldServer.PvpStateAsync(); TakeServer(r); }
+        finally { fetching = false; }
+    }
+    static async System.Threading.Tasks.Task SendLineup(bool ranked, List<LineupEntry> team)
+    {
+        var (r, e) = await WorldServer.PvpLineupAsync(ranked, SquadLoadoutWrap.Json(team));
+        if (r != null) TakeServer(r); else Debug.LogWarning("PvP lineup: " + e);
+    }
+
     public static void Tick()
     {
         if (Time.unscaledTime < nextTick) return;
@@ -50,6 +115,7 @@ public static class Pvp
     public static void Ensure()
     {
         if (state == null) Load();
+        if (ServerMode) { Fetch(); return; }
         var cat = GameCatalog.Instance;
         if (cat == null || cat.heroes == null || cat.heroes.Count == 0) return;
         if (busy) return;
@@ -259,6 +325,14 @@ public static class Pvp
     public static List<Rival> Board()
     {
         Ensure();
+        if (ServerMode)   // the server's ladder, already in order
+        {
+            var list = new List<Rival>();
+            if (server?.board != null)
+                foreach (var x in server.board)
+                    list.Add(new Rival { id = x.player ? YouId : x.id, name = x.name, hero = x.hero, elo = x.elo, wins = x.wins, power = x.power, player = x.player });
+            return list;
+        }
         return Board(MonthProgress(GameClock.Now));
     }
 
@@ -537,6 +611,7 @@ public static class Pvp
         if (Editing == Mode.Ranked) state.ranked = copy;
         else state.unranked = copy;
         Save();
+        if (ServerMode) _ = SendLineup(Editing == Mode.Ranked, copy);   // the server fights with this one
     }
 
     // ---------------------------------------------------------------- season

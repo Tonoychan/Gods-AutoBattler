@@ -107,6 +107,42 @@ public static partial class WorldServer
     public static Task<(ArenaFightReply reply, string error)> ArenaFightAsync(string foe) => ArenaCall<ArenaFightReply>("/arena/fight", JsonUtility.ToJson(new ArenaFoeBody { foe = foe }));
     public static Task<(SignInClaimReply reply, string error)> ArenaChestAsync() => ArenaCall<SignInClaimReply>("/arena/chest", "{}");
 
+    // ---- Unranked and Ranked PvP on the server (Docs/ServerRewards.md step 3b)
+    [Serializable] public class PvpRow { public string id, name, hero; public int elo, wins, power; public bool player, real; }
+    [Serializable] public class PvpTourney { public bool open, ranked; public int round; public string deadlineUtc; public string[] ids, winners; }
+    [Serializable] public class PvpChestRow { public string month; public int rank; }
+    [Serializable]
+    public class PvpReply
+    {
+        public string month, unranked, ranked;
+        public string[] heroes, skills, unrankedLog, rankedLog;
+        public int elo, wins, rank;
+        public PvpRow[] board;
+        public PvpTourney tourney;
+        public PvpChestRow[] chests;
+        public bool unrankedOpen, rankedOpen;
+    }
+    [Serializable] public class PvpDuel { public MatchRecord record; public bool won, draw; public int delta, coins; }
+    [Serializable] public class PvpFightReply { public PvpDuel fight; public int gems; public PvpReply state; }
+    [Serializable] class PvpBody { public bool ranked; public string heroesLoadout; }
+
+    public static async Task<(PvpReply reply, string error)> PvpStateAsync()
+    {
+        if (!Account.SignedIn) return (null, "offline");
+        using var req = AuthGet("/pvp");
+        var op = req.SendWebRequest();
+        while (!op.isDone) await Task.Yield();
+        string text = req.downloadHandler?.text;
+        if (req.responseCode == 200) return (JsonUtility.FromJson<PvpReply>(text), null);
+        return (null, req.responseCode == 400 ? TryError(text) ?? "failed" : "offline");
+    }
+    public static Task<(PvpReply reply, string error)> PvpLineupAsync(bool ranked, string loadout) => ArenaCall<PvpReply>("/pvp/lineup", JsonUtility.ToJson(new PvpBody { ranked = ranked, heroesLoadout = loadout }));
+    public static Task<(PvpFightReply reply, string error)> PvpFightAsync(bool ranked) => ArenaCall<PvpFightReply>("/pvp/fight", JsonUtility.ToJson(new PvpBody { ranked = ranked }));
+    public static Task<(PvpReply reply, string error)> PvpTourneyOpenAsync(bool ranked) => ArenaCall<PvpReply>("/pvp/tournament/open", JsonUtility.ToJson(new PvpBody { ranked = ranked }));
+    public static Task<(PvpFightReply reply, string error)> PvpTourneyFightAsync() => ArenaCall<PvpFightReply>("/pvp/tournament/fight", "{}");
+    public static Task<(PvpReply reply, string error)> PvpForfeitAsync() => ArenaCall<PvpReply>("/pvp/tournament/forfeit", "{}");
+    public static Task<(SignInClaimReply reply, string error)> PvpChestAsync() => ArenaCall<SignInClaimReply>("/pvp/chest", "{}");
+
     /// <summary>The device's offset from UTC: the server turns the calendar day at the player's midnight.</summary>
     public static int TzMinutes => (int)Math.Round(TimeZoneInfo.Local.GetUtcOffset(DateTime.Now).TotalMinutes);
 

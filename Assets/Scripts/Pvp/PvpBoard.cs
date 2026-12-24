@@ -39,6 +39,8 @@ public class PvpBoard
         v.findMatch.onClick.AddListener(() => Queue(false));
         v.tournament.onClick.AddListener(() => Queue(true));
         if (v.seasonSkills != null) v.seasonSkills.onClick.AddListener(ShowSkills);
+        // the server's PvP answers later: draw it again then (only while this board is on screen)
+        Pvp.Changed += () => { if (v != null && v.gameObject.activeInHierarchy) Refresh(); };
     }
 
     public void Opened()
@@ -50,6 +52,7 @@ public class PvpBoard
 
     public void Refresh()
     {
+        if (ranked && Pvp.ServerMode) ClaimServerChest();
         var cat = GameCatalog.Instance;
         var inv = PlayerInventory.Current;
 
@@ -221,9 +224,51 @@ public class PvpBoard
         SceneTransition.Load(GameScenes.Lineup);
     }
 
+    bool busy, claiming;
+
+    /// <summary>A finished month's ladder chest the server keeps: claimed when the ranked board shows, in a popup.</summary>
+    async void ClaimServerChest()
+    {
+        if (claiming || Pvp.ChestsWaiting == 0) return;
+        claiming = true;
+        try
+        {
+            await SaveSync.DrainAsync();
+            var (reply, error) = await WorldServer.PvpChestAsync();
+            if (reply?.claim?.wallet == null) { if (error != null) Debug.LogWarning("Ranked chest: " + error); return; }
+            SaveSync.ApplyGachaSummon(reply.claim);
+            var items = WorldServer.ToRewardItems(reply.claim.results);
+            if (items.Count > 0 && popupRoot != null) RewardsPopup.Show(popupRoot, RewardItem.Merge(items), "Ranked season rewards");
+        }
+        finally { claiming = false; Pvp.RefreshServer(); }
+    }
+
+    /// <summary>A quick match or a tournament on the server; a fight's record plays like the Tower's.</summary>
+    async void ServerQueue(bool tournament, RectTransform at)
+    {
+        if (busy) return;
+        busy = true;
+        try
+        {
+            if (tournament)
+            {
+                var (open, blocked) = await WorldServer.PvpTourneyOpenAsync(ranked);
+                if (open == null) { Say(blocked ?? "The tournament didn't open", at); return; }
+                Pvp.TakeServer(open);
+                openBracket?.Invoke();
+                return;
+            }
+            var (reply, error) = await WorldServer.PvpFightAsync(ranked);
+            if (reply?.fight == null) { Say(error ?? "No opponent is ready", at); return; }
+            PvpUi.Watch(reply, ranked, false);
+        }
+        finally { busy = false; }
+    }
+
     void Queue(bool tournament)
     {
         var at = (RectTransform)(tournament ? v.tournament : v.findMatch).transform;
+        if (Pvp.ServerMode) { ServerQueue(tournament, at); return; }
         if (!tournament)
         {
             bool go = Pvp.Fight1v1(ranked, out string error);

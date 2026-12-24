@@ -5,6 +5,25 @@ using UnityEngine;
 /// <summary>Shared bits of the Arena / Unranked / Ranked pages: pooled rows, fight-log lines, colours.</summary>
 public static class PvpUi
 {
+    /// <summary>A PvP fight the server fought: its new state taken, then its record played (back to the PvP tab, or the
+    /// bracket after a tournament match).</summary>
+    public static void Watch(WorldServer.PvpFightReply reply, bool ranked, bool tournament)
+    {
+        Pvp.TakeServer(reply.state);
+        var f = reply.fight;
+        Quests.Report(Quests.Battle);
+        if (f.won) Quests.Report(Quests.Win);
+        if (f.record == null) return;   // an empty lineup: won without a fight
+        Pvp.Reopen = ranked ? Pvp.Mode.Ranked : Pvp.Mode.Unranked;
+        Pvp.ShowBracket = tournament;
+        string head = f.draw ? "DRAW" : f.won ? "VICTORY" : "DEFEAT";
+        var line = new List<string>();
+        if (ranked && f.delta != 0) line.Add((f.delta > 0 ? "+" : "") + f.delta + " ELO");
+        if (f.coins > 0) line.Add("+" + f.coins + " coins");
+        if (reply.gems > 0) line.Add("Tournament won: +" + reply.gems + " gems");
+        Replays.Watch(f.record, false, head, line.Count > 0 ? string.Join(" · ", line) : null);
+    }
+
     public static readonly Color Ink = new Color32(0x3B, 0x2A, 0x1E, 0xFF);
     public static readonly Color InkSoft = new Color32(0x6B, 0x52, 0x40, 0xFF);
     public static readonly Color Green = new Color32(0x3E, 0x9B, 0x4F, 0xFF);
