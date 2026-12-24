@@ -191,6 +191,43 @@ static class Town
         }
         public int Level(string id) => Math.Clamp(Get(id).level, 1, MaxLevel);
         public bool Ruined(string id) => Get(id).ruined;
+
+        // ---- producers on the server (Docs/ServerRewards.md step 1; Unity Buildings.ProduceRate / Capacity, PlayerBuildings.Stored)
+        /// <summary>The kingdom war winners' blessing, percent more production (Unity LiveEvents.Blessing).</summary>
+        public float KingdomBlessing;
+        /// <summary>The alliance's Golden Veins research (Unity AllianceBonus.MineFactor).</summary>
+        public float MineFactor = 1f;
+        public float OutputFactor(string line) => 1f + Nodes.Values.Where(n => n.line == line).Sum(n => ResearchLevel(n.id) * n.percentPerLevel) / 100f;
+        static int Span(int level, float from, float to) => (int)MathF.Round(from + (to - from) * (Math.Max(1, level) - 1) / 24f);
+        int PlainRate(string id, int level) => id switch
+        {
+            "Farm" => (int)MathF.Round(Span(level, 300, 10000) * OutputFactor("harvest")),
+            "LumberMill" => (int)MathF.Round(Span(level, 300, 10000) * OutputFactor("timber")),
+            "Quarry" => (int)MathF.Round(Span(level, 200, 8000) * OutputFactor("masonry")),
+            _ => (int)MathF.Round((Blueprint.Number(120, "townSystems", "coinMine", "rateBasePerHour")
+                + Blueprint.Number(108, "townSystems", "coinMine", "ratePerLevel") * (Math.Clamp(level, 1, MaxLevel) - 1)) * MineFactor),
+        };
+        public int ProduceRate(string id, int level) => (int)MathF.Round(PlainRate(id, level) * (1f + KingdomBlessing / 100f));
+        float ProducerHours => Ruined("Storehouse") ? 12f : 12f + 0.5f * (Level("Storehouse") - 1);
+        public int Capacity(string id, int level) => (int)MathF.Round(ProduceRate(id, level) * ProducerHours);
+        /// <summary>The Yagna Altar's Fortune (Coin Mine) or Harvest (the others) while it overlapped this run.</summary>
+        double YagnaExtra(string id, long from, int rate)
+        {
+            if (b.blessing != (id == "CoinMine" ? "Fortune" : "Harvest")) return 0;
+            long s = Math.Max(from, b.blessingStarts), e = Math.Min(Now, b.blessingEnds);
+            return e <= s ? 0 : TimeSpan.FromTicks(e - s).TotalHours * rate * b.blessingEffect;
+        }
+        /// <summary>What is waiting in a producer, capped by its store.</summary>
+        public int Stored(string id)
+        {
+            if (!Producers.Contains(id) || Ruined(id)) return 0;
+            var e = Get(id);
+            int level = Level(id), rate = ProduceRate(id, level);
+            double hours = e.since == 0 ? 0 : Math.Max(0, TimeSpan.FromTicks(Now - e.since).TotalHours);
+            double total = e.banked + hours * rate + (e.since == 0 ? 0 : YagnaExtra(id, e.since, rate));
+            return (int)Math.Min(Capacity(id, level), Math.Floor(total));
+        }
+        void Bank(BuildingEntry e) { e.banked = Stored(e.id); e.since = Now; }
         public bool Building(string id) => Get(id).buildEnds > 0;
         public float WorkshopFactor => 1f - WorkshopCut(Ruined(Workshop) ? 0 : Level(Workshop)) / 100f;
         /// <summary>A build or research started now under this blessing: 0.85 for 15% less time.</summary>
@@ -216,7 +253,11 @@ static class Town
             {
                 e.buildEnds = e.buildStarts = 0;
                 if (e.ruined) { e.ruined = false; if (Producers.Contains(e.id)) { e.banked = 0; e.since = Now; } }
-                else e.level = Math.Min(MaxLevel, e.level + 1);
+                else
+                {
+                    if (Producers.Contains(e.id)) Bank(e);   // what it made so far at the old rate, as on the device
+                    e.level = Math.Min(MaxLevel, e.level + 1);
+                }
             }
             if (r.busy.Length > 0 && Now >= r.busyEnds)
             {
@@ -287,6 +328,8 @@ static class Town
         t.b.builders = Math.Clamp(t.b.builders, 1, MaxBuilders);
         Migrate(t.r);
         t.AllianceBuildFactor = 1f - 0.03f * AllianceResearch(db, playerId, "swift");
+        t.MineFactor = 1f + 0.04f * AllianceResearch(db, playerId, "veins");
+        t.KingdomBlessing = KingdomWar.Blessed(db, DateTime.UtcNow) ? KingdomWar.BlessingPercent : 0;
         return t;
     }
 
@@ -352,6 +395,25 @@ static class Town
     }
 
     // ---------------------------------------------------------------- actions
+
+    /// <summary>Moves what a producer made into the server wallet (it was the device's, Docs/ServerRewards.md). How much, of what.</summary>
+    public static (string? error, int amount, string kind) Collect(GameDatabase db, string playerId, string id)
+    {
+        int n = 0;
+        string kind = id switch { "Farm" => "food", "LumberMill" => "wood", "Quarry" => "stone", _ => "coins" };
+        var err = Act(db, playerId, t =>
+        {
+            if (!Producers.Contains(id)) return "Not a producer";
+            if (t.Ruined(id)) return "Rebuild it first";
+            n = t.Stored(id);
+            var e = t.Get(id);
+            e.banked = 0;
+            e.since = t.Now;
+            if (n > 0) db.Grant(playerId, kind, n);
+            return null;
+        });
+        return (err, err == null ? n : 0, kind);
+    }
 
     public static string? Upgrade(GameDatabase db, string playerId, string id) => Act(db, playerId, t =>
     {

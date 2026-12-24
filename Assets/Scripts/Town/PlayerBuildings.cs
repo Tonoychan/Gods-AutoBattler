@@ -595,15 +595,21 @@ public class PlayerBuildings
         if (n > 0)
         {
             var inv = PlayerInventory.Current;
-            switch (Buildings.Produces(id))
+            // shown at once; the server works out and pays the real amount (its answer replaces the wallet), so no grant is sent
+            SaveSync.Predict(() =>
             {
-                case SaveSync.Currency.Food: inv.Grant(new ResourceCost(n, 0), "harvest"); break;
-                case SaveSync.Currency.Wood: inv.Grant(new ResourceCost(0, n), "harvest"); break;
-                case SaveSync.Currency.Stone: inv.Grant(new ResourceCost(0, 0, n), "harvest"); break;
-                default: inv.AddCoins(n); break;
-            }
+                switch (Buildings.Produces(id))
+                {
+                    case SaveSync.Currency.Food: inv.Grant(new ResourceCost(n, 0), "harvest"); break;
+                    case SaveSync.Currency.Wood: inv.Grant(new ResourceCost(0, n), "harvest"); break;
+                    case SaveSync.Currency.Stone: inv.Grant(new ResourceCost(0, 0, n), "harvest"); break;
+                    default: inv.AddCoins(n); break;
+                }
+                return true;
+            });
         }
         Save();
+        SaveSync.SendTown("/town/collect", id);   // Docs/ServerRewards.md: the server's store and payout are the ones that count
         if (n > 0) Quests.Report(Quests.Mine);   // any producer counts ("Collect from a producer")
         if (n > 0) WorldServer.ReportActivity("collect");
         return n;

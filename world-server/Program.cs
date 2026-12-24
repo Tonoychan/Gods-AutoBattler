@@ -351,6 +351,16 @@ app.MapPost("/town/speedup", (ClaimsPrincipal user, GameDatabase db, TownBody bo
     TownReply(PlayerId(user), db, id => Town.SpeedUp(db, id, body.kind ?? "", body.id))).RequireAuthorization();
 app.MapPost("/town/bless", (ClaimsPrincipal user, GameDatabase db, TownBody body) =>
     TownReply(PlayerId(user), db, id => Town.Bless(db, id, body.kind ?? ""))).RequireAuthorization();
+app.MapPost("/town/collect", (ClaimsPrincipal user, GameDatabase db, TownBody body) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    var (error, amount, kind) = Town.Collect(db, id, body.id ?? "");
+    if (error == "not_ready") return Results.Conflict(new { error });
+    var p = db.GetProgress(id);
+    var w = db.GetWallet(id);
+    return Results.Ok(new { error, amount, kind, progress = p == null ? null : ProgressJson(p.Value), wallet = w == null ? null : WalletJson(w.Value) });
+}).RequireAuthorization();
 app.MapPost("/town/add-builder", (ClaimsPrincipal user, GameDatabase db) =>
     TownReply(PlayerId(user), db, id => Town.AddBuilder(db, id))).RequireAuthorization();
 app.MapPost("/research/start", (ClaimsPrincipal user, GameDatabase db, TownBody body) =>

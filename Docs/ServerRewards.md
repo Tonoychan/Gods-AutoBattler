@@ -55,7 +55,12 @@ already checks a spend can be afforded).
    while in the tutorial, level0 = third hero + coins + XP for owned team heroes, finish_gift), each once an account;
    `TutorialGifts.Claim` on the device (no account = given locally as before). `SaveSync.ApplyGachaSummon` now also takes
    Food / Wood / Stone. Test `test_tutorial_rewards.py`; the path checked in Play mode. Not played: a whole new tutorial.
-   Left: Town collects, gem-to-coins.
+   **Producers (2026-12-24):** `POST /town/collect` (`Town.Collect`): the server works out what a Coin Mine / Farm / Lumber
+   Mill / Quarry made (the game's rates: blueprint coin mine, Span for the others, Development research, the alliance's
+   Golden Veins, the kingdom war blessing, the Yagna Fortune / Harvest, the Storehouse's hours), pays it and resets the
+   store; a level-up banks what was made at the old rate, as on the device. Device: `PlayerBuildings.Collect` predicts
+   and sends `/town/collect` (no grant). Test `test_town_collect.py`; checked in Play mode (1,440 coins, no grant sent).
+   Left: Tirtha, Gurukul XP, Kubera market, feature-unlock gems, gem-to-coins.
 2. Campaign fights on the server, then stars, first-clear and level rewards from them.
 3. PvP fights on the server, then their prizes.
 4. Quest counters on the server, then quest and chest rewards.
