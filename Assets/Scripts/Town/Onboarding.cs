@@ -113,16 +113,21 @@ public static class Onboarding
             if (!res.won) { res.lines.Add("So close! Try Level 0 again from the town."); return; }
             var inv = PlayerInventory.Current;
             var third = cat.Hero(ThirdHeroName);
-            if (third != null && inv.GrantHero(third.name))
+            var team = PlayerLineup.Load().entries;
+            if (third != null && !inv.OwnsHero(third.name))
             {
                 res.lines.Add($"<color=#B0442E>{third.displayName} joins your heroes!</color>");
                 Level0Rewards.Add(RewardItem.NewHero(third));
             }
-            inv.AddCoins(Level0Coins);
             Level0Rewards.Add(RewardItem.Coins(Level0Coins));
             res.lines.Add($"+{RewardItem.Short(Level0Coins)} coins");
-            var team = PlayerLineup.Load().entries;
-            foreach (var e in team) PlayerHeroes.Current.AddXp(e.hero, Level0Xp);
+            // the server pays it, once an account (the fight itself is still the device's: Docs/ServerRewards.md step 2)
+            _ = TutorialGifts.Claim("level0", () =>
+            {
+                if (third != null) inv.GrantHero(third.name);
+                inv.AddCoins(Level0Coins);
+                foreach (var e in team) PlayerHeroes.Current.AddXp(e.hero, Level0Xp);
+            }, team: team.ConvertAll(e => e.hero));
             if (team.Count > 0) res.lines.Add($"+{Level0Xp} hero XP for each hero in your team");
         };
         CustomBattle.Pending = req;

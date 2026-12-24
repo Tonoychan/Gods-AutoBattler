@@ -61,6 +61,7 @@ public static partial class SaveSync
         var inv = PlayerInventory.Current;
         inv.coins = reply.wallet.coins;
         inv.gems = reply.wallet.gems;
+        if (reply.wallet.resources) { inv.food = reply.wallet.food; inv.wood = reply.wallet.wood; inv.stone = reply.wallet.stone; }   // a reward may pay Food or Wood
         inv.heroes = reply.heroes.owned != null ? new List<string>(reply.heroes.owned) : new List<string>();
         inv.heroShards = reply.heroes.shards != null
             ? reply.heroes.shards.Select(s => new ItemCount { id = s.id, count = s.count }).ToList()

@@ -50,8 +50,12 @@ already checks a spend can be afforded).
    (`SignInRewards`, `GET`/`POST /rewards/signin`, the device's UTC offset clamped to 14 h; `PlayerSignIn.ClaimAsync`,
    the calendar syncs its claimed days from the server). Test `test_signin.py` (SQLite + Postgres, six claims at once pay
    once). Checked in Play mode: the server paid day 24's 5,000 coins, a second claim refused. Note: days claimed on the
-   device before this aren't on the server, so each can be claimed once more (one time). Left: tutorial gifts, Town
-   collects, gem-to-coins.
+   device before this aren't on the server, so each can be claimed once more (one time).
+   **Tutorial gifts (2026-12-24):** `TutorialRewards`, `POST /rewards/tutorial` (start_coins, summon_coins, topup per step
+   while in the tutorial, level0 = third hero + coins + XP for owned team heroes, finish_gift), each once an account;
+   `TutorialGifts.Claim` on the device (no account = given locally as before). `SaveSync.ApplyGachaSummon` now also takes
+   Food / Wood / Stone. Test `test_tutorial_rewards.py`; the path checked in Play mode. Not played: a whole new tutorial.
+   Left: Town collects, gem-to-coins.
 2. Campaign fights on the server, then stars, first-clear and level rewards from them.
 3. PvP fights on the server, then their prizes.
 4. Quest counters on the server, then quest and chest rewards.

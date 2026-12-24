@@ -117,3 +117,55 @@ static class SignInRewards
         return (paid == null ? [] : [paid], null);
     }
 }
+
+/// <summary>
+/// The tutorial's gifts on the server (Unity TownController / Onboarding), each once an account: the start coins, the
+/// coins for two x10 summons, the end's Food and Wood, and Level 0's prize (the third hero, coins, XP for the team; its
+/// fight is still the device's until campaign fights move to the server, Docs/ServerRewards.md step 2). A tutorial
+/// summon may top the coins up to its price, once per step and only while the account is in the tutorial.
+/// </summary>
+static class TutorialRewards
+{
+    public const string Source = "tutorial";
+    public const int FinishGift = 2000;   // Unity TownController.TutorialGift
+
+    static int Onboarding(string name, int fallback) =>
+        ServerRewards.Section("onboarding") is { } o && o.TryGetProperty(name, out var v) && v.TryGetInt32(out int n) ? Math.Max(0, n) : fallback;
+    static string OnboardingId(string name, string fallback) =>
+        ServerRewards.Section("onboarding") is { } o && o.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String && v.GetString() is { Length: > 0 } s ? s.Trim() : fallback;
+
+    public static (List<Result>? rewards, string? error) Claim(GameDatabase db, string playerId, string gift, int step, int pulls, List<string>? team)
+    {
+        int perPull = SummonCost.PerPull(Town.BuildingLevel(db, playerId, "SummonShrine"));
+        string key = gift == "topup" ? $"topup:{step}" : gift;
+        if (gift is not ("start_coins" or "summon_coins" or "finish_gift" or "level0" or "topup")) return (null, "invalid_gift");
+        if (gift == "topup" && (pulls is not (1 or 10) || !GachaService.InTutorialPublic(db, playerId))) return (null, "not_in_tutorial");
+        int topUp = gift == "topup" ? Math.Max(0, perPull * pulls - (db.GetWallet(playerId)?.Coins ?? 0)) : 0;
+        if (gift == "topup" && topUp == 0) return ([], null);   // enough coins already: nothing to give, the step stays open
+        if (!db.TryClaim(playerId, Source, key)) return (null, "already_claimed");
+        var paid = new List<Result>();
+        void Coins(int n) { if (n <= 0) return; db.Grant(playerId, "coins", n); paid.Add(new("Coins", null, null, n, false, false)); }
+        switch (gift)
+        {
+            case "start_coins": Coins(Onboarding("startCoins", 200)); break;
+            case "summon_coins": Coins(perPull * 10 * 2); break;
+            case "topup": Coins(topUp); break;
+            case "finish_gift":
+                db.Grant(playerId, "food", FinishGift); db.Grant(playerId, "wood", FinishGift);
+                paid.Add(new("Food", null, null, FinishGift, false, false));
+                paid.Add(new("Wood", null, null, FinishGift, false, false));
+                break;
+            case "level0":
+                string third = OnboardingId("thirdHeroId", "Vishnu");
+                bool isNew = !db.OwnsHero(playerId, third);
+                db.GrantHero(playerId, third);   // owned already: its shards, as on the device
+                paid.Add(isNew ? new("Hero", third, null, 1, true, false) : new("HeroShards", third, null, HeroProgression.ShardsPerUnit, false, true));
+                Coins(Onboarding("level0Coins", 500));
+                int xp = Onboarding("level0XpPerHero", 100);
+                foreach (var h in (team ?? []).Distinct().Take(5))
+                    if (db.OwnsHero(playerId, h)) db.AddXp(playerId, h, xp);   // a hero the player doesn't own gets nothing
+                break;
+        }
+        return (paid, null);
+    }
+}

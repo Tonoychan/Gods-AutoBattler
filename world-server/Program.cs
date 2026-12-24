@@ -815,6 +815,16 @@ app.MapPost("/rewards/signin", (ClaimsPrincipal user, GameDatabase db, SignInCla
     return Results.Ok(new { claim = GachaSummonJson(new GachaService.GachaSummonResponse(db.GetWallet(id)!.Value, db.GetHeroes(id)!.Value, db.GetSkills(id)!.Value, rewards!)), claimed });
 }).RequireAuthorization();
 
+app.MapPost("/rewards/tutorial", (ClaimsPrincipal user, GameDatabase db, TutorialClaimBody body) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    if (!db.WalletReady(id) || !db.PlayerHeroesSeededPublic(id) || db.GetSkills(id) == null) return Results.BadRequest(new { error = "not_ready" });
+    var (rewards, error) = TutorialRewards.Claim(db, id, body.gift ?? "", body.step, body.pulls, body.heroes);
+    if (error != null) return Results.BadRequest(new { error });
+    return Results.Ok(new { claim = GachaSummonJson(new GachaService.GachaSummonResponse(db.GetWallet(id)!.Value, db.GetHeroes(id)!.Value, db.GetSkills(id)!.Value, rewards!)) });
+}).RequireAuthorization();
+
 app.MapPost("/heroes/star-up", (ClaimsPrincipal user, GameDatabase db, HeroIdBody body) =>
 {
     string? id = PlayerId(user);
@@ -1269,3 +1279,4 @@ record HealBody(string? hero);
 record MarchIdBody(string? marchId);
 record MarchOrderBody(string? marchId, string? targetId);
 record SignInClaimBody(int day, int tzMinutes);
+record TutorialClaimBody(string? gift, int step, int pulls, List<string>? heroes);

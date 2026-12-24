@@ -54,7 +54,8 @@ sealed class GachaService(GachaPool pool, GachaConfig cfg, GameDatabase db)
     }
 
     /// <summary>The tutorial ends with two heroes, and its end starts the new player's tasks.</summary>
-    bool InTutorial(string playerId) => db.NewPlayerRun(playerId) == null && (db.GetHeroes(playerId)?.Owned.Count ?? 0) <= 2;
+    bool InTutorial(string playerId) => InTutorialPublic(db, playerId);
+    public static bool InTutorialPublic(GameDatabase db, string playerId) => db.NewPlayerRun(playerId) == null && (db.GetHeroes(playerId)?.Owned.Count ?? 0) <= 2;
 
     GachaResultWire Roll(string playerId, ref string? forcedHero, string? forcedHeroShards, string? forcedSkillShards)
     {

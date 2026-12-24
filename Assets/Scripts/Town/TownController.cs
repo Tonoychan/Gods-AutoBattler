@@ -420,12 +420,12 @@ public partial class TownController : MonoBehaviour, ISceneReady
     }
 
     /// <summary>A tutorial summon: tops coins up so it can't fail, sets what it gives, pulls.</summary>
-    void TutorialPull(int pulls, int step)
+    async void TutorialPull(int pulls, int step)
     {
         onboarding.Hide();
         var inv = PlayerInventory.Current;
         int cost = GachaBanner.Standard.Cost(pulls);
-        if (inv.coins < cost) inv.AddCoins(cost - inv.coins);
+        if (inv.coins < cost) await TutorialGifts.Claim("topup", () => inv.AddCoins(cost - inv.coins), step, pulls);   // the server tops it up
         BlueprintOnboarding.ApplyGachaForStep(step);
         if (pulls == 1) gacha.PullOne(); else gacha.PullTen();
     }
@@ -506,7 +506,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
                     () =>
                     {
                         PlayerBuildings.Current.Rebuild(Buildings.SummonShrine, free: true);
-                        PlayerInventory.Current.AddCoins(Onboarding.StartCoins);
+                        _ = TutorialGifts.Claim("start_coins", () => PlayerInventory.Current.AddCoins(Onboarding.StartCoins));
                         StartCoroutine(AfterRebuild());
                     });
                 break;
@@ -549,7 +549,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
                 Ensure(heroes.IsOpen, heroes.Open);
                 StartCoroutine(CoinsFromCallout(Onboarding.HeroesIntro, false));   // the Heroes screen covers the coin pill: they fly off the top (user)
                 AtStep(step, null, $"These are all the heroes in the game. The bright ones are yours; the rest wait to be summoned. Here are {R($"{RewardItem.Short(tenCost * 2)} coins")}: enough for {R("two Summon x10")}!",
-                    () => { PlayerInventory.Current.AddCoins(tenCost * 2); Next(Onboarding.HeroesToSummon); });
+                    async () => { await TutorialGifts.Claim("summon_coins", () => PlayerInventory.Current.AddCoins(tenCost * 2)); Next(Onboarding.HeroesToSummon); });
                 break;
             case Onboarding.HeroesToSummon:
                 Ensure(heroes.IsOpen, heroes.Open);
@@ -609,13 +609,13 @@ public partial class TownController : MonoBehaviour, ISceneReady
                 break;
             case Onboarding.GoodLuck:
                 AtStep(step, null, $"Well fought, {R(PlayerProfile.Name)}! Events, deals and mail are open now. Take {R("2,000 Food and Wood")} and start rebuilding: tap a ruin with the {R("!")} sign. Good luck on your journey!",
-                    () =>
+                    async () =>
                     {
                         Onboarding.Step = Onboarding.Done;
                         onboarding.Hide();
                         // the tutorial's gift: enough to rebuild and upgrade at once (user request 2026-12-17)
                         var gift = new ResourceCost(TutorialGift, TutorialGift);
-                        PlayerInventory.Current.Grant(gift, "tutorial_gift");
+                        await TutorialGifts.Claim("finish_gift", () => PlayerInventory.Current.Grant(gift, "tutorial_gift"));
                         RewardsPopup.Show(canvasRoot, new[] { RewardItem.Of(SaveSync.Currency.Food, TutorialGift), RewardItem.Of(SaveSync.Currency.Wood, TutorialGift) }, "Tutorial complete");
                         hud?.Refresh();
                     });
