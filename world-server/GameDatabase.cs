@@ -75,6 +75,7 @@ partial class GameDatabase
         InitAllianceEconomySchema(c);
         InitReplaySchema(c);
         InitRewardSchema(c);
+        InitArenaSchema(c);
     }
 
     void InitPlayersSchema(DbConnection c)

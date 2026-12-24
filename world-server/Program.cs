@@ -90,6 +90,7 @@ builder.Services.AddSingleton<WorldMarchService>();
 builder.Services.AddSingleton<WorldScoutService>();
 builder.Services.AddSingleton<WorldAllianceService>();
 builder.Services.AddSingleton<CampaignFights>();
+builder.Services.AddSingleton<ArenaService>();
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
 {
     o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
@@ -885,6 +886,25 @@ app.MapPost("/campaign/chest", (ClaimsPrincipal user, CampaignFights campaign, G
     return error == null ? Results.Ok(new { coins, wallet = WalletJson(db.GetWallet(id)!.Value) }) : Results.BadRequest(new { error });
 }).RequireAuthorization();
 
+// the Arena on the server (Docs/ServerRewards.md step 3a): one ladder per kingdom a week
+static IResult ArenaReply(ClaimsPrincipal user, Func<string, (object? reply, string? error)> act) =>
+    PlayerId(user) is not { } id ? Results.Unauthorized() : act(id) is var (reply, error) && error == null ? Results.Ok(reply) : Results.BadRequest(new { error });
+app.MapGet("/arena", (ClaimsPrincipal user, ArenaService arena) => ArenaReply(user, arena.State)).RequireAuthorization();
+app.MapPost("/arena/lineup", (ClaimsPrincipal user, ArenaService arena, EventFightBody body) => ArenaReply(user, id => arena.SetLineup(id, body.heroesLoadout))).RequireAuthorization();
+app.MapPost("/arena/reroll", (ClaimsPrincipal user, ArenaService arena) => ArenaReply(user, arena.Reroll)).RequireAuthorization();
+app.MapPost("/arena/extra-attack", (ClaimsPrincipal user, ArenaService arena) => ArenaReply(user, arena.BuyAttack)).RequireAuthorization();
+app.MapPost("/arena/fight", (ClaimsPrincipal user, ArenaService arena, ArenaFightBody body) => ArenaReply(user, id => arena.Fight(id, body.foe ?? ""))).RequireAuthorization();
+app.MapPost("/arena/chest", (ClaimsPrincipal user, ArenaService arena, GameDatabase db) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    // ready before the chest is taken: the answer carries the wallet, heroes and skills
+    if (!db.WalletReady(id) || !db.PlayerHeroesSeededPublic(id) || db.GetSkills(id) == null) return Results.BadRequest(new { error = "not_ready" });
+    var (rewards, error) = arena.ClaimChest(id);
+    if (error != null) return Results.BadRequest(new { error });
+    return Results.Ok(new { claim = GachaSummonJson(new GachaService.GachaSummonResponse(db.GetWallet(id)!.Value, db.GetHeroes(id)!.Value, db.GetSkills(id)!.Value, rewards!)) });
+}).RequireAuthorization();
+
 app.MapPost("/heroes/star-up", (ClaimsPrincipal user, GameDatabase db, HeroIdBody body) =>
 {
     string? id = PlayerId(user);
@@ -1350,4 +1370,5 @@ record MarchIdBody(string? marchId);
 record MarchOrderBody(string? marchId, string? targetId);
 record SignInClaimBody(int day, int tzMinutes);
 record CampaignFightBody(int level, string? heroesLoadout);
+record ArenaFightBody(string? foe);
 record TutorialClaimBody(string? gift, int step, int pulls, List<string>? heroes);

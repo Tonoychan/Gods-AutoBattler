@@ -114,6 +114,10 @@ already checks a spend can be afforded).
    winner, an empty defence loses, leaving a fight loses; bots fight each other once a day; the week's chest by final
    rank from `rewardTiers` (rankUpTo), once (ranks past the last tier: none; the admin can add a tier). Fights on the
    server like the Tower (`EventFights`), the device plays the record.
+   **Server done 2026-12-24:** `ArenaService.cs` + `GameDatabase.Arena.cs` (`arena_state`: one JSON per kingdom
+   season and per player), routes `GET /arena`, `/arena/lineup`, `/arena/reroll`, `/arena/extra-attack`, `/arena/fight`,
+   `/arena/chest`; `ServerRewards.Pay` pays `arenaFeaturedHero`. Test `test_arena.py` (SQLite + Postgres). Left: the
+   device (`Arena.cs` becomes a client of these routes).
 4. Quest counters on the server, then quest and chest rewards.
 5. Mail on the server; store and deals with real receipts.
 6. Remove the grant endpoints (the server refuses them in Production from here).

@@ -42,7 +42,8 @@ static class ServerRewards
     public static int OwnedHeroShards => Section("signIn") is { } s ? Math.Max(1, Int(s, "ownedHeroShards", HeroProgression.ShardsPerUnit)) : HeroProgression.ShardsPerUnit;
 
     /// <summary>Pays one catalog reward; null when the id is unknown or the kind pays nothing on the server.</summary>
-    public static Result? Pay(GameDatabase db, string playerId, string rewardId, DateTime now)
+    /// <param name="featured">The Arena week's hero, for an "arenaFeaturedHero" entry that names none.</param>
+    public static Result? Pay(GameDatabase db, string playerId, string rewardId, DateTime now, string? featured = null)
     {
         if (Blueprint.Root is not { } root || !root.TryGetProperty("rewardCatalog", out var cat) || cat.ValueKind != JsonValueKind.Array) return null;
         var e = cat.EnumerateArray().FirstOrDefault(x => x.ValueKind == JsonValueKind.Object && Str(x, "id") == rewardId);
@@ -54,6 +55,9 @@ static class ServerRewards
             case "coins": db.Grant(playerId, "coins", amount); return new("Coins", null, null, amount, false, false);
             case "gems": db.Grant(playerId, "gems", amount); return new("Gems", null, null, amount, false, false);
             case "hero": return Hero(db, playerId, Str(e, "heroId"), HeroProgression.ShardsPerUnit);
+            case "arenafeaturedhero":
+                string fh = Str(e, "heroId").Length > 0 ? Str(e, "heroId") : featured ?? "";
+                return fh.Length > 0 ? Hero(db, playerId, fh, HeroProgression.ShardsPerUnit) : null;
             case "monthhero": return MonthHero(now) is { } mh ? Hero(db, playerId, mh, OwnedHeroShards) : null;
             case "monthheroshards": return MonthHero(now) is { } ms ? Shards(db, playerId, ms, amount) : null;
             case "heroshards": return Pick(LiveHeroes(), Str(e, "heroId")) is { Length: > 0 } h ? Shards(db, playerId, h, amount) : null;
@@ -68,7 +72,7 @@ static class ServerRewards
                 if (ss.Length == 0) return null;
                 db.GrantSkillShards(playerId, ss, amount);
                 return new("SkillShards", null, ss, amount, false, false);
-            default: return null;   // alliance coins, xp scrolls, upgrade stones, the arena's featured hero: not paid here
+            default: return null;   // alliance coins, xp scrolls, upgrade stones: not paid here
         }
     }
 
