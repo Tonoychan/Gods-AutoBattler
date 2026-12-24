@@ -100,7 +100,20 @@ already checks a spend can be afforded).
    `test_campaign.py` (SQLite + Postgres). Play mode: level 1-2 fought on the server (a loss, 14 XP) played the same on the
    device (round 23, no "plays differently"). Left: Level 0 (the tutorial fight) still runs on the device, capped once
    by `TutorialRewards`; without the server a campaign level isn't fought (it goes home).
-3. PvP fights on the server, then their prizes.
+3. PvP fights on the server, then their prizes. **Found 2026-12-24:** Unranked / Ranked PvP (`Pvp.cs`: 49 bots, ELO
+   ladder, the 10 heroes / 30 skills roster, tournaments) and the Arena (`Arena.cs`: 50 fighters, 7-day week, 5 attacks
+   a day, ranks, chests) are whole seasons simulated on the device. **Decided (user): build them on the server** (real
+   seasons: ladders, ELO, real players' teams plus bots, tournaments, Arena ranks and chests, fights on the server).
+   Order: 3a Arena, 3b Unranked / Ranked + tournaments. The Tower, Mirror Brawl and Kingdom Knockout already fight on
+   the server.
+   **3a Arena design (user, 2026-12-24):** one ladder per kingdom each week (`events.arena.seasonDays`), every player who
+   has opened the Arena (Town Hall `townHallUnlock`) on it with their Arena defence (kept on the server), topped up with
+   bots to 50 only when fewer play; a lost defence loses the points while offline (async, a mail with the replay, like
+   castle raids). Rules as `Arena.cs`: `attacksPerDay` (+1 for gems if `allowExtraAttack`, less the Arena research),
+   `rivalCount` rivals within `rankWindow` ranks, each once a day, reroll, `pointsPerFight` from the loser to the
+   winner, an empty defence loses, leaving a fight loses; bots fight each other once a day; the week's chest by final
+   rank from `rewardTiers` (rankUpTo), once (ranks past the last tier: none; the admin can add a tier). Fights on the
+   server like the Tower (`EventFights`), the device plays the record.
 4. Quest counters on the server, then quest and chest rewards.
 5. Mail on the server; store and deals with real receipts.
 6. Remove the grant endpoints (the server refuses them in Production from here).
