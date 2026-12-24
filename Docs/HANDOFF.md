@@ -20,6 +20,11 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **2026-12-25: UGS environments.** The Dev stage (Resources/GameEnvironment) signs in to the UGS environment
+  `development` (made by the user in the Unity dashboard); Staging and Production use the project's default,
+  `production`. The world server takes only its own environment's tokens (`Ugs:Environment`: `development` in
+  appsettings.Development.json, `production` otherwise; the token's `envName:` audience), so a dev build can't reach the
+  live server. Player ids are the same in both environments (UGS players belong to the project).
 - **NEXT (2026-12-24): build the UI canvas changes in Unity, checklist `Docs/CanvasChanges.md`** (canvas first, then Unity; the user checks in Unity).
 - **NEXT (2026-12-24): Oracle server setup, whiteboard https://claude.ai/artifact/YERKWhQyscHwtpxMtTGQj9** (6 phases; orange = doing now, gray = done).
   The user knows nothing about servers: decide for them, give click-by-click steps for what only they can do. Decided: DuckDNS (free) `godsautobattler.duckdns.org` (api. and admin. in front of it resolve too; its IP is still the user's home one: set it to the server's on duckdns.org), start fresh (no data copy).

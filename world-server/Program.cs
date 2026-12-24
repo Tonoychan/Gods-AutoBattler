@@ -23,6 +23,8 @@ if (args.Contains("selfcheck-map", StringComparer.OrdinalIgnoreCase))
 var ugs = builder.Configuration.GetSection("Ugs");
 string projectId = ugs["ProjectId"]!;
 var keys = new UgsKeys(ugs["JwksUrl"]!);
+// the UGS environment whose players this server takes (the token's "envName:" audience); empty: any of the project's
+string ugsEnv = ugs["Environment"] ?? "";
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -32,7 +34,8 @@ builder.Services
         o.TokenValidationParameters = new TokenValidationParameters
         {
             ValidIssuer = ugs["Issuer"],
-            ValidAudience = "upid:" + projectId,   // tokens of this Unity project only
+            // tokens of this Unity project only, and of this server's environment (a dev build can't reach the live server)
+            AudienceValidator = (auds, _, _) => auds.Contains("upid:" + projectId) && (ugsEnv.Length == 0 || auds.Contains("envName:" + ugsEnv)),
             IssuerSigningKeyResolver = (_, _, kid, _) => keys.Get(kid),
             ClockSkew = TimeSpan.FromMinutes(1),
         };
