@@ -8,7 +8,7 @@ below that disagrees with it is older history.
 - **Branches:** World Map / server work is committed and pushed on `feature/world-map`. When a whole build-plan step
   (Docs/WorldMap.md) is finished and checked, fast-forward `main`, `feature/ServerBlueprintSetup`,
   `feature/equip-skills-fighttest` and `feature/optimization` to it and push all of them. All 5 branches were
-  fast-forwarded 2026-12-21 (after merging the GitHub PR #2 merge commit from `main`).
+  fast-forwarded 2026-12-25 to fd96eb9 (server rewards plan done).
 - **Commit after every verified change** and push (the user can't see the agent's usage; an unpushed change can be
   lost). Never commit `Assets/Resources/ServerBlueprintSettings.asset`, `ProjectSettings/ProjectSettings.asset`
   (Unity rewrites both by itself) or `.idea/`. End commit messages with the agent attribution line.
