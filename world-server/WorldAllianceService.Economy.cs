@@ -367,6 +367,8 @@ sealed partial class WorldAllianceService
 sealed class AlliancePlayerState
 {
     public int coins { get; set; }
+    /// <summary>The hero borrowed for the next campaign fight (it fights once): kept here, so a changed game can't add one.</summary>
+    public LoanOfferDto? borrowed { get; set; }
     public string week { get; set; } = "";
     public int weeklyPoints { get; set; }
     public string checkInDay { get; set; } = "";

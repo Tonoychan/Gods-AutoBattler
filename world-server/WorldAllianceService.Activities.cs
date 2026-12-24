@@ -196,8 +196,10 @@ sealed partial class WorldAllianceService
             var p = Player(playerId);
             if (p.borrowDay != Today) { p.borrowDay = Today; p.borrowsToday = 0; }
             if (p.borrowsToday >= BorrowsPerDay) return "No borrows left today";
-            if (!Loans(a, playerId).Any(o => o.memberId == memberId)) return "That hero isn't available";
+            var offer = Loans(a, playerId).FirstOrDefault(o => o.memberId == memberId);
+            if (offer == null) return "That hero isn't available";
             p.borrowsToday++;
+            p.borrowed = offer;   // the next campaign fight takes it (CampaignFights)
             db.SetAlliancePlayer(playerId, p);
             // the lender earns alliance coins, a few times a day
             var lender = Player(memberId);
@@ -224,6 +226,23 @@ sealed class AllianceBossHitDto
     public string memberId { get; set; } = "";
     public long damage { get; set; }
     public int attacks { get; set; }
+}
+
+partial class WorldAllianceService
+{
+    /// <summary>The hero borrowed for this campaign fight, once (it is gone after), or null.</summary>
+    public LoanOfferDto? TakeBorrowed(string playerId)
+    {
+        lock (Lock)
+        {
+            var p = Player(playerId);
+            var loan = p.borrowed;
+            if (loan == null) return null;
+            p.borrowed = null;
+            db.SetAlliancePlayer(playerId, p);
+            return loan;
+        }
+    }
 }
 
 sealed class LoanOfferDto

@@ -26,6 +26,8 @@ public class LevelBattleController : MonoBehaviour
     int myPower;
     readonly List<HeroDefinition> teamHeroes = new List<HeroDefinition>();
     LevelRewards.Result rewards;
+    /// <summary>A campaign fight the server fought (Docs/ServerRewards.md step 2): its record plays here, its pay counts.</summary>
+    WorldServer.CampaignFightReply server;
     LevelDefinition level;
     int levelIndex;
     CustomBattle.Request custom;
@@ -72,6 +74,9 @@ public class LevelBattleController : MonoBehaviour
             Begin(custom.replay.leftName);
             return;
         }
+
+        // the campaign is fought on the server; without it there is no campaign level (no rewards to give here)
+        if (custom == null && Account.SignedIn && SaveSync.ServerReachable) { StartCoroutine(ServerFight()); return; }
 
         // Arena brings its own attack team. Anything else still uses the campaign lineup.
         bool arenaTeam = custom != null && custom.playerTeam != null;
@@ -121,6 +126,37 @@ public class LevelBattleController : MonoBehaviour
         Begin("Your team");
     }
 
+    /// <summary>Asks the server to fight this level with the lineup, then plays its record (both teams and the seed).</summary>
+    IEnumerator ServerFight()
+    {
+        var lineup = PlayerLineup.Load();
+        if (lineup.entries.Count == 0) lineup = PlayerLineup.Default();
+        myPower = Pvp.LineupPower(lineup.entries);
+        var ask = WorldServer.CampaignFightAsync(levelIndex, SquadLoadoutWrap.Json(lineup.entries));
+        while (!ask.IsCompleted) yield return null;
+        var (reply, error) = ask.Result;
+        if (reply == null)
+        {
+            Debug.LogWarning($"Campaign: the server didn't fight level {level.Id}: {error}");
+            GoHome();
+            yield break;
+        }
+        server = reply;
+        Alliance.Service.TakeBorrowed();   // the server took the borrowed hero; the device's note of it goes too
+        // the same rules play the same fight; if this device differs, the server's result still counts (shortcut: it shows anyway)
+        if (Replays.Check(reply.fight.record) is { } differs) Debug.LogWarning($"Campaign {level.Id} plays differently here than on the server: {differs}");
+        var inv = PlayerInventory.Current;
+        foreach (var u in reply.fight.record.left)
+            if (BattleSetup.SpawnRecorded(u, true, TeamParent(true)) is { } c)
+            {
+                left.Add(c);
+                if (c.Hero.Definition != null && inv.OwnsHero(c.Hero.Definition.name)) teamHeroes.Add(c.Hero.Definition);
+            }
+        foreach (var u in reply.fight.record.right) if (BattleSetup.SpawnRecorded(u, false, TeamParent(false)) is { } c) right.Add(c);
+        borrowedNote = string.IsNullOrEmpty(reply.fight.borrowed) ? null : reply.fight.borrowed;
+        Begin("Your team");
+    }
+
     /// <summary>Both teams stand: names, rules, the HUD, and the fight.</summary>
     void Begin(string leftName)
     {
@@ -130,6 +166,7 @@ public class LevelBattleController : MonoBehaviour
         battle.DecideByHealth = true;
         battle.Targeting = BattleManager.TargetRule.FrontLine;
         if (custom != null) battle.Seed = custom.seed;
+        else if (server != null) battle.Seed = server.fight.record.seed;   // the server's fight, roll for roll
         battle.FightEnded += OnFightEnded;
         battle.FightStarted += damageDealt.Clear;   // a skipped fight is counted from its start again
         Combat.DamageDealt += OnDamageDealt;
@@ -409,21 +446,47 @@ public class LevelBattleController : MonoBehaviour
             StartCoroutine(ShowCustomResult(res));
             return;
         }
+        var f = server?.fight;
+        if (f != null)   // the server's result and pay are the ones that count
+        {
+            outcome = f.won ? BattleManager.Outcome.LeftWon : f.draw ? BattleManager.Outcome.Draw : BattleManager.Outcome.RightWon;
+            won = f.won;
+        }
         var fight = new CustomBattle.Result { won = won, neutral = !won && outcome != BattleManager.Outcome.RightWon, round = battle.Round, maxRounds = battle.MaxRounds, record = record };
         FillReport(fight);
         Remember("Campaign", $"Stage {level.Id}", fight);
-        bool replay = levelIndex <= PlayerProgress.HighestCleared;     // checked before this clear is recorded
-        rewards = LevelRewards.Grant(levelIndex, won, replay, teamHeroes);
+        bool replay = f != null ? f.replay : levelIndex <= PlayerProgress.HighestCleared;     // checked before this clear is recorded
+        if (f != null)
+        {
+            rewards = FromServer(f);
+            SaveSync.ApplyFromServer(server.wallet);
+            SaveSync.ApplyHeroesFromServer(server.heroes);
+            CampaignStars.ApplyServer(f.stars);
+        }
+        else
+        {
+            rewards = LevelRewards.Grant(levelIndex, won, replay, teamHeroes);
+            // campaign stars: win, no hero falls, a quick win (recorded before the clear, so a first clear counts as new)
+            CampaignStars.Current.Record(levelIndex, won, left.All(c => !c.Health.IsDead), battle.Round);
+        }
         playerXpLine = PlayerXp.Fight(won);
-        // campaign stars: win, no hero falls, a quick win (recorded before the clear, so a first clear counts as new)
-        CampaignStars.Current.Record(levelIndex, won, left.All(c => !c.Health.IsDead), battle.Round);
         if (won && !replay) CampaignScreen.JustCleared = levelIndex;   // the map walks the hero on to the next level
         if (won) PlayerProgress.MarkCleared(levelIndex);
         if (won) Alliance.Service.ReportCampaignWin();
         Quests.Report(Quests.Battle);
         if (won) Quests.Report(Quests.Win);
-        if (won) WorldServer.ReportActivity("campaignWin");
+        if (won && f == null) WorldServer.ReportActivity("campaignWin");   // a server fight counts it there
         StartCoroutine(ShowResult(outcome));
+    }
+
+    /// <summary>The server's pay in the result screen's shape.</summary>
+    static LevelRewards.Result FromServer(WorldServer.CampaignFightWire f)
+    {
+        var r = new LevelRewards.Result { won = f.won, replay = f.replay, coins = f.coins, gems = f.gems, xp = f.xp };
+        var cat = GameCatalog.Instance;
+        foreach (var g in f.heroes ?? new WorldServer.CampaignHeroGain[0])
+            if (cat?.Hero(g.hero) is { } def) r.heroes.Add(new LevelRewards.HeroGain { hero = def, xp = g.xp, levelsGained = g.levelsGained, level = g.level, atCap = g.atCap });
+        return r;
     }
 
 
@@ -612,7 +675,8 @@ public class LevelBattleController : MonoBehaviour
 
         // stars from this fight: win, no hero fell, a quick win
         int stars = 0;
-        if (won)
+        if (server != null) { for (int b = server.fight.starBits; b != 0; b >>= 1) stars += b & 1; }   // the server's stars
+        else if (won)
         {
             stars = 1;
             if (left.All(c => !c.Health.IsDead)) stars++;

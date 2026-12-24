@@ -89,6 +89,7 @@ builder.Services.AddSingleton<WorldShopService>();
 builder.Services.AddSingleton<WorldMarchService>();
 builder.Services.AddSingleton<WorldScoutService>();
 builder.Services.AddSingleton<WorldAllianceService>();
+builder.Services.AddSingleton<CampaignFights>();
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
 {
     o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
@@ -866,6 +867,24 @@ app.MapPost("/rewards/townhall", (ClaimsPrincipal user, GameDatabase db, TownBod
     return Results.Ok(new { claim = GachaSummonJson(new GachaService.GachaSummonResponse(db.GetWallet(id)!.Value, db.GetHeroes(id)!.Value, db.GetSkills(id)!.Value, rewards!)) });
 }).RequireAuthorization();
 
+// campaign fights on the server (Docs/ServerRewards.md step 2): the fight, its pay, the stars and the cleared level
+app.MapPost("/campaign/fight", (ClaimsPrincipal user, CampaignFights campaign, GameDatabase db, CampaignFightBody body) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    var (reply, error) = campaign.Fight(id, body.level, body.heroesLoadout);
+    // the wallet and the heroes in the shapes the game reads (it replaces its own with them)
+    return error == null ? Results.Ok(new { fight = reply, wallet = WalletJson(db.GetWallet(id)!.Value), heroes = HeroesJson(db.GetHeroes(id)!.Value) }) : Results.BadRequest(new { error });
+}).RequireAuthorization();
+
+app.MapPost("/campaign/chest", (ClaimsPrincipal user, CampaignFights campaign, GameDatabase db, CampaignFightBody body) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    var (coins, error) = campaign.OpenChest(id, body.level);
+    return error == null ? Results.Ok(new { coins, wallet = WalletJson(db.GetWallet(id)!.Value) }) : Results.BadRequest(new { error });
+}).RequireAuthorization();
+
 app.MapPost("/heroes/star-up", (ClaimsPrincipal user, GameDatabase db, HeroIdBody body) =>
 {
     string? id = PlayerId(user);
@@ -1330,4 +1349,5 @@ record HealBody(string? hero);
 record MarchIdBody(string? marchId);
 record MarchOrderBody(string? marchId, string? targetId);
 record SignInClaimBody(int day, int tzMinutes);
+record CampaignFightBody(int level, string? heroesLoadout);
 record TutorialClaimBody(string? gift, int step, int pulls, List<string>? heroes);

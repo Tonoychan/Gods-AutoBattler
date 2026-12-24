@@ -29,6 +29,13 @@ public class CampaignStars
     public static CampaignStars Current => current ??= Load();
     public static event Action Changed;
 
+    static async System.Threading.Tasks.Task OpenChestOnServer(int area)
+    {
+        var (reply, error) = await WorldServer.CampaignChestAsync(area);
+        if (reply != null) SaveSync.ApplyFromServer(reply.wallet);
+        else Debug.LogWarning($"Campaign chest {area}: the server said {error}");
+    }
+
     static CampaignStars Load()
     {
         var json = PlayerPrefs.GetString(Key, "");
@@ -94,8 +101,10 @@ public class CampaignStars
         if (!ChestReady(area)) return 0;
         chests.Add(area);
         int coins = ChestCoins(area);
-        PlayerInventory.Current.AddCoins(coins);
+        // shown at once; the server checks the stars and pays (its answer sets the wallet)
+        SaveSync.Predict(() => { PlayerInventory.Current.AddCoins(coins); return true; });
         Save();
+        if (SaveSync.ServerOwnsTown) _ = OpenChestOnServer(area);
         SaveSync.ScheduleProgressPush();
         SaveSync.FlushProgressPush();
         return coins;

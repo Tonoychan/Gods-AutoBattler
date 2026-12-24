@@ -79,13 +79,14 @@ partial class GameDatabase
         // buildings and research are the server's (Town): a save never writes them, not even back as they were, or it
         // would undo an upgrade that starts in the same moment
         string town = seed ? "buildings_json = excluded.buildings_json, research_json = excluded.research_json," : "";
+        // the cleared level and the stars are the server's too since campaign fights run here (CampaignFights)
+        string campaign = seed ? "highest_cleared = excluded.highest_cleared, stars_json = excluded.stars_json," : "";
         cmd.CommandText = $"""
             INSERT INTO player_progress (player_id, highest_cleared, selected_level, stars_json, buildings_json, research_json, quests_json)
             VALUES ($id, $hc, $sel, $stars, $bld, $res, $q)
             ON CONFLICT(player_id) DO UPDATE SET
-                highest_cleared = excluded.highest_cleared,
+                {campaign}
                 selected_level = excluded.selected_level,
-                stars_json = excluded.stars_json,
                 {town}
                 quests_json = excluded.quests_json;
             """;
@@ -129,4 +130,8 @@ partial class GameDatabase
         string? BuildingsJson,
         string? ResearchJson,
         string? QuestsJson);
+
+    /// <summary>The campaign's cleared level and stars after a server fight or chest.</summary>
+    public void SetCampaign(string playerId, int highestCleared, string starsJson) =>
+        Exec("UPDATE player_progress SET highest_cleared = $h, stars_json = $s WHERE player_id = $p", ("$h", highestCleared), ("$s", starsJson), ("$p", playerId));
 }

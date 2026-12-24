@@ -31,6 +31,38 @@ public static partial class WorldServer
         return (reply, sent == Sent.Ok ? null : reply?.error ?? "failed");
     }
 
+    // ---- campaign fights on the server (Docs/ServerRewards.md step 2)
+    [Serializable] public class CampaignHeroGain { public string hero; public int xp, level, levelsGained; public bool atCap; }
+    [Serializable]
+    public class CampaignFightWire
+    {
+        public MatchRecord record;
+        public bool won, draw, replay;
+        public int rounds, coins, gems, xp, starBits, highestCleared;
+        public CampaignHeroGain[] heroes;
+        public string stars, borrowed;
+    }
+    [Serializable] public class CampaignFightReply { public CampaignFightWire fight; public WalletReply wallet; public HeroesReply heroes; public string error; }
+    [Serializable] class CampaignFightBody { public int level; public string heroesLoadout; }
+    [Serializable] public class CampaignChestReply { public int coins; public WalletReply wallet; public string error; }
+
+    /// <summary>Fights a campaign level on the server: the reply carries the record to play, the pay and the new state.</summary>
+    public static async Task<(CampaignFightReply reply, string error)> CampaignFightAsync(int level, string heroesLoadout)
+    {
+        var (sent, text) = await SendAsync("/campaign/fight", JsonUtility.ToJson(new CampaignFightBody { level = level, heroesLoadout = heroesLoadout }));
+        if (sent == Sent.Offline) return (null, "offline");
+        var reply = string.IsNullOrEmpty(text) ? null : JsonUtility.FromJson<CampaignFightReply>(text);
+        return sent == Sent.Ok && reply?.fight?.record != null ? (reply, null) : (null, reply?.error ?? "failed");
+    }
+
+    public static async Task<(CampaignChestReply reply, string error)> CampaignChestAsync(int area)
+    {
+        var (sent, text) = await SendAsync("/campaign/chest", JsonUtility.ToJson(new CampaignFightBody { level = area }));
+        if (sent == Sent.Offline) return (null, "offline");
+        var reply = string.IsNullOrEmpty(text) ? null : JsonUtility.FromJson<CampaignChestReply>(text);
+        return sent == Sent.Ok && reply?.wallet != null ? (reply, null) : (null, reply?.error ?? "failed");
+    }
+
     /// <summary>The device's offset from UTC: the server turns the calendar day at the player's midnight.</summary>
     public static int TzMinutes => (int)Math.Round(TimeZoneInfo.Local.GetUtcOffset(DateTime.Now).TotalMinutes);
 

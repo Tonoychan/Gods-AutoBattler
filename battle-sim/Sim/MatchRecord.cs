@@ -12,6 +12,8 @@ public sealed class MatchRecord
     public string rightName { get; set; } = "";
     public int seed { get; set; }
     public int maxRounds { get; set; } = 30;
+    /// <summary>The campaign level whose painting is behind it (Unity MatchRecord.backdrop).</summary>
+    public int backdrop { get; set; }
     public List<MatchUnit> left { get; set; } = [];
     public List<MatchUnit> right { get; set; } = [];
 

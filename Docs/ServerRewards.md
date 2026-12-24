@@ -82,7 +82,7 @@ already checks a spend can be afforded).
      equipped + skillLevel, customStats + stats + maxHealth) to `server/campaign-levels.json`, like
      `HeroCombatBlueprintExport` does `hero-combat.json`. Built: Tools > Gods > Export Campaign Levels
      (`Assets/Editor/Battle/CampaignLevelsExport.cs`); 100 levels. Re-export after editing levels.
-   - **2b** `POST /campaign/fight {level, heroesLoadout}`: only up to the server's highestCleared + 1; the player's team
+   - **2b (done 2026-12-24)** `POST /campaign/fight {level, heroesLoadout}`: only up to the server's highestCleared + 1; the player's team
      via `EventFights.Mine` (owned heroes, server levels and skills) less heroes training / on a pilgrimage (the server's
      Gurukul and Tirtha now), **plus the alliance's borrowed heroes** (`SpawnBorrowed`: not in EventFights yet); enemies as
      `LevelBattleController` spawns them (the hero's own stats unless customStats; unique on/off; equips scaled by
@@ -90,8 +90,16 @@ already checks a spend can be afforded).
      x ReplayCoinFactor, ChapterFirstClearGems on a first clear, LevelXp to owned team heroes, x LossXpFactor on a loss),
      `PlayerXp.Fight`, stars as `CampaignStars.Record` (win, nobody fell, round <= QuickRounds) and its star chests; the
      server owns highestCleared and the stars from then on (`/progress/push` must stop taking them from the device).
-   - **2c** `LevelBattleController`: ask the server, play its record (Replays.Watch-like, but with the campaign's result
+   - **2c (done 2026-12-24)** `LevelBattleController`: ask the server, play its record (Replays.Watch-like, but with the campaign's result
      screen, stars and Next / Levels), show the server's rewards; Level 0 (the tutorial fight) the same way.
+   Built: `CampaignFights.cs` (enemies from the export; the borrowed hero kept on the server at `Borrow`,
+   `WorldAllianceService.TakeBorrowed`; busy heroes from the server's Town), `/campaign/fight` (answers with the record,
+   the pay, the new wallet and heroes), `/campaign/chest`; `/progress/push` no longer writes highestCleared or the stars.
+   Device: `LevelBattleController.ServerFight` asks, spawns both teams from the record, plays it with its seed, and takes
+   the server's outcome, pay, wallet, heroes and stars; `CampaignStars.OpenChest` asks the server. Test
+   `test_campaign.py` (SQLite + Postgres). Play mode: level 1-2 fought on the server (a loss, 14 XP) played the same on the
+   device (round 23, no "plays differently"). Left: Level 0 (the tutorial fight) still runs on the device, capped once
+   by `TutorialRewards`; without the server a campaign level isn't fought (it goes home).
 3. PvP fights on the server, then their prizes.
 4. Quest counters on the server, then quest and chest rewards.
 5. Mail on the server; store and deals with real receipts.

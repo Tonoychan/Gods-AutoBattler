@@ -124,7 +124,7 @@ public static partial class SaveSync
     }
 
     /// <summary>A whole wallet reply: coins, gems, and Food / Wood / Stone when the server has them (an older server doesn't).</summary>
-    static void ApplyFromServer(WorldServer.WalletReply w)
+    internal static void ApplyFromServer(WorldServer.WalletReply w)
     {
         applyingFromServer = true;
         var inv = PlayerInventory.Current;

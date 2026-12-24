@@ -633,6 +633,19 @@ static class Town
 
     static string? Do(Action a) { a(); return null; }
 
+    /// <summary>Heroes training at the Gurukul or on a pilgrimage now: they sit the campaign out (Unity HeroDuties.IsBusy).</summary>
+    public static HashSet<string> BusyHeroes(GameDatabase db, string playerId)
+    {
+        var busy = new HashSet<string>();
+        Act(db, playerId, t =>
+        {
+            foreach (var s in t.b.gurukul) if (s.hero.Length > 0) busy.Add(s.hero);
+            foreach (var o in t.b.tirtha.offers) if (o.ends > 0) busy.UnionWith(o.sent);
+            return null;
+        });
+        return busy;
+    }
+
     public static string? Upgrade(GameDatabase db, string playerId, string id) => Act(db, playerId, t =>
     {
         if (t.UpgradeBlocker(id) is { } err) return err;
