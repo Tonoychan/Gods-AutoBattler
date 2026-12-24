@@ -204,6 +204,7 @@ public static partial class WorldServer
                 "Gems" => RewardItem.Gems(r.amount),
                 "Food" => RewardItem.Of(SaveSync.Currency.Food, r.amount),
                 "Wood" => RewardItem.Of(SaveSync.Currency.Wood, r.amount),
+                "Stone" => RewardItem.Of(SaveSync.Currency.Stone, r.amount),
                 "Hero" when hero != null => RewardItem.NewHero(hero),
                 "Skill" when skill != null => RewardItem.NewSkill(skill),
                 "HeroShards" when hero != null => RewardItem.HeroShards(hero, r.amount),

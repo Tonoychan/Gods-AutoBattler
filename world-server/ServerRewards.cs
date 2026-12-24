@@ -126,12 +126,16 @@ static class SignInRewards
 /// The tutorial's gifts on the server (Unity TownController / Onboarding), each once an account: the start coins, the
 /// coins for two x10 summons, the end's Food and Wood, and Level 0's prize (the third hero, coins, XP for the team; its
 /// fight is still the device's until campaign fights move to the server, Docs/ServerRewards.md step 2). A tutorial
-/// summon may top the coins up to its price, once per step and only while the account is in the tutorial.
+/// summon may top the coins up to its price, once per step and only while the account is in the tutorial. Also once:
+/// the Welcome letter's gift (Unity PlayerMail.Welcome) and the start's Food, Wood and Stone (TownController
+/// GrantStartingResources: Stone too for a player past the tutorial, who had it by Mail).
 /// </summary>
 static class TutorialRewards
 {
     public const string Source = "tutorial";
     public const int FinishGift = 2000;   // Unity TownController.TutorialGift
+    public const int WelcomeCoins = 1000, WelcomeResources = 1000;   // Unity PlayerMail
+    public const int StartFoodWood = 5000, StartStone = 2000;         // Unity TownController.GrantStartingResources
 
     static int Onboarding(string name, int fallback) =>
         ServerRewards.Section("onboarding") is { } o && o.TryGetProperty(name, out var v) && v.TryGetInt32(out int n) ? Math.Max(0, n) : fallback;
@@ -142,22 +146,24 @@ static class TutorialRewards
     {
         int perPull = SummonCost.PerPull(Town.BuildingLevel(db, playerId, "SummonShrine"));
         string key = gift == "topup" ? $"topup:{step}" : gift;
-        if (gift is not ("start_coins" or "summon_coins" or "finish_gift" or "level0" or "topup")) return (null, "invalid_gift");
+        if (gift is not ("start_coins" or "summon_coins" or "finish_gift" or "level0" or "topup" or "welcome_mail" or "start_resources")) return (null, "invalid_gift");
         if (gift == "topup" && (pulls is not (1 or 10) || !GachaService.InTutorialPublic(db, playerId))) return (null, "not_in_tutorial");
         int topUp = gift == "topup" ? Math.Max(0, perPull * pulls - (db.GetWallet(playerId)?.Coins ?? 0)) : 0;
         if (gift == "topup" && topUp == 0) return ([], null);   // enough coins already: nothing to give, the step stays open
         if (!db.TryClaim(playerId, Source, key)) return (null, "already_claimed");
         var paid = new List<Result>();
-        void Coins(int n) { if (n <= 0) return; db.Grant(playerId, "coins", n); paid.Add(new("Coins", null, null, n, false, false)); }
+        void Pay(string kind, string wire, int n) { if (n <= 0) return; db.Grant(playerId, kind, n); paid.Add(new(wire, null, null, n, false, false)); }
+        void Coins(int n) => Pay("coins", "Coins", n);
         switch (gift)
         {
             case "start_coins": Coins(Onboarding("startCoins", 200)); break;
             case "summon_coins": Coins(perPull * 10 * 2); break;
             case "topup": Coins(topUp); break;
-            case "finish_gift":
-                db.Grant(playerId, "food", FinishGift); db.Grant(playerId, "wood", FinishGift);
-                paid.Add(new("Food", null, null, FinishGift, false, false));
-                paid.Add(new("Wood", null, null, FinishGift, false, false));
+            case "finish_gift": Pay("food", "Food", FinishGift); Pay("wood", "Wood", FinishGift); break;
+            case "welcome_mail": Coins(WelcomeCoins); Pay("food", "Food", WelcomeResources); Pay("wood", "Wood", WelcomeResources); break;
+            case "start_resources":
+                Pay("food", "Food", StartFoodWood); Pay("wood", "Wood", StartFoodWood);
+                if (!GachaService.InTutorialPublic(db, playerId)) Pay("stone", "Stone", StartStone);
                 break;
             case "level0":
                 string third = OnboardingId("thirdHeroId", "Vishnu");

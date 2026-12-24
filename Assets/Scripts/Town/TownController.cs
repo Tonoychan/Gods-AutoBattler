@@ -312,14 +312,15 @@ public partial class TownController : MonoBehaviour, ISceneReady
         PlayerPrefs.SetInt(ResourcesWelcomeKey, 1);
         PlayerPrefs.Save();
         var inv = PlayerInventory.Current;
+        // signed in, the server gives it once an account (Docs/ServerRewards.md step 5); offline as before
         if (Onboarding.IsDone)
         {
-            inv.Grant(new ResourceCost(5000, 5000, 2000), "welcome_resources");
+            _ = TutorialGifts.Claim("start_resources", () => inv.Grant(new ResourceCost(5000, 5000, 2000), "welcome_resources"));
             PlayerMail.Send(MailKind.System, "Food, Wood and Stone",
                 "Buildings and research are now paid with Food, Wood and Stone instead of coins. Here are 5,000 Food, 5,000 Wood and 2,000 Stone to start. Farms, mills and quarries are on their way.",
                 "Vishvakarma");
         }
-        else inv.Grant(new ResourceCost(5000, 5000), "starting_resources");   // a new player's Food and Wood (user)
+        else _ = TutorialGifts.Claim("start_resources", () => inv.Grant(new ResourceCost(5000, 5000), "starting_resources"));   // a new player's Food and Wood (user)
     }
 
     public const string ResourcesWelcomeKey = "town.resourcesWelcome";

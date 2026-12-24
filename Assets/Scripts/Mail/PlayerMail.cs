@@ -105,6 +105,8 @@ public class MailItem
     public bool claimed;
     /// <summary>The items were given before the mail came: shown, nothing to claim.</summary>
     public bool received;
+    /// <summary>Signed in, the server pays this mail's gift (a TutorialGifts key, e.g. "welcome_mail"); empty = the device gives it.</summary>
+    public string claimKey;
     public List<MailAttachment> items = new List<MailAttachment>();
     public MailReport report;
     /// <summary>A Hamsa's scout report (Reports tab); empty target = not a scout report.</summary>
@@ -189,7 +191,8 @@ public class PlayerMail
         box.welcomed = true;
         Send(MailKind.System, "Welcome to Gods AutoBattler",
              "Welcome, " + PlayerProfile.Name + "! Rewards from the Arena, seasons and events arrive here. Here is a small gift to start.",
-             null, new List<RewardItem> { RewardItem.Coins(WelcomeCoins), RewardItem.Of(SaveSync.Currency.Food, WelcomeResources), RewardItem.Of(SaveSync.Currency.Wood, WelcomeResources) });
+             null, new List<RewardItem> { RewardItem.Coins(WelcomeCoins), RewardItem.Of(SaveSync.Currency.Food, WelcomeResources), RewardItem.Of(SaveSync.Currency.Wood, WelcomeResources) })
+            .claimKey = "welcome_mail";   // the server pays it once an account (Docs/ServerRewards.md step 5)
     }
 
     void Add(MailItem m)
@@ -241,24 +244,42 @@ public class PlayerMail
 
     // ---------------------------------------------------------------- claiming
 
-    /// <summary>Gives the mail's rewards and returns what was given (for the Rewards popup). Null when there is nothing.</summary>
-    public List<RewardItem> Claim(MailItem m)
+    /// <summary>Gives the mail's rewards and returns what was given (for the Rewards popup). Null when there is nothing,
+    /// or when the server must pay it and can't be reached (it waits).</summary>
+    public async System.Threading.Tasks.Task<List<RewardItem>> ClaimAsync(MailItem m)
     {
         if (m == null || !m.Claimable) return null;
         var given = new List<RewardItem>();
-        Give(m, given);
+        if (!await GiveAsync(m, given)) return null;
         Save();
         return given;
     }
 
-    public List<RewardItem> ClaimAll(MailKind kind)
+    public async System.Threading.Tasks.Task<List<RewardItem>> ClaimAllAsync(MailKind kind)
     {
         var given = new List<RewardItem>();
-        foreach (var m in mail)
-            if (m != null && m.kind == kind && m.Claimable) Give(m, given);
-        if (given.Count == 0) return null;
+        bool any = false;
+        foreach (var m in mail.ToArray())
+            if (m != null && m.kind == kind && m.Claimable) any |= await GiveAsync(m, given);
+        if (!any) return null;
         Save();
         return given;
+    }
+
+    /// <summary>A server gift is paid by the server when signed in; anything else is given here.</summary>
+    static async System.Threading.Tasks.Task<bool> GiveAsync(MailItem m, List<RewardItem> given)
+    {
+        if (string.IsNullOrEmpty(m.claimKey) || !Account.SignedIn) { Give(m, given); return true; }
+        await SaveSync.DrainAsync();   // the reply replaces the inventory: it must already include earlier changes
+        var (reply, error) = await WorldServer.ClaimTutorialAsync(m.claimKey, 0, 0, null);
+        if (error == null && reply?.claim?.wallet != null)
+        {
+            SaveSync.ApplyGachaSummon(reply.claim);
+            given.AddRange(WorldServer.ToRewardItems(reply.claim.results));
+        }
+        else if (error != "already_claimed") { Debug.LogWarning($"Mail {m.claimKey} not claimed: {error}"); return false; }
+        m.claimed = m.read = true;   // already claimed (another device, a new save): nothing more to give
+        return true;
     }
 
     static void Give(MailItem m, List<RewardItem> given)

@@ -152,6 +152,14 @@ already checks a spend can be afforded).
    `OpenChestAsync` pays from the server. Offline the device's own quests run as before. Note: progress counted on
    the device before this isn't on the server (today's and this week's restart once).
 5. Mail on the server; store and deals with real receipts.
+   **Mail done 2026-12-25 (Play mode checked).** Found: signed in, only the Welcome letter carries rewards the device
+   hands out (the Arena / Ranked season mails are offline-only now: their chests are claimed from the server; event
+   mail arrives already paid). So: `TutorialRewards` pays two more once-an-account gifts, `welcome_mail` (1,000 coins,
+   Food, Wood) and `start_resources` (5,000 Food and Wood, + 2,000 Stone past the tutorial: Unity
+   `GrantStartingResources`). Device: `MailItem.claimKey` = the server gift that pays a mail; `PlayerMail.ClaimAsync` /
+   `ClaimAllAsync` (signed in: the server pays; "already claimed" marks it claimed with nothing; unreachable: it waits).
+   Test `test_tutorial_rewards.py`. Note: Welcome letters saved before this have no key and are still given on the
+   device once. **Store and deals with real receipts: waits for a Google Play Console account** (the mock store stays).
 6. Remove the grant endpoints (the server refuses them in Production from here).
 
 ## Decided (user, 2026-12-24)

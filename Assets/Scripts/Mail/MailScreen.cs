@@ -458,20 +458,23 @@ public class MailScreen
 
     // ---------------------------------------------------------------- actions
 
-    void ClaimPicked()
+    async void ClaimPicked()
     {
         var box = PlayerMail.Current;
         var m = picked != null ? box.Find(picked) : null;
         if (m == null || !m.HasRewards) return;
         if (m.claimed) { v.callout.Say("Already claimed", (RectTransform)v.claim.transform); return; }
-        var got = box.Claim(m);
-        if (got != null && got.Count > 0) RewardsPopup.Show(canvasRoot, RewardItem.Merge(got), "Mail rewards");
+        var got = await box.ClaimAsync(m);
+        if (canvasRoot == null) return;
+        if (got == null) { v.callout.Say("Couldn't reach the server", (RectTransform)v.claim.transform); return; }
+        if (got.Count > 0) RewardsPopup.Show(canvasRoot, RewardItem.Merge(got), "Mail rewards");
         Refresh();
     }
 
-    void ClaimAll()
+    async void ClaimAll()
     {
-        var got = PlayerMail.Current.ClaimAll(tab);
+        var got = await PlayerMail.Current.ClaimAllAsync(tab);
+        if (canvasRoot == null) return;
         if (got == null) { v.callout.Say("Nothing to claim", (RectTransform)v.claimAll.transform); return; }
         RewardsPopup.Show(canvasRoot, RewardItem.Merge(got), "Mail rewards");
         Refresh();

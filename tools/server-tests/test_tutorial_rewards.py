@@ -1,5 +1,5 @@
 """The tutorial's gifts on the server (Docs/ServerRewards.md step 1): each once an account, with the blueprint's amounts;
-a summon top-up only up to the price and only in the tutorial; Level 0's XP only for heroes the player owns.
+the Welcome letter and the start's resources once; a summon top-up only up to the price and only in the tutorial; Level 0's XP only for heroes the player owns.
 Run from the repo root:  python -I tools/server-tests/test_tutorial_rewards.py"""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -48,6 +48,18 @@ def test(server):
     server.sql("UPDATE players SET coins = 0 WHERE id = ?", (p.id,))
     check(gift("topup", step=9, pulls=1)[1].get("error") == "not_in_tutorial", "no top-up once the tutorial is over")
     check(gift("bogus")[1].get("error") == "invalid_gift", "an unknown gift")
+
+    # the Welcome letter's gift and the start's resources (step 5), once each
+    w = wallet(); r = gift("welcome_mail")
+    check(r[0] == 200 and (wallet()["coins"], wallet()["food"], wallet()["wood"]) == (w["coins"] + 1000, w["food"] + 1000, w["wood"] + 1000), f"the Welcome letter: {paid(r)}")
+    check(gift("welcome_mail")[1].get("error") == "already_claimed", "once")
+    w = wallet(); r = gift("start_resources")
+    check(r[0] == 200 and (wallet()["food"], wallet()["wood"], wallet()["stone"]) == (w["food"] + 5000, w["wood"] + 5000, w["stone"] + 2000), "past the tutorial: 5,000 Food and Wood, 2,000 Stone")
+    check(gift("start_resources")[1].get("error") == "already_claimed", "once")
+    q = Player("newcomer").setup(heroes=["Hanuman"], level=1, rarity=0)
+    q.post("/skills/bootstrap", {"Owned": ["02_Cleave"], "Shards": [], "Levels": []})
+    w = q.get("/wallet"); q.post("/rewards/tutorial", {"gift": "start_resources"})
+    check(q.get("/wallet")["stone"] == w["stone"] and q.get("/wallet")["food"] == w["food"] + 5000, "in the tutorial: Food and Wood, no Stone")
 
 
 run(test)
