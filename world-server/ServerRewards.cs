@@ -169,3 +169,21 @@ static class TutorialRewards
         return (paid, null);
     }
 }
+
+/// <summary>The Town Hall's gems for each feature it unlocks (Unity TownFeatures.Claim), once each, only once open.</summary>
+static class TownHallRewards
+{
+    public const string Source = "townhall";
+    public const int UnlockGems = 10;   // Unity TownFeatures.UnlockGems
+
+    public static (List<Result>? rewards, string? error) Claim(GameDatabase db, string playerId, string feature)
+    {
+        if (!Town.KnownFeature(feature)) return (null, "invalid_feature");
+        if (!Town.FeatureOpenFor(db, playerId, feature)) return (null, "not_open");
+        if (!db.TryClaim(playerId, Source, feature)) return (null, "already_claimed");
+        db.Grant(playerId, "gems", UnlockGems);
+        return ([new("Gems", null, null, UnlockGems, false, false)], null);
+    }
+
+    public static List<string> Claimed(GameDatabase db, string playerId) => db.Claimed(playerId, Source, "");
+}

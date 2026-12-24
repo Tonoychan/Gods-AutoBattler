@@ -43,17 +43,34 @@ public static class TownFeatures
     /// <summary>Gems for each feature the Town Hall unlocks, claimed on its row once.</summary>
     public const int UnlockGems = 10;
     const string ClaimedKey = "townhall.claimed";
-    // shortcut: kept on the device like the quests' claims; move to the server's progress if gems ever need guarding
+    /// <summary>Claimed on this device; the server's list is the truth (Docs/ServerRewards.md) and is copied here.</summary>
     public static bool Claimed(string id) => ("," + PlayerPrefs.GetString(ClaimedKey, "") + ",").Contains("," + id + ",");
 
-    /// <summary>Pays a feature's gems once; false when it's already claimed.</summary>
-    public static bool Claim(string id)
+    static void MarkClaimed(string id)
     {
-        if (Claimed(id)) return false;
+        if (Claimed(id)) return;
         var have = PlayerPrefs.GetString(ClaimedKey, "");
         PlayerPrefs.SetString(ClaimedKey, have.Length == 0 ? id : have + "," + id);
         PlayerPrefs.Save();
-        PlayerInventory.Current.AddGems(UnlockGems);
+    }
+
+    /// <summary>Pays a feature's gems once, on the server when signed in (it checks the Town Hall's level). False when
+    /// it's already claimed or refused; without an account they're given here as before.</summary>
+    public static async System.Threading.Tasks.Task<bool> ClaimAsync(string id)
+    {
+        if (Claimed(id)) return false;
+        if (!Account.SignedIn)
+        {
+            MarkClaimed(id);
+            PlayerInventory.Current.AddGems(UnlockGems);
+            return true;
+        }
+        await SaveSync.DrainAsync();   // the reply replaces the inventory: it must already include earlier changes
+        var (reply, error) = await WorldServer.ClaimTownHallAsync(id);
+        if (error == "already_claimed") MarkClaimed(id);
+        if (error != null || reply?.claim?.wallet == null) return false;
+        MarkClaimed(id);
+        SaveSync.ApplyGachaSummon(reply.claim);
         return true;
     }
 

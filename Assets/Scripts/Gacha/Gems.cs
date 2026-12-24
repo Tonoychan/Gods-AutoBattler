@@ -57,8 +57,9 @@ public static class Gems
         if (inv.coins >= coinsNeeded) return true;
         int shortfall = coinsNeeded - inv.coins;
         int cost = GemsForCoinShortfall(shortfall);
-        if (!inv.SpendGems(cost)) return false;
-        inv.AddCoins(CoinsForShortfall(shortfall));
+        // shown at once; the server makes the exchange (its wallet, its rate) and its answer sets the wallet
+        if (!SaveSync.Predict(() => { if (!inv.SpendGems(cost)) return false; inv.AddCoins(CoinsForShortfall(shortfall)); return true; })) return false;
+        SaveSync.SendTown("/town/gems-to-coins", amount: coinsNeeded);
         return inv.coins >= coinsNeeded;
     }
 }

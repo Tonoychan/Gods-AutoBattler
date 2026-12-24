@@ -361,6 +361,13 @@ app.MapPost("/town/collect", (ClaimsPrincipal user, GameDatabase db, TownBody bo
     var w = db.GetWallet(id);
     return Results.Ok(new { error, amount, kind, progress = p == null ? null : ProgressJson(p.Value), wallet = w == null ? null : WalletJson(w.Value) });
 }).RequireAuthorization();
+// trades the server does itself (Docs/ServerRewards.md): Kubera's Market and the coin top-up with gems
+app.MapPost("/town/market-trade", (ClaimsPrincipal user, GameDatabase db, TownBody body) =>
+    TradeReply(PlayerId(user), db, id => Town.MarketTrade(db, id, body.id ?? "", body.kind ?? "", body.amount, body.tzMinutes))).RequireAuthorization();
+app.MapPost("/town/market-buy", (ClaimsPrincipal user, GameDatabase db, TownBody body) =>
+    TradeReply(PlayerId(user), db, id => Town.MarketBuy(db, id, body.kind ?? "", body.amount))).RequireAuthorization();
+app.MapPost("/town/gems-to-coins", (ClaimsPrincipal user, GameDatabase db, TownBody body) =>
+    TradeReply(PlayerId(user), db, id => Town.GemsToCoins(db, id, body.amount))).RequireAuthorization();
 app.MapPost("/town/add-builder", (ClaimsPrincipal user, GameDatabase db) =>
     TownReply(PlayerId(user), db, id => Town.AddBuilder(db, id))).RequireAuthorization();
 app.MapPost("/research/start", (ClaimsPrincipal user, GameDatabase db, TownBody body) =>
@@ -835,6 +842,19 @@ app.MapPost("/rewards/tutorial", (ClaimsPrincipal user, GameDatabase db, Tutoria
     return Results.Ok(new { claim = GachaSummonJson(new GachaService.GachaSummonResponse(db.GetWallet(id)!.Value, db.GetHeroes(id)!.Value, db.GetSkills(id)!.Value, rewards!)) });
 }).RequireAuthorization();
 
+app.MapGet("/rewards/townhall", (ClaimsPrincipal user, GameDatabase db) =>
+    PlayerId(user) is { } id ? Results.Ok(new { claimed = TownHallRewards.Claimed(db, id) }) : Results.Unauthorized()).RequireAuthorization();
+
+app.MapPost("/rewards/townhall", (ClaimsPrincipal user, GameDatabase db, TownBody body) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    if (!db.WalletReady(id) || !db.PlayerHeroesSeededPublic(id) || db.GetSkills(id) == null) return Results.BadRequest(new { error = "not_ready" });
+    var (rewards, error) = TownHallRewards.Claim(db, id, body.id ?? "");
+    if (error != null) return Results.BadRequest(new { error });
+    return Results.Ok(new { claim = GachaSummonJson(new GachaService.GachaSummonResponse(db.GetWallet(id)!.Value, db.GetHeroes(id)!.Value, db.GetSkills(id)!.Value, rewards!)) });
+}).RequireAuthorization();
+
 app.MapPost("/heroes/star-up", (ClaimsPrincipal user, GameDatabase db, HeroIdBody body) =>
 {
     string? id = PlayerId(user);
@@ -1192,6 +1212,16 @@ static IResult TownReply(string? id, GameDatabase db, Func<string, string?> act)
     return Results.Ok(new { error, progress = p == null ? null : ProgressJson(p.Value), wallet = w == null ? null : WalletJson(w.Value) });
 }
 
+static IResult TradeReply(string? id, GameDatabase db, Func<string, (string? error, int amount)> act)
+{
+    if (id == null) return Results.Unauthorized();
+    var (error, amount) = act(id);
+    if (error == "not_ready") return Results.Conflict(new { error });
+    var p = db.GetProgress(id);
+    var w = db.GetWallet(id);
+    return Results.Ok(new { error, amount, progress = p == null ? null : ProgressJson(p.Value), wallet = w == null ? null : WalletJson(w.Value) });
+}
+
 static object WalletJson(GameDatabase.WalletRow w) => new { coins = w.Coins, gems = w.Gems, seeded = w.Seeded, food = w.Food, wood = w.Wood, stone = w.Stone, resources = true };
 
 static object HeroesJson(GameDatabase.HeroesSnapshot h) => new
@@ -1252,7 +1282,7 @@ record SkillLevelsBody(List<GameDatabase.SkillLevelRow>? levels);
 record HeroShardBody(string heroId, int count);
 record HeroXpBody(string heroId, int amount);
 record GachaSummonBody(int pulls, int coinCost, int shrineLevel, string? forcedHero, string? forcedHeroShards, string? forcedSkillShards);
-record TownBody(string? id, string? kind, string? action);
+record TownBody(string? id, string? kind, string? action, int amount = 0, int tzMinutes = 0);
 record ProgressPushBody(int highestCleared, int selectedLevel, string stars, string buildings, string research, string quests);
 record MeleeSimBody(int seed, int maxRounds, bool decideByHealth, string? targeting, bool keepLog, List<MeleeUnitBody>? left, List<MeleeUnitBody>? right);
 record MeleeUnitBody(string id, int column, int hp, int maxHp, int shield, int attack, int defense, int speed, int armour, int intelligence, int luck,

@@ -67,10 +67,11 @@ public static class KuberaMarket
         if (s.received + got > Limit(level)) return "That's more than today's limit";
         var inv = PlayerInventory.Current;
         if (inv.Amount(from) < give) return $"Not enough {from}";
-        if (!inv.Spend(Cost(from, give), "market_trade")) return $"Not enough {from}";
-        inv.AddResource(to, got, "market_trade");
+        // shown at once; the server makes the trade (its rate, its daily limit) and its answer sets the wallet
+        if (!SaveSync.Predict(() => inv.Spend(Cost(from, give), "market_trade") && Added(to, got))) return $"Not enough {from}";
         s.received += got;
         Save(s);
+        SaveSync.SendTown("/town/market-trade", SaveSync.Kind(from), SaveSync.Kind(to), amount: give);
         return null;
     }
 
@@ -80,10 +81,12 @@ public static class KuberaMarket
         if (!Open(c)) return StoneLocked;
         var inv = PlayerInventory.Current;
         if (inv.gems < PackPrice(i)) return $"Not enough gems: needs {RewardItem.Short(PackPrice(i) - inv.gems)} more";
-        if (!inv.SpendGems(PackPrice(i))) return "Not enough gems";
-        inv.AddResource(c, PackAmount(c, i), "market_gems");
+        if (!SaveSync.Predict(() => inv.SpendGems(PackPrice(i)) && Added(c, PackAmount(c, i)))) return "Not enough gems";
+        SaveSync.SendTown("/town/market-buy", kind: SaveSync.Kind(c), amount: i);   // the server sells the pack
         return null;
     }
+
+    static bool Added(SaveSync.Currency c, int n) { PlayerInventory.Current.AddResource(c, n, "market"); return true; }
 
     static ResourceCost Cost(SaveSync.Currency c, int n) => c switch
     {

@@ -60,7 +60,12 @@ already checks a spend can be afforded).
    Golden Veins, the kingdom war blessing, the Yagna Fortune / Harvest, the Storehouse's hours), pays it and resets the
    store; a level-up banks what was made at the old rate, as on the device. Device: `PlayerBuildings.Collect` predicts
    and sends `/town/collect` (no grant). Test `test_town_collect.py`; checked in Play mode (1,440 coins, no grant sent).
-   Left: Tirtha, Gurukul XP, Kubera market, feature-unlock gems, gem-to-coins.
+   **Town Hall gems, Market, top-up (2026-12-24):** `POST /rewards/townhall` (`TownHallRewards`: 10 gems a feature once
+   its Town Hall level is reached; the server now knows all 15 features' levels), `/town/market-trade` (the Market's rate
+   and the day's limit kept on the server, the player's day), `/town/market-buy` (packs less the Kubera research),
+   `/town/gems-to-coins` (the blueprint's coins a gem, less the Exchange research). Device: Predict + SendTown;
+   `DrainAsync` now waits for queued Town actions. Tests `test_townhall_gems.py`, `test_market.py`; Play mode checked.
+   Left: Tirtha pilgrimages, Gurukul XP (both are timers the device runs today).
 2. Campaign fights on the server, then stars, first-clear and level rewards from them.
 3. PvP fights on the server, then their prizes.
 4. Quest counters on the server, then quest and chest rewards.

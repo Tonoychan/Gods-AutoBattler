@@ -196,6 +196,7 @@ public static partial class SaveSync
     /// </summary>
     public static async Task DrainAsync(float maxSeconds = 5f)
     {
+        try { await TownQueue; } catch (Exception e) { Debug.LogWarning("Town: " + e.Message); }
         FlushPendingHeroOps();
         float until = Time.realtimeSinceStartup + maxSeconds;
         while (Account.SignedIn && ServerReachable && Time.realtimeSinceStartup < until)

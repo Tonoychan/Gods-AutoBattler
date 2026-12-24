@@ -25,18 +25,20 @@ public static partial class SaveSync
         finally { localOnly = was; }
     }
 
-    [Serializable] class TownWire { public string id = "", kind = "", action = ""; }
+    [Serializable] class TownWire { public string id = "", kind = "", action = ""; public int amount, tzMinutes; }
     [Serializable] class TownReply { public string error; public WorldServer.ProgressReply progress; public WorldServer.WalletReply wallet; }
 
     /// <summary>Asks the server for a Town action ("/town/upgrade", "/research/start"...) and takes its answer.</summary>
-    public static void SendTown(string path, string id = "", string kind = "", string action = "")
+    public static void SendTown(string path, string id = "", string kind = "", string action = "", int amount = 0)
     {
         if (!ServerOwnsTown) return;
-        string json = JsonUtility.ToJson(new TownWire { id = id ?? "", kind = kind ?? "", action = action ?? "" });
+        string json = JsonUtility.ToJson(new TownWire { id = id ?? "", kind = kind ?? "", action = action ?? "", amount = amount, tzMinutes = WorldServer.TzMinutes });
         townQueue = After(townQueue, path, json);   // one at a time, in order: an upgrade reaches the server before its speed-up
     }
 
     static Task townQueue = Task.CompletedTask;
+    /// <summary>Town actions still on their way (DrainAsync waits for them: a top-up reaches the server before the summon it pays for).</summary>
+    internal static Task TownQueue => townQueue;
 
     static async Task After(Task previous, string path, string json)
     {

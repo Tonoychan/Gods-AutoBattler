@@ -92,9 +92,9 @@ public class TownHallScreen : BuildingScreen<TownHallView>
         }
     }
 
-    void Claim(TownFeatures.Feature f)
+    async void Claim(TownFeatures.Feature f)
     {
-        if (!TownFeatures.Claim(f.id)) return;
+        if (!await TownFeatures.ClaimAsync(f.id)) { Refresh(); return; }
         Refresh();
         RewardsPopup.Show(v.transform, RewardItem.Gems(TownFeatures.UnlockGems), f.name);
     }

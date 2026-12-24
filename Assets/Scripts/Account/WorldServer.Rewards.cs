@@ -22,6 +22,15 @@ public static partial class WorldServer
         return (reply, sent == Sent.Ok ? null : reply?.error ?? "failed");
     }
 
+    [Serializable] class TownHallClaimBody { public string id; }
+    public static async Task<(SignInClaimReply reply, string error)> ClaimTownHallAsync(string feature)
+    {
+        var (sent, text) = await SendAsync("/rewards/townhall", JsonUtility.ToJson(new TownHallClaimBody { id = feature }));
+        if (sent == Sent.Offline) return (null, "offline");
+        var reply = string.IsNullOrEmpty(text) ? null : JsonUtility.FromJson<SignInClaimReply>(text);
+        return (reply, sent == Sent.Ok ? null : reply?.error ?? "failed");
+    }
+
     /// <summary>The device's offset from UTC: the server turns the calendar day at the player's midnight.</summary>
     public static int TzMinutes => (int)Math.Round(TimeZoneInfo.Local.GetUtcOffset(DateTime.Now).TotalMinutes);
 

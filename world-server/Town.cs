@@ -99,7 +99,12 @@ static class Town
     {
         ["DailyQuests"] = 2, ["Research"] = 3, ["Alliances"] = 3, ["Storehouse"] = 2, ["Workshop"] = 2, ["Gurukul"] = 3,
         ["Quarry"] = 4, ["KuberaMarket"] = 4, ["YagnaAltar"] = 5, ["TirthaHall"] = 5,
+        ["Arena"] = 3, ["Tower"] = 3, ["WorldMap"] = 3, ["UnrankedPvp"] = 4, ["RankedPvp"] = 4,   // Unity TownFeatures.All
     };
+    /// <summary>Every feature the Town Hall's list shows (a claim for any other id is refused).</summary>
+    public static bool KnownFeature(string id) => LegacyTownHall.ContainsKey(id) || Features.ContainsKey(id);
+    public static bool FeatureOpenFor(GameDatabase db, string playerId, string feature) =>
+        FeatureLive(feature) && BuildingLevel(db, playerId, TownHall) >= RequiredTownHall(feature);
     static (int version, Dictionary<string, (bool live, int townHall)> map) features = (-1, new());
 
     /// <summary>The blueprint's townFeatures (live, Town Hall level), as the game reads them; missing ones keep the old levels.</summary>
@@ -198,7 +203,7 @@ static class Town
         /// <summary>The alliance's Golden Veins research (Unity AllianceBonus.MineFactor).</summary>
         public float MineFactor = 1f;
         public float OutputFactor(string line) => 1f + Nodes.Values.Where(n => n.line == line).Sum(n => ResearchLevel(n.id) * n.percentPerLevel) / 100f;
-        static int Span(int level, float from, float to) => (int)MathF.Round(from + (to - from) * (Math.Max(1, level) - 1) / 24f);
+        internal static int Span(int level, float from, float to) => (int)MathF.Round(from + (to - from) * (Math.Max(1, level) - 1) / 24f);
         int PlainRate(string id, int level) => id switch
         {
             "Farm" => (int)MathF.Round(Span(level, 300, 10000) * OutputFactor("harvest")),
@@ -413,6 +418,75 @@ static class Town
             return null;
         });
         return (err, err == null ? n : 0, kind);
+    }
+
+    // ---- Kubera's Market and the coin top-up on the server (Docs/ServerRewards.md step 1; Unity KuberaMarket, Gems)
+    static float Market(string field, float fallback) => Blueprint.Number(fallback, "townSystems", "kuberaMarket", field);
+    public static int MarketBack(int level) => Ctx.Span(level, Market("tradeBackPercentAtLevel1", 50), Market("tradeBackPercentAtMaxLevel", 75));
+    public static int MarketLimit(int level) => Ctx.Span(level, Market("dailyLimitAtLevel1", 5000), Market("dailyLimitAtMaxLevel", 100000));
+    static readonly int[] PackGems = { 10, 50, 200 };   // Unity KuberaMarket.PackGems
+    static int ResearchGems(Ctx t, string line, int gems) => gems <= 0 ? 0 : Math.Max(1, (int)MathF.Ceiling(gems * t.ResearchFactor(line) - 0.0001f));
+    static string? Resource(string k) => k is "food" or "wood" or "stone" ? k : null;
+    static (int f, int w, int s) Bundle(string k, int n) => k == "food" ? (n, 0, 0) : k == "wood" ? (0, n, 0) : (0, 0, n);
+
+    /// <summary>Gives one resource for another at the Market's rate, within the day's limit (the player's day). How much came back.</summary>
+    public static (string? error, int amount) MarketTrade(GameDatabase db, string playerId, string from, string to, int give, int tzMinutes)
+    {
+        int got = 0;
+        var err = Act(db, playerId, t =>
+        {
+            if (Resource(from) == null || Resource(to) == null) return "Pick two resources";
+            if (from == to) return "Pick two different resources";
+            if (!t.FeatureOpen("KuberaMarket") || t.Ruined("KuberaMarket")) return "Kubera's Market isn't open";
+            if ((from == "stone" || to == "stone") && !t.FeatureOpen("Quarry")) return "Stone opens with the Quarry";
+            if (give <= 0) return "Choose how much to give";
+            int level = t.Level("KuberaMarket");
+            got = (int)Math.Floor(give * (MarketBack(level) / 100f));
+            string day = "market:" + EventClock.Now.AddMinutes(Math.Clamp(tzMinutes, -14 * 60, 14 * 60)).ToString("yyyy-MM-dd");
+            if (db.EventStanding(day, playerId).score + got > MarketLimit(level)) return "That's more than today's limit";
+            var (f, w, s) = Bundle(from, give);
+            if (!db.SpendBundle(playerId, f, w, s, 0).ok) return $"Not enough {from}";
+            db.Grant(playerId, to, got);
+            db.AddEventScore(day, playerId, got, EventClock.Now);
+            return null;
+        });
+        return (err, err == null ? got : 0);
+    }
+
+    /// <summary>A Food / Wood / Stone pack for gems (no limit), the price less the Kubera research.</summary>
+    public static (string? error, int amount) MarketBuy(GameDatabase db, string playerId, string kind, int pack)
+    {
+        int n = 0;
+        var err = Act(db, playerId, t =>
+        {
+            if (Resource(kind) == null || pack < 0 || pack >= PackGems.Length) return "Unknown pack";
+            if (!t.FeatureOpen("KuberaMarket") || t.Ruined("KuberaMarket")) return "Kubera's Market isn't open";
+            if (kind == "stone" && !t.FeatureOpen("Quarry")) return "Stone opens with the Quarry";
+            n = (kind == "stone" ? 800 : 1000) * PackGems[pack] / 10;
+            if (!db.Spend(playerId, "gems", ResearchGems(t, "kubera", PackGems[pack])).ok) return "Not enough gems";
+            db.Grant(playerId, kind, n);
+            return null;
+        });
+        return (err, err == null ? n : 0);
+    }
+
+    /// <summary>Gems for the coins still missing to <paramref name="coinsNeeded"/> (Unity Gems.TryRefillCoins): the
+    /// blueprint's coins a gem, the gems less the Exchange research. How many coins it gave.</summary>
+    public static (string? error, int amount) GemsToCoins(GameDatabase db, string playerId, int coinsNeeded)
+    {
+        int coins = 0;
+        var err = Act(db, playerId, t =>
+        {
+            int shortfall = Math.Clamp(coinsNeeded, 0, 100_000_000) - (db.GetWallet(playerId)?.Coins ?? 0);
+            if (shortfall <= 0) return null;
+            int perGem = (int)Blueprint.Number(500, "progression", "coinsPerGem");   // Unity Gems.LegacyCoinsPerGem
+            int baseGems = Math.Max(1, (int)Math.Ceiling(shortfall / (double)perGem));
+            if (!db.Spend(playerId, "gems", ResearchGems(t, "exchange", baseGems)).ok) return "Not enough gems";
+            coins = baseGems * perGem;
+            db.Grant(playerId, "coins", coins);
+            return null;
+        });
+        return (err, err == null ? coins : 0);
     }
 
     public static string? Upgrade(GameDatabase db, string playerId, string id) => Act(db, playerId, t =>
