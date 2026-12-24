@@ -74,6 +74,24 @@ already checks a spend can be afforded).
    server refused a training at a ruined Gurukul and the device took its state back. One time: trainings / pilgrimages
    running on a device before this are dropped (the server has none). **Step 1 is done.**
 2. Campaign fights on the server, then stars, first-clear and level rewards from them.
+   **Design (2026-12-24):** fights are deterministic (a `MatchRecord` = both teams + seed; the device re-runs a record to
+   show it and checks it ends the same), so this follows the Tower (`TrimurtiTower.Fight`): the device sends the level and
+   its lineup, the server builds both teams, runs the fight, pays and answers with the record, which the Battle scene
+   plays. Parts:
+   - **2a (done 2026-12-24)** Export the levels (`LevelDatabase`: per level chapter, number, maxRounds, enemies = hero, cell, useUnique,
+     equipped + skillLevel, customStats + stats + maxHealth) to `server/campaign-levels.json`, like
+     `HeroCombatBlueprintExport` does `hero-combat.json`. Built: Tools > Gods > Export Campaign Levels
+     (`Assets/Editor/Battle/CampaignLevelsExport.cs`); 100 levels. Re-export after editing levels.
+   - **2b** `POST /campaign/fight {level, heroesLoadout}`: only up to the server's highestCleared + 1; the player's team
+     via `EventFights.Mine` (owned heroes, server levels and skills) less heroes training / on a pilgrimage (the server's
+     Gurukul and Tirtha now), **plus the alliance's borrowed heroes** (`SpawnBorrowed`: not in EventFights yet); enemies as
+     `LevelBattleController` spawns them (the hero's own stats unless customStats; unique on/off; equips scaled by
+     skillLevel); maxRounds, DecideByHealth, FrontLine targeting. Pays as `LevelRewards.Grant` (FirstClearCoins, replay
+     x ReplayCoinFactor, ChapterFirstClearGems on a first clear, LevelXp to owned team heroes, x LossXpFactor on a loss),
+     `PlayerXp.Fight`, stars as `CampaignStars.Record` (win, nobody fell, round <= QuickRounds) and its star chests; the
+     server owns highestCleared and the stars from then on (`/progress/push` must stop taking them from the device).
+   - **2c** `LevelBattleController`: ask the server, play its record (Replays.Watch-like, but with the campaign's result
+     screen, stars and Next / Levels), show the server's rewards; Level 0 (the tutorial fight) the same way.
 3. PvP fights on the server, then their prizes.
 4. Quest counters on the server, then quest and chest rewards.
 5. Mail on the server; store and deals with real receipts.
