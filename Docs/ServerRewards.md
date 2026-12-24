@@ -65,7 +65,14 @@ already checks a spend can be afforded).
    and the day's limit kept on the server, the player's day), `/town/market-buy` (packs less the Kubera research),
    `/town/gems-to-coins` (the blueprint's coins a gem, less the Exchange research). Device: Predict + SendTown;
    `DrainAsync` now waits for queued Town actions. Tests `test_townhall_gems.py`, `test_market.py`; Play mode checked.
-   Left: Tirtha pilgrimages, Gurukul XP (both are timers the device runs today).
+   **Gurukul and Tirtha Hall (2026-12-24):** their state lives in the server's Town (`BuildingsState.gurukul` /
+   `.tirtha`, saved with the buildings); `/town/gurukul-start` (Food now, XP fixed now: the Gurukul bonus, the Yagna
+   Teacher), `/town/gurukul-claim`, `/town/tirtha-list` (the day's list made on the server, the player's day),
+   `/town/tirtha-send`, `/town/tirtha-claim`; a hero can't be in both. Device: `SaveSync.ApplyServerTown` copies both
+   from every Town answer, `PlayerTirtha` asks the server for the day's list instead of making it, actions predict
+   (`SaveSync.Predict` / `PredictHeroes`) and send. Test `test_gurukul_tirtha.py` (SQLite + Postgres); in Play mode the
+   server refused a training at a ruined Gurukul and the device took its state back. One time: trainings / pilgrimages
+   running on a device before this are dropped (the server has none). **Step 1 is done.**
 2. Campaign fights on the server, then stars, first-clear and level rewards from them.
 3. PvP fights on the server, then their prizes.
 4. Quest counters on the server, then quest and chest rewards.

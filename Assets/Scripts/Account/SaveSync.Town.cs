@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
@@ -25,14 +26,40 @@ public static partial class SaveSync
         finally { localOnly = was; }
     }
 
-    [Serializable] class TownWire { public string id = "", kind = "", action = ""; public int amount, tzMinutes; }
+    [Serializable] class TownWire { public string id = "", kind = "", action = ""; public int amount, tzMinutes, hours; public string[] heroes = new string[0]; }
+
+    /// <summary>A hero change the server makes itself in a Town action (Gurukul XP, Tirtha shards): shown here, not sent.</summary>
+    public static void PredictHeroes(Action change)
+    {
+        bool was = applyingFromServer;
+        applyingFromServer = was || ServerOwnsTown;
+        try { change(); }
+        finally { applyingFromServer = was; }
+    }
+
+    /// <summary>The Gurukul and Tirtha Hall in the server's buildings JSON (Town.cs BuildingsState: same field names).</summary>
+    [Serializable] class TownExtras { public List<PlayerGurukul.Slot> gurukul; public PlayerTirtha tirtha; }
+
+    static void ApplyServerTown(WorldServer.ProgressReply progress)
+    {
+        applyingFromServer = true;
+        PlayerBuildings.ApplyServer(progress.buildings);
+        PlayerResearch.ApplyServer(progress.research);
+        applyingFromServer = false;
+        if (string.IsNullOrEmpty(progress.buildings)) return;
+        TownExtras x;
+        try { x = JsonUtility.FromJson<TownExtras>(progress.buildings); } catch { return; }
+        if (x?.gurukul != null) PlayerGurukul.ApplyServer(x.gurukul);
+        if (x?.tirtha != null) PlayerTirtha.ApplyServer(x.tirtha);
+    }
     [Serializable] class TownReply { public string error; public WorldServer.ProgressReply progress; public WorldServer.WalletReply wallet; }
 
     /// <summary>Asks the server for a Town action ("/town/upgrade", "/research/start"...) and takes its answer.</summary>
-    public static void SendTown(string path, string id = "", string kind = "", string action = "", int amount = 0)
+    public static void SendTown(string path, string id = "", string kind = "", string action = "", int amount = 0, int hours = 0, IList<string> heroes = null)
     {
         if (!ServerOwnsTown) return;
-        string json = JsonUtility.ToJson(new TownWire { id = id ?? "", kind = kind ?? "", action = action ?? "", amount = amount, tzMinutes = WorldServer.TzMinutes });
+        string json = JsonUtility.ToJson(new TownWire { id = id ?? "", kind = kind ?? "", action = action ?? "", amount = amount,
+            tzMinutes = WorldServer.TzMinutes, hours = hours, heroes = heroes != null ? new List<string>(heroes).ToArray() : new string[0] });
         townQueue = After(townQueue, path, json);   // one at a time, in order: an upgrade reaches the server before its speed-up
     }
 
@@ -53,10 +80,7 @@ public static partial class SaveSync
         if (!ServerOwnsTown) return;
         var got = await WorldServer.GetProgressAsync();
         if (got == null || !got.seeded) return;
-        applyingFromServer = true;
-        PlayerBuildings.ApplyServer(got.buildings);
-        PlayerResearch.ApplyServer(got.research);
-        applyingFromServer = false;
+        ApplyServerTown(got);
     }
 
     static async Task SendTownAsync(string path, string json)
@@ -72,13 +96,7 @@ public static partial class SaveSync
         try { r = JsonUtility.FromJson<TownReply>(text); }
         catch (Exception e) { Debug.LogWarning($"Town: unreadable answer to {path}: {e.Message}"); return; }
         if (!string.IsNullOrEmpty(r.error)) Debug.LogWarning($"Town: the server refused {path}: {r.error} (the server's Town wins)");
-        if (r.progress != null && r.progress.seeded)
-        {
-            applyingFromServer = true;
-            PlayerBuildings.ApplyServer(r.progress.buildings);
-            PlayerResearch.ApplyServer(r.progress.research);
-            applyingFromServer = false;
-        }
+        if (r.progress != null && r.progress.seeded) ApplyServerTown(r.progress);
         // with changes still queued the server's wallet is behind the device's: the queue's replies set it then
         if (r.wallet.seeded && string.IsNullOrEmpty(PlayerPrefs.GetString(QueueKey, ""))) ApplyFromServer(r.wallet);
     }

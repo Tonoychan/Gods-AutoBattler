@@ -32,6 +32,7 @@ public class PlayerTirtha
     }
 
     public long day;
+    [NonSerialized] long asked;   // the day the server was last asked for its list
     public int made;   // pilgrimages listed today (a claimed one isn't replaced until tomorrow)
     public List<Offer> offers = new List<Offer>();
 
@@ -64,6 +65,12 @@ public class PlayerTirtha
     void Roll()
     {
         long today = GameClock.Now.Date.Ticks;
+        if (SaveSync.ServerOwnsTown)
+        {
+            // the server makes the day's list (Docs/ServerRewards.md): ask for it once a day, show what it answers
+            if (day != today && asked != today) { asked = today; SaveSync.SendTown("/town/tirtha-list"); }
+            return;
+        }
         int want = Buildings.TirthaOffers(Level);
         if (day != today)
         {
@@ -123,6 +130,7 @@ public class PlayerTirtha
         o.starts = Now.Ticks;
         o.ends = Now.AddHours(o.hours).Ticks;
         Save();
+        SaveSync.SendTown("/town/tirtha-send", amount: i, heroes: heroes);
         Quests.Report(Quests.Pilgrim);
         WorldServer.ReportActivity("pilgrimage");
         return null;
@@ -138,16 +146,22 @@ public class PlayerTirtha
         {
             var item = ToItem(r);
             if (item == null) continue;
-            switch (r.kind)
+            // shown at once; the server pays the pilgrimage itself (Docs/ServerRewards.md)
+            SaveSync.Predict(() =>
             {
-                case RewardKind.Coins: inv.AddCoins(r.amount); break;
-                case RewardKind.HeroShards: inv.AddHeroShards(r.id, r.amount); break;
-                default: inv.AddResource(Currency(r.kind), r.amount, "tirtha"); break;
-            }
+                switch (r.kind)
+                {
+                    case RewardKind.Coins: inv.AddCoins(r.amount); break;
+                    case RewardKind.HeroShards: SaveSync.PredictHeroes(() => inv.AddHeroShards(r.id, r.amount)); break;
+                    default: inv.AddResource(Currency(r.kind), r.amount, "tirtha"); break;
+                }
+                return true;
+            });
             got.Add(item);
         }
         offers.RemoveAt(i);
         Save();
+        SaveSync.SendTown("/town/tirtha-claim", amount: i);
         return got;
     }
 
@@ -170,4 +184,15 @@ public class PlayerTirtha
     public void ReturnAll() { foreach (var o in offers) if (o.Sent) o.ends = Now.Ticks; Save(); }
 
     public static void ResetAll() { PlayerPrefs.DeleteKey(Key); PlayerPrefs.Save(); current = null; }
+
+    /// <summary>The server's day and pilgrimages (it runs Tirtha Hall when signed in).</summary>
+    public static void ApplyServer(PlayerTirtha fromServer)
+    {
+        current ??= Load();
+        current.day = fromServer.day;
+        current.made = fromServer.made;
+        current.offers = fromServer.offers ?? new List<Offer>();
+        foreach (var o in current.offers) { o.rewards ??= new List<Reward>(); o.sent ??= new List<string>(); }
+        current.Save();
+    }
 }

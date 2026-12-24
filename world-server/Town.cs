@@ -33,7 +33,24 @@ static class Town
         public string blessing = "";   // the Yagna Altar's last one (Blessings), kept after it ends
         public long blessingStarts, blessingEnds;
         public float blessingEffect;
+        /// <summary>The Gurukul's training slots and Tirtha Hall's pilgrimages: the server's since Docs/ServerRewards.md
+        /// step 1 (Unity PlayerGurukul / PlayerTirtha read them from here, same field names).</summary>
+        public List<GurukulSlot> gurukul = [];
+        public TirthaState tirtha = new();
     }
+
+    public sealed class GurukulSlot { public string hero = ""; public int hours; public long starts, ends; public int xp; }
+    /// <summary>kind: Unity RewardKind's number (Coins 0, HeroShards 3, Food 10, Wood 11, Stone 12).</summary>
+    public sealed class TirthaReward { public int kind; public int amount; public string id = ""; }
+    public sealed class TirthaOffer
+    {
+        public string place = "";
+        public int heroes, hours;
+        public List<TirthaReward> rewards = [];
+        public List<string> sent = [];
+        public long starts, ends;
+    }
+    public sealed class TirthaState { public long day; public int made; public List<TirthaOffer> offers = []; }
 
     public sealed class ResearchEntry { public string id = ""; public int level; }
 
@@ -237,6 +254,8 @@ static class Town
         public float WorkshopFactor => 1f - WorkshopCut(Ruined(Workshop) ? 0 : Level(Workshop)) / 100f;
         /// <summary>A build or research started now under this blessing: 0.85 for 15% less time.</summary>
         public float BlessingFactor(string kind) => b.blessing == kind && b.blessingEnds > Now ? 1f - b.blessingEffect : 1f;
+        /// <summary>This blessing's strength while it runs, else 0 (Unity YagnaBlessings.Now01).</summary>
+        public float BlessingNow(string kind) => b.blessing == kind && b.blessingEnds > Now ? b.blessingEffect : 0f;
         public int ResearchLevel(string id) => r.levels.FirstOrDefault(x => x.id == id)?.level ?? 0;
         bool Maxed(Node n) => ResearchLevel(n.id) >= n.maxLevel;
         /// <summary>A Development line's time cut as a factor: 0.88 for 12%.</summary>
@@ -488,6 +507,131 @@ static class Town
         });
         return (err, err == null ? coins : 0);
     }
+
+    // ---- the Gurukul and Tirtha Hall on the server (Docs/ServerRewards.md step 1; Unity PlayerGurukul, PlayerTirtha)
+    static float Gurukul(string field, float fallback) => Blueprint.Number(fallback, "townSystems", "gurukul", field);
+    static int GurukulSlots(int level) => Math.Min((int)Gurukul("maxSlots", 4), 1 + (level >= 8 ? 1 : 0) + (level >= 15 ? 1 : 0) + (level >= 22 ? 1 : 0));
+    static readonly int[] TrainingHours = { 1, 4, 8 };
+    static List<GurukulSlot> Slots(Ctx t) { while (t.b.gurukul.Count < 4) t.b.gurukul.Add(new()); return t.b.gurukul; }
+    static bool Training(Ctx t, string hero) => Slots(t).Any(s => s.hero == hero);
+    static bool Away(Ctx t, string hero) => t.b.tirtha.offers.Any(o => o.ends > 0 && o.sent.Contains(hero));
+
+    /// <summary>Starts training: Food now, the XP fixed now (the Gurukul's bonus, the Yagna Teacher), paid when it ends.</summary>
+    public static string? GurukulStart(GameDatabase db, string playerId, int slot, string hero, int hours) => Act(db, playerId, t =>
+    {
+        if (!t.FeatureOpen("Gurukul") || t.Ruined("Gurukul")) return "The Gurukul isn't open";
+        int level = t.Level("Gurukul");
+        if (slot < 0 || slot >= GurukulSlots(level)) return "That slot isn't open";
+        if (!TrainingHours.Contains(hours)) return "Pick 1, 4 or 8 hours";
+        var slots = Slots(t);
+        if (slots[slot].hero.Length > 0) return "This slot is busy";
+        if (!db.OwnsHero(playerId, hero)) return "You don't own this hero";
+        if (Training(t, hero)) return "Already training";
+        if (Away(t, hero)) return "On a pilgrimage";
+        var p = db.GetHeroes(playerId)?.Progress.FirstOrDefault(x => x.Hero == hero) ?? default;
+        if (p.Hero == hero && p.Level >= HeroProgression.LevelCap(p.Rarity)) return "Already at max level: star it up first";
+        int food = (int)Gurukul("foodPerHour", 900) * hours;
+        if (!db.SpendBundle(playerId, food, 0, 0, 0).ok) return "Not enough Food";
+        float teacher = 1f + t.BlessingNow("Teacher");
+        float rate = Gurukul("xpPerHour", 250) * (1f + MathF.Round(Gurukul("bonusPercentPerLevel", 5) * (level - 1)) / 100f) * teacher;
+        slots[slot] = new GurukulSlot { hero = hero, hours = hours, starts = t.Now, ends = t.Now + TimeSpan.FromHours(hours).Ticks, xp = (int)MathF.Round(rate * hours) };
+        return null;
+    });
+
+    public static string? GurukulClaim(GameDatabase db, string playerId, int slot) => Act(db, playerId, t =>
+    {
+        var slots = Slots(t);
+        if (slot < 0 || slot >= slots.Count || slots[slot].hero.Length == 0) return "Nothing is training there";
+        var s = slots[slot];
+        if (t.Now < s.ends) return "Still training";
+        db.AddXp(playerId, s.hero, s.xp);
+        slots[slot] = new GurukulSlot();
+        return null;
+    });
+
+    static readonly string[] Places = { "Kashi", "Haridwar", "Rameswaram", "Puri", "Kedarnath", "Dwarka", "Badrinath", "Prayag" };
+    static readonly int[] HourChoices = { 1, 2, 4, 6, 8 };
+    static int TirthaOffers(int level) => Math.Clamp((int)Blueprint.Number(3, "townSystems", "tirtha", "offersPerDayAtLevel1"), 1, 5)
+        + (level >= 9 ? 1 : 0) + (level >= 17 ? 1 : 0) + (level >= 25 ? 1 : 0);
+
+    /// <summary>The day's list (the player's day): made from the day, the same all day; those on the road or waiting stay.</summary>
+    static void TirthaRoll(Ctx t, int tzMinutes)
+    {
+        var s = t.b.tirtha;
+        long today = DateTime.UtcNow.AddMinutes(Math.Clamp(tzMinutes, -14 * 60, 14 * 60)).Date.Ticks;
+        int want = TirthaOffers(t.Level("TirthaHall"));
+        if (s.day != today) { s.offers.RemoveAll(o => o.ends == 0); s.day = today; s.made = s.offers.Count; }
+        else if (s.made >= want) return;
+        var rng = new Random((int)(today / TimeSpan.TicksPerDay) * 31 + s.made);
+        while (s.made < want) { s.offers.Add(TirthaMake(t, rng)); s.made++; }
+    }
+
+    static TirthaOffer TirthaMake(Ctx t, Random rng)
+    {
+        int level = t.Level("TirthaHall");
+        var o = new TirthaOffer
+        {
+            place = Places.Where(p => t.b.tirtha.offers.All(x => x.place != p)).OrderBy(_ => rng.Next()).FirstOrDefault() ?? Places[0],
+            heroes = 1 + rng.Next(3),
+            hours = HourChoices[rng.Next(HourChoices.Length)],
+        };
+        int perHour = 700 + 80 * (Math.Max(1, level) - 1);
+        int Round(float v) => (int)MathF.Round(v / 100f) * 100;
+        var kinds = new List<int> { 10, 11 };   // Food, Wood
+        if (t.FeatureOpen("Quarry")) kinds.Add(12);   // Stone
+        foreach (var k in kinds.OrderBy(_ => rng.Next()).Take(2))
+            o.rewards.Add(new TirthaReward { kind = k, amount = Round(perHour * o.hours * (k == 12 ? 0.7f : 1f)) });
+        if (rng.Next(2) == 0) o.rewards.Add(new TirthaReward { kind = 0, amount = Round(200 * o.hours * (1f + 0.1f * (level - 1))) });
+        else if (o.hours >= 6 && ServerRewards.LiveHeroes() is { Count: > 0 } heroes)
+            o.rewards.Add(new TirthaReward { kind = 3, amount = o.hours >= 8 ? 3 : 2, id = heroes[rng.Next(heroes.Count)] });
+        return o;
+    }
+
+    static string? TirthaOpen(Ctx t) => !t.FeatureOpen("TirthaHall") || t.Ruined("TirthaHall") ? "Tirtha Hall isn't open" : null;
+
+    /// <summary>The day's pilgrimages, made now if they aren't yet.</summary>
+    public static string? TirthaList(GameDatabase db, string playerId, int tzMinutes) => Act(db, playerId, t =>
+        TirthaOpen(t) ?? Do(() => TirthaRoll(t, tzMinutes)));
+
+    public static string? TirthaSend(GameDatabase db, string playerId, int offer, List<string> heroes, int tzMinutes) => Act(db, playerId, t =>
+    {
+        if (TirthaOpen(t) is { } no) return no;
+        TirthaRoll(t, tzMinutes);
+        var list = t.b.tirtha.offers;
+        if (offer < 0 || offer >= list.Count) return "That pilgrimage isn't on the list";
+        var o = list[offer];
+        if (o.ends > 0) return "Already on the road";
+        if (heroes.Count != o.heroes || heroes.Any(string.IsNullOrEmpty)) return $"Choose {o.heroes} hero{(o.heroes == 1 ? "" : "es")}";
+        if (heroes.Distinct().Count() != heroes.Count) return "Each hero can go once";
+        if (heroes.Any(h => !db.OwnsHero(playerId, h))) return "You don't own this hero";
+        if (heroes.Any(h => Away(t, h))) return "A hero is already on a pilgrimage";
+        if (heroes.Any(h => Training(t, h))) return "A hero is training at the Gurukul";
+        o.sent = heroes.ToList();
+        o.starts = t.Now;
+        o.ends = t.Now + TimeSpan.FromHours(o.hours).Ticks;
+        return null;
+    });
+
+    public static string? TirthaClaim(GameDatabase db, string playerId, int offer) => Act(db, playerId, t =>
+    {
+        var list = t.b.tirtha.offers;
+        if (offer < 0 || offer >= list.Count || list[offer].ends == 0) return "That pilgrimage isn't on the road";
+        var o = list[offer];
+        if (t.Now < o.ends) return "Still on the road";
+        foreach (var r in o.rewards)
+            switch (r.kind)
+            {
+                case 0: db.Grant(playerId, "coins", r.amount); break;
+                case 3: if (r.id.Length > 0) db.GrantShards(playerId, r.id, r.amount); break;
+                case 10: db.Grant(playerId, "food", r.amount); break;
+                case 11: db.Grant(playerId, "wood", r.amount); break;
+                case 12: db.Grant(playerId, "stone", r.amount); break;
+            }
+        list.RemoveAt(offer);
+        return null;
+    });
+
+    static string? Do(Action a) { a(); return null; }
 
     public static string? Upgrade(GameDatabase db, string playerId, string id) => Act(db, playerId, t =>
     {

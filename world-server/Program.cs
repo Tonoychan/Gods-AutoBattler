@@ -368,6 +368,17 @@ app.MapPost("/town/market-buy", (ClaimsPrincipal user, GameDatabase db, TownBody
     TradeReply(PlayerId(user), db, id => Town.MarketBuy(db, id, body.kind ?? "", body.amount))).RequireAuthorization();
 app.MapPost("/town/gems-to-coins", (ClaimsPrincipal user, GameDatabase db, TownBody body) =>
     TradeReply(PlayerId(user), db, id => Town.GemsToCoins(db, id, body.amount))).RequireAuthorization();
+// the Gurukul and Tirtha Hall: the server's timers and payouts (Docs/ServerRewards.md)
+app.MapPost("/town/gurukul-start", (ClaimsPrincipal user, GameDatabase db, TownBody body) =>
+    TownReply(PlayerId(user), db, id => Town.GurukulStart(db, id, body.amount, body.id ?? "", body.hours))).RequireAuthorization();
+app.MapPost("/town/gurukul-claim", (ClaimsPrincipal user, GameDatabase db, TownBody body) =>
+    TownReply(PlayerId(user), db, id => Town.GurukulClaim(db, id, body.amount))).RequireAuthorization();
+app.MapPost("/town/tirtha-list", (ClaimsPrincipal user, GameDatabase db, TownBody body) =>
+    TownReply(PlayerId(user), db, id => Town.TirthaList(db, id, body.tzMinutes))).RequireAuthorization();
+app.MapPost("/town/tirtha-send", (ClaimsPrincipal user, GameDatabase db, TownBody body) =>
+    TownReply(PlayerId(user), db, id => Town.TirthaSend(db, id, body.amount, body.heroes ?? [], body.tzMinutes))).RequireAuthorization();
+app.MapPost("/town/tirtha-claim", (ClaimsPrincipal user, GameDatabase db, TownBody body) =>
+    TownReply(PlayerId(user), db, id => Town.TirthaClaim(db, id, body.amount))).RequireAuthorization();
 app.MapPost("/town/add-builder", (ClaimsPrincipal user, GameDatabase db) =>
     TownReply(PlayerId(user), db, id => Town.AddBuilder(db, id))).RequireAuthorization();
 app.MapPost("/research/start", (ClaimsPrincipal user, GameDatabase db, TownBody body) =>
@@ -1282,7 +1293,7 @@ record SkillLevelsBody(List<GameDatabase.SkillLevelRow>? levels);
 record HeroShardBody(string heroId, int count);
 record HeroXpBody(string heroId, int amount);
 record GachaSummonBody(int pulls, int coinCost, int shrineLevel, string? forcedHero, string? forcedHeroShards, string? forcedSkillShards);
-record TownBody(string? id, string? kind, string? action, int amount = 0, int tzMinutes = 0);
+record TownBody(string? id, string? kind, string? action, int amount = 0, int tzMinutes = 0, int hours = 0, List<string>? heroes = null);
 record ProgressPushBody(int highestCleared, int selectedLevel, string stars, string buildings, string research, string quests);
 record MeleeSimBody(int seed, int maxRounds, bool decideByHealth, string? targeting, bool keepLog, List<MeleeUnitBody>? left, List<MeleeUnitBody>? right);
 record MeleeUnitBody(string id, int column, int hp, int maxHp, int shield, int attack, int defense, int speed, int armour, int intelligence, int luck,

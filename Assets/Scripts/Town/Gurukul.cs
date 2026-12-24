@@ -89,9 +89,11 @@ public class PlayerGurukul
         if (PlayerTirtha.Current.IsAway(hero)) return "On a pilgrimage";
         if (PlayerHeroes.Current.AtCap(hero)) return "Already at max level: star it up first";
         var cost = new ResourceCost(Cost(hours), 0, 0);
-        if (!PlayerInventory.Current.Spend(cost, "gurukul")) return PlayerBuildings.NotEnough(cost);
+        // shown at once; the server takes the Food, fixes the XP and pays it (Docs/ServerRewards.md)
+        if (!SaveSync.Predict(() => PlayerInventory.Current.Spend(cost, "gurukul"))) return PlayerBuildings.NotEnough(cost);
         slots[i] = new Slot { hero = hero, hours = hours, starts = Now.Ticks, ends = Now.AddHours(hours).Ticks, xp = XpFor(hero, hours) };
         Save();
+        SaveSync.SendTown("/town/gurukul-start", hero, amount: i, hours: hours);
         Quests.Report(Quests.Train);
         WorldServer.ReportActivity("trainHours", hours);
         return null;
@@ -103,9 +105,10 @@ public class PlayerGurukul
         if (!Ready(i)) return 0;
         var s = slots[i];
         int xp = s.xp;
-        PlayerHeroes.Current.AddXp(s.hero, xp);
+        SaveSync.PredictHeroes(() => PlayerHeroes.Current.AddXp(s.hero, xp));   // the server pays the XP itself
         slots[i] = new Slot();
         Save();
+        SaveSync.SendTown("/town/gurukul-claim", amount: i);
         return xp;
     }
 
@@ -117,4 +120,14 @@ public class PlayerGurukul
     }
 
     public static void ResetAll() { PlayerPrefs.DeleteKey(Key); PlayerPrefs.Save(); current = null; }
+
+    /// <summary>The server's slots (it runs the Gurukul when signed in).</summary>
+    public static void ApplyServer(List<Slot> fromServer)
+    {
+        var g = Current;
+        g.slots = new List<Slot>(fromServer);
+        while (g.slots.Count < MaxSlots) g.slots.Add(new Slot());
+        for (int i = 0; i < g.slots.Count; i++) g.slots[i] ??= new Slot();
+        g.Save();
+    }
 }
