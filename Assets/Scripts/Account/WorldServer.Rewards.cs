@@ -63,6 +63,50 @@ public static partial class WorldServer
         return sent == Sent.Ok && reply?.wallet != null ? (reply, null) : (null, reply?.error ?? "failed");
     }
 
+    // ---- the Arena on the server (Docs/ServerRewards.md step 3a)
+    [Serializable] public class ArenaRow { public string id, name, hero; public int points, wins, power; public bool player, real; }
+    [Serializable] public class ArenaChestRow { public string season; public int rank; }
+    [Serializable]
+    public class ArenaReply
+    {
+        public bool open;
+        public string season, endsUtc, featured, lineup;
+        public int points, rank, attacksLeft, extraBought;
+        public bool extraAllowed;
+        public ArenaRow[] board;
+        public string[] rivals, fought, log;
+        public ArenaChestRow[] chests;
+        public string error;
+    }
+    [Serializable] public class ArenaFightReply { public MatchRecord record; public bool won, draw, emptyDefence; public int delta; public ArenaReply state; public string error; }
+    [Serializable] class ArenaFoeBody { public string foe; }
+    [Serializable] class ArenaLineupBody { public string heroesLoadout; }
+
+    static async Task<(T reply, string error)> ArenaCall<T>(string path, string json) where T : class
+    {
+        var (sent, text) = await SendAsync(path, json);
+        if (sent == Sent.Offline) return (null, "offline");
+        T reply = null;
+        try { reply = string.IsNullOrEmpty(text) ? null : JsonUtility.FromJson<T>(text); } catch { }
+        return sent == Sent.Ok && reply != null ? (reply, null) : (null, TryError(text) ?? "failed");
+    }
+
+    public static async Task<(ArenaReply reply, string error)> ArenaStateAsync()
+    {
+        if (!Account.SignedIn) return (null, "offline");
+        using var req = AuthGet("/arena");
+        var op = req.SendWebRequest();
+        while (!op.isDone) await Task.Yield();
+        string text = req.downloadHandler?.text;
+        if (req.responseCode == 200) return (JsonUtility.FromJson<ArenaReply>(text), null);
+        return (null, req.responseCode == 400 ? TryError(text) ?? "failed" : "offline");
+    }
+    public static Task<(ArenaReply reply, string error)> ArenaLineupAsync(string loadout) => ArenaCall<ArenaReply>("/arena/lineup", JsonUtility.ToJson(new ArenaLineupBody { heroesLoadout = loadout }));
+    public static Task<(ArenaReply reply, string error)> ArenaRerollAsync() => ArenaCall<ArenaReply>("/arena/reroll", "{}");
+    public static Task<(ArenaReply reply, string error)> ArenaExtraAttackAsync() => ArenaCall<ArenaReply>("/arena/extra-attack", "{}");
+    public static Task<(ArenaFightReply reply, string error)> ArenaFightAsync(string foe) => ArenaCall<ArenaFightReply>("/arena/fight", JsonUtility.ToJson(new ArenaFoeBody { foe = foe }));
+    public static Task<(SignInClaimReply reply, string error)> ArenaChestAsync() => ArenaCall<SignInClaimReply>("/arena/chest", "{}");
+
     /// <summary>The device's offset from UTC: the server turns the calendar day at the player's midnight.</summary>
     public static int TzMinutes => (int)Math.Round(TimeZoneInfo.Local.GetUtcOffset(DateTime.Now).TotalMinutes);
 

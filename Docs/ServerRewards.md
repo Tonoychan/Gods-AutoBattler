@@ -116,8 +116,13 @@ already checks a spend can be afforded).
    server like the Tower (`EventFights`), the device plays the record.
    **Server done 2026-12-24:** `ArenaService.cs` + `GameDatabase.Arena.cs` (`arena_state`: one JSON per kingdom
    season and per player), routes `GET /arena`, `/arena/lineup`, `/arena/reroll`, `/arena/extra-attack`, `/arena/fight`,
-   `/arena/chest`; `ServerRewards.Pay` pays `arenaFeaturedHero`. Test `test_arena.py` (SQLite + Postgres). Left: the
-   device (`Arena.cs` becomes a client of these routes).
+   `/arena/chest`; `ServerRewards.Pay` pays `arenaFeaturedHero`. Test `test_arena.py` (SQLite + Postgres).
+   **Device done 2026-12-24:** `Arena.ServerMode` (signed in): every read (`Ranked`, `Rivals`, `AttacksLeft`, points, log,
+   featured, countdown, badge) answers from the server's last `/arena` reply (refreshed every 15 s, `Arena.Changed`
+   redraws `ArenaBoard`); `SaveTeam` also sends the lineup (a device-only one is sent once); `ArenaBoard.ServerFight`
+   fights on the server (an extra attack first when out) and plays the record like the Tower; `ClaimServerChest`
+   claims a finished week's chest. Offline the device's own Arena runs as before. Play mode: the server's ladder (50,
+   rank 46), a fight on bot-1 played the same on the device (defeat, round 16, -5 points). **3a is done.**
 4. Quest counters on the server, then quest and chest rewards.
 5. Mail on the server; store and deals with real receipts.
 6. Remove the grant endpoints (the server refuses them in Production from here).

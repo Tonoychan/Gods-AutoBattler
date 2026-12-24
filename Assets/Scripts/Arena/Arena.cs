@@ -33,6 +33,49 @@ public static class Arena
     static float nextTick;
     static bool busy;
 
+    // ---------------------------------------------------------------- the server's Arena (Docs/ServerRewards.md step 3a)
+    /// <summary>Signed in: the Arena is the server's (one ladder per kingdom); this keeps its last answer. Offline, the
+    /// device's own season below as before.</summary>
+    public static bool ServerMode => Account.SignedIn && SaveSync.ServerReachable;
+    static WorldServer.ArenaReply server;
+    static float serverAt = -999f;
+    static bool fetching, lineupSent;
+    /// <summary>The server's Arena answered: screens refresh.</summary>
+    public static event Action Changed;
+
+    public static void TakeServer(WorldServer.ArenaReply r)
+    {
+        if (r == null) return;
+        server = r;
+        serverAt = Time.unscaledTime;
+        // a lineup set on this device before the Arena moved to the server: the server gets it once
+        if (string.IsNullOrEmpty(r.lineup) && !lineupSent && state?.lineup != null && state.lineup.Count > 0)
+        {
+            lineupSent = true;
+            _ = SendLineup(SquadLoadoutWrap.Json(state.lineup));
+        }
+        Changed?.Invoke();
+    }
+
+    /// <summary>Asks the server again now (after a fight, a reroll, a lineup), or every 15 s while it's looked at.</summary>
+    public static void RefreshServer() { serverAt = -999f; Fetch(); }
+    static void Fetch()
+    {
+        if (fetching || Time.unscaledTime - serverAt < 15f) return;
+        fetching = true;
+        _ = FetchAsync();
+    }
+    static async System.Threading.Tasks.Task FetchAsync()
+    {
+        try { var (r, _) = await WorldServer.ArenaStateAsync(); TakeServer(r); }
+        finally { fetching = false; }
+    }
+    static async System.Threading.Tasks.Task RerollAsync() { var (r, _) = await WorldServer.ArenaRerollAsync(); TakeServer(r); }
+    static async System.Threading.Tasks.Task SendLineup(string json) { var (r, e) = await WorldServer.ArenaLineupAsync(json); if (r != null) TakeServer(r); else Debug.LogWarning("Arena lineup: " + e); }
+
+    /// <summary>The week's chests the server keeps for the player.</summary>
+    public static int ChestsWaiting => ServerMode && server?.chests != null ? server.chests.Length : 0;
+
     public static void Tick()
     {
         if (Time.unscaledTime < nextTick) return;
@@ -43,6 +86,7 @@ public static class Arena
     public static void Ensure()
     {
         if (state == null) Load();
+        if (ServerMode) { Fetch(); return; }
         var cat = GameCatalog.Instance;
         if (cat == null || cat.heroes == null || cat.heroes.Count == 0) return;
         if (busy) return;
@@ -109,12 +153,14 @@ public static class Arena
     public static int AttacksLeft()
     {
         Ensure();
+        if (ServerMode) return server?.attacksLeft ?? 0;
         return state == null ? 0 : Mathf.Max(0, AttackBudget() - state.attacksUsed);
     }
 
     public static int PlayerPoints()
     {
         Ensure();
+        if (ServerMode) return server?.points ?? 0;
         var me = PlayerFighter();
         return me != null ? me.points : 0;
     }
@@ -123,6 +169,8 @@ public static class Arena
     {
         var end = SeasonStart(GameClock.Now).AddDays(7);
         var left = end - GameClock.Now;
+        if (ServerMode && server != null && DateTime.TryParse(server.endsUtc, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var ends))
+            left = ends - DateTime.UtcNow;
         if (left.TotalSeconds < 0) left = TimeSpan.Zero;
         if (left.TotalHours >= 24) return $"{(int)left.TotalDays}d {left.Hours}h";
         return $"{(int)left.TotalHours}h {left.Minutes:00}m";
@@ -131,6 +179,7 @@ public static class Arena
     public static bool HasBadge()
     {
         Ensure();
+        if (ServerMode) return server != null && (server.attacksLeft > 0 || ChestsWaiting > 0);
         return AttacksLeft() > 0 || (state != null && state.rewardPending);
     }
 
@@ -144,6 +193,7 @@ public static class Arena
     {
         Ensure();
         var cat = GameCatalog.Instance;
+        if (ServerMode) return cat != null && server != null ? cat.Hero(server.featured) : null;
         if (cat == null || state == null) return null;
         var hero = cat.Hero(state.featured);
         if (hero != null) return hero;
@@ -167,6 +217,7 @@ public static class Arena
     {
         Ensure();
         var list = new List<string>();
+        if (ServerMode) { if (server?.log != null) for (int i = Math.Max(0, server.log.Length - n); i < server.log.Length; i++) list.Add(server.log[i]); return list; }
         if (state == null || state.log == null) return list;
         for (int i = Mathf.Max(0, state.log.Count - n); i < state.log.Count; i++) list.Add(state.log[i]);
         return list;
@@ -187,6 +238,13 @@ public static class Arena
     {
         Ensure();
         var board = new List<Fighter>();
+        if (ServerMode)   // the server's ladder, already in rank order
+        {
+            if (server?.board != null)
+                foreach (var r in server.board)
+                    board.Add(new Fighter { id = r.id, name = r.name, hero = r.hero, points = r.points, wins = r.wins, power = r.power, player = r.player });
+            return board;
+        }
         if (state != null && state.fighters != null)
             foreach (var f in state.fighters)
                 if (f != null && (Open || !f.player)) board.Add(f);   // not in the pool before the Arena opens
@@ -195,7 +253,11 @@ public static class Arena
     }
 
     /// <summary>Up to <see cref="RivalCount"/> unfought fighters near the player: the ones a reroll brought, then the nearest.</summary>
-    public static void Rivals(List<string> into) => Offer(Ranked(), into);
+    public static void Rivals(List<string> into)
+    {
+        if (ServerMode) { Ensure(); into.Clear(); if (server?.rivals != null) into.AddRange(server.rivals); return; }
+        Offer(Ranked(), into);
+    }
 
     static void Offer(List<Fighter> board, List<string> into)
     {
@@ -223,6 +285,7 @@ public static class Arena
     /// <summary>Other rivals than the ones offered now; false when nobody else is near.</summary>
     public static bool Reroll()
     {
+        if (ServerMode) { _ = RerollAsync(); return false; }   // the answer refreshes the screen
         var board = Ranked();
         var now = new List<string>();
         Offer(board, now);
@@ -385,6 +448,7 @@ public static class Arena
 
     public static List<RewardItem> ClaimChest()
     {
+        if (ServerMode) return null;   // the server's chests: ArenaBoard claims them (ClaimServerChest)
         Ensure();
         if (state == null || !state.rewardPending) return null;
         state.rewardPending = false;
@@ -505,6 +569,7 @@ public static class Arena
         state.singleLineup = true;
         TouchPlayer();
         Save();
+        if (ServerMode) _ = SendLineup(SquadLoadoutWrap.Json(copy));   // the server fights with this one
     }
 
     // ---------------------------------------------------------------- season

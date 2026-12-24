@@ -23,6 +23,8 @@ public class ArenaBoard
         v = view;
         this.popupRoot = popupRoot;
         this.callout = callout;
+        // the server's Arena answers later: draw it again then (only while this board is on screen)
+        Arena.Changed += () => { if (v != null && v.gameObject.activeInHierarchy) Refresh(); };
         shown = new string[v.rivals.Length];
         v.setLineup.onClick.AddListener(Edit);
         v.rewards.onClick.AddListener(ShowRewards);
@@ -51,6 +53,7 @@ public class ArenaBoard
                 ? "Arena is offline."
                 : $"Arena unlocks at Town Hall {TownFeatures.RequiredTownHall(TownFeatures.Arena)}";
         }
+        if (!locked && Arena.ServerMode) ClaimServerChest();
         var chest = locked ? null : Arena.ClaimChest();   // no weekly rewards before the Arena opens
         if (chest != null && chest.Count > 0 && popupRoot != null)
             RewardsPopup.Show(popupRoot, RewardItem.Merge(chest), "Arena rewards");
@@ -140,11 +143,57 @@ public class ArenaBoard
             tiers, mine, $"YOU: #{Arena.PlayerRank()}");
     }
 
+    bool claiming, fighting;
+
+    /// <summary>A finished week's chest the server keeps: claimed when the board shows, its rewards in a popup.</summary>
+    async void ClaimServerChest()
+    {
+        if (claiming || Arena.ChestsWaiting == 0) return;
+        claiming = true;
+        try
+        {
+            await SaveSync.DrainAsync();
+            var (reply, error) = await WorldServer.ArenaChestAsync();
+            if (reply?.claim?.wallet == null) { if (error != null) Debug.LogWarning("Arena chest: " + error); return; }
+            SaveSync.ApplyGachaSummon(reply.claim);
+            var items = WorldServer.ToRewardItems(reply.claim.results);
+            if (items.Count > 0 && popupRoot != null) RewardsPopup.Show(popupRoot, RewardItem.Merge(items), "Arena rewards");
+        }
+        finally { claiming = false; Arena.RefreshServer(); }
+    }
+
+    /// <summary>An attack on the server: it fights, the Battle scene plays its record (as the Tower's).</summary>
+    async void ServerFight(string id, RectTransform at)
+    {
+        if (fighting) return;
+        fighting = true;
+        try
+        {
+            if (Arena.AttacksLeft() <= 0)
+            {
+                var (bought, buyErr) = await WorldServer.ArenaExtraAttackAsync();
+                if (bought == null) { Say(buyErr == "Extra fights are disabled" ? "No attacks left today." : buyErr ?? "No attacks left today.", at); return; }
+                Arena.TakeServer(bought);
+            }
+            var (reply, error) = await WorldServer.ArenaFightAsync(id);
+            if (reply == null) { Say(error ?? "The fight didn't start", at); return; }
+            Arena.TakeServer(reply.state);
+            Quests.Report(Quests.Battle);
+            if (reply.won) Quests.Report(Quests.Win);
+            if (reply.emptyDefence) { Say("Their defence was empty. You win.", at); return; }
+            string head = reply.draw ? "DRAW" : reply.won ? "VICTORY" : "DEFEAT";
+            string line = (reply.draw ? "No points" : $"{(reply.delta > 0 ? "+" : "")}{reply.delta} points") + $" · Rank #{reply.state?.rank}";
+            if (Replays.Watch(reply.record, false, head, line) != null) Say("This fight can't be shown, but it counted.", at);
+        }
+        finally { fighting = false; }
+    }
+
     void OnFight(int k)
     {
         string id = shown[k];
         if (string.IsNullOrEmpty(id)) return;
         var at = (RectTransform)v.rivals[k].button.transform;
+        if (Arena.ServerMode) { ServerFight(id, at); return; }
         if (Arena.AttacksLeft() <= 0)
         {
             if (Arena.TryBuyExtraAttack(out string buyErr))
