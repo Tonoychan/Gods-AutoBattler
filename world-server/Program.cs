@@ -91,6 +91,7 @@ builder.Services.AddSingleton<WorldScoutService>();
 builder.Services.AddSingleton<WorldAllianceService>();
 builder.Services.AddSingleton<CampaignFights>();
 builder.Services.AddSingleton<QuestRewards>();
+builder.Services.AddSingleton<StoreService>();
 builder.Services.AddSingleton<ArenaService>();
 builder.Services.AddSingleton<PvpService>();
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
@@ -383,8 +384,8 @@ app.MapPost("/town/tirtha-send", (ClaimsPrincipal user, GameDatabase db, TownBod
     TownReply(PlayerId(user), db, id => Town.TirthaSend(db, id, body.amount, body.heroes ?? [], body.tzMinutes))).RequireAuthorization();
 app.MapPost("/town/tirtha-claim", (ClaimsPrincipal user, GameDatabase db, TownBody body) =>
     TownReply(PlayerId(user), db, id => Town.TirthaClaim(db, id, body.amount))).RequireAuthorization();
-app.MapPost("/town/add-builder", (ClaimsPrincipal user, GameDatabase db) =>
-    TownReply(PlayerId(user), db, id => Town.AddBuilder(db, id))).RequireAuthorization();
+app.MapPost("/town/add-builder", (ClaimsPrincipal user, GameDatabase db) =>   // older games; new ones buy it at /store/buy
+    TownReply(PlayerId(user), db, id => GameRules.MockPurchases ? Town.AddBuilder(db, id) : "purchases_off")).RequireAuthorization();
 app.MapPost("/research/start", (ClaimsPrincipal user, GameDatabase db, TownBody body) =>
     TownReply(PlayerId(user), db, id => Town.StartResearch(db, id, body.id ?? ""))).RequireAuthorization();
 if (app.Environment.IsDevelopment())
@@ -874,6 +875,28 @@ app.MapPost("/quests/claim", (ClaimsPrincipal user, GameDatabase db, QuestReward
     QuestReply(PlayerId(user), db, quests, body.tzMinutes, id => quests.Claim(id, body.tab ?? "", body.id ?? "", body.tzMinutes))).RequireAuthorization();
 app.MapPost("/quests/chest", (ClaimsPrincipal user, GameDatabase db, QuestRewards quests, QuestClaimBody body) =>
     QuestReply(PlayerId(user), db, quests, body.tzMinutes, id => quests.OpenChest(id, body.tab ?? "", body.index, body.tzMinutes))).RequireAuthorization();
+
+// the Store and Deals: the server sells and pays (Docs/ServerRewards.md step 6; purchases mocked)
+IResult StoreReply(string? id, GameDatabase db, StoreService store, int tz, Func<string, (List<GachaService.GachaResultWire>? paid, string? error)> act)
+{
+    if (id == null) return Results.Unauthorized();
+    if (!db.WalletReady(id) || !db.PlayerHeroesSeededPublic(id) || db.GetSkills(id) == null) return Results.BadRequest(new { error = "not_ready" });
+    var (paid, error) = act(id);
+    var state = store.Get(id, tz);
+    if (error != null) return Results.BadRequest(new { error, state });
+    return Results.Ok(new { state, claim = GachaSummonJson(new GachaService.GachaSummonResponse(db.GetWallet(id)!.Value, db.GetHeroes(id)!.Value, db.GetSkills(id)!.Value, paid!)) });
+}
+app.MapGet("/store", (ClaimsPrincipal user, StoreService store, int? tzMinutes) =>
+    PlayerId(user) is { } id ? Results.Ok(new { state = store.Get(id, tzMinutes ?? 0) }) : Results.Unauthorized()).RequireAuthorization();
+app.MapPost("/store/buy", (ClaimsPrincipal user, GameDatabase db, StoreService store, StoreBody body) =>
+    StoreReply(PlayerId(user), db, store, body.tzMinutes, id => store.Buy(id, body.kind ?? "", body.id ?? "", body.tzMinutes, body.playerLevel))).RequireAuthorization();
+app.MapPost("/store/collect", (ClaimsPrincipal user, GameDatabase db, StoreService store, StoreBody body) =>
+    StoreReply(PlayerId(user), db, store, body.tzMinutes, id => store.Collect(id, body.id ?? "", body.tzMinutes))).RequireAuthorization();
+app.MapPost("/store/gift", (ClaimsPrincipal user, GameDatabase db, StoreService store, StoreBody body) =>
+    StoreReply(PlayerId(user), db, store, body.tzMinutes, id => store.Gift(id, body.tzMinutes))).RequireAuthorization();
+app.MapPost("/store/gift-hero", (ClaimsPrincipal user, StoreService store, StoreBody body) =>
+    PlayerId(user) is not { } id ? Results.Unauthorized()
+    : store.SetGiftHero(id, body.id ?? "") is { } error ? Results.BadRequest(new { error }) : Results.Ok(new { state = store.Get(id, body.tzMinutes) })).RequireAuthorization();
 
 app.MapGet("/rewards/townhall", (ClaimsPrincipal user, GameDatabase db) =>
     PlayerId(user) is { } id ? Results.Ok(new { claimed = TownHallRewards.Claimed(db, id) }) : Results.Unauthorized()).RequireAuthorization();

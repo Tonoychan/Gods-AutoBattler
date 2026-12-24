@@ -188,6 +188,37 @@ public static partial class WorldServer
         return (reply, sent == Sent.Ok ? null : reply?.error ?? "failed");
     }
 
+    // ---- the Store and Deals on the server (Docs/ServerRewards.md step 6): it sells (mocked) and pays
+    [Serializable]
+    public class StoreState
+    {
+        public List<string> firstBought;
+        public List<PlayerDeals.Count> bought;
+        public List<PlayerDeals.CardState> cards;
+        public int streak, lastGift, today;
+        public string giftHero;
+    }
+    [Serializable] public class StoreReply { public StoreState state; public GachaSummonReply claim; public string error; }
+    [Serializable] class StoreBody { public string kind, id; public int tzMinutes, playerLevel; }
+
+    public static async Task<StoreReply> StoreStateAsync()
+    {
+        if (!Account.SignedIn) return null;
+        using var req = AuthGet("/store?tzMinutes=" + TzMinutes);
+        var op = req.SendWebRequest();
+        while (!op.isDone) await Task.Yield();
+        return req.responseCode == 200 ? JsonUtility.FromJson<StoreReply>(req.downloadHandler.text) : null;
+    }
+    /// <summary>The reply's state comes back with a refusal too.</summary>
+    public static async Task<(StoreReply reply, string error)> StoreCallAsync(string path, string kind, string id)
+    {
+        var (sent, text) = await SendAsync(path, JsonUtility.ToJson(new StoreBody { kind = kind, id = id, tzMinutes = TzMinutes, playerLevel = PlayerXp.Level }));
+        if (sent == Sent.Offline) return (null, "offline");
+        StoreReply reply = null;
+        try { reply = string.IsNullOrEmpty(text) ? null : JsonUtility.FromJson<StoreReply>(text); } catch { }
+        return (reply, sent == Sent.Ok ? null : reply?.error ?? "failed");
+    }
+
     /// <summary>What a server reward paid, for the rewards popup.</summary>
     public static List<RewardItem> ToRewardItems(GachaResultWire[] results)
     {

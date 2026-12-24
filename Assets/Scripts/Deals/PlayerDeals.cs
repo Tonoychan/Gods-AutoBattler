@@ -139,6 +139,54 @@ public class PlayerDeals
     public static List<DealPack> OwnedHeroPacks => HeroPacks.Where(p => PlayerInventory.Current.OwnsHero(p.hero.name)).ToList();
     public static List<DealPack> OwnedSkillPacks => SkillPacks.Where(p => PlayerInventory.Current.OwnsSkill(p.skill.name)).ToList();
 
+    // ================================================================ on the server (signed in; Docs/ServerRewards.md step 6)
+
+    static bool ServerMode => Account.SignedIn;
+
+    /// <summary>Takes the server's Store and Deals state (bought counts, cards, streak, first buys).</summary>
+    public static void TakeServer(WorldServer.StoreState s)
+    {
+        if (s == null || s.today == 0) return;   // JsonUtility makes an empty one when the reply had none
+        var d = Current;
+        d.bought = s.bought ?? new List<Count>();
+        d.cards = s.cards ?? new List<CardState>();
+        (d.streak, d.lastGift, d.giftHero) = (s.streak, s.lastGift, s.giftHero ?? "");
+        d.Save();
+        PlayerStore.Current.firstBought = s.firstBought ?? new List<string>();
+        PlayerStore.Current.Save();
+    }
+
+    public static async void RefreshFromServer()
+    {
+        if (!ServerMode) return;
+        try { TakeServer((await WorldServer.StoreStateAsync())?.state); }
+        catch (Exception e) { Debug.LogWarning("Deals refresh: " + e.Message); }
+    }
+
+    /// <summary>A sale or a free payout on the server: what it paid, or null when refused / unreachable.</summary>
+    public static async System.Threading.Tasks.Task<List<RewardItem>> ServerAsync(string path, string kind, string id)
+    {
+        await SaveSync.DrainAsync();   // the reply replaces the inventory: it must already include earlier changes
+        var (reply, error) = await WorldServer.StoreCallAsync(path, kind, id);
+        TakeServer(reply?.state);
+        if (error != null || reply?.claim == null || !reply.claim.wallet.seeded) { Debug.LogWarning($"{path} {kind} {id}: {error}"); return null; }
+        SaveSync.ApplyGachaSummon(reply.claim);
+        return WorldServer.ToRewardItems(reply.claim.results);
+    }
+
+    static System.Threading.Tasks.Task<List<RewardItem>> Local(List<RewardItem> got) => System.Threading.Tasks.Task.FromResult(got);
+    public System.Threading.Tasks.Task<List<RewardItem>> BuyPackAsync(DealPack p) => ServerMode ? ServerAsync("/store/buy", "pack", p.id) : Local(BuyPack(p));
+    public System.Threading.Tasks.Task<List<RewardItem>> BuyBundleAsync(DealBundle b) =>
+        BundleLeft(b) <= 0 ? Local(null) : ServerMode ? ServerAsync("/store/buy", "bundle", b.id) : Local(BuyBundle(b));
+    public System.Threading.Tasks.Task<List<RewardItem>> BuyGrowthAsync(DealGrowth g) =>
+        GrowthBought(g) || !GrowthUnlocked(g) ? Local(null) : ServerMode ? ServerAsync("/store/buy", "growth", g.id) : Local(BuyGrowth(g));
+    public System.Threading.Tasks.Task<List<RewardItem>> BuyCardAsync(DealCard c) =>
+        CardActive(c) ? Local(null) : ServerMode ? ServerAsync("/store/buy", "card", c.id) : Local(BuyCard(c));
+    public System.Threading.Tasks.Task<List<RewardItem>> CollectCardAsync(DealCard c) =>
+        !CardCollectable(c) ? Local(null) : ServerMode ? ServerAsync("/store/collect", "", c.id) : Local(CollectCard(c));
+    public System.Threading.Tasks.Task<List<RewardItem>> ClaimGiftAsync() =>
+        !GiftReady ? Local(null) : ServerMode ? ServerAsync("/store/gift", "", "") : Local(ClaimGift());
+
     /// <summary>MOCK purchase of a hero / skill pack: gives the contents at once.</summary>
     public List<RewardItem> BuyPack(DealPack p)
     {
@@ -156,6 +204,14 @@ public class PlayerDeals
     {
         giftHero = h != null ? h.name : "";
         Save();
+        if (ServerMode) _ = SendGiftHero(giftHero);
+    }
+
+    static async System.Threading.Tasks.Task SendGiftHero(string hero)
+    {
+        var (reply, error) = await WorldServer.StoreCallAsync("/store/gift-hero", "", hero);
+        if (error != null) Debug.LogWarning("Gift hero: " + error);
+        TakeServer(reply?.state);
     }
 
     /// <summary>Day 1..7 of the login streak.</summary>

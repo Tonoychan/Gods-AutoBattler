@@ -86,6 +86,15 @@ public class PlayerStore
     /// <summary>True while this pack still gives double on its next buy.</summary>
     public bool FirstBuyOpen(StorePack p) => p.firstX2 && !firstBought.Contains(p.id);
 
+    /// <summary>Signed in, the server sells the pack and pays (Docs/ServerRewards.md step 6); offline as before.</summary>
+    public async System.Threading.Tasks.Task<List<RewardItem>> BuyAsync(StorePack p)
+    {
+        if (!Account.SignedIn) return Buy(p);
+        var got = await PlayerDeals.ServerAsync("/store/buy", "store", p.id);
+        if (got != null && p.builder) await SaveSync.RefreshTownAsync();   // the server added the builder
+        return got;
+    }
+
     /// <summary>MOCK purchase: gives the pack (doubled on a first buy) and returns what was given.</summary>
     public List<RewardItem> Buy(StorePack p)
     {

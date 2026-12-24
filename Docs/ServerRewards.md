@@ -161,6 +161,18 @@ already checks a spend can be afforded).
    Test `test_tutorial_rewards.py`. Note: Welcome letters saved before this have no key and are still given on the
    device once. **Store and deals with real receipts: waits for a Google Play Console account** (the mock store stays).
 6. Remove the grant endpoints (the server refuses them in Production from here).
+   **First part done 2026-12-25 (Play mode checked): the Store and Deals sell and pay on the server.** `StoreService.cs`
+   + `GameDatabase.Store.cs` (`store_state`, one JSON a player with Unity PlayerDeals' field names): the same offers and
+   numbers as Unity `PlayerStore` / `PlayerDeals` (keep the two in step), routes `GET /store`, `POST /store/buy` (kind
+   store / bundle / growth / pack / card), `/store/collect` (a monthly card's day), `/store/gift` (the free 7-day streak),
+   `/store/gift-hero`. Purchases follow `GameRules.MockPurchases` (as does the old `/town/add-builder`) and are logged
+   "Purchase (mock)"; the builder pack adds the builder on the server. Growth packs' player-level gate trusts the
+   device's level (account XP isn't on the server). Test `test_store.py` (SQLite + Postgres). Device: signed in, every
+   Store / Deals action goes through `PlayerDeals.ServerAsync` and takes the server's state (`DealsScreen.Open`
+   refreshes it); offline as before. Play mode: gift, gem pack (x2 first), bundle, card + its day, builder: the server's
+   wallet and the device's agree, no grant was sent. Note: the device's streak and bought counts from before start over
+   on the server once. **Left for step 6:** the debug menu's grants (Development only), offline queued grants, then
+   refuse the grant routes outside Development; store receipts once a Play Console account exists.
 
 ## Decided (user, 2026-12-24)
 

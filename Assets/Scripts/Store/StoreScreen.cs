@@ -125,11 +125,13 @@ public class StoreScreen
         }
     }
 
-    void Buy(int i)
+    async void Buy(int i)
     {
         var p = Packs[i];
         if (!GameEnvironment.MockPurchases) { v.callout.Say(GameEnvironment.NoPurchases, (RectTransform)v.packs[i].buy.transform); return; }
-        var got = PlayerStore.Current.Buy(p);   // MOCK: real billing goes here
+        var got = await PlayerStore.Current.BuyAsync(p);   // MOCK: real billing goes here
+        if (v == null) return;
+        if (got == null) { v.callout.Say("The purchase didn't go through", (RectTransform)v.packs[i].buy.transform); return; }
         RewardsPopup.Show(canvasRoot, got, p.gems ? "Gems" : "Coins");
     }
 }

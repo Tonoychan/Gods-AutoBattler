@@ -77,6 +77,7 @@ partial class GameDatabase
         InitRewardSchema(c);
         InitArenaSchema(c);
         InitQuestSchema(c);
+        InitStoreSchema(c);
     }
 
     void InitPlayersSchema(DbConnection c)
