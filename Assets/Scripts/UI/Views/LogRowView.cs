@@ -6,5 +6,6 @@ using UnityEngine.UI;
 public class LogRowView : MonoBehaviour
 {
     public Image chip;
-    public TMP_Text tag, text, delta;
+    public new TMP_Text tag;   // hides Component.tag on purpose: the prefab wires it by this name
+    public TMP_Text text, delta;
 }

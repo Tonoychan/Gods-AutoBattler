@@ -1,3 +1,4 @@
+#nullable disable   // also compiled by battle-sim (nullable on there); Unity code has no null annotations
 /// <summary>
 /// Event rules on one fighter for a whole fight, in percent (Docs/Events.md F5): a boss that takes 30% more magical damage, a team
 /// that heals 50% better. An array as in the match record: empty = none. They are not status effects: nothing removes them

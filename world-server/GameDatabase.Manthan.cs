@@ -92,7 +92,7 @@ partial class GameDatabase
         foreach (string p in players) EventExec(InsertOrIgnore("war_seat", "battle_id, player_id", "$i, $p"), ("$i", w.Id), ("$p", p));
     }
 
-    List<WarBattle> WarBattles(string where, params (string, object)[] args) => EventQuery(
+    List<WarBattle> WarBattles(string where, params (string name, object? value)[] args) => EventQuery(
         "SELECT b.id, b.run_key, b.battle, b.starts_utc, b.side_a, b.side_b, b.info_json, b.state_json, b.done FROM war_battle b " + where,
         r => new WarBattle(r.GetString(0), r.GetString(1), r.GetInt32(2), ParseUtc(r.GetString(3)), r.GetString(4), r.GetString(5), r.GetString(6), r.GetString(7), r.GetInt32(8) == 1), args);
     public WarBattle? GetWarBattle(string id) => WarBattles("WHERE b.id = $i", ("$i", id)).FirstOrDefault();

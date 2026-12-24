@@ -20,8 +20,6 @@ public class VfxTestController : MonoBehaviour
     [SerializeField] int testIndex;
     [SerializeField] BattleManager battle;
     [SerializeField] RectTransform canvasRoot;
-    [Tooltip("Hero that carries the equip skill under test (its own unique skill is turned off).")]
-    [SerializeField] string equipHost = "Vishnu";
     [SerializeField] float startDelay = 1f;
 
     [Header("Customize the current test (applied on Play)")]
@@ -89,7 +87,7 @@ public class VfxTestController : MonoBehaviour
         Debug.Log("VFX tests:\n" + string.Join("\n", tests.Select((t, i) => $"{i,3}  {t.kind,-8} {t.title}")));
 
         // hide the scene's own heroes
-        foreach (var c in FindObjectsByType<HeroCombatant>(FindObjectsSortMode.None)) c.gameObject.SetActive(false);
+        foreach (var c in FindObjectsByType<HeroCombatant>()) c.gameObject.SetActive(false);
 
         var test = tests[testIndex];
         undoTweak = test.tweak?.Invoke();

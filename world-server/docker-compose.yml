@@ -25,7 +25,7 @@ services:
       - "5080:8080"
     environment:
       ASPNETCORE_ENVIRONMENT: Production
-      ASPNETCORE_URLS: http://+:8080
+      Urls: http://+:8080   # not ASPNETCORE_URLS: appsettings.json "Urls" wins over it
       Database__Provider: Postgres
       ConnectionStrings__Game: Host=db;Port=5432;Database=gods_world;Username=gods;Password=gods_dev
       Gacha__BlueprintPath: /server/blueprint.json

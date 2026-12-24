@@ -29,7 +29,7 @@ public partial class TownController
         void Point(RectTransform at, string text, System.Action tap) => onboarding.Show(text, () => onboarding.RectOf(at), tap);
         System.Func<Rect?> BuildingRect(string id) => () =>
         {
-            var b = FindObjectsByType<TownBuilding>(FindObjectsInactive.Exclude, FindObjectsSortMode.None).FirstOrDefault(x => x.id == id);
+            var b = FindObjectsByType<TownBuilding>(FindObjectsInactive.Exclude).FirstOrDefault(x => x.id == id);
             return b != null && b.TryGetComponent<Collider2D>(out var c) ? onboarding.RectOf(c.bounds) : null;
         };
 

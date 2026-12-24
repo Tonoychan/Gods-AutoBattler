@@ -10,5 +10,5 @@ public class BracketSeatView : MonoBehaviour
     public AvatarIconView face;
     public TMP_Text title, sub;
     public Image tagChip;
-    public TMP_Text tag;
+    public new TMP_Text tag;   // hides Component.tag on purpose: the prefab wires it by this name
 }

@@ -35,8 +35,11 @@ public class WorldMapCamera : MonoBehaviour
         cam.orthographicSize = size;
         transform.position = new Vector3(lookAt.x, lookAt.y, transform.position.z);
         Clamp();
-        EnhancedTouchSupport.Enable();
+        if (!touchOn) { EnhancedTouchSupport.Enable(); touchOn = true; }
     }
+
+    /// <summary>This camera turned touch input on (it is counted: only the one that did turns it off).</summary>
+    bool touchOn;
 
     /// <summary>While set, the camera glides after this point (a marching squad); it stops when it returns null or the
     /// player touches, clicks or scrolls.</summary>
@@ -59,7 +62,7 @@ public class WorldMapCamera : MonoBehaviour
         Clamp();
     }
 
-    void OnDestroy() => EnhancedTouchSupport.Disable();
+    void OnDestroy() { if (touchOn) EnhancedTouchSupport.Disable(); }
 
     void Clamp()
     {
@@ -82,7 +85,7 @@ public class WorldMapCamera : MonoBehaviour
 
     void LateUpdate()
     {
-        if (cam == null) return;
+        if (cam == null || !EnhancedTouchSupport.enabled) return;   // not set up yet (Init), or touch input off
         if (Follow != null) FollowStep();
 
         // two fingers: pinch zoom (no taps or drags until both are lifted)

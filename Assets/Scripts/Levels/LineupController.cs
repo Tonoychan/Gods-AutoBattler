@@ -51,7 +51,7 @@ public class LineupController : MonoBehaviour
     {
         cat = GameCatalog.Instance;
         if (cat == null) { Debug.LogError("LineupController: no GameCatalog in Resources."); return; }
-        if (canvasRoot == null) canvasRoot = (RectTransform)FindFirstObjectByType<Canvas>().transform;
+        if (canvasRoot == null) canvasRoot = (RectTransform)FindObjectsByType<Canvas>().First(c => c.isRootCanvas && c.gameObject.scene == gameObject.scene).transform;
         ui = new UiKit(UiTheme.Instance);
         worldSquad = global::World.EditingSquad;
         arena = !World && Arena.Editing == Arena.Team.Lineup;

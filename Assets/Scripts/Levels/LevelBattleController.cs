@@ -436,7 +436,7 @@ public class LevelBattleController : MonoBehaviour
         resultPanel = r.gameObject;
         if (header != null) header.gameObject.SetActive(false);   // the result screen has its own banner
         // the fighters' health bars (a small canvas over each) showed through over the result's title
-        foreach (var c in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+        foreach (var c in FindObjectsByType<Canvas>())
             if (c.renderMode == RenderMode.WorldSpace) c.gameObject.SetActive(false);
         r.endNote.gameObject.SetActive(false);
         r.levelUps.gameObject.SetActive(false);

@@ -237,7 +237,7 @@ public class BattleManager : MonoBehaviour, IBattle
     {
         if (!CanSkip) return false;
         StopAllCoroutines();   // hits still in the air belong to the old run: ResetForBattle drops them
-        foreach (var image in FindObjectsByType<MirrorImage>(FindObjectsSortMode.None)) Destroy(image.gameObject);
+        foreach (var image in FindObjectsByType<MirrorImage>()) Destroy(image.gameObject);
         Paused = false;
         fighting = false;
         fights--;              // the same fight, not another one

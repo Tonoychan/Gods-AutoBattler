@@ -27,8 +27,9 @@ static class Town
     {
         public List<BuildingEntry> entries = [];
         public int builders = 1;
-        public long mineSince;
-        public float mineBanked;
+        // only carried through as the device sent them (properties: the JSON reader sets them, no CS0649)
+        public long mineSince { get; set; }
+        public float mineBanked { get; set; }
         public string blessing = "";   // the Yagna Altar's last one (Blessings), kept after it ends
         public long blessingStarts, blessingEnds;
         public float blessingEffect;

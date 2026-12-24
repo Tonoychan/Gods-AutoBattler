@@ -99,7 +99,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         var blueprintSettings = ServerBlueprintSettings.Instance;
         if (blueprintSettings == null)
             Debug.LogWarning("Server Driven Data: missing Resources/ServerBlueprintSettings — all heroes treated as live. Create the asset or pull latest from repo.");
-        if (canvasRoot == null) canvasRoot = (RectTransform)FindFirstObjectByType<Canvas>().transform;
+        if (canvasRoot == null) canvasRoot = (RectTransform)FindObjectsByType<Canvas>().First(c => c.isRootCanvas && c.gameObject.scene == gameObject.scene).transform;
         LoadingView loading = null;
         if (Bootstrap.Done) { }   // the Boot scene already fetched the game data
         else if (blueprintSettings != null && blueprintSettings.fetchOnPlay && !skipBlueprintFetch)
@@ -136,7 +136,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         {
             if (!cam.TryGetComponent<TownCamera>(out var townCam)) townCam = cam.gameObject.AddComponent<TownCamera>();
             // start on the Town Hall (the middle of the garden on the bigger map)
-            var hall = FindObjectsByType<TownBuilding>(FindObjectsSortMode.None).FirstOrDefault(b => b.id == Buildings.TownHall);
+            var hall = FindObjectsByType<TownBuilding>().FirstOrDefault(b => b.id == Buildings.TownHall);
             townCam.Init(bgArt, hall != null ? (Vector2)hall.transform.position : (Vector2?)null);
         }
 
@@ -222,7 +222,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         chatScreen = new ChatScreen(canvasRoot, OpenAllianceFeature);
         allianceScreen.OpenChatScreen = () => chatScreen.Open(ChatTab.Alliance);
         buildingMenu = new BuildingMenu(ui, canvasRoot, OpenBuildingScreen, UpgradeBuilding);
-        foreach (var b in FindObjectsByType<TownBuilding>(FindObjectsSortMode.None))
+        foreach (var b in FindObjectsByType<TownBuilding>())
         {
             var building = b;
             building.onClick.AddListener(() => OpenBuilding(building.id));
@@ -333,7 +333,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         var layout = TownLayout.Instance;
         if (layout == null || layout.background == null || bg == null || !bg.TryGetComponent<SpriteRenderer>(out var art)) return;
         art.sprite = layout.background;
-        var placed = FindObjectsByType<TownBuilding>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        var placed = FindObjectsByType<TownBuilding>(FindObjectsInactive.Include);
         foreach (var b in placed)
             if (layout.TryGetPlot(b.id, out var at))
             {
@@ -489,7 +489,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         hud?.Refresh();
         int step = Onboarding.Step;
         if (step >= Onboarding.Done) { onboarding.Hide(); return; }
-        var shrine = FindObjectsByType<TownBuilding>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(b => b.id == Buildings.SummonShrine);   // hidden while a screen is open
+        var shrine = FindObjectsByType<TownBuilding>(FindObjectsInactive.Include).FirstOrDefault(b => b.id == Buildings.SummonShrine);   // hidden while a screen is open
         if (shrine == null || gacha == null) { Onboarding.Step = Onboarding.Done; onboarding.Hide(); return; }
         string R(string text) => $"<color=#B0442E>{text}</color>";
         Rect? ShrineRect() => onboarding.RectOf(shrine.GetComponent<Collider2D>().bounds);
@@ -678,7 +678,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         if (done != null)
             foreach (var id in done)   // a finished rebuild stays at level I; upgrades reach II and up
             {
-                FindObjectsByType<BuildFx>(FindObjectsSortMode.None).FirstOrDefault(f => f.GetComponent<TownBuilding>().id == id)?.Finish();
+                FindObjectsByType<BuildFx>().FirstOrDefault(f => f.GetComponent<TownBuilding>().id == id)?.Finish();
                 Toast(PlayerBuildings.Current.Level(id) <= 1 ? $"{Buildings.Name(id)} rebuilt!" : $"{Buildings.Name(id)} reached level {PlayerBuildings.Current.Level(id)}!");
                 if (id == Buildings.TownHall) LiveEvents.Refresh(true);   // events open with it
             }
@@ -1191,7 +1191,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
             worldMap = Gate(Onboarding.Done, OpenWorldMap),
             building = id => { CloseScreens(); OpenBuilding(id); },
             march = squad => { World.FollowSquad = squad; SceneTransition.Load(GameScenes.WorldMap); },
-            buildingSprite = id => FindObjectsByType<TownBuilding>(FindObjectsSortMode.None).FirstOrDefault(x => x.id == id)?.GetComponent<SpriteRenderer>()?.sprite,
+            buildingSprite = id => FindObjectsByType<TownBuilding>().FirstOrDefault(x => x.id == id)?.GetComponent<SpriteRenderer>()?.sprite,
         });
         toastPill.transform.SetAsLastSibling();   // messages show over the HUD
     }
@@ -1629,7 +1629,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         if ((gacha != null && gacha.IsOpen) || backpack.IsOpen || heroes.IsOpen || skills.IsOpen || campaign.IsOpen || quests.IsOpen || events.IsOpen || mailScreen.IsOpen || dealsScreen.IsOpen || storeScreen.IsOpen) return;
         if (townHallScreen.IsOpen || producerScreen.IsOpen || researchScreen.IsOpen || allianceScreen.IsOpen || (profileScreen != null && profileScreen.IsOpen) || BuildingScreenOpen) return;
         if (debugMenu != null && debugMenu.IsOpen) return;
-        var b = FindObjectsByType<TownBuilding>(FindObjectsSortMode.None).FirstOrDefault(x => x.id == id);
+        var b = FindObjectsByType<TownBuilding>().FirstOrDefault(x => x.id == id);
         if (b != null) buildingMenu.Open(b);
     }
 
@@ -1677,7 +1677,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
             Toast(err ?? $"Rebuilding the {Buildings.Name(id)}…");
             return;
         }
-        var b = FindObjectsByType<TownBuilding>(FindObjectsSortMode.None).FirstOrDefault(x => x.id == id);
+        var b = FindObjectsByType<TownBuilding>().FirstOrDefault(x => x.id == id);
         buildingPanel.Open(id, b != null ? b.GetComponent<SpriteRenderer>().sprite : null);
     }
 

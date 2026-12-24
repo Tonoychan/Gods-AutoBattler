@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -24,7 +25,7 @@ public class Bootstrap : MonoBehaviour
 
     IEnumerator Start()
     {
-        var canvas = (RectTransform)FindFirstObjectByType<Canvas>().transform;
+        var canvas = (RectTransform)FindObjectsByType<Canvas>().First(c => c.isRootCanvas && c.gameObject.scene == gameObject.scene).transform;
         if (UiScreens.Instance != null && UiScreens.Instance.loading != null)
         {
             loading = Instantiate(UiScreens.Instance.loading, canvas, false);

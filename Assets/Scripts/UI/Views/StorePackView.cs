@@ -6,7 +6,8 @@ using UnityEngine.UI;
 public class StorePackView : MonoBehaviour
 {
     public Image edge, background, icon;
-    public GameObject ribbon, tag;
+    public GameObject ribbon;
+    public new GameObject tag;   // hides Component.tag on purpose: the prefab wires it by this name
     public TMP_Text tagText, amount, bonus;
     public Button buy;
     public TMP_Text buyLabel;

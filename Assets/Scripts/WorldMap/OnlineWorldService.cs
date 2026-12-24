@@ -1,3 +1,4 @@
+#nullable enable annotations   // its replies use T? for "no answer"
 using System;
 using System.Collections.Generic;
 using System.Linq;

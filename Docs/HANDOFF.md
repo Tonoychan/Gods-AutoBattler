@@ -35,6 +35,15 @@ below that disagrees with it is older history.
   Stack: `deploy/docker-compose.yml` + `deploy/Caddyfile` + `deploy/.env.example` (`deploy/.env` is gitignored), `server/Dockerfile`; only Caddy has ports.
   Fixed: `world-server/Dockerfile` left out skill-combat.json (fights without skills); the world server now trusts the Caddy container's X-Forwarded-*.
   Not run yet: Docker isn't on the PC, first start is step 4.2 on Oracle.
+  **Review 2026-12-24 (uncommitted):** fixed for hosting: battle-sim compiles 6 files from `Assets/Scripts/Battle` + `Skills`, so the
+  Dockerfile copies those two folders and the server's sparse checkout needs them; `appsettings.json` "Urls" beats `ASPNETCORE_URLS`, so
+  the containers set `Urls` (else the world server listens on localhost only). Every route needs a UGS token, every `/debug/*` is
+  Development only (so no cheats on the hosted server). **Open before a public launch:** `/wallet/grant`, `/heroes/grant*`, `/skills/grant*`,
+  `/heroes/add-xp` let any signed-in player give themselves anything (the device decides campaign, quest and mail rewards), and
+  `/gacha/summon` honours any `forcedHero`. Fine for trusted testers. Warnings: world server + battle-sim 40 -> 0 (`#nullable disable` atop
+  the 6 shared Unity files), game code 45 -> 0, old CFXR meshes re-saved. `WorldMapCamera` no longer turns touch off unless it turned it on
+  (hundreds of "EnhancedTouch API is not enabled" while the map loaded). Admin: `Development/Dev_Default` = the committed blueprint
+  (`npm run make-dev-default`). Seen in Play: a 3-hero squad (power 1,079) lost to a level-1 Minotaur, likely balance, not checked.
 - **2026-12-24: new orders for a camping squad (user), uncommitted:** tap your squad camping on empty ground: the tile card shows Attack, Guard, March, Return.
   The first three ask for a tap on the map; the squad marches from its camp, then walks home to the castle (`returnSeconds` / `March.returnTicks`, `March.HomeFrom`).
   Server `POST /world/march/order` (`WorldMarchService.Order`), game `WorldMapController.Orders.cs`, offline `LocalWorldService.Order`. Allies may guard a caravan now (`Caravans.Friendly`).

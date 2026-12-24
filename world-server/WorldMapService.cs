@@ -341,7 +341,6 @@ sealed class WorldMapService
             ((int)Math.Round(c + Math.Cos(rng.NextDouble() * 6.283) * radius * (0.9 + 0.2 * rng.NextDouble())),
              (int)Math.Round(c + Math.Sin(rng.NextDouble() * 6.283) * radius * (0.9 + 0.2 * rng.NextDouble())));
         double FromCentre(int x, int y) => Math.Sqrt((x - c) * (x - c) + (y - c) * (y - c)) / (MapSize * 0.5);
-        string RandomHero() => heroIds.Count > 0 ? heroIds[rng.Next(heroIds.Count)] : "";
 
         // Neutral-Buildings: the Throne in the middle, then rings of big, medium and small ones going out
         var gods = Gods.OrderBy(_ => rng.Next()).ToList();

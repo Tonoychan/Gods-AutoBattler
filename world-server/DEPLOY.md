@@ -10,7 +10,7 @@
 |----------|---------|
 | `Database__Provider` | `Postgres` |
 | `ConnectionStrings__Game` | `Host=…;Database=…;Username=…;Password=…` |
-| `ASPNETCORE_URLS` | `http://+:8080` (reverse proxy terminates TLS) |
+| `Urls` | `http://+:8080` (reverse proxy terminates TLS; `ASPNETCORE_URLS` loses to appsettings.json) |
 | `Gacha__BlueprintPath` | `/server/blueprint.json` (Docker image includes `/server`) |
 | `HeroCombat__DataPath` | `/server/hero-combat.json` |
 

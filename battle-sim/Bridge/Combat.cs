@@ -109,7 +109,8 @@ public static class Combat
             foreach (var e in mate.Effects.Active)
                 foreach (var c in e.Definition.components)
                 {
-                    float chance = c != null ? c.InterceptChancePercent(e) : 0f;
+                    if (c == null) continue;
+                    float chance = c.InterceptChancePercent(e);
                     if (chance <= 0f || BattleRandom.Value * 100f >= chance) continue;
                     factor = Mathf.Max(0f, 1f - c.InterceptReductionPercent(e) / 100f);
                     mate.ShowCallout(e.Definition.DisplayName, e.Definition.color);

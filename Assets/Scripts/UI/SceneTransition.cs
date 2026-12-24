@@ -61,7 +61,7 @@ public class SceneTransition : MonoBehaviour
             if (op.isDone && !looked)
             {
                 looked = true;
-                scene0 = FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).OfType<ISceneReady>().FirstOrDefault();
+                scene0 = FindObjectsByType<MonoBehaviour>().OfType<ISceneReady>().FirstOrDefault();
             }
             Tick(run, Time.unscaledTime - t0);
             yield return null;

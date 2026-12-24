@@ -1,3 +1,4 @@
+#nullable disable   // also compiled by battle-sim (nullable on there); Unity code has no null annotations
 using System;
 using UnityEngine;
 

@@ -60,7 +60,7 @@ public class MirrorBrawlScreen
         }
         board = new FormationBoard(v.cells, (RectTransform)v.transform, v.ghost, v.ghostFace) { tapped = Pick, moved = () => { hero = board.picked; dirty = true; FillTeam(); } };
         for (int i = 0; i < v.pool.Length; i++) { int n = i; v.pool[i].hold.tapped = () => Equip(n); v.pool[i].hold.held = () => TellSkill(n, v.pool[n]); }
-        v.save.onClick.AddListener(() => Save());
+        v.save.onClick.AddListener(() => _ = Save());
         v.tick = Tick;
         v.gameObject.SetActive(false);
     }
