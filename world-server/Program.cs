@@ -91,6 +91,7 @@ builder.Services.AddSingleton<WorldScoutService>();
 builder.Services.AddSingleton<WorldAllianceService>();
 builder.Services.AddSingleton<CampaignFights>();
 builder.Services.AddSingleton<ArenaService>();
+builder.Services.AddSingleton<PvpService>();
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
 {
     o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
@@ -905,6 +906,23 @@ app.MapPost("/arena/chest", (ClaimsPrincipal user, ArenaService arena, GameDatab
     return Results.Ok(new { claim = GachaSummonJson(new GachaService.GachaSummonResponse(db.GetWallet(id)!.Value, db.GetHeroes(id)!.Value, db.GetSkills(id)!.Value, rewards!)) });
 }).RequireAuthorization();
 
+// Unranked and Ranked PvP on the server (Docs/ServerRewards.md step 3b): one ladder per kingdom a month
+app.MapGet("/pvp", (ClaimsPrincipal user, PvpService pvp) => ArenaReply(user, pvp.State)).RequireAuthorization();
+app.MapPost("/pvp/lineup", (ClaimsPrincipal user, PvpService pvp, PvpBody body) => ArenaReply(user, id => pvp.SetLineup(id, body.ranked, body.heroesLoadout))).RequireAuthorization();
+app.MapPost("/pvp/fight", (ClaimsPrincipal user, PvpService pvp, PvpBody body) => ArenaReply(user, id => pvp.Quick(id, body.ranked))).RequireAuthorization();
+app.MapPost("/pvp/tournament/open", (ClaimsPrincipal user, PvpService pvp, PvpBody body) => ArenaReply(user, id => pvp.OpenTourney(id, body.ranked))).RequireAuthorization();
+app.MapPost("/pvp/tournament/fight", (ClaimsPrincipal user, PvpService pvp) => ArenaReply(user, pvp.TourneyFight)).RequireAuthorization();
+app.MapPost("/pvp/tournament/forfeit", (ClaimsPrincipal user, PvpService pvp) => ArenaReply(user, pvp.Forfeit)).RequireAuthorization();
+app.MapPost("/pvp/chest", (ClaimsPrincipal user, PvpService pvp, GameDatabase db) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    if (!db.WalletReady(id) || !db.PlayerHeroesSeededPublic(id) || db.GetSkills(id) == null) return Results.BadRequest(new { error = "not_ready" });
+    var (rewards, error) = pvp.ClaimChest(id);
+    if (error != null) return Results.BadRequest(new { error });
+    return Results.Ok(new { claim = GachaSummonJson(new GachaService.GachaSummonResponse(db.GetWallet(id)!.Value, db.GetHeroes(id)!.Value, db.GetSkills(id)!.Value, rewards!)) });
+}).RequireAuthorization();
+
 app.MapPost("/heroes/star-up", (ClaimsPrincipal user, GameDatabase db, HeroIdBody body) =>
 {
     string? id = PlayerId(user);
@@ -1371,4 +1389,5 @@ record MarchOrderBody(string? marchId, string? targetId);
 record SignInClaimBody(int day, int tzMinutes);
 record CampaignFightBody(int level, string? heroesLoadout);
 record ArenaFightBody(string? foe);
+record PvpBody(bool ranked, string? heroesLoadout);
 record TutorialClaimBody(string? gift, int step, int pulls, List<string>? heroes);

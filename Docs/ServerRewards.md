@@ -123,6 +123,13 @@ already checks a spend can be afforded).
    fights on the server (an extra attack first when out) and plays the record like the Tower; `ClaimServerChest`
    claims a finished week's chest. Offline the device's own Arena runs as before. Play mode: the server's ladder (50,
    rank 46), a fight on bot-1 played the same on the device (defeat, round 16, -5 points). **3a is done.**
+   **3b server done 2026-12-24** (one ladder per kingdom, as the Arena): `PvpService.cs` (rules of Unity Pvp.cs: the
+   month's roster of 10 heroes / 30 skills a 10-day window or the blueprint's `pvpSeason.current`, 49 bots and the
+   players, quick matches by ELO (ranked) or power (unranked), ELO by Win/LossAmount within the blueprint's limits, 200
+   coins a ranked win, hero XP, 8-person tournaments with the others pre-decided by power, 15 minutes, gems for a won
+   final, forfeit, bots 8 fights a day, real players' lineups defend with a notice and the replay, the month's chest by
+   rank from `ranked.rewardTiers`). Routes `GET /pvp`, `/pvp/lineup`, `/pvp/fight`, `/pvp/tournament/open|fight|forfeit`,
+   `/pvp/chest`. Test `test_pvp.py` (SQLite + Postgres). Left: the device (`Pvp.cs`, PvpBoard, the bracket screen).
 4. Quest counters on the server, then quest and chest rewards.
 5. Mail on the server; store and deals with real receipts.
 6. Remove the grant endpoints (the server refuses them in Production from here).
