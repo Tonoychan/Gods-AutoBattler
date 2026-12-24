@@ -23,4 +23,7 @@ static class GameRules
     public static int ResearchPerDay => On("allianceResearch", "limitOn") ? (int)N(20000, "allianceResearch", "coinsPerDay") : int.MaxValue;
     public static int ResearchCostPerLevel => (int)N(20000, "allianceResearch", "coinsPerLevel");
     public static int ResearchCoinsPerAllianceCoin => (int)N(100, "allianceResearch", "coinsPerAllianceCoin");
+
+    /// <summary>The mock store and deals (a purchase is a grant with reason "mock_purchase:..."): on for testers, off before the public launch (Docs/ServerRewards.md).</summary>
+    public static bool MockPurchases => On("purchases", "mock");
 }

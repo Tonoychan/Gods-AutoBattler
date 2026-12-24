@@ -57,10 +57,11 @@ public class PlayerInventory
 
     // ================================================================ changes
 
-    public void AddCoins(int amount)
+    /// <param name="reason">Why, for the server (a mock store purchase says "mock_purchase:...", which the server can refuse).</param>
+    public void AddCoins(int amount, string reason = "coins")
     {
         if (amount <= 0) return;
-        SaveSync.ChangeWallet(SaveSync.Currency.Coins, amount, "coins");
+        SaveSync.ChangeWallet(SaveSync.Currency.Coins, amount, reason);
     }
 
     public bool SpendCoins(int amount)
@@ -71,10 +72,10 @@ public class PlayerInventory
         return true;
     }
 
-    public void AddGems(int amount)
+    public void AddGems(int amount, string reason = "gems")
     {
         if (amount <= 0) return;
-        SaveSync.ChangeWallet(SaveSync.Currency.Gems, amount, "gems");
+        SaveSync.ChangeWallet(SaveSync.Currency.Gems, amount, reason);
     }
 
     public bool SpendGems(int amount)

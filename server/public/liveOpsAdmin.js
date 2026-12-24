@@ -16,6 +16,9 @@ function mergeLiveOpsClient(bp) {
 
 /** Live ops > Game rules: [key, title, note, fields]; a field is [name, label, value built into the server and the game]. true / false = a switch. */
 const GAME_RULES = [
+  ["purchases", "Store purchases", "The store and deals are mock for now: Buy gives the gems or coins at once. On for testers; turn it off before the public launch (Docs/ServerRewards.md).", [
+    ["mock", "Mock purchases allowed", true],
+  ]],
   ["depots", "Depot raids", "Coin, Food, Wood and Stone Points count together, only a win uses one. Days start at 00:00 UTC. Beasts have no limit.", [
     ["limitOn", "Daily limit on", true],
     ["raidsPerDay", "Won raids a day", 9],

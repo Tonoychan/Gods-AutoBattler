@@ -14,8 +14,11 @@ public static class Gems
     public static void GrantFromPurchase(int amount, string productId = null)
     {
         if (amount <= 0) return;
-        PlayerInventory.Current.AddGems(amount);
+        PlayerInventory.Current.AddGems(amount, Purchase(productId));
     }
+
+    /// <summary>The reason a store purchase sends; the server refuses it when mock purchases are off (Docs/ServerRewards.md).</summary>
+    public static string Purchase(string productId) => "mock_purchase:" + (string.IsNullOrEmpty(productId) ? "store" : productId);
 
     /// <summary>Gems on first clear of a chapter's final stage (area boss).</summary>
     /// <summary>Gems for the first clear of any level: a few on every level, more on an area's last (boss) level.</summary>

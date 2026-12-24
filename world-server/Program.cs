@@ -173,12 +173,16 @@ app.MapPost("/wallet/spend", (ClaimsPrincipal user, GameDatabase db, WalletChang
         : Results.Conflict(new { error = "insufficient", wallet = wallet == null ? null : WalletJson(wallet.Value) });
 }).RequireAuthorization();
 
-app.MapPost("/wallet/grant", (ClaimsPrincipal user, GameDatabase db, WalletChange body) =>
+app.MapPost("/wallet/grant", (ClaimsPrincipal user, GameDatabase db, WalletChange body, ILogger<GameDatabase> log) =>
 {
     string? id = PlayerId(user);
     if (id == null) return Results.Unauthorized();
     if (body.amount <= 0 || !WalletRules.Kinds.Contains(body.kind))
         return Results.BadRequest(new { error = "invalid_body" });
+    // shortcut: the device decides this reward (Docs/ServerRewards.md); until each source moves to the server, every grant is logged
+    if ((body.reason ?? "").StartsWith("mock_purchase", StringComparison.Ordinal) && !GameRules.MockPurchases)
+        return Results.BadRequest(new { error = "purchases_off" });
+    log.LogInformation("Grant {Player} +{Amount} {Kind} ({Reason})", id, body.amount, body.kind, body.reason);
     var wallet = db.Grant(id, body.kind, body.amount);
     return wallet == null ? Results.NotFound() : Results.Ok(WalletJson(wallet.Value));
 }).RequireAuthorization();

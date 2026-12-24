@@ -144,7 +144,7 @@ public class PlayerDeals
     {
         var items = p.items();
         AddBought(p.id);
-        Give(items);
+        Give(items, Gems.Purchase("deal"));
         Save();
         return items;
     }
@@ -241,7 +241,7 @@ public class PlayerDeals
         if (BundleLeft(b) <= 0) return null;
         var items = b.items();
         AddBought(BundleKey(b));
-        Give(items);
+        Give(items, Gems.Purchase("deal"));
         Save();
         return items;
     }
@@ -282,7 +282,7 @@ public class PlayerDeals
         if (GrowthBought(g) || !GrowthUnlocked(g)) return null;
         var items = g.items();
         AddBought(g.id);
-        Give(items);
+        Give(items, Gems.Purchase("deal"));
         Save();
         return items;
     }
@@ -316,7 +316,7 @@ public class PlayerDeals
         var items = new List<RewardItem>();
         if (c.nowCoins > 0) items.Add(RewardItem.Coins(c.nowCoins));
         if (c.nowGems > 0) items.Add(RewardItem.Gems(c.nowGems));
-        Give(items);
+        Give(items, Gems.Purchase("deal"));
         Save();
         return items;
     }
@@ -346,15 +346,16 @@ public class PlayerDeals
 
     // ================================================================ giving and saving
 
-    static void Give(List<RewardItem> items)
+    /// <param name="reason">"mock_purchase:deal" for a bought one (the server can refuse those), "deal" for a free one.</param>
+    static void Give(List<RewardItem> items, string reason = "deal")
     {
         var inv = PlayerInventory.Current;
         foreach (var r in items)
         {
             switch (r.kind)
             {
-                case RewardKind.Coins: inv.AddCoins(r.amount); break;
-                case RewardKind.Gems: inv.AddGems(r.amount); break;
+                case RewardKind.Coins: inv.AddCoins(r.amount, reason); break;
+                case RewardKind.Gems: inv.AddGems(r.amount, reason); break;
                 case RewardKind.HeroShards: if (r.hero != null) inv.AddHeroShards(r.hero.name, r.amount); break;
                 case RewardKind.SkillShards: if (r.skill != null) inv.AddSkillShards(r.skill.name, r.amount); break;
             }

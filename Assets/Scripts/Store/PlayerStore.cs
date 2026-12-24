@@ -100,7 +100,7 @@ public class PlayerStore
         else if (p.IsResources)
         {
             var r = twice ? p.resources * 2f : p.resources;
-            inv.Grant(r, "store");
+            inv.Grant(r, Gems.Purchase(p.id));
             if (r.food > 0) got.Add(RewardItem.Of(SaveSync.Currency.Food, r.food));
             if (r.wood > 0) got.Add(RewardItem.Of(SaveSync.Currency.Wood, r.wood));
             if (r.stone > 0) got.Add(RewardItem.Of(SaveSync.Currency.Stone, r.stone));
@@ -108,11 +108,11 @@ public class PlayerStore
         else
         {
             int n = twice ? p.amount * 2 : p.amount;
-            if (p.gems) Gems.GrantFromPurchase(n, p.id); else inv.AddCoins(n);
+            if (p.gems) Gems.GrantFromPurchase(n, p.id); else inv.AddCoins(n, Gems.Purchase(p.id));
             got.Add(p.gems ? RewardItem.Gems(n) : RewardItem.Coins(n));
         }
         // the gift that comes with a resource or builder pack
-        if (p.giftCoins > 0) { inv.AddCoins(p.giftCoins); got.Add(RewardItem.Coins(p.giftCoins)); }
+        if (p.giftCoins > 0) { inv.AddCoins(p.giftCoins, Gems.Purchase(p.id)); got.Add(RewardItem.Coins(p.giftCoins)); }
         if (p.giftGems > 0) { Gems.GrantFromPurchase(p.giftGems, p.id); got.Add(RewardItem.Gems(p.giftGems)); }
         Save();
         return got;

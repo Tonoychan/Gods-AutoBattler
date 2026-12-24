@@ -1,0 +1,59 @@
+# Server-decided rewards (before a public launch)
+
+**Why (review 2026-12-24):** the game works out most rewards on the device and then tells the server
+`/wallet/grant`, `/heroes/grant`, `/heroes/grant-shards`, `/heroes/add-xp`, `/skills/grant`, `/skills/grant-shards`
+with a reason of just "coins" or "gems". A modified game can give itself anything. `/gacha/summon` also honours any
+`forcedHero`. Fine for trusted testers, not for strangers.
+
+**The rule after this work:** the device asks, the server decides. Every reward comes from a server endpoint that knows
+why it is due (it saw the fight, it holds the mail, it knows the date), pays it once (a claim ledger), and answers with
+the new wallet / heroes, which the device shows. The grant endpoints then go away; spending stays as it is (the server
+already checks a spend can be afforded).
+
+## The mechanism (built once, used by every source)
+
+- Table `reward_claim (player_id, source, claim_key, created_utc)`, unique on all three: a reward is paid once.
+- `POST /rewards/claim { source, key }`: the server finds the source's validator, works the reward out from the
+  blueprint and its own state, pays it in one transaction, returns `{ rewards, wallet, heroes }`.
+- Device: `BlueprintRewards` / `RewardItem` keep showing rewards, but apply the server's reply (`SaveSync` already
+  applies server state) instead of adding locally. Offline = the reward waits (a queued claim), it is not given early.
+
+## The 25 sources and what each needs
+
+| Source (game file) | Who can know it's due | Work |
+|---|---|---|
+| Campaign win, stars, first clear (`CampaignStars`, `LevelRewards`, `LevelBattleController`) | only a fight the server ran | **campaign fights on the server** (battle-sim, as World Map fights) |
+| PvP / Arena / Tower prizes (`Pvp`) | only a fight the server ran | PvP fights on the server |
+| Daily / weekly / story quests and chests (`Quests`, `BlueprintRewards`) | counters of things the server saw | quest counters on the server (needs the fights above) |
+| Sign-in calendar (`SignIn`) | server date + its own record | validator: day N, once |
+| Mail rewards (`PlayerMail`) | mail the server sent | server-side mail with ids; claim by id |
+| Tutorial gifts, Level 0, first summons (`Onboarding`, `TownController`) | once per account | validator: once each, fixed amounts |
+| Gacha `forcedHero` (`GachaBanner`) | tutorial only | allow only the tutorial's heroes, once |
+| Store gem / coin packs (`PlayerStore`, `Gems.GrantFromPurchase`) | a store receipt | Google Play receipt check; refuse the mock in Production |
+| Deals (`PlayerDeals`) | a receipt, or a free deal's schedule | as the store, or a schedule validator |
+| Town: mines and producers, Tirtha, Gurukul XP, Kubera market, feature-unlock gems (`PlayerBuildings`, `Tirtha`, `Gurukul`, `KuberaMarket`, `TownFeatures`) | the Town state the server already holds (`Town.cs`) | move each collect / trade to `/town/*` (the server already runs builds and research) |
+| World Map loot, Honor Shop (`LocalWorldService.*`) | already server-side online | remove the device path when online (offline map only) |
+| Alliance gifts, activities (`LocalAllianceService.*`) | already server-side online (`OnlineAllianceService`) | same: offline prototype only |
+| Coins for a gem shortfall (`Gems.CoinsForShortfall`) | a spend of gems | one server call: spend gems, get coins |
+
+## Order (each step: build, test, Play mode, then the next)
+
+0. **Done 2026-12-24 (test_reward_tripwire.py).** **Tripwire now (small):** `forcedHero` only for the tutorial's heroes and once; mock store purchases refused in
+   Production; a per-day cap and a log line on every remaining grant, so cheating is limited and visible meanwhile.
+   Built: forced pulls only with the blueprint's tutorial ids (`GachaService.TutorialIds`); purchases send
+   `mock_purchase:<id>` (`Gems.Purchase`) and the admin switch Live ops > Game rules > Store purchases (`GameRules.MockPurchases`,
+   on) refuses them when off; every `/wallet/grant` is logged ("Grant <player> +n kind (reason)"). No daily cap: any number
+   would be a guess, and the log shows who to look at. Hero / skill shard grants carry no reason yet (step 1).
+1. The claim mechanism + the sources the server can already decide: sign-in, tutorial gifts, Town collects, gem-to-coins.
+2. Campaign fights on the server, then stars, first-clear and level rewards from them.
+3. PvP fights on the server, then their prizes.
+4. Quest counters on the server, then quest and chest rewards.
+5. Mail on the server; store and deals with real receipts.
+6. Remove the grant endpoints (the server refuses them in Production from here).
+
+## Decided (user, 2026-12-24)
+
+- **Campaign, PvP and Tower fights run on the server**; the phone plays back the server's result. No connection = no
+  campaign level (as events already need the server).
+- **The mock store stays on for testers**, also on the hosted server, and is turned off before the public launch
+  (setting `MockPurchases`, step 0).

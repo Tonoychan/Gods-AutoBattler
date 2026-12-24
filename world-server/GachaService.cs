@@ -1,3 +1,4 @@
+using System.Text.Json;
 /// <summary>Server-side summon rolls (step 4 slice 3).</summary>
 sealed class GachaService(GachaPool pool, GachaConfig cfg, GameDatabase db)
 {
@@ -6,8 +7,8 @@ sealed class GachaService(GachaPool pool, GachaConfig cfg, GameDatabase db)
     public (bool ok, GachaSummonResponse? body, string? error) Summon(string playerId, GachaSummonRequest req)
     {
         if (!pool.AllowSummon) return (false, null, "summon_disabled");
-        if (!db.WalletReady(playerId) || !db.PlayerHeroesSeededPublic(playerId))
-            return (false, null, "not_ready");
+        if (!db.WalletReady(playerId) || !db.PlayerHeroesSeededPublic(playerId) || db.GetSkills(playerId) == null)
+            return (false, null, "not_ready");   // skills too: the reply carries them
         if (req.Pulls is not (1 or 10 or 100)) return (false, null, "invalid_pulls");   // x100: the Shrine's third button (canvas, 2026-12-23)
 
         // the server's own Shrine level: a changed game can't ask for a lower price
@@ -19,10 +20,13 @@ sealed class GachaService(GachaPool pool, GachaConfig cfg, GameDatabase db)
         if (!spent) return (false, null, "insufficient_coins");
 
         // the tutorial chooses what its summons give: only an account that is in it may
-        if (!InTutorial(playerId)) req = req with { ForcedHero = null, ForcedHeroShards = null, ForcedSkillShards = null };
-        string? forcedHero = string.IsNullOrWhiteSpace(req.ForcedHero) ? null : req.ForcedHero.Trim();
-        string? forcedHeroShards = string.IsNullOrWhiteSpace(req.ForcedHeroShards) ? null : req.ForcedHeroShards.Trim();
-        string? forcedSkillShards = string.IsNullOrWhiteSpace(req.ForcedSkillShards) ? null : req.ForcedSkillShards.Trim();
+        // ...and only with the tutorial's own heroes and skill (a changed game can't force a legendary)
+        bool tutorial = InTutorial(playerId);
+        var allowed = TutorialIds();
+        string? Forced(string? id) => tutorial && !string.IsNullOrWhiteSpace(id) && allowed.Contains(id.Trim()) ? id.Trim() : null;
+        string? forcedHero = Forced(req.ForcedHero);
+        string? forcedHeroShards = Forced(req.ForcedHeroShards);
+        string? forcedSkillShards = Forced(req.ForcedSkillShards);
 
         var results = new List<GachaResultWire>();
         for (int i = 0; i < req.Pulls; i++)
@@ -33,6 +37,20 @@ sealed class GachaService(GachaPool pool, GachaConfig cfg, GameDatabase db)
         Activity.Report(db, playerId, Activity.Summon, results.Count);
         Activity.Report(db, playerId, Activity.CoinsSpent, req.CoinCost);
         return (true, new GachaSummonResponse(wallet!.Value, heroes!.Value, skills!.Value, results), null);
+    }
+
+    /// <summary>What the tutorial's summons may give (blueprint onboarding; the game's built-in ones when it has none).</summary>
+    public static HashSet<string> TutorialIds()
+    {
+        var ids = new HashSet<string> { "Hanuman", "Ganesha", "Vishnu", "20_WarCry" };   // Onboarding.Legacy*Id
+        if (Blueprint.Root is not { } root || !root.TryGetProperty("onboarding", out var o) || o.ValueKind != JsonValueKind.Object) return ids;
+        foreach (var key in new[] { "firstHeroId", "secondHeroId", "thirdHeroId", "firstSkillId" })
+            if (o.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.String && v.GetString() is { Length: > 0 } id) ids.Add(id.Trim());
+        if (o.TryGetProperty("gachaPulls", out var pulls) && pulls.ValueKind == JsonValueKind.Array)
+            foreach (var p in pulls.EnumerateArray())
+                if (p.ValueKind == JsonValueKind.Object && p.TryGetProperty("forcedId", out var f) && f.ValueKind == JsonValueKind.String && f.GetString() is { Length: > 0 } fid)
+                    ids.Add(fid.Trim());
+        return ids;
     }
 
     /// <summary>The tutorial ends with two heroes, and its end starts the new player's tasks.</summary>
