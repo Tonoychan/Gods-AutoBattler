@@ -37,6 +37,9 @@ public class HeroDefinition : ScriptableObject
     public RangedShot rangedShot = RangedShot.Beam;
     [Tooltip("Its melee attack deals magical damage from Intelligence.")]
     public bool magicalMelee;
+    [Tooltip("Looks only: its ranged attack throws this picture (drawn pointing right) at the target, and it flies back to the hand " +
+             "(Zeus's bolt). Its RangedAttack art shows the hand empty while it is away. Empty = the beam or arrow.")]
+    public Sprite thrownWeapon;
 
     /// <summary>Its attacks use Intelligence (magical) rather than Attack (physical).</summary>
     public bool Magical => attackStyle == HeroAttackStyle.RangedOnly ? rangedShot == RangedShot.Beam : magicalMelee;

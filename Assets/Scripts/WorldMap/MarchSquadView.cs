@@ -11,6 +11,7 @@ public class MarchSquadView : MonoBehaviour
     public const float HeroHeight = 1.15f;
     /// <summary>Die plays the Death animation once (from when the mode began) and holds its last frame.</summary>
     public enum Mode { Run, Fight, Wait, Die }
+    const float MarchPace = 1.5f;   // the Walk cycle plays this much faster on a march
 
     class Body
     {
@@ -43,9 +44,9 @@ public class MarchSquadView : MonoBehaviour
     {
         var b = new Body
         {
-            run = hero.Has(HeroAnimation.Run) ? hero.GetAnimation(HeroAnimation.Run) : hero.Has(HeroAnimation.Walk) ? hero.GetAnimation(HeroAnimation.Walk) : null,
+            run = hero.Has(HeroAnimation.Walk) ? hero.GetAnimation(HeroAnimation.Walk) : hero.Has(HeroAnimation.Run) ? hero.GetAnimation(HeroAnimation.Run) : null,   // marches walk (brisk, MarchPace)
             idle = hero.GetAnimation(HeroAnimation.Idle),
-            attack = hero.Has(HeroAnimation.Attack) ? hero.GetAnimation(HeroAnimation.Attack) : null,
+            attack = hero.Has(HeroAnimation.Attack) ? hero.GetAnimation(HeroAnimation.Attack) : hero.Has(HeroAnimation.RangedAttack) ? hero.GetAnimation(HeroAnimation.RangedAttack) : null,
             death = hero.Has(HeroAnimation.Death) ? hero.GetAnimation(HeroAnimation.Death) : null,
             phase = index * 0.37f,
         };
@@ -100,7 +101,7 @@ public class MarchSquadView : MonoBehaviour
             if (anim != null && anim.HasFrames && anim.Duration > 0f)
             {
                 int tick = mode == Mode.Die ? Mathf.Min(Mathf.FloorToInt((t - modeSince) * anim.fps), anim.TotalTicks - 1)
-                                            : Mathf.FloorToInt(time * anim.fps) % Mathf.Max(1, anim.TotalTicks);
+                                            : Mathf.FloorToInt(time * anim.fps * (mode == Mode.Run ? MarchPace : 1f)) % Mathf.Max(1, anim.TotalTicks);
                 var sprite = anim.frames[anim.FrameAtTick(tick)].sprite;
                 if (sprite != null) b.sprite.sprite = sprite;
             }

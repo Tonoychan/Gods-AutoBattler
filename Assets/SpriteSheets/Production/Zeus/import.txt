@@ -1,0 +1,13 @@
+# Zeus (Docs/Art/PlaceholderPrompts.md). Ranged: Idle, Walk, Cast, Hit, Stunned, Death, Victory.
+# Idle: Gemini drew the breath out of order (frame 5 drops, 6-7 sink below the start): ordered lowest to highest and back
+Idle.frames = 7,6,8,5,1,2,3,4,3,2,1,5,8,6
+Idle.fps = 14
+# All sheets are his own (Victory arrived last, 2026-12-25)
+# Walk: row 2 is an exact copy of row 1, so the 4 poses of row 1 loop
+Walk.frames = 1-4
+# RangedAttack: he throws the bolt (HeroDefinition.thrownWeapon, Assets/Art/Projectiles/Zeus_Bolt.png); it leaves on frame 4, the empty hand waits while it flies out and back, caught on frame 7
+RangedAttack.ChargeStart = 3
+RangedAttack.Fire = 4
+RangedAttack.EndBeam = 7
+RangedAttack.holds = 5:3,6:3   # frame 4 at 0.25 s, the catch (7) at 0.83 s: 0.58 s = ThrownWeapon.RoundTrip
+RangedAttack.firePoint = 0.78,1.1

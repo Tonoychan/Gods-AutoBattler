@@ -830,7 +830,7 @@ public class BattleManager : MonoBehaviour, IBattle
                     SkillVfxPlayer.PlayImpacts(DefaultMirrorVfx, skill.color, m.Targets, attacker);
                 SkillAction.RunAll(m.Ctx, m.Targets);
             }
-        }, null, arrow ? BasicArrow(attacker) : null);
+        }, null, arrow ? BasicArrow(attacker) : beam && kit != null && kit.thrownWeapon != null ? BasicThrow(attacker, kit.thrownWeapon) : null);
         foreach (var img in images) if (img != null) img.Dismiss();
     }
 
@@ -870,6 +870,13 @@ public class BattleManager : MonoBehaviour, IBattle
     {
         float length = SkillVfxPlayer.BoundsOf(archer).size.y * 0.38f;
         return (from, to, arrive) => ArrowShot.Fire(from, to, new Color(1f, 0.92f, 0.7f, 0.6f), length, arrive);
+    }
+
+    /// <summary>A hero that throws its own weapon (HeroDefinition.thrownWeapon): it flies to the target and back.</summary>
+    static System.Action<Vector3, Vector3, System.Action> BasicThrow(HeroCombatant thrower, Sprite weapon)
+    {
+        float length = SkillVfxPlayer.BoundsOf(thrower).size.y * 0.55f;
+        return (from, to, arrive) => ThrownWeapon.Fire(from, to, weapon, length, new Color(0.55f, 0.85f, 1f, 0.55f), arrive);
     }
 
     /// <summary>One mirror image per target other than the one the hero itself goes for.</summary>

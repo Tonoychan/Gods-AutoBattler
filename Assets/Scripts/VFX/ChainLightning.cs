@@ -35,9 +35,20 @@ public class ChainLightning : MonoBehaviour
         c.vfx = vfx;
 
         // start at the caster's hand: chest height, a little toward the first target
+        // (sky strike: at the top of the screen, above the first target)
         var cb = SkillVfxPlayer.BoundsOf(caster);
-        float dir = Mathf.Sign(chain[0].transform.position.x - caster.transform.position.x);
-        c.points.Add(new Vector3(cb.center.x + dir * cb.extents.x * 0.35f, cb.min.y + cb.size.y * 0.6f, 0f));
+        if (vfx != null && vfx.skyStrike)
+        {
+            var fb = SkillVfxPlayer.BoundsOf(chain[0]);
+            var cam = Camera.main;
+            float top = cam != null && cam.orthographic ? cam.transform.position.y + cam.orthographicSize : fb.max.y + fb.size.y * 3f;
+            c.points.Add(new Vector3(fb.center.x + fb.size.y * 0.15f, top, 0f));
+        }
+        else
+        {
+            float dir = Mathf.Sign(chain[0].transform.position.x - caster.transform.position.x);
+            c.points.Add(new Vector3(cb.center.x + dir * cb.extents.x * 0.35f, cb.min.y + cb.size.y * 0.6f, 0f));
+        }
         c.width = cb.size.y * 0.05f * (vfx != null ? vfx.size : 1f);
         foreach (var t in chain)
         {
@@ -98,8 +109,13 @@ public class ChainLightning : MonoBehaviour
         while (arrived < targets.Count && age >= hop * (arrived + 1))
         {
             var t = targets[arrived++];
-            if (t != null && t.isActiveAndEnabled)
-                SkillVfxPlayer.ChainImpact(vfx, t);   // arcs and sparks, no round glow
+            if (t == null || !t.isActiveAndEnabled) continue;
+            SkillVfxPlayer.ChainImpact(vfx, t);   // arcs and sparks, no round glow
+            if (arrived == 1 && vfx != null && vfx.skyStrike)
+            {
+                SkillVfxPlayer.Flash(t, Color.white);   // the bolt from the sky lands: white flash and ring
+                if (vfx.cameraShake) SkillVfxPlayer.ShakeCamera(0.2f, 0.06f);
+            }
         }
 
         for (int h = 0; h < jags.Count; h++)

@@ -55,6 +55,8 @@ public class SkillVfx
     [Min(0.1f)] public float beamSize = 1f;
     [Tooltip("Ranged skills that hit several enemies: the beam splits, one beam to every target.")]
     public bool beamEveryTarget;
+    [Tooltip("Chain Lightning: the first bolt drops from the sky onto the first target (white flash), instead of leaving the caster's hand.")]
+    public bool skyStrike;
     public bool HasBeamLook => beamColor.a > 0f || !Mathf.Approximately(beamSize, 1f);
     public bool Enabled => style != SkillVfxStyle.None || impactPrefab != null;
     public Color ColorFor(SkillDefinition skill) => color.a > 0f ? color : (skill != null ? skill.color : Color.white);
