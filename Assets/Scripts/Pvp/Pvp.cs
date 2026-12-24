@@ -87,16 +87,27 @@ public static class Pvp
         Changed?.Invoke();
     }
 
-    public static void RefreshServer() { serverAt = -999f; Fetch(); }
+    /// <summary>Asks the server now: when the PvP screen opens and after the player's own action (a fight, claim,
+    /// lineup, reroll). No timer: otherwise the last answer stands (the first read asks once, for the Town's badges).</summary>
+    public static void RefreshServer() { serverAt = askedAt = -999f; Fetch(); }
+    static float askedAt = -999f;
+
     static void Fetch()
     {
-        if (fetching || Time.unscaledTime - serverAt < 15f) return;
+        // not asked yet, or the last ask failed (no answer): again no sooner than 30 s, so reads don't hammer an unreachable server
+        if (fetching || serverAt >= 0f || Time.unscaledTime - askedAt < 30f) return;
+        askedAt = Time.unscaledTime;
         fetching = true;
         _ = FetchAsync();
     }
     static async System.Threading.Tasks.Task FetchAsync()
     {
-        try { var (r, _) = await WorldServer.PvpStateAsync(); TakeServer(r); }
+        try
+        {
+            var (r, error) = await WorldServer.PvpStateAsync();
+            if (r != null) TakeServer(r);
+            else if (error != "offline") serverAt = Time.unscaledTime;   // a refusal ("not open yet") is an answer too
+        }
         finally { fetching = false; }
     }
     static async System.Threading.Tasks.Task SendLineup(bool ranked, List<LineupEntry> team)

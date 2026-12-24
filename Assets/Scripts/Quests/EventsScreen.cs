@@ -96,7 +96,7 @@ public class EventsScreen
         v.transform.SetAsLastSibling();
         tab = which ?? EventsTab.Live;
         if (tab == EventsTab.Live) live.ShowCalendar();   // opening Events always lands on its Calendar tab (user)
-        LiveEvents.Refresh();
+        LiveEvents.Refresh(true);   // the screen opens: the server's events now (no timer while it's open)
         Opened();
         Refresh();
         SyncSignIn();
@@ -111,6 +111,8 @@ public class EventsScreen
 
     void Opened()
     {
+        Arena.RefreshServer();   // the screen opens: the server's Arena and PvP now (no timer while it's open)
+        Pvp.RefreshServer();
         board?.Opened();
         unranked?.Opened();
         ranked?.Opened();

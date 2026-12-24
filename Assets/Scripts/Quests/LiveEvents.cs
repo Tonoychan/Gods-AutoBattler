@@ -145,8 +145,8 @@ public static class LiveEvents
     public static void Drop()
     {
         List = List.Where(e => e.end > Now).ToList();
-        asked = -999f;
         Changed?.Invoke();
+        Refresh(true);   // an event ended: what comes next, and its prizes by Mail
     }
 
     static DateTime Utc(string iso) => new DateTime(WorldMarchMapper.Ticks(iso), DateTimeKind.Utc);

@@ -286,7 +286,6 @@ public class LiveEventsPage
             c.openLabel.text = e.Locked ? "Locked" : ready ? "Open" : "Soon";
             c.openImage.sprite = ready ? v.openButton : v.soonButton;
         }
-        if (list.Any(x => x.end <= LiveEvents.Now)) { LiveEvents.Drop(); return; }   // comes back through Changed
-        LiveEvents.Refresh();
+        if (list.Any(x => x.end <= LiveEvents.Now)) LiveEvents.Drop();   // an event ended: the list again (comes back through Changed)
     }
 }

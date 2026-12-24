@@ -699,7 +699,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         yagna?.Tick();
         tirtha?.Tick();
         NewPlayerScreen.TellServer();
-        LiveEvents.Refresh();   // once a minute: prizes by Mail, the red dots
+        if (!LiveEvents.Loaded) LiveEvents.Refresh();   // once, for the red dots (retried a minute later if it failed); then the Events screen and the player's own actions ask
         TickQuestsTutorial();
         TickTownHall3Tutorial();
         var researched = PlayerResearch.Current.Tick();   // the research slot finishes (also while away)
