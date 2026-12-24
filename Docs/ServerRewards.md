@@ -173,6 +173,13 @@ already checks a spend can be afforded).
    wallet and the device's agree, no grant was sent. Note: the device's streak and bought counts from before start over
    on the server once. **Left for step 6:** the debug menu's grants (Development only), offline queued grants, then
    refuse the grant routes outside Development; store receipts once a Play Console account exists.
+   **Done 2026-12-25: the grant routes are refused outside Development** (`/wallet/grant`, `/heroes/grant`,
+   `/heroes/grant-shards`, `/heroes/add-xp`, `/skills/grant`, `/skills/grant-shards` answer 400 "grants_off"; setting
+   `Rewards:Grants` overrides). The hosted stack runs Production (deploy/docker-compose.yml), so grants are off there;
+   the debug menu's cheats work on the Development server only. A refused queued grant makes the game drop its queue
+   and reload the server's data (SaveSync.Rejected). Test `test_grants_off.py`. Play mode against a server with grants
+   off: collects, spending, the daily gift, a coin pack, quest claims: no grant sent, none refused. **Step 6 is done;
+   left of the whole plan: store receipts (needs a Play Console account; the mock store stays on for testers until then).**
 
 ## Decided (user, 2026-12-24)
 

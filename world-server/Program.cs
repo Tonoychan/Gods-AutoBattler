@@ -139,6 +139,13 @@ app.Use((ctx, next) =>
     return next(ctx);
 });
 
+// Docs/ServerRewards.md step 6: every reward comes from a server claim now; the grant routes are for the debug menu, so
+// only Development answers them (Rewards:Grants to say otherwise). 400: the game drops its queued change, takes the server's.
+bool grantsOn = app.Configuration.GetValue("Rewards:Grants", app.Environment.IsDevelopment());
+string[] grantRoutes = ["/wallet/grant", "/heroes/grant", "/heroes/grant-shards", "/heroes/add-xp", "/skills/grant", "/skills/grant-shards"];
+app.Use((ctx, next) => !grantsOn && HttpMethods.IsPost(ctx.Request.Method) && grantRoutes.Contains(ctx.Request.Path.Value)
+    ? Results.BadRequest(new { error = "grants_off" }).ExecuteAsync(ctx) : next(ctx));
+
 app.MapGet("/health", (GameDatabase db) =>
     Results.Ok(new { ok = true, time = DateTime.UtcNow, database = db.ProviderName }));
 
