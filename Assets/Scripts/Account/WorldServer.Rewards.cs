@@ -1,0 +1,61 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using UnityEngine;
+using UnityEngine.Networking;
+
+/// <summary>Rewards the server decides (Docs/ServerRewards.md): the device asks, the server pays and answers with the
+/// new wallet / heroes / skills (the summon's reply shape) and what it paid.</summary>
+public static partial class WorldServer
+{
+    [Serializable] public class SignInStateReply { public string month; public int today; public int[] claimed; }
+    [Serializable] public class SignInClaimReply { public GachaSummonReply claim; public int[] claimed; public string error; }
+    [Serializable] class SignInClaimBody { public int day, tzMinutes; }
+
+    /// <summary>The device's offset from UTC: the server turns the calendar day at the player's midnight.</summary>
+    public static int TzMinutes => (int)Math.Round(TimeZoneInfo.Local.GetUtcOffset(DateTime.Now).TotalMinutes);
+
+    /// <summary>The days claimed this month on the server, or null when it can't be reached.</summary>
+    public static async Task<SignInStateReply> SignInStateAsync()
+    {
+        if (!Account.SignedIn) return null;
+        using var req = AuthGet("/rewards/signin?tzMinutes=" + TzMinutes);
+        var op = req.SendWebRequest();
+        while (!op.isDone) await Task.Yield();
+        return req.responseCode == 200 ? JsonUtility.FromJson<SignInStateReply>(req.downloadHandler.text) : null;
+    }
+
+    /// <summary>Claims a sign-in day (today, or a missed one for coins). The reply also carries the claimed days when refused.</summary>
+    public static async Task<(SignInClaimReply reply, string error)> ClaimSignInAsync(int day)
+    {
+        var (sent, text) = await SendAsync("/rewards/signin", JsonUtility.ToJson(new SignInClaimBody { day = day, tzMinutes = TzMinutes }));
+        if (sent == Sent.Offline) return (null, "offline");
+        var reply = string.IsNullOrEmpty(text) ? null : JsonUtility.FromJson<SignInClaimReply>(text);
+        return (reply, sent == Sent.Ok ? null : reply?.error ?? "failed");
+    }
+
+    /// <summary>What a server reward paid, for the rewards popup.</summary>
+    public static List<RewardItem> ToRewardItems(GachaResultWire[] results)
+    {
+        var cat = GameCatalog.Instance;
+        var items = new List<RewardItem>();
+        if (results == null) return items;
+        foreach (var r in results)
+        {
+            var hero = string.IsNullOrEmpty(r.heroId) ? null : cat?.Hero(r.heroId);
+            var skill = string.IsNullOrEmpty(r.skillId) ? null : cat?.Skill(r.skillId);
+            var item = r.kind switch
+            {
+                "Coins" => RewardItem.Coins(r.amount),
+                "Gems" => RewardItem.Gems(r.amount),
+                "Hero" when hero != null => RewardItem.NewHero(hero),
+                "Skill" when skill != null => RewardItem.NewSkill(skill),
+                "HeroShards" when hero != null => RewardItem.HeroShards(hero, r.amount),
+                "SkillShards" when skill != null => RewardItem.SkillShards(skill, r.amount),
+                _ => null,
+            };
+            if (item != null) items.Add(item);
+        }
+        return items;
+    }
+}

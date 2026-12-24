@@ -137,61 +137,37 @@ public class PlayerSignIn
     /// <summary>When the next day opens (midnight), or next month after the last calendar day is past.</summary>
     public static DateTime NextDayAt => Today >= SignIn.Days ? new DateTime(Now.Year, Now.Month, 1).AddMonths(1) : Now.Date.AddDays(1);
 
-    /// <summary>Claims today's reward, or buys back a missed day for coins. Null if it can't be claimed (or the
-    /// coins are short: <paramref name="shortOfCoins"/>).</summary>
-    public List<RewardItem> Claim(int day, out bool shortOfCoins)
+    /// <summary>Claims today's reward, or buys back a missed day for coins, on the server (Docs/ServerRewards.md): it pays
+    /// and answers with the new inventory, which is applied here. Null rewards = refused; <paramref name="why"/> says
+    /// why ("insufficient_coins", "offline", ...). Without the server there is no sign-in reward: it waits.</summary>
+    public async System.Threading.Tasks.Task<(List<RewardItem> got, string why)> ClaimAsync(int day)
     {
-        shortOfCoins = false;
-        if (day < 1 || day > SignIn.Days) return null;
+        if (day < 1 || day > SignIn.Days) return (null, "invalid_day");
         var state = State(day);
-        if (state != DayState.Today && state != DayState.Missed) return null;
-        var inv = PlayerInventory.Current;
-        if (state == DayState.Missed && !inv.SpendCoins(SignIn.MakeUpCost)) { shortOfCoins = true; return null; }
+        if (state != DayState.Today && state != DayState.Missed) return (null, "not_open");
+        if (state == DayState.Missed && PlayerInventory.Current.coins < SignIn.MakeUpCost) return (null, "insufficient_coins");
+        if (!Account.SignedIn) return (null, "offline");
+        await SaveSync.DrainAsync();   // the reply replaces the inventory: it must already include earlier changes
+        var (reply, error) = await WorldServer.ClaimSignInAsync(day);
+        if (reply?.claimed != null) SetClaimed(reply.claimed);
+        if (error != null || reply?.claim == null) return (null, error ?? "failed");
+        SaveSync.ApplyGachaSummon(reply.claim);
+        return (WorldServer.ToRewardItems(reply.claim.results), null);
+    }
 
-        if (BlueprintSignIn.HasConfig)
-        {
-            var fromServer = BlueprintSignIn.Grant(day, Now);
-            if (fromServer == null || fromServer.Count == 0) return null;
-            claimed.Add(day);
-            Save();
-            return fromServer;
-        }
+    /// <summary>The server's claimed days of this month (it is the truth: another device may have claimed one).</summary>
+    public async System.Threading.Tasks.Task SyncAsync()
+    {
+        var reply = await WorldServer.SignInStateAsync();
+        if (reply?.claimed != null && reply.month == MonthKey(Now)) SetClaimed(reply.claimed);
+    }
 
-        var r = SignIn.Reward(day, Now);
-        var cat = GameCatalog.Instance;
-        var got = new List<RewardItem>();
-        switch (r.kind)
-        {
-            case RewardKind.Coins:
-                inv.AddCoins(r.amount);
-                got.Add(RewardItem.Coins(r.amount));
-                break;
-            case RewardKind.HeroShards:
-            {
-                var h = r.hero != null ? r.hero : cat.heroes.Where(x => x != null).OrderBy(_ => UnityEngine.Random.value).First();
-                inv.AddHeroShards(h.name, r.amount);
-                got.Add(RewardItem.HeroShards(h, r.amount));
-                break;
-            }
-            case RewardKind.SkillShards:
-            {
-                var s = cat.equipSkills.Where(x => x != null).OrderBy(_ => UnityEngine.Random.value).First();
-                inv.AddSkillShards(s.name, r.amount);
-                got.Add(RewardItem.SkillShards(s, r.amount));
-                break;
-            }
-            case RewardKind.Hero when r.hero != null:
-                if (inv.GrantHero(r.hero.name)) got.Add(RewardItem.NewHero(r.hero));
-                else
-                {
-                    inv.AddHeroShards(r.hero.name, SignIn.OwnedHeroShards);
-                    got.Add(RewardItem.HeroShards(r.hero, SignIn.OwnedHeroShards));
-                }
-                break;
-        }
-        claimed.Add(day);
+    void SetClaimed(int[] days)
+    {
+        var list = new List<int>(days);
+        if (list.Count == claimed.Count && list.TrueForAll(claimed.Contains)) return;
+        claimed = list;
         Save();
-        return got;
     }
 
     void Roll()

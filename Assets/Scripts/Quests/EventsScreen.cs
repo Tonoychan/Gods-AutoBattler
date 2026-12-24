@@ -99,6 +99,14 @@ public class EventsScreen
         LiveEvents.Refresh();
         Opened();
         Refresh();
+        SyncSignIn();
+    }
+
+    /// <summary>The server's claimed days (another device may have claimed one), then the calendar again.</summary>
+    async void SyncSignIn()
+    {
+        await PlayerSignIn.Current.SyncAsync();
+        Refresh();
     }
 
     void Opened()
@@ -227,20 +235,31 @@ public class EventsScreen
         }
     }
 
-    void Tap(int n, CalendarDayView d)
+    bool claiming;
+
+    async void Tap(int n, CalendarDayView d)
     {
         var s = PlayerSignIn.Current;
         switch (s.State(n))
         {
             case PlayerSignIn.DayState.Today:
             case PlayerSignIn.DayState.Missed:
-                var got = s.Claim(n, out bool shortOfCoins);
-                if (shortOfCoins)
+                if (claiming) return;   // the server is answering the last tap
+                claiming = true;
+                var (got, why) = await s.ClaimAsync(n);
+                claiming = false;
+                if (d == null || !IsOpen) return;
+                if (why == "insufficient_coins")
                 {
                     Say($"You need {RewardItem.Short(SignIn.MakeUpCost)} coins to make up day {n}.", (RectTransform)d.transform);
                     return;
                 }
-                if (got == null) return;
+                if (got == null)
+                {
+                    Say(why == "offline" ? "The server can't be reached. Try again in a moment." : "That day was already claimed.", (RectTransform)d.transform);
+                    Refresh();
+                    return;
+                }
                 v.StartCoroutine(Stamp(d));
                 RewardsPopup.Show(v.transform, got, $"Day {n} Reward");
                 break;

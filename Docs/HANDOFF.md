@@ -41,7 +41,8 @@ below that disagrees with it is older history.
   Development only (so no cheats on the hosted server). **Open before a public launch:** `/wallet/grant`, `/heroes/grant*`, `/skills/grant*`,
   `/heroes/add-xp` let any signed-in player give themselves anything (the device decides campaign, quest and mail rewards), and
   `/gacha/summon` honoured any `forcedHero`. Fine for trusted testers. **Being fixed: `Docs/ServerRewards.md`** (user: fights move to
-  the server, the mock store stays on for testers). Step 0 done (uncommitted): forced pulls tutorial-only, purchases labelled + admin switch, grants logged. Warnings: world server + battle-sim 40 -> 0 (`#nullable disable` atop
+  the server, the mock store stays on for testers). Step 0 done (584a1d0): forced pulls tutorial-only, purchases labelled + admin switch, grants logged. Step 1: claim ledger +
+  sign-in on the server done (uncommitted); next tutorial gifts, Town collects, gem-to-coins. Warnings: world server + battle-sim 40 -> 0 (`#nullable disable` atop
   the 6 shared Unity files), game code 45 -> 0, old CFXR meshes re-saved. `WorldMapCamera` no longer turns touch off unless it turned it on
   (hundreds of "EnhancedTouch API is not enabled" while the map loaded). Admin: `Development/Dev_Default` = the committed blueprint
   (`npm run make-dev-default`). Seen in Play: a 3-hero squad (power 1,079) lost to a level-1 Minotaur, likely balance, not checked.

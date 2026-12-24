@@ -54,11 +54,4 @@ public static class BlueprintSignIn
         if (list == null || list.Count == 0) return SignIn.LegacyPreview(day, when);
         return list[0];
     }
-
-    public static List<RewardItem> Grant(int day, DateTime when)
-    {
-        if (!HasConfig || day < 1 || day > ConfiguredDayCount) return null;
-        var id = config.dayRewardIds[day - 1];
-        return BlueprintRewards.Grant(new[] { id });
-    }
 }

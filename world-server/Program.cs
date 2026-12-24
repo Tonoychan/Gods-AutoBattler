@@ -795,6 +795,26 @@ app.MapPost("/gacha/summon", (ClaimsPrincipal user, GachaService gacha, GachaSum
     return Results.Ok(GachaSummonJson(res!));
 }).RequireAuthorization();
 
+// rewards the server decides (Docs/ServerRewards.md): the sign-in calendar
+app.MapGet("/rewards/signin", (ClaimsPrincipal user, GameDatabase db, int? tzMinutes) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    var local = SignInRewards.LocalNow(tzMinutes ?? 0);
+    return Results.Ok(new { month = local.ToString("yyyy-MM"), today = local.Day, claimed = SignInRewards.ClaimedDays(db, id, local) });
+}).RequireAuthorization();
+
+app.MapPost("/rewards/signin", (ClaimsPrincipal user, GameDatabase db, SignInClaimBody body) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    if (!db.WalletReady(id) || !db.PlayerHeroesSeededPublic(id) || db.GetSkills(id) == null) return Results.BadRequest(new { error = "not_ready" });
+    var (rewards, error) = SignInRewards.Claim(db, id, body.day, body.tzMinutes);
+    var claimed = SignInRewards.ClaimedDays(db, id, SignInRewards.LocalNow(body.tzMinutes));
+    if (error != null) return Results.BadRequest(new { error, claimed });
+    return Results.Ok(new { claim = GachaSummonJson(new GachaService.GachaSummonResponse(db.GetWallet(id)!.Value, db.GetHeroes(id)!.Value, db.GetSkills(id)!.Value, rewards!)), claimed });
+}).RequireAuthorization();
+
 app.MapPost("/heroes/star-up", (ClaimsPrincipal user, GameDatabase db, HeroIdBody body) =>
 {
     string? id = PlayerId(user);
@@ -1248,3 +1268,4 @@ record ShopBuyBody(int index);
 record HealBody(string? hero);
 record MarchIdBody(string? marchId);
 record MarchOrderBody(string? marchId, string? targetId);
+record SignInClaimBody(int day, int tzMinutes);

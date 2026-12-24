@@ -45,6 +45,13 @@ already checks a spend can be afforded).
    on) refuses them when off; every `/wallet/grant` is logged ("Grant <player> +n kind (reason)"). No daily cap: any number
    would be a guess, and the log shows who to look at. Hero / skill shard grants carry no reason yet (step 1).
 1. The claim mechanism + the sources the server can already decide: sign-in, tutorial gifts, Town collects, gem-to-coins.
+   **Built 2026-12-24:** the claim ledger (`GameDatabase.Rewards.cs`, `reward_claim`), the catalog payer
+   (`ServerRewards.Pay`: the blueprint's live heroes / skills, as the game's catalog) and **sign-in**
+   (`SignInRewards`, `GET`/`POST /rewards/signin`, the device's UTC offset clamped to 14 h; `PlayerSignIn.ClaimAsync`,
+   the calendar syncs its claimed days from the server). Test `test_signin.py` (SQLite + Postgres, six claims at once pay
+   once). Checked in Play mode: the server paid day 24's 5,000 coins, a second claim refused. Note: days claimed on the
+   device before this aren't on the server, so each can be claimed once more (one time). Left: tutorial gifts, Town
+   collects, gem-to-coins.
 2. Campaign fights on the server, then stars, first-clear and level rewards from them.
 3. PvP fights on the server, then their prizes.
 4. Quest counters on the server, then quest and chest rewards.
