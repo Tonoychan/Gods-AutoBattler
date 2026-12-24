@@ -1,0 +1,7 @@
+# Athena (Docs/Art/PlaceholderPrompts.md). Melee: Idle, Walk, Run, Attack, Cast, Hit, Stunned, Death, Victory.
+# All 9 sheets are her own (2026-12-25)
+# Walk: row 2 is a copy of row 1, so the 4 poses of row 1 loop
+Walk.frames = 1-4
+# Attack: frame 6 drew the spear back across the shield (a stutter after the strike): left out, the strike held instead
+Attack.frames = 1-5,7,8
+Attack.holds = 5:2
