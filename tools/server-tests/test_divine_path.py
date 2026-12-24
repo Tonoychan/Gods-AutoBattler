@@ -22,15 +22,21 @@ def test(server):
     a, b = Player("walker").setup(), Player("free").setup()
     state = lambda p: p.post("/events/divinePath")["state"]
     claim = lambda p, level, divine=False, hero=None: p.post("/events/divinePath/claim", {"level": level, "divine": divine, "hero": hero}, ok=False)
-    quest = lambda p, kind, n=1: p.post("/activity/report", {"kind": kind, "amount": n})
+    a.post("/skills/bootstrap", {"Owned": ["02_Cleave"], "Shards": [], "Levels": []})
+    now = datetime.now(timezone.utc)
+    for period in ("d" + now.strftime("%Y%m%d"), "w" + (now - timedelta(days=now.weekday())).strftime("%Y%m%d")):   # every quest finished
+        for kind in {q["kind"] for q in data["questCatalog"]}:
+            server.sql("INSERT INTO quest_count (player_id, period, kind, count) VALUES (?, ?, ?, 1000000)", (a.id, period, kind))
+    def quests(p, tab, ids):   # quests claimed on the server: each claim counts for the path
+        for q in ids: p.post("/quests/claim", {"tab": tab, "id": q, "tzMinutes": 0}, ok=False)
     s = state(a)
     check((s["level"], s["levels"], s["owned"], len(s["free"]), len(s["divine"])) == (0, 40, False, 40, 40), "40 levels, two rows, nothing owned")
     check(s["divine"][29]["reward"]["kind"] == "heroChoice" and s["divine"][39]["reward"]["kind"] == "frame" and s["price"] == "₹399", "the hero choice at 30, the frame at 40, the price")
-    quest(a, "questDaily", 3); quest(a, "questWeekly")
+    quests(a, "daily", data["dailyQuestIds"][:3]); quests(a, "weekly", data["weeklyQuestIds"][:1])
     s = state(a)
     check((s["level"], s["points"]) == (1, 60), "3 daily quests and a weekly one: 160 points")
-    quest(a, "questDaily", 50)
-    check(state(a)["level"] == 2 and state(a)["points"] == 60, "what the game reports is capped: 8 daily quests a day")
+    quests(a, "daily", data["dailyQuestIds"][3:]); quests(a, "daily", data["dailyQuestIds"][:1] * 5)
+    check(state(a)["level"] == 2 and state(a)["points"] == 60, "the other 5 daily quests: 100 more; a quest claimed again counts nothing")
     a.post("/activity/report", {"kind": "campaignWin", "amount": 1})
     a.post("/events/power-surge/claim", {"points": 100})
     check(state(a)["points"] == 85, "an event chest adds 25")

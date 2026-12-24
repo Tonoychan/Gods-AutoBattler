@@ -36,6 +36,8 @@ sealed class CampaignFights(GameDatabase db, HeroCombatData heroes, WorldAllianc
 
     List<LevelJson>? levels;
     List<LevelJson> Levels => levels ??= Load();
+    /// <summary>Level i's id ("1-1"), or null past the last.</summary>
+    public string? LevelId(int i) => i >= 0 && i < Levels.Count ? Levels[i].id : null;
 
     List<LevelJson> Load()
     {
@@ -142,6 +144,7 @@ sealed class CampaignFights(GameDatabase db, HeroCombatData heroes, WorldAllianc
         int highest = won ? Math.Max(p.HighestCleared, levelIndex) : p.HighestCleared;
         db.SetCampaign(playerId, highest, JsonSerializer.Serialize(stars));
         if (won) Activity.Report(db, playerId, Activity.CampaignWin);
+        QuestRewards.Fought(db, playerId, won);
 
         return (new
         {

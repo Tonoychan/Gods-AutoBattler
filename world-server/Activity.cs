@@ -13,11 +13,11 @@ static class Activity
         // the game reports these: they still happen on the device (Docs/ServerAuthority.md)
         CampaignWin = "campaignWin", TrainHours = "trainHours", Pilgrimage = "pilgrimage",
         Collect = "collect", Scout = "scout", ArenaFight = "arenaFight",
-        QuestDaily = "questDaily", QuestWeekly = "questWeekly";   // a quest claimed
+        QuestDaily = "questDaily", QuestWeekly = "questWeekly";   // a quest claimed (QuestRewards reports it)
 
     /// <summary>What the game may report, and how much of it counts a day.</summary>
     // shortcut: the game's word up to a cap; drop a line here when that action moves to the server
-    static readonly Dictionary<string, int> Reported = new() { [CampaignWin] = 60, [TrainHours] = 72, [Pilgrimage] = 12, [Collect] = 50, [Scout] = 50, [ArenaFight] = 20, [QuestDaily] = 8, [QuestWeekly] = 8 };
+    static readonly Dictionary<string, int> Reported = new() { [CampaignWin] = 60, [TrainHours] = 72, [Pilgrimage] = 12, [Collect] = 50, [Scout] = 50, [ArenaFight] = 20 };
 
     /// <summary>target, strength: who was beaten in a map fight, and their power as a share of the player's.
     /// Returns the Battle Honors points it gave.</summary>
@@ -26,6 +26,7 @@ static class Activity
         if (amount <= 0) return 0;
         try
         {
+            QuestRewards.FromActivity(db, playerId, kind, amount);
             bool Open(string type) => EventLevels.Open(db, playerId, type);
             if (Open(PowerSurge.Type)) PowerSurge.Count(db, playerId, kind, amount, EventClock.Now);
             if (Open(LiftGovardhan.Type)) LiftGovardhan.Count(db, playerId, kind, amount, EventClock.Now);

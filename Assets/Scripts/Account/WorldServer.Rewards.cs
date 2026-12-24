@@ -165,6 +165,29 @@ public static partial class WorldServer
         return (reply, sent == Sent.Ok ? null : reply?.error ?? "failed");
     }
 
+    // ---- quests on the server (Docs/ServerRewards.md step 4): it counts, the device claims
+    [Serializable] public class QuestReply { public PlayerQuests state; public GachaSummonReply claim; public string error; }
+    [Serializable] class QuestClaimBody { public string tab, id; public int index, tzMinutes; }
+    static string TabName(QuestTab tab) => tab == QuestTab.Daily ? "daily" : tab == QuestTab.Weekly ? "weekly" : "story";
+
+    public static async Task<QuestReply> QuestStateAsync()
+    {
+        if (!Account.SignedIn) return null;
+        using var req = AuthGet("/quests?tzMinutes=" + TzMinutes);
+        var op = req.SendWebRequest();
+        while (!op.isDone) await Task.Yield();
+        return req.responseCode == 200 ? JsonUtility.FromJson<QuestReply>(req.downloadHandler.text) : null;
+    }
+    /// <summary>The reply's state comes back with a refusal too (the server's truth).</summary>
+    public static async Task<(QuestReply reply, string error)> QuestCallAsync(string path, QuestTab tab, string id, int index)
+    {
+        var (sent, text) = await SendAsync(path, JsonUtility.ToJson(new QuestClaimBody { tab = TabName(tab), id = id, index = index, tzMinutes = TzMinutes }));
+        if (sent == Sent.Offline) return (null, "offline");
+        QuestReply reply = null;
+        try { reply = string.IsNullOrEmpty(text) ? null : JsonUtility.FromJson<QuestReply>(text); } catch { }
+        return (reply, sent == Sent.Ok ? null : reply?.error ?? "failed");
+    }
+
     /// <summary>What a server reward paid, for the rewards popup.</summary>
     public static List<RewardItem> ToRewardItems(GachaResultWire[] results)
     {

@@ -138,6 +138,19 @@ already checks a spend can be afforded).
    chest. Play mode: the server's roster and ladder (50), a ranked match played the same on the device (defeat, round
    11), a tournament's bracket from the server, a forfeit. **Step 3 is done.**
 4. Quest counters on the server, then quest and chest rewards.
+   **Built 2026-12-24 (uncommitted; Play mode checked: counts, a claim, a chest, a story claim):** `QuestRewards.cs` + `GameDatabase.Quests.cs` (`quest_count` per
+   player, period ("d20261224" / "w20261221", Monday) and kind; `players.tz_minutes` = the device's last offset, so the
+   day turns at the player's midnight also for counts the server makes alone). Counted where the server sees it:
+   `Activity.Report` (summon, heroLevel, build = upgrade, research, help, coins spent), `EventFights.Fight` + campaign
+   (battle, win: every server fight, so a Dragon / Draft win counts as a win too), `Town` (collect = mine, Gurukul start,
+   pilgrimage, blessing). Routes `GET /quests`, `POST /quests/claim` (daily / weekly: points, and Divine Path's
+   questDaily / questWeekly now from here, dropped from `/activity/report`; story: 200 + 50 x level coins once cleared),
+   `POST /quests/chest` (the blueprint's dailyChests / weeklyChests rewards). Claims in `reward_claim` (source quest).
+   Test `test_quests.py` (SQLite + Postgres); `test_divine_path.py` now claims real quests.
+   Device: signed in, `PlayerQuests` keeps the server's state (`RefreshFromServer` on the screen's Open, after every
+   `Quests.Report`, a period's end, the progress pull); `Claim` shows at once and the server's answer replaces it;
+   `OpenChestAsync` pays from the server. Offline the device's own quests run as before. Note: progress counted on
+   the device before this isn't on the server (today's and this week's restart once).
 5. Mail on the server; store and deals with real receipts.
 6. Remove the grant endpoints (the server refuses them in Production from here).
 

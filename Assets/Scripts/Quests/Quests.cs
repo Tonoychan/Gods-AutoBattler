@@ -297,6 +297,41 @@ public class PlayerQuests
     {
         if (back) Current.daily.resetsAt = Current.weekly.resetsAt = 0;
         Changed?.Invoke();
+        RefreshFromServer();
+    }
+
+    /// <summary>Signed in, the server counts and pays (Docs/ServerRewards.md step 4); this keeps its last answer.</summary>
+    static bool ServerMode => Account.SignedIn;
+    static bool refreshing, refreshAgain;
+
+    /// <summary>Asks the server for the quests now (after the queued changes it must count have gone).</summary>
+    public static async void RefreshFromServer()
+    {
+        if (!ServerMode) return;
+        if (refreshing) { refreshAgain = true; return; }
+        refreshing = true;
+        try
+        {
+            do
+            {
+                refreshAgain = false;
+                await SaveSync.DrainAsync();
+                TakeServer((await WorldServer.QuestStateAsync())?.state);
+            } while (refreshAgain);
+        }
+        catch (Exception e) { Debug.LogWarning("Quests refresh: " + e.Message); }
+        finally { refreshing = false; }
+    }
+
+    static void TakeServer(PlayerQuests s)
+    {
+        if (s?.daily == null || s.daily.resetsAt == 0) return;   // JsonUtility makes an empty one when the reply had none
+        s.weekly ??= new QuestTabSave();
+        s.story ??= new QuestTabSave();
+        current = s;
+        PlayerPrefs.SetString(Key, JsonUtility.ToJson(s));
+        PlayerPrefs.Save();
+        Changed?.Invoke();
     }
 
     QuestTabSave Tab(QuestTab tab)
@@ -310,6 +345,7 @@ public class PlayerQuests
             t.claimed.Clear();
             t.chests.Clear();
             t.resetsAt = Quests.NextReset(tab, now).Ticks;
+            RefreshFromServer();
         }
         return t;
     }
@@ -342,6 +378,7 @@ public class PlayerQuests
     /// <summary>Counts an event for both tabs (each counts by kind, so one battle counts for every "win" quest).</summary>
     public void Add(string kind, int n)
     {
+        if (ServerMode) { RefreshFromServer(); return; }   // the server counted it itself
         foreach (var tab in new[] { QuestTab.Daily, QuestTab.Weekly })
         {
             var t = Tab(tab);
@@ -357,14 +394,36 @@ public class PlayerQuests
     {
         if (!CanClaim(tab, q)) return false;
         Tab(tab).claimed.Add(q.id);
-        if (tab != QuestTab.Story) WorldServer.ReportActivity(tab == QuestTab.Daily ? "questDaily" : "questWeekly");   // Divine Path points
+        if (ServerMode) { Changed?.Invoke(); _ = ClaimServerAsync(tab, q.id); return true; }   // shown now; the server's answer is the truth
         if (tab == QuestTab.Story) PlayerInventory.Current.AddCoins(q.points);
         Save();
         return true;
     }
 
-    /// <summary>Opens a chest the points have reached and gives its contents. Null if it can't be opened.</summary>
-    public List<RewardItem> OpenChest(QuestTab tab, int i)
+    /// <summary>The server pays the claim (story coins; daily / weekly points, which Divine Path counts there).</summary>
+    static async System.Threading.Tasks.Task ClaimServerAsync(QuestTab tab, string id)
+    {
+        await SaveSync.DrainAsync();   // the reply replaces the inventory: it must already include earlier changes
+        var (reply, error) = await WorldServer.QuestCallAsync("/quests/claim", tab, id, 0);
+        if (error == null && reply?.claim?.wallet != null) SaveSync.ApplyGachaSummon(reply.claim);
+        if (error != null) Debug.LogWarning($"Quest {id} not claimed: {error}");
+        if (reply?.state != null) TakeServer(reply.state); else RefreshFromServer();
+    }
+
+    /// <summary>Opens a chest the points have reached and gives its contents: signed in, the server pays it. Null if it can't be opened.</summary>
+    public async System.Threading.Tasks.Task<List<RewardItem>> OpenChestAsync(QuestTab tab, int i)
+    {
+        if (!ChestReady(tab, i)) return null;
+        if (!ServerMode) return OpenChest(tab, i);
+        await SaveSync.DrainAsync();
+        var (reply, error) = await WorldServer.QuestCallAsync("/quests/chest", tab, null, i);
+        if (reply?.state != null) TakeServer(reply.state);
+        if (error != null || reply?.claim?.wallet == null) { Debug.LogWarning($"Chest {i} not opened: {error}"); return null; }
+        SaveSync.ApplyGachaSummon(reply.claim);
+        return WorldServer.ToRewardItems(reply.claim.results);
+    }
+
+    List<RewardItem> OpenChest(QuestTab tab, int i)
     {
         if (!ChestReady(tab, i)) return null;
         Tab(tab).chests.Add(i);
@@ -422,22 +481,6 @@ public class PlayerQuests
         Changed?.Invoke();
         SaveSync.ScheduleProgressPush();
         SaveSync.FlushProgressPush();
-    }
-
-    public static void ApplyServer(string json)
-    {
-        if (string.IsNullOrEmpty(json)) return;
-        try
-        {
-            current = JsonUtility.FromJson<PlayerQuests>(json) ?? new PlayerQuests();
-            current.daily ??= new QuestTabSave();
-            current.weekly ??= new QuestTabSave();
-            current.story ??= new QuestTabSave();
-            PlayerPrefs.SetString(Key, json);
-            PlayerPrefs.Save();
-            Changed?.Invoke();
-        }
-        catch (System.Exception e) { Debug.LogWarning("PlayerQuests.ApplyServer: " + e.Message); }
     }
 
     /// <summary>Forgets all quest progress (debug).</summary>

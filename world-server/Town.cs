@@ -433,7 +433,7 @@ static class Town
             var e = t.Get(id);
             e.banked = 0;
             e.since = t.Now;
-            if (n > 0) db.Grant(playerId, kind, n);
+            if (n > 0) { db.Grant(playerId, kind, n); QuestRewards.Count(db, playerId, QuestRewards.Mine); }
             return null;
         });
         return (err, err == null ? n : 0, kind);
@@ -535,6 +535,7 @@ static class Town
         float teacher = 1f + t.BlessingNow("Teacher");
         float rate = Gurukul("xpPerHour", 250) * (1f + MathF.Round(Gurukul("bonusPercentPerLevel", 5) * (level - 1)) / 100f) * teacher;
         slots[slot] = new GurukulSlot { hero = hero, hours = hours, starts = t.Now, ends = t.Now + TimeSpan.FromHours(hours).Ticks, xp = (int)MathF.Round(rate * hours) };
+        QuestRewards.Count(db, playerId, QuestRewards.Train);
         return null;
     });
 
@@ -609,6 +610,7 @@ static class Town
         o.sent = heroes.ToList();
         o.starts = t.Now;
         o.ends = t.Now + TimeSpan.FromHours(o.hours).Ticks;
+        QuestRewards.Count(db, playerId, QuestRewards.Pilgrim);
         return null;
     });
 
@@ -721,6 +723,7 @@ static class Town
         t.b.blessingStarts = t.Now;
         t.b.blessingEnds = t.Now + TimeSpan.FromMinutes(BlessingMinutes(level)).Ticks;
         t.b.blessingEffect = BlessingEffect(kind, level);
+        QuestRewards.Count(db, playerId, QuestRewards.Bless);
         return null;
     });
 

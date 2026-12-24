@@ -81,7 +81,7 @@ public static partial class SaveSync
         CampaignStars.ApplyServer(reply.stars);
         PlayerBuildings.ApplyServer(reply.buildings);
         PlayerResearch.ApplyServer(reply.research);
-        PlayerQuests.ApplyServer(reply.quests);
+        PlayerQuests.RefreshFromServer();   // quests are the server's own (its /quests), not this snapshot
         applyingFromServer = false;
     }
 

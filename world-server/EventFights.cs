@@ -51,6 +51,7 @@ static class EventFights
     {
         var res = QuickBattleSim.RunMelee(mine, foes, new MeleeSimRequest { Seed = Random.Shared.Next(), MaxRounds = maxRounds });
         (res.Record!.title, res.Record.leftName, res.Record.rightName) = (title, db.PlayerName(playerId), foeName);
+        QuestRewards.Fought(db, playerId, res.Outcome == SimBattleRunner.Outcome.LeftWon);
         return res;
     }
 

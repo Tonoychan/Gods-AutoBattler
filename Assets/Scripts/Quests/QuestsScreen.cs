@@ -75,6 +75,7 @@ public class QuestsScreen
         RefreshPass();
         Refresh();
         v.scroll.verticalNormalizedPosition = 1f;
+        PlayerQuests.RefreshFromServer();
     }
 
     public void Close()
@@ -434,13 +435,14 @@ public class QuestsScreen
 
     // ================================================================ chests
 
-    void TapChest(int i)
+    async void TapChest(int i)
     {
         var pq = PlayerQuests.Current;
         if (!animating && pq.ChestReady(tab, i))
         {
             v.chestTip.gameObject.SetActive(false);
-            var got = pq.OpenChest(tab, i);
+            var got = await pq.OpenChestAsync(tab, i);
+            if (v == null) return;
             if (got != null) RewardsPopup.Show(v.transform, got, $"{tab} Chest");
             return;
         }

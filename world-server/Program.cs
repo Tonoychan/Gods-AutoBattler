@@ -90,6 +90,7 @@ builder.Services.AddSingleton<WorldMarchService>();
 builder.Services.AddSingleton<WorldScoutService>();
 builder.Services.AddSingleton<WorldAllianceService>();
 builder.Services.AddSingleton<CampaignFights>();
+builder.Services.AddSingleton<QuestRewards>();
 builder.Services.AddSingleton<ArenaService>();
 builder.Services.AddSingleton<PvpService>();
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
@@ -855,6 +856,24 @@ app.MapPost("/rewards/tutorial", (ClaimsPrincipal user, GameDatabase db, Tutoria
     if (error != null) return Results.BadRequest(new { error });
     return Results.Ok(new { claim = GachaSummonJson(new GachaService.GachaSummonResponse(db.GetWallet(id)!.Value, db.GetHeroes(id)!.Value, db.GetSkills(id)!.Value, rewards!)) });
 }).RequireAuthorization();
+
+// daily, weekly and story quests: the server counts, the device claims (Docs/ServerRewards.md step 4)
+app.MapGet("/quests", (ClaimsPrincipal user, QuestRewards quests, int? tzMinutes) =>
+    PlayerId(user) is { } id ? Results.Ok(new { state = quests.State(id, tzMinutes ?? 0) }) : Results.Unauthorized()).RequireAuthorization();
+
+IResult QuestReply(string? id, GameDatabase db, QuestRewards quests, int tz, Func<string, (List<GachaService.GachaResultWire>? rewards, string? error)> claim)
+{
+    if (id == null) return Results.Unauthorized();
+    if (!db.WalletReady(id) || !db.PlayerHeroesSeededPublic(id) || db.GetSkills(id) == null) return Results.BadRequest(new { error = "not_ready" });
+    var (rewards, error) = claim(id);
+    var state = quests.State(id, tz);
+    if (error != null) return Results.BadRequest(new { error, state });
+    return Results.Ok(new { state, claim = GachaSummonJson(new GachaService.GachaSummonResponse(db.GetWallet(id)!.Value, db.GetHeroes(id)!.Value, db.GetSkills(id)!.Value, rewards!)) });
+}
+app.MapPost("/quests/claim", (ClaimsPrincipal user, GameDatabase db, QuestRewards quests, QuestClaimBody body) =>
+    QuestReply(PlayerId(user), db, quests, body.tzMinutes, id => quests.Claim(id, body.tab ?? "", body.id ?? "", body.tzMinutes))).RequireAuthorization();
+app.MapPost("/quests/chest", (ClaimsPrincipal user, GameDatabase db, QuestRewards quests, QuestClaimBody body) =>
+    QuestReply(PlayerId(user), db, quests, body.tzMinutes, id => quests.OpenChest(id, body.tab ?? "", body.index, body.tzMinutes))).RequireAuthorization();
 
 app.MapGet("/rewards/townhall", (ClaimsPrincipal user, GameDatabase db) =>
     PlayerId(user) is { } id ? Results.Ok(new { claimed = TownHallRewards.Claimed(db, id) }) : Results.Unauthorized()).RequireAuthorization();
