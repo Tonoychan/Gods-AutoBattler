@@ -19,14 +19,6 @@ Hanuman needs 11 sheets: Idle, Walk, Run, Attack, Cast, Hit, Stunned, Death, Vic
 
 ---
 
-## What the trial taught us (Idle, 2026-12-25)
-
-Gemini does not draw 16 frames as one continuous motion: it draws short movements of 4 and repeats them across the
-rows, and a redo in the same chat comes back nearly the same. What works: give **each row its own job** (key poses in
-some rows, in-betweens in others) and let the importer put the frames in order (`<Anim>.frames = ...` in
-import.txt, repeats allowed). Hanuman's Idle used rows 1-2 woven and played forward and back
-(`Idle.frames = 1,5,2,6,3,7,4,7,3,6,2,5`, 12 fps): approved.
-
 ## Style block
 
 ```
@@ -106,22 +98,11 @@ little. Small movement only; the feet never move. Frame 16 flows back into frame
 ```
 
 ### 2. Walk (loop) → `Hanuman_Walk.png`
-Rows 1-2 are the key poses, rows 3-4 the in-betweens; the importer weaves them into one cycle
-(`Walk.frames = 1,9,2,10,3,11,4,12,5,13,6,14,7,15,8,16`).
 ```
-Animation: WALK, 16 frames, loop. A calm, confident walk to the right (strolling in town), walking in place: he
-stays centred in each cell. The mace held relaxed and low in the SAME hand with the SAME grip in all 16 frames; the
-free arm swings opposite to the legs; a gentle bob of the body; the tail sways behind.
-Lay the 16 frames out like this (each row has its own job):
-- Row 1 (frames 1-4), the first step's key poses: 1 contact (right foot forward, heel down), 2 down (weight drops
-  onto it, knees bent), 3 passing (left leg swings past the right), 4 up (body at its highest, left foot reaching).
-- Row 2 (frames 5-8), the second step's key poses, mirrored: 5 contact (left foot forward), 6 down, 7 passing
-  (right leg swings past), 8 up (right foot reaching).
-- Row 3 (frames 9-12), in-betweens of the first step: 9 exactly halfway between frames 1 and 2, 10 halfway between
-  2 and 3, 11 halfway between 3 and 4, 12 halfway between 4 and 5.
-- Row 4 (frames 13-16), in-betweens of the second step: 13 halfway between 5 and 6, 14 halfway between 6 and 7,
-  15 halfway between 7 and 8, 16 halfway between 8 and 1.
-Every frame is a different pose: no row repeats another row.
+Animation: WALK, 16 frames, loop. A calm, confident walk to the right (strolling in town). Full walk cycle: frames
+1-8 one step (contact, down, passing, up, with in-betweens), frames 9-16 the other step. The mace held relaxed and
+low in the SAME hand with the SAME grip in all 16 frames; the free arm swings opposite to the legs; a gentle bob of
+the body; the tail sways behind. Walk in place: he stays centred in each cell. Frame 16 flows back into frame 1.
 ```
 
 ### 3. Run (loop) → `Hanuman_Run.png`
