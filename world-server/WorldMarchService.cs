@@ -53,7 +53,10 @@ sealed class WorldMarchService
     }
 
     /// <summary>leader: the rally this squad joins; it then goes with it from the leader's castle, and home on its own.</summary>
-    (bool ok, WorldMarchDto? march, string? error) StartMarch(string playerId, MarchStartRequest req, WorldMarchRow? leader)
+    /// <param name="origin">Where it sets off when it isn't the castle (a squad sent on from its camp); it still walks home to the castle.</param>
+    /// <param name="keepLoadout">Its heroes' skills as they left the castle (a squad sent on from its camp).</param>
+    (bool ok, WorldMarchDto? march, string? error) StartMarch(string playerId, MarchStartRequest req, WorldMarchRow? leader,
+        (int x, int y)? origin = null, List<SquadHeroLoadout>? keepLoadout = null)
     {
         int slots = WorldMarchRules.MarchSlots(ServerTownHallLevel(playerId) ?? req.townHallLevel);
         if (req.squad < 0 || req.squad >= slots) return (false, null, "march_slot_locked");
@@ -76,7 +79,7 @@ sealed class WorldMarchService
         if (req.heroes.Any(marching.Contains)) return (false, null, "hero_busy");
         var down = db.HeroesDown(playerId, DateTime.UtcNow);
         if (req.heroes.Any(down.ContainsKey)) return (false, null, "hero_down");
-        var loadout = MarchLoadoutJson.Parse(req.heroesLoadout);
+        var loadout = keepLoadout ?? MarchLoadoutJson.Parse(req.heroesLoadout);
         if (loadout != null && db.GetSkills(playerId) != null && loadout
                 .SelectMany(l => l.Equipped ?? [])
                 .Any(s => !string.IsNullOrWhiteSpace(s) && !db.OwnsSkill(playerId, s!)))
@@ -91,17 +94,19 @@ sealed class WorldMarchService
         bool caravan = Caravans.IsCaravan(req.targetId.Trim());
         if (caravan && caravans.CanMarch(playerId, req.targetId.Trim(), rally) is { } noCaravan) return (false, null, noCaravan);
         if (caravan && home is not { X: >= 0 }) return (false, null, "no_castle");
-        var target = caravan ? caravans.Meet(req.targetId.Trim(), home!.Value.X, home.Value.Y, blessed, now) : TargetPosition(req.targetId.Trim());
+        var target = caravan ? caravans.Meet(req.targetId.Trim(), origin?.x ?? home!.Value.X, origin?.y ?? home!.Value.Y, blessed, now) : TargetPosition(req.targetId.Trim());
         if (target == null) return (false, null, caravan ? "caravan_gone" : "invalid_target");
         if (caravans.CanRaidPoint(playerId, req.targetId.Trim()) is { } noRaid) return (false, null, noRaid);
         if (EventLevels.OfTarget(req.targetId.Trim()) is { } ofEvent && !EventLevels.Open(db, playerId, ofEvent)) return (false, null, EventLevels.Why(ofEvent));
         if (AsuraInvasion.IsCamp(req.targetId.Trim()) && invasion.CanMarch(playerId, req.targetId.Trim(), rally) is { } why) return (false, null, why);
         if (TreasureHunt.IsSite(req.targetId.Trim()) && hunt.CanMarch(playerId, req.targetId.Trim(), rally) is { } noDig) return (false, null, noDig);
         if (home == null || home.Value.X < 0) return (false, null, "no_castle");
-        req.fromX = home.Value.X; req.fromY = home.Value.Y;
+        (req.fromX, req.fromY) = origin ?? (home.Value.X, home.Value.Y);
         (req.toX, req.toY) = target.Value;
         double tripSec = WorldMarchRules.TripSeconds(req.fromX, req.fromY, req.toX, req.toY);
         tripSec /= blessed;
+        // from a camp the way home (target to castle) is not the way out
+        double homeSec = origin == null ? tripSec : WorldMarchRules.TripSeconds(req.toX, req.toY, home.Value.X, home.Value.Y) / blessed;
         if (req.targetId.Trim() == DragonFeast.Target)   // the last check: it uses up an attack
         {
             var (no, speed) = dragon.SetOff(playerId, rally, tripSec, EventClock.Now);
@@ -109,7 +114,7 @@ sealed class WorldMarchService
             tripSec /= speed;
         }
         var arrive = setOff.AddSeconds(tripSec);
-        var back = arrive.AddSeconds(tripSec);
+        var back = arrive.AddSeconds(homeSec);
         if (WorldMarchRules.Tile(req.targetId.Trim()) != null) back = back.AddMinutes(WorldMarchRules.CampMinutes);
 
         if (leader != null)
@@ -145,11 +150,12 @@ sealed class WorldMarchService
                 SquadPower = Math.Max(0, req.squadPower),
                 AccountPower = Math.Max(0, req.accountPower),
                 AllianceTag = db.AllianceTagOf(playerId),   // the server alliance, not the client's claim
-                SquadLoadout = MarchLoadoutJson.Parse(req.heroesLoadout),
+                SquadLoadout = loadout,
                 JoinedAt = req.joinedAt,
+                ReturnSeconds = origin == null ? null : homeSec,
             }),
         };
-        caravans.Left(row, MarchLoadoutJson.Parse(req.heroesLoadout));
+        caravans.Left(row, loadout);
         db.InsertMarch(row);
         if (row.TargetId.StartsWith('c') || row.TargetId.StartsWith(WorldCastleFightService.PlayerCastlePrefix)) db.SetCastleShield(playerId, null); // attacking breaks your own shield
         if (rally && leader == null)
@@ -368,7 +374,49 @@ sealed class WorldMarchService
         rally = r.Rally,
         heroes = JsonSerializer.Deserialize<List<string>>(r.HeroesJson) ?? [],
         joinedJson = r.Rally ? rallyFightSvc.OthersJson(r) : "",
+        returnSeconds = ReturnSeconds(r),
     };
+
+    /// <summary>How long a march's walk home takes: its way out, unless it was sent on from a camp.</summary>
+    public static double ReturnSeconds(WorldMarchRow r)
+    {
+        try { if (JsonSerializer.Deserialize<MarchMeta>(r.MetaJson)?.ReturnSeconds is double s) return s; } catch (JsonException) { }
+        return (r.ArriveUtc - r.StartUtc).TotalSeconds;
+    }
+
+    /// <summary>
+    /// A new order for a squad camping on a tile (user, 2026-12-24): targetId "" = come home now; else it marches from its
+    /// camp to that target (attack, guard, another tile) as a march of its own, then walks home to the castle.
+    /// Returns the new march, or why not.
+    /// </summary>
+    public (WorldMarchDto? march, string? error) Order(string playerId, string marchId, string targetId)
+    {
+        var m = db.ListMarches(playerId).FirstOrDefault(x => x.Id == marchId);
+        if (m == null) return (null, "no_march");
+        var now = DateTime.UtcNow;
+        double homeSec = ReturnSeconds(m);
+        if (WorldMarchRules.Tile(m.TargetId) == null || m.Rally || m.RallyOf.Length > 0 || now < m.ArriveUtc || now >= m.BackUtc.AddSeconds(-homeSec))
+            return (null, "not_camping");
+        var home = db.GetWorldCastle(playerId);
+        if (home is not { X: >= 0 }) return (null, "no_castle");
+        if (string.IsNullOrWhiteSpace(targetId))
+        {
+            // the walk home starts now, from the camp
+            db.SetMarchBack(m.Id, now.AddSeconds(homeSec));
+            m.BackUtc = now.AddSeconds(homeSec);
+            return (ToDto(m), null);
+        }
+        var meta = JsonSerializer.Deserialize<MarchMeta>(m.MetaJson) ?? new MarchMeta();
+        var req = new MarchStartRequest
+        {
+            squad = m.Squad, targetId = targetId.Trim(), heroes = JsonSerializer.Deserialize<List<string>>(m.HeroesJson) ?? [],
+            squadPower = meta.SquadPower, accountPower = meta.AccountPower, townHallLevel = ServerTownHallLevel(playerId) ?? 1,
+        };
+        db.DeleteMarch(m.Id);   // the squad leaves its camp: the camp march is over, the new one takes its slot
+        var (ok, dto, error) = StartMarch(playerId, req, null, (m.ToX, m.ToY), meta.SquadLoadout);
+        if (!ok) db.InsertMarch(m);   // refused: it stays camping
+        return (ok ? dto : null, error);
+    }
 }
 
 sealed class WorldMarchRow
@@ -483,6 +531,8 @@ sealed class WorldOtherMarchDto
 
 sealed class WorldMarchDto
 {
+    /// <summary>Seconds of the walk home; 0 = as long as the way out (a march sent on from a camp differs).</summary>
+    public double returnSeconds { get; set; }
     public string id { get; set; } = "";
     public int squad { get; set; }
     public string targetId { get; set; } = "";

@@ -46,6 +46,16 @@ public sealed class OnlineWorldService : IWorldService
                 .Select(e => new WorldServer.CastleDefenceWire { hero = e.hero, equipped = e.equipped, x = e.cell.x, y = e.cell.y }).ToArray(),
         });
     }
+    /// <summary>A fighter's power from what it fought with, on the game's scale (PlayerPower): HP, the weighted stats, its skills.</summary>
+    public static int ReportPower(MatchUnit u)
+    {
+        int p = u.hp + PlayerPower.HeroStatWeight * (u.attack + u.defense + u.speed + u.armour + u.intelligence + u.luck);
+        if (!string.IsNullOrEmpty(u.unique)) p += PlayerPower.SkillPerLevel * (Mathf.Max(1, u.uniqueLevel) - 1);
+        for (int i = 0; i < u.skills.Length; i++)
+            if (!string.IsNullOrEmpty(u.skills[i])) p += PlayerPower.SkillPower(i < u.skillLevels.Length ? u.skillLevels[i] : 1);
+        return p;
+    }
+
     /// <summary>A server message becomes a System mail; one about an attack on the player a battle report with its replay.</summary>
     static async Task Notice(WorldServer.WorldNoticeWire n)
     {
@@ -53,7 +63,8 @@ public sealed class OnlineWorldService : IWorldService
         if (r == null) { PlayerMail.Send(MailKind.System, n.title, n.body, "World Map"); return; }
         static ReportSide Side(string name, List<MatchUnit> team, List<int> hp) => new ReportSide
         {
-            name = name, heroes = team.Select((u, i) => new ReportHero { hero = u.hero, level = u.level, fell = i < hp.Count && hp[i] <= 0 }).ToList(),
+            name = name, power = team.Sum(ReportPower),   // the report shows both sides' power (user)
+            heroes = team.Select((u, i) => new ReportHero { hero = u.hero, level = u.level, fell = i < hp.Count && hp[i] <= 0 }).ToList(),
         };
         bool lost = r.outcome == "LeftWon";
         // the server writes "Lost: 3,000 coins, 5,000 food."
@@ -240,6 +251,20 @@ public sealed class OnlineWorldService : IWorldService
 
     public string StartMarch(int squad, string siteId) => UseServerMarches ? "Please wait" : StartMarchAsync(squad, siteId).Result;
     public Task<string> StartMarchAsync(int squad, string siteId) => StartMarchAsync(squad, siteId, "");
+
+    public async Task<string> OrderAsync(int squad, string targetId)
+    {
+        var m = local.MarchOf(squad);
+        if (!UseServerMarches || m == null || string.IsNullOrEmpty(m.marchId)) return local.Order(squad, targetId);
+        if (!string.IsNullOrEmpty(targetId) && local.ValidateOrderTarget(targetId) is { } no) return no;
+        var (wire, err) = await WorldServer.MarchOrderAsync(m.marchId, targetId);
+        requestServerPoll = true;
+        if (wire == null) return err == "offline" ? "The server didn't answer. Try again in a moment." : MapServerMarchError(err);
+        local.State.marches.RemoveAll(x => x.marchId == m.marchId);
+        local.State.marches.Add(WorldMarchMapper.ToMarch(wire));
+        local.Save();
+        return null;
+    }
     public Task<string> JoinRallyAsync(int squad, March rally) =>
         UseServerMarches ? StartMarchAsync(squad, rally.target, rally.marchId) : Task.FromResult("The World Map server can't be reached");
 
@@ -458,6 +483,8 @@ public sealed class OnlineWorldService : IWorldService
 
     static string MapServerMarchError(string code) => code switch
     {
+        "not_camping" => "That squad isn't camping any more",
+        "no_march" => "That squad is home already",
         "march_slot_locked" => "That march slot is locked",
         "squad_busy" => "That squad is already marching",
         "no_march_slots" => "No free march slots",
@@ -473,7 +500,7 @@ public sealed class OnlineWorldService : IWorldService
         "dragon_no_attacks" => "You have no attacks left",
         "depot_limit" => $"You have {Caravans.PerDay} won depot raids a day, and squads on their way count",
         "caravan_gone" => "The caravan is home before your squad could be there",
-        "caravan_guarded" => "Your caravan already has a guard",
+        "caravan_guarded" => "That caravan already has a guard",
         "caravan_ally" => "You can't raid your own alliance",
         "dig_limit" => "You have no digs left today",
         "camp_needs_rally" => "A big camp takes a rally",

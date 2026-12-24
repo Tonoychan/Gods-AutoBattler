@@ -39,13 +39,14 @@ public class OnboardingOverlay
         v.gameObject.SetActive(false);
     }
 
-    /// <summary>Vishvakarma and his bubble sit bottom-left, or bottom-right when the target is under them.</summary>
+    /// <summary>Vishvakarma and his bubble sit bottom-left, or bottom-right when the target is on the left half or under them.</summary>
     void PlaceGuide(Rect? target)
     {
         var g = v.guide.rectTransform;
         var guideRect = new Rect(guidePos, new Vector2(g.sizeDelta.x * 0.8f, g.sizeDelta.y));   // the art is narrower than its box
         var bubbleRect = new Rect(bubblePos, v.bubble.sizeDelta);
-        bool right = target is Rect t && (guideRect.Overlaps(t) || bubbleRect.Overlaps(t));
+        // opposite the target: a target on the left half puts him on the right (user: at any screen width, not only when they touch)
+        bool right = target is Rect t && (t.center.x < canvasRoot.rect.width * 0.5f || guideRect.Overlaps(t) || bubbleRect.Overlaps(t));
         foreach (var (rt, pos) in new[] { (g, guidePos), (v.bubble, bubblePos) })
         {
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(right ? 1f : 0f, 0f);

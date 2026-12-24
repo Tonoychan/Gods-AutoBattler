@@ -262,6 +262,8 @@ sealed class MarchMeta
     public List<SquadHeroLoadout>? SquadLoadout { get; set; }
     /// <summary>When a squad that joined a rally reaches the leader's castle.</summary>
     public DateTime JoinedAt { get; set; }
+    /// <summary>A march sent on from a camp: its walk home (target to castle) takes this long, not its way out. Null = the way out.</summary>
+    public double? ReturnSeconds { get; set; }
 }
 
 public sealed class SquadHeroLoadout

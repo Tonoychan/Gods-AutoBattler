@@ -32,7 +32,7 @@ public static class Onboarding
     internal const string LegacyFirstHeroId = "Hanuman";
     internal const string LegacySecondHeroId = "Ganesha";
     internal const string LegacyFirstSkillId = "20_WarCry";
-    internal const string LegacyThirdHeroId = "Ganesha";
+    internal const string LegacyThirdHeroId = "Vishnu";   // not the x10 shards' hero (Ganesha): the player owns that one by Level 0
     internal const int LegacyLevel0Coins = 500;
     internal const int LegacyLevel0Xp = 100;
     internal static readonly string[] LegacyLevel0EnemyIds = { "DraugrFoe", "RakshasaFoe" };

@@ -40,8 +40,8 @@ public partial class WorldMapController
         string place = $"X {x} · Y {y}";
         Select(x, y, 2f * World.HalfW);
         hud.ShowTileCard(place,
-            () => { GameChat.SendWorld(place); hud.Toast("Shared in Global chat"); },
-            Alliance.Service.Mine != null ? () => { Alliance.Service.SendChat(place); hud.Toast("Shared in Alliance chat"); } : (System.Action)null,
+            () => { GameChat.SendWorld(hud.TileShareText(place)); hud.Toast("Shared in Global chat"); },
+            Alliance.Service.Mine != null ? () => { Alliance.Service.SendChat(hud.TileShareText(place)); hud.Toast("Shared in Alliance chat"); } : (System.Action)null,
             () => OpenSquads(World.TileId(x, y), place),
             () => TeleportHere(x, y));
     }

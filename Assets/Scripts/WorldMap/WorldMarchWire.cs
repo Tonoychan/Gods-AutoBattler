@@ -25,6 +25,7 @@ public static class WorldMarchMapper
             rallyOf = dto.rallyOf ?? "",
             heroes = dto.heroes != null ? new List<string>(dto.heroes) : new List<string>(),
             joined = Joined(dto.joinedJson),
+            returnTicks = dto.returnSeconds > 0 ? TimeSpan.FromSeconds(dto.returnSeconds).Ticks : 0,
         };
     }
 

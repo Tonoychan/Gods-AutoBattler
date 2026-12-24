@@ -1,0 +1,79 @@
+# The hosted stack (Docs/HANDOFF.md, Oracle setup): Postgres, the world server, the admin tool and Caddy for HTTPS.
+# On the server, from the repo root:  docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
+# Only Caddy has public ports (80, 443). Postgres, the world server and the admin tool are reachable only inside.
+name: gods
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: gods
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}
+      POSTGRES_DB: gods_world
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gods -d gods_world"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  admin:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    environment:
+      ADMIN_BOOTSTRAP_EMAIL: ${ADMIN_EMAIL:?set ADMIN_EMAIL in deploy/.env}
+      ADMIN_BOOTSTRAP_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in deploy/.env}
+    volumes:
+      - gamedata:/data   # workspaces, admin users and blueprint.json, which the world server reads
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/health >/dev/null"]
+      interval: 15s
+      timeout: 3s
+      retries: 10
+
+  world:
+    build:
+      context: ..
+      dockerfile: world-server/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+      admin: { condition: service_healthy }   # it writes /data/blueprint.json on its first start
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      Database__Provider: Postgres
+      ConnectionStrings__Game: Host=db;Port=5432;Database=gods_world;Username=gods;Password=${POSTGRES_PASSWORD}
+      Gacha__BlueprintPath: /data/blueprint.json   # re-read when the admin saves: no restart
+    volumes:
+      - gamedata:/data:ro
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET /health HTTP/1.0\\r\\n\\r\\n\" >&3 && grep -q postgres <&3'"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [world, admin]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?set API_DOMAIN in deploy/.env}
+      ADMIN_DOMAIN: ${ADMIN_DOMAIN:?set ADMIN_DOMAIN in deploy/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data   # the HTTPS certificates: keep them, or Let's Encrypt limits new ones
+      - caddy_config:/config
+
+volumes:
+  pgdata:
+  gamedata:
+  caddy_data:
+  caddy_config:

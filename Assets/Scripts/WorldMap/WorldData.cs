@@ -162,6 +162,11 @@ public class March
     public string owner = "", ownerTag = "";
     /// <summary>Heading for the player's castle.</summary>
     public bool hostile;
+    /// <summary>Ticks of the walk home when it isn't the way out (a squad sent on from its camp); 0 = the way out.</summary>
+    public long returnTicks;
+    public long ReturnTicks => returnTicks > 0 ? returnTicks : arrive - start;
+    /// <summary>When the squad starts walking home.</summary>
+    public long HomeFrom => back - ReturnTicks;
 }
 
 /// <summary>One hero a Hamsa saw: where it stands (x = column, 0 = front), level, stars and skills.</summary>

@@ -94,3 +94,6 @@ crashlytics-build.properties
 # Android signing keys never go in git
 *.keystore
 *.jks
+
+# hosted server secrets (deploy/.env.example is the template)
+/deploy/.env

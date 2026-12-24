@@ -15,4 +15,8 @@ public class EventCardView : MonoBehaviour
     public TMP_Text openLabel;
     public GameObject badge;
     public TMP_Text badgeText;
+    [Header("State look (On now, Coming, Locked)")]
+    public Image tagBg;
+    public TMP_Text tagText;
+    public GameObject timerPill, lockIcon;
 }

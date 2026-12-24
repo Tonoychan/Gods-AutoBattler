@@ -1,0 +1,11 @@
+# HTTPS for both servers; Caddy gets and renews the certificates by itself (needs ports 80 + 443 open).
+{$API_DOMAIN} {
+	encode gzip
+	reverse_proxy world:8080
+}
+
+# The admin page, and /blueprint + /health that the game reads from it (step 4.4 will lock the rest).
+{$ADMIN_DOMAIN} {
+	encode gzip
+	reverse_proxy admin:3000
+}

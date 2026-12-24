@@ -14,7 +14,7 @@ const adminAuth = require("./lib/adminAuth");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const BLUEPRINT_PATH = path.join(__dirname, "blueprint.json");
+const { BLUEPRINT_PATH } = require("./lib/dataDir");
 
 app.use(cors());
 app.use(express.json({ limit: "2mb" }));
@@ -739,7 +739,9 @@ async function bootstrapProductionFromLegacyFile() {
     return;
   }
   try {
-    const raw = await fsp.readFile(BLUEPRINT_PATH, "utf8");
+    // a new GODS_DATA_DIR is empty: start from the blueprint in the repo
+    const raw = await fsp.readFile(BLUEPRINT_PATH, "utf8").catch((err) =>
+      err.code === "ENOENT" ? fsp.readFile(path.join(__dirname, "blueprint.json"), "utf8") : Promise.reject(err));
     const config = JSON.parse(raw);
     const bootstrapName = "prod_bootstrap";
     await workspaces.createWorkspace({
@@ -751,6 +753,7 @@ async function bootstrapProductionFromLegacyFile() {
       clonedFrom: "legacy-blueprint.json",
     });
     await activeVersions.setActiveVersion("Production", bootstrapName);
+    await mirrorActiveProductionToLegacyFile(config);   // the world server's copy
     console.log(`  Migrated blueprint.json → Production/${bootstrapName} (active for players).`);
   } catch (err) {
     if (err.code !== "ENOENT") console.warn("  Production bootstrap skipped:", err.message);
@@ -768,8 +771,8 @@ app.get(["/", "/index.html"], async (req, res) => {
 app.use(express.static(path.join(__dirname, "public")));
 
 async function runStartupMigrations() {
+  await adminAuth.ensureBootstrapAdmin();   // outside the try: a hosted server without its admin login must not start
   try {
-    await adminAuth.ensureBootstrapAdmin();
     const added = await workspaces.syncIndexFromDisk();
     if (added > 0) {
       console.log(`  Rebuilt workspaces index: registered ${added} version file(s) from disk.`);

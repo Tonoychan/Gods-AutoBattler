@@ -122,7 +122,7 @@ sealed class WorldBuildingFightService
             Lineup = meta?.SquadLoadout ?? heroes.Select(h => new SquadHeroLoadout { Hero = h }).ToList(),
         });
         // it holds the slot until the window ends, then walks home
-        db.SetMarchBack(march.Id, WindowEnd(building) + (march.ArriveUtc - march.StartUtc));
+        db.SetMarchBack(march.Id, WindowEnd(building).AddSeconds(WorldMarchService.ReturnSeconds(march)));
         rep.lines.Add($"Your squad holds a slot until the fight ends. Most lineups then wins: {Count(building)}.");
         CopyBuildingState(rep, building, playerId);
         db.SaveMapBuilding(building, shard);
@@ -169,7 +169,7 @@ sealed class WorldBuildingFightService
         b.Defenders.Remove(d);
         if (d.MarchId.Length == 0) return;
         var m = db.ListMarches(d.PlayerId).FirstOrDefault(x => x.Id == d.MarchId);
-        if (m != null) db.SetMarchBack(m.Id, at + (m.ArriveUtc - m.StartUtc));
+        if (m != null) db.SetMarchBack(m.Id, at.AddSeconds(WorldMarchService.ReturnSeconds(m)));
         db.SetHeroesDown(d.PlayerId, d.Lineup.Select(l => l.Hero).ToList(), at.AddMinutes(WorldCastleRules.DownMinutes));
     }
 

@@ -95,6 +95,7 @@ public class EventsScreen
         v.gameObject.SetActive(true);
         v.transform.SetAsLastSibling();
         tab = which ?? EventsTab.Live;
+        if (tab == EventsTab.Live) live.ShowCalendar();   // opening Events always lands on its Calendar tab (user)
         LiveEvents.Refresh();
         Opened();
         Refresh();

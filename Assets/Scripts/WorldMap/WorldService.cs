@@ -79,6 +79,9 @@ public interface IWorldService
     /// <summary>Joins an alliance member's gathering rally with a squad; returns why not, or null.</summary>
     System.Threading.Tasks.Task<string> JoinRallyAsync(int squad, March rally) => System.Threading.Tasks.Task.FromResult("The World Map server can't be reached");
     System.Threading.Tasks.Task<string> CancelRallyAsync(int squad) => System.Threading.Tasks.Task.FromResult(CancelRally(squad));
+    /// <summary>A camping squad's new order (user, 2026-12-24): march on to targetId from its camp (attack, guard, another
+    /// tile), or "" = come home now. Null = done, else why not.</summary>
+    System.Threading.Tasks.Task<string> OrderAsync(int squad, string targetId) => System.Threading.Tasks.Task.FromResult("Not on this map");
     System.Threading.Tasks.Task<string> DefendBuildingAsync(string siteId) => System.Threading.Tasks.Task.FromResult(DefendBuilding(siteId));
     System.Threading.Tasks.Task<string> RemoveDefenderAsync(string siteId, int index) => System.Threading.Tasks.Task.FromResult(RemoveDefender(siteId, index));
     System.Threading.Tasks.Task<string> BuyAsync(int index, System.Collections.Generic.List<RewardItem> got) => System.Threading.Tasks.Task.FromResult(Buy(index, got));
@@ -156,7 +159,7 @@ public static class World
     /// <summary>Until when a squad stays at its target; then it walks home. A caravan's guard is with it all the way home.</summary>
     public static long StayEnds(March m)
     {
-        long leaves = m.back - (m.arrive - m.start);
+        long leaves = m.HomeFrom;
         return Caravans.IsCaravan(m.target) && leaves > m.arrive + TimeSpan.TicksPerSecond ? m.back : leaves;   // a raider turns back at once
     }
     /// <summary>What a squad does that stays at its target for a while.</summary>

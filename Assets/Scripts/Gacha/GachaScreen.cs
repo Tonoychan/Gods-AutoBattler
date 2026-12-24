@@ -226,10 +226,13 @@ public class GachaScreen
         v.resultsTitle.text = $"Summon x{pulls}";
         // x100: the same rewards are added up into one card each, smaller cards in rows of nine that scroll
         bool big = pulls > 10 && grid == v.grid;
-        if (big) results = Merge(results);
+        // the tutorial's two Summon x10 give ten of the same shards: one card "x10" instead of ten "x1" (user)
+        bool tutorialTen = !Onboarding.IsDone && pulls == 10 && (Onboarding.Step == Onboarding.SummonTenHero || Onboarding.Step == Onboarding.SummonTenSkill);
+        if (big || tutorialTen) results = Merge(results);
         var gl = v.grid.GetComponent<GridLayoutGroup>();
         if (gl != null) gl.constraintCount = big ? 9 : 5;
         v.grid.localScale = Vector3.one * (big ? 0.6f : 1f);
+        v.grid.anchoredPosition = Vector2.zero;   // each reveal starts at the top row
         skipReveal = false;
         var lib = BattleFxLibrary.Instance;
 
@@ -300,7 +303,8 @@ public class GachaScreen
         var inv = PlayerInventory.Current;
         var ready = results.Where(r => (r.hero != null && inv.CanCombineHero(r.hero.name)) || (r.skill != null && inv.CanCombineSkill(r.skill.name)))
                            .Select(r => r.Name).Distinct().ToList();
-        if (ready.Count > 0) parts.Add($"{string.Join(", ", ready)} can be combined!");
+        // names only while they fit on the line (a Summon x100 can make ten ready at once)
+        if (ready.Count > 0) parts.Add(ready.Count <= 2 ? $"{string.Join(" and ", ready)} can be combined!" : $"{ready.Count} can be combined in your Backpack!");
         return string.Join("  ·  ", parts);
     }
 

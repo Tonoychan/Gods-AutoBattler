@@ -5,9 +5,9 @@ partial class GameDatabase
     void InitShardChatSchema(DbConnection c)
     {
         using var cmd = c.CreateCommand();
-        cmd.CommandText = """
+        cmd.CommandText = $$"""
             CREATE TABLE IF NOT EXISTS shard_chat (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id {{(provider == GameDbProvider.Postgres ? "BIGSERIAL PRIMARY KEY" : "INTEGER PRIMARY KEY AUTOINCREMENT")}},
                 shard_id TEXT NOT NULL,
                 channel INTEGER NOT NULL,
                 alliance_tag TEXT NOT NULL DEFAULT '',
@@ -28,8 +28,8 @@ partial class GameDatabase
         using var cmd = c.CreateCommand();
         cmd.CommandText = """
             INSERT INTO shard_chat (shard_id, channel, alliance_tag, player_id, sender_name, body, created_utc)
-            VALUES ($sh, $ch, $tag, $pid, $nm, $body, $ts);
-            SELECT last_insert_rowid();
+            VALUES ($sh, $ch, $tag, $pid, $nm, $body, $ts)
+            RETURNING id;
             """;
         SetParam(cmd, "$sh", shardId);
         SetParam(cmd, "$ch", (int)channel);

@@ -623,6 +623,8 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         long fightTicks = System.TimeSpan.FromSeconds(FightSec).Ticks, dieTicks = System.TimeSpan.FromSeconds(DieSec).Ticks;
         markers.TryGetValue(key, out var mk);
         Vector3 home = World.TileToWorld(m.fromX, m.fromY), target = World.TileToWorld(m.toX, m.toY);
+        // a squad sent on from its camp set off there, but walks home to the castle
+        Vector3 castle = m.owner == "" && m.returnTicks > 0 ? World.TileToWorld(World.Service.Player.x, World.Service.Player.y) : home;
         // the squad stops in front of the target, not on top of it
         Vector3 stand = target + (home - target).normalized * 1.3f;
         if (mk.marker == null)
@@ -664,18 +666,18 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
             mode = now < m.arrive + fightTicks || !m.fought ? MarchSquadView.Mode.Fight : MarchSquadView.Mode.Wait;
             if (label) clock = m.owner != "" ? $"{who} · Fighting!" : "Fighting!";
         }
-        else if (now < m.back - (m.arrive - m.start))
+        else if (now < m.HomeFrom)
         {
             // a squad holding a Neutral-Building slot: it stands there until the fight window ends or it's beaten
             feet = stand;
             toward = target;
             mode = MarchSquadView.Mode.Wait;
-            if (label) clock = m.owner != "" ? $"{who} · {World.Staying(m.target).ToLowerInvariant()}" : $"{World.Staying(m.target)} · {Clock(m.back - (m.arrive - m.start) - now)}";
+            if (label) clock = m.owner != "" ? $"{who} · {World.Staying(m.target).ToLowerInvariant()}" : $"{World.Staying(m.target)} · {Clock(m.HomeFrom - now)}";
         }
         else
         {
-            feet = Vector3.Lerp(stand, home, Progress(System.Math.Max(m.arrive + fightTicks + dieTicks, m.back - (m.arrive - m.start)), m.back, now));
-            toward = home;
+            feet = Vector3.Lerp(stand, castle, Progress(System.Math.Max(m.arrive + fightTicks + dieTicks, m.HomeFrom), m.back, now));
+            toward = castle;
             mode = MarchSquadView.Mode.Run;
             if (label) clock = m.owner != "" ? $"{who} · going home" : $"Coming back · {Clock(m.back - now)}";
         }
@@ -942,6 +944,8 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
     {
         var p = World.WorldToTile(worldPos);
         if (placing >= 0) { PickSpot(p); return; }
+        if (ordering >= 0) { PickOrderTarget(p, World.WorldToTile(worldPos + Vector3.down * 0.8f)); return; }
+        if (CampingAt(p) is { } camping) { OpenCamp(camping); return; }
         // a tap on the map closes the Find panel (and still opens what was tapped, e.g. the found beast)
         if (FindView != null && FindView.gameObject.activeSelf) CloseFind();
         // the art stands above its tile: a tap on a castle's roof is a tap on the castle, so also look a little lower

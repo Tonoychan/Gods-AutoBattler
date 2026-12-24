@@ -59,7 +59,7 @@ public class WorldPoller : MonoBehaviour
     static bool Due(March m)
     {
         long now = DateTime.UtcNow.Ticks;
-        return m.fought ? TreasureHunt.IsSite(m.target) && m.back - (m.arrive - m.start) <= now : (m.rally ? m.start : m.arrive) <= now;
+        return m.fought ? TreasureHunt.IsSite(m.target) && m.HomeFrom <= now : (m.rally ? m.start : m.arrive) <= now;
     }
 
     static bool Moving(March m)

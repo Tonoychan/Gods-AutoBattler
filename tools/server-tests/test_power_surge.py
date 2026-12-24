@@ -83,7 +83,7 @@ def test(server):
     day(2, "a summon on the training day", lambda: a.post("/gacha/summon", {"pulls": 1, "coinCost": 200, "shrineLevel": 1}), 0)
     day(3, "a campaign win", lambda: a.post("/activity/report", {"kind": "campaignWin", "amount": 1}), 40)
     check(a.post("/activity/report", {"kind": "castleWin", "amount": 5}, ok=False)[1]["error"] == "unknown_kind", "the game can't report what the server counts itself")
-    server.sql("INSERT INTO skill_shards (player_id, skill_id, count) VALUES (?, '02_Cleave', 500) ON CONFLICT DO UPDATE SET count = 500", (a.id,))
+    server.sql("INSERT INTO skill_shards (player_id, skill_id, count) VALUES (?, '02_Cleave', 500) ON CONFLICT (player_id, skill_id) DO UPDATE SET count = 500", (a.id,))
     day(4, "a skill upgrade", lambda: a.post("/skills/upgrade", {"skillId": "02_Cleave"}), 100)
 
     on_day(5)

@@ -307,6 +307,20 @@ public class MailScreen
         _ => ("DEFENCE LOST", Red),
     };
 
+    /// <summary>A report saved before powers were kept: work them out from its replay, keep them, show them.</summary>
+    async void PowersFromReplay(MailItem m)
+    {
+        var r = m.report;
+        var rec = await Replays.Load(r.replay);
+        if (rec == null || r.mine.power != 0 || r.theirs.power != 0) return;
+        var mineTeam = r.mineRight ? rec.right : rec.left;
+        var theirTeam = r.mineRight ? rec.left : rec.right;
+        r.mine.power = mineTeam.Sum(OnlineWorldService.ReportPower);
+        r.theirs.power = theirTeam.Sum(OnlineWorldService.ReportPower);
+        PlayerMail.Current.Save();
+        if (v != null && picked == m.id) FillReport(m);
+    }
+
     void FillReport(MailItem m)
     {
         var r = m.report;
@@ -326,6 +340,7 @@ public class MailScreen
         v.reportNote.rectTransform.offsetMax = new Vector2(v.reportNote.rectTransform.offsetMax.x, won > 0 ? -596f : loot ? -524f : -390f);   // under the tiles or the loot row
         ShowSide(r.mine, v.mineName, v.minePower, v.mineFaces, "You");
         ShowSide(r.theirs, v.theirName, v.theirPower, v.theirFaces, r.opponent);
+        if (r.mine.power == 0 && r.theirs.power == 0 && !string.IsNullOrEmpty(r.replay)) PowersFromReplay(m);
         v.reportNote.text = r.simulated
             ? (r.outcome == MailReport.Outcome.Win || r.outcome == MailReport.Outcome.Loss
                 ? (r.pve ? "Your squad fought out on the map, so only the lineups are known." : "Your squad fought at their castle, so only the lineups are known.")

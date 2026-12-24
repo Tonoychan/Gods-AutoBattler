@@ -272,6 +272,7 @@ public class LevelBattleController : MonoBehaviour
         }
         if (h.speed != null)
         {
+            h.speed.gameObject.SetActive(!Tutorial);   // the first battle has no speed button (user: its tutorial is planned later)
             h.speedLabel.text = battle.SpeedText;
             h.speed.onClick.AddListener(() => { battle.CycleSpeed(); h.speedLabel.text = battle.SpeedText; });
         }
@@ -576,7 +577,7 @@ public class LevelBattleController : MonoBehaviour
                 break;
             case Onboarding.SpeedUp:
                 // during the fight the overlay only blocks: no pause, speed or back while Level 0 plays
-                if (header == null || header.speed == null) { Onboarding.Step = Onboarding.Fighting; onboarding.Block(); break; }
+                if (header == null || header.speed == null || !header.speed.gameObject.activeSelf) { Onboarding.Step = Onboarding.Fighting; onboarding.Block(); break; }
                 AtStep(Onboarding.Step, header.speed, $"Tap the {R("speed")} button to watch it faster. Here we go!",
                     () => { header.speed.onClick.Invoke(); Onboarding.Step = Onboarding.Fighting; onboarding.Block(); });
                 break;

@@ -69,13 +69,15 @@ sealed class Caravans(GameDatabase db, HeroCombatData heroes, ILogger<Caravans> 
 
     // ---------------------------------------------------------------- marches to it
 
-    /// <summary>Why the player can't send a squad to it, or null: their own one gets a guard, any other is raided.</summary>
+    /// <summary>Its owner's and their alliance's (user, 2026-12-24: allies may guard it too).</summary>
+    bool Friendly(Caravan v, string playerId) => v.PlayerId == playerId || v.Tag != "" && v.Tag == db.AllianceTagOf(playerId);
+
+    /// <summary>Why the player can't send a squad to it, or null: their own or an ally's gets a guard (one at a time), any other is raided.</summary>
     public string? CanMarch(string playerId, string id, bool rally)
     {
         if (rally) return "invalid_target";
         if (db.GetCaravan(id) is not { } v || v.Home <= DateTime.UtcNow) return "caravan_gone";
-        if (v.PlayerId == playerId) return v.GuardFrom != null ? "caravan_guarded" : null;
-        return v.Tag != "" && v.Tag == db.AllianceTagOf(playerId) ? "caravan_ally" : null;
+        return Friendly(v, playerId) ? (v.GuardFrom != null ? "caravan_guarded" : null) : null;
     }
 
     /// <summary>Where a squad that leaves now meets it, or null when it is home before that.</summary>
@@ -93,7 +95,7 @@ sealed class Caravans(GameDatabase db, HeroCombatData heroes, ILogger<Caravans> 
     /// <summary>A squad left for it. A guard stays with it all the way, so it is home when the caravan is.</summary>
     public void Left(WorldMarchRow march, List<SquadHeroLoadout>? loadout)
     {
-        if (!IsCaravan(march.TargetId) || db.GetCaravan(march.TargetId) is not { } v || v.PlayerId != march.PlayerId) return;
+        if (!IsCaravan(march.TargetId) || db.GetCaravan(march.TargetId) is not { } v || !Friendly(v, march.PlayerId)) return;
         march.BackUtc = v.Home;
         db.SetCaravanGuard(v.Id, Power(Squad(march, loadout, true)), march.ArriveUtc);
     }
@@ -111,11 +113,10 @@ sealed class Caravans(GameDatabase db, HeroCombatData heroes, ILogger<Caravans> 
         {
             // shortcut: fought when the raider's game asks, like a castle attack; one whose game is closed on the way can come too late
             var v = db.GetCaravan(march.TargetId);
-            if (v?.PlayerId == playerId) return null;
+            if (v != null && Friendly(v, playerId)) return null;   // a guard: it walks along
             var rep = new WorldPveFightDto { marchId = march.Id, targetId = march.TargetId, resolvedOnServer = true, siteKind = "caravan" };
             var mine = Squad(march, meta?.SquadLoadout, true);
-            string? why = v == null || v.Home <= march.ArriveUtc ? "It is home, or someone raided it first." : mine.Count == 0 ? "Your squad is empty."
-                : v.Tag != "" && v.Tag == db.AllianceTagOf(playerId) ? "It is your own alliance's." : null;
+            string? why = v == null || v.Home <= march.ArriveUtc ? "It is home, or someone raided it first." : mine.Count == 0 ? "Your squad is empty." : null;
             if (why != null)
             {
                 rep.noFight = true;
@@ -159,13 +160,13 @@ sealed class Caravans(GameDatabase db, HeroCombatData heroes, ILogger<Caravans> 
 
     static int HonorFor(int guardPower) => GameRules.CaravanGuardHonor + guardPower / WorldCastleRules.PowerPerExtraHonor;
 
-    /// <summary>Who defends it at a moment; guard: the owner's squad that does.</summary>
+    /// <summary>Who defends it at a moment; guard: the squad that does, its owner's or an ally's.</summary>
     List<FightUnit> Guards(Caravan v, DateTime at, out WorldMarchRow? guard)
     {
         guard = null;
         if (!v.Guarded(at)) return [];
         if (v.Bot) return BotTeamGenerator.TeamOfPower(heroes.Catalog, v.Id, v.GuardPower);
-        guard = db.ListMarches(v.PlayerId).FirstOrDefault(m => m.TargetId == v.Id);
+        guard = db.MarchesTo(v.Id).FirstOrDefault(m => Friendly(v, m.PlayerId));
         return guard == null ? [] : Squad(guard, JsonSerializer.Deserialize<MarchMeta>(guard.MetaJson)?.SquadLoadout, false);
     }
 
@@ -176,12 +177,16 @@ sealed class Caravans(GameDatabase db, HeroCombatData heroes, ILogger<Caravans> 
     void Lost(Caravan v, WorldMarchRow? guard, DateTime at, string raider, string replayId)
     {
         if (v.Bot) return;
-        if (db.ListMarches(v.PlayerId).FirstOrDefault(m => m.TargetId == v.Id) is { } sent)   // also one that was still on its way to it
+        if (db.MarchesTo(v.Id).FirstOrDefault(m => Friendly(v, m.PlayerId)) is { } sent)   // also one that was still on its way to it
         {
             var (x, y) = v.At(at);
             db.SendGuardHome(sent.Id, x, y, at, WorldMarchRules.TripSeconds(sent.FromX, sent.FromY, x, y));
         }
-        if (guard != null) db.SetHeroesDown(v.PlayerId, JsonSerializer.Deserialize<List<string>>(guard.HeroesJson) ?? [], at.AddMinutes(WorldPveRules.DownMinutes));
+        if (guard != null)
+        {
+            db.SetHeroesDown(guard.PlayerId, JsonSerializer.Deserialize<List<string>>(guard.HeroesJson) ?? [], at.AddMinutes(WorldPveRules.DownMinutes));
+            if (guard.PlayerId != v.PlayerId) db.AddNotice(guard.PlayerId, $"{raider} raided {v.Name}'s caravan", "Your squad guarded it and lost. It rests, then walks home.", replayId);
+        }
         db.AddNotice(v.PlayerId, $"{raider} raided your caravan", $"{(guard == null ? "Nobody guarded it. " : "")}Lost: {v.Amount:N0} {v.Kind}.", replayId);
     }
 

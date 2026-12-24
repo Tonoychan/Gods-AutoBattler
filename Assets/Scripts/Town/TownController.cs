@@ -401,11 +401,16 @@ public partial class TownController : MonoBehaviour, ISceneReady
         RunOnboarding();
     }
 
-    IEnumerator CoinsFromCallout()
+    int coinsFlownFor = -1;   // a step can run again (a screen reopened): its coins fly once
+
+    IEnumerator CoinsFromCallout(int step, bool toPill)
     {
+        if (coinsFlownFor == step) yield break;
+        coinsFlownFor = step;
+        if (toPill) hud?.HoldCoins(Mathf.Max(0, PlayerInventory.Current.coins - Onboarding.StartCoins));   // the pill counts up when they land
         yield return new WaitForSecondsRealtime(onboarding.StepDelay + 0.35f);   // the callout is up and read for a moment
-        if (Onboarding.Step == Onboarding.GotCoins) hud?.FlyCoins(onboarding.Bubble);
-        else hud?.ReleaseCoins();
+        if (Onboarding.Step == step && hud != null) yield return hud.FlyCoins(onboarding.Bubble, canvasRoot, toPill);
+        else if (toPill) hud?.ReleaseCoins();
     }
 
     IEnumerator RunOnboardingSoon()
@@ -507,8 +512,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
                 break;
             case Onboarding.GotCoins:
                 // the 200 coins fly out of the callout onto the coin pill, which counts 0 -> 200 (user)
-                hud?.HoldCoins(Mathf.Max(0, PlayerInventory.Current.coins - Onboarding.StartCoins));
-                StartCoroutine(CoinsFromCallout());
+                StartCoroutine(CoinsFromCallout(Onboarding.GotCoins, true));
                 ShowStep(step, ShrineRect, $"The Shrine stands again! Here are {R(Onboarding.StartCoins + " coins")}. We use coins to call heroes at the Shrine: {R($"one summon costs {GachaBanner.Standard.Cost(1)}")}. Tap the Shrine to go in.",
                     () => { CloseScreens(); OpenGacha(); Next(Onboarding.SummonOnce); });
                 break;
@@ -543,6 +547,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
                 break;
             case Onboarding.HeroesIntro:
                 Ensure(heroes.IsOpen, heroes.Open);
+                StartCoroutine(CoinsFromCallout(Onboarding.HeroesIntro, false));   // the Heroes screen covers the coin pill: they fly off the top (user)
                 AtStep(step, null, $"These are all the heroes in the game. The bright ones are yours; the rest wait to be summoned. Here are {R($"{RewardItem.Short(tenCost * 2)} coins")}: enough for {R("two Summon x10")}!",
                     () => { PlayerInventory.Current.AddCoins(tenCost * 2); Next(Onboarding.HeroesToSummon); });
                 break;

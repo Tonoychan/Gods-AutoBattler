@@ -305,19 +305,18 @@ public class TownHudView : MonoBehaviour
 
     /// <summary>Coins fly from <paramref name="from"/> (the tutorial's callout) onto the coin pill, which counts up from the
     /// held number to the wallet (user; the Town's claims fly and count up, see Docs ui-motion).</summary>
-    public void FlyCoins(RectTransform from) => StartCoroutine(FlyCoinsRoutine(from));
-
-    IEnumerator FlyCoinsRoutine(RectTransform from)
+    /// <paramref name="toPill"/> false: a screen covers the HUD, so they fly up off the top of the screen and nothing counts.
+    /// Run by the Town (<paramref name="layer"/> = its canvas): the HUD itself is switched off while a screen covers it.
+    public IEnumerator FlyCoins(RectTransform from, RectTransform layer, bool toPill = true)
     {
-        var pill = coins != null ? coins.transform.parent as RectTransform : null;
-        var layer = coins != null && coins.canvas != null ? (RectTransform)coins.canvas.rootCanvas.transform : null;
-        if (pill == null || layer == null || from == null) { heldCoins = null; Refresh(); yield break; }
+        var pill = toPill && coins != null && coins.gameObject.activeInHierarchy ? coins.transform.parent as RectTransform : null;
+        if (layer == null || from == null) { heldCoins = null; Refresh(); yield break; }
         const int Pieces = 8;
         const float Flight = 0.7f, Gap = 0.06f, Count = 0.8f;
         Vector2 a = layer.InverseTransformPoint(from.TransformPoint(from.rect.center));
-        var icon = (RectTransform)pill.Find("Icon");
-        var end = icon != null ? icon : pill;
-        Vector2 b = layer.InverseTransformPoint(end.TransformPoint(end.rect.center));
+        var end = pill != null ? (RectTransform)pill.Find("Icon") ?? pill : null;
+        Vector2 b = end != null ? (Vector2)layer.InverseTransformPoint(end.TransformPoint(end.rect.center))
+                                : new Vector2(a.x, layer.rect.yMax + 120f);   // straight up, past the top edge
         var flying = new List<(RectTransform rt, Vector2 ctrl)>();
         for (int i = 0; i < Pieces; i++)
         {
@@ -344,16 +343,17 @@ public class TownHudView : MonoBehaviour
             {
                 var (rt, ctrl) = flying[i];
                 float k = Mathf.Clamp01((now - i * Gap) / Flight);
-                if (k >= 1f) { landed++; if (rt.gameObject.activeSelf) { rt.gameObject.SetActive(false); pill.localScale = Vector3.one * 1.15f; } continue; }
+                if (k >= 1f) { landed++; if (rt.gameObject.activeSelf) { rt.gameObject.SetActive(false); if (pill != null) pill.localScale = Vector3.one * 1.15f; } continue; }
                 if (k <= 0f) continue;
                 float e = k * k * (3f - 2f * k);
                 rt.anchoredPosition = (1 - e) * (1 - e) * a + 2 * (1 - e) * e * ctrl + e * e * b;
                 rt.localScale = Vector3.one * Mathf.Lerp(0.6f, 1.2f, Mathf.Sin(k * Mathf.PI)) * Mathf.Min(1f, k / 0.15f);
             }
-            pill.localScale = Vector3.MoveTowards(pill.localScale, Vector3.one, Time.unscaledDeltaTime * 2f);
+            if (pill != null) pill.localScale = Vector3.MoveTowards(pill.localScale, Vector3.one, Time.unscaledDeltaTime * 2f);
             yield return null;
         }
         foreach (var (rt, _) in flying) Destroy(rt.gameObject);
+        if (pill == null) { heldCoins = null; yield break; }
         int target = PlayerInventory.Current.coins;
         for (float t = 0f; t < Count; t += Time.unscaledDeltaTime)
         {

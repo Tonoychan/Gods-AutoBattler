@@ -37,7 +37,7 @@ public partial class WorldMapController
     void TickHunt(long now)
     {
         // a squad or the Hamsa just got to a site: what it shows changes now
-        bool news = World.Service.State.marches.Any(m => TreasureHunt.IsSite(m.target) && m.arrive <= now && now < m.back - (m.arrive - m.start) && !(TreasureHunt.Site(m.target)?.dig.mine ?? true));
+        bool news = World.Service.State.marches.Any(m => TreasureHunt.IsSite(m.target) && m.arrive <= now && now < m.HomeFrom && !(TreasureHunt.Site(m.target)?.dig.mine ?? true));
         TreasureHunt.Refresh(news ? 2f : TreasureHunt.Now != null ? 10f : 60f);
         if (hud.Hunt == null) return;
         var w = TreasureHunt.Now;

@@ -50,8 +50,19 @@ public partial class WorldMapController
     }
 
     string shownCaravan;
-    static string CaravanState(Caravans.Caravan c) => $"{c.wire.id} {c.wire.guardPower} {GuardOf(c) != null}";
-    static March GuardOf(Caravans.Caravan c) => c.wire.mine ? World.Service.State.marches.FirstOrDefault(m => m.target == c.wire.id) : null;
+    static string CaravanState(Caravans.Caravan c) => $"{c.wire.id} {c.wire.guardPower} {GuardOf(c) != null} {Scouted(c)}";
+    /// <summary>The player's own squad going to it as its guard (theirs or an ally's caravan).</summary>
+    static March GuardOf(Caravans.Caravan c) => c.wire.mine || c.wire.ally ? World.Service.State.marches.FirstOrDefault(m => m.target == c.wire.id) : null;
+
+    // shortcut: kept for this session only; caravans are on the road 5 to 15 minutes, so that is long enough
+    static readonly HashSet<string> scoutedCaravans = new HashSet<string>();
+    /// <summary>Someone else's caravan: whether it has a guard is only known once the Hamsa has been there (user).</summary>
+    static bool Scouted(Caravans.Caravan c)
+    {
+        var t = World.Service.Scout;
+        if (t != null && t.Out && t.target == c.wire.id && t.arrive <= DateTime.UtcNow.Ticks) scoutedCaravans.Add(c.wire.id);
+        return scoutedCaravans.Contains(c.wire.id);
+    }
 
     void OpenCaravan(Caravans.Caravan c) { Select(c.site.x, c.site.y, 2.2f); hud.ShowSiteCard(CaravanData(c)); }
 
@@ -62,22 +73,26 @@ public partial class WorldMapController
         long now = DateTime.UtcNow.Ticks;
         var w = c.wire;
         var guard = GuardOf(c);
-        bool guarded = w.guardPower > 0;
+        bool guarded = w.guardPower > 0, friendly = w.mine || w.ally, known = friendly || Scouted(c);
         string place = $"X {c.site.x} · Y {c.site.y}", shareText = $"{(w.mine ? PlayerProfile.Name + "'s caravan" : c.site.name)}, {c.Load} · {place}";
         var d = new SiteCardView.Data
         {
             picture = CartSprite, name = c.site.name, coords = place,
-            kind = guard != null && now < guard.arrive ? "Guard on its way" : guarded ? "Guarded" : "No guard", kindColor = guarded ? new Color(0.18f, 0.44f, 0.72f) : new Color(0.71f, 0.22f, 0.18f),
-            level = HomeIn(c, now), power = w.guardPower, rewardsLabel = "IT CARRIES" + (string.IsNullOrEmpty(w.tag) || w.mine ? "" : $"  ·  ALLIANCE [{w.tag}]"),
+            kind = guard != null && now < guard.arrive ? "Guard on its way" : !known ? "Guard unknown" : guarded ? "Guarded" : "No guard",
+            kindColor = !known ? new Color(0.45f, 0.4f, 0.36f) : guarded ? new Color(0.18f, 0.44f, 0.72f) : new Color(0.71f, 0.22f, 0.18f),
+            level = HomeIn(c, now), power = known ? w.guardPower : 0, rewardsLabel = "IT CARRIES" + (string.IsNullOrEmpty(w.tag) || w.mine ? "" : $"  ·  ALLIANCE [{w.tag}]"),
             rewards = new List<SiteCardView.Reward> { new SiteCardView.Reward { kind = TreasureKind(w.kind), amount = RewardItem.Short(w.amount) } },
             note = w.mine ? (guarded ? "Your squad walks with it, fights for it, and is free again when it is home." : "Other players can raid it on the way. A guard fights for it; without one it is lost at once.")
-                : w.ally ? "It belongs to a member of your alliance: you can't raid it."
+                : w.ally ? (guard != null ? "Your squad walks with it, fights for it, and is free again when it is home."
+                    : guarded ? "It belongs to a member of your alliance, and a squad guards it." : "It belongs to a member of your alliance and nobody guards it: send a squad to walk with it.")
+                : !known ? $"Scout it first: your Hamsa finds out whether a squad guards it. Win: all of it is yours, and Honor. Lose: your heroes rest for {WorldRules.DownMinutes} minutes."
                 : guarded ? $"You win: all of it is yours, and +{w.honor} Honor. You lose: your heroes rest for {WorldRules.DownMinutes} minutes." : $"Nobody guards it: no fight, all of it is yours, and +{w.honor} Honor.",
             shareGlobal = () => { GameChat.SendWorld(shareText); hud.Toast("Shared in Global chat"); },
             shareAlliance = Alliance.Service.Mine != null ? () => { Alliance.Service.SendChat(shareText); hud.Toast("Shared in Alliance chat"); } : (Action)null,
         };
-        if (w.ally || w.mine && guarded) return d;
-        d.actionLabel = w.mine ? "Guard" : "Raid";
+        if (!known) { d.scout = () => StartScout(c.site.id); d.scoutBusy = ScoutBusy(now); }
+        if (friendly && (guarded || guard != null)) return d;   // one guard at a time
+        d.actionLabel = friendly ? "Guard" : "Raid";
         d.action = () => OpenSquads(w.id, c.site.name);
         return d;
     }

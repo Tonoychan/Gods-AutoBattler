@@ -180,7 +180,7 @@ partial class GameDatabase
                     stone = excluded.stone,
                     wallet_seeded = 1,
                     updated_utc = excluded.updated_utc
-                WHERE wallet_seeded = 0;
+                WHERE players.wallet_seeded = 0;
                 """;
             SetParam(cmd, "$id", playerId);
             SetParam(cmd, "$coins", coins);

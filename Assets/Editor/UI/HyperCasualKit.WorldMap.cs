@@ -41,7 +41,7 @@ public static partial class HyperCasualKit
     /// <summary>The card for a tapped empty spot (bottom middle): its coordinates over a row of buttons.</summary>
     static TileCardView MakeTileCard(Transform root)
     {
-        var card = PImage(root, "TileCard", "Panel", BC, new Vector2(0f, 24f), new Vector2(1010f, 210f), true);
+        var card = PImage(root, "TileCard", "Panel", BC, new Vector2(0f, 24f), new Vector2(1010f, 304f), true);
         var v = card.gameObject.AddComponent<TileCardView>();
         v.title = PText(card.transform, "Place", "X 0 · Y 0", 36, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Title);
         TopStrip(v.title.rectTransform, 80, 20, 80, 50);
@@ -49,6 +49,29 @@ public static partial class HyperCasualKit
         close.name = "Close";
         Pin((RectTransform)close.transform, TR, new Vector2(-8f, -8f), new Vector2(56f, 56f));
         v.close = close.GetComponent<Button>();
+        // a note to send with the coordinates (user): "Gather here", "Big beast"...
+        var bg = PImage(card.transform, "Note", "Input", TL, Vector2.zero, Vector2.zero, true);
+        CornerRadius(bg, 18f);
+        TopStrip(bg.rectTransform, 24, 82, 24, 76);
+        var area = NewUI("TextArea", bg.transform);
+        Stretch((RectTransform)area.transform, 22, 6, 22, 6);
+        area.AddComponent<RectMask2D>();
+        var ph = PText(area.transform, "Placeholder", "Add a note to share with it (optional)", 28, new Color(ParchmentKit.InkSoft.r, ParchmentKit.InkSoft.g, ParchmentKit.InkSoft.b, 0.55f), TextAlignmentOptions.Left, PFont.Black);
+        ph.rectTransform.Fill();
+        var text = PText(area.transform, "Text", "", 30, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Black);
+        text.rectTransform.Fill();
+        var f = bg.gameObject.AddComponent<TMP_InputField>();
+        f.targetGraphic = bg;
+        f.textViewport = (RectTransform)area.transform;
+        f.textComponent = text;
+        f.placeholder = ph;
+        f.characterLimit = TileCardView.NoteLength;
+        f.lineType = TMP_InputField.LineType.SingleLine;
+        f.caretColor = ParchmentKit.Ink;
+        f.customCaretColor = true;
+        f.caretWidth = 3;
+        f.selectionColor = new Color(ParchmentKit.Teal.r, ParchmentKit.Teal.g, ParchmentKit.Teal.b, 0.35f);
+        v.note = f;
         var row = NewUI("Buttons", card.transform);
         BottomStrip((RectTransform)row.transform, 24, 28, 24, 84);
         var h = row.AddComponent<HorizontalLayoutGroup>();

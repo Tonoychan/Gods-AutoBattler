@@ -76,6 +76,23 @@ partial class GameDatabase
         return list;
     }
 
+    /// <summary>Every march going to one target, whoever sent it (a caravan's guard can be an ally's).</summary>
+    public List<WorldMarchRow> MarchesTo(string targetId)
+    {
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = """
+            SELECT id, player_id, squad, target_id, from_x, from_y, to_x, to_y,
+                   start_utc, arrive_utc, back_utc, fought, rally, heroes_json, joined_json, meta_json, rally_of, result_json
+            FROM world_march WHERE target_id = $t ORDER BY arrive_utc
+            """;
+        SetParam(cmd, "$t", targetId);
+        using var r = cmd.ExecuteReader();
+        var list = new List<WorldMarchRow>();
+        while (r.Read()) list.Add(ReadMarch(r));
+        return list;
+    }
+
     /// <summary>A rally's squads: its leader's march and the marches of the players who joined it.</summary>
     public List<WorldMarchRow> ListRally(string leaderMarchId) => EventQuery("""
         SELECT id, player_id, squad, target_id, from_x, from_y, to_x, to_y,

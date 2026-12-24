@@ -92,6 +92,9 @@ builder.Services.AddSingleton<WorldAllianceService>();
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
 {
     o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    // hosted, Caddy is another container: trust it (the server's own port is never public there, deploy/docker-compose.yml)
+    o.KnownIPNetworks.Clear();
+    o.KnownProxies.Clear();
 });
 
 var app = builder.Build();
@@ -952,6 +955,15 @@ app.MapGet("/world/replay/{id}", (ClaimsPrincipal user, GameDatabase db, string 
     PlayerId(user) == null ? Results.Unauthorized()
     : db.GetReplay(id) is { } json ? Results.Text(json, "application/json") : Results.NotFound()).RequireAuthorization();
 
+// a new order for a squad camping on a tile: march on from there (attack, guard, another tile), or targetId "" = come home now
+app.MapPost("/world/march/order", (ClaimsPrincipal user, WorldMarchService marches, MarchOrderBody body) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    var (march, error) = marches.Order(id, body.marchId ?? "", body.targetId ?? "");
+    return error == null ? Results.Ok(march) : Results.BadRequest(new { error });
+}).RequireAuthorization();
+
 app.MapPost("/world/march/cancel-rally", (ClaimsPrincipal user, WorldMarchService marches, MarchIdBody body) =>
 {
     string? id = PlayerId(user);
@@ -1231,3 +1243,4 @@ record ShopBuyBody(int index);
 /// <summary>No hero = heal every down hero.</summary>
 record HealBody(string? hero);
 record MarchIdBody(string? marchId);
+record MarchOrderBody(string? marchId, string? targetId);

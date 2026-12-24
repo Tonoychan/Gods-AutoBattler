@@ -4,12 +4,16 @@ Starts its own server (port 5081, a fresh SQLite file in a temp folder, Developm
 data/game.db is never touched, and plays as several fake players through the "X-Dev-Player" header.
 Run a test from the repo root:  python -I tools/server-tests/test_building_window.py
 """
-import json, os, sqlite3, subprocess, sys, tempfile, time, urllib.error, urllib.request
+import json, os, re, sqlite3, subprocess, sys, tempfile, time, urllib.error, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PORT = int(os.environ.get("WORLD_TEST_PORT", 5081))   # another port per test runs them side by side
 BASE = f"http://localhost:{PORT}"
 STRONG = ["Athena", "Durga", "Ganesha", "Zeus", "Brahma"]
+# WORLD_TEST_PG_BIN: a Postgres bin folder (psql.exe, createdb.exe); each Server then gets a fresh database on
+# localhost:5432 (user gods, password gods_dev) instead of a SQLite file
+PG_BIN = os.environ.get("WORLD_TEST_PG_BIN")
+PG_ENV = dict(os.environ, PGPASSWORD="gods_dev", PGUSER="gods", PGHOST="localhost", PGPORT="5432")
 
 
 class Server:
@@ -19,9 +23,14 @@ class Server:
         self.log = open(os.path.join(self.dir, "server.log"), "w")
         # WORLD_SERVER_DLL: run a build from elsewhere (while a dev server holds world-server/bin)
         dll = os.environ.get("WORLD_SERVER_DLL")
+        db_args = [f"--Database:Path={self.db_path}"]
+        if PG_BIN:
+            self.pg_db = "t" + os.path.basename(self.dir).replace("-", "_").lower()
+            subprocess.run([os.path.join(PG_BIN, "createdb"), self.pg_db], env=PG_ENV, check=True)
+            db_args = ["--Database:Provider=Postgres", f"--ConnectionStrings:Game=Host=localhost;Port=5432;Database={self.pg_db};Username=gods;Password=gods_dev"]
         self.proc = subprocess.Popen(
             (["dotnet", dll] if dll else ["dotnet", "run", "--no-build", "--"]) + ["--environment", "Development", "--DevAuth=true",
-             f"--Database:Path={self.db_path}", f"--Urls={BASE}", "--DevHttpTrace=false",
+             *db_args, f"--Urls={BASE}", "--DevHttpTrace=false",
              f"--EventLevels={os.environ.get('EVENT_LEVELS', 'false')}",   # most test players have no Town: test_event_levels.py turns it on
              f"--Gacha:BlueprintPath={blueprint or os.path.join(ROOT, 'server', 'blueprint.json')}"],   # not the dev version: it changes
             cwd=os.path.join(ROOT, "world-server"), stdout=self.log, stderr=subprocess.STDOUT)
@@ -35,6 +44,7 @@ class Server:
         raise RuntimeError("server did not start, see " + self.log.name)
 
     def sql(self, query, args=()):
+        if PG_BIN: return self.pg_sql(query, args)
         con = sqlite3.connect(self.db_path, timeout=10)
         try:
             rows = con.execute(query, args).fetchall()
@@ -43,6 +53,23 @@ class Server:
         finally:
             con.close()
 
+    def pg_sql(self, query, args):
+        """The same call on Postgres: ? marks filled in as quoted values, numbers in the answer read back as numbers,
+        NULL as None. The tests' SQLite-only json_set and PRAGMA table_info are rewritten for Postgres."""
+        parts = query.split("?")
+        lit = lambda v: "NULL" if v is None else str(v) if isinstance(v, (int, float)) else "'" + str(v).replace("'", "''") + "'"
+        query = pg_dialect(parts[0] + "".join(lit(a) + p for a, p in zip(args, parts[1:])))
+        out = subprocess.run([os.path.join(PG_BIN, "psql"), "-d", self.pg_db, "-q", "-At", "-F", "\x1f", "-P", "null=<NULL>",
+                              "-v", "ON_ERROR_STOP=1", "-c", query], env=PG_ENV, capture_output=True, text=True, encoding="utf-8")
+        if out.returncode: raise RuntimeError(out.stderr)
+        def num(v):
+            if v == "<NULL>": return None
+            try: return int(v)
+            except ValueError:
+                try: return float(v)
+                except ValueError: return v
+        return [tuple(num(v) for v in l.split("\x1f")) for l in out.stdout.splitlines()]
+
     def stop(self):
         self.proc.terminate()
         try:
@@ -50,6 +77,21 @@ class Server:
         except subprocess.TimeoutExpired:
             self.proc.kill()
         self.log.close()
+
+
+def pg_dialect(sql):
+    """json_set(col, '$.a[0].b', v, ...) -> nested jsonb_set; PRAGMA table_info(t) -> (position, name) rows."""
+    m = re.fullmatch(r"\s*PRAGMA table_info\((\w+)\)\s*", sql)
+    if m: return f"SELECT ordinal_position, column_name FROM information_schema.columns WHERE table_name = '{m.group(1)}' ORDER BY 1"
+    value = r"(-?\d+(?:\.\d+)?|'(?:[^']|'')*'|NULL)"
+    def one(m):
+        col, rest = m.group(1), m.group(2)
+        expr = f"{col}::jsonb"
+        for path, v in re.findall(r"'\$\.([^']+)'\s*,\s*" + value, rest):
+            keys = "{" + ",".join(k for k in re.split(r"[.\[\]]+", path) if k) + "}"
+            expr = f"jsonb_set({expr}, '{keys}', to_jsonb({v + '::text' if v.startswith(chr(39)) else v}))"
+        return expr + "::text"
+    return re.sub(r"json_set\((\w+)((?:\s*,\s*'\$\.[^']+'\s*,\s*" + value + r")+)\)", one, sql)
 
 
 class Player:

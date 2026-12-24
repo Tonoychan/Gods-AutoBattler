@@ -527,6 +527,8 @@ public static partial class WorldServer
         public bool fought, rally;
         public string[] heroes;
         public string joinedJson, rallyOf;
+        /// <summary>The walk home in seconds; 0 = as long as the way out.</summary>
+        public double returnSeconds;
     }
 
     [System.Serializable]
@@ -567,6 +569,15 @@ public static partial class WorldServer
 
     [System.Serializable] public class WorldRallySquadWire { public string name; public bool me; public int power; public long damage; public string replayId; }
     [System.Serializable] public class WorldMarchIdBody { public string marchId; }
+    [System.Serializable] public class WorldMarchOrderBody { public string marchId, targetId; }
+
+    /// <summary>A camping squad's new order: march on to targetId from its camp, or "" = come home now. The march as it is now, or why not.</summary>
+    public static async Task<(WorldMarchWire march, string error)> MarchOrderAsync(string marchId, string targetId)
+    {
+        var (sent, text) = await SendAsync("/world/march/order", JsonUtility.ToJson(new WorldMarchOrderBody { marchId = marchId, targetId = targetId ?? "" }));
+        if (sent == Sent.Ok) return (JsonUtility.FromJson<WorldMarchWire>(text), null);
+        return (null, sent == Sent.Offline ? "offline" : TryError(text) ?? "failed");
+    }
 
     /// <summary><c>POST /world/march/cancel-rally</c>: null = called off, else the server's error code.</summary>
     public static async Task<string> CancelRallyAsync(string marchId)

@@ -143,7 +143,10 @@ public partial class LocalWorldService
     public static long Trip(int fx, int fy, int tx, int ty) =>
         TimeSpan.FromSeconds(Mathf.Clamp(Vector2.Distance(new Vector2(fx, fy), new Vector2(tx, ty)) * WorldRules.SecondsPerTile, 3f, WorldRules.MaxTripSeconds)).Ticks;
 
-    public string StartMarch(int squad, string siteId)
+    public string StartMarch(int squad, string siteId) => StartMarch(squad, siteId, null);
+
+    /// <summary>origin: where it sets off when it isn't the castle (a squad sent on from its camp); it walks home to the castle.</summary>
+    string StartMarch(int squad, string siteId, Vector2Int? origin)
     {
         var gate = ValidateMarchStart(squad, siteId);
         if (gate != null) return gate;
@@ -156,20 +159,41 @@ public partial class LocalWorldService
         else if (castle != null) { toX = castle.x; toY = castle.y; }
         else { toX = site.x; toY = site.y; }
         var ready = Ready(squad);
-        float tiles = Vector2.Distance(new Vector2(me.x, me.y), new Vector2(toX, toY));
-        long trip = TimeSpan.FromSeconds(Mathf.Clamp(tiles * WorldRules.SecondsPerTile, 3f, WorldRules.MaxTripSeconds)).Ticks;
+        int fromX = origin?.x ?? me.x, fromY = origin?.y ?? me.y;
+        long trip = TripTicks(fromX, fromY, toX, toY), home = origin == null ? trip : TripTicks(toX, toY, me.x, me.y);
         long now = Now;
         bool rally = site != null && site.kind == SiteKind.Boss;
         long setOff = rally ? now + TimeSpan.FromSeconds(RallyRules.GatherSeconds).Ticks : now;   // a rally gathers at your castle first
         s.marches.Add(new March
         {
-            squad = squad, target = siteId, fromX = me.x, fromY = me.y, toX = toX, toY = toY,
-            start = setOff, arrive = setOff + trip, back = setOff + 2 * trip + (camp ? TimeSpan.FromMinutes(WorldRules.CampMinutes).Ticks : 0), heroes = ready.Select(e => e.hero).ToList(),
+            squad = squad, target = siteId, fromX = fromX, fromY = fromY, toX = toX, toY = toY, returnTicks = origin == null ? 0 : home,
+            start = setOff, arrive = setOff + trip, back = setOff + trip + home + (camp ? TimeSpan.FromMinutes(WorldRules.CampMinutes).Ticks : 0), heroes = ready.Select(e => e.hero).ToList(),
             rally = rally, joined = rally ? Joiners(site, now, setOff) : new List<RallyMember>(),
         });
         if (castle != null) me.shieldUntil = 0;   // attacking a castle breaks your own shield
         Save();
         return null;
+    }
+
+    static long TripTicks(int fromX, int fromY, int toX, int toY) => TimeSpan.FromSeconds(Mathf.Clamp(
+        Vector2.Distance(new Vector2(fromX, fromY), new Vector2(toX, toY)) * WorldRules.SecondsPerTile, 3f, WorldRules.MaxTripSeconds)).Ticks;
+
+    /// <summary>Why a camping squad can't be sent there, or null (a rally boss needs a rally from the castle).</summary>
+    public string ValidateOrderTarget(string targetId) =>
+        Site(targetId) is { } site && site.NeedsRally ? "A rally starts from your castle" : null;
+
+    /// <summary>A camping squad's new order: march on to targetId from its camp, or "" = come home now. Null = done.</summary>
+    public string Order(int squad, string targetId)
+    {
+        var m = MarchOf(squad);
+        long now = Now;
+        if (m == null || !World.TryTile(m.target, out _) || m.rally || now < m.arrive || now >= m.HomeFrom) return "That squad isn't camping any more";
+        if (string.IsNullOrEmpty(targetId)) { m.back = now + m.ReturnTicks; Save(); return null; }
+        if (ValidateOrderTarget(targetId) is { } no) return no;
+        s.marches.Remove(m);   // the squad leaves its camp: the new march takes its place
+        var err = StartMarch(squad, targetId, new Vector2Int(m.toX, m.toY));
+        if (err != null) { s.marches.Add(m); Save(); }
+        return err;
     }
 
     public List<WorldReport> Tick() => TickCore(true);

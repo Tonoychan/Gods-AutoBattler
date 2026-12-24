@@ -290,7 +290,7 @@ public partial class LocalWorldService
         if (b.lockUntil != 0) Add(b.held, d.tag, Math.Max(0, at - d.since));
         b.defenders.Remove(d);
         if (!d.isPlayer) return;
-        if (d.stationed) { var m = StationedMarch(b); if (m != null) m.back = Math.Min(m.back, at + (m.arrive - m.start)); }
+        if (d.stationed) { var m = StationedMarch(b); if (m != null) m.back = Math.Min(m.back, at + m.ReturnTicks); }
         else if (s.defendingAt == b.id) s.defendingAt = "";
     }
 
@@ -496,7 +496,7 @@ public partial class LocalWorldService
             rep.title = $"Took an empty slot · {b.name}";
         }
         b.defenders.Insert(Mathf.Min(slot, b.defenders.Count), Occupant(Player.name, MyTag, true, ToUnits(squad), Pvp.LineupPower(squad), m.arrive));
-        m.back = b.lockUntil + (m.arrive - m.start);   // it holds the slot until the window ends, then walks home
+        m.back = b.lockUntil + m.ReturnTicks;   // it holds the slot until the window ends, then walks home
         rep.lines.Add($"Your squad holds a slot until the fight ends in {Clock(b.lockUntil - m.arrive)}. Most lineups then wins: {Count(b)}.");
         return rep;
     }

@@ -74,7 +74,9 @@ def test(server):
         return on_map(b)["list"][0]
     v = caravan()
     check(not v["mine"] and v["honor"] == 5 and v["guardPower"] == 0, "others see it, unguarded")
-    check(send(ally, v["id"], ok=False) == "caravan_ally", "an ally can't raid it")
+    g = send(ally, v["id"])   # an ally's squad guards it (user, 2026-12-24)
+    check(when(g["back"]) == when(v["homeUtc"]) and server.sql("SELECT guard_power FROM caravan WHERE id = ?", (v["id"],))[0][0] > 0, "an ally's squad guards it, home with it")
+    server.sql("DELETE FROM world_march WHERE id = ?", (g["id"],)); server.sql("UPDATE caravan SET guard_utc = '', guard_power = 0")
     m = send(b, v["id"])
     check(when(m["arrive"]) < when(v["homeUtc"]), "a squad meets it on the way")
     arrive(m)

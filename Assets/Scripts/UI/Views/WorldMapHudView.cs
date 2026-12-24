@@ -65,8 +65,16 @@ public class WorldMapHudView : MonoBehaviour
     [Header("Empty ground card")]
     [SerializeField] TileCardView tileCard;
     public bool TileCardOpen => tileCard != null && tileCard.Open;
-    void HideTileCard() { if (tileCard != null) tileCard.gameObject.SetActive(false); }
+    public void HideTileCard() { if (tileCard != null) tileCard.gameObject.SetActive(false); }
 
+    /// <summary>The tile card's share line: its place and the note typed on it.</summary>
+    public string TileShareText(string place) => tileCard.ShareText(place);
+    /// <summary>A camping squad's orders: Attack, Guard, March (each then asks for a target on the map) and Return.</summary>
+    public void ShowCampCard(string title, Action attack, Action guard, Action march, Action back)
+    {
+        ShowTileCard(title, null, null, null, null);
+        tileCard.ShowOrders(title, attack, guard, march, back);
+    }
     /// <summary>A tapped empty spot: share its coordinates, send a squad to camp there, or move the castle there.</summary>
     public void ShowTileCard(string place, Action shareWorld, Action shareAlliance, Action troops, Action teleport)
     {

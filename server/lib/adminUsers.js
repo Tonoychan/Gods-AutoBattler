@@ -3,7 +3,7 @@ const fsp = fs.promises;
 const path = require("path");
 const { randomUUID } = require("crypto");
 
-const USERS_PATH = path.join(__dirname, "..", "data", "admin", "users.json");
+const USERS_PATH = path.join(require("./dataDir").DATA_DIR, "admin", "users.json");
 
 /** @typedef {'pending'|'approved'|'declined'} AdminUserStatus */
 /** @typedef {'user'|'admin'} AdminUserRole */

@@ -161,7 +161,7 @@ public static partial class HyperCasualKit
         b.art.raycastTarget = false;
         Pin(b.art.rectTransform, TL, new Vector2(6f, -4f), new Vector2(118f, 140f));   // cut at the waist
         b.title = PText(frame.transform, "Title", "Power Surge", 30, Color.white, TextAlignmentOptions.Left, PFont.TitleOutlined, TL, new Vector2(136f, -8f), new Vector2(290f, 38f));
-        b.timer = PText(frame.transform, "Timer", "2d 09h", 22, Color.white, TextAlignmentOptions.Right, PFont.Black, TR, new Vector2(-20f, -12f), new Vector2(150f, 32f));
+        b.timer = PText(frame.transform, "Timer", "2d 09h", 22, Color.white, TextAlignmentOptions.Right, PFont.Black, TR, new Vector2(-44f, -12f), new Vector2(150f, 32f));   // clear of the "–" on the corner
         b.sub = PText(frame.transform, "Sub", "Today: Summons and heroes", 20, Color.white, TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(136f, -44f), new Vector2(440f, 26f));
         b.bar = PBar(frame.transform, "Bar", "Bar_Fill_Gold", 3f);
         Pin((RectTransform)b.bar.transform, BL, new Vector2(136f, 10f), new Vector2(360f, 18f));

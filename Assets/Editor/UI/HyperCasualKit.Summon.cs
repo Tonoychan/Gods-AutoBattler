@@ -271,6 +271,7 @@ public static partial class HyperCasualKit
         var gridView = NewUI("GridView", cards.transform);
         Pin((RectTransform)gridView.transform, MC, new Vector2(0f, 20f), new Vector2(1720f, 700f));
         gridView.AddComponent<RectMask2D>();
+        gridView.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.001f);   // catches drags and the wheel: the cards take no raycasts
         var gScroll = gridView.AddComponent<ScrollRect>();
         gScroll.horizontal = false;
         gScroll.movementType = ScrollRect.MovementType.Clamped;
@@ -292,6 +293,10 @@ public static partial class HyperCasualKit
         g.constraintCount = 5;
         g.childAlignment = TextAnchor.UpperCenter;
         v.resultsSummary = PText(cards.transform, "Summary", "", 26, ParchmentKit.Hex("FFE7B0"), TextAlignmentOptions.Center, PFont.Black, BC, new Vector2(0f, 146f), new Vector2(1700f, 36f));
+        v.resultsSummary.textWrappingMode = TextWrappingModes.NoWrap;
+        v.resultsSummary.enableAutoSizing = true;   // a long line shrinks to the box instead of running off the screen
+        v.resultsSummary.fontSizeMin = 16;
+        v.resultsSummary.fontSizeMax = 26;
         var ss = v.resultsSummary.gameObject.AddComponent<Shadow>();
         ss.effectColor = new Color(0f, 0f, 0f, 0.6f);
         ss.effectDistance = new Vector2(0f, -2f);

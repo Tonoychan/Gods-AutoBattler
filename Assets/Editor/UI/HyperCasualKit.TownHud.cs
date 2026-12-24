@@ -229,7 +229,7 @@ public static partial class HyperCasualKit
                 var crt = callout.GetComponent<RectTransform>();
                 crt.anchorMin = crt.anchorMax = new Vector2((i + 0.5f) / items.Length, 1f);
                 crt.pivot = new Vector2(0.4f, 0f);   // the tail sits 40% along, as drawn
-                crt.anchoredPosition = new Vector2(0f, 40f);
+                crt.anchoredPosition = new Vector2(0f, 6f);   // the tail's tip just over the tab, as on the canvas (it floated 53 above)
                 Ref("eventBanner", callout);
             }
         }
@@ -289,6 +289,7 @@ public static partial class HyperCasualKit
         // one bar that folds the three pills away (user, canvas 2026-12-23): tap it to open, again to close
         var fold = PImage(column.transform, "Fold", "Pill_DarkSolid");
         fold.gameObject.AddComponent<LayoutElement>().preferredHeight = 58f;
+        fold.raycastTarget = true;   // the whole bar is the button: without this taps went through it
         var foldText = PText(fold.transform, "Title", "Builders · Research · Marches", 26, Color.white, TextAlignmentOptions.Left, PFont.TitleOutlined);
         Stretch(foldText.rectTransform, 22, 0, 70, 0);
         var ab = PImage(fold.transform, "Arrow", "Button_Gold", MR, new Vector2(-10f, 0f), new Vector2(46f, 46f));

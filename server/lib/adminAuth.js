@@ -175,6 +175,12 @@ async function ensureBootstrapAdmin() {
   const users = await adminUsers.readAll();
   if (users.length > 0) return null;
 
+  // hosted: no built-in login, ever; the first admin comes from the server's .env
+  if (process.env.NODE_ENV === "production") {
+    const p = process.env.ADMIN_BOOTSTRAP_PASSWORD || "";
+    if (!process.env.ADMIN_BOOTSTRAP_EMAIL || p.length < 12 || p === "changeme")
+      throw new Error("Set ADMIN_BOOTSTRAP_EMAIL and ADMIN_BOOTSTRAP_PASSWORD (12+ characters) for the first admin.");
+  }
   const email = process.env.ADMIN_BOOTSTRAP_EMAIL || "admin@local";
   const password = process.env.ADMIN_BOOTSTRAP_PASSWORD || "changeme";
   const passErr = validatePassword(password);

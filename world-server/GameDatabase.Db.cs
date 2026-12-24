@@ -25,6 +25,12 @@ partial class GameDatabase
 
     internal static void SetParam(DbCommand cmd, string name, object? value)
     {
+        // the SQL is written with SQLite's $name; Npgsql only knows @name, so set the CommandText before its parameters
+        if (cmd is NpgsqlCommand && name.StartsWith('$'))
+        {
+            cmd.CommandText = System.Text.RegularExpressions.Regex.Replace(cmd.CommandText, @"\$" + System.Text.RegularExpressions.Regex.Escape(name[1..]) + @"\b", "@" + name[1..]);
+            name = "@" + name[1..];
+        }
         var p = cmd.CreateParameter();
         p.ParameterName = name;
         p.Value = value ?? DBNull.Value;

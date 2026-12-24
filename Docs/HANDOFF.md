@@ -21,6 +21,24 @@ below that disagrees with it is older history.
 
 ### Where things stand
 - **NEXT (2026-12-24): build the UI canvas changes in Unity, checklist `Docs/CanvasChanges.md`** (canvas first, then Unity; the user checks in Unity).
+- **NEXT (2026-12-24): Oracle server setup, whiteboard https://claude.ai/artifact/YERKWhQyscHwtpxMtTGQj9** (6 phases; orange = doing now, gray = done).
+  The user knows nothing about servers: decide for them, give click-by-click steps for what only they can do. Decided: DuckDNS (free) `godsautobattler.duckdns.org` (api. and admin. in front of it resolve too; its IP is still the user's home one: set it to the server's on duckdns.org), start fresh (no data copy).
+  Oracle account `tonoychan`, India South (Hyderabad), MFA on. SSH key on the PC: `~/.ssh/gods_oracle` (public half also on the Desktop). Doing: 2.1. The $1 budget alert (1% of actual spend) is done. The VM form is filled in (gods-server, A1.Flex, Ubuntu 24.04, new VCN + public subnet, our key, no public IP yet: add an ephemeral one after) but Hyderabad is "Out of capacity"; the auto-retry script `~/.oci/get_server.py` (venv `~/.oci/venv`, API key + config in `~/.oci`, log `get_server.log`, IP lands in `server_ip.txt`; Desktop "Get Oracle server.bat" restarts it) asks every minute for 2/12 then 1/6 and never makes a second machine. It made `gods-vcn` + igw + public subnet `gods-public`. A new API key is refused now and then (401) for its first minutes. Never use another region: Always Free is home-region only.
+  **1.1 done, uncommitted:** the server had never run on Postgres. `SetParam` rewrites `$name` to `@name` for Npgsql (set CommandText BEFORE its params),
+  `shard_chat` uses BIGSERIAL / `RETURNING id`, `Bootstrap`'s upsert says `players.wallet_seeded`. No migrations table: the `ADD COLUMN IF NOT EXISTS` checks
+  are enough (a second start leaves the schema identical). Tests on Postgres: set `WORLD_TEST_PG_BIN` to a Postgres `bin` folder (server on localhost:5432,
+  user gods / gods_dev); each test gets its own database; `harness.pg_dialect` rewrites the tests' `json_set` / `PRAGMA`. All 48 pass on Postgres and SQLite.
+  A portable Postgres 16 is in the agent's scratchpad (not installed; may be gone after a reboot).
+  **1.2-1.4 done, uncommitted:** the admin tool writes only to `GODS_DATA_DIR` (`server/lib/dataDir.js`; unset = `server/data` + `server/blueprint.json`
+  as before; an empty folder is seeded from the repo's blueprint.json), the world server reads `Gacha__BlueprintPath=<that>/blueprint.json` and re-reads
+  it on change. Hosted (`NODE_ENV=production`) the admin tool refuses to start without `ADMIN_BOOTSTRAP_EMAIL` / `ADMIN_BOOTSTRAP_PASSWORD` (12+).
+  Stack: `deploy/docker-compose.yml` + `deploy/Caddyfile` + `deploy/.env.example` (`deploy/.env` is gitignored), `server/Dockerfile`; only Caddy has ports.
+  Fixed: `world-server/Dockerfile` left out skill-combat.json (fights without skills); the world server now trusts the Caddy container's X-Forwarded-*.
+  Not run yet: Docker isn't on the PC, first start is step 4.2 on Oracle.
+- **2026-12-24: new orders for a camping squad (user), uncommitted:** tap your squad camping on empty ground: the tile card shows Attack, Guard, March, Return.
+  The first three ask for a tap on the map; the squad marches from its camp, then walks home to the castle (`returnSeconds` / `March.returnTicks`, `March.HomeFrom`).
+  Server `POST /world/march/order` (`WorldMarchService.Order`), game `WorldMapController.Orders.cs`, offline `LocalWorldService.Order`. Allies may guard a caravan now (`Caravans.Friendly`).
+  Tests: `test_march_order.py`, `test_caravans.py` (updated for ally guards), `test_camp_march.py`, `test_building_window.py` pass. Checked in Play mode at 2800x1272 (card, March from the camp, Return). Not checked: Attack and Guard taps in Play mode, 1920x1080, a phone.
 - **2026-12-24: every line of `Docs/CanvasChanges.md` is built** (Town Hall gem claims, Research one panel, short amounts, Lineup, Battle result / Defeat,
   Find panel, Beast card, Honor Shop, Loading). Waiting for the user to check them in Unity; new canvas comments go on that list. Town Hall claims are kept
   on the device (`townhall.claimed`, like the quests'). `Tools > UI > Parchment > Rebuild World Map HUD only` rebuilds the map HUD without the scene.
