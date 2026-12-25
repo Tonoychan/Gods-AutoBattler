@@ -192,7 +192,7 @@ public class TrimurtiTowerScreen
     }
 
     // ---- each enemy's level on its portrait (user: the level, no stars; every enemy of a floor has the same, server
-    // TrimurtiTower.Fight), and on floors 30, 60, 90 a milestone chest next to the boss star
+    // TrimurtiTower.Fight), and on floors 30, 60, 90 a milestone chest in the boss star's place
     sealed class RowExtras { public TMP_Text[] levels; public Button chest; public Image chestArt; public int milestone; }
     readonly System.Collections.Generic.Dictionary<GameObject, RowExtras> extras = new();
 
@@ -216,8 +216,8 @@ public class TrimurtiTowerScreen
         }
         var cRt = UiKit.Make("Milestone", row.back.transform);   // floors 30, 60, 90: a chest to claim once
         cRt.anchorMin = cRt.anchorMax = cRt.pivot = new Vector2(0f, 0.5f);
-        cRt.anchoredPosition = new Vector2(124f, 0f);
-        cRt.sizeDelta = new Vector2(44f, 44f);
+        cRt.anchoredPosition = new Vector2(76f, 0f);   // where the boss star is: those floors are boss floors, and right of it the enemies start
+        cRt.sizeDelta = new Vector2(46f, 46f);
         x.chestArt = cRt.gameObject.AddComponent<Image>();
         x.chestArt.preserveAspect = true;
         x.chest = cRt.gameObject.AddComponent<Button>();
@@ -237,6 +237,7 @@ public class TrimurtiTowerScreen
         x.milestone = m != null ? m.points : 0;
         x.chest.gameObject.SetActive(m != null);
         if (m == null) return;
+        row.boss.SetActive(false);   // the chest stands in the boss star's place
         int art = Mathf.Min(Array.FindIndex(s.milestones, t => t.points == f.floor) + 1, v.chests.Length - 1);   // the higher the floor, the finer the chest
         bool ready = !m.claimed && s.top >= m.points;
         x.chestArt.sprite = m.claimed ? v.chests[art].open : v.chests[art].closed;
