@@ -362,6 +362,7 @@ public class LevelBattleController : MonoBehaviour
         var c = Spawn(def, free.Value, true);
         c.Hero.Initialize(def, Progression.Stats(def.baseStats, loan.level, (Rarity)loan.rarity),
             Progression.MaxHealth(def.maxHealth, loan.level, (Rarity)loan.rarity), $"{def.displayName} ({loan.memberName})");
+        c.Hero.Level = loan.level;
         c.Skills.SetUnique(def.skills.unique);
         left.Add(c);
         borrowedNote = $"{def.displayName} Lv {loan.level}, lent by {loan.memberName}, fought with you.";
@@ -649,7 +650,7 @@ public class LevelBattleController : MonoBehaviour
                     () => { r.log.onClick.Invoke(); Go(Onboarding.LogInfo); });
                 break;
             case Onboarding.LogInfo:
-                AtStep(Onboarding.Step, logPanel != null ? logPanel.transform : null, $"The {R("battle log")} lists every attack, skill and effect, round by round: handy for working out why a fight went the way it did.",
+                AtStep(Onboarding.Step, logCards != null ? logCards.transform : null, $"The {R("battle log")} lists every attack, skill and effect, round by round: handy for working out why a fight went the way it did.",
                     () => Go(Onboarding.BattleTown), true);
                 break;
             default:   // BattleTown
@@ -742,73 +743,81 @@ public class LevelBattleController : MonoBehaviour
     }
 
     /// <summary>
-    /// Battle Log: the battle's turn-by-turn log takes the team panel's place (same size, dark plate, the parchment fonts);
-    /// the button flips back to the team. Rewards and the other buttons stay.
+    /// Battle Log: the fight laid out like the Profile's battle record (BattlesPage): a light card, the teams first, then
+    /// one parchment card per round, the player's names green and the enemy's red. It takes the team panel's place; the
+    /// button flips back to the team. Rewards and the other buttons stay.
     /// </summary>
     void SetupLog(BattleResultView r)
     {
-        if (logPanel == null) { r.log.gameObject.SetActive(false); return; }
+        if (battle == null || battle.BattleLog == null) { r.log.gameObject.SetActive(false); return; }
         var team = (RectTransform)r.rows.parent;
-        bool styled = false;
         r.log.onClick.AddListener(() =>
         {
-            bool open = !logPanel.activeSelf;
-            if (open && !styled) { DockLog(r, team); styled = true; }
-            logPanel.SetActive(open);
+            bool open = logCards == null || !logCards.activeSelf;
+            if (open && logCards == null) logCards = BuildLogCards(r, team);
+            logCards.SetActive(open);
             team.gameObject.SetActive(!open);
             r.logLabel.text = open ? "Team" : "Battle Log";
         });
     }
 
-    /// <summary>Moves the log panel into the result screen over the team panel's rect and restyles it to match.</summary>
-    void DockLog(BattleResultView r, RectTransform team)
+    GameObject logCards;
+    static readonly Color LogInk = new Color32(0x4A, 0x37, 0x28, 0xFF), LogCard = new Color32(0xFB, 0xF3, 0xE4, 0xFF), LogHead = new Color32(0xEA, 0xD9, 0xBE, 0xFF);
+
+    GameObject BuildLogCards(BattleResultView r, RectTransform team)
     {
-        var rt = (RectTransform)logPanel.transform;
-        rt.SetParent(team.parent, false);
+        var rt = UiKit.Make("BattleLogCards", team.parent);
         rt.SetSiblingIndex(team.GetSiblingIndex() + 1);
         rt.anchorMin = team.anchorMin; rt.anchorMax = team.anchorMax; rt.pivot = team.pivot;
         rt.offsetMin = team.offsetMin; rt.offsetMax = team.offsetMax;
+        var bg = rt.gameObject.AddComponent<Image>();
+        if (team.TryGetComponent<Image>(out var teamBg)) { bg.sprite = teamBg.sprite; bg.type = teamBg.type; bg.pixelsPerUnitMultiplier = teamBg.pixelsPerUnitMultiplier; }
+        bg.color = LogCard;
 
-        var teamBg = team.GetComponent<Image>();
-        var bg = logPanel.GetComponent<Image>();
-        if (bg != null && teamBg != null)
+        TMP_Text Label(RectTransform parent, string text, float size, bool title)
         {
-            bg.sprite = teamBg.sprite;
-            bg.type = teamBg.type;
-            bg.pixelsPerUnitMultiplier = teamBg.pixelsPerUnitMultiplier;
-            bg.color = new Color(0.18f, 0.13f, 0.094f, 1f);   // dark plate: the log's coloured names stay readable
+            var t = UiKit.Make("Text", parent).gameObject.AddComponent<TextMeshProUGUI>();
+            var like = title ? r.primaryLabel : r.subtitle;
+            t.font = like.font;
+            t.fontSharedMaterial = like.font.material;
+            t.text = text; t.fontSize = size; t.color = LogInk; t.richText = true; t.raycastTarget = false;
+            t.textWrappingMode = TextWrappingModes.Normal;
+            return t;
         }
-        var header = logPanel.transform.Find("Header") is Transform h ? h.GetComponent<TMP_Text>() : null;
-        if (header != null)
+        var head = Label(rt, "Battle log      <size=70%><color=#23723A>Your team</color>   <color=#A3372B>Enemy</color></size>", 30, true);
+        var hr = head.rectTransform;
+        hr.anchorMin = new Vector2(0f, 1f); hr.anchorMax = new Vector2(1f, 1f); hr.pivot = new Vector2(0.5f, 1f);
+        hr.offsetMin = new Vector2(26f, -60f); hr.offsetMax = new Vector2(-26f, -14f);
+        head.alignment = TextAlignmentOptions.MidlineLeft;
+
+        var area = UiKit.Make("Area", rt);
+        UiKit.Stretch(area, 20, 66, 20, 18);
+        var list = UiKit.ScrollArea(area, false, out var scroll);
+        var col = list.gameObject.AddComponent<VerticalLayoutGroup>();
+        col.spacing = 12f; col.childControlHeight = col.childControlWidth = true; col.childForceExpandHeight = false;
+        col.padding = new RectOffset(4, 4, 4, 4);
+        list.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        var fight = new QuickBattle.Result { lines = new List<string>(battle.BattleLog.Lines), leftHex = battle.Hex(true), rightHex = battle.Hex(false) };
+        foreach (var (title, lines) in BattlesPage.Rounds(fight, false))
         {
-            header.font = r.primaryLabel.font;
-            header.fontSharedMaterial = r.primaryLabel.fontSharedMaterial;
-            header.fontSize = 34;
-            header.text = "BATTLE LOG";
-            header.color = Color.white;
-            var hr = header.rectTransform;
-            hr.offsetMin = new Vector2(28f, -60f); hr.offsetMax = new Vector2(-28f, -14f);
+            var round = UiKit.Make("Round", list);
+            var rc = round.gameObject.AddComponent<VerticalLayoutGroup>();
+            rc.spacing = 6f; rc.childControlHeight = rc.childControlWidth = true; rc.childForceExpandHeight = false;
+            var bar = UiKit.Make("Head", round);
+            var barImg = bar.gameObject.AddComponent<Image>();
+            if (teamBg != null) { barImg.sprite = teamBg.sprite; barImg.type = teamBg.type; barImg.pixelsPerUnitMultiplier = teamBg.pixelsPerUnitMultiplier; }
+            barImg.color = LogHead;
+            bar.gameObject.AddComponent<LayoutElement>().preferredHeight = 42f;
+            var barText = Label(bar, title, 26, true);
+            UiKit.Stretch(barText.rectTransform, 14, 0, 14, 0);
+            barText.alignment = TextAlignmentOptions.MidlineLeft;
+            var body = Label(round, lines, 22, false);
+            body.lineSpacing = 12f;
+            body.margin = new Vector4(14f, 0f, 14f, 0f);
         }
-        var clear = logPanel.transform.Find("ClearButton");
-        if (clear != null) clear.gameObject.SetActive(false);
-        var scroll = logPanel.transform.Find("Scroll") as RectTransform;
-        if (scroll != null)
-        {
-            scroll.offsetMin = new Vector2(24f, 20f); scroll.offsetMax = new Vector2(-20f, -70f);
-            var bar = scroll.GetComponentInChildren<Scrollbar>(true);
-            if (bar != null)
-            {
-                if (bar.TryGetComponent<Image>(out var track)) track.color = new Color(1f, 1f, 1f, 0.08f);
-                if (bar.handleRect != null && bar.handleRect.TryGetComponent<Image>(out var handle)) handle.color = new Color(0.96f, 0.65f, 0.14f);
-            }
-        }
-        foreach (var t in logPanel.GetComponentsInChildren<TMP_Text>(true))
-        {
-            if (t == header) continue;
-            t.font = r.subtitle.font;
-            t.fontSharedMaterial = r.subtitle.font.material;
-            t.fontSize = 24;
-            t.lineSpacing = 6f;
-        }
+        Canvas.ForceUpdateCanvases();
+        scroll.verticalNormalizedPosition = 1f;   // from the teams and round 1 on
+        return rt.gameObject;
     }
 }

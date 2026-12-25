@@ -59,7 +59,7 @@ public class MatchUnit
         var u = new MatchUnit
         {
             hero = def != null ? def.name : "", name = def != null && c.Hero.DisplayName != def.displayName ? c.Hero.DisplayName : "",
-            x = c.GridCell.x, y = c.GridCell.y, hp = c.Hero.BaseMaxHealth,
+            x = c.GridCell.x, y = c.GridCell.y, hp = c.Hero.BaseMaxHealth, level = c.Hero.Level,
             scale = c.transform.localScale.x / GameCatalog.Instance.heroPrefab.transform.localScale.x,
             attack = s.attack, defense = s.defense, speed = s.speed, armour = s.armour, intelligence = s.intelligence, luck = s.luck,
             rules = c.Effects != null ? c.Effects.Rules : new float[0],

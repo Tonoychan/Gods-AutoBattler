@@ -14,6 +14,8 @@ public class BattleLog : MonoBehaviour
     [SerializeField, Min(10)] int maxLines = 500;
 
     readonly List<string> lines = new List<string>();
+    /// <summary>Every line so far (the result screen lays them out as round cards).</summary>
+    public IReadOnlyList<string> Lines => lines;
 
     public void Add(string line)
     {

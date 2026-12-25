@@ -249,13 +249,15 @@ public class BattlesPage
     /// <summary>The log from round 1 on, cut into rounds, in colours that read on a light card.</summary>
     public static List<(string head, string lines)> Rounds(QuickBattle.Result fight, bool mineRight)
     {
-        var parts = new List<(string head, List<string> lines)>();
+        // before Round 1: the teams, each hero with its level and skills (the fight's banner line is left out)
+        var parts = new List<(string head, List<string> lines)> { ("<b>Teams</b>", new List<string>()) };
         foreach (var raw in fight.lines)
         {
             string line = Regex.Replace(raw, "<color=#([0-9a-fA-F]{6})>", m => $"<color=#{OnLight(m.Groups[1].Value, fight, mineRight)}>").Trim();
             if (line.StartsWith("<b>Round ")) parts.Add((line.Substring(0, line.IndexOf("</b>") + 4), new List<string>()));   // without the cycle count
-            else if (parts.Count > 0 && line.Length > 0) parts[parts.Count - 1].lines.Add(line);
+            else if (line.Length > 0 && !line.Contains("══════ Fight")) parts[parts.Count - 1].lines.Add(line);
         }
+        if (parts[0].lines.Count == 0) parts.RemoveAt(0);
         return parts.ConvertAll(p => (p.head, string.Join("\n", p.lines)));
     }
 

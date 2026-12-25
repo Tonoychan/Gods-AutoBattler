@@ -43,6 +43,9 @@ public class Hero : MonoBehaviour
     public bool UsesCustomStats => useCustomStats;
     public Transform Visual => visual;
 
+    /// <summary>The hero's level in this fight, for the battle log and its record; 0 = not known (test fighters).</summary>
+    public int Level { get; set; }
+
     /// <summary>Stats before buffs/debuffs (definition or custom stats).</summary>
     public HeroStats BaseStats => stats;
     /// <summary>The hero's current stats, including active buffs and debuffs.</summary>

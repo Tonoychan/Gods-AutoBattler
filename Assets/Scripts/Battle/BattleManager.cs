@@ -1401,14 +1401,15 @@ public class BattleManager : MonoBehaviour, IBattle
     string Describe(HeroCombatant c)
     {
         var s = c.Hero.Stats;
-        return $"{Name(c)} <color=#9aa4b5>HP {c.Health.Max} · ATK {s.attack} · DEF {s.defense} · SPD {s.speed} · " +
+        string lv = c.Hero.Level > 0 ? $" <color=#ffd27a>Lv {c.Hero.Level}</color>" : "";
+        return $"{Name(c)}{lv} <color=#9aa4b5>HP {c.Health.Max} · ATK {s.attack} · DEF {s.defense} · SPD {s.speed} · " +
                $"ARM {s.armour} · INT {s.intelligence} · LUK {s.luck}</color>" + SkillsText(c);
     }
 
     static string SkillsText(HeroCombatant c)
     {
         if (c.Skills == null) return "";
-        var names = c.Skills.Loadout.All().Select(sk => $"<color=#{ColorUtility.ToHtmlStringRGB(sk.color)}>{sk.DisplayName}</color>").ToList();
+        var names = c.Skills.Loadout.All().Select(sk => $"<color=#{ColorUtility.ToHtmlStringRGB(sk.color)}>{sk.DisplayName}</color> <color=#9aa4b5>Lv {SkillScaler.LevelOf(sk)}</color>").ToList();
         return names.Count > 0 ? " <color=#9aa4b5>· Skills:</color> " + string.Join(", ", names) : "";
     }
 
