@@ -75,8 +75,26 @@ public class DebugMenu
         tabs.Add((b, page.gameObject));
     }
 
+    /// <summary>A tab of plain text, rewritten each time it is shown, with a COPY button (the clipboard).</summary>
+    public void TextTab(string name, System.Func<string> text)
+    {
+        Tab(name);
+        Object.DestroyImmediate(list.GetComponent<GridLayoutGroup>());
+        var v = list.gameObject.AddComponent<VerticalLayoutGroup>();
+        v.childControlHeight = v.childControlWidth = true;
+        v.childForceExpandHeight = false;
+        v.spacing = 12;
+        UiKit.Height(ui.Btn(list, "COPY", ui.Green, () => { GUIUtility.systemCopyBuffer = text(); Say("Copied: paste it in a message"); }, 64, 24).transform as RectTransform, 64);
+        var t = ui.Text(list, "", 20, Color.white, TextAlignmentOptions.TopLeft);
+        t.textWrappingMode = TextWrappingModes.Normal;
+        textTabs.Add((tabs.Count - 1, t, text));
+    }
+
+    readonly List<(int tab, TMP_Text label, System.Func<string> text)> textTabs = new List<(int, TMP_Text, System.Func<string>)>();
+
     void Show(int tab)
     {
+        foreach (var (i, label, text) in textTabs) if (i == Mathf.Clamp(tab, 0, tabs.Count - 1)) label.text = text();
         shown = Mathf.Clamp(tab, 0, tabs.Count - 1);
         for (int i = 0; i < tabs.Count; i++)
         {

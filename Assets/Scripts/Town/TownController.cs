@@ -1218,6 +1218,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         debugMenu = new DebugMenu(ui, canvasRoot);
         void Event(string label, Sprite look, string action, string done) => debugMenu.Add(label, look, () => DebugEvent(WorldServer.DebugEventsAsync(action), done));
 
+        debugMenu.TextTab("INFO", DebugInfo.Text);   // values + last errors for checking a build (COPY to send them)
         debugMenu.Tab("DATE");
         Event("GAME DATE: +1 DAY", ui.Orange, "nextDay", "It is a day later: quests, sign-in, deals, Arena, alliance and events");
         Event("GAME DATE: +7 DAYS", ui.Orange, "nextWeek", "It is a week later: weekly resets and prizes");
