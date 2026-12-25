@@ -28,6 +28,16 @@ public static class Account
     /// <summary>Already signed in (a restart after a server error): pull the server's data again.</summary>
     public static Task Resync() => Syncing = SignedIn ? SaveSync.SyncAllAsync() : Task.CompletedTask;
 
+    /// <summary>After a debug reset: the server forgets the player, then the fresh device save sets it up there again
+    /// (without that the server answers "not_ready" and pays no tutorial gift). <see cref="Ready"/> waits for both.</summary>
+    public static Task ResetServerThenSync() => Syncing = SignedIn ? ResetThenSync() : Task.CompletedTask;
+
+    static async Task ResetThenSync()
+    {
+        await GameSave.FinishPendingServerResetAsync();
+        await SaveSync.SyncAllAsync();
+    }
+
     /// <summary>
     /// Waits (at most maxMs) until sign-in and the first sync are done, so a reward the server must pay isn't given on
     /// the device in the seconds after launch (the hosted server refuses device grants). Signs in if it never got through.

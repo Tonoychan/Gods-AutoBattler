@@ -52,7 +52,7 @@ public static class GameSave
         CampaignScreen.JustCleared = -1;
         if (serverPending) PlayerPrefs.SetInt(ServerResetPendingKey, 1);
         PlayerPrefs.Save();
-        if (serverPending && Account.SignedIn) _ = FinishPendingServerResetAsync();
+        if (serverPending && Account.SignedIn) _ = Account.ResetServerThenSync();
     }
 
     /// <summary>At sign-in, before syncing: finish a server reset left pending by a signed-out reset.</summary>
