@@ -184,53 +184,40 @@ public class TrimurtiTowerScreen
             foes = Enumerable.Range(1, v.floors[0].foes.Length).Select(k => back.Find("Foe" + k).GetComponent<AvatarIconView>()).ToArray(),
         };
         if (root.GetComponentInChildren<YouTag>(true) is YouTag copied) UnityEngine.Object.Destroy(copied.gameObject);   // a copied marker
-        foreach (var part in new[] { "EnemyRank", "Milestone" })   // and the first row's own extras: each row makes its own
-            if (back.Find(part) is Transform t) UnityEngine.Object.Destroy(t.gameObject);
+        if (back.Find("Milestone") is Transform chest) UnityEngine.Object.Destroy(chest.gameObject);   // the first row's own extras:
+        for (int k = 1; k <= v.floors[0].foes.Length; k++)                                              // each row makes its own
+            if (back.Find("Foe" + k + "/Level") is Transform lv) UnityEngine.Object.Destroy(lv.gameObject);
         Into(f);
         return f;
     }
 
-    // ---- a row's left side, two lines (a level label next to the number ran into the enemies on a narrow row):
-    // the number, the boss star and a milestone chest on top; the floor's enemy level and stars under them (every enemy
-    // of a floor has the same: server TrimurtiTower.Fight)
-    sealed class RowExtras { public TMP_Text level; public Image[] stars; public Button chest; public Image chestArt; public int milestone; }
+    // ---- each enemy's level on its portrait (user: the level, no stars; every enemy of a floor has the same, server
+    // TrimurtiTower.Fight), and on floors 30, 60, 90 a milestone chest next to the boss star
+    sealed class RowExtras { public TMP_Text[] levels; public Button chest; public Image chestArt; public int milestone; }
     readonly System.Collections.Generic.Dictionary<GameObject, RowExtras> extras = new();
 
     RowExtras Extras(TrimurtiTowerView.Floor row)
     {
         if (extras.TryGetValue(row.root, out var x)) return x;
-        x = new RowExtras();
-        var nr = row.number.rectTransform;
-        row.number.fontSize = Mathf.Min(row.number.fontSize, 38f);
-        nr.anchoredPosition = new Vector2(nr.anchoredPosition.x, 13f);
-        var star = (RectTransform)row.boss.transform;
-        star.anchoredPosition = new Vector2(78f, 13f);
-        star.sizeDelta = new Vector2(30f, 30f);
-
-        var box = UiKit.Make("EnemyRank", row.back.transform);
-        box.anchorMin = box.anchorMax = box.pivot = new Vector2(0f, 0.5f);
-        box.anchoredPosition = new Vector2(18f, -22f);
-        box.sizeDelta = new Vector2(160f, 24f);
-        var h = box.gameObject.AddComponent<HorizontalLayoutGroup>();
-        h.spacing = 2f; h.childAlignment = TextAnchor.MiddleLeft; h.childControlWidth = h.childControlHeight = false; h.childForceExpandWidth = false;
-        x.level = UiKit.Make("Level", box).gameObject.AddComponent<TextMeshProUGUI>();
-        x.level.rectTransform.sizeDelta = new Vector2(56f, 24f);
-        x.level.font = row.number.font; x.level.fontSharedMaterial = row.number.font.material;
-        x.level.fontSize = 18; x.level.color = row.number.color; x.level.alignment = TextAlignmentOptions.MidlineLeft; x.level.raycastTarget = false;
-        var starSprite = row.boss.GetComponent<Image>().sprite;
-        x.stars = new Image[6];
-        for (int k = 0; k < x.stars.Length; k++)
+        x = new RowExtras { levels = new TMP_Text[row.foes.Length] };
+        for (int k = 0; k < row.foes.Length; k++)
         {
-            var sRt = UiKit.Make("Star" + (k + 1), box);
-            sRt.sizeDelta = new Vector2(15f, 15f);
-            x.stars[k] = sRt.gameObject.AddComponent<Image>();
-            x.stars[k].sprite = starSprite; x.stars[k].preserveAspect = true; x.stars[k].raycastTarget = false;
+            var strip = UiKit.Make("Level", row.foes[k].transform);   // a dark strip along the portrait's foot
+            strip.anchorMin = new Vector2(0f, 0f); strip.anchorMax = new Vector2(1f, 0f); strip.pivot = new Vector2(0.5f, 0f);
+            strip.offsetMin = new Vector2(3f, 3f); strip.offsetMax = new Vector2(-3f, 21f);
+            var fade = strip.gameObject.AddComponent<Image>();
+            fade.color = new Color(0f, 0f, 0f, 0.55f);
+            fade.raycastTarget = false;
+            var t = UiKit.Make("Text", strip).gameObject.AddComponent<TextMeshProUGUI>();
+            UiKit.Stretch((RectTransform)t.transform);
+            t.font = row.number.font; t.fontSharedMaterial = row.number.font.material;
+            t.fontSize = 15; t.color = Color.white; t.alignment = TextAlignmentOptions.Center; t.raycastTarget = false;
+            x.levels[k] = t;
         }
-
         var cRt = UiKit.Make("Milestone", row.back.transform);   // floors 30, 60, 90: a chest to claim once
         cRt.anchorMin = cRt.anchorMax = cRt.pivot = new Vector2(0f, 0.5f);
-        cRt.anchoredPosition = new Vector2(112f, 13f);
-        cRt.sizeDelta = new Vector2(40f, 40f);
+        cRt.anchoredPosition = new Vector2(124f, 0f);
+        cRt.sizeDelta = new Vector2(44f, 44f);
         x.chestArt = cRt.gameObject.AddComponent<Image>();
         x.chestArt.preserveAspect = true;
         x.chest = cRt.gameObject.AddComponent<Button>();
@@ -244,15 +231,13 @@ public class TrimurtiTowerScreen
     void ShowExtras(TrimurtiTowerView.Floor row, WorldServer.TowerFloor f, bool won)
     {
         var x = Extras(row);
-        int level = Mathf.Min(Progression.MaxLevel, f.level), rarity = Mathf.Min(5, (level - 1) / Progression.LevelsPerRarity);
-        x.level.transform.parent.gameObject.SetActive(!won);   // a won floor says Won instead
-        x.level.text = $"Lv {level}";
-        for (int k = 0; k < x.stars.Length; k++) x.stars[k].gameObject.SetActive(k <= rarity);
+        string level = $"Lv {Mathf.Min(Progression.MaxLevel, f.level)}";
+        foreach (var t in x.levels) t.text = level;
         var m = s.milestones?.FirstOrDefault(t => t.points == f.floor);
         x.milestone = m != null ? m.points : 0;
         x.chest.gameObject.SetActive(m != null);
         if (m == null) return;
-        int art = Mathf.Min(Array.FindIndex(s.milestones, t => t.points == f.floor) + 1, v.chests.Length - 1);   // the bigger the floor, the finer the chest
+        int art = Mathf.Min(Array.FindIndex(s.milestones, t => t.points == f.floor) + 1, v.chests.Length - 1);   // the higher the floor, the finer the chest
         bool ready = !m.claimed && s.top >= m.points;
         x.chestArt.sprite = m.claimed ? v.chests[art].open : v.chests[art].closed;
         x.chestArt.color = m.claimed || ready ? Color.white : new Color(1f, 1f, 1f, 0.7f);
