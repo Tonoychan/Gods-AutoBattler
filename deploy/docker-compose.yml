@@ -51,6 +51,7 @@ services:
       Database__Provider: Postgres
       ConnectionStrings__Game: Host=db;Port=5432;Database=gods_world;Username=gods;Password=${POSTGRES_PASSWORD}
       AdminKey: ${WORLD_ADMIN_KEY}   # the admin tool's Players page (read only)
+      AllEventsOpen: "true"   # testers: every event runs all week and none waits for a Town Hall level; false before launch
       SelfReset: "true"   # testers' "clear all data" also wipes their own player here; set false before a public launch
       Gacha__BlueprintPath: /data/blueprint.json   # re-read when the admin saves: no restart
     volumes:

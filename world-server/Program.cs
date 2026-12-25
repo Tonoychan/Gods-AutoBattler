@@ -128,7 +128,9 @@ if (app.Environment.IsDevelopment() && app.Configuration.GetValue("DevAuth", fal
     });
 app.UseAuthentication();
 app.UseAuthorization();
-EventLevels.On = app.Configuration.GetValue("EventLevels", true);   // the setting is for tests
+// testers: every event on all week, none locked behind the Town Hall (deploy/docker-compose.yml AllEventsOpen)
+EventSchedule.AllOpen = app.Configuration.GetValue("AllEventsOpen", false);
+EventLevels.On = app.Configuration.GetValue("EventLevels", true) && !EventSchedule.AllOpen;   // the setting is for tests
 GameDatabase.KingdomSize = app.Configuration.GetValue("KingdomSize", GameDatabase.KingdomSize);
 app.Use((ctx, next) =>
 {

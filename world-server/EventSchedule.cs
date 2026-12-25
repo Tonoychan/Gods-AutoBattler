@@ -23,6 +23,8 @@ static class EventSchedule
 
     // shortcut: debug starts and ends are forgotten when the server restarts; store them if a test ever needs longer
     static readonly Dictionary<string, (DateTime start, DateTime end)> Forced = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Testers' server (AllEventsOpen): every entry runs all of each week, Monday to Monday, whatever its timetable says.</summary>
+    public static bool AllOpen;
     static int loggedVersion = -1;
 
     /// <summary>What a kingdom at war changes in its schedule (KingdomWar.Change), set at startup.</summary>
@@ -87,6 +89,11 @@ static class EventSchedule
     static List<(DateTime, DateTime)>? Times(JsonElement e, string id, DateTime now)
     {
         lock (Forced) if (Forced.TryGetValue(id, out var f)) return [f];
+        if (AllOpen)
+        {
+            var monday = now.Date.AddDays(-(((int)now.DayOfWeek + 6) % 7));
+            return [(DateTime.SpecifyKind(monday, DateTimeKind.Utc), DateTime.SpecifyKind(monday.AddDays(7), DateTimeKind.Utc))];
+        }
         string repeat = Text(e, "repeat");
         if (repeat.Length == 0)
             return Date(Text(e, "startUtc")) is { } s && Date(Text(e, "endUtc")) is { } t && t > s ? [(s, t)] : null;
