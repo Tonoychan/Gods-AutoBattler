@@ -43,6 +43,7 @@ public static partial class WorldServer
         "add_xp" => SendAsync("/heroes/add-xp", JsonUtility.ToJson(new HeroXpWire { heroId = heroId, amount = amount })),
         "star_up" => SendAsync("/heroes/star-up", JsonUtility.ToJson(new HeroIdWire { heroId = heroId })),
         "skill_grant" => SendAsync("/skills/grant", JsonUtility.ToJson(new SkillShardWire { skillId = heroId })),
+        "skill_combine" => SendAsync("/skills/combine", JsonUtility.ToJson(new SkillShardWire { skillId = heroId })),
         "skill_grant_shards" => SendAsync("/skills/grant-shards", JsonUtility.ToJson(new SkillShardWire { skillId = heroId, count = amount })),
         "skill_spend_shards" => SendAsync("/skills/spend-shards", JsonUtility.ToJson(new SkillShardWire { skillId = heroId, count = amount })),
         "skill_upgrade" => SendAsync("/skills/upgrade", JsonUtility.ToJson(new SkillShardWire { skillId = heroId })),

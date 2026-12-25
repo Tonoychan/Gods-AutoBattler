@@ -158,6 +158,22 @@ partial class GameDatabase
         return (true, GetSkills(playerId), GetWallet(playerId), null);
     }
 
+    /// <summary>Turns 10 shards into the skill (like CombineHero): refused when it is owned or the shards aren't there.</summary>
+    public (bool ok, SkillsSnapshot? snap) CombineSkill(string playerId, string skillId)
+    {
+        if (!PlayerSkillsSeeded(playerId) || string.IsNullOrWhiteSpace(skillId)) return (false, null);
+        skillId = skillId.Trim();
+        using var c = Open();
+        using var tx = c.BeginTransaction();
+        int have = GetSkillShards(c, tx, playerId, skillId);
+        if (IsOwnedSkill(c, tx, playerId, skillId) || have < HeroProgression.ShardsPerUnit) { tx.Rollback(); return (false, GetSkills(playerId)); }
+        SetSkillShards(c, tx, playerId, skillId, have - HeroProgression.ShardsPerUnit);
+        InsertOwnedSkill(c, tx, playerId, skillId);
+        TouchPlayer(c, tx, playerId);
+        tx.Commit();
+        return (true, GetSkills(playerId));
+    }
+
     public SkillsSnapshot? SpendSkillShards(string playerId, string skillId, int count)
     {
         if (count <= 0 || !PlayerSkillsSeeded(playerId)) return null;

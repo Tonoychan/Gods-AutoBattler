@@ -210,13 +210,8 @@ public class PlayerInventory
         if (!CanCombineSkill(id)) return false;
         Add(skillShards, id, -ShardsPerUnit);
         skills.Add(id);
-        // the server has no skill combine: the same as spending the shards and getting the skill (it used to stay
-        // device-only, so the next sync brought the shards back and asked to combine again)
-        if (!SaveSync.applyingFromServer)
-        {
-            SaveSync.EnqueueHeroOp(SaveSync.SkillOpSpendShards, id, ShardsPerUnit);
-            SaveSync.EnqueueHeroOp(SaveSync.SkillOpGrant, id);
-        }
+        // the server checks the shards and makes the skill (/skills/combine), like a hero combine
+        if (!SaveSync.applyingFromServer) SaveSync.EnqueueHeroOp(SaveSync.SkillOpCombine, id);
         Save();
         return true;
     }

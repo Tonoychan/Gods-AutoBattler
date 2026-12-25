@@ -309,6 +309,16 @@ app.MapPost("/heroes/combine", (ClaimsPrincipal user, GameDatabase db, HeroIdBod
         : Results.Conflict(new { error = "cannot_combine", heroes = snap == null ? null : HeroesJson(snap.Value) });
 }).RequireAuthorization();
 
+app.MapPost("/skills/combine", (ClaimsPrincipal user, GameDatabase db, SkillIdBody body) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    var (ok, snap) = db.CombineSkill(id, body.skillId);
+    return ok
+        ? Results.Ok(SkillsJson(snap!.Value))
+        : Results.Conflict(new { error = "cannot_combine", skills = snap == null ? null : SkillsJson(snap.Value) });
+}).RequireAuthorization();
+
 app.MapPost("/heroes/add-xp", (ClaimsPrincipal user, GameDatabase db, HeroXpBody body) =>
 {
     string? id = PlayerId(user);

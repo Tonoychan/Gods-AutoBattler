@@ -15,6 +15,7 @@ public static partial class SaveSync
     internal const string HeroOpStarUp = "star_up";
     // skill ops ride the same queue (heroId holds the skill id)
     internal const string SkillOpGrant = "skill_grant";
+    internal const string SkillOpCombine = "skill_combine";
     internal const string SkillOpGrantShards = "skill_grant_shards";
     internal const string SkillOpSpendShards = "skill_spend_shards";
     internal const string SkillOpUpgrade = "skill_upgrade";
