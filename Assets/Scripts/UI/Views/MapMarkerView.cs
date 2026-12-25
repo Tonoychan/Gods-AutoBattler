@@ -116,6 +116,8 @@ public class MapMarkerView : MonoBehaviour
         if (me != null) me.anchoredPosition = new Vector2(0f, height + 46f + Mathf.Sin(Time.unscaledTime * 3f) * 6f);
         if (current == null || current.Length == 0) return;
         float dt = Time.unscaledDeltaTime;
+        // after a win the map opens under the loading clouds: the walk waits until they have opened (user)
+        if (walking && SceneTransition.Busy) return;
         if (walking)
         {
             walked += dt;

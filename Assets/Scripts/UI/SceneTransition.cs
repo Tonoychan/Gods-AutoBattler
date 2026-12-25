@@ -27,6 +27,9 @@ public class SceneTransition : MonoBehaviour
 
     string queued;
 
+    /// <summary>True while the clouds close, the scene loads or the clouds open again.</summary>
+    public static bool Busy => inst != null && inst.busy;
+
     public static void Load(string scene)
     {
         if (inst == null)
