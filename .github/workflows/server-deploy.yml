@@ -1,4 +1,5 @@
-# Updates the hosted servers (Oracle, godsautobattler.duckdns.org) to the chosen branch and checks they come back healthy.
+# Updates the hosted servers (Oracle, godsautobattler.duckdns.org) to the chosen branch and checks they come back healthy:
+# only the Dev game server, the testers' (Staging) one with the admin page, or both (the script: deploy/server-deploy.sh).
 # Runs by hand only (Actions tab -> Server deploy -> Run workflow), like Android build.
 # Secrets: SERVER_SSH_KEY (a key the server lets run only ~/deploy.sh), SERVER_KNOWN_HOSTS (the server's host key).
 name: Server deploy
@@ -10,6 +11,11 @@ on:
         description: Branch to deploy
         required: true
         default: feature/world-map
+      target:
+        description: "Which server: Dev (your own), Staging (testers' + admin page) or Both"
+        type: choice
+        options: [Dev, Staging, Both]
+        default: Dev
 
 concurrency:
   group: server-deploy
@@ -25,7 +31,8 @@ jobs:
           KEY: ${{ secrets.SERVER_SSH_KEY }}
           HOSTS: ${{ secrets.SERVER_KNOWN_HOSTS }}
           BRANCH: ${{ github.event.inputs.branch }}
+          TARGET: ${{ github.event.inputs.target || 'Dev' }}
         run: |
           install -m 600 /dev/null key && printf '%s\n' "$KEY" > key
           printf '%s\n' "$HOSTS" > known_hosts
-          ssh -i key -o IdentitiesOnly=yes -o UserKnownHostsFile=known_hosts ubuntu@140.245.200.16 "$BRANCH"
+          ssh -i key -o IdentitiesOnly=yes -o UserKnownHostsFile=known_hosts ubuntu@140.245.200.16 "$BRANCH ${TARGET,,}"
