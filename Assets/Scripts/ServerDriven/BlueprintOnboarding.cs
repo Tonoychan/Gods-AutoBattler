@@ -111,12 +111,16 @@ public static class BlueprintOnboarding
         ? Mathf.Max(Onboarding.RebuildShrine, config.skipRules.shrineBuiltStep)
         : Onboarding.Done;
 
-    public static Vector2Int LineupHero1Cell => Cell(config?.lineupHints?.hero1CellX, config?.lineupHints?.hero1CellY, 0, 1);
+    /// <summary>The blueprint's lineup cells, or null for the built-in ones. JsonUtility never leaves the object null: a
+    /// blueprint without them reads as all zeros (both heroes on one cell), which broke the lineup tutorial.</summary>
+    static ServerOnboardingLineupHints Hints =>
+        config?.lineupHints is { } h && (h.hero1CellX != h.hero2CellX || h.hero1CellY != h.hero2CellY) ? h : null;
 
-    public static Vector2Int LineupHero2Cell => Cell(config?.lineupHints?.hero2CellX, config?.lineupHints?.hero2CellY, 0, 2);
+    public static Vector2Int LineupHero1Cell => Cell(Hints?.hero1CellX, Hints?.hero1CellY, 0, 1);
 
-    public static Vector2Int LineupMoveHero2Cell =>
-        Cell(config?.lineupHints?.moveHero2CellX, config?.lineupHints?.moveHero2CellY, 1, 2);
+    public static Vector2Int LineupHero2Cell => Cell(Hints?.hero2CellX, Hints?.hero2CellY, 0, 2);
+
+    public static Vector2Int LineupMoveHero2Cell => Cell(Hints?.moveHero2CellX, Hints?.moveHero2CellY, 1, 2);
 
     public static int LineupEquipSlotIndex =>
         HasConfig && config.lineupHints != null ? Mathf.Clamp(config.lineupHints.equipSlotIndex, 0, 1) : 0;
