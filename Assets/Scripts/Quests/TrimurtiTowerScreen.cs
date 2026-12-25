@@ -143,8 +143,42 @@ public class TrimurtiTowerScreen
     ScrollRect floorScroll;
     RectTransform floorList;
     float rowHeight;
-    CalloutView you;
+    RectTransform pointer;
     int scrolledTo = -1;
+    const int PointerRoom = 78;
+    static readonly Color PointerInk = new Color32(0x4A, 0x37, 0x28, 0xFF);
+
+    /// <summary>"YOU" on a dark arrow sign left of the player's floor, pointing at it (the design canvas's option C).</summary>
+    RectTransform MakePointer(TrimurtiTowerView.Floor like)
+    {
+        var rt = UiKit.Make("YouPointer", floorList);
+        rt.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+        rt.anchorMin = rt.anchorMax = new Vector2(0f, 0.5f);
+        rt.pivot = new Vector2(1f, 0.5f);
+        rt.sizeDelta = new Vector2(PointerRoom - 14f, 42f);
+        Image Plate(RectTransform at)
+        {
+            var img = at.gameObject.AddComponent<Image>();
+            img.sprite = like.back.sprite; img.type = like.back.type; img.pixelsPerUnitMultiplier = like.back.pixelsPerUnitMultiplier;
+            img.color = PointerInk;
+            img.raycastTarget = false;
+            return img;
+        }
+        var tip = UiKit.Make("Tip", rt);   // a turned square: the arrow's point, on the plate's right edge
+        tip.anchorMin = tip.anchorMax = new Vector2(1f, 0.5f);
+        tip.sizeDelta = new Vector2(28f, 28f);
+        tip.localEulerAngles = new Vector3(0f, 0f, 45f);
+        tip.gameObject.AddComponent<Image>().color = PointerInk;
+        tip.GetComponent<Image>().raycastTarget = false;
+        var body = UiKit.Make("Body", rt);
+        UiKit.Stretch(body);
+        Plate(body);
+        var t = UiKit.Make("Text", rt).gameObject.AddComponent<TextMeshProUGUI>();
+        UiKit.Stretch((RectTransform)t.transform, 0, 0, 6, 0);
+        t.font = like.number.font; t.fontSharedMaterial = like.number.font.material;
+        t.text = "YOU"; t.fontSize = 20; t.color = Color.white; t.alignment = TextAlignmentOptions.Center; t.raycastTarget = false;
+        return rt;
+    }
 
     void MakeFloorList()
     {
@@ -157,6 +191,7 @@ public class TrimurtiTowerScreen
         floorList = UiKit.ScrollArea(area, false, out floorScroll);
         var col = floorList.gameObject.AddComponent<VerticalLayoutGroup>();
         col.spacing = 8f; col.childControlWidth = col.childControlHeight = true; col.childForceExpandHeight = false;
+        col.padding = new RectOffset(PointerRoom, 0, 0, 0);   // room on the left for the YOU pointer (design option C)
         floorList.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
         foreach (var f in v.floors) Into(f);
     }
@@ -180,7 +215,7 @@ public class TrimurtiTowerScreen
             you = back.Find("You").GetComponent<TMP_Text>(), won = back.Find("Won").gameObject,
             foes = Enumerable.Range(1, v.floors[0].foes.Length).Select(k => back.Find("Foe" + k).GetComponent<AvatarIconView>()).ToArray(),
         };
-        foreach (var c in root.GetComponentsInChildren<CalloutView>(true)) UnityEngine.Object.Destroy(c.gameObject);   // a copied marker
+        if (root.transform.Find("YouPointer") is Transform copied) UnityEngine.Object.Destroy(copied.gameObject);   // a copied marker
         Into(f);
         return f;
     }
@@ -209,13 +244,11 @@ public class TrimurtiTowerScreen
             if (now)
             {
                 nowRow = i;
-                if (you == null) you = UnityEngine.Object.Instantiate(v.callout);
-                you.transform.SetParent(row.number.transform, false);
-                you.Pin("YOU", 0.55f, right: true);
+                if (pointer == null) pointer = MakePointer(row);
+                pointer.SetParent(row.root.transform, false);   // moves with the row as the list scrolls
+                pointer.anchoredPosition = new Vector2(-8f, 0f);
+                pointer.gameObject.SetActive(true);
             }
-            // the boss star after the YOU marker on the player's floor, else right of the number
-            var star = (RectTransform)row.boss.transform;
-            star.anchoredPosition = new Vector2(now ? 190f : 80f, star.anchoredPosition.y);
             row.boss.SetActive(f.boss);
             row.won.SetActive(won);
             row.back.color = now ? v.nowBack : won ? v.wonBack : v.otherBack;
@@ -229,6 +262,7 @@ public class TrimurtiTowerScreen
             }
         }
 
+        if (nowRow < 0 && pointer != null) pointer.gameObject.SetActive(false);   // the top is reached: no floor to point at
         if (nowRow >= 0 && nowRow != scrolledTo)   // open at the player's floor (once per floor: the player may scroll away)
         {
             scrolledTo = nowRow;
