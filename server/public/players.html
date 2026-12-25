@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gods — Players</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    main { padding: 16px; display: grid; grid-template-columns: minmax(520px, 1.2fr) 1fr; gap: 16px; }
+    #players tbody tr { cursor: pointer; }
+    #players tbody tr:hover, #players tbody tr.sel { background: rgba(120, 140, 255, 0.15); }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .detail h2 { margin: 0 0 4px; }
+    .detail h3 { margin: 18px 0 6px; }
+    .detail pre { white-space: pre-wrap; word-break: break-word; max-height: 260px; overflow: auto; font-size: 12px; }
+    .muted { opacity: 0.7; }
+    .bar { display: flex; gap: 12px; align-items: center; padding: 8px 16px; }
+    .chips span { display: inline-block; padding: 2px 8px; margin: 2px; border-radius: 10px; background: rgba(255,255,255,0.08); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Gods Auto Battler — Players</h1>
+    <a href="/" class="btn-secondary btn-sm" style="text-decoration:none">Back to Blueprint Admin</a>
+  </header>
+  <div class="bar">
+    <strong id="count">Loading…</strong>
+    <input type="search" id="filter" placeholder="Filter by name or id" autocomplete="off" />
+    <button type="button" id="refresh" class="btn-secondary btn-sm">Refresh</button>
+    <span id="error" class="muted"></span>
+  </div>
+  <main>
+    <div class="table-wrap">
+      <table id="players">
+        <thead><tr><th>Name</th><th>Town Hall</th><th>Heroes</th><th>Campaign</th><th>Power</th><th>Coins</th><th>Gems</th><th>Alliance</th><th>Last active</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <section class="detail" id="detail"><p class="muted">Pick a player to see their data.</p></section>
+  </main>
+<script>
+"use strict";
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const num = (n) => Number(n || 0).toLocaleString();
+const when = (s) => (s ? new Date(s).toLocaleString() : "");
+let players = [];
+
+async function api(path) {
+  const r = await fetch(path, { credentials: "include" });
+  if (r.status === 401) { location.href = "/login.html"; throw new Error("Sign in first"); }
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || "HTTP " + r.status);
+  return data;
+}
+
+function draw() {
+  const f = document.getElementById("filter").value.trim().toLowerCase();
+  const rows = players.filter((p) => !f || (p.name || "").toLowerCase().includes(f) || p.id.toLowerCase().includes(f));
+  document.querySelector("#players tbody").innerHTML = rows.map((p) => `
+    <tr data-id="${esc(p.id)}">
+      <td>${esc(p.name || "(no name yet)")}<div class="muted" style="font-size:11px">${esc(p.id)}</div></td>
+      <td class="num">${p.townHall}</td><td class="num">${p.heroes}</td><td class="num">${p.campaign < 0 ? "–" : p.campaign + 1}</td>
+      <td class="num">${num(p.power)}</td><td class="num">${num(p.coins)}</td><td class="num">${num(p.gems)}</td>
+      <td>${esc(p.alliance)}</td><td>${esc(when(p.updated))}</td>
+    </tr>`).join("");
+  document.getElementById("count").textContent = `${players.length} player${players.length === 1 ? "" : "s"} on the server`;
+}
+
+async function load() {
+  document.getElementById("error").textContent = "";
+  try { players = (await api("/players-api")).players || []; draw(); }
+  catch (e) { document.getElementById("count").textContent = "Players"; document.getElementById("error").textContent = e.message; }
+}
+
+function pretty(json) { try { return JSON.stringify(typeof json === "string" ? JSON.parse(json) : json, null, 2); } catch { return String(json); } }
+
+async function show(id) {
+  document.querySelectorAll("#players tbody tr").forEach((tr) => tr.classList.toggle("sel", tr.dataset.id === id));
+  const el = document.getElementById("detail");
+  el.innerHTML = '<p class="muted">Loading…</p>';
+  try {
+    const p = await api("/players-api/" + encodeURIComponent(id));
+    const w = p.wallet || {}, h = p.heroes || {}, s = p.skills || {}, g = p.progress || {};
+    const lvl = Object.fromEntries((h.progress || []).map((x) => [x.hero, x]));
+    el.innerHTML = `
+      <h2>${esc(p.name || "(no name yet)")}</h2><div class="muted">${esc(p.id)}</div>
+      <h3>Wallet</h3><div class="chips">
+        <span>Coins ${num(w.coins)}</span><span>Gems ${num(w.gems)}</span><span>Food ${num(w.food)}</span><span>Wood ${num(w.wood)}</span><span>Stone ${num(w.stone)}</span></div>
+      <h3>Heroes (${(h.owned || []).length})</h3><div class="chips">${(h.owned || []).map((x) => `<span>${esc(x)}${lvl[x] ? " · lv " + esc(lvl[x].level ?? "") : ""}</span>`).join("") || '<span class="muted">none</span>'}</div>
+      ${(h.shards || []).length ? `<div class="chips muted">Shards: ${h.shards.map((x) => `<span>${esc(x.id)} ×${x.count}</span>`).join("")}</div>` : ""}
+      <h3>Skills (${(s.owned || []).length})</h3><div class="chips">${(s.owned || []).map((x) => `<span>${esc(x)}</span>`).join("") || '<span class="muted">none</span>'}</div>
+      ${(s.shards || []).length ? `<div class="chips muted">Shards: ${s.shards.map((x) => `<span>${esc(x.id)} ×${x.count}</span>`).join("")}</div>` : ""}
+      <h3>Progress</h3><div class="chips"><span>Campaign cleared: ${g.highestCleared < 0 ? "none" : "level " + (g.highestCleared + 1)}</span>
+        <span>World Map power ${num(p.castle?.Power)}</span><span>Alliance ${esc(p.alliance || "none")}</span>
+        <span>New-player week ${p.newPlayerStarted ? "since " + esc(when(p.newPlayerStarted)) : "not started (in the tutorial)"}</span></div>
+      <h3>Profile</h3><pre>${esc(pretty(g.profile))}</pre>
+      <h3>Rewards claimed (${(p.claims || []).length})</h3><pre>${esc((p.claims || []).map((c) => `${when(c.utc)}  ${c.source} / ${c.key}`).join("\n") || "none")}</pre>
+      <h3>Buildings</h3><pre>${esc(pretty(g.buildings))}</pre>
+      <h3>Research</h3><pre>${esc(pretty(g.research))}</pre>`;
+  } catch (e) { el.innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
+}
+
+document.querySelector("#players tbody").addEventListener("click", (e) => { const tr = e.target.closest("tr"); if (tr) show(tr.dataset.id); });
+document.getElementById("filter").addEventListener("input", draw);
+document.getElementById("refresh").addEventListener("click", load);
+load();
+</script>
+</body>
+</html>

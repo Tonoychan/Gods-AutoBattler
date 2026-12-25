@@ -149,6 +149,53 @@ string[] grantRoutes = ["/wallet/grant", "/heroes/grant", "/heroes/grant-shards"
 app.Use((ctx, next) => !grantsOn && HttpMethods.IsPost(ctx.Request.Method) && grantRoutes.Contains(ctx.Request.Path.Value)
     ? Results.BadRequest(new { error = "grants_off" }).ExecuteAsync(ctx) : next(ctx));
 
+// The admin tool's Players page (server/): read only, answered only with the shared AdminKey (deploy/.env), never a player token.
+string adminKey = app.Configuration["AdminKey"] ?? "";
+bool AdminOk(HttpRequest req) => adminKey.Length >= 24 && req.Headers["X-Admin-Key"].ToString() is { Length: > 0 } k
+    && System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(System.Text.Encoding.UTF8.GetBytes(k), System.Text.Encoding.UTF8.GetBytes(adminKey));
+string ProfileName(GameDatabase db, string id)   // the name the player chose (profile), else their castle's
+{
+    try { if (System.Text.Json.Nodes.JsonNode.Parse(db.GetProgress(id)?.ProfileJson ?? "{}")?["name"]?.GetValue<string>() is { Length: > 0 } n) return n; }
+    catch (Exception) { }
+    return db.GetPlayerCastle(id)?.Name ?? "";
+}
+app.MapGet("/admin/players", (HttpRequest req, GameDatabase db) =>
+{
+    if (!AdminOk(req)) return Results.Unauthorized();
+    var rows = db.ListPlayers().Select(p =>
+    {
+        var w = db.GetWallet(p.Id);
+        var castle = db.GetPlayerCastle(p.Id);
+        return new
+        {
+            id = p.Id, name = ProfileName(db, p.Id), updated = p.UpdatedUtc,
+            coins = w?.Coins ?? 0, gems = w?.Gems ?? 0, food = w?.Food ?? 0, wood = w?.Wood ?? 0, stone = w?.Stone ?? 0,
+            heroes = db.GetHeroes(p.Id)?.Owned.Count ?? 0, campaign = db.GetProgress(p.Id)?.HighestCleared ?? -1,
+            townHall = Town.BuildingLevel(db, p.Id, Town.TownHall), power = castle?.Power ?? 0, alliance = db.AllianceTagOf(p.Id),
+        };
+    }).ToList();
+    return Results.Ok(new { count = rows.Count, players = rows });
+});
+app.MapGet("/admin/players/{id}", (HttpRequest req, GameDatabase db, string id) =>
+{
+    if (!AdminOk(req)) return Results.Unauthorized();
+    if (db.GetWallet(id) is not { } w) return Results.NotFound(new { error = "No such player" });
+    var castle = db.GetPlayerCastle(id);
+    var run = db.NewPlayerRun(id);
+    return Results.Ok(new
+    {
+        id, name = ProfileName(db, id),
+        wallet = WalletJson(w),
+        heroes = db.GetHeroes(id) is { } h ? HeroesJson(h) : null,
+        skills = db.GetSkills(id) is { } s ? SkillsJson(s) : null,
+        progress = db.GetProgress(id) is { } p ? ProgressJson(p) : null,
+        castle = castle == null ? null : new { castle.Name, castle.Avatar, castle.Tag, castle.Power, castle.X, castle.Y, castle.Honor },
+        alliance = db.AllianceTagOf(id),
+        newPlayerStarted = run?.start,
+        claims = db.ClaimsOf(id).Select(c => new { source = c.Source, key = c.Key, utc = c.Utc }),
+    });
+});
+
 app.MapGet("/health", (GameDatabase db) =>
     Results.Ok(new { ok = true, time = DateTime.UtcNow, database = db.ProviderName }));
 
