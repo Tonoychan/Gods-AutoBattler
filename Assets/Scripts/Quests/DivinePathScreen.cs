@@ -177,8 +177,10 @@ public class DivinePathScreen
             var d = i < s.divine.Length ? s.divine[i] : null;
             l.ShowReward(false, v.tilePrefab, f?.reward.Item());
             l.ShowReward(true, v.tilePrefab, d?.reward.Item());
-            l.ShowState(false, open && f != null, f != null && f.claimed, false);
-            l.ShowState(true, open && d != null, d != null && d.claimed, !s.owned);
+            long need = (long)(i + 1) * s.pointsPerLevel - ((long)s.level * s.pointsPerLevel + s.points);
+            string more = need > 0 ? $"{need:N0} more pts" : null;
+            l.ShowState(false, open && f != null, f != null && f.claimed, false, more);
+            l.ShowState(true, open && d != null, d != null && d.claimed, !s.owned, more);
             ready |= open && (f != null && !f.claimed || s.owned && d != null && !d.claimed && d.reward.kind != "heroChoice");
         }
         // after the last level: a chest for every level's worth of points
