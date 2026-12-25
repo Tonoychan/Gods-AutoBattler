@@ -20,7 +20,9 @@ public static class ShardChatSync
     public static IReadOnlyList<ShardChatLine> Global => globalLines;
     public static IReadOnlyList<ShardChatLine> Alliance => allianceLines;
 
-    public static bool Active => WorldOnlinePolicy.WantsServerWorld && Account.SignedIn && SaveSync.ServerReachable;
+    /// <summary>Signed in to a server game: chat is the server's. Not tied to ServerReachable, which one failed call turns
+    /// off: the screens then fell back to the offline chat and the other players' lines seemed to vanish.</summary>
+    public static bool Active => WorldOnlinePolicy.WantsServerWorld && Account.SignedIn;
 
     static string ShardId
     {
@@ -62,6 +64,7 @@ public static class ShardChatSync
             {
                 lastAllianceTag = tag;
                 allianceLines.Clear();
+                read.Remove(AllianceSincePrefix + tag);
             }
             changed |= await Pull("alliance", tag, allianceLines, AllianceSincePrefix + tag);
         }
@@ -73,27 +76,36 @@ public static class ShardChatSync
         }
     }
 
+    /// <summary>How far each channel has been read from the server, this session only: the lines live in memory, so a
+    /// new session reads the channel's newest lines again (a saved position showed only lines after it: old chat vanished).</summary>
+    static readonly Dictionary<string, long> read = new Dictionary<string, long>();
+
     static async System.Threading.Tasks.Task<bool> Pull(string channel, string allianceTag, List<ShardChatLine> target, string sinceKey)
     {
-        long since = long.Parse(PlayerPrefs.GetString(sinceKey, "0"));
+        read.TryGetValue(sinceKey, out long since);
         var feed = await WorldServer.GetShardChatAsync(ShardId, channel, allianceTag, since);
         if (feed == null) return false;
         SaveSync.MarkServerReachable();
         if (feed.messages == null || feed.messages.Length == 0) return false;
         long maxId = since;
+        bool added = false;
         foreach (var m in feed.messages)
         {
             if (m == null || m.id <= since) continue;
-            target.Add(ToLine(m));
             if (m.id > maxId) maxId = m.id;
-            if (target.Count > 80) target.RemoveAt(0);
+            if (target.Any(l => l.id == m.id)) continue;   // our own line, merged when it was sent
+            target.Add(ToLine(m));
+            added = true;
         }
-        if (maxId > since)
-        {
-            PlayerPrefs.SetString(sinceKey, maxId.ToString());
-            PlayerPrefs.Save();
-        }
-        return maxId > since;
+        read[sinceKey] = maxId;
+        Order(target);
+        return added;
+    }
+
+    static void Order(List<ShardChatLine> target)
+    {
+        target.Sort((a, b) => a.id.CompareTo(b.id));
+        if (target.Count > 80) target.RemoveRange(0, target.Count - 80);
     }
 
     static ShardChatLine ToLine(WorldServer.ShardChatMessageWire m)
@@ -134,15 +146,10 @@ public static class ShardChatSync
 
     static void MergeSent(List<ShardChatLine> target, WorldServer.ShardChatMessageWire msg)
     {
+        // shown at once; the read position stays where it was, so lines others sent just before it still come in
         if (target.Any(l => l.id == msg.id)) return;
         target.Add(ToLine(msg));
-        if (target.Count > 80) target.RemoveAt(0);
-        string key = target == globalLines ? GlobalSinceKey : AllianceSincePrefix + (global::Alliance.Service.Mine?.tag ?? "");
-        if (msg.id > long.Parse(PlayerPrefs.GetString(key, "0")))
-        {
-            PlayerPrefs.SetString(key, msg.id.ToString());
-            PlayerPrefs.Save();
-        }
+        Order(target);
     }
 
     public static void ResetAll()
@@ -150,7 +157,8 @@ public static class ShardChatSync
         globalLines.Clear();
         allianceLines.Clear();
         lastAllianceTag = "";
-        PlayerPrefs.DeleteKey(GlobalSinceKey);
+        read.Clear();
+        PlayerPrefs.DeleteKey(GlobalSinceKey);   // read positions older games saved
         Changed?.Invoke();
     }
 }

@@ -64,7 +64,14 @@ partial class GameDatabase
     {
         using var c = Open();
         using var cmd = c.CreateCommand();
-        cmd.CommandText = """
+        // a device starting from nothing (since 0) gets the newest lines, not the channel's oldest; later it asks for what follows
+        cmd.CommandText = sinceId <= 0
+            ? """
+            SELECT * FROM (SELECT id, player_id, sender_name, body, created_utc FROM shard_chat
+                WHERE shard_id = $sh AND channel = $ch AND alliance_tag = $tag AND id > $since ORDER BY id DESC LIMIT $lim) newest
+            ORDER BY id ASC
+            """
+            : """
             SELECT id, player_id, sender_name, body, created_utc
             FROM shard_chat
             WHERE shard_id = $sh AND channel = $ch AND alliance_tag = $tag AND id > $since
