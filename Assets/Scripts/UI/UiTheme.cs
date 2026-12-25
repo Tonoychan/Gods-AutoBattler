@@ -35,6 +35,8 @@ public class UiTheme : ScriptableObject
     public Sprite eventTokenIcon, laurelIcon;
     [Tooltip("Moksha Patam's dice (a reward the token shop sells)")]
     public Sprite diceIcon;
+    [Tooltip("The Speech Bubble pack's rounded bubble, fill and outline (9-sliced): the YOU tags (YouTag)")]
+    public Sprite bubbleFill, bubbleOutline;
     [Tooltip("Ready bubbles over the Gurukul (training done) and Tirtha Hall (pilgrims back).")]
     public Sprite trainingIcon, pilgrimageIcon;
 

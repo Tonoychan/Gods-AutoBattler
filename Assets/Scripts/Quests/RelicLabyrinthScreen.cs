@@ -369,7 +369,7 @@ public class RelicLabyrinthScreen
     /// <summary>Which rooms of the next step a room leads to (world-server RelicLabyrinth.Open).</summary>
     static bool Leads(int from, int fromCount, int to, int toCount) => fromCount != toCount || Mathf.Abs(from - to) <= 1;
 
-    CalloutView you;
+    YouTag you;
 
     void FillMap()
     {
@@ -408,9 +408,9 @@ public class RelicLabyrinthScreen
         int last = now - 1, here = last >= start && last < start + count ? (last - start) * Lanes + s.path[last] : -1;
         if (here >= 0 && here < v.nodes.Length)
         {
-            if (you == null) you = UnityEngine.Object.Instantiate(v.callout);
+            if (you == null) you = YouTag.Make(v.nodes[here].root, v.roomNow.font, YouTag.Points.Down, Vector2.zero);
             you.transform.SetParent(v.nodes[here].root, false);
-            you.Pin("YOU", 0.55f);
+            you.gameObject.SetActive(true);
         }
         else if (you != null) you.gameObject.SetActive(false);
         int line = 0;

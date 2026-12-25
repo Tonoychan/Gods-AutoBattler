@@ -59,15 +59,14 @@ public class MokshaPatamScreen
         row.text.fontStyle |= FontStyles.Bold;
     }
 
-    CalloutView you;
+    YouTag you;
 
     public void Open()
     {
         // a YOU over the player's piece: hard to find on the round board (user); laid out once the screen shows
-        if (you == null) you = UnityEngine.Object.Instantiate(v.callout, v.piece, false);
+        if (you == null) you = YouTag.Make(v.piece, v.head.font, YouTag.Points.Down, Vector2.zero);
 
         v.gameObject.SetActive(true);
-        you.Pin("YOU", 0.6f);
         v.transform.SetAsLastSibling();
         v.gain.text = "";
         v.head.text = "Roll the dice!";

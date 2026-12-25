@@ -119,47 +119,8 @@ public class CalloutView : MonoBehaviour
 
     public void Hide() => gameObject.SetActive(false);
 
-    bool pinned, pinRight;
-
-    /// <summary>
-    /// A marker that stays: on a copy made a child of what it marks (Instantiate(callout, target)), above it, the tail
-    /// pointing down at it, bobbing a little; it never hides and lets taps through. The "YOU" on the Trimurti tower,
-    /// Moksha Patam's board and the Relic Labyrinth's map.
-    /// </summary>
-    public void Pin(string msg, float scale = 0.7f, bool right = false)
-    {
-        pinned = true;
-        pinRight = right;
-        message.text = msg;
-        ShowRewards(null);
-        gameObject.SetActive(true);
-        var c = (RectTransform)transform;
-        // above what it marks, or right of it (in a list row, where above would cover the row before)
-        c.anchorMin = c.anchorMax = right ? new Vector2(1f, 0.5f) : new Vector2(0.5f, 1f);
-        c.pivot = right ? new Vector2(0f, 0.5f) : new Vector2(0.5f, 0f);
-        c.localScale = Vector3.one * scale;
-        c.SetAsLastSibling();
-        LayoutRebuilder.ForceRebuildLayoutImmediate(c);
-        ShowTail(true);
-        foreach (var t in new[] { tail, tailBack })
-        {
-            if (t == null) continue;
-            t.anchorMin = t.anchorMax = right ? new Vector2(0f, 0.5f) : new Vector2(0.5f, 0f);
-            t.anchoredPosition = right ? new Vector2(edgeInset, 0f) : new Vector2(0f, edgeInset);
-            t.localEulerAngles = new Vector3(0f, 0f, right ? -90f : 0f);   // the tail points down; turned, it points left
-        }
-        foreach (var g in GetComponentsInChildren<Graphic>(true)) g.raycastTarget = false;
-        Update();
-    }
-
     void Update()
     {
-        if (pinned)
-        {
-            float bob = gap + Mathf.Sin(Time.unscaledTime * 3f) * 5f;
-            ((RectTransform)transform).anchoredPosition = pinRight ? new Vector2(bob, 0f) : new Vector2(0f, bob);
-            return;
-        }
         if (Time.unscaledTime > until) Hide();
     }
 }
