@@ -23,13 +23,20 @@ public class BattleLog : MonoBehaviour
         Rebuild(follow);
     }
 
-    // the panel may be hidden while the fight runs: when it opens, lay it out and jump to the latest lines
-    void OnEnable() => Rebuild(true);
+    // the panel may be hidden while the fight runs: when it opens it shows the fight from its first line (user);
+    // scrolled to the bottom it follows new lines again
+    void OnEnable() => ToTop();
 
     public void Clear()
     {
         lines.Clear();
-        Rebuild(true);
+        ToTop();
+    }
+
+    void ToTop()
+    {
+        Rebuild(false);
+        if (scrollRect != null) scrollRect.verticalNormalizedPosition = 1f;
     }
 
     bool IsAtBottom()

@@ -596,7 +596,7 @@ app.MapPost("/events/divinePath/claim", (ClaimsPrincipal user, DivinePath pass, 
 // shortcut: no real billing yet, so only a development server gives the row away; check the store's receipt here when billing is wired
 app.MapPost("/events/divinePath/buy", (ClaimsPrincipal user, DivinePath pass) =>
     PlayerId(user) is not { } id ? Results.Unauthorized()
-    : !app.Environment.IsDevelopment() ? Results.BadRequest(new { error = "Purchases aren't available yet" })
+    : !GameRules.MockPurchases ? Results.BadRequest(new { error = "Purchases aren't available yet" })   // the testers' switch, like the Store
     : pass.Buy(id, EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok(new { state = pass.State(id, EventClock.Now) })).RequireAuthorization();
 if (app.Environment.IsDevelopment())
 {

@@ -177,13 +177,14 @@ public class ArenaBoard
             }
             var (reply, error) = await WorldServer.ArenaFightAsync(id);
             if (reply == null) { Say(error ?? "The fight didn't start", at); return; }
-            Arena.TakeServer(reply.state);
             Quests.Report(Quests.Battle);
             if (reply.won) Quests.Report(Quests.Win);
-            if (reply.emptyDefence) { Say("Their defence was empty. You win.", at); return; }
+            if (reply.emptyDefence) { Arena.TakeServer(reply.state); Say("Their defence was empty. You win.", at); return; }
             string head = reply.draw ? "DRAW" : reply.won ? "VICTORY" : "DEFEAT";
             string line = (reply.draw ? "No points" : $"{(reply.delta > 0 ? "+" : "")}{reply.delta} points") + $" · Rank #{reply.state?.rank}";
-            if (Replays.Watch(reply.record, false, head, line) != null) Say("This fight can't be shown, but it counted.", at);
+            // the board learns the result after the fight is shown (user: it gave the result away before the battle started)
+            if (Replays.Watch(reply.record, false, head, line) == null) Arena.TakeServerAfterBattle(reply.state);
+            else { Arena.TakeServer(reply.state); Say("This fight can't be shown, but it counted.", at); }
         }
         finally { fighting = false; }
     }

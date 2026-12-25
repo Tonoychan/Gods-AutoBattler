@@ -111,18 +111,24 @@ public class SiteCardView : MonoBehaviour
             }
             rewardsLabel.rectTransform.sizeDelta = new Vector2(500f - (tagged ? rewardsTag.sizeDelta.x + 12f : 0f), rewardsLabel.rectTransform.sizeDelta.y);
         }
-        // four chips are 116 wide; five or six share the row (500) and get a smaller icon
+        // four chips are 116 wide, the icon left of the words; five or six share the row (500) and stack: a small icon
+        // on top, the words under it (side by side there was no room for "2.4–4.8K": the chips ran out of the box)
         int count = d.rewards?.Count ?? 0;
-        float w = count <= 4 ? 116f : (500f - (count - 1) * 12f) / count, ic = count <= 4 ? 42f : 30f;
+        bool stack = count > 4;
+        float w = stack ? (500f - (count - 1) * 12f) / count : 116f, ic = stack ? 24f : 42f;
+        var ml = new Vector2(0f, 0.5f);
         for (int i = 0; i < tiles.Length; i++)
         {
-            if (tiles[i].GetComponent<LayoutElement>() is LayoutElement le) le.preferredWidth = w;
-            tiles[i].icon.rectTransform.sizeDelta = new Vector2(ic, ic);
-            foreach (var txt in new[] { tiles[i].amount, tiles[i].tagText })
+            // minWidth too: the frame sprite's own minimum would otherwise widen the chips
+            if (tiles[i].GetComponent<LayoutElement>() is LayoutElement le) le.preferredWidth = le.minWidth = w;
+            var icon = tiles[i].icon.rectTransform;
+            Place(icon, stack ? new Vector2(0.5f, 1f) : ml, stack ? new Vector2(0f, -3f) : new Vector2(8f, 0f), new Vector2(ic, ic));
+            // the chip is 64 tall: stacked, the icon fills its top 28, the amount and the line under it share the rest
+            foreach (var (txt, h) in new[] { (tiles[i].amount, stack ? 20f : 32f), (tiles[i].tagText, stack ? 14f : 18f) })
             {
                 var rt = txt.rectTransform;
-                rt.anchoredPosition = new Vector2(ic + 12f, rt.anchoredPosition.y);
-                rt.sizeDelta = new Vector2(w - ic - 16f, rt.sizeDelta.y);
+                Place(rt, stack ? new Vector2(0.5f, 0.5f) : ml, new Vector2(stack ? 0f : ic + 12f, rt.anchoredPosition.y), new Vector2(stack ? w - 8f : w - ic - 16f, h));
+                txt.alignment = stack ? TextAlignmentOptions.Center : TextAlignmentOptions.MidlineLeft;
             }
         }
         for (int i = 0; i < tiles.Length; i++)
@@ -146,7 +152,16 @@ public class SiteCardView : MonoBehaviour
             tiles[i].tagChip.SetActive(sub);
             tiles[i].tagText.text = r.tag ?? "";
             var art = tiles[i].amount.rectTransform;   // with a line under it ("each", "20%") the amount sits higher
-            art.anchoredPosition = new Vector2(art.anchoredPosition.x, sub ? 7f : 0f);
+            art.anchoredPosition = new Vector2(art.anchoredPosition.x, stack ? (sub ? -6f : -12f) : sub ? 7f : 0f);
+            var trt = tiles[i].tagText.rectTransform;   // stacked: the line at the chip's foot
+            trt.anchoredPosition = new Vector2(trt.anchoredPosition.x, stack ? -24f : -16f);
+        }
+
+        static void Place(RectTransform rt, Vector2 anchor, Vector2 pos, Vector2 size)
+        {
+            rt.anchorMin = rt.anchorMax = rt.pivot = anchor;
+            rt.anchoredPosition = pos;
+            rt.sizeDelta = size;
         }
 
         action.gameObject.SetActive(d.action != null);

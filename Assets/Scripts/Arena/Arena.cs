@@ -43,6 +43,10 @@ public static class Arena
     /// <summary>The server's Arena answered: screens refresh.</summary>
     public static event Action Changed;
 
+    static WorldServer.ArenaReply afterBattle;
+    /// <summary>A fight's new state, taken once the Battle scene that shows the fight is closed (see Tick).</summary>
+    public static void TakeServerAfterBattle(WorldServer.ArenaReply r) => afterBattle = r;
+
     public static void TakeServer(WorldServer.ArenaReply r)
     {
         if (r == null) return;
@@ -88,6 +92,12 @@ public static class Arena
 
     public static void Tick()
     {
+        if (afterBattle != null && UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != GameScenes.Battle)
+        {
+            var r = afterBattle;
+            afterBattle = null;
+            TakeServer(r);
+        }
         if (Time.unscaledTime < nextTick) return;
         nextTick = Time.unscaledTime + 1f;
         Ensure();
