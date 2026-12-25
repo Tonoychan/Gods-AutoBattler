@@ -145,7 +145,7 @@ public class TrimurtiTowerScreen
     float rowHeight;
     YouTag pointer;
     int scrolledTo = -1;
-    const int PointerRoom = 78;
+    const int PointerRoom = 98;   // the YOU tag (74 wide) plus its gap and bob
 
 
     void MakeFloorList()
