@@ -52,6 +52,7 @@ sealed class EventBoards(GameDatabase db, GachaPool pool, ILogger<EventBoards> l
             }
             else if (r.kind == "tokens") ok = services.GetRequiredService<TokenShop>().Add(playerId, r.amount, EventClock.Now);
             else if (r.kind == "laurels") ok = db.AddLaurels(playerId, r.amount);
+            else if (r.kind == "dice") ok = MokshaPatam.GiveDice(db, playerId, r.amount, EventClock.Now);
             else if (r.kind == "allianceCoins") ok = services.GetRequiredService<WorldAllianceService>().GiveCoins(playerId, r.amount);
             else ok = r.kind is "coins" or "gems" or "food" or "wood" or "stone" && db.Grant(playerId, r.kind, r.amount) != null;
             if (ok) given.Add(r with { id = id });

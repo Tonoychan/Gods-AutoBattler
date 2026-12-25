@@ -20,7 +20,7 @@ def test(server):
     item = lambda i: next(x for x in shop()["items"] if x["id"] == i)
     buy = lambda i: p.post("/events/token-shop/buy", {"id": i}, ok=False)
     s = shop()
-    check(s["tokens"] == 0 and len(s["items"]) == 8 and s["coinsPerToken"] == 10, "eight items, no tokens yet")
+    check(s["tokens"] == 0 and len([x for x in s["items"] if x["id"] != "moksha_dice"]) == 8 and s["coinsPerToken"] == 10, "eight items (and Moksha Patam's die while it runs), no tokens yet")
     check(buy("coins")[1]["error"] == "Not enough tokens" and item("coins")["left"] == 5, "nothing without tokens, and the stock stays")
     check(p.post("/wallet/grant", {"kind": "eventTokens", "amount": 999, "reason": "x"}, ok=False)[0] == 400 and p.post("/wallet/grant", {"kind": "tokens", "amount": 999, "reason": "x"}, ok=False)[0] == 400,
           "the game can't give itself tokens")
@@ -55,7 +55,7 @@ def test(server):
     data["events"]["tokenShop"] = {"coinsPerToken": 3, "lists": [[{"id": "one", "name": "One", "price": 5, "stock": 2, "rewards": [{"kind": "food", "amount": 9}]}]]}
     save()
     s = shop()
-    check([x["id"] for x in s["items"]] == ["one"] and s["coinsPerToken"] == 3 and buy("one")[0] == 200, "the admin's own list is sold")
+    check([x["id"] for x in s["items"] if x["id"] != "moksha_dice"] == ["one"] and s["coinsPerToken"] == 3 and buy("one")[0] == 200, "the admin's own list is sold")
 
 
 run(test, FILE)

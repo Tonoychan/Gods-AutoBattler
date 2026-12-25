@@ -33,6 +33,8 @@ public class UiTheme : ScriptableObject
     [Tooltip("Town resources (placeholders drawn by HyperCasualKit until the art arrives).")]
     public Sprite foodIcon, woodIcon, stoneIcon;
     public Sprite eventTokenIcon, laurelIcon;
+    [Tooltip("Moksha Patam's dice (a reward the token shop sells)")]
+    public Sprite diceIcon;
     [Tooltip("Ready bubbles over the Gurukul (training done) and Tirtha Hall (pilgrims back).")]
     public Sprite trainingIcon, pilgrimageIcon;
 

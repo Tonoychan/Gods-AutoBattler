@@ -3,7 +3,9 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 /// <summary>The Moksha Patam event's screen (event 33), opened from its card on the Live tab. The server rolls, moves and pays; the screen
 /// shows it: the dice tumble, the piece hops square by square, then a virtue or a vice carries it on.</summary>
@@ -37,9 +39,24 @@ public class MokshaPatamScreen
         v.eventChests.button.onClick.AddListener(() => v.callout.Say("Open a chest of any event: each gives dice.", (RectTransform)v.eventChests.button.transform));
         v.withTokens.button.onClick.AddListener(() => Buy("tokens", v.withTokens));
         v.withGems.button.onClick.AddListener(() => Buy("gems", v.withGems));
+        // the two buys looked like the info rows above them (user: "they didn't feel like buy"): the Roll button's gold
+        foreach (var row in new[] { v.withTokens, v.withGems }) AsBuyButton(row);
         v.tick = Tick;
         v.ShowFace(6);
         v.gameObject.SetActive(false);
+    }
+
+    void AsBuyButton(MokshaPatamView.DiceRow row)
+    {
+        if (row.button.targetGraphic is Image img && v.roll.targetGraphic is Image gold)
+        {
+            img.sprite = gold.sprite;
+            img.type = gold.type;
+            img.pixelsPerUnitMultiplier = gold.pixelsPerUnitMultiplier;
+            img.color = Color.white;
+        }
+        row.text.text = "Buy 1 die";
+        row.text.fontStyle |= FontStyles.Bold;
     }
 
     public void Open()

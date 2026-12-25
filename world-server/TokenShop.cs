@@ -15,6 +15,8 @@ sealed class TokenShop(GameDatabase db, EventBoards boards)
     static readonly object Buying = new();
 
     static List<EventReward> R(string kind, int amount) => [new(kind, amount)];
+    const string DiceId = "moksha_dice";
+    const int DiceStock = 20;   // a week
     static readonly TokenShopConfig Default = new(10,
     [[
         new("hero_shards", "Hero shards", 120, 3, R("heroShards", 10)), new("skill_shards", "Skill shards", 100, 3, R("skillShards", 10)),
@@ -40,7 +42,9 @@ sealed class TokenShop(GameDatabase db, EventBoards boards)
     static List<TokenItem> Items(TokenShopConfig c, DateTime now)
     {
         int week = (int)((Week(now) - new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalDays / 7);   // that day was a Monday
-        return c.lists![week % c.lists.Count];
+        var list = c.lists![week % c.lists.Count];
+        // Moksha Patam's dice, while it runs, at the board's own price (user: buy them in the shop too)
+        return MokshaPatam.DicePrice(now) is > 0 and var price ? [.. list, new TokenItem(DiceId, "Moksha Patam die", price, DiceStock, [new("dice", 1)], "dice")] : list;
     }
 
     /// <summary>The player's tokens of this week; last week's become coins first.</summary>

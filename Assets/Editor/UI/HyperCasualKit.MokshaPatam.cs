@@ -152,9 +152,9 @@ public static partial class HyperCasualKit
         TopStrip(PText(side1.transform, "Title", "Get more dice", 37, ink, TextAlignmentOptions.Left, PFont.Title).rectTransform, 24, 10, 24, 50);
         MokshaPatamView.DiceRow Row(string name, string text, int i, Sprite price)
         {
-            var b = PImage(side1.transform, name, "Card", true);
-            CornerRadius(b, 18f);
-            b.color = ParchmentKit.Card;
+            // a row with a price is a buy: a gold button, not an info card like the rows above it
+            var b = PImage(side1.transform, name, price != null ? "Button_Gold" : "Card", true);
+            if (price == null) { CornerRadius(b, 18f); b.color = ParchmentKit.Card; }
             TopStrip(b.rectTransform, 20, 66 + i * 78, 20, 70);
             var t = Fit(PText(b.transform, "Text", text, 27, ink, TextAlignmentOptions.Left, PFont.Black), 18f);
             Stretch(t.rectTransform, 20, 0, 150, 3);
@@ -170,8 +170,8 @@ public static partial class HyperCasualKit
         }
         v.quests = Row("Quests", "Daily quests, 3 a day", 0, null);
         v.eventChests = Row("EventChests", "Event chests", 1, null);
-        v.withTokens = Row("Tokens", "Buy one for tokens", 2, UiTheme.Instance.eventTokenIcon);
-        v.withGems = Row("Gems", "Buy one for gems", 3, GameIcon("GemPile"));
+        v.withTokens = Row("Tokens", "Buy 1 die", 2, UiTheme.Instance.eventTokenIcon);
+        v.withGems = Row("Gems", "Buy 1 die", 3, GameIcon("GemPile"));
         v.leftovers = Fit(PText(side1.transform, "Leftovers", "Each one left at the end becomes 20 event tokens.", 23, ParchmentKit.InkSoft, TextAlignmentOptions.Left, PFont.Black), 15f);
         BottomStrip(v.leftovers.rectTransform, 24, 12, 20, 36);
 

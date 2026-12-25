@@ -41,6 +41,17 @@ sealed class MokshaPatam(GameDatabase db, EventBoards boards, TokenShop tokens)
         ],
         [R("coins", 1000)], 3, 1, 40, 30, 20);
 
+    /// <summary>The token shop sells dice while a run is on, at the board's own price (0 = no run).</summary>
+    public static int DicePrice(DateTime now) => EventSchedule.Active(Type, now) is { } run ? Config(run).tokenPrice : 0;
+
+    /// <summary>Dice bought in the token shop (EventBoards.Give "dice"): false when no run is on.</summary>
+    public static bool GiveDice(GameDatabase db, string playerId, int dice, DateTime now)
+    {
+        if (dice <= 0 || EventSchedule.Active(Type, now) is not { } run) return false;
+        db.AddDice(run, playerId, dice, Config(run).tokensPerDie);
+        return true;
+    }
+
     static MokshaConfig Config(EventRun run)
     {
         MokshaConfig? c = null;

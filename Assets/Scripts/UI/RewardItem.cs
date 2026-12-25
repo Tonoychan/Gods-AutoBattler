@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>What kind of thing a reward is: picks its tile's icon and colour in the Rewards popup.</summary>
-public enum RewardKind { Coins, Gems, AllianceCoins, HeroShards, SkillShards, Hero, Skill, XpScroll, UpgradeStone, HeroXp, Food, Wood, Stone, EventTokens, Chest, Frame, HeroChoice, Laurels }   // saved as numbers in Mail: only add at the end
+public enum RewardKind { Coins, Gems, AllianceCoins, HeroShards, SkillShards, Hero, Skill, XpScroll, UpgradeStone, HeroXp, Food, Wood, Stone, EventTokens, Chest, Frame, HeroChoice, Laurels, Dice }   // saved as numbers in Mail: only add at the end
 
 /// <summary>One reward to show in the "Rewards Obtained" popup (RewardsPopup.Show). Only describes it: the game
 /// has already given it to the player.</summary>
@@ -30,6 +30,8 @@ public class RewardItem
     public static RewardItem HeroXp(int n) => new RewardItem { kind = RewardKind.HeroXp, amount = n };
     public static RewardItem EventTokens(int n) => new RewardItem { kind = RewardKind.EventTokens, amount = n };
     public static RewardItem Laurels(int n) => new RewardItem { kind = RewardKind.Laurels, amount = n };
+    /// <summary>Moksha Patam's dice (the token shop sells them while it runs).</summary>
+    public static RewardItem Dice(int n) => new RewardItem { kind = RewardKind.Dice, amount = n };
     public static RewardItem AllianceCoins(int n) => new RewardItem { kind = RewardKind.AllianceCoins, amount = n };
     public static RewardItem HeroShards(HeroDefinition h, int n) => new RewardItem { kind = RewardKind.HeroShards, hero = h, amount = n };
     public static RewardItem SkillShards(SkillDefinition s, int n) => new RewardItem { kind = RewardKind.SkillShards, skill = s, amount = n };
@@ -43,6 +45,7 @@ public class RewardItem
         RewardKind.Gems => "Gems",
         RewardKind.AllianceCoins => "Alliance coins",
         RewardKind.EventTokens => "Event tokens",
+        RewardKind.Dice => "Moksha Patam dice",
         RewardKind.Chest => id switch { "divine" => "Divine chest", "epic" => "Epic chest", "rare" => "Rare chest", _ => "Chest" },
         RewardKind.Frame => AvatarFrames.Name(id),
         RewardKind.HeroChoice => "Choose a hero",
@@ -68,7 +71,7 @@ public class RewardItem
         RewardKind.Skill => Rarity.Epic,
         RewardKind.SkillShards => Rarity.Epic,
         RewardKind.Gems => Rarity.Epic,
-        RewardKind.AllianceCoins or RewardKind.EventTokens or RewardKind.Laurels => Rarity.Rare,
+        RewardKind.AllianceCoins or RewardKind.EventTokens or RewardKind.Laurels or RewardKind.Dice => Rarity.Rare,
         RewardKind.XpScroll or RewardKind.HeroXp => Rarity.Uncommon,
         _ => Rarity.Common,
     };
@@ -81,6 +84,7 @@ public class RewardItem
         RewardKind.AllianceCoins => $"{RewardItem.Short(amount)} alliance coins",
         RewardKind.EventTokens => $"{amount:N0} event token{(amount == 1 ? "" : "s")}",
         RewardKind.Laurels => $"{amount:N0} laurel{(amount == 1 ? "" : "s")}",
+        RewardKind.Dice => $"{amount} Moksha Patam {(amount == 1 ? "die" : "dice")}",
         RewardKind.HeroShards => $"{amount} {(hero != null ? hero.displayName : "hero")} shard{(amount == 1 ? "" : "s")}",
         RewardKind.SkillShards => $"{amount} {(skill != null ? skill.DisplayName : "skill")} shard{(amount == 1 ? "" : "s")}",
         RewardKind.Hero => $"{Label} (new hero)",

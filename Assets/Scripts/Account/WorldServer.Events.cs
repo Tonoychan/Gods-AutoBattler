@@ -24,6 +24,7 @@ public static partial class WorldServer
                 "gems" => RewardItem.Gems(amount),
                 "tokens" => RewardItem.EventTokens(amount),
                 "laurels" => RewardItem.Laurels(amount),
+                "dice" => RewardItem.Dice(amount),
                 "allianceCoins" => RewardItem.AllianceCoins(amount),
                 "chest" => new RewardItem { kind = RewardKind.Chest, id = id, amount = amount },
                 "frame" => new RewardItem { kind = RewardKind.Frame, id = id, amount = 1 },
