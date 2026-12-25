@@ -56,16 +56,20 @@ public static partial class HyperCasualKit
         fade.color = new Color(0f, 0f, 0f, 0.45f);
         fade.raycastTarget = false;
         var v = go.AddComponent<FaceRankView>();
-        v.level = PText(go.transform, "Level", "Lv.1", 22, Color.white, TextAlignmentOptions.Left, PFont.TitleOutlined, ML, new Vector2(6f, 0f), new Vector2(64f, 34f));
+        // two lines (side by side they ran into each other on small cards): the level in the strip, the stars above it
+        v.level = PText(go.transform, "Level", "Lv.1", 22, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined);
+        Stretch(v.level.rectTransform, 4, 0, 4, 0);
         var row = NewUI("Stars", go.transform);
-        Pin((RectTransform)row.transform, MR, new Vector2(-4f, 0f), new Vector2(100f, 26f));
-        var h = HRow(row, -9f, TextAnchor.MiddleRight);
+        var rowRt = (RectTransform)row.transform;
+        rowRt.anchorMin = rowRt.anchorMax = new Vector2(0.5f, 1f); rowRt.pivot = new Vector2(0.5f, 0f);
+        rowRt.anchoredPosition = new Vector2(0f, 1f); rowRt.sizeDelta = new Vector2(100f, 22f);
+        var h = HRow(row, -6f, TextAnchor.MiddleCenter);
         h.childControlWidth = h.childControlHeight = false;
         v.stars = new Image[RarityNames.Length];
         for (int i = 0; i < v.stars.Length; i++)
         {
             var s = NewUI("Star" + (i + 1), row.transform);
-            Size(s, 24f, 24f);
+            Size(s, 20f, 20f);
             v.stars[i] = AddImage(s, ParchmentKit.S("Star"), false);
             v.stars[i].raycastTarget = false;
         }
