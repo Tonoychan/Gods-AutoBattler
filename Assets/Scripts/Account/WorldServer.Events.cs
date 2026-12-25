@@ -390,6 +390,8 @@ public static partial class WorldServer
         public EventRewardWire[] firstWin, bossWin;
         public TowerSection[] sections;
         public SurgeTier[] chests;
+        /// <summary>Once per player, by the highest floor reached (points = the floor): claimed with ClaimTowerAsync too.</summary>
+        public SurgeTier[] milestones;
     }
     [Serializable] public class TowerFloor { public int floor, level; public bool boss; public string[] enemies; }
     [Serializable] public class TowerSection { public string name, hero, text; public int from, to, done; }

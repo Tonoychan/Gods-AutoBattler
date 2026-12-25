@@ -3,7 +3,8 @@ using BattleSim;
 
 sealed record TowerSection(string name, string hero, string text, List<BattleModifier>? modifiers, int extraEnemies = 0);
 /// <summary>events.tower in the blueprint; a part it leaves out is the built-in one. levelPerFloor in tenths.</summary>
-sealed record TowerConfig(int townHall, int firstLevel, float levelPerFloor, int floorsPerSection, List<TowerSection>? sections, List<EventReward>? firstWin, List<EventReward>? bossWin, List<EventTier>? weeklyChests);
+/// <summary>milestones: once per player, by the highest floor reached (points = the floor), e.g. each section's end.</summary>
+sealed record TowerConfig(int townHall, int firstLevel, float levelPerFloor, int floorsPerSection, List<TowerSection>? sections, List<EventReward>? firstWin, List<EventReward>? bossWin, List<EventTier>? weeklyChests, List<EventTier>? milestones = null);
 
 /// <summary>
 /// Trial of the Trimurti (event 1), always open: 90 floors of villains, each floor the same team for everybody. A lost fight costs
@@ -22,7 +23,10 @@ sealed class TrimurtiTower(GameDatabase db, EventBoards boards, HeroCombatData h
         [new("Brahma", "Brahma", "One more enemy on every floor", null, 1), new("Vishnu", "Vishnu", "Enemies heal 50% more", [new("all", "healing", 50)]),
             new("Shiva", "Shiva", "Enemies deal 20% more damage", [new("all", "damage", 20)])],
         [R("coins", 2000), R("tokens", 15), R("heroShards", 2)], [R("gems", 50), R("chest", 1, "epic")],
-        [new(3, [R("tokens", 30), R("coins", 5000)]), new(10, [R("tokens", 60), R("chest", 1, "rare"), R("gems", 40)]), new(20, [R("tokens", 120), R("chest", 1, "divine"), R("gems", 100)])]);
+        [new(3, [R("tokens", 30), R("coins", 5000)]), new(10, [R("tokens", 60), R("chest", 1, "rare"), R("gems", 40)]), new(20, [R("tokens", 120), R("chest", 1, "divine"), R("gems", 100)])],
+        // the end of each section, once (user: rewards along the 90 floors)
+        [new(30, [R("chest", 1, "epic"), R("gems", 150), R("tokens", 100)]), new(60, [R("chest", 1, "divine"), R("gems", 250), R("tokens", 150)]),
+            new(90, [R("chest", 2, "divine"), R("gems", 400), R("tokens", 250), R("frame", 1, "trimurti")])]);
 
     static TowerConfig Config()
     {
@@ -32,7 +36,8 @@ sealed class TrimurtiTower(GameDatabase db, EventBoards boards, HeroCombatData h
             catch (JsonException e) { Console.Error.WriteLine($"events.tower not read, the built-in numbers are used: {e.Message}"); }
         return new TowerConfig(c?.townHall > 0 ? c.townHall : Default.townHall, c?.firstLevel > 0 ? c.firstLevel : Default.firstLevel, c?.levelPerFloor > 0 ? c.levelPerFloor : Default.levelPerFloor,
             c?.floorsPerSection > 0 ? c.floorsPerSection : Default.floorsPerSection, EventFights.Or(c?.sections, Default.sections!), EventFights.Or(c?.firstWin, Default.firstWin!),
-            EventFights.Or(c?.bossWin, Default.bossWin!), EventFights.Or(c?.weeklyChests, Default.weeklyChests!).OrderBy(x => x.points).ToList());
+            EventFights.Or(c?.bossWin, Default.bossWin!), EventFights.Or(c?.weeklyChests, Default.weeklyChests!).OrderBy(x => x.points).ToList(),
+            EventFights.Or(c?.milestones, Default.milestones!).OrderBy(x => x.points).ToList());
     }
 
     static int Floors(TowerConfig c) => c.floorsPerSection * c.sections!.Count;
@@ -75,6 +80,7 @@ sealed class TrimurtiTower(GameDatabase db, EventBoards boards, HeroCombatData h
     static DateTime Monday(DateTime now) => now.Date.AddDays(-(((int)now.DayOfWeek + 6) % 7));
     static string WeekKey(DateTime now) => $"tower@{Monday(now):yyyyMMdd}{Kingdom.KeyPart}";
     static EventPays WeekPays(TowerConfig c) => new(Name, c.weeklyChests!, [], "floors this week");
+    static EventPays MilestonePays(TowerConfig c) => new(Name, c.milestones!, [], "highest floor");
 
     object Floor(TowerConfig c, int n) => new { floor = n, boss = Boss(n), level = Level(c, n), enemies = Names(c, n) };
 
@@ -93,6 +99,7 @@ sealed class TrimurtiTower(GameDatabase db, EventBoards boards, HeroCombatData h
             sections = c.sections!.Select((s, i) => new { s.name, s.hero, s.text, from = i * c.floorsPerSection + 1, to = (i + 1) * c.floorsPerSection, done = Math.Clamp(top - i * c.floorsPerSection, 0, c.floorsPerSection) }),
             climbed = db.EventStanding(week, playerId).score, resetUtc = Monday(now).AddDays(7).ToString("O"),
             chests = EventFights.Tiers(db, week, playerId, c.weeklyChests!, p => $"{p} floors"),
+            milestones = EventFights.Tiers(db, TopKey, playerId, c.milestones!, p => $"Floor {p}"),
         };
     }
 
@@ -102,7 +109,8 @@ sealed class TrimurtiTower(GameDatabase db, EventBoards boards, HeroCombatData h
         var c = Config();
         if (!Open(playerId, c)) return null;
         int top = Top(playerId);
-        return (Monday(now), Monday(now).AddDays(7), top >= Floors(c) ? "You reached the top!" : $"Next: floor {top + 1}", top, Floors(c), EventFights.Claimable(db, WeekKey(now), playerId, c.weeklyChests!));
+        return (Monday(now), Monday(now).AddDays(7), top >= Floors(c) ? "You reached the top!" : $"Next: floor {top + 1}", top, Floors(c),
+            EventFights.Claimable(db, WeekKey(now), playerId, c.weeklyChests!) + EventFights.Claimable(db, TopKey, playerId, c.milestones!));
     }
 
     public (object? fight, string? error) Fight(string playerId, string? loadout, DateTime now)
@@ -124,7 +132,12 @@ sealed class TrimurtiTower(GameDatabase db, EventBoards boards, HeroCombatData h
         return (new { record = res.Record, head = "VICTORY", text = $"Floor {floor} is yours!", won = true, rewards = given }, null);
     }
 
-    public (List<EventReward>? given, string? error) Claim(string playerId, int points, DateTime now) => boards.Claim(WeekKey(now), playerId, WeekPays(Config()), points);
+    /// <summary>A weekly chest (floors this week), or a milestone (the highest floor): their numbers never meet.</summary>
+    public (List<EventReward>? given, string? error) Claim(string playerId, int points, DateTime now)
+    {
+        var c = Config();
+        return c.milestones!.Any(m => m.points == points) ? boards.Claim(TopKey, playerId, MilestonePays(c), points) : boards.Claim(WeekKey(now), playerId, WeekPays(c), points);
+    }
 
     /// <summary>Development: climbs floors without a fight or first-win rewards; they count for the week.</summary>
     public string? Debug(string playerId, int floors, DateTime now)

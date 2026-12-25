@@ -184,45 +184,101 @@ public class TrimurtiTowerScreen
             foes = Enumerable.Range(1, v.floors[0].foes.Length).Select(k => back.Find("Foe" + k).GetComponent<AvatarIconView>()).ToArray(),
         };
         if (root.GetComponentInChildren<YouTag>(true) is YouTag copied) UnityEngine.Object.Destroy(copied.gameObject);   // a copied marker
+        foreach (var part in new[] { "EnemyRank", "Milestone" })   // and the first row's own extras: each row makes its own
+            if (back.Find(part) is Transform t) UnityEngine.Object.Destroy(t.gameObject);
         Into(f);
         return f;
     }
 
-    // ---- the floor's enemy level and stars, once a row: every enemy of a floor has the same (server TrimurtiTower.Fight)
-    readonly System.Collections.Generic.Dictionary<GameObject, (TMP_Text level, Image[] stars)> ranks = new();
+    // ---- a row's left side, two lines (a level label next to the number ran into the enemies on a narrow row):
+    // the number, the boss star and a milestone chest on top; the floor's enemy level and stars under them (every enemy
+    // of a floor has the same: server TrimurtiTower.Fight)
+    sealed class RowExtras { public TMP_Text level; public Image[] stars; public Button chest; public Image chestArt; public int milestone; }
+    readonly System.Collections.Generic.Dictionary<GameObject, RowExtras> extras = new();
 
-    void ShowRank(TrimurtiTowerView.Floor row, int floorLevel, bool won)
+    RowExtras Extras(TrimurtiTowerView.Floor row)
     {
-        if (!ranks.TryGetValue(row.root, out var r))
+        if (extras.TryGetValue(row.root, out var x)) return x;
+        x = new RowExtras();
+        var nr = row.number.rectTransform;
+        row.number.fontSize = Mathf.Min(row.number.fontSize, 38f);
+        nr.anchoredPosition = new Vector2(nr.anchoredPosition.x, 13f);
+        var star = (RectTransform)row.boss.transform;
+        star.anchoredPosition = new Vector2(78f, 13f);
+        star.sizeDelta = new Vector2(30f, 30f);
+
+        var box = UiKit.Make("EnemyRank", row.back.transform);
+        box.anchorMin = box.anchorMax = box.pivot = new Vector2(0f, 0.5f);
+        box.anchoredPosition = new Vector2(18f, -22f);
+        box.sizeDelta = new Vector2(160f, 24f);
+        var h = box.gameObject.AddComponent<HorizontalLayoutGroup>();
+        h.spacing = 2f; h.childAlignment = TextAnchor.MiddleLeft; h.childControlWidth = h.childControlHeight = false; h.childForceExpandWidth = false;
+        x.level = UiKit.Make("Level", box).gameObject.AddComponent<TextMeshProUGUI>();
+        x.level.rectTransform.sizeDelta = new Vector2(56f, 24f);
+        x.level.font = row.number.font; x.level.fontSharedMaterial = row.number.font.material;
+        x.level.fontSize = 18; x.level.color = row.number.color; x.level.alignment = TextAlignmentOptions.MidlineLeft; x.level.raycastTarget = false;
+        var starSprite = row.boss.GetComponent<Image>().sprite;
+        x.stars = new Image[6];
+        for (int k = 0; k < x.stars.Length; k++)
         {
-            var box = UiKit.Make("EnemyRank", row.back.transform);
-            box.anchorMin = box.anchorMax = box.pivot = new Vector2(0f, 0.5f);
-            box.anchoredPosition = new Vector2(128f, 0f);
-            box.sizeDelta = new Vector2(110f, 54f);
-            var t = UiKit.Make("Level", box).gameObject.AddComponent<TextMeshProUGUI>();
-            var tr = t.rectTransform;
-            tr.anchorMin = new Vector2(0f, 0.5f); tr.anchorMax = new Vector2(1f, 1f); tr.offsetMin = tr.offsetMax = Vector2.zero;
-            t.font = row.number.font; t.fontSharedMaterial = row.number.font.material;
-            t.fontSize = 22; t.color = row.number.color; t.alignment = TextAlignmentOptions.BottomLeft; t.raycastTarget = false;
-            var starRow = UiKit.Make("Stars", box);
-            starRow.anchorMin = new Vector2(0f, 0f); starRow.anchorMax = new Vector2(1f, 0.5f); starRow.offsetMin = starRow.offsetMax = Vector2.zero;
-            var h = starRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-            h.spacing = -2f; h.childAlignment = TextAnchor.UpperLeft; h.childControlWidth = h.childControlHeight = false; h.childForceExpandWidth = false;
-            var star = row.boss.GetComponent<Image>();
-            var stars = new Image[6];
-            for (int k = 0; k < stars.Length; k++)
-            {
-                var s = UiKit.Make("Star" + (k + 1), starRow);
-                s.sizeDelta = new Vector2(18f, 18f);
-                stars[k] = s.gameObject.AddComponent<Image>();
-                stars[k].sprite = star.sprite; stars[k].preserveAspect = true; stars[k].raycastTarget = false;
-            }
-            ranks[row.root] = r = (t, stars);
+            var sRt = UiKit.Make("Star" + (k + 1), box);
+            sRt.sizeDelta = new Vector2(15f, 15f);
+            x.stars[k] = sRt.gameObject.AddComponent<Image>();
+            x.stars[k].sprite = starSprite; x.stars[k].preserveAspect = true; x.stars[k].raycastTarget = false;
         }
-        int level = Mathf.Min(Progression.MaxLevel, floorLevel), rarity = Mathf.Min(5, (level - 1) / Progression.LevelsPerRarity);
-        r.level.transform.parent.gameObject.SetActive(!won);   // a won floor says Won instead
-        r.level.text = $"Lv {level}";
-        for (int k = 0; k < r.stars.Length; k++) r.stars[k].gameObject.SetActive(k <= rarity);
+
+        var cRt = UiKit.Make("Milestone", row.back.transform);   // floors 30, 60, 90: a chest to claim once
+        cRt.anchorMin = cRt.anchorMax = cRt.pivot = new Vector2(0f, 0.5f);
+        cRt.anchoredPosition = new Vector2(112f, 13f);
+        cRt.sizeDelta = new Vector2(40f, 40f);
+        x.chestArt = cRt.gameObject.AddComponent<Image>();
+        x.chestArt.preserveAspect = true;
+        x.chest = cRt.gameObject.AddComponent<Button>();
+        x.chest.targetGraphic = x.chestArt;
+        var ex = x;
+        x.chest.onClick.AddListener(() => TapMilestone(ex));
+        extras[row.root] = x;
+        return x;
+    }
+
+    void ShowExtras(TrimurtiTowerView.Floor row, WorldServer.TowerFloor f, bool won)
+    {
+        var x = Extras(row);
+        int level = Mathf.Min(Progression.MaxLevel, f.level), rarity = Mathf.Min(5, (level - 1) / Progression.LevelsPerRarity);
+        x.level.transform.parent.gameObject.SetActive(!won);   // a won floor says Won instead
+        x.level.text = $"Lv {level}";
+        for (int k = 0; k < x.stars.Length; k++) x.stars[k].gameObject.SetActive(k <= rarity);
+        var m = s.milestones?.FirstOrDefault(t => t.points == f.floor);
+        x.milestone = m != null ? m.points : 0;
+        x.chest.gameObject.SetActive(m != null);
+        if (m == null) return;
+        int art = Mathf.Min(Array.FindIndex(s.milestones, t => t.points == f.floor) + 1, v.chests.Length - 1);   // the bigger the floor, the finer the chest
+        bool ready = !m.claimed && s.top >= m.points;
+        x.chestArt.sprite = m.claimed ? v.chests[art].open : v.chests[art].closed;
+        x.chestArt.color = m.claimed || ready ? Color.white : new Color(1f, 1f, 1f, 0.7f);
+        x.chest.transform.localScale = Vector3.one * (ready ? 1.15f : 1f);   // ready to claim: a little bigger
+    }
+
+    /// <summary>A milestone chest: claims it once the floor is reached, else says what is in it.</summary>
+    async void TapMilestone(RowExtras x)
+    {
+        var m = s?.milestones?.FirstOrDefault(t => t.points == x.milestone);
+        if (m == null || busy) return;
+        var at = (RectTransform)x.chest.transform;
+        if (m.claimed) { v.callout.Say($"Floor {m.points}: claimed", at); return; }
+        if (s.top < m.points) { v.callout.Say($"Reach floor {m.points} for this, once", at, WorldServer.EventRewardWire.Items(m.rewards)); return; }
+        busy = true;
+        try
+        {
+            var (reply, error) = await WorldServer.ClaimTowerAsync(m.points);
+            if (v == null) return;
+            if (reply?.state == null) { v.callout.Say(error, at); return; }
+            s = reply.state;
+            Fill();
+            RewardsPopup.Show(v.transform, WorldServer.EventRewardWire.Items(reply.rewards), $"Floor {m.points} reached!");
+            LiveEvents.TakeRewards();
+        }
+        finally { busy = false; }
     }
 
     void Fill()
@@ -255,7 +311,7 @@ public class TrimurtiTowerScreen
                 pointer.gameObject.SetActive(true);
             }
             row.boss.SetActive(f.boss);
-            ShowRank(row, f.level, won);
+            ShowExtras(row, f, won);
             row.won.SetActive(won);
             row.back.color = now ? v.nowBack : won ? v.wonBack : v.otherBack;
             row.line.color = now ? v.nowLine : f.boss ? v.bossLine : v.otherLine;
