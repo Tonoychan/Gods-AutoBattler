@@ -16,7 +16,7 @@ Written by Tools > Heroes > Write Roster Document; the numbers live in `Assets/E
 | Apollo | Healer | Ranged, physical | 90 | 11 | 4 | 5 | 4 | 10 | 6 | Healing Hymn | 30% chance each round: heals the 2 lowest-HP allies for 15% of their max HP. |
 | Chang'e | Healer | Ranged, magical | 90 | 4 | 10 | 5 | 4 | 12 | 5 | Moonlight Elixir | 25% chance each round: all allies heal 5% of their max HP at the end of each round for 3 rounds. |
 | Guanyin | Healer | Ranged, magical | 100 | 4 | 9 | 5 | 5 | 10 | 5 | Vase of Pure Water | 35% chance each round: heals all allies for 8% of their max HP and removes 1 debuff from each. |
-| Isis | Healer | Ranged, magical | 100 | 4 | 10 | 6 | 4 | 9 | 5 | Wings of Isis | When an ally drops below 30% HP (once per ally): heals 20% of their max HP and gives a shield of 15% of their max HP. |
+| Isis | Healer | Ranged, magical | 100 | 4 | 10 | 6 | 4 | 9 | 5 | Wings of Isis | When an ally drops below 30% HP (once per ally): wraps that ally in her wings: heals 20% of their max HP and gives a shield of 15% of their max HP. |
 | Lakshmi | Healer | Melee, magical | 100 | 4 | 8 | 6 | 4 | 10 | 9 | Lotus Blessing | 30% chance each round: heals the lowest-HP ally for 20% of their max HP; healing above full HP becomes a shield. |
 | Osiris | Healer | Melee, magical | 110 | 4 | 9 | 7 | 4 | 8 | 5 | Resurrection | The first ally to fall (once per cycle): revives that ally with 50% HP. |
 | Aphrodite | Support | Ranged, magical | 95 | 4 | 10 | 5 | 5 | 12 | 9 | Enchanting Kiss | 20% chance on each attack: charms the target, it attacks its own ally for 1 round. |

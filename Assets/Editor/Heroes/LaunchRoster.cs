@@ -242,7 +242,7 @@ public static partial class RosterHeroGenerator
           New("HealingHymn", "Healing Hymn", "#ffd86a", "21_HealingLight", "30% chance each round: heals the 2 lowest-HP allies for 15% of their max HP.",
               OnTurn(30), Allies(TargetCount.Several, TargetPick.LowestHealthPercent, 2), V("Light/CFXR3 Hit Light B (Air)", 0.4f), Heal(15)), main: 1, luk: 1, hp: -5);
         H("Isis", "Isis", HeroRole.Healer, Style.Beam, "Parvati",
-          New("WingsOfIsis", "Wings of Isis", "#5fc9c0", "26_GuardianWard", "When an ally drops below 30% HP (once per ally): heals 20% of their max HP and gives a shield of 15% of their max HP.",
+          New("WingsOfIsis", "Wings of Isis", "#5fc9c0", "26_GuardianWard", "When an ally drops below 30% HP (once per ally): wraps that ally in her wings: heals 20% of their max HP and gives a shield of 15% of their max HP.",
               new HealthThresholdTrigger { watch = HealthWatch.Allies, healthPercent = 30, oncePerHero = true }, Source(), V("Light/CFXR3 Hit Light B (Air)", 0.45f), Heal(20), Shield(15)), def: 1, hp: 5, spd: -1);
         H("Guanyin", "Guanyin", HeroRole.Healer, Style.Beam, "Yamuna",
           New("VaseOfPureWater", "Vase of Pure Water", "#8fdcff", "54_HealingRain", "35% chance each round: heals all allies for 8% of their max HP and removes 1 debuff from each.",

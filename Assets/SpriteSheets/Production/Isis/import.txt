@@ -1,0 +1,9 @@
+# Isis (Docs/Art/PlaceholderPrompts.md). Ranged (beam): Idle, Walk, RangedAttack, Cast, Hit, Stunned, Death, Victory.
+# All 8 sheets are her own (2026-12-25)
+# Walk: row 2 is a copy of row 1, so the 4 poses of row 1 loop (one leg leads: in the Walk/Run redo list)
+Walk.frames = 1-4
+# RangedAttack: her first Cast sheet (the ankh thrust at the enemy, peak on frame 5); Cast is a gentle heal (Wings of Isis)
+RangedAttack.ChargeStart = 3
+RangedAttack.Fire = 5
+RangedAttack.EndBeam = 7
+RangedAttack.holds = 4:2,5:4,6:2
