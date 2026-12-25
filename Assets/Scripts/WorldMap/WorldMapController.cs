@@ -626,7 +626,8 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         // a squad sent on from its camp set off there, but walks home to the castle
         Vector3 castle = m.owner == "" && m.returnTicks > 0 ? World.TileToWorld(World.Service.Player.x, World.Service.Player.y) : home;
         // the squad stops in front of the target, not on top of it
-        Vector3 stand = target + (home - target).normalized * 1.3f;
+        // it stops short of a foe or a site so it doesn't stand on it; camping on empty ground it stands on its own tile
+        Vector3 stand = World.TryTile(m.target, out _) ? target : target + (home - target).normalized * 1.3f;
         if (mk.marker == null)
         {
             var t = Place($"March {key}", null, m.fromX, m.fromY, 1f, "", color);
@@ -671,7 +672,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
             // a squad holding a Neutral-Building slot: it stands there until the fight window ends or it's beaten
             feet = stand;
             toward = target;
-            mode = MarchSquadView.Mode.Wait;
+            mode = TreasureHunt.IsSite(m.target) ? MarchSquadView.Mode.Dig : MarchSquadView.Mode.Wait;
             if (label) clock = m.owner != "" ? $"{who} · {World.Staying(m.target).ToLowerInvariant()}" : $"{World.Staying(m.target)} · {Clock(m.HomeFrom - now)}";
         }
         else
