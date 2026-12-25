@@ -28,6 +28,20 @@ public static class Account
     /// <summary>Already signed in (a restart after a server error): pull the server's data again.</summary>
     public static Task Resync() => Syncing = SignedIn ? SaveSync.SyncAllAsync() : Task.CompletedTask;
 
+    /// <summary>
+    /// Waits (at most maxMs) until sign-in and the first sync are done, so a reward the server must pay isn't given on
+    /// the device in the seconds after launch (the hosted server refuses device grants). Signs in if it never got through.
+    /// </summary>
+    public static async Task Ready(int maxMs = 10000)
+    {
+        async Task Work()
+        {
+            if (!SignedIn) await SignIn();
+            if (Syncing != null) await Syncing;
+        }
+        await Task.WhenAny(Work(), Task.Delay(maxMs));
+    }
+
     /// <summary>Signs in as a Guest (the session is remembered on the device, so it is the same account each launch). Safe to call again to retry.</summary>
     public static Task SignIn() => signing != null && !signing.IsCompleted ? signing : signing = DoSignIn();
 

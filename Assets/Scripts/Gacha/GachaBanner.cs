@@ -90,6 +90,7 @@ public class GachaBanner : ScriptableObject
         if (heroes.Count == 0 && skills.Count == 0) return null;
 
         int cost = Cost(pulls);
+        await Account.Ready();   // just after launch: summon on the server, not the device (its hero grants are refused there)
         if (Account.SignedIn && SaveSync.ServerReachable)
         {
             int shrine = PlayerBuildings.Current.Level(Buildings.SummonShrine);

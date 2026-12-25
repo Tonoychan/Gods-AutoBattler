@@ -257,6 +257,7 @@ public static class TutorialGifts
 {
     public static async Task<List<RewardItem>> Claim(string gift, Action local, int step = 0, int pulls = 0, IEnumerable<string> team = null)
     {
+        await Account.Ready();   // just after launch: let the server pay it, not the device
         if (!Account.SignedIn) { local?.Invoke(); return null; }
         await SaveSync.DrainAsync();   // the reply replaces the inventory: it must already include earlier changes
         var (reply, error) = await WorldServer.ClaimTutorialAsync(gift, step, pulls, team);
