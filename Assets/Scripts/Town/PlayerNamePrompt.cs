@@ -98,6 +98,7 @@ public class PlayerNamePrompt
         if (cost > 0 && !PlayerInventory.Current.SpendCoins(cost)) { Say($"Not enough coins: a new name costs {RewardItem.Short(cost)}"); return; }
         PlayerPrefs.SetString(Key, name);
         PlayerPrefs.Save();
+        SaveSync.ProfileChanged();   // name, avatar, lineups and tutorial steps live on the server too
         Close();
         done?.Invoke(name);
     }

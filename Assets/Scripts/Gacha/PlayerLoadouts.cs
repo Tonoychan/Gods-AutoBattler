@@ -11,7 +11,7 @@ using UnityEngine;
 [Serializable]
 public class PlayerLoadouts
 {
-    const string Key = "player.loadouts";
+    public const string Key = "player.loadouts";
 
     [Serializable]
     public class Loadout
@@ -24,6 +24,8 @@ public class PlayerLoadouts
 
     static PlayerLoadouts current;
     public static PlayerLoadouts Current => current ??= Load();
+    /// <summary>Forgets the copy in memory: the next Current reads PlayerPrefs (after the server's profile is applied).</summary>
+    public static void Reload() => current = null;
 
     /// <summary>Raised after any change is saved.</summary>
     public static event Action Changed;
@@ -73,6 +75,7 @@ public class PlayerLoadouts
     {
         PlayerPrefs.SetString(Key, JsonUtility.ToJson(this));
         PlayerPrefs.Save();
+        SaveSync.ProfileChanged();   // name, avatar, lineups and tutorial steps live on the server too
         Changed?.Invoke();
     }
 

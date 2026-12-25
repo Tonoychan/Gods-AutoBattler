@@ -24,7 +24,7 @@ public class LineupEntry
 [Serializable]
 public class PlayerLineup
 {
-    const string Key = "player.lineup";
+    public const string Key = "player.lineup";
     public List<LineupEntry> entries = new List<LineupEntry>();
 
     public LineupEntry At(Vector2Int cell) => entries.FirstOrDefault(e => e.cell == cell);
@@ -73,6 +73,7 @@ public class PlayerLineup
     {
         PlayerPrefs.SetString(Key, JsonUtility.ToJson(this));
         PlayerPrefs.Save();
+        SaveSync.ProfileChanged();   // name, avatar, lineups and tutorial steps live on the server too
 
         // write the team's skills back to the heroes' loadouts (a skill equipped here leaves any other hero)
         var loadouts = PlayerLoadouts.Current;

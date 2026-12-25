@@ -71,6 +71,7 @@ public static class Onboarding
             if (value >= Done && PlayerPrefs.GetInt(Key, Done) < Done) NewPlayerScreen.TutorialFinished();   // not an older save that skips it
             PlayerPrefs.SetInt(Key, value);
             PlayerPrefs.Save();
+            SaveSync.ProfileChanged();   // name, avatar, lineups and tutorial steps live on the server too
         }
     }
 

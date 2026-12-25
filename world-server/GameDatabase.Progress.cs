@@ -18,7 +18,16 @@ partial class GameDatabase
             """;
         cmd.ExecuteNonQuery();
 
+        // the player's own profile (name, avatar, lineups, tutorial steps): the device's, stored as it sends it
+        if (provider == GameDbProvider.Postgres || !ColumnExists(c, "player_progress", "profile_json"))
+        {
+            using var alter = c.CreateCommand();
+            alter.CommandText = $"ALTER TABLE player_progress ADD COLUMN {(provider == GameDbProvider.Postgres ? "IF NOT EXISTS " : "")}profile_json TEXT NOT NULL DEFAULT '{{}}'";
+            alter.ExecuteNonQuery();
+        }
     }
+
+    const int MaxProfileChars = 32 * 1024;   // a name, an avatar id, lineups and loadouts: far below this
 
     public ProgressSnapshot? GetProgress(string playerId)
     {
@@ -26,7 +35,7 @@ partial class GameDatabase
         using var c = Open();
         using var cmd = c.CreateCommand();
         cmd.CommandText = """
-            SELECT highest_cleared, selected_level, stars_json, buildings_json, research_json, quests_json
+            SELECT highest_cleared, selected_level, stars_json, buildings_json, research_json, quests_json, profile_json
             FROM player_progress WHERE player_id = $id
             """;
         SetParam(cmd, "$id", playerId);
@@ -39,7 +48,8 @@ partial class GameDatabase
             r.GetString(2),
             r.GetString(3),
             r.GetString(4),
-            r.GetString(5));
+            r.GetString(5),
+            r.GetString(6));
     }
 
     bool PlayerProgressSeeded(string playerId)
@@ -81,11 +91,15 @@ partial class GameDatabase
         string town = seed ? "buildings_json = excluded.buildings_json, research_json = excluded.research_json," : "";
         // the cleared level and the stars are the server's too since campaign fights run here (CampaignFights)
         string campaign = seed ? "highest_cleared = excluded.highest_cleared, stars_json = excluded.stars_json," : "";
+        // an older game sends no profile (null): keep the stored one; an oversized one is ignored too
+        bool profileOk = body.ProfileJson != null && body.ProfileJson.Length <= MaxProfileChars;
+        string profile = profileOk ? "profile_json = excluded.profile_json," : "";
         cmd.CommandText = $"""
-            INSERT INTO player_progress (player_id, highest_cleared, selected_level, stars_json, buildings_json, research_json, quests_json)
-            VALUES ($id, $hc, $sel, $stars, $bld, $res, $q)
+            INSERT INTO player_progress (player_id, highest_cleared, selected_level, stars_json, buildings_json, research_json, quests_json, profile_json)
+            VALUES ($id, $hc, $sel, $stars, $bld, $res, $q, $pf)
             ON CONFLICT(player_id) DO UPDATE SET
                 {campaign}
+                {profile}
                 selected_level = excluded.selected_level,
                 {town}
                 quests_json = excluded.quests_json;
@@ -97,6 +111,7 @@ partial class GameDatabase
         SetParam(cmd, "$bld", body.BuildingsJson ?? "{}");
         SetParam(cmd, "$res", body.ResearchJson ?? "{}");
         SetParam(cmd, "$q", body.QuestsJson ?? "{}");
+        SetParam(cmd, "$pf", profileOk ? body.ProfileJson! : "{}");
         cmd.ExecuteNonQuery();
 
         using var flag = c.CreateCommand();
@@ -121,7 +136,8 @@ partial class GameDatabase
         string StarsJson,
         string BuildingsJson,
         string ResearchJson,
-        string QuestsJson);
+        string QuestsJson,
+        string ProfileJson);
 
     public sealed record ProgressPush(
         int HighestCleared,
@@ -129,7 +145,8 @@ partial class GameDatabase
         string? StarsJson,
         string? BuildingsJson,
         string? ResearchJson,
-        string? QuestsJson);
+        string? QuestsJson,
+        string? ProfileJson = null);
 
     /// <summary>The campaign's cleared level and stars after a server fight or chest.</summary>
     public void SetCampaign(string playerId, int highestCleared, string starsJson) =>

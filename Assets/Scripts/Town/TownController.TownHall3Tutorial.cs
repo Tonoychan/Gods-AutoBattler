@@ -54,6 +54,7 @@ public partial class TownController
                     townHall3Running = false;
                     PlayerPrefs.SetInt(Onboarding.TownHall3TutorialKey, 1);
                     PlayerPrefs.Save();
+                    SaveSync.ProfileChanged();
                     events.PressArenaLineup();
                 })))));
             });

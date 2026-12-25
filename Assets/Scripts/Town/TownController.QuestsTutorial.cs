@@ -59,6 +59,7 @@ public partial class TownController
                         questsTutorialRunning = false;
                         PlayerPrefs.SetInt(QuestsTutorialKey, 1);
                         PlayerPrefs.Save();
+                        SaveSync.ProfileChanged();
                     }));
                 }));
             }));

@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 public static class PlayerAvatar
 {
-    const string Key = "player.avatar";
+    public const string Key = "player.avatar";
 
     public static event Action Changed;
 
@@ -29,6 +29,7 @@ public static class PlayerAvatar
     {
         PlayerPrefs.SetString(Key, heroId ?? "");
         PlayerPrefs.Save();
+        SaveSync.ProfileChanged();   // name, avatar, lineups and tutorial steps live on the server too
         Changed?.Invoke();
     }
 
@@ -36,6 +37,7 @@ public static class PlayerAvatar
     {
         PlayerPrefs.DeleteKey(Key);
         PlayerPrefs.Save();
+        SaveSync.ProfileChanged();   // name, avatar, lineups and tutorial steps live on the server too
         Changed?.Invoke();
     }
 }

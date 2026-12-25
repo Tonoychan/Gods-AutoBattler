@@ -72,6 +72,7 @@ public static partial class SaveSync
         buildings = JsonUtility.ToJson(PlayerBuildings.Current),
         research = JsonUtility.ToJson(PlayerResearch.Current),
         quests = JsonUtility.ToJson(PlayerQuests.Current),
+        profile = JsonUtility.ToJson(CaptureProfile()),
     };
 
     public static void ApplyProgressFromServer(WorldServer.ProgressReply reply)
@@ -82,7 +83,10 @@ public static partial class SaveSync
         PlayerBuildings.ApplyServer(reply.buildings);
         PlayerResearch.ApplyServer(reply.research);
         PlayerQuests.RefreshFromServer();   // quests are the server's own (its /quests), not this snapshot
+        // an unsent snapshot is newer than the server's: it goes up next (FlushQueuedProgressAsync), so keep this device's
+        bool hadProfile = PlayerPrefs.HasKey(ProgressQueueKey) || ApplyProfile(reply.profile);
         applyingFromServer = false;
+        if (!hadProfile) { ScheduleProgressPush(); FlushProgressPush(); }   // a save from before profiles: send this device's
     }
 
     public static void ClearProgressQueueForDebug() => PlayerPrefs.DeleteKey(ProgressQueueKey);

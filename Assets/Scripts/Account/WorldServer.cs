@@ -196,6 +196,7 @@ public static partial class WorldServer
         public string buildings;
         public string research;
         public string quests;
+        public string profile;   // ProfileWire JSON (SaveSync.Profile); "{}" = never sent
     }
 
     [System.Serializable]
@@ -207,6 +208,7 @@ public static partial class WorldServer
         public string buildings;
         public string research;
         public string quests;
+        public string profile;
     }
 
     public static async Task<GachaSummonReply?> GachaSummonAsync(int pulls, int coinCost, int shrineLevel,

@@ -1371,10 +1371,11 @@ static object ProgressJson(GameDatabase.ProgressSnapshot p) => new
     buildings = p.BuildingsJson,
     research = p.ResearchJson,
     quests = p.QuestsJson,
+    profile = p.ProfileJson,
 };
 
 static GameDatabase.ProgressPush ToProgressPush(ProgressPushBody b) =>
-    new(b.highestCleared, b.selectedLevel, b.stars, b.buildings, b.research, b.quests);
+    new(b.highestCleared, b.selectedLevel, b.stars, b.buildings, b.research, b.quests, b.profile);
 
 static object GachaSummonJson(GachaService.GachaSummonResponse r) => new
 {
@@ -1404,7 +1405,7 @@ record HeroShardBody(string heroId, int count);
 record HeroXpBody(string heroId, int amount);
 record GachaSummonBody(int pulls, int coinCost, int shrineLevel, string? forcedHero, string? forcedHeroShards, string? forcedSkillShards);
 record TownBody(string? id, string? kind, string? action, int amount = 0, int tzMinutes = 0, int hours = 0, List<string>? heroes = null);
-record ProgressPushBody(int highestCleared, int selectedLevel, string stars, string buildings, string research, string quests);
+record ProgressPushBody(int highestCleared, int selectedLevel, string stars, string buildings, string research, string quests, string? profile = null);
 record MeleeSimBody(int seed, int maxRounds, bool decideByHealth, string? targeting, bool keepLog, List<MeleeUnitBody>? left, List<MeleeUnitBody>? right);
 record MeleeUnitBody(string id, int column, int hp, int maxHp, int shield, int attack, int defense, int speed, int armour, int intelligence, int luck,
     float reflectPercent, float lifestealPercent, float counterChancePercent, float counterPower, float shareDamagePercent,
