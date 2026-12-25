@@ -9,7 +9,7 @@ FILE = os.path.join(tempfile.mkdtemp(prefix="blueprint-"), "blueprint.json")
 data = json.load(open(os.path.join(ROOT, "server", "blueprint.json"), encoding="utf-8"))
 z = lambda **d: (datetime.now(timezone.utc) + timedelta(**d)).strftime("%Y-%m-%dT%H:%M:%SZ")
 entry = {"id": "hill", "type": "liftGovardhan", "name": "Lift Govardhan", "startUtc": z(days=-1), "endUtc": z(days=2),
-         "config": {"pointsPerActivePlayer": 100, "helperPoints": 60, "weights": {"campaignWin": 10}}}
+         "config": {"pointsPerActivePlayer": 100, "goalPlayers": 2, "helperPoints": 60, "weights": {"campaignWin": 10}}}
 data["events"]["schedule"] = []
 def save():
     with open(FILE, "w", encoding="utf-8") as f: json.dump(data, f)
@@ -28,7 +28,7 @@ def test(server):
     data["events"]["schedule"] = [entry]
     save()
     s = state(a)
-    check(s["goal"] == 200 and s["percent"] == 0, "the target: 100 for each player of the last week, not for one who left")
+    check(s["goal"] == 200 and s["percent"] == 0, "the target: a fixed 2 players x 100 points (not how many played lately)")
     check([t["points"] for t in s["tiers"]] == [25, 50, 75, 100] and s["mine"] == 0, "four tiers, nobody helped yet")
     server.sql("DELETE FROM players WHERE id = 'gone'")
     a.post("/debug/activity", {"kind": "campaignWin", "amount": 4})

@@ -71,7 +71,7 @@ public class LiftGovardhanScreen
         if (s == null) return;
         v.title.text = s.name;
         v.bar.Value = Mathf.Clamp01(s.total / (float)Math.Max(1, s.goal));
-        v.barText.text = $"{s.percent}% lifted";
+        v.barText.text = $"{s.total:N0} / {s.goal:N0} kingdom points";   // everyone's actions fill it (user: "25% of what?")
         int next = Array.FindIndex(s.tiers, t => t.points > s.percent);
         for (int i = 0; i < v.tiers.Length; i++)
         {
@@ -82,8 +82,9 @@ public class LiftGovardhanScreen
             bool done = t.points <= s.percent;
             row.back.color = done ? v.doneBack : i == next ? v.nextBack : v.laterBack;
             row.line.color = done ? v.doneLine : i == next ? v.nextLine : v.laterLine;
-            row.percent.text = $"{t.points}%";
-            row.state.text = done ? "Sent by Mail" : i == next ? $"{t.points - s.percent}% to go" : "";
+            long need = s.goal * t.points / 100;
+            row.percent.text = $"{need:N0} pts";
+            row.state.text = done ? "In your Mail" : i == next ? $"{Math.Max(0, need - s.total):N0} to go" : $"{t.points}%";
             tiles[i].Show(WorldServer.EventRewardWire.Items(t.rewards));
         }
         v.mine.text = $"Your part: {s.mine:N0} points";

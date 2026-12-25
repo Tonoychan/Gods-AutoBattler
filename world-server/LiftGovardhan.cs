@@ -3,7 +3,8 @@ using System.Text.Json;
 /// <summary>What a run owes, kept with it: a changed blueprint never changes a goal that is under way. A tier's points are percent.</summary>
 sealed record GoalPays(string name, List<EventTier> tiers, int helperPoints, List<EventReward> helper);
 /// <summary>The schedule entry's config; a part it leaves out is the built-in one. weights: Activity kind -> points.</summary>
-sealed record GovardhanConfig(Dictionary<string, int>? weights, int pointsPerActivePlayer, List<EventTier>? tiers, int helperPoints, List<EventReward>? helper);
+/// <summary>The target is goalPlayers x pointsPerActivePlayer: what that many players earn with their usual tasks in a run.</summary>
+sealed record GovardhanConfig(Dictionary<string, int>? weights, int pointsPerActivePlayer, List<EventTier>? tiers, int helperPoints, List<EventReward>? helper, int goalPlayers = 0);
 
 /// <summary>
 /// Lift Govardhan (event 21): everybody's actions fill one meter. At 25, 50, 75 and 100% every player gets a letter with
@@ -13,17 +14,17 @@ sealed record GovardhanConfig(Dictionary<string, int>? weights, int pointsPerAct
 sealed class LiftGovardhan(GameDatabase db, EventBoards boards)
 {
     public const string Type = "liftGovardhan";
-    const int ActiveDays = 7, PayDays = 7;   // a player who comes back this long after the end still gets the gifts
+    const int PayDays = 7;   // a player who comes back this long after the end still gets the gifts
     static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
 
     static EventReward R(string kind, int amount) => new(kind, amount);
     static readonly GovardhanConfig Default = new(
         new() { [Activity.CampaignWin] = 10, [Activity.BeastKill] = 20, [Activity.PointWin] = 20, [Activity.BuildingWin] = 40, [Activity.CastleWin] = 40,
             [Activity.DefenceWin] = 30, [Activity.RallyJoin] = 40, [Activity.Summon] = 10, [Activity.Build] = 10 },
-        800,
+        250,   // about 3 days of usual play: ~10 campaign wins, 5 summons, 3 upgrades, 4 beasts
         [new(25, [R("coins", 3000), R("tokens", 30)]), new(50, [R("food", 8000), R("wood", 8000), R("tokens", 40)]),
             new(75, [R("heroShards", 5), R("gems", 50), R("tokens", 60)]), new(100, [R("skillShards", 10), R("gems", 100), R("tokens", 100)])],
-        500, [R("tokens", 50)]);
+        500, [R("tokens", 50)], 50);
 
     static GovardhanConfig Config(EventRun run)
     {
@@ -33,7 +34,8 @@ sealed class LiftGovardhan(GameDatabase db, EventBoards boards)
             catch (JsonException e) { Console.Error.WriteLine($"{run.Id}: config not read, the built-in numbers are used: {e.Message}"); }
         return new GovardhanConfig(c?.weights is { Count: > 0 } ? c.weights : Default.weights, c?.pointsPerActivePlayer > 0 ? c.pointsPerActivePlayer : Default.pointsPerActivePlayer,
             (c?.tiers is { Count: > 0 } ? c.tiers : Default.tiers)!.OrderBy(t => t.points).ToList(),
-            c?.helperPoints > 0 ? c.helperPoints : Default.helperPoints, c?.helper is { Count: > 0 } ? c.helper : Default.helper);
+            c?.helperPoints > 0 ? c.helperPoints : Default.helperPoints, c?.helper is { Count: > 0 } ? c.helper : Default.helper,
+            c?.goalPlayers > 0 ? c.goalPlayers : Default.goalPlayers);
     }
 
     /// <summary>The run's target and gifts, set the first time anybody touches it.</summary>
@@ -41,7 +43,8 @@ sealed class LiftGovardhan(GameDatabase db, EventBoards boards)
     {
         if (db.KingdomGoal(run.Key) is not { } g)
         {
-            long goal = (long)Math.Max(1, db.ActivePlayers(now.AddDays(-ActiveDays))) * c.pointsPerActivePlayer;
+            // a fixed, reachable target (user): goalPlayers players doing their usual tasks, not the count of recent players
+            long goal = (long)Math.Max(1, c.goalPlayers) * c.pointsPerActivePlayer;
             db.PutKingdomGoal(run.Key, run.End, goal, JsonSerializer.Serialize(new GoalPays(run.Name, c.tiers!, c.helperPoints, c.helper!), Json));
             g = db.KingdomGoal(run.Key)!.Value;   // another request may have set it first
         }
