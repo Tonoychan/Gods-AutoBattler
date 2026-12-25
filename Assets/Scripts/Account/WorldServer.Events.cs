@@ -419,8 +419,16 @@ public static partial class WorldServer
     }
     /// <summary>In percent, in the festival and in a normal summon. count: how many other heroes; of hero shards, the percent that are the festival hero's.</summary>
     [Serializable] public class FestivalChance { public string kind; public float festival, normal; public int count; }
-    [Serializable] class ActivityWire { public string kind; public int amount; }
     [Serializable] class EventErrorWire { public string error; }
+    [Serializable] class ActivityWire { public string kind; public int amount; }
+
+    /// <summary>Scouting still happens on the device: the server counts it for quests and events (its Activity.Reported).
+    /// Every other action is counted by the server where it carries it out.</summary>
+    // shortcut: not sent again when the server can't be reached: those points are lost
+    public static void ReportScout()
+    {
+        if (Account.SignedIn && SaveSync.ServerReachable) _ = SendAsync("/activity/report", JsonUtility.ToJson(new ActivityWire { kind = "scout", amount = 1 }));
+    }
 
     /// <summary>The events running now and in the next 7 days, or null when the server can't be asked.</summary>
     public static async Task<EventsReply> GetEventsAsync()
@@ -557,13 +565,6 @@ public static partial class WorldServer
         EventCall<FightReply>($"/events/{type}/fight", JsonUtility.ToJson(new LoadoutWire { heroesLoadout = loadout }));
     public static Task<(FightReply reply, string error)> ClaimEventFightAsync(string type, int points) =>
         EventCall<FightReply>($"/events/{type}/claim", JsonUtility.ToJson(new PointsWire { points = points }));
-
-    /// <summary>Tells the server about something that still happens on the device, for events (its Activity.Reported).</summary>
-    // shortcut: not sent again when the server can't be reached: those points are lost; queue it with the wallet if players notice
-    public static void ReportActivity(string kind, int amount = 1)
-    {
-        if (Account.SignedIn && SaveSync.ServerReachable) _ = SendAsync("/activity/report", JsonUtility.ToJson(new ActivityWire { kind = kind, amount = amount }));
-    }
 
     // Development servers only (the debug menu)
     public static Task<(EventsReply reply, string error)> DebugNewPlayerAsync(string action) =>

@@ -690,7 +690,6 @@ public static class Arena
     {
         if (pendingFight != id) return;
         pendingFight = null;
-        WorldServer.ReportActivity("arenaFight");
         if (state == null) Load();
         var me = PlayerFighter();
         var foe = Find(id);

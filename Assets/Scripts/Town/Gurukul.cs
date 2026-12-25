@@ -95,7 +95,6 @@ public class PlayerGurukul
         Save();
         SaveSync.SendTown("/town/gurukul-start", hero, amount: i, hours: hours);
         Quests.Report(Quests.Train);
-        WorldServer.ReportActivity("trainHours", hours);
         return null;
     }
 

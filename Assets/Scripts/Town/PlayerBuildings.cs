@@ -611,7 +611,6 @@ public class PlayerBuildings
         Save();
         SaveSync.SendTown("/town/collect", id);   // Docs/ServerRewards.md: the server's store and payout are the ones that count
         if (n > 0) Quests.Report(Quests.Mine);   // any producer counts ("Collect from a producer")
-        if (n > 0) WorldServer.ReportActivity("collect");
         return n;
     }
 

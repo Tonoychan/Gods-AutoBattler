@@ -382,6 +382,7 @@ app.MapPost("/town/collect", (ClaimsPrincipal user, GameDatabase db, TownBody bo
     if (id == null) return Results.Unauthorized();
     var (error, amount, kind) = Town.Collect(db, id, body.id ?? "");
     if (error == "not_ready") return Results.Conflict(new { error });
+    if (error == null && amount > 0) Activity.Report(db, id, Activity.Collect);   // counted here, never on the device's word
     var p = db.GetProgress(id);
     var w = db.GetWallet(id);
     return Results.Ok(new { error, amount, kind, progress = p == null ? null : ProgressJson(p.Value), wallet = w == null ? null : WalletJson(w.Value) });
@@ -395,13 +396,13 @@ app.MapPost("/town/gems-to-coins", (ClaimsPrincipal user, GameDatabase db, TownB
     TradeReply(PlayerId(user), db, id => Town.GemsToCoins(db, id, body.amount))).RequireAuthorization();
 // the Gurukul and Tirtha Hall: the server's timers and payouts (Docs/ServerRewards.md)
 app.MapPost("/town/gurukul-start", (ClaimsPrincipal user, GameDatabase db, TownBody body) =>
-    TownReply(PlayerId(user), db, id => Town.GurukulStart(db, id, body.amount, body.id ?? "", body.hours))).RequireAuthorization();
+    TownReply(PlayerId(user), db, id => Counted(db, id, Activity.TrainHours, body.hours, Town.GurukulStart(db, id, body.amount, body.id ?? "", body.hours)))).RequireAuthorization();
 app.MapPost("/town/gurukul-claim", (ClaimsPrincipal user, GameDatabase db, TownBody body) =>
     TownReply(PlayerId(user), db, id => Town.GurukulClaim(db, id, body.amount))).RequireAuthorization();
 app.MapPost("/town/tirtha-list", (ClaimsPrincipal user, GameDatabase db, TownBody body) =>
     TownReply(PlayerId(user), db, id => Town.TirthaList(db, id, body.tzMinutes))).RequireAuthorization();
 app.MapPost("/town/tirtha-send", (ClaimsPrincipal user, GameDatabase db, TownBody body) =>
-    TownReply(PlayerId(user), db, id => Town.TirthaSend(db, id, body.amount, body.heroes ?? [], body.tzMinutes))).RequireAuthorization();
+    TownReply(PlayerId(user), db, id => Counted(db, id, Activity.Pilgrimage, 1, Town.TirthaSend(db, id, body.amount, body.heroes ?? [], body.tzMinutes)))).RequireAuthorization();
 app.MapPost("/town/tirtha-claim", (ClaimsPrincipal user, GameDatabase db, TownBody body) =>
     TownReply(PlayerId(user), db, id => Town.TirthaClaim(db, id, body.amount))).RequireAuthorization();
 app.MapPost("/town/add-builder", (ClaimsPrincipal user, GameDatabase db) =>   // older games; new ones buy it at /store/buy
@@ -822,6 +823,13 @@ if (app.Environment.IsDevelopment())
 app.MapPost("/activity/report", (ClaimsPrincipal user, GameDatabase db, ActivityBody body) =>
     PlayerId(user) is not { } id ? Results.Unauthorized()
     : Activity.FromGame(db, id, body.kind ?? "", body.amount) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
+if (app.Environment.IsDevelopment())   // tests: any activity, as if the server had carried it out
+    app.MapPost("/debug/activity", (ClaimsPrincipal user, GameDatabase db, ActivityBody body) =>
+    {
+        if (PlayerId(user) is not { } id) return Results.Unauthorized();
+        Activity.Report(db, id, body.kind ?? "", body.amount);
+        return Results.Ok();
+    }).RequireAuthorization();
 if (app.Environment.IsDevelopment())
     app.MapPost("/debug/event-points", (ClaimsPrincipal user, PowerSurge surge, EventPointsBody body) =>
         PlayerId(user) is not { } id ? Results.Unauthorized()
@@ -1333,6 +1341,13 @@ static MeleeUnitDesc ToDesc(MeleeUnitBody u) => new()
 
 // resources = true: this server knows Food / Wood / Stone (an older one leaves them out, and the game keeps its own)
 /// <summary>A Town action's answer: its refusal (null = done) with the server's progress and wallet, which the game applies.</summary>
+/// <summary>A Town action that worked counts towards quests and events (Activity), with the server's own numbers.</summary>
+static string? Counted(GameDatabase db, string id, string kind, int amount, string? error)
+{
+    if (error == null) Activity.Report(db, id, kind, amount);
+    return error;
+}
+
 static IResult TownReply(string? id, GameDatabase db, Func<string, string?> act)
 {
     if (id == null) return Results.Unauthorized();

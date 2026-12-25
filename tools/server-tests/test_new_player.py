@@ -54,7 +54,7 @@ def test(server):
     p.post("/town/speedup", {"kind": "build", "id": "TownHall"})
     p.post("/town/rebuild", {"id": "Workshop"})   # opens at Town Hall II
     p.post("/town/speedup", {"kind": "build", "id": "Workshop"})
-    p.post("/activity/report", {"kind": "collect", "amount": 3})
+    p.post("/debug/activity", {"kind": "collect", "amount": 3})
     server.sql("UPDATE player_progress SET highest_cleared = 2 WHERE player_id = ?", (p.id,))   # 1-3
     ready = [t["text"] for t in state(p)["days"][0]["tasks"] if t["progress"] >= t["goal"] and not t["claimed"]]
     check(len(ready) == 4 and card(p)["claimable"] == 4, f"the other four are finished, the card says so: {ready}")
@@ -71,8 +71,8 @@ def test(server):
     check(task(p, "Rebuild the Workshop or Storehouse")["progress"] == 1 and task(p, "Join an alliance")["progress"] == 0, "a rebuilt Workshop is seen, no alliance yet")
     p.post("/wallet/grant", {"kind": "coins", "amount": 5000, "reason": "test"})
     p.post("/alliance/create", {"name": "Fresh ones", "tag": "FRS"})
-    p.post("/activity/report", {"kind": "arenaFight", "amount": 5})
-    p.post("/activity/report", {"kind": "scout", "amount": 1})
+    p.post("/debug/activity", {"kind": "arenaFight", "amount": 5})
+    p.post("/debug/activity", {"kind": "scout", "amount": 1})
     check(task(p, "Join an alliance")["progress"] == 1 and task(p, "Finish all tasks of days 1 to 3")["progress"] == 1, "joining an alliance is seen; one of the first three days is done")
 
     # the end: finished tasks and chests by letter

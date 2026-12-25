@@ -37,7 +37,7 @@ def test(server):
     check((s["level"], s["points"]) == (1, 60), "3 daily quests and a weekly one: 160 points")
     quests(a, "daily", data["dailyQuestIds"][3:]); quests(a, "daily", data["dailyQuestIds"][:1] * 5)
     check(state(a)["level"] == 2 and state(a)["points"] == 60, "the other 5 daily quests: 100 more; a quest claimed again counts nothing")
-    a.post("/activity/report", {"kind": "campaignWin", "amount": 1})
+    a.post("/debug/activity", {"kind": "campaignWin", "amount": 1})
     a.post("/events/power-surge/claim", {"points": 100})
     check(state(a)["points"] == 85, "an event chest adds 25")
     g0 = a.get("/wallet")["coins"]

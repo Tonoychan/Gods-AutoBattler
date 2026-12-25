@@ -42,7 +42,7 @@ def test(server):
     check("kingdomWar" not in i and "samudraManthan" in i and post(ivy, "") == "There is no war now", "a kingdom that is too young sees none of it")
     s = state(ann)
     check((s["kingdom"], s["foe"], s["day"], s["points"], s["foePoints"]) == ("Kingdom 1", "Kingdom 2", 1, 50, 50) and [d["type"] for d in s["days"]] == ["powerSurge", "bossRush", "battleHonors", "barbarianSiege", "asuraInvasion", "dragonFeast"], "Kingdom 1 against Kingdom 2, nothing scored yet")
-    for p, n in ((ann, 20), (bob, 10), (eva, 10)): p.post("/activity/report", {"kind": "campaignWin", "amount": n})
+    for p, n in ((ann, 20), (bob, 10), (eva, 10)): p.post("/debug/activity", {"kind": "campaignWin", "amount": n})
     s = state(ann)
     check((s["days"][0]["mine"], s["days"][0]["foe"], s["points"], s["foePoints"]) == (1200, 400, 75, 25), f"1,200 to 400 points share the day's 100: {s['points']} to {s['foePoints']}")
     check((state(eva)["points"], state(eva)["foePoints"]) == (25, 75) and [(r["name"].split(" ")[0], r["score"]) for r in s["best"]["rows"]] == [("ann", 800), ("bob", 400)], "the other side sees it from its own; a board of the kingdom's players")
@@ -64,7 +64,7 @@ def test(server):
     dealt = ann.post("/events/bossRush/fight", {"heroesLoadout": lineup(ann)})["state"]["best"]
     s = state(ann)
     check(s["days"][1]["mine"] == dealt and s["points"] == 175 and s["foePoints"] == 25, f"{dealt} damage against nobody's: all 100")
-    ann.post("/activity/report", {"kind": "campaignWin", "amount": 5})
+    ann.post("/debug/activity", {"kind": "campaignWin", "amount": 5})
     check(state(ann)["days"][0]["mine"] == 1200, "yesterday's event doesn't count any more")
 
     # ---- day 3, day 4: the King, the siege

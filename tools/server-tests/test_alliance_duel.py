@@ -45,7 +45,7 @@ def test(server):
     a1.post("/town/upgrade", {"id": "Farm"})
     s = state(a1)
     check(s["score"] == 120 and s["mine"]["score"] == 120, f"a building to level 3 on the building day: {s['score']}")
-    a1.post("/activity/report", {"kind": "campaignWin", "amount": 1})
+    a1.post("/debug/activity", {"kind": "campaignWin", "amount": 1})
     check(state(a1)["score"] == 120, "another day's activity gives nothing")
     add(a2, 1000); add(b1, 900)
     s = state(b1)

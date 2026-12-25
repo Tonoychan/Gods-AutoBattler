@@ -35,7 +35,7 @@ def test(server):
         check((tick.get("dragon") is None) == (hall < 5), f"Town Hall {hall}: the dragon on the map")
 
     q = Player("counts").setup().town(server, {"TownHall": 1})
-    report = lambda: q.post("/activity/report", {"kind": "questDaily", "amount": 1})
+    report = lambda: q.post("/debug/activity", {"kind": "questDaily", "amount": 1})
     report()
     check(server.sql("select count(*) from event_score where owner_id = ? and board_key not like 'newplayer%'", (q.id,))[0][0] == 0, "nothing counts for a locked event")
     q.get("/events/active")

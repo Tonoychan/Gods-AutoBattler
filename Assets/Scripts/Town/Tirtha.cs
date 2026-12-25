@@ -132,7 +132,6 @@ public class PlayerTirtha
         Save();
         SaveSync.SendTown("/town/tirtha-send", amount: i, heroes: heroes);
         Quests.Report(Quests.Pilgrim);
-        WorldServer.ReportActivity("pilgrimage");
         return null;
     }
 

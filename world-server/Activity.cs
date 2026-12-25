@@ -10,14 +10,16 @@ static class Activity
         Summon = "summon", HeroLevel = "heroLevel", HeroStar = "heroStar", SkillUpgrade = "skillUpgrade",
         BeastKill = "beastKill", PointWin = "pointWin", BuildingWin = "buildingWin", CastleWin = "castleWin", DefenceWin = "defenceWin",
         RallyJoin = "rallyJoin", RallyWin = "rallyWin", Help = "help", CoinsSpent = "coinsSpent",
-        // the game reports these: they still happen on the device (Docs/ServerAuthority.md)
+        // counted where the server carries them out (campaign fights, Arena, /town/collect, Gurukul, Tirtha); Scout: the device's
         CampaignWin = "campaignWin", TrainHours = "trainHours", Pilgrimage = "pilgrimage",
         Collect = "collect", Scout = "scout", ArenaFight = "arenaFight",
         QuestDaily = "questDaily", QuestWeekly = "questWeekly";   // a quest claimed (QuestRewards reports it)
 
-    /// <summary>What the game may report, and how much of it counts a day.</summary>
-    // shortcut: the game's word up to a cap; drop a line here when that action moves to the server
-    static readonly Dictionary<string, int> Reported = new() { [CampaignWin] = 60, [TrainHours] = 72, [Pilgrimage] = 12, [Collect] = 50, [Scout] = 50, [ArenaFight] = 20 };
+    /// <summary>What the game may report, and how much of it counts a day. Only scouting: the Hamsa flies on the device (the
+    /// server sees castle scouts only). Everything else is counted by the server where it carries it out, so a changed game
+    /// can't fill quests or events with it (older games still send those: refused).</summary>
+    // shortcut: the game's word up to a cap; drop it when scouting moves to the server
+    static readonly Dictionary<string, int> Reported = new() { [Scout] = 50 };
 
     /// <summary>target, strength: who was beaten in a map fight, and their power as a share of the player's.
     /// Returns the Battle Honors points it gave.</summary>

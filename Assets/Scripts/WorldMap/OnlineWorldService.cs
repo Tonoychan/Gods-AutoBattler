@@ -95,7 +95,7 @@ public sealed class OnlineWorldService : IWorldService
     public string StartScout(string targetId)
     {
         var err = local.StartScout(targetId);
-        if (err == null) WorldServer.ReportActivity("scout");
+        if (err == null) WorldServer.ReportScout();
         if (err == null && UseServerMarches && TreasureHunt.IsSite(targetId)) _ = WorldServer.ScoutDigAsync(targetId);   // LocalWorldService.TickScout asks what it saw
         if (err == null && UseServerMarches && targetId.StartsWith("u:", StringComparison.Ordinal)) _ = FetchScout(targetId);
         return err;

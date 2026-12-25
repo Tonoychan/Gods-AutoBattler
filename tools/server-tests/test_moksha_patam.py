@@ -31,7 +31,7 @@ def test(server):
     s = state(a)
     check((s["place"], s["lap"], s["dice"]) == (0, 1, 0) and len(s["squares"]) == 30, "on Start, no dice, thirty squares")
     check(a.post("/events/mokshaPatam/roll", ok=False)[1]["error"] == "No dice left", "no dice, no roll")
-    for _ in range(5): a.post("/activity/report", {"kind": "questDaily", "amount": 1})
+    for _ in range(5): a.post("/debug/activity", {"kind": "questDaily", "amount": 1})
     s = state(a)
     check(s["dice"] == 3 and s["questDice"] == 3, "three daily quests a day give dice")
     a.post("/debug/event-points", {"points": 200}); a.post("/events/power-surge/claim", {"points": 200})

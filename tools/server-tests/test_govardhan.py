@@ -31,10 +31,10 @@ def test(server):
     check(s["goal"] == 200 and s["percent"] == 0, "the target: 100 for each player of the last week, not for one who left")
     check([t["points"] for t in s["tiers"]] == [25, 50, 75, 100] and s["mine"] == 0, "four tiers, nobody helped yet")
     server.sql("DELETE FROM players WHERE id = 'gone'")
-    a.post("/activity/report", {"kind": "campaignWin", "amount": 4})
+    a.post("/debug/activity", {"kind": "campaignWin", "amount": 4})
     check(state(b)["total"] == 40 and state(a)["mine"] == 40 and state(b)["mine"] == 0, "one meter for everybody, each their own part")
     check(mails(a) == [], "20%: no gift yet")
-    a.post("/activity/report", {"kind": "campaignWin", "amount": 2})
+    a.post("/debug/activity", {"kind": "campaignWin", "amount": 2})
     g0 = b.get("/wallet")["coins"]
     check(mails(b) == ["Lift Govardhan: 25%"] and b.get("/wallet")["coins"] - g0 == 3000, "30%: a gift also for who did nothing")
     check(mails(b) == [], "only once")

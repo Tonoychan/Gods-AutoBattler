@@ -78,10 +78,10 @@ def test(server):
     a.post("/town/speedup", {"kind": "build", "id": "Farm"})   # frees the one builder
     day(0, "Lumber Mill to II (40 x 2)", lambda: a.post("/town/upgrade", {"id": "LumberMill"}), 80)
     day(0, "research, tier 1 (60 x 1)", lambda: a.post("/research/start", {"id": "vitality.1"}), 60)
-    day(2, "8 hours of training, told by the game", lambda: a.post("/activity/report", {"kind": "trainHours", "amount": 8}), 320)
-    day(2, "a million hours stop at the day's cap", lambda: a.post("/activity/report", {"kind": "trainHours", "amount": 1000000}), (72 - 8) * 40)
+    day(2, "8 hours of training", lambda: a.post("/debug/activity", {"kind": "trainHours", "amount": 8}), 320)
+    day(2, "training told by the game counts nothing (the server counts its own Gurukul)", lambda: a.post("/activity/report", {"kind": "trainHours", "amount": 1000000}, ok=False), 0)
     day(2, "a summon on the training day", lambda: a.post("/gacha/summon", {"pulls": 1, "coinCost": 200, "shrineLevel": 1}), 0)
-    day(3, "a campaign win", lambda: a.post("/activity/report", {"kind": "campaignWin", "amount": 1}), 40)
+    day(3, "a campaign win", lambda: a.post("/debug/activity", {"kind": "campaignWin", "amount": 1}), 40)
     check(a.post("/activity/report", {"kind": "castleWin", "amount": 5}, ok=False)[1]["error"] == "unknown_kind", "the game can't report what the server counts itself")
     server.sql("INSERT INTO skill_shards (player_id, skill_id, count) VALUES (?, '02_Cleave', 500) ON CONFLICT (player_id, skill_id) DO UPDATE SET count = 500", (a.id,))
     day(4, "a skill upgrade", lambda: a.post("/skills/upgrade", {"skillId": "02_Cleave"}), 100)
