@@ -13,8 +13,15 @@ cd ~/gods
 git fetch -q origin "$B"
 git checkout -q -B "$B" "origin/$B"
 echo "Deploying $B to $T at $(git log --oneline -1)"
-# shellcheck disable=SC2086
-docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build $S 2>&1 | grep -v "^ *#" | tail -8
+dc() { docker compose -f deploy/docker-compose.yml --env-file deploy/.env "$@" 2>&1 | grep -v "^ *#" | tail -8; }
+if [ "$T" = "dev" ]; then
+  # the image both game servers use is built by "world"; --no-deps: the testers' containers are never restarted for Dev
+  dc build world
+  dc up -d --no-deps world-dev
+else
+  # shellcheck disable=SC2086
+  dc up -d --build $S
+fi
 ok() { [[ "$(curl -sf "$1" || true)" == *"$2"* ]]; }
 for i in $(seq 1 30); do
   good=1
