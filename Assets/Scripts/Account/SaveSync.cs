@@ -66,6 +66,9 @@ public static partial class SaveSync
 
         if (!got.Value.seeded)
         {
+            // the account's first visit: changes queued before it are older than the server's account (a restored
+            // backup's), and a copied save already includes them, so they are never sent
+            ClearQueueForDebug();
             await WorldServer.BootstrapWalletAsync(inv.coins, inv.gems, inv.food, inv.wood, inv.stone);
             got = await WorldServer.GetWalletAsync();
             if (got == null || !got.Value.seeded) return;

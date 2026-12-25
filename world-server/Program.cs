@@ -166,10 +166,16 @@ app.MapGet("/wallet", (ClaimsPrincipal user, GameDatabase db) =>
     return w == null ? Results.NotFound() : Results.Ok(WalletJson(w.Value));
 }).RequireAuthorization();
 
+// A new account's first sync ("bootstrap") seeds the server from the device. Hosted, the device's numbers are ignored
+// and the account starts as a new player (FreshAccounts, default on outside Development): a restored Android backup
+// or an edited save can't put anything on the server. Development keeps the copy, for testing with a local save.
+bool freshAccounts = app.Configuration.GetValue("FreshAccounts", !app.Environment.IsDevelopment());
+
 app.MapPost("/wallet/bootstrap", (ClaimsPrincipal user, GameDatabase db, WalletBootstrap body) =>
 {
     string? id = PlayerId(user);
     if (id == null) return Results.Unauthorized();
+    if (freshAccounts) body = new WalletBootstrap(0, 0, 0, 0, 0);
     var (ok, wallet, error) = db.Bootstrap(id, body.coins, body.gems, body.food, body.wood, body.stone);
     if (!ok) return Results.Conflict(new { error, wallet = wallet == null ? null : WalletJson(wallet.Value) });
     return Results.Ok(WalletJson(wallet!.Value));
@@ -214,6 +220,7 @@ app.MapPost("/heroes/bootstrap", (ClaimsPrincipal user, GameDatabase db, GameDat
 {
     string? id = PlayerId(user);
     if (id == null) return Results.Unauthorized();
+    if (freshAccounts) body = new GameDatabase.HeroesBootstrap();
     var (ok, snap, error) = db.BootstrapHeroes(id, body);
     if (!ok) return Results.Conflict(new { error, heroes = snap == null ? null : HeroesJson(snap.Value) });
     return Results.Ok(HeroesJson(snap!.Value));
@@ -275,6 +282,7 @@ app.MapPost("/skills/bootstrap", (ClaimsPrincipal user, GameDatabase db, GameDat
 {
     string? id = PlayerId(user);
     if (id == null) return Results.Unauthorized();
+    if (freshAccounts) body = new GameDatabase.SkillsBootstrap();
     var (ok, snap, error) = db.BootstrapSkills(id, body);
     if (!ok) return Results.Conflict(new { error, skills = snap == null ? null : SkillsJson(snap.Value) });
     return Results.Ok(SkillsJson(snap!.Value));
@@ -326,7 +334,7 @@ app.MapPost("/skills/bootstrap-levels", (ClaimsPrincipal user, GameDatabase db, 
 {
     string? id = PlayerId(user);
     if (id == null) return Results.Unauthorized();
-    var s = db.BootstrapSkillLevels(id, body.levels ?? []);
+    var s = db.BootstrapSkillLevels(id, freshAccounts ? [] : body.levels ?? []);
     return s == null ? Results.Conflict(new { error = "not_ready" }) : Results.Ok(SkillsJson(s.Value));
 }).RequireAuthorization();
 
@@ -344,6 +352,8 @@ app.MapPost("/progress/bootstrap", (ClaimsPrincipal user, GameDatabase db, Progr
     string? id = PlayerId(user);
     if (id == null) return Results.Unauthorized();
     var push = ToProgressPush(body);
+    // fresh: no campaign or quests from the device; the profile keeps the name and looks but the tutorials start again
+    if (freshAccounts) push = push with { HighestCleared = -1, SelectedLevel = 0, StarsJson = null, QuestsJson = null, ProfileJson = FreshProfile(push.ProfileJson) };
     var (ok, snap, error) = db.BootstrapProgress(id, push);
     if (!ok) return Results.Conflict(new { error, progress = snap == null ? null : ProgressJson(snap.Value) });
     return Results.Ok(ProgressJson(snap!.Value));
@@ -1373,6 +1383,18 @@ static object ProgressJson(GameDatabase.ProgressSnapshot p) => new
     quests = p.QuestsJson,
     profile = p.ProfileJson,
 };
+
+static string? FreshProfile(string? json)
+{
+    try
+    {
+        if (System.Text.Json.Nodes.JsonNode.Parse(json ?? "") is not System.Text.Json.Nodes.JsonObject o) return null;
+        foreach (var k in new[] { "onboarding", "questsTutorial", "townHall3Tutorial" }) o[k] = -1;
+        foreach (var k in new[] { "lineup", "loadouts" }) o[k] = "";   // they name heroes and skills the new account doesn't own
+        return o.ToJsonString();
+    }
+    catch (System.Text.Json.JsonException) { return null; }
+}
 
 static GameDatabase.ProgressPush ToProgressPush(ProgressPushBody b) =>
     new(b.highestCleared, b.selectedLevel, b.stars, b.buildings, b.research, b.quests, b.profile);
