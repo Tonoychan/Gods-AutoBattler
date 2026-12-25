@@ -8,13 +8,12 @@ public static class GameSave
 
     /// <summary>
     /// Wipes all player progress and meta on this device (debug). Does not change audio / display settings.
-    /// On the Dev and Staging stages the World server forgets the player too (alliance, castle, heroes), now when signed in,
-    /// otherwise at the next sign-in, so old server data doesn't come back into the fresh game.
+    /// On the Dev and Staging stages the World server forgets the player too (alliance, castle, heroes) when the Boot scene
+    /// signs in / resyncs next (the reset button loads it), so old server data doesn't come back into the fresh game.
     /// </summary>
     public static void ResetAll()
     {
-        // the server's part is sent in the background (it used to block): noted first, so it is retried at the next
-        // sign-in if it doesn't get through now
+        // the server's part is only noted here: the Boot scene sends it before it syncs, and retries it at the next sign-in
         bool serverPending = GameEnvironment.Stage != GameStage.Production;   // Dev + Staging (testers) servers allow it
         PlayerInventory.ResetAll();
         PlayerLineup.ResetAll();
@@ -52,7 +51,6 @@ public static class GameSave
         CampaignScreen.JustCleared = -1;
         if (serverPending) PlayerPrefs.SetInt(ServerResetPendingKey, 1);
         PlayerPrefs.Save();
-        if (serverPending && Account.SignedIn) _ = Account.ResetServerThenSync();
     }
 
     /// <summary>At sign-in, before syncing: finish a server reset left pending by a signed-out reset.</summary>

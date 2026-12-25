@@ -45,9 +45,10 @@ public class Bootstrap : MonoBehaviour
         Bar(0.4f);
 
         Status("Signing in…");
-        bool again = Account.SignedIn;   // a restart after a server error: signed in already, fetch the server's data again
-        yield return Wait(Account.SignIn(), 0.4f, 0.6f, float.MaxValue);   // has its own timeouts; failing means offline
-        if (again) Account.Resync();
+        // a restart (server error, debug reset): signed in already, so only fetch the server's data again; at launch the
+        // sign-in Account started itself may already be done, so that case still just waits for it
+        if (Done && Account.SignedIn) Account.Resync();   // Done: Boot already ran this session
+        else yield return Wait(Account.SignIn(), 0.4f, 0.6f, float.MaxValue);   // has its own timeouts; failing means offline
         if (Account.SignedIn)
         {
             Status("Syncing your progress…");

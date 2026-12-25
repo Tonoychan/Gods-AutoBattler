@@ -1418,9 +1418,9 @@ public partial class TownController : MonoBehaviour, ISceneReady
         });
         debugMenu.Add("RESET ALL GAME DATA", ui.Orange, () =>
         {
-            GameSave.ResetAll();   // also the server (Dev stage), now or at the next sign-in
-            SceneTransition.Load(GameScenes.Town);
-            return "All saves wiped — reloading Town";
+            GameSave.ResetAll();   // also the server (Dev, Staging): the Boot scene does it before it syncs
+            UnityEngine.SceneManagement.SceneManager.LoadScene(Bootstrap.Scene);   // signs in, resets, syncs, then the Town
+            return "All saves wiped — restarting";
         });
     }
 
