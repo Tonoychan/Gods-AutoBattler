@@ -220,6 +220,43 @@ public class TrimurtiTowerScreen
         return f;
     }
 
+    // ---- the floor's enemy level and stars, once a row: every enemy of a floor has the same (server TrimurtiTower.Fight)
+    readonly System.Collections.Generic.Dictionary<GameObject, (TMP_Text level, Image[] stars)> ranks = new();
+
+    void ShowRank(TrimurtiTowerView.Floor row, int floorLevel, bool won)
+    {
+        if (!ranks.TryGetValue(row.root, out var r))
+        {
+            var box = UiKit.Make("EnemyRank", row.back.transform);
+            box.anchorMin = box.anchorMax = box.pivot = new Vector2(0f, 0.5f);
+            box.anchoredPosition = new Vector2(128f, 0f);
+            box.sizeDelta = new Vector2(110f, 54f);
+            var t = UiKit.Make("Level", box).gameObject.AddComponent<TextMeshProUGUI>();
+            var tr = t.rectTransform;
+            tr.anchorMin = new Vector2(0f, 0.5f); tr.anchorMax = new Vector2(1f, 1f); tr.offsetMin = tr.offsetMax = Vector2.zero;
+            t.font = row.number.font; t.fontSharedMaterial = row.number.font.material;
+            t.fontSize = 22; t.color = row.number.color; t.alignment = TextAlignmentOptions.BottomLeft; t.raycastTarget = false;
+            var starRow = UiKit.Make("Stars", box);
+            starRow.anchorMin = new Vector2(0f, 0f); starRow.anchorMax = new Vector2(1f, 0.5f); starRow.offsetMin = starRow.offsetMax = Vector2.zero;
+            var h = starRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            h.spacing = -2f; h.childAlignment = TextAnchor.UpperLeft; h.childControlWidth = h.childControlHeight = false; h.childForceExpandWidth = false;
+            var star = row.boss.GetComponent<Image>();
+            var stars = new Image[6];
+            for (int k = 0; k < stars.Length; k++)
+            {
+                var s = UiKit.Make("Star" + (k + 1), starRow);
+                s.sizeDelta = new Vector2(18f, 18f);
+                stars[k] = s.gameObject.AddComponent<Image>();
+                stars[k].sprite = star.sprite; stars[k].preserveAspect = true; stars[k].raycastTarget = false;
+            }
+            ranks[row.root] = r = (t, stars);
+        }
+        int level = Mathf.Min(Progression.MaxLevel, floorLevel), rarity = Mathf.Min(5, (level - 1) / Progression.LevelsPerRarity);
+        r.level.transform.parent.gameObject.SetActive(!won);   // a won floor says Won instead
+        r.level.text = $"Lv {level}";
+        for (int k = 0; k < r.stars.Length; k++) r.stars[k].gameObject.SetActive(k <= rarity);
+    }
+
     void Fill()
     {
         MakeFloorList();
@@ -250,6 +287,7 @@ public class TrimurtiTowerScreen
                 pointer.gameObject.SetActive(true);
             }
             row.boss.SetActive(f.boss);
+            ShowRank(row, f.level, won);
             row.won.SetActive(won);
             row.back.color = now ? v.nowBack : won ? v.wonBack : v.otherBack;
             row.line.color = now ? v.nowLine : f.boss ? v.bossLine : v.otherLine;
