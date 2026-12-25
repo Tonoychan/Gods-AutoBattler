@@ -62,6 +62,7 @@ jobs:
           # GameCI publishes this Unity version only as image series 4; the builder still asks for series 3
           customImage: unityci/editor:ubuntu-6000.6.10f1-android-4
           buildName: GodsAutoBattler
+          allowDirtyBuild: true   # the stage step above edits GameEnvironment.asset
           androidExportType: androidPackage
           androidVersionCode: ${{ github.run_number }}
           androidKeystoreName: release.keystore
