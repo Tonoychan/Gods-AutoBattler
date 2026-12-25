@@ -8,14 +8,14 @@ public static class GameSave
 
     /// <summary>
     /// Wipes all player progress and meta on this device (debug). Does not change audio / display settings.
-    /// On the Dev stage the World server forgets the player too (alliance, castle, heroes), now when signed in,
+    /// On the Dev and Staging stages the World server forgets the player too (alliance, castle, heroes), now when signed in,
     /// otherwise at the next sign-in, so old server data doesn't come back into the fresh game.
     /// </summary>
     public static void ResetAll()
     {
         // the server's part is sent in the background (it used to block): noted first, so it is retried at the next
         // sign-in if it doesn't get through now
-        bool serverPending = GameEnvironment.Stage == GameStage.Dev;
+        bool serverPending = GameEnvironment.Stage != GameStage.Production;   // Dev + Staging (testers) servers allow it
         PlayerInventory.ResetAll();
         PlayerLineup.ResetAll();
         PlayerProgress.ResetAll();
@@ -59,7 +59,7 @@ public static class GameSave
     public static async System.Threading.Tasks.Task FinishPendingServerResetAsync()
     {
         if (PlayerPrefs.GetInt(ServerResetPendingKey, 0) != 1) return;
-        if (GameEnvironment.Stage != GameStage.Dev) { PlayerPrefs.DeleteKey(ServerResetPendingKey); return; }
+        if (GameEnvironment.Stage == GameStage.Production) { PlayerPrefs.DeleteKey(ServerResetPendingKey); return; }
         var err = await WorldServer.ResetMyServerDataAsync();   // not blocking: a server that is down froze the editor here
         if (err != null) { Debug.LogWarning($"GameSave: server reset still pending ({err})"); return; }   // retried next sign-in
         PlayerPrefs.DeleteKey(ServerResetPendingKey);

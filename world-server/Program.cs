@@ -1165,8 +1165,9 @@ app.MapPost("/alliance/create", (ClaimsPrincipal user, WorldAllianceService al, 
     AllianceReply(user, al, id => al.Create(id, body))).RequireAuthorization();
 app.MapPost("/alliance/join", (ClaimsPrincipal user, WorldAllianceService al, AlliancePlayerBody body) =>
     AllianceReply(user, al, id => al.Join(id, body.allianceId ?? "", out _))).RequireAuthorization();
-// Development only: the game's "Reset all game data" debug button also forgets this player on the server
-if (app.Environment.IsDevelopment())
+// The game's "Reset all game data" debug button also forgets this player on the server (only the caller's own data):
+// Development, and the hosted testers' server (SelfReset=true in deploy/docker-compose.yml)
+if (app.Configuration.GetValue("SelfReset", app.Environment.IsDevelopment()))
     app.MapPost("/debug/reset-me", (ClaimsPrincipal user, WorldAllianceService al, GameDatabase db) =>
     {
         var id = PlayerId(user);

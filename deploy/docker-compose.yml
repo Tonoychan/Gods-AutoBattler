@@ -48,6 +48,7 @@ services:
       Urls: http://+:8080   # not ASPNETCORE_URLS: appsettings.json "Urls" wins over it
       Database__Provider: Postgres
       ConnectionStrings__Game: Host=db;Port=5432;Database=gods_world;Username=gods;Password=${POSTGRES_PASSWORD}
+      SelfReset: "true"   # testers' "clear all data" also wipes their own player here; set false before a public launch
       Gacha__BlueprintPath: /data/blueprint.json   # re-read when the admin saves: no restart
     volumes:
       - gamedata:/data:ro
