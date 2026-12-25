@@ -1,6 +1,8 @@
 using System;
 using System.Linq;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 /// <summary>Trial of the Trimurti (event 1), always open from Town Hall III: its card is on the Live tab. The server fights with the
 /// campaign lineup and the Battle scene plays it; coming back opens this screen again.</summary>
@@ -137,10 +139,64 @@ public class TrimurtiTowerScreen
         if (reset <= LiveEvents.Now && Time.unscaledTime - asked > 2f) Load();
     }
 
+    // ---- the floors: a list that scrolls (user), rows added as the tower needs them, opened at the player's floor
+    ScrollRect floorScroll;
+    RectTransform floorList;
+    float rowHeight;
+    CalloutView you;
+    int scrolledTo = -1;
+
+    void MakeFloorList()
+    {
+        if (floorList != null) return;
+        var first = (RectTransform)v.floors[0].root.transform;
+        var column = (RectTransform)first.parent;
+        rowHeight = Mathf.Max(80f, first.rect.height);
+        var area = UiKit.Make("FloorScroll", column);
+        UiKit.Stretch(area, 16, 16, 16, 16);
+        floorList = UiKit.ScrollArea(area, false, out floorScroll);
+        var col = floorList.gameObject.AddComponent<VerticalLayoutGroup>();
+        col.spacing = 8f; col.childControlWidth = col.childControlHeight = true; col.childForceExpandHeight = false;
+        floorList.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        foreach (var f in v.floors) Into(f);
+    }
+
+    void Into(TrimurtiTowerView.Floor f)
+    {
+        f.root.transform.SetParent(floorList, false);
+        var le = f.root.GetComponent<LayoutElement>() ?? f.root.AddComponent<LayoutElement>();
+        le.preferredHeight = le.minHeight = rowHeight;
+    }
+
+    /// <summary>One more row like the first (its parts found by name: HyperCasualKit.MakeTrimurtiTower).</summary>
+    TrimurtiTowerView.Floor NewRow()
+    {
+        var root = UnityEngine.Object.Instantiate(v.floors[0].root, floorList, false);
+        var back = root.transform.Find("Fill");
+        var f = new TrimurtiTowerView.Floor
+        {
+            root = root, line = root.GetComponent<Image>(), back = back.GetComponent<Image>(),
+            number = back.Find("Number").GetComponent<TMP_Text>(), boss = back.Find("Boss").gameObject,
+            you = back.Find("You").GetComponent<TMP_Text>(), won = back.Find("Won").gameObject,
+            foes = Enumerable.Range(1, v.floors[0].foes.Length).Select(k => back.Find("Foe" + k).GetComponent<AvatarIconView>()).ToArray(),
+        };
+        foreach (var c in root.GetComponentsInChildren<CalloutView>(true)) UnityEngine.Object.Destroy(c.gameObject);   // a copied marker
+        Into(f);
+        return f;
+    }
+
     void Fill()
     {
+        MakeFloorList();
         // the tower grows upwards: the highest floor is the top row
         var floors = s.floors.OrderByDescending(f => f.floor).ToArray();
+        if (v.floors.Length < floors.Length)
+        {
+            var more = v.floors.ToList();
+            while (more.Count < floors.Length) more.Add(NewRow());
+            v.floors = more.ToArray();
+        }
+        int nowRow = -1;
         for (int i = 0; i < v.floors.Length; i++)
         {
             var row = v.floors[i];
@@ -149,7 +205,17 @@ public class TrimurtiTowerScreen
             var f = floors[i];
             bool now = f.floor == s.next && !s.done, won = f.floor <= s.top;
             row.number.text = f.floor.ToString();
-            row.you.text = now ? "You" : "";
+            row.you.text = "";
+            if (now)
+            {
+                nowRow = i;
+                if (you == null) you = UnityEngine.Object.Instantiate(v.callout);
+                you.transform.SetParent(row.number.transform, false);
+                you.Pin("YOU", 0.55f, right: true);
+            }
+            // the boss star after the YOU marker on the player's floor, else right of the number
+            var star = (RectTransform)row.boss.transform;
+            star.anchoredPosition = new Vector2(now ? 190f : 80f, star.anchoredPosition.y);
             row.boss.SetActive(f.boss);
             row.won.SetActive(won);
             row.back.color = now ? v.nowBack : won ? v.wonBack : v.otherBack;
@@ -163,6 +229,14 @@ public class TrimurtiTowerScreen
             }
         }
 
+        if (nowRow >= 0 && nowRow != scrolledTo)   // open at the player's floor (once per floor: the player may scroll away)
+        {
+            scrolledTo = nowRow;
+            Canvas.ForceUpdateCanvases();
+            float content = floorList.rect.height, view = ((RectTransform)floorScroll.viewport).rect.height;
+            float y = nowRow * (rowHeight + 8f) - (view - rowHeight) / 2f;
+            floorScroll.verticalNormalizedPosition = content > view ? 1f - Mathf.Clamp01(y / (content - view)) : 1f;
+        }
         var next = s.floors.First(f => f.floor == s.next);
         v.floorTitle.text = s.done ? "The top!" : $"Floor {next.floor}";
         v.level.text = $"Level {next.level}";

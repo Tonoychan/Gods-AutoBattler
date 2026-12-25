@@ -13,7 +13,7 @@ sealed class TrimurtiTower(GameDatabase db, EventBoards boards, HeroCombatData h
 {
     public const string Type = "tower", Name = "Trial of the Trimurti";
     const string TopKey = "tower";
-    const int BossEvery = 5, Shown = 6;
+    const int BossEvery = 5;
     static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
     static readonly string[] Leads = { "Mahishasura", "Kumbhakarna", "Surtr", "Sekhmet", "Narakasura", "Hiranyakashipu", "Ravana" };
 
@@ -88,7 +88,7 @@ sealed class TrimurtiTower(GameDatabase db, EventBoards boards, HeroCombatData h
         return new
         {
             top, all, next, done = top >= all, twist = Section(c, next).name + ": " + Section(c, next).text,
-            floors = Enumerable.Range(Math.Max(1, next - 1), Shown + 1).Where(n => n <= all).Select(n => Floor(c, n)),
+            floors = Enumerable.Range(1, all).Select(n => Floor(c, n)),   // every floor: the game's list scrolls (user)
             firstWin = c.firstWin, bossFloor = boss, bossWin = c.bossWin,
             sections = c.sections!.Select((s, i) => new { s.name, s.hero, s.text, from = i * c.floorsPerSection + 1, to = (i + 1) * c.floorsPerSection, done = Math.Clamp(top - i * c.floorsPerSection, 0, c.floorsPerSection) }),
             climbed = db.EventStanding(week, playerId).score, resetUtc = Monday(now).AddDays(7).ToString("O"),

@@ -15,8 +15,9 @@ def test(server):
     card = lambda p: next((e for e in p.get("/events/active")["events"] if e["type"] == "tower"), None)
     check(low.post("/events/tower", ok=False)[0] == 400 and fight(low)[0] == 400 and card(low) is None, "locked below Town Hall III")
     s = state(a)
-    check((s["next"], s["all"], [f["floor"] for f in s["floors"]]) == (1, 90, list(range(1, 8))) and s["floors"] == state(b)["floors"], "floors 1-7 show, the same teams for everybody")
-    check(all(len(f["enemies"]) == 4 for f in s["floors"]) and [f["floor"] for f in s["floors"] if f["boss"]] == [5] and s["bossFloor"] == 5, "Brahma: one more enemy; a boss on floor 5")
+    check((s["next"], s["all"], [f["floor"] for f in s["floors"]]) == (1, 90, list(range(1, 91))) and s["floors"] == state(b)["floors"], "all 90 floors (the list scrolls), the same teams for everybody")
+    first = s["floors"][:7]
+    check(all(len(f["enemies"]) == 4 for f in first) and [f["floor"] for f in first if f["boss"]] == [5] and s["bossFloor"] == 5, "Brahma: one more enemy; a boss on floor 5")
     g0 = a.get("/wallet")["coins"]
     st, r = fight(a)
     check(st == 200 and r["fight"]["won"] and r["state"]["top"] == 1 and a.get("/wallet")["coins"] - g0 == 2000, "a win moves up and pays the first win")
