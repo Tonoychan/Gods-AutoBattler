@@ -266,9 +266,27 @@ public class PlayerMail
         return given;
     }
 
+    /// <summary>The claim key of a held event letter: this + the server's letter id.</summary>
+    public const string EventClaimPrefix = "event:";
+
     /// <summary>A server gift is paid by the server when signed in; anything else is given here.</summary>
     static async System.Threading.Tasks.Task<bool> GiveAsync(MailItem m, List<RewardItem> given)
     {
+        if (m.claimKey != null && m.claimKey.StartsWith(EventClaimPrefix))
+        {
+            // only the server pays an event prize: never on the device, not even offline
+            if (!Account.SignedIn) return false;
+            await SaveSync.DrainAsync();
+            var (got, err) = await WorldServer.ClaimEventMailAsync(m.claimKey.Substring(EventClaimPrefix.Length));
+            if (err == null && got?.given != null)
+            {
+                given.AddRange(WorldServer.EventRewardWire.Items(got.given));
+                LiveEvents.TakeRewards();   // the wallet, heroes and skills as the server has them now
+            }
+            else if (err != "already_claimed") { Debug.LogWarning($"Event letter {m.claimKey} not claimed: {err}"); return false; }
+            m.claimed = m.read = true;   // claimed already (another device): nothing more to give
+            return true;
+        }
         if (string.IsNullOrEmpty(m.claimKey) || !Account.SignedIn) { Give(m, given); return true; }
         await SaveSync.DrainAsync();   // the reply replaces the inventory: it must already include earlier changes
         var (reply, error) = await WorldServer.ClaimTutorialAsync(m.claimKey, 0, 0, null);

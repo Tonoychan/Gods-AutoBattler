@@ -104,8 +104,8 @@ sealed class MokshaPatam(GameDatabase db, EventBoards boards, TokenShop tokens)
     public void PayDue(string playerId, DateTime now)
     {
         foreach (var (name, dice, worth) in db.TakeOldDice(playerId, now))
-            db.AddEventMail(playerId, $"{name}: your dice became tokens", $"{name} is over. The {dice} dice you had left became {dice * worth:N0} event tokens.",
-                JsonSerializer.Serialize(boards.Give(playerId, [R("tokens", dice * worth)]), Json));
+            boards.MailHeld(playerId, $"{name}: your dice became tokens", $"{name} is over. The {dice} dice you had left became {dice * worth:N0} event tokens.",
+                [R("tokens", dice * worth)]);
     }
 
     // ---------------------------------------------------------------- the board

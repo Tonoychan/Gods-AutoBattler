@@ -148,8 +148,7 @@ sealed class KingdomKnockout(GameDatabase db, EventBoards boards, HeroCombatData
         {
             foreach (var p in players)
             {
-                var given = boards.Give(p.PlayerId, c.places![^1].rewards);
-                db.AddEventMail(p.PlayerId, $"{k.Name}: no opponent", "Nobody else signed up this time. Take this for being ready!", JsonSerializer.Serialize(given));
+                boards.MailHeld(p.PlayerId, $"{k.Name}: no opponent", "Nobody else signed up this time. Take this for being ready!", c.places![^1].rewards);
             }
             db.SaveKnockout(k);
             return k;
@@ -252,7 +251,7 @@ sealed class KingdomKnockout(GameDatabase db, EventBoards boards, HeroCombatData
         void Letter(string player, string claim, string title, string body, EventRankBand? band)
         {
             if (band == null || player.StartsWith(EventBoards.Rival) || !db.TryEventClaim(k.RunKey, player, claim)) return;
-            db.AddEventMail(player, title, body, JsonSerializer.Serialize(EventBoards.Merge(boards.Give(player, band.rewards)).ToList()));
+            boards.MailHeld(player, title, body, band.rewards);
         }
         var players = db.KnockoutPlayers(k.RunKey);
         string champion = boards.NameOf(players.First(p => p.Place == 1).PlayerId);

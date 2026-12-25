@@ -97,9 +97,10 @@ def pg_dialect(sql):
 
 
 class Player:
-    def __init__(self, name):
+    def __init__(self, name, auto_claim=True):
         self.name = name
         self.id = "dev-" + name
+        self.auto_claim = auto_claim
 
     def call(self, method, path, body=None, ok=True):
         req = urllib.request.Request(BASE + path, method=method, data=None if body is None else json.dumps(body).encode(),
@@ -112,6 +113,12 @@ class Player:
         data = json.loads(text) if text else None
         if ok and status >= 300:
             raise AssertionError(f"{self.name} {method} {path} -> {status} {text}")
+        # event letters now hold their prize until claimed: a test player claims each one as it arrives, like the old
+        # paid-at-once letters (test_held_mail.py turns this off to check the holding itself)
+        if self.auto_claim and method == "GET" and path.startswith("/events/active") and status < 300 and isinstance(data, dict):
+            for m in data.get("mails") or []:
+                if m.get("held"):
+                    self.call("POST", "/events/mail/claim", {"id": m["id"]}, ok=False)
         return data if ok else (status, data)
 
     def get(self, path, **kw): return self.call("GET", path, **kw)

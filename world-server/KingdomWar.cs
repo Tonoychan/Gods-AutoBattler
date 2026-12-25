@@ -326,15 +326,19 @@ sealed class KingdomWar(GameDatabase db, EventBoards boards, SamudraManthan fiel
         return EventSchedule.Scheduled(start).FirstOrDefault(r => r.Id == id && r.SharedKey == s.RunKey) ?? new EventRun(id, Type, "Kingdom War", start, start.AddDays(7), default);
     }
 
-    List<EventReward>? Pay(string playerId, WarSide war, DateTime now)
+    /// <summary>What the war owes the player, taken once (null: nothing, or taken already).</summary>
+    List<EventReward>? Owed(string playerId, WarSide war, DateTime now)
     {
         if (RunOf(war) is not { } run || !db.TryEventClaim(war.RunKey, playerId, "war")) return null;
         var c = Config(run);
         var owed = (war.Won == 1 ? c.win : c.lose)!.ToList();
         int place = 1 + Week(run, c, war.Id, war.Foe, now).FindIndex(x => x.player == playerId);
         if (place > 0 && place <= c.bestPlaces) owed.AddRange(c.best!);
-        return EventBoards.Merge(boards.Give(playerId, owed)).ToList();
+        return owed;
     }
+
+    List<EventReward>? Pay(string playerId, WarSide war, DateTime now) =>
+        Owed(playerId, war, now) is { } owed ? EventBoards.Merge(boards.Give(playerId, owed)).ToList() : null;
 
     public (List<EventReward>? given, string? error) Reward(string playerId, DateTime now)
     {
@@ -350,9 +354,9 @@ sealed class KingdomWar(GameDatabase db, EventBoards boards, SamudraManthan fiel
         foreach (var war in db.WarsOf(Kingdom.Id).Where(s => s.Done is { } d && d.AddHours(ClaimHours) <= now && d.AddDays(PayDays) > now))
         {
             int foe = db.WarSides(war.RunKey).FirstOrDefault(s => s.Id == war.Foe)?.Points ?? 0;
-            if (Pay(playerId, war, now) is { } given)
-                db.AddEventMail(playerId, war.Won == 1 ? "Kingdom War: we won!" : "Kingdom War: the war is over", $"{war.Points} to {foe} war points against {Kingdom.Name(war.Foe)}."
-                    + (war.Won == 1 ? $" The blessing of the winners is on the whole kingdom until the next war: {BlessingPercent}% more production and {BlessingPercent}% faster marches." : " Next month is another war."), JsonSerializer.Serialize(given, Json));
+            if (Owed(playerId, war, now) is { } owed)
+                boards.MailHeld(playerId, war.Won == 1 ? "Kingdom War: we won!" : "Kingdom War: the war is over", $"{war.Points} to {foe} war points against {Kingdom.Name(war.Foe)}."
+                    + (war.Won == 1 ? $" The blessing of the winners is on the whole kingdom until the next war: {BlessingPercent}% more production and {BlessingPercent}% faster marches." : " Next month is another war."), owed);
         }
     }
 

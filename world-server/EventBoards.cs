@@ -118,11 +118,10 @@ sealed class EventBoards(GameDatabase db, GachaPool pool, ILogger<EventBoards> l
                         bool ranked = band != null && db.TryEventClaim(key, player, "rank");
                         if (ranked) owed.AddRange(band!.rewards);
                         if (owed.Count == 0) continue;
-                        var given = Merge(Give(player, Merge(owed))).ToList();
                         string had = pays.unit == "rounds" ? $"Your best: {Tandava.Text(score)}" : pays.unit == "waves" ? $"Your castle held {BarbarianSiege.WaveOf(score)} waves" : $"You had {score:N0} {pays.unit}";
                         string body = $"{pays.name} is over. {had}" + (ranked ? $" and finished #{rank}." : ".")
                                       + (chests ? " The chests you hadn't opened are included." : "");
-                        db.AddEventMail(player, pays.name + (ranked ? $": rank #{rank}" : ": your chests"), body, JsonSerializer.Serialize(given, Json));
+                        MailHeld(player, pays.name + (ranked ? $": rank #{rank}" : ": your chests"), body, owed);
                     }
                     log.LogInformation("Event board {Key} settled for {Count} players", key, rank);
                 }
@@ -143,8 +142,7 @@ sealed class EventBoards(GameDatabase db, GachaPool pool, ILogger<EventBoards> l
             if (alliance.StartsWith(Rival) || pays.ranks.OrderBy(b => b.rankUpTo).FirstOrDefault(b => rank <= b.rankUpTo) is not { } band) continue;
             foreach (string player in db.TiedPlayers(key[..^AllianceBoard.Length], alliance))
                 if (db.TryEventClaim(key, player, "rank"))
-                    db.AddEventMail(player, $"{pays.name}: your alliance is #{rank}", $"{Name(alliance)} finished #{rank} with {score:N0} {pays.unit}. Thank you for fighting with them!",
-                        JsonSerializer.Serialize(Merge(Give(player, band.rewards)), Json));
+                    MailHeld(player, $"{pays.name}: your alliance is #{rank}", $"{Name(alliance)} finished #{rank} with {score:N0} {pays.unit}. Thank you for fighting with them!", band.rewards);
         }
     }
 
@@ -153,7 +151,29 @@ sealed class EventBoards(GameDatabase db, GachaPool pool, ILogger<EventBoards> l
 
     /// <summary>The letters waiting for the player (handed over once).</summary>
     public List<object> TakeMail(string playerId) => db.TakeEventMail(playerId)
-        .Select(m => (object)new { m.title, m.body, rewards = JsonSerializer.Deserialize<List<EventReward>>(m.rewardsJson, Json) ?? [] }).ToList();
+        .Select(m => (object)new { m.id, m.title, m.body, m.held, rewards = JsonSerializer.Deserialize<List<EventReward>>(m.rewardsJson, Json) ?? [] }).ToList();
+
+    /// <summary>
+    /// A prize sent by letter: chests opened and random shards picked now (so the letter shows what it holds), given only
+    /// when the player claims it (user: rewards that land on their own make the player unsure).
+    /// </summary>
+    public void MailHeld(string playerId, string title, string body, IEnumerable<EventReward> rewards)
+    {
+        var held = new List<EventReward>();
+        foreach (var r in rewards.Where(r => r.amount > 0).SelectMany(r => Open(playerId, r)))
+        {
+            string id = r.id;
+            if (r.kind == "heroShards" && id.Length == 0 && pool.Heroes.Count > 0) id = pool.Heroes[Random.Shared.Next(pool.Heroes.Count)];
+            if (r.kind == "skillShards" && id.Length == 0 && pool.Skills.Count > 0) id = pool.Skills[Random.Shared.Next(pool.Skills.Count)];
+            held.Add(r with { id = id });
+        }
+        if (held.Count > 0) db.AddHeldMail(playerId, title, body, JsonSerializer.Serialize(Merge(held), Json));
+        else db.AddEventMail(playerId, title, body, "[]");
+    }
+
+    /// <summary>The player claims a held letter: its prize goes into the account. Null = no such letter (claimed already).</summary>
+    public List<EventReward>? ClaimMail(string playerId, string id) =>
+        db.TakeHeldMail(playerId, id) is { } json ? Give(playerId, JsonSerializer.Deserialize<List<EventReward>>(json, Json) ?? []) : null;
 
     /// <summary>The top of a board and the player's own line.</summary>
     public object Board(string key, string playerId, int top, Func<long, string>? text = null)

@@ -78,7 +78,7 @@ def test(server):
     check(next(e for e in b.get("/events/active")["events"] if e["type"] == "mokshaPatam")["note"] == "You have 7 dice to roll", "its card")
     for _ in range(2): b.post("/debug/events", {"action": "nextDay"})
     r = b.get("/events/active"); mail = [m for m in r["mails"] if "dice became tokens" in m["title"]]
-    check(len(mail) == 1 and mail[0]["rewards"][0] == {"kind": "tokens", "amount": 140, "id": ""} and r["tokens"] - had == 140, "7 dice left: 140 tokens by Mail")
+    check(len(mail) == 1 and mail[0]["rewards"][0] == {"kind": "tokens", "amount": 140, "id": ""} and tokens(b) - had == 140, "7 dice left: 140 tokens by Mail (claimed from the letter)")
     check(not any("dice" in m["title"] for m in b.get("/events/active")["mails"]) and b.post("/events/mokshaPatam", ok=False)[0] == 400, "once; the board is closed")
     check(buy(b, "gems")["error"] == "Moksha Patam is over", "nothing to buy any more")
 

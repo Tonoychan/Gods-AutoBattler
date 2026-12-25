@@ -190,10 +190,9 @@ sealed class NewPlayer(GameDatabase db, EventBoards boards)
                 foreach (var t in c.days[i].tasks.Where(t => progress(t) >= t.goal)) db.TryEventClaim(Claims, playerId, TaskClaim(i, t));
             int points = Points(c, db.EventClaims(Claims, playerId));
             var owed = c.chests!.Where(t => t.points <= points && db.TryEventClaim(Claims, playerId, ChestClaim(t.points))).SelectMany(t => t.rewards).ToList();
-            var given = boards.Give(playerId, EventBoards.Merge(owed));
             db.CloseNewPlayer(playerId);
-            if (given.Count > 0)
-                db.AddEventMail(playerId, "Your first 7 days: your chests", $"Your first 7 days are over. You collected {points:N0} points. Here is what was in the chests you hadn't opened.", JsonSerializer.Serialize(given, Json));
+            if (owed.Count > 0)
+                boards.MailHeld(playerId, "Your first 7 days: your chests", $"Your first 7 days are over. You collected {points:N0} points. Here is what was in the chests you hadn't opened.", owed);
         }
     }
 

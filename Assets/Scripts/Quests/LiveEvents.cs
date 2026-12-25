@@ -114,9 +114,16 @@ public static class LiveEvents
         Tokens = reply.tokens;
         PlayerPrefs.SetInt(BlessingKey, reply.blessing);
         if (reply.frames != null) PlayerPrefs.SetString(FramesKey, string.Join(",", reply.frames));   // also shown without a connection
+        bool paid = false;
         foreach (var m in reply.mails ?? new WorldServer.EventMailWire[0])
-            PlayerMail.SendReceived(MailKind.System, m.title, m.body, "Events", WorldServer.EventRewardWire.Items(m.rewards));
-        if (reply.mails != null && reply.mails.Length > 0) TakeRewards();
+        {
+            if (!m.held) { PlayerMail.SendReceived(MailKind.System, m.title, m.body, "Events", WorldServer.EventRewardWire.Items(m.rewards)); paid = true; continue; }
+            // a held prize: a letter with a Claim button (the server sends it again until it is claimed)
+            string key = PlayerMail.EventClaimPrefix + m.id;
+            if (PlayerMail.Current.mail.Exists(x => x != null && x.claimKey == key)) continue;
+            PlayerMail.Send(MailKind.System, m.title, m.body, "Events", WorldServer.EventRewardWire.Items(m.rewards)).claimKey = key;
+        }
+        if (paid) TakeRewards();
         Changed?.Invoke();
     }
 

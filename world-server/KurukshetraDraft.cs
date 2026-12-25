@@ -267,12 +267,14 @@ sealed class KurukshetraDraft(GameDatabase db, EventBoards boards, HeroCombatDat
         return db.EndDraft(playerId, row.Version) ? (Pay(playerId, c, s, hero), null) : (null, "Already paid");
     }
 
-    List<EventReward> Pay(string playerId, DraftConfig c, DraftState s, string? hero)
+    List<EventReward> Rewards(DraftConfig c, DraftState s, string? hero)
     {
         var rewards = Prize(c, s.wins).ToList();
         if (HeroPrize(s.wins)) rewards.Add(R("hero", c.heroShards, hero!));
-        return EventBoards.Merge(boards.Give(playerId, rewards)).ToList();
+        return rewards;
     }
+
+    List<EventReward> Pay(string playerId, DraftConfig c, DraftState s, string? hero) => EventBoards.Merge(boards.Give(playerId, Rewards(c, s, hero))).ToList();
 
     /// <summary>A run the event ended before the player did: paid with a letter.</summary>
     public void PayDue(string playerId, DateTime now)
@@ -280,8 +282,8 @@ sealed class KurukshetraDraft(GameDatabase db, EventBoards boards, HeroCombatDat
         if (db.Draft(playerId) is not { } row || row.Ends > now || !db.EndDraft(playerId, row.Version)) return;
         var s = JsonSerializer.Deserialize<DraftState>(row.StateJson, Json)!;
         string hero = s.team.Select(t => t.hero).FirstOrDefault(h => !db.OwnsHero(playerId, h)) ?? s.team.FirstOrDefault()?.hero ?? "";
-        db.AddEventMail(playerId, $"{row.RunName}: your last run", $"{row.RunName} is over. Your run had {s.wins} win{(s.wins == 1 ? "" : "s")}: here is its reward.",
-            JsonSerializer.Serialize(Pay(playerId, Config(EventSchedule.Active(Type, now)), s, hero), Json));
+        boards.MailHeld(playerId, $"{row.RunName}: your last run", $"{row.RunName} is over. Your run had {s.wins} win{(s.wins == 1 ? "" : "s")}: here is its reward.",
+            Rewards(Config(EventSchedule.Active(Type, now)), s, hero));
     }
 
     // ---------------------------------------------------------------- what the game shows

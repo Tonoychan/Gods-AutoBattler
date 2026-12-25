@@ -471,6 +471,11 @@ if (app.Environment.IsDevelopment())
         TownReply(PlayerId(user), db, id => Town.Debug(db, id, body.action ?? ""))).RequireAuthorization();
 
 // events (Docs/Events.md): the ones running now and in the next 7 days
+// a held event letter (EventBoards.MailHeld): the player taps Claim, its prize goes into the account
+app.MapPost("/events/mail/claim", (ClaimsPrincipal user, EventBoards boards, EventMailClaimBody body) =>
+    PlayerId(user) is not { } id ? Results.Unauthorized()
+    : boards.ClaimMail(id, body.id ?? "") is { } given ? Results.Ok(new { given }) : Results.BadRequest(new { error = "already_claimed" })).RequireAuthorization();
+
 app.MapGet("/events/active", (ClaimsPrincipal user, ILoggerFactory logs, EventBoards boards, PowerSurge surge, TokenShop tokens, NewPlayer first, MythQuiz quiz, LiftGovardhan hill, BossRush rush, Tandava trial, TrimurtiTower tower, DivinePath pass, BattleHonors honors, AsuraInvasion invasion, TreasureHunt hunt, AllianceDuel duel, MokshaPatam moksha, KuberasWheel wheel, MirrorBrawl brawl, KurukshetraDraft draft, RelicLabyrinth labyrinth, SamudraManthan manthan, SummonFestival festival, BarbarianSiege siege, DragonFeast dragon, KingdomKnockout knockout, KingdomWar war, GameDatabase db) =>
 {
     if (PlayerId(user) is not { } id) return Results.Unauthorized();
@@ -1490,6 +1495,7 @@ static object GachaSummonJson(GachaService.GachaSummonResponse r) => new
 /// <summary>What the wallet holds: coins, gems and the Town resources (Docs/TownResources.md).</summary>
 static class WalletRules { public static readonly HashSet<string> Kinds = ["coins", "gems", "food", "wood", "stone"]; }
 record WalletBootstrap(int coins, int gems, int food = 0, int wood = 0, int stone = 0);
+record EventMailClaimBody(string? id);
 record WalletChange(string kind, int amount, string? reason);
 record HeroIdBody(string heroId);
 record SkillIdBody(string skillId);

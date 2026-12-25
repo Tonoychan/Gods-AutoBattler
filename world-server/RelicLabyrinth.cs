@@ -392,8 +392,8 @@ sealed class RelicLabyrinth(GameDatabase db, EventBoards boards, HeroCombatData 
         if (db.Draft(playerId, Runs) is not { } row || row.Ends > now || !db.EndDraft(playerId, row.Version, Runs)) return;
         var s = Read(row);
         if (s.floors == 0) return;
-        db.AddEventMail(playerId, $"{row.RunName}: your last run", $"The map has changed. Your run had cleared {s.floors} floor{(s.floors == 1 ? "" : "s")}: here is its reward.",
-            JsonSerializer.Serialize(Pay(playerId, Config(EventSchedule.Active(Type, now)), s), Json));
+        boards.MailHeld(playerId, $"{row.RunName}: your last run", $"The map has changed. Your run had cleared {s.floors} floor{(s.floors == 1 ? "" : "s")}: here is its reward.",
+            Prize(Config(EventSchedule.Active(Type, now)), s));
     }
 
     // ---------------------------------------------------------------- what the game shows

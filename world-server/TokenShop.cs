@@ -50,8 +50,8 @@ sealed class TokenShop(GameDatabase db, EventBoards boards)
         if (old > 0)
         {
             int coins = old * Config().coinsPerToken;
-            db.Grant(playerId, "coins", coins);
-            db.AddEventMail(playerId, "Your tokens became coins", $"The week is over: the {old:N0} event tokens you had left became {coins:N0} coins. New ones wait in this week's events.",
+            // held in the letter until claimed (EventBoards.MailHeld; written here: the boards depend on this shop)
+            db.AddHeldMail(playerId, "Your tokens became coins", $"The week is over: the {old:N0} event tokens you had left became {coins:N0} coins. New ones wait in this week's events.",
                 JsonSerializer.Serialize(new List<EventReward> { new("coins", coins) }));
         }
         return db.EventTokens(playerId);

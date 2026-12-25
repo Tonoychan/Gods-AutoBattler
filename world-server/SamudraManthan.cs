@@ -137,8 +137,7 @@ sealed class SamudraManthan(GameDatabase db, EventBoards boards, WorldAllianceSe
     {
         foreach (var (player, _) in team)
             if (db.TryEventClaim($"{run.Key}#{battle}", player, "alone"))
-                db.AddEventMail(player, $"{run.Name}: no opponent", "No other alliance chose your time, so there is no battle. Here is a reward because you were ready to fight.",
-                    JsonSerializer.Serialize(EventBoards.Merge(boards.Give(player, c.pays!.lose!)), Json));
+                boards.MailHeld(player, $"{run.Name}: no opponent", "No other alliance chose your time, so there is no battle. Here is a reward because you were ready to fight.", c.pays!.lose!);
     }
 
     /// <summary>Makes a battle. Everybody who joined may enter it. With bots: they take the empty seats, or stand for a missing alliance.</summary>
@@ -377,9 +376,8 @@ sealed class SamudraManthan(GameDatabase db, EventBoards boards, WorldAllianceSe
                 var owed = Owed(info, f, playerId).rewards;
                 if (owed.Count == 0) return null;
                 int side = f.State.players.First(p => p.id == playerId).side;
-                db.AddEventMail(playerId, $"{info.name}: {(f.Winner() == side ? "victory!" : "the battle is over")}",
-                    $"{f.State.score[side]:N0} to {f.State.score[1 - side]:N0} points against {(side == 0 ? info.b : info.a).name}. Here is the reward you hadn't taken.",
-                    JsonSerializer.Serialize(EventBoards.Merge(boards.Give(playerId, owed)), Json));
+                boards.MailHeld(playerId, $"{info.name}: {(f.Winner() == side ? "victory!" : "the battle is over")}",
+                    $"{f.State.score[side]:N0} to {f.State.score[1 - side]:N0} points against {(side == 0 ? info.b : info.a).name}. Here is the reward you hadn't taken.", owed);
                 return null;
             });
         }

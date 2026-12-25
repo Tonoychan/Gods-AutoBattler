@@ -179,7 +179,7 @@ sealed class AllianceDuel(GameDatabase db, EventBoards boards, HeroCombatData he
 
     void Pay(string key, string playerId, List<EventReward> rewards, string title, string body)
     {
-        if (db.TryEventClaim(key, playerId, "paid")) db.AddEventMail(playerId, title, body, JsonSerializer.Serialize(EventBoards.Merge(boards.Give(playerId, rewards)), Json));
+        if (db.TryEventClaim(key, playerId, "paid")) boards.MailHeld(playerId, title, body, rewards);
     }
 
     // ---------------------------------------------------------------- what the game shows

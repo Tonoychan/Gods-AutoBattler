@@ -173,9 +173,9 @@ sealed class BarbarianSiege(GameDatabase db, EventBoards boards, HeroCombatData 
         foreach (var m in members)
             if (db.TryEventClaim(s.RunKey, m.PlayerId, "over"))
             {
-                var given = coins > 0 ? boards.Give(m.PlayerId, [R("allianceCoins", coins)]) : [];
-                db.AddEventMail(m.PlayerId, m.Held > 0 ? $"{s.Name}: you held {m.Held} wave{(m.Held == 1 ? "" : "s")}" : $"{s.Name} is over",
-                    (m.Fallen ? $"Your castle fell at wave {m.Held + 1}. " : "Your castle never fell! ") + $"Your alliance held {total:N0} waves together. Open your chests in Events.", JsonSerializer.Serialize(given));
+                boards.MailHeld(m.PlayerId, m.Held > 0 ? $"{s.Name}: you held {m.Held} wave{(m.Held == 1 ? "" : "s")}" : $"{s.Name} is over",
+                    (m.Fallen ? $"Your castle fell at wave {m.Held + 1}. " : "Your castle never fell! ") + $"Your alliance held {total:N0} waves together. Open your chests in Events.",
+                    coins > 0 ? [R("allianceCoins", coins)] : []);
             }
         s = s with { State = SiegeState.Over };
         db.SaveSiege(s);

@@ -41,7 +41,14 @@ public static partial class WorldServer
 
     [Serializable] public class EventsReply { public string serverTime; public EventWire[] events; public EventMailWire[] mails; public int tokens, daysAhead, blessing; public string[] frames; }
     [Serializable] public class EventWire { public string id, key, type, name, startUtc, endUtc, note, hero; public long score, goal; public int townHall, claimable; }
-    [Serializable] public class EventMailWire { public string title, body; public EventRewardWire[] rewards; }
+    /// <summary>held: the prize waits in the letter until the player claims it (ClaimEventMailAsync); else it is in the account already.</summary>
+    [Serializable] public class EventMailWire { public string id, title, body; public bool held; public EventRewardWire[] rewards; }
+    [Serializable] public class EventMailClaimReply { public EventRewardWire[] given; public string error; }
+    [Serializable] class EventMailClaimWire { public string id; }
+
+    /// <summary>Claims a held event letter: the server pays its prize and says what it gave.</summary>
+    public static Task<(EventMailClaimReply reply, string error)> ClaimEventMailAsync(string id) =>
+        EventCall<EventMailClaimReply>("/events/mail/claim", JsonUtility.ToJson(new EventMailClaimWire { id = id }));
 
     [Serializable] public class SurgeReply { public SurgeState state; public EventRewardWire[] rewards; }
     [Serializable] public class SurgeState

@@ -78,7 +78,7 @@ sealed class LiftGovardhan(GameDatabase db, EventBoards boards)
         }
 
         void Send(string title, string body, List<EventReward> rewards) =>
-            db.AddEventMail(playerId, title, body, JsonSerializer.Serialize(boards.Give(playerId, rewards), Json));
+            boards.MailHeld(playerId, title, body, rewards);
     }
 
     public object? State(string playerId, DateTime now)

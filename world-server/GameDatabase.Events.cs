@@ -72,6 +72,13 @@ partial class GameDatabase
             alter.CommandText = "ALTER TABLE players ADD COLUMN " + (provider == GameDbProvider.Postgres ? "IF NOT EXISTS " : "") + col;
             alter.ExecuteNonQuery();
         }
+        // held = 1: the prize is in the letter, not yet in the account; the player claims it (/events/mail/claim)
+        if (provider == GameDbProvider.Postgres || !ColumnExists(c, "event_mail", "held"))
+        {
+            using var alter = c.CreateCommand();
+            alter.CommandText = "ALTER TABLE event_mail ADD COLUMN " + (provider == GameDbProvider.Postgres ? "IF NOT EXISTS " : "") + "held INTEGER NOT NULL DEFAULT 0";
+            alter.ExecuteNonQuery();
+        }
     }
 
     /// <summary>What the whole kingdom must reach in a run (LiftGovardhan.cs); the first to set it wins.</summary>
@@ -270,11 +277,25 @@ partial class GameDatabase
         "INSERT INTO event_mail (id, player_id, title, body, rewards_json, created_utc) VALUES ($id, $p, $t, $b, $r, $c)",
         ("$id", Guid.NewGuid().ToString("N")), ("$p", playerId), ("$t", title), ("$b", body), ("$r", rewardsJson), ("$c", DateTime.UtcNow.ToString("O")));
 
-    public List<(string title, string body, string rewardsJson)> TakeEventMail(string playerId)
+    /// <summary>A letter holding a prize: it stays (sent again with every /events/active) until the player claims it.</summary>
+    public void AddHeldMail(string playerId, string title, string body, string rewardsJson) => EventExec(
+        "INSERT INTO event_mail (id, player_id, title, body, rewards_json, created_utc, held) VALUES ($id, $p, $t, $b, $r, $c, 1)",
+        ("$id", Guid.NewGuid().ToString("N")), ("$p", playerId), ("$t", title), ("$b", body), ("$r", rewardsJson), ("$c", DateTime.UtcNow.ToString("O")));
+
+    /// <summary>The player's letters: the plain ones are handed over once (deleted), the held ones stay until claimed.</summary>
+    public List<(string id, string title, string body, string rewardsJson, bool held)> TakeEventMail(string playerId)
     {
-        var list = EventQuery("SELECT id, title, body, rewards_json FROM event_mail WHERE player_id = $p ORDER BY created_utc",
-            r => (id: r.GetString(0), title: r.GetString(1), body: r.GetString(2), rewards: r.GetString(3)), ("$p", playerId));
-        foreach (var m in list) EventExec("DELETE FROM event_mail WHERE id = $i", ("$i", m.id));
-        return list.Select(m => (m.title, m.body, m.rewards)).ToList();
+        var list = EventQuery("SELECT id, title, body, rewards_json, held FROM event_mail WHERE player_id = $p ORDER BY created_utc",
+            r => (id: r.GetString(0), title: r.GetString(1), body: r.GetString(2), rewards: r.GetString(3), held: r.GetInt32(4) == 1), ("$p", playerId));
+        foreach (var m in list.Where(m => !m.held)) EventExec("DELETE FROM event_mail WHERE id = $i", ("$i", m.id));
+        return list.Select(m => (m.id, m.title, m.body, m.rewards, m.held)).ToList();
+    }
+
+    /// <summary>Takes a held letter's prize out of the letter (once: a second claim finds nothing). Null = no such letter.</summary>
+    public string? TakeHeldMail(string playerId, string id)
+    {
+        var json = EventQuery("SELECT rewards_json FROM event_mail WHERE id = $i AND player_id = $p AND held = 1", r => r.GetString(0), ("$i", id), ("$p", playerId)).FirstOrDefault();
+        if (json == null) return null;
+        return EventExec("DELETE FROM event_mail WHERE id = $i AND player_id = $p AND held = 1", ("$i", id), ("$p", playerId)) == 1 ? json : null;
     }
 }
