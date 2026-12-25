@@ -59,9 +59,15 @@ public class MokshaPatamScreen
         row.text.fontStyle |= FontStyles.Bold;
     }
 
+    CalloutView you;
+
     public void Open()
     {
+        // a YOU over the player's piece: hard to find on the round board (user); laid out once the screen shows
+        if (you == null) you = UnityEngine.Object.Instantiate(v.callout, v.piece, false);
+
         v.gameObject.SetActive(true);
+        you.Pin("YOU", 0.6f);
         v.transform.SetAsLastSibling();
         v.gain.text = "";
         v.head.text = "Roll the dice!";
@@ -169,7 +175,7 @@ public class MokshaPatamScreen
             s = reply.state;
             var got = WorldServer.EventRewardWire.Items(r.rewards);
             var lap = WorldServer.EventRewardWire.Items(r.lap);
-            if (r.chest) big.AddRange(lap.Count > 0 ? lap.Concat(got) : got);
+            big.AddRange(lap.Count > 0 ? lap.Concat(got) : got);   // every square's reward goes in the panel, not only chests (user)
             Fill(true);
             if (got.Count > 0) v.gain.text = "+" + string.Join(", ", got.Select(x => x.ToString()));
             chest = r.chest;
@@ -178,7 +184,7 @@ public class MokshaPatamScreen
         } while (more);
         rolling = false;
         if (s != null) FillDice();
-        if (big.Count > 0) RewardsPopup.Show(v.transform, RewardItem.Merge(big), "Chest opened");
+        if (big.Count > 0) RewardsPopup.Show(v.transform, RewardItem.Merge(big), chest ? "Chest opened" : "Moksha Patam");
         LiveEvents.TakeRewards();
         LiveEvents.Refresh(true);
     }
