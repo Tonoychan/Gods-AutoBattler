@@ -158,7 +158,8 @@ public class KuberasWheelScreen
         turning = false;
         s = reply.state;
         Fill();
-        if (many || chest) RewardsPopup.Show(v.transform, RewardItem.Merge(all), jackpot ? s.prizes[s.prizes.Length - 1].name + "!" : many ? $"{reply.spins.Length} spins" : "Chest opened");
+        // every spin's rewards in the rewards panel (user), not only a line of text under the wheel
+        if (all.Count > 0) RewardsPopup.Show(v.transform, RewardItem.Merge(all), jackpot ? s.prizes[s.prizes.Length - 1].name + "!" : many ? $"{reply.spins.Length} spins" : chest ? "Chest opened" : "Kubera's Wheel");
         LiveEvents.TakeRewards();
         LiveEvents.Refresh(true);
     }
