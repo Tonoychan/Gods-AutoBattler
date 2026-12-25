@@ -10,6 +10,7 @@ public class ServerBlueprintSettings : ScriptableObject
 {
     public const string ResourcePath = "ServerBlueprintSettings";
 
+    [Header("Base Url + Environment: ignored. Tools > Environment decides")]
     [Tooltip("Blueprint server root, no trailing slash. Example: http://localhost:3000")]
     public string baseUrl = "http://localhost:3000";
 
