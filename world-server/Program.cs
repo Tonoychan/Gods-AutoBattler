@@ -110,6 +110,9 @@ Blueprint.Use(app.Configuration, app.Logger);   // the live game data, the same 
 app.UseForwardedHeaders();
 EventSchedule.War = app.Services.GetRequiredService<KingdomWar>().Change;
 WorldAllianceService.BotAlliances = app.Environment.IsDevelopment();   // the map's bot alliances are joinable on Dev only
+// testers' server (NoBots): no bot castles on the map, no bots on the Arena and PvP ladders (Dev keeps them all)
+bool noBots = app.Configuration.GetValue("NoBots", false);
+WorldMapService.NoBots = ArenaService.NoBots = PvpService.NoBots = noBots;
 SamudraManthan.Bots = app.Configuration.GetValue("ManthanBots", app.Environment.IsDevelopment());
 WorldRallyRules.Bots = app.Configuration.GetValue("RallyBots", app.Environment.IsDevelopment());   // the setting is for tests
 Caravans.Bots = app.Configuration.GetValue("CaravanBots", app.Environment.IsDevelopment());

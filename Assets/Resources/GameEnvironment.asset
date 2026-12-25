@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 43f6e115f5b30074498a91503f323aa8, type: 3}
   m_Name: GameEnvironment
   m_EditorClassIdentifier: Assembly-CSharp::GameEnvironment
-  devEditorUsesLocal: 1
   stage: 0
+  devEditorUsesLocal: 0
   dev:
     worldServerUrl: https://dev-api.godsautobattler.duckdns.org
     blueprintServerUrl: https://admin.godsautobattler.duckdns.org
@@ -21,11 +21,11 @@ MonoBehaviour:
     cheats: 1
     mockPurchases: 1
   staging:
-    worldServerUrl: https://api.godsautobattler.duckdns.org
+    worldServerUrl: https://staging-api.godsautobattler.duckdns.org
     blueprintServerUrl: https://admin.godsautobattler.duckdns.org
     ugsEnvironment: 
-    cheats: 1
-    mockPurchases: 1
+    cheats: 0
+    mockPurchases: 0
   production:
     worldServerUrl: 
     blueprintServerUrl: 

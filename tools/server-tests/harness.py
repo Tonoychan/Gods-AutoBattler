@@ -34,7 +34,8 @@ class Server:
              f"--EventLevels={os.environ.get('EVENT_LEVELS', 'false')}",   # most test players have no Town: test_event_levels.py turns it on
              f"--FreshAccounts={os.environ.get('FRESH_ACCOUNTS', 'false')}",   # the hosted rule: test_fresh_accounts.py turns it on
              f"--AdminKey={os.environ.get('ADMIN_KEY', '')}",
-             f"--AllEventsOpen={os.environ.get('ALL_EVENTS_OPEN', 'false')}",   # the testers' server: test_all_events_open.py   # the admin tool's Players page: test_admin_players.py sets one
+             f"--AllEventsOpen={os.environ.get('ALL_EVENTS_OPEN', 'false')}",   # the testers' server: test_all_events_open.py
+             f"--NoBots={os.environ.get('NO_BOTS', 'false')}",   # the testers' server: test_no_bots.py   # the admin tool's Players page: test_admin_players.py sets one
              f"--Gacha:BlueprintPath={blueprint or os.path.join(ROOT, 'server', 'blueprint.json')}"],   # not the dev version: it changes
             cwd=os.path.join(ROOT, "world-server"), stdout=self.log, stderr=subprocess.STDOUT)
         for _ in range(120):

@@ -152,10 +152,14 @@ sealed class PvpService(GameDatabase db, HeroCombatData heroes)
     }
 
     /// <summary>The kingdom's month: a new one sets the old ladder's chests aside (for those who played ranked), a new roster window rebuilds the bots.</summary>
+    /// <summary>The testers' server (NoBots): only real players on the ladders.</summary>
+    public static bool NoBots;
+
     Season SeasonOf(string kingdom)
     {
         var s = Get<Season>(SeasonId(kingdom));
         var now = Now;
+        if (NoBots && s.bots.Count > 0) { s.bots.Clear(); Put(SeasonId(kingdom), s); }   // a month begun with bots
         string month = MonthKey(now), key = month + ":" + Window(now);
         if (s.month != month)
         {
@@ -170,7 +174,7 @@ sealed class PvpService(GameDatabase db, HeroCombatData heroes)
                         Put(PlayerKey(board[i].id), p);
                     }
             }
-            s = new Season { month = month, simDay = DayKey(now.AddDays(-1)), bots = Enumerable.Range(0, BotCount).Select(i => new Bot { id = "pvp-" + i, name = i < Names.Length ? Names[i] : "Fighter " + (i + 1) }).ToList() };
+            s = new Season { month = month, simDay = DayKey(now.AddDays(-1)), bots = Enumerable.Range(0, NoBots ? 0 : BotCount).Select(i => new Bot { id = "pvp-" + i, name = i < Names.Length ? Names[i] : "Fighter " + (i + 1) }).ToList() };
         }
         if (s.rosterKey != key)
         {

@@ -6,6 +6,9 @@ partial class GameDatabase
     /// <summary>The kingdom of this request's player.</summary>
     public static string DefaultShardId => Kingdom.Id;
 
+    /// <summary>Removes the map's bot castles (world_map_castle: generated ones; players' castles are world_player_castle).</summary>
+    public void ClearMapCastles(string shardId) => Exec("DELETE FROM world_map_castle WHERE shard_id = $s", ("$s", shardId));
+
     void InitMapCastleSchema(DbConnection c)
     {
         using var cmd = c.CreateCommand();

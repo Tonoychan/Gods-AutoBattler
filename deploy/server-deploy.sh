@@ -26,7 +26,7 @@ ok() { [[ "$(curl -sf "$1" || true)" == *"$2"* ]]; }
 for i in $(seq 1 30); do
   good=1
   if [ "$T" != "staging" ]; then ok https://dev-api.godsautobattler.duckdns.org/health postgres || good=0; fi
-  if [ "$T" != "dev" ]; then ok https://api.godsautobattler.duckdns.org/health postgres || good=0; ok https://admin.godsautobattler.duckdns.org/health ok || good=0; fi
+  if [ "$T" != "dev" ]; then ok https://staging-api.godsautobattler.duckdns.org/health postgres || good=0; ok https://admin.godsautobattler.duckdns.org/health ok || good=0; fi
   if [ $good = 1 ]; then echo "Healthy ($T)"; docker ps --format "{{.Names}}: {{.Status}}"; exit 0; fi
   sleep 5
 done

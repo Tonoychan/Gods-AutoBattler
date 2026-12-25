@@ -58,12 +58,13 @@ sealed class WorldMapService
             if (siteCount == Beasts + CoinPoints + ResourcePoints)
             {
                 RetypeOld(shard);
+                if (NoBots && botsCleared.Add(shard)) db.ClearMapCastles(shard);   // a map made with bot castles: they go (players' own stay)
                 return;
             }
             // none yet, or an older (smaller) map: make the new one. Player castles keep their tiles (still on the map)
             if (siteCount > 0) db.ClearShardMap(shard);
             var m = Generate(Random.Shared.Next(), heroes.Catalog.ListHeroIds().ToList());
-            db.UpsertMapCastles(shard, m.Castles);
+            if (!NoBots) db.UpsertMapCastles(shard, m.Castles);
             db.UpsertMapSites(shard, m.Sites);
             db.UpsertMapBuildings(shard, m.Buildings);
             db.UpsertMapBosses(shard, m.Bosses);
@@ -71,6 +72,9 @@ sealed class WorldMapService
     }
 
     readonly HashSet<string> bossesChecked = new();
+    /// <summary>The testers' server (NoBots): no bot castles on the map, only real players'.</summary>
+    public static bool NoBots;
+    readonly HashSet<string> botsCleared = new();
 
     /// <summary>Beasts of a removed type (all of them on a map that predates the newest type) are retyped by id; bosses saved under older type names (Mahishasura / Ravana / Kumbhakarna) take their id's High Beast,
     /// keeping their place, HP and timers. Once per shard per run (EnsureShard runs on every request).</summary>

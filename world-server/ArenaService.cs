@@ -75,10 +75,14 @@ sealed class ArenaService(GameDatabase db, HeroCombatData heroes)
     // ---------------------------------------------------------------- the ladder
 
     /// <summary>The kingdom's week: a new one starts with fresh bots and the last week's chests set aside by rank.</summary>
+    /// <summary>The testers' server (NoBots): only real players on the ladder.</summary>
+    public static bool NoBots;
+
     Season SeasonOf(string kingdom)
     {
         var s = Get<Season>(SeasonId(kingdom));
         string now = SeasonKey(Today);
+        if (NoBots && s.bots.Count > 0) { s.bots.Clear(); Put(SeasonId(kingdom), s); }   // a week begun with bots
         if (s.season == now) return s;
         if (s.season.Length > 0)
         {
@@ -102,6 +106,7 @@ sealed class ArenaService(GameDatabase db, HeroCombatData heroes)
     List<Bot> MakeBots(List<string> live)
     {
         var list = new List<Bot>();
+        if (NoBots) return list;
         int count = PoolSize - 1;
         for (int i = 0; i < count && live.Count > 0; i++)
         {
