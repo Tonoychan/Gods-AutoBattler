@@ -40,7 +40,9 @@ jobs:
       - uses: actions/checkout@v4
 
       # testers' builds always talk to the hosted server (GameEnvironment stage 1 = Staging), whatever the editor was left on
-      - run: sed -i 's/^  stage: .*/  stage: 1/' Assets/Resources/GameEnvironment.asset && grep -q '^  stage: 1' Assets/Resources/GameEnvironment.asset
+      - run: |
+          sed -i 's/^  stage: .*/  stage: 1/' Assets/Resources/GameEnvironment.asset
+          grep -q '^  stage: 1' Assets/Resources/GameEnvironment.asset
 
       # Library is Unity's import cache: restoring it skips most of the reimport
       - uses: actions/cache/restore@v4
