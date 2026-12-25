@@ -11,7 +11,6 @@ sealed record PassConfig(string? season, int pointsPerLevel, Dictionary<string, 
 sealed class DivinePath(GameDatabase db, EventBoards boards, HeroCombatData heroes)
 {
     public const string Type = "divinePath";
-    const int ExtraChests = 60;   // after the last level: a chest every level's worth of points, this many at most
 
     static EventReward R(string kind, int amount, string id = "") => new(kind, amount, id);
     static readonly List<string> Choice = ["Durga", "Shiva", "Athena"];
@@ -43,7 +42,7 @@ sealed class DivinePath(GameDatabase db, EventBoards boards, HeroCombatData hero
     static EventPays Pays(EventRun run, PassConfig c, bool divine)
     {
         var tiers = (divine ? c.divine! : c.free!).Select((r, i) => new EventTier((i + 1) * c.pointsPerLevel, [r])).ToList();
-        if (!divine && c.extra != null) tiers.AddRange(Enumerable.Range(Levels(c) + 1, ExtraChests).Select(l => new EventTier(l * c.pointsPerLevel, [c.extra])));
+        // the pass ends at its last level: no more chests after it (user)
         return new EventPays(run.Name + (divine ? ", Divine row" : ""), tiers, [], "pass points");
     }
 

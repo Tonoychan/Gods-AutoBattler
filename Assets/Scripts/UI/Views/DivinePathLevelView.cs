@@ -35,6 +35,9 @@ public class DivinePathLevelView : MonoBehaviour
         if (c.claimed.TryGetComponent<TMP_Text>(out var label))
         {
             claimedInk ??= label.color;
+            label.enableAutoSizing = true;   // whatever the words, inside the card
+            label.fontSizeMin = 12;
+            label.fontSizeMax = 22;
             label.text = isClaimed ? "Claimed" : need;
             label.color = isClaimed ? claimedInk.Value : new Color(0.48f, 0.38f, 0.28f, 0.85f);
         }

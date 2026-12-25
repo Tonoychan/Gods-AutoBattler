@@ -142,9 +142,9 @@ public class DivinePathScreen
         v.level.text = s.level.ToString();
         v.levelText.text = $"Level {s.level} of {s.levels}";
         int into = max ? s.points % s.pointsPerLevel : s.points;
-        v.toNext.text = max ? $"{s.pointsPerLevel - into} points to the next chest" : $"{s.pointsPerLevel - into} points to level {s.level + 1}";
-        v.bar.Value = into / (float)s.pointsPerLevel;
-        v.barText.text = $"{into} / {s.pointsPerLevel}";
+        v.toNext.text = max ? "The Divine Path is complete!" : $"{s.pointsPerLevel - into} points to level {s.level + 1}";   // no extra chests after the last level
+        v.bar.Value = max ? 1f : into / (float)s.pointsPerLevel;
+        v.barText.text = max ? "Complete" : $"{into} / {s.pointsPerLevel}";
         v.questDaily.text = $"+{s.questDaily}";
         v.questWeekly.text = $"+{s.questWeekly}";
         v.eventChest.text = $"+{s.eventChestPoints}";
@@ -172,24 +172,19 @@ public class DivinePathScreen
             var l = levels[i];
             bool open = i < s.level;
             l.gameObject.SetActive(true);
-            l.ShowNumber((i + 1).ToString(), open, i + 1 < s.level, i == 0, false);
+            l.ShowNumber((i + 1).ToString(), open, i + 1 < s.level, i == 0, i == s.levels - 1);   // the track ends at the last level
             var f = i < s.free.Length ? s.free[i] : null;
             var d = i < s.divine.Length ? s.divine[i] : null;
             l.ShowReward(false, v.tilePrefab, f?.reward.Item());
             l.ShowReward(true, v.tilePrefab, d?.reward.Item());
             long need = (long)(i + 1) * s.pointsPerLevel - ((long)s.level * s.pointsPerLevel + s.points);
-            string more = need > 0 ? $"{need:N0} more pts" : null;
+            string more = need > 0 ? $"{RewardItem.Short(need)} pts" : null;   // short: "1,300 more pts" ran off the card
             l.ShowState(false, open && f != null, f != null && f.claimed, false, more);
             l.ShowState(true, open && d != null, d != null && d.claimed, !s.owned, more);
             ready |= open && (f != null && !f.claimed || s.owned && d != null && !d.claimed && d.reward.kind != "heroChoice");
         }
-        // after the last level: a chest for every level's worth of points
-        var extra = levels[s.levels];
-        extra.gameObject.SetActive(true);
-        extra.ShowNumber("+", max, false, false, true);
-        extra.ShowReward(false, v.tilePrefab, new WorldServer.EventRewardWire { kind = s.extra.kind, id = s.extra.id, amount = Mathf.Max(1, s.extraReady) }.Item());
-        extra.ShowState(false, s.extraReady > 0, false, false);
-        extra.divine.line.gameObject.SetActive(false);
+        // the pass ends at its last level (user): no "+" card of extra chests after it
+        levels[s.levels].gameObject.SetActive(false);
         v.claimAll.interactable = ready;
         Tick();
         if (!placed)   // the current level in view

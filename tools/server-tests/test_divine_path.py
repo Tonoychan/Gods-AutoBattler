@@ -55,7 +55,7 @@ def test(server):
     check(st == 200 and r["rewards"] == [{"kind": "hero", "amount": 1, "id": "Shiva"}] and "Shiva" in [h["id"] for h in r["state"]["choice"] if h["owned"]], "the chosen hero is owned")
     a.post("/debug/divine-path", {"points": 1000})
     s = state(a)
-    check(s["level"] == 40 and s["extraReady"] == 2, "after level 40 a chest for every 100 points")
+    check(s["level"] == 40 and s["extraReady"] == 0, "the pass ends at level 40: no more chests after it")
     claim(a, 0)
     check(a.get("/events/active")["frames"] == ["golden"] and b.get("/events/active")["frames"] == [], "the golden frame is kept")
     b.post("/debug/divine-path", {"points": 250})
