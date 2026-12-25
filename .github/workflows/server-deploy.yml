@@ -1,0 +1,31 @@
+# Updates the hosted servers (Oracle, godsautobattler.duckdns.org) to the chosen branch and checks they come back healthy.
+# Runs by hand only (Actions tab -> Server deploy -> Run workflow), like Android build.
+# Secrets: SERVER_SSH_KEY (a key the server lets run only ~/deploy.sh), SERVER_KNOWN_HOSTS (the server's host key).
+name: Server deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Branch to deploy
+        required: true
+        default: feature/world-map
+
+concurrency:
+  group: server-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Deploy to the server
+        env:
+          KEY: ${{ secrets.SERVER_SSH_KEY }}
+          HOSTS: ${{ secrets.SERVER_KNOWN_HOSTS }}
+          BRANCH: ${{ github.event.inputs.branch }}
+        run: |
+          install -m 600 /dev/null key && printf '%s\n' "$KEY" > key
+          printf '%s\n' "$HOSTS" > known_hosts
+          ssh -i key -o IdentitiesOnly=yes -o UserKnownHostsFile=known_hosts ubuntu@140.245.200.16 "$BRANCH"
