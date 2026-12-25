@@ -159,7 +159,10 @@ static class TutorialRewards
             case "start_coins": Coins(Onboarding("startCoins", 200)); break;
             case "summon_coins": Coins(perPull * 10 * 2); break;
             case "topup": Coins(topUp); break;
-            case "finish_gift": Pay("food", "Food", FinishGift); Pay("wood", "Wood", FinishGift); break;
+            case "finish_gift":
+                Pay("food", "Food", FinishGift); Pay("wood", "Wood", FinishGift);
+                NewPlayer.StartAfterTutorial(db, playerId, EventClock.Now);   // the server's own end of the tutorial
+                break;
             case "welcome_mail": Coins(WelcomeCoins); Pay("food", "Food", WelcomeResources); Pay("wood", "Wood", WelcomeResources); break;
             case "start_resources":
                 Pay("food", "Food", StartFoodWood); Pay("wood", "Wood", StartFoodWood);

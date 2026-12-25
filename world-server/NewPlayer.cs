@@ -95,8 +95,18 @@ sealed class NewPlayer(GameDatabase db, EventBoards boards)
 
     // ---------------------------------------------------------------- the run
 
-    /// <summary>The tutorial is finished. Null when it starts, else why not.</summary>
+    /// <summary>The device says the tutorial is finished. The server decides that itself: the run starts when it pays the
+    /// tutorial's finish gift (<see cref="StartAfterTutorial"/>), so this only starts it for an account that already got
+    /// that gift (an older one, from before). A stale note from an old save can't end a new account's tutorial.</summary>
     public string? Start(string playerId, DateTime now)
+    {
+        if (db.NewPlayerRun(playerId) != null) return "already_started";
+        if (!db.Claimed(playerId, TutorialRewards.Source, "finish_gift").Contains("finish_gift")) return "tutorial_not_done";
+        return StartAfterTutorial(db, playerId, now);
+    }
+
+    /// <summary>The tutorial's finish gift is paid: the new player's 7 days begin (not for an account already grown).</summary>
+    public static string? StartAfterTutorial(GameDatabase db, string playerId, DateTime now)
     {
         if (db.NewPlayerRun(playerId) != null) return "already_started";
         if (Town.BuildingLevel(db, playerId, Town.TownHall) > MaxStartTownHall) return "not_new";

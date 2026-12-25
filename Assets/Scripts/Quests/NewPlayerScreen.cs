@@ -64,6 +64,8 @@ public class NewPlayerScreen
 
     /// <summary>The tutorial was just finished: the seven days start as soon as the server can be told.</summary>
     public static void TutorialFinished() { PlayerPrefs.SetInt(WaitingKey, 1); PlayerPrefs.Save(); }
+    /// <summary>A reset or a new account: a note left from the old save must not tell the new account's server.</summary>
+    public static void ForgetTutorialFinished() => PlayerPrefs.DeleteKey(WaitingKey);
 
     static bool telling;
     static float told = -999f;
