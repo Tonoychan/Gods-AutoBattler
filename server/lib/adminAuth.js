@@ -214,6 +214,7 @@ function isPublicRequest(req) {
   }
   if (url.startsWith("/auth/") && !url.startsWith("/auth/admin/")) return true;
   if (method === "GET" && (url === "/login.html" || url === "/register.html")) return true;
+  if (method === "GET" && (url === "/" || url === "/index.html")) return true;   // its route sends a visitor without a session to /login.html
   if (method === "GET" && (url === "/style.css" || url === "/auth.js")) return true;
 
   return false;
