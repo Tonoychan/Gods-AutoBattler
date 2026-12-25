@@ -30,6 +30,8 @@ public class GameEnvironment : ScriptableObject
     }
 
     public GameStage stage = GameStage.Dev;
+    [Tooltip("In the Unity editor the Dev stage uses the local servers (WorldServerSettings / ServerBlueprintSettings), not the Dev profile's hosted ones. Off: the editor tries the hosted Dev servers too.")]
+    public bool devEditorUsesLocal = true;
     public Profile dev = new Profile { cheats = true, mockPurchases = true };
     public Profile staging = new Profile { cheats = true, mockPurchases = true };
     public Profile production = new Profile();
@@ -45,8 +47,11 @@ public class GameEnvironment : ScriptableObject
 
     public static bool Cheats => Current.cheats;
     public static bool MockPurchases => Current.mockPurchases;
-    public static string WorldServerUrl => Current.worldServerUrl?.Trim().TrimEnd('/') ?? "";
-    public static string BlueprintServerUrl => Current.blueprintServerUrl?.Trim().TrimEnd('/') ?? "";
+    /// <summary>The editor on the Dev stage plays against the local servers (an empty URL falls back to them); phone builds of
+    /// the Dev stage go to the hosted Dev server.</summary>
+    static bool LocalHere => Application.isEditor && Stage == GameStage.Dev && Instance != null && Instance.devEditorUsesLocal;
+    public static string WorldServerUrl => LocalHere ? "" : Current.worldServerUrl?.Trim().TrimEnd('/') ?? "";
+    public static string BlueprintServerUrl => LocalHere ? "" : Current.blueprintServerUrl?.Trim().TrimEnd('/') ?? "";
     public static string UgsEnvironment => Current.ugsEnvironment?.Trim() ?? "";
 
     /// <summary>Said instead of buying when this stage has no billing yet.</summary>

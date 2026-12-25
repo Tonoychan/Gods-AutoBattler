@@ -12,10 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 43f6e115f5b30074498a91503f323aa8, type: 3}
   m_Name: GameEnvironment
   m_EditorClassIdentifier: Assembly-CSharp::GameEnvironment
+  devEditorUsesLocal: 1
   stage: 0
   dev:
-    worldServerUrl: 
-    blueprintServerUrl: 
+    worldServerUrl: https://dev-api.godsautobattler.duckdns.org
+    blueprintServerUrl: https://admin.godsautobattler.duckdns.org
     ugsEnvironment: development
     cheats: 1
     mockPurchases: 1

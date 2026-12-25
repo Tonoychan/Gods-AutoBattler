@@ -28,6 +28,7 @@ services:
       ADMIN_BOOTSTRAP_EMAIL: ${ADMIN_EMAIL:?set ADMIN_EMAIL in deploy/.env}
       ADMIN_BOOTSTRAP_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in deploy/.env}
       WORLD_ADMIN_URL: http://world:8080   # the Players page reads the World server inside the stack
+      WORLD_DEV_ADMIN_URL: http://world-dev:8080   # ...and the Dev one
       WORLD_ADMIN_KEY: ${WORLD_ADMIN_KEY:?set WORLD_ADMIN_KEY in deploy/.env}
     volumes:
       - gamedata:/data   # workspaces, admin users and blueprint.json, which the world server reads
@@ -38,6 +39,7 @@ services:
       retries: 10
 
   world:
+    image: gods-world
     build:
       context: ..
       dockerfile: world-server/Dockerfile
@@ -62,16 +64,38 @@ services:
       timeout: 5s
       retries: 10
 
+  # Dev: the same game server in Development mode (cheats, bots, a copied first save) with its own database, reading the
+  # admin's Development game data. For the user's own phone builds (stage Dev); testers stay on "world".
+  world-dev:
+    image: gods-world
+    pull_policy: never   # the image "world" builds
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+      admin: { condition: service_healthy }
+      world: { condition: service_started }
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      Urls: http://+:8080
+      DevHttpTrace: "false"
+      Database__Provider: Postgres
+      ConnectionStrings__Game: Host=db;Port=5432;Database=gods_dev;Username=gods;Password=${POSTGRES_PASSWORD}
+      Gacha__BlueprintPath: /data/workspaces/Development/dev_1.0.json   # the admin's Development version the game asks for
+      AdminKey: ${WORLD_ADMIN_KEY}
+    volumes:
+      - gamedata:/data:ro
+
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
-    depends_on: [world, admin]
+    depends_on: [world, world-dev, admin]
     ports:
       - "80:80"
       - "443:443"
     environment:
       API_DOMAIN: ${API_DOMAIN:?set API_DOMAIN in deploy/.env}
       ADMIN_DOMAIN: ${ADMIN_DOMAIN:?set ADMIN_DOMAIN in deploy/.env}
+      DEV_API_DOMAIN: ${DEV_API_DOMAIN:?set DEV_API_DOMAIN in deploy/.env}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data   # the HTTPS certificates: keep them, or Let's Encrypt limits new ones

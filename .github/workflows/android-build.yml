@@ -17,6 +17,11 @@ on:
         description: Release notes for testers
         required: false
         default: ""
+      stage:
+        description: "Which server: Staging (testers) or Dev (your own phone, cheats on)"
+        type: choice
+        options: [Staging, Dev]
+        default: Staging
 
 concurrency:
   group: android-build
@@ -39,10 +44,13 @@ jobs:
 
       - uses: actions/checkout@v4
 
-      # testers' builds always talk to the hosted server (GameEnvironment stage 1 = Staging), whatever the editor was left on
-      - run: |
-          sed -i 's/^  stage: .*/  stage: 1/' Assets/Resources/GameEnvironment.asset
-          grep -q '^  stage: 1' Assets/Resources/GameEnvironment.asset
+      # the chosen hosted server, whatever the editor was left on (GameEnvironment stage 0 = Dev, 1 = Staging)
+      - env:
+          STAGE: ${{ github.event.inputs.stage || 'Staging' }}
+        run: |
+          n=1; [ "$STAGE" = "Dev" ] && n=0
+          sed -i "s/^  stage: .*/  stage: $n/" Assets/Resources/GameEnvironment.asset
+          grep -q "^  stage: $n" Assets/Resources/GameEnvironment.asset
 
       # Library is Unity's import cache: restoring it skips most of the reimport
       - uses: actions/cache/restore@v4
@@ -84,10 +92,12 @@ jobs:
           path: build/Android/*.apk
           retention-days: 7
 
+      # testers get Staging builds only; a Dev build (cheats, the Dev server) is downloaded from the run's Artifacts
       - uses: wzieba/Firebase-Distribution-Github-Action@v1
+        if: ${{ github.event.inputs.stage != 'Dev' }}
         with:
           appId: ${{ secrets.FIREBASE_APP_ID }}
           serviceCredentialsFileContent: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           groups: testers
           file: build/Android/GodsAutoBattler.apk
-          releaseNotes: ${{ github.event.inputs.notes || github.event.head_commit.message }}
+          releaseNotes: ${{ format('[{0}] {1}', github.event.inputs.stage || 'Staging', github.event.inputs.notes || github.event.head_commit.message) }}

@@ -24,6 +24,10 @@
     <a href="/" class="btn-secondary btn-sm" style="text-decoration:none">Back to Blueprint Admin</a>
   </header>
   <div class="bar">
+    <select id="env" title="Which game server">
+      <option value="staging">Testers (Staging)</option>
+      <option value="dev">Dev</option>
+    </select>
     <strong id="count">Loading…</strong>
     <input type="search" id="filter" placeholder="Filter by name or id" autocomplete="off" />
     <button type="button" id="refresh" class="btn-secondary btn-sm">Refresh</button>
@@ -45,7 +49,12 @@ const num = (n) => Number(n || 0).toLocaleString();
 const when = (s) => (s ? new Date(s).toLocaleString() : "");
 let players = [];
 
+const envSel = document.getElementById("env");
+envSel.value = localStorage.getItem("playersEnv") || "staging";
+envSel.addEventListener("change", () => { localStorage.setItem("playersEnv", envSel.value); document.getElementById("detail").innerHTML = '<p class="muted">Pick a player to see their data.</p>'; load(); });
+
 async function api(path) {
+  path += (path.includes("?") ? "&" : "?") + "env=" + encodeURIComponent(envSel.value);
   const r = await fetch(path, { credentials: "include" });
   if (r.status === 401) { location.href = "/login.html"; throw new Error("Sign in first"); }
   const data = await r.json().catch(() => ({}));
@@ -63,7 +72,7 @@ function draw() {
       <td class="num">${num(p.power)}</td><td class="num">${num(p.coins)}</td><td class="num">${num(p.gems)}</td>
       <td>${esc(p.alliance)}</td><td>${esc(when(p.updated))}</td>
     </tr>`).join("");
-  document.getElementById("count").textContent = `${players.length} player${players.length === 1 ? "" : "s"} on the server`;
+  document.getElementById("count").textContent = `${players.length} player${players.length === 1 ? "" : "s"} on the ${envSel.value === "dev" ? "Dev" : "testers'"} server`;
 }
 
 async function load() {

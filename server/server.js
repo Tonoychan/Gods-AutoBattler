@@ -148,20 +148,24 @@ app.use(adminAuth.requireApprovedAdmin);
 
 // The Players page (public/players.html): who is on the World server and their data, read only. The World server answers
 // these only with the shared key (WORLD_ADMIN_KEY here = AdminKey there); signed-in admins only (the middleware above).
+// ?env=dev asks the Dev game server (WORLD_DEV_ADMIN_URL); anything else the testers' one.
 const WORLD_ADMIN_URL = (process.env.WORLD_ADMIN_URL || "http://localhost:5080").replace(/\/$/, "");
+const WORLD_DEV_ADMIN_URL = (process.env.WORLD_DEV_ADMIN_URL || "").replace(/\/$/, "");
 const WORLD_ADMIN_KEY = process.env.WORLD_ADMIN_KEY || "";
-async function worldAdmin(res, worldPath) {
+async function worldAdmin(req, res, worldPath) {
   if (!WORLD_ADMIN_KEY) return res.status(503).json({ error: "WORLD_ADMIN_KEY is not set on the admin tool" });
+  const dev = req.query.env === "dev";
+  if (dev && !WORLD_DEV_ADMIN_URL) return res.status(503).json({ error: "There is no Dev game server here (WORLD_DEV_ADMIN_URL)" });
   try {
-    const r = await fetch(WORLD_ADMIN_URL + worldPath, { headers: { "X-Admin-Key": WORLD_ADMIN_KEY }, signal: AbortSignal.timeout(15000) });
+    const r = await fetch((dev ? WORLD_DEV_ADMIN_URL : WORLD_ADMIN_URL) + worldPath, { headers: { "X-Admin-Key": WORLD_ADMIN_KEY }, signal: AbortSignal.timeout(15000) });
     const text = await r.text();
     res.status(r.status).type("application/json").send(text || "{}");
   } catch (err) {
     res.status(502).json({ error: "The World server did not answer: " + (err.message || err) });
   }
 }
-app.get("/players-api", (req, res) => worldAdmin(res, "/admin/players"));
-app.get("/players-api/:id", (req, res) => worldAdmin(res, "/admin/players/" + encodeURIComponent(req.params.id)));
+app.get("/players-api", (req, res) => worldAdmin(req, res, "/admin/players"));
+app.get("/players-api/:id", (req, res) => worldAdmin(req, res, "/admin/players/" + encodeURIComponent(req.params.id)));
 
 async function resolveVersionName(environment, versionQuery) {
   const env = workspaces.normalizeEnvironment(environment);

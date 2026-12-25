@@ -4,6 +4,12 @@
 	reverse_proxy world:8080
 }
 
+# Dev: the game server in Development mode, for the user's own builds (stage Dev)
+{$DEV_API_DOMAIN} {
+	encode gzip
+	reverse_proxy world-dev:8080
+}
+
 # The admin page, and /blueprint + /health that the game reads from it (step 4.4 will lock the rest).
 {$ADMIN_DOMAIN} {
 	encode gzip
