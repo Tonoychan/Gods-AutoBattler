@@ -53,7 +53,7 @@ services:
       Database__Provider: Postgres
       ConnectionStrings__Game: Host=db;Port=5432;Database=gods_world;Username=gods;Password=${POSTGRES_PASSWORD}
       AdminKey: ${WORLD_ADMIN_KEY}   # the admin tool's Players page (read only)
-      AllEventsOpen: "true"   # testers: every event runs all week and none waits for a Town Hall level; false before launch
+      AllEventsOpen: "false"   # the normal event timetable and Town Hall levels (user); "true" opens every event all week
       SelfReset: "false"   # no cheats on the testers' server (the Dev server has them)
       NoBots: "true"   # only real players: no bot castles, no Arena or PvP bots (the Dev server keeps them)
       Gacha__BlueprintPath: /data/workspaces/Staging/dev_1.0.json   # the admin's Staging version (what Staging builds read), re-read when saved
