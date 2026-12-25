@@ -753,6 +753,13 @@ static class Town
             case "reset-research":
                 t.r = new ResearchState();
                 return null;
+            case "fill":   // every producer's store full
+                foreach (var id in Producers.Where(p => !t.Ruined(p))) { var e = t.Get(id); e.banked = t.Capacity(id, t.Level(id)); e.since = t.Now; }
+                return null;
+            case "duties":   // Gurukul trainings done, pilgrims back: the player claims them
+                foreach (var g in t.b.gurukul.Where(g => g.ends > t.Now)) g.ends = t.Now;
+                foreach (var o in t.b.tirtha.offers.Where(o => o.sent.Count > 0 && o.ends > t.Now)) o.ends = t.Now;
+                return null;
             default:
                 return "Unknown action";
         }

@@ -1198,6 +1198,29 @@ public partial class TownController : MonoBehaviour, ISceneReady
     }
 
     /// <summary>A cheat the server does; the menu says how it went.</summary>
+    /// <summary>A cheat the server carries out too (Development): the device's change shows at once, the server's makes it
+    /// stick, then the game takes the server's data again (else the next sync undid it).</summary>
+    string ServerCheat(System.Threading.Tasks.Task<string> call, string done)
+    {
+        Show();
+        return done;
+        async void Show()
+        {
+            var error = await call;
+            if (this == null) return;
+            if (error != null) { string said = "On this device only: the server said " + error; if (debugMenu.IsOpen) debugMenu.Say(said); else Toast(said); return; }
+            await Account.Resync();
+            hud?.Refresh();
+        }
+    }
+
+    static async System.Threading.Tasks.Task<string> TownCheat(string action)
+    {
+        SaveSync.SendTown("/debug/town", action: action);   // Development servers only
+        await System.Threading.Tasks.Task.Delay(800);           // its answer comes in the background
+        return null;
+    }
+
     string DebugEvent(System.Threading.Tasks.Task<(WorldServer.EventsReply reply, string error)> call, string done)
     {
         Show();
@@ -1309,7 +1332,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         debugMenu.Add("FILL MINE, FARM, MILL, QUARRY", ui.Green, () =>
         {
             PlayerBuildings.Current.FillProducers();
-            return "Every producer is full";
+            return ServerCheat(TownCheat("fill"), "Every producer is full");
         });
 
         debugMenu.Tab("TOWN");
@@ -1332,7 +1355,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         {
             PlayerGurukul.Current.FinishAll();
             PlayerTirtha.Current.ReturnAll();
-            return "Gurukul trainings done, pilgrims back: claim them";
+            return ServerCheat(TownCheat("duties"), "Gurukul trainings done, pilgrims back: claim them");
         });
 
         debugMenu.Tab("HEROES");
@@ -1368,7 +1391,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         debugMenu.Add("MAX ALL HEROES + SKILLS", ui.Orange, () =>
         {
             int n = PlayerHeroes.Current.MaxAllOwned();
-            return n > 0 ? $"{n} owned heroes and skills at their max" : "You own no heroes or skills";
+            return n > 0 ? ServerCheat(WorldServer.DebugHeroesAsync("max"), $"{n} owned heroes and skills at their max") : "You own no heroes or skills";
         });
         debugMenu.Add("+50 SHARDS TO ALL HEROES", ui.Green, () =>
         {
@@ -1393,13 +1416,13 @@ public partial class TownController : MonoBehaviour, ISceneReady
         {
             PlayerInventory.ResetAll();
             PlayerMail.ResetAll();
-            return "Collection reset: no coins, heroes, skills or shards";
+            return ServerCheat(WorldServer.DebugHeroesAsync("reset-collection"), "Collection reset: no coins, heroes, skills or shards");
         });
         debugMenu.Add("RESET FIGHT PROGRESS", ui.Violet, () =>
         {
             PlayerProgress.ResetAll();
             hud?.Refresh();
-            return "Fight progress reset: back to level 1-1, nothing cleared";
+            return ServerCheat(WorldServer.DebugHeroesAsync("reset-progress"), "Fight progress reset: back to level 1-1, nothing cleared");
         });
         debugMenu.Add("RESET RESEARCH", ui.Violet, () =>
         {

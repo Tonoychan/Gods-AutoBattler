@@ -471,6 +471,19 @@ app.MapPost("/research/start", (ClaimsPrincipal user, GameDatabase db, TownBody 
 if (app.Environment.IsDevelopment())
     app.MapPost("/debug/town", (ClaimsPrincipal user, GameDatabase db, TownBody body) =>
         TownReply(PlayerId(user), db, id => Town.Debug(db, id, body.action ?? ""))).RequireAuthorization();
+if (app.Environment.IsDevelopment())   // the cheat menu's hero and collection buttons: the server's data, so they stick
+    app.MapPost("/debug/heroes", (ClaimsPrincipal user, GameDatabase db, TownBody body) =>
+    {
+        if (PlayerId(user) is not { } id) return Results.Unauthorized();
+        switch (body.action)
+        {
+            case "max": db.DebugMaxHeroes(id, HeroProgression.TopRarity, HeroProgression.LevelCap(HeroProgression.TopRarity), 11); break;   // 11: Unity Progression.MaxSkillLevel
+            case "reset-collection": db.DebugResetCollection(id); break;
+            case "reset-progress": db.DebugResetProgress(id); break;
+            default: return Results.BadRequest(new { error = "Unknown action" });
+        }
+        return Results.Ok(new { ok = true });
+    }).RequireAuthorization();
 
 // events (Docs/Events.md): the ones running now and in the next 7 days
 // a held event letter (EventBoards.MailHeld): the player taps Claim, its prize goes into the account

@@ -616,6 +616,14 @@ public static partial class WorldServer
     public static Task<(EventsReply reply, string error)> DebugDivinePathAsync(int points) => EventCall<EventsReply>("/debug/divine-path", JsonUtility.ToJson(new PointsWire { points = points }));
     public static Task<(EventsReply reply, string error)> DebugGovardhanAsync(int points) =>
         EventCall<EventsReply>("/debug/govardhan", JsonUtility.ToJson(new PointsWire { points = points }));
+    [Serializable] class DebugActionWire { public string action; }
+    /// <summary>The cheat menu's hero and collection buttons on a Development server: max, reset-collection, reset-progress.</summary>
+    public static async Task<string> DebugHeroesAsync(string action)
+    {
+        var (sent, text) = await SendAsync("/debug/heroes", JsonUtility.ToJson(new DebugActionWire { action = action }));
+        return sent == Sent.Ok ? null : sent == Sent.Offline ? "offline" : string.IsNullOrEmpty(text) ? "refused" : text;
+    }
+
     public static Task<(EventsReply reply, string error)> DebugTokensAsync(int tokens) =>
         EventCall<EventsReply>("/debug/tokens", JsonUtility.ToJson(new PointsWire { points = tokens }));
     public static Task<(EventsReply reply, string error)> DebugEventPointsAsync(int points) =>
