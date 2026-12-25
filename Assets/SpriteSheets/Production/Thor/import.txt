@@ -1,0 +1,5 @@
+# Thor (Docs/Art/PlaceholderPrompts.md). Melee: Idle, Walk, Run, Attack, Cast, Hit, Stunned, Death, Victory.
+# All 9 sheets are his own (2026-12-25)
+# Walk: row 2 is a copy of row 1, so the 4 poses of row 1 loop
+Walk.frames = 1-4
+# Walk and Run: Gemini only draws one leg leading (the other never steps forward); NEEDS REDO later (user, 2026-12-25), Gemini would not draw the other half
