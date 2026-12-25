@@ -148,6 +148,11 @@ public class KuberasWheelScreen
             jackpot |= one.slice == s.prizes.Length - 1;
             chest |= prize.rewards.Any(r => r.kind == "chest");
             v.gain.text = "+" + string.Join(", ", got.Select(x => x.ToString()));
+            if (Mixed(one.slice) && one.rewards.Length > 0)
+            {
+                (heldSlice, heldIcon, heldUntil) = (one.slice, IconOf(one.rewards[0]), Time.unscaledTime + 4f);
+                v.slices[one.slice].icon.sprite = heldIcon;
+            }
             if (many && !hurry) yield return new WaitForSecondsRealtime(0.35f);
         }
         turning = false;
@@ -181,11 +186,13 @@ public class KuberasWheelScreen
             bool jackpot = i == s.prizes.Length - 1;
             var icon = Icon(p, jackpot);
             v.slices[i].icon.sprite = v.oddsRows[i].icon.sprite = icon;
+            if (Mixed(i) && i == heldSlice && Time.unscaledTime < heldUntil) v.slices[i].icon.sprite = heldIcon;
             v.slices[i].amount.text = jackpot ? "Jackpot" : p.rewards[0].kind == "chest" ? "" : p.rewards[0].Item().Quantity;
             v.oddsRows[i].label.text = p.name;
             v.oddsRows[i].note.text = jackpot ? string.Join(" and ", p.rewards.Select(r => r.kind == "chest" ? $"a {r.id} chest" : r.Item().ToString())) : p.oneOf ? "One of them, picked by luck" : "";
             v.oddsRows[i].chance.text = $"{p.chance:0.##}%";
         }
+        if (!cycling && v.gameObject.activeInHierarchy) v.StartCoroutine(Cycle());
         v.rules.text = $"•<indent=1.1em>One free spin every day.</indent>\n•<indent=1.1em>Up to {s.paidPerDay} more a day for tokens.</indent>\n•<indent=1.1em>Every spin counts for the chests.</indent>";
         bool canPay = s.paidLeft > 0;
         v.spinLabel.text = s.free ? "Free spin" : canPay ? $"Spin  {s.tokenPrice}" : "Tomorrow";
@@ -213,10 +220,31 @@ public class KuberasWheelScreen
         Tick();
     }
 
-    Sprite Icon(WorldServer.WheelPrizeWire p, bool jackpot)
+    Sprite Icon(WorldServer.WheelPrizeWire p, bool jackpot) => jackpot ? v.pot : IconOf(p.rewards[0]);
+
+    // a "one of these" slice (Food, Wood or Stone) shows each of them in turn: one picture read as that prize only (user);
+    // after a spin it holds the one that was won for a while
+    bool cycling;
+    int heldSlice = -1;
+    float heldUntil;
+    Sprite heldIcon;
+
+    bool Mixed(int i) => s != null && i < s.prizes.Length - 1 && s.prizes[i].oneOf && s.prizes[i].rewards.Length > 1;
+
+    System.Collections.IEnumerator Cycle()
     {
-        if (jackpot) return v.pot;
-        var r = p.rewards[0];
+        cycling = true;
+        for (int k = 0; v != null && v.gameObject.activeInHierarchy && s != null; k++)
+        {
+            for (int i = 0; i < v.slices.Length && i < s.prizes.Length; i++)
+                if (Mixed(i)) v.slices[i].icon.sprite = i == heldSlice && Time.unscaledTime < heldUntil ? heldIcon : IconOf(s.prizes[i].rewards[k % s.prizes[i].rewards.Length]);
+            yield return new WaitForSecondsRealtime(0.9f);
+        }
+        cycling = false;
+    }
+
+    Sprite IconOf(WorldServer.EventRewardWire r)
+    {
         return r.kind switch
         {
             "chest" => v.chestArt[r.id switch { "divine" => 3, "epic" => 2, "rare" => 1, _ => 0 }], "gems" => v.gems, "tokens" => UiTheme.Instance.eventTokenIcon, "heroShards" => v.heroShard, "skillShards" => v.skillShard,
