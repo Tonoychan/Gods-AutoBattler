@@ -125,7 +125,7 @@ public static class EventInfo
             "Waves get stronger as the siege goes on.",
             "Set your best defence before it starts." }, rewards = "Chests for waves held, and alliance rewards." },
         ["dragonFeast"] = new Info { who = "You alone", how = new[] {
-            "A dragon lands on the World Map for one hour.",
+            "A dragon lands on the World Map for one day.",
             "You get five attacks; only your best one counts.",
             "Everyone gets a Mail 10 minutes before it starts.",
             "Your best damage decides your chests and rank." }, rewards = "Chests for damage and ranking rewards." },

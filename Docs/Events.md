@@ -240,7 +240,7 @@ Sizes: S = small, M = medium, L = large.
       Checked in Play mode at 2800x1272 and 1920x1080 with eight made-up allies. Not checked: a phone, two real games. Not built: the titles and frames for the top three (there are no titles yet; the
       Dragon Feast and the Knockout need them too: one step of its own), bots of Development alliances don't take part.
 - [x] 6.3 Dragon Feast (39). Server: `DragonFeast.cs`, no table: an attack is a claim `go<n>` when the march sets off and `hit<n>:<hero>:<damage>` when it is fought, the dragon's place a claim of `*dragon`.
-      Target id `wdragon`; `WorldMarchService` asks `SetOff` (uses up an attack, 20 x as fast) and `Arrive`. The run of the schedule IS the hour (`days` 0.0416667 = 1 hour); 10 minutes before, everybody gets a Mail.
+      Target id `wdragon`; `WorldMarchService` asks `SetOff` (uses up an attack, 20 x as fast) and `Arrive`. The run of the schedule IS the event: a day since 2026-12-26 (user; Sat 00:00 UTC, `days` 1, was 0.0416667 = 1 hour); 10 minutes before, everybody gets a Mail.
       The dragons take turns by week: Vritra, Jormungandr, Orochi (config `dragons`). Level 40, 3 stars, 20 rounds. Measured without skills: beginner ~700, mid ~2,000, maxed squad ~4,500 damage; chests at any
       attack, 1,000, 2,500, 5,000, 10,000. All paid by Mail at the end. Test: `test_dragon_feast.py`. Cheats: start all events, five attacks again.
       Game: `DragonFeastScreen` + View, `DragonResultView` (after an attack; who did how much comes from fighting the replay again on the device), on the map `DragonFeast`, `WorldMapController.Dragon.cs`,
@@ -263,7 +263,7 @@ Sizes: S = small, M = medium, L = large.
 - [x] **The event plan (user, 2026-12-23; board `PlanMonth` on the phase 5 canvas): two kinds of weeks take turns**, four weeks a round. In `events.schedule` a weekly entry with `weeks: [1, 3]` runs only in those weeks
       (`EventSchedule.Round`: a week 1 began on Monday 2026-12-28; such an entry may be up to 28 days long). Weeks 1 and 3: Alliance Duel, Knockout, Samudra Manthan, Power Surge, Boss Rush, Kurukshetra Draft, Tandava.
       Weeks 2 and 4: Battle Honors, Treasure Hunt, Mirror Brawl, Relic Labyrinth, Lift Govardhan, Moksha Patam (7 days now), Kubera's Wheel. Every week: Barbarian Siege Thu, Asura Invasion Fri (once a week now), Dragon
-      Feast Sat 14:30 UTC, the days they score on in the Kingdom War. Once a round: Summon Festival (3), Kingdom War (4). Always: Myth Quiz, tower, Divine Path (a season = the round's 28 days).
+      Feast Sat 00:00 UTC for a day, the days they score on in the Kingdom War. Once a round: Summon Festival (3), Kingdom War (4). Always: Myth Quiz, tower, Divine Path (a season = the round's 28 days).
       The same schedule is in the Development blueprint and in `server/blueprint.json` (live). Test: `test_events.py` (nine weeks).
 - [x] **Kubera's Wheel (31).** `KuberasWheel.cs`, type `kuberasWheel`, Town Hall 2. A free spin a day, 10 more for 30 tokens each (one or five at once), eight prizes with their chances shown (config `prizes`: exactly eight, together
       100 percent), chests at 3, 7, 15, 30, 50 spins (a board of `EventBoards`, unit "spins"; by Mail at the end). **Never for gems or money** (gambling, as with the laurels). `KuberasWheelScreen` + View +

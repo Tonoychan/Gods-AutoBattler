@@ -82,6 +82,9 @@ public static class Pvp
         state.tourneyDeadline = t != null && DateTime.TryParse(t.deadlineUtc, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var d) ? d.Ticks : 0;
         state.bracketIds = t?.ids != null ? t.ids.Select(Mine).ToList() : new List<string>();
         state.bracketWinners = t?.winners != null ? t.winners.Select(Mine).ToList() : new List<string>();
+        // the server fights with its lineups: the device shows those (as Arena.TakeServer)
+        if (SquadLoadoutWrap.Team(r.ranked) is { Count: > 0 } ranked) state.ranked = ranked;
+        if (SquadLoadoutWrap.Team(r.unranked) is { Count: > 0 } unranked) state.unranked = unranked;
         KeepLegal(state.ranked);
         KeepLegal(state.unranked);
         Save();

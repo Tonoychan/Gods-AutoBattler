@@ -654,6 +654,15 @@ sealed class SquadLoadoutWrap
     {
         entries = team.Select(e => new SquadHeroLoadoutEntry { hero = e.hero, x = e.cell.x, y = e.cell.y, equipped = e.equipped ?? new string[SkillLoadout.EquipSlotCount] }).ToArray(),
     });
+
+    /// <summary>A team the server keeps (Json's form), back as lineup entries; null when there is none.</summary>
+    public static List<LineupEntry> Team(string json)
+    {
+        if (string.IsNullOrEmpty(json)) return null;
+        var w = JsonUtility.FromJson<SquadLoadoutWrap>(json);
+        return w?.entries?.Where(e => !string.IsNullOrEmpty(e.hero))
+            .Select(e => new LineupEntry { hero = e.hero, cell = new Vector2Int(e.x, e.y), equipped = e.equipped ?? new string[SkillLoadout.EquipSlotCount] }).ToList();
+    }
 }
 
 [Serializable]

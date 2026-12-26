@@ -59,12 +59,28 @@ public class MokshaPatamScreen
         row.text.fontStyle |= FontStyles.Bold;
     }
 
-    YouTag you;
+    MapMarkerView marker;   // the player's piece: the campaign's marker, standing on its square (user)
 
     public void Open()
     {
-        // a YOU over the player's piece: hard to find on the round board (user); laid out once the screen shows
-        if (you == null) you = YouTag.Make(v.piece, v.head.font, YouTag.Points.Down, Vector2.zero);
+        // the piece is the campaign's marker (their hero, idling, "Me" overhead) in place of the avatar disc and its YOU (user)
+        if (marker == null && UiScreens.Instance.mapMarker != null)
+        {
+            foreach (Transform child in v.piece) child.gameObject.SetActive(false);
+            marker = UnityEngine.Object.Instantiate(UiScreens.Instance.mapMarker, v.piece, false);
+            marker.name = "Marker";
+            marker.height = v.piece.rect.height * 1.1f;
+            var rt = (RectTransform)marker.transform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = new Vector2(0f, -v.piece.rect.height * 0.55f);   // its feet low in the square, so it and its bubble cover less of the board
+            foreach (var g in marker.GetComponentsInChildren<Graphic>(true)) g.raycastTarget = false;   // the square under it stays tappable
+        }
+        if (marker != null)
+        {
+            var hero = PlayerAvatar.Current();
+            if (hero == null && PlayerLineup.Load().entries.FirstOrDefault() is { } first && GameCatalog.Instance != null) hero = GameCatalog.Instance.Hero(first.hero);
+            marker.Show(hero);
+        }
 
         v.gameObject.SetActive(true);
         v.transform.SetAsLastSibling();

@@ -6,7 +6,7 @@ using BattleSim;
 sealed record DragonConfig(List<string>? dragons, int level, int rarity, int rounds, int attacks, int warnMinutes, float speed, List<EventTier>? tiers, List<EventRankBand>? ranks);
 
 /// <summary>
-/// Dragon Feast (event 39): for an hour a dragon stands in the middle of the map for the whole kingdom. Marches to it are very fast, it can't be
+/// Dragon Feast (event 39): for a day (Sat 00:00 UTC, user 2026-12-26; was an hour) a dragon stands in the middle of the map for the whole kingdom. Marches to it are very fast, it can't be
 /// beaten, and nobody's heroes have to rest after it. Each player has a few attacks; the best one counts. Chests and ranks come by Mail at the end.
 /// </summary>
 sealed class DragonFeast(GameDatabase db, EventBoards boards, HeroCombatData heroes, WorldMapService map, ILogger<DragonFeast> log)
@@ -47,7 +47,7 @@ sealed class DragonFeast(GameDatabase db, EventBoards boards, HeroCombatData her
         lock (Gate)
         {
             if (Read(db.EventClaims(run.Key, Kingdom)) is { } had) return had;
-            // shortcut: a castle can still teleport onto it within the hour; add it to the footprints if that looks odd
+            // shortcut: a castle can still teleport onto it while it is there; add it to the footprints if that looks odd
             var taken = map.Footprints(GameDatabase.DefaultShardId);
             const int mid = WorldMapService.MapSize / 2;
             var at = (from r in Enumerable.Range(4, 40) from x in Enumerable.Range(mid - r, 2 * r + 1) from y in new[] { mid - r, mid + r }
@@ -88,7 +88,7 @@ sealed class DragonFeast(GameDatabase db, EventBoards boards, HeroCombatData her
         var rep = new WorldPveFightDto { marchId = march.Id, targetId = march.TargetId, resolvedOnServer = true, siteKind = "dragon" };
         var squad = JsonSerializer.Deserialize<List<string>>(march.HeroesJson) ?? [];
         var mine = WorldMarchFightTeams.BuildAttackers(db, heroes.Catalog, playerId, squad, meta?.SquadLoadout);
-        // who asks late (the game was closed on the way) finds the hour over: the letters are written by then
+        // who asks late (the game was closed on the way) finds it over: the letters are written by then
         if (EventSchedule.Active(Type, now) is not { } run || mine.Count == 0)
         {
             rep.noFight = true;

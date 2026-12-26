@@ -143,7 +143,7 @@ public class TrimurtiTowerScreen
     ScrollRect floorScroll;
     RectTransform floorList;
     float rowHeight;
-    YouTag pointer;
+    MapMarkerView pointer;   // the campaign's marker beside the floor to fight (user)
     int scrolledTo = -1;
     const int PointerRoom = 98;   // the YOU tag (74 wide) plus its gap and bob
 
@@ -183,7 +183,7 @@ public class TrimurtiTowerScreen
             you = back.Find("You").GetComponent<TMP_Text>(), won = back.Find("Won").gameObject,
             foes = Enumerable.Range(1, v.floors[0].foes.Length).Select(k => back.Find("Foe" + k).GetComponent<AvatarIconView>()).ToArray(),
         };
-        if (root.GetComponentInChildren<YouTag>(true) is YouTag copied) UnityEngine.Object.Destroy(copied.gameObject);   // a copied marker
+        if (root.GetComponentInChildren<MapMarkerView>(true) is MapMarkerView copied) UnityEngine.Object.Destroy(copied.gameObject);   // a copied marker
         if (back.Find("Milestone") is Transform chest) UnityEngine.Object.Destroy(chest.gameObject);   // the first row's own extras:
         for (int k = 1; k <= v.floors[0].foes.Length; k++)                                              // each row makes its own
             if (back.Find("Foe" + k + "/Level") is Transform lv) UnityEngine.Object.Destroy(lv.gameObject);
@@ -291,10 +291,25 @@ public class TrimurtiTowerScreen
             if (now)
             {
                 nowRow = i;
-                // the pack's bubble (YouTag), its tail at the row: moves with the row as the list scrolls
-                if (pointer == null) pointer = YouTag.Make(row.root.transform, row.number.font, YouTag.Points.Right, Vector2.zero);
-                pointer.transform.SetParent(row.root.transform, false);
-                pointer.gameObject.SetActive(true);
+                // the campaign's marker (their hero, idling, "Me" overhead) left of the row, standing on its bottom: moves with the row as the list scrolls
+                if (pointer == null && UiScreens.Instance.mapMarker != null)
+                {
+                    pointer = UnityEngine.Object.Instantiate(UiScreens.Instance.mapMarker, row.root.transform, false);
+                    pointer.name = "Marker";
+                    pointer.height = rowHeight * 0.95f;
+                    var hero = PlayerAvatar.Current();
+                    if (hero == null && PlayerLineup.Load().entries.FirstOrDefault() is { } first && GameCatalog.Instance != null) hero = GameCatalog.Instance.Hero(first.hero);
+                    pointer.Show(hero);
+                    foreach (var g in pointer.GetComponentsInChildren<Graphic>(true)) g.raycastTarget = false;
+                }
+                if (pointer != null)
+                {
+                    pointer.transform.SetParent(row.root.transform, false);
+                    var rt = (RectTransform)pointer.transform;
+                    rt.anchorMin = rt.anchorMax = Vector2.zero;
+                    rt.anchoredPosition = new Vector2(-44f, 6f);
+                    pointer.gameObject.SetActive(true);
+                }
             }
             row.boss.SetActive(f.boss);
             ShowExtras(row, f, won);

@@ -52,6 +52,12 @@ public static class Arena
         if (r == null) return;
         server = r;
         serverAt = Time.unscaledTime;
+        // the server fights with its lineup: the device shows and keeps that one (user: 5 here, 3 in the fight; a lineup saved on another server or device)
+        if (state != null && SquadLoadoutWrap.Team(r.lineup) is { Count: > 0 } kept && SquadLoadoutWrap.Json(state.lineup ?? new List<LineupEntry>()) != r.lineup)
+        {
+            state.lineup = kept;
+            Save();
+        }
         // a lineup set on this device before the Arena moved to the server: the server gets it once
         if (string.IsNullOrEmpty(r.lineup) && !lineupSent && state?.lineup != null && state.lineup.Count > 0)
         {
