@@ -60,6 +60,7 @@ public class MirrorBrawlScreen
         }
         board = new FormationBoard(v.cells, (RectTransform)v.transform, v.ghost, v.ghostFace) { tapped = Pick, moved = () => { hero = board.picked; dirty = true; FillTeam(); } };
         for (int i = 0; i < v.pool.Length; i++) { int n = i; v.pool[i].hold.tapped = () => Equip(n); v.pool[i].hold.held = () => TellSkill(n, v.pool[n]); }
+        SetupSkillDrag();
         v.save.onClick.AddListener(() => _ = Save());
         v.tick = Tick;
         v.gameObject.SetActive(false);
@@ -257,6 +258,57 @@ public class MirrorBrawlScreen
         FillTeam();
     }
 
+    // ---- skills by drag and drop (user: as the heroes on the board): a pool skill dropped on a hero's slot goes there, on a
+    // hero's row into its first empty slot (else its picked one); a hero who had it swaps, as with a tap
+    UnityEngine.UI.Image skillGhost;
+    int draggedSkill = -1;
+
+    void SetupSkillDrag()
+    {
+        var g = UiKit.Make("SkillGhost", (RectTransform)v.transform);
+        g.sizeDelta = new Vector2(96f, 96f);
+        skillGhost = g.gameObject.AddComponent<UnityEngine.UI.Image>();
+        skillGhost.preserveAspect = true;
+        skillGhost.raycastTarget = false;
+        g.gameObject.SetActive(false);
+        for (int i = 0; i < v.pool.Length; i++)
+        {
+            int n = i;
+            var d = v.pool[i].hold.gameObject.AddComponent<DragHandle>();
+            d.began = e => { v.pool[n].hold.Cancel(); draggedSkill = s != null && n < s.skills.Length ? n : -1; SkillGhost(e); };
+            d.moved = SkillGhost;
+            d.ended = SkillDrop;
+        }
+    }
+
+    void SkillGhost(UnityEngine.EventSystems.PointerEventData e)
+    {
+        bool on = draggedSkill >= 0;
+        skillGhost.gameObject.SetActive(on);
+        if (!on) return;
+        skillGhost.sprite = Skill(s.skills[draggedSkill])?.icon;
+        skillGhost.transform.SetAsLastSibling();
+        if (RectTransformUtility.ScreenPointToWorldPointInRectangle((RectTransform)v.transform, e.position, e.pressEventCamera, out var at)) skillGhost.transform.position = at;
+    }
+
+    void SkillDrop(UnityEngine.EventSystems.PointerEventData e)
+    {
+        int n = draggedSkill;
+        draggedSkill = -1;
+        skillGhost.gameObject.SetActive(false);
+        if (n < 0 || team == null) return;
+        bool Over(Transform t) => RectTransformUtility.RectangleContainsScreenPoint((RectTransform)t, e.position, e.pressEventCamera);
+        for (int i = 0; i < v.team.Length && i < team.Length; i++)
+        {
+            int k = Array.FindIndex(v.team[i].slotBacks, sb => Over(sb.transform));
+            if (k < 0 && !Over(v.team[i].button.transform)) continue;
+            hero = i;
+            slot = k >= 0 ? k : Mathf.Max(0, Array.FindIndex(team[i].skills, string.IsNullOrEmpty));
+            Equip(n);
+            return;
+        }
+    }
+
     /// <summary>The pool's skill goes to the picked slot; when another hero has it, they swap.</summary>
     void Equip(int i)
     {
@@ -290,10 +342,13 @@ public class MirrorBrawlScreen
                 c.icons[k].sprite = skill?.icon;
                 c.icons[k].enabled = skill != null;
                 c.plus[k].SetActive(skill == null);
-                c.slotBacks[k].color = i == hero && k == slot ? v.slotPicked : v.slotNormal;
+                bool target = i == hero && k == slot;
+                c.slotBacks[k].color = target ? v.slotPicked : v.slotNormal;
+                var pulse = c.slotBacks[k].GetComponent<SlotPulse>() ?? c.slotBacks[k].gameObject.AddComponent<SlotPulse>();
+                pulse.enabled = target;   // the slot a tap fills, pulsing
             }
         }
-        v.poolTitle.text = $"Pick a skill for {HeroName(team[hero].hero)}";
+        v.poolTitle.text = $"Drag a skill onto a hero, or tap one for {HeroName(team[hero].hero)}'s slot {slot + 1}";
         for (int i = 0; i < v.pool.Length; i++)
         {
             var owner = team.FirstOrDefault(t => t.skills.Contains(s.skills[i]));

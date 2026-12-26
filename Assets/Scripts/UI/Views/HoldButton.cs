@@ -23,6 +23,9 @@ public class HoldButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler,
 
     void OnDisable() => downAt = -1f;
 
+    /// <summary>Forget the press: a drag started on it (no tap and no hold after it).</summary>
+    public void Cancel() => downAt = -1f;
+
     void Update()
     {
         if (downAt < 0f || Time.unscaledTime - downAt < HoldSeconds) return;
