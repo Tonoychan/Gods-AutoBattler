@@ -316,7 +316,7 @@ The eye patch stays on the same eye in every frame.
 THE CHARACTER: THOTH, Egyptian god of writing and wisdom.
 - The head of a white ibis with a long curved dark beak, blue-and-gold striped Egyptian headdress with a silver crescent disc.
 - Slim brown human body, white pleated kilt, broad gold and turquoise collar.
-- His back hand holds a rolled papyrus in every frame.
+- His back hand is empty (no scroll, no papyrus).
 - Weapon: a tall golden staff shaped like a reed pen with a glowing light-blue crystal nib on top, held in the hand on the RIGHT side of the picture (toward the enemy).
 - Moves like: scholarly, exact, bird-like tilts of the head.
 Keep the ibis head and beak identical in every frame.
@@ -324,7 +324,7 @@ Keep the ibis head and beak identical in every frame.
 
 ### Amaterasu
 
-7 images: Idle, Walk, Cast, Hit, Stunned, Death, Victory
+8 images: Idle, Walk, RangedAttack, Cast, Hit, Stunned, Death, Victory (RangedAttack: a quick one-hand mirror flash; Cast: Sun's Radiance, the big two-hand beam)
 
 ```
 THE CHARACTER: AMATERASU, Japanese goddess of the sun.

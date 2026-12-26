@@ -1,0 +1,13 @@
+# Thoth (Docs/Art/PlaceholderPrompts.md). Ranged (beam): Idle, Walk, RangedAttack, Cast, Hit, Stunned, Death, Victory (2026-12-27)
+# RangedAttack: staff thrust at the enemy, the shot leaves the nib on frame 5; Cast is the ally blessing (Scribe's Insight)
+RangedAttack.ChargeStart = 3
+RangedAttack.Fire = 5
+RangedAttack.EndBeam = 7
+RangedAttack.holds = 4:2,5:4,6:2
+# Frame 8: a second Gemini mark whitens his front foot, so the attack ends on frame 7 (Idle follows)
+RangedAttack.frames = 1-7
+# Walk: row 2 repeats row 1 (one leg leads); redo with the batch Walk/Run fix
+# Cast: he reads out the scroll (only sheet with the papyrus); staff highest on frame 4, so the skill fires there; frame 8 has the second Gemini mark, dropped
+Cast.frames = 1-7
+Cast.Cast = 4
+Cast.holds = 4:3
