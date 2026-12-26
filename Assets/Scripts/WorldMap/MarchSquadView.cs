@@ -10,13 +10,14 @@ public class MarchSquadView : MonoBehaviour
 {
     public const float HeroHeight = 1.15f;
     /// <summary>Die plays the Death animation once (from when the mode began) and holds its last frame.</summary>
-    public enum Mode { Run, Fight, Wait, Die }
-    const float MarchPace = 1.5f;   // the Walk cycle plays this much faster on a march
+    public enum Mode { Run, Fight, Wait, Die, Dig }
+    const float MarchPace = 1.5f;
+    const float DigBeat = 0.7f;      // seconds per scoop of a digging squad   // the Walk cycle plays this much faster on a march
 
     class Body
     {
         public Transform root, body;
-        public SpriteRenderer sprite, shadow;
+        public SpriteRenderer sprite, shadow, dust;
         public HeroAnimationFrames run, idle, attack, death;
         public bool hop;
         public float baseX, baseY, phase;
@@ -62,6 +63,12 @@ public class MarchSquadView : MonoBehaviour
         b.shadow.sharedMaterial = ShadowMaterial();
         b.shadow.color = new Color(0.1f, 0.05f, 0.15f, 0.45f);
         sh.transform.localScale = new Vector3(HeroHeight * 0.6f, HeroHeight * 0.18f, 1f);
+        // digging: a puff of dust kicked up in front of the feet (no Dig art)
+        b.dust = new GameObject("Dust").AddComponent<SpriteRenderer>();
+        b.dust.transform.SetParent(b.root, false);
+        b.dust.sprite = SkillVfxPlayer.GlowSprite;
+        b.dust.sharedMaterial = ShadowMaterial();
+        b.dust.enabled = false;
 
         b.body = new GameObject("Body").transform;
         b.body.SetParent(b.root, false);
@@ -116,8 +123,21 @@ public class MarchSquadView : MonoBehaviour
             float lunge = mode == Mode.Fight && b.attack == null ? Mathf.Max(0f, Mathf.Sin(time * 7f)) * 0.18f * -back : 0f;
             b.body.localPosition = new Vector3((faceLeft ? -b.baseX : b.baseX) + lunge, b.baseY + hop + lift, 0f);
 
+            // digging: a dip with every scoop and a puff of dust that swells and fades (one scoop per DigBeat)
+            b.dust.enabled = mode == Mode.Dig;
+            if (mode == Mode.Dig)
+            {
+                float k = Mathf.Repeat(time / DigBeat, 1f);
+                b.body.localPosition += Vector3.down * (Mathf.Sin(k * Mathf.PI) * HeroHeight * 0.04f);
+                float size = HeroHeight * Mathf.Lerp(0.35f, 1.1f, k);
+                b.dust.transform.localPosition = new Vector3(-back * HeroHeight * 0.3f, HeroHeight * Mathf.Lerp(0.05f, 0.3f, k), 0f);
+                b.dust.transform.localScale = new Vector3(size, size * 0.7f, 1f);
+                b.dust.color = new Color(0.85f, 0.72f, 0.5f, Mathf.Min(1f, 4f * k) * (1f - k) * 1.6f);
+            }
+
             // lower on screen = in front, within the squad; the squad sits above the map's objects
             int o = order + Mathf.RoundToInt(-slot.y * 10f) * 2;
+            b.dust.sortingOrder = o + 1;
             b.sprite.sortingOrder = o;
             b.shadow.sortingOrder = o - 1;
         }
