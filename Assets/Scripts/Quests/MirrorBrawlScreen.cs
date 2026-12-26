@@ -348,7 +348,7 @@ public class MirrorBrawlScreen
                 pulse.enabled = target;   // the slot a tap fills, pulsing
             }
         }
-        v.poolTitle.text = $"Drag a skill onto a hero, or tap one for {HeroName(team[hero].hero)}'s slot {slot + 1}";
+        v.poolTitle.text = $"Tap or drag a skill: {HeroName(team[hero].hero)}'s slot {slot + 1}";   // short: the title shrinks only so far
         for (int i = 0; i < v.pool.Length; i++)
         {
             var owner = team.FirstOrDefault(t => t.skills.Contains(s.skills[i]));
