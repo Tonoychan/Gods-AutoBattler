@@ -116,7 +116,11 @@ public static class Research
         return list.ToArray();
     }
 
-    public static Node Get(string id) => All.FirstOrDefault(n => n.id == id);
+    public static Node Get(string id)
+    {
+        foreach (var n in All) if (n.id == id) return n;
+        return null;
+    }
     public static Line LineOf(Node n) => Lines.First(l => l.id == n.line);
     public static Line[] LinesOf(ResearchTab tab) => Lines.Where(l => l.tab == tab).ToArray();
     public static string TabName(ResearchTab t) => t.ToString();
@@ -259,7 +263,12 @@ public class PlayerResearch
         SaveSync.SendTown("/debug/town", action: "reset-research");
     }
 
-    public int Level(string id) => levels.FirstOrDefault(e => e.id == id)?.level ?? 0;
+    // plain loops here: every production rate and stat asks these, many times a frame (LINQ's closures were garbage; profiler 2026-12-27)
+    public int Level(string id)
+    {
+        for (int i = 0; i < levels.Count; i++) if (levels[i].id == id) return levels[i].level;
+        return 0;
+    }
     public bool IsMaxed(Research.Node n) => Level(n.id) >= n.maxLevel;
     public bool IsBusy => !string.IsNullOrEmpty(busy);
     public double SecondsLeft => IsBusy ? Math.Max(0, (new DateTime(busyEnds) - Now).TotalSeconds) : 0;
@@ -365,7 +374,9 @@ public class PlayerResearch
     /// <summary>Multiplier for an effect: 0.88 for a 12% cut, 1.12 for 12% more.</summary>
     public float Factor(ResearchEffect effect)
     {
-        var n = Research.All.First(x => x.effect == effect);
+        Research.Node n = null;
+        foreach (var x in Research.All) if (x.effect == effect) { n = x; break; }
+        if (n == null) throw new System.InvalidOperationException("No research for " + effect);   // as First() did
         float p = EffectPercent(effect) / 100f;
         return n.Lowers ? 1f - p : 1f + p;
     }

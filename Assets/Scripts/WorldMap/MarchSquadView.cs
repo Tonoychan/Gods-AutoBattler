@@ -85,7 +85,12 @@ public class MarchSquadView : MonoBehaviour
         return b;
     }
 
+    /// <summary>order: layer by where each hero's feet are, like the map's castles, trees and beasts (WorldMapController.Place: -y * 20), so a
+    /// squad walks behind what stands lower on screen (user).</summary>
+    public const int ByFeet = int.MinValue;
+
     /// <summary>Places the group with its leader at <paramref name="feet"/> and plays <paramref name="mode"/>.</summary>
+    /// <param name="order">ByFeet, or a fixed layer (the Hamsa, flying over everything).</param>
     /// <param name="lift">Raises the bodies (not their shadows), e.g. the Hamsa bobbing in the air.</param>
     public void Tick(Vector3 feet, bool faceLeft, Mode mode, int order, float lift = 0f)
     {
@@ -135,8 +140,8 @@ public class MarchSquadView : MonoBehaviour
                 b.dust.color = new Color(0.85f, 0.72f, 0.5f, Mathf.Min(1f, 4f * k) * (1f - k) * 1.6f);
             }
 
-            // lower on screen = in front, within the squad; the squad sits above the map's objects
-            int o = order + Mathf.RoundToInt(-slot.y * 10f) * 2;
+            // lower on screen = in front: within the squad, and (ByFeet) among the map's objects; +1 = in front of a piece on the same row
+            int o = order == ByFeet ? Mathf.RoundToInt(-(feet.y + slot.y) * 20f) + 1 : order + Mathf.RoundToInt(-slot.y * 10f) * 2;
             b.dust.sortingOrder = o + 1;
             b.sprite.sortingOrder = o;
             b.shadow.sortingOrder = o - 1;

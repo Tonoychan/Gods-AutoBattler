@@ -8,8 +8,9 @@ static class WorldMarchRules
     public const float ScoutSpeed = 5f;
     public const float MinTripSeconds = 3f;
     public const float MaxTripSeconds = 60f;  // Unity WorldRules.MaxTripSeconds
-    /// <summary>A squad sent to empty ground camps there this long, then walks home (Unity WorldRules.CampMinutes).</summary>
-    public const int CampMinutes = 5;
+    /// <summary>A squad sent to empty ground camps there until it is sent on or called home: no time limit (user, 2026-12-26; was 5 minutes).
+    /// shortcut: ten years stand for "forever" so the march keeps an end time; a real "open end" if a march is ever meant to outlive that (Unity WorldRules.CampDays).</summary>
+    public const int CampDays = 3650;
 
     /// <summary>The tile of a "t:x,y" target (empty ground), or null for anything else or off the map.</summary>
     public static (int x, int y)? Tile(string targetId)

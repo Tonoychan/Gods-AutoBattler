@@ -162,14 +162,19 @@ public static class World
         long leaves = m.HomeFrom;
         return Caravans.IsCaravan(m.target) && leaves > m.arrive + TimeSpan.TicksPerSecond ? m.back : leaves;   // a raider turns back at once
     }
+    /// <summary>A camp has no end (WorldRules.CampDays): no clock is shown for it, it stays until it is sent on or called home.</summary>
+    public static bool Endless(March m) => TryTile(m.target, out _) && m.HomeFrom - m.arrive > TimeSpan.TicksPerDay;
     /// <summary>What a squad does that stays at its target for a while.</summary>
     public static string Staying(string target) => TryTile(target, out _) ? "Camping" : TreasureHunt.IsSite(target) ? "Digging" : Caravans.IsCaravan(target) ? "Guarding" : "Holding";
     public static bool TryTile(string target, out Vector2Int tile)
     {
         tile = default;
         if (target == null || !target.StartsWith("t:", StringComparison.Ordinal)) return false;
-        var p = target.Substring(2).Split(',');
-        if (p.Length != 2 || !int.TryParse(p[0], out int x) || !int.TryParse(p[1], out int y)) return false;
+        // read in place: the map asks this for every march every frame (Substring and Split were garbage; profiler 2026-12-27)
+        int comma = target.IndexOf(',', 2);
+        if (comma < 0 || target.IndexOf(',', comma + 1) >= 0) return false;   // exactly two parts, as Split(',') had
+        var s = target.AsSpan();
+        if (!int.TryParse(s.Slice(2, comma - 2), out int x) || !int.TryParse(s.Slice(comma + 1), out int y)) return false;
         tile = new Vector2Int(x, y);
         return true;
     }

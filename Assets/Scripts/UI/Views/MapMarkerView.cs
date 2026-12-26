@@ -26,7 +26,7 @@ public class MapMarkerView : MonoBehaviour
     float idleScale, walkScale, idleTime, walkTime;
     HeroAnimationFrames idleAnim, walkAnim;
     int shown = -1;
-    bool walking;
+    bool walking, pacing;   // pacing: the walk cycle on the spot (Pace), where something else moves the figure
     Sprite[] current;
 
     // the walk: anchor positions on the map, and the time it takes
@@ -49,7 +49,7 @@ public class MapMarkerView : MonoBehaviour
         walk = walkAnim != null ? walkAnim.frames.Where(f => f.sprite != null).Select(f => f.sprite).ToArray() : null;
         var battleIdle = idleAnim != null ? idleAnim.frames.Where(f => f.sprite != null).Select(f => f.sprite).ToArray() : null;
         walkScale = battleIdle != null && battleIdle.Length > 0 ? height / Tallest(battleIdle) : idleScale;
-        walking = false;
+        walking = pacing = false;
         SetFrames(idle);
     }
 
@@ -67,6 +67,15 @@ public class MapMarkerView : MonoBehaviour
         walking = true;
         hero.transform.localScale = new Vector3(end.x < start.x ? -1f : 1f, 1f, 1f);   // the art faces right
         SetFrames(walk);
+    }
+
+    /// <summary>Walks on the spot (walking) or idles, facing left or right; whoever holds it moves it (a squad on the Samudra Manthan field).</summary>
+    public void Pace(bool walking, bool faceLeft)
+    {
+        if (h == null || this.walking) return;
+        var want = walking && walk != null && walk.Length > 0 ? walk : idle;
+        if (want != null && want != current) { pacing = want == walk; SetFrames(want); }
+        hero.transform.localScale = new Vector3(faceLeft ? -1f : 1f, 1f, 1f);   // the art faces right
     }
 
     static float Tallest(Sprite[] frames)
@@ -102,7 +111,7 @@ public class MapMarkerView : MonoBehaviour
         hero.preserveAspect = false;
         var rt = hero.rectTransform;
         rt.pivot = new Vector2(sp.pivot.x / sp.rect.width, sp.pivot.y / sp.rect.height);
-        rt.sizeDelta = sp.rect.size * (walking ? walkScale : idleScale);
+        rt.sizeDelta = sp.rect.size * (walking || pacing ? walkScale : idleScale);
     }
 
     static int At(HeroAnimationFrames anim, int count, float time)
@@ -137,6 +146,6 @@ public class MapMarkerView : MonoBehaviour
             return;
         }
         idleTime += dt;
-        Frame(At(idleAnim, current.Length, idleTime));
+        Frame(At(pacing ? walkAnim : idleAnim, current.Length, idleTime));
     }
 }

@@ -116,7 +116,7 @@ sealed class WorldMarchService
         }
         var arrive = setOff.AddSeconds(tripSec);
         var back = arrive.AddSeconds(homeSec);
-        if (WorldMarchRules.Tile(req.targetId.Trim()) != null) back = back.AddMinutes(WorldMarchRules.CampMinutes);
+        if (WorldMarchRules.Tile(req.targetId.Trim()) != null) back = back.AddDays(WorldMarchRules.CampDays);
 
         if (leader != null)
         {

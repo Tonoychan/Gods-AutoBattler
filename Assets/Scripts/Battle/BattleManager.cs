@@ -314,6 +314,7 @@ public class BattleManager : MonoBehaviour, IBattle
         LastSeed = Seed ?? System.Environment.TickCount;
         Seed = null;
         BattleRandom.Current = new System.Random(LastSeed);
+        BattleSfx.Preload();   // the sounds in memory before the first hit
         if (fightButton != null) fightButton.interactable = false;
         if (fightLabel != null) fightLabel.text = "FIGHTING…";
         FightStarted?.Invoke();

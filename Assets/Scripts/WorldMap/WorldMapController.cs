@@ -316,7 +316,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         marchTarget = targetId;
         marchName = targetName;
         joining = null;
-        hud.ShowSquads(targetId == null ? "Tap Edit to set a squad's heroes. A hero is in one squad only." : World.TryTile(targetId, out _) ? $"Pick a squad to camp at {targetName} for {WorldRules.CampMinutes} minutes" : Caravans.Find(targetId)?.wire.mine == true ? "Pick a squad to guard your caravan" : $"Pick a squad to march on {targetName}");
+        hud.ShowSquads(targetId == null ? "Tap Edit to set a squad's heroes. A hero is in one squad only." : World.TryTile(targetId, out _) ? $"Pick a squad to camp at {targetName}: it stays until you send it on or call it home" : Caravans.Find(targetId)?.wire.mine == true ? "Pick a squad to guard your caravan" : $"Pick a squad to march on {targetName}");
         FillSquads();
     }
 
@@ -397,7 +397,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
             var away = team.FirstOrDefault(e => HeroDuties.IsBusy(e.hero));   // on a pilgrimage or training
             int awayCount = team.Count(e => HeroDuties.IsBusy(e.hero));
             row.status.text = team.Count == 0 ? "No heroes yet"
-                : m != null ? (m.fought ? (now < World.StayEnds(m) ? $"{(World.Staying(m.target) is "Holding" ? "Holding a slot" : World.Staying(m.target))} · {Clock(World.StayEnds(m) - now)}" : $"Coming back · {Clock(m.back - now)}") : m.rally && now < m.start ? $"Rally gathering · {Clock(m.start - now)}" : $"Marching · {Clock(m.arrive - now)}")
+                : m != null ? (m.fought ? (now < World.StayEnds(m) ? $"{(World.Staying(m.target) is "Holding" ? "Holding a slot" : World.Staying(m.target))}{(World.Endless(m) ? "" : " · " + Clock(World.StayEnds(m) - now))}" : $"Coming back · {Clock(m.back - now)}") : m.rally && now < m.start ? $"Rally gathering · {Clock(m.start - now)}" : $"Marching · {Clock(m.arrive - now)}")
                 : down == team.Count ? $"All down · {Clock(backUp - now)}"
                 : awayCount > 1 ? $"{awayCount} heroes away"
                 : away != null ? $"{cat.Hero(away.hero)?.displayName ?? away.hero}: {HeroDuties.Busy(away.hero)}"
@@ -425,8 +425,11 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
                 FillSquads();
             });
 
-            // March: grey while a hero is down or away, or the squad is out; tapping it then explains why
-            bool blocked = down > 0 || m != null || away != null;
+            // March: grey while a hero is down or away, or the squad is out; tapping it then explains why. A camping squad can go:
+            // on from its camp (as its camp card's orders; user), not to join a rally (that starts at the castle)
+            bool camping = m != null && !m.rally && World.TryTile(m.target, out _) && m.arrive <= now && now < m.HomeFrom;
+            bool fromCamp = camping && joining == null && marchTarget != null;   // OrderAsync says why when the target won't do (a rally boss)
+            bool blocked = down > 0 || m != null && !fromCamp || away != null;
             row.march.gameObject.SetActive(marchTarget != null);
             row.march.image.color = blocked ? new Color(0.55f, 0.55f, 0.55f, 0.75f) : Color.white;
             row.marchCallout.SetActive(marchTarget != null && down > 0 && Time.unscaledTime < calloutUntil[i]);
@@ -435,8 +438,14 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
             {
                 if (marchTarget == null) return;
                 if (w.Squad(index).team.Any(e => w.DownUntil(e.hero) > 0)) { calloutUntil[index] = Time.unscaledTime + 3f; FillSquads(); return; }
+                var out_ = w.MarchOf(index);
+                if (out_ != null && !fromCamp)
+                {
+                    hud.Toast(joining != null && camping ? "A rally starts from your castle: bring this squad home first" : "This squad is out. Send it when it is home.");
+                    return;
+                }
                 if (!Begin()) return;
-                var err = await (joining != null ? w.JoinRallyAsync(index, joining) : w.StartMarchAsync(index, marchTarget));
+                var err = await (joining != null ? w.JoinRallyAsync(index, joining) : out_ != null ? w.OrderAsync(index, marchTarget) : w.StartMarchAsync(index, marchTarget));
                 if (!End()) return;
                 if (err != null) { hud.Toast(err); return; }
                 hud.HideSquads();
@@ -535,6 +544,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
             Destroy(mk.marker.gameObject);
             Destroy(mk.path.gameObject);
             markers.Remove(key);
+            labelSecond.Remove(key);
             if (key.Length > 1 && key[0] == 'o') otherKeys.Remove(key.Substring(1));
         }
     }
@@ -622,9 +632,9 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
     {
         long fightTicks = System.TimeSpan.FromSeconds(FightSec).Ticks, dieTicks = System.TimeSpan.FromSeconds(DieSec).Ticks;
         markers.TryGetValue(key, out var mk);
-        Vector3 home = World.TileToWorld(m.fromX, m.fromY), target = World.TileToWorld(m.toX, m.toY);
+        Vector3 home = Gate(m.fromX, m.fromY), target = World.TileToWorld(m.toX, m.toY);
         // a squad sent on from its camp set off there, but walks home to the castle
-        Vector3 castle = m.owner == "" && m.returnTicks > 0 ? World.TileToWorld(World.Service.Player.x, World.Service.Player.y) : home;
+        Vector3 castle = m.owner == "" && m.returnTicks > 0 ? Gate(World.Service.Player.x, World.Service.Player.y) : home;
         // the squad stops in front of the target, not on top of it
         // it stops short of a foe or a site so it doesn't stand on it; camping on empty ground it stands on its own tile
         Vector3 stand = World.TryTile(m.target, out _) ? target : target + (home - target).normalized * 1.3f;
@@ -640,8 +650,12 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         string clock = null;
         // the label's text is rebuilt a few times a second (the clock shows whole seconds), staggered across marches
         // (only on screen: the last frame's spot tells, a march moves a hair a frame)
+        // and only when its clock's second has turned: its words are the same until then (150 marches made 6 KB of garbage a frame)
+        long second = now / System.TimeSpan.TicksPerSecond;
         bool label = view.Contains(mk.marker.position)
-            && (mk.label.text.Length == 0 || ((key.GetHashCode() & 0x7fffffff) + Time.frameCount) % LabelEvery == 0);
+            && (mk.label.text.Length == 0 || ((key.GetHashCode() & 0x7fffffff) + Time.frameCount) % LabelEvery == 0
+                && (!labelSecond.TryGetValue(key, out long had) || had != second));
+        if (label) labelSecond[key] = second;
         if (label && who == null) who = (m.ownerTag != "" ? $"[{m.ownerTag}] " : "") + m.owner;
         if (m.rally && now < m.start)
         {
@@ -673,7 +687,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
             feet = stand;
             toward = target;
             mode = TreasureHunt.IsSite(m.target) ? MarchSquadView.Mode.Dig : MarchSquadView.Mode.Wait;
-            if (label) clock = m.owner != "" ? $"{who} · {World.Staying(m.target).ToLowerInvariant()}" : $"{World.Staying(m.target)} · {Clock(m.HomeFrom - now)}";
+            if (label) clock = m.owner != "" ? $"{who} · {World.Staying(m.target).ToLowerInvariant()}" : World.Endless(m) ? World.Staying(m.target) : $"{World.Staying(m.target)} · {Clock(m.HomeFrom - now)}";
         }
         else
         {
@@ -685,12 +699,13 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         mk.marker.position = feet;
         if (!view.Contains(feet)) return;   // off screen: no animation or label work (picked up again when it comes into view)
         mk.label.transform.position = feet + Vector3.down * 0.55f;
-        mk.squad.Tick(feet, toward.x < feet.x, mode, 29500);
+        mk.squad.Tick(feet, toward.x < feet.x, mode, SquadOrder(feet));   // among the castles, trees and beasts by height (user)
         if (clock != null) mk.label.text = clock;
     }
 
     /// <summary>Frames between a march label's text updates.</summary>
     const int LabelEvery = 6;
+    readonly Dictionary<string, long> labelSecond = new Dictionary<string, long>();   // the second each march's label was last written for
 
     /// <summary>0..1 of the way from tick a to tick b. Not Mathf.InverseLerp: a float can't tell ticks (~6e17) apart closer than hours.</summary>
     static float Progress(long a, long b, long now) => b <= a ? 1f : Mathf.Clamp01((float)((double)(now - a) / (b - a)));
@@ -766,6 +781,67 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
     }
 
     /// <summary>A sprite standing on a tile, its width in world units, with a name tag under it. Lower tiles draw in front.</summary>
+    /// <summary>Where a march leaves and comes home: a castle's front point (its art's bottom, as Place stands it), so the squad walks out of
+    /// the gate in front of it, not out of its middle behind the walls (user); anywhere else the tile itself.</summary>
+    Vector3 Gate(int x, int y) => World.TileToWorld(x, y) + (castleTiles.Contains(new Vector2Int(x, y)) ? Vector3.down * (World.HalfH * 0.6f + 0.05f) : Vector3.zero);
+    readonly HashSet<Vector2Int> castleTiles = new HashSet<Vector2Int>();
+
+    const float WideBase = 2.2f, Columns = 48;
+    /// <summary>The wide pieces (castles, camps): layered against squads by their art's bottom outline (Bottom).</summary>
+    readonly List<(Transform t, SpriteRenderer sr)> bases = new List<(Transform, SpriteRenderer)>();
+    readonly Dictionary<Sprite, float[]> bottoms = new Dictionary<Sprite, float[]>();
+
+    /// <summary>The lowest point of a sprite's outline (its tight mesh) in each of Columns columns across its width, in the sprite's own units:
+    /// the front edge of a castle's base, whatever its shape or where its point is (the art isn't a centred diamond).</summary>
+    float[] Bottom(Sprite s)
+    {
+        if (bottoms.TryGetValue(s, out var low)) return low;
+        low = new float[(int)Columns];
+        for (int i = 0; i < low.Length; i++) low[i] = float.MaxValue;
+        var v = s.vertices;
+        var tri = s.triangles;
+        float x0 = s.bounds.min.x, w = Mathf.Max(0.0001f, s.bounds.size.x);
+        void Edge(Vector2 a, Vector2 b)
+        {
+            if (a.x > b.x) (a, b) = (b, a);
+            int from = Mathf.Clamp(Mathf.CeilToInt((a.x - x0) / w * (Columns - 1)), 0, low.Length - 1), to = Mathf.Clamp(Mathf.FloorToInt((b.x - x0) / w * (Columns - 1)), 0, low.Length - 1);
+            for (int c = from; c <= to; c++)
+            {
+                float x = x0 + w * c / (Columns - 1);
+                float y = b.x - a.x < 0.0001f ? Mathf.Min(a.y, b.y) : Mathf.Lerp(a.y, b.y, (x - a.x) / (b.x - a.x));
+                if (y < low[c]) low[c] = y;
+            }
+        }
+        for (int i = 0; i + 2 < tri.Length; i += 3) { Edge(v[tri[i]], v[tri[i + 1]]); Edge(v[tri[i + 1]], v[tri[i + 2]]); Edge(v[tri[i + 2]], v[tri[i]]); }
+        for (int i = 0; i < low.Length; i++) if (low[i] == float.MaxValue) low[i] = s.bounds.min.y;   // shortcut: a column no edge crossed lies on the bounds' bottom
+        bottoms[s] = low;
+        return low;
+    }
+
+    /// <summary>A squad's layer: by its feet like everything else, but beside a wide piece by that piece's art (user: squads in front of a
+    /// castle were drawn behind it). In front when its feet are below the art's bottom outline there, behind when above it and under its top.</summary>
+    int SquadOrder(Vector3 feet)
+    {
+        for (int i = bases.Count - 1; i >= 0; i--)
+        {
+            var b = bases[i];
+            if (b.t == null) { bases.RemoveAt(i); continue; }   // a castle moved or gone
+            var at = b.t.position;
+            if (Mathf.Abs(feet.x - at.x) > 5f || Mathf.Abs(feet.y - at.y) > 5f) continue;   // far from it: nothing else to look at (150 squads x 100 castles a frame)
+            var s = b.sr.sprite;
+            if (s == null) continue;
+            float k = b.t.lossyScale.x;
+            float lx = (feet.x - b.t.position.x) / k * (b.sr.flipX ? -1f : 1f);
+            float c = (lx - s.bounds.min.x) / s.bounds.size.x * (Columns - 1);
+            if (c < 0f || c > Columns - 1) continue;   // not beside it
+            float top = b.t.position.y + s.bounds.max.y * k;
+            float edge = b.t.position.y + Bottom(s)[Mathf.RoundToInt(c)] * k;   // its sprite now (a castle's look follows its Town Hall)
+            if (feet.y > top || feet.y < edge - 0.6f) continue;   // well above or below it: the usual rule
+            return feet.y < edge ? b.sr.sortingOrder + 10 : b.sr.sortingOrder - 10;   // room for the squad's own rows (MarchSquadView: slot offsets)
+        }
+        return MarchSquadView.ByFeet;
+    }
+
     Transform Place(string name, Sprite sprite, float x, float y, float width, string label, Color labelColor, bool flip = false)
     {
         var go = new GameObject(name);
@@ -782,6 +858,8 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
             go.transform.position = feet + Vector3.up * (k * (sprite.bounds.extents.y - sprite.bounds.center.y) - World.HalfH * 0.6f);
         }
         sr.sortingOrder = Mathf.RoundToInt(-feet.y * 20f);
+        // a wide piece (castle, camp): its art's bottom outline, so a squad beside it is layered by that edge, not by the tile's middle
+        if (sprite != null && width >= WideBase) bases.Add((go.transform, sr));
 
         var t = new GameObject("Label").AddComponent<TextMeshPro>();
         t.transform.position = feet + Vector3.down * 0.55f;
@@ -814,6 +892,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         var t = Place("Castle_" + c.name, CastleSprite(c), c.x, c.y, c.isPlayer ? 3.4f : 2.8f, tag + c.name, c.isPlayer ? Mine : ally ? Ally : Other);
         if (!castleObjects.ContainsKey(c.id)) tappables.Add((() => new Vector2(c.x, c.y), 1.8f, () => OpenCastle(c), null));
         float width = c.isPlayer ? 3.4f : 2.8f;
+        castleTiles.Add(new Vector2Int(c.x, c.y));   // shortcut: a moved castle's old tile stays in the set (a march from there starts at its foot)
         castleObjects[c.id] = new Standing { art = t.GetComponent<SpriteRenderer>(), width = width, baseDrop = width * 0.2f, at = new Vector2Int(c.x, c.y) };
     }
 

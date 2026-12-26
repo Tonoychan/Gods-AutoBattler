@@ -39,7 +39,7 @@ def test(server):
     n = order(m, f"t:{a.x + d * 12},{a.y}")
     check((n["fromX"], n["fromY"]) == (a.x + d * 2, a.y) and n["squad"] == m["squad"], "it sets off from its camp")
     out = (when(n["arrive"]) - when(n["start"])).total_seconds()
-    home = (when(n["back"]) - when(n["arrive"])).total_seconds() - 300   # it camps 5 minutes there too
+    home = (when(n["back"]) - when(n["arrive"])).total_seconds() - 3650 * 86400   # it camps there too, with no time limit
     check(n["returnSeconds"] > out and abs(home - n["returnSeconds"]) < 1, f"out {out:.0f} s from the camp, home {home:.0f} s to the castle")
     ids = [x["id"] for x in a.post("/world/tick")["marches"]]
     check(ids == [n["id"]], "the camp march is gone, the new one holds the slot")

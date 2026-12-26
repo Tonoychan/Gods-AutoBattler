@@ -131,7 +131,11 @@ public class YagnaBlessings
     /// blessing (Harvest for Farm / Mill / Quarry, Fortune for the Coin Mine) overlapped them.</summary>
     public static double ExtraOutput(string producer, long from, long to, int rate)
     {
-        var a = Current.active.FirstOrDefault(x => x.kind == (producer == Buildings.CoinMine ? Kind.Fortune : Kind.Harvest));
+        // a plain loop: the Town asks every frame for every producer's bubble (LINQ's closure was garbage each call; profiler 2026-12-27)
+        var kind = producer == Buildings.CoinMine ? Kind.Fortune : Kind.Harvest;
+        var list = Current.active;
+        Active a = null;
+        for (int i = 0; i < list.Count; i++) if (list[i].kind == kind) { a = list[i]; break; }
         if (a == null) return 0;
         long s = Math.Max(from, a.starts), e = Math.Min(to, a.ends);
         return e <= s ? 0 : TimeSpan.FromTicks(e - s).TotalHours * rate * a.effect;

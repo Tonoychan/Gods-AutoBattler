@@ -496,7 +496,9 @@ public class SamudraManthanScreen
             var (reply, error) = await WorldServer.ManthanFieldAsync(step, body);
             if (v == null || !IsOpen || fight?.id != body.id || step != "/enter" && !v.fieldPage.activeSelf) return false;
             if (reply?.field == null) { refused = error; v.callout.Say(error, at ?? At(v.clock)); return false; }
+            float was = answered > 0f && field != null ? T : -999f;
             field = reply.field;
+            clockBase = Mathf.Abs(was - field.t) < 3f ? Mathf.Max(was, field.t) : field.t;   // on from where it was, forward to catch up; a big gap snaps
             answered = Time.unscaledTime;
             if (field.over) { End(); return true; }
             if (step == "/enter") { Show(v.fieldPage); CloseCard(); v.chatBig.SetActive(false); }
@@ -517,7 +519,10 @@ public class SamudraManthanScreen
     }
 
     /// <summary>The battle's second now, between two answers.</summary>
-    float T => field.t + Mathf.Min(Time.unscaledTime - answered, 5f);
+    /// <summary>The field's clock in seconds, running on between answers. It never goes back: the server's t is whole seconds and a little old
+    /// when it arrives, so taking it as it is pulled every squad back on its way at each answer (user: they moved like a rubber band).</summary>
+    float T => clockBase + Mathf.Min(Time.unscaledTime - answered, 10f);
+    float clockBase;
     bool Ours(int side) => side == field.side;
     WorldServer.ManthanTemple Temple(string id) => field.temples.FirstOrDefault(x => x.id == id);
     WorldServer.ManthanPlayer Owner(string at) => at != null && at.StartsWith("castle:") ? field.players.FirstOrDefault(p => p.id == at.Substring(7)) : null;
@@ -669,35 +674,107 @@ public class SamudraManthanScreen
     void DrawMarchers()
     {
         var going = field.squads.Where(q => q.stage == "march" || q.stage == "camp").ToList();
-        while (marchers.Count < going.Count)
+        // the squads and their troops move, animate and change on their own canvas: the field's isn't rebuilt every frame for them (user: lags)
+        if (v.squadsLayer.GetComponent<Canvas>() == null)
         {
-            var m = UnityEngine.Object.Instantiate(v.squad, v.squadsLayer, false);
-            m.way = UnityEngine.Object.Instantiate(v.squad.way, v.ways, false);
-            m.button.onClick.AddListener(() => TapSquad(m.name));
-            marchers.Add(m);
+            v.squadsLayer.gameObject.AddComponent<Canvas>();
+            v.squadsLayer.gameObject.AddComponent<GraphicRaycaster>();   // a canvas of its own takes its own taps
         }
-        for (int i = 0; i < marchers.Count; i++)
+        // each squad keeps its view between answers (it was handed out again in list order every answer: every figure reloaded its art,
+        // hundreds at a time, the field stuck for a second)
+        var ids = new HashSet<string>(going.Select(q => q.id));
+        var free = new Queue<ManthanSquadView>(marchers.Where(m => !ids.Contains(m.name)));
+        var views = marchers.Where(m => ids.Contains(m.name)).GroupBy(m => m.name).ToDictionary(g => g.Key, g => g.First());
+        foreach (var extra in marchers.Where(m => ids.Contains(m.name) && views[m.name] != m)) free.Enqueue(extra);
+        foreach (var m in free) { m.gameObject.SetActive(false); m.way.gameObject.SetActive(false); m.name = ""; }
+        placed.Clear();
+        foreach (var q in going)
         {
-            var m = marchers[i];
-            bool on = i < going.Count;
-            m.gameObject.SetActive(on);
-            m.way.gameObject.SetActive(on && going[i].stage == "march");
-            if (!on) continue;
-            var q = going[i];
+            if (!views.TryGetValue(q.id, out var m))
+            {
+                if (free.Count > 0) m = free.Dequeue();
+                else
+                {
+                    var made = UnityEngine.Object.Instantiate(v.squad, v.squadsLayer, false);
+                    made.way = UnityEngine.Object.Instantiate(v.squad.way, v.ways, false);
+                    made.button.onClick.AddListener(() => TapSquad(made.name));
+                    marchers.Add(m = made);
+                }
+                views[q.id] = m;
+            }
+            m.gameObject.SetActive(true);
+            m.way.gameObject.SetActive(q.stage == "march");
             m.name = q.id;
+            placed.Add((m, q));
             m.ring.color = q.me ? new Color(0.96f, 0.65f, 0.14f) : Ours(q.side) ? v.us : v.them;
             m.who.text = Who(q);
             m.way.color = Ours(q.side) ? new Color(0.81f, 0.89f, 1f) : new Color(1f, 0.7f, 0.66f);
-            Face(m.face, string.IsNullOrEmpty(q.hero) ? q.avatar : q.hero, q.name);
+            Troop(m, q);
+            if (m.face.gameObject.activeSelf) Face(m.face, string.IsNullOrEmpty(q.hero) ? q.avatar : q.hero, q.name);
         }
         MoveSquads();
     }
 
+    // ---- a squad as its heroes walking, as on the World Map (user), not a face in a ring
+
+    const float TroopHeight = 86f, TroopStep = 30f, TroopSide = 13f;   // a hero's height, the step between rows and to the side
+    readonly Dictionary<ManthanSquadView, List<MapMarkerView>> troops = new Dictionary<ManthanSquadView, List<MapMarkerView>>();
+    readonly Dictionary<MapMarkerView, HeroDefinition> showing = new Dictionary<MapMarkerView, HeroDefinition>();   // its art is loaded once a hero
+
+    /// <summary>Up to five heroes of the squad on its ring, the leader in front, the rest in pairs behind it (MarchSquadView's rows): walking on
+    /// a march, idle in camp, facing where it goes. The ring stays under their feet in the side's colour; the face shows only if no hero is known.</summary>
+    void Troop(ManthanSquadView m, WorldServer.ManthanSquad q)
+    {
+        var heroes = (q.heroes ?? new string[0]).Select(Hero).Where(h => h != null).Take(5).ToList();
+        if (heroes.Count == 0 && Hero(q.hero) is { } lead) heroes.Add(lead);
+        if (heroes.Count == 0 && Hero(q.avatar) is { } face) heroes.Add(face);   // nothing known of it yet: its player's avatar hero walks
+        if (UiScreens.Instance.mapMarker == null || heroes.Count == 0)
+        {
+            m.face.gameObject.SetActive(true);
+            if (troops.TryGetValue(m, out var none)) foreach (var x in none) x.gameObject.SetActive(false);
+            return;
+        }
+        m.face.gameObject.SetActive(false);
+        var ring = m.ring.rectTransform;
+        ring.sizeDelta = new Vector2(120f, 44f);   // a flat ring on the ground under their feet
+        if (!troops.TryGetValue(m, out var men)) troops[m] = men = new List<MapMarkerView>();
+        while (men.Count < heroes.Count)
+        {
+            var man = UnityEngine.Object.Instantiate(UiScreens.Instance.mapMarker, ring, false);
+            man.height = TroopHeight;
+            foreach (var g in man.GetComponentsInChildren<Graphic>(true)) g.raycastTarget = false;   // taps reach the ring (the squad's button)
+            men.Add(man);
+        }
+        bool walking = q.stage == "march", left = q.toX < q.x;
+        float back = left ? 1f : -1f;
+        for (int i = 0; i < men.Count; i++)
+        {
+            var man = men[i];
+            man.gameObject.SetActive(i < heroes.Count);
+            if (i >= heroes.Count) continue;
+            if (!showing.TryGetValue(man, out var had) || had != heroes[i]) { man.Show(heroes[i]); showing[man] = heroes[i]; }
+            if (man.me != null) man.me.gameObject.SetActive(false);
+            int row = (i + 1) / 2;
+            float side = i == 0 ? 0f : i % 2 == 1 ? 1f : -1f;
+            var rt = (RectTransform)man.transform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            float middle = back * (heroes.Count / 2) * TroopStep / 2f;   // the troop centred on its ring, not trailing off one side
+            rt.anchoredPosition = new Vector2(back * row * TroopStep - middle, side * TroopSide - man.hero.rectTransform.anchoredPosition.y);   // MapMarkerView's feet stand that far over its middle
+            man.Pace(walking, left);
+        }
+        // lower on the screen in front: the rows behind first
+        foreach (var man in men.Where(x => x.gameObject.activeSelf).OrderByDescending(x => ((RectTransform)x.transform).anchoredPosition.y)) man.transform.SetAsLastSibling();
+        m.who.transform.SetAsLastSibling();
+    }
+
+    /// <summary>Each shown squad view and its squad, set at each answer: the frame looks nothing up (m.name made a string a call, inside a
+    /// search of all squads: thousands a frame, 65 KB of garbage, hitches; profiler 2026-12-27).</summary>
+    readonly List<(ManthanSquadView m, WorldServer.ManthanSquad q)> placed = new List<(ManthanSquadView, WorldServer.ManthanSquad)>();
+
     void MoveSquads()
     {
-        foreach (var m in marchers)
+        foreach (var (m, q) in placed)
         {
-            if (!m.gameObject.activeSelf || field.squads.FirstOrDefault(x => x.id == m.name) is not { } q) continue;
             var at = Spot(q);
             var here = Map(at.x, at.y);
             At(m).anchoredPosition = here + new Vector2(0f, 20f);

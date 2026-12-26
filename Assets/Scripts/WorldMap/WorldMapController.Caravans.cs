@@ -33,7 +33,8 @@ public partial class WorldMapController
                 tappables.Add((() => new Vector2(mine.site.x, mine.site.y), 1.2f, () => OpenCaravan(mine), mine.site));
             }
             cart.root.position = feet + cart.lift;
-            cart.root.GetComponent<SpriteRenderer>().sortingOrder = 29400;   // over its path, as squads are
+            int layer = SquadOrder(feet);   // by height among the map's pieces, beside a castle by its base, as squads (user)
+            cart.root.GetComponent<SpriteRenderer>().sortingOrder = layer == MarchSquadView.ByFeet ? Mathf.RoundToInt(-feet.y * 20f) + 1 : layer;
             if (view.Contains(feet) && Time.frameCount % LabelEvery == 0)
                 cart.label.text = $"{(c.wire.mine ? c.Load : c.wire.name)} · {Clock(c.home - now)}{(c.wire.guardPower > 0 ? "\n<size=80%>Guarded</size>" : "")}";
             if (openSite == c.site) Select(c.site.x, c.site.y, 2.2f);

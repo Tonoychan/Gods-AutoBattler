@@ -127,11 +127,9 @@ public class TownCamera : MonoBehaviour
         {
             pinchStart = 0f;
             var mouse = Mouse.current;
-            if (mouse != null && !OverUi(mouse.position.ReadValue()))
-            {
-                float wheel = mouse.scroll.ReadValue().y;
-                if (Mathf.Abs(wheel) > 0.01f) size *= wheel > 0 ? 0.9f : 1.1f;
-            }
+            // the wheel first: the over-the-UI raycast only when it turns (it ran every frame, with garbage; profiler 2026-12-27)
+            float wheel = mouse != null ? mouse.scroll.ReadValue().y : 0f;
+            if (Mathf.Abs(wheel) > 0.01f && !OverUi(mouse.position.ReadValue())) size *= wheel > 0 ? 0.9f : 1.1f;
         }
         size = Mathf.Clamp(size, Mathf.Min(CloseView, FarView), FarView);
         if (!Mathf.Approximately(size, cam.orthographicSize)) { cam.orthographicSize = size; Clamp(); }

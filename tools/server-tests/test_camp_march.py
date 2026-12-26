@@ -1,4 +1,4 @@
-"""A squad sent to empty ground ("t:x,y"): it arrives without a fight, camps 5 minutes, then walks home.
+"""A squad sent to empty ground ("t:x,y"): it arrives without a fight and camps until it is sent on or called home (no time limit).
 Run from the repo root:  python -I tools/server-tests/test_camp_march.py"""
 import os, sys, time
 from datetime import datetime
@@ -14,7 +14,7 @@ try:
     m = a.march({"id": f"t:{x},{y}", "x": 0, "y": 0})
     assert (m["toX"], m["toY"]) == (x, y), m
     trip = (when(m["arrive"]) - when(m["start"])).total_seconds()
-    assert abs((when(m["back"]) - when(m["arrive"])).total_seconds() - trip - 300) < 1, m
+    assert (when(m["back"]) - when(m["arrive"])).days >= 3649, ("no time limit on a camp: ten years stand for it", m)
     end, arrived = time.time() + 20, None
     while time.time() < end and not arrived:
         t = a.post("/world/tick")

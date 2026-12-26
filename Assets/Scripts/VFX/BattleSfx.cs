@@ -10,6 +10,19 @@ public static class BattleSfx
     const float MinGap = 0.06f;
     static readonly Dictionary<AudioClip, float> lastPlayed = new Dictionary<AudioClip, float>();
 
+    /// <summary>Every battle sound in memory before the first round: a clip was loaded the first time it played (a stall mid-fight).</summary>
+    public static void Preload()
+    {
+        var lib = BattleFxLibrary.Instance;
+        if (lib == null) return;
+        foreach (var f in typeof(BattleFxLibrary).GetFields())
+        {
+            if (f.GetValue(lib) is AudioClip clip) Load(clip);
+            else if (f.GetValue(lib) is AudioClip[] clips) foreach (var c in clips) Load(c);
+        }
+        static void Load(AudioClip c) { if (c != null && c.loadState == AudioDataLoadState.Unloaded) c.LoadAudioData(); }
+    }
+
     public static void Play(AudioClip clip, float volume = 1f, float pitchJitter = 0.06f)
     {
         var lib = BattleFxLibrary.Instance;

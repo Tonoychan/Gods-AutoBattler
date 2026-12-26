@@ -27,7 +27,7 @@ public partial class WorldMapController
     {
         int n = m.squad + 1;
         Select(m.toX, m.toY, 2f * World.HalfW);
-        string title = $"Squad {n} · camping at X {m.toX} · Y {m.toY} · {Clock(m.HomeFrom - DateTime.UtcNow.Ticks)} left";
+        string title = $"Squad {n} · camping at X {m.toX} · Y {m.toY}";   // no time limit (user)
         hud.ShowCampCard(title,
             () => AskTarget(m.squad, OrderKind.Attack, $"Tap what Squad {n} should attack: a beast, a point, a castle or a caravan"),
             () => AskTarget(m.squad, OrderKind.Guard, $"Tap the caravan Squad {n} should guard: yours or an ally's"),

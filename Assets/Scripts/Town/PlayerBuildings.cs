@@ -359,7 +359,12 @@ public class PlayerBuildings
         SaveSync.SendTown("/debug/town", action: "reset-buildings");
     }
 
-    Entry Get(string id) => entries.FirstOrDefault(e => e.id == id) ?? AddEntry(id);
+    // a plain loop: the Town asks this for every building many times a frame (LINQ's closure was garbage each call; profiler 2026-12-27)
+    Entry Get(string id)
+    {
+        for (int i = 0; i < entries.Count; i++) if (entries[i].id == id) return entries[i];
+        return AddEntry(id);
+    }
     // a save from before the 9 new buildings (also the server's copy) gets them as ruins
     Entry AddEntry(string id) { var e = new Entry { id = id, ruined = !Buildings.IsOriginal(id) }; entries.Add(e); return e; }
 
@@ -392,9 +397,16 @@ public class PlayerBuildings
     /// <summary>As many builds at once as builders owned: null when one is free for this building.</summary>
     public string BuilderBusy(string id)
     {
-        var others = entries.Where(e => e.id != id && e.buildEnds > 0).ToList();
-        if (others.Count < Mathf.Max(1, builders)) return null;
-        return builders <= 1 ? $"The builder is busy with the {Buildings.Name(others[0].id)}" : "Both builders are busy";
+        if (BuildersFree(id)) return null;
+        return builders <= 1 ? $"The builder is busy with the {Buildings.Name(entries.First(e => e.id != id && e.buildEnds > 0).id)}" : "Both builders are busy";
+    }
+
+    /// <summary>A builder is free for this building (no list, no words: asked every frame).</summary>
+    bool BuildersFree(string id)
+    {
+        int busy = 0;
+        for (int i = 0; i < entries.Count; i++) if (entries[i].id != id && entries[i].buildEnds > 0) busy++;
+        return busy < Mathf.Max(1, builders);
     }
 
     /// <summary>The Store's builder pack: one more builder, for good.</summary>
@@ -453,7 +465,14 @@ public class PlayerBuildings
     }
 
     /// <summary>True when an upgrade can start right now (the green arrow).</summary>
-    public bool CanUpgrade(string id) => Blocker(id) == null && CanAfford(id);
+    public bool CanUpgrade(string id)
+    {
+        // Blocker's rules without its messages: the Town asks every frame for every building's arrow
+        int level = Level(id);
+        if (IsRuined(id) || IsBuilding(id) || !BuildersFree(id) || level >= Buildings.MaxLevel) return false;
+        if (id != Buildings.TownHall && level + 1 > Level(Buildings.TownHall)) return false;
+        return CanAfford(id);
+    }
 
     /// <summary>Pays and starts the build. Returns an error message, or null on success.</summary>
     public string StartUpgrade(string id)

@@ -279,6 +279,8 @@ sealed class SamudraManthan(GameDatabase db, EventBoards boards, WorldAllianceSe
                     "chat" => f.Say(me, b.text ?? "", b.x, b.y),
                     _ => s.squads.FirstOrDefault(q => q.player == playerId && q.n == b.squad) is not { } q ? "No such squad" : what == "recall" ? f.Recall(q) : Send(f, q, b.target ?? "", b.heroesLoadout),
                 }) is { } why) return why;
+            // a bot squad on the field knows its heroes only at its first fight (Units): give it its team now, the same one, so the field shows it
+            foreach (var q in s.squads.Where(q => q.stage is "march" or "camp" or "in" && q.heroes.All(h => h.hero.Length == 0) && s.players.First(p => p.id == q.player).bot)) Units(s, q);
             view = View(w, info, f, me, now);
             return null;
         });
@@ -329,7 +331,7 @@ sealed class SamudraManthan(GameDatabase db, EventBoards boards, WorldAllianceSe
             squads = s.squads.Where(q => q.player == me.id || q.stage is "march" or "in" or "camp").Select(q => (q, p: f.Player(q))).Where(x => x.p.came).Select(x => new
             {
                 id = x.q.Id, x.q.n, me = x.p == me, x.p.name, x.p.avatar, x.q.side, x.q.stage, x.q.at, x.q.x, x.q.y, x.q.toX, x.q.toY, x.q.depart, x.q.arrive, x.q.until, x.q.since, x.q.power,
-                hero = x.q.heroes.FirstOrDefault(h => h.hp > 0f)?.hero ?? "", hp = x.q.heroes.Count == 0 ? 1f : x.q.heroes.Average(h => h.hp),
+                hero = x.q.heroes.FirstOrDefault(h => h.hp > 0f)?.hero ?? "", heroes = x.q.heroes.Where(h => h.hp > 0f).Select(h => h.hero), hp = x.q.heroes.Count == 0 ? 1f : x.q.heroes.Average(h => h.hp),
             }),
             s.news, chat = s.chat.Where(c => c.side == me.side).Select(c => new { c.n, c.t, c.name, c.avatar, c.text, c.x, c.y, me = c.player == me.id }),
         };

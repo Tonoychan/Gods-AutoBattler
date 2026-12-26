@@ -36,13 +36,13 @@ public class WorldPoller : MonoBehaviour
         if (World.AuthoritativeWorld)
         {
             if (World.Online != null && World.Online.ConsumePollRequest()) next = 0f;
-            else if (!map && !marches.Any(Due) && !Caravans.Due(DateTime.UtcNow.Ticks)) return;
+            else if (!map && !marches.Any(DueCheck) && !Caravans.Due(DateTime.UtcNow.Ticks)) return;
             if (Time.unscaledTime < next) return;
-            next = Time.unscaledTime + (!map ? AwaySec : marches.Any(Moving) ? MapMarchSec : MapIdleSec);
+            next = Time.unscaledTime + (!map ? AwaySec : marches.Any(MovingCheck) ? MapMarchSec : MapIdleSec);
             Poll();
         }
         // offline, the map ticks itself; a march the server knows waits for the server, or it would pay twice
-        else if (!map && Time.unscaledTime >= next && marches.Any(Due) && marches.All(m => string.IsNullOrEmpty(m.marchId)))
+        else if (!map && Time.unscaledTime >= next && marches.Any(DueCheck) && marches.All(m => string.IsNullOrEmpty(m.marchId)))
         {
             next = Time.unscaledTime + AwaySec;
             World.Service.Tick();
@@ -50,8 +50,18 @@ public class WorldPoller : MonoBehaviour
     }
 
     /// <summary>Outside the map: the game is loaded and synced, and the player has the World Map.</summary>
+    // the checks made once: a method group made a new delegate every frame, the scene's name a new string (profiler 2026-12-27)
+    static readonly Func<March, bool> DueCheck = Due, MovingCheck = Moving;
+    static bool inBoot = true;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void WatchScene()
+    {
+        inBoot = SceneManager.GetActiveScene().name == Bootstrap.Scene;
+        SceneManager.activeSceneChanged += (_, now) => inBoot = now.name == Bootstrap.Scene;
+    }
+
     static bool CanRunAway() =>
-        SceneManager.GetActiveScene().name != Bootstrap.Scene && GameCatalog.Instance != null
+        !inBoot && GameCatalog.Instance != null
         && (Account.Syncing == null || Account.Syncing.IsCompleted)
         && LiveGameData.AllowWorldMap && TownFeatures.IsUnlocked(TownFeatures.WorldMap);
 

@@ -106,7 +106,26 @@ public class HeroHUD : MonoBehaviour
         health.Healed -= OnHealed;
     }
 
-    void Start() => Refresh();
+    void Start()
+    {
+        Refresh();
+        Prewarm(3);
+    }
+
+    /// <summary>Damage numbers and skill names made ready before the fight, while the scene loads: the first one was made mid-fight
+    /// (its text object, font and mesh: a ~5 ms stall at the first skill; profiler 2026-12-27).</summary>
+    void Prewarm(int count)
+    {
+        if (damageNumberPrefab == null) return;
+        for (int i = pool.Count; i < count; i++)
+        {
+            var n = Instantiate(damageNumberPrefab);
+            n.Text.text = "Skill 1,234";   // its glyphs and mesh, once
+            n.Text.ForceMeshUpdate();
+            n.gameObject.SetActive(false);
+            pool.Push(n);
+        }
+    }
 
     /// <summary>Shows the HUD again (it hides on death) and snaps it to the hero's current state.</summary>
     public void ResetView()

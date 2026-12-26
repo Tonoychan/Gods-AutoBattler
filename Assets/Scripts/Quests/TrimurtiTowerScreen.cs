@@ -132,6 +132,7 @@ public class TrimurtiTowerScreen
 
     void Tick()
     {
+        if (cullSoon) { cullSoon = false; CullFloors(); }
         v.tokensText.text = LiveEvents.Tokens.ToString("N0");
         if (s == null || SceneTransition.Busy) return;   // not while a fight loads: a reload would show its result
         var reset = new DateTime(WorldMarchMapper.Ticks(s.resetUtc), DateTimeKind.Utc);
@@ -162,7 +163,76 @@ public class TrimurtiTowerScreen
         col.padding = new RectOffset(PointerRoom, 0, 0, 0);   // room on the left for the YOU pointer (design option C)
         floorList.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
         foreach (var f in v.floors) Into(f);
+        floorScroll.onValueChanged.AddListener(_ => CullFloors());
     }
+
+    /// <summary>Only the floors in and near the view keep their parts on: with all ninety on, the list's mask clipped ~2,800 graphics a frame
+    /// (2.3 ms; profiler 2026-12-27). A floor keeps its place in the list (its root and height), its contents go off.</summary>
+    void CullFloors()
+    {
+        if (floorScroll == null) return;
+        var c = cullCorners;
+        ((RectTransform)floorScroll.viewport).GetWorldCorners(c);
+        float top = c[1].y, bottom = c[0].y, margin = (top - bottom) * 0.5f;
+        foreach (var row in v.floors)
+        {
+            if (!row.root.activeSelf) continue;
+            ((RectTransform)row.root.transform).GetWorldCorners(c);
+            bool near = c[0].y < top + margin && c[1].y > bottom - margin;
+            if (row.back.gameObject.activeSelf != near) row.back.gameObject.SetActive(near);
+            row.line.enabled = near;
+            if (near) FitRow(row);
+        }
+    }
+    readonly Vector3[] cullCorners = new Vector3[4];
+
+    // the enemy icons as built (MakeTrimurtiTower) and the boss star's place, kept the first time, to fit rows from
+    Vector2[] foeAt, foeSize;
+    float starX = float.NaN;
+
+    /// <summary>A row in the list is narrower than as built (the pointer's room on the left): with five enemies the first one covered the
+    /// floor's second digit (user). The star goes right after the number; the enemies shrink together when they don't fit beside it.</summary>
+    void FitRow(TrimurtiTowerView.Floor row)
+    {
+        var icons = row.foes;
+        if (foeAt == null)
+        {
+            foeAt = icons.Select(x => ((RectTransform)x.transform).anchoredPosition).ToArray();
+            foeSize = icons.Select(x => ((RectTransform)x.transform).sizeDelta).ToArray();
+            starX = ((RectTransform)row.boss.transform).anchoredPosition.x;
+        }
+        var back = (RectTransform)row.back.transform;
+        if (back.rect.width <= 0f) return;
+        // every edge measured in the row's own space (from its left side), whatever the pieces' anchors and pivots
+        float LeftOf(RectTransform r) => r.localPosition.x + r.rect.xMin - back.rect.xMin;
+        var num = row.number.rectTransform;
+        float numberEnd = LeftOf(num) + row.number.GetPreferredValues(row.number.text).x;
+        var star = (RectTransform)row.boss.transform;
+        star.anchoredPosition = new Vector2(starX, star.anchoredPosition.y);
+        float starShift = Mathf.Max(0f, numberEnd + 6f - LeftOf(star));   // right after the number when it is wider than planned
+        star.anchoredPosition += new Vector2(starShift, 0f);
+        float left = row.boss.activeSelf ? LeftOf(star) + star.rect.width + 6f : numberEnd + 10f;
+        for (int i = 0; i < icons.Length; i++)
+        {
+            var rt = (RectTransform)icons[i].transform;
+            rt.anchoredPosition = foeAt[i];
+            rt.sizeDelta = foeSize[i];
+        }
+        // the enemies stand at the right end: the leftmost shown one sets how far they reach from the row's right side
+        int shown = icons.Count(x => x.gameObject.activeSelf);
+        var firstIcon = (RectTransform)icons[icons.Length - Mathf.Max(1, shown)].transform;
+        float reach = back.rect.width - LeftOf(firstIcon), room = back.rect.width - left;
+        if (reach <= room) return;
+        float k = Mathf.Max(0.6f, room / reach);   // offsets from the right anchor and sizes shrink together
+        for (int i = 0; i < icons.Length; i++)
+        {
+            var rt = (RectTransform)icons[i].transform;
+            rt.anchoredPosition = new Vector2(foeAt[i].x * k, foeAt[i].y);
+            rt.sizeDelta = foeSize[i] * k;
+        }
+    }
+
+    bool cullSoon;   // after a fill: once the list's layout has settled (next frame)
 
     void Into(TrimurtiTowerView.Floor f)
     {
@@ -326,6 +396,7 @@ public class TrimurtiTowerScreen
         }
 
         if (nowRow < 0 && pointer != null) pointer.gameObject.SetActive(false);   // the top is reached: no floor to point at
+        cullSoon = true;
         if (nowRow >= 0 && nowRow != scrolledTo)   // open at the player's floor (once per floor: the player may scroll away)
         {
             scrolledTo = nowRow;

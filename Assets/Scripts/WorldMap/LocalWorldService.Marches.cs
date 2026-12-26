@@ -22,8 +22,9 @@ public static class WorldRules
     /// <summary>Longest one-way trip, so far targets don't take minutes (match world-server WorldMarchRules).</summary>
     public const float MaxTripSeconds = 60f;
     public const int DownMinutes = 15;
-    /// <summary>A squad sent to empty ground camps there this long, then walks home (world-server WorldMarchRules).</summary>
-    public const int CampMinutes = 5;
+    /// <summary>A squad sent to empty ground camps there until it is sent on or called home, no time limit (user; world-server WorldMarchRules.CampDays:
+    /// ten years stand for "forever").</summary>
+    public const int CampDays = 3650;
     public const int BeastRespawnMinutes = 10, CoinPointRespawnMinutes = 5;
     public const int BeastCoinsPerLevel = 200, CoinPointCoinsPerLevel = 500;
 
@@ -135,7 +136,12 @@ public partial class LocalWorldService
 
     public int SquadPower(int index) => Pvp.LineupPower(Squad(index).team);
 
-    public March MarchOf(int squad) => s.marches.FirstOrDefault(m => m.squad == squad);
+    // a plain loop: the map asks every frame for every squad (LINQ's closure was garbage each call; profiler 2026-12-27)
+    public March MarchOf(int squad)
+    {
+        for (int i = 0; i < s.marches.Count; i++) if (s.marches[i].squad == squad) return s.marches[i];
+        return null;
+    }
 
     public IEnumerable<March> OtherMarches => s.botMarches;
 
@@ -167,7 +173,7 @@ public partial class LocalWorldService
         s.marches.Add(new March
         {
             squad = squad, target = siteId, fromX = fromX, fromY = fromY, toX = toX, toY = toY, returnTicks = origin == null ? 0 : home,
-            start = setOff, arrive = setOff + trip, back = setOff + trip + home + (camp ? TimeSpan.FromMinutes(WorldRules.CampMinutes).Ticks : 0), heroes = ready.Select(e => e.hero).ToList(),
+            start = setOff, arrive = setOff + trip, back = setOff + trip + home + (camp ? TimeSpan.FromDays(WorldRules.CampDays).Ticks : 0), heroes = ready.Select(e => e.hero).ToList(),
             rally = rally, joined = rally ? Joiners(site, now, setOff) : new List<RallyMember>(),
         });
         if (castle != null) me.shieldUntil = 0;   // attacking a castle breaks your own shield

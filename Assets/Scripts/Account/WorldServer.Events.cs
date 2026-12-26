@@ -319,7 +319,8 @@ public static partial class WorldServer
     [Serializable] public class ManthanPot { public int id, x, y, value; public string size; }
     /// <summary>home: squads that defend the castle now.</summary>
     [Serializable] public class ManthanPlayer { public string id, name, avatar; public int side, x, y, points, fromPots, hits, home, squads; public bool burns, me; }
-    [Serializable] public class ManthanSquad { public string id, name, avatar, stage, at, hero; public int n, side, depart, arrive, until, since, power; public bool me; public float x, y, toX, toY, hp; }
+    /// <summary>heroes: who still stands in it (the field shows them walking).</summary>
+    [Serializable] public class ManthanSquad { public string id, name, avatar, stage, at, hero; public string[] heroes; public int n, side, depart, arrive, until, since, power; public bool me; public float x, y, toX, toY, hp; }
     [Serializable] public class ManthanNews { public int n, t, side; public string text; }
     /// <summary>A line of the own side's chat; x, y: a shared place, or -1.</summary>
     [Serializable] public class ManthanLine { public int n, t, x, y; public string name, avatar, text; public bool me; }
