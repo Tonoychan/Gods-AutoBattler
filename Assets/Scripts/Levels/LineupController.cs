@@ -80,6 +80,7 @@ public class LineupController : MonoBehaviour
 
         BuildGrid();
         BuildRoster();
+        SetupDrag();
         BuildDetails();
         var pickerSkills = pvp ? Pvp.LegalSkills() : PlayerInventory.Current.OwnedSkills(cat);
         picker = new SkillPicker(ui, canvasRoot, pickerSkills);
@@ -439,6 +440,94 @@ public class LineupController : MonoBehaviour
     // ================================================================ interaction
 
     LineupEntry Selected => selected.HasValue ? lineup.At(selected.Value) : null;
+
+    // ---------------------------------------------------------------- drag and drop (as the event boards: user)
+    // From the roster onto a cell places a hero (one there goes back to the roster); a placed hero dragged onto another
+    // cell moves there (swapping with one there); a drop anywhere else does nothing. Taps work as before. Off while the
+    // Lineup tutorial runs: it waits for its taps.
+
+    AvatarIconView dragGhost;
+    HeroDefinition dragHero;
+    Vector2Int? dragFrom;
+
+    bool TutorialHere => LiveGameData.AllowTutorial && !arena && !pvp && !World && Onboarding.Step >= Onboarding.InLineup && Onboarding.Step < Onboarding.TapLevel0;
+
+    void SetupDrag()
+    {
+        var src = UiScreens.Instance != null && UiScreens.Instance.rosterCard != null ? UiScreens.Instance.rosterCard.avatar : null;
+        if (src == null) return;
+        dragGhost = Instantiate(src, v.transform, false);
+        dragGhost.name = "DragGhost";
+        var g = (RectTransform)dragGhost.transform;
+        g.anchorMin = g.anchorMax = g.pivot = new Vector2(0.5f, 0.5f);
+        g.sizeDelta = new Vector2(120f, 120f);
+        dragGhost.gameObject.AddComponent<CanvasGroup>().blocksRaycasts = false;
+        dragGhost.gameObject.SetActive(false);
+        var scroll = v.rosterContent.GetComponentInParent<UnityEngine.UI.ScrollRect>();
+        foreach (var (def, card) in rosterCards)
+        {
+            var d = card.gameObject.AddComponent<PickOrScroll>();
+            d.scroll = scroll;
+            d.canPick = () => !TutorialHere && Duty(def).why == null;
+            d.began = e => { dragHero = def; dragFrom = lineup.Of(def.name)?.cell; Ghost(e); };
+            d.moved = Ghost;
+            d.ended = Drop;
+        }
+        foreach (var kv in cells)
+        {
+            var cell = kv.Key;
+            var h = kv.Value.gameObject.AddComponent<DragHandle>();
+            h.began = e =>
+            {
+                if (TutorialHere || lineup.At(cell) is not LineupEntry on) return;
+                dragHero = cat.Hero(on.hero);
+                dragFrom = cell;
+                Ghost(e);
+            };
+            h.moved = Ghost;
+            h.ended = Drop;
+        }
+    }
+
+    void Ghost(UnityEngine.EventSystems.PointerEventData e)
+    {
+        bool on = dragHero != null && dragGhost != null;
+        if (dragGhost != null) dragGhost.gameObject.SetActive(on);
+        if (!on) return;
+        dragGhost.Show(dragHero);
+        dragGhost.transform.SetAsLastSibling();
+        if (RectTransformUtility.ScreenPointToWorldPointInRectangle((RectTransform)v.transform, e.position, e.pressEventCamera, out var at)) dragGhost.transform.position = at;
+    }
+
+    void Drop(UnityEngine.EventSystems.PointerEventData e)
+    {
+        var hero = dragHero;
+        var from = dragFrom;
+        dragHero = null;
+        dragFrom = null;
+        if (dragGhost != null) dragGhost.gameObject.SetActive(false);
+        if (hero == null) return;
+        Vector2Int? to = null;
+        foreach (var kv in cells)
+            if (RectTransformUtility.RectangleContainsScreenPoint((RectTransform)kv.Value.transform, e.position, e.pressEventCamera)) { to = kv.Key; break; }
+        if (to == null || to == from) return;
+        var there = lineup.At(to.Value);
+        var mine = from.HasValue ? lineup.At(from.Value) : null;
+        if (mine != null)
+        {
+            if (there != null) there.cell = from.Value;   // they swap places
+            mine.cell = to.Value;
+        }
+        else
+        {
+            if (there == null && lineup.IsFull) { Say($"At most {FormationGrid.MaxUnits} heroes: remove one first", cells[to.Value].transform); return; }
+            if (there != null) lineup.entries.Remove(there);   // replaced: back to the roster
+            lineup.entries.Add(new LineupEntry { hero = hero.name, cell = to.Value });
+        }
+        held = null;
+        selected = to;
+        Save();
+    }
 
     void OnRosterClicked(HeroDefinition def, RosterCardView card)
     {
