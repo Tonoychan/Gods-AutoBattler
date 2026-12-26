@@ -92,7 +92,7 @@ jobs:
           path: build/Android/*.apk
           retention-days: 7
 
-      # testers get Staging builds only; a Dev build (cheats, the Dev server) is downloaded from the run's Artifacts
+      # testers get Staging builds only (a Dev build has cheats and uses the Dev server)
       - uses: wzieba/Firebase-Distribution-Github-Action@v1
         if: ${{ github.event.inputs.stage != 'Dev' }}
         with:
@@ -101,3 +101,13 @@ jobs:
           groups: testers
           file: build/Android/GodsAutoBattler.apk
           releaseNotes: ${{ format('[{0}] {1}', github.event.inputs.stage || 'Staging', github.event.inputs.notes || github.event.head_commit.message) }}
+
+      # a Dev build goes only to the "dev" group (made and filled in the App Distribution dashboard), never to testers
+      - uses: wzieba/Firebase-Distribution-Github-Action@v1
+        if: ${{ github.event.inputs.stage == 'Dev' }}
+        with:
+          appId: ${{ secrets.FIREBASE_APP_ID }}
+          serviceCredentialsFileContent: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          groups: dev
+          file: build/Android/GodsAutoBattler.apk
+          releaseNotes: ${{ format('[Dev] {0}', github.event.inputs.notes || github.event.head_commit.message) }}
