@@ -47,12 +47,25 @@ static class EventFights
         return Formation.Place(team);
     }
 
-    public static SimBattleResult Fight(GameDatabase db, string playerId, List<FightUnit> mine, List<FightUnit> foes, string title, string foeName, int maxRounds)
+    /// <summary>Hero XP for every fight (user, 2026-12-26): each of the player's own heroes in it, standing or fallen (as PvpService).</summary>
+    public const int HeroXpWin = 25, HeroXpLoss = 10;
+
+    /// <summary>heroXp: false where the caller pays it itself (PvP).</summary>
+    public static SimBattleResult Fight(GameDatabase db, string playerId, List<FightUnit> mine, List<FightUnit> foes, string title, string foeName, int maxRounds, bool heroXp = true)
     {
         var res = QuickBattleSim.RunMelee(mine, foes, new MeleeSimRequest { Seed = Random.Shared.Next(), MaxRounds = maxRounds });
         (res.Record!.title, res.Record.leftName, res.Record.rightName) = (title, db.PlayerName(playerId), foeName);
-        QuestRewards.Fought(db, playerId, res.Outcome == SimBattleRunner.Outcome.LeftWon);
+        bool won = res.Outcome == SimBattleRunner.Outcome.LeftWon;
+        QuestRewards.Fought(db, playerId, won);
+        if (heroXp) HeroXp(db, playerId, mine.Select(u => u.HeroId), won);
         return res;
+    }
+
+    /// <summary>Gives the fight's Hero XP to the heroes the player owns (an event's lent or drafted heroes get nothing), each once, five at most.</summary>
+    public static void HeroXp(GameDatabase db, string playerId, IEnumerable<string?>? heroes, bool won)
+    {
+        foreach (var h in (heroes ?? []).Where(h => !string.IsNullOrEmpty(h)).Distinct(StringComparer.OrdinalIgnoreCase).Take(5))
+            if (db.OwnsHero(playerId, h!)) db.AddXp(playerId, h!, won ? HeroXpWin : HeroXpLoss);
     }
 
     /// <summary>"Takes 30% more magical damage".</summary>

@@ -131,6 +131,7 @@ sealed class Caravans(GameDatabase db, HeroCombatData heroes, ILogger<Caravans> 
             {
                 var sim = Fight(mine, guards, v.Id, march.ArriveUtc);
                 rep.won = sim.Outcome == SimBattleRunner.Outcome.LeftWon;
+                EventFights.HeroXp(db, playerId, mine.Select(u => u.HeroId), rep.won);
                 rep.replayId = db.SaveReplay(playerId, sim.Record!, label, name, v.Name);
                 (rep.foes, rep.foeLevel) = ([.. guards.Select(u => u.HeroId!)], guards.Max(u => u.Level));
             }

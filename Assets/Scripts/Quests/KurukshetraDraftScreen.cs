@@ -97,7 +97,8 @@ public class KurukshetraDraftScreen
             s = reply.state;
             (choice, taker, prize, sureUntil) = (-1, -1, -1, 0f);
             if (v == null || !IsOpen) return null;
-            Fill();
+            // a fight: the page stays as it was until the battle has been shown, else its result shows while the battle loads (user)
+            if (reply.fight?.record == null) Fill();
             return reply;
         }
         finally { busy = false; }
@@ -132,6 +133,7 @@ public class KurukshetraDraftScreen
         Quests.Report(Quests.Battle);
         if (Replays.Watch(reply.fight.record, false, reply.fight.head, reply.fight.text) == null) { EventFightScreen.Reopen = Type; return; }
         lastResult = null;   // it counted, only the show is missing
+        Fill();
         v.callout.Say($"{reply.fight.text}\nThis fight can't be shown, but it counted.", v.chipBox);
     }
 

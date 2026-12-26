@@ -34,21 +34,30 @@ def test(server):
     check(do(a, "start", heroes=TEN + ["Zeus"]) == "At most 10 heroes" and do(a, "start", heroes=["Loki"]) == "You don't own one of these heroes" and do(a, "start") == "Choose your heroes first", "ten owned heroes at most")
     s = do(a, "start", heroes=TEN)
     check(s["stage"] == "map" and len(s["heroes"]) == 10 and all(h["hp"] == 1 and h["power"] > 0 for h in s["heroes"]), "ten healthy heroes")
-    floor = [x["rooms"] for x in s["steps"][:11]]
-    check(len(s["steps"]) == 33 and all(sum(len(x["rooms"]) for x in s["steps"][f * 11:f * 11 + 11]) == 21 and s["steps"][f * 11 + 10]["rooms"] == ["boss"] for f in range(3)), "21 rooms on each of three floors, the last one its boss")
+    floor = [x["rooms"] for x in s["steps"][1:12]]
+    check(s["steps"][0]["rooms"] == ["start"] and s["path"] == [0], "the team stands at the start")
+    check(len(s["steps"]) == 34 and all(sum(len(x["rooms"]) for x in s["steps"][1 + f * 11:12 + f * 11]) == 21 and s["steps"][11 + f * 11]["rooms"] == ["boss"] for f in range(3)), "21 rooms on each of three floors, the last one its boss")
     check(all(k in ("fight", "elite") for i in (0, 2, 4, 6) for k in floor[i]), "four steps are fights whichever way one goes")
     check(do(a, "start", heroes=TEN) == "You already have a run" and do(a, "enter", index=5) == "Choose one of the bright rooms" and do(a, "relic", index=0) == "The run has moved on. Look again.", "in order")
 
     def rooms(kind):   # a and its run, standing before a room of this kind: path and index
         for step, x in enumerate(s0["steps"]):
-            if kind in x["rooms"]: return [x["rooms"].index(kind) if step < 10 else 0] * step, x["rooms"].index(kind)
+            if kind in x["rooms"]: return [0] + [st * 2 + i for st in range(1, step) for i in range(len(s0["steps"][st]["rooms"]))], step * 2 + x["rooms"].index(kind)   # every room before it cleared
     s0 = s
     def at(p, kind, **more): path, i = rooms(kind); put(p, stage="map", path=path, **more); return do(p, "enter", index=i)
 
-    check(s["open"] == [0, 1] and put(a, path=[0])["open"] == [0, 1] and put(a, path=[0] * 10)["open"] == [0] and put(a, path=[0] * 11)["open"] == [0, 1], "both rooms of the next step, then the boss, then the next floor")
-    steps = raw(a)["steps"]; put(a, steps=[["fight"] * 3] * 2, path=[0])
-    check(state(a)["open"] == [0, 1] and do(a, "enter", index=2) == "Choose one of the bright rooms", "with three beside each other: ahead and to the neighbours")
-    put(a, steps=steps)
+    # rooms are step * 2 + room; the team walks the paths both ways, cleared rooms only walked through
+    floor1 = [st * 2 + i for st in range(1, 11) for i in range(2)]
+    check(s["open"] == [2, 3], "from the start: both rooms of the first step")
+    check(put(a, path=[0, 2])["open"] == [0, 4, 5], "back to the start, or on to the next step (no way straight down)")
+    check(put(a, path=[0, 2, 4])["open"] == [2, 3, 6, 7], "back to either room behind, or ahead")
+    check(put(a, path=[0, 2, 4, 3])["open"] == [0, 4, 5], "the other room of the first step: there by the second")
+    check(put(a, path=[0] + floor1[:-1])["open"] == [18, 19], "the boss waits for every room of the floor")
+    check(put(a, path=[0] + floor1)["open"] == [18, 19, 22], "then it is open")
+    check(put(a, path=[0] + floor1 + [22])["open"] == [24, 25], "past the boss: no way back")
+    put(a, path=[0, 2, 4]); s = do(a, "enter", index=2); check(s["stage"] == "map" and s["path"][-1] == 2, "a cleared room: only walked through")
+    check(do(a, "enter", index=8) == "Choose one of the bright rooms", "not off the paths")
+    put(a, path=[0])
 
     # a fight: health carries over, on both sides
     s = at(a, "elite")
@@ -93,6 +102,15 @@ def test(server):
 
     # the enemies follow the player, not the heroes sent in
     do(weak, "start", heroes=TEN); do(b, "start", heroes=TEN[5:])
+
+    # every fight gives Hero XP: 25 a win, 10 a loss, the heroes in it only
+    xp = lambda p, h: next(x for x in p.get("/heroes")["progress"] if x["hero"] == h)
+    x0, other = xp(weak, "Hanuman"), xp(weak, "Rama")
+    at(weak, "fight"); won = weak.post(URL + "/fight", {"heroesLoadout": pack(["Hanuman"])})["fight"]["won"]
+    x1 = xp(weak, "Hanuman")
+    check(x1["level"] > x0["level"] or x1["xp"] - x0["xp"] == (25 if won else 10), f"Hero XP for the fight: {'won' if won else 'lost'} ({x0['level']}/{x0['xp']} -> {x1['level']}/{x1['xp']})")
+    check(xp(weak, "Rama") == other, "not for those who stayed home")
+    put(weak, stage="map", path=[0], foes=[], heroes=[{"hero": h, "hp": 1} for h in TEN])
     check(state(weak)["steps"] == state(a)["steps"], "the same map for everybody")
     check(raw(weak)["power"] < raw(b)["power"] / 2 and raw(b)["power"] > raw(a)["power"] * 0.9, "as strong as the account, whoever goes in")
 
@@ -103,7 +121,7 @@ def test(server):
     check(b.post(URL + "/reward")["rewards"] == [] and do(b, "start", heroes=TEN) == "One run a day. The next one is ready tomorrow.", "nothing cleared, nothing paid; one run a day")
 
     # the rewards
-    path, _ = rooms("boss"); put(a, stage="map", path=path, floors=0, heroes=[{"hero": h, "hp": 1} for h in TEN]); do(a, "enter", index=0); debug(a, "win"); s = state(a)
+    path, i = rooms("boss"); put(a, stage="map", path=path, floors=0, heroes=[{"hero": h, "hp": 1} for h in TEN]); do(a, "enter", index=i); debug(a, "win"); s = state(a)
     check(s["cleared"] == 1 and s["stage"] == "relic" and s["best"] == 1, "a floor cleared")
     s = do(a, "stop"); check(s["stage"] == "over" and [(x["kind"], x["amount"]) for x in s["prize"]] == [("tokens", 80), ("chest", 1)], "ended early: the first floor's reward")
     before = a.get("/events/active")["tokens"]
@@ -114,6 +132,7 @@ def test(server):
 
     # a run from before runs kept their map
     debug(b, "again"); do(b, "start", heroes=TEN)
+    check(put(b, steps=raw(b)["steps"][1:])["stage"] == "over", "a run from before every room was cleared is over")
     s = put(b, steps=[], floors=1); check(s["stage"] == "over" and s["cleared"] == 1 and {"kind": "tokens", "amount": 80, "id": ""} in b.post(URL + "/reward")["rewards"], "it is over, and paid")
 
     # another day the same run; the week's end pays it

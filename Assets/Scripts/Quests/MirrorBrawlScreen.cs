@@ -113,7 +113,8 @@ public class MirrorBrawlScreen
             if (v == null || !IsOpen) return null;
             if (reply?.state == null) { v.callout.Say(error, at); return null; }
             s = reply.state;
-            Fill();
+            // a fight: the page stays as it was until the battle has been shown, else its result shows while the battle loads (user)
+            if (reply.fight?.record == null) Fill();
             return reply;
         }
         finally { busy = false; }
@@ -133,6 +134,7 @@ public class MirrorBrawlScreen
         lastResult = reply.fight.text;
         Quests.Report(Quests.Battle);
         if (Replays.Watch(reply.fight.record, false, reply.fight.head, reply.fight.text) == null) { EventFightScreen.Reopen = Type; return; }
+        Fill();
         v.last.text = lastResult;   // it counted, only the show is missing
         lastResult = null;
         v.callout.Say("This fight can't be shown, but it counted.", (RectTransform)v.reroll.transform);

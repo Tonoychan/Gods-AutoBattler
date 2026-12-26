@@ -195,6 +195,8 @@ sealed class KingdomKnockout(GameDatabase db, EventBoards boards, HeroCombatData
                     double Share(long hp, List<FightUnit> team) => hp / (double)Math.Max(1, team.Sum(u => (long)u.MaxHp));
                     double l = Share(res.Record!.leftHp.Sum(h => (long)h), left), r = Share(res.Record.rightHp.Sum(h => (long)h), right);
                     string winner = res.Outcome == SimBattleRunner.Outcome.LeftWon ? m.A : res.Outcome == SimBattleRunner.Outcome.RightWon ? m.B : l > r ? m.A : r > l ? m.B : better;
+                    EventFights.HeroXp(db, m.A, left.Select(u => u.HeroId), winner == m.A);   // a bot owns no heroes: nothing
+                    EventFights.HeroXp(db, m.B, right.Select(u => u.HeroId), winner == m.B);
                     m = m with { Winner = winner, ReplayId = db.SaveReplay(m.A, res.Record, $"{k.Name}: {MatchName(m)}", boards.NameOf(m.A), boards.NameOf(m.B)) };
                 }
                 PayBets(k, c, m, bets.Where(b => b.Slot == m.Slot).ToList(), real, now);   // first: the match is over once it is written down

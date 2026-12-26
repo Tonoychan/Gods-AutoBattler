@@ -142,7 +142,7 @@ public class EventFightScreen
     void Tick()
     {
         v.tokensText.text = LiveEvents.Tokens.ToString("N0");
-        if (s == null) return;
+        if (s == null || SceneTransition.Busy) return;   // not while a fight loads: a reload would show its result
         var reset = Utc(s.resetUtc);
         v.timer.text = (s.resetUtc == s.endsUtc ? "Ends in " : "New boss in ") + LiveEvents.Left(reset);
         if (Time.unscaledTime - asked > (reset <= LiveEvents.Now ? 2f : RefreshSeconds)) Load();

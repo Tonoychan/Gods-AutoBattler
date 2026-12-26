@@ -9,11 +9,10 @@ public static class PvpUi
     /// bracket after a tournament match).</summary>
     public static void Watch(WorldServer.PvpFightReply reply, bool ranked, bool tournament)
     {
-        Pvp.TakeServer(reply.state);
         var f = reply.fight;
         Quests.Report(Quests.Battle);
         if (f.won) Quests.Report(Quests.Win);
-        if (f.record == null) return;   // an empty lineup: won without a fight
+        if (f.record == null) { Pvp.TakeServer(reply.state); return; }   // an empty lineup: won without a fight
         Pvp.Reopen = ranked ? Pvp.Mode.Ranked : Pvp.Mode.Unranked;
         Pvp.ShowBracket = tournament;
         string head = f.draw ? "DRAW" : f.won ? "VICTORY" : "DEFEAT";
@@ -21,7 +20,9 @@ public static class PvpUi
         if (ranked && f.delta != 0) line.Add((f.delta > 0 ? "+" : "") + f.delta + " ELO");
         if (f.coins > 0) line.Add("+" + f.coins + " coins");
         if (reply.gems > 0) line.Add("Tournament won: +" + reply.gems + " gems");
-        Replays.Watch(f.record, false, head, line.Count > 0 ? string.Join(" · ", line) : null);
+        // the ladder learns the result after the fight is shown, not while it loads (user)
+        if (Replays.Watch(f.record, false, head, line.Count > 0 ? string.Join(" · ", line) : null) == null) Pvp.TakeServerAfterBattle(reply.state);
+        else Pvp.TakeServer(reply.state);
     }
 
     public static readonly Color Ink = new Color32(0x3B, 0x2A, 0x1E, 0xFF);

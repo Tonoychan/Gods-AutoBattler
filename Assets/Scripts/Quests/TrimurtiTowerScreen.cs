@@ -133,7 +133,7 @@ public class TrimurtiTowerScreen
     void Tick()
     {
         v.tokensText.text = LiveEvents.Tokens.ToString("N0");
-        if (s == null) return;
+        if (s == null || SceneTransition.Busy) return;   // not while a fight loads: a reload would show its result
         var reset = new DateTime(WorldMarchMapper.Ticks(s.resetUtc), DateTimeKind.Utc);
         v.reset.text = LiveEvents.Left(reset);
         if (reset <= LiveEvents.Now && Time.unscaledTime - asked > 2f) Load();

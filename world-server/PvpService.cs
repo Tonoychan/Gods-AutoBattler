@@ -332,7 +332,7 @@ sealed class PvpService(GameDatabase db, HeroCombatData heroes)
         if (theirs.Count == 0) won = true;
         else
         {
-            var res = EventFights.Fight(db, playerId, mine, theirs, mode, foe.name, 30);
+            var res = EventFights.Fight(db, playerId, mine, theirs, mode, foe.name, 30, heroXp: false);
             record = res.Record;
             record!.backdrop = ranked ? 59 : 29;
             won = res.Outcome == SimBattleRunner.Outcome.LeftWon;

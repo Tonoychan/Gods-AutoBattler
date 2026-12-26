@@ -250,8 +250,8 @@ public static partial class WorldServer
     [Serializable] public class DraftUpgrade { public string kind, id; }
     [Serializable] public class DraftPrize { public int wins; public EventRewardWire[] rewards; }
     [Serializable] public class LabyrinthReply { public LabyrinthState state; public FightResult fight; public EventRewardWire[] rewards; }
-    /// <summary>stage: none (no run), map, fight, relic, shop or over. steps: every floor's, each floor ends with its boss. path: which room of
-    /// each step was entered; open: those of the next step the player can go into.</summary>
+    /// <summary>stage: none (no run), map, fight, relic, shop or over. steps: the start, then every floor's, each floor ends with its boss.
+    /// path: every room the team went to, in order, as step * 2 + room (a room in it is cleared); open: the rooms it can go to now.</summary>
     [Serializable] public class LabyrinthState
     {
         public string name, endsUtc, resetUtc, stage;

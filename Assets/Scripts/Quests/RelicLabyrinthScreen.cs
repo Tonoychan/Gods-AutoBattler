@@ -11,7 +11,7 @@ using UnityEngine.UI;
 public class RelicLabyrinthScreen
 {
     public const string Type = "relicLabyrinth";
-    const int Lanes = 3, HealOne = 3, HealAll = 4;
+    const int Lanes = 2, HealOne = 3, HealAll = 4;
     const float SureSeconds = 4f;
 
     static readonly string[] Kinds = { "fight", "elite", "heal", "relic", "shop", "boss" };
@@ -110,7 +110,8 @@ public class RelicLabyrinthScreen
             s = reply.state;
             sureUntil = 0f;
             if (v == null || !IsOpen) return null;
-            Fill();
+            // a fight: the page stays as it was until the battle has been shown, else its result shows while the battle loads (user)
+            if (reply.fight?.record == null) Fill();
             return reply;
         }
         finally { busy = false; }
@@ -139,14 +140,22 @@ public class RelicLabyrinthScreen
         if (step >= s.steps.Length || room >= s.steps[step].rooms.Length) return;
         var at = At(v.nodes[node].button);
         string kind = s.steps[step].rooms[room];
-        if (step != s.path.Length || !s.open.Contains(room)) { v.callout.Say(step < s.path.Length ? "You have passed this room" : About(kind, step) + (step == s.path.Length ? "\nNo way there from your last room" : ""), at); return; }
-        if (await Ask(() => WorldServer.LabyrinthAsync("/enter", room), at) != null && kind == "heal") v.callout.Say($"Everybody who stands heals {s.shrineHeal}%", at);
+        int id = step * Lanes + room;
+        if (id == Here) { v.callout.Say(kind == "start" ? About(kind, step) : "Your team is here", at); return; }
+        if (!s.open.Contains(id))
+        {
+            string why = kind == "boss" ? "Clear every room of this floor first" : "Go there along a path, from a room next to it";
+            v.callout.Say((Been(id) ? "Cleared. " : About(kind, step) + "\n") + why, at);
+            return;
+        }
+        bool fresh = !Been(id);
+        if (await Ask(() => WorldServer.LabyrinthAsync("/enter", id), at) != null && fresh && kind == "heal") v.callout.Say($"Everybody who stands heals {s.shrineHeal}%", at);
     }
 
     string About(string kind, int step) => kind switch
     {
         "fight" => "A fight, for run gold", "elite" => "A harder fight, for more run gold and a relic", "heal" => $"Heals everybody who stands by {s.shrineHeal}%",
-        "relic" => "Choose one of three relics", "shop" => "Sells relics and healing for run gold", _ => $"{HeroName(s.floors[FloorOf(step)].boss)}, the boss of this floor",
+        "relic" => "Choose one of three relics", "shop" => "Sells relics and healing for run gold", "start" => "Your team set out from here", _ => $"{HeroName(s.floors[FloorOf(step)].boss)}, the boss of this floor",
     };
 
     void Stop()
@@ -168,6 +177,7 @@ public class RelicLabyrinthScreen
         Quests.Report(Quests.Battle);
         if (Replays.Watch(reply.fight.record, false, reply.fight.head, reply.fight.text) == null) { EventFightScreen.Reopen = Type; return; }
         lastResult = null;   // it counted, only the show is missing
+        Fill();
         v.callout.Say($"{reply.fight.text}\nThis fight can't be shown, but it counted.", v.chipBox);
     }
 
@@ -270,11 +280,19 @@ public class RelicLabyrinthScreen
     }
 
     /// <summary>The floor of the room the player is in, from 1.</summary>
-    int FloorNow => FloorOf(Mathf.Max(0, s.path.Length - 1)) + 1;
+    int FloorNow => FloorOf(HereStep) + 1;
+
+    /// <summary>A room as the server counts it: step * Lanes + room. path: every room the team went to, in order (world-server
+    /// RelicLabyrinth.Id); a room in it is cleared.</summary>
+    bool Been(int id) => Array.IndexOf(s.path, id) >= 0;
+    /// <summary>The room the team is in.</summary>
+    int Here => s.path.Length == 0 ? 0 : s.path[s.path.Length - 1];
+    int HereStep => Here / Lanes;
+    string RoomNow => s.path.Length > 0 && HereStep < s.steps.Length ? s.steps[HereStep].rooms[Here % Lanes] : "";
 
     void Fill()
     {
-        string room = s.path.Length > 0 && s.path.Length <= s.steps.Length ? s.steps[s.path.Length - 1].rooms[s.path[s.path.Length - 1]] : "";
+        string room = RoomNow;
         v.title.text = s.stage switch { "fight" => $"Floor {FloorNow}: {KindNames[Mathf.Max(0, Array.IndexOf(Kinds, room))].ToLowerInvariant()}", "relic" => "Choose a relic", "shop" => "The merchant", "over" => "The run is over", _ => s.name };
         Chip(s.stage switch
         {
@@ -366,53 +384,53 @@ public class RelicLabyrinthScreen
     /// <summary>The floor a step is on, from 0.</summary>
     int FloorOf(int step) => Mathf.Min(s.floors.Length - 1, s.steps.Take(step).Count(x => x.rooms[0] == "boss"));
 
-    /// <summary>Which rooms of the next step a room leads to (world-server RelicLabyrinth.Open).</summary>
+    /// <summary>Which rooms of the next step a room is joined to (world-server RelicLabyrinth.Leads).</summary>
     static bool Leads(int from, int fromCount, int to, int toCount) => fromCount != toCount || Mathf.Abs(from - to) <= 1;
 
-    YouTag you;
+    MapMarkerView marker;   // the team on the map: the campaign's marker (user)
 
     void FillMap()
     {
-        int now = s.path.Length;
-        if (mapStep != now) (mapStep, floorShown, scrollTo) = (now, FloorOf(now), true);   // the player went on: follow them
+        int now = Mathf.Min(HereStep, s.steps.Length - 1);
+        if (mapStep != s.path.Length) (mapStep, floorShown, scrollTo) = (s.path.Length, FloorOf(now), true);   // the player went on: follow them
         int start = FloorStart(floorShown), count = Mathf.Min(FloorStart(floorShown + 1) - start, v.nodes.Length / Lanes);
         Canvas.ForceUpdateCanvases();   // its size: the page has just been shown
         var window = v.mapScroll.viewport.rect;
         float w = Mathf.Max(v.stepWidth, window.width / count), h = window.height;
         v.map.sizeDelta = new Vector2(w * count, 0f);
-        float roomSize = v.roomSize * (s.steps.Skip(start).Take(count).Max(x => x.rooms.Length) > 2 ? 0.8f : 1f);   // three lines are tighter
-        Vector2 Spot(int i, int room) => new Vector2((i + 0.5f) * w, -h * (room + 0.5f) / s.steps[start + i].rooms.Length + 14f);
+        float roomSize = v.roomSize;
+        // the marker stands on its room, its feet a little below the middle; the top line sits low enough for it and its bubble
+        // reach: from the room's middle up to the top of the marker's bubble (MapMarkerView puts it height + 46 over the feet, bobbing 6)
+        float figure = roomSize * 1.2f, feet = roomSize * 0.3f, reach = figure + 46f + 6f + 40f - feet;
+        float top = Mathf.Max(0f, (reach + 10f + 14f - h / 4f) / 0.75f);   // the top line's middle: top + (h - top) / 4 - 14 down
+        Vector2 Spot(int i, int room) => new Vector2((i + 0.5f) * w, -top - (h - top) * (room + 0.5f) / s.steps[start + i].rooms.Length + 14f);
         for (int i = 0; i < v.nodes.Length; i++)
         {
             var n = v.nodes[i];
-            int step = start + i / Lanes, room = i % Lanes;
+            int step = start + i / Lanes, room = i % Lanes, id = step * Lanes + room;
             bool on = i / Lanes < count && room < s.steps[step].rooms.Length;
             n.root.gameObject.SetActive(on);
             if (!on) continue;
             string kind = s.steps[step].rooms[room];
             int k = Mathf.Max(0, Array.IndexOf(Kinds, kind));
-            bool boss = kind == "boss", done = step < now && s.path[step] == room, next = step == now && s.open.Contains(room);
+            bool boss = kind == "boss", startRoom = kind == "start", done = Been(id), next = s.open.Contains(id) && !done;
             n.root.anchoredPosition = Spot(i / Lanes, room);
             float size = roomSize * (boss ? 1.4f : 1f);   // not the scale: the button's own animation sets that
             n.root.sizeDelta = Vector2.one * size;
             n.back.rectTransform.sizeDelta = Vector2.one * (size - 14f);
             n.icon.rectTransform.sizeDelta = Vector2.one * size * 0.57f;
-            n.back.color = v.roomColors[k];
-            n.icon.sprite = boss ? HeroMenuArt.Face(Hero(s.floors[floorShown].boss)) : v.roomIcons[k];
+            n.back.color = startRoom ? v.ringDone : v.roomColors[k];
+            // the start: where the team stood before the first room, with the face of its first hero
+            n.icon.sprite = boss ? HeroMenuArt.Face(Hero(s.floors[floorShown].boss)) : startRoom && s.heroes.Length > 0 ? HeroMenuArt.Face(Hero(s.heroes[0].hero)) : v.roomIcons[k];
             n.ring.color = done ? v.ringDone : next ? v.ringNext : v.ringLater;
-            n.label.text = KindNames[k];
+            n.label.text = startRoom ? "Start" : KindNames[k];
             n.label.color = next ? v.textNext : Color.white;
-            n.fade.alpha = step < now && !done || step == now && !next ? 0.4f : 1f;
+            n.fade.alpha = done || next || s.open.Contains(id) ? 1f : 0.55f;   // where the team can't go yet is dimmer
         }
-        // YOU on the room the player is in (the last one entered): hard to find on the map (user)
-        int last = now - 1, here = last >= start && last < start + count ? (last - start) * Lanes + s.path[last] : -1;
-        if (here >= 0 && here < v.nodes.Length)
-        {
-            if (you == null) you = YouTag.Make(v.nodes[here].root, v.roomNow.font, YouTag.Points.Down, Vector2.zero);
-            you.transform.SetParent(v.nodes[here].root, false);
-            you.gameObject.SetActive(true);
-        }
-        else if (you != null) you.gameObject.SetActive(false);
+        // the paths: each room to the rooms of the next step it is joined to; the team walks them both ways.
+        // Bright: the ones it walked, and the ones it can take now.
+        var walked = new HashSet<(int, int)>();
+        for (int k = 1; k < s.path.Length; k++) { walked.Add((s.path[k - 1], s.path[k])); walked.Add((s.path[k], s.path[k - 1])); }
         int line = 0;
         for (int i = 0; i + 1 < count; i++)
         {
@@ -421,17 +439,36 @@ public class RelicLabyrinthScreen
                 for (int b = 0; b < tos && line < v.lines.Length; b++)
                 {
                     if (!Leads(a, froms, b, tos)) continue;
-                    bool from = step < now && s.path[step] == a, done = from && step + 1 < now && s.path[step + 1] == b, next = from && step + 1 == now;
+                    int x = step * Lanes + a, y = (step + 1) * Lanes + b;
+                    bool done = walked.Contains((x, y)), next = x == Here && s.open.Contains(y) || y == Here && s.open.Contains(x);
                     var l = v.lines[line++];
                     Vector2 p = Spot(i, a), q = Spot(i + 1, b);
                     l.gameObject.SetActive(true);
                     l.rectTransform.anchoredPosition = p;
                     l.rectTransform.sizeDelta = new Vector2((q - p).magnitude, done || next ? 10f : 6f);
                     l.rectTransform.localEulerAngles = new Vector3(0f, 0f, Mathf.Atan2(q.y - p.y, q.x - p.x) * Mathf.Rad2Deg);
-                    l.color = done ? v.lineDone : next ? v.lineNext : v.lineLater;
+                    l.color = next ? v.lineNext : done ? v.lineDone : v.lineLater;
                 }
         }
         for (; line < v.lines.Length; line++) v.lines[line].gameObject.SetActive(false);
+        // shortcut: the marker stands on the room and doesn't walk the path (MapMarkerView.WalkFrom needs a map with a height); walk it when asked
+        bool shown = s.path.Length > 0 && HereStep >= start && HereStep < start + count;
+        if (shown && marker == null && UiScreens.Instance.mapMarker != null)
+        {
+            marker = UnityEngine.Object.Instantiate(UiScreens.Instance.mapMarker, v.map, false);
+            marker.name = "Team";
+            marker.height = figure;
+            marker.Show(s.heroes.Length > 0 ? Hero(s.heroes[0].hero) : PlayerAvatar.Current());
+            foreach (var g in marker.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;   // taps go to the room under it
+        }
+        if (marker != null)
+        {
+            marker.gameObject.SetActive(shown);
+            var rt = (RectTransform)marker.transform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
+            if (shown) rt.anchoredPosition = Spot(HereStep - start, Here % Lanes) - new Vector2(0f, feet);
+            rt.SetAsLastSibling();
+        }
         if (scrollTo)
         {
             scrollTo = false;
@@ -446,7 +483,10 @@ public class RelicLabyrinthScreen
             v.floorTabs[f].label.text = $"Floor {f + 1}" + (f < s.cleared ? ": cleared" : "");
         }
         int mine = FloorOf(now);
-        v.roomNow.text = $"You are on floor {mine + 1}, room {now - FloorStart(mine) + 1} of {FloorStart(mine + 1) - FloorStart(mine)}";
+        int first = FloorStart(mine), end = FloorStart(mine + 1), all = 0;
+        for (int st = first; st < end; st++) if (s.steps[st].rooms[0] is not ("start" or "boss")) all += s.steps[st].rooms.Length;   // the boss ends the floor, not a room of it
+        int gone = s.path.Distinct().Count(id => id / Lanes >= first && id / Lanes < end && s.steps[id / Lanes].rooms[0] is not ("start" or "boss"));
+        v.roomNow.text = $"Floor {mine + 1}: {gone} of {all} rooms cleared";
         Mates(v.mapHeroes);
         v.standing.text = $"{s.heroes.Count(x => x.hp > 0f)} of {s.heroes.Length} standing";
         Relics(v.mapRelics);
@@ -542,7 +582,7 @@ public class RelicLabyrinthScreen
             f.level.text = $"Level {s.foes[i].level}";
             Health(f.health, s.foes[i].hp);
         }
-        string room = s.steps[s.path.Length - 1].rooms[s.path[s.path.Length - 1]];
+        string room = RoomNow;
         v.fightTitle.text = KindNames[Mathf.Max(0, Array.IndexOf(Kinds, room))];
         v.foePower.text = $"Power {s.foes.Sum(f => f.power * f.hp):N0}";
         bool last = room == "boss" && s.cleared == s.floors.Length - 1;
@@ -642,7 +682,7 @@ public class RelicLabyrinthScreen
         bool all = s.cleared >= s.floors.Length;
         v.overTitle.text = all ? "Labyrinth cleared!" : s.cleared > 0 ? $"Floor {s.cleared} cleared" : "No floor cleared";
         v.overSub.text = s.cleared > 0 && s.cleared >= s.best ? "Your best run this week!" : s.best > 0 ? $"Your best this week: floor {s.best}" : "Next time will go better!";
-        v.overRooms.text = s.path.Length.ToString();
+        v.overRooms.text = Mathf.Max(0, s.path.Distinct().Count() - 1).ToString();   // not the start
         v.overFights.text = s.fights.ToString();
         v.overRelicCount.text = s.relics.Length.ToString();
         v.overGold.text = s.earned.ToString("N0");

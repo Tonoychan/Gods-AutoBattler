@@ -92,7 +92,8 @@ public static class Arena
 
     public static void Tick()
     {
-        if (afterBattle != null && UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != GameScenes.Battle)
+        // not while the clouds close and the Battle scene loads: it isn't the active scene yet then (user saw the result before the fight)
+        if (afterBattle != null && !SceneTransition.Busy && UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != GameScenes.Battle)
         {
             var r = afterBattle;
             afterBattle = null;

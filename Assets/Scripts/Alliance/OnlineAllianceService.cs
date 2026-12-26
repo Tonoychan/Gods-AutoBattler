@@ -300,6 +300,9 @@ public class OnlineAllianceService : LocalAllianceService
         }).ToList();
     }
 
+    /// <summary>Who fights an alliance fight: the lineup (the requests set no team of their own). The server gives them Hero XP.</summary>
+    static string[] Fought() => PlayerLineup.Load().entries.Select(e => e.hero).Where(h => !string.IsNullOrEmpty(h)).ToArray();
+
     public override string StartBossAttack() => Route(() =>
     {
         if (PlayerLineup.Load().entries.Count == 0) return "Set up your Lineup first";
@@ -309,7 +312,7 @@ public class OnlineAllianceService : LocalAllianceService
         CustomBattle.Pending = BossRequest(boss.tier, boss.hp, res =>
         {
             int coins = Coins, tier = boss.tier;
-            res.pending = Report("/alliance/boss/report", new WorldServer.AllianceFightBody { damage = res.damage }, res, () =>
+            res.pending = Report("/alliance/boss/report", new WorldServer.AllianceFightBody { damage = res.damage, won = res.won, heroes = Fought() }, res, () =>
             {
                 if (Mine.boss.tier > tier) res.lines.Add($"<color=#8dff9a>You defeated it! +{Coins - coins} alliance coins. Tier {Mine.boss.tier} is next.</color>");
                 else res.lines.Add($"+{Coins - coins} alliance coins  ·  {Mine.boss.hp:N0} HP left  ·  attacks left today: {BossAttacksLeft}");
@@ -327,7 +330,7 @@ public class OnlineAllianceService : LocalAllianceService
         CustomBattle.Pending = ExpeditionRequest(stage, res =>
         {
             int coins = Coins;
-            res.pending = Report("/alliance/expedition/report", new WorldServer.AllianceFightBody { won = res.won }, res, () =>
+            res.pending = Report("/alliance/expedition/report", new WorldServer.AllianceFightBody { won = res.won, heroes = Fought() }, res, () =>
             {
                 res.lines.Add($"+{Coins - coins} alliance coins");
                 if (!res.won) res.lines.Add("No win this time. Try again tomorrow.");
@@ -348,7 +351,7 @@ public class OnlineAllianceService : LocalAllianceService
         CustomBattle.Pending = WarRequest(d, Mine.war.enemyTag, res =>
         {
             int before = Mine?.war.ourStars ?? 0;
-            res.pending = Report("/alliance/war/report", new WorldServer.AllianceFightBody { stars = res.won ? res.stars : 0 }, res, () =>
+            res.pending = Report("/alliance/war/report", new WorldServer.AllianceFightBody { stars = res.won ? res.stars : 0, heroes = Fought() }, res, () =>
             {
                 var w = Mine.war;
                 int gained = w.ourStars - before;

@@ -149,15 +149,22 @@ sealed class BarbarianSiege(GameDatabase db, EventBoards boards, HeroCombatData 
             int from = s.Wave + 1;
             var had = members.ToDictionary(m => m.PlayerId, m => m.Held);
             var siege = s;
-            members = members.AsParallel().AsOrdered().Select(m =>
+            // every wave is a fight with Hero XP (user): added up here and given once a hero, not from the parallel fights
+            var fought = members.AsParallel().AsOrdered().Select(m =>
             {
+                var xp = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
                 for (int wave = from; wave <= due && !m.Fallen; wave++)
                 {
-                    var (held, hp) = Fight(siege, c, m.PlayerId, wave);
+                    var (held, hp, heroes) = Fight(siege, c, m.PlayerId, wave);
+                    foreach (var h in heroes) xp[h] = xp.GetValueOrDefault(h) + (held ? EventFights.HeroXpWin : EventFights.HeroXpLoss);
                     m = held ? m with { Held = wave, Hp = hp } : m with { Fallen = true };
                 }
-                return m;
+                return (m, xp);
             }).ToList();
+            members = fought.Select(f => f.m).ToList();
+            foreach (var (m, xp) in fought)
+                foreach (var (h, amount) in xp)
+                    if (db.OwnsHero(m.PlayerId, h)) db.AddXp(m.PlayerId, h, amount);
             foreach (var m in members)
             {
                 db.SaveSiegeMember(s.RunKey, m);
@@ -183,13 +190,15 @@ sealed class BarbarianSiege(GameDatabase db, EventBoards boards, HeroCombatData 
         return s;
     }
 
-    (bool held, int hp) Fight(Siege s, SiegeConfig c, string playerId, int wave)
+    /// <summary>heroes: who fought, for their Hero XP.</summary>
+    (bool held, int hp, List<string> heroes) Fight(Siege s, SiegeConfig c, string playerId, int wave)
     {
         var mine = Defence(playerId);
-        if (mine.Count == 0) return (false, 0);
+        if (mine.Count == 0) return (false, 0, []);
         var res = QuickBattleSim.RunMelee(mine, Army(s, c, wave), new MeleeSimRequest { Seed = Seed($"{s.RunKey}|{playerId}|{wave}"), MaxRounds = Rounds });
         long max = Math.Max(1, mine.Sum(u => (long)u.MaxHp));
-        return (res.Outcome == SimBattleRunner.Outcome.LeftWon, (int)Math.Clamp(res.Record!.leftHp.Sum(h => (long)h) * 1000 / max, 0, 1000));
+        return (res.Outcome == SimBattleRunner.Outcome.LeftWon, (int)Math.Clamp(res.Record!.leftHp.Sum(h => (long)h) * 1000 / max, 0, 1000),
+            mine.Select(u => u.HeroId!).Where(h => !string.IsNullOrEmpty(h)).Distinct(StringComparer.OrdinalIgnoreCase).Take(5).ToList());
     }
 
     static int Seed(string s) { int h = 17; foreach (char ch in s) h = unchecked(h * 31 + ch); return h; }

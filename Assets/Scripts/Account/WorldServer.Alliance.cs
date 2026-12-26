@@ -52,7 +52,8 @@ public static partial class WorldServer
     [System.Serializable] public class AllianceShardAskBody { public string item; public bool skill; }
     [System.Serializable] public class AllianceRequestBody { public string id; }
     [System.Serializable] public class AllianceAmountBody { public string id; public int index, coins; }
-    [System.Serializable] public class AllianceFightBody { public long damage; public bool won; public int stars; public string id; }
+    /// <summary>heroes: who fought (the lineup), for their Hero XP on the server.</summary>
+    [System.Serializable] public class AllianceFightBody { public long damage; public bool won; public int stars; public string id; public string[] heroes; }
 
     public static async Task<AllianceStateWire> GetAllianceAsync() => await GetJson<AllianceStateWire>("/alliance");
     public static async Task<AllianceBrowseWire> BrowseAlliancesAsync() => await GetJson<AllianceBrowseWire>("/alliance/browse");

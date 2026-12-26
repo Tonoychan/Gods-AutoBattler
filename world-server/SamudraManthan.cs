@@ -253,7 +253,10 @@ sealed class SamudraManthan(GameDatabase db, EventBoards boards, WorldAllianceSe
         var res = QuickBattleSim.RunMelee(left, right, new MeleeSimRequest { Seed = Random.Shared.Next(), MaxRounds = Rounds });
         RelicLabyrinth.Keep(left, res.Record!.leftHp, attacker.heroes);
         RelicLabyrinth.Keep(right, res.Record.rightHp, defender.heroes);
-        return res.Outcome == SimBattleRunner.Outcome.LeftWon;
+        bool won = res.Outcome == SimBattleRunner.Outcome.LeftWon;
+        if (!string.IsNullOrEmpty(attacker.player)) EventFights.HeroXp(db, attacker.player, left.Select(u => u.HeroId), won);   // bots own no heroes
+        if (!string.IsNullOrEmpty(defender.player)) EventFights.HeroXp(db, defender.player, right.Select(u => u.HeroId), !won);
+        return won;
     }
 
     /// <summary>Opens the battlefield, and does something there first: enter (takes a seat), send a squad, call it back, squads (their lineups for the

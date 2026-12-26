@@ -258,6 +258,8 @@ sealed class AllianceFightBody
 {
     public long damage { get; set; }
     public bool won { get; set; }
+    /// <summary>Who fought, for their Hero XP (the fight runs on the device, like its damage and stars).</summary>
+    public List<string>? heroes { get; set; }
     public int stars { get; set; }
     public string? id { get; set; }
 }

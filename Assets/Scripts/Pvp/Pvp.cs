@@ -52,6 +52,10 @@ public static class Pvp
     public static event Action Changed;
     public static int ChestsWaiting => ServerMode && server?.chests != null ? server.chests.Length : 0;
 
+    static WorldServer.PvpReply afterBattle;
+    /// <summary>A fight's new state, taken once the Battle scene that shows the fight is closed (see Tick; as Arena).</summary>
+    public static void TakeServerAfterBattle(WorldServer.PvpReply r) => afterBattle = r;
+
     public static void TakeServer(WorldServer.PvpReply r)
     {
         if (r == null) return;
@@ -118,6 +122,12 @@ public static class Pvp
 
     public static void Tick()
     {
+        if (afterBattle != null && !SceneTransition.Busy && UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != GameScenes.Battle)
+        {
+            var r = afterBattle;
+            afterBattle = null;
+            TakeServer(r);
+        }
         if (Time.unscaledTime < nextTick) return;
         nextTick = Time.unscaledTime + 1f;
         Ensure();

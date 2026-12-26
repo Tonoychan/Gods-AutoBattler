@@ -109,7 +109,10 @@ def test(server):
 
     # expedition
     check(err(a, "/alliance/expedition/start") is None, "expedition fight")
-    check(err(a, "/alliance/expedition/report", {"won": True}) is None and mine(a)["expeditionWins"] == 1, "a win counts on the stage")
+    hero = a.get("/heroes")["progress"][0]; before = (hero["level"], hero["xp"])
+    check(err(a, "/alliance/expedition/report", {"won": True, "heroes": [hero["hero"], "Loki"]}) is None and mine(a)["expeditionWins"] == 1, "a win counts on the stage")
+    after = next(x for x in a.get("/heroes")["progress"] if x["hero"] == hero["hero"])
+    check(after["level"] > before[0] or after["xp"] - before[1] == 25, f"its heroes get 25 Hero XP for the win ({before} -> {after['level']}, {after['xp']})")
     check(err(a, "/alliance/expedition/start") == "You already fought today", "one expedition fight a day")
 
     # lending

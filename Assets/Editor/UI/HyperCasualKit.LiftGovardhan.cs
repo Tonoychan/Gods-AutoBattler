@@ -109,9 +109,12 @@ public static partial class HyperCasualKit
             CornerRadius(back, 18f);
             Stretch(back.rectTransform, 4, 4, 4, 4);
             var t = new LiftGovardhanView.Tier { root = line.gameObject, line = line, back = back };
-            t.percent = PText(back.transform, "Percent", (i + 1) * 25 + "%", 42, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Title, ML, new Vector2(26f, 0f), new Vector2(150f, 60f));
+            t.percent = PText(back.transform, "Percent", (i + 1) * 25 + "%", 42, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Title, ML, new Vector2(26f, 0f), new Vector2(240f, 60f));
+            // "12,500 pts" fits beside the gifts (user); a bigger goal shrinks the text instead of running under them
+            t.percent.enableAutoSizing = true;
+            (t.percent.fontSizeMin, t.percent.fontSizeMax) = (26f, 42f);
             t.tiles = TileRow(back.transform, "Tiles");
-            Pin(t.tiles, ML, new Vector2(180f, 0f), new Vector2(460f, 94f));
+            Pin(t.tiles, ML, new Vector2(280f, 0f), new Vector2(400f, 94f));
             t.state = PText(back.transform, "State", "Sent by Mail", 26, ParchmentKit.Ink, TextAlignmentOptions.Right, PFont.Black, MR, new Vector2(-26f, 0f), new Vector2(240f, 50f));
             v.tiers[i] = t;
         }

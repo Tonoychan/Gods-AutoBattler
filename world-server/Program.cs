@@ -1324,20 +1324,22 @@ app.MapPost("/alliance/gift/open", (ClaimsPrincipal user, WorldAllianceService a
 }).RequireAuthorization();
 app.MapPost("/alliance/boss/start", (ClaimsPrincipal user, WorldAllianceService al) =>
     AllianceReply(user, al, id => al.StartBoss(id))).RequireAuthorization();
-app.MapPost("/alliance/boss/report", (ClaimsPrincipal user, WorldAllianceService al, AllianceFightBody body) =>
-    AllianceReply(user, al, id => al.ReportBoss(id, body.damage))).RequireAuthorization();
+app.MapPost("/alliance/boss/report", (ClaimsPrincipal user, WorldAllianceService al, GameDatabase db, AllianceFightBody body) =>
+    AllianceReply(user, al, id => Paid(db, id, body, body.won, al.ReportBoss(id, body.damage)))).RequireAuthorization();
 app.MapPost("/alliance/expedition/start", (ClaimsPrincipal user, WorldAllianceService al) =>
     AllianceReply(user, al, id => al.StartExpedition(id))).RequireAuthorization();
-app.MapPost("/alliance/expedition/report", (ClaimsPrincipal user, WorldAllianceService al, AllianceFightBody body) =>
-    AllianceReply(user, al, id => al.ReportExpedition(id, body.won))).RequireAuthorization();
+app.MapPost("/alliance/expedition/report", (ClaimsPrincipal user, WorldAllianceService al, GameDatabase db, AllianceFightBody body) =>
+    AllianceReply(user, al, id => Paid(db, id, body, body.won, al.ReportExpedition(id, body.won)))).RequireAuthorization();
 app.MapPost("/alliance/lend", (ClaimsPrincipal user, WorldAllianceService al, AllianceAmountBody body) =>
     AllianceReply(user, al, id => al.Lend(id, body.id ?? ""))).RequireAuthorization();
 app.MapPost("/alliance/borrow", (ClaimsPrincipal user, WorldAllianceService al, AlliancePlayerBody body) =>
     AllianceReply(user, al, id => al.Borrow(id, body.playerId ?? ""))).RequireAuthorization();
 app.MapPost("/alliance/war/start", (ClaimsPrincipal user, WorldAllianceService al, AllianceFightBody body) =>
     AllianceReply(user, al, id => al.StartWarAttack(id, body.id ?? ""))).RequireAuthorization();
-app.MapPost("/alliance/war/report", (ClaimsPrincipal user, WorldAllianceService al, AllianceFightBody body) =>
-    AllianceReply(user, al, id => al.ReportWar(id, body.stars))).RequireAuthorization();
+app.MapPost("/alliance/war/report", (ClaimsPrincipal user, WorldAllianceService al, GameDatabase db, AllianceFightBody body) =>
+    AllianceReply(user, al, id => Paid(db, id, body, body.stars > 0, al.ReportWar(id, body.stars)))).RequireAuthorization();
+// an alliance fight the server took: its heroes' XP (why: the report's refusal, then nothing is paid)
+static string? Paid(GameDatabase db, string id, AllianceFightBody body, bool won, string? why) { if (why == null) EventFights.HeroXp(db, id, body.heroes, won); return why; }
 
 // Every alliance action answers with the player's new alliance state, or 400 { error, state }.
 static IResult AllianceReply(ClaimsPrincipal user, WorldAllianceService al, Func<string, string?> act)
