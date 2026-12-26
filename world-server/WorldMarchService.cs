@@ -112,6 +112,7 @@ sealed class WorldMarchService
             var (no, speed) = dragon.SetOff(playerId, rally, tripSec, EventClock.Now);
             if (no != null) return (false, null, no);
             tripSec /= speed;
+            homeSec /= speed;   // home as fast: else it stood at the dragon (camping) until the slow way home was due (user)
         }
         var arrive = setOff.AddSeconds(tripSec);
         var back = arrive.AddSeconds(homeSec);

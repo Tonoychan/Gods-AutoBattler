@@ -183,7 +183,11 @@ public class ArenaBoard
             string head = reply.draw ? "DRAW" : reply.won ? "VICTORY" : "DEFEAT";
             string line = (reply.draw ? "No points" : $"{(reply.delta > 0 ? "+" : "")}{reply.delta} points") + $" · Rank #{reply.state?.rank}";
             // the board learns the result after the fight is shown (user: it gave the result away before the battle started)
-            if (Replays.Watch(reply.record, false, head, line) == null) Arena.TakeServerAfterBattle(reply.state);
+            if (Replays.Watch(reply.record, false, head, line) == null)
+            {
+                Arena.TakeServerAfterBattle(reply.state);
+                CustomBattle.ReturnToArena = true;   // Back after the fight opens the Arena again, not the Town (user)
+            }
             else { Arena.TakeServer(reply.state); Say("This fight can't be shown, but it counted.", at); }
         }
         finally { fighting = false; }

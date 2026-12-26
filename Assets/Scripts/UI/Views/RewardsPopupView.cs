@@ -58,12 +58,45 @@ public class RewardsPopupView : MonoBehaviour
         }
         // no hero card: the tiles move up into its place
         tiles.anchoredPosition = new Vector2(tiles.anchoredPosition.x, featured != null ? tileYWithHero : tileYAlone);
+        Rows(made, featured != null);
 
         gameObject.SetActive(true);
         transform.SetAsLastSibling();
         openedAt = Time.unscaledTime;
         StopAllCoroutines();
         StartCoroutine(Appear(made));
+    }
+
+    [Tooltip("How tall the tiles may grow (canvas units), with and without the hero card: more rows shrink them to fit.")]
+    public float tileRoomWithHero = 330f, tileRoomAlone = 620f;
+    const float RowGap = 18f;
+
+    /// <summary>More tiles than fit in a row: rows of the same length, placed by hand (the row's layout is off then), scaled down
+    /// when they would be taller than the room (a Claim all of many letters ran off the screen, user).</summary>
+    void Rows(List<RewardTileView> made, bool withHero)
+    {
+        var row = tiles.GetComponent<HorizontalLayoutGroup>();
+        var size = ((RectTransform)tilePrefab.transform).rect.size;
+        float gap = row != null ? row.spacing : 26f;
+        int count = made.Count, fit = Mathf.Max(1, Mathf.FloorToInt((tiles.rect.width + gap) / (size.x + gap)));
+        int rows = Mathf.CeilToInt(count / (float)fit);
+        tiles.localScale = Vector3.one;
+        if (row != null) row.enabled = rows <= 1;
+        if (rows <= 1) return;
+        int cols = Mathf.CeilToInt(count / (float)rows);   // even rows: 12 make two of 6, not 9 and 3
+        for (int i = 0; i < count; i++)
+        {
+            int r = i / cols, c = i % cols, inRow = Mathf.Min(cols, count - r * cols);
+            var rt = (RectTransform)made[i].transform;
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = new Vector2((c - (inRow - 1) / 2f) * (size.x + gap), ((rows - 1) / 2f - r) * (size.y + RowGap));
+        }
+        float tall = rows * size.y + (rows - 1) * RowGap, room = withHero ? tileRoomWithHero : tileRoomAlone;
+        float scale = Mathf.Min(1f, room / tall);
+        tiles.localScale = Vector3.one * scale;
+        // under the hero card the first row stays where one row would be and the others go below it (they covered its stars)
+        // (the rows' top edge where one row's top edge was: the row's middle, plus half a tile, less the scaled rows' half height)
+        if (withHero) tiles.anchoredPosition += new Vector2(0f, size.y / 2f - ((rows - 1) / 2f * (size.y + RowGap) + size.y / 2f) * scale);
     }
 
     void ShowHero(RewardItem r)

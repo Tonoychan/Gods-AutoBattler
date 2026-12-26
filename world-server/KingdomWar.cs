@@ -92,7 +92,6 @@ sealed class KingdomWar(GameDatabase db, EventBoards boards, SamudraManthan fiel
             {
                 string type = c.days[d];
                 var (start, end) = (DayStart(war, d), DayStart(war, d + 1));
-                if (type == DragonFeast.Type) (start, end) = (start.AddHours(14.5), start.AddHours(15.5));   // the run is the hour it is there
                 if (end <= now || runs.Any(r => r.Type == type && r.Start <= start && r.End >= end)) continue;
                 list.Add(new EventRun($"{war.Id}_{type}", type, Days[type].name, start, end, default));
             }

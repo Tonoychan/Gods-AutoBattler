@@ -48,6 +48,8 @@ def test(server):
     trip = (datetime.fromisoformat(m["arrive"][:19]) - datetime.fromisoformat(m["start"][:19])).total_seconds()
     x = f["dragon"]
     check(trip <= 10 and f["downHeroes"] == [] and server.sql("SELECT COUNT(*) FROM world_hero_down")[0][0] == 0, f"{trip:.0f} seconds away, and nobody has to rest")
+    home = (datetime.fromisoformat(m["back"][:19]) - datetime.fromisoformat(m["arrive"][:19])).total_seconds()
+    check(abs(home - trip) <= 1, f"home as fast as it came ({home:.0f} s), no standing at the dragon")
     check(x["damage"] > 0 and x["best"] and x["rank"] == 1 and x["left"] == 4 and f["replayId"], f"{x['damage']:,} damage by a full squad")
     dm = {"a": [x["damage"]], "mid": [], "new": []}
     for n in range(4): dm["a"].append(hit(a)[1]["dragon"]["damage"])
