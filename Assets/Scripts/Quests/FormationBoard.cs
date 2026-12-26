@@ -72,6 +72,24 @@ public class FormationBoard
         if (cell >= 0) Move(who, cell);
     }
 
+    RoleBadgeView[] badges;
+
+    /// <summary>Each hero's job in the cell's corner, as on the Lineup grid (a copy of the roster card's badge).</summary>
+    RoleBadgeView Badge(int i)
+    {
+        badges ??= new RoleBadgeView[cells.Length];
+        if (badges[i] != null) return badges[i];
+        var src = UiScreens.Instance != null && UiScreens.Instance.rosterCard != null ? UiScreens.Instance.rosterCard.role : null;
+        if (src == null) return null;
+        var b = UnityEngine.Object.Instantiate(src, cells[i].button.transform, false);
+        var rt = (RectTransform)b.transform;
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0f, 1f);
+        rt.anchoredPosition = new Vector2(4f, -4f);
+        rt.sizeDelta = new Vector2(36f, 36f);
+        foreach (var g in b.GetComponentsInChildren<UnityEngine.UI.Graphic>(true)) g.raycastTarget = false;   // the cell takes the taps and drags
+        return badges[i] = b;
+    }
+
     public void Fill(Color empty, Color taken, Color pickedColor)
     {
         for (int i = 0; i < cells.Length; i++)
@@ -79,7 +97,10 @@ public class FormationBoard
             int who = At(i);
             cells[i].back.color = who < 0 ? empty : who == picked ? pickedColor : taken;
             cells[i].face.gameObject.SetActive(who >= 0);
-            if (who >= 0) cells[i].face.Show(Hero(team[who].hero));
+            var hero = who >= 0 ? Hero(team[who].hero) : null;
+            if (who >= 0) cells[i].face.Show(hero);
+            var badge = Badge(i);
+            if (badge != null) { badge.Show(hero); badge.transform.SetAsLastSibling(); }
         }
     }
 }
