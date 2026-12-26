@@ -278,11 +278,10 @@ public class TownHudView : MonoBehaviour
         bool shopOpen = LiveGameData.AllowShop && Onboarding.Reached(BlueprintOnboarding.UnlockDeals);
         if (dealsDot != null) dealsDot.SetActive(shopOpen && PlayerDeals.Current.AnythingReady);
         SetDealsEntryPoints(shopOpen);
-        LayoutSide(TownFeatures.IsUnlocked(TownFeatures.DailyQuests),
-            shopOpen,
-            Onboarding.Reached(BlueprintOnboarding.UnlockMail),
-            Onboarding.Reached(BlueprintOnboarding.UnlockLineup),
-            Onboarding.Reached(BlueprintOnboarding.UnlockEvents));   // the Daily Sign-in came with Events
+        bool eventsOpen = Onboarding.Reached(BlueprintOnboarding.UnlockEvents);
+        LayoutSide((quests, TownFeatures.IsUnlocked(TownFeatures.DailyQuests)), (deals, shopOpen),
+            (mail, Onboarding.Reached(BlueprintOnboarding.UnlockMail)), (calendar, eventsOpen),   // the Daily Sign-in came with Events
+            (events, eventsOpen), (pvp, pvpOpen));
         // Alliance opens with its Town Hall level and a rebuilt Alliance Tower
         Lock(allianceLock, null, !TownFeatures.IsUnlocked(TownFeatures.Alliances) || PlayerBuildings.Current.IsRuined(Buildings.AllianceTower));
         Lock(worldMapLock, null, !LiveGameData.AllowWorldMap || !Onboarding.IsDone || !TownFeatures.IsUnlocked(TownFeatures.WorldMap));
@@ -381,18 +380,22 @@ public class TownHudView : MonoBehaviour
         return a != null && s.HelpsLeftToday > 0 && a.requests.Any(r => r.memberId != s.PlayerId && !r.helpers.Contains(s.PlayerId));
     }
 
-    /// <summary>The right-hand column: a locked button is hidden (not covered) and the ones left close up from the top.</summary>
-    void LayoutSide(bool questsOpen, bool dealsOpen, bool mailOpen, bool lineupOpen, bool calendarOpen)
+    /// <summary>Size of the round buttons on the right (HyperCasualKit.MakeTownHud uses it too).</summary>
+    public const float SideSize = 100f;
+    const float SideTop = -120f, SideRight = -24f, SideColumn = 140f, SideRow = 146f;
+
+    /// <summary>The round buttons on the right, 2 a row: a locked one is hidden (not covered) and the rest close up in order.</summary>
+    void LayoutSide(params (Button button, bool open)[] buttons)
     {
-        float y = -128f;   // HyperCasualKit.MakeTownHud: first button at -128, 146 apart
-        foreach (var (b, open) in new[] { (quests, questsOpen), (deals, dealsOpen), (mail, mailOpen), (lineup, lineupOpen), (calendar, calendarOpen) })
+        int i = 0;
+        foreach (var (b, open) in buttons)
         {
             if (b == null) continue;
             b.gameObject.SetActive(open);
             if (!open) continue;
             var rt = (RectTransform)b.transform;
-            rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, y);
-            y -= 146f;
+            rt.anchoredPosition = new Vector2(SideRight - (1 - i % 2) * SideColumn, SideTop - i / 2 * SideRow);
+            i++;
         }
     }
 

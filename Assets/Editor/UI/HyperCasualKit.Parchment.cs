@@ -13,6 +13,12 @@ public static partial class HyperCasualKit
 
     static readonly Color PCream = ParchmentKit.Hex("E8D6BB");
 
+    /// <summary>While a Glass screen is built: PText uses Exo 2 / Noto Sans instead of Lilita One / Nunito (GlassKit).</summary>
+    static bool GlassFonts;
+
+    /// <summary>The dark pill the shared HUD parts (trackers, chat ticker) sit on: parchment, or Glass_Pill on a Glass screen.</summary>
+    static string HudPill = "Pill_DarkSolid";
+
     static TMP_FontAsset BlackFont => AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/UI/Fonts/Nunito Black SDF.asset");
 
     /// <summary>Text in the parchment fonts: Nunito (body, black) or Lilita One (title, outlined white title).</summary>
@@ -20,13 +26,18 @@ public static partial class HyperCasualKit
     {
         var go = NewUI(name, parent);
         var tmp = go.AddComponent<TextMeshProUGUI>();
-        tmp.font = font switch
+        tmp.font = GlassFonts ? font switch
+        {
+            PFont.Title or PFont.TitleOutlined => GlassKit.TitleFont,
+            PFont.Black => GlassKit.BoldFont,
+            _ => GlassKit.BodyFont,
+        } : font switch
         {
             PFont.Title or PFont.TitleOutlined => ParchmentKit.TitleFont,
             PFont.Black => BlackFont,
             _ => ParchmentKit.BodyFont,
         };
-        if (font == PFont.TitleOutlined) tmp.fontSharedMaterial = ParchmentKit.TitleOutlined;
+        if (font == PFont.TitleOutlined) tmp.fontSharedMaterial = GlassFonts ? GlassKit.TitleShadow : ParchmentKit.TitleOutlined;
         tmp.text = text;
         tmp.fontSize = size;
         tmp.color = color;

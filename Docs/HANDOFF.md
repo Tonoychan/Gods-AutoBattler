@@ -20,6 +20,20 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **2026-12-27, UI restyle "Glass" (branch `UI_UX_Changes`):** the user picked direction G on the design canvas
+  (https://claude.ai/artifact/RG5u2GJg4J4WxKdtWhpYes, page G): D's layout (full-width top bar; trackers left; round
+  buttons 2 a row right; chat above the bar; bottom bar with Campaign as its gold end; round World button in the corner)
+  with clear frosted glass, NO colour tint (user: "blurred glass, no colour"), gold main action, cyan accents, Exo 2 +
+  Noto Sans. Hero/avatar pictures keep the current square gold-framed style (NOT diamonds). Real blur, kept cheap:
+  `GlassBlur` (Scripts/UI) copies the main camera at 1/4 size and Kawase-blurs it into `_GlassBlurTex` only while a
+  `GlassPanel` is on screen; shader `Assets/UI/Glass/GlassUI.shader` (UI/Glass) shows it at 55% brightness under the
+  sprite's frost/edge/sheen. Kit: `Assets/Editor/UI/GlassKit.cs` (Tools > UI > Glass > Make Fonts and Sprites: Glass_*
+  sprites in Assets/UI/Parchment, materials in Assets/Resources/Glass, fonts in Assets/UI/Fonts/Exo2 + NotoSans).
+  Builders: `PText` uses the glass fonts while `GlassFonts` is set; shared HUD parts use `HudPill`; every Glass_* Image
+  (not Glass_Gold) gets the UI/Glass material + GlassPanel. Done: the Town HUD (Tools > UI > Parchment > Rebuild Town
+  HUD builds the glass one; TownHudView.LayoutSide lays out the 6 round buttons, its numbers match the builder; Lineup
+  moved to the bottom bar, Events and PvP to the right). Editor note: a shader reimport shows cyan for a moment.
+  Next: the other screens one at a time, using Docs/UX-Review-2026-12-27.md (top 10 fixes) and Docs/UIMotion.md.
 - **2026-12-25: UGS environments.** The Dev stage (Resources/GameEnvironment) signs in to the UGS environment
   `development` (made by the user in the Unity dashboard); Staging and Production use the project's default,
   `production`. The world server takes only its own environment's tokens (`Ugs:Environment`: `development` in

@@ -73,7 +73,7 @@ public static class ParchmentKit
         }
     }
 
-    static TMP_FontAsset Font(string ttfPath, string name)
+    internal static TMP_FontAsset Font(string ttfPath, string name)
     {
         string path = $"{FontDir}/{name}.asset";
         var fa = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(path);
@@ -96,7 +96,7 @@ public static class ParchmentKit
     // ================================================================== sprites
 
     /// <summary>A rounded box: optional drop shadow below, border, vertical gradient fill, top highlight.</summary>
-    class Box
+    internal class Box
     {
         public int w = 128, h = 128, radius = 24, border, shadow;
         public Color top, bottom, borderColor, shadowColor = Color.clear, highlight = Color.clear;
@@ -172,7 +172,7 @@ public static class ParchmentKit
     }
 
     /// <summary>Signed distance to a rounded box centred at 0 (half size hx, hy).</summary>
-    static float RoundBox(float x, float y, float hx, float hy, float r)
+    internal static float RoundBox(float x, float y, float hx, float hy, float r)
     {
         float qx = Mathf.Abs(x) - hx + r, qy = Mathf.Abs(y) - hy + r;
         float outside = Mathf.Sqrt(Mathf.Max(qx, 0) * Mathf.Max(qx, 0) + Mathf.Max(qy, 0) * Mathf.Max(qy, 0));
@@ -191,7 +191,7 @@ public static class ParchmentKit
         return c;
     }
 
-    static void WriteBox(string name, Box b)
+    internal static void WriteBox(string name, Box b)
     {
         int W = b.w, H = b.h;
         var px = new Color[W * H];
@@ -300,7 +300,7 @@ public static class ParchmentKit
         return Mathf.Min(shaft, head * 0.8f);
     }
 
-    static void Save(string name, int W, int H, Color[] px, Vector4 border)
+    internal static void Save(string name, int W, int H, Color[] px, Vector4 border)
     {
         var tex = new Texture2D(W, H, TextureFormat.RGBA32, false);
         tex.SetPixels(px);
