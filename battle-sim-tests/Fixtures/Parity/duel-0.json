@@ -14,7 +14,8 @@
             "row": 3,
             "skillLevel": 1,
             "useUnique": false,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         }
     ],
     "right": [
@@ -27,7 +28,8 @@
             "row": 1,
             "skillLevel": 1,
             "useUnique": false,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         }
     ],
     "expected": {
@@ -40,9 +42,9 @@
             "",
             "<b>══════ Fight #1 · 1v1 ══════</b>",
             "<color=#FFB84C><b>Left</b></color> <color=#9aa4b5>(Gilgamesh)</color>",
-            "  <color=#FFB84C>Gilgamesh</color> <color=#9aa4b5>HP 457 · ATK 33 · DEF 37 · SPD 29 · ARM 33 · INT 11 · LUK 22</color>",
+            "  <color=#FFB84C>Gilgamesh</color> <color=#ffd27a>Lv 39</color> <color=#9aa4b5>HP 457 · ATK 33 · DEF 37 · SPD 29 · ARM 33 · INT 11 · LUK 22</color>",
             "<color=#80BFFF><b>Right</b></color> <color=#9aa4b5>(Isis)</color>",
-            "  <color=#80BFFF>Isis</color> <color=#9aa4b5>HP 392 · ATK 16 · DEF 24 · SPD 35 · ARM 16 · INT 39 · LUK 20</color>",
+            "  <color=#80BFFF>Isis</color> <color=#ffd27a>Lv 32</color> <color=#9aa4b5>HP 392 · ATK 16 · DEF 24 · SPD 35 · ARM 16 · INT 39 · LUK 20</color>",
             "<color=#9aa4b5>Attack: melee only · Targets: front line first</color>",
             "<b>Round 1</b> <color=#9aa4b5>· cycle 1, round 1/10</color>",
             "  <color=#80BFFF>Isis</color> fires the beam at <color=#FFB84C>Gilgamesh</color>… <color=#b0b0b0>dodged!</color>",

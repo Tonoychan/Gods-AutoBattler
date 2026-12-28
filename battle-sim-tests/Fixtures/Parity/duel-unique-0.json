@@ -14,7 +14,8 @@
             "row": 3,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         }
     ],
     "right": [
@@ -27,7 +28,8 @@
             "row": 3,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         }
     ],
     "expected": {
@@ -40,9 +42,9 @@
             "",
             "<b>══════ Fight #1 · 1v1 ══════</b>",
             "<color=#FFB84C><b>Left</b></color> <color=#9aa4b5>(Gilgamesh)</color>",
-            "  <color=#FFB84C>Gilgamesh</color> <color=#9aa4b5>HP 188 · ATK 14 · DEF 15 · SPD 12 · ARM 14 · INT 5 · LUK 9</color> <color=#9aa4b5>· Skills:</color> <color=#E0A93A>Two-Thirds Divine</color>",
+            "  <color=#FFB84C>Gilgamesh</color> <color=#ffd27a>Lv 2</color> <color=#9aa4b5>HP 188 · ATK 14 · DEF 15 · SPD 12 · ARM 14 · INT 5 · LUK 9</color> <color=#9aa4b5>· Skills:</color> <color=#E0A93A>Two-Thirds Divine</color> <color=#9aa4b5>Lv 1</color>",
             "<color=#80BFFF><b>Right</b></color> <color=#9aa4b5>(Heimdall)</color>",
-            "  <color=#80BFFF>Heimdall</color> <color=#9aa4b5>HP 756 · ATK 39 · DEF 62 · SPD 39 · ARM 50 · INT 17 · LUK 28</color> <color=#9aa4b5>· Skills:</color> <color=#FFD34A>Gjallarhorn Watch</color>",
+            "  <color=#80BFFF>Heimdall</color> <color=#ffd27a>Lv 56</color> <color=#9aa4b5>HP 756 · ATK 39 · DEF 62 · SPD 39 · ARM 50 · INT 17 · LUK 28</color> <color=#9aa4b5>· Skills:</color> <color=#FFD34A>Gjallarhorn Watch</color> <color=#9aa4b5>Lv 1</color>",
             "<color=#9aa4b5>Attack: melee only · Targets: front line first</color>",
             "<b>Round 1</b> <color=#9aa4b5>· cycle 1, round 1/10</color>",
             "  <color=#80BFFF>Heimdall</color> uses <color=#FFD34A><b>Gjallarhorn Watch</b></color>",

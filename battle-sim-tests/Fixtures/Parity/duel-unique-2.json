@@ -14,7 +14,8 @@
             "row": 0,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         }
     ],
     "right": [
@@ -27,7 +28,8 @@
             "row": 3,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         }
     ],
     "expected": {
@@ -40,9 +42,9 @@
             "",
             "<b>══════ Fight #1 · 1v1 ══════</b>",
             "<color=#FFB84C><b>Left</b></color> <color=#9aa4b5>(Brahma)</color>",
-            "  <color=#FFB84C>Brahma</color> <color=#9aa4b5>HP 126 · ATK 5 · DEF 7 · SPD 12 · ARM 6 · INT 12 · LUK 7</color> <color=#9aa4b5>· Skills:</color> <color=#FFD973>Act of Creation</color>",
+            "  <color=#FFB84C>Brahma</color> <color=#ffd27a>Lv 1</color> <color=#9aa4b5>HP 126 · ATK 5 · DEF 7 · SPD 12 · ARM 6 · INT 12 · LUK 7</color> <color=#9aa4b5>· Skills:</color> <color=#FFD973>Act of Creation</color> <color=#9aa4b5>Lv 1</color>",
             "<color=#80BFFF><b>Right</b></color> <color=#9aa4b5>(Kali)</color>",
-            "  <color=#80BFFF>Kali</color> <color=#9aa4b5>HP 230 · ATK 36 · DEF 13 · SPD 31 · ARM 10 · INT 10 · LUK 18</color> <color=#9aa4b5>· Skills:</color> <color=#FF4C4C>Bloodthirst</color>",
+            "  <color=#80BFFF>Kali</color> <color=#ffd27a>Lv 40</color> <color=#9aa4b5>HP 230 · ATK 36 · DEF 13 · SPD 31 · ARM 10 · INT 10 · LUK 18</color> <color=#9aa4b5>· Skills:</color> <color=#FF4C4C>Bloodthirst</color> <color=#9aa4b5>Lv 1</color>",
             "<color=#9aa4b5>Attack: melee only · Targets: front line first</color>",
             "<b>Round 1</b> <color=#9aa4b5>· cycle 1, round 1/10</color>",
             "  <color=#80BFFF>Kali</color> strikes <color=#FFB84C>Brahma</color> for <b>32</b> physical damage <color=#9aa4b5>(94/126 HP left)</color>",

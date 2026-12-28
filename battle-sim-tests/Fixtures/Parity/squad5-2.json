@@ -14,7 +14,8 @@
             "row": 2,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Hermes",
@@ -25,7 +26,8 @@
             "row": 1,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Brahma",
@@ -36,7 +38,8 @@
             "row": 3,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Loki",
@@ -47,7 +50,8 @@
             "row": 3,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Vishnu",
@@ -58,7 +62,8 @@
             "row": 0,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         }
     ],
     "right": [
@@ -71,7 +76,8 @@
             "row": 0,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Kali",
@@ -82,7 +88,8 @@
             "row": 0,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Guanyin",
@@ -93,7 +100,8 @@
             "row": 3,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Osiris",
@@ -104,7 +112,8 @@
             "row": 3,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Ares",
@@ -115,7 +124,8 @@
             "row": 1,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         }
     ],
     "expected": {
@@ -128,17 +138,17 @@
             "",
             "<b>══════ Fight #1 · 5v5 ══════</b>",
             "<color=#FFB84C><b>Left</b></color> <color=#9aa4b5>(Athena & Hermes & Brahma & Loki & Vishnu)</color>",
-            "  <color=#FFB84C>Athena</color> <color=#9aa4b5>HP 404 · ATK 24 · DEF 30 · SPD 27 · ARM 30 · INT 9 · LUK 12</color> <color=#9aa4b5>· Skills:</color> <color=#D9C27A>Aegis Guard</color>",
-            "  <color=#FFB84C>Hermes</color> <color=#9aa4b5>HP 399 · ATK 38 · DEF 25 · SPD 67 · ARM 21 · INT 17 · LUK 25</color> <color=#9aa4b5>· Skills:</color> <color=#9BE3FF>Swift Messenger</color>",
-            "  <color=#FFB84C>Brahma</color> <color=#9aa4b5>HP 248 · ATK 9 · DEF 14 · SPD 23 · ARM 11 · INT 23 · LUK 14</color> <color=#9aa4b5>· Skills:</color> <color=#FFD973>Act of Creation</color>",
-            "  <color=#FFB84C>Loki</color> <color=#9aa4b5>HP 105 · ATK 9 · DEF 5 · SPD 13 · ARM 5 · INT 4 · LUK 9</color> <color=#9aa4b5>· Skills:</color> <color=#58C46A>Trickster's Theft</color>",
-            "  <color=#FFB84C>Vishnu</color> <color=#9aa4b5>HP 385 · ATK 32 · DEF 24 · SPD 35 · ARM 18 · INT 14 · LUK 21</color> <color=#9aa4b5>· Skills:</color> <color=#73B2FF>Preserver's Grace</color>",
+            "  <color=#FFB84C>Athena</color> <color=#ffd27a>Lv 41</color> <color=#9aa4b5>HP 404 · ATK 24 · DEF 30 · SPD 27 · ARM 30 · INT 9 · LUK 12</color> <color=#9aa4b5>· Skills:</color> <color=#D9C27A>Aegis Guard</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Hermes</color> <color=#ffd27a>Lv 36</color> <color=#9aa4b5>HP 399 · ATK 38 · DEF 25 · SPD 67 · ARM 21 · INT 17 · LUK 25</color> <color=#9aa4b5>· Skills:</color> <color=#9BE3FF>Swift Messenger</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Brahma</color> <color=#ffd27a>Lv 25</color> <color=#9aa4b5>HP 248 · ATK 9 · DEF 14 · SPD 23 · ARM 11 · INT 23 · LUK 14</color> <color=#9aa4b5>· Skills:</color> <color=#FFD973>Act of Creation</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Loki</color> <color=#ffd27a>Lv 1</color> <color=#9aa4b5>HP 105 · ATK 9 · DEF 5 · SPD 13 · ARM 5 · INT 4 · LUK 9</color> <color=#9aa4b5>· Skills:</color> <color=#58C46A>Trickster's Theft</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Vishnu</color> <color=#ffd27a>Lv 26</color> <color=#9aa4b5>HP 385 · ATK 32 · DEF 24 · SPD 35 · ARM 18 · INT 14 · LUK 21</color> <color=#9aa4b5>· Skills:</color> <color=#73B2FF>Preserver's Grace</color> <color=#9aa4b5>Lv 1</color>",
             "<color=#80BFFF><b>Right</b></color> <color=#9aa4b5>(Anubis & Kali & Guanyin & Osiris & Ares)</color>",
-            "  <color=#80BFFF>Anubis</color> <color=#9aa4b5>HP 213 · ATK 27 · DEF 13 · SPD 27 · ARM 9 · INT 9 · LUK 16</color> <color=#9aa4b5>· Skills:</color> <color=#C9A227>Weighing of the Heart</color>",
-            "  <color=#80BFFF>Kali</color> <color=#9aa4b5>HP 298 · ATK 46 · DEF 17 · SPD 40 · ARM 13 · INT 13 · LUK 23</color> <color=#9aa4b5>· Skills:</color> <color=#FF4C4C>Bloodthirst</color>",
-            "  <color=#80BFFF>Guanyin</color> <color=#9aa4b5>HP 464 · ATK 19 · DEF 23 · SPD 46 · ARM 23 · INT 42 · LUK 23</color> <color=#9aa4b5>· Skills:</color> <color=#8FDCFF>Vase of Pure Water</color>",
-            "  <color=#80BFFF>Osiris</color> <color=#9aa4b5>HP 359 · ATK 13 · DEF 23 · SPD 26 · ARM 13 · INT 29 · LUK 16</color> <color=#9aa4b5>· Skills:</color> <color=#6FBF6A>Resurrection</color>",
-            "  <color=#80BFFF>Ares</color> <color=#9aa4b5>HP 450 · ATK 56 · DEF 21 · SPD 47 · ARM 17 · INT 17 · LUK 26</color> <color=#9aa4b5>· Skills:</color> <color=#E0443A>Rage of War</color>",
+            "  <color=#80BFFF>Anubis</color> <color=#ffd27a>Lv 32</color> <color=#9aa4b5>HP 213 · ATK 27 · DEF 13 · SPD 27 · ARM 9 · INT 9 · LUK 16</color> <color=#9aa4b5>· Skills:</color> <color=#C9A227>Weighing of the Heart</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Kali</color> <color=#ffd27a>Lv 48</color> <color=#9aa4b5>HP 298 · ATK 46 · DEF 17 · SPD 40 · ARM 13 · INT 13 · LUK 23</color> <color=#9aa4b5>· Skills:</color> <color=#FF4C4C>Bloodthirst</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Guanyin</color> <color=#ffd27a>Lv 56</color> <color=#9aa4b5>HP 464 · ATK 19 · DEF 23 · SPD 46 · ARM 23 · INT 42 · LUK 23</color> <color=#9aa4b5>· Skills:</color> <color=#8FDCFF>Vase of Pure Water</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Osiris</color> <color=#ffd27a>Lv 27</color> <color=#9aa4b5>HP 359 · ATK 13 · DEF 23 · SPD 26 · ARM 13 · INT 29 · LUK 16</color> <color=#9aa4b5>· Skills:</color> <color=#6FBF6A>Resurrection</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Ares</color> <color=#ffd27a>Lv 43</color> <color=#9aa4b5>HP 450 · ATK 56 · DEF 21 · SPD 47 · ARM 17 · INT 17 · LUK 26</color> <color=#9aa4b5>· Skills:</color> <color=#E0443A>Rage of War</color> <color=#9aa4b5>Lv 1</color>",
             "<color=#9aa4b5>Attack: melee only · Targets: front line first</color>",
             "<b>Round 1</b> <color=#9aa4b5>· cycle 1, round 1/10</color>",
             "  <color=#FFB84C>Hermes</color>'s passive <color=#9BE3FF>Winged Sandals</color> <color=#9aa4b5>(<color=#9BE3FF><b>Swift Messenger</b></color>)</color> is active",

@@ -14,7 +14,8 @@
             "row": 2,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Osiris",
@@ -25,7 +26,8 @@
             "row": 3,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Hermes",
@@ -36,7 +38,8 @@
             "row": 1,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         }
     ],
     "right": [
@@ -49,7 +52,8 @@
             "row": 3,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Thor",
@@ -60,7 +64,8 @@
             "row": 1,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Isis",
@@ -71,7 +76,8 @@
             "row": 0,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         }
     ],
     "expected": {
@@ -84,13 +90,13 @@
             "",
             "<b>══════ Fight #1 · 3v3 ══════</b>",
             "<color=#FFB84C><b>Left</b></color> <color=#9aa4b5>(Freya & Osiris & Hermes)</color>",
-            "  <color=#FFB84C>Freya</color> <color=#9aa4b5>HP 218 · ATK 9 · DEF 13 · SPD 24 · ARM 9 · INT 28 · LUK 17</color> <color=#9aa4b5>· Skills:</color> <color=#FFB0D0>Valkyrie's Choice</color>",
-            "  <color=#FFB84C>Osiris</color> <color=#9aa4b5>HP 257 · ATK 9 · DEF 16 · SPD 19 · ARM 9 · INT 21 · LUK 12</color> <color=#9aa4b5>· Skills:</color> <color=#6FBF6A>Resurrection</color>",
-            "  <color=#FFB84C>Hermes</color> <color=#9aa4b5>HP 204 · ATK 19 · DEF 13 · SPD 34 · ARM 11 · INT 9 · LUK 13</color> <color=#9aa4b5>· Skills:</color> <color=#9BE3FF>Swift Messenger</color>",
+            "  <color=#FFB84C>Freya</color> <color=#ffd27a>Lv 10</color> <color=#9aa4b5>HP 218 · ATK 9 · DEF 13 · SPD 24 · ARM 9 · INT 28 · LUK 17</color> <color=#9aa4b5>· Skills:</color> <color=#FFB0D0>Valkyrie's Choice</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Osiris</color> <color=#ffd27a>Lv 21</color> <color=#9aa4b5>HP 257 · ATK 9 · DEF 16 · SPD 19 · ARM 9 · INT 21 · LUK 12</color> <color=#9aa4b5>· Skills:</color> <color=#6FBF6A>Resurrection</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Hermes</color> <color=#ffd27a>Lv 13</color> <color=#9aa4b5>HP 204 · ATK 19 · DEF 13 · SPD 34 · ARM 11 · INT 9 · LUK 13</color> <color=#9aa4b5>· Skills:</color> <color=#9BE3FF>Swift Messenger</color> <color=#9aa4b5>Lv 1</color>",
             "<color=#80BFFF><b>Right</b></color> <color=#9aa4b5>(Apollo & Thor & Isis)</color>",
-            "  <color=#80BFFF>Apollo</color> <color=#9aa4b5>HP 112 · ATK 14 · DEF 6 · SPD 12 · ARM 5 · INT 5 · LUK 7</color> <color=#9aa4b5>· Skills:</color> <color=#FFD86A>Healing Hymn</color>",
-            "  <color=#80BFFF>Thor</color> <color=#9aa4b5>HP 370 · ATK 46 · DEF 18 · SPD 35 · ARM 14 · INT 14 · LUK 25</color> <color=#9aa4b5>· Skills:</color> <color=#6FD3FF>Mjolnir's Thunder</color>",
-            "  <color=#80BFFF>Isis</color> <color=#9aa4b5>HP 432 · ATK 17 · DEF 26 · SPD 39 · ARM 17 · INT 43 · LUK 22</color> <color=#9aa4b5>· Skills:</color> <color=#5FC9C0>Wings of Isis</color>",
+            "  <color=#80BFFF>Apollo</color> <color=#ffd27a>Lv 7</color> <color=#9aa4b5>HP 112 · ATK 14 · DEF 6 · SPD 12 · ARM 5 · INT 5 · LUK 7</color> <color=#9aa4b5>· Skills:</color> <color=#FFD86A>Healing Hymn</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Thor</color> <color=#ffd27a>Lv 31</color> <color=#9aa4b5>HP 370 · ATK 46 · DEF 18 · SPD 35 · ARM 14 · INT 14 · LUK 25</color> <color=#9aa4b5>· Skills:</color> <color=#6FD3FF>Mjolnir's Thunder</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Isis</color> <color=#ffd27a>Lv 59</color> <color=#9aa4b5>HP 432 · ATK 17 · DEF 26 · SPD 39 · ARM 17 · INT 43 · LUK 22</color> <color=#9aa4b5>· Skills:</color> <color=#5FC9C0>Wings of Isis</color> <color=#9aa4b5>Lv 1</color>",
             "<color=#9aa4b5>Attack: melee only · Targets: front line first</color>",
             "<b>Round 1</b> <color=#9aa4b5>· cycle 1, round 1/10</color>",
             "  <color=#FFB84C>Hermes</color>'s passive <color=#9BE3FF>Winged Sandals</color> <color=#9aa4b5>(<color=#9BE3FF><b>Swift Messenger</b></color>)</color> is active",

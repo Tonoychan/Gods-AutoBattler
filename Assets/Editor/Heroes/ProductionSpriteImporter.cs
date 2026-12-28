@@ -20,6 +20,7 @@ using UnityEngine;
 ///           Attack.holds  = 4:2,7:2     clip frame:ticks to hold
 ///           RangedAttack.source = Cast  take the frames from another animation's image
 ///           Death.scale   = 1.05        size vs Idle (default: matched automatically)
+///           Idle.anchor   = feet        each frame on its own legs (default: where the sheet cell puts it)
 ///           Attack.fps    = 14
 ///           Hit.rows      = 2           the image has 2 rows instead of the usual 1
 ///           RangedAttack.firePoint = 0.68,0.94   where the shot leaves (units from the feet), if the tip isn't found
@@ -40,6 +41,9 @@ public static class ProductionSpriteImporter
     public const string BeastDefFolder = "Assets/Heroes/Beasts";
     /// <summary>Regular World Map beasts with their own art (not a hero tint): same import, same definitions folder.</summary>
     public const string MobRoot = "Assets/SpriteSheets/Beasts";
+    /// <summary>Villains: no skills, no Walk/Cast; definitions in Assets/Heroes/Enemies.</summary>
+    public const string VillainRoot = "Assets/SpriteSheets/Villains";
+    public const string VillainDefFolder = "Assets/Heroes/Enemies";
 
     /// <summary>Idle body height in the atlas (pixels). The battle shows heroes about 280 px tall on a 1080p phone.</summary>
     public const float TargetBodyPx = 340f;
@@ -65,6 +69,8 @@ public static class ProductionSpriteImporter
         public bool flip;
         /// <summary>mode = pingpong: the frames play forward, then back (1-6 → 1..6,5..2), looping smoothly.</summary>
         public bool pingpong;
+        /// <summary>anchor = feet: each frame stands on its own legs (Gemini drifted the figure across its cells).</summary>
+        public bool feetAnchor;
         /// <summary>Set by hand in import.txt (units from the feet) when the weapon tip can't be found.</summary>
         public Vector2? firePoint;
         public List<int> frames;
@@ -165,7 +171,10 @@ public static class ProductionSpriteImporter
                     spec.rows = src.rows; spec.cols = src.cols; spec.rest = src.rest;
                     break;
                 // frames already sit where their sheet cell puts them (rest pose's feet, not each frame's body)
-                case "anchor": if (!val.Equals("sheet", StringComparison.OrdinalIgnoreCase)) log.Add($"  ⚠ import.txt: only anchor = sheet is supported ('{raw}')"); break;
+                case "anchor":
+                    if (val.Equals("feet", StringComparison.OrdinalIgnoreCase)) spec.feetAnchor = true;
+                    else if (!val.Equals("sheet", StringComparison.OrdinalIgnoreCase)) log.Add($"  ⚠ import.txt: anchor is sheet or feet ('{raw}')");
+                    break;
                 default:   // an event, e.g. Strike = 4
                     if (int.TryParse(val, out int at)) spec.events[key] = at;
                     else log.Add($"  ⚠ import.txt: unknown key '{key}' in '{raw}'");
@@ -179,15 +188,22 @@ public static class ProductionSpriteImporter
     [MenuItem("Tools/Heroes/Import High Beast Sprites")]
     static void ImportBeastsMenu()
     {
-        foreach (var folder in AssetDatabase.GetSubFolders(BeastRoot).Select(Path.GetFileName))
+        foreach (var folder in LatestFolders(BeastRoot))
             Debug.Log(Import(folder, null, BeastRoot));
     }
 
     [MenuItem("Tools/Heroes/Import Beast Sprites")]
     static void ImportMobsMenu()
     {
-        foreach (var folder in AssetDatabase.GetSubFolders(MobRoot).Select(Path.GetFileName))
+        foreach (var folder in LatestFolders(MobRoot))
             Debug.Log(Import(folder, null, MobRoot));
+    }
+
+    [MenuItem("Tools/Heroes/Import Villain Sprites")]
+    static void ImportVillainsMenu()
+    {
+        foreach (var folder in LatestFolders(VillainRoot))
+            Debug.Log(Import(folder, null, VillainRoot));
     }
 
     [MenuItem("Tools/Heroes/Import Production Sprites")]
@@ -207,8 +223,8 @@ public static class ProductionSpriteImporter
     }
 
     /// <summary>One folder per hero: the highest version (a redo goes in &lt;Hero&gt;_v2, _v3, ... next to the old art).</summary>
-    public static List<string> LatestFolders() =>
-        AssetDatabase.GetSubFolders(Root).Select(Path.GetFileName)
+    public static List<string> LatestFolders(string root = Root) =>
+        AssetDatabase.GetSubFolders(root).Select(Path.GetFileName)
             .GroupBy(f => ParseFolder(f).hero)
             .Select(g => g.OrderByDescending(f => ParseFolder(f).version).First())
             .ToList();
@@ -243,7 +259,7 @@ public static class ProductionSpriteImporter
     public static string Import(string folder, string previewPath = null, string root = Root)
     {
         string dir = $"{root}/{folder}";
-        string defFolder = root == Root ? DefFolder : BeastDefFolder;
+        string defFolder = root == Root ? DefFolder : root == VillainRoot ? VillainDefFolder : BeastDefFolder;
         string hero = ParseFolder(folder).hero;
         var log = new List<string> { folder == hero ? $"{hero}:" : $"{hero} (from {folder}):" };
         var specs = DefaultSpecs();
@@ -775,7 +791,7 @@ public static class ProductionSpriteImporter
         {
             var fr = frames.FirstOrDefault(f => f.orig == orig);
             if (fr == null || !fr.any) { log.Add($"  ⚠ {spec.anim}: frame {orig} is empty, skipped"); continue; }
-            float ax = (fr.col + 0.5f) * cw + offX;
+            float ax = spec.feetAnchor ? fr.lowCx : (fr.col + 0.5f) * cw + offX;
             float ay = baseline[fr.row];
             var o = Resample(fr, k, ax, ay, W, R, G, B, A);
             o.anim = spec.anim;

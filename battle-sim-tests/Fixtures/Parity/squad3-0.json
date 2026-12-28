@@ -14,7 +14,8 @@
             "row": 0,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Hermes",
@@ -25,7 +26,8 @@
             "row": 0,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Durga",
@@ -36,7 +38,8 @@
             "row": 3,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         }
     ],
     "right": [
@@ -49,7 +52,8 @@
             "row": 1,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Susanoo",
@@ -60,7 +64,8 @@
             "row": 2,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Rama",
@@ -71,7 +76,8 @@
             "row": 2,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         }
     ],
     "expected": {
@@ -84,13 +90,13 @@
             "",
             "<b>══════ Fight #1 · 3v3 ══════</b>",
             "<color=#FFB84C><b>Left</b></color> <color=#9aa4b5>(Maui & Hermes & Durga)</color>",
-            "  <color=#FFB84C>Maui</color> <color=#9aa4b5>HP 206 · ATK 25 · DEF 10 · SPD 20 · ARM 8 · INT 8 · LUK 16</color> <color=#9aa4b5>· Skills:</color> <color=#E08A4A>Hook of Maui</color>",
-            "  <color=#FFB84C>Hermes</color> <color=#9aa4b5>HP 228 · ATK 22 · DEF 14 · SPD 38 · ARM 12 · INT 10 · LUK 14</color> <color=#9aa4b5>· Skills:</color> <color=#9BE3FF>Swift Messenger</color>",
-            "  <color=#FFB84C>Durga</color> <color=#9aa4b5>HP 124 · ATK 16 · DEF 7 · SPD 14 · ARM 5 · INT 5 · LUK 7</color> <color=#9aa4b5>· Skills:</color> <color=#FF7A3A>Eight-Armed Fury</color>",
+            "  <color=#FFB84C>Maui</color> <color=#ffd27a>Lv 25</color> <color=#9aa4b5>HP 206 · ATK 25 · DEF 10 · SPD 20 · ARM 8 · INT 8 · LUK 16</color> <color=#9aa4b5>· Skills:</color> <color=#E08A4A>Hook of Maui</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Hermes</color> <color=#ffd27a>Lv 36</color> <color=#9aa4b5>HP 228 · ATK 22 · DEF 14 · SPD 38 · ARM 12 · INT 10 · LUK 14</color> <color=#9aa4b5>· Skills:</color> <color=#9BE3FF>Swift Messenger</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Durga</color> <color=#ffd27a>Lv 3</color> <color=#9aa4b5>HP 124 · ATK 16 · DEF 7 · SPD 14 · ARM 5 · INT 5 · LUK 7</color> <color=#9aa4b5>· Skills:</color> <color=#FF7A3A>Eight-Armed Fury</color> <color=#9aa4b5>Lv 1</color>",
             "<color=#80BFFF><b>Right</b></color> <color=#9aa4b5>(Gilgamesh & Susanoo & Rama)</color>",
-            "  <color=#80BFFF>Gilgamesh</color> <color=#9aa4b5>HP 290 · ATK 21 · DEF 23 · SPD 19 · ARM 21 · INT 7 · LUK 14</color> <color=#9aa4b5>· Skills:</color> <color=#E0A93A>Two-Thirds Divine</color>",
-            "  <color=#80BFFF>Susanoo</color> <color=#9aa4b5>HP 164 · ATK 22 · DEF 7 · SPD 19 · ARM 7 · INT 7 · LUK 16</color> <color=#9aa4b5>· Skills:</color> <color=#5AA9E6>Storm Blade</color>",
-            "  <color=#80BFFF>Rama</color> <color=#9aa4b5>HP 281 · ATK 44 · DEF 12 · SPD 34 · ARM 12 · INT 12 · LUK 25</color> <color=#9aa4b5>· Skills:</color> <color=#7AD7FF>Kodanda Arrow</color>",
+            "  <color=#80BFFF>Gilgamesh</color> <color=#ffd27a>Lv 34</color> <color=#9aa4b5>HP 290 · ATK 21 · DEF 23 · SPD 19 · ARM 21 · INT 7 · LUK 14</color> <color=#9aa4b5>· Skills:</color> <color=#E0A93A>Two-Thirds Divine</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Susanoo</color> <color=#ffd27a>Lv 3</color> <color=#9aa4b5>HP 164 · ATK 22 · DEF 7 · SPD 19 · ARM 7 · INT 7 · LUK 16</color> <color=#9aa4b5>· Skills:</color> <color=#5AA9E6>Storm Blade</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Rama</color> <color=#ffd27a>Lv 54</color> <color=#9aa4b5>HP 281 · ATK 44 · DEF 12 · SPD 34 · ARM 12 · INT 12 · LUK 25</color> <color=#9aa4b5>· Skills:</color> <color=#7AD7FF>Kodanda Arrow</color> <color=#9aa4b5>Lv 1</color>",
             "<color=#9aa4b5>Attack: melee only · Targets: front line first</color>",
             "<b>Round 1</b> <color=#9aa4b5>· cycle 1, round 1/10</color>",
             "  <color=#FFB84C>Hermes</color>'s passive <color=#9BE3FF>Winged Sandals</color> <color=#9aa4b5>(<color=#9BE3FF><b>Swift Messenger</b></color>)</color> is active",

@@ -14,7 +14,8 @@
             "row": 1,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Durga",
@@ -25,7 +26,8 @@
             "row": 2,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Ganesha",
@@ -36,7 +38,8 @@
             "row": 0,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Hanuman",
@@ -47,7 +50,8 @@
             "row": 3,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Kali",
@@ -58,7 +62,8 @@
             "row": 1,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         }
     ],
     "right": [
@@ -71,7 +76,8 @@
             "row": 1,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Lakshmi",
@@ -82,7 +88,8 @@
             "row": 2,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Rama",
@@ -93,7 +100,8 @@
             "row": 0,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Shiva",
@@ -104,7 +112,8 @@
             "row": 3,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Vishnu",
@@ -115,7 +124,8 @@
             "row": 1,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         }
     ],
     "expected": {
@@ -128,17 +138,17 @@
             "",
             "<b>══════ Fight #1 · 5v5 ══════</b>",
             "<color=#FFB84C><b>Left</b></color> <color=#9aa4b5>(Brahma & Durga & Ganesha & Hanuman & Kali)</color>",
-            "  <color=#FFB84C>Brahma</color> <color=#9aa4b5>HP 408 · ATK 15 · DEF 22 · SPD 37 · ARM 19 · INT 37 · LUK 22</color> <color=#9aa4b5>· Skills:</color> <color=#FFD973>Act of Creation</color>",
-            "  <color=#FFB84C>Durga</color> <color=#9aa4b5>HP 371 · ATK 48 · DEF 22 · SPD 41 · ARM 15 · INT 15 · LUK 22</color> <color=#9aa4b5>· Skills:</color> <color=#FF7A3A>Eight-Armed Fury</color>",
-            "  <color=#FFB84C>Ganesha</color> <color=#9aa4b5>HP 538 · ATK 22 · DEF 37 · SPD 26 · ARM 37 · INT 11 · LUK 19</color> <color=#9aa4b5>· Skills:</color> <color=#FFB347>Remover of Obstacles</color>",
-            "  <color=#FFB84C>Hanuman</color> <color=#9aa4b5>HP 501 · ATK 33 · DEF 33 · SPD 33 · ARM 33 · INT 11 · LUK 19</color> <color=#9aa4b5>· Skills:</color> <color=#D98A3A>Mountain Bearer</color>",
-            "  <color=#FFB84C>Kali</color> <color=#9aa4b5>HP 334 · ATK 52 · DEF 19 · SPD 45 · ARM 15 · INT 15 · LUK 26</color> <color=#9aa4b5>· Skills:</color> <color=#FF4C4C>Bloodthirst</color>",
+            "  <color=#FFB84C>Brahma</color> <color=#ffd27a>Lv 40</color> <color=#9aa4b5>HP 408 · ATK 15 · DEF 22 · SPD 37 · ARM 19 · INT 37 · LUK 22</color> <color=#9aa4b5>· Skills:</color> <color=#FFD973>Act of Creation</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Durga</color> <color=#ffd27a>Lv 40</color> <color=#9aa4b5>HP 371 · ATK 48 · DEF 22 · SPD 41 · ARM 15 · INT 15 · LUK 22</color> <color=#9aa4b5>· Skills:</color> <color=#FF7A3A>Eight-Armed Fury</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Ganesha</color> <color=#ffd27a>Lv 40</color> <color=#9aa4b5>HP 538 · ATK 22 · DEF 37 · SPD 26 · ARM 37 · INT 11 · LUK 19</color> <color=#9aa4b5>· Skills:</color> <color=#FFB347>Remover of Obstacles</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Hanuman</color> <color=#ffd27a>Lv 40</color> <color=#9aa4b5>HP 501 · ATK 33 · DEF 33 · SPD 33 · ARM 33 · INT 11 · LUK 19</color> <color=#9aa4b5>· Skills:</color> <color=#D98A3A>Mountain Bearer</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Kali</color> <color=#ffd27a>Lv 40</color> <color=#9aa4b5>HP 334 · ATK 52 · DEF 19 · SPD 45 · ARM 15 · INT 15 · LUK 26</color> <color=#9aa4b5>· Skills:</color> <color=#FF4C4C>Bloodthirst</color> <color=#9aa4b5>Lv 1</color>",
             "<color=#80BFFF><b>Right</b></color> <color=#9aa4b5>(Krishna & Lakshmi & Rama & Shiva & Vishnu)</color>",
-            "  <color=#80BFFF>Krishna</color> <color=#9aa4b5>HP 371 · ATK 33 · DEF 22 · SPD 48 · ARM 19 · INT 15 · LUK 30</color> <color=#9aa4b5>· Skills:</color> <color=#FFD34A>Charioteer's Counsel</color>",
-            "  <color=#80BFFF>Lakshmi</color> <color=#9aa4b5>HP 371 · ATK 15 · DEF 22 · SPD 37 · ARM 15 · INT 30 · LUK 33</color> <color=#9aa4b5>· Skills:</color> <color=#FF9CCF>Lotus Blessing</color>",
-            "  <color=#80BFFF>Rama</color> <color=#9aa4b5>HP 334 · ATK 52 · DEF 15 · SPD 41 · ARM 15 · INT 15 · LUK 30</color> <color=#9aa4b5>· Skills:</color> <color=#7AD7FF>Kodanda Arrow</color>",
-            "  <color=#80BFFF>Shiva</color> <color=#9aa4b5>HP 371 · ATK 15 · DEF 19 · SPD 37 · ARM 15 · INT 48 · LUK 26</color> <color=#9aa4b5>· Skills:</color> <color=#99BFFF>Tandava</color>",
-            "  <color=#80BFFF>Vishnu</color> <color=#9aa4b5>HP 408 · ATK 33 · DEF 26 · SPD 37 · ARM 19 · INT 15 · LUK 22</color> <color=#9aa4b5>· Skills:</color> <color=#73B2FF>Preserver's Grace</color>",
+            "  <color=#80BFFF>Krishna</color> <color=#ffd27a>Lv 40</color> <color=#9aa4b5>HP 371 · ATK 33 · DEF 22 · SPD 48 · ARM 19 · INT 15 · LUK 30</color> <color=#9aa4b5>· Skills:</color> <color=#FFD34A>Charioteer's Counsel</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Lakshmi</color> <color=#ffd27a>Lv 40</color> <color=#9aa4b5>HP 371 · ATK 15 · DEF 22 · SPD 37 · ARM 15 · INT 30 · LUK 33</color> <color=#9aa4b5>· Skills:</color> <color=#FF9CCF>Lotus Blessing</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Rama</color> <color=#ffd27a>Lv 40</color> <color=#9aa4b5>HP 334 · ATK 52 · DEF 15 · SPD 41 · ARM 15 · INT 15 · LUK 30</color> <color=#9aa4b5>· Skills:</color> <color=#7AD7FF>Kodanda Arrow</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Shiva</color> <color=#ffd27a>Lv 40</color> <color=#9aa4b5>HP 371 · ATK 15 · DEF 19 · SPD 37 · ARM 15 · INT 48 · LUK 26</color> <color=#9aa4b5>· Skills:</color> <color=#99BFFF>Tandava</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Vishnu</color> <color=#ffd27a>Lv 40</color> <color=#9aa4b5>HP 408 · ATK 33 · DEF 26 · SPD 37 · ARM 19 · INT 15 · LUK 22</color> <color=#9aa4b5>· Skills:</color> <color=#73B2FF>Preserver's Grace</color> <color=#9aa4b5>Lv 1</color>",
             "<color=#9aa4b5>Attack: melee only · Targets: front line first</color>",
             "<b>Round 1</b> <color=#9aa4b5>· cycle 1, round 1/10</color>",
             "  <color=#80BFFF>Krishna</color> uses <color=#FFD34A><b>Charioteer's Counsel</b></color>",

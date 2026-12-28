@@ -17,7 +17,8 @@
             "equippedSkillIds": [
                 "35_SpiritWard",
                 "58_ClearMind"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Aphrodite",
@@ -31,7 +32,8 @@
             "equippedSkillIds": [
                 "09_ExecutionersEdge",
                 "07_VenomEdge"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Brahma",
@@ -45,7 +47,8 @@
             "equippedSkillIds": [
                 "10_DisarmingStrike",
                 "34_IronSkin"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Apollo",
@@ -59,7 +62,8 @@
             "equippedSkillIds": [
                 "23_Purge",
                 "04_ArmourBreaker"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Heimdall",
@@ -73,7 +77,8 @@
             "equippedSkillIds": [
                 "42_CriticalEye",
                 "22_Rejuvenate"
-            ]
+            ],
+            "rules": []
         }
     ],
     "right": [
@@ -89,7 +94,8 @@
             "equippedSkillIds": [
                 "45_CounterStance",
                 "16_Thunderclap"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Lakshmi",
@@ -103,7 +109,8 @@
             "equippedSkillIds": [
                 "11_HushBlow",
                 "52_BattleBanner"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Kali",
@@ -117,7 +124,8 @@
             "equippedSkillIds": [
                 "15_FireArrowVolley",
                 "34_IronSkin"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Thor",
@@ -131,7 +139,8 @@
             "equippedSkillIds": [
                 "02_Cleave",
                 "14_HealBreaker"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Amaterasu",
@@ -145,7 +154,8 @@
             "equippedSkillIds": [
                 "04_ArmourBreaker",
                 "10_DisarmingStrike"
-            ]
+            ],
+            "rules": []
         }
     ],
     "expected": {
@@ -158,17 +168,17 @@
             "",
             "<b>══════ Fight #1 · 5v5 ══════</b>",
             "<color=#FFB84C><b>Left</b></color> <color=#9aa4b5>(Thoth & Aphrodite & Brahma & Apollo & Heimdall)</color>",
-            "  <color=#FFB84C>Thoth</color> <color=#9aa4b5>HP 314 · ATK 13 · DEF 17 · SPD 40 · ARM 17 · INT 36 · LUK 20</color> <color=#9aa4b5>· Skills:</color> <color=#E8C86A>Scribe's Insight</color>, <color=#9FB8FF>Spirit Ward</color>, <color=#C8F0FF>Clear Mind</color>",
-            "  <color=#FFB84C>Aphrodite</color> <color=#9aa4b5>HP 474 · ATK 20 · DEF 25 · SPD 60 · ARM 25 · INT 50 · LUK 45</color> <color=#9aa4b5>· Skills:</color> <color=#FF6FAE>Enchanting Kiss</color>, <color=#D02F2F>Executioner's Edge</color>, <color=#7BD13A>Venom Edge</color>",
-            "  <color=#FFB84C>Brahma</color> <color=#9aa4b5>HP 290 · ATK 11 · DEF 16 · SPD 26 · ARM 13 · INT 26 · LUK 16</color> <color=#9aa4b5>· Skills:</color> <color=#FFD973>Act of Creation</color>, <color=#C9C9C9>Disarming Strike</color>, <color=#A7B4C2>Iron Skin</color>",
-            "  <color=#FFB84C>Apollo</color> <color=#9aa4b5>HP 305 · ATK 37 · DEF 17 · SPD 34 · ARM 14 · INT 14 · LUK 20</color> <color=#9aa4b5>· Skills:</color> <color=#FFD86A>Healing Hymn</color>, <color=#FFF2A8>Purge</color>, <color=#B08A5A>Armour Breaker</color>",
-            "  <color=#FFB84C>Heimdall</color> <color=#9aa4b5>HP 298 · ATK 15 · DEF 24 · SPD 15 · ARM 20 · INT 7 · LUK 11</color> <color=#9aa4b5>· Skills:</color> <color=#FFD34A>Gjallarhorn Watch</color>, <color=#FFD54A>Critical Eye</color>, <color=#8CFFB0>Rejuvenate</color>",
+            "  <color=#FFB84C>Thoth</color> <color=#ffd27a>Lv 33</color> <color=#9aa4b5>HP 314 · ATK 13 · DEF 17 · SPD 40 · ARM 17 · INT 36 · LUK 20</color> <color=#9aa4b5>· Skills:</color> <color=#E8C86A>Scribe's Insight</color> <color=#9aa4b5>Lv 1</color>, <color=#9FB8FF>Spirit Ward</color> <color=#9aa4b5>Lv 1</color>, <color=#C8F0FF>Clear Mind</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Aphrodite</color> <color=#ffd27a>Lv 54</color> <color=#9aa4b5>HP 474 · ATK 20 · DEF 25 · SPD 60 · ARM 25 · INT 50 · LUK 45</color> <color=#9aa4b5>· Skills:</color> <color=#FF6FAE>Enchanting Kiss</color> <color=#9aa4b5>Lv 1</color>, <color=#D02F2F>Executioner's Edge</color> <color=#9aa4b5>Lv 1</color>, <color=#7BD13A>Venom Edge</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Brahma</color> <color=#ffd27a>Lv 42</color> <color=#9aa4b5>HP 290 · ATK 11 · DEF 16 · SPD 26 · ARM 13 · INT 26 · LUK 16</color> <color=#9aa4b5>· Skills:</color> <color=#FFD973>Act of Creation</color> <color=#9aa4b5>Lv 1</color>, <color=#C9C9C9>Disarming Strike</color> <color=#9aa4b5>Lv 1</color>, <color=#A7B4C2>Iron Skin</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Apollo</color> <color=#ffd27a>Lv 29</color> <color=#9aa4b5>HP 305 · ATK 37 · DEF 17 · SPD 34 · ARM 14 · INT 14 · LUK 20</color> <color=#9aa4b5>· Skills:</color> <color=#FFD86A>Healing Hymn</color> <color=#9aa4b5>Lv 1</color>, <color=#FFF2A8>Purge</color> <color=#9aa4b5>Lv 1</color>, <color=#B08A5A>Armour Breaker</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Heimdall</color> <color=#ffd27a>Lv 24</color> <color=#9aa4b5>HP 298 · ATK 15 · DEF 24 · SPD 15 · ARM 20 · INT 7 · LUK 11</color> <color=#9aa4b5>· Skills:</color> <color=#FFD34A>Gjallarhorn Watch</color> <color=#9aa4b5>Lv 1</color>, <color=#FFD54A>Critical Eye</color> <color=#9aa4b5>Lv 1</color>, <color=#8CFFB0>Rejuvenate</color> <color=#9aa4b5>Lv 1</color>",
             "<color=#80BFFF><b>Right</b></color> <color=#9aa4b5>(Hanuman & Lakshmi & Kali & Thor & Amaterasu)</color>",
-            "  <color=#80BFFF>Hanuman</color> <color=#9aa4b5>HP 266 · ATK 18 · DEF 18 · SPD 18 · ARM 18 · INT 6 · LUK 10</color> <color=#9aa4b5>· Skills:</color> <color=#D98A3A>Mountain Bearer</color>, <color=#FF9A50>Counter Stance</color>, <color=#7AD7FF>Thunderclap</color>",
-            "  <color=#80BFFF>Lakshmi</color> <color=#9aa4b5>HP 506 · ATK 20 · DEF 30 · SPD 51 · ARM 20 · INT 40 · LUK 46</color> <color=#9aa4b5>· Skills:</color> <color=#FF9CCF>Lotus Blessing</color>, <color=#8A7DFF>Hush Blow</color>, <color=#FFCF40>Battle Banner</color>",
-            "  <color=#80BFFF>Kali</color> <color=#9aa4b5>HP 466 · ATK 73 · DEF 26 · SPD 62 · ARM 21 · INT 21 · LUK 36</color> <color=#9aa4b5>· Skills:</color> <color=#FF4C4C>Bloodthirst</color>, <color=#FF6A2A>Fire Arrow Volley</color>, <color=#A7B4C2>Iron Skin</color>",
-            "  <color=#80BFFF>Thor</color> <color=#9aa4b5>HP 105 · ATK 13 · DEF 5 · SPD 10 · ARM 4 · INT 4 · LUK 7</color> <color=#9aa4b5>· Skills:</color> <color=#6FD3FF>Mjolnir's Thunder</color>, <color=#FF8A4A>Cleave</color>, <color=#B2486E>Heal Breaker</color>",
-            "  <color=#80BFFF>Amaterasu</color> <color=#9aa4b5>HP 220 · ATK 10 · DEF 10 · SPD 28 · ARM 10 · INT 39 · LUK 18</color> <color=#9aa4b5>· Skills:</color> <color=#FFE27A>Sun's Radiance</color>, <color=#B08A5A>Armour Breaker</color>, <color=#C9C9C9>Disarming Strike</color>",
+            "  <color=#80BFFF>Hanuman</color> <color=#ffd27a>Lv 10</color> <color=#9aa4b5>HP 266 · ATK 18 · DEF 18 · SPD 18 · ARM 18 · INT 6 · LUK 10</color> <color=#9aa4b5>· Skills:</color> <color=#D98A3A>Mountain Bearer</color> <color=#9aa4b5>Lv 1</color>, <color=#FF9A50>Counter Stance</color> <color=#9aa4b5>Lv 1</color>, <color=#7AD7FF>Thunderclap</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Lakshmi</color> <color=#ffd27a>Lv 55</color> <color=#9aa4b5>HP 506 · ATK 20 · DEF 30 · SPD 51 · ARM 20 · INT 40 · LUK 46</color> <color=#9aa4b5>· Skills:</color> <color=#FF9CCF>Lotus Blessing</color> <color=#9aa4b5>Lv 1</color>, <color=#8A7DFF>Hush Blow</color> <color=#9aa4b5>Lv 1</color>, <color=#FFCF40>Battle Banner</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Kali</color> <color=#ffd27a>Lv 50</color> <color=#9aa4b5>HP 466 · ATK 73 · DEF 26 · SPD 62 · ARM 21 · INT 21 · LUK 36</color> <color=#9aa4b5>· Skills:</color> <color=#FF4C4C>Bloodthirst</color> <color=#9aa4b5>Lv 1</color>, <color=#FF6A2A>Fire Arrow Volley</color> <color=#9aa4b5>Lv 1</color>, <color=#A7B4C2>Iron Skin</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Thor</color> <color=#ffd27a>Lv 1</color> <color=#9aa4b5>HP 105 · ATK 13 · DEF 5 · SPD 10 · ARM 4 · INT 4 · LUK 7</color> <color=#9aa4b5>· Skills:</color> <color=#6FD3FF>Mjolnir's Thunder</color> <color=#9aa4b5>Lv 1</color>, <color=#FF8A4A>Cleave</color> <color=#9aa4b5>Lv 1</color>, <color=#B2486E>Heal Breaker</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Amaterasu</color> <color=#ffd27a>Lv 13</color> <color=#9aa4b5>HP 220 · ATK 10 · DEF 10 · SPD 28 · ARM 10 · INT 39 · LUK 18</color> <color=#9aa4b5>· Skills:</color> <color=#FFE27A>Sun's Radiance</color> <color=#9aa4b5>Lv 1</color>, <color=#B08A5A>Armour Breaker</color> <color=#9aa4b5>Lv 1</color>, <color=#C9C9C9>Disarming Strike</color> <color=#9aa4b5>Lv 1</color>",
             "<color=#9aa4b5>Attack: melee only · Targets: front line first</color>",
             "<b>Round 1</b> <color=#9aa4b5>· cycle 1, round 1/10</color>",
             "  <color=#80BFFF>Kali</color>'s passive <color=#A7B4C2><b>Iron Skin</b></color> is active",

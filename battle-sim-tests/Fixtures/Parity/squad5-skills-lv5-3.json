@@ -17,7 +17,8 @@
             "equippedSkillIds": [
                 "53_ShieldWall",
                 "12_ShieldShatter"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Ra",
@@ -31,7 +32,8 @@
             "equippedSkillIds": [
                 "50_ArcaneFocus",
                 "14_HealBreaker"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Maui",
@@ -45,7 +47,8 @@
             "equippedSkillIds": [
                 "51_SharedBurden",
                 "56_Ambush"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Susanoo",
@@ -59,7 +62,8 @@
             "equippedSkillIds": [
                 "25_SmokeScreen",
                 "32_Rally"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Thor",
@@ -73,7 +77,8 @@
             "equippedSkillIds": [
                 "19_Earthshaker",
                 "35_SpiritWard"
-            ]
+            ],
+            "rules": []
         }
     ],
     "right": [
@@ -89,7 +94,8 @@
             "equippedSkillIds": [
                 "26_GuardianWard",
                 "57_CurseofFrailty"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Quetzalcoatl",
@@ -103,7 +109,8 @@
             "equippedSkillIds": [
                 "16_Thunderclap",
                 "50_ArcaneFocus"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Apollo",
@@ -117,7 +124,8 @@
             "equippedSkillIds": [
                 "29_Sunder",
                 "35_SpiritWard"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Odin",
@@ -131,7 +139,8 @@
             "equippedSkillIds": [
                 "46_Fortify",
                 "49_Precision"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Hanuman",
@@ -145,7 +154,8 @@
             "equippedSkillIds": [
                 "14_HealBreaker",
                 "10_DisarmingStrike"
-            ]
+            ],
+            "rules": []
         }
     ],
     "expected": {
@@ -158,17 +168,17 @@
             "",
             "<b>══════ Fight #1 · 5v5 ══════</b>",
             "<color=#FFB84C><b>Left</b></color> <color=#9aa4b5>(Vishnu & Ra & Maui & Susanoo & Thor)</color>",
-            "  <color=#FFB84C>Vishnu</color> <color=#9aa4b5>HP 372 · ATK 30 · DEF 24 · SPD 34 · ARM 17 · INT 14 · LUK 20</color> <color=#9aa4b5>· Skills:</color> <color=#73B2FF>Preserver's Grace</color>, <color=#7FC4FF>Shield Wall</color>, <color=#9FD8FF>Shield Shatter</color>",
-            "  <color=#FFB84C>Ra</color> <color=#9aa4b5>HP 242 · ATK 10 · DEF 10 · SPD 25 · ARM 10 · INT 36 · LUK 18</color> <color=#9aa4b5>· Skills:</color> <color=#FFCF40>Solar Flare</color>, <color=#B088FF>Arcane Focus</color>, <color=#B2486E>Heal Breaker</color>",
-            "  <color=#FFB84C>Maui</color> <color=#9aa4b5>HP 333 · ATK 41 · DEF 16 · SPD 32 · ARM 13 · INT 13 · LUK 25</color> <color=#9aa4b5>· Skills:</color> <color=#E08A4A>Hook of Maui</color>, <color=#7FA6C9>Shared Burden</color>, <color=#E0503A>Ambush</color>",
-            "  <color=#FFB84C>Susanoo</color> <color=#9aa4b5>HP 336 · ATK 46 · DEF 14 · SPD 39 · ARM 14 · INT 14 · LUK 32</color> <color=#9aa4b5>· Skills:</color> <color=#5AA9E6>Storm Blade</color>, <color=#8A8A9A>Smoke Screen</color>, <color=#FFD27A>Rally</color>",
-            "  <color=#FFB84C>Thor</color> <color=#9aa4b5>HP 493 · ATK 61 · DEF 23 · SPD 47 · ARM 19 · INT 19 · LUK 33</color> <color=#9aa4b5>· Skills:</color> <color=#6FD3FF>Mjolnir's Thunder</color>, <color=#C9A25F>Earthshaker</color>, <color=#9FB8FF>Spirit Ward</color>",
+            "  <color=#FFB84C>Vishnu</color> <color=#ffd27a>Lv 41</color> <color=#9aa4b5>HP 372 · ATK 30 · DEF 24 · SPD 34 · ARM 17 · INT 14 · LUK 20</color> <color=#9aa4b5>· Skills:</color> <color=#73B2FF>Preserver's Grace</color> <color=#9aa4b5>Lv 1</color>, <color=#7FC4FF>Shield Wall</color> <color=#9aa4b5>Lv 5</color>, <color=#9FD8FF>Shield Shatter</color> <color=#9aa4b5>Lv 5</color>",
+            "  <color=#FFB84C>Ra</color> <color=#ffd27a>Lv 25</color> <color=#9aa4b5>HP 242 · ATK 10 · DEF 10 · SPD 25 · ARM 10 · INT 36 · LUK 18</color> <color=#9aa4b5>· Skills:</color> <color=#FFCF40>Solar Flare</color> <color=#9aa4b5>Lv 1</color>, <color=#B088FF>Arcane Focus</color> <color=#9aa4b5>Lv 5</color>, <color=#B2486E>Heal Breaker</color> <color=#9aa4b5>Lv 5</color>",
+            "  <color=#FFB84C>Maui</color> <color=#ffd27a>Lv 45</color> <color=#9aa4b5>HP 333 · ATK 41 · DEF 16 · SPD 32 · ARM 13 · INT 13 · LUK 25</color> <color=#9aa4b5>· Skills:</color> <color=#E08A4A>Hook of Maui</color> <color=#9aa4b5>Lv 1</color>, <color=#7FA6C9>Shared Burden</color> <color=#9aa4b5>Lv 5</color>, <color=#E0503A>Ambush</color> <color=#9aa4b5>Lv 5</color>",
+            "  <color=#FFB84C>Susanoo</color> <color=#ffd27a>Lv 53</color> <color=#9aa4b5>HP 336 · ATK 46 · DEF 14 · SPD 39 · ARM 14 · INT 14 · LUK 32</color> <color=#9aa4b5>· Skills:</color> <color=#5AA9E6>Storm Blade</color> <color=#9aa4b5>Lv 1</color>, <color=#8A8A9A>Smoke Screen</color> <color=#9aa4b5>Lv 5</color>, <color=#FFD27A>Rally</color> <color=#9aa4b5>Lv 5</color>",
+            "  <color=#FFB84C>Thor</color> <color=#ffd27a>Lv 57</color> <color=#9aa4b5>HP 493 · ATK 61 · DEF 23 · SPD 47 · ARM 19 · INT 19 · LUK 33</color> <color=#9aa4b5>· Skills:</color> <color=#6FD3FF>Mjolnir's Thunder</color> <color=#9aa4b5>Lv 1</color>, <color=#C9A25F>Earthshaker</color> <color=#9aa4b5>Lv 5</color>, <color=#9FB8FF>Spirit Ward</color> <color=#9aa4b5>Lv 5</color>",
             "<color=#80BFFF><b>Right</b></color> <color=#9aa4b5>(Ra & Quetzalcoatl & Apollo & Odin & Hanuman)</color>",
-            "  <color=#80BFFF>Ra</color> <color=#9aa4b5>HP 486 · ATK 20 · DEF 20 · SPD 51 · ARM 20 · INT 72 · LUK 36</color> <color=#9aa4b5>· Skills:</color> <color=#FFCF40>Solar Flare</color>, <color=#9FD8FF>Guardian Ward</color>, <color=#9E6B8F>Curse of Frailty</color>",
-            "  <color=#80BFFF>Quetzalcoatl</color> <color=#9aa4b5>HP 392 · ATK 17 · DEF 17 · SPD 52 · ARM 17 · INT 57 · LUK 30</color> <color=#9aa4b5>· Skills:</color> <color=#4FD1A5>Feathered Gale</color>, <color=#7AD7FF>Thunderclap</color>, <color=#B088FF>Arcane Focus</color>",
-            "  <color=#80BFFF>Apollo</color> <color=#9aa4b5>HP 418 · ATK 51 · DEF 23 · SPD 46 · ARM 19 · INT 19 · LUK 28</color> <color=#9aa4b5>· Skills:</color> <color=#FFD86A>Healing Hymn</color>, <color=#C46A3A>Sunder</color>, <color=#9FB8FF>Spirit Ward</color>",
-            "  <color=#80BFFF>Odin</color> <color=#9aa4b5>HP 177 · ATK 16 · DEF 10 · SPD 18 · ARM 8 · INT 6 · LUK 10</color> <color=#9aa4b5>· Skills:</color> <color=#6AA0FF>All-Seeing Eye</color>, <color=#7FC4FF>Fortify</color>, <color=#FFE7A0>Precision</color>",
-            "  <color=#80BFFF>Hanuman</color> <color=#9aa4b5>HP 176 · ATK 12 · DEF 12 · SPD 12 · ARM 12 · INT 4 · LUK 6</color> <color=#9aa4b5>· Skills:</color> <color=#D98A3A>Mountain Bearer</color>, <color=#B2486E>Heal Breaker</color>, <color=#C9C9C9>Disarming Strike</color>",
+            "  <color=#80BFFF>Ra</color> <color=#ffd27a>Lv 56</color> <color=#9aa4b5>HP 486 · ATK 20 · DEF 20 · SPD 51 · ARM 20 · INT 72 · LUK 36</color> <color=#9aa4b5>· Skills:</color> <color=#FFCF40>Solar Flare</color> <color=#9aa4b5>Lv 1</color>, <color=#9FD8FF>Guardian Ward</color> <color=#9aa4b5>Lv 5</color>, <color=#9E6B8F>Curse of Frailty</color> <color=#9aa4b5>Lv 5</color>",
+            "  <color=#80BFFF>Quetzalcoatl</color> <color=#ffd27a>Lv 51</color> <color=#9aa4b5>HP 392 · ATK 17 · DEF 17 · SPD 52 · ARM 17 · INT 57 · LUK 30</color> <color=#9aa4b5>· Skills:</color> <color=#4FD1A5>Feathered Gale</color> <color=#9aa4b5>Lv 1</color>, <color=#7AD7FF>Thunderclap</color> <color=#9aa4b5>Lv 5</color>, <color=#B088FF>Arcane Focus</color> <color=#9aa4b5>Lv 5</color>",
+            "  <color=#80BFFF>Apollo</color> <color=#ffd27a>Lv 56</color> <color=#9aa4b5>HP 418 · ATK 51 · DEF 23 · SPD 46 · ARM 19 · INT 19 · LUK 28</color> <color=#9aa4b5>· Skills:</color> <color=#FFD86A>Healing Hymn</color> <color=#9aa4b5>Lv 1</color>, <color=#C46A3A>Sunder</color> <color=#9aa4b5>Lv 5</color>, <color=#9FB8FF>Spirit Ward</color> <color=#9aa4b5>Lv 5</color>",
+            "  <color=#80BFFF>Odin</color> <color=#ffd27a>Lv 11</color> <color=#9aa4b5>HP 177 · ATK 16 · DEF 10 · SPD 18 · ARM 8 · INT 6 · LUK 10</color> <color=#9aa4b5>· Skills:</color> <color=#6AA0FF>All-Seeing Eye</color> <color=#9aa4b5>Lv 1</color>, <color=#7FC4FF>Fortify</color> <color=#9aa4b5>Lv 5</color>, <color=#FFE7A0>Precision</color> <color=#9aa4b5>Lv 5</color>",
+            "  <color=#80BFFF>Hanuman</color> <color=#ffd27a>Lv 1</color> <color=#9aa4b5>HP 176 · ATK 12 · DEF 12 · SPD 12 · ARM 12 · INT 4 · LUK 6</color> <color=#9aa4b5>· Skills:</color> <color=#D98A3A>Mountain Bearer</color> <color=#9aa4b5>Lv 1</color>, <color=#B2486E>Heal Breaker</color> <color=#9aa4b5>Lv 5</color>, <color=#C9C9C9>Disarming Strike</color> <color=#9aa4b5>Lv 5</color>",
             "<color=#9aa4b5>Attack: melee only · Targets: front line first</color>",
             "<b>Round 1</b> <color=#9aa4b5>· cycle 1, round 1/10</color>",
             "  <color=#80BFFF>Quetzalcoatl</color>'s passive <color=#B088FF><b>Arcane Focus</b></color> is active",

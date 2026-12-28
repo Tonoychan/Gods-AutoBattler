@@ -1,0 +1,45 @@
+# RIFE touch-up of Ravana (tools/art/smooth_hero.py): every clip plays at 2x fps, same length
+# Ravana (redone 2026-12-28, faces RIGHT like the heroes; the old left-facing set is in old-2026-12-23). Ranged villain, no skill.
+# RangedAttack: frame 2 has the sword in his back hand across his legs, dropped; the thrust (image 5) is clip frame 4
+# Stunned: Gemini left frame 8 empty; 1-7 is the loop
+# Death frame 8: the Gemini mark sits on the sword tip; repeat 7 (same pose)
+# Idle and Victory: feet planted, stand on own legs
+Idle.cols = 4
+Idle.rows = 4
+Idle.frames = 1-16
+Idle.fps = 16
+Idle.rest = 1
+Idle.anchor = feet
+RangedAttack.cols = 4
+RangedAttack.rows = 4
+RangedAttack.frames = 1-13
+RangedAttack.fps = 24
+RangedAttack.holds = 5:3,7:5,13:2
+RangedAttack.ChargeStart = 3
+RangedAttack.Fire = 7
+RangedAttack.EndBeam = 11
+RangedAttack.rest = 1
+Hit.cols = 4
+Hit.rows = 2
+Hit.frames = 1-6
+Hit.fps = 24
+Hit.holds = 3:2,6:2
+Hit.rest = 6
+Stunned.cols = 4
+Stunned.rows = 4
+Stunned.frames = 1-14
+Stunned.fps = 16
+Stunned.rest = 1
+Death.cols = 4
+Death.rows = 3
+Death.frames = 1-10
+Death.fps = 20
+Death.holds = 3:2,8:2,9:2,10:6
+Death.rest = 1
+Victory.cols = 4
+Victory.rows = 4
+Victory.frames = 1-16
+Victory.fps = 20
+Victory.rest = 1
+Victory.loopFrom = 9
+Victory.anchor = feet

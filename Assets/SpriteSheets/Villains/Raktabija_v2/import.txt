@@ -1,0 +1,57 @@
+# RIFE touch-up of Raktabija (tools/art/smooth_hero.py): every clip plays at 2x fps, same length
+# Raktabija: melee villain, no skill. All sheets drawn facing LEFT (Idle/Run from 2026-12-23, the rest made to match): mirror every one.
+# Attack: frame 5's blade runs off the image edge, dropped; the forward-down hack (image 6) is the strike, clip frame 5
+# Stunned frame 8: the Gemini mark sits on his cape; 1-7 is the loop
+# Victory frame 8: the cape runs to the image edge and the Gemini mark sits on it; loop 5-7
+# Idle and Victory: feet planted, stand on own legs
+# drawn facing LEFT: mirror everything
+# Idle frame 8: a pink speck (old Gemini mark), dropped
+Idle.cols = 4
+Idle.rows = 4
+Idle.frames = 1-14
+Idle.fps = 16
+Idle.flip = 1
+Idle.rest = 1
+Idle.anchor = feet
+Run.cols = 4
+Run.rows = 4
+Run.frames = 1-16
+Run.fps = 28
+Run.flip = 1
+Run.rest = 1
+Attack.cols = 4
+Attack.rows = 3
+Attack.frames = 1-11
+Attack.fps = 28
+Attack.holds = 1:2,2:2,7:3,11:4
+Attack.Strike = 7
+Attack.flip = 1
+Attack.rest = 1
+Hit.cols = 4
+Hit.rows = 2
+Hit.frames = 1-5
+Hit.fps = 24
+Hit.holds = 3:2,4:2,5:2
+Hit.flip = 1
+Hit.rest = 5
+Stunned.cols = 4
+Stunned.rows = 4
+Stunned.frames = 1-14
+Stunned.fps = 16
+Stunned.flip = 1
+Stunned.rest = 1
+Death.cols = 4
+Death.rows = 3
+Death.frames = 1-11
+Death.fps = 20
+Death.holds = 3:2,6:2,7:2,8:2,11:4
+Death.flip = 1
+Death.rest = 1
+Victory.cols = 4
+Victory.rows = 4
+Victory.frames = 1-14
+Victory.fps = 20
+Victory.flip = 1
+Victory.rest = 1
+Victory.loopFrom = 9
+Victory.anchor = feet

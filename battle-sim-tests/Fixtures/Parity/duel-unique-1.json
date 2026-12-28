@@ -14,7 +14,8 @@
             "row": 0,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         }
     ],
     "right": [
@@ -27,7 +28,8 @@
             "row": 1,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         }
     ],
     "expected": {
@@ -40,9 +42,9 @@
             "",
             "<b>══════ Fight #1 · 1v1 ══════</b>",
             "<color=#FFB84C><b>Left</b></color> <color=#9aa4b5>(Guanyin)</color>",
-            "  <color=#FFB84C>Guanyin</color> <color=#9aa4b5>HP 238 · ATK 10 · DEF 12 · SPD 24 · ARM 12 · INT 21 · LUK 12</color> <color=#9aa4b5>· Skills:</color> <color=#8FDCFF>Vase of Pure Water</color>",
+            "  <color=#FFB84C>Guanyin</color> <color=#ffd27a>Lv 17</color> <color=#9aa4b5>HP 238 · ATK 10 · DEF 12 · SPD 24 · ARM 12 · INT 21 · LUK 12</color> <color=#9aa4b5>· Skills:</color> <color=#8FDCFF>Vase of Pure Water</color> <color=#9aa4b5>Lv 1</color>",
             "<color=#80BFFF><b>Right</b></color> <color=#9aa4b5>(Osiris)</color>",
-            "  <color=#80BFFF>Osiris</color> <color=#9aa4b5>HP 180 · ATK 7 · DEF 11 · SPD 13 · ARM 7 · INT 15 · LUK 8</color> <color=#9aa4b5>· Skills:</color> <color=#6FBF6A>Resurrection</color>",
+            "  <color=#80BFFF>Osiris</color> <color=#ffd27a>Lv 17</color> <color=#9aa4b5>HP 180 · ATK 7 · DEF 11 · SPD 13 · ARM 7 · INT 15 · LUK 8</color> <color=#9aa4b5>· Skills:</color> <color=#6FBF6A>Resurrection</color> <color=#9aa4b5>Lv 1</color>",
             "<color=#9aa4b5>Attack: melee only · Targets: front line first</color>",
             "<b>Round 1</b> <color=#9aa4b5>· cycle 1, round 1/10</color>",
             "  <color=#FFB84C>Guanyin</color> uses <color=#8FDCFF><b>Vase of Pure Water</b></color>",

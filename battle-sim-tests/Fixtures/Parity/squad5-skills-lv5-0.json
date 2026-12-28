@@ -17,7 +17,8 @@
             "equippedSkillIds": [
                 "33_TauntingRoar",
                 "39_SecondWind"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "SunWukong",
@@ -31,7 +32,8 @@
             "equippedSkillIds": [
                 "27_ChaosChant",
                 "20_WarCry"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Lakshmi",
@@ -45,7 +47,8 @@
             "equippedSkillIds": [
                 "14_HealBreaker",
                 "53_ShieldWall"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Poseidon",
@@ -59,7 +62,8 @@
             "equippedSkillIds": [
                 "36_Evasion",
                 "47_SteadyGuard"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Hera",
@@ -73,7 +77,8 @@
             "equippedSkillIds": [
                 "41_Unshakable",
                 "38_Thorns"
-            ]
+            ],
+            "rules": []
         }
     ],
     "right": [
@@ -89,7 +94,8 @@
             "equippedSkillIds": [
                 "16_Thunderclap",
                 "11_HushBlow"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Gilgamesh",
@@ -103,7 +109,8 @@
             "equippedSkillIds": [
                 "01_TwinStrike",
                 "34_IronSkin"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Quetzalcoatl",
@@ -117,7 +124,8 @@
             "equippedSkillIds": [
                 "56_Ambush",
                 "49_Precision"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Athena",
@@ -131,7 +139,8 @@
             "equippedSkillIds": [
                 "30_MeteorFall",
                 "08_EmberStrike"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "SunWukong",
@@ -145,7 +154,8 @@
             "equippedSkillIds": [
                 "48_Bloodlust",
                 "10_DisarmingStrike"
-            ]
+            ],
+            "rules": []
         }
     ],
     "expected": {
@@ -158,17 +168,17 @@
             "",
             "<b>══════ Fight #1 · 5v5 ══════</b>",
             "<color=#FFB84C><b>Left</b></color> <color=#9aa4b5>(Shiva & Sun Wukong & Lakshmi & Poseidon & Hera)</color>",
-            "  <color=#FFB84C>Shiva</color> <color=#9aa4b5>HP 136 · ATK 5 · DEF 7 · SPD 14 · ARM 5 · INT 18 · LUK 10</color> <color=#9aa4b5>· Skills:</color> <color=#99BFFF>Tandava</color>, <color=#E85D3A>Taunting Roar</color>, <color=#66FF88>Second Wind</color>",
-            "  <color=#FFB84C>Sun Wukong</color> <color=#9aa4b5>HP 407 · ATK 59 · DEF 23 · SPD 59 · ARM 18 · INT 18 · LUK 41</color> <color=#9aa4b5>· Skills:</color> <color=#FFB347>Seventy-Two Transformations</color>, <color=#D98CFF>Chaos Chant</color>, <color=#FF9440>War Cry</color>",
-            "  <color=#FFB84C>Lakshmi</color> <color=#9aa4b5>HP 348 · ATK 14 · DEF 21 · SPD 35 · ARM 14 · INT 28 · LUK 31</color> <color=#9aa4b5>· Skills:</color> <color=#FF9CCF>Lotus Blessing</color>, <color=#B2486E>Heal Breaker</color>, <color=#7FC4FF>Shield Wall</color>",
-            "  <color=#FFB84C>Poseidon</color> <color=#9aa4b5>HP 358 · ATK 8 · DEF 26 · SPD 20 · ARM 20 · INT 20 · LUK 13</color> <color=#9aa4b5>· Skills:</color> <color=#3FA9F5>Tidal Wall</color>, <color=#8EE6FF>Evasion</color>, <color=#8FB3D9>Steady Guard</color>",
-            "  <color=#FFB84C>Hera</color> <color=#9aa4b5>HP 175 · ATK 7 · DEF 10 · SPD 18 · ARM 8 · INT 17 · LUK 10</color> <color=#9aa4b5>· Skills:</color> <color=#B06AD9>Queen's Decree</color>, <color=#D8D8F0>Unshakable</color>, <color=#6FAE3E>Thorns</color>",
+            "  <color=#FFB84C>Shiva</color> <color=#ffd27a>Lv 10</color> <color=#9aa4b5>HP 136 · ATK 5 · DEF 7 · SPD 14 · ARM 5 · INT 18 · LUK 10</color> <color=#9aa4b5>· Skills:</color> <color=#99BFFF>Tandava</color> <color=#9aa4b5>Lv 1</color>, <color=#E85D3A>Taunting Roar</color> <color=#9aa4b5>Lv 5</color>, <color=#66FF88>Second Wind</color> <color=#9aa4b5>Lv 5</color>",
+            "  <color=#FFB84C>Sun Wukong</color> <color=#ffd27a>Lv 54</color> <color=#9aa4b5>HP 407 · ATK 59 · DEF 23 · SPD 59 · ARM 18 · INT 18 · LUK 41</color> <color=#9aa4b5>· Skills:</color> <color=#FFB347>Seventy-Two Transformations</color> <color=#9aa4b5>Lv 1</color>, <color=#D98CFF>Chaos Chant</color> <color=#9aa4b5>Lv 5</color>, <color=#FF9440>War Cry</color> <color=#9aa4b5>Lv 5</color>",
+            "  <color=#FFB84C>Lakshmi</color> <color=#ffd27a>Lv 43</color> <color=#9aa4b5>HP 348 · ATK 14 · DEF 21 · SPD 35 · ARM 14 · INT 28 · LUK 31</color> <color=#9aa4b5>· Skills:</color> <color=#FF9CCF>Lotus Blessing</color> <color=#9aa4b5>Lv 1</color>, <color=#B2486E>Heal Breaker</color> <color=#9aa4b5>Lv 5</color>, <color=#7FC4FF>Shield Wall</color> <color=#9aa4b5>Lv 5</color>",
+            "  <color=#FFB84C>Poseidon</color> <color=#ffd27a>Lv 16</color> <color=#9aa4b5>HP 358 · ATK 8 · DEF 26 · SPD 20 · ARM 20 · INT 20 · LUK 13</color> <color=#9aa4b5>· Skills:</color> <color=#3FA9F5>Tidal Wall</color> <color=#9aa4b5>Lv 1</color>, <color=#8EE6FF>Evasion</color> <color=#9aa4b5>Lv 5</color>, <color=#8FB3D9>Steady Guard</color> <color=#9aa4b5>Lv 5</color>",
+            "  <color=#FFB84C>Hera</color> <color=#ffd27a>Lv 8</color> <color=#9aa4b5>HP 175 · ATK 7 · DEF 10 · SPD 18 · ARM 8 · INT 17 · LUK 10</color> <color=#9aa4b5>· Skills:</color> <color=#B06AD9>Queen's Decree</color> <color=#9aa4b5>Lv 1</color>, <color=#D8D8F0>Unshakable</color> <color=#9aa4b5>Lv 5</color>, <color=#6FAE3E>Thorns</color> <color=#9aa4b5>Lv 5</color>",
             "<color=#80BFFF><b>Right</b></color> <color=#9aa4b5>(Aphrodite & Gilgamesh & Quetzalcoatl & Athena & Sun Wukong)</color>",
-            "  <color=#80BFFF>Aphrodite</color> <color=#9aa4b5>HP 195 · ATK 8 · DEF 10 · SPD 25 · ARM 10 · INT 20 · LUK 18</color> <color=#9aa4b5>· Skills:</color> <color=#FF6FAE>Enchanting Kiss</color>, <color=#7AD7FF>Thunderclap</color>, <color=#8A7DFF>Hush Blow</color>",
-            "  <color=#80BFFF>Gilgamesh</color> <color=#9aa4b5>HP 402 · ATK 29 · DEF 32 · SPD 26 · ARM 29 · INT 10 · LUK 19</color> <color=#9aa4b5>· Skills:</color> <color=#E0A93A>Two-Thirds Divine</color>, <color=#FF8A4A>Twin Strike</color>, <color=#A7B4C2>Iron Skin</color>",
-            "  <color=#80BFFF>Quetzalcoatl</color> <color=#9aa4b5>HP 467 · ATK 21 · DEF 21 · SPD 62 · ARM 21 · INT 67 · LUK 36</color> <color=#9aa4b5>· Skills:</color> <color=#4FD1A5>Feathered Gale</color>, <color=#E0503A>Ambush</color>, <color=#FFE7A0>Precision</color>",
-            "  <color=#80BFFF>Athena</color> <color=#9aa4b5>HP 747 · ATK 44 · DEF 55 · SPD 50 · ARM 55 · INT 17 · LUK 22</color> <color=#9aa4b5>· Skills:</color> <color=#D9C27A>Aegis Guard</color>, <color=#FF4A1A>Meteor Fall</color>, <color=#FF7A1A>Ember Strike</color>",
-            "  <color=#80BFFF>Sun Wukong</color> <color=#9aa4b5>HP 183 · ATK 26 · DEF 10 · SPD 26 · ARM 8 · INT 8 · LUK 18</color> <color=#9aa4b5>· Skills:</color> <color=#FFB347>Seventy-Two Transformations</color>, <color=#B3001B>Bloodlust</color>, <color=#C9C9C9>Disarming Strike</color>",
+            "  <color=#80BFFF>Aphrodite</color> <color=#ffd27a>Lv 8</color> <color=#9aa4b5>HP 195 · ATK 8 · DEF 10 · SPD 25 · ARM 10 · INT 20 · LUK 18</color> <color=#9aa4b5>· Skills:</color> <color=#FF6FAE>Enchanting Kiss</color> <color=#9aa4b5>Lv 1</color>, <color=#7AD7FF>Thunderclap</color> <color=#9aa4b5>Lv 5</color>, <color=#8A7DFF>Hush Blow</color> <color=#9aa4b5>Lv 5</color>",
+            "  <color=#80BFFF>Gilgamesh</color> <color=#ffd27a>Lv 22</color> <color=#9aa4b5>HP 402 · ATK 29 · DEF 32 · SPD 26 · ARM 29 · INT 10 · LUK 19</color> <color=#9aa4b5>· Skills:</color> <color=#E0A93A>Two-Thirds Divine</color> <color=#9aa4b5>Lv 1</color>, <color=#FF8A4A>Twin Strike</color> <color=#9aa4b5>Lv 5</color>, <color=#A7B4C2>Iron Skin</color> <color=#9aa4b5>Lv 5</color>",
+            "  <color=#80BFFF>Quetzalcoatl</color> <color=#ffd27a>Lv 57</color> <color=#9aa4b5>HP 467 · ATK 21 · DEF 21 · SPD 62 · ARM 21 · INT 67 · LUK 36</color> <color=#9aa4b5>· Skills:</color> <color=#4FD1A5>Feathered Gale</color> <color=#9aa4b5>Lv 1</color>, <color=#E0503A>Ambush</color> <color=#9aa4b5>Lv 5</color>, <color=#FFE7A0>Precision</color> <color=#9aa4b5>Lv 5</color>",
+            "  <color=#80BFFF>Athena</color> <color=#ffd27a>Lv 55</color> <color=#9aa4b5>HP 747 · ATK 44 · DEF 55 · SPD 50 · ARM 55 · INT 17 · LUK 22</color> <color=#9aa4b5>· Skills:</color> <color=#D9C27A>Aegis Guard</color> <color=#9aa4b5>Lv 1</color>, <color=#FF4A1A>Meteor Fall</color> <color=#9aa4b5>Lv 5</color>, <color=#FF7A1A>Ember Strike</color> <color=#9aa4b5>Lv 5</color>",
+            "  <color=#80BFFF>Sun Wukong</color> <color=#ffd27a>Lv 15</color> <color=#9aa4b5>HP 183 · ATK 26 · DEF 10 · SPD 26 · ARM 8 · INT 8 · LUK 18</color> <color=#9aa4b5>· Skills:</color> <color=#FFB347>Seventy-Two Transformations</color> <color=#9aa4b5>Lv 1</color>, <color=#B3001B>Bloodlust</color> <color=#9aa4b5>Lv 5</color>, <color=#C9C9C9>Disarming Strike</color> <color=#9aa4b5>Lv 5</color>",
             "<color=#9aa4b5>Attack: melee only · Targets: front line first</color>",
             "<b>Round 1</b> <color=#9aa4b5>· cycle 1, round 1/10</color>",
             "  <color=#80BFFF>Quetzalcoatl</color>'s passive <color=#FFE7A0><b>Precision</b></color> is active",

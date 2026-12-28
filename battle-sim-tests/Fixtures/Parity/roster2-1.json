@@ -14,7 +14,8 @@
             "row": 1,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Guanyin",
@@ -25,7 +26,8 @@
             "row": 2,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Hades",
@@ -36,7 +38,8 @@
             "row": 0,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Heimdall",
@@ -47,7 +50,8 @@
             "row": 3,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Hera",
@@ -58,7 +62,8 @@
             "row": 1,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         }
     ],
     "right": [
@@ -71,7 +76,8 @@
             "row": 1,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Isis",
@@ -82,7 +88,8 @@
             "row": 2,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Loki",
@@ -93,7 +100,8 @@
             "row": 0,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Maui",
@@ -104,7 +112,8 @@
             "row": 3,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Odin",
@@ -115,7 +124,8 @@
             "row": 1,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         }
     ],
     "expected": {
@@ -128,17 +138,17 @@
             "",
             "<b>══════ Fight #1 · 5v5 ══════</b>",
             "<color=#FFB84C><b>Left</b></color> <color=#9aa4b5>(Gilgamesh & Guanyin & Hades & Heimdall & Hera)</color>",
-            "  <color=#FFB84C>Gilgamesh</color> <color=#9aa4b5>HP 351 · ATK 25 · DEF 28 · SPD 22 · ARM 25 · INT 8 · LUK 17</color> <color=#9aa4b5>· Skills:</color> <color=#E0A93A>Two-Thirds Divine</color>",
-            "  <color=#FFB84C>Guanyin</color> <color=#9aa4b5>HP 281 · ATK 11 · DEF 14 · SPD 28 · ARM 14 · INT 25 · LUK 14</color> <color=#9aa4b5>· Skills:</color> <color=#8FDCFF>Vase of Pure Water</color>",
-            "  <color=#FFB84C>Hades</color> <color=#9aa4b5>HP 281 · ATK 11 · DEF 14 · SPD 25 · ARM 11 · INT 39 · LUK 20</color> <color=#9aa4b5>· Skills:</color> <color=#8A5CFF>Toll of the Dead</color>",
-            "  <color=#FFB84C>Heimdall</color> <color=#9aa4b5>HP 379 · ATK 20 · DEF 31 · SPD 20 · ARM 25 · INT 8 · LUK 14</color> <color=#9aa4b5>· Skills:</color> <color=#FFD34A>Gjallarhorn Watch</color>",
-            "  <color=#FFB84C>Hera</color> <color=#9aa4b5>HP 295 · ATK 11 · DEF 17 · SPD 31 · ARM 14 · INT 28 · LUK 17</color> <color=#9aa4b5>· Skills:</color> <color=#B06AD9>Queen's Decree</color>",
+            "  <color=#FFB84C>Gilgamesh</color> <color=#ffd27a>Lv 30</color> <color=#9aa4b5>HP 351 · ATK 25 · DEF 28 · SPD 22 · ARM 25 · INT 8 · LUK 17</color> <color=#9aa4b5>· Skills:</color> <color=#E0A93A>Two-Thirds Divine</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Guanyin</color> <color=#ffd27a>Lv 30</color> <color=#9aa4b5>HP 281 · ATK 11 · DEF 14 · SPD 28 · ARM 14 · INT 25 · LUK 14</color> <color=#9aa4b5>· Skills:</color> <color=#8FDCFF>Vase of Pure Water</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Hades</color> <color=#ffd27a>Lv 30</color> <color=#9aa4b5>HP 281 · ATK 11 · DEF 14 · SPD 25 · ARM 11 · INT 39 · LUK 20</color> <color=#9aa4b5>· Skills:</color> <color=#8A5CFF>Toll of the Dead</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Heimdall</color> <color=#ffd27a>Lv 30</color> <color=#9aa4b5>HP 379 · ATK 20 · DEF 31 · SPD 20 · ARM 25 · INT 8 · LUK 14</color> <color=#9aa4b5>· Skills:</color> <color=#FFD34A>Gjallarhorn Watch</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Hera</color> <color=#ffd27a>Lv 30</color> <color=#9aa4b5>HP 295 · ATK 11 · DEF 17 · SPD 31 · ARM 14 · INT 28 · LUK 17</color> <color=#9aa4b5>· Skills:</color> <color=#B06AD9>Queen's Decree</color> <color=#9aa4b5>Lv 1</color>",
             "<color=#80BFFF><b>Right</b></color> <color=#9aa4b5>(Hermes & Isis & Loki & Maui & Odin)</color>",
-            "  <color=#80BFFF>Hermes</color> <color=#9aa4b5>HP 267 · ATK 25 · DEF 17 · SPD 45 · ARM 14 · INT 11 · LUK 17</color> <color=#9aa4b5>· Skills:</color> <color=#9BE3FF>Swift Messenger</color>",
-            "  <color=#80BFFF>Isis</color> <color=#9aa4b5>HP 281 · ATK 11 · DEF 17 · SPD 25 · ARM 11 · INT 28 · LUK 14</color> <color=#9aa4b5>· Skills:</color> <color=#5FC9C0>Wings of Isis</color>",
-            "  <color=#80BFFF>Loki</color> <color=#9aa4b5>HP 295 · ATK 25 · DEF 14 · SPD 37 · ARM 14 · INT 11 · LUK 25</color> <color=#9aa4b5>· Skills:</color> <color=#58C46A>Trickster's Theft</color>",
-            "  <color=#80BFFF>Maui</color> <color=#9aa4b5>HP 295 · ATK 37 · DEF 14 · SPD 28 · ARM 11 · INT 11 · LUK 22</color> <color=#9aa4b5>· Skills:</color> <color=#E08A4A>Hook of Maui</color>",
-            "  <color=#80BFFF>Odin</color> <color=#9aa4b5>HP 309 · ATK 28 · DEF 17 · SPD 31 · ARM 14 · INT 11 · LUK 17</color> <color=#9aa4b5>· Skills:</color> <color=#6AA0FF>All-Seeing Eye</color>",
+            "  <color=#80BFFF>Hermes</color> <color=#ffd27a>Lv 30</color> <color=#9aa4b5>HP 267 · ATK 25 · DEF 17 · SPD 45 · ARM 14 · INT 11 · LUK 17</color> <color=#9aa4b5>· Skills:</color> <color=#9BE3FF>Swift Messenger</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Isis</color> <color=#ffd27a>Lv 30</color> <color=#9aa4b5>HP 281 · ATK 11 · DEF 17 · SPD 25 · ARM 11 · INT 28 · LUK 14</color> <color=#9aa4b5>· Skills:</color> <color=#5FC9C0>Wings of Isis</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Loki</color> <color=#ffd27a>Lv 30</color> <color=#9aa4b5>HP 295 · ATK 25 · DEF 14 · SPD 37 · ARM 14 · INT 11 · LUK 25</color> <color=#9aa4b5>· Skills:</color> <color=#58C46A>Trickster's Theft</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Maui</color> <color=#ffd27a>Lv 30</color> <color=#9aa4b5>HP 295 · ATK 37 · DEF 14 · SPD 28 · ARM 11 · INT 11 · LUK 22</color> <color=#9aa4b5>· Skills:</color> <color=#E08A4A>Hook of Maui</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Odin</color> <color=#ffd27a>Lv 30</color> <color=#9aa4b5>HP 309 · ATK 28 · DEF 17 · SPD 31 · ARM 14 · INT 11 · LUK 17</color> <color=#9aa4b5>· Skills:</color> <color=#6AA0FF>All-Seeing Eye</color> <color=#9aa4b5>Lv 1</color>",
             "<color=#9aa4b5>Attack: melee only · Targets: front line first</color>",
             "<b>Round 1</b> <color=#9aa4b5>· cycle 1, round 1/10</color>",
             "  <color=#80BFFF>Hermes</color>'s passive <color=#9BE3FF>Winged Sandals</color> <color=#9aa4b5>(<color=#9BE3FF><b>Swift Messenger</b></color>)</color> is active",

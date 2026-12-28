@@ -14,7 +14,8 @@
             "row": 1,
             "skillLevel": 1,
             "useUnique": false,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         }
     ],
     "right": [
@@ -27,7 +28,8 @@
             "row": 2,
             "skillLevel": 1,
             "useUnique": false,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         }
     ],
     "expected": {
@@ -40,9 +42,9 @@
             "",
             "<b>══════ Fight #1 · 1v1 ══════</b>",
             "<color=#FFB84C><b>Left</b></color> <color=#9aa4b5>(Kali)</color>",
-            "  <color=#FFB84C>Kali</color> <color=#9aa4b5>HP 133 · ATK 21 · DEF 7 · SPD 18 · ARM 6 · INT 6 · LUK 10</color>",
+            "  <color=#FFB84C>Kali</color> <color=#ffd27a>Lv 13</color> <color=#9aa4b5>HP 133 · ATK 21 · DEF 7 · SPD 18 · ARM 6 · INT 6 · LUK 10</color>",
             "<color=#80BFFF><b>Right</b></color> <color=#9aa4b5>(Ra)</color>",
-            "  <color=#80BFFF>Ra</color> <color=#9aa4b5>HP 395 · ATK 17 · DEF 17 · SPD 42 · ARM 17 · INT 58 · LUK 29</color>",
+            "  <color=#80BFFF>Ra</color> <color=#ffd27a>Lv 56</color> <color=#9aa4b5>HP 395 · ATK 17 · DEF 17 · SPD 42 · ARM 17 · INT 58 · LUK 29</color>",
             "<color=#9aa4b5>Attack: melee only · Targets: front line first</color>",
             "<b>Round 1</b> <color=#9aa4b5>· cycle 1, round 1/10</color>",
             "  <color=#80BFFF>Ra</color> fires the beam at <color=#FFB84C>Kali</color> for <color=#ffb020><b>89 CRIT!</b></color> magical damage <color=#9aa4b5>(44/133 HP left)</color>",

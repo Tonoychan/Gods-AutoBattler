@@ -14,7 +14,8 @@
             "row": 0,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Hermes",
@@ -25,7 +26,8 @@
             "row": 3,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Set",
@@ -36,7 +38,8 @@
             "row": 3,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Athena",
@@ -47,7 +50,8 @@
             "row": 1,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Anubis",
@@ -58,7 +62,8 @@
             "row": 2,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         }
     ],
     "right": [
@@ -71,7 +76,8 @@
             "row": 1,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Rama",
@@ -82,7 +88,8 @@
             "row": 1,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Susanoo",
@@ -93,7 +100,8 @@
             "row": 3,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Hanuman",
@@ -104,7 +112,8 @@
             "row": 0,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Brahma",
@@ -115,7 +124,8 @@
             "row": 3,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         }
     ],
     "expected": {
@@ -128,17 +138,17 @@
             "",
             "<b>══════ Fight #1 · 5v5 ══════</b>",
             "<color=#FFB84C><b>Left</b></color> <color=#9aa4b5>(Ganesha & Hermes & Set & Athena & Anubis)</color>",
-            "  <color=#FFB84C>Ganesha</color> <color=#9aa4b5>HP 547 · ATK 23 · DEF 38 · SPD 26 · ARM 38 · INT 11 · LUK 19</color> <color=#9aa4b5>· Skills:</color> <color=#FFB347>Remover of Obstacles</color>",
-            "  <color=#FFB84C>Hermes</color> <color=#9aa4b5>HP 459 · ATK 43 · DEF 29 · SPD 77 · ARM 24 · INT 19 · LUK 29</color> <color=#9aa4b5>· Skills:</color> <color=#9BE3FF>Swift Messenger</color>",
-            "  <color=#FFB84C>Set</color> <color=#9aa4b5>HP 294 · ATK 42 · DEF 16 · SPD 39 · ARM 13 · INT 13 · LUK 26</color> <color=#9aa4b5>· Skills:</color> <color=#D9B25A>Sandstorm</color>",
-            "  <color=#FFB84C>Athena</color> <color=#9aa4b5>HP 190 · ATK 11 · DEF 14 · SPD 13 · ARM 14 · INT 4 · LUK 6</color> <color=#9aa4b5>· Skills:</color> <color=#D9C27A>Aegis Guard</color>",
-            "  <color=#FFB84C>Anubis</color> <color=#9aa4b5>HP 268 · ATK 34 · DEF 17 · SPD 34 · ARM 11 · INT 11 · LUK 20</color> <color=#9aa4b5>· Skills:</color> <color=#C9A227>Weighing of the Heart</color>",
+            "  <color=#FFB84C>Ganesha</color> <color=#ffd27a>Lv 41</color> <color=#9aa4b5>HP 547 · ATK 23 · DEF 38 · SPD 26 · ARM 38 · INT 11 · LUK 19</color> <color=#9aa4b5>· Skills:</color> <color=#FFB347>Remover of Obstacles</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Hermes</color> <color=#ffd27a>Lv 45</color> <color=#9aa4b5>HP 459 · ATK 43 · DEF 29 · SPD 77 · ARM 24 · INT 19 · LUK 29</color> <color=#9aa4b5>· Skills:</color> <color=#9BE3FF>Swift Messenger</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Set</color> <color=#ffd27a>Lv 27</color> <color=#9aa4b5>HP 294 · ATK 42 · DEF 16 · SPD 39 · ARM 13 · INT 13 · LUK 26</color> <color=#9aa4b5>· Skills:</color> <color=#D9B25A>Sandstorm</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Athena</color> <color=#ffd27a>Lv 3</color> <color=#9aa4b5>HP 190 · ATK 11 · DEF 14 · SPD 13 · ARM 14 · INT 4 · LUK 6</color> <color=#9aa4b5>· Skills:</color> <color=#D9C27A>Aegis Guard</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Anubis</color> <color=#ffd27a>Lv 20</color> <color=#9aa4b5>HP 268 · ATK 34 · DEF 17 · SPD 34 · ARM 11 · INT 11 · LUK 20</color> <color=#9aa4b5>· Skills:</color> <color=#C9A227>Weighing of the Heart</color> <color=#9aa4b5>Lv 1</color>",
             "<color=#80BFFF><b>Right</b></color> <color=#9aa4b5>(Krishna & Rama & Susanoo & Hanuman & Brahma)</color>",
-            "  <color=#80BFFF>Krishna</color> <color=#9aa4b5>HP 276 · ATK 25 · DEF 17 · SPD 36 · ARM 14 · INT 11 · LUK 22</color> <color=#9aa4b5>· Skills:</color> <color=#FFD34A>Charioteer's Counsel</color>",
-            "  <color=#80BFFF>Rama</color> <color=#9aa4b5>HP 252 · ATK 39 · DEF 11 · SPD 31 · ARM 11 · INT 11 · LUK 22</color> <color=#9aa4b5>· Skills:</color> <color=#7AD7FF>Kodanda Arrow</color>",
-            "  <color=#80BFFF>Susanoo</color> <color=#9aa4b5>HP 345 · ATK 47 · DEF 15 · SPD 40 · ARM 15 · INT 15 · LUK 33</color> <color=#9aa4b5>· Skills:</color> <color=#5AA9E6>Storm Blade</color>",
-            "  <color=#80BFFF>Hanuman</color> <color=#9aa4b5>HP 472 · ATK 31 · DEF 31 · SPD 31 · ARM 31 · INT 10 · LUK 17</color> <color=#9aa4b5>· Skills:</color> <color=#D98A3A>Mountain Bearer</color>",
-            "  <color=#80BFFF>Brahma</color> <color=#9aa4b5>HP 285 · ATK 10 · DEF 16 · SPD 26 · ARM 13 · INT 26 · LUK 16</color> <color=#9aa4b5>· Skills:</color> <color=#FFD973>Act of Creation</color>",
+            "  <color=#80BFFF>Krishna</color> <color=#ffd27a>Lv 45</color> <color=#9aa4b5>HP 276 · ATK 25 · DEF 17 · SPD 36 · ARM 14 · INT 11 · LUK 22</color> <color=#9aa4b5>· Skills:</color> <color=#FFD34A>Charioteer's Counsel</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Rama</color> <color=#ffd27a>Lv 46</color> <color=#9aa4b5>HP 252 · ATK 39 · DEF 11 · SPD 31 · ARM 11 · INT 11 · LUK 22</color> <color=#9aa4b5>· Skills:</color> <color=#7AD7FF>Kodanda Arrow</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Susanoo</color> <color=#ffd27a>Lv 55</color> <color=#9aa4b5>HP 345 · ATK 47 · DEF 15 · SPD 40 · ARM 15 · INT 15 · LUK 33</color> <color=#9aa4b5>· Skills:</color> <color=#5AA9E6>Storm Blade</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Hanuman</color> <color=#ffd27a>Lv 52</color> <color=#9aa4b5>HP 472 · ATK 31 · DEF 31 · SPD 31 · ARM 31 · INT 10 · LUK 17</color> <color=#9aa4b5>· Skills:</color> <color=#D98A3A>Mountain Bearer</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Brahma</color> <color=#ffd27a>Lv 13</color> <color=#9aa4b5>HP 285 · ATK 10 · DEF 16 · SPD 26 · ARM 13 · INT 26 · LUK 16</color> <color=#9aa4b5>· Skills:</color> <color=#FFD973>Act of Creation</color> <color=#9aa4b5>Lv 1</color>",
             "<color=#9aa4b5>Attack: melee only · Targets: front line first</color>",
             "<b>Round 1</b> <color=#9aa4b5>· cycle 1, round 1/10</color>",
             "  <color=#FFB84C>Hermes</color>'s passive <color=#9BE3FF>Winged Sandals</color> <color=#9aa4b5>(<color=#9BE3FF><b>Swift Messenger</b></color>)</color> is active",

@@ -13,6 +13,9 @@ MonoBehaviour:
   m_Name: Ammit
   m_EditorClassIdentifier: Assembly-CSharp::HeroDefinition
   displayName: Ammit
+  role: 0
+  seasonal: 0
+  artFrom: {fileID: 0}
   maxHealth: 100
   baseStats:
     attack: 10
@@ -28,6 +31,8 @@ MonoBehaviour:
     - {fileID: 0}
   attackStyle: 2
   rangedShot: 0
+  magicalMelee: 0
+  thrownWeapon: {fileID: 0}
   animations:
   - animation: 0
     fps: 8
@@ -170,11 +175,11 @@ MonoBehaviour:
     loopFrom: 0
   visualScale: 2
   hudOffsetX: 0
-  firePoint: {x: 0.6, y: 0.74}
+  firePoint: {x: -0.08529444, y: 1.5183549}
   avatarBackground: {fileID: 0}
   faceRect:
     serializedVersion: 2
-    x: 3425
-    y: 680
-    width: 202
-    height: 202
+    x: 3338
+    y: 750
+    width: 151
+    height: 151

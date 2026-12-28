@@ -1,0 +1,48 @@
+# RIFE touch-up of Surtr (tools/art/smooth_hero.py): every clip plays at 2x fps, same length
+# Surtr: melee villain, no skill, crystal greatsword. Faces RIGHT like the heroes.
+# Idle: Gemini left frame 8 empty; 1-7 is the loop. Feet planted
+# Attack: free hand grips his waist chain (the fix for the two-handed greatsword grip); frame 8 has a second Gemini mark, dropped
+# Stunned frame 8: the Gemini mark sits on the blade tip; 1-7 is the loop
+# Death frame 8: the Gemini mark sits on the sword; repeat 7 (same pose)
+Idle.cols = 4
+Idle.rows = 4
+Idle.frames = 1-14
+Idle.fps = 16
+Idle.rest = 1
+Idle.anchor = feet
+Run.cols = 4
+Run.rows = 4
+Run.frames = 1-16
+Run.fps = 28
+Run.rest = 1
+Attack.cols = 4
+Attack.rows = 3
+Attack.frames = 1-9
+Attack.fps = 28
+Attack.holds = 1:2,2:2,3:2,6:3,8:2,9:2
+Attack.Strike = 6
+Attack.rest = 1
+Hit.cols = 4
+Hit.rows = 2
+Hit.frames = 1-6
+Hit.fps = 24
+Hit.holds = 3:2,6:2
+Hit.rest = 6
+Stunned.cols = 4
+Stunned.rows = 4
+Stunned.frames = 1-14
+Stunned.fps = 16
+Stunned.rest = 1
+Death.cols = 4
+Death.rows = 3
+Death.frames = 1-9
+Death.fps = 20
+Death.holds = 3:2,6:2,7:2,8:2,9:6
+Death.rest = 1
+Victory.cols = 4
+Victory.rows = 4
+Victory.frames = 1-16
+Victory.fps = 20
+Victory.rest = 1
+Victory.loopFrom = 9
+Victory.anchor = feet

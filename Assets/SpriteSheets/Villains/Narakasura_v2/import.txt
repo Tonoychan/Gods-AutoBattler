@@ -1,0 +1,47 @@
+# RIFE touch-up of Narakasura (tools/art/smooth_hero.py): every clip plays at 2x fps, same length
+# Narakasura: melee villain, no skill, crystal war sword. Faces RIGHT like the heroes.
+# Attack: frames 5-6 hold the sword with the back arm across his chest, dropped; the blade out in front (image 4) is the strike
+# Stunned frame 8: the Gemini mark sits on the sword tip; 1-7 is the loop
+# Death frame 8: the Gemini mark sits on his feet; repeat 7 (same pose)
+Idle.cols = 4
+Idle.rows = 4
+Idle.frames = 1-16
+Idle.fps = 16
+Idle.rest = 1
+Idle.anchor = feet
+Run.cols = 4
+Run.rows = 4
+Run.frames = 1-16
+Run.fps = 28
+Run.rest = 1
+Attack.cols = 4
+Attack.rows = 3
+Attack.frames = 1-11
+Attack.fps = 28
+Attack.holds = 7:5,11:4
+Attack.Strike = 7
+Attack.rest = 1
+Hit.cols = 4
+Hit.rows = 2
+Hit.frames = 1-5
+Hit.fps = 24
+Hit.holds = 3:2,4:2,5:2
+Hit.rest = 5
+Stunned.cols = 4
+Stunned.rows = 4
+Stunned.frames = 1-14
+Stunned.fps = 16
+Stunned.rest = 1
+Death.cols = 4
+Death.rows = 3
+Death.frames = 1-9
+Death.fps = 20
+Death.holds = 3:2,6:2,7:2,8:2,9:6
+Death.rest = 1
+Victory.cols = 4
+Victory.rows = 4
+Victory.frames = 1-16
+Victory.fps = 20
+Victory.rest = 1
+Victory.loopFrom = 9
+Victory.anchor = feet

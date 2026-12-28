@@ -14,7 +14,8 @@
             "row": 0,
             "skillLevel": 1,
             "useUnique": false,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         }
     ],
     "right": [
@@ -27,7 +28,8 @@
             "row": 2,
             "skillLevel": 1,
             "useUnique": false,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         }
     ],
     "expected": {
@@ -40,9 +42,9 @@
             "",
             "<b>══════ Fight #1 · 1v1 ══════</b>",
             "<color=#FFB84C><b>Left</b></color> <color=#9aa4b5>(Poseidon)</color>",
-            "  <color=#FFB84C>Poseidon</color> <color=#9aa4b5>HP 441 · ATK 9 · DEF 32 · SPD 25 · ARM 25 · INT 25 · LUK 16</color>",
+            "  <color=#FFB84C>Poseidon</color> <color=#ffd27a>Lv 21</color> <color=#9aa4b5>HP 441 · ATK 9 · DEF 32 · SPD 25 · ARM 25 · INT 25 · LUK 16</color>",
             "<color=#80BFFF><b>Right</b></color> <color=#9aa4b5>(Thor)</color>",
-            "  <color=#80BFFF>Thor</color> <color=#9aa4b5>HP 302 · ATK 37 · DEF 14 · SPD 29 · ARM 12 · INT 12 · LUK 20</color>",
+            "  <color=#80BFFF>Thor</color> <color=#ffd27a>Lv 48</color> <color=#9aa4b5>HP 302 · ATK 37 · DEF 14 · SPD 29 · ARM 12 · INT 12 · LUK 20</color>",
             "<color=#9aa4b5>Attack: melee only · Targets: front line first</color>",
             "<b>Round 1</b> <color=#9aa4b5>· cycle 1, round 1/10</color>",
             "  <color=#80BFFF>Thor</color> strikes <color=#FFB84C>Poseidon</color> for <b>22</b> physical damage <color=#9aa4b5>(419/441 HP left)</color>",

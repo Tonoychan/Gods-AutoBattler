@@ -1,0 +1,47 @@
+# RIFE touch-up of Bhasmasura (tools/art/smooth_hero.py): every clip plays at 2x fps, same length
+# Bhasmasura: melee villain, no skill, no weapon (clawed palm with a crystal). Faces RIGHT like the heroes.
+# Attack: frame 2 swings the crystal hand across to the left (reads as a hand swap) and frame 5 drops back to idle, both dropped;
+# the full reach (image 4) is the strike, clip frame 3, then the grab (image 6)
+Idle.cols = 4
+Idle.rows = 4
+Idle.frames = 1-16
+Idle.fps = 16
+Idle.rest = 1
+Idle.anchor = feet
+Run.cols = 4
+Run.rows = 4
+Run.frames = 1-14
+Run.fps = 28
+Run.holds = 5:2,12:2
+Run.rest = 1
+Attack.cols = 4
+Attack.rows = 2
+Attack.frames = 1-8
+Attack.fps = 28
+Attack.holds = 1:2,2:2,3:3,5:4,8:2
+Attack.Strike = 3
+Attack.rest = 1
+Hit.cols = 4
+Hit.rows = 1
+Hit.frames = 1-4
+Hit.fps = 24
+Hit.holds = 1:2,2:2,3:2,4:2
+Hit.rest = 4
+Stunned.cols = 4
+Stunned.rows = 4
+Stunned.frames = 1-16
+Stunned.fps = 16
+Stunned.rest = 1
+Death.cols = 4
+Death.rows = 3
+Death.frames = 1-9
+Death.fps = 20
+Death.holds = 1:2,2:2,3:2,4:2,5:2,6:2,9:4
+Death.rest = 1
+Victory.cols = 4
+Victory.rows = 4
+Victory.frames = 1-16
+Victory.fps = 20
+Victory.rest = 1
+Victory.loopFrom = 9
+Victory.anchor = feet

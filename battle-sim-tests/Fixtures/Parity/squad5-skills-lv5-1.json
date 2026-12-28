@@ -17,7 +17,8 @@
             "equippedSkillIds": [
                 "03_RendingBlow",
                 "52_BattleBanner"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Thor",
@@ -31,7 +32,8 @@
             "equippedSkillIds": [
                 "17_PiercingSpear",
                 "11_HushBlow"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Isis",
@@ -45,7 +47,8 @@
             "equippedSkillIds": [
                 "34_IronSkin",
                 "21_HealingLight"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Guanyin",
@@ -59,7 +62,8 @@
             "equippedSkillIds": [
                 "02_Cleave",
                 "57_CurseofFrailty"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Set",
@@ -73,7 +77,8 @@
             "equippedSkillIds": [
                 "43_BrutalCrits",
                 "30_MeteorFall"
-            ]
+            ],
+            "rules": []
         }
     ],
     "right": [
@@ -89,7 +94,8 @@
             "equippedSkillIds": [
                 "35_SpiritWard",
                 "07_VenomEdge"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Thor",
@@ -103,7 +109,8 @@
             "equippedSkillIds": [
                 "42_CriticalEye",
                 "53_ShieldWall"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Hades",
@@ -117,7 +124,8 @@
             "equippedSkillIds": [
                 "18_HuntersMark",
                 "02_Cleave"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Set",
@@ -131,7 +139,8 @@
             "equippedSkillIds": [
                 "20_WarCry",
                 "30_MeteorFall"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Loki",
@@ -145,7 +154,8 @@
             "equippedSkillIds": [
                 "13_Momentum",
                 "05_StunningBash"
-            ]
+            ],
+            "rules": []
         }
     ],
     "expected": {
@@ -158,17 +168,17 @@
             "",
             "<b>══════ Fight #1 · 5v5 ══════</b>",
             "<color=#FFB84C><b>Left</b></color> <color=#9aa4b5>(Rama & Thor & Isis & Guanyin & Set)</color>",
-            "  <color=#FFB84C>Rama</color> <color=#9aa4b5>HP 148 · ATK 23 · DEF 7 · SPD 18 · ARM 7 · INT 7 · LUK 13</color> <color=#9aa4b5>· Skills:</color> <color=#7AD7FF>Kodanda Arrow</color>, <color=#D23A3A>Rending Blow</color>, <color=#FFCF40>Battle Banner</color>",
-            "  <color=#FFB84C>Thor</color> <color=#9aa4b5>HP 551 · ATK 68 · DEF 26 · SPD 52 · ARM 21 · INT 21 · LUK 37</color> <color=#9aa4b5>· Skills:</color> <color=#6FD3FF>Mjolnir's Thunder</color>, <color=#E0E6FF>Piercing Spear</color>, <color=#8A7DFF>Hush Blow</color>",
-            "  <color=#FFB84C>Isis</color> <color=#9aa4b5>HP 276 · ATK 11 · DEF 17 · SPD 25 · ARM 11 · INT 28 · LUK 14</color> <color=#9aa4b5>· Skills:</color> <color=#5FC9C0>Wings of Isis</color>, <color=#A7B4C2>Iron Skin</color>, <color=#66FF88>Healing Light</color>",
-            "  <color=#FFB84C>Guanyin</color> <color=#9aa4b5>HP 422 · ATK 17 · DEF 21 · SPD 42 · ARM 21 · INT 38 · LUK 21</color> <color=#9aa4b5>· Skills:</color> <color=#8FDCFF>Vase of Pure Water</color>, <color=#FF8A4A>Cleave</color>, <color=#9E6B8F>Curse of Frailty</color>",
-            "  <color=#FFB84C>Set</color> <color=#9aa4b5>HP 219 · ATK 32 · DEF 12 · SPD 29 · ARM 10 · INT 10 · LUK 20</color> <color=#9aa4b5>· Skills:</color> <color=#D9B25A>Sandstorm</color>, <color=#FF8A1A>Brutal Crits</color>, <color=#FF4A1A>Meteor Fall</color>",
+            "  <color=#FFB84C>Rama</color> <color=#ffd27a>Lv 17</color> <color=#9aa4b5>HP 148 · ATK 23 · DEF 7 · SPD 18 · ARM 7 · INT 7 · LUK 13</color> <color=#9aa4b5>· Skills:</color> <color=#7AD7FF>Kodanda Arrow</color> <color=#9aa4b5>Lv 1</color>, <color=#D23A3A>Rending Blow</color> <color=#9aa4b5>Lv 5</color>, <color=#FFCF40>Battle Banner</color> <color=#9aa4b5>Lv 5</color>",
+            "  <color=#FFB84C>Thor</color> <color=#ffd27a>Lv 58</color> <color=#9aa4b5>HP 551 · ATK 68 · DEF 26 · SPD 52 · ARM 21 · INT 21 · LUK 37</color> <color=#9aa4b5>· Skills:</color> <color=#6FD3FF>Mjolnir's Thunder</color> <color=#9aa4b5>Lv 1</color>, <color=#E0E6FF>Piercing Spear</color> <color=#9aa4b5>Lv 5</color>, <color=#8A7DFF>Hush Blow</color> <color=#9aa4b5>Lv 5</color>",
+            "  <color=#FFB84C>Isis</color> <color=#ffd27a>Lv 36</color> <color=#9aa4b5>HP 276 · ATK 11 · DEF 17 · SPD 25 · ARM 11 · INT 28 · LUK 14</color> <color=#9aa4b5>· Skills:</color> <color=#5FC9C0>Wings of Isis</color> <color=#9aa4b5>Lv 1</color>, <color=#A7B4C2>Iron Skin</color> <color=#9aa4b5>Lv 5</color>, <color=#66FF88>Healing Light</color> <color=#9aa4b5>Lv 5</color>",
+            "  <color=#FFB84C>Guanyin</color> <color=#ffd27a>Lv 42</color> <color=#9aa4b5>HP 422 · ATK 17 · DEF 21 · SPD 42 · ARM 21 · INT 38 · LUK 21</color> <color=#9aa4b5>· Skills:</color> <color=#8FDCFF>Vase of Pure Water</color> <color=#9aa4b5>Lv 1</color>, <color=#FF8A4A>Cleave</color> <color=#9aa4b5>Lv 5</color>, <color=#9E6B8F>Curse of Frailty</color> <color=#9aa4b5>Lv 5</color>",
+            "  <color=#FFB84C>Set</color> <color=#ffd27a>Lv 29</color> <color=#9aa4b5>HP 219 · ATK 32 · DEF 12 · SPD 29 · ARM 10 · INT 10 · LUK 20</color> <color=#9aa4b5>· Skills:</color> <color=#D9B25A>Sandstorm</color> <color=#9aa4b5>Lv 1</color>, <color=#FF8A1A>Brutal Crits</color> <color=#9aa4b5>Lv 5</color>, <color=#FF4A1A>Meteor Fall</color> <color=#9aa4b5>Lv 5</color>",
             "<color=#80BFFF><b>Right</b></color> <color=#9aa4b5>(Maui & Thor & Hades & Set & Loki)</color>",
-            "  <color=#80BFFF>Maui</color> <color=#9aa4b5>HP 463 · ATK 57 · DEF 22 · SPD 44 · ARM 18 · INT 18 · LUK 35</color> <color=#9aa4b5>· Skills:</color> <color=#E08A4A>Hook of Maui</color>, <color=#9FB8FF>Spirit Ward</color>, <color=#7BD13A>Venom Edge</color>",
-            "  <color=#80BFFF>Thor</color> <color=#9aa4b5>HP 266 · ATK 33 · DEF 13 · SPD 25 · ARM 10 · INT 10 · LUK 18</color> <color=#9aa4b5>· Skills:</color> <color=#6FD3FF>Mjolnir's Thunder</color>, <color=#FFD54A>Critical Eye</color>, <color=#7FC4FF>Shield Wall</color>",
-            "  <color=#80BFFF>Hades</color> <color=#9aa4b5>HP 325 · ATK 13 · DEF 16 · SPD 29 · ARM 13 · INT 45 · LUK 23</color> <color=#9aa4b5>· Skills:</color> <color=#8A5CFF>Toll of the Dead</color>, <color=#FF5252>Hunter's Mark</color>, <color=#FF8A4A>Cleave</color>",
-            "  <color=#80BFFF>Set</color> <color=#9aa4b5>HP 403 · ATK 58 · DEF 22 · SPD 54 · ARM 18 · INT 18 · LUK 36</color> <color=#9aa4b5>· Skills:</color> <color=#D9B25A>Sandstorm</color>, <color=#FF9440>War Cry</color>, <color=#FF4A1A>Meteor Fall</color>",
-            "  <color=#80BFFF>Loki</color> <color=#9aa4b5>HP 269 · ATK 23 · DEF 13 · SPD 33 · ARM 13 · INT 10 · LUK 23</color> <color=#9aa4b5>· Skills:</color> <color=#58C46A>Trickster's Theft</color>, <color=#FFB347>Momentum</color>, <color=#F2CC26>Stunning Bash</color>",
+            "  <color=#80BFFF>Maui</color> <color=#ffd27a>Lv 52</color> <color=#9aa4b5>HP 463 · ATK 57 · DEF 22 · SPD 44 · ARM 18 · INT 18 · LUK 35</color> <color=#9aa4b5>· Skills:</color> <color=#E08A4A>Hook of Maui</color> <color=#9aa4b5>Lv 1</color>, <color=#9FB8FF>Spirit Ward</color> <color=#9aa4b5>Lv 5</color>, <color=#7BD13A>Venom Edge</color> <color=#9aa4b5>Lv 5</color>",
+            "  <color=#80BFFF>Thor</color> <color=#ffd27a>Lv 31</color> <color=#9aa4b5>HP 266 · ATK 33 · DEF 13 · SPD 25 · ARM 10 · INT 10 · LUK 18</color> <color=#9aa4b5>· Skills:</color> <color=#6FD3FF>Mjolnir's Thunder</color> <color=#9aa4b5>Lv 1</color>, <color=#FFD54A>Critical Eye</color> <color=#9aa4b5>Lv 5</color>, <color=#7FC4FF>Shield Wall</color> <color=#9aa4b5>Lv 5</color>",
+            "  <color=#80BFFF>Hades</color> <color=#ffd27a>Lv 32</color> <color=#9aa4b5>HP 325 · ATK 13 · DEF 16 · SPD 29 · ARM 13 · INT 45 · LUK 23</color> <color=#9aa4b5>· Skills:</color> <color=#8A5CFF>Toll of the Dead</color> <color=#9aa4b5>Lv 1</color>, <color=#FF5252>Hunter's Mark</color> <color=#9aa4b5>Lv 5</color>, <color=#FF8A4A>Cleave</color> <color=#9aa4b5>Lv 5</color>",
+            "  <color=#80BFFF>Set</color> <color=#ffd27a>Lv 46</color> <color=#9aa4b5>HP 403 · ATK 58 · DEF 22 · SPD 54 · ARM 18 · INT 18 · LUK 36</color> <color=#9aa4b5>· Skills:</color> <color=#D9B25A>Sandstorm</color> <color=#9aa4b5>Lv 1</color>, <color=#FF9440>War Cry</color> <color=#9aa4b5>Lv 5</color>, <color=#FF4A1A>Meteor Fall</color> <color=#9aa4b5>Lv 5</color>",
+            "  <color=#80BFFF>Loki</color> <color=#ffd27a>Lv 16</color> <color=#9aa4b5>HP 269 · ATK 23 · DEF 13 · SPD 33 · ARM 13 · INT 10 · LUK 23</color> <color=#9aa4b5>· Skills:</color> <color=#58C46A>Trickster's Theft</color> <color=#9aa4b5>Lv 1</color>, <color=#FFB347>Momentum</color> <color=#9aa4b5>Lv 5</color>, <color=#F2CC26>Stunning Bash</color> <color=#9aa4b5>Lv 5</color>",
             "<color=#9aa4b5>Attack: melee only · Targets: front line first</color>",
             "<b>Round 1</b> <color=#9aa4b5>· cycle 1, round 1/10</color>",
             "  <color=#80BFFF>Maui</color>'s passive <color=#9FB8FF><b>Spirit Ward</b></color> is active",

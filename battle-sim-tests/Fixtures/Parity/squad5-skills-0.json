@@ -17,7 +17,8 @@
             "equippedSkillIds": [
                 "03_RendingBlow",
                 "31_Assassinate"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Ganesha",
@@ -31,7 +32,8 @@
             "equippedSkillIds": [
                 "29_Sunder",
                 "58_ClearMind"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "ChangE",
@@ -45,7 +47,8 @@
             "equippedSkillIds": [
                 "56_Ambush",
                 "37_VampiricAura"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Ares",
@@ -59,7 +62,8 @@
             "equippedSkillIds": [
                 "46_Fortify",
                 "26_GuardianWard"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Krishna",
@@ -73,7 +77,8 @@
             "equippedSkillIds": [
                 "36_Evasion",
                 "54_HealingRain"
-            ]
+            ],
+            "rules": []
         }
     ],
     "right": [
@@ -89,7 +94,8 @@
             "equippedSkillIds": [
                 "55_HolyGround",
                 "15_FireArrowVolley"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Quetzalcoatl",
@@ -103,7 +109,8 @@
             "equippedSkillIds": [
                 "12_ShieldShatter",
                 "07_VenomEdge"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Hermes",
@@ -117,7 +124,8 @@
             "equippedSkillIds": [
                 "51_SharedBurden",
                 "18_HuntersMark"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Hades",
@@ -131,7 +139,8 @@
             "equippedSkillIds": [
                 "59_VengefulSpirits",
                 "24_Dispel"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Isis",
@@ -145,7 +154,8 @@
             "equippedSkillIds": [
                 "28_WeakeningCurse",
                 "40_LastStand"
-            ]
+            ],
+            "rules": []
         }
     ],
     "expected": {
@@ -158,17 +168,17 @@
             "",
             "<b>══════ Fight #1 · 5v5 ══════</b>",
             "<color=#FFB84C><b>Left</b></color> <color=#9aa4b5>(Hermes & Ganesha & Chang'e & Ares & Krishna)</color>",
-            "  <color=#FFB84C>Hermes</color> <color=#9aa4b5>HP 249 · ATK 24 · DEF 16 · SPD 42 · ARM 13 · INT 10 · LUK 16</color> <color=#9aa4b5>· Skills:</color> <color=#9BE3FF>Swift Messenger</color>, <color=#D23A3A>Rending Blow</color>, <color=#7A1F3D>Assassinate</color>",
-            "  <color=#FFB84C>Ganesha</color> <color=#9aa4b5>HP 377 · ATK 16 · DEF 26 · SPD 18 · ARM 26 · INT 8 · LUK 13</color> <color=#9aa4b5>· Skills:</color> <color=#FFB347>Remover of Obstacles</color>, <color=#C46A3A>Sunder</color>, <color=#C8F0FF>Clear Mind</color>",
-            "  <color=#FFB84C>Chang'e</color> <color=#9aa4b5>HP 353 · ATK 16 · DEF 20 · SPD 47 · ARM 16 · INT 39 · LUK 20</color> <color=#9aa4b5>· Skills:</color> <color=#CFD8FF>Moonlight Elixir</color>, <color=#E0503A>Ambush</color>, <color=#C2185B>Vampiric Aura</color>",
-            "  <color=#FFB84C>Ares</color> <color=#9aa4b5>HP 397 · ATK 49 · DEF 19 · SPD 42 · ARM 15 · INT 15 · LUK 23</color> <color=#9aa4b5>· Skills:</color> <color=#E0443A>Rage of War</color>, <color=#7FC4FF>Fortify</color>, <color=#9FD8FF>Guardian Ward</color>",
-            "  <color=#FFB84C>Krishna</color> <color=#9aa4b5>HP 447 · ATK 40 · DEF 27 · SPD 58 · ARM 22 · INT 18 · LUK 36</color> <color=#9aa4b5>· Skills:</color> <color=#FFD34A>Charioteer's Counsel</color>, <color=#8EE6FF>Evasion</color>, <color=#66E0FF>Healing Rain</color>",
+            "  <color=#FFB84C>Hermes</color> <color=#ffd27a>Lv 33</color> <color=#9aa4b5>HP 249 · ATK 24 · DEF 16 · SPD 42 · ARM 13 · INT 10 · LUK 16</color> <color=#9aa4b5>· Skills:</color> <color=#9BE3FF>Swift Messenger</color> <color=#9aa4b5>Lv 1</color>, <color=#D23A3A>Rending Blow</color> <color=#9aa4b5>Lv 1</color>, <color=#7A1F3D>Assassinate</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Ganesha</color> <color=#ffd27a>Lv 26</color> <color=#9aa4b5>HP 377 · ATK 16 · DEF 26 · SPD 18 · ARM 26 · INT 8 · LUK 13</color> <color=#9aa4b5>· Skills:</color> <color=#FFB347>Remover of Obstacles</color> <color=#9aa4b5>Lv 1</color>, <color=#C46A3A>Sunder</color> <color=#9aa4b5>Lv 1</color>, <color=#C8F0FF>Clear Mind</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Chang'e</color> <color=#ffd27a>Lv 32</color> <color=#9aa4b5>HP 353 · ATK 16 · DEF 20 · SPD 47 · ARM 16 · INT 39 · LUK 20</color> <color=#9aa4b5>· Skills:</color> <color=#CFD8FF>Moonlight Elixir</color> <color=#9aa4b5>Lv 1</color>, <color=#E0503A>Ambush</color> <color=#9aa4b5>Lv 1</color>, <color=#C2185B>Vampiric Aura</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Ares</color> <color=#ffd27a>Lv 30</color> <color=#9aa4b5>HP 397 · ATK 49 · DEF 19 · SPD 42 · ARM 15 · INT 15 · LUK 23</color> <color=#9aa4b5>· Skills:</color> <color=#E0443A>Rage of War</color> <color=#9aa4b5>Lv 1</color>, <color=#7FC4FF>Fortify</color> <color=#9aa4b5>Lv 1</color>, <color=#9FD8FF>Guardian Ward</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Krishna</color> <color=#ffd27a>Lv 53</color> <color=#9aa4b5>HP 447 · ATK 40 · DEF 27 · SPD 58 · ARM 22 · INT 18 · LUK 36</color> <color=#9aa4b5>· Skills:</color> <color=#FFD34A>Charioteer's Counsel</color> <color=#9aa4b5>Lv 1</color>, <color=#8EE6FF>Evasion</color> <color=#9aa4b5>Lv 1</color>, <color=#66E0FF>Healing Rain</color> <color=#9aa4b5>Lv 1</color>",
             "<color=#80BFFF><b>Right</b></color> <color=#9aa4b5>(Guanyin & Quetzalcoatl & Hermes & Hades & Isis)</color>",
-            "  <color=#80BFFF>Guanyin</color> <color=#9aa4b5>HP 255 · ATK 10 · DEF 13 · SPD 25 · ARM 13 · INT 23 · LUK 13</color> <color=#9aa4b5>· Skills:</color> <color=#8FDCFF>Vase of Pure Water</color>, <color=#FFF2A8>Holy Ground</color>, <color=#FF6A2A>Fire Arrow Volley</color>",
-            "  <color=#80BFFF>Quetzalcoatl</color> <color=#9aa4b5>HP 137 · ATK 6 · DEF 6 · SPD 18 · ARM 6 · INT 20 · LUK 11</color> <color=#9aa4b5>· Skills:</color> <color=#4FD1A5>Feathered Gale</color>, <color=#9FD8FF>Shield Shatter</color>, <color=#7BD13A>Venom Edge</color>",
-            "  <color=#80BFFF>Hermes</color> <color=#9aa4b5>HP 346 · ATK 33 · DEF 22 · SPD 58 · ARM 18 · INT 15 · LUK 22</color> <color=#9aa4b5>· Skills:</color> <color=#9BE3FF>Swift Messenger</color>, <color=#7FA6C9>Shared Burden</color>, <color=#FF5252>Hunter's Mark</color>",
-            "  <color=#80BFFF>Hades</color> <color=#9aa4b5>HP 244 · ATK 10 · DEF 12 · SPD 22 · ARM 10 · INT 34 · LUK 17</color> <color=#9aa4b5>· Skills:</color> <color=#8A5CFF>Toll of the Dead</color>, <color=#9AD0FF>Vengeful Spirits</color>, <color=#C0A8FF>Dispel</color>",
-            "  <color=#80BFFF>Isis</color> <color=#9aa4b5>HP 252 · ATK 10 · DEF 15 · SPD 23 · ARM 10 · INT 25 · LUK 13</color> <color=#9aa4b5>· Skills:</color> <color=#5FC9C0>Wings of Isis</color>, <color=#8C6BB0>Weakening Curse</color>, <color=#FF6B3D>Last Stand</color>",
+            "  <color=#80BFFF>Guanyin</color> <color=#ffd27a>Lv 25</color> <color=#9aa4b5>HP 255 · ATK 10 · DEF 13 · SPD 25 · ARM 13 · INT 23 · LUK 13</color> <color=#9aa4b5>· Skills:</color> <color=#8FDCFF>Vase of Pure Water</color> <color=#9aa4b5>Lv 1</color>, <color=#FFF2A8>Holy Ground</color> <color=#9aa4b5>Lv 1</color>, <color=#FF6A2A>Fire Arrow Volley</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Quetzalcoatl</color> <color=#ffd27a>Lv 14</color> <color=#9aa4b5>HP 137 · ATK 6 · DEF 6 · SPD 18 · ARM 6 · INT 20 · LUK 11</color> <color=#9aa4b5>· Skills:</color> <color=#4FD1A5>Feathered Gale</color> <color=#9aa4b5>Lv 1</color>, <color=#9FD8FF>Shield Shatter</color> <color=#9aa4b5>Lv 1</color>, <color=#7BD13A>Venom Edge</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Hermes</color> <color=#ffd27a>Lv 46</color> <color=#9aa4b5>HP 346 · ATK 33 · DEF 22 · SPD 58 · ARM 18 · INT 15 · LUK 22</color> <color=#9aa4b5>· Skills:</color> <color=#9BE3FF>Swift Messenger</color> <color=#9aa4b5>Lv 1</color>, <color=#7FA6C9>Shared Burden</color> <color=#9aa4b5>Lv 1</color>, <color=#FF5252>Hunter's Mark</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Hades</color> <color=#ffd27a>Lv 29</color> <color=#9aa4b5>HP 244 · ATK 10 · DEF 12 · SPD 22 · ARM 10 · INT 34 · LUK 17</color> <color=#9aa4b5>· Skills:</color> <color=#8A5CFF>Toll of the Dead</color> <color=#9aa4b5>Lv 1</color>, <color=#9AD0FF>Vengeful Spirits</color> <color=#9aa4b5>Lv 1</color>, <color=#C0A8FF>Dispel</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Isis</color> <color=#ffd27a>Lv 12</color> <color=#9aa4b5>HP 252 · ATK 10 · DEF 15 · SPD 23 · ARM 10 · INT 25 · LUK 13</color> <color=#9aa4b5>· Skills:</color> <color=#5FC9C0>Wings of Isis</color> <color=#9aa4b5>Lv 1</color>, <color=#8C6BB0>Weakening Curse</color> <color=#9aa4b5>Lv 1</color>, <color=#FF6B3D>Last Stand</color> <color=#9aa4b5>Lv 1</color>",
             "<color=#9aa4b5>Attack: melee only · Targets: front line first</color>",
             "<b>Round 1</b> <color=#9aa4b5>· cycle 1, round 1/10</color>",
             "  <color=#FFB84C>Krishna</color>'s passive <color=#8EE6FF><b>Evasion</b></color> is active",

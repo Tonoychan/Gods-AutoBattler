@@ -17,7 +17,8 @@
             "equippedSkillIds": [
                 "54_HealingRain",
                 "56_Ambush"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Maui",
@@ -31,7 +32,8 @@
             "equippedSkillIds": [
                 "53_ShieldWall",
                 "49_Precision"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Thor",
@@ -45,7 +47,8 @@
             "equippedSkillIds": [
                 "08_EmberStrike",
                 "35_SpiritWard"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Isis",
@@ -59,7 +62,8 @@
             "equippedSkillIds": [
                 "26_GuardianWard",
                 "37_VampiricAura"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Aphrodite",
@@ -73,7 +77,8 @@
             "equippedSkillIds": [
                 "01_TwinStrike",
                 "58_ClearMind"
-            ]
+            ],
+            "rules": []
         }
     ],
     "right": [
@@ -89,7 +94,8 @@
             "equippedSkillIds": [
                 "41_Unshakable",
                 "29_Sunder"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Shiva",
@@ -103,7 +109,8 @@
             "equippedSkillIds": [
                 "59_VengefulSpirits",
                 "31_Assassinate"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Rama",
@@ -117,7 +124,8 @@
             "equippedSkillIds": [
                 "24_Dispel",
                 "46_Fortify"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Hades",
@@ -131,7 +139,8 @@
             "equippedSkillIds": [
                 "35_SpiritWard",
                 "39_SecondWind"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Vishnu",
@@ -145,7 +154,8 @@
             "equippedSkillIds": [
                 "43_BrutalCrits",
                 "16_Thunderclap"
-            ]
+            ],
+            "rules": []
         }
     ],
     "expected": {
@@ -158,17 +168,17 @@
             "",
             "<b>══════ Fight #1 · 5v5 ══════</b>",
             "<color=#FFB84C><b>Left</b></color> <color=#9aa4b5>(Sun Wukong & Maui & Thor & Isis & Aphrodite)</color>",
-            "  <color=#FFB84C>Sun Wukong</color> <color=#9aa4b5>HP 207 · ATK 30 · DEF 12 · SPD 30 · ARM 9 · INT 9 · LUK 21</color> <color=#9aa4b5>· Skills:</color> <color=#FFB347>Seventy-Two Transformations</color>, <color=#66E0FF>Healing Rain</color>, <color=#E0503A>Ambush</color>",
-            "  <color=#FFB84C>Maui</color> <color=#9aa4b5>HP 316 · ATK 39 · DEF 15 · SPD 30 · ARM 12 · INT 12 · LUK 24</color> <color=#9aa4b5>· Skills:</color> <color=#E08A4A>Hook of Maui</color>, <color=#7FC4FF>Shield Wall</color>, <color=#FFE7A0>Precision</color>",
-            "  <color=#FFB84C>Thor</color> <color=#9aa4b5>HP 537 · ATK 66 · DEF 26 · SPD 51 · ARM 20 · INT 20 · LUK 36</color> <color=#9aa4b5>· Skills:</color> <color=#6FD3FF>Mjolnir's Thunder</color>, <color=#FF7A1A>Ember Strike</color>, <color=#9FB8FF>Spirit Ward</color>",
-            "  <color=#FFB84C>Isis</color> <color=#9aa4b5>HP 170 · ATK 7 · DEF 10 · SPD 15 · ARM 7 · INT 17 · LUK 9</color> <color=#9aa4b5>· Skills:</color> <color=#5FC9C0>Wings of Isis</color>, <color=#9FD8FF>Guardian Ward</color>, <color=#C2185B>Vampiric Aura</color>",
-            "  <color=#FFB84C>Aphrodite</color> <color=#9aa4b5>HP 410 · ATK 17 · DEF 22 · SPD 52 · ARM 22 · INT 43 · LUK 39</color> <color=#9aa4b5>· Skills:</color> <color=#FF6FAE>Enchanting Kiss</color>, <color=#FF8A4A>Twin Strike</color>, <color=#C8F0FF>Clear Mind</color>",
+            "  <color=#FFB84C>Sun Wukong</color> <color=#ffd27a>Lv 26</color> <color=#9aa4b5>HP 207 · ATK 30 · DEF 12 · SPD 30 · ARM 9 · INT 9 · LUK 21</color> <color=#9aa4b5>· Skills:</color> <color=#FFB347>Seventy-Two Transformations</color> <color=#9aa4b5>Lv 1</color>, <color=#66E0FF>Healing Rain</color> <color=#9aa4b5>Lv 1</color>, <color=#E0503A>Ambush</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Maui</color> <color=#ffd27a>Lv 19</color> <color=#9aa4b5>HP 316 · ATK 39 · DEF 15 · SPD 30 · ARM 12 · INT 12 · LUK 24</color> <color=#9aa4b5>· Skills:</color> <color=#E08A4A>Hook of Maui</color> <color=#9aa4b5>Lv 1</color>, <color=#7FC4FF>Shield Wall</color> <color=#9aa4b5>Lv 1</color>, <color=#FFE7A0>Precision</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Thor</color> <color=#ffd27a>Lv 49</color> <color=#9aa4b5>HP 537 · ATK 66 · DEF 26 · SPD 51 · ARM 20 · INT 20 · LUK 36</color> <color=#9aa4b5>· Skills:</color> <color=#6FD3FF>Mjolnir's Thunder</color> <color=#9aa4b5>Lv 1</color>, <color=#FF7A1A>Ember Strike</color> <color=#9aa4b5>Lv 1</color>, <color=#9FB8FF>Spirit Ward</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Isis</color> <color=#ffd27a>Lv 13</color> <color=#9aa4b5>HP 170 · ATK 7 · DEF 10 · SPD 15 · ARM 7 · INT 17 · LUK 9</color> <color=#9aa4b5>· Skills:</color> <color=#5FC9C0>Wings of Isis</color> <color=#9aa4b5>Lv 1</color>, <color=#9FD8FF>Guardian Ward</color> <color=#9aa4b5>Lv 1</color>, <color=#C2185B>Vampiric Aura</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Aphrodite</color> <color=#ffd27a>Lv 59</color> <color=#9aa4b5>HP 410 · ATK 17 · DEF 22 · SPD 52 · ARM 22 · INT 43 · LUK 39</color> <color=#9aa4b5>· Skills:</color> <color=#FF6FAE>Enchanting Kiss</color> <color=#9aa4b5>Lv 1</color>, <color=#FF8A4A>Twin Strike</color> <color=#9aa4b5>Lv 1</color>, <color=#C8F0FF>Clear Mind</color> <color=#9aa4b5>Lv 1</color>",
             "<color=#80BFFF><b>Right</b></color> <color=#9aa4b5>(Thoth & Shiva & Rama & Hades & Vishnu)</color>",
-            "  <color=#80BFFF>Thoth</color> <color=#9aa4b5>HP 236 · ATK 10 · DEF 12 · SPD 30 · ARM 12 · INT 27 · LUK 15</color> <color=#9aa4b5>· Skills:</color> <color=#E8C86A>Scribe's Insight</color>, <color=#D8D8F0>Unshakable</color>, <color=#C46A3A>Sunder</color>",
-            "  <color=#80BFFF>Shiva</color> <color=#9aa4b5>HP 238 · ATK 10 · DEF 12 · SPD 24 · ARM 10 · INT 31 · LUK 17</color> <color=#9aa4b5>· Skills:</color> <color=#99BFFF>Tandava</color>, <color=#9AD0FF>Vengeful Spirits</color>, <color=#7A1F3D>Assassinate</color>",
-            "  <color=#80BFFF>Rama</color> <color=#9aa4b5>HP 384 · ATK 60 · DEF 17 · SPD 47 · ARM 17 · INT 17 · LUK 34</color> <color=#9aa4b5>· Skills:</color> <color=#7AD7FF>Kodanda Arrow</color>, <color=#C0A8FF>Dispel</color>, <color=#7FC4FF>Fortify</color>",
-            "  <color=#80BFFF>Hades</color> <color=#9aa4b5>HP 339 · ATK 14 · DEF 17 · SPD 31 · ARM 14 · INT 47 · LUK 24</color> <color=#9aa4b5>· Skills:</color> <color=#8A5CFF>Toll of the Dead</color>, <color=#9FB8FF>Spirit Ward</color>, <color=#66FF88>Second Wind</color>",
-            "  <color=#80BFFF>Vishnu</color> <color=#9aa4b5>HP 300 · ATK 25 · DEF 19 · SPD 27 · ARM 14 · INT 11 · LUK 16</color> <color=#9aa4b5>· Skills:</color> <color=#73B2FF>Preserver's Grace</color>, <color=#FF8A1A>Brutal Crits</color>, <color=#7AD7FF>Thunderclap</color>",
+            "  <color=#80BFFF>Thoth</color> <color=#ffd27a>Lv 38</color> <color=#9aa4b5>HP 236 · ATK 10 · DEF 12 · SPD 30 · ARM 12 · INT 27 · LUK 15</color> <color=#9aa4b5>· Skills:</color> <color=#E8C86A>Scribe's Insight</color> <color=#9aa4b5>Lv 1</color>, <color=#D8D8F0>Unshakable</color> <color=#9aa4b5>Lv 1</color>, <color=#C46A3A>Sunder</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Shiva</color> <color=#ffd27a>Lv 17</color> <color=#9aa4b5>HP 238 · ATK 10 · DEF 12 · SPD 24 · ARM 10 · INT 31 · LUK 17</color> <color=#9aa4b5>· Skills:</color> <color=#99BFFF>Tandava</color> <color=#9aa4b5>Lv 1</color>, <color=#9AD0FF>Vengeful Spirits</color> <color=#9aa4b5>Lv 1</color>, <color=#7A1F3D>Assassinate</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Rama</color> <color=#ffd27a>Lv 37</color> <color=#9aa4b5>HP 384 · ATK 60 · DEF 17 · SPD 47 · ARM 17 · INT 17 · LUK 34</color> <color=#9aa4b5>· Skills:</color> <color=#7AD7FF>Kodanda Arrow</color> <color=#9aa4b5>Lv 1</color>, <color=#C0A8FF>Dispel</color> <color=#9aa4b5>Lv 1</color>, <color=#7FC4FF>Fortify</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Hades</color> <color=#ffd27a>Lv 29</color> <color=#9aa4b5>HP 339 · ATK 14 · DEF 17 · SPD 31 · ARM 14 · INT 47 · LUK 24</color> <color=#9aa4b5>· Skills:</color> <color=#8A5CFF>Toll of the Dead</color> <color=#9aa4b5>Lv 1</color>, <color=#9FB8FF>Spirit Ward</color> <color=#9aa4b5>Lv 1</color>, <color=#66FF88>Second Wind</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Vishnu</color> <color=#ffd27a>Lv 15</color> <color=#9aa4b5>HP 300 · ATK 25 · DEF 19 · SPD 27 · ARM 14 · INT 11 · LUK 16</color> <color=#9aa4b5>· Skills:</color> <color=#73B2FF>Preserver's Grace</color> <color=#9aa4b5>Lv 1</color>, <color=#FF8A1A>Brutal Crits</color> <color=#9aa4b5>Lv 1</color>, <color=#7AD7FF>Thunderclap</color> <color=#9aa4b5>Lv 1</color>",
             "<color=#9aa4b5>Attack: melee only · Targets: front line first</color>",
             "<b>Round 1</b> <color=#9aa4b5>· cycle 1, round 1/10</color>",
             "  <color=#FFB84C>Thor</color>'s passive <color=#9FB8FF><b>Spirit Ward</b></color> is active",

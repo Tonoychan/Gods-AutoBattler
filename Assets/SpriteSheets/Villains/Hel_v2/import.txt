@@ -1,0 +1,44 @@
+# RIFE touch-up of Hel (tools/art/smooth_hero.py): every clip plays at 2x fps, same length
+# Hel: ranged villain, no skill, bone staff with a crystal in a ribcage. Faces RIGHT like the heroes.
+# Split face: living half (black hair) on the LEFT of the picture, skull half (white hair) on the RIGHT, in every frame
+# RangedAttack: staff stays vertical, pushed forward on 5-6, the pale hand raised palm-out; the curse leaves the crystal on frame 5
+# Death frame 8: the Gemini mark sits on the crystal; repeat 7 (same pose)
+Idle.cols = 4
+Idle.rows = 4
+Idle.frames = 1-16
+Idle.fps = 16
+Idle.rest = 1
+Idle.anchor = feet
+RangedAttack.cols = 4
+RangedAttack.rows = 4
+RangedAttack.frames = 1-15
+RangedAttack.fps = 24
+RangedAttack.holds = 7:3,9:7,11:3,15:2
+RangedAttack.ChargeStart = 5
+RangedAttack.Fire = 9
+RangedAttack.EndBeam = 13
+RangedAttack.rest = 1
+Hit.cols = 4
+Hit.rows = 2
+Hit.frames = 1-7
+Hit.fps = 24
+Hit.holds = 7:2
+Hit.rest = 7
+Stunned.cols = 4
+Stunned.rows = 4
+Stunned.frames = 1-16
+Stunned.fps = 16
+Stunned.rest = 1
+Death.cols = 4
+Death.rows = 3
+Death.frames = 1-10
+Death.fps = 20
+Death.holds = 7:2,8:2,9:2,10:6
+Death.rest = 1
+Victory.cols = 4
+Victory.rows = 4
+Victory.frames = 1-16
+Victory.fps = 20
+Victory.rest = 1
+Victory.loopFrom = 9
+Victory.anchor = feet

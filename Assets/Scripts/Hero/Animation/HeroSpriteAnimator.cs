@@ -114,7 +114,8 @@ public class HeroSpriteAnimator : MonoBehaviour
     {
         normalized = 0f;
         if (animator == null) animator = GetComponent<Animator>();
-        if (animator == null || !animator.isInitialized || animator.IsInTransition(0)) return false;
+        // a disabled Animator (FightTest preview drives progress itself) keeps a frozen clock: use progress instead
+        if (animator == null || !animator.enabled || !animator.isInitialized || animator.IsInTransition(0)) return false;
         normalized = animator.GetCurrentAnimatorStateInfo(0).normalizedTime;
         return true;
     }

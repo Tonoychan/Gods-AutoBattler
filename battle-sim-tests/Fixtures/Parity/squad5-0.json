@@ -14,7 +14,8 @@
             "row": 2,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Kali",
@@ -25,7 +26,8 @@
             "row": 1,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Krishna",
@@ -36,7 +38,8 @@
             "row": 1,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "SunWukong",
@@ -47,7 +50,8 @@
             "row": 3,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Ra",
@@ -58,7 +62,8 @@
             "row": 2,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         }
     ],
     "right": [
@@ -71,7 +76,8 @@
             "row": 3,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Baldur",
@@ -82,7 +88,8 @@
             "row": 1,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Gilgamesh",
@@ -93,7 +100,8 @@
             "row": 3,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Thor",
@@ -104,7 +112,8 @@
             "row": 3,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Isis",
@@ -115,7 +124,8 @@
             "row": 1,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         }
     ],
     "expected": {
@@ -128,17 +138,17 @@
             "",
             "<b>══════ Fight #1 · 5v5 ══════</b>",
             "<color=#FFB84C><b>Left</b></color> <color=#9aa4b5>(Hera & Kali & Krishna & Sun Wukong & Ra)</color>",
-            "  <color=#FFB84C>Hera</color> <color=#9aa4b5>HP 105 · ATK 4 · DEF 6 · SPD 11 · ARM 5 · INT 10 · LUK 6</color> <color=#9aa4b5>· Skills:</color> <color=#B06AD9>Queen's Decree</color>",
-            "  <color=#FFB84C>Kali</color> <color=#9aa4b5>HP 230 · ATK 36 · DEF 13 · SPD 31 · ARM 10 · INT 10 · LUK 18</color> <color=#9aa4b5>· Skills:</color> <color=#FF4C4C>Bloodthirst</color>",
-            "  <color=#FFB84C>Krishna</color> <color=#9aa4b5>HP 148 · ATK 13 · DEF 9 · SPD 19 · ARM 7 · INT 6 · LUK 12</color> <color=#9aa4b5>· Skills:</color> <color=#FFD34A>Charioteer's Counsel</color>",
-            "  <color=#FFB84C>Sun Wukong</color> <color=#9aa4b5>HP 248 · ATK 36 · DEF 14 · SPD 36 · ARM 11 · INT 11 · LUK 25</color> <color=#9aa4b5>· Skills:</color> <color=#FFB347>Seventy-Two Transformations</color>",
-            "  <color=#FFB84C>Ra</color> <color=#9aa4b5>HP 188 · ATK 8 · DEF 8 · SPD 20 · ARM 8 · INT 28 · LUK 14</color> <color=#9aa4b5>· Skills:</color> <color=#FFCF40>Solar Flare</color>",
+            "  <color=#FFB84C>Hera</color> <color=#ffd27a>Lv 1</color> <color=#9aa4b5>HP 105 · ATK 4 · DEF 6 · SPD 11 · ARM 5 · INT 10 · LUK 6</color> <color=#9aa4b5>· Skills:</color> <color=#B06AD9>Queen's Decree</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Kali</color> <color=#ffd27a>Lv 40</color> <color=#9aa4b5>HP 230 · ATK 36 · DEF 13 · SPD 31 · ARM 10 · INT 10 · LUK 18</color> <color=#9aa4b5>· Skills:</color> <color=#FF4C4C>Bloodthirst</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Krishna</color> <color=#ffd27a>Lv 13</color> <color=#9aa4b5>HP 148 · ATK 13 · DEF 9 · SPD 19 · ARM 7 · INT 6 · LUK 12</color> <color=#9aa4b5>· Skills:</color> <color=#FFD34A>Charioteer's Counsel</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Sun Wukong</color> <color=#ffd27a>Lv 29</color> <color=#9aa4b5>HP 248 · ATK 36 · DEF 14 · SPD 36 · ARM 11 · INT 11 · LUK 25</color> <color=#9aa4b5>· Skills:</color> <color=#FFB347>Seventy-Two Transformations</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Ra</color> <color=#ffd27a>Lv 19</color> <color=#9aa4b5>HP 188 · ATK 8 · DEF 8 · SPD 20 · ARM 8 · INT 28 · LUK 14</color> <color=#9aa4b5>· Skills:</color> <color=#FFCF40>Solar Flare</color> <color=#9aa4b5>Lv 1</color>",
             "<color=#80BFFF><b>Right</b></color> <color=#9aa4b5>(Sun Wukong & Baldur & Gilgamesh & Thor & Isis)</color>",
-            "  <color=#80BFFF>Sun Wukong</color> <color=#9aa4b5>HP 197 · ATK 28 · DEF 11 · SPD 28 · ARM 9 · INT 9 · LUK 20</color> <color=#9aa4b5>· Skills:</color> <color=#FFB347>Seventy-Two Transformations</color>",
-            "  <color=#80BFFF>Baldur</color> <color=#9aa4b5>HP 719 · ATK 39 · DEF 55 · SPD 44 · ARM 50 · INT 17 · LUK 44</color> <color=#9aa4b5>· Skills:</color> <color=#FFF0B0>Untouchable</color>",
-            "  <color=#80BFFF>Gilgamesh</color> <color=#9aa4b5>HP 443 · ATK 32 · DEF 35 · SPD 28 · ARM 32 · INT 11 · LUK 21</color> <color=#9aa4b5>· Skills:</color> <color=#E0A93A>Two-Thirds Divine</color>",
-            "  <color=#80BFFF>Thor</color> <color=#9aa4b5>HP 344 · ATK 43 · DEF 16 · SPD 33 · ARM 13 · INT 13 · LUK 23</color> <color=#9aa4b5>· Skills:</color> <color=#6FD3FF>Mjolnir's Thunder</color>",
-            "  <color=#80BFFF>Isis</color> <color=#9aa4b5>HP 359 · ATK 14 · DEF 22 · SPD 32 · ARM 14 · INT 36 · LUK 18</color> <color=#9aa4b5>· Skills:</color> <color=#5FC9C0>Wings of Isis</color>",
+            "  <color=#80BFFF>Sun Wukong</color> <color=#ffd27a>Lv 18</color> <color=#9aa4b5>HP 197 · ATK 28 · DEF 11 · SPD 28 · ARM 9 · INT 9 · LUK 20</color> <color=#9aa4b5>· Skills:</color> <color=#FFB347>Seventy-Two Transformations</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Baldur</color> <color=#ffd27a>Lv 55</color> <color=#9aa4b5>HP 719 · ATK 39 · DEF 55 · SPD 44 · ARM 50 · INT 17 · LUK 44</color> <color=#9aa4b5>· Skills:</color> <color=#FFF0B0>Untouchable</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Gilgamesh</color> <color=#ffd27a>Lv 53</color> <color=#9aa4b5>HP 443 · ATK 32 · DEF 35 · SPD 28 · ARM 32 · INT 11 · LUK 21</color> <color=#9aa4b5>· Skills:</color> <color=#E0A93A>Two-Thirds Divine</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Thor</color> <color=#ffd27a>Lv 58</color> <color=#9aa4b5>HP 344 · ATK 43 · DEF 16 · SPD 33 · ARM 13 · INT 13 · LUK 23</color> <color=#9aa4b5>· Skills:</color> <color=#6FD3FF>Mjolnir's Thunder</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Isis</color> <color=#ffd27a>Lv 45</color> <color=#9aa4b5>HP 359 · ATK 14 · DEF 22 · SPD 32 · ARM 14 · INT 36 · LUK 18</color> <color=#9aa4b5>· Skills:</color> <color=#5FC9C0>Wings of Isis</color> <color=#9aa4b5>Lv 1</color>",
             "<color=#9aa4b5>Attack: melee only · Targets: front line first</color>",
             "<b>Round 1</b> <color=#9aa4b5>· cycle 1, round 1/10</color>",
             "  <color=#80BFFF>Baldur</color>'s passive <color=#FFF0B0>Pure Light</color> <color=#9aa4b5>(<color=#FFF0B0><b>Untouchable</b></color>)</color> is active",

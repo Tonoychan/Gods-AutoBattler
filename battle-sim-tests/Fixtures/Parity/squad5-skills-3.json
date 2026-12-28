@@ -17,7 +17,8 @@
             "equippedSkillIds": [
                 "55_HolyGround",
                 "04_ArmourBreaker"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Ganesha",
@@ -31,7 +32,8 @@
             "equippedSkillIds": [
                 "26_GuardianWard",
                 "27_ChaosChant"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "SunWukong",
@@ -45,7 +47,8 @@
             "equippedSkillIds": [
                 "40_LastStand",
                 "33_TauntingRoar"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Lakshmi",
@@ -59,7 +62,8 @@
             "equippedSkillIds": [
                 "25_SmokeScreen",
                 "48_Bloodlust"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Osiris",
@@ -73,7 +77,8 @@
             "equippedSkillIds": [
                 "42_CriticalEye",
                 "07_VenomEdge"
-            ]
+            ],
+            "rules": []
         }
     ],
     "right": [
@@ -89,7 +94,8 @@
             "equippedSkillIds": [
                 "03_RendingBlow",
                 "37_VampiricAura"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Amaterasu",
@@ -103,7 +109,8 @@
             "equippedSkillIds": [
                 "40_LastStand",
                 "47_SteadyGuard"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Ganesha",
@@ -117,7 +124,8 @@
             "equippedSkillIds": [
                 "25_SmokeScreen",
                 "24_Dispel"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Brahma",
@@ -131,7 +139,8 @@
             "equippedSkillIds": [
                 "52_BattleBanner",
                 "46_Fortify"
-            ]
+            ],
+            "rules": []
         },
         {
             "id": "Artemis",
@@ -145,7 +154,8 @@
             "equippedSkillIds": [
                 "32_Rally",
                 "26_GuardianWard"
-            ]
+            ],
+            "rules": []
         }
     ],
     "expected": {
@@ -158,17 +168,17 @@
             "",
             "<b>══════ Fight #1 · 5v5 ══════</b>",
             "<color=#FFB84C><b>Left</b></color> <color=#9aa4b5>(Isis & Ganesha & Sun Wukong & Lakshmi & Osiris)</color>",
-            "  <color=#FFB84C>Isis</color> <color=#9aa4b5>HP 324 · ATK 13 · DEF 19 · SPD 29 · ARM 13 · INT 32 · LUK 16</color> <color=#9aa4b5>· Skills:</color> <color=#5FC9C0>Wings of Isis</color>, <color=#FFF2A8>Holy Ground</color>, <color=#B08A5A>Armour Breaker</color>",
-            "  <color=#FFB84C>Ganesha</color> <color=#9aa4b5>HP 400 · ATK 17 · DEF 28 · SPD 19 · ARM 28 · INT 8 · LUK 14</color> <color=#9aa4b5>· Skills:</color> <color=#FFB347>Remover of Obstacles</color>, <color=#9FD8FF>Guardian Ward</color>, <color=#D98CFF>Chaos Chant</color>",
-            "  <color=#FFB84C>Sun Wukong</color> <color=#9aa4b5>HP 298 · ATK 43 · DEF 17 · SPD 43 · ARM 13 · INT 13 · LUK 30</color> <color=#9aa4b5>· Skills:</color> <color=#FFB347>Seventy-Two Transformations</color>, <color=#FF6B3D>Last Stand</color>, <color=#E85D3A>Taunting Roar</color>",
-            "  <color=#FFB84C>Lakshmi</color> <color=#9aa4b5>HP 322 · ATK 13 · DEF 19 · SPD 32 · ARM 13 · INT 26 · LUK 29</color> <color=#9aa4b5>· Skills:</color> <color=#FF9CCF>Lotus Blessing</color>, <color=#8A8A9A>Smoke Screen</color>, <color=#B3001B>Bloodlust</color>",
-            "  <color=#FFB84C>Osiris</color> <color=#9aa4b5>HP 183 · ATK 7 · DEF 12 · SPD 13 · ARM 7 · INT 15 · LUK 8</color> <color=#9aa4b5>· Skills:</color> <color=#6FBF6A>Resurrection</color>, <color=#FFD54A>Critical Eye</color>, <color=#7BD13A>Venom Edge</color>",
+            "  <color=#FFB84C>Isis</color> <color=#ffd27a>Lv 57</color> <color=#9aa4b5>HP 324 · ATK 13 · DEF 19 · SPD 29 · ARM 13 · INT 32 · LUK 16</color> <color=#9aa4b5>· Skills:</color> <color=#5FC9C0>Wings of Isis</color> <color=#9aa4b5>Lv 1</color>, <color=#FFF2A8>Holy Ground</color> <color=#9aa4b5>Lv 1</color>, <color=#B08A5A>Armour Breaker</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Ganesha</color> <color=#ffd27a>Lv 29</color> <color=#9aa4b5>HP 400 · ATK 17 · DEF 28 · SPD 19 · ARM 28 · INT 8 · LUK 14</color> <color=#9aa4b5>· Skills:</color> <color=#FFB347>Remover of Obstacles</color> <color=#9aa4b5>Lv 1</color>, <color=#9FD8FF>Guardian Ward</color> <color=#9aa4b5>Lv 1</color>, <color=#D98CFF>Chaos Chant</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Sun Wukong</color> <color=#ffd27a>Lv 48</color> <color=#9aa4b5>HP 298 · ATK 43 · DEF 17 · SPD 43 · ARM 13 · INT 13 · LUK 30</color> <color=#9aa4b5>· Skills:</color> <color=#FFB347>Seventy-Two Transformations</color> <color=#9aa4b5>Lv 1</color>, <color=#FF6B3D>Last Stand</color> <color=#9aa4b5>Lv 1</color>, <color=#E85D3A>Taunting Roar</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Lakshmi</color> <color=#ffd27a>Lv 46</color> <color=#9aa4b5>HP 322 · ATK 13 · DEF 19 · SPD 32 · ARM 13 · INT 26 · LUK 29</color> <color=#9aa4b5>· Skills:</color> <color=#FF9CCF>Lotus Blessing</color> <color=#9aa4b5>Lv 1</color>, <color=#8A8A9A>Smoke Screen</color> <color=#9aa4b5>Lv 1</color>, <color=#B3001B>Bloodlust</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Osiris</color> <color=#ffd27a>Lv 2</color> <color=#9aa4b5>HP 183 · ATK 7 · DEF 12 · SPD 13 · ARM 7 · INT 15 · LUK 8</color> <color=#9aa4b5>· Skills:</color> <color=#6FBF6A>Resurrection</color> <color=#9aa4b5>Lv 1</color>, <color=#FFD54A>Critical Eye</color> <color=#9aa4b5>Lv 1</color>, <color=#7BD13A>Venom Edge</color> <color=#9aa4b5>Lv 1</color>",
             "<color=#80BFFF><b>Right</b></color> <color=#9aa4b5>(Shiva & Amaterasu & Ganesha & Brahma & Artemis)</color>",
-            "  <color=#80BFFF>Shiva</color> <color=#9aa4b5>HP 350 · ATK 14 · DEF 17 · SPD 35 · ARM 14 · INT 45 · LUK 24</color> <color=#9aa4b5>· Skills:</color> <color=#99BFFF>Tandava</color>, <color=#D23A3A>Rending Blow</color>, <color=#C2185B>Vampiric Aura</color>",
-            "  <color=#80BFFF>Amaterasu</color> <color=#9aa4b5>HP 254 · ATK 12 · DEF 12 · SPD 33 · ARM 12 · INT 45 · LUK 21</color> <color=#9aa4b5>· Skills:</color> <color=#FFE27A>Sun's Radiance</color>, <color=#FF6B3D>Last Stand</color>, <color=#8FB3D9>Steady Guard</color>",
-            "  <color=#80BFFF>Ganesha</color> <color=#9aa4b5>HP 599 · ATK 25 · DEF 41 · SPD 29 · ARM 41 · INT 12 · LUK 21</color> <color=#9aa4b5>· Skills:</color> <color=#FFB347>Remover of Obstacles</color>, <color=#8A8A9A>Smoke Screen</color>, <color=#C0A8FF>Dispel</color>",
-            "  <color=#80BFFF>Brahma</color> <color=#9aa4b5>HP 310 · ATK 11 · DEF 17 · SPD 28 · ARM 14 · INT 28 · LUK 17</color> <color=#9aa4b5>· Skills:</color> <color=#FFD973>Act of Creation</color>, <color=#FFCF40>Battle Banner</color>, <color=#7FC4FF>Fortify</color>",
-            "  <color=#80BFFF>Artemis</color> <color=#9aa4b5>HP 148 · ATK 24 · DEF 7 · SPD 23 · ARM 7 · INT 7 · LUK 14</color> <color=#9aa4b5>· Skills:</color> <color=#9BE36B>Hunter's Mark</color>, <color=#FFD27A>Rally</color>, <color=#9FD8FF>Guardian Ward</color>",
+            "  <color=#80BFFF>Shiva</color> <color=#ffd27a>Lv 52</color> <color=#9aa4b5>HP 350 · ATK 14 · DEF 17 · SPD 35 · ARM 14 · INT 45 · LUK 24</color> <color=#9aa4b5>· Skills:</color> <color=#99BFFF>Tandava</color> <color=#9aa4b5>Lv 1</color>, <color=#D23A3A>Rending Blow</color> <color=#9aa4b5>Lv 1</color>, <color=#C2185B>Vampiric Aura</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Amaterasu</color> <color=#ffd27a>Lv 41</color> <color=#9aa4b5>HP 254 · ATK 12 · DEF 12 · SPD 33 · ARM 12 · INT 45 · LUK 21</color> <color=#9aa4b5>· Skills:</color> <color=#FFE27A>Sun's Radiance</color> <color=#9aa4b5>Lv 1</color>, <color=#FF6B3D>Last Stand</color> <color=#9aa4b5>Lv 1</color>, <color=#8FB3D9>Steady Guard</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Ganesha</color> <color=#ffd27a>Lv 35</color> <color=#9aa4b5>HP 599 · ATK 25 · DEF 41 · SPD 29 · ARM 41 · INT 12 · LUK 21</color> <color=#9aa4b5>· Skills:</color> <color=#FFB347>Remover of Obstacles</color> <color=#9aa4b5>Lv 1</color>, <color=#8A8A9A>Smoke Screen</color> <color=#9aa4b5>Lv 1</color>, <color=#C0A8FF>Dispel</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Brahma</color> <color=#ffd27a>Lv 20</color> <color=#9aa4b5>HP 310 · ATK 11 · DEF 17 · SPD 28 · ARM 14 · INT 28 · LUK 17</color> <color=#9aa4b5>· Skills:</color> <color=#FFD973>Act of Creation</color> <color=#9aa4b5>Lv 1</color>, <color=#FFCF40>Battle Banner</color> <color=#9aa4b5>Lv 1</color>, <color=#7FC4FF>Fortify</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Artemis</color> <color=#ffd27a>Lv 6</color> <color=#9aa4b5>HP 148 · ATK 24 · DEF 7 · SPD 23 · ARM 7 · INT 7 · LUK 14</color> <color=#9aa4b5>· Skills:</color> <color=#9BE36B>Hunter's Mark</color> <color=#9aa4b5>Lv 1</color>, <color=#FFD27A>Rally</color> <color=#9aa4b5>Lv 1</color>, <color=#9FD8FF>Guardian Ward</color> <color=#9aa4b5>Lv 1</color>",
             "<color=#9aa4b5>Attack: melee only · Targets: front line first</color>",
             "<b>Round 1</b> <color=#9aa4b5>· cycle 1, round 1/10</color>",
             "  <color=#FFB84C>Sun Wukong</color>'s passive <color=#FF6B3D><b>Last Stand</b></color> is active",

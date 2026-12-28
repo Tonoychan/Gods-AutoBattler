@@ -1,0 +1,48 @@
+# RIFE touch-up of Thrym (tools/art/smooth_hero.py): every clip plays at 2x fps, same length
+# Thrym: melee villain, no skill, crystal-faced war hammer. Faces RIGHT like the heroes.
+# His ice crown reads as "weapon blue" to the importer; it is in every frame, so the height match stays consistent
+# Attack: frames 3-4 hold the hammer two-handed across his belly, dropped; raise (2) snaps into the slam (image 5), clip frame 3
+# Stunned frame 8: the Gemini mark sits on the hammer head; 1-7 is the loop
+# Death frame 8: the Gemini mark sits on the hammer; repeat 7 (same pose)
+Idle.cols = 4
+Idle.rows = 4
+Idle.frames = 1-16
+Idle.fps = 16
+Idle.rest = 1
+Idle.anchor = feet
+Run.cols = 4
+Run.rows = 4
+Run.frames = 1-16
+Run.fps = 28
+Run.rest = 1
+Attack.cols = 4
+Attack.rows = 3
+Attack.frames = 1-9
+Attack.fps = 28
+Attack.holds = 3:4,4:3,6:4,9:2
+Attack.Strike = 4
+Attack.rest = 1
+Hit.cols = 4
+Hit.rows = 2
+Hit.frames = 1-7
+Hit.fps = 24
+Hit.holds = 7:2
+Hit.rest = 7
+Stunned.cols = 4
+Stunned.rows = 4
+Stunned.frames = 1-14
+Stunned.fps = 16
+Stunned.rest = 1
+Death.cols = 4
+Death.rows = 3
+Death.frames = 1-12
+Death.fps = 20
+Death.holds = 11:2,12:6
+Death.rest = 1
+Victory.cols = 4
+Victory.rows = 4
+Victory.frames = 1-16
+Victory.fps = 20
+Victory.rest = 1
+Victory.loopFrom = 9
+Victory.anchor = feet

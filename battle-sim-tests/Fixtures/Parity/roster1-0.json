@@ -14,7 +14,8 @@
             "row": 1,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Anubis",
@@ -25,7 +26,8 @@
             "row": 2,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Aphrodite",
@@ -36,7 +38,8 @@
             "row": 0,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Apollo",
@@ -47,7 +50,8 @@
             "row": 3,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Ares",
@@ -58,7 +62,8 @@
             "row": 1,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         }
     ],
     "right": [
@@ -71,7 +76,8 @@
             "row": 1,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Athena",
@@ -82,7 +88,8 @@
             "row": 2,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Baldur",
@@ -93,7 +100,8 @@
             "row": 0,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "ChangE",
@@ -104,7 +112,8 @@
             "row": 3,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         },
         {
             "id": "Freya",
@@ -115,7 +124,8 @@
             "row": 1,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         }
     ],
     "expected": {
@@ -128,17 +138,17 @@
             "",
             "<b>══════ Fight #1 · 5v5 ══════</b>",
             "<color=#FFB84C><b>Left</b></color> <color=#9aa4b5>(Amaterasu & Anubis & Aphrodite & Apollo & Ares)</color>",
-            "  <color=#FFB84C>Amaterasu</color> <color=#9aa4b5>HP 172 · ATK 8 · DEF 8 · SPD 22 · ARM 8 · INT 30 · LUK 14</color> <color=#9aa4b5>· Skills:</color> <color=#FFE27A>Sun's Radiance</color>",
-            "  <color=#FFB84C>Anubis</color> <color=#9aa4b5>HP 192 · ATK 24 · DEF 12 · SPD 24 · ARM 8 · INT 8 · LUK 14</color> <color=#9aa4b5>· Skills:</color> <color=#C9A227>Weighing of the Heart</color>",
-            "  <color=#FFB84C>Aphrodite</color> <color=#9aa4b5>HP 192 · ATK 8 · DEF 10 · SPD 24 · ARM 10 · INT 20 · LUK 18</color> <color=#9aa4b5>· Skills:</color> <color=#FF6FAE>Enchanting Kiss</color>",
-            "  <color=#FFB84C>Apollo</color> <color=#9aa4b5>HP 182 · ATK 22 · DEF 10 · SPD 20 · ARM 8 · INT 8 · LUK 12</color> <color=#9aa4b5>· Skills:</color> <color=#FFD86A>Healing Hymn</color>",
-            "  <color=#FFB84C>Ares</color> <color=#9aa4b5>HP 213 · ATK 26 · DEF 10 · SPD 22 · ARM 8 · INT 8 · LUK 12</color> <color=#9aa4b5>· Skills:</color> <color=#E0443A>Rage of War</color>",
+            "  <color=#FFB84C>Amaterasu</color> <color=#ffd27a>Lv 20</color> <color=#9aa4b5>HP 172 · ATK 8 · DEF 8 · SPD 22 · ARM 8 · INT 30 · LUK 14</color> <color=#9aa4b5>· Skills:</color> <color=#FFE27A>Sun's Radiance</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Anubis</color> <color=#ffd27a>Lv 20</color> <color=#9aa4b5>HP 192 · ATK 24 · DEF 12 · SPD 24 · ARM 8 · INT 8 · LUK 14</color> <color=#9aa4b5>· Skills:</color> <color=#C9A227>Weighing of the Heart</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Aphrodite</color> <color=#ffd27a>Lv 20</color> <color=#9aa4b5>HP 192 · ATK 8 · DEF 10 · SPD 24 · ARM 10 · INT 20 · LUK 18</color> <color=#9aa4b5>· Skills:</color> <color=#FF6FAE>Enchanting Kiss</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Apollo</color> <color=#ffd27a>Lv 20</color> <color=#9aa4b5>HP 182 · ATK 22 · DEF 10 · SPD 20 · ARM 8 · INT 8 · LUK 12</color> <color=#9aa4b5>· Skills:</color> <color=#FFD86A>Healing Hymn</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#FFB84C>Ares</color> <color=#ffd27a>Lv 20</color> <color=#9aa4b5>HP 213 · ATK 26 · DEF 10 · SPD 22 · ARM 8 · INT 8 · LUK 12</color> <color=#9aa4b5>· Skills:</color> <color=#E0443A>Rage of War</color> <color=#9aa4b5>Lv 1</color>",
             "<color=#80BFFF><b>Right</b></color> <color=#9aa4b5>(Artemis & Athena & Baldur & Chang'e & Freya)</color>",
-            "  <color=#80BFFF>Artemis</color> <color=#9aa4b5>HP 172 · ATK 28 · DEF 8 · SPD 26 · ARM 8 · INT 8 · LUK 16</color> <color=#9aa4b5>· Skills:</color> <color=#9BE36B>Hunter's Mark</color>",
-            "  <color=#80BFFF>Athena</color> <color=#9aa4b5>HP 273 · ATK 16 · DEF 20 · SPD 18 · ARM 20 · INT 6 · LUK 8</color> <color=#9aa4b5>· Skills:</color> <color=#D9C27A>Aegis Guard</color>",
-            "  <color=#80BFFF>Baldur</color> <color=#9aa4b5>HP 263 · ATK 14 · DEF 20 · SPD 16 · ARM 18 · INT 6 · LUK 16</color> <color=#9aa4b5>· Skills:</color> <color=#FFF0B0>Untouchable</color>",
-            "  <color=#80BFFF>Chang'e</color> <color=#9aa4b5>HP 182 · ATK 8 · DEF 10 · SPD 24 · ARM 8 · INT 20 · LUK 10</color> <color=#9aa4b5>· Skills:</color> <color=#CFD8FF>Moonlight Elixir</color>",
-            "  <color=#80BFFF>Freya</color> <color=#9aa4b5>HP 202 · ATK 8 · DEF 12 · SPD 22 · ARM 8 · INT 26 · LUK 16</color> <color=#9aa4b5>· Skills:</color> <color=#FFB0D0>Valkyrie's Choice</color>",
+            "  <color=#80BFFF>Artemis</color> <color=#ffd27a>Lv 20</color> <color=#9aa4b5>HP 172 · ATK 28 · DEF 8 · SPD 26 · ARM 8 · INT 8 · LUK 16</color> <color=#9aa4b5>· Skills:</color> <color=#9BE36B>Hunter's Mark</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Athena</color> <color=#ffd27a>Lv 20</color> <color=#9aa4b5>HP 273 · ATK 16 · DEF 20 · SPD 18 · ARM 20 · INT 6 · LUK 8</color> <color=#9aa4b5>· Skills:</color> <color=#D9C27A>Aegis Guard</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Baldur</color> <color=#ffd27a>Lv 20</color> <color=#9aa4b5>HP 263 · ATK 14 · DEF 20 · SPD 16 · ARM 18 · INT 6 · LUK 16</color> <color=#9aa4b5>· Skills:</color> <color=#FFF0B0>Untouchable</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Chang'e</color> <color=#ffd27a>Lv 20</color> <color=#9aa4b5>HP 182 · ATK 8 · DEF 10 · SPD 24 · ARM 8 · INT 20 · LUK 10</color> <color=#9aa4b5>· Skills:</color> <color=#CFD8FF>Moonlight Elixir</color> <color=#9aa4b5>Lv 1</color>",
+            "  <color=#80BFFF>Freya</color> <color=#ffd27a>Lv 20</color> <color=#9aa4b5>HP 202 · ATK 8 · DEF 12 · SPD 22 · ARM 8 · INT 26 · LUK 16</color> <color=#9aa4b5>· Skills:</color> <color=#FFB0D0>Valkyrie's Choice</color> <color=#9aa4b5>Lv 1</color>",
             "<color=#9aa4b5>Attack: melee only · Targets: front line first</color>",
             "<b>Round 1</b> <color=#9aa4b5>· cycle 1, round 1/10</color>",
             "  <color=#FFB84C>Ares</color>'s passive <color=#E0443A>Rage of War</color> is active",

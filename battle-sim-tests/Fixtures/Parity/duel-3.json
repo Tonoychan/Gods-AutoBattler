@@ -14,7 +14,8 @@
             "row": 3,
             "skillLevel": 1,
             "useUnique": false,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         }
     ],
     "right": [
@@ -27,7 +28,8 @@
             "row": 0,
             "skillLevel": 1,
             "useUnique": false,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         }
     ],
     "expected": {
@@ -40,9 +42,9 @@
             "",
             "<b>══════ Fight #1 · 1v1 ══════</b>",
             "<color=#FFB84C><b>Left</b></color> <color=#9aa4b5>(Hades)</color>",
-            "  <color=#FFB84C>Hades</color> <color=#9aa4b5>HP 317 · ATK 13 · DEF 16 · SPD 29 · ARM 13 · INT 44 · LUK 22</color>",
+            "  <color=#FFB84C>Hades</color> <color=#ffd27a>Lv 37</color> <color=#9aa4b5>HP 317 · ATK 13 · DEF 16 · SPD 29 · ARM 13 · INT 44 · LUK 22</color>",
             "<color=#80BFFF><b>Right</b></color> <color=#9aa4b5>(Quetzalcoatl)</color>",
-            "  <color=#80BFFF>Quetzalcoatl</color> <color=#9aa4b5>HP 203 · ATK 9 · DEF 9 · SPD 27 · ARM 9 · INT 29 · LUK 16</color>",
+            "  <color=#80BFFF>Quetzalcoatl</color> <color=#ffd27a>Lv 25</color> <color=#9aa4b5>HP 203 · ATK 9 · DEF 9 · SPD 27 · ARM 9 · INT 29 · LUK 16</color>",
             "<color=#9aa4b5>Attack: melee only · Targets: front line first</color>",
             "<b>Round 1</b> <color=#9aa4b5>· cycle 1, round 1/10</color>",
             "  <color=#FFB84C>Hades</color> fires the beam at <color=#80BFFF>Quetzalcoatl</color> for <color=#ffb020><b>65 CRIT!</b></color> magical damage <color=#9aa4b5>(138/203 HP left)</color>",

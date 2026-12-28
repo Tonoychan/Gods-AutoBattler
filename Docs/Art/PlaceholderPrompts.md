@@ -274,8 +274,8 @@ THE CHARACTER: HERA, Greek queen of the gods.
 THE CHARACTER: HERMES, Greek messenger of the gods.
 - Light tan skin, cheeky young face, short curly brown hair, a round golden cap with small white wings.
 - Short sky-blue tunic, light travel cloak, a leather satchel, golden sandals with small white wings.
-- Weapon: the caduceus: a short golden staff with two snakes around it and a glowing light-blue crystal tip, held in the hand on the RIGHT side of the picture (toward the enemy).
-- Melee attack: a very quick dashing staff jab.
+- No weapon (user, 2026-12-28): he fights with his bare hands; both hands empty in every frame.
+- Melee attack: a very quick dashing palm strike with the hand on the RIGHT side of the picture.
 - Moves like: fast, light, always on his toes.
 Keep the wings on cap and sandals in every frame.
 ```

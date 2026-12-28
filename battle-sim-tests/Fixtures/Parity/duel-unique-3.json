@@ -14,7 +14,8 @@
             "row": 0,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         }
     ],
     "right": [
@@ -27,7 +28,8 @@
             "row": 2,
             "skillLevel": 1,
             "useUnique": true,
-            "equippedSkillIds": []
+            "equippedSkillIds": [],
+            "rules": []
         }
     ],
     "expected": {
@@ -40,9 +42,9 @@
             "",
             "<b>══════ Fight #1 · 1v1 ══════</b>",
             "<color=#FFB84C><b>Left</b></color> <color=#9aa4b5>(Quetzalcoatl)</color>",
-            "  <color=#FFB84C>Quetzalcoatl</color> <color=#9aa4b5>HP 403 · ATK 18 · DEF 18 · SPD 54 · ARM 18 · INT 58 · LUK 31</color> <color=#9aa4b5>· Skills:</color> <color=#4FD1A5>Feathered Gale</color>",
+            "  <color=#FFB84C>Quetzalcoatl</color> <color=#ffd27a>Lv 46</color> <color=#9aa4b5>HP 403 · ATK 18 · DEF 18 · SPD 54 · ARM 18 · INT 58 · LUK 31</color> <color=#9aa4b5>· Skills:</color> <color=#4FD1A5>Feathered Gale</color> <color=#9aa4b5>Lv 1</color>",
             "<color=#80BFFF><b>Right</b></color> <color=#9aa4b5>(Thor)</color>",
-            "  <color=#80BFFF>Thor</color> <color=#9aa4b5>HP 113 · ATK 14 · DEF 5 · SPD 11 · ARM 4 · INT 4 · LUK 8</color> <color=#9aa4b5>· Skills:</color> <color=#6FD3FF>Mjolnir's Thunder</color>",
+            "  <color=#80BFFF>Thor</color> <color=#ffd27a>Lv 3</color> <color=#9aa4b5>HP 113 · ATK 14 · DEF 5 · SPD 11 · ARM 4 · INT 4 · LUK 8</color> <color=#9aa4b5>· Skills:</color> <color=#6FD3FF>Mjolnir's Thunder</color> <color=#9aa4b5>Lv 1</color>",
             "<color=#9aa4b5>Attack: melee only · Targets: front line first</color>",
             "<b>Round 1</b> <color=#9aa4b5>· cycle 1, round 1/10</color>",
             "  <color=#FFB84C>Quetzalcoatl</color> fires the beam at <color=#80BFFF>Thor</color> for <b>55</b> magical damage <color=#9aa4b5>(58/113 HP left)</color>",

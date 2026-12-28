@@ -77,6 +77,8 @@ public class FightTestController : MonoBehaviour
     {
         if (battle == null || player == null || dummy == null) { Debug.LogError("FightTestController: assign the battle and both heroes."); return; }
         heroes = heroes.Where(h => h != null).ToList();
+        // the villains (campaign enemies with their own art), after the heroes
+        heroes.AddRange(GameCatalog.Instance.enemies.Where(e => e != null && !e.name.EndsWith("Foe") && !heroes.Contains(e)).OrderBy(e => e.name));
         firstBeast = heroes.Count;
         // the regular beasts, then the High Beasts
         heroes.AddRange(GameCatalog.Instance.beasts.Where(b => b != null).OrderBy(b => BeastTypes.Bosses.Any(x => x.look == b.name)));

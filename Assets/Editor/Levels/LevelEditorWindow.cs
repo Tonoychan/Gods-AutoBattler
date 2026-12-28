@@ -103,7 +103,8 @@ public class LevelEditorWindow : EditorWindow
         var signed = Load<HeroDefinition>().Where(h => h.skills != null && h.skills.unique != null).OrderBy(h => h.displayName).ToList();
         var heroes = signed.Where(h => In(h, "Definitions") && !h.seasonal).ToList();
         var seasonal = signed.Where(h => In(h, "Definitions") && h.seasonal).ToList();
-        var enemies = signed.Where(h => In(h, "Enemies")).ToList();
+        // enemies don't need a skill (villains have none since 2026-12-28)
+        var enemies = Load<HeroDefinition>().Where(h => In(h, "Enemies")).OrderBy(h => h.displayName).ToList();
         // keep the current order for heroes already listed; new ones go at the end
         var ordered = c.heroes.Where(heroes.Contains).Concat(heroes.Where(h => !c.heroes.Contains(h))).ToList();
         var skills = Load<SkillDefinition>().Where(s => s.category == SkillCategory.Equipable)
