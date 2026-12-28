@@ -1,0 +1,55 @@
+# RIFE touch-up of Isis (tools/art/smooth_hero.py): every clip plays at 2x fps, same length
+# Isis (Docs/Art/PlaceholderPrompts.md). Ranged (beam): Idle, Walk, RangedAttack, Cast, Hit, Stunned, Death, Victory.
+# All 8 sheets are her own (2026-12-25)
+# Walk: row 2 is a copy of row 1, so the 4 poses of row 1 loop (one leg leads: in the Walk/Run redo list)
+# RangedAttack: her first Cast sheet (the ankh thrust at the enemy, peak on frame 5); Cast is a gentle heal (Wings of Isis)
+Idle.cols = 4
+Idle.rows = 4
+Idle.frames = 1-15
+Idle.fps = 16
+Idle.holds = 13:2
+Idle.rest = 1
+Walk.cols = 4
+Walk.rows = 2
+Walk.frames = 1-8
+Walk.fps = 20
+Walk.rest = 1
+RangedAttack.cols = 4
+RangedAttack.rows = 3
+RangedAttack.frames = 1-12
+RangedAttack.fps = 24
+RangedAttack.holds = 3:2,6:3,8:7,10:4,11:2,12:2
+RangedAttack.ChargeStart = 4
+RangedAttack.Fire = 8
+RangedAttack.EndBeam = 11
+RangedAttack.rest = 1
+Cast.cols = 4
+Cast.rows = 4
+Cast.frames = 1-13
+Cast.fps = 24
+Cast.holds = 7:2,8:5,12:2,13:2
+Cast.Cast = 8
+Cast.rest = 1
+Hit.cols = 4
+Hit.rows = 2
+Hit.frames = 1-5
+Hit.fps = 24
+Hit.holds = 3:2,4:2,5:2
+Hit.rest = 5
+Stunned.cols = 4
+Stunned.rows = 4
+Stunned.frames = 1-16
+Stunned.fps = 16
+Stunned.rest = 1
+Death.cols = 4
+Death.rows = 3
+Death.frames = 1-12
+Death.fps = 20
+Death.holds = 1:2,6:2,7:2,12:4
+Death.rest = 1
+Victory.cols = 4
+Victory.rows = 4
+Victory.frames = 1-16
+Victory.fps = 20
+Victory.rest = 1
+Victory.loopFrom = 9
