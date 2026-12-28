@@ -1,0 +1,57 @@
+# RIFE touch-up of Zeus (tools/art/smooth_hero.py): every clip plays at 2x fps, same length
+# Zeus (Docs/Art/PlaceholderPrompts.md). Ranged: Idle, Walk, Cast, Hit, Stunned, Death, Victory.
+# Idle: Gemini drew the breath out of order (frame 5 drops, 6-7 sink below the start): ordered lowest to highest and back
+# All sheets are his own (Victory arrived last, 2026-12-25)
+# Walk: row 2 is an exact copy of row 1, so the 4 poses of row 1 loop
+# RangedAttack: he throws the bolt (HeroDefinition.thrownWeapon, Assets/Art/Projectiles/Zeus_Bolt.png); it leaves on frame 4, the empty hand waits while it flies out and back, caught on frame 7
+Idle.cols = 4
+Idle.rows = 7
+Idle.frames = 1-28
+Idle.fps = 28
+Idle.rest = 9
+Walk.cols = 4
+Walk.rows = 2
+Walk.frames = 1-8
+Walk.fps = 20
+Walk.rest = 1
+RangedAttack.cols = 4
+RangedAttack.rows = 3
+RangedAttack.frames = 1-12
+RangedAttack.fps = 24
+RangedAttack.holds = 1:2,2:2,7:6,8:5,12:2
+RangedAttack.ChargeStart = 3
+RangedAttack.Fire = 5
+RangedAttack.EndBeam = 10
+RangedAttack.rest = 1
+RangedAttack.firePoint = 0.78,1.1
+Cast.cols = 4
+Cast.rows = 4
+Cast.frames = 1-14
+Cast.fps = 24
+Cast.holds = 3:2,8:5,14:2
+Cast.Cast = 8
+Cast.rest = 1
+Hit.cols = 4
+Hit.rows = 2
+Hit.frames = 1-6
+Hit.fps = 24
+Hit.holds = 3:2,6:2
+Hit.rest = 6
+Stunned.cols = 4
+Stunned.rows = 4
+Stunned.frames = 1-16
+Stunned.fps = 16
+Stunned.rest = 1
+Death.cols = 4
+Death.rows = 3
+Death.frames = 1-10
+Death.fps = 20
+Death.holds = 1:2,2:2,5:2,6:2,7:2,10:4
+Death.rest = 1
+Victory.cols = 4
+Victory.rows = 4
+Victory.frames = 1-15
+Victory.fps = 20
+Victory.holds = 13:2
+Victory.rest = 1
+Victory.loopFrom = 9

@@ -1,0 +1,56 @@
+# RIFE touch-up of Thoth (tools/art/smooth_hero.py): every clip plays at 2x fps, same length
+# Thoth (Docs/Art/PlaceholderPrompts.md). Ranged (beam): Idle, Walk, RangedAttack, Cast, Hit, Stunned, Death, Victory (2026-12-27)
+# RangedAttack: staff thrust at the enemy, the shot leaves the nib on frame 5; Cast is the ally blessing (Scribe's Insight)
+# Frame 8: a second Gemini mark whitens his front foot, so the attack ends on frame 7 (Idle follows)
+# Walk: row 2 repeats row 1 (one leg leads); redo with the batch Walk/Run fix
+# Cast: he reads out the scroll (only sheet with the papyrus); staff highest on frame 4, so the skill fires there; frame 8 has the second Gemini mark, dropped
+Idle.cols = 4
+Idle.rows = 4
+Idle.frames = 1-15
+Idle.fps = 16
+Idle.holds = 5:2
+Idle.rest = 1
+Walk.cols = 4
+Walk.rows = 4
+Walk.frames = 1-16
+Walk.fps = 20
+Walk.rest = 1
+RangedAttack.cols = 4
+RangedAttack.rows = 3
+RangedAttack.frames = 1-11
+RangedAttack.fps = 24
+RangedAttack.holds = 5:2,6:4,7:7,9:3,11:2
+RangedAttack.ChargeStart = 5
+RangedAttack.Fire = 7
+RangedAttack.EndBeam = 11
+RangedAttack.rest = 1
+Cast.cols = 4
+Cast.rows = 3
+Cast.frames = 1-9
+Cast.fps = 24
+Cast.holds = 3:2,4:2,5:6,8:2,9:2
+Cast.Cast = 5
+Cast.rest = 1
+Hit.cols = 4
+Hit.rows = 2
+Hit.frames = 1-6
+Hit.fps = 24
+Hit.holds = 3:2,6:2
+Hit.rest = 6
+Stunned.cols = 4
+Stunned.rows = 4
+Stunned.frames = 1-16
+Stunned.fps = 16
+Stunned.rest = 1
+Death.cols = 4
+Death.rows = 3
+Death.frames = 1-10
+Death.fps = 20
+Death.holds = 1:2,2:2,5:2,6:2,7:2,10:4
+Death.rest = 1
+Victory.cols = 4
+Victory.rows = 4
+Victory.frames = 1-16
+Victory.fps = 20
+Victory.rest = 1
+Victory.loopFrom = 9

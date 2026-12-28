@@ -1,0 +1,66 @@
+# RIFE touch-up of Thor (tools/art/smooth_hero.py): every clip plays at 2x fps, same length
+# Thor (Docs/Art/PlaceholderPrompts.md). Melee: Idle, Walk, Run, Attack, Cast, Hit, Stunned, Death, Victory.
+# All 9 sheets are his own (2026-12-25)
+# Walk: row 2 is a copy of row 1, so the 4 poses of row 1 loop
+# Walk and Run: Gemini only draws one leg leading (the other never steps forward); NEEDS REDO later (user, 2026-12-25), Gemini would not draw the other half
+Idle.cols = 4
+Idle.rows = 4
+Idle.frames = 1-16
+Idle.fps = 16
+Idle.rest = 1
+Walk.cols = 4
+Walk.rows = 2
+Walk.frames = 1-8
+Walk.fps = 20
+Walk.rest = 1
+Run.cols = 4
+Run.rows = 4
+Run.frames = 1-16
+Run.fps = 28
+Run.rest = 1
+Attack.cols = 4
+Attack.rows = 4
+Attack.frames = 1-13
+Attack.fps = 28
+Attack.holds = 7:2,8:3,10:2,13:4
+Attack.Strike = 8
+Attack.rest = 1
+RangedAttack.cols = 4
+RangedAttack.rows = 4
+RangedAttack.frames = 1-15
+RangedAttack.fps = 24
+RangedAttack.holds = 7:3,9:7,11:3,15:2
+RangedAttack.ChargeStart = 5
+RangedAttack.Fire = 9
+RangedAttack.EndBeam = 13
+RangedAttack.rest = 1
+Cast.cols = 4
+Cast.rows = 4
+Cast.frames = 1-15
+Cast.fps = 24
+Cast.holds = 9:5,15:2
+Cast.Cast = 9
+Cast.rest = 1
+Hit.cols = 4
+Hit.rows = 2
+Hit.frames = 1-6
+Hit.fps = 24
+Hit.holds = 3:2,6:2
+Hit.rest = 6
+Stunned.cols = 4
+Stunned.rows = 4
+Stunned.frames = 1-16
+Stunned.fps = 16
+Stunned.rest = 1
+Death.cols = 4
+Death.rows = 3
+Death.frames = 1-12
+Death.fps = 20
+Death.holds = 1:2,6:2,9:2,12:4
+Death.rest = 1
+Victory.cols = 4
+Victory.rows = 4
+Victory.frames = 1-16
+Victory.fps = 20
+Victory.rest = 1
+Victory.loopFrom = 9
