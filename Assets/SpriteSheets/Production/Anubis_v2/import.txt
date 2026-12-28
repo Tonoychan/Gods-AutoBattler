@@ -1,0 +1,70 @@
+# RIFE touch-up of Anubis (tools/art/smooth_hero.py): every clip plays at 2x fps, same length
+# Anubis (Docs/Art/PlaceholderPrompts.md). Melee: Idle, Walk, Run, Attack, Cast, Hit, Stunned, Death, Victory (2026-12-27)
+# Walk/Run: row 2 repeats row 1 (one leg leads); redo with the batch Walk/Run fix
+# Attack: frame 6's follow-through blade crosses into frame 7's cell, so it is left out; the cut lands on frame 5
+# Stunned: frames 6-7 turn him to face left; the sway loops without them
+# Stunned: drooping ears put the top of the figure on the headdress, so height-matching made him ~10% too big
+Idle.cols = 4
+Idle.rows = 4
+Idle.frames = 1-16
+Idle.fps = 16
+Idle.rest = 1
+Walk.cols = 4
+Walk.rows = 4
+Walk.frames = 1-16
+Walk.fps = 20
+Walk.rest = 1
+Run.cols = 4
+Run.rows = 3
+Run.frames = 1-12
+Run.fps = 28
+Run.holds = 3:2,6:2,9:2,12:2
+Run.rest = 1
+Attack.cols = 4
+Attack.rows = 3
+Attack.frames = 1-9
+Attack.fps = 28
+Attack.holds = 1:2,2:2,5:2,6:4,9:2
+Attack.Strike = 6
+Attack.rest = 1
+RangedAttack.cols = 4
+RangedAttack.rows = 3
+RangedAttack.frames = 1-12
+RangedAttack.fps = 24
+RangedAttack.holds = 7:4,8:7,10:4,11:2,12:2
+RangedAttack.ChargeStart = 5
+RangedAttack.Fire = 8
+RangedAttack.EndBeam = 11
+RangedAttack.rest = 1
+Cast.cols = 4
+Cast.rows = 3
+Cast.frames = 1-12
+Cast.fps = 24
+Cast.holds = 7:2,8:5,10:2,11:2,12:2
+Cast.Cast = 8
+Cast.rest = 1
+Hit.cols = 4
+Hit.rows = 2
+Hit.frames = 1-5
+Hit.fps = 24
+Hit.holds = 3:2,4:2,5:2
+Hit.rest = 5
+Stunned.cols = 4
+Stunned.rows = 3
+Stunned.frames = 1-12
+Stunned.fps = 16
+Stunned.rest = 1
+Stunned.scale = 0.91
+Death.cols = 4
+Death.rows = 3
+Death.frames = 1-10
+Death.fps = 20
+Death.holds = 1:2,2:2,5:2,6:2,7:2,10:4
+Death.rest = 1
+Victory.cols = 4
+Victory.rows = 4
+Victory.frames = 1-15
+Victory.fps = 20
+Victory.holds = 1:2
+Victory.rest = 1
+Victory.loopFrom = 8

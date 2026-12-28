@@ -1,0 +1,54 @@
+# RIFE touch-up of ChangE (tools/art/smooth_hero.py): every clip plays at 2x fps, same length
+# Chang'e (Docs/Art/PlaceholderPrompts.md). Ranged (staff): Idle, Walk, RangedAttack, Cast, Hit, Stunned, Death, Victory (2026-12-28)
+# RangedAttack: two tries drew the staff across her body on 4-6 (and a see-through ribbon on 4); built from the clean
+# frames: breath 1-2, staff tipped forward 3 (the moonbeam leaves the crescent here, held), back upright 7
+# Death frame 8: the Gemini mark sits on the staff tip; repeat 7 (same pose)
+Idle.cols = 4
+Idle.rows = 4
+Idle.frames = 1-16
+Idle.fps = 16
+Idle.rest = 1
+Walk.cols = 4
+Walk.rows = 4
+Walk.frames = 1-16
+Walk.fps = 20
+Walk.rest = 1
+RangedAttack.cols = 4
+RangedAttack.rows = 2
+RangedAttack.frames = 1-7
+RangedAttack.fps = 24
+RangedAttack.holds = 3:3,5:9,7:2
+RangedAttack.ChargeStart = 3
+RangedAttack.Fire = 5
+RangedAttack.EndBeam = 7
+RangedAttack.rest = 1
+Cast.cols = 4
+Cast.rows = 4
+Cast.frames = 1-15
+Cast.fps = 24
+Cast.holds = 9:5,15:2
+Cast.Cast = 9
+Cast.rest = 1
+Hit.cols = 4
+Hit.rows = 2
+Hit.frames = 1-6
+Hit.fps = 24
+Hit.holds = 3:2,6:2
+Hit.rest = 6
+Stunned.cols = 4
+Stunned.rows = 4
+Stunned.frames = 1-16
+Stunned.fps = 16
+Stunned.rest = 1
+Death.cols = 4
+Death.rows = 3
+Death.frames = 1-10
+Death.fps = 20
+Death.holds = 3:2,6:2,7:2,10:6
+Death.rest = 1
+Victory.cols = 4
+Victory.rows = 4
+Victory.frames = 1-16
+Victory.fps = 20
+Victory.rest = 1
+Victory.loopFrom = 9

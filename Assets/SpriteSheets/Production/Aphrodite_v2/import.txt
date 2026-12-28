@@ -1,0 +1,55 @@
+# RIFE touch-up of Aphrodite (tools/art/smooth_hero.py): every clip plays at 2x fps, same length
+# Aphrodite (Docs/Art/PlaceholderPrompts.md). Ranged (sceptre): Idle, Walk, RangedAttack, Cast, Hit, Stunned, Death, Victory (2026-12-28)
+# RangedAttack: a blown kiss (2-4), the sceptre points at the enemy on frame 5 where the shot leaves the crystal heart
+# Death frame 8: the Gemini mark sits on the sceptre heart; repeat 7 (same pose)
+# Idle: frames 2-4 step like a walk (the prompt asked for a weight shift), dropped
+# Cast: frames 3-4 are a half-twirl with the legs crossed and twisted, dropped; the raised pose (image 5) is clip frame 3
+Idle.cols = 4
+Idle.rows = 3
+Idle.frames = 1-10
+Idle.fps = 16
+Idle.rest = 1
+Walk.cols = 4
+Walk.rows = 4
+Walk.frames = 1-16
+Walk.fps = 20
+Walk.rest = 1
+RangedAttack.cols = 4
+RangedAttack.rows = 4
+RangedAttack.frames = 1-15
+RangedAttack.fps = 24
+RangedAttack.holds = 7:3,9:7,11:3,15:2
+RangedAttack.ChargeStart = 5
+RangedAttack.Fire = 9
+RangedAttack.EndBeam = 13
+RangedAttack.rest = 1
+Cast.cols = 4
+Cast.rows = 3
+Cast.frames = 1-11
+Cast.fps = 24
+Cast.holds = 5:5,11:2
+Cast.Cast = 5
+Cast.rest = 1
+Hit.cols = 4
+Hit.rows = 2
+Hit.frames = 1-7
+Hit.fps = 24
+Hit.holds = 7:2
+Hit.rest = 7
+Stunned.cols = 4
+Stunned.rows = 4
+Stunned.frames = 1-16
+Stunned.fps = 16
+Stunned.rest = 1
+Death.cols = 4
+Death.rows = 3
+Death.frames = 1-10
+Death.fps = 20
+Death.holds = 1:2,6:2,7:2,10:6
+Death.rest = 1
+Victory.cols = 4
+Victory.rows = 4
+Victory.frames = 1-16
+Victory.fps = 20
+Victory.rest = 1
+Victory.loopFrom = 9
