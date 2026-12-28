@@ -1,9 +1,0 @@
-# Amaterasu (Docs/Art/PlaceholderPrompts.md). Ranged (beam): Idle, Walk, RangedAttack, Cast, Hit, Stunned, Death, Victory (2026-12-27)
-# Cast: Sun's Radiance, the two-hand mirror beam (peak on frame 5); RangedAttack: the quick one-hand flash
-# RangedAttack: her own sheet, the staff moves to the back hand and she fires a sun flash from her open front palm on frame 5
-RangedAttack.ChargeStart = 3
-RangedAttack.Fire = 5
-RangedAttack.EndBeam = 7
-RangedAttack.holds = 4:2,5:4,6:2
-# the tip finder picks the mirror in her back hand; the shot leaves her open palm on frame 5 (the Cast mirror is at 0.55,0.93, close enough to share)
-RangedAttack.firePoint = 0.45,0.92

@@ -1,0 +1,61 @@
+# RIFE touch-up of Minotaur (tools/art/smooth_hero.py): every clip plays at 2x fps, same length
+# Beast poses mapped onto hero animations, 4x2 sheets, facing left
+# shortcut: timing guessed, no art-chat doc for these beasts; the user reviews the animations and adjusts holds/fps
+# the last frame carries the Gemini watermark: dropped
+# in battle they walk up to the target (no run art)
+# the last frame's foot or hand is cut off in the source sheet: dropped
+Idle.cols = 4
+Idle.rows = 4
+Idle.frames = 1-14
+Idle.fps = 16
+Idle.flip = 1
+Idle.rest = 1
+Walk.cols = 4
+Walk.rows = 4
+Walk.frames = 1-14
+Walk.fps = 20
+Walk.flip = 1
+Walk.rest = 1
+Walk.scale = 1
+Run.cols = 4
+Run.rows = 4
+Run.frames = 1-14
+Run.fps = 28
+Run.flip = 1
+Run.rest = 1
+Run.scale = 1
+Attack.cols = 4
+Attack.rows = 3
+Attack.frames = 1-11
+Attack.fps = 28
+Attack.holds = 1:2,6:2,7:4,8:2,11:2
+Attack.Strike = 7
+Attack.flip = 1
+Attack.rest = 1
+Attack.scale = 1
+Cast.file = Skill
+Cast.cols = 4
+Cast.rows = 3
+Cast.frames = 1-11
+Cast.fps = 24
+Cast.holds = 1:2,6:2,7:5,9:2,10:2,11:2
+Cast.Cast = 7
+Cast.flip = 1
+Cast.rest = 1
+Cast.scale = 1
+Hit.cols = 4
+Hit.rows = 4
+Hit.frames = 1-14
+Hit.fps = 24
+Hit.holds = 7:2,14:2
+Hit.flip = 1
+Hit.rest = 1
+Hit.scale = 1
+Death.cols = 4
+Death.rows = 3
+Death.frames = 1-12
+Death.fps = 20
+Death.holds = 3:2,4:2,7:2,12:6
+Death.flip = 1
+Death.rest = 1
+Death.scale = 1
