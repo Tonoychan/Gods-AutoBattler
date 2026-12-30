@@ -137,14 +137,12 @@ MonoBehaviour:
     - sprite: {fileID: -73589785, guid: 07565e2f4eb2e104c994128ea50ae254, type: 3}
       hold: 1
     - sprite: {fileID: 396042825, guid: 07565e2f4eb2e104c994128ea50ae254, type: 3}
-      hold: 3
+      hold: 4
     - sprite: {fileID: 1350530068, guid: 07565e2f4eb2e104c994128ea50ae254, type: 3}
       hold: 1
     - sprite: {fileID: -1191609284, guid: 07565e2f4eb2e104c994128ea50ae254, type: 3}
       hold: 1
     - sprite: {fileID: 2062549941, guid: 07565e2f4eb2e104c994128ea50ae254, type: 3}
-      hold: 1
-    - sprite: {fileID: 1649715477, guid: 07565e2f4eb2e104c994128ea50ae254, type: 3}
       hold: 2
     events:
     - name: ChargeStart
@@ -152,7 +150,7 @@ MonoBehaviour:
     - name: Fire
       frame: 8
     - name: EndBeam
-      frame: 12
+      frame: 11
     loopFrom: 0
   - animation: 9
     fps: 16

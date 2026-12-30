@@ -46,6 +46,8 @@ public class HeroesScreen
     public bool IsOpen => v.gameObject.activeSelf;
     /// <summary>The tutorial points at the Summon button and presses it.</summary>
     public RectTransform SummonButton => (RectTransform)v.summon.transform;
+    /// <summary>A hero's card in the roster (the tutorial lights it), or null.</summary>
+    public RectTransform Tile(string hero) => v.rosterContent.Find(hero) as RectTransform;
     public void PressSummon() => v.summon.onClick.Invoke();
     bool DetailsOpen => v.details.activeSelf;
     bool detailsOnly;   // opened straight on one hero (from the Backpack): back closes the whole screen

@@ -115,38 +115,34 @@ MonoBehaviour:
     - sprite: {fileID: 1572526491, guid: e282253886bceac4d9b0ede6ed65497d, type: 3}
       hold: 1
     - sprite: {fileID: 18354413, guid: e282253886bceac4d9b0ede6ed65497d, type: 3}
-      hold: 1
+      hold: 2
     - sprite: {fileID: 235481116, guid: e282253886bceac4d9b0ede6ed65497d, type: 3}
       hold: 1
     - sprite: {fileID: -1488705212, guid: e282253886bceac4d9b0ede6ed65497d, type: 3}
       hold: 1
     - sprite: {fileID: -637548437, guid: e282253886bceac4d9b0ede6ed65497d, type: 3}
-      hold: 1
+      hold: 3
     - sprite: {fileID: 231062644, guid: e282253886bceac4d9b0ede6ed65497d, type: 3}
-      hold: 3
+      hold: 1
     - sprite: {fileID: 595357506, guid: e282253886bceac4d9b0ede6ed65497d, type: 3}
-      hold: 1
-    - sprite: {fileID: 1595792560, guid: e282253886bceac4d9b0ede6ed65497d, type: 3}
       hold: 7
-    - sprite: {fileID: -1871611569, guid: e282253886bceac4d9b0ede6ed65497d, type: 3}
+    - sprite: {fileID: 1595792560, guid: e282253886bceac4d9b0ede6ed65497d, type: 3}
       hold: 1
+    - sprite: {fileID: -1871611569, guid: e282253886bceac4d9b0ede6ed65497d, type: 3}
+      hold: 4
     - sprite: {fileID: -1954217172, guid: e282253886bceac4d9b0ede6ed65497d, type: 3}
-      hold: 3
+      hold: 1
     - sprite: {fileID: -401506336, guid: e282253886bceac4d9b0ede6ed65497d, type: 3}
       hold: 1
     - sprite: {fileID: 2091681532, guid: e282253886bceac4d9b0ede6ed65497d, type: 3}
-      hold: 1
-    - sprite: {fileID: 896871099, guid: e282253886bceac4d9b0ede6ed65497d, type: 3}
-      hold: 1
-    - sprite: {fileID: 17303352, guid: e282253886bceac4d9b0ede6ed65497d, type: 3}
       hold: 2
     events:
     - name: ChargeStart
-      frame: 4
+      frame: 3
     - name: Fire
-      frame: 8
+      frame: 7
     - name: EndBeam
-      frame: 12
+      frame: 10
     loopFrom: 0
   - animation: 5
     fps: 20
@@ -189,9 +185,9 @@ MonoBehaviour:
     fps: 24
     frames:
     - sprite: {fileID: -1216681963, guid: e282253886bceac4d9b0ede6ed65497d, type: 3}
-      hold: 1
+      hold: 2
     - sprite: {fileID: 142913830, guid: e282253886bceac4d9b0ede6ed65497d, type: 3}
-      hold: 1
+      hold: 2
     - sprite: {fileID: 830932093, guid: e282253886bceac4d9b0ede6ed65497d, type: 3}
       hold: 1
     - sprite: {fileID: 1715585765, guid: e282253886bceac4d9b0ede6ed65497d, type: 3}
@@ -201,26 +197,20 @@ MonoBehaviour:
     - sprite: {fileID: 1699457167, guid: e282253886bceac4d9b0ede6ed65497d, type: 3}
       hold: 1
     - sprite: {fileID: -708139992, guid: e282253886bceac4d9b0ede6ed65497d, type: 3}
-      hold: 1
+      hold: 5
     - sprite: {fileID: 1180241220, guid: e282253886bceac4d9b0ede6ed65497d, type: 3}
       hold: 1
     - sprite: {fileID: 1064472512, guid: e282253886bceac4d9b0ede6ed65497d, type: 3}
-      hold: 5
+      hold: 2
     - sprite: {fileID: -801391592, guid: e282253886bceac4d9b0ede6ed65497d, type: 3}
       hold: 1
     - sprite: {fileID: 318153080, guid: e282253886bceac4d9b0ede6ed65497d, type: 3}
       hold: 1
     - sprite: {fileID: 1651744762, guid: e282253886bceac4d9b0ede6ed65497d, type: 3}
-      hold: 1
-    - sprite: {fileID: 1144829437, guid: e282253886bceac4d9b0ede6ed65497d, type: 3}
-      hold: 1
-    - sprite: {fileID: 1011308285, guid: e282253886bceac4d9b0ede6ed65497d, type: 3}
-      hold: 1
-    - sprite: {fileID: 523704840, guid: e282253886bceac4d9b0ede6ed65497d, type: 3}
       hold: 2
     events:
     - name: Cast
-      frame: 8
+      frame: 6
     loopFrom: 0
   - animation: 9
     fps: 16
@@ -298,11 +288,11 @@ MonoBehaviour:
     loopFrom: 8
   visualScale: 2
   hudOffsetX: 0
-  firePoint: {x: 0.63785326, y: 1.3394682}
+  firePoint: {x: 0.6378532, y: 1.3416951}
   avatarBackground: {fileID: 21300000, guid: c3388571411566448a96e0f3dc528164, type: 3}
   faceRect:
     serializedVersion: 2
-    x: 1104
+    x: 318
     y: 884
     width: 151
     height: 151

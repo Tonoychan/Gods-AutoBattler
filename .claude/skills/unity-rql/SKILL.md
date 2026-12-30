@@ -325,9 +325,17 @@ objects | get components | where $ is ParticleSystem | set main.startLifetime = 
 objects | get components | where $ is ParticleSystem | set emission.rateOverTime = [5, 25]          random between two
 objects | get components | where $ is ParticleSystem | set main.startColor = "#ff8800"
 objects | get components | where $ is ParticleSystem | set main.startColor = [["#ff0000", 0], ["#0000ff", 1]]   gradient
+objects | get components | where $ is ParticleSystem | set sizeOverLifetime.enabled = true, sizeOverLifetime.size.mode = "Curve", sizeOverLifetime.size.curve = [[0, 0], [1, 1]]
+objects | get components | where $ is ParticleSystem | set emission.bursts = [{time: 0, count: 30}, {time: 1, count: [5, 10], cycleCount: 3, repeatInterval: 0.5}]
+objects | get components | where $ is ParticleSystem | set emission.bursts[0].count = 50
+objects | get components | where $ is ParticleSystem and gameObject.name == "Sparks" | set subEmitters.enabled = true, subEmitters.emitters = [{system: unity.find("Smoke"), type: "Death", properties: "InheritColor"}]
+objects | get components | where $ is ParticleSystem | set customData.enabled = true, customData.custom1Mode = "Vector", customData.custom1Vector = [1, [0, 2]]
 ```
 
 `MinMaxCurve` takes a number or `[min, max]`; `MinMaxGradient` a color, `[color, color]` or gradient keys.
+Other lists: `trigger.colliders` (`= [ref("BoxCollider#…")]`), `collision.planes`, `externalForces.influences`,
+`textureSheetAnimation.sprites`; `customData` has `custom1Mode` / `custom1Vector` / `custom1Color` and the same for `custom2`.
+Add to a list with `append`: `set emission.bursts = append(emission.bursts, {time: 2, count: 10})`.
 Playback in the Editor: `objects | get components | where $ is ParticleSystem | call Play()` (also Pause, Stop, Clear,
 Simulate(seconds)).
 

@@ -116,6 +116,8 @@ def change(a, b):
     return _avg(a, b, "difference") / max(_avg(a, b, "lighten"), 1e-6)
 
 
+SLIVER = 0.015   # a part touching the cell edge is dropped only if smaller than this share of the figure
+ACTION_SNAP = 0.18   # Attack / Cast / RangedAttack: weapons move far, RIFE ghosts them sooner (user, 2026-12-29)
 BG = (0, 255, 0)   # the key colour of the sheet being smoothed (set per folder: green, or magenta for some beasts)
 
 
@@ -149,13 +151,43 @@ def clean_edges(path, e):
                     label[k] = n; q.append(k)
     if len(sizes) <= 2: return
     big = max(range(1, len(sizes)), key=lambda n: sizes[n])
-    drop = {n for n in range(1, len(sizes)) if n != big and edge[n]}
+    # only slivers: a weapon dropped on the ground or a spell piece is a real part of this pose (user, 2026-12-29)
+    drop = {n for n in range(1, len(sizes)) if n != big and edge[n] and sizes[n] < sizes[big] * SLIVER}
     if not drop: return
     px = im.load()
     for y in range(H):
         for x in range(W):
             if label[min(y // s, h - 1) * w + min(x // s, w - 1)] in drop: px[x, y] = BG
     im.save(path)
+
+
+def wipe_star(src, dst):
+    """The Gemini star sits in the sheet's bottom-right corner: erase only light, separate pieces lying wholly inside
+    that corner. A pose that reaches into the corner (a lying Death) keeps its feet and weapon (user, 2026-12-29)."""
+    im = Image.open(src).convert("RGB")
+    W, H = im.size
+    x0, y0 = int(W * 0.94), int(H * 0.885)
+    px = im.load()
+    def bg(p):
+        r, g, b = p
+        return (g > r + 60 and g > b + 60) if BG == (0, 255, 0) else (r > g + 60 and b > g + 60)
+    seen = set()
+    for sy in range(y0, H):
+        for sx in range(x0, W):
+            if (sx, sy) in seen or bg(px[sx, sy]): continue
+            part, q, inside = [], deque([(sx, sy)]), True
+            seen.add((sx, sy))
+            while q:
+                x, y = q.popleft(); part.append((x, y))
+                for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+                    if not (0 <= nx < W and 0 <= ny < H) or (nx, ny) in seen or bg(px[nx, ny]): continue
+                    if nx < x0 or ny < y0: inside = False; continue   # joined to art outside the corner: a pose
+                    seen.add((nx, ny)); q.append((nx, ny))
+            if not inside: continue
+            light = sum(1 for x, y in part if min(px[x, y]) > 150)
+            if light >= len(part) * 0.5:
+                for x, y in part: px[x, y] = BG
+    im.save(dst)
 
 
 def smooth(hero, folder, out_dir, dry, root=ROOT):
@@ -209,9 +241,7 @@ def smooth(hero, folder, out_dir, dry, root=ROOT):
                 else: entries.append([f, t, [pos]])
             # cut the poses this clip uses (RGB, edges trimmed, the corner star wiped)
             clean = os.path.join(tmp, f"{anim}_src.png")
-            if not dry:
-                run(FFMPEG, "-v", "error", "-y", "-i", image, "-vf",
-                    f"drawbox=x={int(w * 0.94)}:y={int(h * 0.885)}:w={w}:h={h}:color={hexbg}:t=fill", clean)
+            if not dry: wipe_star(image, clean)
             e = 6
             cut = {}
             for f in sorted({x[0] for x in entries}):
@@ -232,7 +262,7 @@ def smooth(hero, folder, out_dir, dry, root=ROOT):
                 mid = None
                 if nxt is not None and entries[nxt][0] != f:
                     g = entries[nxt][0]
-                    if dry or change(cut[f], cut[g]) <= SNAP_CHANGE: mid = g
+                    if dry or change(cut[f], cut[g]) <= (ACTION_SNAP if anim in ("Attack", "Cast", "RangedAttack") else SNAP_CHANGE): mid = g
                     else: snaps += 1
                 seq.append(("pose", f, 2 * t - (1 if mid else 0), i))
                 if mid: seq.append(("mid", f, mid, 1))
@@ -282,14 +312,15 @@ def smooth(hero, folder, out_dir, dry, root=ROOT):
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("folders", nargs="+"); a.add_argument("--dry", action="store_true")
+    a.add_argument("--out", help="write here (replacing its sheets and import.txt) instead of the next version folder")
     a.add_argument("--root", default=ROOT, help="sheet folder root (default Production; e.g. Assets/SpriteSheets/Villains)")
     o = a.parse_args()
     for folder in o.folders:
         m = re.fullmatch(r"(.+?)(?:_v(\d+))?", folder)
         hero, ver = m.group(1), int(m.group(2) or 1)
-        out_dir = os.path.join(o.root, f"{hero}_v{ver + 1}")
-        if os.path.exists(out_dir) and not o.dry: sys.exit(f"{out_dir} exists already")
-        if not o.dry: os.makedirs(out_dir)
+        out_dir = o.out or os.path.join(o.root, f"{hero}_v{ver + 1}")
+        if os.path.exists(out_dir) and not o.dry and not o.out: sys.exit(f"{out_dir} exists already")
+        if not o.dry: os.makedirs(out_dir, exist_ok=True)
         print(f"{folder} -> {hero}_v{ver + 1}")
         for line in smooth(hero, folder, out_dir, o.dry, o.root): print("  " + line)
 

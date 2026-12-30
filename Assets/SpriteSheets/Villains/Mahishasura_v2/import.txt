@@ -1,8 +1,4 @@
 # RIFE touch-up of Mahishasura (tools/art/smooth_hero.py): every clip plays at 2x fps, same length
-# Mahishasura: old set from 2026-12-23 (D:\God-Autobatter New Art\Villains), only the sheets a villain needs
-# Hit is a 4x2 sheet (heroes: 4x1)
-# drawn facing LEFT (old set): mirror every animation so it faces right like the heroes; battle flips enemies itself
-# Victory: the loop 5-8 blinked the breath puff on 6 and 8, and 8 back to 5 jumped; loop 5-7 instead
 Idle.cols = 4
 Idle.rows = 4
 Idle.frames = 1-16
@@ -16,13 +12,13 @@ Run.fps = 28
 Run.flip = 1
 Run.rest = 1
 Attack.cols = 4
-Attack.rows = 3
-Attack.frames = 1-12
+Attack.rows = 2
+Attack.frames = 1-8
 Attack.fps = 28
-Attack.holds = 1:2,4:2,7:3,9:2,12:4
-Attack.Strike = 7
-Attack.flip = 1
+Attack.holds = 1:2,2:2,3:2,4:2,5:4,6:2,7:2,8:4
+Attack.Strike = 5
 Attack.rest = 1
+Attack.flip = 1
 Hit.cols = 4
 Hit.rows = 4
 Hit.frames = 1-15

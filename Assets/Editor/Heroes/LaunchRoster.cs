@@ -358,7 +358,7 @@ public static partial class RosterHeroGenerator
     static HeroDefinition E(string id, string name, HeroRole role, Style style, string artFrom, SkillDefinition skill, int hp, int main, int def, int arm, int spd, float size = 1f)
     {
         var h = Define($"{EnemyDir}/{id}.asset", id, name, role, style, artFrom, skill, hp, main, 5, def, arm, spd, 5);
-        if (h.artFrom != null) h.visualScale = h.artFrom.visualScale * size;
+        if (h.artFrom != null) h.visualScale = h.artFrom.visualScale;   // every enemy at hero size (user, 2026-12-29); size is no longer used
         return h;
     }
 

@@ -87,10 +87,8 @@ MonoBehaviour:
     - sprite: {fileID: 1075157951, guid: 8d2d2c2d16fd97142950e58382432eec, type: 3}
       hold: 4
     - sprite: {fileID: 1738104523, guid: 8d2d2c2d16fd97142950e58382432eec, type: 3}
-      hold: 1
+      hold: 2
     - sprite: {fileID: 2043400145, guid: 8d2d2c2d16fd97142950e58382432eec, type: 3}
-      hold: 1
-    - sprite: {fileID: -1802671377, guid: 8d2d2c2d16fd97142950e58382432eec, type: 3}
       hold: 2
     events:
     - name: Strike
@@ -100,14 +98,12 @@ MonoBehaviour:
     fps: 24
     frames:
     - sprite: {fileID: -187427527, guid: 8d2d2c2d16fd97142950e58382432eec, type: 3}
-      hold: 1
+      hold: 2
     - sprite: {fileID: -41223442, guid: 8d2d2c2d16fd97142950e58382432eec, type: 3}
-      hold: 1
+      hold: 2
     - sprite: {fileID: -84385414, guid: 8d2d2c2d16fd97142950e58382432eec, type: 3}
       hold: 2
     - sprite: {fileID: 1826279894, guid: 8d2d2c2d16fd97142950e58382432eec, type: 3}
-      hold: 2
-    - sprite: {fileID: -204832383, guid: 8d2d2c2d16fd97142950e58382432eec, type: 3}
       hold: 2
     events: []
     loopFrom: 0
@@ -127,13 +123,11 @@ MonoBehaviour:
     - sprite: {fileID: 261712521, guid: 8d2d2c2d16fd97142950e58382432eec, type: 3}
       hold: 2
     - sprite: {fileID: -2137246820, guid: 8d2d2c2d16fd97142950e58382432eec, type: 3}
-      hold: 2
+      hold: 1
     - sprite: {fileID: 676953274, guid: 8d2d2c2d16fd97142950e58382432eec, type: 3}
       hold: 1
     - sprite: {fileID: 650986294, guid: 8d2d2c2d16fd97142950e58382432eec, type: 3}
-      hold: 1
-    - sprite: {fileID: 49976559, guid: 8d2d2c2d16fd97142950e58382432eec, type: 3}
-      hold: 4
+      hold: 8
     events: []
     loopFrom: 0
   - animation: 4
@@ -154,14 +148,12 @@ MonoBehaviour:
     - sprite: {fileID: 564731912, guid: 8d2d2c2d16fd97142950e58382432eec, type: 3}
       hold: 4
     - sprite: {fileID: -1070906863, guid: 8d2d2c2d16fd97142950e58382432eec, type: 3}
-      hold: 7
+      hold: 8
     - sprite: {fileID: -416135847, guid: 8d2d2c2d16fd97142950e58382432eec, type: 3}
-      hold: 1
-    - sprite: {fileID: 1104189044, guid: 8d2d2c2d16fd97142950e58382432eec, type: 3}
       hold: 4
-    - sprite: {fileID: -317452286, guid: 8d2d2c2d16fd97142950e58382432eec, type: 3}
+    - sprite: {fileID: 1104189044, guid: 8d2d2c2d16fd97142950e58382432eec, type: 3}
       hold: 2
-    - sprite: {fileID: 1362720447, guid: 8d2d2c2d16fd97142950e58382432eec, type: 3}
+    - sprite: {fileID: -317452286, guid: 8d2d2c2d16fd97142950e58382432eec, type: 3}
       hold: 2
     events:
     - name: ChargeStart
@@ -169,7 +161,7 @@ MonoBehaviour:
     - name: Fire
       frame: 7
     - name: EndBeam
-      frame: 10
+      frame: 9
     loopFrom: 0
   - animation: 5
     fps: 20
@@ -255,14 +247,12 @@ MonoBehaviour:
     - sprite: {fileID: 322334060, guid: 8d2d2c2d16fd97142950e58382432eec, type: 3}
       hold: 2
     - sprite: {fileID: -1229941398, guid: 8d2d2c2d16fd97142950e58382432eec, type: 3}
-      hold: 5
+      hold: 6
     - sprite: {fileID: 547832520, guid: 8d2d2c2d16fd97142950e58382432eec, type: 3}
-      hold: 1
+      hold: 2
     - sprite: {fileID: 667128276, guid: 8d2d2c2d16fd97142950e58382432eec, type: 3}
       hold: 2
     - sprite: {fileID: 634805414, guid: 8d2d2c2d16fd97142950e58382432eec, type: 3}
-      hold: 2
-    - sprite: {fileID: -2103888781, guid: 8d2d2c2d16fd97142950e58382432eec, type: 3}
       hold: 2
     events:
     - name: Cast
@@ -328,17 +318,17 @@ MonoBehaviour:
       hold: 1
     - sprite: {fileID: -1180951720, guid: 8d2d2c2d16fd97142950e58382432eec, type: 3}
       hold: 1
-    - sprite: {fileID: 1180650685, guid: 8d2d2c2d16fd97142950e58382432eec, type: 3}
+    - sprite: {fileID: -1487028306, guid: 8d2d2c2d16fd97142950e58382432eec, type: 3}
       hold: 1
     events: []
     loopFrom: 7
   visualScale: 2
   hudOffsetX: 0
-  firePoint: {x: 0.25431043, y: 0.71629727}
+  firePoint: {x: 0.7603619, y: 1.3716137}
   avatarBackground: {fileID: 21300000, guid: 84f4c7ad368d9f1479b9195cda6c4dbe, type: 3}
   faceRect:
     serializedVersion: 2
-    x: 3553
+    x: 3313
     y: 578
     width: 153
     height: 153

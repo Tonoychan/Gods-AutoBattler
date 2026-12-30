@@ -104,13 +104,11 @@ MonoBehaviour:
     - sprite: {fileID: -259792886, guid: 3fc71d38e29eee84f8801b99c0d873e1, type: 3}
       hold: 2
     - sprite: {fileID: -152881069, guid: 3fc71d38e29eee84f8801b99c0d873e1, type: 3}
-      hold: 2
+      hold: 1
     - sprite: {fileID: -1560767069, guid: 3fc71d38e29eee84f8801b99c0d873e1, type: 3}
       hold: 1
     - sprite: {fileID: 805800085, guid: 3fc71d38e29eee84f8801b99c0d873e1, type: 3}
-      hold: 1
-    - sprite: {fileID: 18711221, guid: 3fc71d38e29eee84f8801b99c0d873e1, type: 3}
-      hold: 4
+      hold: 8
     events: []
     loopFrom: 0
   - animation: 4
@@ -121,32 +119,28 @@ MonoBehaviour:
     - sprite: {fileID: 61304722, guid: 3fc71d38e29eee84f8801b99c0d873e1, type: 3}
       hold: 1
     - sprite: {fileID: 381305991, guid: 3fc71d38e29eee84f8801b99c0d873e1, type: 3}
-      hold: 1
+      hold: 2
     - sprite: {fileID: -1171458080, guid: 3fc71d38e29eee84f8801b99c0d873e1, type: 3}
-      hold: 1
-    - sprite: {fileID: -1185174036, guid: 3fc71d38e29eee84f8801b99c0d873e1, type: 3}
       hold: 3
-    - sprite: {fileID: -2029579278, guid: 3fc71d38e29eee84f8801b99c0d873e1, type: 3}
+    - sprite: {fileID: -1185174036, guid: 3fc71d38e29eee84f8801b99c0d873e1, type: 3}
       hold: 1
-    - sprite: {fileID: 233725471, guid: 3fc71d38e29eee84f8801b99c0d873e1, type: 3}
+    - sprite: {fileID: -2029579278, guid: 3fc71d38e29eee84f8801b99c0d873e1, type: 3}
       hold: 6
+    - sprite: {fileID: 233725471, guid: 3fc71d38e29eee84f8801b99c0d873e1, type: 3}
+      hold: 1
     - sprite: {fileID: 2097770823, guid: 3fc71d38e29eee84f8801b99c0d873e1, type: 3}
       hold: 1
     - sprite: {fileID: -673480458, guid: 3fc71d38e29eee84f8801b99c0d873e1, type: 3}
-      hold: 1
+      hold: 2
     - sprite: {fileID: 989164445, guid: 3fc71d38e29eee84f8801b99c0d873e1, type: 3}
-      hold: 1
-    - sprite: {fileID: 483582106, guid: 3fc71d38e29eee84f8801b99c0d873e1, type: 3}
-      hold: 1
-    - sprite: {fileID: -1646880143, guid: 3fc71d38e29eee84f8801b99c0d873e1, type: 3}
       hold: 2
     events:
     - name: ChargeStart
       frame: 2
     - name: Fire
-      frame: 6
+      frame: 5
     - name: EndBeam
-      frame: 9
+      frame: 8
     loopFrom: 0
   - animation: 5
     fps: 20
@@ -230,34 +224,24 @@ MonoBehaviour:
     - sprite: {fileID: 1105238059, guid: 3fc71d38e29eee84f8801b99c0d873e1, type: 3}
       hold: 1
     - sprite: {fileID: 1799482872, guid: 3fc71d38e29eee84f8801b99c0d873e1, type: 3}
-      hold: 1
+      hold: 2
     - sprite: {fileID: 1766357478, guid: 3fc71d38e29eee84f8801b99c0d873e1, type: 3}
       hold: 1
     - sprite: {fileID: 1531229508, guid: 3fc71d38e29eee84f8801b99c0d873e1, type: 3}
       hold: 1
     - sprite: {fileID: 169594542, guid: 3fc71d38e29eee84f8801b99c0d873e1, type: 3}
-      hold: 1
+      hold: 2
     - sprite: {fileID: 1719660133, guid: 3fc71d38e29eee84f8801b99c0d873e1, type: 3}
-      hold: 1
+      hold: 6
     - sprite: {fileID: 927962212, guid: 3fc71d38e29eee84f8801b99c0d873e1, type: 3}
-      hold: 1
+      hold: 2
     - sprite: {fileID: -677858301, guid: 3fc71d38e29eee84f8801b99c0d873e1, type: 3}
-      hold: 5
+      hold: 2
     - sprite: {fileID: 948707736, guid: 3fc71d38e29eee84f8801b99c0d873e1, type: 3}
-      hold: 1
-    - sprite: {fileID: -236963892, guid: 3fc71d38e29eee84f8801b99c0d873e1, type: 3}
-      hold: 1
-    - sprite: {fileID: -1032507196, guid: 3fc71d38e29eee84f8801b99c0d873e1, type: 3}
-      hold: 1
-    - sprite: {fileID: -727336943, guid: 3fc71d38e29eee84f8801b99c0d873e1, type: 3}
-      hold: 1
-    - sprite: {fileID: 492170752, guid: 3fc71d38e29eee84f8801b99c0d873e1, type: 3}
-      hold: 1
-    - sprite: {fileID: -1205792287, guid: 3fc71d38e29eee84f8801b99c0d873e1, type: 3}
       hold: 2
     events:
     - name: Cast
-      frame: 8
+      frame: 6
     loopFrom: 0
   - animation: 9
     fps: 16
@@ -335,11 +319,11 @@ MonoBehaviour:
     loopFrom: 8
   visualScale: 2
   hudOffsetX: 0
-  firePoint: {x: 0.5341797, y: 0.9781671}
+  firePoint: {x: 0.62858033, y: 0.94971424}
   avatarBackground: {fileID: 21300000, guid: 54e9a479daf2e2b4382a54672dc2caba, type: 3}
   faceRect:
     serializedVersion: 2
-    x: 403
-    y: 586
+    x: 1102
+    y: 932
     width: 155
     height: 155

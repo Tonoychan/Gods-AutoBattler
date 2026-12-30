@@ -1,8 +1,4 @@
 # RIFE touch-up of Kumbhakarna (tools/art/smooth_hero.py): every clip plays at 2x fps, same length
-# Kumbhakarna: old set from 2026-12-23 (D:\God-Autobatter New Art\Villains), only the sheets a villain needs
-# Hit is a 4x2 sheet (heroes: 4x1)
-# drawn facing LEFT (old set): mirror every animation so it faces right like the heroes; battle flips enemies itself
-# Attack: frame 1 raises the mace above his head, so height-matching shrank the whole attack ~14%; frame 8 (idle pose) now matches the Idle body
 Idle.cols = 4
 Idle.rows = 4
 Idle.frames = 1-16
@@ -17,9 +13,9 @@ Run.flip = 1
 Run.rest = 1
 Attack.cols = 4
 Attack.rows = 3
-Attack.frames = 1-10
+Attack.frames = 1-9
 Attack.fps = 28
-Attack.holds = 1:2,2:2,3:2,6:4,7:2,10:4
+Attack.holds = 1:2,2:2,3:2,6:4,7:2,8:2,9:4
 Attack.Strike = 6
 Attack.flip = 1
 Attack.rest = 1

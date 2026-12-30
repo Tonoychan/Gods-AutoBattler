@@ -174,6 +174,15 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
     }
 
     /// <summary>Glides to a squad's march and keeps it in view until the player touches the map.</summary>
+    /// <summary>A march shows one figure (user, 2026-12-29): the player's highest-level hero in it, any one on a tie.
+    /// Others' marches carry no levels: their first hero.</summary>
+    static List<string> Leader(March m)
+    {
+        if (m.heroes.Count == 0) return m.heroes;
+        string best = string.IsNullOrEmpty(m.owner) ? m.heroes.OrderByDescending(h => PlayerHeroes.Current.Hero(h).level).First() : m.heroes[0];
+        return new List<string> { best };
+    }
+
     void FollowSquad(int squad)
     {
         string key = SquadKeys[squad];
@@ -186,6 +195,16 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         // Find was closed by another panel opening: its ring goes too
         if (findMarker != null && findMarker.gameObject.activeSelf && !hud.FindOpen) ClearFind();
         TickSelect();
+        // builds and research finish here too, as in the Town (they sat at 00:00 until the Town opened)
+        var built = PlayerBuildings.Current.Tick();
+        if (built != null)
+            foreach (var id in built)
+            {
+                hud.Toast(PlayerBuildings.Current.Level(id) <= 1 ? $"{Buildings.Name(id)} rebuilt!" : $"{Buildings.Name(id)} reached level {PlayerBuildings.Current.Level(id)}!");
+                if (id == Buildings.TownHall) LiveEvents.Refresh(true);   // events open with it
+            }
+        var researched = PlayerResearch.Current.Tick();
+        if (researched != null) hud.Toast($"{researched.name} reached level {PlayerResearch.Current.Level(researched.id)}!");
         if (Time.unscaledTime < nextTick)
         {
             MoveMarkers();
@@ -642,7 +661,7 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         {
             var t = Place($"March {key}", null, m.fromX, m.fromY, 1f, "", color);
             var path = DottedPath($"MarchPath {key}", home, stand, 0.14f, new Color(color.r, color.g, color.b, 0.85f));
-            mk = (t, path, t.GetComponentInChildren<TMP_Text>(), MarchSquadView.Create(t, m.heroes));
+            mk = (t, path, t.GetComponentInChildren<TMP_Text>(), MarchSquadView.Create(t, Leader(m)));
             markers[key] = mk;
         }
         Vector3 feet, toward;

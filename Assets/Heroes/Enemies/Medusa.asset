@@ -113,42 +113,34 @@ MonoBehaviour:
     fps: 24
     frames:
     - sprite: {fileID: -87905910, guid: 35166505568a01141bee1cca55437e09, type: 3}
-      hold: 1
+      hold: 2
     - sprite: {fileID: -409518125, guid: 35166505568a01141bee1cca55437e09, type: 3}
-      hold: 1
+      hold: 2
     - sprite: {fileID: -56542882, guid: 35166505568a01141bee1cca55437e09, type: 3}
-      hold: 1
+      hold: 3
     - sprite: {fileID: -2018739117, guid: 35166505568a01141bee1cca55437e09, type: 3}
       hold: 1
     - sprite: {fileID: -2141201890, guid: 35166505568a01141bee1cca55437e09, type: 3}
-      hold: 3
+      hold: 5
     - sprite: {fileID: 505743764, guid: 35166505568a01141bee1cca55437e09, type: 3}
       hold: 1
     - sprite: {fileID: 1283636148, guid: 35166505568a01141bee1cca55437e09, type: 3}
-      hold: 5
+      hold: 2
     - sprite: {fileID: -1123296389, guid: 35166505568a01141bee1cca55437e09, type: 3}
-      hold: 1
+      hold: 2
     - sprite: {fileID: -32065058, guid: 35166505568a01141bee1cca55437e09, type: 3}
       hold: 1
     - sprite: {fileID: 642221230, guid: 35166505568a01141bee1cca55437e09, type: 3}
       hold: 1
     - sprite: {fileID: -1355291275, guid: 35166505568a01141bee1cca55437e09, type: 3}
-      hold: 1
-    - sprite: {fileID: -1364861904, guid: 35166505568a01141bee1cca55437e09, type: 3}
-      hold: 1
-    - sprite: {fileID: -2016288394, guid: 35166505568a01141bee1cca55437e09, type: 3}
-      hold: 1
-    - sprite: {fileID: 1114596930, guid: 35166505568a01141bee1cca55437e09, type: 3}
-      hold: 1
-    - sprite: {fileID: -2044391828, guid: 35166505568a01141bee1cca55437e09, type: 3}
       hold: 2
     events:
     - name: ChargeStart
-      frame: 2
+      frame: 1
     - name: Fire
-      frame: 6
+      frame: 4
     - name: EndBeam
-      frame: 10
+      frame: 7
     loopFrom: 0
   - animation: 9
     fps: 16
@@ -224,9 +216,9 @@ MonoBehaviour:
       hold: 1
     events: []
     loopFrom: 8
-  visualScale: 2.2
+  visualScale: 2
   hudOffsetX: 0
-  firePoint: {x: 0.6668937, y: 0.9270475}
+  firePoint: {x: 0.66689366, y: 0.9270475}
   avatarBackground: {fileID: 0}
   faceRect:
     serializedVersion: 2

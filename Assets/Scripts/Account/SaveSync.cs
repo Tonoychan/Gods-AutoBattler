@@ -52,7 +52,7 @@ public static partial class SaveSync
     /// <summary>Runs after sign-in: bootstrap once, pull server wallet, flush the offline queue.</summary>
     public static async Task SyncWalletAsync()
     {
-        if (!Account.SignedIn) return;
+        if (!Account.SignedIn || GameSave.ServerResetPending) return;   // a pending reset would bring the old data back
 
         var inv = PlayerInventory.Current;
         var got = await WorldServer.GetWalletAsync();

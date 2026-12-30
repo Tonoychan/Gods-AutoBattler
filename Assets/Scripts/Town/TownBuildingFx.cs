@@ -9,6 +9,7 @@ using UnityEngine;
 ///   Glint  - a star sparkle that pops now and then (gold veins, brass)
 ///   Motes  - specks of light drifting up (magic, coins)
 ///   Swirl  - a slowly turning spiral (the summoning portal)
+///   Sheet  - a looping frame animation of a moving part (fire, smoke): Resources/TownBuildingFx/&lt;sheet&gt;
 ///   Sway   - cloth that ripples (banners, flags): done by the Custom/TownSway shader on the building's own sprite
 /// Points are in the building's SOURCE image pixels (x right, y DOWN, as in an image editor), so they line up
 /// with the art whatever the sprite's scale.
@@ -16,7 +17,7 @@ using UnityEngine;
 [RequireComponent(typeof(SpriteRenderer))]
 public class TownBuildingFx : MonoBehaviour
 {
-    public enum Kind { Glow, Flame, Glint, Motes, Swirl }
+    public enum Kind { Glow, Flame, Glint, Motes, Swirl, Sheet }
 
     [Serializable]
     public class Effect
@@ -27,8 +28,12 @@ public class TownBuildingFx : MonoBehaviour
         [Tooltip("World units: the glow's diameter, the area glints/motes appear in, the flame's size.")]
         public float size = 0.3f;
         public Color color = Color.white;
-        [Tooltip("Glint: pops per second. Motes: specks per second. Glow / Swirl: pulse speed.")]
+        [Tooltip("Glint: pops per second. Motes: specks per second. Glow / Swirl: pulse speed. Sheet: frames per second.")]
         public float rate = 1f;
+        [Tooltip("Sheet: the part's sliced sprite sheet in Resources/TownBuildingFx (size = its width in world units).")]
+        public string sheet;
+        [Tooltip("Sheet: mirrored left-right.")]
+        public bool flip;
     }
 
     [Serializable]
@@ -171,6 +176,24 @@ public class TownBuildingFx : MonoBehaviour
                 ps.Play();
                 break;
             }
+            case Kind.Sheet:
+            {
+                var frames = SheetFrames(e.sheet);
+                if (frames.Length == 0) { Debug.LogWarning($"TownBuildingFx: no sheet '{e.sheet}' in Resources/{SheetFolder}"); break; }
+                var go = new GameObject("Sheet " + e.sheet);
+                go.transform.SetParent(transform, false);
+                go.transform.localPosition = pos;
+                var r = go.AddComponent<SpriteRenderer>();
+                r.sharedMaterial = plainMaterial;
+                r.sortingLayerID = body.sortingLayerID;
+                r.sortingOrder = Order(1);
+                r.flipX = e.flip;
+                r.sprite = frames[0];
+                float w = frames[0].bounds.size.x;
+                go.transform.localScale = Vector3.one * (w > 0f ? e.size / w : 1f);
+                animate.Add(t => r.sprite = frames[(int)((t + phase) * e.rate) % frames.Length]);
+                break;
+            }
             case Kind.Swirl:
             {
                 var r = SkillVfxPlayer.MakeSprite(transform, SwirlSprite(), SkillVfxPlayer.GlowMat, e.color, Order(1));
@@ -184,6 +207,23 @@ public class TownBuildingFx : MonoBehaviour
                 break;
             }
         }
+    }
+
+    public const string SheetFolder = "TownBuildingFx";
+    static readonly Dictionary<string, Sprite[]> sheets = new Dictionary<string, Sprite[]>();
+
+    /// <summary>A part's frames, in order (sliced by TownBuildingArtSetup.ImportPartSheets as &lt;sheet&gt;_0, _1, ...).</summary>
+    static Sprite[] SheetFrames(string sheet)
+    {
+        if (string.IsNullOrEmpty(sheet)) return Array.Empty<Sprite>();
+        if (!sheets.TryGetValue(sheet, out var f))
+        {
+            f = Resources.LoadAll<Sprite>($"{SheetFolder}/{sheet}");
+            Array.Sort(f, (a, b) => Index(a.name).CompareTo(Index(b.name)));
+            sheets[sheet] = f;
+        }
+        return f;
+        static int Index(string n) => int.TryParse(n.Substring(n.LastIndexOf('_') + 1), out int i) ? i : 0;
     }
 
     ParticleSystem Motes(Vector3 pos, Effect e)

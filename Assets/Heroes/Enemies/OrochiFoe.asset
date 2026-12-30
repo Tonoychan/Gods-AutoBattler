@@ -32,6 +32,7 @@ MonoBehaviour:
   attackStyle: 2
   rangedShot: 0
   magicalMelee: 0
+  thrownWeapon: {fileID: 0}
   animations:
   - animation: 0
     fps: 8
@@ -170,7 +171,7 @@ MonoBehaviour:
       hold: 1
     events: []
     loopFrom: 0
-  visualScale: 2.6
+  visualScale: 2
   hudOffsetX: 0
   firePoint: {x: 0.071605854, y: 1.5441687}
   avatarBackground: {fileID: 21300000, guid: 83d3343dc1721254d8d8ffe5017411e6, type: 3}

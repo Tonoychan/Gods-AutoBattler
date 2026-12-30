@@ -1,6 +1,6 @@
 ---
 name: package-add
-description: Install a Unity package from the registry, a Git URL, or a local path. Modifies `manifest.json` and triggers package resolution; may also trigger a domain reload — the final result is delivered after the reload via the request's `requestId`. Use 'package-search' / 'package-list' for discovery first.
+description: Install a Unity package from the registry, a Git URL, or a local path. Modifies `manifest.json` and triggers package resolution; may also trigger a domain reload — the final result is delivered once that is over via the request's `requestId`. Use 'package-search' / 'package-list' for discovery first.
 metadata:
   generated-by: unity-mcp
   ai-game-dev: exclude
@@ -8,7 +8,7 @@ metadata:
 
 # Package Manager / Add
 
-Install a package from the Unity Package Manager registry, Git URL, or local path. This operation modifies the project's manifest.json and triggers package resolution. Note: Package installation may trigger a domain reload. The result will be sent after the reload completes. Use 'package-search' tool to search for packages and 'package-list' to list installed packages.
+Install a package from the Unity Package Manager registry, Git URL, or local path. This operation modifies the project's manifest.json and triggers package resolution. Note: Package installation may trigger a domain reload. The result is sent after the reload, or at once when none follows. Use 'package-search' tool to search for packages and 'package-list' to list installed packages.
 
 ## `packageId` formats
 
@@ -20,7 +20,7 @@ Install a package from the Unity Package Manager registry, Git URL, or local pat
 
 ## Processing model
 
-Returns `Processing` immediately with the supplied `requestId`. Once `Client.Add` completes, a follow-up result is delivered: success → `SchedulePostDomainReloadNotification` (delivers after the reload finishes), failure → an immediate error notification with the underlying Unity error message.
+Returns `Processing` immediately with the supplied `requestId`. Once Package Manager has finished, a follow-up result is delivered: success → after the domain reload if one follows, otherwise about a second later, and only if the package is really installed; failure → at once, with the underlying Unity error message.
 
 ## How to Call
 

@@ -403,6 +403,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
     }
 
     int coinsFlownFor = -1;   // a step can run again (a screen reopened): its coins fly once
+    bool skillsIntroShown;   // the Skills screen's card intro (before Combine) has been tapped through
 
     IEnumerator CoinsFromCallout(int step, bool toPill)
     {
@@ -507,6 +508,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
                     () =>
                     {
                         PlayerBuildings.Current.Rebuild(Buildings.SummonShrine, free: true);
+                        hud?.HoldCoins(PlayerInventory.Current.coins);   // the gift shows only when it flies in at GotCoins
                         _ = TutorialGifts.Claim("start_coins", () => PlayerInventory.Current.AddCoins(Onboarding.StartCoins));
                         StartCoroutine(AfterRebuild());
                     });
@@ -549,8 +551,8 @@ public partial class TownController : MonoBehaviour, ISceneReady
             case Onboarding.HeroesIntro:
                 Ensure(heroes.IsOpen, heroes.Open);
                 StartCoroutine(CoinsFromCallout(Onboarding.HeroesIntro, false));   // the Heroes screen covers the coin pill: they fly off the top (user)
-                AtStep(step, null, $"These are all the heroes in the game. The bright ones are yours; the rest wait to be summoned. Here are {R($"{RewardItem.Short(tenCost * 2)} coins")}: enough for {R("two Summon x10")}!",
-                    async () => { await TutorialGifts.Claim("summon_coins", () => PlayerInventory.Current.AddCoins(tenCost * 2)); Next(Onboarding.HeroesToSummon); });
+                ShowStep(step, () => heroes.Tile(Onboarding.FirstHeroName) is RectTransform shiva ? onboarding.RectOf(shiva) : null, $"These are all the heroes in the game. The bright ones are yours; the rest wait to be summoned. Here are {R($"{RewardItem.Short(tenCost * 2)} coins")}: enough for {R("two Summon x10")}!",
+                    async () => { await TutorialGifts.Claim("summon_coins", () => PlayerInventory.Current.AddCoins(tenCost * 2)); Next(Onboarding.HeroesToSummon); }, true);   // Shiva lit, any tap continues
                 break;
             case Onboarding.HeroesToSummon:
                 Ensure(heroes.IsOpen, heroes.Open);
@@ -576,6 +578,13 @@ public partial class TownController : MonoBehaviour, ISceneReady
                 break;
             case Onboarding.CombineSkill:
                 Ensure(skills.IsOpen, () => skills.OpenSkill(Onboarding.FirstSkillName));
+                if (!skillsIntroShown)   // first the new skill's card, then Combine (user); same step id, so saves and blueprint texts still fit
+                {
+                    onboarding.Show($"Your first skill: {R(skill1)}! Heroes carry skills into battle. The dark ones are still to be found: summon to unlock more.",
+                        () => skills.Tile(Onboarding.FirstSkillName) is RectTransform card ? onboarding.RectOf(card) : null,
+                        () => { skillsIntroShown = true; RunOnboarding(); }, true);
+                    break;
+                }
                 AtStep(step, skills.UpgradeButton, $"Ten shards make the skill. Tap {R("Combine")} to get {R(skill1)}.",
                     () => { skills.PressUpgrade(); Next(Onboarding.LeaveSkills); });
                 break;

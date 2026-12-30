@@ -81,7 +81,7 @@ services:
       DevHttpTrace: "false"
       Database__Provider: Postgres
       ConnectionStrings__Game: Host=db;Port=5432;Database=gods_dev;Username=gods;Password=${POSTGRES_PASSWORD}
-      Gacha__BlueprintPath: /data/workspaces/Development/dev_1.0.json   # the admin's Development version the game asks for
+      Gacha__BlueprintPath: /data/workspaces/Development/Dev_Default.json   # the admin's Development version the game asks for (Dev_Default)
       AdminKey: ${WORLD_ADMIN_KEY}
     volumes:
       - gamedata:/data:ro

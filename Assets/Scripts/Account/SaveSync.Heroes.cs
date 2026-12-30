@@ -42,7 +42,7 @@ public static partial class SaveSync
 
     public static async Task SyncHeroesAsync()
     {
-        if (!Account.SignedIn || !ServerReachable) return;
+        if (!Account.SignedIn || !ServerReachable || GameSave.ServerResetPending) return;   // a pending reset would bring the old data back
 
         var inv = PlayerInventory.Current;
         var prog = PlayerHeroes.Current;

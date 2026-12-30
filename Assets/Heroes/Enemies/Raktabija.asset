@@ -75,26 +75,18 @@ MonoBehaviour:
     - sprite: {fileID: 1349794287, guid: 86ba9a84fcb13d94084542f09d8ac537, type: 3}
       hold: 2
     - sprite: {fileID: -316056210, guid: 86ba9a84fcb13d94084542f09d8ac537, type: 3}
-      hold: 1
+      hold: 2
     - sprite: {fileID: 1147160, guid: 86ba9a84fcb13d94084542f09d8ac537, type: 3}
-      hold: 1
+      hold: 2
     - sprite: {fileID: 2050065015, guid: 86ba9a84fcb13d94084542f09d8ac537, type: 3}
-      hold: 1
+      hold: 4
     - sprite: {fileID: -2087983852, guid: 86ba9a84fcb13d94084542f09d8ac537, type: 3}
-      hold: 1
+      hold: 2
     - sprite: {fileID: 1252924319, guid: 86ba9a84fcb13d94084542f09d8ac537, type: 3}
-      hold: 3
-    - sprite: {fileID: 882390816, guid: 86ba9a84fcb13d94084542f09d8ac537, type: 3}
-      hold: 1
-    - sprite: {fileID: -1542211501, guid: 86ba9a84fcb13d94084542f09d8ac537, type: 3}
-      hold: 1
-    - sprite: {fileID: -1238064728, guid: 86ba9a84fcb13d94084542f09d8ac537, type: 3}
-      hold: 1
-    - sprite: {fileID: 1719945728, guid: 86ba9a84fcb13d94084542f09d8ac537, type: 3}
       hold: 4
     events:
     - name: Strike
-      frame: 6
+      frame: 4
     loopFrom: 0
   - animation: 2
     fps: 24
@@ -241,13 +233,13 @@ MonoBehaviour:
       hold: 1
     events: []
     loopFrom: 8
-  visualScale: 2.2
+  visualScale: 2
   hudOffsetX: 0
   firePoint: {x: 0.6, y: 0.74}
   avatarBackground: {fileID: 0}
   faceRect:
     serializedVersion: 2
-    x: 1004
-    y: 1598
+    x: 701
+    y: 1597
     width: 150
     height: 150

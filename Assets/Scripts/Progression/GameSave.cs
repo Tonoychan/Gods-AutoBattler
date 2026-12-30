@@ -5,6 +5,8 @@ public static class GameSave
 {
     /// <summary>Set by a reset made while signed out (the editor's Reset menu): the server forgets the player at the next sign-in.</summary>
     const string ServerResetPendingKey = "debug.serverResetPending";
+    /// <summary>The server still has to forget this player: a sync now would copy its old data back into the fresh save.</summary>
+    public static bool ServerResetPending => PlayerPrefs.GetInt(ServerResetPendingKey, 0) == 1;
 
     /// <summary>
     /// Wipes all player progress and meta on this device (debug). Does not change audio / display settings.

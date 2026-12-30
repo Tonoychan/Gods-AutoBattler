@@ -21,6 +21,7 @@ using UnityEngine;
 ///           RangedAttack.source = Cast  take the frames from another animation's image
 ///           Death.scale   = 1.05        size vs Idle (default: matched automatically)
 ///           Idle.anchor   = feet        each frame on its own legs (default: where the sheet cell puts it)
+///           RangedAttack.anchor = ground  feet, and each frame also on its own ground line (standing clips only)
 ///           Attack.fps    = 14
 ///           Hit.rows      = 2           the image has 2 rows instead of the usual 1
 ///           RangedAttack.firePoint = 0.68,0.94   where the shot leaves (units from the feet), if the tip isn't found
@@ -71,6 +72,8 @@ public static class ProductionSpriteImporter
         public bool pingpong;
         /// <summary>anchor = feet: each frame stands on its own legs (Gemini drifted the figure across its cells).</summary>
         public bool feetAnchor;
+        /// <summary>anchor = ground: feet anchor plus each frame on its own ground line (never airborne: not for jumps).</summary>
+        public bool groundAnchor;
         /// <summary>Set by hand in import.txt (units from the feet) when the weapon tip can't be found.</summary>
         public Vector2? firePoint;
         public List<int> frames;
@@ -173,7 +176,8 @@ public static class ProductionSpriteImporter
                 // frames already sit where their sheet cell puts them (rest pose's feet, not each frame's body)
                 case "anchor":
                     if (val.Equals("feet", StringComparison.OrdinalIgnoreCase)) spec.feetAnchor = true;
-                    else if (!val.Equals("sheet", StringComparison.OrdinalIgnoreCase)) log.Add($"  ⚠ import.txt: anchor is sheet or feet ('{raw}')");
+                    else if (val.Equals("ground", StringComparison.OrdinalIgnoreCase)) spec.feetAnchor = spec.groundAnchor = true;
+                    else if (!val.Equals("sheet", StringComparison.OrdinalIgnoreCase)) log.Add($"  ⚠ import.txt: anchor is sheet, feet or ground ('{raw}')");
                     break;
                 default:   // an event, e.g. Strike = 4
                     if (int.TryParse(val, out int at)) spec.events[key] = at;
@@ -792,7 +796,8 @@ public static class ProductionSpriteImporter
             var fr = frames.FirstOrDefault(f => f.orig == orig);
             if (fr == null || !fr.any) { log.Add($"  ⚠ {spec.anim}: frame {orig} is empty, skipped"); continue; }
             float ax = spec.feetAnchor ? fr.lowCx : (fr.col + 0.5f) * cw + offX;
-            float ay = baseline[fr.row];
+            // anchor = ground: every frame on its own lowest pixel (a RIFE'd sheet mixes frames drawn at different heights in one row)
+            float ay = spec.groundAnchor ? fr.lowest : baseline[fr.row];
             var o = Resample(fr, k, ax, ay, W, R, G, B, A);
             o.anim = spec.anim;
             o.index = list.Count;

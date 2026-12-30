@@ -65,10 +65,6 @@ MonoBehaviour:
       hold: 1
     - sprite: {fileID: 748603173, guid: 5f25b4d58337d294590bd14cf6c72e0e, type: 3}
       hold: 1
-    - sprite: {fileID: 1637923227, guid: 5f25b4d58337d294590bd14cf6c72e0e, type: 3}
-      hold: 1
-    - sprite: {fileID: 1620218758, guid: 5f25b4d58337d294590bd14cf6c72e0e, type: 3}
-      hold: 1
     events: []
     loopFrom: 0
   - animation: 2
@@ -115,42 +111,36 @@ MonoBehaviour:
     fps: 24
     frames:
     - sprite: {fileID: 204762131, guid: 5f25b4d58337d294590bd14cf6c72e0e, type: 3}
-      hold: 1
+      hold: 2
     - sprite: {fileID: -1352974640, guid: 5f25b4d58337d294590bd14cf6c72e0e, type: 3}
-      hold: 1
+      hold: 2
     - sprite: {fileID: -669094196, guid: 5f25b4d58337d294590bd14cf6c72e0e, type: 3}
       hold: 1
     - sprite: {fileID: 826651037, guid: 5f25b4d58337d294590bd14cf6c72e0e, type: 3}
       hold: 1
     - sprite: {fileID: -1128850611, guid: 5f25b4d58337d294590bd14cf6c72e0e, type: 3}
-      hold: 1
+      hold: 3
     - sprite: {fileID: -55020841, guid: 5f25b4d58337d294590bd14cf6c72e0e, type: 3}
       hold: 1
     - sprite: {fileID: -746024299, guid: 5f25b4d58337d294590bd14cf6c72e0e, type: 3}
-      hold: 3
+      hold: 7
     - sprite: {fileID: -1014873466, guid: 5f25b4d58337d294590bd14cf6c72e0e, type: 3}
       hold: 1
     - sprite: {fileID: -1915623245, guid: 5f25b4d58337d294590bd14cf6c72e0e, type: 3}
-      hold: 7
+      hold: 4
     - sprite: {fileID: -1560527812, guid: 5f25b4d58337d294590bd14cf6c72e0e, type: 3}
       hold: 1
     - sprite: {fileID: 361528497, guid: 5f25b4d58337d294590bd14cf6c72e0e, type: 3}
-      hold: 3
+      hold: 1
     - sprite: {fileID: 2426876, guid: 5f25b4d58337d294590bd14cf6c72e0e, type: 3}
-      hold: 1
-    - sprite: {fileID: 1103821586, guid: 5f25b4d58337d294590bd14cf6c72e0e, type: 3}
-      hold: 1
-    - sprite: {fileID: 1901790428, guid: 5f25b4d58337d294590bd14cf6c72e0e, type: 3}
-      hold: 1
-    - sprite: {fileID: 1118284443, guid: 5f25b4d58337d294590bd14cf6c72e0e, type: 3}
       hold: 2
     events:
     - name: ChargeStart
-      frame: 4
+      frame: 2
     - name: Fire
-      frame: 8
+      frame: 6
     - name: EndBeam
-      frame: 12
+      frame: 9
     loopFrom: 0
   - animation: 9
     fps: 16
@@ -226,13 +216,13 @@ MonoBehaviour:
       hold: 1
     events: []
     loopFrom: 8
-  visualScale: 2.5
+  visualScale: 2
   hudOffsetX: 0
-  firePoint: {x: 0.94240797, y: 1.207524}
+  firePoint: {x: 0.9424079, y: 1.2097254}
   avatarBackground: {fileID: 0}
   faceRect:
     serializedVersion: 2
-    x: 2247
+    x: 2249
     y: 525
     width: 144
     height: 144

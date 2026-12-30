@@ -77,14 +77,10 @@ MonoBehaviour:
     - sprite: {fileID: 1316259218, guid: c8da991fdac63674ab74889556b118a7, type: 3}
       hold: 1
     - sprite: {fileID: 677211352, guid: c8da991fdac63674ab74889556b118a7, type: 3}
-      hold: 3
+      hold: 4
     - sprite: {fileID: -1424089419, guid: c8da991fdac63674ab74889556b118a7, type: 3}
-      hold: 1
+      hold: 2
     - sprite: {fileID: 1034313870, guid: c8da991fdac63674ab74889556b118a7, type: 3}
-      hold: 1
-    - sprite: {fileID: -435339383, guid: c8da991fdac63674ab74889556b118a7, type: 3}
-      hold: 1
-    - sprite: {fileID: -2014945232, guid: c8da991fdac63674ab74889556b118a7, type: 3}
       hold: 2
     events:
     - name: Strike
@@ -138,34 +134,28 @@ MonoBehaviour:
     fps: 24
     frames:
     - sprite: {fileID: 373431838, guid: c8da991fdac63674ab74889556b118a7, type: 3}
-      hold: 1
+      hold: 2
     - sprite: {fileID: 1575712421, guid: c8da991fdac63674ab74889556b118a7, type: 3}
       hold: 1
     - sprite: {fileID: -1964728360, guid: c8da991fdac63674ab74889556b118a7, type: 3}
       hold: 1
     - sprite: {fileID: 407144275, guid: c8da991fdac63674ab74889556b118a7, type: 3}
-      hold: 1
+      hold: 4
     - sprite: {fileID: -1545676547, guid: c8da991fdac63674ab74889556b118a7, type: 3}
       hold: 3
     - sprite: {fileID: -742807298, guid: c8da991fdac63674ab74889556b118a7, type: 3}
       hold: 1
     - sprite: {fileID: -1475457421, guid: c8da991fdac63674ab74889556b118a7, type: 3}
-      hold: 3
+      hold: 6
     - sprite: {fileID: 149254138, guid: c8da991fdac63674ab74889556b118a7, type: 3}
-      hold: 1
-    - sprite: {fileID: 1081929915, guid: c8da991fdac63674ab74889556b118a7, type: 3}
-      hold: 5
-    - sprite: {fileID: -2054507296, guid: c8da991fdac63674ab74889556b118a7, type: 3}
-      hold: 1
-    - sprite: {fileID: 1849806121, guid: c8da991fdac63674ab74889556b118a7, type: 3}
       hold: 2
     events:
     - name: ChargeStart
-      frame: 2
+      frame: 1
     - name: Fire
-      frame: 6
+      frame: 4
     - name: EndBeam
-      frame: 10
+      frame: 7
     loopFrom: 0
   - animation: 7
     fps: 24
@@ -183,10 +173,8 @@ MonoBehaviour:
     - sprite: {fileID: -316031602, guid: c8da991fdac63674ab74889556b118a7, type: 3}
       hold: 6
     - sprite: {fileID: 2010452766, guid: c8da991fdac63674ab74889556b118a7, type: 3}
-      hold: 1
+      hold: 2
     - sprite: {fileID: -276332578, guid: c8da991fdac63674ab74889556b118a7, type: 3}
-      hold: 1
-    - sprite: {fileID: 717399988, guid: c8da991fdac63674ab74889556b118a7, type: 3}
       hold: 2
     events:
     - name: Cast
@@ -221,7 +209,7 @@ MonoBehaviour:
     loopFrom: 0
   visualScale: 2
   hudOffsetX: 0
-  firePoint: {x: 0.507897, y: 1.4499217}
+  firePoint: {x: 0.5078968, y: 1.4305733}
   avatarBackground: {fileID: 21300000, guid: 83d3343dc1721254d8d8ffe5017411e6, type: 3}
   faceRect:
     serializedVersion: 2

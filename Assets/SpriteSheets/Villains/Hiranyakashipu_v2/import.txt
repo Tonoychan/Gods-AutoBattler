@@ -1,7 +1,4 @@
 # RIFE touch-up of Hiranyakashipu (tools/art/smooth_hero.py): every clip plays at 2x fps, same length
-# Hiranyakashipu: old set from 2026-12-23 (D:\God-Autobatter New Art\Villains), only the sheets a villain needs
-# Hit is a 4x2 sheet (heroes: 4x1)
-# drawn facing LEFT (old set): mirror every animation so it faces right like the heroes; battle flips enemies itself
 Idle.cols = 4
 Idle.rows = 4
 Idle.frames = 1-16
@@ -16,11 +13,11 @@ Run.holds = 7:2,8:2
 Run.flip = 1
 Run.rest = 1
 Attack.cols = 4
-Attack.rows = 3
-Attack.frames = 1-12
+Attack.rows = 2
+Attack.frames = 1-8
 Attack.fps = 28
-Attack.holds = 3:2,4:2,7:3,9:2,12:4
-Attack.Strike = 7
+Attack.holds = 1:2,2:2,3:2,4:2,5:4,6:2,7:2,8:4
+Attack.Strike = 5
 Attack.flip = 1
 Attack.rest = 1
 Hit.cols = 4
@@ -50,3 +47,4 @@ Victory.fps = 20
 Victory.flip = 1
 Victory.rest = 1
 Victory.loopFrom = 9
+Run.scale = 1.0

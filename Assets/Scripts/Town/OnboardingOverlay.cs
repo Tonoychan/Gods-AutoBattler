@@ -167,6 +167,7 @@ public class OnboardingOverlay
             v.pointer.localEulerAngles = new Vector3(0f, 0f, nearTop ? -90f : 90f);
             v.ring.gameObject.SetActive(true);
             v.pointer.gameObject.SetActive(!tapAnywhere);
+            if (!tapAnywhere) KeepBubbleOffPointer();
             if (tapAnywhere)   // the spot is only shown: any tap continues
             {
                 catcher.anchorMin = Vector2.zero; catcher.anchorMax = Vector2.one;
@@ -183,6 +184,18 @@ public class OnboardingOverlay
             v.pointer.gameObject.SetActive(false);
         }
         Tick();
+    }
+
+    /// <summary>The bubble moves up (or down) out of the arrow's way, so the arrow over a low button stays visible (user).</summary>
+    void KeepBubbleOffPointer()
+    {
+        var b = RectOf(v.bubble);
+        var s = v.pointer.rect.size;   // turned 90 degrees: width and height swap
+        var p = new Rect(pointerHome - new Vector2(s.y, s.x) * 0.5f, new Vector2(s.y, s.x));
+        if (pointerBob > 0f) p.yMax += 14f; else p.yMin -= 14f;   // its bob
+        if (!b.Overlaps(p)) return;
+        float dy = pointerBob > 0f ? p.yMax + 10f - b.yMin : p.yMin - 10f - b.yMax;
+        v.bubble.anchoredPosition += new Vector2(0f, dy);
     }
 
     void SetDim(float hole)

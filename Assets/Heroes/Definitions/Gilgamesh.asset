@@ -77,22 +77,18 @@ MonoBehaviour:
     - sprite: {fileID: -1337587953, guid: b167be449804b4540806c5b0637e79c3, type: 3}
       hold: 2
     - sprite: {fileID: 1682368681, guid: b167be449804b4540806c5b0637e79c3, type: 3}
-      hold: 1
-    - sprite: {fileID: 293614399, guid: b167be449804b4540806c5b0637e79c3, type: 3}
-      hold: 1
-    - sprite: {fileID: -409472477, guid: b167be449804b4540806c5b0637e79c3, type: 3}
       hold: 2
-    - sprite: {fileID: 128169396, guid: b167be449804b4540806c5b0637e79c3, type: 3}
+    - sprite: {fileID: 293614399, guid: b167be449804b4540806c5b0637e79c3, type: 3}
+      hold: 2
+    - sprite: {fileID: -409472477, guid: b167be449804b4540806c5b0637e79c3, type: 3}
       hold: 4
+    - sprite: {fileID: 128169396, guid: b167be449804b4540806c5b0637e79c3, type: 3}
+      hold: 2
     - sprite: {fileID: -1029808030, guid: b167be449804b4540806c5b0637e79c3, type: 3}
-      hold: 1
-    - sprite: {fileID: 1285258474, guid: b167be449804b4540806c5b0637e79c3, type: 3}
-      hold: 1
-    - sprite: {fileID: 1792411628, guid: b167be449804b4540806c5b0637e79c3, type: 3}
       hold: 4
     events:
     - name: Strike
-      frame: 4
+      frame: 3
     loopFrom: 0
   - animation: 2
     fps: 24
@@ -102,14 +98,12 @@ MonoBehaviour:
     - sprite: {fileID: -2115911006, guid: b167be449804b4540806c5b0637e79c3, type: 3}
       hold: 1
     - sprite: {fileID: -998068546, guid: b167be449804b4540806c5b0637e79c3, type: 3}
-      hold: 1
+      hold: 2
     - sprite: {fileID: 1943618903, guid: b167be449804b4540806c5b0637e79c3, type: 3}
       hold: 1
     - sprite: {fileID: 112608810, guid: b167be449804b4540806c5b0637e79c3, type: 3}
       hold: 1
     - sprite: {fileID: -1308187494, guid: b167be449804b4540806c5b0637e79c3, type: 3}
-      hold: 1
-    - sprite: {fileID: 1577351635, guid: b167be449804b4540806c5b0637e79c3, type: 3}
       hold: 2
     events: []
     loopFrom: 0
@@ -348,7 +342,7 @@ MonoBehaviour:
   avatarBackground: {fileID: 21300000, guid: 6d8e8c066c8aaf845ac7e112a3f4c419, type: 3}
   faceRect:
     serializedVersion: 2
-    x: 2113
-    y: 1599
+    x: 1565
+    y: 1598
     width: 149
     height: 149

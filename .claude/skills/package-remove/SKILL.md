@@ -1,6 +1,6 @@
 ---
 name: package-remove
-description: Uninstall a UPM package from the Unity project. Modifies `manifest.json` and may trigger a domain reload — the final result is delivered after the reload via the request's `requestId`. Built-in packages and packages that are dependencies of others cannot be removed. Use 'package-list' to list installed packages first.
+description: Uninstall a UPM package from the Unity project. Modifies `manifest.json` and may trigger a domain reload — the final result is delivered once that is over via the request's `requestId`. Built-in packages and packages that are dependencies of others cannot be removed. Use 'package-list' to list installed packages first.
 metadata:
   generated-by: unity-mcp
   ai-game-dev: exclude
@@ -8,7 +8,7 @@ metadata:
 
 # Package Manager / Remove
 
-Remove (uninstall) a package from the Unity project. This removes the package from the project's manifest.json and triggers package resolution. Note: Built-in packages and packages that are dependencies of other installed packages cannot be removed. Note: Package removal may trigger a domain reload. The result will be sent after the reload completes. Use 'package-list' tool to list installed packages first.
+Remove (uninstall) a package from the Unity project. This removes the package from the project's manifest.json and triggers package resolution. Note: Built-in packages and packages that are dependencies of other installed packages cannot be removed. Note: Package removal may trigger a domain reload. The result is sent after the reload, or at once when none follows. Use 'package-list' tool to list installed packages first.
 
 ## Inputs
 
@@ -16,7 +16,7 @@ Remove (uninstall) a package from the Unity project. This removes the package fr
 
 ## Behavior
 
-First verifies the package is installed via an offline `Client.List` — returns a clear `PackageNotFound` error if not. On removal failure, surfaces Unity's error message. On success, schedules a post-domain-reload notification so the response is delivered after Unity finishes the resolution.
+First verifies the package is installed — returns a clear `PackageNotFound` error if not. On removal failure, surfaces Unity's error message. On success, the response is delivered after the domain reload if one follows, otherwise about a second later. If the package is still installed then (another package depends on it), the response is an error that says so.
 
 ## How to Call
 

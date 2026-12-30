@@ -9,7 +9,7 @@ public static partial class SaveSync
 
     public static async Task SyncProgressAsync()
     {
-        if (!Account.SignedIn || !ServerReachable) return;
+        if (!Account.SignedIn || !ServerReachable || GameSave.ServerResetPending) return;   // a pending reset would bring the old data back
 
         var got = await WorldServer.GetProgressAsync();
         if (got == null) return;

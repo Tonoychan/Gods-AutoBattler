@@ -28,6 +28,8 @@ public class SkillsScreen
     public bool IsOpen => v.gameObject.activeSelf;
     /// <summary>The tutorial points at these: Upgrade (Combine for a skill not owned yet) and Back.</summary>
     public RectTransform UpgradeButton => (RectTransform)v.upgrade.transform;
+    /// <summary>A skill's card in the grid (the tutorial lights it), or null.</summary>
+    public RectTransform Tile(string skill) => v.gridContent.Find(skill) as RectTransform;
     public RectTransform BackButton => (RectTransform)v.back.transform;
     public void PressUpgrade() => Upgrade();
 
