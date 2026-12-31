@@ -129,7 +129,8 @@ public class HeroHealth : MonoBehaviour
     }
 
     /// <summary>Heals (scaled by healing modifiers). Returns the health actually restored.</summary>
-    public int Heal(int amount)
+    /// <param name="quiet">Fill the bar without the heal number and look (e.g. a max-HP buff filling its new HP).</param>
+    public int Heal(int amount, bool quiet = false)
     {
         if (IsDead || amount <= 0) return 0;
         if (HealingModifier != null) amount = CombatFormulas.Round(amount * HealingModifier());
@@ -137,7 +138,7 @@ public class HeroHealth : MonoBehaviour
         int before = current;
         current = Mathf.Min(Max, current + amount);
         if (current == before) return 0;
-        Healed?.Invoke(current - before);
+        if (!quiet) Healed?.Invoke(current - before);
         HealthChanged?.Invoke(current, Max);
         return current - before;
     }

@@ -9,6 +9,7 @@ public class StatusEffectDefinition
     public Color color = new(0.9f, 0.4f, 0.2f);
     public int defaultDuration = 2;
     public bool lastsWholeFight;
+    public bool survivesCycles;   // Unity: not cleared at a new cycle
     public int maxStacks = 1;
     public bool isControl;
     public bool countsTurns;

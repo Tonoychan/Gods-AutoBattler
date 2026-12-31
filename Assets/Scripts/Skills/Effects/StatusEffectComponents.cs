@@ -434,7 +434,7 @@ public class MaxHealthModifierComponent : StatusEffectComponent
         effect.StacksSeen = effect.Stacks;
         health.ClampToMax();
         if (healByGain && gainedStacks > 0)
-            health.Heal(CombatFormulas.Round(effect.Target.Hero.BaseMaxHealth * percent * gainedStacks / 100f));
+            health.Heal(CombatFormulas.Round(effect.Target.Hero.BaseMaxHealth * percent * gainedStacks / 100f), quiet: true);   // fills the new HP, no heal look
     }
 
     public override void OnRemoved(StatusEffectInstance effect)

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: RageOfWar
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Rage of War
-  description: +3% attack for every 10% HP he has lost; below 30% HP his attacks hit 2 enemies.
+  description: +3% attack for every 10% HP he has lost; below 70% HP he also charges 1 more enemy, below 40% HP 2 more, below 15% HP 3 more.
   icon: {fileID: 21300000, guid: e429059f9aef8e34cac4cc51768ddf12, type: 3}
   color: {r: 0.8784314, g: 0.26666668, b: 0.22745098, a: 1}
   category: 0
@@ -33,7 +33,10 @@ MonoBehaviour:
     includeSummons: 0
     row: 0
     maxHealthPercent: 0
-  delivery: 2
+    moreBelowOwnerHp:
+    - 40
+    - 15
+  delivery: 0
   vfx:
     style: 0
     color: {r: 0, g: 0, b: 0, a: 0}
@@ -44,6 +47,8 @@ MonoBehaviour:
     beamColor: {r: 0, g: 0, b: 0, a: 0}
     beamSize: 1
     beamEveryTarget: 0
+    skyStrike: 0
+    towardTargets: 0
   actions:
   - rid: 6069777469548528418
   passiveEffect: {fileID: 11400000, guid: 75882fcfd78b48e4b9149f2c99adbb12, type: 2}
@@ -56,7 +61,7 @@ MonoBehaviour:
       data:
         chancePercent: 100
         everyNthAttack: 1
-        ownerBelowPercent: 30
+        ownerBelowPercent: 70
         replacesAttack: 0
     - rid: 6069777469548528418
       type: {class: DamageAction, ns: , asm: Assembly-CSharp}
@@ -72,6 +77,7 @@ MonoBehaviour:
           includeSummons: 0
           row: 0
           maxHealthPercent: 0
+          moreBelowOwnerHp: []
         damageType: 0
         amount:
           source: 0

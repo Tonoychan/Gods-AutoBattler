@@ -65,6 +65,9 @@ public class HeroSpriteAnimator : MonoBehaviour
         Refresh();
     }
 
+    /// <summary>Plays this hero's animations (for a copy outside the hero, e.g. a clone).</summary>
+    public void UseDefinition(HeroDefinition definition) { definitionOverride = definition; speedsDirty = true; Refresh(); }
+
     /// <summary>Call after the definition changed: re-applies speeds and the current sprite.</summary>
     public void Refresh()
     {

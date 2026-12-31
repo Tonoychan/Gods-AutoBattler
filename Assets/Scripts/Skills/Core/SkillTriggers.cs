@@ -20,6 +20,8 @@ public abstract class SkillTrigger
 
     /// <summary>When CheckOnTurn fires, the hero skips its normal attack this turn.</summary>
     public virtual bool ReplacesAttack => false;
+    /// <summary>Can fire again in the same round (each hit, each fall) when the skill has no cooldown; others fire once a round.</summary>
+    public virtual bool RepeatsInRound => false;
 
     public virtual void OnBattleStart(SkillState state) { }
 
@@ -163,6 +165,7 @@ public class AttackTrigger : SkillTrigger
                                           "Target the attacker with 'Trigger Source'.")]
 public class AttackedTrigger : SkillTrigger
 {
+    public override bool RepeatsInRound => true;   // every hit / every fall counts (user, 2026-12-30)
     [Range(0, 100)] public float chancePercent = 20f;
 
     public override string Describe() =>
@@ -327,6 +330,7 @@ public enum FallWatch
                                        "'Trigger Source' targets the fallen hero.")]
 public class HeroFallsTrigger : SkillTrigger
 {
+    public override bool RepeatsInRound => true;   // every hit / every fall counts (user, 2026-12-30)
     public FallWatch watch = FallWatch.HeroDefeatsEnemy;
 
     public override string Describe() => watch switch

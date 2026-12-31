@@ -4,13 +4,12 @@ using UnityEngine;
 /// <summary>
 /// A spear thrust through a hero (built in code): a sharp, spear-tipped streak drives straight through the chest
 /// from the attacker's side and out the back. A puncture ring flares where it goes in, and short shards spray out
-/// where it comes through; then the streak thins and fades. Drawn just over the hero and under any hero standing
-/// in front of it.
+/// where it comes through; then the streak thins and fades. Drawn over every hero.
 /// </summary>
 public class ThrustPierce : MonoBehaviour
 {
     static Material lineMat;
-    const float Drive = 0.12f, Linger = 0.38f;
+    const float Drive = 0.16f, Linger = 0.55f;   // slower and longer: easy to see (user, 2026-12-31)
     const int StreakPoints = 16;
 
     public static void Play(HeroCombatant target, HeroCombatant attacker, Color color, float delay = 0f)
@@ -53,7 +52,7 @@ public class ThrustPierce : MonoBehaviour
             lineMat = new Material(shader) { name = "ThrustPierce" };
         }
         var body = target.Visual.GetComponent<SpriteRenderer>();
-        int order = (body != null ? body.sortingOrder : 0) + 4;   // over the impact burst
+        int order = SkillVfxPlayer.Order;   // over every hero, so a back-row target's spear stays visible
         int layer = body != null ? body.sortingLayerID : 0;
         SkillVfxPlayer.Body(target, out _, out var center, out float h);
 
@@ -66,17 +65,18 @@ public class ThrustPierce : MonoBehaviour
 
         var chest = center + Vector3.up * h * 0.08f;
         var entry = chest - fwd * h * 0.22f;
-        var from = chest - fwd * h * 0.75f;     // the streak starts out in front of the body
+        var from = chest - fwd * h * 1.0f;      // the streak starts out in front of the body
         var exit = chest + fwd * h * 0.25f;
-        var to = chest + fwd * h * 0.85f;       // and drives out the back
+        var to = chest + fwd * h * 1.1f;        // and drives out the back
 
+        var outline = Line("ThrustOutline", layer, order - 1);   // dark edge: reads on any background
         var glow = Line("ThrustGlow", layer, order);
         var core = Line("ThrustCore", layer, order + 1);
         var ring = Sprite(SkillVfxPlayer.RingSprite, SkillVfxPlayer.RingMat, layer, order + 1);
         var puncture = Sprite(SkillVfxPlayer.GlowSprite, SkillVfxPlayer.GlowMat, layer, order + 2);
 
         // shards that spray out the back as the tip comes through
-        const int Shards = 6;
+        const int Shards = 8;
         var shards = new LineRenderer[Shards];
         var shardDir = new Vector3[Shards];
         for (int i = 0; i < Shards; i++)
@@ -91,7 +91,7 @@ public class ThrustPierce : MonoBehaviour
         var edge = Color.Lerp(color, Color.white, 0.65f);    // the hot core: near white, tinted with the color
         // a spear: a thin shaft that swells into a sharp head at the tip
         var spear = new AnimationCurve(new Keyframe(0f, 0.1f), new Keyframe(0.68f, 0.45f), new Keyframe(0.8f, 1f), new Keyframe(1f, 0f));
-        glow.widthCurve = spear; core.widthCurve = spear;
+        glow.widthCurve = spear; core.widthCurve = spear; outline.widthCurve = spear;
         bool through = false;
         float throughAt = 0f;
 
@@ -100,20 +100,23 @@ public class ThrustPierce : MonoBehaviour
             float k = Mathf.Clamp01(t / Drive);
             k = 1f - (1f - k) * (1f - k) * (1f - k);              // a hard, fast drive that eases at the end
             var tip = Vector3.Lerp(from, to, k);
-            float len = Mathf.Min(h * 1.1f, (tip - from).magnitude);
+            float len = Mathf.Min(h * 1.5f, (tip - from).magnitude);
             var tail = tip - fwd * len;
             float fade = t < Drive ? 1f : 1f - (t - Drive) / Linger;
             float thin = t < Drive ? 1f : Mathf.Lerp(1f, 0.45f, (t - Drive) / Linger);
 
             // many points along the streak: a line renderer only takes its width (the spear shape) at its points
-            glow.positionCount = core.positionCount = StreakPoints;
+            outline.positionCount = glow.positionCount = core.positionCount = StreakPoints;
             for (int i = 0; i < StreakPoints; i++)
             {
                 var p = Vector3.Lerp(tail, tip, i / (StreakPoints - 1f));
-                glow.SetPosition(i, p); core.SetPosition(i, p);
+                outline.SetPosition(i, p); glow.SetPosition(i, p); core.SetPosition(i, p);
             }
-            glow.widthMultiplier = h * 0.24f * thin;
-            core.widthMultiplier = h * 0.09f * thin;
+            glow.widthMultiplier = h * 0.34f * thin;
+            core.widthMultiplier = h * 0.14f * thin;
+            outline.widthMultiplier = h * 0.20f * thin;
+            outline.startColor = new Color(0.05f, 0.05f, 0.12f, 0f);
+            outline.endColor = new Color(0.05f, 0.05f, 0.12f, 0.85f * fade);
             glow.startColor = new Color(bright.r, bright.g, bright.b, 0.15f * fade);
             glow.endColor = new Color(bright.r, bright.g, bright.b, fade);
             core.startColor = new Color(edge.r, edge.g, edge.b, 0f);
@@ -139,10 +142,10 @@ public class ThrustPierce : MonoBehaviour
                 shards[i].enabled = through;
                 if (!through) continue;
                 float sk = Mathf.Clamp01((t - throughAt) / 0.22f);
-                var a = exit + shardDir[i] * h * Mathf.Lerp(0.05f, 0.55f, sk);
+                var a = exit + shardDir[i] * h * Mathf.Lerp(0.05f, 0.7f, sk);
                 var b = a + shardDir[i] * h * 0.16f * (1f - sk);
                 shards[i].SetPosition(0, a); shards[i].SetPosition(1, b);
-                shards[i].widthMultiplier = h * 0.035f * (1f - sk);
+                shards[i].widthMultiplier = h * 0.05f * (1f - sk);
                 shards[i].startColor = new Color(bright.r, bright.g, bright.b, 0.9f * (1f - sk));
                 shards[i].endColor = new Color(edge.r, edge.g, edge.b, 1f - sk);
             }

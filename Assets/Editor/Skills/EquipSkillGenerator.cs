@@ -81,12 +81,14 @@ public static class EquipSkillGenerator
                        new[] { Dot(DamageType.Magical, 0.08f) }, vfx: "Fire/CFXR3 Hit Fire B (Air)", vfxSize: 0.3f);
         var armourBreak = Eff("ArmourBreak", "Armour Break", EffectKind.Debuff, "AR-", "#b08a5a", 3, "-20% armour.",
                               new[] { Stat(HeroStatType.Armour, -20) }, vfx: "Sword Trails/Plain/CFXR4 Sword Hit PLAIN (Cross)", vfxSize: 0.3f);
-        var disarm = Eff("Disarm", "Disarm", EffectKind.Debuff, "DSM", "#c9c9c9", 1, "Can't make normal attacks. Skills still work.",
+        var disarm = Eff("Disarm", "Disarm", EffectKind.Debuff, "DSM", "#c9c9c9", 2, "Can't make normal attacks. Skills still work.",
                          new StatusEffectComponent[] { new DisarmComponent() }, control: true, turns: true, vfx: "Misc/CFXR3 Hit Misc A", vfxSize: 0.3f);
-        var silence = Eff("Silence", "Silence", EffectKind.Debuff, "SIL", "#8a7dff", 1, "Skills can't trigger.",
+        disarm.headMark = StunMarks.Style.Disarmed; disarm.applyText = "Disarmed!";   // crossed-out sword over the head (user, 2026-12-31)
+        var silence = Eff("Silence", "Silence", EffectKind.Debuff, "SIL", "#8a7dff", 2, "Skills can't trigger.",
                           new StatusEffectComponent[] { new SilenceComponent() }, control: true, turns: true, vfx: "Texts/CFXR2 _CURSED_", vfxSize: 0.22f);
         var healBreak = Eff("HealBreak", "Heal Break", EffectKind.Debuff, "HB", "#b2486e", 2, "-30% healing received.",
                             new StatusEffectComponent[] { new HealingReceivedComponent { percent = -30 } }, vfx: "Misc/CFXR2 Broken Heart", vfxSize: 0.3f);
+        healBreak.applyText = "Heal Break!";
         var momentum = Eff("Momentum", "Momentum", EffectKind.Buff, "MOM", "#ffb347", 1, "+3% ATK per stack, up to 10 stacks. Lasts the cycle.",
                            new[] { Stat(HeroStatType.Attack, 3) }, whole: true, stacks: 10);
         var mark = Eff("HuntersMark", "Hunter's Mark", EffectKind.Debuff, "MRK", "#ff5252", 2, "Takes +15% damage from all sources.",
@@ -99,12 +101,20 @@ public static class EquipSkillGenerator
         var confuse = Eff("Confuse", "Confuse", EffectKind.Debuff, "CNF", "#d98cff", 1, "50% chance its attack hits its own ally (itself if it has none).",
                           new StatusEffectComponent[] { new ConfuseComponent { chancePercent = 50, target = ConfuseTarget.OwnAlly } }, control: true, turns: true,
                           vfx: "Magic Misc/CFXR4 Falling Stars", vfxSize: 0.3f);
+        // Chaos Chant's own confuse: it always hits its own ally (user, 2026-12-31); the shared Confuse (Eris) stays 50%
+        var chaosConfuse = Eff("ChaosConfuse", "Confuse", EffectKind.Debuff, "CNF", "#d98cff", 1, "Its attack hits its own ally (itself if it has none).",
+                          new StatusEffectComponent[] { new ConfuseComponent { chancePercent = 100, target = ConfuseTarget.OwnAlly } }, control: true, turns: true,
+                          vfx: "Magic Misc/CFXR4 Falling Stars", vfxSize: 0.3f);
+        chaosConfuse.headMark = StunMarks.Style.Hash;
         var weakness = Eff("Weakness", "Weakness", EffectKind.Debuff, "WK", "#8c6bb0", 2, "-15% ATK.", new[] { Stat(HeroStatType.Attack, -15) },
                            vfx: "Eerie/CFXR2 Souls Escape", vfxSize: 0.3f);
+        // purple flash in place of the skulls (user, 2026-12-31); a Lana Studio prefab, outside the Fx folder Prefab() reads
+        weakness.applyVfx = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Lana Studio/Hyper Casual FX/Prefabs/Flash/Flash_blue_purple.prefab");
+        weakness.applyVfxSize = 0.09f;
         var sundered = Eff("Sundered", "Sundered", EffectKind.Debuff, "SND", "#c46a3a", 2, "-15% armour and -15% defense (magic resist).",
                            new[] { Stat(HeroStatType.Armour, -15), Stat(HeroStatType.Defense, -15) });
-        var roar = Eff("TauntingRoar", "Taunting Roar", EffectKind.Buff, "ROR", "#e85d3a", 1, "Enemies must attack this hero. Takes 15% less damage.",
-                       new StatusEffectComponent[] { new TauntComponent(), new DamageTakenModifierComponent { percent = -15 } });
+        var roar = Eff("TauntingRoar", "Taunting Roar", EffectKind.Buff, "ROR", "#e85d3a", 2, "Enemies must attack this hero. Takes 50% less damage.",   // 2 rounds, -50% (user, 2026-12-31)
+                       new StatusEffectComponent[] { new TauntComponent(), new DamageTakenModifierComponent { percent = -50 } });
 
         // passives: last the whole cycle, can't be dispelled
         StatusEffectDefinition P(string file, string name, string label, string hex, string desc, params StatusEffectComponent[] c) =>
@@ -115,20 +125,20 @@ public static class EquipSkillGenerator
         var spiritWard = P("SpiritWard", "Spirit Ward", "SPW", "#9fb8ff", "-12% magical damage taken.",
                            new DamageTakenModifierComponent { appliesTo = DamageFilter.Magical, percent = -12 });
         var evasion = P("Evasion", "Evasion", "EVA", "#8ee6ff", "+12% dodge chance.", new DodgeModifierComponent { dodgeChance = 12 });
-        var vampiric = P("VampiricAura", "Vampiric Aura", "VAM", "#c2185b", "Heals 15% of damage dealt.", new LifestealComponent { percent = 15 });
+        var vampiric = P("VampiricAura", "Vampiric Aura", "VAM", "#c2185b", "Heals 50% of damage dealt.", new LifestealComponent { percent = 50 });   // was 15 (user, 2026-12-31)
         var thorns = P("Thorns", "Thorns", "THN", "#6fae3e", "Reflects 10% of physical damage taken to every enemy.",
                        new ReflectDamageComponent { appliesTo = DamageFilter.Physical, percent = 10, toAllEnemies = true });
         var lastStand = P("LastStand", "Last Stand", "LST", "#ff6b3d", "+25% damage while below 30% HP.",
                           new ConditionalDamageComponent { condition = DamageCondition.SelfBelowHealth, healthPercent = 30, percent = 25 });
         var unshakable = P("Unshakable", "Unshakable", "UNS", "#d8d8f0", "50% chance to resist stun, silence, disarm, charm or bind.",
                            new ControlResistComponent { chancePercent = 50 });
-        var critEye = P("CriticalEye", "Critical Eye", "CEY", "#ffd54a", "+10% crit chance.", new CritModifierComponent { critChance = 10 });
-        var brutal = P("BrutalCrits", "Brutal Crits", "BRU", "#ff8a1a", "Crits deal +30% extra damage.", new CritModifierComponent { critDamage = 30 });
-        var regen = P("Regeneration", "Regeneration", "RGN", "#5fe07a", "Heals 4% max HP at the end of every round.",
-                      new HealOverTimeComponent { amount = new SkillAmount(ValueSource.TargetMaxHealth, HeroStatType.Intelligence, 4f) });
+        var critEye = P("CriticalEye", "Critical Eye", "CEY", "#ffd54a", "+25% crit chance.", new CritModifierComponent { critChance = 25 });   // was 10: Brutal Crits outclassed it (user, 2026-12-31)
+        var brutal = P("BrutalCrits", "Brutal Crits", "BRU", "#ff8a1a", "+15% crit chance. Crits deal +30% extra damage.", new CritModifierComponent { critChance = 15, critDamage = 30 });   // +15% chance added (user, 2026-12-31)
+        var regen = P("Regeneration", "Regeneration", "RGN", "#5fe07a", "Heals 12% max HP at the end of every round.",
+                      new HealOverTimeComponent { amount = new SkillAmount(ValueSource.TargetMaxHealth, HeroStatType.Intelligence, 12f) });   // was 4% (user, 2026-12-31)
         var counter = P("CounterStance", "Counter Stance", "CTR", "#ff9a50", "When hit: 20% chance to counterattack for 70% physical damage.",
                         new CounterAttackComponent { chancePercent = 20, power = 0.7f });
-        var precision = P("Precision", "Precision", "PRC", "#ffe7a0", "Its attacks can't be dodged. +5% crit chance.", new DodgeModifierComponent { ignoreTargetDodge = 100 }, new CritModifierComponent { critChance = 5 });
+        var precision = P("Precision", "Precision", "PRC", "#ffe7a0", "Its attacks can't be dodged. +10% crit chance.", new DodgeModifierComponent { ignoreTargetDodge = 100 }, new CritModifierComponent { critChance = 10 });   // was 5 (user, 2026-12-31)
         var arcane = P("ArcaneFocus", "Arcane Focus", "ARC", "#b088ff", "+10% magical damage.",
                        new DamageDealtModifierComponent { appliesTo = DamageFilter.Magical, percent = 10 });
         var burden = P("SharedBurden", "Shared Burden", "SHB", "#7fa6c9", "Takes 20% of the damage dealt to its lowest-HP ally.",
@@ -137,8 +147,9 @@ public static class EquipSkillGenerator
                             new ConditionalDamageComponent { condition = DamageCondition.TargetBelowHealth, healthPercent = 50, percent = 20 });
         var steadyGuard = Eff("SteadyGuard", "Steady Guard", EffectKind.Buff, "STG", "#8fb3d9", 1, "+4.5% defense per stack, up to 45% (10 stacks).",
                               new[] { Stat(HeroStatType.Defense, 4.5f) }, whole: true, stacks: 10, removable: false);
-        var bloodlust = Eff("Bloodlust", "Bloodlust", EffectKind.Buff, "BLU", "#b3001b", 1, "+15% ATK for the rest of the cycle. Stacks up to 2.",
-                            new[] { Stat(HeroStatType.Attack, 15) }, whole: true, stacks: 2, vfx: "Eerie/CFXR2 Skull Head Alt", vfxSize: 0.3f);
+        var bloodlust = Eff("Bloodlust", "Bloodlust", EffectKind.Buff, "BLU", "#b3001b", 1, "+15% ATK for the whole fight. Stacks up to 2.",
+                            new[] { Stat(HeroStatType.Attack, 15) }, whole: true, stacks: 2);   // no burst: the skill's red flare is the look
+        bloodlust.survivesCycles = true;   // the whole fight, not cleared at a new cycle (user, 2026-12-31)
 
         // commands
         var banner = Eff("BattleBanner", "Battle Banner", EffectKind.Buff, "BAN", "#ffcf40", 3, "+8% ATK.", new[] { Stat(HeroStatType.Attack, 8) });
@@ -162,48 +173,48 @@ public static class EquipSkillGenerator
               AfterAttack(30), new SkillTargeting { side = TargetSide.Enemies, count = TargetCount.Several, number = 2, pick = TargetPick.Nearest, excludeAttackTarget = true },
               SkillDelivery.Mirror, V("Sword Trails/Plain/CFXR4 Sword Hit PLAIN (Cross)", 0.35f), Dmg(DamageType.Physical, 0.6f));
         Skill(3, "Rending Blow", SkillType.Assault, "#d23a3a", "30% chance after a normal attack: Bleed (8% ATK physical per round) for 2 rounds.",
-              AfterAttack(30), AttackTarget(), SkillDelivery.Instant, null, Apply(bleed));
+              AfterAttack(30), AttackTarget(), SkillDelivery.Instant, V("Impacts/CFXR Hit A (Red)", 0.35f, SkillVfxStyle.Slash, "#b3121c"), Apply(bleed));   // blood-red slash + red spray, then the bleed (user, 2026-12-31)
         Skill(4, "Armour Breaker", SkillType.Assault, "#b08a5a", "30% chance after a normal attack: -20% armour for 3 rounds.",
               AfterAttack(30), AttackTarget(), SkillDelivery.Instant, null, Apply(armourBreak, 3));
-        Skill(5, "Stunning Bash", SkillType.Assault, "#f2cc26", "15% chance after a normal attack: Stun for 1 round.",
-              AfterAttack(15), AttackTarget(), SkillDelivery.Instant, V("Texts/CFXR2 _WHAM_ 3", 0.22f), Apply(stun, 1));
+        Skill(5, "Stunning Bash", SkillType.Assault, "#f2cc26", "20% chance after a normal attack: Stun for 2 rounds.",
+              AfterAttack(20), AttackTarget(), SkillDelivery.Instant, OnTop(V("Texts/CFXR2 _WHAM_ 3", 0.22f)), Apply(stun, 2));   // WHAM! over every hero (user, 2026-12-31)
         Skill(6, "Spark Touch", SkillType.Assault, "#7ad7ff", "35% chance after a normal attack: +70% magical damage.",
               AfterAttack(35), AttackTarget(), SkillDelivery.Instant, V("Electric/CFXR3 Hit Electric C (Air)", 0.4f), Dmg(DamageType.Magical, 0.7f, HeroStatType.Intelligence));
         Skill(7, "Venom Edge", SkillType.Assault, "#7bd13a", "35% chance after a normal attack: Poison (5% ATK magical per round) for 3 rounds. Stacks up to 3.",
-              AfterAttack(35), AttackTarget(), SkillDelivery.Instant, V("Texts/CFXR4 _POISONED_", 0.22f), Apply(poison));
+              AfterAttack(35), AttackTarget(), SkillDelivery.Instant, V("Texts/CFXR4 _POISONED_", 0.22f, SkillVfxStyle.Slash, "#5fd11f"), Apply(poison));   // toxic green slash + POISONED! (user, 2026-12-31)
         Skill(8, "Ember Strike", SkillType.Assault, "#ff7a1a", "25% chance after a normal attack: Burn (8% ATK magical per round) for 2 rounds.",
-              AfterAttack(25), AttackTarget(), SkillDelivery.Instant, null, Apply(burn));
+              AfterAttack(25), AttackTarget(), SkillDelivery.Instant, V("Fire/CFXR3 Hit Fire B (Air)", 0.35f, SkillVfxStyle.Slash, "#ff7a1a"), Apply(burn));   // a flaming slash, then the flames catch (user, 2026-12-31)
         Skill(9, "Executioner's Edge", SkillType.Assault, "#d02f2f", "Always: +20% damage against enemies below 50% HP.",
               new PassiveTrigger(), Self(), SkillDelivery.Instant, null, Apply(executioner));
-        Skill(10, "Disarming Strike", SkillType.Assault, "#c9c9c9", "20% chance after a normal attack: Disarm for 1 round (can't normal attack; skills still work).",
-              AfterAttack(20), AttackTarget(), SkillDelivery.Instant, null, Apply(disarm, 1));
-        Skill(11, "Hush Blow", SkillType.Assault, "#8a7dff", "20% chance after a normal attack: Silence for 1 round.",
-              AfterAttack(20), AttackTarget(), SkillDelivery.Instant, null, Apply(silence, 1));
-        Skill(12, "Shield Shatter", SkillType.Assault, "#9fd8ff", "30% chance after a normal attack: destroy 50% of a shielded enemy's shield (Hamsa or any hero with a shield first). " +
-              "If no enemy has a shield: 50% INT magical damage to the attacked target.",
+        Skill(10, "Disarming Strike", SkillType.Assault, "#c9c9c9", "20% chance after a normal attack: Disarm for 2 rounds (can't normal attack; skills still work).",
+              AfterAttack(20), AttackTarget(), SkillDelivery.Instant, null, Apply(disarm, 2));   // 2 rounds (user, 2026-12-31)
+        Skill(11, "Hush Blow", SkillType.Assault, "#8a7dff", "20% chance after a normal attack: Silence for 2 rounds.",
+              AfterAttack(20), AttackTarget(), SkillDelivery.Instant, null, Apply(silence, 2));   // 2 rounds (user, 2026-12-31)
+        Skill(12, "Shield Shatter", SkillType.Assault, "#9fd8ff", "30% chance after a normal attack: destroys a shielded enemy's whole shield (Hamsa or any hero with a shield first). " +
+              "If no enemy has a shield: 25% INT magical damage to the attacked target.",
               AfterAttack(30), new SkillTargeting { side = TargetSide.Enemies, count = TargetCount.One, pick = TargetPick.Shielded, includeSummons = true },
               SkillDelivery.Instant, V("Electric/CFXR3 Hit Electric C (Air)", 0.3f),
-              new ShatterShieldAction { percent = 50, onlyIfShielded = false, fallbackMagicalPower = 0.5f });
+              new ShatterShieldAction { percent = 100, onlyIfShielded = false, fallbackMagicalPower = 0.25f });   // whole shield, 25% fallback (user, 2026-12-31)
         Skill(13, "Momentum", SkillType.Assault, "#ffb347", "40% chance after a normal attack: +3% ATK for the rest of the cycle, up to 10 stacks.",
               AfterAttack(40), Self(), SkillDelivery.Instant, null, Apply(momentum));
         Skill(14, "Heal Breaker", SkillType.Assault, "#b2486e", "30% chance after a normal attack: -30% healing received for 2 rounds.",
-              AfterAttack(30), AttackTarget(), SkillDelivery.Instant, null, Apply(healBreak));
+              AfterAttack(30), AttackTarget(), SkillDelivery.Instant, null, Apply(healBreak));   // the red broken-heart burst stays (user, 2026-12-31: better than a green heart)
 
         // ---------------- ACTIVE (chance on the hero's turn, before the attack) ----------------
-        Skill(15, "Fire Arrow Volley", SkillType.Active, "#ff6a2a", "35% chance on turn: 90% magical damage to 2 random enemies.",
-              OnTurn(35), Enemies(TargetCount.Several, TargetPick.Random, 2), SkillDelivery.Ranged, V("Fire/CFXR3 Hit Fire B (Air)", 0.45f),
-              Dmg(DamageType.Magical, 0.9f, HeroStatType.Intelligence));
+        Skill(15, "Fire Arrow Volley", SkillType.Active, "#ff6a2a", "35% chance on turn: flaming arrows hit 2 random enemies for 90% magical damage and Burn them (8% ATK magical per round) for 2 rounds.",
+              OnTurn(35), Enemies(TargetCount.Several, TargetPick.Random, 2), SkillDelivery.Ranged, V("Fire/CFXR3 Hit Fire B (Air)", 0.45f, SkillVfxStyle.Arrow),
+              Dmg(DamageType.Magical, 0.9f, HeroStatType.Intelligence), Apply(burn, 2, onlyIfLanded: true));   // flaming arrows + burn (user, 2026-12-31)
         Skill(16, "Thunderclap", SkillType.Active, "#7ad7ff", "25% chance on turn: 70% magical damage to all enemies.",
-              OnTurn(25), Enemies(TargetCount.All), SkillDelivery.Instant, V("Electric/CFXR Electrified 3", 0.45f, SkillVfxStyle.Shockwave, "#7ad7ff"),
+              OnTurn(25), Enemies(TargetCount.All), SkillDelivery.Instant, V("Electric/CFXR3 Hit Electric C (Air)", 0.45f, SkillVfxStyle.ChainLightning, "#7ad7ff", shake: true),   // chain lightning, look A (user, 2026-12-31)
               Dmg(DamageType.Magical, 0.7f, HeroStatType.Intelligence));
-        Skill(17, "Piercing Spear", SkillType.Active, "#e0e6ff", "35% chance on turn: 150% physical damage to one enemy, ignoring 30% armour.",
-              OnTurn(35), Enemies(TargetCount.One), SkillDelivery.Melee, V("Impacts/CFXR Hit A (Red)", 0.4f),
-              Dmg(DamageType.Physical, 1.5f, pen: 30));
+        Skill(17, "Piercing Spear", SkillType.Active, "#e0e6ff", "35% chance on turn: 150% physical damage to one enemy, ignoring ALL armour.",
+              OnTurn(35), Enemies(TargetCount.One), SkillDelivery.Melee, V("Impacts/CFXR Hit A (Red)", 0.4f, SkillVfxStyle.Thrust, "#4585f2"),   // matches the asset
+              Dmg(DamageType.Physical, 1.5f, pen: 100));   // all armour (user, 2026-12-31)
         Skill(18, "Hunter's Mark", SkillType.Active, "#ff5252", "40% chance on turn: the lowest-HP enemy takes +15% damage from all sources for 2 rounds.",
               OnTurn(40), Enemies(TargetCount.One, TargetPick.LowestHealth), SkillDelivery.Instant, null, Apply(mark));
-        Skill(19, "Earthshaker", SkillType.Active, "#c9a25f", "25% chance on turn: 70% physical damage to the front row, 15% chance to stun each.",
-              OnTurn(25), new SkillTargeting { side = TargetSide.Enemies, count = TargetCount.All, row = RowFilter.Front },
-              SkillDelivery.Instant, V("Impacts/CFXR2 Ground Hit", 0.5f, SkillVfxStyle.Shockwave, "#c9a25f"),
+        Skill(19, "Earthshaker", SkillType.Active, "#c9a25f", "25% chance on turn: 70% physical damage to all enemies, 15% chance to stun each.",
+              OnTurn(25), new SkillTargeting { side = TargetSide.Enemies, count = TargetCount.All },   // all enemies, not just the front row (user, 2026-12-31)
+              SkillDelivery.Instant, V("Impacts/CFXR2 Ground Hit", 0.5f, SkillVfxStyle.EarthShatter, "#c9a25f"),
               Dmg(DamageType.Physical, 0.7f), Apply(stun, 1, chance: 15, onlyIfLanded: true));
         Skill(20, "War Cry", SkillType.Active, "#ff9440", "40% chance on turn: all allies +10% ATK for 2 rounds.",
               OnTurn(40), Allies(TargetCount.All), SkillDelivery.Instant, null, Apply(warCry));
@@ -211,7 +222,7 @@ public static class EquipSkillGenerator
               OnTurn(45), Allies(TargetCount.One, TargetPick.LowestHealthPercent), SkillDelivery.Instant, V("Light/CFXR3 Hit Light B (Air)", 0.4f),
               Heal(15));
         Skill(22, "Rejuvenate", SkillType.Active, "#8cffb0", "10% chance on turn: heal all allies for 10% of their max HP.",
-              OnTurn(10), Allies(TargetCount.All), SkillDelivery.Instant, null, Heal(10));
+              OnTurn(10), Allies(TargetCount.All), SkillDelivery.Instant, V(null, 0.4f, SkillVfxStyle.OutlineGlow), Heal(10));   // matches the asset
         Skill(23, "Purge", SkillType.Active, "#fff2a8", "35% chance on turn: remove all debuffs from 2 allies (debuffed allies first, otherwise random).",
               OnTurn(35), Allies(TargetCount.Several, TargetPick.MostDebuffs, 2), SkillDelivery.Instant, null,
               new RemoveEffectsAction { kind = EffectKind.Debuff, count = 0, onlyIfSomethingToRemove = false });
@@ -223,23 +234,25 @@ public static class EquipSkillGenerator
         Skill(26, "Guardian Ward", SkillType.Active, "#9fd8ff", "40% chance on turn: shield the lowest-HP ally for 12% of their max HP.",
               OnTurn(40), Allies(TargetCount.One, TargetPick.LowestHealthPercent), SkillDelivery.Instant, null,
               new ShieldAction { amount = new SkillAmount(ValueSource.TargetMaxHealth, HeroStatType.Intelligence, 12f) });
-        Skill(27, "Chaos Chant", SkillType.Active, "#d98cff", "20% chance on turn: Confuse one enemy for 1 round (50% chance it attacks its own ally, or itself if it has none).",
-              OnTurn(20), Enemies(TargetCount.One), SkillDelivery.Instant, null, Apply(confuse, 1));
+        Skill(27, "Chaos Chant", SkillType.Active, "#d98cff", "20% chance when an enemy attacks this hero: Confuse that attacker for 1 round (it attacks its own ally, or itself if it has none).",
+              new AttackedTrigger { chancePercent = 20 }, new SkillTargeting { side = TargetSide.Enemies, count = TargetCount.One, pick = TargetPick.TriggerSource },
+              SkillDelivery.Instant, null, Apply(chaosConfuse, 1));   // matches the asset (when attacked); 100% own ally (user, 2026-12-31)
         Skill(28, "Weakening Curse", SkillType.Active, "#8c6bb0", "35% chance on turn: one enemy -15% ATK for 2 rounds.",
               OnTurn(35), Enemies(TargetCount.One), SkillDelivery.Instant, null, Apply(weakness));
         Skill(29, "Sunder", SkillType.Active, "#c46a3a", "30% chance on turn: 2 enemies -15% armour and magic resist for 2 rounds.",
-              OnTurn(30), Enemies(TargetCount.Several, TargetPick.Random, 2), SkillDelivery.Instant, V("Sword Trails/Fire/CFXR4 Sword Hit FIRE (Cross)", 0.35f),
+              OnTurn(30), Enemies(TargetCount.Several, TargetPick.Random, 2), SkillDelivery.Instant, null,   // no burst: matches the asset (user kept it plain, 2026-12-31)
               Apply(sundered));
-        Skill(30, "Meteor Fall", SkillType.Active, "#ff4a1a", "20% chance on turn: 200% magical damage to one enemy, 10% chance to strike again.",
-              OnTurn(20), Enemies(TargetCount.One), SkillDelivery.Instant, V("Explosions/CFXR3 Fire Explosion B", 0.6f, shake: true),
-              Dmg(DamageType.Magical, 2f, HeroStatType.Intelligence, again: 10));
-        Skill(31, "Assassinate", SkillType.Active, "#7a1f3d", "25% chance on turn: 160% physical damage to the back-row enemy with the lowest HP.",
-              OnTurn(25), new SkillTargeting { side = TargetSide.Enemies, count = TargetCount.One, pick = TargetPick.LowestHealth, row = RowFilter.Back },
-              SkillDelivery.Melee, V("Liquids/CFXR2 Blood Shape Splash", 0.35f), Dmg(DamageType.Physical, 1.6f));
+        Skill(30, "Meteor Fall", SkillType.Active, "#ff4a1a", "10% chance on turn: a meteor hits one enemy for 200% magical damage; the ground cracks and it is Stunned and Burns (8% ATK magical) for 1 round. 10% chance to strike again.",
+              OnTurn(10), Enemies(TargetCount.One), SkillDelivery.Instant, V("Explosions/CFXR3 Fire Explosion B", 0.6f, SkillVfxStyle.Meteor, shake: true),
+              Dmg(DamageType.Magical, 2f, HeroStatType.Intelligence, again: 10), Apply(burn, 1, onlyIfLanded: true),
+              Apply(stun, 1, onlyIfLanded: true));   // 10%, burn + stun 1 round, cracks on impact (user, 2026-12-31)
+        Skill(31, "Assassinate", SkillType.Active, "#ff4d6d", "25% chance on turn: slips behind the rearmost enemy and strikes it for 160% physical damage.",
+              OnTurn(25), new SkillTargeting { side = TargetSide.Enemies, count = TargetCount.One, pick = TargetPick.Farthest },
+              SkillDelivery.Melee, Behind(V("Liquids/CFXR2 Blood Shape Splash", 0.35f)), Dmg(DamageType.Physical, 1.6f));   // rearmost, from behind (user, 2026-12-31)
         Skill(32, "Rally", SkillType.Active, "#ffd27a", "30% chance on turn: one random ally gets an extra normal attack this round.",
               OnTurn(30), Allies(TargetCount.One, TargetPick.Random), SkillDelivery.Instant, V("Texts/CFXR3 _WOW_", 0.22f), new ExtraAttackAction());
-        Skill(33, "Taunting Roar", SkillType.Active, "#e85d3a", "30% chance on turn: taunt all enemies for 1 round; the hero takes 15% less damage that round.",
-              OnTurn(30), Self(), SkillDelivery.Instant, V("Impacts/CFXR2 Ground Hit", 0.4f), Apply(roar, 1));
+        Skill(33, "Taunting Roar", SkillType.Active, "#e85d3a", "30% chance on turn: taunt all enemies for 2 rounds; the hero takes 50% less damage while it lasts.",
+              OnTurn(30), Self(), SkillDelivery.Instant, null, Apply(roar, 2));   // no burst: matches the asset (user, 2026-12-31)
 
         // ---------------- PASSIVE (self) ----------------
         const string passive = "#6fe0a0";
@@ -248,27 +261,27 @@ public static class EquipSkillGenerator
 
         Passive(34, "Iron Skin", "Always: -12% physical damage taken.", ironSkin, "#a7b4c2");
         Passive(35, "Spirit Ward", "Always: -12% magical damage taken.", spiritWard, "#9fb8ff");
-        Passive(36, "Evasion", "Always: 12% dodge chance.", evasion, "#8ee6ff");
-        Passive(37, "Vampiric Aura", "Always: heal self for 15% of damage dealt.", vampiric, "#c2185b");
+        Passive(36, "Evasion", "Always: +12% dodge chance.", evasion, "#8ee6ff");
+        Passive(37, "Vampiric Aura", "Always: heal self for 50% of damage dealt.", vampiric, "#c2185b");
         Passive(38, "Thorns", "When hit: reflect 10% of physical damage taken to every enemy.", thorns, "#6fae3e");
-        var secondWind = Skill(39, "Second Wind", SkillType.Passive, "#66ff88", "The first time below 30% HP: heal self for 60% of max HP. Once per match.",
+        var secondWind = Skill(39, "Second Wind", SkillType.Passive, "#66ff88", "The first time below 30% HP: heal self to full HP. Once per match.",
               new HealthThresholdTrigger { watch = HealthWatch.Self, healthPercent = 30, timing = TriggerTiming.Immediately, oncePerHero = true },
-              Self(), SkillDelivery.Instant, V("Light/CFXR3 Hit Light B (Air)", 0.45f), Heal(60));
+              Self(), SkillDelivery.Instant, V(null, 0.45f, SkillVfxStyle.OutlineGlow), Heal(100));   // full heal, was 60% (user, 2026-12-31); green glow as the asset
         if (secondWind != null) { secondWind.maxUsesPerBattle = 1; secondWind.resetsEachCycle = false; }
         Passive(40, "Last Stand", "While below 30% HP: +25% damage.", lastStand, "#ff6b3d");
         Passive(41, "Unshakable", "When hit by control: 50% chance to resist stun, silence, disarm, charm or bind.", unshakable, "#d8d8f0");
-        Passive(42, "Critical Eye", "Always: +10% crit chance.", critEye, "#ffd54a");
-        Passive(43, "Brutal Crits", "Always: crits deal +30% extra damage.", brutal, "#ff8a1a");
-        Passive(44, "Regeneration", "End of every round: heal self for 4% of max HP.", regen, "#5fe07a");
+        Passive(42, "Critical Eye", "Always: +25% crit chance.", critEye, "#ffd54a");
+        Passive(43, "Brutal Crits", "Always: +15% crit chance, and crits deal +30% extra damage.", brutal, "#ff8a1a");
+        Passive(44, "Regeneration", "End of every round: heal self for 12% of max HP.", regen, "#5fe07a");
         Passive(45, "Counter Stance", "When hit: 20% chance to counterattack for 70% physical damage.", counter, "#ff9a50");
         Skill(46, "Fortify", SkillType.Passive, "#7fc4ff", "20% chance at the start of every round: shield self for 10% of max HP.",
               Chance(20), Self(), SkillDelivery.Instant, null,
               new ShieldAction { amount = new SkillAmount(ValueSource.TargetMaxHealth, HeroStatType.Intelligence, 10f) });
         Skill(47, "Steady Guard", SkillType.Passive, "#8fb3d9", "Every round: +4.5% defense, up to 45% (reached at round 10).",
               Rounds(), Self(), SkillDelivery.Instant, null, Apply(steadyGuard));
-        Skill(48, "Bloodlust", SkillType.Passive, "#b3001b", "When this hero defeats an enemy: +15% ATK for the rest of the cycle. Stacks up to 2.",
-              new HeroFallsTrigger { watch = FallWatch.HeroDefeatsEnemy }, Self(), SkillDelivery.Instant, null, Apply(bloodlust));
-        Passive(49, "Precision", "Always: its attacks can't be dodged, and +5% crit chance.", precision, "#ffe7a0");
+        Skill(48, "Bloodlust", SkillType.Passive, "#b3001b", "When this hero defeats an enemy: +15% ATK for the whole fight. Stacks up to 2.",
+              new HeroFallsTrigger { watch = FallWatch.HeroDefeatsEnemy }, Self(), SkillDelivery.Instant, V(null, 0.4f, SkillVfxStyle.OutlineGlow, "#ff1f3d"), Apply(bloodlust));   // red flare on each kill (user, 2026-12-31)
+        Passive(49, "Precision", "Always: its attacks can't be dodged, and +10% crit chance.", precision, "#ffe7a0");
         Passive(50, "Arcane Focus", "Always: +10% magical damage.", arcane, "#b088ff");
         Passive(51, "Shared Burden", "When the lowest-HP ally is hit: take 20% of that damage instead of them.", burden, "#7fa6c9");
 
@@ -371,6 +384,8 @@ public static class EquipSkillGenerator
 
     static Color Hex(string hex) => ColorUtility.TryParseHtmlString(hex, out var c) ? c : Color.white;
 
+    static SkillVfx OnTop(SkillVfx v) { v.impactOnTop = true; return v; }
+    static SkillVfx Behind(SkillVfx v) { v.fromBehind = true; return v; }
     static SkillVfx V(string prefab, float size, SkillVfxStyle style = SkillVfxStyle.None, string color = null, bool shake = false) => new SkillVfx
     {
         style = style,

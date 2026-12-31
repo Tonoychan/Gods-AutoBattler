@@ -26,6 +26,8 @@ public struct DamageResult
     public StatusEffectDefinition sourceEffect;
     /// <summary>The skill that dealt it plays its own impact burst, so the general hit burst is skipped.</summary>
     public bool ownImpact;
+    /// <summary>The target takes no damage of this kind (e.g. Untouchable): shown as IMMUNE, not 0.</summary>
+    public bool immune;
 
     public override string ToString() =>
         dodged ? $"{type}: DODGED" : $"{type}: {amount}{(critical ? " (CRIT)" : "")}";

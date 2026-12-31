@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HeroDefinition
   displayName: Maui
   role: 0
-  seasonal: 0
+  seasonal: 1
   artFrom: {fileID: 11400000, guid: 6b8c4f55f3c2a87479f14d41611325be, type: 2}
   maxHealth: 105
   baseStats:
@@ -32,6 +32,7 @@ MonoBehaviour:
   attackStyle: 2
   rangedShot: 0
   magicalMelee: 0
+  thrownWeapon: {fileID: 0}
   animations:
   - animation: 0
     fps: 8

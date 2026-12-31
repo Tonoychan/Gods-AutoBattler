@@ -255,7 +255,16 @@ public class RangedBeamAttack : MonoBehaviour
 
     float Facing => bodyRenderer != null && bodyRenderer.flipX ? -1f : 1f;
 
-    Vector3 FirePosition()
+    // borrowed by skill beams that sweep on their own (SunBeam): same strip, orb, material and sparks as this beam
+    internal Sprite BeamSprite => beamSprite;
+    internal Sprite RadialSprite => radialSprite;
+    internal Material MaterialOf(Sprite sp) => additiveMaterial != null ? MaterialFor(sp.texture) : null;
+    internal float WorldBeamWidth => (lookSet ? homeWidth : beamWidth) * Scale;
+    internal float WorldOrbSize => (lookSet ? homeOrb : orbSize) * Scale;
+    internal int SortingOrder => sortingOrder;
+    internal void EmitSpark(ParticleSystem.EmitParams ep) => sparkParticles.Emit(ep, 1);
+
+    internal Vector3 FirePosition()
     {
         if (firePoint == null) return transform.position + new Vector3(0.9f * Facing, 0.75f, 0f) * Scale;
         Vector3 local = firePoint.localPosition;

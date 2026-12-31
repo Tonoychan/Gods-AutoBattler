@@ -17,7 +17,7 @@ MonoBehaviour:
   kind: 1
   icon: {fileID: 695775810, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: SUN
-  color: {r: 1, g: 0.8117647, b: 0.2509804, a: 1}
+  color: {r: 1, g: 0.5411765, b: 0.16470589, a: 1}
   defaultDuration: 2
   lastsWholeFight: 0
   maxStacks: 1
@@ -28,14 +28,16 @@ MonoBehaviour:
   applyVfx: {fileID: 0}
   applyVfxSize: 0.35
   quietApply: 0
-  tickVfx: {fileID: 0}
+  tickVfx: {fileID: 6294508013172393196, guid: 043176b6a68be2b43b073aaaa4782c7d, type: 3}
   tickVfxCount: 3
-  tickVfxSize: 0.1
-  idleVfx: {fileID: 0}
+  tickVfxSize: 0.14
+  idleVfx: {fileID: 6294508013172393196, guid: 043176b6a68be2b43b073aaaa4782c7d, type: 3}
   idleVfxSize: 0.12
   headMark: 0
+  applyText: 
   bindMark: 0
   woundMark: 0
+  glowWhileActive: 0
   components:
   - rid: 6069777469548528371
   references:

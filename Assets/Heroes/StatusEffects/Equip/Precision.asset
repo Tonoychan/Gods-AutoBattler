@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Precision
   m_EditorClassIdentifier: Assembly-CSharp::StatusEffectDefinition
   displayName: Precision
-  description: Its attacks can't be dodged. +5% crit chance.
+  description: Its attacks can't be dodged. +10% crit chance.
   kind: 0
   icon: {fileID: -214298916, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: PRC
@@ -50,5 +50,5 @@ MonoBehaviour:
     - rid: 6069777049141117233
       type: {class: CritModifierComponent, ns: , asm: Assembly-CSharp}
       data:
-        critChance: 5
+        critChance: 10
         critDamage: 0

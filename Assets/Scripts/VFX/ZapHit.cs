@@ -7,8 +7,8 @@ using UnityEngine;
 /// </summary>
 public class ZapHit : MonoBehaviour
 {
-    const int Bolts = 4, Jags = 6;
-    const float Life = 0.26f, Rejag = 0.04f;
+    const int Bolts = 6, Jags = 7;   // bigger zap (user, 2026-12-31)
+    const float Life = 0.34f, Rejag = 0.04f;
 
     readonly Vector3[][] ends = new Vector3[Bolts][];
     readonly Vector3[][] pts = new Vector3[Bolts][];
@@ -23,7 +23,7 @@ public class ZapHit : MonoBehaviour
         if (target == null || target.Visual == null) return;
         SkillVfxPlayer.BuildAssets();
         var body = target.Visual.GetComponent<SpriteRenderer>();
-        int order = (body != null ? body.sortingOrder : 0) + 1;
+        int order = SkillVfxPlayer.Order;   // over every hero: a back-row target's zap stays visible
         int layer = body != null ? body.sortingLayerID : 0;
         SkillVfxPlayer.Body(target, out _, out var center, out float h);
 
@@ -31,13 +31,13 @@ public class ZapHit : MonoBehaviour
         var z = go.AddComponent<ZapHit>();
         z.color = color;
         z.h = h;
-        z.width = h * 0.034f;
+        z.width = h * 0.05f;
         z.at = center + Vector3.up * h * 0.08f;
         for (int b = 0; b < Bolts; b++)
         {
             // each bolt shoots out from the hit point in its own direction, some longer than others
             float a = (b * 360f / Bolts + Random.Range(-30f, 30f)) * Mathf.Deg2Rad;
-            float len = h * Random.Range(0.34f, 0.5f);
+            float len = h * Random.Range(0.45f, 0.7f);
             z.ends[b] = new[] { z.at, z.at + new Vector3(Mathf.Cos(a), Mathf.Sin(a) * 1.2f, 0f) * len };
             z.pts[b] = new Vector3[Jags + 1];
             z.glow[b] = z.Segments(layer, order);
@@ -102,7 +102,7 @@ public class ZapHit : MonoBehaviour
             }
 
         // a bright flash at the hit point, gone almost at once
-        SkillVfxPlayer.Place(flash, at, h * 0.5f * (1f + k), color, Mathf.Clamp01(1f - k * 2.5f));
+        SkillVfxPlayer.Place(flash, at, h * 0.75f * (1f + k), color, Mathf.Clamp01(1f - k * 2.5f));
     }
 
     static void Stretch(SpriteRenderer r, Vector3 a, Vector3 b, float w, Color c, float alpha)

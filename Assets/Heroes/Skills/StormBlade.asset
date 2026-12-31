@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: StormBlade
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Storm Blade
-  description: '30% chance on each attack: strikes twice; the second hit deals 80% damage and ignores 30% armour.'
+  description: '30% chance on each attack: strikes twice; the second hit deals 180% damage and ignores 30% armour.'
   icon: {fileID: 21300000, guid: cbd64a19ce7b824499a7d3c5033bda2a, type: 3}
   color: {r: 0.3529412, g: 0.6627451, b: 0.9019608, a: 1}
   category: 0
@@ -33,9 +33,10 @@ MonoBehaviour:
     includeSummons: 0
     row: 0
     maxHealthPercent: 0
+    moreBelowOwnerHp: []
   delivery: 0
   vfx:
-    style: 0
+    style: 21
     color: {r: 0, g: 0, b: 0, a: 0}
     size: 1
     cameraShake: 0
@@ -44,6 +45,9 @@ MonoBehaviour:
     beamColor: {r: 0, g: 0, b: 0, a: 0}
     beamSize: 1
     beamEveryTarget: 0
+    skyStrike: 0
+    towardTargets: 0
+    tintSlam: 0
   actions:
   - rid: 6069777469548528476
   passiveEffect: {fileID: 0}
@@ -72,11 +76,12 @@ MonoBehaviour:
           includeSummons: 0
           row: 0
           maxHealthPercent: 0
+          moreBelowOwnerHp: []
         damageType: 0
         amount:
           source: 0
           stat: 0
-          multiplier: 0.8
+          multiplier: 1.8
           flat: 0
         canDodge: 1
         canCrit: 1

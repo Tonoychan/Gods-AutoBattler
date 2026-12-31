@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Concurrent;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -150,6 +151,7 @@ public sealed class SkillCombatCatalog
             kind = (EffectKind)ReadInt(e, "kind", (int)EffectKind.Debuff),
             defaultDuration = Math.Max(1, ReadInt(e, "defaultDuration", 2)),
             lastsWholeFight = ReadBool(e, "lastsWholeFight"),
+            survivesCycles = ReadBool(e, "survivesCycles"),
             maxStacks = Math.Max(1, ReadInt(e, "maxStacks", 1)),
             isControl = ReadBool(e, "isControl"),
             countsTurns = ReadBool(e, "countsTurns"),
@@ -217,6 +219,8 @@ public sealed class SkillCombatCatalog
             includeSummons = ReadBool(t, "includeSummons"),
             row = (RowFilter)ReadInt(t, "row"),
             maxHealthPercent = ReadFloat(t, "maxHealthPercent"),
+            moreBelowOwnerHp = t.TryGetProperty("moreBelowOwnerHp", out var more) && more.ValueKind == JsonValueKind.Array
+                ? more.EnumerateArray().Select(v => v.GetSingle()).ToArray() : new float[0],
         };
     }
 

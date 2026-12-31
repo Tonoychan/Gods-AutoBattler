@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: BrutalCrits
   m_EditorClassIdentifier: Assembly-CSharp::StatusEffectDefinition
   displayName: Brutal Crits
-  description: Crits deal +30% extra damage.
+  description: +15% crit chance. Crits deal +30% extra damage.
   kind: 0
   icon: {fileID: 2062015785, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: BRU
@@ -44,5 +44,5 @@ MonoBehaviour:
     - rid: 6069777049141117078
       type: {class: CritModifierComponent, ns: , asm: Assembly-CSharp}
       data:
-        critChance: 0
+        critChance: 15
         critDamage: 30

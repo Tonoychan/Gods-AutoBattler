@@ -33,17 +33,20 @@ MonoBehaviour:
     includeSummons: 0
     row: 0
     maxHealthPercent: 0
+    moreBelowOwnerHp: []
   delivery: 2
   vfx:
-    style: 0
+    style: 15
     color: {r: 0, g: 0, b: 0, a: 0}
     size: 1
     cameraShake: 0
-    impactPrefab: {fileID: 8771972552311404799, guid: bbf9e36a48d6c5648a13889afab076fd, type: 3}
+    impactPrefab: {fileID: 0}
     impactPrefabSize: 0.45
     beamColor: {r: 0, g: 0, b: 0, a: 0}
     beamSize: 1
     beamEveryTarget: 0
+    skyStrike: 0
+    towardTargets: 0
   actions:
   - rid: 6069777469548528355
   - rid: 6069777469548528356
@@ -73,6 +76,7 @@ MonoBehaviour:
           includeSummons: 0
           row: 0
           maxHealthPercent: 0
+          moreBelowOwnerHp: []
         amount:
           source: 1
           stat: 4
@@ -93,6 +97,7 @@ MonoBehaviour:
           includeSummons: 0
           row: 0
           maxHealthPercent: 0
+          moreBelowOwnerHp: []
         amount:
           source: 1
           stat: 4

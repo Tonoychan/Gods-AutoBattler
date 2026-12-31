@@ -152,6 +152,7 @@ public static class SkillAssetGUI
         Section("Behaviour", "ticks at the end of every round · re-applying refreshes the duration");
         Field(so, "defaultDuration", "Default Duration (rounds)");
         Field(so, "lastsWholeFight", "Lasts Whole Fight");
+        Field(so, "survivesCycles", "Survives Cycle Reset");
         Field(so, "maxStacks", "Max Stacks");
         Field(so, "isControl", "Control Effect");
         Field(so, "countsTurns", "Counts Turns");

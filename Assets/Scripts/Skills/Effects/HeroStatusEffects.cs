@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 /// <summary>Sum of every active stat change on a hero: percent of base + flat, per stat.</summary>
@@ -226,7 +227,7 @@ public class HeroStatusEffects : MonoBehaviour, IHeroStatModifier
                 chance = c.CounterChancePercent(e) / 100f;
                 power = c.CounterPower(e);
             }
-        return chance;
+        return chance > 0f && SkillDebug.ForceChances ? 1f : chance;   // VFX bench: every hit is countered
     }
 
     static void Removed(StatusEffectInstance e)
@@ -257,8 +258,9 @@ public class HeroStatusEffects : MonoBehaviour, IHeroStatModifier
     public void ClearForCycle()
     {
         if (active.Count == 0) return;
-        var all = active.ToArray();
-        active.Clear();                      // gone before OnRemoved runs (max HP clamps to the new max)
+        var all = active.Where(e => !e.Definition.survivesCycles).ToArray();   // e.g. Bloodlust stays
+        if (all.Length == 0) return;
+        foreach (var e in all) active.Remove(e);   // gone before OnRemoved runs (max HP clamps to the new max)
         foreach (var e in all) Removed(e);
         Changed?.Invoke();
     }

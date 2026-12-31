@@ -34,6 +34,13 @@ public class BattleFxLibrary : ScriptableObject
     [Tooltip("Rising sparkles on a heal (plays with the built-in heal glow).")]
     public GameObject heal;
     [Min(0.05f)] public float healSize = 0.3f;
+    [Tooltip("Soft sparkles on a hero when a debuff is removed from it (user pick D, 2026-12-30).")]
+    public GameObject cleanse;
+    [Min(0.01f)] public float cleanseSize = 0.11f;
+    [Tooltip("Rain over the whole battlefield (SkillVfxStyle.FieldRain, e.g. Tidal Wave).")]
+    public GameObject fieldRain;
+    [Tooltip("Size of each rain patch, as a share of a hero's height (patches are laid side by side across the field).")]
+    [Min(0.01f)] public float fieldRainSize = 0.3f;
 
     [Header("Death & summons")]
     public GameObject death;

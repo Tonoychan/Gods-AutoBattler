@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Regeneration
   m_EditorClassIdentifier: Assembly-CSharp::StatusEffectDefinition
   displayName: Regeneration
-  description: Heals 4% max HP at the end of every round.
+  description: Heals 12% max HP at the end of every round.
   kind: 0
   icon: {fileID: -651057808, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: RGN
@@ -47,5 +47,5 @@ MonoBehaviour:
         amount:
           source: 1
           stat: 4
-          multiplier: 4
+          multiplier: 12
           flat: 0

@@ -198,9 +198,36 @@ public class HeroCombatant : MonoBehaviour
     public void Revive(int health)
     {
         Health.Revive(health);
+        if (hud != null) hud.ResetView();
+        // seen: the death animation plays backwards (it gets back up), then it snaps to Idle (user, 2026-12-31)
+        if (!BattleVisuals.Quiet && isActiveAndEnabled && spriteAnimator != null && spriteRenderer != null && HasAnim(HeroAnimation.Death))
+            StartCoroutine(BattleVisuals.Track(RiseFromDeath()));
+        else StandUp();
+    }
+
+    void StandUp()
+    {
         if (animator != null) { animator.Rebind(); animator.Update(0f); }
         if (spriteAnimator != null) spriteAnimator.Refresh();
-        if (hud != null) hud.ResetView();
+    }
+
+    IEnumerator RiseFromDeath()
+    {
+        var data = Hero.Definition.GetAnimation(HeroAnimation.Death);
+        // hold the Animator and the frame copier still while the frames are stepped by hand
+        bool animatorOn = animator != null && animator.enabled;
+        if (animator != null) animator.enabled = false;
+        spriteAnimator.enabled = false;
+        float time = Mathf.Clamp(data.Duration * 0.8f, 0.35f, 0.8f);
+        for (float t = 0f; t < time; t += Time.deltaTime)
+        {
+            var sprite = data.frames[data.FrameAtProgress(1f - t / time)].sprite;
+            if (sprite != null) spriteRenderer.sprite = sprite;
+            yield return null;
+        }
+        spriteAnimator.enabled = true;
+        if (animator != null) animator.enabled = animatorOn;
+        StandUp();
     }
 
     /// <summary>A new spot on the field: it slides there, or stands there at once.</summary>
@@ -249,9 +276,29 @@ public class HeroCombatant : MonoBehaviour
     /// <summary>Plays one attack on the target; onHit runs once, when it connects.</summary>
     /// <param name="onArrive">Optional: runs when the attack starts (after the dash for melee), e.g. to show the skill name.</param>
     /// <param name="projectile">Optional, ranged only: shoots this instead of the beam (from, to, arrive), e.g. an arrow.</param>
+    /// <summary>Set for one melee strike: dash past the target and strike it from behind (Assassinate). Cleared once used.</summary>
+    [NonSerialized] public bool StrikeFromBehind;
+
+    /// <summary>True while this hero's own attack plays (a hit taken now can only flinch once the swing ends).</summary>
+    public bool IsAttacking { get; private set; }
+    /// <summary>Set when this attacker is countered mid-swing: it flinches right after the swing, before going home.</summary>
+    public bool FlinchAfterSwing { get; set; }
+
+    IEnumerator FlinchIfCountered()
+    {
+        if (!FlinchAfterSwing) yield break;
+        FlinchAfterSwing = false;
+        if (Health.IsDead || animator == null || !animator.HasState(0, Animator.StringToHash("Hit"))) yield break;
+        animator.ResetTrigger("Hit");          // the trigger TakeDamage set would fire late, on the run home
+        animator.Play("Hit", 0, 0f);
+        yield return WaitForState("Hit");
+    }
+
     public IEnumerator Attack(HeroCombatant target, bool ranged, Action onHit, Action onArrive = null,
                               Action<Vector3, Vector3, Action> projectile = null)
     {
+        IsAttacking = true;
+        FlinchAfterSwing = false;
         pendingHit = onHit;
         Face(target.transform);
         if (ranged && beam != null)
@@ -266,13 +313,17 @@ public class HeroCombatant : MonoBehaviour
             for (float t = 0f; projectile != null && pendingHit != null && t < 1f; t += Time.deltaTime) yield return null;
             beam.OverrideImpact = null;
             beam.ProjectileOverride = null;
+            yield return FlinchIfCountered();
         }
         else
         {
             Vector3 start = transform.position;
             float dir = Mathf.Sign(target.transform.position.x - start.x);
-            // stand beside the target on its row (formations put heroes at different depths)
-            Vector3 spot = new Vector3(target.transform.position.x - dir * meleeDistance, target.transform.position.y, start.z);
+            bool behind = StrikeFromBehind;
+            StrikeFromBehind = false;
+            // stand beside the target on its row (formations put heroes at different depths); from behind: on its far side
+            Vector3 spot = new Vector3(target.transform.position.x + (behind ? dir * meleeDistance * 0.7f : -dir * meleeDistance),
+                                       target.transform.position.y, start.z);
 
             // a melee attacker dashes past allies: draw it over everyone while it is away from home.
             // (ranged attackers stay in place and keep their depth order, so heroes in front still cover them)
@@ -280,13 +331,16 @@ public class HeroCombatant : MonoBehaviour
 
             SetHudLifted(true);               // stack our HUD above the target's while we stand next to it
             yield return Move(start, spot);
+            if (behind && spriteRenderer != null) spriteRenderer.flipX = !spriteRenderer.flipX;   // turn round to face the target's back
             onArrive?.Invoke();
             BattleSfx.Play(BattleFxLibrary.Instance != null ? BattleFxLibrary.Instance.meleeSwing : null, 0.8f);
             animator.SetTrigger(meleeTrigger);
             yield return WaitForState(meleeState);
             LandHit();                        // in case the swing had no Strike event
-            // run back facing home (a hero with a run cycle turns around; others step back as before)
-            bool turn = HasAnim(HeroAnimation.Run) && spriteRenderer != null;
+            yield return FlinchIfCountered();   // countered: take the hit where it landed, then go home
+            // run back facing home (a hero with a run cycle turns around; others step back as before;
+            // from behind it already faces home)
+            bool turn = !behind && HasAnim(HeroAnimation.Run) && spriteRenderer != null;
             if (turn) spriteRenderer.flipX = !spriteRenderer.flipX;
             yield return Move(spot, start);
             if (turn) spriteRenderer.flipX = !spriteRenderer.flipX;
@@ -294,7 +348,30 @@ public class HeroCombatant : MonoBehaviour
         }
 
         LandHit();                            // never leave a hit unapplied (e.g. interrupted beam)
+        IsAttacking = false;
+        FlinchAfterSwing = false;
         // back to facing the other team (a charmed or confused hero turned to hit an ally)
+        if (spriteRenderer != null) { spriteRenderer.sortingOrder = homeSortingOrder; spriteRenderer.flipX = homeFacesLeft; }
+    }
+
+    /// <summary>Intercept: dashes to stand just in front of <paramref name="ally"/> (on the attacker's side) and faces the attacker.</summary>
+    public IEnumerator StepInFront(HeroCombatant ally, HeroCombatant attacker)
+    {
+        float dir = Mathf.Sign(attacker.transform.position.x - ally.transform.position.x);
+        var spot = new Vector3(ally.transform.position.x + dir * meleeDistance * 0.5f, ally.transform.position.y - 0.05f, transform.position.z);
+        if (spriteRenderer != null) spriteRenderer.sortingOrder = homeSortingOrder + AttackSortingBoost - 1;   // over the ally, under the attacker
+        SetHudLifted(true);
+        if (spriteRenderer != null) spriteRenderer.flipX = spot.x < transform.position.x;
+        yield return Move(transform.position, spot);
+        Face(attacker.transform);
+    }
+
+    /// <summary>After an intercept: back to its own spot, facing the other team again.</summary>
+    public IEnumerator StepBack()
+    {
+        if (spriteRenderer != null) spriteRenderer.flipX = HomePosition.x < transform.position.x;
+        yield return Move(transform.position, HomePosition);
+        SetHudLifted(false);
         if (spriteRenderer != null) { spriteRenderer.sortingOrder = homeSortingOrder; spriteRenderer.flipX = homeFacesLeft; }
     }
 

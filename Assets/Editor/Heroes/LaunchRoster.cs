@@ -84,10 +84,10 @@ public static partial class RosterHeroGenerator
             foreach (var h in list)
             {
                 var s = h.baseStats;
-                sb.Append($"| {h.displayName} | {h.role} | {(h.attackStyle == HeroAttackStyle.RangedOnly ? "Ranged" : "Melee")}, {(h.Magical ? "magical" : "physical")} | {h.maxHealth} | {s.attack} | {s.intelligence} | {s.defense} | {s.armour} | {s.speed} | {s.luck} | {h.skills.unique.DisplayName} | {h.skills.unique.description} |\n");
+                sb.Append($"| {h.displayName} | {h.role} | {(h.attackStyle == HeroAttackStyle.RangedOnly ? "Ranged" : "Melee")}, {(h.Magical ? "magical" : "physical")} | {h.maxHealth} | {s.attack} | {s.intelligence} | {s.defense} | {s.armour} | {s.speed} | {s.luck} | {(h.skills.unique != null ? h.skills.unique.DisplayName : "-")} | {(h.skills.unique != null ? h.skills.unique.description : "-")} |\n");
             }
         }
-        Table("Launch heroes (40)", cat.heroes.OrderBy(h => h.role == HeroRole.Attacker ? 9 : (int)h.role).ThenBy(h => h.displayName), false);
+        Table($"Launch heroes ({cat.heroes.Count})", cat.heroes.OrderBy(h => h.role == HeroRole.Attacker ? 9 : (int)h.role).ThenBy(h => h.displayName), false);
         Table("Campaign enemies (34)", cat.enemies.OrderBy(h => h.displayName), true);
         sb.Append("\nEnemy stats are before the level's multiplier (x0.7 in 1-1 to about x5.7 in 10-10).\n\n## Switched off for now (seasonal)\n\n" + string.Join(", ", cat.seasonal.Select(h => h.displayName)) + "\n\n## Campaign\n\n| Level | Name | Enemies |\n|---|---|---|\n");
         var db = LevelDatabase.Instance;
@@ -97,6 +97,8 @@ public static partial class RosterHeroGenerator
     }
 
     static readonly HashSet<string> launch = new HashSet<string>();
+    /// <summary>Defined here (stats, innate skill) but switched off as seasonal: not one of the launch 40 (user, 2026-12-30).</summary>
+    static readonly HashSet<string> NotAtLaunch = new HashSet<string> { "Maui" };
 
     // ================================================================================== heroes
 
@@ -113,7 +115,7 @@ public static partial class RosterHeroGenerator
     static void H(string id, string name, HeroRole role, Style style, string artFrom, SkillDefinition skill,
                   int hp = 0, int main = 0, int def = 0, int arm = 0, int spd = 0, int luk = 0)
     {
-        launch.Add(id);
+        if (!NotAtLaunch.Contains(id)) launch.Add(id);
         var b = Base(role);
         bool melee = style == Style.Melee || style == Style.MeleeMagic;
         Define($"{DefDir}/{id}.asset", id, name, role, style, artFrom, skill,
@@ -212,16 +214,18 @@ public static partial class RosterHeroGenerator
               Apply(Eff("AegisGuard", "Aegis Guard", Buff, "AEG", "#d9c27a", 1, "30% chance to take an attack for an ally, with 50% less damage.",
                         C(new InterceptComponent { chancePercent = 30, damageReduction = 50 }), whole: true, removable: false))), arm: 1, main: 1, spd: 1, luk: -1);
         H("Poseidon", "Poseidon", HeroRole.Tank, Style.MeleeMagic, "Varuna",
-          New("TidalWall", "Tidal Wall", "#3fa9f5", "46_Fortify", "25% chance each round: all enemies must attack him for 1 round, and he takes 30% less damage that round.",
-              OnTurn(25), Self(), V("Liquids/CFXR Water Splash (Smaller)", 0.5f),
-              Apply(Eff("TidalWall", "Tidal Wall", Buff, "TID", "#3fa9f5", 1, "Enemies must attack him; -30% damage taken.", C(new TauntComponent(), Taken(-30)), turns: true), 1)), main: 1, hp: 5, arm: -1);
+          // was Tidal Wall (taunt + less damage, too close to Heimdall's): innate skills are unique (user, 2026-12-31)
+          New("TidalWall", "Tidal Wave", "#3fa9f5", "46_Fortify", "25% chance each round: a tidal wave crashes over all enemies for 60% magical damage, and all allies gain +5% max HP for the rest of the cycle (stacks up to 3 times).",
+              OnTurn(25), Enemies(TargetCount.All), V(null, 0.1f, SkillVfxStyle.FieldRain, "#3fa9f5"), Hit(Magic, 0.6f),   // rain over the whole battlefield, droplets on every enemy (user, 2026-12-31)
+              On(Allies(TargetCount.All), Apply(Eff("TidesBlessing", "Tide's Blessing", Buff, "TDE", "#3fa9f5", 1, "+5% max HP per stack, up to 3.",
+                  C(new MaxHealthModifierComponent { percent = 5 }), whole: true, stacks: 3).Icon("skill_047")))), main: 1, hp: 5, arm: -1);   // icon: a swirl of water
         H("Heimdall", "Heimdall", HeroRole.Tank, Style.Melee, "Vishvakarma",
-          New("GjallarhornWatch", "Gjallarhorn Watch", "#ffd34a", "33_TauntingRoar", "At the start of the battle: gains a shield of 25% of his max HP and forces all enemies to attack him for the first round.",
-              new RoundStartTrigger { rounds = new List<int> { 1 } }, Self(), V("Light/CFXR3 Hit Light B (Air)", 0.45f), Shield(25), Apply(taunt, 1)), def: 1, spd: -1);
+          New("GjallarhornWatch", "Gjallarhorn Watch", "#ffd34a", "33_TauntingRoar", "Every 5th round (5, 10, 15...): gains a shield of 25% of his max HP and forces all enemies to attack him that round.",
+              new RoundStartTrigger { rounds = new List<int> { 5, 10 } }, Self(), V("Light/CFXR3 Hit Light B (Air)", 0.45f), Shield(25), Apply(taunt, 1)), def: 1, spd: -1);   // rounds 5 + 10 of each 10-round cycle = every 5th round (user, 2026-12-30)
         H("Baldur", "Baldur", HeroRole.Tank, Style.Melee, "Kamadeva",
           New("Untouchable", "Untouchable", "#fff0b0", "41_Unshakable", "20% chance when hit: becomes immune to all damage until his next turn. Passive: always takes 15% less magical damage.",
               new AttackedTrigger { chancePercent = 20 }, Self(), V("Light/CFXR3 Hit Light B (Air)", 0.4f),
-              Apply(Eff("Untouchable", "Untouchable", Buff, "IMM", "#fff0b0", 1, "Immune to all damage until his next turn.", C(Taken(-100)), turns: true), 1))
+              Apply(Eff("Untouchable", "Untouchable", Buff, "IMM", "#ffc93c", 1, "Immune to all damage until his next turn.", C(Taken(-100)), turns: true).Glowing(), 1))
               .With(Eff("PureLight", "Pure Light", Buff, "LGT", "#fff0b0", 1, "-15% magical damage taken.", C(Taken(-15, DamageFilter.Magical)), whole: true, removable: false)), luk: 3, hp: -5);
         H("Ganesha", "Ganesha", HeroRole.Tank, Style.Melee, null,
           New("RemoverOfObstacles40", "Remover of Obstacles", "#ffb347", "RemoverOfObstacles", "30% chance each round: removes all debuffs from himself and the 2 most-debuffed allies, and gains a shield of 10% of his max HP.",
@@ -240,13 +244,13 @@ public static partial class RosterHeroGenerator
         // ---------------- healers
         H("Apollo", "Apollo", HeroRole.Healer, Style.Arrow, "Surya",
           New("HealingHymn", "Healing Hymn", "#ffd86a", "21_HealingLight", "30% chance each round: heals the 2 lowest-HP allies for 15% of their max HP.",
-              OnTurn(30), Allies(TargetCount.Several, TargetPick.LowestHealthPercent, 2), V("Light/CFXR3 Hit Light B (Air)", 0.4f), Heal(15)), main: 1, luk: 1, hp: -5);
+              OnTurn(30), Allies(TargetCount.Several, TargetPick.LowestHealthPercent, 2), V("Light/CFXR3 LightGlow A (Loop)", 0.7f, SkillVfxStyle.OutlineGlow, "#FFC740"), Heal(15)), main: 1, luk: 1, hp: -5);
         H("Isis", "Isis", HeroRole.Healer, Style.Beam, "Parvati",
           New("WingsOfIsis", "Wings of Isis", "#5fc9c0", "26_GuardianWard", "When an ally drops below 30% HP (once per ally): wraps that ally in her wings: heals 20% of their max HP and gives a shield of 15% of their max HP.",
-              new HealthThresholdTrigger { watch = HealthWatch.Allies, healthPercent = 30, oncePerHero = true }, Source(), V("Light/CFXR3 Hit Light B (Air)", 0.45f), Heal(20), Shield(15)), def: 1, hp: 5, spd: -1);
+              new HealthThresholdTrigger { watch = HealthWatch.Allies, healthPercent = 30, oncePerHero = true }, Source(), V(null, 0.45f, SkillVfxStyle.WingWrap), Heal(20), Shield(15)), def: 1, hp: 5, spd: -1);   // teal outline flare (WingWrap.Current)
         H("Guanyin", "Guanyin", HeroRole.Healer, Style.Beam, "Yamuna",
           New("VaseOfPureWater", "Vase of Pure Water", "#8fdcff", "54_HealingRain", "35% chance each round: heals all allies for 8% of their max HP and removes 1 debuff from each.",
-              OnTurn(35), Allies(TargetCount.All), V("Liquids/CFXR Water Splash (Smaller)", 0.35f), Heal(8), Cleanse(1)), main: -1, hp: 5, arm: 1);
+              OnTurn(35), Allies(TargetCount.All), V(null, 0f), Heal(8), Cleanse(1)), main: -1, hp: 5, arm: 1);   // no splash: the heal look + the cleanse sparkles
         H("Osiris", "Osiris", HeroRole.Healer, Style.MeleeMagic, "Yama",
           New("Resurrection", "Resurrection", "#6fbf6a", "39_SecondWind", "The first ally to fall (once per cycle): revives that ally with 50% HP.",
               new HeroFallsTrigger { watch = FallWatch.AllyFalls }, Self(), V("Light/CFXR3 Hit Light B (Air)", 0.5f), new ReviveAction { healthPercent = 50 }).Once(), hp: 10, def: 1, spd: -2);
@@ -267,22 +271,24 @@ public static partial class RosterHeroGenerator
               Apply(Eff("QueensDecree", "Queen's Decree", Buff, "DEC", "#b06ad9", 2, "+15% attack, +10% defence.", Power(15, Stat(HeroStatType.Defense, 10))), 2)), hp: 5, def: 1, spd: -1);
         H("Aphrodite", "Aphrodite", HeroRole.Support, Style.Beam, "Radha",
           New("EnchantingKiss", "Enchanting Kiss", "#ff6fae", "ArrowofDesire", "20% chance on each attack: charms the target, it attacks its own ally for 1 round.",
-              AfterAttack(20), AttackTarget(), V("Misc/CFXR2 Broken Heart", 0.3f), Apply(charm, 1)), luk: 3, hp: -5);
+              AfterAttack(20), AttackTarget(), V("Assets/kdmonteal/CasualRewardFX/Prefabs/Reward/FX_HeartPop.prefab", 0.5f, SkillVfxStyle.OutlineGlow, "#FF6BB8"), Apply(charm, 1)), luk: 3, hp: -5);
         H("Hermes", "Hermes", HeroRole.Support, Style.Melee, "Vayu",
           New("SwiftMessenger", "Swift Messenger", "#9be3ff", "32_Rally", "25% chance each round: a random ally gets an extra attack this round. Passive: all allies have +10% speed.",
               OnTurn(25), NotSelf(Allies(TargetCount.One)), V("Nature/CFXR4 Wind Trails", 0.4f), new ExtraAttackAction())
               .With(Eff("WingedSandals", "Winged Sandals", Buff, "WNG", "#9be3ff", 1, "+10% speed while Hermes stands.", C(Stat(HeroStatType.Speed, 10)), whole: true, removable: false, auraOfCaster: true), team: true), spd: 4, hp: -10);
         H("Odin", "Odin", HeroRole.Support, Style.Melee, "Kubera",
-          New("AllSeeingEye", "All-Seeing Eye", "#6aa0ff", "42_CriticalEye", "30% chance each round: marks the enemy with the lowest HP; all allies deal +20% damage to it for 2 rounds.",
-              OnTurn(30), Enemies(TargetCount.One, TargetPick.LowestHealth), V("Misc/CFXR Flash", 0.35f),
-              Apply(Eff("OdinsMark", "Odin's Mark", Debuff, "EYE", "#6aa0ff", 2, "+20% damage taken.", C(Taken(20))), 2)), hp: 5, main: 1, spd: -1);
+          // was All-Seeing Eye (a mark, too close to Artemis's Hunter's Mark): innate skills are unique (user, 2026-12-30)
+          New("AllSeeingEye", "Ravens' Foresight", "#6aa0ff", "42_CriticalEye", "30% chance each round: his ravens scout ahead: for 2 rounds all allies' attacks can't be dodged and they get +15% crit chance.",
+              OnTurn(30), Allies(TargetCount.All), V(null, 0.35f, SkillVfxStyle.OutlineGlow, "#6aa0ff"),
+              Apply(Eff("RavensForesight", "Ravens' Foresight", Buff, "RAV", "#6aa0ff", 2, "Attacks can't be dodged, +15% crit chance.",
+                        C(new DodgeModifierComponent { ignoreTargetDodge = 100 }, new CritModifierComponent { critChance = 15 })).Icon("skill_182"), 2)), hp: 5, main: 1, spd: -1);   // icon: a raven in flight
         H("Loki", "Loki", HeroRole.Support, Style.Melee, "Shiva",
           New("TrickstersTheft", "Trickster's Theft", "#58c46a", "24_Dispel", "20% chance each round: steals 1 buff from every enemy and gives them to random allies.",
               OnTurn(20), Enemies(TargetCount.All), V("Misc/CFXR Magic Poof", 0.35f), new StealBuffAction()), luk: 3, spd: 1, def: -1);
         H("Thoth", "Thoth", HeroRole.Support, Style.Beam, "Saraswati",
-          New("ScribesInsight", "Scribe's Insight", "#e8c86a", "50_ArcaneFocus", "25% chance each round: all allies' skills get +10% trigger chance for 2 rounds.",
-              OnTurn(25), Allies(TargetCount.All), V("Magic Misc/CFXR4 Falling Stars", 0.3f),
-              Apply(Eff("ScribesInsight", "Scribe's Insight", Buff, "INS", "#e8c86a", 2, "+10% skill trigger chance.", C(new SkillChanceComponent { points = 10 })), 2)), main: 1, hp: -5);
+          New("ScribesInsight", "Scribe's Insight", "#e8c86a", "50_ArcaneFocus", "25% chance each round: all allies' skills, innate and equipped, get +10% trigger chance for 2 rounds.",
+              OnTurn(25), Allies(TargetCount.All), V("Magic Misc/CFXR4 Falling Stars", 0.3f, SkillVfxStyle.Hieroglyphs),   // golden hieroglyphs float up (user, 2026-12-31)
+              Apply(Eff("ScribesInsight", "Scribe's Insight", Buff, "INS", "#e8c86a", 2, "+10% trigger chance on all skills, innate and equipped.", C(new SkillChanceComponent { points = 10 })), 2)), main: 1, hp: -5);
         H("Brahma", "Brahma", HeroRole.Support, Style.MeleeMagic, null, Kept("ActOfCreation"), hp: 5, spd: -2, main: 1);
         H("Vishnu", "Vishnu", HeroRole.Support, Style.Melee, null, Kept("PreserversGrace"), hp: 5, def: 1, spd: -2);
         H("Krishna", "Krishna", HeroRole.Support, Style.Melee, null,
@@ -296,19 +302,19 @@ public static partial class RosterHeroGenerator
               AfterAttack(25), AttackTarget(), V("Electric/CFXR3 Hit Electric C (Air)", 0.5f, SkillVfxStyle.ChainLightning, shake: true), Hit(Magic, 2f), On(Others(2), Hit(Magic, 0.8f))), spd: -1, hp: 5);
         H("Hades", "Hades", HeroRole.Attacker, Style.Beam, "Vishnu",
           New("TollOfTheDead", "Toll of the Dead", "#8a5cff", "DeathsDecree", "When any enemy dies: absorbs its soul, +15% magical damage (stacks up to 3), and heals 10% of his max HP.",
-              new HeroFallsTrigger { watch = FallWatch.EnemyFalls }, Self(), V("Eerie/CFXR2 Souls Escape", 0.35f),
+              new HeroFallsTrigger { watch = FallWatch.EnemyFalls }, Self(), V(null, 0.35f, SkillVfxStyle.SoulDrain),   // the soul flies in, then the flare
               Apply(Eff("TollOfTheDead", "Toll of the Dead", Buff, "SOU", "#8a5cff", 1, "+15% magical damage per soul, up to 3.", C(Dealt(15, DamageFilter.Magical)), whole: true, stacks: 3)), Heal(10)), hp: 10, spd: -2, def: 1);
         H("Ares", "Ares", HeroRole.Attacker, Style.Melee, "Agni",
-          New("RageOfWar", "Rage of War", "#e0443a", "40_LastStand", "+3% attack for every 10% HP he has lost; below 30% HP his attacks hit 2 enemies.",
-              new AttackTrigger { chancePercent = 100, ownerBelowPercent = 30 }, Others(1), V("Impacts/CFXR Hit A (Red)", 0.35f), Hit(Phys, 1f))
+          New("RageOfWar", "Rage of War", "#e0443a", "40_LastStand", "+3% attack for every 10% HP he has lost; below 70% HP he also charges 1 more enemy, below 40% HP 2 more, below 15% HP 3 more.",
+              new AttackTrigger { chancePercent = 100, ownerBelowPercent = 70 }, MoreBelow(Others(1), 40, 15), V("Impacts/CFXR Hit A (Red)", 0.35f), Hit(Phys, 1f)).By(SkillDelivery.Melee)
               .With(Eff("RageOfWar", "Rage of War", Buff, "RGE", "#e0443a", 1, "+3% damage per 10% HP lost.", C(new RageComponent { percent = 3 }), whole: true, removable: false)), hp: 10, luk: -1);
         H("Artemis", "Artemis", HeroRole.Attacker, Style.Arrow, "Sita",
           New("ArtemisMark", "Hunter's Mark", "#9be36b", "18_HuntersMark", "30% chance on each attack: marks the target, it takes +25% damage from all allies for 2 rounds.",
-              AfterAttack(30), AttackTarget(), V("Misc/CFXR Flash", 0.3f),
-              Apply(Eff("ArtemisMark", "Hunter's Mark", Debuff, "MRK", "#9be36b", 2, "+25% damage taken.", C(Taken(25))), 2)), spd: 2, luk: 1, hp: -5);
+              AfterAttack(30), AttackTarget(), V(null, 0f),   // no impact flash: the reticle + "Marked!" are the look
+              Apply(Eff("ArtemisMark", "Hunter's Mark", Debuff, "MRK", "#9be36b", 2, "+25% damage taken.", C(Taken(25))).Look(StunMarks.Style.Target, "Marked!"), 2)), spd: 2, luk: 1, hp: -5);
         H("Thor", "Thor", HeroRole.Attacker, Style.Melee, "Brahma",
           New("MjolnirsThunder", "Mjolnir's Thunder", "#6fd3ff", "16_Thunderclap", "25% chance on each attack: slams the ground, 150% physical damage to the target and 60% to all front-row enemies, with a 30% chance to stun each.",
-              AfterAttack(25), AttackTarget(), V("Electric/CFXR3 Hit Electric C (Air)", 0.45f, shake: true), Hit(Phys, 1.5f), Maybe(30, stun, 1),
+              AfterAttack(25), AttackTarget(), V("Electric/CFXR3 Hit Electric C (Air)", 0.45f, SkillVfxStyle.EarthShatter, "#6fd3ff", shake: true), Hit(Phys, 1.5f), Maybe(30, stun, 1),   // ground slam: the row shatters, sparks on each (user, 2026-12-31)
               On(FrontOthers(), Hit(Phys, 0.6f)), On(FrontOthers(), Maybe(30, stun, 1))), hp: 10, spd: -1);
         H("Freya", "Freya", HeroRole.Attacker, Style.MeleeMagic, "Bhudevi",
           New("ValkyriesChoice", "Valkyrie's Choice", "#ffb0d0", "59_VengefulSpirits", "When an ally falls: gains +25% attack and a shield of 20% of her max HP (stacks).",
@@ -316,14 +322,14 @@ public static partial class RosterHeroGenerator
               Apply(Eff("ValkyriesChoice", "Valkyrie's Choice", Buff, "VAL", "#ffb0d0", 1, "+25% attack per stack.", Power(25), whole: true, stacks: 99)), Shield(20)), hp: 5, def: 1, luk: 1);
         H("Ra", "Ra", HeroRole.Attacker, Style.Beam, "Rama",
           New("SolarFlare", "Solar Flare", "#ffcf40", "BlazingDawn", "25% chance each round: scorches all enemies for 60% magical damage and burns them (10% of attack per round for 2 rounds).",
-              OnTurn(25), Enemies(TargetCount.All), V("Fire/CFXR3 Hit Fire B (Air)", 0.4f, SkillVfxStyle.Shockwave, "#ffcf40"), Hit(Magic, 0.6f),
-              Apply(Eff("SolarFlare", "Solar Burn", Debuff, "SUN", "#ffcf40", 2, "Burns for 10% of Ra's attack each round.", C(Burning(0.1f, INT))), 2)), spd: -1, hp: 5);
+              OnTurn(25), Enemies(TargetCount.All), V("Fire/CFXR3 Hit Fire B (Air)", 0.4f, SkillVfxStyle.SunBeam, "#ffcf40"), Hit(Magic, 0.6f),
+              Apply(Eff("SolarFlare", "Solar Burn", Debuff, "SUN", "#ff8a2a", 2, "Burns for 10% of Ra's attack each round.", C(Burning(0.1f, INT))).Flames(), 2)), spd: -1, hp: 5);   // flames, not the default tick (a poison cloud)
         H("Anubis", "Anubis", HeroRole.Attacker, Style.Melee, "Ganesha",
           New("WeighingOfTheHeart", "Weighing of the Heart", "#c9a227", "31_Assassinate", "When he attacks an enemy below 20% HP: instantly defeats it.",
               AfterAttack(100), AttackTarget(), V("Eerie/CFXR2 Skull Head Alt", 0.45f, shake: true), new ExecuteAction { healthPercent = 20 }), def: 1, main: -1, spd: 1);
         H("Set", "Set", HeroRole.Attacker, Style.Melee, "Kali",
           New("Sandstorm", "Sandstorm", "#d9b25a", "25_SmokeScreen", "20% chance each round: hits all enemies for 50% physical damage and blinds them, 30% chance to miss for 2 rounds.",
-              OnTurn(20), Enemies(TargetCount.All), V("Misc/CFXR3 Hit Misc F Smoke", 0.4f, SkillVfxStyle.Shockwave, "#d9b25a"), Hit(Phys, 0.5f),
+              OnTurn(20), Enemies(TargetCount.All), V("Misc/CFXR3 Hit Misc F Smoke", 0.4f, SkillVfxStyle.Sandstorm, "#d9b25a"), Hit(Phys, 0.5f),
               Apply(Eff("SandBlind", "Sand in the Eyes", Debuff, "SND", "#d9b25a", 2, "30% chance to miss.", C(new MissChanceComponent { chancePercent = 30 })), 2)), luk: 1, spd: 1, hp: -5);
         H("Shiva", "Shiva", HeroRole.Attacker, Style.MeleeMagic, null, Kept("Tandava"), hp: 5, spd: -1);
         H("Rama", "Rama", HeroRole.Attacker, Style.Arrow, null, Kept("KodandaArrow"), luk: 1);
@@ -332,17 +338,18 @@ public static partial class RosterHeroGenerator
               AfterAttack(100), Others(2), V("Impacts/CFXR Hit A (Red)", 0.3f), Hit(Phys, 0.25f)).By(SkillDelivery.Mirror), hp: 5, def: 1, luk: -1);
         H("Kali", "Kali", HeroRole.Attacker, Style.Melee, null, Kept("Bloodthirst"), main: 1, hp: -5, spd: 1);
         H("SunWukong", "Sun Wukong", HeroRole.Attacker, Style.Melee, "Hanuman",
-          New("SeventyTwoTransformations", "Seventy-Two Transformations", "#ffb347", "37_VampiricAura", "20% chance each round: 2 clones each attack an enemy for 50% of his damage, then vanish.",
-              OnTurn(20), Enemies(TargetCount.One, TargetPick.Random), V("Misc/CFXR Magic Poof", 0.35f), Hit(Phys, 0.5f), On(Enemies(TargetCount.One, TargetPick.Random), Hit(Phys, 0.5f))), spd: 2, luk: 2, hp: -5);
+          New("SeventyTwoTransformations", "Seventy-Two Transformations", "#ffb347", "37_VampiricAura", "20% chance each round: 2 clones each attack a different enemy for 50% of his damage, with a 50% chance to turn it to stone (stunned) for 2 rounds, then vanish.",
+              OnTurn(20), Enemies(TargetCount.Several, TargetPick.Random, 2), V("Misc/CFXR Magic Poof", 0.35f, SkillVfxStyle.ClonePop), Hit(Phys, 0.5f),
+              Maybe(50, Eff("Petrified", "Turned to Stone", Debuff, "STN", "#9a958c", 2, "Can't act: a stone statue.", C(new SkipTurnComponent()), control: true).Statue(), 2)), spd: 2, luk: 2, hp: -5);   // a clone pops up by each of 2 enemies; the hit one may become a stone Wukong statue (user, 2026-12-31)
         H("Amaterasu", "Amaterasu", HeroRole.Attacker, Style.Beam, "Ganga",
           New("SunsRadiance", "Sun's Radiance", "#ffe27a", "17_PiercingSpear", "25% chance on each attack: a beam through the whole enemy row for 130% magical damage.",
-              AfterAttack(25), Row(Enemies(TargetCount.All), RowFilter.AttackTargetsRow), V("Fire/CFXR3 Hit Fire B (Air)", 0.4f), Hit(Magic, 1.3f)), hp: -5, main: 1);
+              AfterAttack(25), Row(Enemies(TargetCount.All), RowFilter.AttackTargetsRow), V("Light/CFXR3 Hit Light B (Air)", 0.4f, SkillVfxStyle.Shockwave, "#FFED6B", toward: true), Hit(Magic, 1.3f)), hp: -5, main: 1);
         H("Susanoo", "Susanoo", HeroRole.Attacker, Style.Melee, "Varuna",
-          New("StormBlade", "Storm Blade", "#5aa9e6", "01_TwinStrike", "30% chance on each attack: strikes twice; the second hit deals 80% damage and ignores 30% armour.",
-              AfterAttack(30), AttackTarget(), V("Impacts/CFXR Impact Glowing HDR (Blue)", 0.35f), Hit(Phys, 0.8f, 30f)).By(SkillDelivery.Melee), luk: 2, def: -1);
+          New("StormBlade", "Storm Blade", "#5aa9e6", "01_TwinStrike", "30% chance on each attack: strikes twice; the second hit deals 180% damage and ignores 30% armour.",
+              AfterAttack(30), AttackTarget(), V("Impacts/CFXR Impact Glowing HDR (Blue)", 0.35f, SkillVfxStyle.SlashFlurry), Hit(Phys, 1.8f, 30f)).By(SkillDelivery.Melee), luk: 2, def: -1);
         H("Quetzalcoatl", "Quetzalcoatl", HeroRole.Attacker, Style.Beam, "Krishna",
           New("FeatheredGale", "Feathered Gale", "#4fd1a5", "SwiftWind", "25% chance each round: a gale hits all enemies for 70% magical damage and reduces their attack by 10% for 2 rounds.",
-              OnTurn(25), Enemies(TargetCount.All), V("Nature/CFXR4 Wind Trails", 0.4f, SkillVfxStyle.Shockwave, "#4fd1a5"), Hit(Magic, 0.7f),
+              OnTurn(25), Enemies(TargetCount.All), V("Nature/CFXR4 Wind Trails", 0.4f, SkillVfxStyle.Serpent, "#2fbf8a"), Hit(Magic, 0.7f),   // the feathered serpent swoops through every enemy (user, 2026-12-31)
               Apply(Eff("FeatheredGale", "Feathered Gale", Debuff, "GAL", "#4fd1a5", 2, "-10% attack.", Power(-10)), 2)), spd: 1, main: -1);
         H("Maui", "Maui", HeroRole.Attacker, Style.Melee, "Hanuman",
           New("HookOfMaui", "Hook of Maui", "#e08a4a", "14_HealBreaker", "20% chance on each attack: hooks the lowest-HP back-row enemy, pulls it to the front row and hits it for 160% physical damage.",
@@ -350,6 +357,37 @@ public static partial class RosterHeroGenerator
         report.Add($"launch heroes: {launch.Count}");
     }
 
+    static StatusEffectDefinition Look(this StatusEffectDefinition e, StunMarks.Style mark, string text) { e.headMark = mark; e.applyText = text; return e; }
+    /// <summary>The effect's own icon from the skill icon set (kept over BorrowIcon's shared pick).</summary>
+    static StatusEffectDefinition Icon(this StatusEffectDefinition e, string file)
+    {
+        e.icon = AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/500FreeSkillIcons/Icons/{file}.png");
+        EditorUtility.SetDirty(e);
+        return e;
+    }
+    /// <summary>A burn's look (as Sacred Flame): flames burst on each tick and a small fire burns at the feet while it lasts.</summary>
+    static StatusEffectDefinition Flames(this StatusEffectDefinition e)
+    {
+        var fire = AssetDatabase.LoadAssetAtPath<GameObject>(Fx + "Fire/CFXR Fire.prefab");
+        e.tickVfx = fire; e.tickVfxCount = 3; e.tickVfxSize = 0.14f;
+        e.idleVfx = fire; e.idleVfxSize = 0.12f;
+        EditorUtility.SetDirty(e);
+        return e;
+    }
+    /// <summary>Petrified: hidden behind a stone Sun Wukong statue (placeholder: his idle frame tinted stone grey until the art comes).</summary>
+    static StatusEffectDefinition Statue(this StatusEffectDefinition e)
+    {
+        var art = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Resources/Statues/StoneWukong.png");
+        var idle = AssetDatabase.LoadAssetAtPath<HeroDefinition>(DefDir + "/SunWukong.asset")?.GetAnimation(HeroAnimation.Idle);
+        e.statueSprite = art != null ? art : idle != null && idle.frames.Count > 0 ? idle.frames[0].sprite : null;
+        e.statueTint = art != null ? Color.white : new Color(0.62f, 0.6f, 0.57f);
+        e.applyText = "Stone!";
+        e.quietApply = true;
+        EditorUtility.SetDirty(e);
+        return e;
+    }
+    static StatusEffectDefinition Glowing(this StatusEffectDefinition e) { e.glowWhileActive = true; return e; }
+    static SkillTargeting MoreBelow(SkillTargeting t, params float[] hp) { t.moreBelowOwnerHp = hp; return t; }
     static SkillTargeting FrontOthers() { var t = Row(Enemies(TargetCount.All), RowFilter.Front); t.excludeAttackTarget = true; return t; }
 
     // ================================================================================== campaign enemies
@@ -426,7 +464,7 @@ public static partial class RosterHeroGenerator
             new SummonAction { prefab = SummonPrefab("NagaFoe"), healthPercentOfCaster = 25, lifetimeRounds = 2, onlyOneAtATime = true, applyEffect = taunt }), 135, 12, 6, 5, 9, 1.2f);
         E("Surtr", "Surtr", A, Style.Melee, "Agni", New("FlamesOfRagnarok", "Flames of Ragnarok", "#ff5a1a", "08_EmberStrike", "35% chance on each attack: burns the target for 15% of his attack each round for 3 rounds (stacks up to 3).",
             AfterAttack(35), AttackTarget(), V("Fire/CFXR3 Hit Fire B (Air)", 0.45f),
-            Apply(Eff("RagnarokBurn", "Ragnarok's Fire", Debuff, "RAG", "#ff5a1a", 3, "Burns for 15% of Surtr's attack each round.", C(Burning(0.15f, ATK)), stacks: 3), 3)), 145, 13, 6, 6, 9, 1.2f);
+            Apply(Eff("RagnarokBurn", "Ragnarok's Fire", Debuff, "RAG", "#ff5a1a", 3, "Burns for 15% of Surtr's attack each round.", C(Burning(0.15f, ATK)), stacks: 3).Flames(), 3)), 145, 13, 6, 6, 9, 1.2f);   // flames, not the default tick (a poison cloud)
         E("Hel", "Hel", S, Style.Beam, "Yamuna", New("QueenOfTheDead", "Queen of the Dead", "#6a7a9a", "59_VengefulSpirits", "The first ally to fall (once per cycle): returns with 35% HP.",
             new HeroFallsTrigger { watch = FallWatch.AllyFalls }, Self(), V("Eerie/CFXR2 Souls Escape", 0.4f), new ReviveAction { healthPercent = 35 }).Once(), 125, 12, 6, 5, 10, 1.1f);
         E("Thrym", "Thrym", T, Style.Melee, "Troll", New("FrozenGrip", "Frozen Grip", "#8fd8ff", "29_Sunder", "25% chance when attacked: freezes the attacker, it can't act on its next turn.",

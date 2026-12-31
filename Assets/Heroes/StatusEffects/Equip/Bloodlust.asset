@@ -13,13 +13,14 @@ MonoBehaviour:
   m_Name: Bloodlust
   m_EditorClassIdentifier: Assembly-CSharp::StatusEffectDefinition
   displayName: Bloodlust
-  description: +15% ATK for the rest of the cycle. Stacks up to 2.
+  description: +15% ATK for the whole fight. Stacks up to 2.
   kind: 0
   icon: {fileID: 2062015785, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: BLU
   color: {r: 0.7019608, g: 0, b: 0.105882354, a: 1}
   defaultDuration: 1
   lastsWholeFight: 1
+  survivesCycles: 1
   maxStacks: 2
   isControl: 0
   countsTurns: 0
@@ -34,8 +35,12 @@ MonoBehaviour:
   idleVfx: {fileID: 0}
   idleVfxSize: 0.12
   headMark: 0
+  applyText: 
   bindMark: 0
   woundMark: 0
+  glowWhileActive: 0
+  statueSprite: {fileID: 0}
+  statueTint: {r: 1, g: 1, b: 1, a: 1}
   components:
   - rid: 6069777049141117000
   references:

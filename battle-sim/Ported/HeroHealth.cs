@@ -64,7 +64,7 @@ public sealed class HeroHealth
         shield += amount;
     }
 
-    public int Heal(int amount)
+    public int Heal(int amount, bool quiet = false)
     {
         if (IsDead || amount <= 0) return 0;
         if (HealingModifier != null) amount = CombatFormulas.Round(amount * HealingModifier());

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: 33_TauntingRoar
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Taunting Roar
-  description: '30% chance on turn: taunt all enemies for 1 round; the hero takes 15% less damage that round.'
+  description: '30% chance on turn: taunt all enemies for 2 rounds; the hero takes 50% less damage while it lasts.'
   icon: {fileID: 21300000, guid: 9b6757f069e82954aae2f1331338f024, type: 3}
   color: {r: 0.9098039, g: 0.3647059, b: 0.22745098, a: 1}
   category: 1
@@ -59,6 +59,6 @@ MonoBehaviour:
       type: {class: ApplyEffectAction, ns: , asm: Assembly-CSharp}
       data:
         effect: {fileID: 11400000, guid: f5af61ddef2e8d148bfb71c3d8c04324, type: 2}
-        durationRounds: 1
+        durationRounds: 2
         chancePercent: 100
         onlyIfDamageLanded: 0

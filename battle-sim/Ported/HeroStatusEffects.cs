@@ -151,8 +151,9 @@ public sealed class HeroStatusEffects
     public void ClearForCycle()
     {
         if (active.Count == 0) return;
-        var all = active.ToArray();
-        active.Clear();
+        var all = active.Where(e => !e.Definition.survivesCycles).ToArray();   // Unity ClearForCycle
+        if (all.Length == 0) return;
+        foreach (var e in all) active.Remove(e);
         foreach (var e in all) Removed(e);
     }
 

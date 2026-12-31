@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using CartoonFX;
 using UnityEngine;
@@ -48,6 +49,12 @@ public static class BattleFx
         }
         // a little off-center toward the hit side reads better than dead center
         Vector3 at = center + new Vector3(Random.Range(-0.08f, 0.08f) * h, Random.Range(0f, 0.12f) * h, 0f);
+        if (r.immune)   // the blow glances off: a small gold spark, no hit burst
+        {
+            Spawn(lib.shieldHit, at, h * lib.hitSize * 0.7f, tint: HeroHUD.ImmuneColor);
+            BattleSfx.Play(lib.magicalHitSound, 0.5f);
+            return;
+        }
         if (r.absorbed > 0 && r.absorbed >= r.amount)
         {
             Spawn(lib.shieldHit, at, h * lib.hitSize, tint: SkillVfxPlayer.ShieldColor);
@@ -295,6 +302,75 @@ public static class BattleFx
         }
     }
 
+    /// <summary>Seconds until the first raindrops reach the heroes (the skill's hits and buffs wait for them).</summary>
+    public static float FieldRainLead()
+    {
+        var lib = BattleFxLibrary.Instance;
+        var cam = Camera.main;
+        if (BattleVisuals.Quiet || lib == null || lib.fieldRain == null || cam == null) return 0f;
+        var heroes = Object.FindObjectsByType<HeroCombatant>(FindObjectsSortMode.None).Where(h => h.isActiveAndEnabled && !h.Health.IsDead).ToList();
+        if (heroes.Count == 0) return 0f;
+        SkillVfxPlayer.Body(heroes[0], out _, out _, out float heroHeight);
+        float top = cam.transform.position.y + (cam.orthographic ? cam.orthographicSize : 5f) + heroHeight * 0.1f;
+        float middle = heroes.Average(h => SkillVfxPlayer.BoundsOf(h).center.y);
+        float s = heroHeight * lib.fieldRainSize, speed = 0f;
+        foreach (var ps in lib.fieldRain.GetComponentsInChildren<ParticleSystem>(true)) speed = Mathf.Max(speed, ps.main.startSpeed.constantMax);
+        speed *= s * Mathf.Abs(lib.fieldRain.transform.localScale.y);   // world speed: the prefab's own scale times ours (measured 16 units/s)
+        // the first drops get there after the fall time; the heavy part of the shower (drops keep starting for 0.4 s) ~0.25 s later
+        return speed <= 0f ? 0f : (top - middle) / speed + 0.25f;
+    }
+
+    /// <summary>Rain over the whole battlefield: falls from the top of the screen across its full width, on both teams.</summary>
+    public static void FieldRain()
+    {
+        if (BattleVisuals.Quiet) return;
+        var lib = BattleFxLibrary.Instance;
+        var cam = Camera.main;
+        if (lib == null || lib.fieldRain == null || cam == null) return;
+        var heroes = Object.FindObjectsByType<HeroCombatant>(FindObjectsSortMode.None).Where(h => h.isActiveAndEnabled && !h.Health.IsDead).ToList();
+        if (heroes.Count == 0) return;
+        SkillVfxPlayer.Body(heroes[0], out _, out _, out float heroHeight);
+        float ground = heroes.Min(h => SkillVfxPlayer.BoundsOf(h).min.y);
+        // the screen's edges in the world
+        float halfH = cam.orthographic ? cam.orthographicSize : 5f, halfW = halfH * cam.aspect;
+        var cp = cam.transform.position;
+        float top = cp.y + halfH, left = cp.x - halfW, right = cp.x + halfW;
+        // normal-size rain patches laid side by side over the full width (one scaled-up rain has huge drops)
+        float s = heroHeight * lib.fieldRainSize, step = s * 3.5f;
+        int n = Mathf.Max(1, Mathf.CeilToInt((right - left) / step) + 1);
+        for (int i = 0; i < n; i++)
+        {
+            var go = Spawn(lib.fieldRain, new Vector3(left + i * step, top + heroHeight * 0.1f, 0f), s, BaseOrder + 3);
+            if (go == null) continue;
+            // a short, heavy shower: denser drops, emitting for 0.4 s; each drop lives long enough to reach the ground
+            foreach (var ps in go.GetComponentsInChildren<ParticleSystem>(true))
+            {
+                ps.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
+                var main = ps.main;
+                main.loop = false;
+                main.duration = 0.4f;
+                main.prewarm = false;
+                float speed = Mathf.Max(0.01f, main.startSpeed.constantMax * Mathf.Abs(go.transform.lossyScale.y));   // world speed
+                float fall = (top - ground) / speed;
+                if (fall > main.startLifetime.constantMax) main.startLifetime = fall * 1.05f;
+                var em = ps.emission;
+                em.rateOverTimeMultiplier *= 2.5f;
+                ps.Play(false);
+            }
+        }
+    }
+
+    /// <summary>A debuff was removed: soft sparkles over the hero's body.</summary>
+    public static bool Cleanse(HeroCombatant hero)
+    {
+        if (BattleVisuals.Quiet) return true;
+        var lib = BattleFxLibrary.Instance;
+        if (lib == null || hero == null || lib.cleanse == null) return false;
+        var b = SkillVfxPlayer.BoundsOf(hero);
+        OnHero(Spawn(lib.cleanse, b.center, b.size.y * lib.cleanseSize, BaseOrder + 2), hero);
+        return true;
+    }
+
     public static void Heal(HeroCombatant hero)
     {
         if (BattleVisuals.Quiet) return;
@@ -305,12 +381,12 @@ public static class BattleFx
     }
 
     /// <summary>Ground slam under a shockwave as it launches.</summary>
-    public static void Slam(Vector3 feet, float size)
+    public static void Slam(Vector3 feet, float size, Color? tint = null)
     {
         if (BattleVisuals.Quiet) return;
         var lib = BattleFxLibrary.Instance;
         if (lib == null) return;
-        Spawn(lib.shockwaveSlam, feet, size * lib.slamSize, BaseOrder - 6);
+        Spawn(lib.shockwaveSlam, feet, size * lib.slamSize, BaseOrder - 6, tint);
         BattleSfx.Play(lib.shockwaveSound);
     }
 

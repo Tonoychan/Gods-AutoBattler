@@ -27,6 +27,8 @@ public class StatusEffectDefinition : ScriptableObject
     [Min(1)] public int defaultDuration = 2;
     [Tooltip("Never counts down: stays until the fight ends, it is removed, or it is used up.")]
     public bool lastsWholeFight;
+    [Tooltip("Not cleared when a new 10-round cycle starts (e.g. Bloodlust): lasts the whole fight.")]
+    public bool survivesCycles;
     [Tooltip("1 = re-applying only refreshes the duration. Higher = each application adds a stack (up to this), " +
              "multiplying the effect's numbers; the duration refreshes too.")]
     [Min(1)] public int maxStacks = 1;
@@ -57,10 +59,19 @@ public class StatusEffectDefinition : ScriptableObject
     [Tooltip("Optional: cartoon marks around the head for as long as the effect lasts (e.g. '#' for charm). " +
              "Turn-blocking effects show the stun stars and swirl instead.")]
     public StunMarks.Style headMark = StunMarks.Style.None;
+    [Tooltip("Text that pops up over the hero when it gets the effect, e.g. 'Marked!' (empty = none).")]
+    public string applyText;
     [Tooltip("Optional: vines (or water coils / a rope) that grow up the hero's legs and hold it for as long as the effect lasts (e.g. Bind).")]
     public VineBind.Style bindMark = VineBind.Style.None;
     [Tooltip("Optional: a bleeding cut stays on the hero's body for as long as the effect lasts, and blood runs from it each time the effect deals damage (e.g. Bleed).")]
     public bool woundMark;
+    [Tooltip("The hero is outlined in the effect's colour for as long as it lasts (e.g. Untouchable).")]
+    public bool glowWhileActive;
+    [Tooltip("Optional: for as long as the effect lasts the hero is hidden behind this picture standing on its feet, as tall as the hero " +
+             "(e.g. a stone statue of Sun Wukong for Petrified). No stun stars with it.")]
+    public Sprite statueSprite;
+    [Tooltip("Tint of the statue picture (white = its own colours).")]
+    public Color statueTint = Color.white;
     [SerializeReference] public List<StatusEffectComponent> components = new List<StatusEffectComponent>();
 
     public string DisplayName => string.IsNullOrEmpty(displayName) ? name : displayName;

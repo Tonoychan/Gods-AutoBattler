@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SeventyTwoTransformations
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Seventy-Two Transformations
-  description: '20% chance each round: 2 clones each attack an enemy for 50% of his damage, then vanish.'
+  description: '20% chance each round: 2 clones each attack a different enemy for 50% of his damage, with a 50% chance to turn it to stone (stunned) for 2 rounds, then vanish.'
   icon: {fileID: 21300000, guid: 4dc752ce982341043aa3686b259ae528, type: 3}
   color: {r: 1, g: 0.7019608, b: 0.2784314, a: 1}
   category: 0
@@ -25,7 +25,7 @@ MonoBehaviour:
   resetsEachCycle: 1
   targeting:
     side: 0
-    count: 0
+    count: 1
     number: 2
     pick: 1
     includeSelf: 1
@@ -33,9 +33,10 @@ MonoBehaviour:
     includeSummons: 0
     row: 0
     maxHealthPercent: 0
+    moreBelowOwnerHp: []
   delivery: 2
   vfx:
-    style: 0
+    style: 20
     color: {r: 0, g: 0, b: 0, a: 0}
     size: 1
     cameraShake: 0
@@ -44,9 +45,12 @@ MonoBehaviour:
     beamColor: {r: 0, g: 0, b: 0, a: 0}
     beamSize: 1
     beamEveryTarget: 0
+    skyStrike: 0
+    towardTargets: 0
+    tintSlam: 0
   actions:
   - rid: 6069777469548528456
-  - rid: 6069777469548528457
+  - rid: 6069777673508356620
   passiveEffect: {fileID: 0}
   passiveForTeam: 0
   references:
@@ -71,6 +75,7 @@ MonoBehaviour:
           includeSummons: 0
           row: 0
           maxHealthPercent: 0
+          moreBelowOwnerHp: []
         damageType: 0
         amount:
           source: 0
@@ -83,29 +88,22 @@ MonoBehaviour:
         bonusPercent: 50
         armourPenetrationPercent: 0
         strikeAgainChancePercent: 0
-    - rid: 6069777469548528457
-      type: {class: DamageAction, ns: , asm: Assembly-CSharp}
+    - rid: 6069777673508356620
+      type: {class: ApplyEffectAction, ns: , asm: Assembly-CSharp}
       data:
-        elsewhere: 1
+        elsewhere: 0
         elsewhereTargets:
           side: 0
           count: 0
           number: 2
-          pick: 1
+          pick: 0
           includeSelf: 1
           excludeAttackTarget: 0
           includeSummons: 0
           row: 0
           maxHealthPercent: 0
-        damageType: 0
-        amount:
-          source: 0
-          stat: 0
-          multiplier: 0.5
-          flat: 0
-        canDodge: 1
-        canCrit: 1
-        bonusIfTargetBelowPercent: 0
-        bonusPercent: 50
-        armourPenetrationPercent: 0
-        strikeAgainChancePercent: 0
+          moreBelowOwnerHp: []
+        effect: {fileID: 11400000, guid: 6f55715b21c9037489864f030b1506b9, type: 2}
+        durationRounds: 2
+        chancePercent: 50
+        onlyIfDamageLanded: 1

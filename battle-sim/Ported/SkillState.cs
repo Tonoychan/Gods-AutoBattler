@@ -10,7 +10,8 @@ public sealed class SkillState
 
     public bool IsReady(int round) =>
         (Definition.maxUsesPerBattle == 0 || Uses < Definition.maxUsesPerBattle) &&
-        round - LastUsedRound > Definition.cooldownRounds;
+        (round - LastUsedRound > Definition.cooldownRounds ||
+         (Definition.cooldownRounds == 0 && Definition.trigger != null && Definition.trigger.RepeatsInRound));
 
     public void ResetForCycle()
     {

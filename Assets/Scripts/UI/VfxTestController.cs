@@ -35,6 +35,8 @@ public class VfxTestController : MonoBehaviour
     [SerializeField, Min(0)] int testedHeroHp;
     [Tooltip("Teammates use their own unique skills (off = only the tested skill is active on that side).")]
     [SerializeField] bool teammatesUseUniques;
+    [Tooltip("Equip-skill tests only: the hero who carries the skill (empty = Vishnu), e.g. a ranged hero like Artemis.")]
+    [SerializeField] HeroDefinition equipHost;
     [Tooltip("Enemies use their own unique skills.")]
     [SerializeField] bool enemiesUseUniques;
 
@@ -47,6 +49,14 @@ public class VfxTestController : MonoBehaviour
         public BattleManager.AttackMode attacks = BattleManager.AttackMode.Alternate;
         public int allies = 2, enemies = 3;
         public int enemyHp = 120, enemyAtk = 10, casterHp = 100;
+        /// <summary>Percent of their HP the enemies start the fight without (0 = full).</summary>
+        public float enemyWounds;
+        /// <summary>Shield the enemies start the fight with (skills that break shields).</summary>
+        public int enemyShield;
+        /// <summary>Percent of its HP the tested hero starts without (skills that fire only when it is low).</summary>
+        public float casterWounds;
+        /// <summary>Percent of their HP the teammates start without (skills that fire when an ally falls).</summary>
+        public float allyWounds;
         /// <summary>The opponent (first enemy) uses its own unique skill too.</summary>
         public bool opponentUnique;
         /// <summary>Equip skills given to the opponent (e.g. to put debuffs on the tested team).</summary>
@@ -68,6 +78,7 @@ public class VfxTestController : MonoBehaviour
     {
         SkillDebug.ForceChances = false;
         RestoreImpact();
+        RestoreLook();
         undoTweak?.Invoke();
         undoTweak = null;
     }
@@ -90,10 +101,17 @@ public class VfxTestController : MonoBehaviour
         foreach (var c in FindObjectsByType<HeroCombatant>()) c.gameObject.SetActive(false);
 
         var test = tests[testIndex];
+        if (equipHost != null && !test.unique && test.skill != null)
+        {
+            test.caster = equipHost;
+            test.title = $"{test.skill.DisplayName}  ({test.skill.type} equip skill on {equipHost.displayName})";
+        }
         undoTweak = test.tweak?.Invoke();
         Build(test, cat);
         battle.SetTeams(left, right);
         battle.SetTeamNames("Test", "Opponents");
+        if (test.enemyShield > 0)   // the fight clears shields as it starts: give them at the start of round 1 (each replay too)
+            battle.RoundStarted += r => { if (r == 1) foreach (var e in right) if (e != null && !e.Health.IsDead) e.Health.AddShield(test.enemyShield); };
         battle.Attacks = test.attacks;
         battle.Targeting = BattleManager.TargetRule.FrontLine;
         battle.MaxRounds = 20;
@@ -144,18 +162,28 @@ public class VfxTestController : MonoBehaviour
         }
         // buff removers need enemies with buffs: the opponent raises Battle Banner (buffs its whole team) at the start
         var banner = cat.equipSkills.FirstOrDefault(s => s.name.EndsWith("_BattleBanner"));
-        foreach (var t in list.Where(t => t.skill != null && !t.unique && banner != null &&
+        foreach (var t in list.Where(t => t.skill != null && banner != null &&
                                           t.skill.targeting.side == TargetSide.Enemies &&
-                                          t.skill.actions.OfType<RemoveEffectsAction>().Any(a => a.kind == EffectKind.Buff)))
+                                          (t.skill.actions.OfType<RemoveEffectsAction>().Any(a => a.kind == EffectKind.Buff) ||
+                                           t.skill.actions.Any(a => a is StealBuffAction))))
         {
             t.opponent = H("Agni");
             t.opponentEquips = new[] { banner };
+            if (t.skill.actions.Any(a => a is StealBuffAction)) t.allies = Mathf.Max(t.allies, 2);   // someone to hand the buffs to
             t.setupNote += (t.setupNote.Length > 0 ? " " : "") + "Agni raises Battle Banner at the start, so the enemies have buffs to remove.";
+        }
+        // control resisters need control to resist: the opponent stuns with Stunning Bash
+        var bash = cat.equipSkills.FirstOrDefault(s => s.name.EndsWith("_StunningBash"));
+        foreach (var t in list.Where(t => t.skill != null && bash != null && t.opponentEquips == null &&
+                                          t.skill.actions.Any(a => a is ApplyEffectAction ae && ae.effect != null && ae.effect.components.Any(c => c is ControlResistComponent))))
+        {
+            t.opponentEquips = new[] { bash };
+            t.setupNote += (t.setupNote.Length > 0 ? " " : "") + "The opponent has Stunning Bash, so there are stuns to resist.";
         }
         // debuff removers need allies with debuffs: the opponent poisons on every hit and curses
         var debuffers = new[] { "_VenomEdge", "_WeakeningCurse" }
             .Select(n => cat.equipSkills.FirstOrDefault(s => s.name.EndsWith(n))).Where(s => s != null).ToArray();
-        foreach (var t in list.Where(t => t.skill != null && !t.unique && debuffers.Length > 0 && t.opponentEquips == null &&
+        foreach (var t in list.Where(t => t.skill != null && debuffers.Length > 0 && t.opponentEquips == null &&
                                           t.skill.targeting.side != TargetSide.Enemies &&
                                           t.skill.actions.OfType<RemoveEffectsAction>().Any(a => a.kind == EffectKind.Debuff)))
         {
@@ -187,8 +215,14 @@ public class VfxTestController : MonoBehaviour
         // the setup each kind of trigger needs to show up quickly
         switch (s.trigger)
         {
+            case HeroFallsTrigger ft when ft.watch == FallWatch.AllyFalls:
+                t.allyWounds = 85; t.enemyAtk = 14; t.setupNote = "Teammates start at 15% HP so one falls quickly."; break;
             case HeroFallsTrigger _:
                 t.enemyHp = 30; t.enemies = 4; t.setupNote = "Enemies have low HP so they fall quickly."; break;
+            case HealthThresholdTrigger ht when ht.watch == HealthWatch.Allies:
+                // the enemies hit whoever stands in front: start the teammates low so one of them drops past the line
+                t.allyWounds = Mathf.Clamp(85f - ht.healthPercent, 0f, 90f); t.casterHp = 300; t.enemyAtk = 14;
+                t.setupNote = $"Teammates start at {100f - t.allyWounds:0}% HP so one drops below {ht.healthPercent:0}% quickly."; break;
             case HealthThresholdTrigger _:
             case StartAndHealthTrigger _:
             case WouldDieTrigger _:
@@ -196,7 +230,24 @@ public class VfxTestController : MonoBehaviour
             case RoundEndTrigger _:
                 t.enemyAtk = 14; t.setupNote = "Enemies hit a bit harder so there is damage to heal."; break;
         }
-        if (s.actions.Any(a => a is ExecuteAction)) { t.enemyHp = 70; t.setupNote = "Enemies start lower so they reach execute range."; }
+        // the hero alone against a full row, unless the skill needs teammates (ally targets, team passives, a hero falling)
+        bool needsAllies = s.targeting.side == TargetSide.Allies || s.passiveForTeam || s.trigger is HeroFallsTrigger
+            || s.actions.Any(a => a is ApplyEffectAction ae && ae.effect != null && ae.effect.components.Any(c => c is InterceptComponent))   // guards an ally
+            || s.actions.Any(a => a is ApplyEffectAction ae && ae.effect != null && ae.effect.components.Any(c => c is ShareDamageComponent))   // takes an ally's damage (Shared Burden)
+            || s.actions.Any(a => a != null && a.elsewhere && a.elsewhereTargets != null && a.elsewhereTargets.side == TargetSide.Allies);   // also helps the team
+        if (!needsAllies) { t.allies = 0; t.enemies = 5; t.casterHp = Mathf.Max(t.casterHp, 300); }   // alone vs 5: lasts long enough to watch
+        if (s.trigger is AttackTrigger at && at.ownerBelowPercent > 0f)
+        {
+            // below the lowest HP step the skill has, so every extra target shows (e.g. Rage of War: 70 / 40 / 15)
+            float low = at.ownerBelowPercent;
+            if (s.targeting.moreBelowOwnerHp != null) foreach (float p in s.targeting.moreBelowOwnerHp) low = Mathf.Min(low, p);
+            float start = Mathf.Max(5f, low - 5f);
+            t.casterWounds = 100f - start;
+            t.casterHp = 500; t.enemyAtk = 2;   // low but sturdy: 5 enemies must not finish him before he attacks
+            t.setupNote = $"{caster.displayName} starts at {start:0}% HP, already low enough for the whole skill.";
+        }
+        if (s.actions.Any(a => a is ExecuteAction)) { t.enemyWounds = 85; t.setupNote = "Enemies start at 15% HP, already in execute range."; }
+        if (s.actions.Any(a => a is ShatterShieldAction)) { t.enemyShield = 40; t.setupNote = "Enemies start with a 40 shield, so there is a shield to shatter."; }
         if (s.actions.Any(a => a is HealAction) && t.enemyAtk < 14) { t.enemyAtk = 14; t.setupNote = "Enemies hit harder so there is damage to heal."; }
         return t;
     }
@@ -205,8 +256,8 @@ public class VfxTestController : MonoBehaviour
 
     // 5 spots per side on lanes A-C (front column first)
     static readonly Vector2Int[] Cells = { new Vector2Int(0, 1), new Vector2Int(0, 2), new Vector2Int(1, 0), new Vector2Int(1, 2), new Vector2Int(2, 1) };
-    static readonly string[] AllyPool = { "Lakshmi", "Hanuman", "Ganga", "Kartik" };
-    static readonly string[] EnemyPool = { "Ganesha", "Agni", "Varuna", "Surya", "Yamuna" };
+    static readonly string[] AllyPool = { "Lakshmi", "Hanuman", "Apollo", "Athena" };   // launch heroes only (seasonal ones are not in the catalog list)
+    static readonly string[] EnemyPool = { "Ganesha", "Ares", "Thor", "Odin", "Anubis", "Set" };
 
     void Build(TestCase t, GameCatalog cat)
     {
@@ -217,6 +268,7 @@ public class VfxTestController : MonoBehaviour
         // the tested hero in the front centre lane, teammates around it
         var caster = Spawn(cat, t.caster, Cells[0], true);
         caster.Hero.Initialize(t.caster, t.caster.baseStats, testedHeroHp > 0 ? testedHeroHp : t.casterHp);
+        if (t.casterWounds > 0f) { var r = new float[FightRules.Count]; r[FightRules.Wounds] = t.casterWounds; caster.Effects.Rules = r; }
         if (t.skill == null) caster.Skills.SetUnique(null);
         else if (t.unique) caster.Skills.SetUnique(t.skill);
         else { caster.Skills.SetUnique(null); caster.Skills.Equip(0, t.skill); }
@@ -230,6 +282,7 @@ public class VfxTestController : MonoBehaviour
         {
             var a = Spawn(cat, def, Cells[i + 1], true);
             a.Skills.SetUnique(teammatesUseUniques || active.Contains(def.name) ? def.skills.unique : null);
+            if (t.allyWounds > 0f) { var r = new float[FightRules.Count]; r[FightRules.Wounds] = t.allyWounds; a.Effects.Rules = r; }
             left.Add(a);
         }
 
@@ -243,6 +296,12 @@ public class VfxTestController : MonoBehaviour
             var st = def.baseStats;
             st.attack = atk;
             e.Hero.Initialize(def, st, hp);
+            if (t.enemyWounds > 0f)   // the battle's "wounds" rule: they start the fight without this share of their HP
+            {
+                var rules = new float[FightRules.Count];
+                rules[FightRules.Wounds] = t.enemyWounds;
+                e.Effects.Rules = rules;
+            }
             bool opponent = i == 0 && t.opponent != null;
             e.Skills.SetUnique(enemiesUseUniques || (opponent && t.opponentUnique) ? def.skills.unique : null);
             if (opponent && t.opponentEquips != null)
@@ -266,6 +325,8 @@ public class VfxTestController : MonoBehaviour
         hero.Initialize(def);
         var sr = hero.Visual != null ? hero.Visual.GetComponent<SpriteRenderer>() : null;
         if (sr != null) { sr.flipX = !leftSide; sr.sortingOrder = 2 + cell.y * 2; }
+        var hud = go.GetComponentInChildren<HeroHUD>(true);
+        if (hud != null) hud.SetSide(leftSide);   // as BattleSetup: else the bar guesses from facing and turns green on the walk home
         c.GridCell = cell;
         c.Row = cell.x == 0 ? FormationRow.Front : FormationRow.Back;
         c.RecordHome();
@@ -299,6 +360,7 @@ public class VfxTestController : MonoBehaviour
         UiKit.Layout(txt.gameObject).flexibleHeight = 1;
 
         if (t.title == "Death and victory") BuildDeathPicker(panel);   // only the general test (not e.g. Death's Decree)
+        else if (t.skill != null && LookOptions.ContainsKey(t.skill.name)) BuildLookPicker(panel, t.skill);
         else if (t.skill != null && t.skill.name == "SudarshanaChakra") BuildChakraPicker(panel, t.skill);
         else if (t.skill != null && t.skill.name == "Tandava") BuildAreaPicker(panel, t.skill);
         else if (t.skill != null && t.skill.vfx != null && ImpactOptionsFor(t.skill) != null) BuildImpactPicker(panel, t.skill);
@@ -306,6 +368,29 @@ public class VfxTestController : MonoBehaviour
             BuildStunPicker(panel);
         else if (t.skill != null && t.skill.actions.OfType<ApplyEffectAction>().Any(a => a.effect != null && a.effect.kind == EffectKind.Debuff))
             BuildDebuffPicker(panel);
+        BuildToonSwitch(panel);
+    }
+
+    // the toon (cel) shader on the code-drawn effects, on / off; replays the fight
+    void BuildToonSwitch(RectTransform panel)
+    {
+        var box = UiKit.Make("ToonSwitch", panel.parent);
+        UiKit.Place(box, 24, 400, 470, 64);
+        UiKit.Img(box, ui.Panel, Color.white);
+        var row = UiKit.Row(box, 44, 8);
+        UiKit.Stretch(row, 18, 10, 18, 10);
+        var label = ui.Text(row, "Toon shader", 18, Color.white, TextAlignmentOptions.Left);
+        UiKit.Flex(label.gameObject);
+        foreach (bool on in new[] { true, false })
+        {
+            bool pick = on;
+            var b = ui.Btn(row, on ? "ON" : "OFF", SkillVfxPlayer.Toon == on ? ui.Orange : ui.Violet, () =>
+            {
+                SkillVfxPlayer.Toon = pick;
+                UnityEngine.SceneManagement.SceneManager.LoadScene(gameObject.scene.name);   // replay with the new look
+            }, 44, 22);
+            UiKit.Flex(b.gameObject);
+        }
     }
 
     // knock-down style picker (death test): each button switches the style and replays the fight
@@ -331,6 +416,35 @@ public class VfxTestController : MonoBehaviour
         ("D", "Soft sparkles", Lana + "Sparkle/Sparkle_ellow.prefab", 0.11f),
         ("E", "None (heal effect only)", "", 0.4f),
         ("Old", "Light burst (current)", "Assets/JMO Assets/Cartoon FX Remaster/CFXR Prefabs/Light/CFXR3 Hit Light B (Air).prefab", 0.4f),
+    };
+
+    // Toll of the Dead: how the fallen enemy's soul reaches Hades (no burst prefab; Old = the souls-escape skulls)
+    static readonly (string label, string name, string path, float size)[] SoulOptions =
+    {
+        ("A", "Soul wisp flies in", "", 0.35f),
+        ("B", "Purple outline flare", "", 0.35f),
+        ("C", "Wisp, then the flare", "", 0.35f),
+        ("Old", "current", "", 0.35f),
+    };
+
+    // Tidal Wave: what hits the enemies without the 360 ring (allies get droplets from Tide's Blessing either way)
+    static readonly (string label, string name, string path, float size)[] TideOptions =
+    {
+        ("A", "Water slash", "Assets/NamuFX/Simple Stylized Slash vol2/Prefabs/Slash_Water.prefab", 0.9f),
+        ("B", "Rain falls on them", "Assets/JMO Assets/Cartoon FX Remaster/CFXR Prefabs/Nature/CFXR4 Rain Falling.prefab", 0.3f),
+        ("C", "Big water splash", "Assets/JMO Assets/Cartoon FX Remaster/CFXR Prefabs/Liquids/CFXR Water Splash (Smaller).prefab", 0.8f),
+        ("D", "Burst of bubbles", "Assets/JMO Assets/Cartoon FX Remaster/CFXR Prefabs/Magic Misc/CFXR4 Bouncing Glows Bubble (Blue Purple).prefab", 0.5f),
+        ("E", "Droplets only", "Assets/Lana Studio/Hyper Casual FX/Prefabs/Water/Water_blast_blue.prefab", 0.1f),
+        ("Old", "current", "", 0.1f),
+    };
+
+    // Wings of Isis: how the ally is wrapped (no burst prefab; Old = the light burst)
+    static readonly (string label, string name, string path, float size)[] WingOptions =
+    {
+        ("A", "Wings fold around the ally", "", 0.45f),
+        ("B", "Teal outline flare", "", 0.45f),
+        ("C", "Wings, with the flare", "", 0.45f),
+        ("Old", "current", "", 0.45f),
     };
 
     const string CfxFire = "Assets/JMO Assets/Cartoon FX Remaster/CFXR Prefabs/Fire/";
@@ -392,13 +506,28 @@ public class VfxTestController : MonoBehaviour
     {
         { "A", StunMarks.Style.Muted }, { "B", StunMarks.Style.Locked }, { "C", StunMarks.Style.Speechless },
     };
+    // Weakening Curse: the burst when the curse lands, in place of the Weakness debuff's skulls (user, 2026-12-31)
+    static readonly (string label, string name, string path, float size)[] CurseOptions =
+    {
+        ("A", "Purple rune circle", Cfxr2 + "Magic Misc/CFXR3 Magic Aura A (Runic).prefab", 0.4f),
+        ("B", "Dark bubbles rising", Cfxr2 + "Magic Misc/CFXR4 Bouncing Glows Bubble (Blue Purple).prefab", 0.5f),
+        ("C", "Purple flash", Lana + "Flash/Flash_blue_purple.prefab", 0.09f),
+        ("D", "Magic poof", Cfxr2 + "Misc/CFXR Magic Poof.prefab", 0.5f),
+        ("E", "Dark smoke puff", Cfxr2 + "Misc/CFXR3 Hit Misc F Smoke.prefab", 0.5f),
+        ("Old", "current", "", 0.4f),
+    };
+
     /// <summary>The choices offered for a skill's impact effect, or null for none.</summary>
     static (string label, string name, string path, float size)[] ImpactOptionsFor(SkillDefinition skill) =>
-        skill.actions.Any(a => a is HealAction) ? HealImpactOptions
+        skill.name == "TollOfTheDead" ? SoulOptions
+        : skill.name == "TidalWall" ? TideOptions
+        : skill.name == "WingsOfIsis" ? WingOptions
+        : skill.actions.Any(a => a is HealAction) ? HealImpactOptions
         : skill.name == "AgniPariksha" ? FireTrialOptions
         : skill.name == "BlazingDawn" ? BlindOptions
         : skill.name == "NooseofVaruna" ? BindOptions
         : skill.name == "DarkCurrent" ? DarkCurrentOptions
+        : skill.name == "28_WeakeningCurse" ? CurseOptions
         : skill.name == "11_HushBlow" ? SilenceOptions : null;
 
     static readonly Dictionary<SkillDefinition, int> impactChoice = new Dictionary<SkillDefinition, int>();
@@ -437,11 +566,22 @@ public class VfxTestController : MonoBehaviour
         bool trial = skill.name == "AgniPariksha" && cur.label != "Old";
         skill.vfx.style = trial ? SkillVfxStyle.FireTrial : originalStyle;
         if (trial) FireTrial.Current = cur.name.Contains("then") ? FireTrial.Look.Both : cur.name.Contains("lotus") ? FireTrial.Look.Lotus : FireTrial.Look.Dome;
+        if (skill.name == "TidalWall" && cur.label != "Old") skill.vfx.style = SkillVfxStyle.None;   // no ring: just the chosen hit
+        if (skill.name == "WingsOfIsis" && cur.label != "Old")
+        {
+            skill.vfx.style = SkillVfxStyle.WingWrap;
+            WingWrap.Current = cur.label == "A" ? WingWrap.Look.Wings : cur.label == "B" ? WingWrap.Look.Flare : WingWrap.Look.Both;
+        }
+        if (skill.name == "TollOfTheDead" && cur.label != "Old")
+        {
+            skill.vfx.style = SkillVfxStyle.SoulDrain;
+            SoulWisp.Current = cur.label == "A" ? SoulWisp.Look.Wisp : cur.label == "B" ? SoulWisp.Look.Flare : SoulWisp.Look.Both;
+        }
         // Blazing Dawn's new looks replace the blind's smoke puff too (Old keeps it); E also marks the head like a stun
         mutedEffects.Clear();
         bool vineTest = skill.name == "NooseofVaruna";
         bool silenceTest = skill.name == "11_HushBlow";
-        if ((skill.name == "BlazingDawn" || skill.name == "DarkCurrent" || vineTest || silenceTest) && cur.label != "Old")
+        if ((skill.name == "BlazingDawn" || skill.name == "DarkCurrent" || skill.name == "28_WeakeningCurse" || vineTest || silenceTest) && cur.label != "Old")
             foreach (var a in skill.actions)
                 if (a is ApplyEffectAction ae && ae.effect != null)
                 {
@@ -482,6 +622,145 @@ public class VfxTestController : MonoBehaviour
         foreach (var m in mutedEffects) { m.effect.applyVfx = m.vfx; m.effect.headMark = m.mark; m.effect.quietApply = m.quiet; m.effect.bindMark = m.bind; }
         mutedEffects.Clear();
         swappedSkill = null;
+    }
+
+    // ---------------------------------------------------------------- look picker (the skill review, 2026-12-30)
+    // per skill: whole-look options (style + colour + burst); Old = the skill as it is. KEEP writes the shown option to the
+    // skill asset; without KEEP the skill is put back when Play stops.
+
+    public class LookOption
+    {
+        public string label, name;
+        public SkillVfxStyle style;
+        public Color color;
+        public float size = 1f;
+        public string hit;
+        public float hitSize = 0.4f;
+        public bool shake = true;
+        public AreaStrike.Look area = AreaStrike.Look.ThirdEye;
+        public bool towardTargets;
+    }
+
+    static LookOption O(string label, string name, SkillVfxStyle style, Color color, string hit, float hitSize, float size = 1f, bool shake = true,
+                        AreaStrike.Look area = AreaStrike.Look.ThirdEye)
+        => new LookOption { label = label, name = name, style = style, color = color, hit = hit, hitSize = hitSize, size = size, shake = shake, area = area };
+
+    const string HeartPop = "Assets/kdmonteal/CasualRewardFX/Prefabs/Reward/FX_HeartPop.prefab";
+    static readonly Color Love = new Color(1f, 0.42f, 0.72f, 1f);
+    static readonly Color Sun = new Color(1f, 0.78f, 0.25f, 1f), SunFire = new Color(1f, 0.55f, 0.15f, 1f), SunBright = new Color(1f, 0.93f, 0.42f, 1f);
+    static readonly Color AmbushRed = new Color(0.878f, 0.314f, 0.227f, 1f);   // Ambush's #e0503a
+    static readonly Color Storm = new Color(0.478f, 0.843f, 1f, 1f);   // Thunderclap's #7ad7ff
+    public static readonly Dictionary<string, LookOption[]> LookOptions = new Dictionary<string, LookOption[]>
+    {
+        ["SunsRadiance"] = new[]
+        {
+            O("A", "Light pillars of the sun", SkillVfxStyle.AreaStrike, Sun, Cfxr + "Light/CFXR3 Hit Light B (Air).prefab", 0.35f, 1.1f),
+            O("B", "Sunburst wave across the row", SkillVfxStyle.Shockwave, Sun, Cfxr + "Light/CFXR3 Hit Light B (Air).prefab", 0.4f),
+            O("C", "Falling suns", SkillVfxStyle.Meteor, SunFire, Cfxr + "Fire/CFXR4 Sun.prefab", 0.5f),
+            O("D", "Radiant glow + sun burst", SkillVfxStyle.OutlineGlow, Sun, Cfxr + "Fire/CFXR4 Sun.prefab", 0.6f, 1f, false),
+            Toward(O("E", "Sun slash toward the enemy row", SkillVfxStyle.Shockwave, SunBright, Cfxr + "Light/CFXR3 Hit Light B (Air).prefab", 0.4f)),
+        },
+        ["EnchantingKiss"] = new[]
+        {
+            O("A", "Pink glow + heart pop", SkillVfxStyle.OutlineGlow, Love, HeartPop, 0.5f, 1f, false),
+            O("B", "Kiss arrow through the heart", SkillVfxStyle.Thrust, Love, HeartPop, 0.45f, 1f, false),
+            O("C", "Sparkling love zap", SkillVfxStyle.Zap, Love, HeartPop, 0.45f, 1f, false),
+            Toward(O("D", "Wave of love toward the target", SkillVfxStyle.Shockwave, Love, HeartPop, 0.5f, 0.8f, false)),
+        },
+        ["HealingHymn"] = new[]
+        {
+            O("A", "Golden sparkles twinkling over the healed", SkillVfxStyle.OutlineGlow, Sun, "Assets/kdmonteal/CasualRewardFX/Prefabs/Reward/FX_SparkleTwinkle.prefab", 0.6f, 1f, false),
+            Toward(O("B", "Sun-ray wave from Apollo to the healed", SkillVfxStyle.Shockwave, SunBright, Cfxr + "Light/CFXR3 Hit Light B (Air).prefab", 0.35f, 0.8f, false)),
+            O("C", "Soft golden halo blooming on the healed", SkillVfxStyle.OutlineGlow, Sun, Cfxr + "Light/CFXR3 LightGlow A (Loop).prefab", 0.7f, 1f, false),
+        },
+        ["56_Ambush"] = new[]   // shadow strikes: hidden attackers cut every enemy at once (user, 2026-12-31)
+        {
+            O("A", "One red slash on every enemy", SkillVfxStyle.Slash, AmbushRed, "", 0.35f, 1f, false),
+            O("B", "Red slash + small blood hit on every enemy", SkillVfxStyle.Slash, AmbushRed, Cfxr + "Impacts/CFXR Hit A (Red).prefab", 0.35f, 1f, true),
+            O("C", "Flurry of 7 quick cuts on every enemy", SkillVfxStyle.SlashFlurry, AmbushRed, "", 0.35f, 1f, true),
+            O("D", "Red slash + the old explosion", SkillVfxStyle.Slash, AmbushRed, Cfxr + "Explosions/CFXR Explosion 1.prefab", 0.4f, 1f, true),
+        },
+        ["16_Thunderclap"] = new[]   // user: replace the 360-degree ring (2026-12-31)
+        {
+            O("A", "Lightning chains through every enemy", SkillVfxStyle.ChainLightning, Storm, Cfxr + "Electric/CFXR3 Hit Electric C (Air).prefab", 0.45f),
+            O("B", "Lightning zaps every enemy at once", SkillVfxStyle.Zap, Storm, Cfxr + "Electric/CFXR Electrified 3.prefab", 0.45f),
+            O("C", "Blue light pillars on every enemy", SkillVfxStyle.AreaStrike, Storm, Cfxr + "Electric/CFXR3 Hit Electric C (Air).prefab", 0.35f, 1f, true, AreaStrike.Look.ThirdEye),
+            Toward(O("D", "Thunder wave toward the enemy row only", SkillVfxStyle.Shockwave, Storm, Cfxr + "Electric/CFXR Electrified 3.prefab", 0.45f)),
+            O("E", "Spark rain + blue glow on every enemy", SkillVfxStyle.OutlineGlow, Storm, Cfxr + "Electric/CFXR2 Sparks Rain.prefab", 0.5f),
+        },
+    };
+    static LookOption Toward(LookOption o) { o.towardTargets = true; return o; }
+    static readonly Dictionary<string, int> lookChoice = new Dictionary<string, int>();   // survives the scene reload of a replay
+    static readonly HashSet<string> lookKept = new HashSet<string>();
+    SkillDefinition lookSkill;
+    SkillVfx lookOriginal;
+
+    static SkillVfx CopyVfx(SkillVfx v) => (SkillVfx)typeof(object).GetMethod("MemberwiseClone", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(v, null);
+
+    void BuildLookPicker(RectTransform panel, SkillDefinition skill)
+    {
+        var options = LookOptions[skill.name];
+        lookSkill = skill;
+        lookOriginal = originalLooks.TryGetValue(skill.name, out var o) ? o : originalLooks[skill.name] = CopyVfx(skill.vfx);
+        int choice = lookChoice.TryGetValue(skill.name, out int c) ? c : options.Length;   // Old first
+        if (choice < options.Length)
+        {
+            var cur = options[choice];
+            var v = CopyVfx(lookOriginal);
+            v.style = cur.style; v.towardTargets = cur.towardTargets; v.color = cur.color; v.size = cur.size; v.cameraShake = cur.shake; v.impactPrefabSize = cur.hitSize;
+#if UNITY_EDITOR
+            v.impactPrefab = string.IsNullOrEmpty(cur.hit) ? null : UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(cur.hit);
+#endif
+            if (cur.style == SkillVfxStyle.AreaStrike) AreaStrike.Current = cur.area;
+            skill.vfx = v;
+        }
+        else skill.vfx = CopyVfx(lookOriginal);
+
+        var box = UiKit.Make("LookPicker", panel.parent);
+        UiKit.Place(box, 24, 280, 470, 110);
+        UiKit.Img(box, ui.Panel, Color.white);
+        var col = UiKit.Column(box, 6);
+        UiKit.Stretch(col, 18, 12, 18, 12);
+        string name = choice < options.Length ? options[choice].name : "as it is (current)";
+        string kept = lookKept.Contains(skill.name) ? "  <color=#7dff9a>KEPT</color>" : "";
+        var label = ui.Text(col, $"Look: <color=#ffe27a>{(choice < options.Length ? options[choice].label : "Old")}</color>  {name}{kept}", 18, Color.white, TextAlignmentOptions.Left);
+        UiKit.Height(label.rectTransform, 26);
+        var row = UiKit.Row(col, 48, 6);
+        for (int i = 0; i <= options.Length; i++)
+        {
+            int pick = i;
+            var b = ui.Btn(row, i < options.Length ? options[i].label : "Old", i == choice ? ui.Orange : ui.Violet, () =>
+            {
+                lookChoice[skill.name] = pick;
+                lookKept.Remove(skill.name);
+                UnityEngine.SceneManagement.SceneManager.LoadScene(gameObject.scene.name);   // replay with the new look
+            }, 48, 22);
+            UiKit.Flex(b.gameObject);
+        }
+        var keep = ui.Btn(row, "KEEP", ui.Orange, () =>
+        {
+            lookKept.Add(skill.name);
+            originalLooks[skill.name] = CopyVfx(skill.vfx);    // the shown look is the skill's look from now on
+#if UNITY_EDITOR
+            UnityEditor.EditorUtility.SetDirty(skill);
+            UnityEditor.AssetDatabase.SaveAssetIfDirty(skill);
+#endif
+            label.text = $"Look: <color=#ffe27a>{(choice < options.Length ? options[choice].label : "Old")}</color>  {name}  <color=#7dff9a>KEPT</color>";
+        }, 48, 22);
+        UiKit.Flex(keep.gameObject);
+    }
+
+    static readonly Dictionary<string, SkillVfx> originalLooks = new Dictionary<string, SkillVfx>();   // as the asset was before this review
+
+    // Play mode skips the domain reload here: without this, a look from an earlier session came back on stop
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetLookPicker() { originalLooks.Clear(); lookChoice.Clear(); lookKept.Clear(); impactChoice.Clear(); }
+
+    void RestoreLook()
+    {
+        if (lookSkill == null) return;
+        if (!lookKept.Contains(lookSkill.name) && originalLooks.TryGetValue(lookSkill.name, out var o)) lookSkill.vfx = CopyVfx(o);
+        lookSkill = null;
     }
 
     // ---------------------------------------------------------------- area strike picker (Tandava)
@@ -645,8 +924,8 @@ public class VfxTestController : MonoBehaviour
     static readonly (SkillVfxPlayer.DebuffLook look, string label, string name)[] DebuffOptions =
     {
         (SkillVfxPlayer.DebuffLook.RedOutline, "A", "Red outline glow"),
-        (SkillVfxPlayer.DebuffLook.RedOutlineTint, "B", "Red outline + body flushes red"),
-        (SkillVfxPlayer.DebuffLook.RedTint, "C", "Body flushes red only (chosen)"),
+        (SkillVfxPlayer.DebuffLook.RedOutlineTint, "B", "Red outline + body flushes red (chosen)"),
+        (SkillVfxPlayer.DebuffLook.RedTint, "C", "Body flushes red only"),
         (SkillVfxPlayer.DebuffLook.Ring, "Old", "Closing ring (before)"),
     };
 

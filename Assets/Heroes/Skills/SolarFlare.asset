@@ -33,9 +33,10 @@ MonoBehaviour:
     includeSummons: 0
     row: 0
     maxHealthPercent: 0
+    moreBelowOwnerHp: []
   delivery: 2
   vfx:
-    style: 1
+    style: 18
     color: {r: 1, g: 0.8117647, b: 0.2509804, a: 1}
     size: 1
     cameraShake: 1
@@ -44,6 +45,9 @@ MonoBehaviour:
     beamColor: {r: 0, g: 0, b: 0, a: 0}
     beamSize: 1
     beamEveryTarget: 0
+    skyStrike: 0
+    towardTargets: 0
+    tintSlam: 0
   actions:
   - rid: 6069777469548528395
   - rid: 6069777469548528396
@@ -71,6 +75,7 @@ MonoBehaviour:
           includeSummons: 0
           row: 0
           maxHealthPercent: 0
+          moreBelowOwnerHp: []
         damageType: 1
         amount:
           source: 0
@@ -97,6 +102,7 @@ MonoBehaviour:
           includeSummons: 0
           row: 0
           maxHealthPercent: 0
+          moreBelowOwnerHp: []
         effect: {fileID: 11400000, guid: 0eaa5c3034edf034183988edd572d5da, type: 2}
         durationRounds: 2
         chancePercent: 100

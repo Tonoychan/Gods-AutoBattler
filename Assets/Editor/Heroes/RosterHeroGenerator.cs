@@ -335,7 +335,7 @@ public static partial class RosterHeroGenerator
     static GameObject Prefab(string rel)
     {
         if (string.IsNullOrEmpty(rel)) return null;
-        var go = AssetDatabase.LoadAssetAtPath<GameObject>(Fx + rel + ".prefab");
+        var go = AssetDatabase.LoadAssetAtPath<GameObject>(rel.StartsWith("Assets/") ? rel : Fx + rel + ".prefab");   // or a full path
         if (go == null) Debug.LogWarning($"RosterHeroGenerator: missing prefab {rel}");
         return go;
     }
@@ -405,8 +405,11 @@ public static partial class RosterHeroGenerator
 
     static Color Hex(string hex) => ColorUtility.TryParseHtmlString(hex, out var c) ? c : Color.white;
 
-    static SkillVfx V(string prefab, float size, SkillVfxStyle style = SkillVfxStyle.None, string color = null, bool shake = false) => new SkillVfx
+    static SkillVfx V(string prefab, float size, SkillVfxStyle style = SkillVfxStyle.None, string color = null, bool shake = false,
+                      bool toward = false, bool tintSlam = false) => new SkillVfx
     {
+        towardTargets = toward,
+        tintSlam = tintSlam,
         style = style,
         impactPrefab = Prefab(prefab),
         impactPrefabSize = size,

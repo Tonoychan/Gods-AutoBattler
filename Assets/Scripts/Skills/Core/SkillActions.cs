@@ -167,7 +167,7 @@ public class DamageAction : SkillAction
         {
             type = damageType, canDodge = canDodge, canCrit = canCrit, rng = ctx.Rng,
             armourPenetration = armourPenetrationPercent / 100f,
-            ownImpact = ctx.Skill != null && ctx.Skill.vfx != null && (ctx.Skill.vfx.impactPrefab != null || ctx.Skill.vfx.style == SkillVfxStyle.Slash || ctx.Skill.vfx.style == SkillVfxStyle.Zap),
+            ownImpact = ctx.Skill != null && ctx.Skill.vfx != null && (ctx.Skill.vfx.impactPrefab != null || ctx.Skill.vfx.style == SkillVfxStyle.Slash || ctx.Skill.vfx.style == SkillVfxStyle.Zap || ctx.Skill.vfx.style == SkillVfxStyle.FieldRain),
             onApplied = r => { ctx.LastDamage[target] = r; Combat.LogDamage(ctx.Battle, target, r); },
         };
         Combat.Hit(ctx.Battle, ctx.Caster, target, raw, spec);
@@ -218,7 +218,7 @@ public class ApplyEffectAction : SkillAction
         string name = effect != null ? effect.DisplayName : "(no effect)";
         int d = durationRounds > 0 ? durationRounds : effect != null ? effect.defaultDuration : 0;
         string chance = chancePercent < 100f ? $"{chancePercent:0.#}% chance to apply" : "Apply";
-        string len = effect != null && effect.lastsWholeFight ? "for the rest of the cycle" : $"for {d} round{(d == 1 ? "" : "s")}";
+        string len = effect != null && effect.lastsWholeFight ? (effect.survivesCycles ? "for the whole fight" : "for the rest of the cycle") : $"for {d} round{(d == 1 ? "" : "s")}";
         return $"{chance} {name} {len}{(onlyIfDamageLanded ? " if the hit lands" : "")}";
     }
 
@@ -247,6 +247,10 @@ public class ApplyEffectAction : SkillAction
         bool refreshed = outcome == HeroStatusEffects.ApplyOutcome.Refreshed;
         var inst = target.Effects.Get(effect);
         SkillVfxPlayer.EffectApplied(target, effect);
+        // a taunt: every enemy it pulls in says so (visual only)
+        if (!refreshed && inst != null && ctx.Battle != null && effect.components.Exists(c => c != null && c.Taunts(inst)))
+            foreach (var foe in ctx.Battle.EnemiesOf(target))
+                if (foe != null && !foe.Health.IsDead) foe.ShowCallout("Taunted!", effect.color);
         string len = effect.lastsWholeFight ? "" : $" <color=#9aa4b5>({rounds} round{(rounds == 1 ? "" : "s")})</color>";
         string stacks = effect.maxStacks > 1 && inst != null ? $" <color=#ffe680>x{inst.Stacks}</color>" : "";
         ctx.Log(refreshed ? $"    {ctx.Name(target)}'s {effect.ColoredName}{stacks} {(effect.maxStacks > 1 ? "stacks" : "is refreshed")}{len}"
@@ -279,7 +283,7 @@ public class RemoveEffectsAction : SkillAction
     {
         if (target.Health.IsDead || target.Effects == null) return;
         int removed = target.Effects.RemoveKind(kind, count);
-        if (removed > 0) SkillVfxPlayer.Cleanse(target);
+        if (removed > 0) SkillVfxPlayer.Cleanse(target, kind == EffectKind.Debuff);
         if (removed > 0) ctx.Log($"    {ctx.Name(target)} loses {removed} {kind.ToString().ToLower()}{(removed == 1 ? "" : "s")}");
     }
 }
@@ -384,7 +388,7 @@ public class ShatterShieldAction : SkillAction
         if (target.Health.Shield > 0)
         {
             int removed = target.Health.BreakShield(percent);
-            SkillVfxPlayer.ShieldBreak(target);
+            SkillVfxPlayer.ShieldShatter(target, ctx.Caster);   // breaks like glass and vanishes (user, 2026-12-31)
             ctx.Log($"    {ctx.Name(target)}'s shield shatters: <color=#9fd8ff>-{removed}</color> <color=#9aa4b5>({target.Health.Shield} left)</color>");
             return;
         }

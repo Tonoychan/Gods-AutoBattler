@@ -26,7 +26,7 @@ MonoBehaviour:
   removable: 1
   endsWhenCasterFalls: 0
   applyVfx: {fileID: 6855314210357232287, guid: 7c2a9b83b809a0848915fabd9596b68b, type: 3}
-  applyVfxSize: 0.2
+  applyVfxSize: 0.3
   quietApply: 0
   tickVfx: {fileID: 0}
   tickVfxCount: 3
@@ -34,8 +34,12 @@ MonoBehaviour:
   idleVfx: {fileID: 0}
   idleVfxSize: 0.12
   headMark: 0
+  applyText: Heal Break!
   bindMark: 0
   woundMark: 0
+  glowWhileActive: 0
+  statueSprite: {fileID: 0}
+  statueTint: {r: 1, g: 1, b: 1, a: 1}
   components:
   - rid: 6069777049141116979
   references:

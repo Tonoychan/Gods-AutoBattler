@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1b243f4a04eb0954792021302b288c1e, type: 3}
   m_Name: TidalWall
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
-  displayName: Tidal Wall
-  description: '25% chance each round: all enemies must attack him for 1 round, and he takes 30% less damage that round.'
+  displayName: Tidal Wave
+  description: '25% chance each round: a tidal wave crashes over all enemies for 60% magical damage, and all allies gain +5% max HP for the rest of the cycle (stacks up to 3 times).'
   icon: {fileID: 21300000, guid: c40c7dd254a2ee94c88a40affd85c57a, type: 3}
   color: {r: 0.24705882, g: 0.6627451, b: 0.9607843, a: 1}
   category: 0
@@ -24,8 +24,8 @@ MonoBehaviour:
   maxUsesPerBattle: 0
   resetsEachCycle: 1
   targeting:
-    side: 2
-    count: 0
+    side: 0
+    count: 2
     number: 2
     pick: 0
     includeSelf: 1
@@ -33,19 +33,24 @@ MonoBehaviour:
     includeSummons: 0
     row: 0
     maxHealthPercent: 0
+    moreBelowOwnerHp: []
   delivery: 2
   vfx:
-    style: 0
-    color: {r: 0, g: 0, b: 0, a: 0}
+    style: 16
+    color: {r: 0.24705882, g: 0.6627451, b: 0.9607843, a: 1}
     size: 1
     cameraShake: 0
-    impactPrefab: {fileID: 8205706795460263314, guid: 326e86d5729c54e479798cacab220bb2, type: 3}
-    impactPrefabSize: 0.5
+    impactPrefab: {fileID: 0}
+    impactPrefabSize: 0.1
     beamColor: {r: 0, g: 0, b: 0, a: 0}
     beamSize: 1
     beamEveryTarget: 0
+    skyStrike: 0
+    towardTargets: 0
+    tintSlam: 0
   actions:
-  - rid: 6069777469548528431
+  - rid: 6069777656135025344
+  - rid: 6069777656135025345
   passiveEffect: {fileID: 0}
   passiveForTeam: 0
   references:
@@ -56,8 +61,8 @@ MonoBehaviour:
       data:
         chancePercent: 25
         replacesAttack: 0
-    - rid: 6069777469548528431
-      type: {class: ApplyEffectAction, ns: , asm: Assembly-CSharp}
+    - rid: 6069777656135025344
+      type: {class: DamageAction, ns: , asm: Assembly-CSharp}
       data:
         elsewhere: 0
         elsewhereTargets:
@@ -70,7 +75,35 @@ MonoBehaviour:
           includeSummons: 0
           row: 0
           maxHealthPercent: 0
-        effect: {fileID: 11400000, guid: 8e1089298132c8241b0cb4d012a81a49, type: 2}
-        durationRounds: 1
+          moreBelowOwnerHp: []
+        damageType: 1
+        amount:
+          source: 0
+          stat: 4
+          multiplier: 0.6
+          flat: 0
+        canDodge: 1
+        canCrit: 1
+        bonusIfTargetBelowPercent: 0
+        bonusPercent: 50
+        armourPenetrationPercent: 0
+        strikeAgainChancePercent: 0
+    - rid: 6069777656135025345
+      type: {class: ApplyEffectAction, ns: , asm: Assembly-CSharp}
+      data:
+        elsewhere: 1
+        elsewhereTargets:
+          side: 1
+          count: 2
+          number: 2
+          pick: 1
+          includeSelf: 1
+          excludeAttackTarget: 0
+          includeSummons: 0
+          row: 0
+          maxHealthPercent: 0
+          moreBelowOwnerHp: []
+        effect: {fileID: 11400000, guid: ea01f26e4472ac7489530b308d993ced, type: 2}
+        durationRounds: 0
         chancePercent: 100
         onlyIfDamageLanded: 0

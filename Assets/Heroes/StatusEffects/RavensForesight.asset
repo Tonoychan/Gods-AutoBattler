@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b48a17f840b4fca4fa280e1ab2de076d, type: 3}
+  m_Name: RavensForesight
+  m_EditorClassIdentifier: Assembly-CSharp::StatusEffectDefinition
+  displayName: Ravens' Foresight
+  description: Attacks can't be dodged, +15% crit chance.
+  kind: 0
+  icon: {fileID: 21300000, guid: 8ac2ba7e2750f3f4e852f00318837599, type: 3}
+  shortLabel: RAV
+  color: {r: 0.41568628, g: 0.627451, b: 1, a: 1}
+  defaultDuration: 2
+  lastsWholeFight: 0
+  maxStacks: 1
+  isControl: 0
+  countsTurns: 0
+  removable: 1
+  endsWhenCasterFalls: 0
+  applyVfx: {fileID: 0}
+  applyVfxSize: 0.35
+  quietApply: 0
+  tickVfx: {fileID: 0}
+  tickVfxCount: 3
+  tickVfxSize: 0.1
+  idleVfx: {fileID: 0}
+  idleVfxSize: 0.12
+  headMark: 0
+  applyText: 
+  bindMark: 0
+  woundMark: 0
+  glowWhileActive: 0
+  components:
+  - rid: 6069777656135025336
+  - rid: 6069777656135025337
+  references:
+    version: 2
+    RefIds:
+    - rid: 6069777656135025336
+      type: {class: DodgeModifierComponent, ns: , asm: Assembly-CSharp}
+      data:
+        dodgeChance: 0
+        ignoreTargetDodge: 100
+    - rid: 6069777656135025337
+      type: {class: CritModifierComponent, ns: , asm: Assembly-CSharp}
+      data:
+        critChance: 15
+        critDamage: 0

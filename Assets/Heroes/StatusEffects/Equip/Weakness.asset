@@ -25,8 +25,8 @@ MonoBehaviour:
   countsTurns: 0
   removable: 1
   endsWhenCasterFalls: 0
-  applyVfx: {fileID: 5642766282230003982, guid: b5c8ca7ed10b61e499cce8ec3b6e2e4c, type: 3}
-  applyVfxSize: 0.3
+  applyVfx: {fileID: 3384366999043453948, guid: 7c19ad7a926fc084ea69d9ba4fedeeab, type: 3}
+  applyVfxSize: 0.09
   quietApply: 0
   tickVfx: {fileID: 0}
   tickVfxCount: 3
@@ -34,8 +34,12 @@ MonoBehaviour:
   idleVfx: {fileID: 0}
   idleVfxSize: 0.12
   headMark: 0
+  applyText: 
   bindMark: 0
   woundMark: 0
+  glowWhileActive: 0
+  statueSprite: {fileID: 0}
+  statueTint: {r: 1, g: 1, b: 1, a: 1}
   components:
   - rid: 6069777049141117024
   references:

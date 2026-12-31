@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: 27_ChaosChant
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Chaos Chant
-  description: '20% chance when an enemy attacks this hero: Confuse that attacker for 1 round (50% chance it attacks its own ally, or itself if it has none).'
+  description: '20% chance when an enemy attacks this hero: Confuse that attacker for 1 round (it attacks its own ally, or itself if it has none).'
   icon: {fileID: 21300000, guid: 3a71b148b3aeddc46a11b5b528ed0acc, type: 3}
   color: {r: 0.8509804, g: 0.54901963, b: 1, a: 1}
   category: 1
@@ -33,6 +33,7 @@ MonoBehaviour:
     includeSummons: 0
     row: 0
     maxHealthPercent: 0
+    moreBelowOwnerHp: []
   delivery: 2
   vfx:
     style: 0
@@ -44,16 +45,34 @@ MonoBehaviour:
     beamColor: {r: 0, g: 0, b: 0, a: 0}
     beamSize: 1
     beamEveryTarget: 0
+    skyStrike: 0
+    impactOnTop: 0
+    fromBehind: 0
+    towardTargets: 0
+    tintSlam: 0
   actions:
   - rid: 6069777049141117185
   passiveEffect: {fileID: 0}
+  passiveForTeam: 0
   references:
     version: 2
     RefIds:
     - rid: 6069777049141117185
       type: {class: ApplyEffectAction, ns: , asm: Assembly-CSharp}
       data:
-        effect: {fileID: 11400000, guid: 6bb72a27250676a4f8f0c867b98d6d6b, type: 2}
+        elsewhere: 0
+        elsewhereTargets:
+          side: 0
+          count: 0
+          number: 2
+          pick: 0
+          includeSelf: 1
+          excludeAttackTarget: 0
+          includeSummons: 0
+          row: 0
+          maxHealthPercent: 0
+          moreBelowOwnerHp: []
+        effect: {fileID: 11400000, guid: 4522d761c69f10a419873bb2a1a2a100, type: 2}
         durationRounds: 1
         chancePercent: 100
         onlyIfDamageLanded: 0

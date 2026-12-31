@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1b243f4a04eb0954792021302b288c1e, type: 3}
   m_Name: AllSeeingEye
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
-  displayName: All-Seeing Eye
-  description: '30% chance each round: marks the enemy with the lowest HP; all allies deal +20% damage to it for 2 rounds.'
+  displayName: Ravens' Foresight
+  description: '30% chance each round: his ravens scout ahead: for 2 rounds all allies'' attacks can''t be dodged and they get +15% crit chance.'
   icon: {fileID: 21300000, guid: 58e58267b85ea41478ef1793ef2f8213, type: 3}
   color: {r: 0.41568628, g: 0.627451, b: 1, a: 1}
   category: 0
@@ -24,28 +24,31 @@ MonoBehaviour:
   maxUsesPerBattle: 0
   resetsEachCycle: 1
   targeting:
-    side: 0
-    count: 0
+    side: 1
+    count: 2
     number: 2
-    pick: 2
+    pick: 1
     includeSelf: 1
     excludeAttackTarget: 0
     includeSummons: 0
     row: 0
     maxHealthPercent: 0
+    moreBelowOwnerHp: []
   delivery: 2
   vfx:
-    style: 0
-    color: {r: 0, g: 0, b: 0, a: 0}
+    style: 11
+    color: {r: 0.41568628, g: 0.627451, b: 1, a: 1}
     size: 1
     cameraShake: 0
-    impactPrefab: {fileID: 7177991128484655659, guid: 59a35ab9f68edff40b6e5332bed330f5, type: 3}
+    impactPrefab: {fileID: 0}
     impactPrefabSize: 0.35
     beamColor: {r: 0, g: 0, b: 0, a: 0}
     beamSize: 1
     beamEveryTarget: 0
+    skyStrike: 0
+    towardTargets: 0
   actions:
-  - rid: 6069777469548528421
+  - rid: 6069777656135025335
   passiveEffect: {fileID: 0}
   passiveForTeam: 0
   references:
@@ -56,7 +59,7 @@ MonoBehaviour:
       data:
         chancePercent: 30
         replacesAttack: 0
-    - rid: 6069777469548528421
+    - rid: 6069777656135025335
       type: {class: ApplyEffectAction, ns: , asm: Assembly-CSharp}
       data:
         elsewhere: 0
@@ -70,7 +73,8 @@ MonoBehaviour:
           includeSummons: 0
           row: 0
           maxHealthPercent: 0
-        effect: {fileID: 11400000, guid: a1c061eb5531af44c821cafd174e2ca0, type: 2}
+          moreBelowOwnerHp: []
+        effect: {fileID: 11400000, guid: 83b0fd5fef24ac64ab015e37ba5240b4, type: 2}
         durationRounds: 2
         chancePercent: 100
         onlyIfDamageLanded: 0

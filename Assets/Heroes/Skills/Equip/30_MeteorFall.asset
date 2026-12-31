@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: 30_MeteorFall
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Meteor Fall
-  description: '20% chance on turn: 200% magical damage to one enemy, 10% chance to strike again.'
+  description: '10% chance on turn: a meteor hits one enemy for 200% magical damage; the ground cracks and it is Stunned and Burns (8% ATK magical) for 1 round. 10% chance to strike again.'
   icon: {fileID: 21300000, guid: 962ffb9c1ed43ba4991a80987a80ef9a, type: 3}
   color: {r: 1, g: 0.2901961, b: 0.101960786, a: 1}
   category: 1
@@ -33,6 +33,7 @@ MonoBehaviour:
     includeSummons: 0
     row: 0
     maxHealthPercent: 0
+    moreBelowOwnerHp: []
   delivery: 2
   vfx:
     style: 12
@@ -44,20 +45,40 @@ MonoBehaviour:
     beamColor: {r: 0, g: 0, b: 0, a: 0}
     beamSize: 1
     beamEveryTarget: 0
+    skyStrike: 0
+    impactOnTop: 0
+    fromBehind: 0
+    towardTargets: 0
+    tintSlam: 0
   actions:
   - rid: 6069777049141116982
+  - rid: 6069777679439888713
+  - rid: 6069777679439888714
   passiveEffect: {fileID: 0}
+  passiveForTeam: 0
   references:
     version: 2
     RefIds:
     - rid: 6069777049141116981
       type: {class: ChanceTrigger, ns: , asm: Assembly-CSharp}
       data:
-        chancePercent: 20
+        chancePercent: 10
         replacesAttack: 0
     - rid: 6069777049141116982
       type: {class: DamageAction, ns: , asm: Assembly-CSharp}
       data:
+        elsewhere: 0
+        elsewhereTargets:
+          side: 0
+          count: 0
+          number: 2
+          pick: 0
+          includeSelf: 1
+          excludeAttackTarget: 0
+          includeSummons: 0
+          row: 0
+          maxHealthPercent: 0
+          moreBelowOwnerHp: []
         damageType: 1
         amount:
           source: 0
@@ -70,3 +91,41 @@ MonoBehaviour:
         bonusPercent: 50
         armourPenetrationPercent: 0
         strikeAgainChancePercent: 10
+    - rid: 6069777679439888713
+      type: {class: ApplyEffectAction, ns: , asm: Assembly-CSharp}
+      data:
+        elsewhere: 0
+        elsewhereTargets:
+          side: 0
+          count: 0
+          number: 2
+          pick: 0
+          includeSelf: 1
+          excludeAttackTarget: 0
+          includeSummons: 0
+          row: 0
+          maxHealthPercent: 0
+          moreBelowOwnerHp: []
+        effect: {fileID: 11400000, guid: 334153b4c34c48245b83db48b360c88e, type: 2}
+        durationRounds: 1
+        chancePercent: 100
+        onlyIfDamageLanded: 1
+    - rid: 6069777679439888714
+      type: {class: ApplyEffectAction, ns: , asm: Assembly-CSharp}
+      data:
+        elsewhere: 0
+        elsewhereTargets:
+          side: 0
+          count: 0
+          number: 2
+          pick: 0
+          includeSelf: 1
+          excludeAttackTarget: 0
+          includeSummons: 0
+          row: 0
+          maxHealthPercent: 0
+          moreBelowOwnerHp: []
+        effect: {fileID: 11400000, guid: 5f9adf1a78c554744a45109f25ca9179, type: 2}
+        durationRounds: 1
+        chancePercent: 100
+        onlyIfDamageLanded: 1

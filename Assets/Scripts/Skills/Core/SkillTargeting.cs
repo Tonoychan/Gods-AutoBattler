@@ -40,6 +40,7 @@ public enum TargetPick
     [Tooltip("The enemy the hero just attacked (On Attack skills). Falls back to the battle's rule.")] AttackTarget,
     [Tooltip("Heroes with the most removable debuffs first; random when nobody has one (cleanses).")] MostDebuffs,
     [Tooltip("Units with a shield first (biggest first, summons included); else the attacked enemy, else the battle's rule.")] Shielded,
+    [Tooltip("Farthest from the caster: the rearmost of the other team's lineup.")] Farthest,
 }
 
 /// <summary>Who a skill affects. Only living heroes are ever picked.</summary>
@@ -60,6 +61,21 @@ public class SkillTargeting
     public RowFilter row = RowFilter.Any;
     [Tooltip("Only heroes at or below this % of max HP (0 = no limit).")]
     [Range(0, 100)] public float maxHealthPercent;
+    [Tooltip("One more target for each of these % HP the caster is at or below (e.g. 40, 15: +1 under 40%, +2 under 15%).")]
+    public float[] moreBelowOwnerHp = new float[0];
+
+    /// <summary>How many heroes a Several pick takes now (the base number plus the caster's low-HP extras).</summary>
+    int Wanted(SkillContext ctx)
+    {
+        if (count == TargetCount.One) return 1;
+        int n = Mathf.Max(1, number);
+        if (moreBelowOwnerHp != null && ctx.Caster != null)
+        {
+            float hp = ctx.Caster.Health.Normalized * 100f;
+            foreach (float p in moreBelowOwnerHp) if (hp <= p + 0.001f) n++;
+        }
+        return n;
+    }
 
     /// <summary>The nearest free cell in the team's front column for a hero further back.</summary>
     public static bool FreeFrontCell(IEnumerable<HeroCombatant> team, HeroCombatant hero, out Vector2Int cell)
@@ -104,6 +120,7 @@ public class SkillTargeting
         TargetPick.AttackTarget => "the attacked enemy",
         TargetPick.MostDebuffs => "debuffed first",
         TargetPick.Shielded => "shielded first",
+        TargetPick.Farthest => "rearmost",
         _ => "random",
     };
 
@@ -134,7 +151,7 @@ public class SkillTargeting
             if (taunters.Count > 0)
             {
                 var forced = new List<HeroCombatant>();
-                int want = count == TargetCount.One ? 1 : Mathf.Max(1, number);
+                int want = Wanted(ctx);
                 while (forced.Count < want && taunters.Count > 0) { forced.Add(taunters[0]); pool.Remove(taunters[0]); taunters.RemoveAt(0); }
                 if (forced.Count >= want) return Guarded(ctx, forced);
                 var rest = ResolveFrom(ctx, pool, want - forced.Count);
@@ -142,7 +159,7 @@ public class SkillTargeting
                 return Guarded(ctx, forced);
             }
         }
-        var picked = ResolveFrom(ctx, pool, count == TargetCount.One ? 1 : Mathf.Max(1, number));
+        var picked = ResolveFrom(ctx, pool, Wanted(ctx));
         return side == TargetSide.Enemies ? Guarded(ctx, picked) : picked;
     }
 
@@ -200,6 +217,9 @@ public class SkillTargeting
             case TargetPick.Nearest:
                 float x = caster.transform.position.x;
                 return pool.OrderBy(h => Mathf.Abs(h.transform.position.x - x)).First();
+            case TargetPick.Farthest:
+                float fx = caster.transform.position.x;
+                return pool.OrderByDescending(h => Mathf.Abs(h.transform.position.x - fx)).First();
             case TargetPick.BackRow:
                 var back = pool.Where(h => h.Row == FormationRow.Back).ToList();
                 var from = back.Count > 0 ? back : pool;

@@ -706,7 +706,10 @@ public class BattleManager : MonoBehaviour, IBattle
         if (skills == null || !EnemiesOf(attacker).Contains(defender)) { if (skills != null) skills.AttacksMade++; yield return BasicAttack(attacker, defender, null); yield break; }
 
         float factor = 1f;
+        var guarded = defender;
         if (!defender.IsSummon) defender = Combat.Intercept(this, defender, out factor);
+        bool stepIn = defender != guarded && !Instant;   // the guard is seen stepping in front of the ally
+        if (stepIn) yield return defender.StepInFront(guarded, attacker);
         // Mirror skills that fire on this attack roll now, so their mirror images strike together with it
         skills.AttacksMade++;
         var mirrors = new List<MirrorStrike>();
@@ -724,6 +727,7 @@ public class BattleManager : MonoBehaviour, IBattle
             }
 
         yield return BasicAttack(attacker, defender, mirrors, factor);
+        if (stepIn) yield return defender.StepBack();
         AnnounceDeaths();
         if (mirrors.Count > 0) yield return ResolveReactions();
         yield return AnswerAttack(defender, attacker);
@@ -797,6 +801,7 @@ public class BattleManager : MonoBehaviour, IBattle
             }
             var first = mirrors[0].State.Definition;
             attacker.ShowCallout(first.DisplayName, first.color);
+            SkillVfxPlayer.Glow(attacker, first.color);
             if (images.Count > 0) SkillVfxPlayer.Flash(attacker, first.color);   // the images appear in a flash
             BattleSfx.Play(BattleFxLibrary.Instance != null ? BattleFxLibrary.Instance.skillCastSound : null);
         }
@@ -933,6 +938,7 @@ public class BattleManager : MonoBehaviour, IBattle
         void Callout()
         {
             caster.ShowCallout(skill.DisplayName, skill.color);
+            SkillVfxPlayer.Glow(caster, skill.color);   // every cast: the caster's outline flares in the skill's colour
             BattleSfx.Play(BattleFxLibrary.Instance != null ? BattleFxLibrary.Instance.skillCastSound : null);
         }
 
@@ -948,6 +954,28 @@ public class BattleManager : MonoBehaviour, IBattle
                      !(dashes && !EnemiesOf(caster).Contains(primary));   // no dashing at allies
         var vfx = skill.vfx;
         bool hasVfx = vfx != null && vfx.Enabled;
+        // a melee skill with several enemies: the hero charges each one in turn and strikes it himself
+        // (the same hits in the same order as Apply(): every target, then the "elsewhere" actions)
+        if (moves && skill.delivery == SkillDelivery.Melee && targets.Count > 1 && targets.All(t => EnemiesOf(caster).Contains(t)))
+        {
+            bool first = true;
+            foreach (var t in targets.ToList())
+            {
+                if (t == null || t.Health.IsDead) continue;
+                var target = t;
+                if (!first) SkillVfxPlayer.Glow(caster, skill.color);   // the outline flares on every charge (the first: with the callout)
+                yield return Strike(caster, target, false, () =>
+                {
+                    if (hasVfx) SkillVfxPlayer.PlayImpacts(vfx, vfx.ColorFor(skill), new[] { target }, caster);
+                    SkillAction.RunOn(ctx, target);
+                }, first ? Callout : null);
+                first = false;
+            }
+            SkillAction.RunElsewhere(ctx);
+            if (caster.Effects != null && skill.actions.Any(a => a != null && a.DealsDamage)) caster.Effects.ConsumeOnAttack(this);
+            yield return Wait(instantSkillDelay);
+            yield break;
+        }
         if (moves)
         {
             var images = skill.delivery == SkillDelivery.Mirror ? SpawnMirrors(caster, primary, targets, skill.color) : null;
@@ -958,13 +986,24 @@ public class BattleManager : MonoBehaviour, IBattle
             {
                 var arrowColor = vfx.ColorFor(skill);
                 float arrowLength = SkillVfxPlayer.BoundsOf(caster).size.y * 0.55f * vfx.size;
-                arrow = (from, to, arrive) => ArrowShot.Fire(from, to, arrowColor, arrowLength, arrive);
+                var others = targets.Where(t => t != null && t != primary).ToList();
+                arrow = (from, to, arrive) =>
+                {
+                    ArrowShot.Fire(from, to, arrowColor, arrowLength, arrive);
+                    // one arrow to each other target too (e.g. Fire Arrow Volley); the hits land with the main arrow
+                    foreach (var t in others)
+                    {
+                        var b = SkillVfxPlayer.BoundsOf(t);
+                        ArrowShot.Fire(from, new Vector3(b.center.x, b.min.y + b.size.y * 0.55f, from.z), arrowColor, arrowLength, null);
+                    }
+                };
             }
             // a ranged skill may tint / resize the hero's beam (e.g. a small red beam)
             bool beamLook = arrow == null && skill.delivery == SkillDelivery.Ranged && vfx != null && vfx.HasBeamLook;
             if (beamLook) caster.SetBeamLook(vfx.beamColor.a > 0f ? vfx.beamColor : skill.color, vfx.beamSize);
             bool split = arrow == null && skill.delivery == SkillDelivery.Ranged && vfx != null && vfx.beamEveryTarget && targets.Count > 1;
             if (split) caster.SetBeamSplit(targets.Where(t => t != primary));
+            caster.StrikeFromBehind = skill.delivery == SkillDelivery.Melee && vfx != null && vfx.fromBehind;   // e.g. Assassinate
             yield return Strike(caster, primary, skill.delivery == SkillDelivery.Ranged, () =>
             {
                 if (hasVfx) SkillVfxPlayer.PlayImpacts(vfx, vfx.ColorFor(skill), targets, caster);
@@ -985,7 +1024,7 @@ public class BattleManager : MonoBehaviour, IBattle
             if (hasVfx && SkillVfxPlayer.Travels(vfx.style))
             {
                 // the bolt / chakra goes target to target: each one is hit as it arrives
-                var chain = SkillVfxPlayer.ChainOrder(caster, targets);
+                var chain = SkillVfxPlayer.TravelOrder(vfx.style, caster, targets);
                 float hop = SkillVfxPlayer.HopTime(vfx.style);
                 SkillVfxPlayer.Play(vfx, vfx.ColorFor(skill), caster, chain, 0f);
                 foreach (var t in chain)
@@ -998,7 +1037,9 @@ public class BattleManager : MonoBehaviour, IBattle
                 yield return Wait(instantSkillDelay);
                 yield break;
             }
-            if (hasVfx) SkillVfxPlayer.Play(vfx, vfx.ColorFor(skill), caster, targets, hitAt);
+            if (hasVfx && vfx.style == SkillVfxStyle.SoulDrain)
+                hitAt = Mathf.Max(hitAt, SoulWisp.Play(ctx.TriggerSource, caster, vfx.ColorFor(skill)));   // lands with the soul
+            else if (hasVfx) SkillVfxPlayer.Play(vfx, vfx.ColorFor(skill), caster, targets, hitAt);
             yield return Wait(hitAt);
             Apply();
             yield return Wait(instantSkillDelay);
@@ -1065,6 +1106,7 @@ public class BattleManager : MonoBehaviour, IBattle
                     Log($"  {Name(saver)} uses <color=#{ColorUtility.ToHtmlStringRGB(skill.color)}><b>{skill.DisplayName}</b></color> " +
                         $"<color=#9aa4b5>— {Name(dying)} would have died</color>");
                     saver.ShowCallout(skill.DisplayName, skill.color);
+                    SkillVfxPlayer.Glow(saver, skill.color);
                     SkillAction.RunAll(ctx, targets);
                 };
             }
@@ -1390,6 +1432,12 @@ public class BattleManager : MonoBehaviour, IBattle
         if (r.dodged)
         {
             Log($"  {Name(attacker)} {move} {Name(defender)}… <color=#b0b0b0>dodged!</color>");
+            return;
+        }
+        if (r.immune)
+        {
+            Log($"  {Name(attacker)} {move} {Name(defender)}… <color=#ffd966>immune!</color> " +
+                $"<color=#9aa4b5>({defender.Health.Current}/{defender.Health.Max} HP left)</color>");   // the server parity test reads every HP
             return;
         }
         string kind = r.type == DamageType.Magical ? "magical" : "physical";

@@ -39,7 +39,9 @@ Shader "Custom/SpriteSilhouette"
 
             fixed4 frag (v2f i) : SV_Target
             {
-                float a = tex2D(_MainTex, i.uv).a * i.color.a;
+                // faint stray pixels around the art (bg residue, frame smoothing) stack up over the 16 glow copies into
+                // visible specks: drop alpha under ~10%, keep a soft edge above it
+                float a = smoothstep(0.1, 0.3, tex2D(_MainTex, i.uv).a) * i.color.a;
                 return fixed4(i.color.rgb * _Intensity, a);
             }
             ENDCG

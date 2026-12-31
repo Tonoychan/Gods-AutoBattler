@@ -20,6 +20,8 @@ public class SpriteGlow : MonoBehaviour
     SpriteRenderer[] inner, outer;
     Color color;
     float duration, age, width;
+    /// <summary>While true the glow stays lit (pulsing); set false and it fades out.</summary>
+    public bool Held;
 
     /// <param name="duration">Seconds the outline stays (fades in and out within it).</param>
     /// <param name="widthFraction">Outline thickness as a fraction of the hero's height.</param>
@@ -72,6 +74,7 @@ public class SpriteGlow : MonoBehaviour
     {
         if (source == null || !source.gameObject.activeInHierarchy) { Destroy(gameObject); return; }
         age += Time.deltaTime;
+        if (Held) age = Mathf.Min(age, duration * 0.5f);   // hold at full strength
         if (age >= duration) { Destroy(gameObject); return; }
 
         // fade in fast, hold with a pulse, fade out

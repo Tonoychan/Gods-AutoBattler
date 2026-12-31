@@ -348,7 +348,7 @@ public sealed class SimBattleRunner : IBattle
         var def = state.Definition;
         bool dashes = def.delivery is SkillDelivery.Melee or SkillDelivery.Mirror or SkillDelivery.WithAttack;
         bool moves = def.delivery != SkillDelivery.Instant && targets[0] != caster && !(dashes && !EnemiesOf(caster).Contains(targets[0]));
-        if (!moves && def.vfx != null && SkillVfxPlayer.Travels(def.vfx.style)) targets = SkillVfxPlayer.ChainOrder(caster, targets);
+        if (!moves && def.vfx != null && SkillVfxPlayer.Travels(def.vfx.style)) targets = SkillVfxPlayer.TravelOrder(def.vfx.style, caster, targets);
         SkillAction.RunAll(ctx, targets);
         if (state.Definition.actions.Any(a => a != null && a.DealsDamage)) caster.Effects.ConsumeOnAttack(this);
         return true;
@@ -402,6 +402,7 @@ public sealed class SimBattleRunner : IBattle
                 if (!trigger.IsPassive && c.Effects.IsSilenced) continue;
                 if (TryUseSkill(c, state, source, null))
                 {
+                    AnnounceDeaths();   // as Unity: a hero killed by a round-start skill falls now, so "when a hero falls" skills go off at once
                     RunExtraAttacks();
                     ResolveReactions();
                 }
@@ -420,7 +421,7 @@ public sealed class SimBattleRunner : IBattle
                 var trigger = state.Definition.trigger;
                 if (trigger == null || !state.IsReady(Round) || !trigger.CheckRoundEnd(state, this, out var source)) continue;
                 if (c.Effects.IsSilenced) continue;
-                if (TryUseSkill(c, state, source, null)) ResolveReactions();
+                if (TryUseSkill(c, state, source, null)) { AnnounceDeaths(); ResolveReactions(); }   // as Unity RoundEndSkills
             }
         }
     }

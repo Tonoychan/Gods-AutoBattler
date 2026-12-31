@@ -18,7 +18,7 @@ MonoBehaviour:
   icon: {fileID: -606357570, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: DSM
   color: {r: 0.7882353, g: 0.7882353, b: 0.7882353, a: 1}
-  defaultDuration: 1
+  defaultDuration: 2
   lastsWholeFight: 0
   maxStacks: 1
   isControl: 1
@@ -33,9 +33,13 @@ MonoBehaviour:
   tickVfxSize: 0.1
   idleVfx: {fileID: 0}
   idleVfxSize: 0.12
-  headMark: 0
+  headMark: 9
+  applyText: Disarmed!
   bindMark: 0
   woundMark: 0
+  glowWhileActive: 0
+  statueSprite: {fileID: 0}
+  statueTint: {r: 1, g: 1, b: 1, a: 1}
   components:
   - rid: 6069777049141117090
   references:

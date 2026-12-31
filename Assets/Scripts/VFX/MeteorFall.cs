@@ -13,6 +13,9 @@ public class MeteorFall : MonoBehaviour
     const float After = 0.9f;                // the trail, ring and embers fade out after the hit
 
     static Sprite rockSprite, puffSprite;
+    // the user's meteor art (Resources/Meteor/Meteor.png: the rock at the bottom, its flame tail pointing up); null = the code-drawn rock
+    static Sprite art;
+    static bool artLooked;
     static Material mat;
     static readonly Color Hot = new Color(1f, 0.85f, 0.4f);
     static readonly Color Fire = new Color(1f, 0.45f, 0.12f);
@@ -68,7 +71,7 @@ public class MeteorFall : MonoBehaviour
     {
         shadow = Part(puffSprite, mat, groundOrder);
         halo = Part(SkillVfxPlayer.GlowSprite, SkillVfxPlayer.GlowMat, frontOrder);
-        rock = Part(rockSprite, mat, frontOrder + 1);
+        rock = Part(art != null ? art : rockSprite, mat, frontOrder + 1);
         core = Part(SkillVfxPlayer.GlowSprite, SkillVfxPlayer.GlowMat, frontOrder + 2);
         flash = Part(SkillVfxPlayer.GlowSprite, SkillVfxPlayer.GlowMat, frontOrder + 3);
         ring = Part(SkillVfxPlayer.RingSprite, SkillVfxPlayer.RingMat, groundOrder);
@@ -101,9 +104,19 @@ public class MeteorFall : MonoBehaviour
             float pulse = 1f + 0.1f * Mathf.Sin(age * 50f);
 
             rock.transform.position = pos;
-            rock.transform.rotation = Quaternion.Euler(0f, 0f, age * 420f);
-            rock.transform.localScale = Vector3.one * size;
-            rock.color = Color.Lerp(new Color(0.55f, 0.3f, 0.2f), new Color(1f, 0.6f, 0.35f), k);
+            if (art != null)
+            {
+                // the painted meteor: its tail points back along the fall, no tint
+                rock.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(-dir.y, -dir.x) * Mathf.Rad2Deg - 90f);
+                rock.transform.localScale = Vector3.one * size * 3.6f / Mathf.Max(0.01f, art.bounds.size.y);   // the rock is ~1/4 of the picture: about the old rock's size
+                rock.color = Color.white;
+            }
+            else
+            {
+                rock.transform.rotation = Quaternion.Euler(0f, 0f, age * 420f);
+                rock.transform.localScale = Vector3.one * size;
+                rock.color = Color.Lerp(new Color(0.55f, 0.3f, 0.2f), new Color(1f, 0.6f, 0.35f), k);
+            }
             halo.transform.position = pos - dir * size * 0.15f;
             halo.transform.localScale = new Vector3(size * 2.6f, size * 2.6f, 1f) * pulse;
             halo.color = new Color(Fire.r, Fire.g, Fire.b, 0.85f * Mathf.Clamp01(age / 0.1f));
@@ -203,7 +216,12 @@ public class MeteorFall : MonoBehaviour
                 size = h * Random.Range(0.3f, 0.45f), life = Random.Range(0.6f, 0.9f), grow = 1f,
                 spin = Random.Range(-60f, 60f), color = Smoke,
             });
-        if (target != null) SkillVfxPlayer.ImpactOn(vfx, target);
+        if (target != null)
+        {
+            SkillVfxPlayer.ImpactOn(vfx, target);
+            // the ground splits under it (look only; user, 2026-12-31): the cracks, rocks and dust, without a second burst
+            EarthShatter.Play(null, new[] { target }, new SkillVfx { size = vfx != null ? vfx.size : 1f }, 0.02f);
+        }
     }
 
     // ---------------------------------------------------------------- sprites
@@ -211,6 +229,7 @@ public class MeteorFall : MonoBehaviour
     static void Build()
     {
         SkillVfxPlayer.BuildAssets();
+        if (!artLooked) { artLooked = true; art = Resources.Load<Sprite>("Meteor/Meteor"); }
         if (mat != null) return;
         var shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
         if (shader == null) shader = Shader.Find("Sprites/Default");

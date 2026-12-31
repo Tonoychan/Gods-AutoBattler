@@ -35,15 +35,17 @@ MonoBehaviour:
     maxHealthPercent: 0
   delivery: 2
   vfx:
-    style: 0
-    color: {r: 0, g: 0, b: 0, a: 0}
+    style: 11
+    color: {r: 1, g: 0.42, b: 0.72, a: 1}
     size: 1
     cameraShake: 0
-    impactPrefab: {fileID: 6855314210357232287, guid: 7c2a9b83b809a0848915fabd9596b68b, type: 3}
-    impactPrefabSize: 0.3
+    impactPrefab: {fileID: 178823773129269236, guid: 09047415b87544322b157ca9535d92ed, type: 3}
+    impactPrefabSize: 0.5
     beamColor: {r: 0, g: 0, b: 0, a: 0}
     beamSize: 1
     beamEveryTarget: 0
+    skyStrike: 0
+    towardTargets: 0
   actions:
   - rid: 6069777469548528426
   passiveEffect: {fileID: 0}

@@ -18,7 +18,8 @@ public class HeroCombatCatalogTests
         Assert.True(cat.TryGet("Rama", out var rama));
         Assert.Equal(90, rama.MaxHealth);
         Assert.Equal(14, rama.BaseStats.attack);
-        Assert.Equal(40, cat.ListHeroIds().Count);   // the launch heroes: seasonal ones, summons and enemies are found by name only
+        Assert.Equal(39, cat.ListHeroIds().Count);   // the launch heroes (Maui went seasonal 2026-12-30): seasonal ones, summons and enemies are found by name only
+        Assert.True(cat.TryGet("Maui", out var maui) && !maui.Playable);
         Assert.True(cat.TryGet("Agni", out _));
     }
 

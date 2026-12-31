@@ -11,14 +11,14 @@ using UnityEngine;
 /// </summary>
 public class StunMarks
 {
-    public enum Style { None, Hash, Swirl, Lines, Dazzle, Muted, Locked, Speechless }
+    public enum Style { None, Hash, Swirl, Lines, Dazzle, Muted, Locked, Speechless, Target, Disarmed }
 
     /// <summary>The look used in every battle.</summary>
     public static Style Current = Style.Swirl;
 
     const int Max = 6;
     readonly SpriteRenderer[] parts = new SpriteRenderer[Max];
-    static Sprite hashSprite, swirlSprite, lineSprite, sparkSprite, bubbleSprite, lockSprite, dotSprite;
+    static Sprite hashSprite, swirlSprite, lineSprite, sparkSprite, bubbleSprite, lockSprite, dotSprite, reticleSprite, swordSprite;
     float shownFor;
 
     public StunMarks(Transform root)
@@ -130,6 +130,28 @@ public class StunMarks
                 break;
             }
 
+            case Style.Target:
+            {
+                // a hunter's target lock: a crosshair ring over the chest, turning slowly and pulsing
+                float beat = 1f + 0.08f * Mathf.Sin(t * 6f);
+                Show(parts[used++], ReticleSprite(), head + Vector3.down * h * 0.45f, h * 0.55f * pop * beat, t * 45f,
+                     Color.Lerp(color, Color.white, 0.1f), layer, SkillVfxPlayer.Order);   // over every hero: a back-row target stays visible
+                break;
+            }
+
+            case Style.Disarmed:
+            {
+                // a sword crossed out by a red slash, bobbing in front of the head (can't make normal attacks)
+                float bob = Mathf.Sin(t * 3f) * h * 0.015f;
+                var at = head + new Vector3(Front(head) * h * 0.3f, -h * 0.1f + bob, 0f);
+                int top = SkillVfxPlayer.Order;   // over every hero: a back-row hero's mark stays visible
+                Show(parts[used++], SwordSprite(), at, h * 0.36f * pop, Mathf.Sin(t * 2.3f) * 5f, Color.white, layer, top);
+                var slash = parts[used++];
+                Show(slash, LineSprite(), at, h * 0.42f * pop, -45f, new Color(1f, 0.2f, 0.18f), layer, top + 1);
+                slash.transform.localScale = new Vector3(slash.transform.localScale.x, slash.transform.localScale.y * 0.75f, 1f);
+                break;
+            }
+
             case Style.Speechless:
                 // three grey dots rise from the head one after another and fade: "..."
                 for (int i = 0; i < 3; i++)
@@ -198,6 +220,28 @@ public class StunMarks
             best = Mathf.Min(best, Mathf.Abs(r - t * step));
         }
         return best;
+    }, 0.07f);
+
+    static Sprite ReticleSprite() => reticleSprite != null ? reticleSprite : reticleSprite = Draw("TargetReticle", 128, (x, y) =>
+    {
+        // a ring, four ticks pointing in from outside (a gap in the middle) and a centre dot
+        float r = Mathf.Sqrt(x * x + y * y);
+        float d = Mathf.Abs(r - 0.6f);
+        d = Mathf.Min(d, Seg(x, y, 0f, 0.38f, 0f, 0.88f));
+        d = Mathf.Min(d, Seg(x, y, 0f, -0.38f, 0f, -0.88f));
+        d = Mathf.Min(d, Seg(x, y, 0.38f, 0f, 0.88f, 0f));
+        d = Mathf.Min(d, Seg(x, y, -0.38f, 0f, -0.88f, 0f));
+        return Mathf.Min(d, Mathf.Max(0f, r - 0.05f));
+    }, 0.06f);
+
+    // a sword pointing up and right: blade, cross guard, grip and pommel
+    static Sprite SwordSprite() => swordSprite != null ? swordSprite : swordSprite = Draw("DisarmSword", 128, (x, y) =>
+    {
+        float d = Seg(x, y, -0.3f, -0.3f, 0.62f, 0.62f) - 0.05f;                // blade (a bit thicker than the stroke)
+        d = Mathf.Min(d, Seg(x, y, -0.48f, -0.12f, -0.12f, -0.48f));            // cross guard
+        d = Mathf.Min(d, Seg(x, y, -0.3f, -0.3f, -0.6f, -0.6f));                // grip
+        d = Mathf.Min(d, Mathf.Sqrt((x + 0.66f) * (x + 0.66f) + (y + 0.66f) * (y + 0.66f)) - 0.05f);   // pommel
+        return Mathf.Max(0f, d);
     }, 0.07f);
 
     static Sprite LineSprite() => lineSprite != null ? lineSprite : lineSprite = Draw("StunLine", 64, (x, y) =>

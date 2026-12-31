@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: VampiricAura
   m_EditorClassIdentifier: Assembly-CSharp::StatusEffectDefinition
   displayName: Vampiric Aura
-  description: Heals 15% of damage dealt.
+  description: Heals 50% of damage dealt.
   kind: 0
   icon: {fileID: -651057808, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: VAM
@@ -44,4 +44,4 @@ MonoBehaviour:
     - rid: 6069777049141117005
       type: {class: LifestealComponent, ns: , asm: Assembly-CSharp}
       data:
-        percent: 15
+        percent: 50

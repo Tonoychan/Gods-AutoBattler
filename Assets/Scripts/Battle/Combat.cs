@@ -48,7 +48,8 @@ public static class Combat
         var tFx = target.Effects;
 
         if (aFx != null) raw *= aFx.OutgoingMultiplier(spec.type, target);
-        if (tFx != null) raw *= tFx.IncomingMultiplier(spec.type);
+        float incoming = tFx != null ? tFx.IncomingMultiplier(spec.type) : 1f;
+        raw *= incoming;
 
         var mods = new HitModifiers { armourPenetration = spec.armourPenetration };
         if (aFx != null)
@@ -68,6 +69,7 @@ public static class Combat
 
         if (attacker != null) target.LastAttacker = attacker;
         r.ownImpact = spec.ownImpact;
+        r.immune = !r.dodged && incoming <= 0f;
         r = target.Health.TakeDamage(r);
         Credit(attacker, target, r);
         spec.onApplied?.Invoke(r);
@@ -106,6 +108,7 @@ public static class Combat
         if (counter > 0f && !attacker.Health.IsDead && Roll(spec.rng) < counter)
         {
             target.ShowCallout("Counter!", new Color(1f, 0.55f, 0.3f));
+            if (attacker.IsAttacking) attacker.FlinchAfterSwing = true;   // visual only: the flinch waits for its swing to end
             SkillVfxPlayer.Glow(target, new Color(1f, 0.55f, 0.3f));   // the buff look: an outline glow
             battle?.Log($"    {Name(battle, target)} <color=#ff9a50><b>counterattacks</b></color>!");
             var c = Hit(battle, target, attacker, target.Hero.Stats.attack * power,
@@ -126,7 +129,9 @@ public static class Combat
                 foreach (var c in e.Definition.components)
                 {
                     float chance = c != null ? c.InterceptChancePercent(e) : 0f;
-                    if (chance <= 0f || BattleRandom.Value * 100f >= chance) continue;
+                    if (chance <= 0f) continue;
+                    float roll = BattleRandom.Value;
+                    if (!SkillDebug.ForceChances && roll * 100f >= chance) continue;
                     factor = Mathf.Max(0f, 1f - c.InterceptReductionPercent(e) / 100f);
                     mate.ShowCallout(e.Definition.DisplayName, e.Definition.color);
                     battle.Log($"  {battle.NameOf(mate)} steps in front of {battle.NameOf(target)} <color=#9aa4b5>({e.Definition.DisplayName})</color>");

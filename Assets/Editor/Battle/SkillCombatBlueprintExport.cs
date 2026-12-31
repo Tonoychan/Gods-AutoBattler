@@ -70,6 +70,8 @@ public static class SkillCombatBlueprintExport
         sb.Append(',');
         sb.Append(JsonKv("lastsWholeFight", e.lastsWholeFight));
         sb.Append(',');
+        sb.Append(JsonKv("survivesCycles", e.survivesCycles));
+        sb.Append(',');
         sb.Append(JsonKv("maxStacks", e.maxStacks));
         sb.Append(',');
         sb.Append(JsonKv("isControl", e.isControl));
@@ -222,6 +224,7 @@ public static class SkillCombatBlueprintExport
         sb.Append(JsonKv("row", (int)t.row));
         sb.Append(',');
         sb.Append(JsonKv("maxHealthPercent", t.maxHealthPercent));
+        sb.Append(",\"moreBelowOwnerHp\":[").Append(string.Join(",", (t.moreBelowOwnerHp ?? new float[0]).Select(v => v.ToString(System.Globalization.CultureInfo.InvariantCulture)))).Append(']');
         sb.Append('}');
         return sb.ToString();
     }

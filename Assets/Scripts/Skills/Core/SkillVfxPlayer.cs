@@ -24,8 +24,38 @@ public class SkillVfxPlayer : MonoBehaviour
     public static readonly Color ShieldColor = new Color(0.55f, 0.85f, 1f);
 
     static SkillVfxPlayer host;
-    internal static Sprite GlowSprite, RingSprite, StarSprite, PlusSprite, PetalSprite;
-    internal static Material GlowMat, RingMat, StarMat, PlusMat, PetalMat;
+    internal static Sprite GlowSprite, RingSprite, StarSprite, PlusSprite, PetalSprite, CrescentSprite;
+    internal static Material GlowMat, RingMat, StarMat, PlusMat, PetalMat, CrescentMat;
+
+    /// <summary>Toon (cel) look for the code-drawn effects: hard colour bands with a dark rim instead of soft glows
+    /// (Custom/ToonSprite, kept in builds by Resources/ToonSpriteMat). Off = the soft additive glow. Applies at once.</summary>
+    public static bool Toon
+    {
+        get => toon;
+        set
+        {
+            toon = value;
+            if (GlowMat == null) return;    // BuildAssets picks it up
+            var sh = EffectShader();
+            foreach (var m in new[] { GlowMat, RingMat, StarMat, PlusMat, PetalMat, CrescentMat }) if (m != null) m.shader = sh;
+            GlowMat.SetFloat("_Opacity", GlowOpacity);
+        }
+    }
+    static bool toon;   // off: the user kept the soft glows (2026-12-30); the bench switch still tries it
+    // the soft glow (auras, charge-up, halos) stays see-through under toon, so it never hides the hero it sits on
+    const float GlowOpacity = 0.5f;
+
+    static Shader EffectShader()
+    {
+        Shader sh = null;
+        if (toon)
+        {
+            var keep = Resources.Load<Material>("ToonSpriteMat");
+            sh = keep != null ? keep.shader : Shader.Find("Custom/ToonSprite");
+        }
+        if (sh == null) sh = Shader.Find("Custom/AdditiveSprite");
+        return sh != null ? sh : Shader.Find("Sprites/Default");
+    }
     bool shaking;
 
     // ================= public API =================
@@ -37,26 +67,45 @@ public class SkillVfxPlayer : MonoBehaviour
     internal static void ShakeCamera(float duration, float magnitude) { if (!BattleVisuals.Quiet) Host().StartCoroutine(Host().Shake(duration, magnitude)); }
 
     /// <summary>Styles where something travels target to target (each target is hit as it arrives).</summary>
-    public static bool Travels(SkillVfxStyle style) => style == SkillVfxStyle.ChainLightning || style == SkillVfxStyle.Chakra;
+    public static bool Travels(SkillVfxStyle style) => style == SkillVfxStyle.ChainLightning || style == SkillVfxStyle.Chakra || style == SkillVfxStyle.SunBeam;
 
     /// <summary>Seconds between hits for a travelling style.</summary>
-    public static float HopTime(SkillVfxStyle style) => style == SkillVfxStyle.Chakra ? ChakraThrow.Hop : ChainHop;
+    public static float HopTime(SkillVfxStyle style) => style == SkillVfxStyle.Chakra ? ChakraThrow.Hop : style == SkillVfxStyle.SunBeam ? SunBeam.Hop : ChainHop;
 
-    /// <summary>Chain order: from the caster to the nearest target, then on to the nearest one not hit yet.</summary>
+    /// <summary>The order a travelling style hits its targets (battle-sim SkillVfxPlayer.TravelOrder must match).</summary>
+    public static List<HeroCombatant> TravelOrder(SkillVfxStyle style, HeroCombatant caster, IReadOnlyList<HeroCombatant> targets) =>
+        style == SkillVfxStyle.SunBeam ? SweepOrder(caster, targets) : ChainOrder(caster, targets);
+
+    /// <summary>Sun beam: top to bottom as a line pivoting on the caster meets them (highest slope first), from grid home spots.</summary>
+    static Vector3 Home(HeroCombatant h) => h.OnGrid ? BattleSetup.CellPosition(h.GridCell, h.transform.position.x < 0f) : h.transform.position;
+
+    static List<HeroCombatant> SweepOrder(HeroCombatant caster, IReadOnlyList<HeroCombatant> targets)
+    {
+        var c = Home(caster);
+        float Dx(HeroCombatant t) => Mathf.Max(0.01f, Mathf.Abs(Home(t).x - c.x));
+        float Slope(HeroCombatant t) => (Home(t).y - c.y) / Dx(t);
+        var order = new List<HeroCombatant>();
+        foreach (var t in targets) if (t != null && !order.Contains(t)) order.Add(t);
+        order.Sort((a, b) => { int s = Slope(b).CompareTo(Slope(a)); return s != 0 ? s : Dx(a).CompareTo(Dx(b)); });   // same line: nearer first
+        return order;
+    }
+
+    /// <summary>Chain order: from the caster to the nearest target, then on to the nearest one not hit yet
+    /// (from grid home spots, like the server: a hero still walking home must not change the order).</summary>
     public static List<HeroCombatant> ChainOrder(HeroCombatant caster, IReadOnlyList<HeroCombatant> targets)
     {
         var left = new List<HeroCombatant>();
         foreach (var t in targets) if (t != null && !left.Contains(t)) left.Add(t);
         var order = new List<HeroCombatant>();
-        Vector3 from = caster != null ? caster.transform.position : Vector3.zero;
+        Vector3 from = caster != null ? Home(caster) : Vector3.zero;
         while (left.Count > 0)
         {
             var next = left[0];
             foreach (var t in left)
-                if ((t.transform.position - from).sqrMagnitude < (next.transform.position - from).sqrMagnitude) next = t;
+                if ((Home(t) - from).sqrMagnitude < (Home(next) - from).sqrMagnitude) next = t;
             order.Add(next);
             left.Remove(next);
-            from = next.transform.position;
+            from = Home(next);
         }
         return order;
     }
@@ -66,7 +115,8 @@ public class SkillVfxPlayer : MonoBehaviour
     {
         if (target == null) return null;
         var go = ImpactPrefab(vfx, BoundsOf(target));
-        BattleFx.OnHero(go, target);   // over the target, under any hero standing in front of it
+        if (vfx.impactOnTop && go != null) foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.sortingOrder = Order + 2;   // over every hero
+        else BattleFx.OnHero(go, target);   // over the target, under any hero standing in front of it
         return go;
     }
 
@@ -83,7 +133,11 @@ public class SkillVfxPlayer : MonoBehaviour
         vfx.style == SkillVfxStyle.Shockwave ? ChargeTime + WaveTime :
         vfx.style == SkillVfxStyle.AreaStrike ? AreaStrike.LeadTime :
         vfx.style == SkillVfxStyle.EarthShatter ? EarthShatter.Rumble :
-        vfx.style == SkillVfxStyle.Meteor ? MeteorFall.Fall : 0f;
+        vfx.style == SkillVfxStyle.Meteor ? MeteorFall.Fall :
+        vfx.style == SkillVfxStyle.FieldRain ? BattleFx.FieldRainLead() :
+        vfx.style == SkillVfxStyle.Serpent ? SerpentSwoop.HitAt :
+        vfx.style == SkillVfxStyle.Sandstorm ? SandstormFx.HitAt :
+        vfx.style == SkillVfxStyle.ClonePop ? ClonePop.HitAt : 0f;
 
     /// <summary>Starts the skill's own effect (Shockwave). Targets burst at hitAt seconds, when the battle applies the damage.</summary>
     public static void Play(SkillVfx vfx, Color color, HeroCombatant caster, IReadOnlyList<HeroCombatant> targets, float hitAt)
@@ -103,6 +157,43 @@ public class SkillVfxPlayer : MonoBehaviour
         if (vfx.style == SkillVfxStyle.AreaStrike)
         {
             AreaStrike.Play(caster, targets, color, vfx, hitAt);
+            return;
+        }
+        if (vfx.style == SkillVfxStyle.SunBeam)
+        {
+            SunBeam.Play(caster, targets, color, vfx);   // targets already in TravelOrder
+            return;
+        }
+        if (vfx.style == SkillVfxStyle.Hieroglyphs)
+        {
+            foreach (var t in targets) { HieroglyphFx.Play(t, color); Glow(t, color); }
+            return;
+        }
+        if (vfx.style == SkillVfxStyle.ClonePop)
+        {
+            foreach (var t in targets) ClonePop.Play(caster, t, vfx);
+            return;
+        }
+        if (vfx.style == SkillVfxStyle.Sandstorm)
+        {
+            SandstormFx.Play(caster, targets);
+            Host().StartCoroutine(Host().ImpactsAt(vfx, targets, hitAt));   // the skill's own hit burst as the sand strikes
+            return;
+        }
+        if (vfx.style == SkillVfxStyle.Serpent)
+        {
+            SerpentSwoop.Play(caster, targets, color);
+            return;
+        }
+        if (vfx.style == SkillVfxStyle.FieldRain)
+        {
+            BattleFx.FieldRain();
+            foreach (var t in targets) ImpactOn(vfx, t);   // droplets on each target
+            return;
+        }
+        if (vfx.style == SkillVfxStyle.WingWrap)
+        {
+            foreach (var t in targets) { WingWrap.Play(t, color); ImpactOn(vfx, t); }
             return;
         }
         if (vfx.style == SkillVfxStyle.Zap)
@@ -127,7 +218,12 @@ public class SkillVfxPlayer : MonoBehaviour
         }
         if (vfx.style == SkillVfxStyle.Slash)
         {
-            foreach (var t in targets) { SlashSwipe.Play(t, Bright(color)); ImpactOn(vfx, t); }
+            foreach (var t in targets) { SlashSwipe.Play(t, Bright(color), onTop: true); ImpactOn(vfx, t); }
+            return;
+        }
+        if (vfx.style == SkillVfxStyle.SlashFlurry)
+        {
+            foreach (var t in targets) SlashSwipe.Flurry(t, Bright(color));
             return;
         }
         if (vfx.style == SkillVfxStyle.ArmourBreak)
@@ -170,7 +266,8 @@ public class SkillVfxPlayer : MonoBehaviour
             if (vfx.style == SkillVfxStyle.ChainLightning) { ChainImpact(vfx, t); continue; }   // e.g. a second strike
             if (vfx.style == SkillVfxStyle.FireTrial) { FireTrial.Play(t, vfx, color); continue; }
             if (vfx.style == SkillVfxStyle.ArmourBreak) { ArmourBreak.Play(t); ImpactOn(vfx, t); continue; }
-            if (vfx.style == SkillVfxStyle.Slash) { SlashSwipe.Play(t, Bright(color)); ImpactOn(vfx, t); continue; }
+            if (vfx.style == SkillVfxStyle.Slash) { SlashSwipe.Play(t, Bright(color), onTop: true); ImpactOn(vfx, t); continue; }   // over every hero: a back-row target's cut stays visible
+            if (vfx.style == SkillVfxStyle.SlashFlurry) { SlashSwipe.Flurry(t, Bright(color)); continue; }   // the cuts are the impact
             if (vfx.style == SkillVfxStyle.Zap) { ZapHit.Play(t, Bright(color)); ImpactOn(vfx, t); continue; }
             if (vfx.style == SkillVfxStyle.OutlineGlow) { Glow(t, color); ImpactOn(vfx, t); continue; }
             if (vfx.style == SkillVfxStyle.Meteor) { ImpactOn(vfx, t); continue; }   // already landed: just the burst
@@ -203,6 +300,7 @@ public class SkillVfxPlayer : MonoBehaviour
     {
         if (BattleVisuals.Quiet) return;
         if (target == null || effect == null) return;
+        if (!string.IsNullOrEmpty(effect.applyText)) target.ShowCallout(effect.applyText, effect.color);
         if (effect.quietApply) return;             // its ongoing look (e.g. stun stars) is enough
         BattleFx.EffectApplied(target, effect);
         if (effect.tickVfx != null) return;        // effects with their own tick look (e.g. burn) show just that
@@ -235,7 +333,7 @@ public class SkillVfxPlayer : MonoBehaviour
 
     /// <summary>How a debuff shows when it lands: the closing ring, or the hero lighting up red.</summary>
     public enum DebuffLook { Ring, RedOutline, RedOutlineTint, RedTint }
-    public static DebuffLook DebuffApply = DebuffLook.RedTint;   // the chosen look (C)
+    public static DebuffLook DebuffApply = DebuffLook.RedOutlineTint;   // the chosen look (B, user 2026-12-30)
     public static readonly Color DebuffRed = new Color(1f, 0.16f, 0.12f);
 
     public static void Curse(HeroCombatant target, Color color)
@@ -268,9 +366,11 @@ public class SkillVfxPlayer : MonoBehaviour
         tinting.Remove(hero);
     }
 
-    public static void Cleanse(HeroCombatant target)
+    /// <param name="debuffs">True: debuffs were removed (soft sparkles); false: buffs were stripped (light outline).</param>
+    public static void Cleanse(HeroCombatant target, bool debuffs = true)
     {
-        Run(target, h => Host().CleanseRoutine(h));
+        if (!(debuffs && BattleFx.Cleanse(target)))   // no sparkles set up: the outline as before
+            Run(target, h => Host().CleanseRoutine(h));
         BattleSfx.Play(Lib?.buffSound);
     }
 
@@ -280,6 +380,14 @@ public class SkillVfxPlayer : MonoBehaviour
         if (target == null || !target.isActiveAndEnabled) return;
         BattleFx.Heal(target);
         BattleSfx.Play(Lib?.healSound, 0.8f);
+    }
+
+    /// <summary>Shield Shatter: the shield cracks like glass and bursts into shards.</summary>
+    public static void ShieldShatter(HeroCombatant target, HeroCombatant attacker)
+    {
+        if (BattleVisuals.Quiet) return;
+        GlassShatter.Play(target, attacker);
+        BattleSfx.Play(Lib?.shieldBreakSound, 0.9f);
     }
 
     public static void ShieldBreak(HeroCombatant target)
@@ -362,22 +470,48 @@ public class SkillVfxPlayer : MonoBehaviour
 
         float reach = s * 1.5f;
         foreach (var tb in targets) reach = Mathf.Max(reach, Mathf.Abs(tb.center.x - feet.x) + tb.size.x * 0.5f);
-        var groundRing = MakeSprite(root, RingSprite, RingMat, core, Order + 3);
-        var airRing = MakeSprite(root, RingSprite, RingMat, color, Order + 2);
+        // toward the targets only: which side they are on (no targets = the caster's facing side, right for the left team)
+        float dir = 1f, sumX = 0f;
+        foreach (var tb in targets) sumX += tb.center.x - feet.x;
+        if (targets.Count > 0 && sumX < 0f) dir = -1f;
+        bool aimed = vfx.towardTargets;
+        var groundRing = vfx.towardTargets ? MakeSprite(root, CrescentSprite, CrescentMat, color, Order + 3) : MakeSprite(root, RingSprite, RingMat, core, Order + 3);
+        var airRing = vfx.towardTargets ? MakeSprite(root, GlowSprite, GlowMat, color, Order + 2) : MakeSprite(root, RingSprite, RingMat, color, Order + 2);
 
-        BattleFx.Slam(feet, s);
+        BattleFx.Slam(feet, s, vfx.tintSlam ? color : (Color?)null);
         var debris = MakeParticles(root, "Debris", Order + 4, GlowMat);
-        Burst(debris, feet, 70, core, color, 0.04f * s, 0.12f * s, 0.3f, 0.6f, a => new Vector3(Mathf.Cos(a), Mathf.Sin(a) * 0.35f + 0.15f, 0f) * Random.Range(2f, 5.5f) * s);
+        if (aimed)   // a forward spray: angles folded into a 70-degree fan toward the targets
+            Burst(debris, feet, 70, core, color, 0.04f * s, 0.12f * s, 0.3f, 0.6f, a =>
+            {
+                float f = (a / (Mathf.PI * 2f) - 0.5f) * 1.2f;
+                return new Vector3(dir * Mathf.Cos(f), Mathf.Sin(f) * 0.6f + 0.2f, 0f) * Random.Range(3f, 7f) * s;
+            });
+        else Burst(debris, feet, 70, core, color, 0.04f * s, 0.12f * s, 0.3f, 0.6f, a => new Vector3(Mathf.Cos(a), Mathf.Sin(a) * 0.35f + 0.15f, 0f) * Random.Range(2f, 5.5f) * s);
 
         for (float t = 0f; t < WaveTime; t += Time.deltaTime)
         {
             float k = t / WaveTime;
             float e = 1f - (1f - k) * (1f - k);
             float w = Mathf.Max(0.01f, 2f * reach * e);
-            groundRing.transform.position = feet;
-            groundRing.transform.localScale = new Vector3(w, Mathf.Min(w * 0.12f, s * 0.6f), 1f);   // flat wave along the ground
-            SetColor(groundRing, core, 1f - 0.5f * k);
-            Place(airRing, center, s * (0.3f + 2.2f * e), color, 1f - k);
+            if (aimed)
+            {
+                // a tall bright wave front travels to the targets, a glowing trail of light behind it
+                float d = reach * e;
+                var front = new Vector3(center.x + dir * d, center.y, center.z);
+                groundRing.transform.position = front;   // a slash crescent sweeping forward, bowed toward the targets
+                groundRing.transform.localScale = new Vector3(dir * s * (0.8f + 0.3f * k), s * (1.4f + 0.6f * k), 1f);
+                SetColor(groundRing, color, 1f - 0.3f * k);
+                airRing.transform.position = new Vector3(center.x + dir * d * 0.5f, center.y, center.z);
+                airRing.transform.localScale = new Vector3(Mathf.Max(0.01f, d), s * 0.45f, 1f);
+                SetColor(airRing, color, 0.7f * (1f - k));
+            }
+            else
+            {
+                groundRing.transform.position = feet;
+                groundRing.transform.localScale = new Vector3(w, Mathf.Min(w * 0.12f, s * 0.6f), 1f);   // flat wave along the ground
+                SetColor(groundRing, core, 1f - 0.5f * k);
+                Place(airRing, center, s * (0.3f + 2.2f * e), color, 1f - k);
+            }
             Place(aura, center, s * (1.3f + 1.6f * k), color, 0.9f * (1f - k));
             Place(auraCore, center, s * (0.6f - 0.4f * k), core, 1f - k);
             PlaceFlat(floor, feet, s * 2f, color, 0.7f * (1f - k));
@@ -400,6 +534,13 @@ public class SkillVfxPlayer : MonoBehaviour
         groundRing.enabled = false;
         yield return new WaitForSeconds(0.6f);
         Destroy(root.gameObject);
+    }
+
+    /// <summary>The skill's impact burst on every target, at seconds from now.</summary>
+    IEnumerator ImpactsAt(SkillVfx vfx, IReadOnlyList<HeroCombatant> targets, float at)
+    {
+        yield return new WaitForSeconds(at);
+        foreach (var t in targets) if (t != null && t.isActiveAndEnabled) ImpactOn(vfx, t);
     }
 
     IEnumerator ImpactRoutine(Bounds tb, Color color, float s)
@@ -707,8 +848,7 @@ public class SkillVfxPlayer : MonoBehaviour
     {
         if (GlowSprite != null) return;
         const int R = 128;
-        var shader = Shader.Find("Custom/AdditiveSprite");
-        if (shader == null) shader = Shader.Find("Sprites/Default");
+        var shader = EffectShader();
 
         Sprite Make(string n, System.Func<float, float, float> alpha, out Material mat)
         {
@@ -728,6 +868,7 @@ public class SkillVfxPlayer : MonoBehaviour
         }
 
         GlowSprite = Make("Glow", (x, y) => Mathf.Pow(Mathf.Clamp01(1f - Mathf.Sqrt(x * x + y * y)), 2.2f), out GlowMat);
+        GlowMat.SetFloat("_Opacity", GlowOpacity);
         RingSprite = Make("Ring", (x, y) =>
         {
             float d = Mathf.Sqrt(x * x + y * y);
@@ -750,6 +891,14 @@ public class SkillVfxPlayer : MonoBehaviour
             float edge = Mathf.Min(Mathf.Abs(ax - 0.22f), Mathf.Abs(ay - 0.22f));
             return bar ? 1f : Mathf.Exp(-edge * edge * 60f) * 0.5f * (Mathf.Max(ax, ay) < 0.85f ? 1f : 0f);
         }, out PlusMat);
+        CrescentSprite = Make("Crescent", (x, y) =>
+        {
+            // a slash crescent bowed to the right (+x): inside one circle, outside a second one shifted left;
+            // thickest in the middle, tapering to points top and bottom
+            float da = Mathf.Sqrt((x + 0.3f) * (x + 0.3f) + y * y), db = Mathf.Sqrt((x + 1.05f) * (x + 1.05f) + y * y);
+            float inA = Mathf.Clamp01((1.28f - da) * 4f), outB = Mathf.Clamp01((db - 1.3f) * 4f);   // soft edges: toon bands inside
+            return inA * outB * Mathf.Clamp01((1f - Mathf.Abs(y)) * 2.5f);
+        }, out CrescentMat);
         PetalSprite = Make("Petal", (x, y) =>
         {
             // teardrop: wide at the bottom, pointed at the top

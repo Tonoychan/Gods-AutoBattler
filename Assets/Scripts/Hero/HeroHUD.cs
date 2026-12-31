@@ -190,11 +190,14 @@ public class HeroHUD : MonoBehaviour
     void OnDamaged(DamageResult result)
     {
         if (result.dodged) { SpawnNumber("MISS", dodgeColor, 0.85f); return; }
+        if (result.immune) { SpawnNumber("IMMUNE", ImmuneColor, 0.85f); return; }
         if (result.absorbed > 0 && result.absorbed >= result.amount) { SpawnNumber(result.amount.ToString(), shieldColor, 0.9f); return; }
         if (result.sourceEffect != null) { SpawnNumber(result.amount.ToString(), result.sourceEffect.color, 0.85f); return; }
         if (result.critical) { SpawnNumber(result.amount + "!", critColor, critSize); return; }
         SpawnNumber(result.amount.ToString(), result.type == DamageType.Magical ? magicalColor : physicalColor, 1f);
     }
+
+    public static readonly Color ImmuneColor = new Color(1f, 0.85f, 0.4f);   // gold
 
     void OnHealed(int amount) => SpawnNumber("+" + amount, healColor, 1f);
 

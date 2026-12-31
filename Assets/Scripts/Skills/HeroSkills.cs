@@ -75,7 +75,8 @@ public class SkillState
 
     public bool IsReady(int round) =>
         (Definition.maxUsesPerBattle == 0 || Uses < Definition.maxUsesPerBattle) &&
-        round - LastUsedRound > Definition.cooldownRounds;
+        (round - LastUsedRound > Definition.cooldownRounds ||
+         (Definition.cooldownRounds == 0 && Definition.trigger != null && Definition.trigger.RepeatsInRound));
 
     /// <summary>New 10-round cycle: uses and "once" memory reset (e.g. Second Wind can fire again).</summary>
     public void ResetForCycle()
