@@ -44,7 +44,7 @@ sealed class MainQuest(GameDatabase db, EventBoards boards)
         G("townHall", 3, "Reach Town Hall III", R("gems", 30)),
         G("research", 1, "Start a research", R("coins", 2000)),
         G("campaign", 15, "Clear campaign 2-5", R("gems", 20)),
-        G("heroTop", 10, "Get a hero to level 10", new EventReward("heroShards", 10, "best")),   // milestone, hour 2: its first star-up
+        G("heroTop", 10, "Get a hero to level 10", new EventReward("heroShards", 25, "best")),   // milestone, hour 2: its first star-up (25 shards)
         G("beastKill", 2, "Beat 2 beasts on the World Map", R("coins", 2500)),
         G("campaign", 18, "Clear campaign 2-8", R("summon", 10)),   // milestone, hour 3: a free 10-summon
         G("heroStar", 1, "Star up a hero", R("heroShards", 10)),

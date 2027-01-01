@@ -149,7 +149,7 @@ tap = claim, or go where it's done). Test: tools/server-tests/test_main_quest.py
 ### 5c Timers and milestones
 **Built (2027-01-01, uncommitted):** timers already fit (build levels 2-5: 1-3.5 min, 6-9: 5-18 min, level 10 ~27 min
 comes with Town Hall progress around hour 2; research starts at 10 min), so no change. Milestone gifts are main quest
-rewards: 1-10 = a hero the player doesn't have (reward `hero` with no id), "hero level 10" = 10 shards for the best hero
+rewards: 1-10 = a hero the player doesn't have (reward `hero` with no id), "hero level 10" = 25 shards for the best hero (one first star-up; was 10 before the 2.5x shard costs)
 (`heroShards` id `best`), 2-8 = a free 10-summon (new reward kind `summon`: real gacha rolls, nothing spent; new skills
 come back as kind `skill`). Test: test_main_quest (milestones part).
 - Building and research timers: seconds in hour 1, minutes after, the first real wait (~30 min) only after hour 2;

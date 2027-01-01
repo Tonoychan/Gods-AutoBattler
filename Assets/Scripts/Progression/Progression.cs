@@ -21,8 +21,11 @@ public static class Progression
     /// <summary>XP needed to go from this level to the next.</summary>
     public static int XpToNext(int level) => 50 + 25 * (Mathf.Max(1, level) - 1);
 
-    /// <summary>Spare shards a star-up from this rarity costs: 10, 20, 30, 40, 50.</summary>
-    public static int StarUpCost(Rarity from) => 10 * ((int)from + 1);
+    /// <summary>Spare shards a star-up from this rarity costs: 25, 50, 75, 100, 125 (user 2027-01-02: 2.5x the old 10 a
+    /// step). The server's HeroProgression.StarUpCost must give the same.</summary>
+    public static int StarUpCost(Rarity from) => ShardStep * ((int)from + 1);
+    /// <summary>Shards per step of a star-up or a skill level (was 10).</summary>
+    public const int ShardStep = 25;
 
     /// <summary>Stat growth: each level +4%, each rarity step +15% (a star-up is worth about four levels).</summary>
     public const float PerLevel = 0.04f, PerRarity = 0.15f;
@@ -80,9 +83,10 @@ public static class Progression
 
     /// <summary>
     /// Spare shards for that same one-level step. Same curve as a hero star-up
-    /// (<see cref="StarUpCost"/> is 10 × the step): level 1 costs 10, level 2 costs 20, and so on.
+    /// (<see cref="StarUpCost"/> is <see cref="ShardStep"/> × the step): level 1 costs 25, level 2 costs 50, and so on.
+    /// The server's GameDatabase.SkillShardCost must give the same.
     /// </summary>
-    public static int SkillShardCost(int level) => 10 * Mathf.Max(1, level);
+    public static int SkillShardCost(int level) => ShardStep * Mathf.Max(1, level);
 
     /// <summary>Chances scale by +4% per level (relative: 30% at level 1 is 42% at level 11).</summary>
     public static float SkillChanceFactor(int level) => 1f + 0.04f * (Mathf.Clamp(level, 1, MaxSkillLevel) - 1);

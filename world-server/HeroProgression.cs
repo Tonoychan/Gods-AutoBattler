@@ -11,5 +11,7 @@ static class HeroProgression
 
     public static int XpToNext(int level) => 50 + 25 * (Math.Max(1, level) - 1);
 
-    public static int StarUpCost(int rarity) => 10 * (rarity + 1);
+    public static int StarUpCost(int rarity) => ShardStep * (rarity + 1);   // Unity Progression.StarUpCost: 25, 50, 75, 100, 125
+    /// <summary>Shards per step of a star-up or a skill level (Unity Progression.ShardStep; was 10, user 2027-01-02: 2.5x).</summary>
+    public const int ShardStep = 25;
 }

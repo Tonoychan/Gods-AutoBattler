@@ -50,7 +50,7 @@ def test(server):
     skip_to(21)
     server.sql("UPDATE hero_progress SET level = 10 WHERE player_id = ? AND hero_id = 'Hanuman'", (p.id,))
     r = claim(21)
-    check(r[0] == 200 and r[1]["rewards"] == [{"kind": "heroShards", "amount": 10, "id": "Hanuman"}], f"hero level 10: 10 shards for the best hero ({r[1].get('rewards')})")
+    check(r[0] == 200 and r[1]["rewards"] == [{"kind": "heroShards", "amount": 25, "id": "Hanuman"}], f"hero level 10: 25 shards for the best hero ({r[1].get('rewards')})")
 
     skip_to(23)
     server.sql("UPDATE player_progress SET highest_cleared = 17 WHERE player_id = ?", (p.id,))

@@ -28,6 +28,9 @@ below that disagrees with it is older history.
   1-5, Arena 1-10, World Map 2-1, Alliances 2-5, Events 2-5) + short unlock intros, details in RetentionPlan 5a.
   Hosted **Dev** redeployed with it; **Staging (testers + admin page) NOT**: deploy it together with the next tester
   build (the old build expects Arena at Town Hall 3).
+- **2027-01-02: shard costs x2.5 (user):** star-ups 25/50/75/100/125 (375 to the top), skill levels 25 x level
+  (1,375 from 1 to 11); `Progression.ShardStep` / `HeroProgression.ShardStep` = 25 on both sides. Combining a hero or
+  skill still takes 10. The main quest's "hero level 10" gift is now 25 shards (one first star-up).
 - **2027-01-01: retention steps 5b (7f2741b), 5c, 6, 7, 8 built** (5c-8 UNCOMMITTED), see RetentionPlan. Alliances now open
   at 1-5. Hosted servers have none of 5b-8 yet. Left in the plan: timed daily playtest, teaching stages for the counters
   (level design), phone checks of steps 1-4. Then build size (Docs/BuildSizePlan.md items 1-3).

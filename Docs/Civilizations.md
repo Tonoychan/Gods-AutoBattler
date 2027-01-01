@@ -88,7 +88,7 @@ perks on other players' heroes (confusing), anything that changes the rules of a
   today, from the whole pool, own pantheon included). Skills are unchanged.
 - Today's natural share is 26% for Indian and Greek (10 of 39) and 15% for Norse and Egyptian (6 of 39). A fixed 35%
   evens that out: a bigger boost for the small pantheons, so no civ is the "summon" pick.
-- Small pantheons don't run dry: each hero takes 150 shards to reach the top rarity (10/20/30/40/50), so 6 heroes
+- Small pantheons don't run dry: each hero takes 375 shards to reach the top rarity (25/50/75/100/125 since 2027-01-02), so 6 heroes
   absorb a long time of summons.
 - Seasonal heroes (all Indian today, plus Maui) aren't in the normal pool; they come through their festival banners,
   so the share doesn't touch them. Revisit when they join the pool.

@@ -121,7 +121,7 @@ partial class GameDatabase
 
     public const int MaxSkillLevel = 11;
     /// <summary>Unity Progression.SkillShardCost / SkillUpgradeCost: the step from this level to the next.</summary>
-    public static int SkillShardCost(int level) => 10 * Math.Max(1, level);
+    public static int SkillShardCost(int level) => HeroProgression.ShardStep * Math.Max(1, level);
     public static int SkillCoinCost(int level) => 100 * Math.Max(1, level);
 
     /// <summary>One level up: spends the skill's shards and coins on the server, in one transaction.</summary>
