@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 2
   title: Broken Altar
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.84, skill level 7.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x3.40, skill level 7.'
   enemies:
   - hero: {fileID: 11400000, guid: a39bd96174e86574b8b5192527a3dd05, type: 2}
     cell: {x: 0, y: 1}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: fd7801cc231a77f40830a9aca557daa3, type: 2}
     skillLevel: 7
     customStats: 1
-    maxHealth: 440
+    maxHealth: 527
     stats:
-      attack: 28
-      defense: 23
-      speed: 26
-      armour: 23
-      intelligence: 14
-      luck: 14
+      attack: 34
+      defense: 27
+      speed: 31
+      armour: 27
+      intelligence: 17
+      luck: 17
   - hero: {fileID: 11400000, guid: 8e462e2ed4b54494aa4b886eb7e2cea5, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: a3a749d56560cae4ba1ab456bace2c16, type: 2}
     skillLevel: 7
     customStats: 1
-    maxHealth: 525
+    maxHealth: 629
     stats:
-      attack: 28
-      defense: 23
-      speed: 14
-      armour: 23
-      intelligence: 14
-      luck: 14
+      attack: 34
+      defense: 27
+      speed: 17
+      armour: 27
+      intelligence: 17
+      luck: 17
   - hero: {fileID: 11400000, guid: 0773872a84c08694ca1de277c4715683, type: 2}
     cell: {x: 1, y: 1}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 56ad70b8344a3a74e8ecfc44ecf80925, type: 2}
     skillLevel: 7
     customStats: 1
-    maxHealth: 355
+    maxHealth: 425
     stats:
-      attack: 14
-      defense: 17
-      speed: 28
-      armour: 14
-      intelligence: 34
-      luck: 14
+      attack: 17
+      defense: 20
+      speed: 34
+      armour: 17
+      intelligence: 41
+      luck: 17
   - hero: {fileID: 11400000, guid: 4350895dbf26a7a41b56fad75297fb18, type: 2}
     cell: {x: 2, y: 0}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 7
     customStats: 1
-    maxHealth: 312
+    maxHealth: 374
     stats:
-      attack: 14
-      defense: 14
-      speed: 31
-      armour: 14
-      intelligence: 34
-      luck: 14
+      attack: 17
+      defense: 17
+      speed: 37
+      armour: 17
+      intelligence: 41
+      luck: 17
   - hero: {fileID: 11400000, guid: fd829f5c148b3ed438d54b888e940676, type: 2}
     cell: {x: 2, y: 3}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 7
     customStats: 1
-    maxHealth: 341
+    maxHealth: 408
     stats:
-      attack: 14
-      defense: 17
-      speed: 28
-      armour: 14
-      intelligence: 34
-      luck: 14
+      attack: 17
+      defense: 20
+      speed: 34
+      armour: 17
+      intelligence: 41
+      luck: 17

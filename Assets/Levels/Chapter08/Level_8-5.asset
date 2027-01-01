@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 5
   title: The Forest Witch
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.94, skill level 5.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.46, skill level 5.'
   enemies:
   - hero: {fileID: 11400000, guid: 4fdae07bd0530e34092fb1dfe1ed25c8, type: 2}
     cell: {x: 0, y: 1}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: f2b1e7491981ae34abe8e34736f7460a, type: 2}
     skillLevel: 5
     customStats: 1
-    maxHealth: 320
+    maxHealth: 406
     stats:
-      attack: 19
-      defense: 15
-      speed: 14
-      armour: 15
-      intelligence: 10
-      luck: 10
+      attack: 25
+      defense: 20
+      speed: 17
+      armour: 20
+      intelligence: 12
+      luck: 12
   - hero: {fileID: 11400000, guid: e705b169b6be0d74cb3ab7a1a2cf2ab5, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: f1136f37f0950894eaf5ad8877052a50, type: 2}
     skillLevel: 5
     customStats: 1
-    maxHealth: 261
+    maxHealth: 332
     stats:
-      attack: 25
-      defense: 12
-      speed: 23
-      armour: 10
-      intelligence: 10
-      luck: 10
+      attack: 32
+      defense: 15
+      speed: 30
+      armour: 12
+      intelligence: 12
+      luck: 12
   - hero: {fileID: 11400000, guid: fd829f5c148b3ed438d54b888e940676, type: 2}
     cell: {x: 1, y: 1}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 5
     customStats: 1
-    maxHealth: 232
+    maxHealth: 295
     stats:
-      attack: 10
-      defense: 12
-      speed: 19
-      armour: 10
-      intelligence: 23
-      luck: 10
+      attack: 12
+      defense: 15
+      speed: 25
+      armour: 12
+      intelligence: 30
+      luck: 12
   - hero: {fileID: 11400000, guid: 8f2a7ebfb6dd5884ea423b5bc20b547d, type: 2}
     cell: {x: 2, y: 0}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 5
     customStats: 1
-    maxHealth: 310
+    maxHealth: 394
     stats:
-      attack: 10
-      defense: 14
-      speed: 15
-      armour: 12
-      intelligence: 25
-      luck: 10
+      attack: 12
+      defense: 17
+      speed: 20
+      armour: 15
+      intelligence: 32
+      luck: 12
   - hero: {fileID: 11400000, guid: 339caf3d7b009ce4fbcb04fedf67427c, type: 2}
     cell: {x: 2, y: 3}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 5
     customStats: 1
-    maxHealth: 261
+    maxHealth: 332
     stats:
-      attack: 10
-      defense: 12
-      speed: 17
-      armour: 10
-      intelligence: 23
-      luck: 10
+      attack: 12
+      defense: 15
+      speed: 22
+      armour: 12
+      intelligence: 30
+      luck: 12

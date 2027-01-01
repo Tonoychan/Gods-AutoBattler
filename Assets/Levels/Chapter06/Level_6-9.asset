@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 9
   title: Sky Fortress
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.70, skill level 4.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.03, skill level 4.'
   enemies:
   - hero: {fileID: 11400000, guid: 8e462e2ed4b54494aa4b886eb7e2cea5, type: 2}
     cell: {x: 0, y: 1}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: c2b555800d31fee4a8a685d485597019, type: 2}
     skillLevel: 4
     customStats: 1
-    maxHealth: 315
+    maxHealth: 376
     stats:
-      attack: 17
-      defense: 14
-      speed: 9
-      armour: 14
-      intelligence: 9
-      luck: 9
+      attack: 20
+      defense: 16
+      speed: 10
+      armour: 16
+      intelligence: 10
+      luck: 10
   - hero: {fileID: 11400000, guid: a39bd96174e86574b8b5192527a3dd05, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 672a9e20823b40948832bd790a27263d, type: 2}
     skillLevel: 4
     customStats: 1
-    maxHealth: 264
+    maxHealth: 315
     stats:
-      attack: 17
-      defense: 14
-      speed: 15
-      armour: 14
-      intelligence: 9
-      luck: 9
+      attack: 20
+      defense: 16
+      speed: 18
+      armour: 16
+      intelligence: 10
+      luck: 10
   - hero: {fileID: 11400000, guid: e705b169b6be0d74cb3ab7a1a2cf2ab5, type: 2}
     cell: {x: 1, y: 0}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 551d7f785fd1f2147b4ee474046b373f, type: 2}
     skillLevel: 4
     customStats: 1
-    maxHealth: 230
+    maxHealth: 274
     stats:
-      attack: 22
-      defense: 10
-      speed: 20
-      armour: 9
-      intelligence: 9
-      luck: 9
+      attack: 26
+      defense: 12
+      speed: 24
+      armour: 10
+      intelligence: 10
+      luck: 10
   - hero: {fileID: 11400000, guid: 8170907f2f0cd9c43b3ce01df895c2de, type: 2}
     cell: {x: 1, y: 3}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 191
+    maxHealth: 227
     stats:
-      attack: 9
-      defense: 9
-      speed: 20
-      armour: 9
-      intelligence: 20
-      luck: 9
+      attack: 10
+      defense: 10
+      speed: 24
+      armour: 10
+      intelligence: 24
+      luck: 10
   - hero: {fileID: 11400000, guid: 0773872a84c08694ca1de277c4715683, type: 2}
     cell: {x: 2, y: 1}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 213
+    maxHealth: 254
     stats:
-      attack: 9
-      defense: 10
-      speed: 17
-      armour: 9
-      intelligence: 20
-      luck: 9
+      attack: 10
+      defense: 12
+      speed: 20
+      armour: 10
+      intelligence: 24
+      luck: 10

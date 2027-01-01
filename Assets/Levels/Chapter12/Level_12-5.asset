@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 5
   title: Ashes on the Tide
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.69, skill level 7.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x3.33, skill level 7.'
   enemies:
   - hero: {fileID: 11400000, guid: 0ef9ed0aa6c61514f9d96f35f42743d3, type: 2}
     cell: {x: 0, y: 1}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 5d110c5c793653f49ad102b427f68318, type: 2}
     skillLevel: 7
     customStats: 1
-    maxHealth: 323
+    maxHealth: 399
     stats:
-      attack: 35
-      defense: 13
-      speed: 32
-      armour: 13
-      intelligence: 13
-      luck: 13
+      attack: 43
+      defense: 17
+      speed: 40
+      armour: 17
+      intelligence: 17
+      luck: 17
   - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: f2c8c235cc03d734b9db081dae193cb7, type: 2}
     skillLevel: 7
     customStats: 1
-    maxHealth: 363
+    maxHealth: 449
     stats:
-      attack: 30
-      defense: 16
-      speed: 27
-      armour: 13
-      intelligence: 13
-      luck: 13
+      attack: 37
+      defense: 20
+      speed: 33
+      armour: 17
+      intelligence: 17
+      luck: 17
   - hero: {fileID: 11400000, guid: e705b169b6be0d74cb3ab7a1a2cf2ab5, type: 2}
     cell: {x: 1, y: 0}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 013d18d5debb84b46bed1230abdac9a7, type: 2}
     skillLevel: 7
     customStats: 1
-    maxHealth: 363
+    maxHealth: 449
     stats:
-      attack: 35
-      defense: 16
-      speed: 32
-      armour: 13
-      intelligence: 13
-      luck: 13
+      attack: 43
+      defense: 20
+      speed: 40
+      armour: 17
+      intelligence: 17
+      luck: 17
   - hero: {fileID: 11400000, guid: 8170907f2f0cd9c43b3ce01df895c2de, type: 2}
     cell: {x: 1, y: 3}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 7
     customStats: 1
-    maxHealth: 301
+    maxHealth: 372
     stats:
-      attack: 13
-      defense: 13
-      speed: 32
-      armour: 13
-      intelligence: 32
-      luck: 13
+      attack: 17
+      defense: 17
+      speed: 40
+      armour: 17
+      intelligence: 40
+      luck: 17
   - hero: {fileID: 11400000, guid: 8f2a7ebfb6dd5884ea423b5bc20b547d, type: 2}
     cell: {x: 2, y: 1}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 7
     customStats: 1
-    maxHealth: 430
+    maxHealth: 532
     stats:
-      attack: 13
-      defense: 19
-      speed: 22
-      armour: 16
-      intelligence: 35
-      luck: 13
+      attack: 17
+      defense: 23
+      speed: 27
+      armour: 20
+      intelligence: 43
+      luck: 17

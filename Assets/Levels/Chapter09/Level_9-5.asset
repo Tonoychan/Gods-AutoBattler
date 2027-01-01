@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 5
   title: The Sleeping Giant
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.10, skill level 5.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.72, skill level 5.'
   enemies:
   - hero: {fileID: 11400000, guid: 8e462e2ed4b54494aa4b886eb7e2cea5, type: 2}
     cell: {x: 0, y: 1}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: fc04b72633c3439438126e3633b46e0f, type: 2}
     skillLevel: 5
     customStats: 1
-    maxHealth: 389
+    maxHealth: 504
     stats:
-      attack: 21
-      defense: 17
-      speed: 11
-      armour: 17
-      intelligence: 11
-      luck: 11
+      attack: 27
+      defense: 22
+      speed: 14
+      armour: 22
+      intelligence: 14
+      luck: 14
   - hero: {fileID: 11400000, guid: 4fdae07bd0530e34092fb1dfe1ed25c8, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 57b13f896b8a3c14dae6a2cd11eb331f, type: 2}
     skillLevel: 5
     customStats: 1
-    maxHealth: 347
+    maxHealth: 449
     stats:
-      attack: 21
-      defense: 17
-      speed: 15
-      armour: 17
-      intelligence: 11
-      luck: 11
+      attack: 27
+      defense: 22
+      speed: 19
+      armour: 22
+      intelligence: 14
+      luck: 14
   - hero: {fileID: 11400000, guid: 7812fba075401c94a893f1a4866d4177, type: 2}
     cell: {x: 1, y: 0}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: f19d6d61dfcd08045b82ce6ec18d4f4f, type: 2}
     skillLevel: 5
     customStats: 1
-    maxHealth: 347
+    maxHealth: 449
     stats:
-      attack: 21
-      defense: 19
-      speed: 15
-      armour: 17
-      intelligence: 11
-      luck: 11
+      attack: 27
+      defense: 25
+      speed: 19
+      armour: 22
+      intelligence: 14
+      luck: 14
   - hero: {fileID: 11400000, guid: 3cf6c1bc590021542870b01be5e9d24c, type: 2}
     cell: {x: 1, y: 3}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 5
     customStats: 1
-    maxHealth: 294
+    maxHealth: 381
     stats:
-      attack: 25
-      defense: 15
-      speed: 21
-      armour: 15
-      intelligence: 11
-      luck: 11
+      attack: 33
+      defense: 19
+      speed: 27
+      armour: 19
+      intelligence: 14
+      luck: 14
   - hero: {fileID: 11400000, guid: 0773872a84c08694ca1de277c4715683, type: 2}
     cell: {x: 2, y: 1}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 5
     customStats: 1
-    maxHealth: 263
+    maxHealth: 340
     stats:
-      attack: 11
-      defense: 13
-      speed: 21
-      armour: 11
-      intelligence: 25
-      luck: 11
+      attack: 14
+      defense: 16
+      speed: 27
+      armour: 14
+      intelligence: 33
+      luck: 14

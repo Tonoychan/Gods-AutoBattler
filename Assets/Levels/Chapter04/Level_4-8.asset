@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 8
   title: Desert Wind
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.43, skill level 2.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.50, skill level 2.'
   enemies:
   - hero: {fileID: 11400000, guid: a39bd96174e86574b8b5192527a3dd05, type: 2}
     cell: {x: 0, y: 0}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 5d3b76d29d30a4242a412d261f8e3790, type: 2}
     skillLevel: 2
     customStats: 1
-    maxHealth: 222
+    maxHealth: 233
     stats:
-      attack: 14
-      defense: 11
-      speed: 13
-      armour: 11
-      intelligence: 7
-      luck: 7
+      attack: 15
+      defense: 12
+      speed: 14
+      armour: 12
+      intelligence: 8
+      luck: 8
   - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
     cell: {x: 0, y: 3}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 2
     customStats: 1
-    maxHealth: 193
+    maxHealth: 203
     stats:
-      attack: 16
+      attack: 17
       defense: 9
-      speed: 14
-      armour: 7
-      intelligence: 7
-      luck: 7
+      speed: 15
+      armour: 8
+      intelligence: 8
+      luck: 8
   - hero: {fileID: 11400000, guid: 0ef9ed0aa6c61514f9d96f35f42743d3, type: 2}
     cell: {x: 1, y: 1}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 2
     customStats: 1
-    maxHealth: 172
+    maxHealth: 180
     stats:
-      attack: 19
-      defense: 7
-      speed: 17
-      armour: 7
-      intelligence: 7
-      luck: 7
+      attack: 20
+      defense: 8
+      speed: 18
+      armour: 8
+      intelligence: 8
+      luck: 8
   - hero: {fileID: 11400000, guid: 93e65f2e84c8e374a96ba8579fdadf30, type: 2}
     cell: {x: 1, y: 2}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 2
     customStats: 1
-    maxHealth: 208
+    maxHealth: 218
     stats:
-      attack: 19
+      attack: 20
       defense: 9
-      speed: 13
+      speed: 14
       armour: 9
-      intelligence: 7
-      luck: 7
+      intelligence: 8
+      luck: 8
   - hero: {fileID: 11400000, guid: 07fd436480fb664429d24f6b92c3fe49, type: 2}
     cell: {x: 3, y: 1}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 2
     customStats: 1
-    maxHealth: 186
+    maxHealth: 195
     stats:
-      attack: 7
+      attack: 8
       defense: 9
-      speed: 17
-      armour: 7
-      intelligence: 19
-      luck: 7
+      speed: 18
+      armour: 8
+      intelligence: 20
+      luck: 8

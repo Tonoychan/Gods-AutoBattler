@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 7
   title: Eye of the Storm
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.67, skill level 3.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.97, skill level 3.'
   enemies:
   - hero: {fileID: 11400000, guid: a39bd96174e86574b8b5192527a3dd05, type: 2}
     cell: {x: 0, y: 1}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 3f6508a6b475d8740aea13e5f1618000, type: 2}
     skillLevel: 3
     customStats: 1
-    maxHealth: 259
+    maxHealth: 306
     stats:
-      attack: 17
-      defense: 13
-      speed: 15
-      armour: 13
-      intelligence: 8
-      luck: 8
+      attack: 20
+      defense: 16
+      speed: 18
+      armour: 16
+      intelligence: 10
+      luck: 10
   - hero: {fileID: 11400000, guid: e705b169b6be0d74cb3ab7a1a2cf2ab5, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: bc2c04dcbaf2f004f8c7cedbfe5873b1, type: 2}
     skillLevel: 3
     customStats: 1
-    maxHealth: 226
+    maxHealth: 266
     stats:
-      attack: 22
-      defense: 10
-      speed: 20
-      armour: 8
-      intelligence: 8
-      luck: 8
+      attack: 26
+      defense: 12
+      speed: 24
+      armour: 10
+      intelligence: 10
+      luck: 10
   - hero: {fileID: 11400000, guid: 8170907f2f0cd9c43b3ce01df895c2de, type: 2}
     cell: {x: 1, y: 0}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 3
     customStats: 1
-    maxHealth: 187
+    maxHealth: 221
     stats:
-      attack: 8
-      defense: 8
-      speed: 20
-      armour: 8
-      intelligence: 20
-      luck: 8
+      attack: 10
+      defense: 10
+      speed: 24
+      armour: 10
+      intelligence: 24
+      luck: 10
   - hero: {fileID: 11400000, guid: 0773872a84c08694ca1de277c4715683, type: 2}
     cell: {x: 1, y: 3}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 3
     customStats: 1
-    maxHealth: 209
+    maxHealth: 247
     stats:
-      attack: 8
-      defense: 10
-      speed: 17
-      armour: 8
-      intelligence: 20
-      luck: 8
+      attack: 10
+      defense: 12
+      speed: 20
+      armour: 10
+      intelligence: 24
+      luck: 10
   - hero: {fileID: 11400000, guid: 07fd436480fb664429d24f6b92c3fe49, type: 2}
     cell: {x: 2, y: 1}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 3
     customStats: 1
-    maxHealth: 218
+    maxHealth: 257
     stats:
-      attack: 8
-      defense: 10
-      speed: 20
-      armour: 8
-      intelligence: 22
-      luck: 8
+      attack: 10
+      defense: 12
+      speed: 24
+      armour: 10
+      intelligence: 26
+      luck: 10

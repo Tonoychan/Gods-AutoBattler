@@ -55,6 +55,21 @@ public class Bootstrap : MonoBehaviour
             yield return Wait(Account.Syncing ?? Task.CompletedTask, 0.6f, 0.8f, SyncWaitSeconds);
         }
 
+        // a new account picks its civilization before the Town is built: the Town will show the civ's art (phase 2,
+        // Docs/Civilizations.md). The Town still asks if this was skipped (the editor started in the Town scene).
+        if (Account.SignedIn)
+        {
+            Status("Consulting the pantheons…");
+            var asked = CivClient.Refresh();
+            for (float t = 0f; !asked.IsCompleted && t < 10f; t += Time.unscaledDeltaTime) yield return null;
+            if (CivClient.NeedsChoice)
+            {
+                bool chosen = false;
+                new CivChoiceScreen(canvas, null).Open(false, () => chosen = true);
+                while (!chosen) yield return null;
+            }
+        }
+
         Done = true;
         Status("Entering the town…");
         Bar(0.85f);

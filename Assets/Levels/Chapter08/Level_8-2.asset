@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 2
   title: Market of Jewels
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.88, skill level 4.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.37, skill level 4.'
   enemies:
   - hero: {fileID: 11400000, guid: a39bd96174e86574b8b5192527a3dd05, type: 2}
     cell: {x: 0, y: 2}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 3ccc115295b4c0a4e9f74f09798a5de0, type: 2}
     skillLevel: 4
     customStats: 1
-    maxHealth: 292
+    maxHealth: 368
     stats:
-      attack: 19
-      defense: 15
-      speed: 17
-      armour: 15
-      intelligence: 9
-      luck: 9
+      attack: 24
+      defense: 19
+      speed: 21
+      armour: 19
+      intelligence: 12
+      luck: 12
   - hero: {fileID: 11400000, guid: 4fdae07bd0530e34092fb1dfe1ed25c8, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 311
+    maxHealth: 391
     stats:
-      attack: 19
-      defense: 15
-      speed: 13
-      armour: 15
-      intelligence: 9
-      luck: 9
+      attack: 24
+      defense: 19
+      speed: 17
+      armour: 19
+      intelligence: 12
+      luck: 12
   - hero: {fileID: 11400000, guid: e705b169b6be0d74cb3ab7a1a2cf2ab5, type: 2}
     cell: {x: 1, y: 3}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 254
+    maxHealth: 320
     stats:
-      attack: 24
-      defense: 11
-      speed: 23
-      armour: 9
-      intelligence: 9
-      luck: 9
+      attack: 31
+      defense: 14
+      speed: 28
+      armour: 12
+      intelligence: 12
+      luck: 12
   - hero: {fileID: 11400000, guid: 3cf6c1bc590021542870b01be5e9d24c, type: 2}
     cell: {x: 1, y: 0}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 264
+    maxHealth: 332
     stats:
-      attack: 23
-      defense: 13
-      speed: 19
-      armour: 13
-      intelligence: 9
-      luck: 9
+      attack: 28
+      defense: 17
+      speed: 24
+      armour: 17
+      intelligence: 12
+      luck: 12
   - hero: {fileID: 11400000, guid: 8f2a7ebfb6dd5884ea423b5bc20b547d, type: 2}
     cell: {x: 2, y: 2}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 301
+    maxHealth: 379
     stats:
-      attack: 9
-      defense: 13
-      speed: 15
-      armour: 11
-      intelligence: 24
-      luck: 9
+      attack: 12
+      defense: 17
+      speed: 19
+      armour: 14
+      intelligence: 31
+      luck: 12

@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 4
   title: The Shattered Spire
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x3.70, skill level 9.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x4.32, skill level 9.'
   enemies:
   - hero: {fileID: 11400000, guid: a39bd96174e86574b8b5192527a3dd05, type: 2}
     cell: {x: 0, y: 1}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 3f6508a6b475d8740aea13e5f1618000, type: 2}
     skillLevel: 9
     customStats: 1
-    maxHealth: 574
+    maxHealth: 670
     stats:
-      attack: 37
-      defense: 30
-      speed: 33
-      armour: 30
-      intelligence: 19
-      luck: 19
+      attack: 43
+      defense: 35
+      speed: 39
+      armour: 35
+      intelligence: 22
+      luck: 22
   - hero: {fileID: 11400000, guid: 7812fba075401c94a893f1a4866d4177, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 869bca64fca3ec845bfed2ffdbdcb190, type: 2}
     skillLevel: 9
     customStats: 1
-    maxHealth: 611
+    maxHealth: 714
     stats:
-      attack: 37
-      defense: 33
-      speed: 26
-      armour: 30
-      intelligence: 19
-      luck: 19
+      attack: 43
+      defense: 39
+      speed: 30
+      armour: 35
+      intelligence: 22
+      luck: 22
   - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
     cell: {x: 1, y: 1}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 3d8f4fb403f3322498b58befa7fd672c, type: 2}
     skillLevel: 9
     customStats: 1
-    maxHealth: 500
+    maxHealth: 584
     stats:
-      attack: 41
-      defense: 22
-      speed: 37
-      armour: 19
-      intelligence: 19
-      luck: 19
+      attack: 48
+      defense: 26
+      speed: 43
+      armour: 22
+      intelligence: 22
+      luck: 22
   - hero: {fileID: 11400000, guid: a2cf36fd804fff549aefa8bced8cf228, type: 2}
     cell: {x: 2, y: 0}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 9
     customStats: 1
-    maxHealth: 426
+    maxHealth: 497
     stats:
-      attack: 44
-      defense: 19
-      speed: 41
-      armour: 19
-      intelligence: 19
-      luck: 19
+      attack: 52
+      defense: 22
+      speed: 48
+      armour: 22
+      intelligence: 22
+      luck: 22
   - hero: {fileID: 11400000, guid: fd829f5c148b3ed438d54b888e940676, type: 2}
     cell: {x: 2, y: 3}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 9
     customStats: 1
-    maxHealth: 444
+    maxHealth: 519
     stats:
-      attack: 19
-      defense: 22
-      speed: 37
-      armour: 19
-      intelligence: 44
-      luck: 19
+      attack: 22
+      defense: 26
+      speed: 43
+      armour: 22
+      intelligence: 52
+      luck: 22

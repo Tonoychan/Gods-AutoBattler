@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 1
   title: Silver Steps
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.46, skill level 3.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.56, skill level 3.'
   enemies:
   - hero: {fileID: 11400000, guid: a39bd96174e86574b8b5192527a3dd05, type: 2}
     cell: {x: 0, y: 1}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: e2a546c3dfadc974fbf9849651000467, type: 2}
     skillLevel: 3
     customStats: 1
-    maxHealth: 226
+    maxHealth: 242
     stats:
-      attack: 15
+      attack: 16
       defense: 12
-      speed: 13
+      speed: 14
       armour: 12
-      intelligence: 7
-      luck: 7
+      intelligence: 8
+      luck: 8
   - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 3
     customStats: 1
-    maxHealth: 197
+    maxHealth: 211
     stats:
-      attack: 16
+      attack: 17
       defense: 9
-      speed: 15
-      armour: 7
-      intelligence: 7
-      luck: 7
+      speed: 16
+      armour: 8
+      intelligence: 8
+      luck: 8
   - hero: {fileID: 11400000, guid: e705b169b6be0d74cb3ab7a1a2cf2ab5, type: 2}
     cell: {x: 1, y: 1}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 3
     customStats: 1
-    maxHealth: 197
+    maxHealth: 211
     stats:
-      attack: 19
+      attack: 20
       defense: 9
-      speed: 18
-      armour: 7
-      intelligence: 7
-      luck: 7
+      speed: 19
+      armour: 8
+      intelligence: 8
+      luck: 8
   - hero: {fileID: 11400000, guid: a2cf36fd804fff549aefa8bced8cf228, type: 2}
     cell: {x: 2, y: 0}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 3
     customStats: 1
-    maxHealth: 168
+    maxHealth: 179
     stats:
-      attack: 18
-      defense: 7
-      speed: 16
-      armour: 7
-      intelligence: 7
-      luck: 7
+      attack: 19
+      defense: 8
+      speed: 17
+      armour: 8
+      intelligence: 8
+      luck: 8
   - hero: {fileID: 11400000, guid: fd829f5c148b3ed438d54b888e940676, type: 2}
     cell: {x: 2, y: 3}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 3
     customStats: 1
-    maxHealth: 175
+    maxHealth: 187
     stats:
-      attack: 7
+      attack: 8
       defense: 9
-      speed: 15
-      armour: 7
-      intelligence: 18
-      luck: 7
+      speed: 16
+      armour: 8
+      intelligence: 19
+      luck: 8

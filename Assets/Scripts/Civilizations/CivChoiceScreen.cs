@@ -98,7 +98,7 @@ public class CivChoiceScreen
         {
             string id = civs[picked].id, error = change ? await CivClient.Change(id) : await CivClient.Choose(id);
             if (v == null) return;
-            if (error != null) { toast?.Invoke(error); return; }
+            if (error != null) { if (toast != null) toast(error); else v.note.text = error; return; }   // Boot has no toast
             Close();
             done?.Invoke();
         }

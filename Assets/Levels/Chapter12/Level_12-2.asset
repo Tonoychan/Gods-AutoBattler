@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 2
   title: Drowned Steps
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.62, skill level 7.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x3.27, skill level 7.'
   enemies:
   - hero: {fileID: 11400000, guid: 7812fba075401c94a893f1a4866d4177, type: 2}
     cell: {x: 0, y: 0}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 551d7f785fd1f2147b4ee474046b373f, type: 2}
     skillLevel: 7
     customStats: 1
-    maxHealth: 432
+    maxHealth: 540
     stats:
-      attack: 26
-      defense: 24
-      speed: 18
-      armour: 21
-      intelligence: 13
-      luck: 13
+      attack: 33
+      defense: 29
+      speed: 23
+      armour: 26
+      intelligence: 16
+      luck: 16
   - hero: {fileID: 11400000, guid: 4fdae07bd0530e34092fb1dfe1ed25c8, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: f1136f37f0950894eaf5ad8877052a50, type: 2}
     skillLevel: 7
     customStats: 1
-    maxHealth: 432
+    maxHealth: 540
     stats:
-      attack: 26
-      defense: 21
-      speed: 18
-      armour: 21
-      intelligence: 13
-      luck: 13
+      attack: 33
+      defense: 26
+      speed: 23
+      armour: 26
+      intelligence: 16
+      luck: 16
   - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 7
     customStats: 1
-    maxHealth: 353
+    maxHealth: 442
     stats:
-      attack: 29
-      defense: 16
-      speed: 26
-      armour: 13
-      intelligence: 13
-      luck: 13
+      attack: 36
+      defense: 20
+      speed: 33
+      armour: 16
+      intelligence: 16
+      luck: 16
   - hero: {fileID: 11400000, guid: 339caf3d7b009ce4fbcb04fedf67427c, type: 2}
     cell: {x: 2, y: 1}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 7
     customStats: 1
-    maxHealth: 353
+    maxHealth: 442
     stats:
-      attack: 13
-      defense: 16
-      speed: 24
-      armour: 13
-      intelligence: 31
-      luck: 13
+      attack: 16
+      defense: 20
+      speed: 29
+      armour: 16
+      intelligence: 39
+      luck: 16
   - hero: {fileID: 11400000, guid: 8f2a7ebfb6dd5884ea423b5bc20b547d, type: 2}
     cell: {x: 3, y: 2}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 7
     customStats: 1
-    maxHealth: 419
+    maxHealth: 523
     stats:
-      attack: 13
-      defense: 18
-      speed: 21
-      armour: 16
-      intelligence: 34
-      luck: 13
+      attack: 16
+      defense: 23
+      speed: 26
+      armour: 20
+      intelligence: 43
+      luck: 16

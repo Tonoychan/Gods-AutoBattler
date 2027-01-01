@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 1
   title: Coral Gate
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.72, skill level 4.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.07, skill level 4.'
   enemies:
   - hero: {fileID: 11400000, guid: 4fdae07bd0530e34092fb1dfe1ed25c8, type: 2}
     cell: {x: 0, y: 1}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 01344780f2e6a9545b9a456e76220a4a, type: 2}
     skillLevel: 4
     customStats: 1
-    maxHealth: 284
+    maxHealth: 341
     stats:
-      attack: 17
-      defense: 14
-      speed: 12
-      armour: 14
-      intelligence: 9
-      luck: 9
+      attack: 21
+      defense: 17
+      speed: 14
+      armour: 17
+      intelligence: 10
+      luck: 10
   - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
     cell: {x: 1, y: 0}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 232
+    maxHealth: 279
     stats:
-      attack: 19
-      defense: 10
-      speed: 17
-      armour: 9
-      intelligence: 9
-      luck: 9
+      attack: 23
+      defense: 12
+      speed: 21
+      armour: 10
+      intelligence: 10
+      luck: 10
   - hero: {fileID: 11400000, guid: 8f2a7ebfb6dd5884ea423b5bc20b547d, type: 2}
     cell: {x: 1, y: 2}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 275
+    maxHealth: 331
     stats:
-      attack: 9
-      defense: 12
-      speed: 14
-      armour: 10
-      intelligence: 22
-      luck: 9
+      attack: 10
+      defense: 14
+      speed: 17
+      armour: 12
+      intelligence: 27
+      luck: 10
   - hero: {fileID: 11400000, guid: a2cf36fd804fff549aefa8bced8cf228, type: 2}
     cell: {x: 2, y: 3}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 198
+    maxHealth: 238
     stats:
-      attack: 21
-      defense: 9
-      speed: 19
-      armour: 9
-      intelligence: 9
-      luck: 9
+      attack: 25
+      defense: 10
+      speed: 23
+      armour: 10
+      intelligence: 10
+      luck: 10
   - hero: {fileID: 11400000, guid: 4350895dbf26a7a41b56fad75297fb18, type: 2}
     cell: {x: 3, y: 1}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 189
+    maxHealth: 228
     stats:
-      attack: 9
-      defense: 9
-      speed: 19
-      armour: 9
-      intelligence: 21
-      luck: 9
+      attack: 10
+      defense: 10
+      speed: 23
+      armour: 10
+      intelligence: 25
+      luck: 10

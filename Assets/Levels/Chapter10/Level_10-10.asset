@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 10
   title: Ravana
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.58, skill level 6. Area 10 boss.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x3.33, skill level 6. Area 10 boss.'
   enemies:
   - hero: {fileID: 11400000, guid: 8e462e2ed4b54494aa4b886eb7e2cea5, type: 2}
     cell: {x: 0, y: 0}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 60285b33d3fbdfe4a8e0bed8017bab50, type: 2}
     skillLevel: 6
     customStats: 1
-    maxHealth: 477
+    maxHealth: 615
     stats:
-      attack: 26
-      defense: 21
-      speed: 13
-      armour: 21
-      intelligence: 13
-      luck: 13
+      attack: 33
+      defense: 27
+      speed: 17
+      armour: 27
+      intelligence: 17
+      luck: 17
   - hero: {fileID: 11400000, guid: 7882dd0ddba0de045b7723f7a2eaba89, type: 2}
     cell: {x: 0, y: 3}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 4b9b88a61ce0e904390eb05c0ff48883, type: 2}
     skillLevel: 6
     customStats: 1
-    maxHealth: 387
+    maxHealth: 499
     stats:
-      attack: 26
-      defense: 23
-      speed: 23
-      armour: 21
-      intelligence: 13
-      luck: 13
+      attack: 33
+      defense: 30
+      speed: 30
+      armour: 27
+      intelligence: 17
+      luck: 17
   - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
     cell: {x: 1, y: 1}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: a3a749d56560cae4ba1ab456bace2c16, type: 2}
     skillLevel: 6
     customStats: 1
-    maxHealth: 348
+    maxHealth: 449
     stats:
-      attack: 28
-      defense: 15
-      speed: 26
-      armour: 13
-      intelligence: 13
-      luck: 13
+      attack: 37
+      defense: 20
+      speed: 33
+      armour: 17
+      intelligence: 17
+      luck: 17
   - hero: {fileID: 11400000, guid: 3cf6c1bc590021542870b01be5e9d24c, type: 2}
     cell: {x: 1, y: 2}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 3f6508a6b475d8740aea13e5f1618000, type: 2}
     skillLevel: 6
     customStats: 1
-    maxHealth: 361
+    maxHealth: 466
     stats:
-      attack: 31
-      defense: 18
-      speed: 26
-      armour: 18
-      intelligence: 13
-      luck: 13
+      attack: 40
+      defense: 23
+      speed: 33
+      armour: 23
+      intelligence: 17
+      luck: 17
   - hero: {fileID: 11400000, guid: c083c972865c8e543a33d255b33ea4bd, type: 2}
     cell: {x: 3, y: 1}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 8500efac6b4278c47a479edfe7dd860e, type: 2}
     skillLevel: 6
     customStats: 1
-    maxHealth: 387
+    maxHealth: 499
     stats:
-      attack: 13
-      defense: 18
-      speed: 28
-      armour: 15
-      intelligence: 34
-      luck: 13
+      attack: 17
+      defense: 23
+      speed: 37
+      armour: 20
+      intelligence: 43
+      luck: 17

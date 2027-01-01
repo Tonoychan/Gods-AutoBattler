@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 1
   title: Starless Steps
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x3.32, skill level 8.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x4.12, skill level 8.'
   enemies:
   - hero: {fileID: 11400000, guid: 7882dd0ddba0de045b7723f7a2eaba89, type: 2}
     cell: {x: 0, y: 0}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 8500efac6b4278c47a479edfe7dd860e, type: 2}
     skillLevel: 8
     customStats: 1
-    maxHealth: 497
+    maxHealth: 618
     stats:
-      attack: 33
-      defense: 30
-      speed: 30
-      armour: 27
-      intelligence: 17
-      luck: 17
+      attack: 41
+      defense: 37
+      speed: 37
+      armour: 33
+      intelligence: 21
+      luck: 21
   - hero: {fileID: 11400000, guid: 93e65f2e84c8e374a96ba8579fdadf30, type: 2}
     cell: {x: 0, y: 3}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: affd55dcb3b7cb4479ebbe07b1b55337, type: 2}
     skillLevel: 8
     customStats: 1
-    maxHealth: 481
+    maxHealth: 597
     stats:
-      attack: 43
-      defense: 20
-      speed: 30
-      armour: 20
-      intelligence: 17
-      luck: 17
+      attack: 54
+      defense: 25
+      speed: 37
+      armour: 25
+      intelligence: 21
+      luck: 21
   - hero: {fileID: 11400000, guid: 3cf6c1bc590021542870b01be5e9d24c, type: 2}
     cell: {x: 1, y: 1}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 172bdf35501d674458d069ddb7bdba7e, type: 2}
     skillLevel: 8
     customStats: 1
-    maxHealth: 464
+    maxHealth: 577
     stats:
-      attack: 40
-      defense: 23
-      speed: 33
-      armour: 23
-      intelligence: 17
-      luck: 17
+      attack: 49
+      defense: 29
+      speed: 41
+      armour: 29
+      intelligence: 21
+      luck: 21
   - hero: {fileID: 11400000, guid: 339caf3d7b009ce4fbcb04fedf67427c, type: 2}
     cell: {x: 1, y: 2}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 8
     customStats: 1
-    maxHealth: 448
+    maxHealth: 556
     stats:
-      attack: 17
-      defense: 20
-      speed: 30
-      armour: 17
-      intelligence: 40
-      luck: 17
+      attack: 21
+      defense: 25
+      speed: 37
+      armour: 21
+      intelligence: 49
+      luck: 21
   - hero: {fileID: 11400000, guid: 4350895dbf26a7a41b56fad75297fb18, type: 2}
     cell: {x: 3, y: 1}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 8
     customStats: 1
-    maxHealth: 365
+    maxHealth: 453
     stats:
-      attack: 17
-      defense: 17
-      speed: 36
-      armour: 17
-      intelligence: 40
-      luck: 17
+      attack: 21
+      defense: 21
+      speed: 45
+      armour: 21
+      intelligence: 49
+      luck: 21

@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 4
   title: Palace Guard
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.92, skill level 4.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.43, skill level 4.'
   enemies:
   - hero: {fileID: 11400000, guid: a39bd96174e86574b8b5192527a3dd05, type: 2}
     cell: {x: 0, y: 2}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 17d30ed5457971440a4fda7617d408a2, type: 2}
     skillLevel: 4
     customStats: 1
-    maxHealth: 297
+    maxHealth: 377
     stats:
-      attack: 19
-      defense: 15
-      speed: 17
-      armour: 15
-      intelligence: 10
-      luck: 10
+      attack: 24
+      defense: 19
+      speed: 22
+      armour: 19
+      intelligence: 12
+      luck: 12
   - hero: {fileID: 11400000, guid: 3cf6c1bc590021542870b01be5e9d24c, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 269
+    maxHealth: 340
     stats:
-      attack: 23
-      defense: 13
-      speed: 19
-      armour: 13
-      intelligence: 10
-      luck: 10
+      attack: 29
+      defense: 17
+      speed: 24
+      armour: 17
+      intelligence: 12
+      luck: 12
   - hero: {fileID: 11400000, guid: e705b169b6be0d74cb3ab7a1a2cf2ab5, type: 2}
     cell: {x: 1, y: 3}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 259
+    maxHealth: 328
     stats:
-      attack: 25
-      defense: 12
-      speed: 23
-      armour: 10
-      intelligence: 10
-      luck: 10
+      attack: 32
+      defense: 15
+      speed: 29
+      armour: 12
+      intelligence: 12
+      luck: 12
   - hero: {fileID: 11400000, guid: 8f2a7ebfb6dd5884ea423b5bc20b547d, type: 2}
     cell: {x: 1, y: 0}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 307
+    maxHealth: 389
     stats:
-      attack: 10
-      defense: 13
-      speed: 15
-      armour: 12
-      intelligence: 25
-      luck: 10
+      attack: 12
+      defense: 17
+      speed: 19
+      armour: 15
+      intelligence: 32
+      luck: 12
   - hero: {fileID: 11400000, guid: 8170907f2f0cd9c43b3ce01df895c2de, type: 2}
     cell: {x: 2, y: 2}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 215
+    maxHealth: 272
     stats:
-      attack: 10
-      defense: 10
-      speed: 23
-      armour: 10
-      intelligence: 23
-      luck: 10
+      attack: 12
+      defense: 12
+      speed: 29
+      armour: 12
+      intelligence: 29
+      luck: 12

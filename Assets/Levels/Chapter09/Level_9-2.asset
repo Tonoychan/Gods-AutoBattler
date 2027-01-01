@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 2
   title: Frozen Shrine
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.05, skill level 5.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.64, skill level 5.'
   enemies:
   - hero: {fileID: 11400000, guid: 4fdae07bd0530e34092fb1dfe1ed25c8, type: 2}
     cell: {x: 0, y: 0}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: aa3f797b30b5a4640986d0911074617e, type: 2}
     skillLevel: 5
     customStats: 1
-    maxHealth: 337
+    maxHealth: 435
     stats:
-      attack: 20
-      defense: 16
-      speed: 14
-      armour: 16
-      intelligence: 10
-      luck: 10
+      attack: 26
+      defense: 21
+      speed: 18
+      armour: 21
+      intelligence: 13
+      luck: 13
   - hero: {fileID: 11400000, guid: 3cf6c1bc590021542870b01be5e9d24c, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: affd55dcb3b7cb4479ebbe07b1b55337, type: 2}
     skillLevel: 5
     customStats: 1
-    maxHealth: 286
+    maxHealth: 369
     stats:
-      attack: 25
-      defense: 14
-      speed: 20
-      armour: 14
-      intelligence: 10
-      luck: 10
+      attack: 32
+      defense: 18
+      speed: 26
+      armour: 18
+      intelligence: 13
+      luck: 13
   - hero: {fileID: 11400000, guid: 0773872a84c08694ca1de277c4715683, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 5
     customStats: 1
-    maxHealth: 256
+    maxHealth: 330
     stats:
-      attack: 10
-      defense: 12
-      speed: 20
-      armour: 10
-      intelligence: 25
-      luck: 10
+      attack: 13
+      defense: 16
+      speed: 26
+      armour: 13
+      intelligence: 32
+      luck: 13
   - hero: {fileID: 11400000, guid: 07fd436480fb664429d24f6b92c3fe49, type: 2}
     cell: {x: 2, y: 1}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 5
     customStats: 1
-    maxHealth: 266
+    maxHealth: 343
     stats:
-      attack: 10
-      defense: 12
-      speed: 25
-      armour: 10
-      intelligence: 27
-      luck: 10
+      attack: 13
+      defense: 16
+      speed: 32
+      armour: 13
+      intelligence: 34
+      luck: 13
   - hero: {fileID: 11400000, guid: 8f2a7ebfb6dd5884ea423b5bc20b547d, type: 2}
     cell: {x: 3, y: 2}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 5
     customStats: 1
-    maxHealth: 327
+    maxHealth: 422
     stats:
-      attack: 10
-      defense: 14
-      speed: 16
-      armour: 12
-      intelligence: 27
-      luck: 10
+      attack: 13
+      defense: 18
+      speed: 21
+      armour: 16
+      intelligence: 34
+      luck: 13

@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 8
   title: Wheel of Time
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.35, skill level 6.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x3.03, skill level 6.'
   enemies:
   - hero: {fileID: 11400000, guid: 7882dd0ddba0de045b7723f7a2eaba89, type: 2}
     cell: {x: 0, y: 1}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: e701aa79d44527f4abe267aedf45676a, type: 2}
     skillLevel: 6
     customStats: 1
-    maxHealth: 352
+    maxHealth: 455
     stats:
-      attack: 23
-      defense: 21
-      speed: 21
-      armour: 19
-      intelligence: 12
-      luck: 12
+      attack: 30
+      defense: 27
+      speed: 27
+      armour: 24
+      intelligence: 15
+      luck: 15
   - hero: {fileID: 11400000, guid: 7812fba075401c94a893f1a4866d4177, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 5d110c5c793653f49ad102b427f68318, type: 2}
     skillLevel: 6
     customStats: 1
-    maxHealth: 387
+    maxHealth: 501
     stats:
-      attack: 23
-      defense: 21
-      speed: 16
-      armour: 19
-      intelligence: 12
-      luck: 12
+      attack: 30
+      defense: 27
+      speed: 21
+      armour: 24
+      intelligence: 15
+      luck: 15
   - hero: {fileID: 11400000, guid: a2cf36fd804fff549aefa8bced8cf228, type: 2}
     cell: {x: 1, y: 0}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 869bca64fca3ec845bfed2ffdbdcb190, type: 2}
     skillLevel: 6
     customStats: 1
-    maxHealth: 270
+    maxHealth: 349
     stats:
-      attack: 28
-      defense: 12
-      speed: 26
-      armour: 12
-      intelligence: 12
-      luck: 12
+      attack: 36
+      defense: 15
+      speed: 33
+      armour: 15
+      intelligence: 15
+      luck: 15
   - hero: {fileID: 11400000, guid: 8f2a7ebfb6dd5884ea423b5bc20b547d, type: 2}
     cell: {x: 1, y: 3}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 6
     customStats: 1
-    maxHealth: 375
+    maxHealth: 486
     stats:
-      attack: 12
-      defense: 16
-      speed: 19
-      armour: 14
-      intelligence: 30
-      luck: 12
+      attack: 15
+      defense: 21
+      speed: 24
+      armour: 18
+      intelligence: 39
+      luck: 15
   - hero: {fileID: 11400000, guid: 0773872a84c08694ca1de277c4715683, type: 2}
     cell: {x: 2, y: 1}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 6
     customStats: 1
-    maxHealth: 293
+    maxHealth: 379
     stats:
-      attack: 12
-      defense: 14
-      speed: 23
-      armour: 12
-      intelligence: 28
-      luck: 12
+      attack: 15
+      defense: 18
+      speed: 30
+      armour: 15
+      intelligence: 36
+      luck: 15

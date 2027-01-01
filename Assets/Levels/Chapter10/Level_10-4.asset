@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 4
   title: Garden of Nandana
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.26, skill level 6.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.94, skill level 6.'
   enemies:
   - hero: {fileID: 11400000, guid: 7882dd0ddba0de045b7723f7a2eaba89, type: 2}
     cell: {x: 0, y: 0}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: bc2c04dcbaf2f004f8c7cedbfe5873b1, type: 2}
     skillLevel: 6
     customStats: 1
-    maxHealth: 339
+    maxHealth: 441
     stats:
-      attack: 23
-      defense: 20
-      speed: 20
-      armour: 18
-      intelligence: 11
-      luck: 11
+      attack: 29
+      defense: 26
+      speed: 26
+      armour: 23
+      intelligence: 15
+      luck: 15
   - hero: {fileID: 11400000, guid: 8e462e2ed4b54494aa4b886eb7e2cea5, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 172bdf35501d674458d069ddb7bdba7e, type: 2}
     skillLevel: 6
     customStats: 1
-    maxHealth: 418
+    maxHealth: 543
     stats:
-      attack: 23
-      defense: 18
-      speed: 11
-      armour: 18
-      intelligence: 11
-      luck: 11
+      attack: 29
+      defense: 23
+      speed: 15
+      armour: 23
+      intelligence: 15
+      luck: 15
   - hero: {fileID: 11400000, guid: 93e65f2e84c8e374a96ba8579fdadf30, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 6
     customStats: 1
-    maxHealth: 328
+    maxHealth: 426
     stats:
-      attack: 29
-      defense: 14
-      speed: 20
-      armour: 14
-      intelligence: 11
-      luck: 11
+      attack: 38
+      defense: 18
+      speed: 26
+      armour: 18
+      intelligence: 15
+      luck: 15
   - hero: {fileID: 11400000, guid: 8f2a7ebfb6dd5884ea423b5bc20b547d, type: 2}
     cell: {x: 2, y: 1}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 6
     customStats: 1
-    maxHealth: 362
+    maxHealth: 470
     stats:
-      attack: 11
-      defense: 16
-      speed: 18
-      armour: 14
-      intelligence: 29
-      luck: 11
+      attack: 15
+      defense: 21
+      speed: 23
+      armour: 18
+      intelligence: 38
+      luck: 15
   - hero: {fileID: 11400000, guid: 0773872a84c08694ca1de277c4715683, type: 2}
     cell: {x: 3, y: 2}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 6
     customStats: 1
-    maxHealth: 283
+    maxHealth: 367
     stats:
-      attack: 11
-      defense: 14
-      speed: 23
-      armour: 11
-      intelligence: 27
-      luck: 11
+      attack: 15
+      defense: 18
+      speed: 29
+      armour: 15
+      intelligence: 35
+      luck: 15

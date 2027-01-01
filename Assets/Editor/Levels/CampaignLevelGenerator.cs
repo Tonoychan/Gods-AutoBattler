@@ -94,9 +94,25 @@ public static class CampaignLevelGenerator
     public static float Strength(int area, int number)
     {
         if (area == 1) return FirstStrength[number - 1];
-        float f = AreaStart * Mathf.Pow(AreaGrowth, area - 2) * (1f + PerLevel * (number - 1));
-        if (number != LevelsPerArea) return f;
-        return f * (1f + BossBonus) * (area == LastArea ? 1.06f : 1f);   // the last boss is the hardest fight
+        float f = AreaStart * Mathf.Pow(AreaGrowth, area - 2) * (1f + PerLevel * (number - 1)) * MidBump(area, number)
+            * (ChapterBoost.TryGetValue(area, out float boost) ? boost : 1f);
+        if (number == LevelsPerArea) return f * (1f + BossBonus) * (area == LastArea ? 1.06f : 1f);   // the last boss is the hardest fight
+        // never easier than the stage before (bosses aside): the hump's way down met a chapter's start 0.5% lower
+        float before = number > 1 ? Strength(area, number - 1) : Strength(area - 1, LevelsPerArea - 1);
+        return Mathf.Max(f, before);
+    }
+
+    /// <summary>Harder chapters 4-15 (user 2027-01-02): a smooth hump on top of the curve, nothing at 4-1, the most
+    /// (x e^MidBumpSize, +30%) around chapter 10, nothing again from 16-1, so 1-3 and 16-20 stay as they were and the
+    /// way never drops.</summary>
+    const float MidBumpSize = 0.262f;
+    /// <summary>Whole-chapter boosts (user 2027-01-02): the bosses 14-10, 15-10, 16-10 at about hero level 45, 48, 52
+    /// (Measure Difficulty, teams without equip skills; they were 42, 42, 47).</summary>
+    static readonly Dictionary<int, float> ChapterBoost = new Dictionary<int, float> { { 14, 1.080f }, { 15, 1.161f }, { 16, 1.168f } };
+    static float MidBump(int area, int number)
+    {
+        float pos = area - 1 + (number - 1) / 10f;   // 4-1 = 3.0, 16-1 = 15.0
+        return pos <= 3f || pos >= 15f ? 1f : Mathf.Exp(MidBumpSize * Mathf.Sin(Mathf.PI * (pos - 3f) / 12f));
     }
 
     public static int SkillLevel(int area, int number) => area == 1 ? 1 :

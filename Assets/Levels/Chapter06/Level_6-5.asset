@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 5
   title: The Frost King
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.64, skill level 3.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.92, skill level 3.'
   enemies:
   - hero: {fileID: 11400000, guid: 4fdae07bd0530e34092fb1dfe1ed25c8, type: 2}
     cell: {x: 0, y: 1}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 1e4b705ef860d2f49909f53482da1d16, type: 2}
     skillLevel: 3
     customStats: 1
-    maxHealth: 271
+    maxHealth: 316
     stats:
-      attack: 16
-      defense: 13
-      speed: 12
-      armour: 13
-      intelligence: 8
-      luck: 8
+      attack: 19
+      defense: 15
+      speed: 13
+      armour: 15
+      intelligence: 10
+      luck: 10
   - hero: {fileID: 11400000, guid: 8e462e2ed4b54494aa4b886eb7e2cea5, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 04d727c319c8ff445af6ab3956c0241a, type: 2}
     skillLevel: 3
     customStats: 1
-    maxHealth: 304
+    maxHealth: 355
     stats:
-      attack: 16
-      defense: 13
-      speed: 8
-      armour: 13
-      intelligence: 8
-      luck: 8
+      attack: 19
+      defense: 15
+      speed: 10
+      armour: 15
+      intelligence: 10
+      luck: 10
   - hero: {fileID: 11400000, guid: e705b169b6be0d74cb3ab7a1a2cf2ab5, type: 2}
     cell: {x: 1, y: 0}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 3
     customStats: 1
-    maxHealth: 222
+    maxHealth: 259
     stats:
-      attack: 21
-      defense: 10
-      speed: 20
-      armour: 8
-      intelligence: 8
-      luck: 8
+      attack: 25
+      defense: 12
+      speed: 23
+      armour: 10
+      intelligence: 10
+      luck: 10
   - hero: {fileID: 11400000, guid: 07fd436480fb664429d24f6b92c3fe49, type: 2}
     cell: {x: 1, y: 3}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 3
     customStats: 1
-    maxHealth: 214
+    maxHealth: 249
     stats:
-      attack: 8
-      defense: 10
-      speed: 20
-      armour: 8
-      intelligence: 21
-      luck: 8
+      attack: 10
+      defense: 12
+      speed: 23
+      armour: 10
+      intelligence: 25
+      luck: 10
   - hero: {fileID: 11400000, guid: 8170907f2f0cd9c43b3ce01df895c2de, type: 2}
     cell: {x: 2, y: 1}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 3
     customStats: 1
-    maxHealth: 184
+    maxHealth: 215
     stats:
-      attack: 8
-      defense: 8
-      speed: 20
-      armour: 8
-      intelligence: 20
-      luck: 8
+      attack: 10
+      defense: 10
+      speed: 23
+      armour: 10
+      intelligence: 23
+      luck: 10

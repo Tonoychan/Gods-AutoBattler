@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 9
   title: Cosmic Dance
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.37, skill level 6.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x3.06, skill level 6.'
   enemies:
   - hero: {fileID: 11400000, guid: 8e462e2ed4b54494aa4b886eb7e2cea5, type: 2}
     cell: {x: 0, y: 0}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 41c48287bb6d76f478924ba8abf9829b, type: 2}
     skillLevel: 6
     customStats: 1
-    maxHealth: 438
+    maxHealth: 566
     stats:
-      attack: 24
-      defense: 19
-      speed: 12
-      armour: 19
-      intelligence: 12
-      luck: 12
+      attack: 31
+      defense: 24
+      speed: 15
+      armour: 24
+      intelligence: 15
+      luck: 15
   - hero: {fileID: 11400000, guid: 7882dd0ddba0de045b7723f7a2eaba89, type: 2}
     cell: {x: 0, y: 3}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: d3c7a502a3c71c4478e2160ccd0e04ff, type: 2}
     skillLevel: 6
     customStats: 1
-    maxHealth: 355
+    maxHealth: 459
     stats:
-      attack: 24
-      defense: 21
-      speed: 21
-      armour: 19
-      intelligence: 12
-      luck: 12
+      attack: 31
+      defense: 28
+      speed: 28
+      armour: 24
+      intelligence: 15
+      luck: 15
   - hero: {fileID: 11400000, guid: e705b169b6be0d74cb3ab7a1a2cf2ab5, type: 2}
     cell: {x: 1, y: 1}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 01344780f2e6a9545b9a456e76220a4a, type: 2}
     skillLevel: 6
     customStats: 1
-    maxHealth: 319
+    maxHealth: 413
     stats:
-      attack: 31
-      defense: 14
-      speed: 28
-      armour: 12
-      intelligence: 12
-      luck: 12
+      attack: 40
+      defense: 18
+      speed: 37
+      armour: 15
+      intelligence: 15
+      luck: 15
   - hero: {fileID: 11400000, guid: 93e65f2e84c8e374a96ba8579fdadf30, type: 2}
     cell: {x: 1, y: 2}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 60285b33d3fbdfe4a8e0bed8017bab50, type: 2}
     skillLevel: 6
     customStats: 1
-    maxHealth: 343
+    maxHealth: 443
     stats:
-      attack: 31
-      defense: 14
-      speed: 21
-      armour: 14
-      intelligence: 12
-      luck: 12
+      attack: 40
+      defense: 18
+      speed: 28
+      armour: 18
+      intelligence: 15
+      luck: 15
   - hero: {fileID: 11400000, guid: 8f2a7ebfb6dd5884ea423b5bc20b547d, type: 2}
     cell: {x: 3, y: 1}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 6
     customStats: 1
-    maxHealth: 379
+    maxHealth: 489
     stats:
-      attack: 12
-      defense: 17
-      speed: 19
-      armour: 14
-      intelligence: 31
-      luck: 12
+      attack: 15
+      defense: 21
+      speed: 24
+      armour: 18
+      intelligence: 40
+      luck: 15

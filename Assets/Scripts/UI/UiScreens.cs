@@ -12,6 +12,8 @@ public class UiScreens : ScriptableObject
     [Header("Heroes")]
     public HeroesView heroes;
     public HeroTileView heroTile;
+    [Tooltip("A pantheon on the Heroes screen: header + its cards (Rebuild Heroes builds it).")]
+    public HeroSectionView heroSection;
     public SkillRowView skillRow;
     public StatItemView statItem;
     public SkillsView skills;

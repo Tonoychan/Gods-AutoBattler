@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 10
   title: Medusa Reborn
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x3.04, skill level 7. Area 12 boss.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x3.67, skill level 7. Area 12 boss.'
   enemies:
   - hero: {fileID: 11400000, guid: 0ef9ed0aa6c61514f9d96f35f42743d3, type: 2}
     cell: {x: 0, y: 1}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: f2b1e7491981ae34abe8e34736f7460a, type: 2}
     skillLevel: 7
     customStats: 1
-    maxHealth: 365
+    maxHealth: 441
     stats:
-      attack: 40
-      defense: 15
-      speed: 36
-      armour: 15
-      intelligence: 15
-      luck: 15
+      attack: 48
+      defense: 18
+      speed: 44
+      armour: 18
+      intelligence: 18
+      luck: 18
   - hero: {fileID: 11400000, guid: e705b169b6be0d74cb3ab7a1a2cf2ab5, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: affd55dcb3b7cb4479ebbe07b1b55337, type: 2}
     skillLevel: 7
     customStats: 1
-    maxHealth: 410
+    maxHealth: 496
     stats:
-      attack: 40
-      defense: 18
-      speed: 36
-      armour: 15
-      intelligence: 15
-      luck: 15
+      attack: 48
+      defense: 22
+      speed: 44
+      armour: 18
+      intelligence: 18
+      luck: 18
   - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
     cell: {x: 1, y: 0}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 23c3a0a83ef8a4641b4ec47a3edb1eb9, type: 2}
     skillLevel: 7
     customStats: 1
-    maxHealth: 410
+    maxHealth: 496
     stats:
-      attack: 33
-      defense: 18
-      speed: 30
-      armour: 15
-      intelligence: 15
-      luck: 15
+      attack: 40
+      defense: 22
+      speed: 37
+      armour: 18
+      intelligence: 18
+      luck: 18
   - hero: {fileID: 11400000, guid: a2cf36fd804fff549aefa8bced8cf228, type: 2}
     cell: {x: 1, y: 3}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: bc2c04dcbaf2f004f8c7cedbfe5873b1, type: 2}
     skillLevel: 7
     customStats: 1
-    maxHealth: 349
+    maxHealth: 423
     stats:
-      attack: 36
-      defense: 15
-      speed: 33
-      armour: 15
-      intelligence: 15
-      luck: 15
+      attack: 44
+      defense: 18
+      speed: 40
+      armour: 18
+      intelligence: 18
+      luck: 18
   - hero: {fileID: 11400000, guid: 8f2a7ebfb6dd5884ea423b5bc20b547d, type: 2}
     cell: {x: 2, y: 1}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 3ccc115295b4c0a4e9f74f09798a5de0, type: 2}
     skillLevel: 7
     customStats: 1
-    maxHealth: 486
+    maxHealth: 588
     stats:
-      attack: 15
-      defense: 21
-      speed: 24
-      armour: 18
-      intelligence: 40
-      luck: 15
+      attack: 18
+      defense: 26
+      speed: 29
+      armour: 22
+      intelligence: 48
+      luck: 18

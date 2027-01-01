@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 6
   title: Ocean of Milk
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.30, skill level 6.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.99, skill level 6.'
   enemies:
   - hero: {fileID: 11400000, guid: 7882dd0ddba0de045b7723f7a2eaba89, type: 2}
     cell: {x: 0, y: 2}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 17d30ed5457971440a4fda7617d408a2, type: 2}
     skillLevel: 6
     customStats: 1
-    maxHealth: 346
+    maxHealth: 448
     stats:
-      attack: 23
-      defense: 21
-      speed: 21
-      armour: 18
-      intelligence: 12
-      luck: 12
+      attack: 30
+      defense: 27
+      speed: 27
+      armour: 24
+      intelligence: 15
+      luck: 15
   - hero: {fileID: 11400000, guid: 8e462e2ed4b54494aa4b886eb7e2cea5, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: affd55dcb3b7cb4479ebbe07b1b55337, type: 2}
     skillLevel: 6
     customStats: 1
-    maxHealth: 426
+    maxHealth: 553
     stats:
-      attack: 23
-      defense: 18
-      speed: 12
-      armour: 18
-      intelligence: 12
-      luck: 12
+      attack: 30
+      defense: 24
+      speed: 15
+      armour: 24
+      intelligence: 15
+      luck: 15
   - hero: {fileID: 11400000, guid: 3cf6c1bc590021542870b01be5e9d24c, type: 2}
     cell: {x: 1, y: 3}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 3cb09e8292cc0634396106ead47320a1, type: 2}
     skillLevel: 6
     customStats: 1
-    maxHealth: 323
+    maxHealth: 418
     stats:
-      attack: 28
-      defense: 16
-      speed: 23
-      armour: 16
-      intelligence: 12
-      luck: 12
+      attack: 36
+      defense: 21
+      speed: 30
+      armour: 21
+      intelligence: 15
+      luck: 15
   - hero: {fileID: 11400000, guid: 8f2a7ebfb6dd5884ea423b5bc20b547d, type: 2}
     cell: {x: 1, y: 0}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 6
     customStats: 1
-    maxHealth: 369
+    maxHealth: 478
     stats:
-      attack: 12
-      defense: 16
-      speed: 18
-      armour: 14
-      intelligence: 30
-      luck: 12
+      attack: 15
+      defense: 21
+      speed: 24
+      armour: 18
+      intelligence: 39
+      luck: 15
   - hero: {fileID: 11400000, guid: 0773872a84c08694ca1de277c4715683, type: 2}
     cell: {x: 2, y: 2}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 6
     customStats: 1
-    maxHealth: 288
+    maxHealth: 373
     stats:
-      attack: 12
-      defense: 14
-      speed: 23
-      armour: 12
-      intelligence: 28
-      luck: 12
+      attack: 15
+      defense: 18
+      speed: 30
+      armour: 15
+      intelligence: 36
+      luck: 15

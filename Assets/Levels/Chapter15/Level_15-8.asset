@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 8
   title: Night Procession
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x3.54, skill level 9.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x4.19, skill level 9.'
   enemies:
   - hero: {fileID: 11400000, guid: 8e462e2ed4b54494aa4b886eb7e2cea5, type: 2}
     cell: {x: 0, y: 1}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: bc2c04dcbaf2f004f8c7cedbfe5873b1, type: 2}
     skillLevel: 9
     customStats: 1
-    maxHealth: 654
+    maxHealth: 775
     stats:
-      attack: 35
-      defense: 28
-      speed: 18
-      armour: 28
-      intelligence: 18
-      luck: 18
+      attack: 42
+      defense: 34
+      speed: 21
+      armour: 34
+      intelligence: 21
+      luck: 21
   - hero: {fileID: 11400000, guid: 7882dd0ddba0de045b7723f7a2eaba89, type: 2}
     cell: {x: 1, y: 0}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 20f35aff3b26f5f4b8bc09419f404159, type: 2}
     skillLevel: 9
     customStats: 1
-    maxHealth: 530
+    maxHealth: 629
     stats:
-      attack: 35
-      defense: 32
-      speed: 32
-      armour: 28
-      intelligence: 18
-      luck: 18
+      attack: 42
+      defense: 38
+      speed: 38
+      armour: 34
+      intelligence: 21
+      luck: 21
   - hero: {fileID: 11400000, guid: 3cf6c1bc590021542870b01be5e9d24c, type: 2}
     cell: {x: 1, y: 2}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 4b9b88a61ce0e904390eb05c0ff48883, type: 2}
     skillLevel: 9
     customStats: 1
-    maxHealth: 495
+    maxHealth: 587
     stats:
-      attack: 42
-      defense: 25
-      speed: 35
-      armour: 25
-      intelligence: 18
-      luck: 18
+      attack: 50
+      defense: 29
+      speed: 42
+      armour: 29
+      intelligence: 21
+      luck: 21
   - hero: {fileID: 11400000, guid: 8170907f2f0cd9c43b3ce01df895c2de, type: 2}
     cell: {x: 2, y: 3}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: c2b555800d31fee4a8a685d485597019, type: 2}
     skillLevel: 9
     customStats: 1
-    maxHealth: 396
+    maxHealth: 469
     stats:
-      attack: 18
-      defense: 18
-      speed: 42
-      armour: 18
-      intelligence: 42
-      luck: 18
+      attack: 21
+      defense: 21
+      speed: 50
+      armour: 21
+      intelligence: 50
+      luck: 21
   - hero: {fileID: 11400000, guid: 07fd436480fb664429d24f6b92c3fe49, type: 2}
     cell: {x: 3, y: 1}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 9
     customStats: 1
-    maxHealth: 460
+    maxHealth: 545
     stats:
-      attack: 18
-      defense: 21
-      speed: 42
-      armour: 18
-      intelligence: 46
-      luck: 18
+      attack: 21
+      defense: 25
+      speed: 50
+      armour: 21
+      intelligence: 54
+      luck: 21

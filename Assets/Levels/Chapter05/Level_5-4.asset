@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 4
   title: Shadow Court
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.50, skill level 3.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.64, skill level 3.'
   enemies:
   - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
     cell: {x: 0, y: 2}
@@ -26,11 +26,11 @@ MonoBehaviour:
     - {fileID: 11400000, guid: bc2c04dcbaf2f004f8c7cedbfe5873b1, type: 2}
     skillLevel: 3
     customStats: 1
-    maxHealth: 203
+    maxHealth: 221
     stats:
-      attack: 17
-      defense: 9
-      speed: 15
+      attack: 18
+      defense: 10
+      speed: 16
       armour: 8
       intelligence: 8
       luck: 8
@@ -42,11 +42,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 3
     customStats: 1
-    maxHealth: 203
+    maxHealth: 221
     stats:
-      attack: 20
-      defense: 9
-      speed: 18
+      attack: 21
+      defense: 10
+      speed: 20
       armour: 8
       intelligence: 8
       luck: 8
@@ -58,11 +58,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 3
     customStats: 1
-    maxHealth: 173
+    maxHealth: 188
     stats:
-      attack: 18
+      attack: 20
       defense: 8
-      speed: 17
+      speed: 18
       armour: 8
       intelligence: 8
       luck: 8
@@ -74,13 +74,13 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 3
     customStats: 1
-    maxHealth: 195
+    maxHealth: 213
     stats:
       attack: 8
-      defense: 9
-      speed: 18
+      defense: 10
+      speed: 20
       armour: 8
-      intelligence: 20
+      intelligence: 21
       luck: 8
   - hero: {fileID: 11400000, guid: 4350895dbf26a7a41b56fad75297fb18, type: 2}
     cell: {x: 2, y: 2}
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 3
     customStats: 1
-    maxHealth: 165
+    maxHealth: 180
     stats:
       attack: 8
       defense: 8
-      speed: 17
+      speed: 18
       armour: 8
-      intelligence: 18
+      intelligence: 20
       luck: 8

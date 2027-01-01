@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 2
   title: Thunder Road
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x3.63, skill level 9.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x4.24, skill level 9.'
   enemies:
   - hero: {fileID: 11400000, guid: 7812fba075401c94a893f1a4866d4177, type: 2}
     cell: {x: 0, y: 1}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 3ccc115295b4c0a4e9f74f09798a5de0, type: 2}
     skillLevel: 9
     customStats: 1
-    maxHealth: 600
+    maxHealth: 700
     stats:
-      attack: 36
-      defense: 33
-      speed: 25
-      armour: 29
-      intelligence: 18
-      luck: 18
+      attack: 42
+      defense: 38
+      speed: 30
+      armour: 34
+      intelligence: 21
+      luck: 21
   - hero: {fileID: 11400000, guid: a39bd96174e86574b8b5192527a3dd05, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 975abac6db372024fb4dadc077b1ec96, type: 2}
     skillLevel: 9
     customStats: 1
-    maxHealth: 563
+    maxHealth: 658
     stats:
-      attack: 36
-      defense: 29
-      speed: 33
-      armour: 29
-      intelligence: 18
-      luck: 18
+      attack: 42
+      defense: 34
+      speed: 38
+      armour: 34
+      intelligence: 21
+      luck: 21
   - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
     cell: {x: 1, y: 1}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 184d77d925dea184fbc0480080785bd0, type: 2}
     skillLevel: 9
     customStats: 1
-    maxHealth: 491
+    maxHealth: 573
     stats:
-      attack: 40
-      defense: 22
-      speed: 36
-      armour: 18
-      intelligence: 18
-      luck: 18
+      attack: 47
+      defense: 25
+      speed: 42
+      armour: 21
+      intelligence: 21
+      luck: 21
   - hero: {fileID: 11400000, guid: e705b169b6be0d74cb3ab7a1a2cf2ab5, type: 2}
     cell: {x: 2, y: 0}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 9
     customStats: 1
-    maxHealth: 491
+    maxHealth: 573
     stats:
-      attack: 47
-      defense: 22
-      speed: 44
-      armour: 18
-      intelligence: 18
-      luck: 18
+      attack: 55
+      defense: 25
+      speed: 51
+      armour: 21
+      intelligence: 21
+      luck: 21
   - hero: {fileID: 11400000, guid: fd829f5c148b3ed438d54b888e940676, type: 2}
     cell: {x: 2, y: 3}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 9
     customStats: 1
-    maxHealth: 436
+    maxHealth: 509
     stats:
-      attack: 18
-      defense: 22
-      speed: 36
-      armour: 18
-      intelligence: 44
-      luck: 18
+      attack: 21
+      defense: 25
+      speed: 42
+      armour: 21
+      intelligence: 51
+      luck: 21

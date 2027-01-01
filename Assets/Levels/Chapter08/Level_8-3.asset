@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 3
   title: Treasury Steps
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.90, skill level 4.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.40, skill level 4.'
   enemies:
   - hero: {fileID: 11400000, guid: a39bd96174e86574b8b5192527a3dd05, type: 2}
     cell: {x: 0, y: 1}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 869bca64fca3ec845bfed2ffdbdcb190, type: 2}
     skillLevel: 4
     customStats: 1
-    maxHealth: 295
+    maxHealth: 372
     stats:
-      attack: 19
-      defense: 15
-      speed: 17
-      armour: 15
-      intelligence: 10
-      luck: 10
+      attack: 24
+      defense: 19
+      speed: 22
+      armour: 19
+      intelligence: 12
+      luck: 12
   - hero: {fileID: 11400000, guid: 3cf6c1bc590021542870b01be5e9d24c, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 266
+    maxHealth: 336
     stats:
-      attack: 23
-      defense: 13
-      speed: 19
-      armour: 13
-      intelligence: 10
-      luck: 10
+      attack: 29
+      defense: 17
+      speed: 24
+      armour: 17
+      intelligence: 12
+      luck: 12
   - hero: {fileID: 11400000, guid: 8170907f2f0cd9c43b3ce01df895c2de, type: 2}
     cell: {x: 1, y: 1}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 213
+    maxHealth: 269
     stats:
-      attack: 10
-      defense: 10
-      speed: 23
-      armour: 10
-      intelligence: 23
-      luck: 10
+      attack: 12
+      defense: 12
+      speed: 29
+      armour: 12
+      intelligence: 29
+      luck: 12
   - hero: {fileID: 11400000, guid: 8f2a7ebfb6dd5884ea423b5bc20b547d, type: 2}
     cell: {x: 2, y: 0}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 304
+    maxHealth: 384
     stats:
-      attack: 10
-      defense: 13
-      speed: 15
-      armour: 11
-      intelligence: 25
-      luck: 10
+      attack: 12
+      defense: 17
+      speed: 19
+      armour: 14
+      intelligence: 31
+      luck: 12
   - hero: {fileID: 11400000, guid: 339caf3d7b009ce4fbcb04fedf67427c, type: 2}
     cell: {x: 2, y: 3}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 257
+    maxHealth: 324
     stats:
-      attack: 10
-      defense: 11
-      speed: 17
-      armour: 10
-      intelligence: 23
-      luck: 10
+      attack: 12
+      defense: 14
+      speed: 22
+      armour: 12
+      intelligence: 29
+      luck: 12

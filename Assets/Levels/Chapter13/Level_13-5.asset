@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 5
   title: Mother of Serpents
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.92, skill level 7.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x3.44, skill level 7.'
   enemies:
   - hero: {fileID: 11400000, guid: a39bd96174e86574b8b5192527a3dd05, type: 2}
     cell: {x: 0, y: 2}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 57b13f896b8a3c14dae6a2cd11eb331f, type: 2}
     skillLevel: 7
     customStats: 1
-    maxHealth: 453
+    maxHealth: 534
     stats:
-      attack: 29
-      defense: 23
-      speed: 26
-      armour: 23
-      intelligence: 15
-      luck: 15
+      attack: 34
+      defense: 28
+      speed: 31
+      armour: 28
+      intelligence: 17
+      luck: 17
   - hero: {fileID: 11400000, guid: 3cf6c1bc590021542870b01be5e9d24c, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: c2b555800d31fee4a8a685d485597019, type: 2}
     skillLevel: 7
     customStats: 1
-    maxHealth: 409
+    maxHealth: 482
     stats:
-      attack: 35
-      defense: 20
-      speed: 29
-      armour: 20
-      intelligence: 15
-      luck: 15
+      attack: 41
+      defense: 24
+      speed: 34
+      armour: 24
+      intelligence: 17
+      luck: 17
   - hero: {fileID: 11400000, guid: 339caf3d7b009ce4fbcb04fedf67427c, type: 2}
     cell: {x: 1, y: 3}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 04d727c319c8ff445af6ab3956c0241a, type: 2}
     skillLevel: 7
     customStats: 1
-    maxHealth: 394
+    maxHealth: 465
     stats:
-      attack: 15
-      defense: 18
-      speed: 26
-      armour: 15
-      intelligence: 35
-      luck: 15
+      attack: 17
+      defense: 21
+      speed: 31
+      armour: 17
+      intelligence: 41
+      luck: 17
   - hero: {fileID: 11400000, guid: fd829f5c148b3ed438d54b888e940676, type: 2}
     cell: {x: 1, y: 0}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 057a901b94d027d4cb57274f62d31c3b, type: 2}
     skillLevel: 7
     customStats: 1
-    maxHealth: 350
+    maxHealth: 413
     stats:
-      attack: 15
-      defense: 18
-      speed: 29
-      armour: 15
-      intelligence: 35
-      luck: 15
+      attack: 17
+      defense: 21
+      speed: 34
+      armour: 17
+      intelligence: 41
+      luck: 17
   - hero: {fileID: 11400000, guid: 07fd436480fb664429d24f6b92c3fe49, type: 2}
     cell: {x: 2, y: 2}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 7
     customStats: 1
-    maxHealth: 380
+    maxHealth: 448
     stats:
-      attack: 15
-      defense: 18
-      speed: 35
-      armour: 15
-      intelligence: 38
-      luck: 15
+      attack: 17
+      defense: 21
+      speed: 41
+      armour: 17
+      intelligence: 45
+      luck: 17

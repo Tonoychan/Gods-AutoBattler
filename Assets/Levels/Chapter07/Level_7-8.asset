@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 8
   title: The Churning Sea
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.83, skill level 4.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.28, skill level 4.'
   enemies:
   - hero: {fileID: 11400000, guid: 4fdae07bd0530e34092fb1dfe1ed25c8, type: 2}
     cell: {x: 0, y: 0}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: dee2e542c92096341a315602d39c2c63, type: 2}
     skillLevel: 4
     customStats: 1
-    maxHealth: 302
+    maxHealth: 375
     stats:
-      attack: 18
-      defense: 15
-      speed: 13
-      armour: 15
-      intelligence: 9
-      luck: 9
+      attack: 23
+      defense: 18
+      speed: 16
+      armour: 18
+      intelligence: 11
+      luck: 11
   - hero: {fileID: 11400000, guid: 339caf3d7b009ce4fbcb04fedf67427c, type: 2}
     cell: {x: 0, y: 3}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 013d18d5debb84b46bed1230abdac9a7, type: 2}
     skillLevel: 4
     customStats: 1
-    maxHealth: 247
+    maxHealth: 307
     stats:
-      attack: 9
-      defense: 11
-      speed: 16
-      armour: 9
-      intelligence: 22
-      luck: 9
+      attack: 11
+      defense: 14
+      speed: 20
+      armour: 11
+      intelligence: 27
+      luck: 11
   - hero: {fileID: 11400000, guid: 8f2a7ebfb6dd5884ea423b5bc20b547d, type: 2}
     cell: {x: 1, y: 1}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 293
+    maxHealth: 364
     stats:
-      attack: 9
-      defense: 13
-      speed: 15
-      armour: 11
-      intelligence: 24
-      luck: 9
+      attack: 11
+      defense: 16
+      speed: 18
+      armour: 14
+      intelligence: 30
+      luck: 11
   - hero: {fileID: 11400000, guid: 4350895dbf26a7a41b56fad75297fb18, type: 2}
     cell: {x: 1, y: 2}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 202
+    maxHealth: 250
     stats:
-      attack: 9
-      defense: 9
-      speed: 20
-      armour: 9
-      intelligence: 22
-      luck: 9
+      attack: 11
+      defense: 11
+      speed: 25
+      armour: 11
+      intelligence: 27
+      luck: 11
   - hero: {fileID: 11400000, guid: 0773872a84c08694ca1de277c4715683, type: 2}
     cell: {x: 3, y: 1}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 229
+    maxHealth: 284
     stats:
-      attack: 9
-      defense: 11
-      speed: 18
-      armour: 9
-      intelligence: 22
-      luck: 9
+      attack: 11
+      defense: 14
+      speed: 23
+      armour: 11
+      intelligence: 27
+      luck: 11

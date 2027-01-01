@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 9
   title: Eclipse
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.57, skill level 3.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.77, skill level 3.'
   enemies:
   - hero: {fileID: 11400000, guid: a39bd96174e86574b8b5192527a3dd05, type: 2}
     cell: {x: 0, y: 1}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: affd55dcb3b7cb4479ebbe07b1b55337, type: 2}
     skillLevel: 3
     customStats: 1
-    maxHealth: 243
+    maxHealth: 274
     stats:
-      attack: 16
-      defense: 13
-      speed: 14
-      armour: 13
-      intelligence: 8
-      luck: 8
+      attack: 18
+      defense: 14
+      speed: 16
+      armour: 14
+      intelligence: 9
+      luck: 9
   - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 3d8f4fb403f3322498b58befa7fd672c, type: 2}
     skillLevel: 3
     customStats: 1
-    maxHealth: 212
+    maxHealth: 239
     stats:
-      attack: 17
-      defense: 9
-      speed: 16
-      armour: 8
-      intelligence: 8
-      luck: 8
+      attack: 19
+      defense: 11
+      speed: 18
+      armour: 9
+      intelligence: 9
+      luck: 9
   - hero: {fileID: 11400000, guid: a2cf36fd804fff549aefa8bced8cf228, type: 2}
     cell: {x: 1, y: 1}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 04d727c319c8ff445af6ab3956c0241a, type: 2}
     skillLevel: 3
     customStats: 1
-    maxHealth: 180
+    maxHealth: 203
     stats:
-      attack: 19
-      defense: 8
-      speed: 17
-      armour: 8
-      intelligence: 8
-      luck: 8
+      attack: 21
+      defense: 9
+      speed: 19
+      armour: 9
+      intelligence: 9
+      luck: 9
   - hero: {fileID: 11400000, guid: fd829f5c148b3ed438d54b888e940676, type: 2}
     cell: {x: 2, y: 0}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 3
     customStats: 1
-    maxHealth: 188
+    maxHealth: 212
     stats:
-      attack: 8
-      defense: 9
-      speed: 16
-      armour: 8
-      intelligence: 19
-      luck: 8
+      attack: 9
+      defense: 11
+      speed: 18
+      armour: 9
+      intelligence: 21
+      luck: 9
   - hero: {fileID: 11400000, guid: 4350895dbf26a7a41b56fad75297fb18, type: 2}
     cell: {x: 2, y: 3}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 3
     customStats: 1
-    maxHealth: 173
+    maxHealth: 194
     stats:
-      attack: 8
-      defense: 8
-      speed: 17
-      armour: 8
-      intelligence: 19
-      luck: 8
+      attack: 9
+      defense: 9
+      speed: 19
+      armour: 9
+      intelligence: 21
+      luck: 9

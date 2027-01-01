@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 2
   title: Celestial Bridge
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.22, skill level 5.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.88, skill level 5.'
   enemies:
   - hero: {fileID: 11400000, guid: 7882dd0ddba0de045b7723f7a2eaba89, type: 2}
     cell: {x: 0, y: 1}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: affd55dcb3b7cb4479ebbe07b1b55337, type: 2}
     skillLevel: 5
     customStats: 1
-    maxHealth: 333
+    maxHealth: 433
     stats:
-      attack: 22
-      defense: 20
-      speed: 20
-      armour: 18
-      intelligence: 11
-      luck: 11
+      attack: 29
+      defense: 26
+      speed: 26
+      armour: 23
+      intelligence: 14
+      luck: 14
   - hero: {fileID: 11400000, guid: 7812fba075401c94a893f1a4866d4177, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: f1136f37f0950894eaf5ad8877052a50, type: 2}
     skillLevel: 5
     customStats: 1
-    maxHealth: 366
+    maxHealth: 476
     stats:
-      attack: 22
-      defense: 20
-      speed: 16
-      armour: 18
-      intelligence: 11
-      luck: 11
+      attack: 29
+      defense: 26
+      speed: 20
+      armour: 23
+      intelligence: 14
+      luck: 14
   - hero: {fileID: 11400000, guid: 93e65f2e84c8e374a96ba8579fdadf30, type: 2}
     cell: {x: 1, y: 1}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 5
     customStats: 1
-    maxHealth: 322
+    maxHealth: 418
     stats:
-      attack: 29
-      defense: 13
-      speed: 20
-      armour: 13
-      intelligence: 11
-      luck: 11
+      attack: 38
+      defense: 17
+      speed: 26
+      armour: 17
+      intelligence: 14
+      luck: 14
   - hero: {fileID: 11400000, guid: 0773872a84c08694ca1de277c4715683, type: 2}
     cell: {x: 2, y: 0}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 5
     customStats: 1
-    maxHealth: 278
+    maxHealth: 361
     stats:
-      attack: 11
-      defense: 13
-      speed: 22
-      armour: 11
-      intelligence: 27
-      luck: 11
+      attack: 14
+      defense: 17
+      speed: 29
+      armour: 14
+      intelligence: 35
+      luck: 14
   - hero: {fileID: 11400000, guid: 8f2a7ebfb6dd5884ea423b5bc20b547d, type: 2}
     cell: {x: 2, y: 3}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 5
     customStats: 1
-    maxHealth: 355
+    maxHealth: 462
     stats:
-      attack: 11
-      defense: 16
-      speed: 18
-      armour: 13
-      intelligence: 29
-      luck: 11
+      attack: 14
+      defense: 20
+      speed: 23
+      armour: 17
+      intelligence: 38
+      luck: 14

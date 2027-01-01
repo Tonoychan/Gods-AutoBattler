@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 6
   title: Whispering Halls
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.53, skill level 3.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.69, skill level 3.'
   enemies:
   - hero: {fileID: 11400000, guid: a39bd96174e86574b8b5192527a3dd05, type: 2}
     cell: {x: 0, y: 2}
@@ -26,12 +26,12 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 184d77d925dea184fbc0480080785bd0, type: 2}
     skillLevel: 3
     customStats: 1
-    maxHealth: 237
+    maxHealth: 262
     stats:
-      attack: 15
-      defense: 12
-      speed: 14
-      armour: 12
+      attack: 17
+      defense: 14
+      speed: 15
+      armour: 14
       intelligence: 8
       luck: 8
   - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
@@ -42,11 +42,11 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 6e5264a056cca17469274e0257579d34, type: 2}
     skillLevel: 3
     customStats: 1
-    maxHealth: 206
+    maxHealth: 228
     stats:
-      attack: 17
-      defense: 9
-      speed: 15
+      attack: 19
+      defense: 10
+      speed: 17
       armour: 8
       intelligence: 8
       luck: 8
@@ -58,13 +58,13 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 3
     customStats: 1
-    maxHealth: 168
+    maxHealth: 186
     stats:
       attack: 8
       defense: 8
-      speed: 17
+      speed: 19
       armour: 8
-      intelligence: 18
+      intelligence: 20
       luck: 8
   - hero: {fileID: 11400000, guid: 07fd436480fb664429d24f6b92c3fe49, type: 2}
     cell: {x: 1, y: 0}
@@ -74,13 +74,13 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 3
     customStats: 1
-    maxHealth: 199
+    maxHealth: 220
     stats:
       attack: 8
-      defense: 9
-      speed: 18
+      defense: 10
+      speed: 20
       armour: 8
-      intelligence: 20
+      intelligence: 22
       luck: 8
   - hero: {fileID: 11400000, guid: a2cf36fd804fff549aefa8bced8cf228, type: 2}
     cell: {x: 2, y: 2}
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 3
     customStats: 1
-    maxHealth: 176
+    maxHealth: 194
     stats:
-      attack: 18
+      attack: 20
       defense: 8
-      speed: 17
+      speed: 19
       armour: 8
       intelligence: 8
       luck: 8

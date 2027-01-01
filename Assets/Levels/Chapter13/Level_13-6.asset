@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 6
   title: Ember Storm
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.95, skill level 7.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x3.46, skill level 7.'
   enemies:
   - hero: {fileID: 11400000, guid: 8e462e2ed4b54494aa4b886eb7e2cea5, type: 2}
     cell: {x: 0, y: 1}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 8500efac6b4278c47a479edfe7dd860e, type: 2}
     skillLevel: 7
     customStats: 1
-    maxHealth: 545
+    maxHealth: 640
     stats:
-      attack: 29
-      defense: 24
-      speed: 15
-      armour: 24
-      intelligence: 15
-      luck: 15
+      attack: 35
+      defense: 28
+      speed: 17
+      armour: 28
+      intelligence: 17
+      luck: 17
   - hero: {fileID: 11400000, guid: 3cf6c1bc590021542870b01be5e9d24c, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 20f35aff3b26f5f4b8bc09419f404159, type: 2}
     skillLevel: 7
     customStats: 1
-    maxHealth: 413
+    maxHealth: 484
     stats:
-      attack: 35
-      defense: 21
-      speed: 29
-      armour: 21
-      intelligence: 15
-      luck: 15
+      attack: 41
+      defense: 24
+      speed: 35
+      armour: 24
+      intelligence: 17
+      luck: 17
   - hero: {fileID: 11400000, guid: 4350895dbf26a7a41b56fad75297fb18, type: 2}
     cell: {x: 1, y: 1}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 3cb09e8292cc0634396106ead47320a1, type: 2}
     skillLevel: 7
     customStats: 1
-    maxHealth: 324
+    maxHealth: 380
     stats:
-      attack: 15
-      defense: 15
-      speed: 32
-      armour: 15
-      intelligence: 35
-      luck: 15
+      attack: 17
+      defense: 17
+      speed: 38
+      armour: 17
+      intelligence: 41
+      luck: 17
   - hero: {fileID: 11400000, guid: 0773872a84c08694ca1de277c4715683, type: 2}
     cell: {x: 2, y: 0}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 4aa74f3f7ebb3174390874ad650d0224, type: 2}
     skillLevel: 7
     customStats: 1
-    maxHealth: 368
+    maxHealth: 432
     stats:
-      attack: 15
-      defense: 18
-      speed: 29
-      armour: 15
-      intelligence: 35
-      luck: 15
+      attack: 17
+      defense: 21
+      speed: 35
+      armour: 17
+      intelligence: 41
+      luck: 17
   - hero: {fileID: 11400000, guid: 07fd436480fb664429d24f6b92c3fe49, type: 2}
     cell: {x: 2, y: 3}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 7
     customStats: 1
-    maxHealth: 383
+    maxHealth: 449
     stats:
-      attack: 15
-      defense: 18
-      speed: 35
-      armour: 15
-      intelligence: 38
-      luck: 15
+      attack: 17
+      defense: 21
+      speed: 41
+      armour: 17
+      intelligence: 45
+      luck: 17

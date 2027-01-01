@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 10
   title: Hel's Dominion
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x3.89, skill level 9. Area 15 boss.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x4.54, skill level 9. Area 15 boss.'
   enemies:
   - hero: {fileID: 11400000, guid: 7882dd0ddba0de045b7723f7a2eaba89, type: 2}
     cell: {x: 0, y: 0}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: aa98daca85e1c784f8f6e69c1a06d9eb, type: 2}
     skillLevel: 9
     customStats: 1
-    maxHealth: 583
+    maxHealth: 682
     stats:
-      attack: 39
-      defense: 35
-      speed: 35
-      armour: 31
-      intelligence: 19
-      luck: 19
+      attack: 45
+      defense: 41
+      speed: 41
+      armour: 36
+      intelligence: 23
+      luck: 23
   - hero: {fileID: 11400000, guid: 3cf6c1bc590021542870b01be5e9d24c, type: 2}
     cell: {x: 0, y: 3}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: e701aa79d44527f4abe267aedf45676a, type: 2}
     skillLevel: 9
     customStats: 1
-    maxHealth: 544
+    maxHealth: 636
     stats:
-      attack: 47
-      defense: 27
-      speed: 39
-      armour: 27
-      intelligence: 19
-      luck: 19
+      attack: 55
+      defense: 32
+      speed: 45
+      armour: 32
+      intelligence: 23
+      luck: 23
   - hero: {fileID: 11400000, guid: 93e65f2e84c8e374a96ba8579fdadf30, type: 2}
     cell: {x: 1, y: 1}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 32fbafda0b502ad4db4cbfe14dc3c45a, type: 2}
     skillLevel: 9
     customStats: 1
-    maxHealth: 564
+    maxHealth: 659
     stats:
-      attack: 51
-      defense: 23
-      speed: 35
-      armour: 23
-      intelligence: 19
-      luck: 19
+      attack: 59
+      defense: 27
+      speed: 41
+      armour: 27
+      intelligence: 23
+      luck: 23
   - hero: {fileID: 11400000, guid: 0773872a84c08694ca1de277c4715683, type: 2}
     cell: {x: 1, y: 2}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 4aa74f3f7ebb3174390874ad650d0224, type: 2}
     skillLevel: 9
     customStats: 1
-    maxHealth: 486
+    maxHealth: 568
     stats:
-      attack: 19
-      defense: 23
-      speed: 39
-      armour: 19
-      intelligence: 47
-      luck: 19
+      attack: 23
+      defense: 27
+      speed: 45
+      armour: 23
+      intelligence: 55
+      luck: 23
   - hero: {fileID: 11400000, guid: 8170907f2f0cd9c43b3ce01df895c2de, type: 2}
     cell: {x: 3, y: 1}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 3d8f4fb403f3322498b58befa7fd672c, type: 2}
     skillLevel: 9
     customStats: 1
-    maxHealth: 435
+    maxHealth: 509
     stats:
-      attack: 19
-      defense: 19
-      speed: 47
-      armour: 19
-      intelligence: 47
-      luck: 19
+      attack: 23
+      defense: 23
+      speed: 55
+      armour: 23
+      intelligence: 55
+      luck: 23

@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 1
   title: Thunder Pass
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.58, skill level 3.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.80, skill level 3.'
   enemies:
   - hero: {fileID: 11400000, guid: 8e462e2ed4b54494aa4b886eb7e2cea5, type: 2}
     cell: {x: 0, y: 1}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: fe10424688f04ae449b2285a222be3f0, type: 2}
     skillLevel: 3
     customStats: 1
-    maxHealth: 293
+    maxHealth: 334
     stats:
-      attack: 16
-      defense: 13
-      speed: 8
-      armour: 13
-      intelligence: 8
-      luck: 8
+      attack: 18
+      defense: 14
+      speed: 9
+      armour: 14
+      intelligence: 9
+      luck: 9
   - hero: {fileID: 11400000, guid: a39bd96174e86574b8b5192527a3dd05, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 3
     customStats: 1
-    maxHealth: 245
+    maxHealth: 280
     stats:
-      attack: 16
-      defense: 13
-      speed: 14
-      armour: 13
-      intelligence: 8
-      luck: 8
+      attack: 18
+      defense: 14
+      speed: 16
+      armour: 14
+      intelligence: 9
+      luck: 9
   - hero: {fileID: 11400000, guid: e705b169b6be0d74cb3ab7a1a2cf2ab5, type: 2}
     cell: {x: 1, y: 0}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 3
     customStats: 1
-    maxHealth: 214
+    maxHealth: 244
     stats:
-      attack: 21
-      defense: 10
-      speed: 19
-      armour: 8
-      intelligence: 8
-      luck: 8
+      attack: 23
+      defense: 11
+      speed: 22
+      armour: 9
+      intelligence: 9
+      luck: 9
   - hero: {fileID: 11400000, guid: 07fd436480fb664429d24f6b92c3fe49, type: 2}
     cell: {x: 1, y: 3}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 3
     customStats: 1
-    maxHealth: 206
+    maxHealth: 235
     stats:
-      attack: 8
-      defense: 10
-      speed: 19
-      armour: 8
-      intelligence: 21
-      luck: 8
+      attack: 9
+      defense: 11
+      speed: 22
+      armour: 9
+      intelligence: 23
+      luck: 9
   - hero: {fileID: 11400000, guid: 0773872a84c08694ca1de277c4715683, type: 2}
     cell: {x: 2, y: 1}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 3
     customStats: 1
-    maxHealth: 198
+    maxHealth: 226
     stats:
-      attack: 8
-      defense: 10
-      speed: 16
-      armour: 8
-      intelligence: 19
-      luck: 8
+      attack: 9
+      defense: 11
+      speed: 18
+      armour: 9
+      intelligence: 22
+      luck: 9

@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 10
   title: The Deathless King
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.37, skill level 5. Area 9 boss.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x3.09, skill level 5. Area 9 boss.'
   enemies:
   - hero: {fileID: 11400000, guid: 7882dd0ddba0de045b7723f7a2eaba89, type: 2}
     cell: {x: 0, y: 1}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: aa98daca85e1c784f8f6e69c1a06d9eb, type: 2}
     skillLevel: 5
     customStats: 1
-    maxHealth: 356
+    maxHealth: 463
     stats:
-      attack: 24
-      defense: 21
-      speed: 21
-      armour: 19
-      intelligence: 12
-      luck: 12
+      attack: 31
+      defense: 28
+      speed: 28
+      armour: 25
+      intelligence: 15
+      luck: 15
   - hero: {fileID: 11400000, guid: 8e462e2ed4b54494aa4b886eb7e2cea5, type: 2}
     cell: {x: 1, y: 0}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 6e5264a056cca17469274e0257579d34, type: 2}
     skillLevel: 5
     customStats: 1
-    maxHealth: 439
+    maxHealth: 571
     stats:
-      attack: 24
-      defense: 19
-      speed: 12
-      armour: 19
-      intelligence: 12
-      luck: 12
+      attack: 31
+      defense: 25
+      speed: 15
+      armour: 25
+      intelligence: 15
+      luck: 15
   - hero: {fileID: 11400000, guid: 4fdae07bd0530e34092fb1dfe1ed25c8, type: 2}
     cell: {x: 1, y: 2}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 7850f13fb22084d46813d88855a91b6b, type: 2}
     skillLevel: 5
     customStats: 1
-    maxHealth: 392
+    maxHealth: 509
     stats:
-      attack: 24
-      defense: 19
-      speed: 17
-      armour: 19
-      intelligence: 12
-      luck: 12
+      attack: 31
+      defense: 25
+      speed: 22
+      armour: 25
+      intelligence: 15
+      luck: 15
   - hero: {fileID: 11400000, guid: 8f2a7ebfb6dd5884ea423b5bc20b547d, type: 2}
     cell: {x: 2, y: 3}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 16be575155be402468748f7a9a334f72, type: 2}
     skillLevel: 5
     customStats: 1
-    maxHealth: 380
+    maxHealth: 494
     stats:
-      attack: 12
-      defense: 17
-      speed: 19
-      armour: 14
-      intelligence: 31
-      luck: 12
+      attack: 15
+      defense: 22
+      speed: 25
+      armour: 19
+      intelligence: 40
+      luck: 15
   - hero: {fileID: 11400000, guid: 0773872a84c08694ca1de277c4715683, type: 2}
     cell: {x: 3, y: 1}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 11400000, guid: f19d6d61dfcd08045b82ce6ec18d4f4f, type: 2}
     skillLevel: 5
     customStats: 1
-    maxHealth: 297
+    maxHealth: 386
     stats:
-      attack: 12
-      defense: 14
-      speed: 24
-      armour: 12
-      intelligence: 28
-      luck: 12
+      attack: 15
+      defense: 19
+      speed: 31
+      armour: 15
+      intelligence: 37
+      luck: 15

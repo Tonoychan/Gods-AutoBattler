@@ -25,6 +25,7 @@ public static partial class HyperCasualKit
     static void BuildHeroes(UiScreens reg, bool overwrite)
     {
         reg.heroTile = SavePrefab<HeroTileView>(MakeHeroCard(), ItemDir, "HeroTile", overwrite);
+        reg.heroSection = SavePrefab<HeroSectionView>(MakeHeroSection(), ItemDir, "HeroSection", overwrite);
         reg.skillRow = SavePrefab<SkillRowView>(MakeSkillRow(), ItemDir, "SkillRow", overwrite);
         reg.statItem = SavePrefab<StatItemView>(MakeStatItem(), ItemDir, "StatItem", overwrite);
         reg.heroes = SavePrefab<HeroesView>(MakeHeroesScreen(), ScreenDir, "Heroes", overwrite);
@@ -33,6 +34,38 @@ public static partial class HyperCasualKit
     // ================================================================ items
 
     const float CardW = 236f, CardH = 352f;
+
+    /// <summary>A pantheon on the Heroes screen: a slim header bar ("Hindu  4 / 10", an arrow, tap folds it) over its
+    /// cards' grid (the old roster grid's settings).</summary>
+    static GameObject MakeHeroSection()
+    {
+        var go = NewUI("HeroSection");
+        var v = go.AddComponent<HeroSectionView>();
+        var col = go.AddComponent<VerticalLayoutGroup>();
+        col.spacing = 10f;
+        col.childControlWidth = col.childControlHeight = true;
+        col.childForceExpandWidth = true;
+        col.childForceExpandHeight = false;
+
+        var bar = PImage(go.transform, "Header", "Card_Outlined", true);
+        bar.gameObject.AddComponent<LayoutElement>().preferredHeight = 60f;
+        bar.color = ParchmentKit.Hex("F3E3C3");
+        v.header = PTap(bar.gameObject, bar, null, 1.01f);
+        var arrow = PText(bar.transform, "Arrow", "▼", 26, ParchmentKit.Hex("8A2A1E"), TextAlignmentOptions.Center, PFont.Black, ML, new Vector2(16f, 0f), new Vector2(40f, 40f));
+        v.arrow = arrow.rectTransform;
+        v.arrow.pivot = new Vector2(0.5f, 0.5f);
+        v.title = PText(bar.transform, "Title", "Hindu", 30, ParchmentKit.Hex("8A2A1E"), TextAlignmentOptions.MidlineLeft, PFont.Title, ML, new Vector2(64f, 0f), new Vector2(600f, 50f));
+        v.count = PText(bar.transform, "Count", "4 / 10", 26, ParchmentKit.InkSoft, TextAlignmentOptions.MidlineRight, PFont.Black, MR, new Vector2(-20f, 0f), new Vector2(240f, 44f));
+
+        var gridGo = NewUI("Cards", go.transform);
+        var grid = gridGo.AddComponent<GridLayoutGroup>();
+        grid.cellSize = new Vector2(CardW, CardH);
+        grid.spacing = new Vector2(20f, 20f);
+        grid.childAlignment = TextAnchor.UpperCenter;   // whole columns centred: no empty band on wide screens
+        grid.padding = new RectOffset(0, 0, 4, 10);
+        v.grid = (RectTransform)gridGo.transform;
+        return go;
+    }
 
     static GameObject MakeHeroCard()
     {
@@ -215,11 +248,13 @@ public static partial class HyperCasualKit
         var panel = PImage(root.transform, "Panel", "Panel");
         Stretch(panel.rectTransform, 24, 116, 24, 24);
         v.rosterContent = VerticalScroll(panel.transform, "Cards", 28, 28, 28, 140, out v.rosterScroll);
-        var grid = v.rosterContent.gameObject.AddComponent<GridLayoutGroup>();
-        grid.cellSize = new Vector2(CardW, CardH);
-        grid.spacing = new Vector2(20f, 20f);
-        grid.childAlignment = TextAnchor.UpperCenter;   // whole columns centred: no empty band on wide screens
-        grid.padding = new RectOffset(0, 0, 4, 24);
+        // one section a pantheon (HeroSection: header + grid), stacked (user 2027-01-02)
+        var stack = v.rosterContent.gameObject.AddComponent<VerticalLayoutGroup>();
+        stack.spacing = 14f;
+        stack.padding = new RectOffset(0, 0, 4, 24);
+        stack.childControlWidth = stack.childControlHeight = true;
+        stack.childForceExpandWidth = true;
+        stack.childForceExpandHeight = false;
 
         var line = PSolid(panel.transform, "FooterLine", ParchmentKit.Line);
         BottomStrip(line.rectTransform, 0, 136, 0, 4);

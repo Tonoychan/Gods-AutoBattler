@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 3
   title: Tidal Throne
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.75, skill level 4.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.13, skill level 4.'
   enemies:
   - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
     cell: {x: 0, y: 1}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: b579ce3d0b8edda45929bf918e127405, type: 2}
     skillLevel: 4
     customStats: 1
-    maxHealth: 236
+    maxHealth: 287
     stats:
-      attack: 19
-      defense: 11
-      speed: 18
-      armour: 9
-      intelligence: 9
-      luck: 9
+      attack: 23
+      defense: 13
+      speed: 21
+      armour: 11
+      intelligence: 11
+      luck: 11
   - hero: {fileID: 11400000, guid: 93e65f2e84c8e374a96ba8579fdadf30, type: 2}
     cell: {x: 1, y: 0}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 254
+    maxHealth: 309
     stats:
-      attack: 23
-      defense: 11
-      speed: 16
-      armour: 11
-      intelligence: 9
-      luck: 9
+      attack: 28
+      defense: 13
+      speed: 19
+      armour: 13
+      intelligence: 11
+      luck: 11
   - hero: {fileID: 11400000, guid: a2cf36fd804fff549aefa8bced8cf228, type: 2}
     cell: {x: 1, y: 2}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 201
+    maxHealth: 245
     stats:
-      attack: 21
-      defense: 9
-      speed: 19
-      armour: 9
-      intelligence: 9
-      luck: 9
+      attack: 26
+      defense: 11
+      speed: 23
+      armour: 11
+      intelligence: 11
+      luck: 11
   - hero: {fileID: 11400000, guid: 0773872a84c08694ca1de277c4715683, type: 2}
     cell: {x: 2, y: 3}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 219
+    maxHealth: 266
     stats:
-      attack: 9
-      defense: 11
-      speed: 18
-      armour: 9
-      intelligence: 21
-      luck: 9
+      attack: 11
+      defense: 13
+      speed: 21
+      armour: 11
+      intelligence: 26
+      luck: 11
   - hero: {fileID: 11400000, guid: 8f2a7ebfb6dd5884ea423b5bc20b547d, type: 2}
     cell: {x: 3, y: 1}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 280
+    maxHealth: 340
     stats:
-      attack: 9
-      defense: 12
-      speed: 14
-      armour: 11
-      intelligence: 23
-      luck: 9
+      attack: 11
+      defense: 15
+      speed: 17
+      armour: 13
+      intelligence: 28
+      luck: 11

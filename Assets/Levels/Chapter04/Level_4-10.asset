@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 10
   title: The Lioness
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.58, skill level 3. Area 4 boss.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.67, skill level 3. Area 4 boss.'
   enemies:
   - hero: {fileID: 11400000, guid: a39bd96174e86574b8b5192527a3dd05, type: 2}
     cell: {x: 0, y: 0}
@@ -26,11 +26,11 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 23c3a0a83ef8a4641b4ec47a3edb1eb9, type: 2}
     skillLevel: 3
     customStats: 1
-    maxHealth: 244
+    maxHealth: 260
     stats:
-      attack: 16
+      attack: 17
       defense: 13
-      speed: 14
+      speed: 15
       armour: 13
       intelligence: 8
       luck: 8
@@ -42,11 +42,11 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 56289450280a9bf4b80470a786ce4e34, type: 2}
     skillLevel: 3
     customStats: 1
-    maxHealth: 213
+    maxHealth: 226
     stats:
-      attack: 20
-      defense: 9
-      speed: 19
+      attack: 22
+      defense: 10
+      speed: 20
       armour: 8
       intelligence: 8
       luck: 8
@@ -58,12 +58,12 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 1e4b705ef860d2f49909f53482da1d16, type: 2}
     skillLevel: 3
     customStats: 1
-    maxHealth: 228
+    maxHealth: 243
     stats:
-      attack: 20
-      defense: 9
-      speed: 14
-      armour: 9
+      attack: 22
+      defense: 10
+      speed: 15
+      armour: 10
       intelligence: 8
       luck: 8
   - hero: {fileID: 11400000, guid: 07fd436480fb664429d24f6b92c3fe49, type: 2}
@@ -74,13 +74,13 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 3
     customStats: 1
-    maxHealth: 205
+    maxHealth: 218
     stats:
       attack: 8
-      defense: 9
-      speed: 19
+      defense: 10
+      speed: 20
       armour: 8
-      intelligence: 20
+      intelligence: 22
       luck: 8
   - hero: {fileID: 11400000, guid: 4350895dbf26a7a41b56fad75297fb18, type: 2}
     cell: {x: 3, y: 2}
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 3
     customStats: 1
-    maxHealth: 173
+    maxHealth: 184
     stats:
       attack: 8
       defense: 8
-      speed: 17
+      speed: 18
       armour: 8
-      intelligence: 19
+      intelligence: 20
       luck: 8

@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 7
   title: Leviathan's Rest
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.82, skill level 4.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.25, skill level 4.'
   enemies:
   - hero: {fileID: 11400000, guid: 4fdae07bd0530e34092fb1dfe1ed25c8, type: 2}
     cell: {x: 0, y: 1}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: b579ce3d0b8edda45929bf918e127405, type: 2}
     skillLevel: 4
     customStats: 1
-    maxHealth: 300
+    maxHealth: 371
     stats:
-      attack: 18
-      defense: 15
-      speed: 13
-      armour: 15
-      intelligence: 9
-      luck: 9
+      attack: 22
+      defense: 18
+      speed: 16
+      armour: 18
+      intelligence: 11
+      luck: 11
   - hero: {fileID: 11400000, guid: 93e65f2e84c8e374a96ba8579fdadf30, type: 2}
     cell: {x: 1, y: 0}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: f1136f37f0950894eaf5ad8877052a50, type: 2}
     skillLevel: 4
     customStats: 1
-    maxHealth: 263
+    maxHealth: 326
     stats:
-      attack: 24
-      defense: 11
-      speed: 16
-      armour: 11
-      intelligence: 9
-      luck: 9
+      attack: 29
+      defense: 13
+      speed: 20
+      armour: 13
+      intelligence: 11
+      luck: 11
   - hero: {fileID: 11400000, guid: 0773872a84c08694ca1de277c4715683, type: 2}
     cell: {x: 1, y: 2}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 227
+    maxHealth: 281
     stats:
-      attack: 9
-      defense: 11
-      speed: 18
-      armour: 9
-      intelligence: 22
-      luck: 9
+      attack: 11
+      defense: 13
+      speed: 22
+      armour: 11
+      intelligence: 27
+      luck: 11
   - hero: {fileID: 11400000, guid: a2cf36fd804fff549aefa8bced8cf228, type: 2}
     cell: {x: 2, y: 3}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 209
+    maxHealth: 258
     stats:
-      attack: 22
-      defense: 9
-      speed: 20
-      armour: 9
-      intelligence: 9
-      luck: 9
+      attack: 27
+      defense: 11
+      speed: 25
+      armour: 11
+      intelligence: 11
+      luck: 11
   - hero: {fileID: 11400000, guid: 4350895dbf26a7a41b56fad75297fb18, type: 2}
     cell: {x: 3, y: 1}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 4
     customStats: 1
-    maxHealth: 200
+    maxHealth: 247
     stats:
-      attack: 9
-      defense: 9
-      speed: 20
-      armour: 9
-      intelligence: 22
-      luck: 9
+      attack: 11
+      defense: 11
+      speed: 25
+      armour: 11
+      intelligence: 27
+      luck: 11

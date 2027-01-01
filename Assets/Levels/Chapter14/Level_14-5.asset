@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 5
   title: The Iron Hut
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x3.17, skill level 8.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x3.81, skill level 8.'
   enemies:
   - hero: {fileID: 11400000, guid: 7812fba075401c94a893f1a4866d4177, type: 2}
     cell: {x: 0, y: 0}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: f19d6d61dfcd08045b82ce6ec18d4f4f, type: 2}
     skillLevel: 8
     customStats: 1
-    maxHealth: 523
+    maxHealth: 629
     stats:
-      attack: 32
-      defense: 29
-      speed: 22
-      armour: 25
-      intelligence: 16
-      luck: 16
+      attack: 38
+      defense: 34
+      speed: 27
+      armour: 30
+      intelligence: 19
+      luck: 19
   - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: bc2c04dcbaf2f004f8c7cedbfe5873b1, type: 2}
     skillLevel: 8
     customStats: 1
-    maxHealth: 428
+    maxHealth: 514
     stats:
-      attack: 35
-      defense: 19
-      speed: 32
-      armour: 16
-      intelligence: 16
-      luck: 16
+      attack: 42
+      defense: 23
+      speed: 38
+      armour: 19
+      intelligence: 19
+      luck: 19
   - hero: {fileID: 11400000, guid: fd829f5c148b3ed438d54b888e940676, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: c2b555800d31fee4a8a685d485597019, type: 2}
     skillLevel: 8
     customStats: 1
-    maxHealth: 380
+    maxHealth: 457
     stats:
-      attack: 16
-      defense: 19
-      speed: 32
-      armour: 16
-      intelligence: 38
-      luck: 16
+      attack: 19
+      defense: 23
+      speed: 38
+      armour: 19
+      intelligence: 46
+      luck: 19
   - hero: {fileID: 11400000, guid: a2cf36fd804fff549aefa8bced8cf228, type: 2}
     cell: {x: 2, y: 1}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 8500efac6b4278c47a479edfe7dd860e, type: 2}
     skillLevel: 8
     customStats: 1
-    maxHealth: 365
+    maxHealth: 438
     stats:
-      attack: 38
-      defense: 16
-      speed: 35
-      armour: 16
-      intelligence: 16
-      luck: 16
+      attack: 46
+      defense: 19
+      speed: 42
+      armour: 19
+      intelligence: 19
+      luck: 19
   - hero: {fileID: 11400000, guid: 8f2a7ebfb6dd5884ea423b5bc20b547d, type: 2}
     cell: {x: 3, y: 2}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 8
     customStats: 1
-    maxHealth: 507
+    maxHealth: 609
     stats:
-      attack: 16
-      defense: 22
-      speed: 25
-      armour: 19
-      intelligence: 41
-      luck: 16
+      attack: 19
+      defense: 27
+      speed: 30
+      armour: 23
+      intelligence: 50
+      luck: 19

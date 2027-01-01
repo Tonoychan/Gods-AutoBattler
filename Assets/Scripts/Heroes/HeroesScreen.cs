@@ -47,7 +47,9 @@ public class HeroesScreen
     /// <summary>The tutorial points at the Summon button and presses it.</summary>
     public RectTransform SummonButton => (RectTransform)v.summon.transform;
     /// <summary>A hero's card in the roster (the tutorial lights it), or null.</summary>
-    public RectTransform Tile(string hero) => v.rosterContent.Find(hero) as RectTransform;
+    /// <summary>A hero's card (inside its pantheon's section), or null while that section is folded.</summary>
+    public RectTransform Tile(string hero) =>
+        v.rosterContent.GetComponentsInChildren<HeroTileView>().FirstOrDefault(t => t.name == hero)?.transform as RectTransform;
     public void PressSummon() => v.summon.onClick.Invoke();
     bool DetailsOpen => v.details.activeSelf;
     bool detailsOnly;   // opened straight on one hero (from the Backpack): back closes the whole screen
@@ -190,11 +192,28 @@ public class HeroesScreen
             if (label != null) label.color = on ? Ink : new Color(0.91f, 0.84f, 0.73f);
         }
 
+        // one section a pantheon, the player's civilization's first; each keeps the filter's order (user 2027-01-02)
+        var ordered = Ordered();
         shown.Clear();
-        shown.AddRange(Ordered());
         Clear(v.rosterContent);
         var teams = HeroDuties.Lineups();
-        foreach (var h in shown) Card(h, teams.TryGetValue(h.name, out var inTeams) ? inTeams : null, inv.OwnsHero(h.name), inv.HeroShards(h.name));
+        foreach (var pantheon in Pantheons.OrderFor(CivClient.Current?.civ))
+        {
+            var heroes = ordered.Where(h => Pantheons.Of(h.name) == pantheon).ToList();
+            if (heroes.Count == 0) continue;
+            shown.AddRange(heroes);   // the details' arrows step in the order shown
+            var sec = Object.Instantiate(UiScreens.Instance.heroSection, v.rosterContent, false);
+            sec.name = pantheon;
+            bool folded = Folded.Contains(pantheon);
+            int inPantheon = all.Count(h => Pantheons.Of(h.name) == pantheon);
+            sec.title.text = pantheon;
+            sec.count.text = $"{all.Count(h => Pantheons.Of(h.name) == pantheon && inv.OwnsHero(h.name))} / {inPantheon}";
+            sec.arrow.localEulerAngles = new Vector3(0f, 0f, folded ? 90f : 0f);
+            sec.grid.gameObject.SetActive(!folded);
+            string p = pantheon;
+            sec.header.onClick.AddListener(() => { if (!Folded.Remove(p)) Folded.Add(p); Populate(); });
+            if (!folded) foreach (var h in heroes) Card(h, teams.TryGetValue(h.name, out var inTeams) ? inTeams : null, inv.OwnsHero(h.name), inv.HeroShards(h.name), sec.grid);
+        }
         if (shown.Count == 0) Say(filter == Filter.All ? "Summon heroes at the Summon Shrine" : "No heroes here", (RectTransform)v.filters[(int)filter].transform);
 
         if (DetailsOpen)
@@ -204,9 +223,12 @@ public class HeroesScreen
         }
     }
 
-    void Card(HeroDefinition h, List<string> inTeams, bool owned, int shards)
+    /// <summary>The pantheons folded shut this session.</summary>
+    static readonly HashSet<string> Folded = new HashSet<string>();
+
+    void Card(HeroDefinition h, List<string> inTeams, bool owned, int shards, Transform parent)
     {
-        var t = Object.Instantiate(UiScreens.Instance.heroTile, v.rosterContent, false);
+        var t = Object.Instantiate(UiScreens.Instance.heroTile, parent, false);
         t.name = h.name;
         t.button.onClick.AddListener(() => OpenDetails(h.name));
         var prog = PlayerHeroes.Current.Hero(h.name);
