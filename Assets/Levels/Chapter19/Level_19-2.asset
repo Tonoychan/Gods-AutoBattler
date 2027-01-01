@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_19-2
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 19
+  number: 2
+  title: Ice Temple
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x4.65, skill level 10.'
+  enemies:
+  - hero: {fileID: 11400000, guid: 7812fba075401c94a893f1a4866d4177, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 7850f13fb22084d46813d88855a91b6b, type: 2}
+    - {fileID: 11400000, guid: fc04b72633c3439438126e3633b46e0f, type: 2}
+    skillLevel: 10
+    customStats: 1
+    maxHealth: 767
+    stats:
+      attack: 46
+      defense: 42
+      speed: 33
+      armour: 37
+      intelligence: 23
+      luck: 23
+  - hero: {fileID: 11400000, guid: 8e462e2ed4b54494aa4b886eb7e2cea5, type: 2}
+    cell: {x: 0, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 184d77d925dea184fbc0480080785bd0, type: 2}
+    - {fileID: 11400000, guid: a3a749d56560cae4ba1ab456bace2c16, type: 2}
+    skillLevel: 10
+    customStats: 1
+    maxHealth: 860
+    stats:
+      attack: 46
+      defense: 37
+      speed: 23
+      armour: 37
+      intelligence: 23
+      luck: 23
+  - hero: {fileID: 11400000, guid: 3cf6c1bc590021542870b01be5e9d24c, type: 2}
+    cell: {x: 1, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 5d3b76d29d30a4242a412d261f8e3790, type: 2}
+    - {fileID: 11400000, guid: 869bca64fca3ec845bfed2ffdbdcb190, type: 2}
+    skillLevel: 10
+    customStats: 1
+    maxHealth: 651
+    stats:
+      attack: 56
+      defense: 33
+      speed: 46
+      armour: 33
+      intelligence: 23
+      luck: 23
+  - hero: {fileID: 11400000, guid: 0773872a84c08694ca1de277c4715683, type: 2}
+    cell: {x: 2, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 551d7f785fd1f2147b4ee474046b373f, type: 2}
+    - {fileID: 11400000, guid: 672a9e20823b40948832bd790a27263d, type: 2}
+    skillLevel: 10
+    customStats: 1
+    maxHealth: 581
+    stats:
+      attack: 23
+      defense: 28
+      speed: 46
+      armour: 23
+      intelligence: 56
+      luck: 23
+  - hero: {fileID: 11400000, guid: c083c972865c8e543a33d255b33ea4bd, type: 2}
+    cell: {x: 2, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 362b30247a0abf74fa08f30a38a894e5, type: 2}
+    - {fileID: 0}
+    skillLevel: 10
+    customStats: 1
+    maxHealth: 697
+    stats:
+      attack: 23
+      defense: 33
+      speed: 51
+      armour: 28
+      intelligence: 60
+      luck: 23

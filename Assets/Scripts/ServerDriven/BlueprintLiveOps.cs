@@ -70,6 +70,19 @@ public static class BlueprintLiveOps
     }
 
     public static int LevelsPerArea => campaign?.levelsPerArea > 0 ? campaign.levelsPerArea : 10;
+
+    /// <summary>The hero a chapter's first clear gives (or 10 of its shards when owned): the server's list
+    /// (CampaignFights.DefaultChapterHeroes, or the blueprint's), null when none.</summary>
+    public static string ChapterHero(int area)
+    {
+        if (campaign?.chapterHeroes is { Length: > 0 } list) return area >= 0 && area < list.Length && !string.IsNullOrEmpty(list[area]) ? list[area] : null;
+        return area >= 0 && area < DefaultChapterHeroes.Length ? DefaultChapterHeroes[area] : null;
+    }
+    static readonly string[] DefaultChapterHeroes =
+    {
+        "Lakshmi", "Ares", "Artemis", "Krishna", "Freya", "Osiris", "Rama", "Baldur", "Set", "Hera",
+        "Kali", "Loki", "Guanyin", "Poseidon", "SunWukong", "Hades", "Amaterasu", "Ra", "Durga", "Shiva",
+    };
     public static int LevelFirstClearGems => campaign?.levelFirstClearGems >= 0 ? campaign.levelFirstClearGems : 5;
     public static int ChapterBossGemBase => campaign?.chapterBossGemBase >= 0 ? campaign.chapterBossGemBase : 10;
     public static int ChapterBossGemPerArea => campaign?.chapterBossGemPerArea >= 0 ? campaign.chapterBossGemPerArea : 5;

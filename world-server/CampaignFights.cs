@@ -60,6 +60,44 @@ sealed class CampaignFights(GameDatabase db, HeroCombatData heroes, WorldAllianc
     }
     public static int ChestCoins(int area) => 500 * (area + 1);
 
+    /// <summary>Each chapter's hero, given whole on its first clear (its boss stage X-10), or shards when owned (user
+    /// 2027-01-02). Blueprint campaign.chapterHeroes (a list by chapter) overrides these. Tutorial heroes of every civ left
+    /// out: most players own those already.</summary>
+    static readonly string[] DefaultChapterHeroes =
+    {
+        "Lakshmi", "Ares", "Artemis", "Krishna", "Freya", "Osiris", "Rama", "Baldur", "Set", "Hera",
+        "Kali", "Loki", "Guanyin", "Poseidon", "SunWukong", "Hades", "Amaterasu", "Ra", "Durga", "Shiva",
+    };
+    public const int ChapterHeroShards = 10;
+
+    public static string? ChapterHero(int area)
+    {
+        if (Blueprint.Root is { } root && root.TryGetProperty("campaign", out var c) && c.ValueKind == JsonValueKind.Object
+            && c.TryGetProperty("chapterHeroes", out var list) && list.ValueKind == JsonValueKind.Array)
+        {
+            var ids = list.EnumerateArray().Select(x => x.ValueKind == JsonValueKind.String ? x.GetString() ?? "" : "").ToList();
+            if (ids.Count > 0) return area < ids.Count && ids[area].Length > 0 ? ids[area] : null;
+        }
+        return area >= 0 && area < DefaultChapterHeroes.Length ? DefaultChapterHeroes[area] : null;
+    }
+
+    /// <summary>Pays every cleared chapter's hero not paid yet (the one just finished, or chapters cleared before the
+    /// reward existed), once each through the claim ledger: (hero, shards: 0 = the whole hero).</summary>
+    List<object> PayChapterHeroes(string playerId, int highestCleared)
+    {
+        var paid = new List<object>();
+        for (int area = 0; (area + 1) * LevelsPerArea - 1 <= highestCleared && area * LevelsPerArea < Levels.Count; area++)
+        {
+            if (ChapterHero(area) is not { } hero || !heroes.Catalog.TryGet(hero, out _)) continue;
+            if (!db.TryClaim(playerId, "chapter_hero", area.ToString())) continue;
+            bool owned = db.OwnsHero(playerId, hero);
+            if ((owned ? db.GrantShards(playerId, hero, ChapterHeroShards) : db.GrantHero(playerId, hero)) == null) continue;
+            db.LogEvent(playerId, "reward", $"chapter_hero:{area}:{hero}");
+            paid.Add(new { chapter = area + 1, hero, shards = owned ? ChapterHeroShards : 0 });
+        }
+        return paid;
+    }
+
     static StarsJson Stars(string json)
     {
         try { return JsonSerializer.Deserialize<StarsJson>(string.IsNullOrWhiteSpace(json) ? "{}" : json, Json) ?? new(); }
@@ -144,6 +182,7 @@ sealed class CampaignFights(GameDatabase db, HeroCombatData heroes, WorldAllianc
         }
         int highest = won ? Math.Max(p.HighestCleared, levelIndex) : p.HighestCleared;
         db.SetCampaign(playerId, highest, JsonSerializer.Serialize(stars));
+        var chapterHeroes = won ? PayChapterHeroes(playerId, highest) : new List<object>();
         if (won) Activity.Report(db, playerId, Activity.CampaignWin);
         QuestRewards.Fought(db, playerId, won);
 
@@ -151,6 +190,7 @@ sealed class CampaignFights(GameDatabase db, HeroCombatData heroes, WorldAllianc
         {
             record = res.Record, won, draw = res.Outcome == SimBattleRunner.Outcome.Draw, replay, rounds = res.Rounds,
             coins, gems, xp, heroes = heroGains, starBits = bits, highestCleared = highest, stars = JsonSerializer.Serialize(stars), borrowed = borrowedNote,
+            chapterHeroes,
         }, null);
     }
 

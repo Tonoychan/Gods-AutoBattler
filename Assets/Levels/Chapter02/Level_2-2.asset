@@ -16,17 +16,17 @@ MonoBehaviour:
   number: 2
   title: The Ghats
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.18, skill level 1.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.15, skill level 1.'
   enemies:
   - hero: {fileID: 11400000, guid: 0ef9ed0aa6c61514f9d96f35f42743d3, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 32fbafda0b502ad4db4cbfe14dc3c45a, type: 2}
+    - {fileID: 11400000, guid: 5d3b76d29d30a4242a412d261f8e3790, type: 2}
     - {fileID: 0}
     skillLevel: 1
     customStats: 1
-    maxHealth: 142
+    maxHealth: 138
     stats:
       attack: 15
       defense: 6
@@ -38,11 +38,11 @@ MonoBehaviour:
     cell: {x: 1, y: 0}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 4aa74f3f7ebb3174390874ad650d0224, type: 2}
+    - {fileID: 11400000, guid: 013d18d5debb84b46bed1230abdac9a7, type: 2}
     - {fileID: 0}
     skillLevel: 1
     customStats: 1
-    maxHealth: 159
+    maxHealth: 155
     stats:
       attack: 13
       defense: 7
@@ -58,7 +58,7 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 1
     customStats: 1
-    maxHealth: 153
+    maxHealth: 150
     stats:
       attack: 6
       defense: 7
@@ -70,11 +70,11 @@ MonoBehaviour:
     cell: {x: 2, y: 3}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 6e5264a056cca17469274e0257579d34, type: 2}
+    - {fileID: 11400000, guid: 65ca8bd22c085104993e8b3752b4235b, type: 2}
     - {fileID: 0}
     skillLevel: 1
     customStats: 1
-    maxHealth: 132
+    maxHealth: 129
     stats:
       attack: 6
       defense: 6
@@ -86,15 +86,15 @@ MonoBehaviour:
     cell: {x: 3, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 44e656cae3abfbb44bbfb220a1bb04d2, type: 2}
+    - {fileID: 11400000, guid: 3cb09e8292cc0634396106ead47320a1, type: 2}
     - {fileID: 0}
     skillLevel: 1
     customStats: 1
-    maxHealth: 159
+    maxHealth: 155
     stats:
       attack: 6
       defense: 7
-      speed: 11
+      speed: 10
       armour: 6
       intelligence: 14
       luck: 6

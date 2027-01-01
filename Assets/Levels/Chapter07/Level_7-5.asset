@@ -16,85 +16,85 @@ MonoBehaviour:
   number: 5
   title: Mother of Monsters
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.80, skill level 8.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.78, skill level 4.'
   enemies:
   - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 23c3a0a83ef8a4641b4ec47a3edb1eb9, type: 2}
+    - {fileID: 11400000, guid: 551d7f785fd1f2147b4ee474046b373f, type: 2}
     - {fileID: 11400000, guid: f19d6d61dfcd08045b82ce6ec18d4f4f, type: 2}
-    skillLevel: 8
+    skillLevel: 4
     customStats: 1
-    maxHealth: 378
+    maxHealth: 241
     stats:
-      attack: 31
-      defense: 17
-      speed: 28
-      armour: 14
-      intelligence: 14
-      luck: 14
+      attack: 20
+      defense: 11
+      speed: 18
+      armour: 9
+      intelligence: 9
+      luck: 9
   - hero: {fileID: 11400000, guid: 339caf3d7b009ce4fbcb04fedf67427c, type: 2}
     cell: {x: 1, y: 0}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: df6ee64505cdeed4e8eada502a82660d, type: 2}
-    - {fileID: 11400000, guid: fd7801cc231a77f40830a9aca557daa3, type: 2}
-    skillLevel: 8
+    - {fileID: 11400000, guid: 057a901b94d027d4cb57274f62d31c3b, type: 2}
+    - {fileID: 11400000, guid: b579ce3d0b8edda45929bf918e127405, type: 2}
+    skillLevel: 4
     customStats: 1
-    maxHealth: 378
+    maxHealth: 241
     stats:
-      attack: 14
-      defense: 17
-      speed: 25
-      armour: 14
-      intelligence: 34
-      luck: 14
+      attack: 9
+      defense: 11
+      speed: 16
+      armour: 9
+      intelligence: 21
+      luck: 9
   - hero: {fileID: 11400000, guid: 4350895dbf26a7a41b56fad75297fb18, type: 2}
     cell: {x: 1, y: 2}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 952bf8a565561584b82d4981a3c5d806, type: 2}
-    - {fileID: 11400000, guid: 20f35aff3b26f5f4b8bc09419f404159, type: 2}
-    skillLevel: 8
+    - {fileID: 11400000, guid: df6ee64505cdeed4e8eada502a82660d, type: 2}
+    - {fileID: 0}
+    skillLevel: 4
     customStats: 1
-    maxHealth: 308
+    maxHealth: 196
     stats:
-      attack: 14
-      defense: 14
-      speed: 31
-      armour: 14
-      intelligence: 34
-      luck: 14
+      attack: 9
+      defense: 9
+      speed: 20
+      armour: 9
+      intelligence: 21
+      luck: 9
   - hero: {fileID: 11400000, guid: 8f2a7ebfb6dd5884ea423b5bc20b547d, type: 2}
     cell: {x: 2, y: 3}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: aabaf805d82a7dc488d37e02163871cd, type: 2}
-    - {fileID: 11400000, guid: a3a749d56560cae4ba1ab456bace2c16, type: 2}
-    skillLevel: 8
+    - {fileID: 11400000, guid: aa98daca85e1c784f8f6e69c1a06d9eb, type: 2}
+    - {fileID: 0}
+    skillLevel: 4
     customStats: 1
-    maxHealth: 448
+    maxHealth: 285
     stats:
-      attack: 14
-      defense: 20
-      speed: 22
-      armour: 17
-      intelligence: 36
-      luck: 14
+      attack: 9
+      defense: 12
+      speed: 14
+      armour: 11
+      intelligence: 23
+      luck: 9
   - hero: {fileID: 11400000, guid: a2cf36fd804fff549aefa8bced8cf228, type: 2}
     cell: {x: 3, y: 1}
     useUnique: 1
     equipped:
     - {fileID: 11400000, guid: 4b9b88a61ce0e904390eb05c0ff48883, type: 2}
     - {fileID: 0}
-    skillLevel: 8
+    skillLevel: 4
     customStats: 1
-    maxHealth: 322
+    maxHealth: 205
     stats:
-      attack: 34
-      defense: 14
-      speed: 31
-      armour: 14
-      intelligence: 14
-      luck: 14
+      attack: 21
+      defense: 9
+      speed: 20
+      armour: 9
+      intelligence: 9
+      luck: 9

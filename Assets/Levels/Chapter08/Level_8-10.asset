@@ -16,85 +16,85 @@ MonoBehaviour:
   number: 10
   title: The Cedar Guardian
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x4.07, skill level 9. Area 8 boss.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.19, skill level 5. Area 8 boss.'
   enemies:
   - hero: {fileID: 11400000, guid: 7812fba075401c94a893f1a4866d4177, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: b579ce3d0b8edda45929bf918e127405, type: 2}
-    - {fileID: 11400000, guid: 5d3b76d29d30a4242a412d261f8e3790, type: 2}
-    skillLevel: 9
+    - {fileID: 11400000, guid: 6e5264a056cca17469274e0257579d34, type: 2}
+    - {fileID: 11400000, guid: f89052d710443cb4892a628b287b1d8f, type: 2}
+    skillLevel: 5
     customStats: 1
-    maxHealth: 671
+    maxHealth: 361
     stats:
-      attack: 41
-      defense: 37
-      speed: 28
-      armour: 33
-      intelligence: 20
-      luck: 20
+      attack: 22
+      defense: 20
+      speed: 15
+      armour: 18
+      intelligence: 11
+      luck: 11
   - hero: {fileID: 11400000, guid: 3cf6c1bc590021542870b01be5e9d24c, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 3f6508a6b475d8740aea13e5f1618000, type: 2}
-    - {fileID: 11400000, guid: 6e5264a056cca17469274e0257579d34, type: 2}
-    skillLevel: 9
+    - {fileID: 11400000, guid: 172bdf35501d674458d069ddb7bdba7e, type: 2}
+    - {fileID: 11400000, guid: 65ca8bd22c085104993e8b3752b4235b, type: 2}
+    skillLevel: 5
     customStats: 1
-    maxHealth: 570
+    maxHealth: 306
     stats:
-      attack: 49
-      defense: 28
-      speed: 41
-      armour: 28
-      intelligence: 20
-      luck: 20
+      attack: 26
+      defense: 15
+      speed: 22
+      armour: 15
+      intelligence: 11
+      luck: 11
   - hero: {fileID: 11400000, guid: e705b169b6be0d74cb3ab7a1a2cf2ab5, type: 2}
     cell: {x: 1, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: fe10424688f04ae449b2285a222be3f0, type: 2}
-    - {fileID: 11400000, guid: d3c7a502a3c71c4478e2160ccd0e04ff, type: 2}
-    skillLevel: 9
+    - {fileID: 11400000, guid: 16be575155be402468748f7a9a334f72, type: 2}
+    - {fileID: 11400000, guid: 23c3a0a83ef8a4641b4ec47a3edb1eb9, type: 2}
+    skillLevel: 5
     customStats: 1
-    maxHealth: 549
+    maxHealth: 295
     stats:
-      attack: 53
-      defense: 24
-      speed: 49
-      armour: 20
-      intelligence: 20
-      luck: 20
+      attack: 28
+      defense: 13
+      speed: 26
+      armour: 11
+      intelligence: 11
+      luck: 11
   - hero: {fileID: 11400000, guid: fd829f5c148b3ed438d54b888e940676, type: 2}
     cell: {x: 2, y: 0}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: aabaf805d82a7dc488d37e02163871cd, type: 2}
-    - {fileID: 11400000, guid: 57b13f896b8a3c14dae6a2cd11eb331f, type: 2}
-    skillLevel: 9
+    - {fileID: 11400000, guid: aa98daca85e1c784f8f6e69c1a06d9eb, type: 2}
+    - {fileID: 11400000, guid: d3c7a502a3c71c4478e2160ccd0e04ff, type: 2}
+    skillLevel: 5
     customStats: 1
-    maxHealth: 488
+    maxHealth: 263
     stats:
-      attack: 20
-      defense: 24
-      speed: 41
-      armour: 20
-      intelligence: 49
-      luck: 20
+      attack: 11
+      defense: 13
+      speed: 22
+      armour: 11
+      intelligence: 26
+      luck: 11
   - hero: {fileID: 11400000, guid: 8170907f2f0cd9c43b3ce01df895c2de, type: 2}
     cell: {x: 2, y: 3}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 56ad70b8344a3a74e8ecfc44ecf80925, type: 2}
-    - {fileID: 11400000, guid: 41c48287bb6d76f478924ba8abf9829b, type: 2}
-    skillLevel: 9
+    - {fileID: 11400000, guid: 1e4b705ef860d2f49909f53482da1d16, type: 2}
+    - {fileID: 0}
+    skillLevel: 5
     customStats: 1
-    maxHealth: 456
+    maxHealth: 245
     stats:
-      attack: 20
-      defense: 20
-      speed: 49
-      armour: 20
-      intelligence: 49
-      luck: 20
+      attack: 11
+      defense: 11
+      speed: 26
+      armour: 11
+      intelligence: 26
+      luck: 11

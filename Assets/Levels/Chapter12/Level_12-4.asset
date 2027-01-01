@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_12-4
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 12
+  number: 4
+  title: Serpent Ford
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.67, skill level 7.'
+  enemies:
+  - hero: {fileID: 11400000, guid: 4fdae07bd0530e34092fb1dfe1ed25c8, type: 2}
+    cell: {x: 0, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 4b9b88a61ce0e904390eb05c0ff48883, type: 2}
+    - {fileID: 11400000, guid: 41c48287bb6d76f478924ba8abf9829b, type: 2}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 440
+    stats:
+      attack: 27
+      defense: 21
+      speed: 19
+      armour: 21
+      intelligence: 13
+      luck: 13
+  - hero: {fileID: 11400000, guid: 7812fba075401c94a893f1a4866d4177, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: e701aa79d44527f4abe267aedf45676a, type: 2}
+    - {fileID: 11400000, guid: fe10424688f04ae449b2285a222be3f0, type: 2}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 440
+    stats:
+      attack: 27
+      defense: 24
+      speed: 19
+      armour: 21
+      intelligence: 13
+      luck: 13
+  - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
+    cell: {x: 0, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 5d3b76d29d30a4242a412d261f8e3790, type: 2}
+    - {fileID: 0}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 360
+    stats:
+      attack: 29
+      defense: 16
+      speed: 27
+      armour: 13
+      intelligence: 13
+      luck: 13
+  - hero: {fileID: 11400000, guid: 8f2a7ebfb6dd5884ea423b5bc20b547d, type: 2}
+    cell: {x: 2, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: fc04b72633c3439438126e3633b46e0f, type: 2}
+    - {fileID: 0}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 427
+    stats:
+      attack: 13
+      defense: 19
+      speed: 21
+      armour: 16
+      intelligence: 35
+      luck: 13
+  - hero: {fileID: 11400000, guid: 339caf3d7b009ce4fbcb04fedf67427c, type: 2}
+    cell: {x: 3, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 3f6508a6b475d8740aea13e5f1618000, type: 2}
+    - {fileID: 0}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 360
+    stats:
+      attack: 13
+      defense: 16
+      speed: 24
+      armour: 13
+      intelligence: 32
+      luck: 13

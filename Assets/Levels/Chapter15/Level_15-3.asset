@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_15-3
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 15
+  number: 3
+  title: Graveyard Garden
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x3.38, skill level 8.'
+  enemies:
+  - hero: {fileID: 11400000, guid: 8e462e2ed4b54494aa4b886eb7e2cea5, type: 2}
+    cell: {x: 0, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: e701aa79d44527f4abe267aedf45676a, type: 2}
+    - {fileID: 11400000, guid: 975abac6db372024fb4dadc077b1ec96, type: 2}
+    skillLevel: 8
+    customStats: 1
+    maxHealth: 625
+    stats:
+      attack: 34
+      defense: 27
+      speed: 17
+      armour: 27
+      intelligence: 17
+      luck: 17
+  - hero: {fileID: 11400000, guid: 7882dd0ddba0de045b7723f7a2eaba89, type: 2}
+    cell: {x: 0, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 01344780f2e6a9545b9a456e76220a4a, type: 2}
+    - {fileID: 11400000, guid: 7850f13fb22084d46813d88855a91b6b, type: 2}
+    skillLevel: 8
+    customStats: 1
+    maxHealth: 507
+    stats:
+      attack: 34
+      defense: 30
+      speed: 30
+      armour: 27
+      intelligence: 17
+      luck: 17
+  - hero: {fileID: 11400000, guid: 3cf6c1bc590021542870b01be5e9d24c, type: 2}
+    cell: {x: 1, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 23c3a0a83ef8a4641b4ec47a3edb1eb9, type: 2}
+    - {fileID: 11400000, guid: 41c48287bb6d76f478924ba8abf9829b, type: 2}
+    skillLevel: 8
+    customStats: 1
+    maxHealth: 473
+    stats:
+      attack: 41
+      defense: 24
+      speed: 34
+      armour: 24
+      intelligence: 17
+      luck: 17
+  - hero: {fileID: 11400000, guid: 339caf3d7b009ce4fbcb04fedf67427c, type: 2}
+    cell: {x: 1, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 551d7f785fd1f2147b4ee474046b373f, type: 2}
+    - {fileID: 0}
+    skillLevel: 8
+    customStats: 1
+    maxHealth: 456
+    stats:
+      attack: 17
+      defense: 20
+      speed: 30
+      armour: 17
+      intelligence: 41
+      luck: 17
+  - hero: {fileID: 11400000, guid: 4350895dbf26a7a41b56fad75297fb18, type: 2}
+    cell: {x: 3, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: fc04b72633c3439438126e3633b46e0f, type: 2}
+    - {fileID: 0}
+    skillLevel: 8
+    customStats: 1
+    maxHealth: 372
+    stats:
+      attack: 17
+      defense: 17
+      speed: 37
+      armour: 17
+      intelligence: 41
+      luck: 17

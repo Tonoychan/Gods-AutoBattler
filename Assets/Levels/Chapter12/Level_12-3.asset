@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_12-3
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 12
+  number: 3
+  title: The Poisoned Ghat
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.64, skill level 7.'
+  enemies:
+  - hero: {fileID: 11400000, guid: 7812fba075401c94a893f1a4866d4177, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: f89052d710443cb4892a628b287b1d8f, type: 2}
+    - {fileID: 11400000, guid: affd55dcb3b7cb4479ebbe07b1b55337, type: 2}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 436
+    stats:
+      attack: 26
+      defense: 24
+      speed: 18
+      armour: 21
+      intelligence: 13
+      luck: 13
+  - hero: {fileID: 11400000, guid: e705b169b6be0d74cb3ab7a1a2cf2ab5, type: 2}
+    cell: {x: 0, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: fd7801cc231a77f40830a9aca557daa3, type: 2}
+    - {fileID: 11400000, guid: 23c3a0a83ef8a4641b4ec47a3edb1eb9, type: 2}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 357
+    stats:
+      attack: 34
+      defense: 16
+      speed: 32
+      armour: 13
+      intelligence: 13
+      luck: 13
+  - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
+    cell: {x: 1, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 7850f13fb22084d46813d88855a91b6b, type: 2}
+    - {fileID: 0}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 357
+    stats:
+      attack: 29
+      defense: 16
+      speed: 26
+      armour: 13
+      intelligence: 13
+      luck: 13
+  - hero: {fileID: 11400000, guid: 8170907f2f0cd9c43b3ce01df895c2de, type: 2}
+    cell: {x: 1, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 1e4b705ef860d2f49909f53482da1d16, type: 2}
+    - {fileID: 0}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 296
+    stats:
+      attack: 13
+      defense: 13
+      speed: 32
+      armour: 13
+      intelligence: 32
+      luck: 13
+  - hero: {fileID: 11400000, guid: 8f2a7ebfb6dd5884ea423b5bc20b547d, type: 2}
+    cell: {x: 2, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: f2b1e7491981ae34abe8e34736f7460a, type: 2}
+    - {fileID: 0}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 423
+    stats:
+      attack: 13
+      defense: 18
+      speed: 21
+      armour: 16
+      intelligence: 34
+      luck: 13

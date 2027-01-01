@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_12-6
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 12
+  number: 6
+  title: Bridge of Bones
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.71, skill level 7.'
+  enemies:
+  - hero: {fileID: 11400000, guid: 7812fba075401c94a893f1a4866d4177, type: 2}
+    cell: {x: 0, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 3d8f4fb403f3322498b58befa7fd672c, type: 2}
+    - {fileID: 11400000, guid: 9a31f1a58dd56e24db45d6aa0a91cd56, type: 2}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 448
+    stats:
+      attack: 27
+      defense: 24
+      speed: 19
+      armour: 22
+      intelligence: 14
+      luck: 14
+  - hero: {fileID: 11400000, guid: 4fdae07bd0530e34092fb1dfe1ed25c8, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 56289450280a9bf4b80470a786ce4e34, type: 2}
+    - {fileID: 11400000, guid: 4aa74f3f7ebb3174390874ad650d0224, type: 2}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 448
+    stats:
+      attack: 27
+      defense: 22
+      speed: 19
+      armour: 22
+      intelligence: 14
+      luck: 14
+  - hero: {fileID: 11400000, guid: 339caf3d7b009ce4fbcb04fedf67427c, type: 2}
+    cell: {x: 0, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: f89052d710443cb4892a628b287b1d8f, type: 2}
+    - {fileID: 11400000, guid: 57b13f896b8a3c14dae6a2cd11eb331f, type: 2}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 367
+    stats:
+      attack: 14
+      defense: 16
+      speed: 24
+      armour: 14
+      intelligence: 33
+      luck: 14
+  - hero: {fileID: 11400000, guid: 8f2a7ebfb6dd5884ea423b5bc20b547d, type: 2}
+    cell: {x: 2, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: aa98daca85e1c784f8f6e69c1a06d9eb, type: 2}
+    - {fileID: 0}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 434
+    stats:
+      attack: 14
+      defense: 19
+      speed: 22
+      armour: 16
+      intelligence: 35
+      luck: 14
+  - hero: {fileID: 11400000, guid: 8170907f2f0cd9c43b3ce01df895c2de, type: 2}
+    cell: {x: 3, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: d3c7a502a3c71c4478e2160ccd0e04ff, type: 2}
+    - {fileID: 0}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 304
+    stats:
+      attack: 14
+      defense: 14
+      speed: 33
+      armour: 14
+      intelligence: 33
+      luck: 14

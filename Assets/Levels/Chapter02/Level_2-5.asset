@@ -16,37 +16,37 @@ MonoBehaviour:
   number: 5
   title: The Enchantress
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.30, skill level 1.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.18, skill level 1.'
   enemies:
   - hero: {fileID: 11400000, guid: 4fdae07bd0530e34092fb1dfe1ed25c8, type: 2}
     cell: {x: 0, y: 0}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 952bf8a565561584b82d4981a3c5d806, type: 2}
     - {fileID: 11400000, guid: df6ee64505cdeed4e8eada502a82660d, type: 2}
+    - {fileID: 11400000, guid: 057a901b94d027d4cb57274f62d31c3b, type: 2}
     skillLevel: 1
     customStats: 1
-    maxHealth: 214
+    maxHealth: 195
     stats:
-      attack: 13
-      defense: 10
-      speed: 9
-      armour: 10
+      attack: 12
+      defense: 9
+      speed: 8
+      armour: 9
       intelligence: 6
       luck: 6
   - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
     cell: {x: 0, y: 3}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: a3a749d56560cae4ba1ab456bace2c16, type: 2}
+    - {fileID: 11400000, guid: 01344780f2e6a9545b9a456e76220a4a, type: 2}
     - {fileID: 0}
     skillLevel: 1
     customStats: 1
-    maxHealth: 175
+    maxHealth: 160
     stats:
-      attack: 14
-      defense: 8
-      speed: 13
+      attack: 13
+      defense: 7
+      speed: 12
       armour: 6
       intelligence: 6
       luck: 6
@@ -54,17 +54,17 @@ MonoBehaviour:
     cell: {x: 1, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 57b13f896b8a3c14dae6a2cd11eb331f, type: 2}
+    - {fileID: 11400000, guid: d3c7a502a3c71c4478e2160ccd0e04ff, type: 2}
     - {fileID: 0}
     skillLevel: 1
     customStats: 1
-    maxHealth: 143
+    maxHealth: 130
     stats:
       attack: 6
       defense: 6
-      speed: 14
+      speed: 13
       armour: 6
-      intelligence: 16
+      intelligence: 14
       luck: 6
   - hero: {fileID: 11400000, guid: 8170907f2f0cd9c43b3ce01df895c2de, type: 2}
     cell: {x: 1, y: 2}
@@ -74,13 +74,13 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 1
     customStats: 1
-    maxHealth: 146
+    maxHealth: 133
     stats:
       attack: 6
       defense: 6
-      speed: 16
+      speed: 14
       armour: 6
-      intelligence: 16
+      intelligence: 14
       luck: 6
   - hero: {fileID: 11400000, guid: 339caf3d7b009ce4fbcb04fedf67427c, type: 2}
     cell: {x: 3, y: 1}
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 1
     customStats: 1
-    maxHealth: 175
+    maxHealth: 160
     stats:
       attack: 6
-      defense: 8
-      speed: 12
+      defense: 7
+      speed: 11
       armour: 6
-      intelligence: 16
+      intelligence: 14
       luck: 6

@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_18-5
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 18
+  number: 5
+  title: The Sorceress
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x4.40, skill level 10.'
+  enemies:
+  - hero: {fileID: 11400000, guid: a39bd96174e86574b8b5192527a3dd05, type: 2}
+    cell: {x: 0, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: dee2e542c92096341a315602d39c2c63, type: 2}
+    - {fileID: 11400000, guid: 6e5264a056cca17469274e0257579d34, type: 2}
+    skillLevel: 10
+    customStats: 1
+    maxHealth: 683
+    stats:
+      attack: 44
+      defense: 35
+      speed: 40
+      armour: 35
+      intelligence: 22
+      luck: 22
+  - hero: {fileID: 11400000, guid: e705b169b6be0d74cb3ab7a1a2cf2ab5, type: 2}
+    cell: {x: 0, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 08f518e834f81a7419b652d9a14cda57, type: 2}
+    - {fileID: 11400000, guid: 56ad70b8344a3a74e8ecfc44ecf80925, type: 2}
+    skillLevel: 10
+    customStats: 1
+    maxHealth: 595
+    stats:
+      attack: 57
+      defense: 26
+      speed: 53
+      armour: 22
+      intelligence: 22
+      luck: 22
+  - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
+    cell: {x: 1, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: f89052d710443cb4892a628b287b1d8f, type: 2}
+    - {fileID: 11400000, guid: 16be575155be402468748f7a9a334f72, type: 2}
+    skillLevel: 10
+    customStats: 1
+    maxHealth: 595
+    stats:
+      attack: 48
+      defense: 26
+      speed: 44
+      armour: 22
+      intelligence: 22
+      luck: 22
+  - hero: {fileID: 11400000, guid: 4350895dbf26a7a41b56fad75297fb18, type: 2}
+    cell: {x: 1, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 5d110c5c793653f49ad102b427f68318, type: 2}
+    - {fileID: 11400000, guid: fd9e0ea5abe92bd49a5a5e26deed0426, type: 2}
+    skillLevel: 10
+    customStats: 1
+    maxHealth: 484
+    stats:
+      attack: 22
+      defense: 22
+      speed: 48
+      armour: 22
+      intelligence: 53
+      luck: 22
+  - hero: {fileID: 11400000, guid: 339caf3d7b009ce4fbcb04fedf67427c, type: 2}
+    cell: {x: 3, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 057a901b94d027d4cb57274f62d31c3b, type: 2}
+    - {fileID: 11400000, guid: fdf5f17ed0b15454384ae66a7227040c, type: 2}
+    skillLevel: 10
+    customStats: 1
+    maxHealth: 595
+    stats:
+      attack: 22
+      defense: 26
+      speed: 40
+      armour: 22
+      intelligence: 53
+      luck: 22

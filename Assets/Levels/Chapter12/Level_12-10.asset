@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_12-10
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 12
+  number: 10
+  title: Medusa Reborn
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x3.04, skill level 7. Area 12 boss.'
+  enemies:
+  - hero: {fileID: 11400000, guid: 0ef9ed0aa6c61514f9d96f35f42743d3, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 4b9b88a61ce0e904390eb05c0ff48883, type: 2}
+    - {fileID: 11400000, guid: f2b1e7491981ae34abe8e34736f7460a, type: 2}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 365
+    stats:
+      attack: 40
+      defense: 15
+      speed: 36
+      armour: 15
+      intelligence: 15
+      luck: 15
+  - hero: {fileID: 11400000, guid: e705b169b6be0d74cb3ab7a1a2cf2ab5, type: 2}
+    cell: {x: 0, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 65ca8bd22c085104993e8b3752b4235b, type: 2}
+    - {fileID: 11400000, guid: affd55dcb3b7cb4479ebbe07b1b55337, type: 2}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 410
+    stats:
+      attack: 40
+      defense: 18
+      speed: 36
+      armour: 15
+      intelligence: 15
+      luck: 15
+  - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
+    cell: {x: 1, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: fe10424688f04ae449b2285a222be3f0, type: 2}
+    - {fileID: 11400000, guid: 23c3a0a83ef8a4641b4ec47a3edb1eb9, type: 2}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 410
+    stats:
+      attack: 33
+      defense: 18
+      speed: 30
+      armour: 15
+      intelligence: 15
+      luck: 15
+  - hero: {fileID: 11400000, guid: a2cf36fd804fff549aefa8bced8cf228, type: 2}
+    cell: {x: 1, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 2d1c64c104240b34db2a039e11520e43, type: 2}
+    - {fileID: 11400000, guid: bc2c04dcbaf2f004f8c7cedbfe5873b1, type: 2}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 349
+    stats:
+      attack: 36
+      defense: 15
+      speed: 33
+      armour: 15
+      intelligence: 15
+      luck: 15
+  - hero: {fileID: 11400000, guid: 8f2a7ebfb6dd5884ea423b5bc20b547d, type: 2}
+    cell: {x: 2, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: aa3f797b30b5a4640986d0911074617e, type: 2}
+    - {fileID: 11400000, guid: 3ccc115295b4c0a4e9f74f09798a5de0, type: 2}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 486
+    stats:
+      attack: 15
+      defense: 21
+      speed: 24
+      armour: 18
+      intelligence: 40
+      luck: 15

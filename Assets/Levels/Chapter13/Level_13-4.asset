@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_13-4
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 13
+  number: 4
+  title: Smouldering Halls
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.89, skill level 7.'
+  enemies:
+  - hero: {fileID: 11400000, guid: a39bd96174e86574b8b5192527a3dd05, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 04d727c319c8ff445af6ab3956c0241a, type: 2}
+    - {fileID: 11400000, guid: f2c8c235cc03d734b9db081dae193cb7, type: 2}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 449
+    stats:
+      attack: 29
+      defense: 23
+      speed: 26
+      armour: 23
+      intelligence: 14
+      luck: 14
+  - hero: {fileID: 11400000, guid: 3cf6c1bc590021542870b01be5e9d24c, type: 2}
+    cell: {x: 0, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 8500efac6b4278c47a479edfe7dd860e, type: 2}
+    - {fileID: 11400000, guid: fc04b72633c3439438126e3633b46e0f, type: 2}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 405
+    stats:
+      attack: 35
+      defense: 20
+      speed: 29
+      armour: 20
+      intelligence: 14
+      luck: 14
+  - hero: {fileID: 11400000, guid: fd829f5c148b3ed438d54b888e940676, type: 2}
+    cell: {x: 1, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: aa3f797b30b5a4640986d0911074617e, type: 2}
+    - {fileID: 11400000, guid: 3cb09e8292cc0634396106ead47320a1, type: 2}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 347
+    stats:
+      attack: 14
+      defense: 17
+      speed: 29
+      armour: 14
+      intelligence: 35
+      luck: 14
+  - hero: {fileID: 11400000, guid: 4350895dbf26a7a41b56fad75297fb18, type: 2}
+    cell: {x: 2, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: df6ee64505cdeed4e8eada502a82660d, type: 2}
+    - {fileID: 0}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 318
+    stats:
+      attack: 14
+      defense: 14
+      speed: 32
+      armour: 14
+      intelligence: 35
+      luck: 14
+  - hero: {fileID: 11400000, guid: 0773872a84c08694ca1de277c4715683, type: 2}
+    cell: {x: 2, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 01344780f2e6a9545b9a456e76220a4a, type: 2}
+    - {fileID: 0}
+    skillLevel: 7
+    customStats: 1
+    maxHealth: 362
+    stats:
+      attack: 14
+      defense: 17
+      speed: 29
+      armour: 14
+      intelligence: 35
+      luck: 14

@@ -4,7 +4,8 @@ using UnityEditor;
 using UnityEngine;
 
 /// <summary>
-/// Builds the whole campaign, levels 1-1 to 10-10, from the tables and the difficulty curve below: Tools > Levels >
+/// Builds the whole campaign, levels 1-1 to 20-10 (20 chapters since 2027-01-02; 11-20 reuse the art of 1-10 until
+/// their own comes), from the tables and the difficulty curve below: Tools > Levels >
 /// Generate Campaign. Re-running overwrites every level, so tune the numbers here.
 ///
 /// Enemies come from Assets/Heroes/Enemies (Tools > Heroes > Build Launch Roster): villains only; beasts
@@ -17,8 +18,9 @@ using UnityEngine;
 /// </summary>
 public static class CampaignLevelGenerator
 {
-    const int LastArea = 10, LevelsPerArea = 10;
-    const float AreaStart = 1.14f, AreaGrowth = 1.166f, PerLevel = 0.035f, BossBonus = 0.08f;
+    const int LastArea = 20, LevelsPerArea = 10;
+    // spread over 20 chapters so 20-10 is about a top hero's strength (a Mythic Lv 60 is x5.9); was 1.166 / 0.035 for 10
+    const float AreaStart = 1.14f, AreaGrowth = 1.0856f, PerLevel = 0.0095f, BossBonus = 0.08f;
 
     // Area 1, level by level: strength, number of enemies, equip skills
     static readonly float[] FirstStrength = { 0.70f, 0.80f, 0.90f, 0.98f, 0.92f, 1.05f, 1.05f, 1.06f, 1.10f, 1.15f };
@@ -39,6 +41,17 @@ public static class CampaignLevelGenerator
         { 8, (new[] { "Narakasura", "Eris", "Sekhmet", "Thrym", "Echidna", "Kronos", "Mahishasura" }, "BabaYaga", new[] { "Humbaba", "BabaYaga", "Narakasura", "Sekhmet", "Eris" }) },
         { 9, (new[] { "Humbaba", "Thrym", "Hel", "Surtr", "Kronos", "Narakasura", "Pazuzu" }, "Kumbhakarna", new[] { "Hiranyakashipu", "Kumbhakarna", "Thrym", "Kronos", "Hel" }) },
         { 10, (new[] { "Hiranyakashipu", "Kumbhakarna", "Humbaba", "Narakasura", "Sekhmet", "Surtr", "Kronos", "Hel" }, "Medusa", new[] { "Ravana", "Kumbhakarna", "Hiranyakashipu", "Raktabija", "Narakasura" }) },
+        // 11-20: the old bosses return, in order, with the whole host behind them
+        { 11, (new[] { "Kumbhakarna", "Medusa", "Surtr", "Narakasura", "Pazuzu", "Thrym", "Hel" }, "Circe", new[] { "Mahishasura", "Circe", "Kumbhakarna", "Surtr", "Hel" }) },
+        { 12, (new[] { "Sekhmet", "Kronos", "Raktabija", "Humbaba", "Eris", "Echidna", "Thrym" }, "Bhasmasura", new[] { "Medusa", "Bhasmasura", "Sekhmet", "Kronos", "Raktabija" }) },
+        { 13, (new[] { "Hel", "Narakasura", "Mahishasura", "BabaYaga", "Circe", "Pazuzu", "Kumbhakarna" }, "Echidna", new[] { "Surtr", "Echidna", "Hel", "Narakasura", "Mahishasura" }) },
+        { 14, (new[] { "Kronos", "Humbaba", "Medusa", "Eris", "Raktabija", "Thrym", "Bhasmasura" }, "BabaYaga", new[] { "Sekhmet", "BabaYaga", "Kronos", "Humbaba", "Medusa" }) },
+        { 15, (new[] { "Narakasura", "Surtr", "Hiranyakashipu", "Circe", "Pazuzu", "Kumbhakarna", "Echidna" }, "Eris", new[] { "Hel", "Eris", "Narakasura", "Surtr", "Hiranyakashipu" }) },
+        { 16, (new[] { "Humbaba", "Sekhmet", "Medusa", "Raktabija", "Thrym", "Mahishasura", "BabaYaga" }, "Pazuzu", new[] { "Kronos", "Pazuzu", "Humbaba", "Sekhmet", "Medusa" }) },
+        { 17, (new[] { "Hiranyakashipu", "Hel", "Surtr", "Kumbhakarna", "Circe", "Eris", "Bhasmasura" }, "Thrym", new[] { "Narakasura", "Thrym", "Hiranyakashipu", "Hel", "Surtr" }) },
+        { 18, (new[] { "Kronos", "Medusa", "Sekhmet", "Narakasura", "Echidna", "Raktabija", "Mahishasura" }, "Circe", new[] { "Humbaba", "Circe", "Kronos", "Medusa", "Sekhmet" }) },
+        { 19, (new[] { "Ravana", "Humbaba", "Surtr", "Hel", "Narakasura", "Kumbhakarna", "BabaYaga" }, "Mahishasura", new[] { "Hiranyakashipu", "Mahishasura", "Ravana", "Humbaba", "Hel" }) },
+        { 20, (new[] { "Hiranyakashipu", "Kronos", "Humbaba", "Narakasura", "Sekhmet", "Surtr", "Medusa", "Hel" }, "Kumbhakarna", new[] { "Ravana", "Hiranyakashipu", "Kronos", "Narakasura", "Humbaba" }) },
     };
 
     static readonly Dictionary<int, string[]> Titles = new Dictionary<int, string[]>
@@ -53,6 +66,16 @@ public static class CampaignLevelGenerator
         { 8, new[] { "Gilded Gate", "Market of Jewels", "Treasury Steps", "Palace Guard", "The Forest Witch", "The Golden Bazaar", "Architect's Tower", "Throne of Wealth", "Celestial Vault", "The Cedar Guardian" } },
         { 9, new[] { "Snowbound Path", "Frozen Shrine", "Glacier Steps", "Cave of Meditation", "The Sleeping Giant", "The Silent Summit", "Ganas' Revel", "Peak of Penance", "Dance of Tandava", "The Deathless King" } },
         { 10, new[] { "Gates of Svarga", "Celestial Bridge", "Hall of Devas", "Garden of Nandana", "Halls of Stone", "Ocean of Milk", "Lotus of Creation", "Wheel of Time", "Cosmic Dance", "Ravana" } },
+        { 11, new[] { "Burning Groves", "Thorned Path", "Ash-Bark Hollow", "The Stolen Flute", "Witch-Light", "Roots of Rage", "The Withered Glade", "Hunter's Moon", "Demon Camp", "The Buffalo Returns" } },
+        { 12, new[] { "Black Waters", "Drowned Steps", "The Poisoned Ghat", "Serpent Ford", "Ashes on the Tide", "Bridge of Bones", "The Silent Ferry", "Whirlpool", "Flood of Sorrow", "Medusa Reborn" } },
+        { 13, new[] { "Cinder Road", "Broken Altar", "The Flame Eaters", "Smouldering Halls", "Mother of Serpents", "Ember Storm", "Molten Gate", "Pyre of Kings", "The Last Flame", "Surtr Unbound" } },
+        { 14, new[] { "Glass Desert", "Bleached Bones", "The Sunken Tomb", "Dune Riders", "The Iron Hut", "Sand Serpents", "Scorched Oasis", "Pillars of Salt", "The Burning Sky", "Lioness of Ra" } },
+        { 15, new[] { "Starless Steps", "Court of Masks", "Graveyard Garden", "Phantom Halls", "Apple of Discord", "Veiled Moon", "Crypt of Kings", "Night Procession", "Black Eclipse", "Hel's Dominion" } },
+        { 16, new[] { "Broken Sky", "Thunder Road", "Hail of Spears", "The Shattered Spire", "Wind Demon", "Cliffs of Howling", "Storm Crown", "Skyfall", "Eye of Chaos", "The Titan of Ages" } },
+        { 17, new[] { "Abyssal Gate", "Drowned Palace", "Kraken's Reef", "Tide of Ghosts", "The Frost Tide", "Pearl Prison", "Deep Current", "Maelstrom", "Throne of Depths", "The Serpent King" } },
+        { 18, new[] { "Tarnished Gate", "Bazaar of Lies", "The Gilded Cage", "Vault of Curses", "The Sorceress", "Fool's Gold", "Tower of Greed", "Throne of Rust", "Crown of Thorns", "Guardian of Cedars" } },
+        { 19, new[] { "Avalanche Pass", "Ice Temple", "The Frozen Host", "Cave of Winds", "The Buffalo Lord", "White Silence", "Giants' Stair", "Peak of Storms", "Summit of Ruin", "The Deathless Returns" } },
+        { 20, new[] { "Fallen Svarga", "Broken Bridge", "Hall of Shadows", "Withered Nandana", "The Sleeping Titan", "Poisoned Ocean", "Lotus of Ruin", "End of Time", "Dance of Destruction", "Ravana's Last Stand" } },
     };
 
     // five-hero formations, front to back: x = column (0 front, 3 back), y = lane
@@ -72,20 +95,21 @@ public static class CampaignLevelGenerator
     {
         if (area == 1) return FirstStrength[number - 1];
         float f = AreaStart * Mathf.Pow(AreaGrowth, area - 2) * (1f + PerLevel * (number - 1));
-        return number == LevelsPerArea ? f * (1f + BossBonus) : f;
+        if (number != LevelsPerArea) return f;
+        return f * (1f + BossBonus) * (area == LastArea ? 1.06f : 1f);   // the last boss is the hardest fight
     }
 
     public static int SkillLevel(int area, int number) => area == 1 ? 1 :
-        Mathf.Clamp(1 + Mathf.RoundToInt((area - 2) * 1.25f + (number - 1) * 0.1f), 1, Progression.MaxSkillLevel);
+        Mathf.Clamp(1 + Mathf.RoundToInt((area - 2) * 0.55f + (number - 1) * 0.05f), 1, Progression.MaxSkillLevel);   // 11 by 20-10
 
     /// <summary>How many equip skills the enemy team carries (each enemy has 2 slots).</summary>
     static int SkillCount(int area, int number) => area == 1 ? FirstSkills[number - 1] :
-        Mathf.Clamp(5 + (area - 1) / 2 + (number - 1) / 4 + (number == LevelsPerArea ? 1 : 0), 5, 10);
+        Mathf.Clamp(5 + (area - 1) / 4 + (number - 1) / 4 + (number == LevelsPerArea ? 1 : 0), 5, 10);   // all 10 slots late on
 
     [MenuItem("Tools/Levels/Generate Campaign")]
     public static void GenerateMenu()
     {
-        if (!EditorUtility.DisplayDialog("Generate the campaign", "Create or overwrite levels 1-1 to 10-10 from the tables and the difficulty curve?", "Generate", "Cancel")) return;
+        if (!EditorUtility.DisplayDialog("Generate the campaign", "Create or overwrite levels 1-1 to 20-10 from the tables and the difficulty curve?", "Generate", "Cancel")) return;
         Debug.Log(Generate());
     }
 

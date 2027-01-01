@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_16-9
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 16
+  number: 9
+  title: Eye of Chaos
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x3.87, skill level 9.'
+  enemies:
+  - hero: {fileID: 11400000, guid: 4fdae07bd0530e34092fb1dfe1ed25c8, type: 2}
+    cell: {x: 0, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 672a9e20823b40948832bd790a27263d, type: 2}
+    - {fileID: 11400000, guid: 952bf8a565561584b82d4981a3c5d806, type: 2}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 639
+    stats:
+      attack: 39
+      defense: 31
+      speed: 27
+      armour: 31
+      intelligence: 19
+      luck: 19
+  - hero: {fileID: 11400000, guid: 7812fba075401c94a893f1a4866d4177, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: affd55dcb3b7cb4479ebbe07b1b55337, type: 2}
+    - {fileID: 11400000, guid: aa98daca85e1c784f8f6e69c1a06d9eb, type: 2}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 639
+    stats:
+      attack: 39
+      defense: 35
+      speed: 27
+      armour: 31
+      intelligence: 19
+      luck: 19
+  - hero: {fileID: 11400000, guid: a39bd96174e86574b8b5192527a3dd05, type: 2}
+    cell: {x: 1, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 362b30247a0abf74fa08f30a38a894e5, type: 2}
+    - {fileID: 11400000, guid: d3c7a502a3c71c4478e2160ccd0e04ff, type: 2}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 600
+    stats:
+      attack: 39
+      defense: 31
+      speed: 35
+      armour: 31
+      intelligence: 19
+      luck: 19
+  - hero: {fileID: 11400000, guid: e705b169b6be0d74cb3ab7a1a2cf2ab5, type: 2}
+    cell: {x: 1, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 172bdf35501d674458d069ddb7bdba7e, type: 2}
+    - {fileID: 11400000, guid: aa3f797b30b5a4640986d0911074617e, type: 2}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 523
+    stats:
+      attack: 50
+      defense: 23
+      speed: 46
+      armour: 19
+      intelligence: 19
+      luck: 19
+  - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
+    cell: {x: 2, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: b29fa7748ba0fa64bb9f18c168951d46, type: 2}
+    - {fileID: 11400000, guid: 6e5264a056cca17469274e0257579d34, type: 2}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 523
+    stats:
+      attack: 43
+      defense: 23
+      speed: 39
+      armour: 19
+      intelligence: 19
+      luck: 19

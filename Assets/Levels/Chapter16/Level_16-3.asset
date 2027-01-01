@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_16-3
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 16
+  number: 3
+  title: Hail of Spears
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x3.67, skill level 9.'
+  enemies:
+  - hero: {fileID: 11400000, guid: 7812fba075401c94a893f1a4866d4177, type: 2}
+    cell: {x: 0, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 6e5264a056cca17469274e0257579d34, type: 2}
+    - {fileID: 11400000, guid: fc04b72633c3439438126e3633b46e0f, type: 2}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 605
+    stats:
+      attack: 37
+      defense: 33
+      speed: 26
+      armour: 29
+      intelligence: 18
+      luck: 18
+  - hero: {fileID: 11400000, guid: 4fdae07bd0530e34092fb1dfe1ed25c8, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 7850f13fb22084d46813d88855a91b6b, type: 2}
+    - {fileID: 11400000, guid: fdf5f17ed0b15454384ae66a7227040c, type: 2}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 605
+    stats:
+      attack: 37
+      defense: 29
+      speed: 26
+      armour: 29
+      intelligence: 18
+      luck: 18
+  - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
+    cell: {x: 1, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 172bdf35501d674458d069ddb7bdba7e, type: 2}
+    - {fileID: 11400000, guid: 17d30ed5457971440a4fda7617d408a2, type: 2}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 495
+    stats:
+      attack: 40
+      defense: 22
+      speed: 37
+      armour: 18
+      intelligence: 18
+      luck: 18
+  - hero: {fileID: 11400000, guid: e705b169b6be0d74cb3ab7a1a2cf2ab5, type: 2}
+    cell: {x: 1, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: cefb42327e66f46469a1a780fe67fb23, type: 2}
+    - {fileID: 0}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 495
+    stats:
+      attack: 48
+      defense: 22
+      speed: 44
+      armour: 18
+      intelligence: 18
+      luck: 18
+  - hero: {fileID: 11400000, guid: fd829f5c148b3ed438d54b888e940676, type: 2}
+    cell: {x: 2, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: f2b1e7491981ae34abe8e34736f7460a, type: 2}
+    - {fileID: 0}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 440
+    stats:
+      attack: 18
+      defense: 22
+      speed: 37
+      armour: 18
+      intelligence: 44
+      luck: 18

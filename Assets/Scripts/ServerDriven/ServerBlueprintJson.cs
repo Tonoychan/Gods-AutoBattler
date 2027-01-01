@@ -369,6 +369,8 @@ public class ServerCampaignConfig
     public int levelFirstClearGems;
     public int chapterBossGemBase;
     public int chapterBossGemPerArea;
+    /// <summary>Each chapter's hero for its first clear (world-server CampaignFights.ChapterHero); empty = the built-in list.</summary>
+    public string[] chapterHeroes;
     public ServerCampaignLevelOverride[] levelOverrides;
 }
 

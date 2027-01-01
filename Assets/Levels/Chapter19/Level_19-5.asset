@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_19-5
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 19
+  number: 5
+  title: The Buffalo Lord
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x4.78, skill level 11.'
+  enemies:
+  - hero: {fileID: 11400000, guid: a39bd96174e86574b8b5192527a3dd05, type: 2}
+    cell: {x: 0, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 9a31f1a58dd56e24db45d6aa0a91cd56, type: 2}
+    - {fileID: 11400000, guid: aa3f797b30b5a4640986d0911074617e, type: 2}
+    skillLevel: 11
+    customStats: 1
+    maxHealth: 741
+    stats:
+      attack: 48
+      defense: 38
+      speed: 43
+      armour: 38
+      intelligence: 24
+      luck: 24
+  - hero: {fileID: 11400000, guid: 7812fba075401c94a893f1a4866d4177, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 01344780f2e6a9545b9a456e76220a4a, type: 2}
+    - {fileID: 11400000, guid: 3cb09e8292cc0634396106ead47320a1, type: 2}
+    skillLevel: 11
+    customStats: 1
+    maxHealth: 789
+    stats:
+      attack: 48
+      defense: 43
+      speed: 33
+      armour: 38
+      intelligence: 24
+      luck: 24
+  - hero: {fileID: 11400000, guid: 93e65f2e84c8e374a96ba8579fdadf30, type: 2}
+    cell: {x: 1, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 56289450280a9bf4b80470a786ce4e34, type: 2}
+    - {fileID: 11400000, guid: aa98daca85e1c784f8f6e69c1a06d9eb, type: 2}
+    skillLevel: 11
+    customStats: 1
+    maxHealth: 693
+    stats:
+      attack: 62
+      defense: 29
+      speed: 43
+      armour: 29
+      intelligence: 24
+      luck: 24
+  - hero: {fileID: 11400000, guid: 0773872a84c08694ca1de277c4715683, type: 2}
+    cell: {x: 1, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 3d8f4fb403f3322498b58befa7fd672c, type: 2}
+    - {fileID: 11400000, guid: 56ad70b8344a3a74e8ecfc44ecf80925, type: 2}
+    skillLevel: 11
+    customStats: 1
+    maxHealth: 598
+    stats:
+      attack: 24
+      defense: 29
+      speed: 48
+      armour: 24
+      intelligence: 57
+      luck: 24
+  - hero: {fileID: 11400000, guid: fd829f5c148b3ed438d54b888e940676, type: 2}
+    cell: {x: 2, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: f19d6d61dfcd08045b82ce6ec18d4f4f, type: 2}
+    - {fileID: 11400000, guid: b29fa7748ba0fa64bb9f18c168951d46, type: 2}
+    skillLevel: 11
+    customStats: 1
+    maxHealth: 574
+    stats:
+      attack: 24
+      defense: 29
+      speed: 48
+      armour: 24
+      intelligence: 57
+      luck: 24

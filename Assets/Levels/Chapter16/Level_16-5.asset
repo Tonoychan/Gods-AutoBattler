@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_16-5
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 16
+  number: 5
+  title: Wind Demon
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x3.74, skill level 9.'
+  enemies:
+  - hero: {fileID: 11400000, guid: 7812fba075401c94a893f1a4866d4177, type: 2}
+    cell: {x: 0, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: c2b555800d31fee4a8a685d485597019, type: 2}
+    - {fileID: 11400000, guid: f19d6d61dfcd08045b82ce6ec18d4f4f, type: 2}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 617
+    stats:
+      attack: 37
+      defense: 34
+      speed: 26
+      armour: 30
+      intelligence: 19
+      luck: 19
+  - hero: {fileID: 11400000, guid: 4fdae07bd0530e34092fb1dfe1ed25c8, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 60285b33d3fbdfe4a8e0bed8017bab50, type: 2}
+    - {fileID: 11400000, guid: f1136f37f0950894eaf5ad8877052a50, type: 2}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 617
+    stats:
+      attack: 37
+      defense: 30
+      speed: 26
+      armour: 30
+      intelligence: 19
+      luck: 19
+  - hero: {fileID: 11400000, guid: 07fd436480fb664429d24f6b92c3fe49, type: 2}
+    cell: {x: 1, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: fd9e0ea5abe92bd49a5a5e26deed0426, type: 2}
+    - {fileID: 11400000, guid: e701aa79d44527f4abe267aedf45676a, type: 2}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 486
+    stats:
+      attack: 19
+      defense: 22
+      speed: 45
+      armour: 19
+      intelligence: 49
+      luck: 19
+  - hero: {fileID: 11400000, guid: fd829f5c148b3ed438d54b888e940676, type: 2}
+    cell: {x: 1, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 41c48287bb6d76f478924ba8abf9829b, type: 2}
+    - {fileID: 11400000, guid: f2b1e7491981ae34abe8e34736f7460a, type: 2}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 448
+    stats:
+      attack: 19
+      defense: 22
+      speed: 37
+      armour: 19
+      intelligence: 45
+      luck: 19
+  - hero: {fileID: 11400000, guid: a2cf36fd804fff549aefa8bced8cf228, type: 2}
+    cell: {x: 2, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 32fbafda0b502ad4db4cbfe14dc3c45a, type: 2}
+    - {fileID: 0}
+    skillLevel: 9
+    customStats: 1
+    maxHealth: 430
+    stats:
+      attack: 45
+      defense: 19
+      speed: 41
+      armour: 19
+      intelligence: 19
+      luck: 19

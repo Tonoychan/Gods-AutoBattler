@@ -16,85 +16,85 @@ MonoBehaviour:
   number: 2
   title: Frozen Shrine
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x3.46, skill level 10.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.05, skill level 5.'
   enemies:
   - hero: {fileID: 11400000, guid: 4fdae07bd0530e34092fb1dfe1ed25c8, type: 2}
     cell: {x: 0, y: 0}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 5d3b76d29d30a4242a412d261f8e3790, type: 2}
-    - {fileID: 11400000, guid: affd55dcb3b7cb4479ebbe07b1b55337, type: 2}
-    skillLevel: 10
+    - {fileID: 11400000, guid: f89052d710443cb4892a628b287b1d8f, type: 2}
+    - {fileID: 11400000, guid: aa3f797b30b5a4640986d0911074617e, type: 2}
+    skillLevel: 5
     customStats: 1
-    maxHealth: 570
+    maxHealth: 337
     stats:
-      attack: 35
-      defense: 28
-      speed: 24
-      armour: 28
-      intelligence: 17
-      luck: 17
+      attack: 20
+      defense: 16
+      speed: 14
+      armour: 16
+      intelligence: 10
+      luck: 10
   - hero: {fileID: 11400000, guid: 3cf6c1bc590021542870b01be5e9d24c, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: aabaf805d82a7dc488d37e02163871cd, type: 2}
-    - {fileID: 11400000, guid: a3a749d56560cae4ba1ab456bace2c16, type: 2}
-    skillLevel: 10
+    - {fileID: 11400000, guid: aa98daca85e1c784f8f6e69c1a06d9eb, type: 2}
+    - {fileID: 11400000, guid: affd55dcb3b7cb4479ebbe07b1b55337, type: 2}
+    skillLevel: 5
     customStats: 1
-    maxHealth: 484
+    maxHealth: 286
     stats:
-      attack: 41
-      defense: 24
-      speed: 35
-      armour: 24
-      intelligence: 17
-      luck: 17
+      attack: 25
+      defense: 14
+      speed: 20
+      armour: 14
+      intelligence: 10
+      luck: 10
   - hero: {fileID: 11400000, guid: 0773872a84c08694ca1de277c4715683, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 17d30ed5457971440a4fda7617d408a2, type: 2}
-    - {fileID: 11400000, guid: c2b555800d31fee4a8a685d485597019, type: 2}
-    skillLevel: 10
+    - {fileID: 11400000, guid: 869bca64fca3ec845bfed2ffdbdcb190, type: 2}
+    - {fileID: 0}
+    skillLevel: 5
     customStats: 1
-    maxHealth: 432
+    maxHealth: 256
     stats:
-      attack: 17
-      defense: 21
-      speed: 35
-      armour: 17
-      intelligence: 41
-      luck: 17
+      attack: 10
+      defense: 12
+      speed: 20
+      armour: 10
+      intelligence: 25
+      luck: 10
   - hero: {fileID: 11400000, guid: 07fd436480fb664429d24f6b92c3fe49, type: 2}
     cell: {x: 2, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 672a9e20823b40948832bd790a27263d, type: 2}
-    - {fileID: 11400000, guid: b579ce3d0b8edda45929bf918e127405, type: 2}
-    skillLevel: 10
+    - {fileID: 11400000, guid: 184d77d925dea184fbc0480080785bd0, type: 2}
+    - {fileID: 0}
+    skillLevel: 5
     customStats: 1
-    maxHealth: 449
+    maxHealth: 266
     stats:
-      attack: 17
-      defense: 21
-      speed: 41
-      armour: 17
-      intelligence: 45
-      luck: 17
+      attack: 10
+      defense: 12
+      speed: 25
+      armour: 10
+      intelligence: 27
+      luck: 10
   - hero: {fileID: 11400000, guid: 8f2a7ebfb6dd5884ea423b5bc20b547d, type: 2}
     cell: {x: 3, y: 2}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 5d110c5c793653f49ad102b427f68318, type: 2}
+    - {fileID: 11400000, guid: 04d727c319c8ff445af6ab3956c0241a, type: 2}
     - {fileID: 0}
-    skillLevel: 10
+    skillLevel: 5
     customStats: 1
-    maxHealth: 553
+    maxHealth: 327
     stats:
-      attack: 17
-      defense: 24
-      speed: 28
-      armour: 21
-      intelligence: 45
-      luck: 17
+      attack: 10
+      defense: 14
+      speed: 16
+      armour: 12
+      intelligence: 27
+      luck: 10

@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_14-1
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 14
+  number: 1
+  title: Glass Desert
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x3.05, skill level 8.'
+  enemies:
+  - hero: {fileID: 11400000, guid: 4fdae07bd0530e34092fb1dfe1ed25c8, type: 2}
+    cell: {x: 0, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 8500efac6b4278c47a479edfe7dd860e, type: 2}
+    - {fileID: 11400000, guid: fe10424688f04ae449b2285a222be3f0, type: 2}
+    skillLevel: 8
+    customStats: 1
+    maxHealth: 504
+    stats:
+      attack: 31
+      defense: 24
+      speed: 21
+      armour: 24
+      intelligence: 15
+      luck: 15
+  - hero: {fileID: 11400000, guid: 0ef9ed0aa6c61514f9d96f35f42743d3, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: bc2c04dcbaf2f004f8c7cedbfe5873b1, type: 2}
+    - {fileID: 11400000, guid: 56ad70b8344a3a74e8ecfc44ecf80925, type: 2}
+    skillLevel: 8
+    customStats: 1
+    maxHealth: 367
+    stats:
+      attack: 40
+      defense: 15
+      speed: 37
+      armour: 15
+      intelligence: 15
+      luck: 15
+  - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
+    cell: {x: 0, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 5d3b76d29d30a4242a412d261f8e3790, type: 2}
+    - {fileID: 11400000, guid: 6e5264a056cca17469274e0257579d34, type: 2}
+    skillLevel: 8
+    customStats: 1
+    maxHealth: 412
+    stats:
+      attack: 34
+      defense: 18
+      speed: 31
+      armour: 15
+      intelligence: 15
+      luck: 15
+  - hero: {fileID: 11400000, guid: 8f2a7ebfb6dd5884ea423b5bc20b547d, type: 2}
+    cell: {x: 2, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 3f6508a6b475d8740aea13e5f1618000, type: 2}
+    - {fileID: 0}
+    skillLevel: 8
+    customStats: 1
+    maxHealth: 489
+    stats:
+      attack: 15
+      defense: 21
+      speed: 24
+      armour: 18
+      intelligence: 40
+      luck: 15
+  - hero: {fileID: 11400000, guid: a2cf36fd804fff549aefa8bced8cf228, type: 2}
+    cell: {x: 3, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 17d30ed5457971440a4fda7617d408a2, type: 2}
+    - {fileID: 0}
+    skillLevel: 8
+    customStats: 1
+    maxHealth: 351
+    stats:
+      attack: 37
+      defense: 15
+      speed: 34
+      armour: 15
+      intelligence: 15
+      luck: 15

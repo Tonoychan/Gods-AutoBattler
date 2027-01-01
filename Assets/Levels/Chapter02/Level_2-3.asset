@@ -16,22 +16,22 @@ MonoBehaviour:
   number: 3
   title: Lotus Shallows
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.22, skill level 1.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.16, skill level 1.'
   enemies:
   - hero: {fileID: 11400000, guid: a39bd96174e86574b8b5192527a3dd05, type: 2}
     cell: {x: 0, y: 0}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: dee2e542c92096341a315602d39c2c63, type: 2}
+    - {fileID: 11400000, guid: 7850f13fb22084d46813d88855a91b6b, type: 2}
     - {fileID: 0}
     skillLevel: 1
     customStats: 1
-    maxHealth: 189
+    maxHealth: 180
     stats:
       attack: 12
-      defense: 10
-      speed: 11
-      armour: 10
+      defense: 9
+      speed: 10
+      armour: 9
       intelligence: 6
       luck: 6
   - hero: {fileID: 11400000, guid: 4fdae07bd0530e34092fb1dfe1ed25c8, type: 2}
@@ -42,59 +42,59 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 1
     customStats: 1
-    maxHealth: 201
+    maxHealth: 192
     stats:
       attack: 12
-      defense: 10
-      speed: 9
-      armour: 10
+      defense: 9
+      speed: 8
+      armour: 9
       intelligence: 6
       luck: 6
   - hero: {fileID: 11400000, guid: 339caf3d7b009ce4fbcb04fedf67427c, type: 2}
     cell: {x: 1, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 2d1c64c104240b34db2a039e11520e43, type: 2}
+    - {fileID: 11400000, guid: 32fbafda0b502ad4db4cbfe14dc3c45a, type: 2}
     - {fileID: 0}
     skillLevel: 1
     customStats: 1
-    maxHealth: 165
+    maxHealth: 157
     stats:
       attack: 6
       defense: 7
-      speed: 11
+      speed: 10
       armour: 6
-      intelligence: 15
+      intelligence: 14
       luck: 6
   - hero: {fileID: 11400000, guid: 07fd436480fb664429d24f6b92c3fe49, type: 2}
     cell: {x: 1, y: 2}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 869bca64fca3ec845bfed2ffdbdcb190, type: 2}
+    - {fileID: 11400000, guid: dee2e542c92096341a315602d39c2c63, type: 2}
     - {fileID: 0}
     skillLevel: 1
     customStats: 1
-    maxHealth: 159
+    maxHealth: 151
     stats:
       attack: 6
       defense: 7
-      speed: 15
+      speed: 14
       armour: 6
-      intelligence: 16
+      intelligence: 15
       luck: 6
   - hero: {fileID: 11400000, guid: 8170907f2f0cd9c43b3ce01df895c2de, type: 2}
     cell: {x: 3, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 172bdf35501d674458d069ddb7bdba7e, type: 2}
+    - {fileID: 11400000, guid: 20f35aff3b26f5f4b8bc09419f404159, type: 2}
     - {fileID: 0}
     skillLevel: 1
     customStats: 1
-    maxHealth: 137
+    maxHealth: 130
     stats:
       attack: 6
       defense: 6
-      speed: 15
+      speed: 14
       armour: 6
-      intelligence: 15
+      intelligence: 14
       luck: 6

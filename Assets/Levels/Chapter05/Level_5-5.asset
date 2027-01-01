@@ -16,85 +16,85 @@ MonoBehaviour:
   number: 5
   title: The Golden Apple
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.06, skill level 5.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.51, skill level 3.'
   enemies:
   - hero: {fileID: 11400000, guid: a39bd96174e86574b8b5192527a3dd05, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: aa3f797b30b5a4640986d0911074617e, type: 2}
-    - {fileID: 11400000, guid: 184d77d925dea184fbc0480080785bd0, type: 2}
-    skillLevel: 5
+    - {fileID: 11400000, guid: 672a9e20823b40948832bd790a27263d, type: 2}
+    - {fileID: 11400000, guid: d3c7a502a3c71c4478e2160ccd0e04ff, type: 2}
+    skillLevel: 3
     customStats: 1
-    maxHealth: 319
+    maxHealth: 235
     stats:
-      attack: 21
-      defense: 16
-      speed: 19
-      armour: 16
-      intelligence: 10
-      luck: 10
+      attack: 15
+      defense: 12
+      speed: 14
+      armour: 12
+      intelligence: 8
+      luck: 8
   - hero: {fileID: 11400000, guid: e705b169b6be0d74cb3ab7a1a2cf2ab5, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 04d727c319c8ff445af6ab3956c0241a, type: 2}
-    - {fileID: 11400000, guid: 5d3b76d29d30a4242a412d261f8e3790, type: 2}
-    skillLevel: 5
+    - {fileID: 11400000, guid: 57b13f896b8a3c14dae6a2cd11eb331f, type: 2}
+    - {fileID: 11400000, guid: e701aa79d44527f4abe267aedf45676a, type: 2}
+    skillLevel: 3
     customStats: 1
-    maxHealth: 278
+    maxHealth: 204
     stats:
-      attack: 27
-      defense: 12
-      speed: 25
-      armour: 10
-      intelligence: 10
-      luck: 10
+      attack: 20
+      defense: 9
+      speed: 18
+      armour: 8
+      intelligence: 8
+      luck: 8
   - hero: {fileID: 11400000, guid: 8170907f2f0cd9c43b3ce01df895c2de, type: 2}
     cell: {x: 1, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 869bca64fca3ec845bfed2ffdbdcb190, type: 2}
-    - {fileID: 11400000, guid: b29fa7748ba0fa64bb9f18c168951d46, type: 2}
-    skillLevel: 5
+    - {fileID: 11400000, guid: dee2e542c92096341a315602d39c2c63, type: 2}
+    - {fileID: 0}
+    skillLevel: 3
     customStats: 1
-    maxHealth: 231
+    maxHealth: 170
     stats:
-      attack: 10
-      defense: 10
-      speed: 25
-      armour: 10
-      intelligence: 25
-      luck: 10
+      attack: 8
+      defense: 8
+      speed: 18
+      armour: 8
+      intelligence: 18
+      luck: 8
   - hero: {fileID: 11400000, guid: a2cf36fd804fff549aefa8bced8cf228, type: 2}
     cell: {x: 2, y: 0}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: f19d6d61dfcd08045b82ce6ec18d4f4f, type: 2}
+    - {fileID: 11400000, guid: 56ad70b8344a3a74e8ecfc44ecf80925, type: 2}
     - {fileID: 0}
-    skillLevel: 5
+    skillLevel: 3
     customStats: 1
-    maxHealth: 237
+    maxHealth: 174
     stats:
-      attack: 25
-      defense: 10
-      speed: 23
-      armour: 10
-      intelligence: 10
-      luck: 10
+      attack: 18
+      defense: 8
+      speed: 17
+      armour: 8
+      intelligence: 8
+      luck: 8
   - hero: {fileID: 11400000, guid: 07fd436480fb664429d24f6b92c3fe49, type: 2}
     cell: {x: 2, y: 3}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 57b13f896b8a3c14dae6a2cd11eb331f, type: 2}
+    - {fileID: 11400000, guid: f19d6d61dfcd08045b82ce6ec18d4f4f, type: 2}
     - {fileID: 0}
-    skillLevel: 5
+    skillLevel: 3
     customStats: 1
-    maxHealth: 268
+    maxHealth: 197
     stats:
-      attack: 10
-      defense: 12
-      speed: 25
-      armour: 10
-      intelligence: 27
-      luck: 10
+      attack: 8
+      defense: 9
+      speed: 18
+      armour: 8
+      intelligence: 20
+      luck: 8

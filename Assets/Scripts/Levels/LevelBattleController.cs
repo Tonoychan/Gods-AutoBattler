@@ -753,6 +753,20 @@ public class LevelBattleController : MonoBehaviour
             foreach (var g in rewards.heroes)   // the top rarity can't star up: no hint for those
                 if (g.atCap && PlayerHeroes.Current.RarityOf(g.hero.name) < Progression.TopRarity)
                     lines.Add($"<color=#B04A3A>{g.hero.displayName} is at max level: star up</color>");
+            var chapters = server?.fight?.chapterHeroes;
+            if (chapters is { Length: > 0 })   // a chapter finished for the first time: its hero (or shards)
+            {
+                var items = new List<RewardItem>();
+                foreach (var c in chapters)
+                {
+                    var def = GameCatalog.Instance.Hero(c.hero);
+                    string name = def != null ? def.displayName : c.hero;
+                    lines.Insert(0, c.shards > 0 ? $"<color=#C07A1A>Chapter {c.chapter} complete: +{c.shards} {name} shards</color>"
+                                                 : $"<color=#C07A1A>Chapter {c.chapter} complete: {name} joins you!</color>");
+                    items.Add(c.shards > 0 ? RewardItem.HeroShards(def, c.shards) : RewardItem.NewHero(def));
+                }
+                StartCoroutine(ShowChapterReward(items, chapters[chapters.Length - 1].chapter));
+            }
             r.rewards.text = string.Join("\n", lines);
         }
         if (won && !hasNext)
@@ -811,6 +825,13 @@ public class LevelBattleController : MonoBehaviour
             });
         }
         Tracking.Event("defeat_tip_shown", ("tip", tips[0].go.ToString()), ("stage", level.Id));
+    }
+
+    /// <summary>The chapter's hero in the usual rewards popup, a moment after the result screen opens.</summary>
+    IEnumerator ShowChapterReward(List<RewardItem> items, int chapter)
+    {
+        yield return new WaitForSecondsRealtime(0.8f);
+        if (canvasRoot != null) RewardsPopup.Show(canvasRoot, items, $"Chapter {chapter} complete!");
     }
 
     /// <summary>Back to the Town on its plain view: the campaign map isn't reopened.</summary>

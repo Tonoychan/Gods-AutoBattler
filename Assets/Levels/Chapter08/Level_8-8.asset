@@ -16,85 +16,85 @@ MonoBehaviour:
   number: 8
   title: Throne of Wealth
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x3.57, skill level 9.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.99, skill level 5.'
   enemies:
   - hero: {fileID: 11400000, guid: e705b169b6be0d74cb3ab7a1a2cf2ab5, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: a3a749d56560cae4ba1ab456bace2c16, type: 2}
-    - {fileID: 11400000, guid: df6ee64505cdeed4e8eada502a82660d, type: 2}
-    skillLevel: 9
+    - {fileID: 11400000, guid: 01344780f2e6a9545b9a456e76220a4a, type: 2}
+    - {fileID: 11400000, guid: 057a901b94d027d4cb57274f62d31c3b, type: 2}
+    skillLevel: 5
     customStats: 1
-    maxHealth: 482
+    maxHealth: 269
     stats:
-      attack: 46
-      defense: 21
-      speed: 43
-      armour: 18
-      intelligence: 18
-      luck: 18
+      attack: 26
+      defense: 12
+      speed: 24
+      armour: 10
+      intelligence: 10
+      luck: 10
   - hero: {fileID: 11400000, guid: 3cf6c1bc590021542870b01be5e9d24c, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
     - {fileID: 11400000, guid: 4b9b88a61ce0e904390eb05c0ff48883, type: 2}
     - {fileID: 11400000, guid: 56289450280a9bf4b80470a786ce4e34, type: 2}
-    skillLevel: 9
+    skillLevel: 5
     customStats: 1
-    maxHealth: 499
+    maxHealth: 279
     stats:
-      attack: 43
-      defense: 25
-      speed: 36
-      armour: 25
-      intelligence: 18
-      luck: 18
+      attack: 24
+      defense: 14
+      speed: 20
+      armour: 14
+      intelligence: 10
+      luck: 10
   - hero: {fileID: 11400000, guid: fd829f5c148b3ed438d54b888e940676, type: 2}
     cell: {x: 1, y: 3}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 9a31f1a58dd56e24db45d6aa0a91cd56, type: 2}
-    - {fileID: 11400000, guid: 975abac6db372024fb4dadc077b1ec96, type: 2}
-    skillLevel: 9
+    - {fileID: 11400000, guid: b29fa7748ba0fa64bb9f18c168951d46, type: 2}
+    - {fileID: 0}
+    skillLevel: 5
     customStats: 1
-    maxHealth: 428
+    maxHealth: 239
     stats:
-      attack: 18
-      defense: 21
-      speed: 36
-      armour: 18
-      intelligence: 43
-      luck: 18
+      attack: 10
+      defense: 12
+      speed: 20
+      armour: 10
+      intelligence: 24
+      luck: 10
   - hero: {fileID: 11400000, guid: 8170907f2f0cd9c43b3ce01df895c2de, type: 2}
     cell: {x: 1, y: 0}
     useUnique: 1
     equipped:
     - {fileID: 11400000, guid: e2a546c3dfadc974fbf9849651000467, type: 2}
-    - {fileID: 11400000, guid: 3cb09e8292cc0634396106ead47320a1, type: 2}
-    skillLevel: 9
+    - {fileID: 0}
+    skillLevel: 5
     customStats: 1
-    maxHealth: 399
+    maxHealth: 223
     stats:
-      attack: 18
-      defense: 18
-      speed: 43
-      armour: 18
-      intelligence: 43
-      luck: 18
+      attack: 10
+      defense: 10
+      speed: 24
+      armour: 10
+      intelligence: 24
+      luck: 10
   - hero: {fileID: 11400000, guid: 339caf3d7b009ce4fbcb04fedf67427c, type: 2}
     cell: {x: 2, y: 2}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 2d1c64c104240b34db2a039e11520e43, type: 2}
+    - {fileID: 11400000, guid: 32fbafda0b502ad4db4cbfe14dc3c45a, type: 2}
     - {fileID: 0}
-    skillLevel: 9
+    skillLevel: 5
     customStats: 1
-    maxHealth: 482
+    maxHealth: 269
     stats:
-      attack: 18
-      defense: 21
-      speed: 32
-      armour: 18
-      intelligence: 43
-      luck: 18
+      attack: 10
+      defense: 12
+      speed: 18
+      armour: 10
+      intelligence: 24
+      luck: 10

@@ -16,85 +16,85 @@ MonoBehaviour:
   number: 6
   title: Whispering Halls
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.12, skill level 5.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.53, skill level 3.'
   enemies:
   - hero: {fileID: 11400000, guid: a39bd96174e86574b8b5192527a3dd05, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 4aa74f3f7ebb3174390874ad650d0224, type: 2}
-    - {fileID: 11400000, guid: 672a9e20823b40948832bd790a27263d, type: 2}
-    skillLevel: 5
+    - {fileID: 11400000, guid: 013d18d5debb84b46bed1230abdac9a7, type: 2}
+    - {fileID: 11400000, guid: 184d77d925dea184fbc0480080785bd0, type: 2}
+    skillLevel: 3
     customStats: 1
-    maxHealth: 329
+    maxHealth: 237
     stats:
-      attack: 21
-      defense: 17
-      speed: 19
-      armour: 17
-      intelligence: 11
-      luck: 11
+      attack: 15
+      defense: 12
+      speed: 14
+      armour: 12
+      intelligence: 8
+      luck: 8
   - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 32fbafda0b502ad4db4cbfe14dc3c45a, type: 2}
-    - {fileID: 11400000, guid: b579ce3d0b8edda45929bf918e127405, type: 2}
-    skillLevel: 5
+    - {fileID: 11400000, guid: 5d3b76d29d30a4242a412d261f8e3790, type: 2}
+    - {fileID: 11400000, guid: 6e5264a056cca17469274e0257579d34, type: 2}
+    skillLevel: 3
     customStats: 1
-    maxHealth: 287
+    maxHealth: 206
     stats:
-      attack: 23
-      defense: 13
-      speed: 21
-      armour: 11
-      intelligence: 11
-      luck: 11
+      attack: 17
+      defense: 9
+      speed: 15
+      armour: 8
+      intelligence: 8
+      luck: 8
   - hero: {fileID: 11400000, guid: 4350895dbf26a7a41b56fad75297fb18, type: 2}
     cell: {x: 1, y: 3}
     useUnique: 1
     equipped:
     - {fileID: 11400000, guid: affd55dcb3b7cb4479ebbe07b1b55337, type: 2}
-    - {fileID: 11400000, guid: 8500efac6b4278c47a479edfe7dd860e, type: 2}
-    skillLevel: 5
+    - {fileID: 0}
+    skillLevel: 3
     customStats: 1
-    maxHealth: 234
+    maxHealth: 168
     stats:
-      attack: 11
-      defense: 11
-      speed: 23
-      armour: 11
-      intelligence: 25
-      luck: 11
+      attack: 8
+      defense: 8
+      speed: 17
+      armour: 8
+      intelligence: 18
+      luck: 8
   - hero: {fileID: 11400000, guid: 07fd436480fb664429d24f6b92c3fe49, type: 2}
     cell: {x: 1, y: 0}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 08f518e834f81a7419b652d9a14cda57, type: 2}
+    - {fileID: 11400000, guid: 4aa74f3f7ebb3174390874ad650d0224, type: 2}
     - {fileID: 0}
-    skillLevel: 5
+    skillLevel: 3
     customStats: 1
-    maxHealth: 276
+    maxHealth: 199
     stats:
-      attack: 11
-      defense: 13
-      speed: 25
-      armour: 11
-      intelligence: 28
-      luck: 11
+      attack: 8
+      defense: 9
+      speed: 18
+      armour: 8
+      intelligence: 20
+      luck: 8
   - hero: {fileID: 11400000, guid: a2cf36fd804fff549aefa8bced8cf228, type: 2}
     cell: {x: 2, y: 2}
     useUnique: 1
     equipped:
     - {fileID: 11400000, guid: c2b555800d31fee4a8a685d485597019, type: 2}
     - {fileID: 0}
-    skillLevel: 5
+    skillLevel: 3
     customStats: 1
-    maxHealth: 244
+    maxHealth: 176
     stats:
-      attack: 25
-      defense: 11
-      speed: 23
-      armour: 11
-      intelligence: 11
-      luck: 11
+      attack: 18
+      defense: 8
+      speed: 17
+      armour: 8
+      intelligence: 8
+      luck: 8

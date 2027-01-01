@@ -16,85 +16,85 @@ MonoBehaviour:
   number: 4
   title: Smoke and Ash
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.47, skill level 3.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.27, skill level 2.'
   enemies:
   - hero: {fileID: 11400000, guid: a39bd96174e86574b8b5192527a3dd05, type: 2}
     cell: {x: 0, y: 0}
     useUnique: 1
     equipped:
     - {fileID: 11400000, guid: f1136f37f0950894eaf5ad8877052a50, type: 2}
-    - {fileID: 11400000, guid: 3ccc115295b4c0a4e9f74f09798a5de0, type: 2}
-    skillLevel: 3
+    - {fileID: 0}
+    skillLevel: 2
     customStats: 1
-    maxHealth: 228
+    maxHealth: 197
     stats:
-      attack: 15
-      defense: 12
-      speed: 13
-      armour: 12
-      intelligence: 7
-      luck: 7
+      attack: 13
+      defense: 10
+      speed: 11
+      armour: 10
+      intelligence: 6
+      luck: 6
   - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: b579ce3d0b8edda45929bf918e127405, type: 2}
+    - {fileID: 11400000, guid: fd7801cc231a77f40830a9aca557daa3, type: 2}
     - {fileID: 0}
-    skillLevel: 3
+    skillLevel: 2
     customStats: 1
-    maxHealth: 198
+    maxHealth: 172
     stats:
-      attack: 16
-      defense: 9
-      speed: 15
-      armour: 7
-      intelligence: 7
-      luck: 7
+      attack: 14
+      defense: 8
+      speed: 13
+      armour: 6
+      intelligence: 6
+      luck: 6
   - hero: {fileID: 11400000, guid: a2cf36fd804fff549aefa8bced8cf228, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 60285b33d3fbdfe4a8e0bed8017bab50, type: 2}
+    - {fileID: 11400000, guid: 6e5264a056cca17469274e0257579d34, type: 2}
     - {fileID: 0}
-    skillLevel: 3
+    skillLevel: 2
     customStats: 1
-    maxHealth: 169
+    maxHealth: 146
     stats:
-      attack: 18
-      defense: 7
-      speed: 16
-      armour: 7
-      intelligence: 7
-      luck: 7
+      attack: 15
+      defense: 6
+      speed: 14
+      armour: 6
+      intelligence: 6
+      luck: 6
   - hero: {fileID: 11400000, guid: 8170907f2f0cd9c43b3ce01df895c2de, type: 2}
     cell: {x: 2, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 56289450280a9bf4b80470a786ce4e34, type: 2}
+    - {fileID: 11400000, guid: 44e656cae3abfbb44bbfb220a1bb04d2, type: 2}
     - {fileID: 0}
-    skillLevel: 3
+    skillLevel: 2
     customStats: 1
-    maxHealth: 165
+    maxHealth: 143
     stats:
-      attack: 7
-      defense: 7
-      speed: 18
-      armour: 7
-      intelligence: 18
-      luck: 7
+      attack: 6
+      defense: 6
+      speed: 15
+      armour: 6
+      intelligence: 15
+      luck: 6
   - hero: {fileID: 11400000, guid: 07fd436480fb664429d24f6b92c3fe49, type: 2}
     cell: {x: 3, y: 2}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: dee2e542c92096341a315602d39c2c63, type: 2}
+    - {fileID: 11400000, guid: 56289450280a9bf4b80470a786ce4e34, type: 2}
     - {fileID: 0}
-    skillLevel: 3
+    skillLevel: 2
     customStats: 1
-    maxHealth: 191
+    maxHealth: 165
     stats:
-      attack: 7
-      defense: 9
-      speed: 18
-      armour: 7
-      intelligence: 19
-      luck: 7
+      attack: 6
+      defense: 8
+      speed: 15
+      armour: 6
+      intelligence: 17
+      luck: 6

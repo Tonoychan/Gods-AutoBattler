@@ -28,6 +28,14 @@ below that disagrees with it is older history.
   1-5, Arena 1-10, World Map 2-1, Alliances 2-5, Events 2-5) + short unlock intros, details in RetentionPlan 5a.
   Hosted **Dev** redeployed with it; **Staging (testers + admin page) NOT**: deploy it together with the next tester
   build (the old build expects Arena at Town Hall 3).
+- **2027-01-02: campaign 20 chapters (user), UNCOMMITTED:** CampaignLevelGenerator LastArea 20, curve spread (AreaGrowth
+  1.0856, PerLevel 0.0095, 20-10 +6%): Measure Difficulty (no equip skills) 10-10 lv ~28 (was 58), 20-10 lv ~57-60.
+  11-20: the old bosses return; new titles; CampaignAreas 11-20 reuse the art of 1-10 (own art later). Exported to
+  server/campaign-levels.json (200). Chapter reward: first clear of X-10 gives the chapter's hero whole, or 10 shards if
+  owned (CampaignFights.PayChapterHeroes, claim ledger "chapter_hero"; chapters cleared before are paid on the next win);
+  list in CampaignFights.DefaultChapterHeroes / BlueprintLiveOps (blueprint campaign.chapterHeroes overrides). Result
+  screen line + rewards popup; the map pill "Clear 11-10: Kali joins you". Test: test_chapter_heroes. Late-chapter
+  replays check exact.
 - **2027-01-02: shard costs x2.5 (user):** star-ups 25/50/75/100/125 (375 to the top), skill levels 25 x level
   (1,375 from 1 to 11); `Progression.ShardStep` / `HeroProgression.ShardStep` = 25 on both sides. Combining a hero or
   skill still takes 10. The main quest's "hero level 10" gift is now 25 shards (one first star-up).

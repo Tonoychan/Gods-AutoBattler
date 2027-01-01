@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_17-10
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 17
+  number: 10
+  title: The Serpent King
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x4.58, skill level 10. Area 17 boss.'
+  enemies:
+  - hero: {fileID: 11400000, guid: 4fdae07bd0530e34092fb1dfe1ed25c8, type: 2}
+    cell: {x: 0, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 3f6508a6b475d8740aea13e5f1618000, type: 2}
+    - {fileID: 11400000, guid: 3ccc115295b4c0a4e9f74f09798a5de0, type: 2}
+    skillLevel: 10
+    customStats: 1
+    maxHealth: 756
+    stats:
+      attack: 46
+      defense: 37
+      speed: 32
+      armour: 37
+      intelligence: 23
+      luck: 23
+  - hero: {fileID: 11400000, guid: 7882dd0ddba0de045b7723f7a2eaba89, type: 2}
+    cell: {x: 0, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 9a31f1a58dd56e24db45d6aa0a91cd56, type: 2}
+    - {fileID: 11400000, guid: 3cb09e8292cc0634396106ead47320a1, type: 2}
+    skillLevel: 10
+    customStats: 1
+    maxHealth: 687
+    stats:
+      attack: 46
+      defense: 41
+      speed: 41
+      armour: 37
+      intelligence: 23
+      luck: 23
+  - hero: {fileID: 11400000, guid: 3cf6c1bc590021542870b01be5e9d24c, type: 2}
+    cell: {x: 1, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: a3a749d56560cae4ba1ab456bace2c16, type: 2}
+    - {fileID: 11400000, guid: f19d6d61dfcd08045b82ce6ec18d4f4f, type: 2}
+    skillLevel: 10
+    customStats: 1
+    maxHealth: 641
+    stats:
+      attack: 55
+      defense: 32
+      speed: 46
+      armour: 32
+      intelligence: 23
+      luck: 23
+  - hero: {fileID: 11400000, guid: 93e65f2e84c8e374a96ba8579fdadf30, type: 2}
+    cell: {x: 1, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 60285b33d3fbdfe4a8e0bed8017bab50, type: 2}
+    - {fileID: 11400000, guid: c2b555800d31fee4a8a685d485597019, type: 2}
+    skillLevel: 10
+    customStats: 1
+    maxHealth: 664
+    stats:
+      attack: 60
+      defense: 27
+      speed: 41
+      armour: 27
+      intelligence: 23
+      luck: 23
+  - hero: {fileID: 11400000, guid: 0773872a84c08694ca1de277c4715683, type: 2}
+    cell: {x: 3, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 869bca64fca3ec845bfed2ffdbdcb190, type: 2}
+    - {fileID: 11400000, guid: 2d1c64c104240b34db2a039e11520e43, type: 2}
+    skillLevel: 10
+    customStats: 1
+    maxHealth: 573
+    stats:
+      attack: 23
+      defense: 27
+      speed: 46
+      armour: 23
+      intelligence: 55
+      luck: 23

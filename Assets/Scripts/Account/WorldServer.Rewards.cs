@@ -33,6 +33,8 @@ public static partial class WorldServer
 
     // ---- campaign fights on the server (Docs/ServerRewards.md step 2)
     [Serializable] public class CampaignHeroGain { public string hero; public int xp, level, levelsGained; public bool atCap; }
+    /// <summary>A chapter's reward (its first clear): the hero whole (shards 0), or shards when it was owned.</summary>
+    [Serializable] public class CampaignChapterHero { public int chapter; public string hero; public int shards; }
     [Serializable]
     public class CampaignFightWire
     {
@@ -41,6 +43,7 @@ public static partial class WorldServer
         public int rounds, coins, gems, xp, starBits, highestCleared;
         public CampaignHeroGain[] heroes;
         public string stars, borrowed;
+        public CampaignChapterHero[] chapterHeroes;
     }
     [Serializable] public class CampaignFightReply { public CampaignFightWire fight; public WalletReply wallet; public HeroesReply heroes; public string error; }
     [Serializable] class CampaignFightBody { public int level; public string heroesLoadout; }

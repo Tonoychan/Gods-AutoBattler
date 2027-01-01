@@ -16,85 +16,85 @@ MonoBehaviour:
   number: 2
   title: Celestial Bridge
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x4.03, skill level 11.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.22, skill level 5.'
   enemies:
   - hero: {fileID: 11400000, guid: 7882dd0ddba0de045b7723f7a2eaba89, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 869bca64fca3ec845bfed2ffdbdcb190, type: 2}
-    - {fileID: 11400000, guid: f1136f37f0950894eaf5ad8877052a50, type: 2}
-    skillLevel: 11
+    - {fileID: 11400000, guid: dee2e542c92096341a315602d39c2c63, type: 2}
+    - {fileID: 11400000, guid: affd55dcb3b7cb4479ebbe07b1b55337, type: 2}
+    skillLevel: 5
     customStats: 1
-    maxHealth: 605
+    maxHealth: 333
     stats:
-      attack: 40
-      defense: 36
-      speed: 36
-      armour: 32
-      intelligence: 20
-      luck: 20
+      attack: 22
+      defense: 20
+      speed: 20
+      armour: 18
+      intelligence: 11
+      luck: 11
   - hero: {fileID: 11400000, guid: 7812fba075401c94a893f1a4866d4177, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: fd7801cc231a77f40830a9aca557daa3, type: 2}
-    - {fileID: 11400000, guid: f2b1e7491981ae34abe8e34736f7460a, type: 2}
-    skillLevel: 11
+    - {fileID: 11400000, guid: b579ce3d0b8edda45929bf918e127405, type: 2}
+    - {fileID: 11400000, guid: f1136f37f0950894eaf5ad8877052a50, type: 2}
+    skillLevel: 5
     customStats: 1
-    maxHealth: 665
+    maxHealth: 366
     stats:
-      attack: 40
-      defense: 36
-      speed: 28
-      armour: 32
-      intelligence: 20
-      luck: 20
+      attack: 22
+      defense: 20
+      speed: 16
+      armour: 18
+      intelligence: 11
+      luck: 11
   - hero: {fileID: 11400000, guid: 93e65f2e84c8e374a96ba8579fdadf30, type: 2}
     cell: {x: 1, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 3ccc115295b4c0a4e9f74f09798a5de0, type: 2}
-    - {fileID: 11400000, guid: f2c8c235cc03d734b9db081dae193cb7, type: 2}
-    skillLevel: 11
+    - {fileID: 11400000, guid: fd7801cc231a77f40830a9aca557daa3, type: 2}
+    - {fileID: 0}
+    skillLevel: 5
     customStats: 1
-    maxHealth: 585
+    maxHealth: 322
     stats:
-      attack: 52
-      defense: 24
-      speed: 36
-      armour: 24
-      intelligence: 20
-      luck: 20
+      attack: 29
+      defense: 13
+      speed: 20
+      armour: 13
+      intelligence: 11
+      luck: 11
   - hero: {fileID: 11400000, guid: 0773872a84c08694ca1de277c4715683, type: 2}
     cell: {x: 2, y: 0}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 56ad70b8344a3a74e8ecfc44ecf80925, type: 2}
-    - {fileID: 11400000, guid: 3e3614c35cf216441af480f9aa350804, type: 2}
-    skillLevel: 11
+    - {fileID: 11400000, guid: 17d30ed5457971440a4fda7617d408a2, type: 2}
+    - {fileID: 0}
+    skillLevel: 5
     customStats: 1
-    maxHealth: 504
+    maxHealth: 278
     stats:
-      attack: 20
-      defense: 24
-      speed: 40
-      armour: 20
-      intelligence: 48
-      luck: 20
+      attack: 11
+      defense: 13
+      speed: 22
+      armour: 11
+      intelligence: 27
+      luck: 11
   - hero: {fileID: 11400000, guid: 8f2a7ebfb6dd5884ea423b5bc20b547d, type: 2}
     cell: {x: 2, y: 3}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: affd55dcb3b7cb4479ebbe07b1b55337, type: 2}
+    - {fileID: 11400000, guid: 1e4b705ef860d2f49909f53482da1d16, type: 2}
     - {fileID: 0}
-    skillLevel: 11
+    skillLevel: 5
     customStats: 1
-    maxHealth: 645
+    maxHealth: 355
     stats:
-      attack: 20
-      defense: 28
-      speed: 32
-      armour: 24
-      intelligence: 52
-      luck: 20
+      attack: 11
+      defense: 16
+      speed: 18
+      armour: 13
+      intelligence: 29
+      luck: 11

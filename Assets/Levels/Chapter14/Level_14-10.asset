@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_14-10
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 14
+  number: 10
+  title: Lioness of Ra
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x3.58, skill level 8. Area 14 boss.'
+  enemies:
+  - hero: {fileID: 11400000, guid: 7812fba075401c94a893f1a4866d4177, type: 2}
+    cell: {x: 0, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 672a9e20823b40948832bd790a27263d, type: 2}
+    - {fileID: 11400000, guid: 3d8f4fb403f3322498b58befa7fd672c, type: 2}
+    skillLevel: 8
+    customStats: 1
+    maxHealth: 591
+    stats:
+      attack: 36
+      defense: 32
+      speed: 25
+      armour: 29
+      intelligence: 18
+      luck: 18
+  - hero: {fileID: 11400000, guid: e705b169b6be0d74cb3ab7a1a2cf2ab5, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 869bca64fca3ec845bfed2ffdbdcb190, type: 2}
+    - {fileID: 11400000, guid: dee2e542c92096341a315602d39c2c63, type: 2}
+    skillLevel: 8
+    customStats: 1
+    maxHealth: 483
+    stats:
+      attack: 47
+      defense: 21
+      speed: 43
+      armour: 18
+      intelligence: 18
+      luck: 18
+  - hero: {fileID: 11400000, guid: fd829f5c148b3ed438d54b888e940676, type: 2}
+    cell: {x: 1, y: 3}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: d3c7a502a3c71c4478e2160ccd0e04ff, type: 2}
+    - {fileID: 11400000, guid: fdf5f17ed0b15454384ae66a7227040c, type: 2}
+    skillLevel: 8
+    customStats: 1
+    maxHealth: 430
+    stats:
+      attack: 18
+      defense: 21
+      speed: 36
+      armour: 18
+      intelligence: 43
+      luck: 18
+  - hero: {fileID: 11400000, guid: 8f2a7ebfb6dd5884ea423b5bc20b547d, type: 2}
+    cell: {x: 1, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 04d727c319c8ff445af6ab3956c0241a, type: 2}
+    - {fileID: 11400000, guid: 6e5264a056cca17469274e0257579d34, type: 2}
+    skillLevel: 8
+    customStats: 1
+    maxHealth: 573
+    stats:
+      attack: 18
+      defense: 25
+      speed: 29
+      armour: 21
+      intelligence: 47
+      luck: 18
+  - hero: {fileID: 11400000, guid: a2cf36fd804fff549aefa8bced8cf228, type: 2}
+    cell: {x: 2, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: c2b555800d31fee4a8a685d485597019, type: 2}
+    - {fileID: 11400000, guid: 08f518e834f81a7419b652d9a14cda57, type: 2}
+    skillLevel: 8
+    customStats: 1
+    maxHealth: 412
+    stats:
+      attack: 43
+      defense: 18
+      speed: 39
+      armour: 18
+      intelligence: 18
+      luck: 18

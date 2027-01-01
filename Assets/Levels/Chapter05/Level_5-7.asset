@@ -16,85 +16,85 @@ MonoBehaviour:
   number: 7
   title: Tomb of Stars
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x2.19, skill level 5.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.54, skill level 3.'
   enemies:
   - hero: {fileID: 11400000, guid: a39bd96174e86574b8b5192527a3dd05, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
     - {fileID: 11400000, guid: 56289450280a9bf4b80470a786ce4e34, type: 2}
-    - {fileID: 11400000, guid: 32fbafda0b502ad4db4cbfe14dc3c45a, type: 2}
-    skillLevel: 5
+    - {fileID: 11400000, guid: 5d3b76d29d30a4242a412d261f8e3790, type: 2}
+    skillLevel: 3
     customStats: 1
-    maxHealth: 339
+    maxHealth: 239
     stats:
-      attack: 22
-      defense: 17
-      speed: 20
-      armour: 17
-      intelligence: 11
-      luck: 11
+      attack: 15
+      defense: 12
+      speed: 14
+      armour: 12
+      intelligence: 8
+      luck: 8
   - hero: {fileID: 11400000, guid: e705b169b6be0d74cb3ab7a1a2cf2ab5, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 9a31f1a58dd56e24db45d6aa0a91cd56, type: 2}
-    - {fileID: 11400000, guid: d3c7a502a3c71c4478e2160ccd0e04ff, type: 2}
-    skillLevel: 5
+    - {fileID: 11400000, guid: b29fa7748ba0fa64bb9f18c168951d46, type: 2}
+    - {fileID: 11400000, guid: 23c3a0a83ef8a4641b4ec47a3edb1eb9, type: 2}
+    skillLevel: 3
     customStats: 1
-    maxHealth: 295
+    maxHealth: 208
     stats:
-      attack: 28
-      defense: 13
-      speed: 26
-      armour: 11
-      intelligence: 11
-      luck: 11
+      attack: 20
+      defense: 9
+      speed: 18
+      armour: 8
+      intelligence: 8
+      luck: 8
   - hero: {fileID: 11400000, guid: 07fd436480fb664429d24f6b92c3fe49, type: 2}
     cell: {x: 1, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 952bf8a565561584b82d4981a3c5d806, type: 2}
-    - {fileID: 11400000, guid: fd9e0ea5abe92bd49a5a5e26deed0426, type: 2}
-    skillLevel: 5
+    - {fileID: 11400000, guid: df6ee64505cdeed4e8eada502a82660d, type: 2}
+    - {fileID: 0}
+    skillLevel: 3
     customStats: 1
-    maxHealth: 284
+    maxHealth: 200
     stats:
-      attack: 11
-      defense: 13
-      speed: 26
-      armour: 11
-      intelligence: 28
-      luck: 11
+      attack: 8
+      defense: 9
+      speed: 18
+      armour: 8
+      intelligence: 20
+      luck: 8
   - hero: {fileID: 11400000, guid: 4350895dbf26a7a41b56fad75297fb18, type: 2}
     cell: {x: 2, y: 0}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 013d18d5debb84b46bed1230abdac9a7, type: 2}
+    - {fileID: 11400000, guid: 9a31f1a58dd56e24db45d6aa0a91cd56, type: 2}
     - {fileID: 0}
-    skillLevel: 5
+    skillLevel: 3
     customStats: 1
-    maxHealth: 241
+    maxHealth: 170
     stats:
-      attack: 11
-      defense: 11
-      speed: 24
-      armour: 11
-      intelligence: 26
-      luck: 11
+      attack: 8
+      defense: 8
+      speed: 17
+      armour: 8
+      intelligence: 18
+      luck: 8
   - hero: {fileID: 11400000, guid: fd829f5c148b3ed438d54b888e940676, type: 2}
     cell: {x: 2, y: 3}
     useUnique: 1
     equipped:
     - {fileID: 11400000, guid: 4b9b88a61ce0e904390eb05c0ff48883, type: 2}
     - {fileID: 0}
-    skillLevel: 5
+    skillLevel: 3
     customStats: 1
-    maxHealth: 262
+    maxHealth: 185
     stats:
-      attack: 11
-      defense: 13
-      speed: 22
-      armour: 11
-      intelligence: 26
-      luck: 11
+      attack: 8
+      defense: 9
+      speed: 15
+      armour: 8
+      intelligence: 18
+      luck: 8

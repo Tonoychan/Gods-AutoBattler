@@ -162,11 +162,14 @@ public class CampaignScreen : IDisposable
         var a = cfg?.Get(index);
         v.mapTitle.text = $"Area {index + 1}" + (a != null ? $" · {a.name}" : "");
         int total = CampaignAreas.LevelCount(index);
-        if (v.mapProgress != null)   // the next feature a stage opens
+        if (v.mapProgress != null)   // the chapter's reward while its boss waits, else the next feature a stage opens
         {
             var next = TownFeatures.NextByStage();
-            v.mapProgress.transform.parent.gameObject.SetActive(next != null);
-            if (next != null) v.mapProgress.text = $"Next unlock: {next.name} at {TownFeatures.StageName(TownFeatures.RequiredStage(next.id))}";
+            var reward = CampaignAreas.Cleared(index) < total ? GameCatalog.Instance.Hero(BlueprintLiveOps.ChapterHero(index)) : null;
+            string text = reward != null ? (PlayerInventory.Current.OwnsHero(reward.name) ? $"Clear {index + 1}-{total}: +10 {reward.displayName} shards" : $"Clear {index + 1}-{total}: {reward.displayName} joins you")
+                        : next != null ? $"Next unlock: {next.name} at {TownFeatures.StageName(TownFeatures.RequiredStage(next.id))}" : null;
+            v.mapProgress.transform.parent.gameObject.SetActive(text != null);
+            if (text != null) v.mapProgress.text = text;
         }
         ArrowState(v.prevArea, index > 0);
         ArrowState(v.nextArea, CampaignAreas.IsOpen(index + 1));

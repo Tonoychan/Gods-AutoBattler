@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11c637d1a6e76d49bdbd8eb18206644, type: 3}
+  m_Name: Level_18-10
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  chapter: 18
+  number: 10
+  title: Guardian of Cedars
+  maxRounds: 50
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x4.97, skill level 10. Area 18 boss.'
+  enemies:
+  - hero: {fileID: 11400000, guid: 7812fba075401c94a893f1a4866d4177, type: 2}
+    cell: {x: 0, y: 0}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: fe10424688f04ae449b2285a222be3f0, type: 2}
+    - {fileID: 11400000, guid: 362b30247a0abf74fa08f30a38a894e5, type: 2}
+    skillLevel: 10
+    customStats: 1
+    maxHealth: 821
+    stats:
+      attack: 50
+      defense: 45
+      speed: 35
+      armour: 40
+      intelligence: 25
+      luck: 25
+  - hero: {fileID: 11400000, guid: e705b169b6be0d74cb3ab7a1a2cf2ab5, type: 2}
+    cell: {x: 0, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: f89052d710443cb4892a628b287b1d8f, type: 2}
+    - {fileID: 11400000, guid: 16be575155be402468748f7a9a334f72, type: 2}
+    skillLevel: 10
+    customStats: 1
+    maxHealth: 671
+    stats:
+      attack: 65
+      defense: 30
+      speed: 60
+      armour: 25
+      intelligence: 25
+      luck: 25
+  - hero: {fileID: 11400000, guid: 4350895dbf26a7a41b56fad75297fb18, type: 2}
+    cell: {x: 0, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 56289450280a9bf4b80470a786ce4e34, type: 2}
+    - {fileID: 11400000, guid: 60285b33d3fbdfe4a8e0bed8017bab50, type: 2}
+    skillLevel: 10
+    customStats: 1
+    maxHealth: 547
+    stats:
+      attack: 25
+      defense: 25
+      speed: 55
+      armour: 25
+      intelligence: 60
+      luck: 25
+  - hero: {fileID: 11400000, guid: 8f2a7ebfb6dd5884ea423b5bc20b547d, type: 2}
+    cell: {x: 2, y: 1}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: fd9e0ea5abe92bd49a5a5e26deed0426, type: 2}
+    - {fileID: 11400000, guid: 01344780f2e6a9545b9a456e76220a4a, type: 2}
+    skillLevel: 10
+    customStats: 1
+    maxHealth: 796
+    stats:
+      attack: 25
+      defense: 35
+      speed: 40
+      armour: 30
+      intelligence: 65
+      luck: 25
+  - hero: {fileID: 11400000, guid: a2cf36fd804fff549aefa8bced8cf228, type: 2}
+    cell: {x: 3, y: 2}
+    useUnique: 1
+    equipped:
+    - {fileID: 11400000, guid: 57b13f896b8a3c14dae6a2cd11eb331f, type: 2}
+    - {fileID: 11400000, guid: 7850f13fb22084d46813d88855a91b6b, type: 2}
+    skillLevel: 10
+    customStats: 1
+    maxHealth: 572
+    stats:
+      attack: 60
+      defense: 25
+      speed: 55
+      armour: 25
+      intelligence: 25
+      luck: 25

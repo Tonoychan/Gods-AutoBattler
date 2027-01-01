@@ -16,85 +16,85 @@ MonoBehaviour:
   number: 8
   title: Wall of Fire
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.65, skill level 3.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x1.32, skill level 2.'
   enemies:
   - hero: {fileID: 11400000, guid: a39bd96174e86574b8b5192527a3dd05, type: 2}
     cell: {x: 0, y: 0}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 57b13f896b8a3c14dae6a2cd11eb331f, type: 2}
-    - {fileID: 11400000, guid: 5d110c5c793653f49ad102b427f68318, type: 2}
-    skillLevel: 3
+    - {fileID: 11400000, guid: d3c7a502a3c71c4478e2160ccd0e04ff, type: 2}
+    - {fileID: 11400000, guid: 04d727c319c8ff445af6ab3956c0241a, type: 2}
+    skillLevel: 2
     customStats: 1
-    maxHealth: 257
+    maxHealth: 205
     stats:
-      attack: 17
-      defense: 13
-      speed: 15
-      armour: 13
-      intelligence: 8
-      luck: 8
+      attack: 13
+      defense: 11
+      speed: 12
+      armour: 11
+      intelligence: 7
+      luck: 7
   - hero: {fileID: 11400000, guid: 0ef9ed0aa6c61514f9d96f35f42743d3, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 9a31f1a58dd56e24db45d6aa0a91cd56, type: 2}
     - {fileID: 11400000, guid: b29fa7748ba0fa64bb9f18c168951d46, type: 2}
-    skillLevel: 3
+    - {fileID: 0}
+    skillLevel: 2
     customStats: 1
-    maxHealth: 199
+    maxHealth: 158
     stats:
-      attack: 22
-      defense: 8
-      speed: 20
-      armour: 8
-      intelligence: 8
-      luck: 8
+      attack: 17
+      defense: 7
+      speed: 16
+      armour: 7
+      intelligence: 7
+      luck: 7
   - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 672a9e20823b40948832bd790a27263d, type: 2}
+    - {fileID: 11400000, guid: 184d77d925dea184fbc0480080785bd0, type: 2}
     - {fileID: 0}
-    skillLevel: 3
+    skillLevel: 2
     customStats: 1
-    maxHealth: 223
+    maxHealth: 178
     stats:
-      attack: 18
-      defense: 10
-      speed: 17
-      armour: 8
-      intelligence: 8
-      luck: 8
+      attack: 15
+      defense: 8
+      speed: 13
+      armour: 7
+      intelligence: 7
+      luck: 7
   - hero: {fileID: 11400000, guid: 339caf3d7b009ce4fbcb04fedf67427c, type: 2}
     cell: {x: 2, y: 1}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: 2d1c64c104240b34db2a039e11520e43, type: 2}
+    - {fileID: 11400000, guid: 32fbafda0b502ad4db4cbfe14dc3c45a, type: 2}
     - {fileID: 0}
-    skillLevel: 3
+    skillLevel: 2
     customStats: 1
-    maxHealth: 223
+    maxHealth: 178
     stats:
-      attack: 8
-      defense: 10
-      speed: 15
-      armour: 8
-      intelligence: 20
-      luck: 8
+      attack: 7
+      defense: 8
+      speed: 12
+      armour: 7
+      intelligence: 16
+      luck: 7
   - hero: {fileID: 11400000, guid: 8170907f2f0cd9c43b3ce01df895c2de, type: 2}
     cell: {x: 3, y: 2}
     useUnique: 1
     equipped:
-    - {fileID: 11400000, guid: fd9e0ea5abe92bd49a5a5e26deed0426, type: 2}
+    - {fileID: 11400000, guid: 60285b33d3fbdfe4a8e0bed8017bab50, type: 2}
     - {fileID: 0}
-    skillLevel: 3
+    skillLevel: 2
     customStats: 1
-    maxHealth: 185
+    maxHealth: 148
     stats:
-      attack: 8
-      defense: 8
-      speed: 20
-      armour: 8
-      intelligence: 20
-      luck: 8
+      attack: 7
+      defense: 7
+      speed: 16
+      armour: 7
+      intelligence: 16
+      luck: 7
