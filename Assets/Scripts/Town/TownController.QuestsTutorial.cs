@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// The Quests tutorial: once, after the main tutorial, when the Town Hall reaches level II (Daily Quests unlock) and the
+/// The Quests tutorial: once, after the main tutorial, when Daily Quests unlock (stage 1-5) and the
 /// player is on the home screen with nothing open. Vishvakarma opens Quests and walks through Daily, Weekly and Story.
 /// Seen only once it is finished: left halfway (game closed), it starts over the next time the player is home.
 /// </summary>
@@ -30,7 +30,7 @@ public partial class TownController
         && !mailScreen.IsOpen && !dealsScreen.IsOpen && !storeScreen.IsOpen && !(chatScreen != null && chatScreen.IsOpen)
         && !(gacha != null && gacha.IsOpen) && !(buildingPanel != null && buildingPanel.IsOpen) && !(buildingMenu != null && buildingMenu.IsOpen)
         && !townHallScreen.IsOpen && !producerScreen.IsOpen && !researchScreen.IsOpen && !allianceScreen.IsOpen && !BuildingScreenOpen
-        && !(profileScreen != null && profileScreen.IsOpen) && FindAnyObjectByType<RewardsPopupView>() == null;
+        && !(profileScreen != null && profileScreen.IsOpen) && FindAnyObjectByType<RewardsPopupView>() == null && FindAnyObjectByType<BeginnerLoginView>() == null && !ConsentPopup.IsOpen;
 
     void QuestsTutorial()
     {
@@ -38,7 +38,7 @@ public partial class TownController
         void Say(string text, System.Action next) => onboarding.Show(text, null, next);
         void Point(RectTransform at, string text, System.Action tap) => onboarding.Show(text, () => onboarding.RectOf(at), tap);
 
-        Say($"Your Town Hall has grown! {R("Quests")} are now open. Come, let us explore them.", () =>
+        Say($"Well fought! {R("Quests")} are now open. Come, let us explore them.", () =>
         Point(hud.Tab("quests"), $"Tap {R("Quests")}.", () =>
         {
             CloseScreens();

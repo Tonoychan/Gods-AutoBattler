@@ -10,7 +10,7 @@ public static partial class SaveSync
     [Serializable]
     public class ProfileWire
     {
-        public string name, avatar, lineup, loadouts;
+        public string name, avatar, lineup, loadouts, unlockIntros;
         public int onboarding = -1, questsTutorial = -1, townHall3Tutorial = -1;   // -1 = never set on the device
     }
 
@@ -30,6 +30,7 @@ public static partial class SaveSync
         onboarding = PlayerPrefs.GetInt(Onboarding.Key, -1),
         questsTutorial = PlayerPrefs.GetInt(Onboarding.QuestsTutorialKey, -1),
         townHall3Tutorial = PlayerPrefs.GetInt(Onboarding.TownHall3TutorialKey, -1),
+        unlockIntros = PlayerPrefs.GetString(Onboarding.UnlockIntrosKey, ""),
     };
 
     /// <summary>Writes the server's profile into PlayerPrefs. False when the server has none yet (an older save).</summary>
@@ -47,6 +48,7 @@ public static partial class SaveSync
         Int(Onboarding.Key, p.onboarding);
         Int(Onboarding.QuestsTutorialKey, p.questsTutorial);
         Int(Onboarding.TownHall3TutorialKey, p.townHall3Tutorial);
+        Str(Onboarding.UnlockIntrosKey, p.unlockIntros);
         PlayerPrefs.Save();
         PlayerLoadouts.Reload();   // the only one of them kept in memory
         return true;

@@ -125,8 +125,9 @@ banner; the Daily Sign-in stays with the tutorial). Research, buildings and PvP 
 Town Hall list shows stage badges (its 10-gem claims still work); campaign map pill "Next unlock: Arena at 1-10"
 (Rebuild Campaign). Server: `Town.RequiredStage`, `FeatureOpenFor` (Arena, gem claims) checks the stage. The old Town Hall
 III tutorial is now the Arena intro (fires when the Arena opens; Academy/Alliance Tower lines dropped). Tests:
-test_townhall_gems (stage gates), harness `town(cleared=)`, test_arena + test_no_bots given 1-10. Not done: a guided
-intro for each other unlock; hosted servers need a deploy.
+test_townhall_gems (stage gates), harness `town(cleared=)`, test_arena + test_no_bots given 1-10. Unlock intros (2027-01-01):
+`TownController.UnlockIntros` gives Alliances, World Map and Events a two-step intro (say + point, the tap opens it),
+once each, saved in the profile (`tutorial.unlocks`); every tutorial now waits for the consent and Welcome Gifts popups.
 - A feature unlocks at a campaign stage *or* a Town Hall level, whichever the blueprint says. Proposed order (about
   one every 20-30 minutes): Daily Quests at stage 1-5, Arena 1-10, Alliance 1-15, Research Town Hall III,
   World Map 2-1, Events 2-5, PvP Town Hall IV. Tune with the stage funnel from step 1.

@@ -9,10 +9,12 @@ using UnityEngine;
 public static class Onboarding
 {
     public const string Key = "onboarding.step";
-    /// <summary>The Quests tutorial (Town Hall II) has been shown; cleared by Reset All Game Data.</summary>
+    /// <summary>The Quests tutorial (Daily Quests unlock, stage 1-5) has been shown; cleared by Reset All Game Data.</summary>
     public const string QuestsTutorialKey = "tutorial.quests";
-    /// <summary>The Town Hall III tutorial (Research, Alliance, Arena) has been shown; cleared by Reset All Game Data.</summary>
+    /// <summary>The Arena intro (was the Town Hall III tutorial) has been shown; cleared by Reset All Game Data.</summary>
     public const string TownHall3TutorialKey = "tutorial.townhall3";
+    /// <summary>Features whose short unlock intro has been shown, comma-separated ids; cleared by Reset All Game Data.</summary>
+    public const string UnlockIntrosKey = "tutorial.unlocks";
     public const int RebuildShrine = 0, GotCoins = 1, SummonOnce = 2, FirstHero = 3, LeaveSummon = 4,
                      OpenHeroes = 5, HeroesIntro = 6, HeroesToSummon = 7, SummonTenHero = 8, SummonTenSkill = 9, LeaveSummon2 = 10,
                      OpenSkills = 11, CombineSkill = 12, LeaveSkills = 13,

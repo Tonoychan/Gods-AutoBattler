@@ -714,6 +714,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         if (!LiveEvents.Loaded) LiveEvents.Refresh();   // once, for the red dots (retried a minute later if it failed); then the Events screen and the player's own actions ask
         TickQuestsTutorial();
         TickTownHall3Tutorial();
+        TickUnlockIntros();
         var researched = PlayerResearch.Current.Tick();   // the research slot finishes (also while away)
         if (researched != null) Toast($"{researched.name} reached level {PlayerResearch.Current.Level(researched.id)}!");
         if (toastPill != null && toastPill.gameObject.activeSelf && Time.unscaledTime > toastUntil) toastPill.gameObject.SetActive(false);

@@ -8,6 +8,7 @@ using UnityEngine.UI;
 public static class ConsentPopup
 {
     static GameObject shown;
+    public static bool IsOpen => shown != null;   // tutorials wait for the answer
 
     public static void ShowIfNeeded()
     {

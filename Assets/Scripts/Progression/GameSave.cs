@@ -49,6 +49,7 @@ public static class GameSave
         NewPlayerScreen.ForgetTutorialFinished();
         PlayerPrefs.DeleteKey(Onboarding.QuestsTutorialKey);
         PlayerPrefs.DeleteKey(Onboarding.TownHall3TutorialKey);
+        PlayerPrefs.DeleteKey(Onboarding.UnlockIntrosKey);
         PlayerPrefs.DeleteKey(TownController.ResourcesWelcomeKey);
         CampaignScreen.ReopenArea = -1;
         CampaignScreen.JustCleared = -1;
