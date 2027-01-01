@@ -71,6 +71,7 @@ public static class FacePortraitGenerator
 
             Undo.RecordObject(def, "Face portrait");
             def.faceRect = rect;
+            def.faceUv = new Rect((rect.x - r.x) / r.width, (rect.y - r.y) / r.height, rect.width / r.width, rect.height / r.height);
             EditorUtility.SetDirty(def);
         }
         return true;

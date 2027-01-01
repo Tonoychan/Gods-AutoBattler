@@ -18,7 +18,7 @@ public static class HeroMenuArt
     static readonly Dictionary<string, Sprite> portraits = new Dictionary<string, Sprite>();
     static readonly Dictionary<string, Sprite> faces = new Dictionary<string, Sprite>();
 
-    /// <summary>A sharp head-and-shoulders crop for avatars: the hero's faceRect (set on the battle sprite) mapped onto
+    /// <summary>A sharp head-and-shoulders crop for avatars: the hero's faceUv (a fraction of the first Idle frame) on
     /// the sharp portrait, which is the same first Idle frame at about twice the size. Falls back to FaceSprite.</summary>
     public static Sprite Face(HeroDefinition h)
     {
@@ -26,17 +26,9 @@ public static class HeroMenuArt
         if (faces.TryGetValue(h.name, out var f)) return f != null ? f : h.FaceSprite;
         var p = Resources.Load<Sprite>($"{Folder}/{Art(h)}_Portrait");
         var pv = h.PreviewSprite;
-        if (p != null && pv != null && h.faceRect.width >= 4f)
+        if (p != null && pv != null && h.faceUv.width > 0f)
         {
-            float k = p.rect.width / pv.rect.width;
-            var r = new Rect(p.rect.x + (h.faceRect.x - pv.rect.x) * k, p.rect.y + (h.faceRect.y - pv.rect.y) * k,
-                             h.faceRect.width * k, h.faceRect.height * k);
-            // keep it inside the portrait (a face near the edge would otherwise run off the texture)
-            r.x = Mathf.Clamp(r.x, p.rect.x, p.rect.xMax - Mathf.Min(r.width, p.rect.width));
-            r.y = Mathf.Clamp(r.y, p.rect.y, p.rect.yMax - Mathf.Min(r.height, p.rect.height));
-            r.width = Mathf.Min(r.width, p.rect.width);
-            r.height = Mathf.Min(r.height, p.rect.height);
-            f = Sprite.Create(p.texture, r, new Vector2(0.5f, 0.5f), p.pixelsPerUnit);
+            f = Sprite.Create(p.texture, h.FaceIn(p.rect), new Vector2(0.5f, 0.5f), p.pixelsPerUnit);   // the same frame, sharper
             f.name = h.name + "_SharpFace";
         }
         faces[h.name] = f;

@@ -140,7 +140,7 @@ public static partial class RosterHeroGenerator
             var art = AssetDatabase.LoadAssetAtPath<HeroDefinition>($"{DefDir}/{artFrom}.asset") ?? AssetDatabase.LoadAssetAtPath<HeroDefinition>($"Assets/Heroes/Beasts/{artFrom}.asset");
             h.artFrom = art;
             h.animations = art.animations.Select(a => new HeroAnimationFrames { animation = a.animation, fps = a.fps, frames = a.frames.ToList(), events = a.events.ToList(), loopFrom = a.loopFrom }).ToList();
-            (h.visualScale, h.hudOffsetX, h.firePoint, h.avatarBackground, h.faceRect) = (art.visualScale, art.hudOffsetX, art.firePoint, art.avatarBackground, art.faceRect);
+            (h.visualScale, h.hudOffsetX, h.firePoint, h.avatarBackground, h.faceRect, h.faceUv) = (art.visualScale, art.hudOffsetX, art.firePoint, art.avatarBackground, art.faceRect, art.faceUv);
         }
         // beasts have no shooting art: their swing plays instead, with the shot at its strike frame
         if (h.attackStyle == HeroAttackStyle.RangedOnly && !h.Has(HeroAnimation.RangedAttack) && h.GetAnimation(HeroAnimation.Attack) is { } swing)

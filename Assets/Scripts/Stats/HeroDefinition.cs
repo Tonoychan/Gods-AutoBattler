@@ -74,6 +74,9 @@ public class HeroDefinition : ScriptableObject
     [Tooltip("Pixel rect of the face inside the preview (idle) sprite's texture, for portraits. " +
              "Filled by Tools > Heroes > Generate Face Portraits; zero = use the whole preview sprite.")]
     public Rect faceRect;
+    [Tooltip("The face as a fraction of the preview (idle) sprite's rect (0-1, from its bottom left). Pixel rects break " +
+             "when a sheet imports at another size (the Android 2048 cap); this doesn't. Written with faceRect by the tool.")]
+    public Rect faceUv;
 
     [System.NonSerialized] Sprite faceSprite;
     [System.NonSerialized] Rect faceSpriteRect;
@@ -84,15 +87,28 @@ public class HeroDefinition : ScriptableObject
         get
         {
             var preview = PreviewSprite;
-            if (preview == null || faceRect.width < 4 || faceRect.height < 4) return preview;
-            if (faceSprite == null || faceSpriteRect != faceRect)
+            if (preview == null || faceUv.width <= 0f || faceUv.height <= 0f) return preview;
+            var r = FaceIn(preview.rect);
+            if (faceSprite == null || faceSpriteRect != r)
             {
-                faceSprite = Sprite.Create(preview.texture, faceRect, new Vector2(0.5f, 0.5f), preview.pixelsPerUnit);
+                faceSprite = Sprite.Create(preview.texture, r, new Vector2(0.5f, 0.5f), preview.pixelsPerUnit);
                 faceSprite.name = name + "_Face";
-                faceSpriteRect = faceRect;
+                faceSpriteRect = r;
             }
             return faceSprite;
         }
+    }
+
+    /// <summary>The face inside a sprite rect of this hero's first Idle frame (the battle sprite or the sharp portrait),
+    /// kept inside it.</summary>
+    public Rect FaceIn(Rect sprite)
+    {
+        var r = new Rect(sprite.x + faceUv.x * sprite.width, sprite.y + faceUv.y * sprite.height, faceUv.width * sprite.width, faceUv.height * sprite.height);
+        r.width = Mathf.Min(r.width, sprite.width);
+        r.height = Mathf.Min(r.height, sprite.height);
+        r.x = Mathf.Clamp(r.x, sprite.x, sprite.xMax - r.width);
+        r.y = Mathf.Clamp(r.y, sprite.y, sprite.yMax - r.height);
+        return r;
     }
 
     public Sprite PreviewSprite

@@ -32,6 +32,7 @@ MonoBehaviour:
   attackStyle: 0
   rangedShot: 0
   magicalMelee: 0
+  thrownWeapon: {fileID: 0}
   animations:
   - animation: 0
     fps: 8
@@ -255,3 +256,9 @@ MonoBehaviour:
     y: 674
     width: 78
     height: 78
+  faceUv:
+    serializedVersion: 2
+    x: 0.16783217
+    y: 0.52492666
+    width: 0.54545456
+    height: 0.45747802

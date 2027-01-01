@@ -49,7 +49,7 @@ def test(server):
     check(board(ann) == [("ann", 700), ("bob", 300)] and board(cem) == [("cem", 500)] and board(eva) == [], "a board for each kingdom")
     hill = lambda p: p.post("/events/govardhan")["state"]
     ann.post("/debug/govardhan", {"points": 100})
-    check(hill(bob)["total"] - hill(cem)["total"] >= 100 and hill(eva)["goal"] * 2 == hill(ann)["goal"], "each lifts its own hill, as high as it has players")
+    check(hill(bob)["total"] - hill(cem)["total"] >= 100 and hill(eva)["goal"] == hill(ann)["goal"] > 0, "each lifts its own hill, to the same fixed goal (50 players x 250 points since 2026-12-26)")
     sites = lambda p: {s["id"] for s in p.post("/events/treasureHunt")["state"]["sites"]}
     a, c = sites(ann), sites(cem)
     check(a and c and not a & c and sites(ann) == a, "own dig sites, and one kingdom's don't clear the other's away")

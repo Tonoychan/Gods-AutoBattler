@@ -13,6 +13,9 @@ MonoBehaviour:
   m_Name: Hamsa
   m_EditorClassIdentifier: Assembly-CSharp::HeroDefinition
   displayName: Hamsa
+  role: 0
+  seasonal: 0
+  artFrom: {fileID: 0}
   maxHealth: 20
   baseStats:
     attack: 0
@@ -28,6 +31,8 @@ MonoBehaviour:
     - {fileID: 0}
   attackStyle: 0
   rangedShot: 0
+  magicalMelee: 0
+  thrownWeapon: {fileID: 0}
   animations:
   - animation: 0
     fps: 8
@@ -94,3 +99,9 @@ MonoBehaviour:
     y: 178
     width: 150
     height: 150
+  faceUv:
+    serializedVersion: 2
+    x: 0.3243243
+    y: 0.5102639
+    width: 0.6756757
+    height: 0.4398827

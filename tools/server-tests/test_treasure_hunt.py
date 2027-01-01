@@ -112,7 +112,7 @@ def test(server):
                 lost += 1
                 check(f["downHeroes"] == SQUAD and site(p, i)["digEndsUtc"] == "" and state(p)["used"] == 0, f"{name}: lost, no dig used, the site is still there")
             rec = p.get("/world/replay/" + f["replayId"])
-            check(f["xpPerHero"] > 0 and all(u["unique"] for u in rec["right"]), "XP, and a replay that names the guards' own skills")
+            check(f["xpPerHero"] > 0 and len(rec["right"]) > 0 and not any(u["unique"] for u in rec["right"]), "XP, and a replay of the guards (villains: no skills since 2026-12-29)")
         print("      ", name, won, "won", lost, "lost")
         check(won >= 5, f"a {name} player's best squad beats most guards ({won} of 7)")
         debug(p, "finish"); home()

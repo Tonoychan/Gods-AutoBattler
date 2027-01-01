@@ -40,8 +40,19 @@ System: **Addressables** (groups, remote catalog for seasonal content, Play Asse
 2. ☑ Item 2, changed (user, 2027-01-01: "2048 cap + 6x6"): Android override on for the 94 battle sheets
    (`SpriteSheets/Heroes`) and all of `Resources/HeroUi`: max 2048, ASTC 6x6 (251 .meta files). Shipping texture data
    1,350 MB -> **213 MB** (measured in the editor, all 282 now ASTC_6x6, none over 2048). Checked in Play mode: Heroes
-   cards and the Ganesha stage look sharp, the right size and centred. Still to do: a new Android build to measure the
-   APK, and a FightTest bench look at heroes in battle. Undo: turn the Android override off on those textures.
+   cards and the Ganesha stage look sharp, the right size and centred. Measured (GitHub run 53180771864 at 84bad82):
+   **APK 779 MB -> 277 MB**; textures 1.3 GB -> 371 MB uncompressed, all user assets 406 MB. That build crashes on hero
+   faces (faceRect was in pixels of the 4096 import; fixed with HeroDefinition.faceUv after it): don't install it.
+   Still to do: the user's look at heroes in a phone build (6x6 or back to 4x4 + 2048 cap). Undo: turn the Android override off on those textures.
+   Options looked at after step 2 (2027-01-02, pictures in the session scratchpad):
+   - Menu idles from the battle sheets instead of `HeroUi/<Hero>_Idle` (~97 MB): **no**. Battle frames are ~150x190 px,
+     menu frames ~290x330; on the Heroes stage (~650 px tall) the battle frame is blurry and washed out. Cheaper fallbacks
+     if ever needed: menu idle at half the frames (~48 MB) or a still (~95 MB).
+   - Town buildings: all 70 shipped images are ASTC 4x4 (70 MB); 6x6 = ~31 MB, nearly identical at 3x zoom (TownHall_T5).
+   User (2027-01-02), after the pictures: **no visible quality trade-offs**: menu idles and buildings stay as they are.
+   The heroes' 2048 + 6x6 (step 2) waits for the user's look in the Dev phone build (run 53180771864); fallback = back
+   to ASTC 4x4 keeping the 2048 cap (~480 MB). Only lossless options remain: Sprite Atlases, seasonal heroes downloaded
+   later, Play asset packs, HeroUi out of Resources.
 3. ☐ Item 1: Sprite Atlases; check animations; measure.
 4. ☐ Item 3: Addressables + remote seasonal heroes; measure.
 5. Later: items 4-6 (with the Play Store / AAB move for 5).
