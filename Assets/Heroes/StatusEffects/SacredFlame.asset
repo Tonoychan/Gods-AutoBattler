@@ -13,13 +13,14 @@ MonoBehaviour:
   m_Name: SacredFlame
   m_EditorClassIdentifier: Assembly-CSharp::StatusEffectDefinition
   displayName: Sacred Flame
-  description: Burns for 10% of Agni's ATK as magical damage each round. Stacks up to 3.
+  description: Burns for 20% of Agni's ATK as magical damage each round. Stacks up to 3.
   kind: 1
   icon: {fileID: 695775810, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: SFL
   color: {r: 1, g: 0.3529412, b: 0.101960786, a: 1}
   defaultDuration: 3
   lastsWholeFight: 0
+  survivesCycles: 0
   maxStacks: 3
   isControl: 0
   countsTurns: 0
@@ -34,8 +35,12 @@ MonoBehaviour:
   idleVfx: {fileID: 6294508013172393196, guid: 043176b6a68be2b43b073aaaa4782c7d, type: 3}
   idleVfxSize: 0.12
   headMark: 0
+  applyText: 
   bindMark: 0
   woundMark: 0
+  glowWhileActive: 0
+  statueSprite: {fileID: 0}
+  statueTint: {r: 1, g: 1, b: 1, a: 1}
   components:
   - rid: 6069777049141117328
   references:
@@ -47,6 +52,6 @@ MonoBehaviour:
         amount:
           source: 0
           stat: 0
-          multiplier: 0.1
+          multiplier: 0.2
           flat: 0
         damageType: 1

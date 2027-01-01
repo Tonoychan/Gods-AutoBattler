@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: 41_Unshakable
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Unshakable
-  description: 'When hit by control: 50% chance to resist stun, silence, disarm, charm or bind.'
+  description: 'When hit by control: 50% chance to resist stun, silence, disarm, confuse, charm or bind.'
   icon: {fileID: 21300000, guid: 0d74bdb806bf9f54d9cfb1facd944ef1, type: 3}
   color: {r: 0.84705883, g: 0.84705883, b: 0.9411765, a: 1}
   category: 1
   type: 3
   trigger:
-    rid: 6069777049141117172
+    rid: 7107699484560720059
   cooldownRounds: 0
   maxUsesPerBattle: 0
   resetsEachCycle: 1
@@ -33,6 +33,7 @@ MonoBehaviour:
     includeSummons: 0
     row: 0
     maxHealthPercent: 0
+    moreBelowOwnerHp: []
   delivery: 2
   vfx:
     style: 0
@@ -44,18 +45,36 @@ MonoBehaviour:
     beamColor: {r: 0, g: 0, b: 0, a: 0}
     beamSize: 1
     beamEveryTarget: 0
+    skyStrike: 0
+    impactOnTop: 0
+    fromBehind: 0
+    towardTargets: 0
+    tintSlam: 0
   actions:
-  - rid: 6069777049141117173
+  - rid: 7107699484560720060
   passiveEffect: {fileID: 0}
+  passiveForTeam: 0
   references:
     version: 2
     RefIds:
-    - rid: 6069777049141117172
+    - rid: 7107699484560720059
       type: {class: PassiveTrigger, ns: , asm: Assembly-CSharp}
       data: 
-    - rid: 6069777049141117173
+    - rid: 7107699484560720060
       type: {class: ApplyEffectAction, ns: , asm: Assembly-CSharp}
       data:
+        elsewhere: 0
+        elsewhereTargets:
+          side: 0
+          count: 0
+          number: 2
+          pick: 0
+          includeSelf: 1
+          excludeAttackTarget: 0
+          includeSummons: 0
+          row: 0
+          maxHealthPercent: 0
+          moreBelowOwnerHp: []
         effect: {fileID: 11400000, guid: c79d73cd2e0b107429e4b67095a98ba3, type: 2}
         durationRounds: 0
         chancePercent: 100

@@ -12,13 +12,13 @@ Written by Tools > Heroes > Write Roster Document; the numbers live in `Assets/E
 | Gilgamesh | Tank | Melee, physical | 125 | 9 | 3 | 10 | 9 | 8 | 6 | Two-Thirds Divine | Always takes 20% less damage; each time he is attacked he gains +3% attack (up to 10 stacks). |
 | Hanuman | Tank | Melee, physical | 135 | 9 | 3 | 9 | 9 | 9 | 5 | Mountain Bearer | When his HP drops below 50% (once per cycle): grows giant, +40% defence, and forces all enemies to attack him for 2 rounds. |
 | Heimdall | Tank | Melee, physical | 135 | 7 | 3 | 11 | 9 | 7 | 5 | Gjallarhorn Watch | Every 5th round (5, 10, 15...): gains a shield of 25% of his max HP and forces all enemies to attack him that round. |
-| Poseidon | Tank | Melee, magical | 140 | 3 | 8 | 10 | 8 | 8 | 5 | Tidal Wave | 25% chance each round: a tidal wave crashes over all enemies for 60% magical damage, and all allies gain +5% max HP for the rest of the cycle (stacks up to 3 times). |
-| Apollo | Healer | Ranged, physical | 90 | 11 | 4 | 5 | 4 | 10 | 6 | Healing Hymn | 30% chance each round: heals the 2 lowest-HP allies for 15% of their max HP. |
-| Chang'e | Healer | Ranged, magical | 90 | 4 | 10 | 5 | 4 | 12 | 5 | Moonlight Elixir | 25% chance each round: all allies heal 5% of their max HP at the end of each round for 3 rounds. |
-| Guanyin | Healer | Ranged, magical | 100 | 4 | 9 | 5 | 5 | 10 | 5 | Vase of Pure Water | 35% chance each round: heals all allies for 8% of their max HP and removes 1 debuff from each. |
-| Isis | Healer | Ranged, magical | 100 | 4 | 10 | 6 | 4 | 9 | 5 | Wings of Isis | When an ally drops below 30% HP (once per ally): wraps that ally in her wings: heals 20% of their max HP and gives a shield of 15% of their max HP. |
-| Lakshmi | Healer | Melee, magical | 100 | 4 | 8 | 6 | 4 | 10 | 9 | Lotus Blessing | 30% chance each round: heals the lowest-HP ally for 20% of their max HP; healing above full HP becomes a shield. |
-| Osiris | Healer | Melee, magical | 110 | 4 | 9 | 7 | 4 | 8 | 5 | Resurrection | The first ally to fall (once per cycle): revives that ally with 50% HP. |
+| Poseidon | Tank | Melee, magical | 140 | 3 | 8 | 10 | 8 | 8 | 5 | Tidal Wave | 25% chance each round: a tidal wave crashes over all enemies for 50% magical damage, and all allies gain +5% max HP for the rest of the cycle (stacks up to 3 times). |
+| Apollo | Healer | Ranged, physical | 90 | 11 | 4 | 5 | 4 | 10 | 6 | Healing Hymn | 30% chance each round: heals the 2 lowest-HP allies for 9% of their max HP. |
+| Chang'e | Healer | Ranged, magical | 90 | 4 | 10 | 5 | 4 | 12 | 5 | Moonlight Elixir | 25% chance each round: all allies heal 4% of their max HP at the end of each round for 3 rounds. |
+| Guanyin | Healer | Ranged, magical | 100 | 4 | 9 | 5 | 5 | 10 | 5 | Vase of Pure Water | 35% chance each round: heals all allies for 6% of their max HP and removes 1 debuff from each. |
+| Isis | Healer | Ranged, magical | 100 | 4 | 10 | 6 | 4 | 9 | 5 | Wings of Isis | When an ally drops below 30% HP (once per ally): wraps that ally in her wings: heals 9% of their max HP and gives a shield of 7% of their max HP. |
+| Lakshmi | Healer | Melee, magical | 100 | 4 | 8 | 6 | 4 | 10 | 9 | Lotus Blessing | 30% chance each round: heals the lowest-HP ally for 16% of their max HP; healing above full HP becomes a shield. |
+| Osiris | Healer | Melee, magical | 110 | 4 | 9 | 7 | 4 | 8 | 5 | Resurrection | The first ally to fall (once per cycle): revives that ally with 25% HP. |
 | Aphrodite | Support | Ranged, magical | 95 | 4 | 10 | 5 | 5 | 12 | 9 | Enchanting Kiss | 20% chance on each attack: charms the target, it attacks its own ally for 1 round. |
 | Brahma | Support | Melee, magical | 110 | 4 | 10 | 6 | 5 | 10 | 6 | Act of Creation | Creates a Hamsa spirit with 20% of Brahma's max HP. It does not attack; it guards only Brahma, taking enemy single-target hits aimed at Brahma. It vanishes after 3 rounds, or the moment its HP reaches 0. Only one Hamsa at a time. |
 | Hera | Support | Ranged, magical | 105 | 4 | 10 | 6 | 5 | 11 | 6 | Queen's Decree | 25% chance each round: all allies gain +15% attack and +10% defence for 2 rounds. |
@@ -26,8 +26,8 @@ Written by Tools > Heroes > Write Roster Document; the numbers live in `Assets/E
 | Krishna | Support | Melee, physical | 100 | 9 | 4 | 6 | 5 | 13 | 8 | Charioteer's Counsel | 30% chance each round: the ally with the highest attack gets an extra attack with +20% crit chance. |
 | Loki | Support | Melee, physical | 105 | 9 | 4 | 5 | 5 | 13 | 9 | Trickster's Theft | 20% chance each round: steals 1 buff from every enemy and gives them to random allies. |
 | Odin | Support | Melee, physical | 110 | 10 | 4 | 6 | 5 | 11 | 6 | Ravens' Foresight | 30% chance each round: his ravens scout ahead: for 2 rounds all allies' attacks can't be dodged and they get +15% crit chance. |
-| Thoth | Support | Ranged, magical | 95 | 4 | 11 | 5 | 5 | 12 | 6 | Scribe's Insight | 25% chance each round: all allies' skills get +10% trigger chance for 2 rounds. |
-| Vishnu | Support | Melee, physical | 110 | 9 | 4 | 7 | 5 | 10 | 6 | Preserver's Grace | An ally would die (once per battle): the ally survives, heals 20% of their max HP and gains a shield of 20% of their max HP. |
+| Thoth | Support | Ranged, magical | 95 | 4 | 11 | 5 | 5 | 12 | 6 | Scribe's Insight | 25% chance each round: all allies' skills, innate and equipped, get +10% trigger chance for 2 rounds. |
+| Vishnu | Support | Melee, physical | 110 | 9 | 4 | 7 | 5 | 10 | 6 | Preserver's Grace | An ally would die (once per battle): the ally survives, heals 16% of their max HP and gains a shield of 16% of their max HP. |
 | Amaterasu | Attacker | Ranged, magical | 85 | 4 | 15 | 4 | 4 | 11 | 7 | Sun's Radiance | 25% chance on each attack: a beam through the whole enemy row for 130% magical damage. |
 | Anubis | Attacker | Melee, physical | 95 | 12 | 4 | 6 | 4 | 12 | 7 | Weighing of the Heart | When he attacks an enemy below 20% HP: instantly defeats it. |
 | Ares | Attacker | Melee, physical | 105 | 13 | 4 | 5 | 4 | 11 | 6 | Rage of War | +3% attack for every 10% HP he has lost; below 70% HP he also charges 1 more enemy, below 40% HP 2 more, below 15% HP 3 more. |
@@ -41,8 +41,8 @@ Written by Tools > Heroes > Write Roster Document; the numbers live in `Assets/E
 | Rama | Attacker | Ranged, physical | 90 | 14 | 4 | 4 | 4 | 11 | 8 | Kodanda Arrow | 20% chance on each attack: fires an arrow that never misses, deals 180% physical damage and ignores all armour. |
 | Set | Attacker | Melee, physical | 90 | 13 | 4 | 5 | 4 | 12 | 8 | Sandstorm | 20% chance each round: hits all enemies for 50% physical damage and blinds them, 30% chance to miss for 2 rounds. |
 | Shiva | Attacker | Melee, magical | 100 | 4 | 13 | 5 | 4 | 10 | 7 | Tandava | Every 4th attack: deals 200% magical damage to all enemies, +50% more to enemies below 30% HP. |
-| Sun Wukong | Attacker | Melee, physical | 90 | 13 | 4 | 5 | 4 | 13 | 9 | Seventy-Two Transformations | 20% chance each round: 2 clones each attack an enemy for 50% of his damage, then vanish. |
-| Susanoo | Attacker | Melee, physical | 95 | 13 | 4 | 4 | 4 | 11 | 9 | Storm Blade | 30% chance on each attack: strikes twice; the second hit deals 80% damage and ignores 30% armour. |
+| Sun Wukong | Attacker | Melee, physical | 90 | 13 | 4 | 5 | 4 | 13 | 9 | Seventy-Two Transformations | 20% chance each round: 2 clones each attack a different enemy for 50% of his damage, with a 50% chance to turn it to stone (stunned) for 2 rounds, then vanish. |
+| Susanoo | Attacker | Melee, physical | 95 | 13 | 4 | 4 | 4 | 11 | 9 | Storm Blade | 30% chance on each attack: strikes twice; the second hit deals 180% damage and ignores 30% armour. |
 | Thor | Attacker | Melee, physical | 105 | 13 | 4 | 5 | 4 | 10 | 7 | Mjolnir's Thunder | 25% chance on each attack: slams the ground, 150% physical damage to the target and 60% to all front-row enemies, with a 30% chance to stun each. |
 | Zeus | Attacker | Ranged, magical | 95 | 4 | 14 | 4 | 4 | 10 | 7 | Thunderbolt | 25% chance on each attack: lightning strikes the target for 200% magical damage and chains to 2 more enemies for 80% each. |
 

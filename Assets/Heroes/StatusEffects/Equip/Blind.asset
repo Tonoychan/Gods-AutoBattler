@@ -20,6 +20,7 @@ MonoBehaviour:
   color: {r: 0.37254903, g: 0.37254903, b: 0.43137255, a: 1}
   defaultDuration: 1
   lastsWholeFight: 0
+  survivesCycles: 0
   maxStacks: 1
   isControl: 0
   countsTurns: 1
@@ -34,8 +35,12 @@ MonoBehaviour:
   idleVfx: {fileID: 0}
   idleVfxSize: 0.12
   headMark: 4
+  applyText: 
   bindMark: 0
   woundMark: 0
+  glowWhileActive: 0
+  statueSprite: {fileID: 0}
+  statueTint: {r: 1, g: 1, b: 1, a: 1}
   components:
   - rid: 6069777049141117189
   references:

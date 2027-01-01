@@ -187,6 +187,7 @@ public class LevelBattleController : MonoBehaviour
 
     void OnDestroy()
     {
+        if (battle != null) battle.SkillUsed -= OnSkillUsed;
         if (Current == this) Current = null;
         Combat.DamageDealt -= OnDamageDealt;
         if (battle != null) battle.FightEnded -= OnFightEnded;
@@ -283,6 +284,7 @@ public class LevelBattleController : MonoBehaviour
         h.name = "BattleHud";
         UiKit.Stretch((RectTransform)h.transform);
         header = h;
+        battle.SkillUsed += OnSkillUsed;
         h.back.onClick.AddListener(() =>
         {
             battle.Paused = false;
@@ -330,7 +332,54 @@ public class LevelBattleController : MonoBehaviour
 
     BattleHeaderView header;
 
-    void Update() => UpdateTeamHealth();
+    void Update()
+    {
+        UpdateTeamHealth();
+        if (header != null && Time.unscaledTime >= nextSides) { nextSides = Time.unscaledTime + 0.25f; UpdateSides(); }
+    }
+
+    float nextSides;
+
+    bool Mine(HeroCombatant c) => Replaying && custom.replayMineRight ? right.Contains(c) : left.Contains(c);
+
+    void OnSkillUsed(HeroCombatant caster, SkillDefinition skill)
+    {
+        if (header == null || caster == null || skill == null) return;
+        bool leftSide = left.Contains(caster) || (!right.Contains(caster) && battle.TeamOf(caster).Any(left.Contains));
+        var side = leftSide ? header.leftSide : header.rightSide;
+        if (side != null) side.AddSkill(skill.icon, $"{caster.Hero.DisplayName} · {skill.DisplayName}");
+    }
+
+    /// <summary>Bottom corners: each side's effects, one line per effect (and the skill that gave it), buffs first.</summary>
+    void UpdateSides()
+    {
+        if (header.leftSide != null) header.leftSide.ShowEffects(EffectLines(left));
+        if (header.rightSide != null) header.rightSide.ShowEffects(EffectLines(right));
+    }
+
+    static List<(Sprite icon, string name, string info, bool buff, string rounds)> EffectLines(List<HeroCombatant> team)
+    {
+        var groups = new Dictionary<(StatusEffectDefinition, SkillDefinition), (int heroes, int rounds, bool permanent, string who)>();
+        foreach (var c in team)
+        {
+            if (c == null || c.Health.IsDead || c.Effects == null) continue;
+            foreach (var e in c.Effects.Active)
+            {
+                var key = (e.Definition, e.Source);
+                groups.TryGetValue(key, out var g);
+                groups[key] = (g.heroes + 1, Mathf.Max(g.rounds, e.RoundsLeft), e.Permanent || g.permanent, g.who ?? c.Hero.DisplayName);
+            }
+        }
+        return groups
+            .OrderBy(kv => kv.Key.Item1.kind == EffectKind.Buff ? 0 : 1).ThenByDescending(kv => kv.Value.heroes)
+            .Select(kv =>
+            {
+                var (def, src) = kv.Key;
+                var g = kv.Value;
+                string who = g.heroes > 1 ? $"{g.heroes} heroes" : g.who;
+                return (src != null && src.icon != null ? src.icon : def.icon, def.DisplayName, who, def.kind == EffectKind.Buff, g.permanent ? "" : g.rounds.ToString());
+            }).ToList();
+    }
 
     /// <summary>Total health still standing on each side, for the bar at the top.</summary>
     void UpdateTeamHealth()
@@ -418,6 +467,8 @@ public class LevelBattleController : MonoBehaviour
             StartCoroutine(ShowCustomResult(new CustomBattle.Result { won = custom.replayMineRight ? rightWon : won, neutral = !won && !rightWon, lines = custom.resultLine != null ? new List<string> { custom.resultLine } : new List<string>() }));
             return;
         }
+        Tracking.Event("fight_end", ("kind", custom != null ? custom.kind ?? "custom" : "campaign"), ("stage", custom == null ? level.Id : ""),
+                       ("won", won), ("rounds", battle.Round));   // the stage funnel (RetentionPlan step 1)
         var record = battle.LastRecord;
         record.title = custom != null ? custom.title : $"Stage {level.Id}";
         record.leftName = PlayerProfile.Name;

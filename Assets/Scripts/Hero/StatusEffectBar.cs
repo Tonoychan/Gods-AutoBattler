@@ -99,12 +99,13 @@ public class StatusEffectBar : MonoBehaviour
     void Fill(Badge b, StatusEffectInstance e, int index)
     {
         var def = e.Definition;
+        var icon = e.Source != null && e.Source.icon != null ? e.Source.icon : def.icon;   // the skill's icon: players know their skills
         b.root.anchoredPosition = new Vector2(index * (badgeSize + spacing), 0f);
         b.frame.color = def.kind == EffectKind.Buff ? buffOutline : debuffOutline;
-        b.fill.color = def.icon != null ? new Color(0.1f, 0.1f, 0.12f, 0.9f) : def.color;
-        b.icon.sprite = def.icon;
-        b.icon.enabled = def.icon != null;
-        b.label.text = def.icon != null ? "" : def.shortLabel;
+        b.fill.color = icon != null ? new Color(0.1f, 0.1f, 0.12f, 0.9f) : def.color;
+        b.icon.sprite = icon;
+        b.icon.enabled = icon != null;
+        b.label.text = icon != null ? "" : def.shortLabel;
         b.rounds.text = e.Permanent ? "" : e.RoundsLeft.ToString();
         b.stacks.text = e.Stacks > 1 ? "x" + e.Stacks : "";
     }

@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b243f4a04eb0954792021302b288c1e, type: 3}
+  m_Name: 65_ChillingWind
+  m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
+  displayName: Chilling Wind
+  description: '30% chance on turn: all enemies -30% speed and can''t get extra attacks for 2 rounds.'
+  icon: {fileID: 21300000, guid: 3c6c6bdf1890c4b44842f1a6fdbb580c, type: 3}
+  color: {r: 0.65882355, g: 0.89411765, b: 1, a: 1}
+  category: 1
+  type: 2
+  trigger:
+    rid: 7107699484560720268
+  cooldownRounds: 0
+  maxUsesPerBattle: 0
+  resetsEachCycle: 1
+  targeting:
+    side: 0
+    count: 2
+    number: 2
+    pick: 0
+    includeSelf: 1
+    excludeAttackTarget: 0
+    includeSummons: 0
+    row: 0
+    maxHealthPercent: 0
+    moreBelowOwnerHp: []
+  delivery: 2
+  vfx:
+    style: 0
+    color: {r: 0, g: 0, b: 0, a: 0}
+    size: 1
+    cameraShake: 1
+    impactPrefab: {fileID: 0}
+    impactPrefabSize: 0.4
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
+    skyStrike: 0
+    impactOnTop: 0
+    fromBehind: 0
+    towardTargets: 0
+    tintSlam: 0
+  actions:
+  - rid: 7107699484560720269
+  passiveEffect: {fileID: 0}
+  passiveForTeam: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 7107699484560720268
+      type: {class: ChanceTrigger, ns: , asm: Assembly-CSharp}
+      data:
+        chancePercent: 30
+        replacesAttack: 0
+    - rid: 7107699484560720269
+      type: {class: ApplyEffectAction, ns: , asm: Assembly-CSharp}
+      data:
+        elsewhere: 0
+        elsewhereTargets:
+          side: 0
+          count: 0
+          number: 2
+          pick: 0
+          includeSelf: 1
+          excludeAttackTarget: 0
+          includeSummons: 0
+          row: 0
+          maxHealthPercent: 0
+          moreBelowOwnerHp: []
+        effect: {fileID: 11400000, guid: a3bd9b5e19c932e44a5de23ad9e56145, type: 2}
+        durationRounds: 2
+        chancePercent: 100
+        onlyIfDamageLanded: 0

@@ -246,6 +246,8 @@ public class ApplyEffectAction : SkillAction
         if (outcome == HeroStatusEffects.ApplyOutcome.Failed) return;
         bool refreshed = outcome == HeroStatusEffects.ApplyOutcome.Refreshed;
         var inst = target.Effects.Get(effect);
+        if (inst != null && ctx.Skill != null && ctx.Skill.trigger != null && ctx.Skill.trigger.IsPassive) inst.FromPassive = true;   // Suppress switches it off
+        if (inst != null && ctx.Skill != null) inst.Source = ctx.Skill;   // the badge shows this skill's icon
         SkillVfxPlayer.EffectApplied(target, effect);
         // a taunt: every enemy it pulls in says so (visual only)
         if (!refreshed && inst != null && ctx.Battle != null && effect.components.Exists(c => c != null && c.Taunts(inst)))
@@ -412,6 +414,7 @@ public class ExtraAttackAction : SkillAction
     public override void Execute(SkillContext ctx, HeroCombatant target)
     {
         if (target.Health.IsDead) return;
+        if (target.Effects != null && target.Effects.BlocksExtraAttacks) { ctx.Log($"    {ctx.Name(target)} is too chilled for an extra attack"); return; }
         ctx.Battle.GrantExtraAttack(target);
         SkillVfxPlayer.Glow(target, ctx.Skill != null ? ctx.Skill.color : Color.white);   // the buff look: an outline glow
         ctx.Log($"    {ctx.Name(target)} gets an <color=#ffd27a>extra attack</color>");
@@ -427,7 +430,8 @@ public class ExecuteAction : SkillAction
     public override bool DealsDamage => true;
     public override string Describe() => $"Instantly defeat the target if it is at or below {healthPercent:0.#}% HP";
 
-    static bool Low(HeroCombatant h, float pct) => h != null && !h.Health.IsDead && h.Health.Normalized * 100f <= pct + 0.001f;
+    static bool Low(HeroCombatant h, float pct) => h != null && !h.Health.IsDead && h.Health.Normalized * 100f <= pct + 0.001f &&
+                                                     !(h.Effects != null && h.Effects.BlocksExecute);   // Death Ward
 
     public override bool CanExecute(SkillContext ctx)
     {
@@ -488,7 +492,8 @@ public class ReviveAction : SkillAction
 
     public override string Describe() => $"Revive the fallen ally with {healthPercent:0.#}% HP";
 
-    static bool Down(SkillContext ctx) => ctx.TriggerSource != null && ctx.TriggerSource.Health.IsDead && !ctx.TriggerSource.IsSummon;
+    static bool Down(SkillContext ctx) => ctx.TriggerSource != null && ctx.TriggerSource.Health.IsDead && !ctx.TriggerSource.IsSummon &&
+                                          !(ctx.TriggerSource.Effects != null && ctx.TriggerSource.Effects.SealedAtDeath);   // Soul Seal
     public override bool CanExecute(SkillContext ctx) => Down(ctx);
 
     public override void Execute(SkillContext ctx, HeroCombatant target)

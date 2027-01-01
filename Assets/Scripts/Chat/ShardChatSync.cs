@@ -68,6 +68,8 @@ public static class ShardChatSync
             }
             changed |= await Pull("alliance", tag, allianceLines, AllianceSincePrefix + tag);
         }
+        var dm = await WorldServer.GetPrivateChatAsync(GameChat.LastServerPrivateId);
+        if (dm?.messages != null && dm.messages.Length > 0) changed |= GameChat.MergeServerPrivate(dm.messages, Account.PlayerId);
         if (changed)
         {
             SaveSync.MarkServerReachable();
@@ -133,6 +135,21 @@ public static class ShardChatSync
         if (!Active || string.IsNullOrWhiteSpace(tag) || string.IsNullOrWhiteSpace(text)) return false;
         _ = Send("alliance", tag, allianceLines, text.Trim());
         return true;
+    }
+
+    /// <summary>A private message to a real player; it shows in the conversation when the server has it.</summary>
+    public static bool TrySendPrivate(string toPlayerId, string text)
+    {
+        if (!Active || string.IsNullOrEmpty(toPlayerId) || string.IsNullOrWhiteSpace(text)) return false;
+        _ = SendPrivate(toPlayerId, text.Trim());
+        return true;
+    }
+
+    static async System.Threading.Tasks.Task SendPrivate(string toPlayerId, string text)
+    {
+        var msg = await WorldServer.SendPrivateChatAsync(toPlayerId, PlayerProfile.Name, text);
+        if (msg == null) return;   // logged by WorldServer
+        GameChat.MergeServerPrivate(new[] { msg }, Account.PlayerId);
     }
 
     static async System.Threading.Tasks.Task Send(string channel, string tag, List<ShardChatLine> target, string text)

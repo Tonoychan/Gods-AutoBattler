@@ -48,7 +48,11 @@ public class StatusEffectInstance
     public int StacksSeen;
 
     public bool Permanent => Definition.lastsWholeFight;
-    public float Power => Definition.kind == EffectKind.Buff ? Stacks * Target.Effects.BuffPower : Stacks;
+    public float Power =>
+        FromPassive && Target.Effects.PassivesSuppressed ? 0f
+        : Definition.kind == EffectKind.Buff ? Stacks * Target.Effects.BuffPower : Stacks;
+    public bool FromPassive;
+    public SkillDefinition? Source;
 
     public bool BlocksTurn
     {

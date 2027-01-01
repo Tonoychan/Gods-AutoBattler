@@ -8,6 +8,8 @@
 #   ANDROID_KEYSTORE_PASS, ANDROID_KEYALIAS_PASS keystore and key passwords
 #   FIREBASE_APP_ID                             the Android app id from Firebase (1:...:android:...)
 #   FIREBASE_SERVICE_ACCOUNT                    a Firebase service account key (JSON contents)
+#   GOOGLE_SERVICES_JSON                        the Firebase config file google-services.json (its contents); the repo is
+#                                               public, so it isn't committed (RetentionPlan step 1: Analytics + Crashlytics)
 name: Android build
 
 on:
@@ -43,6 +45,27 @@ jobs:
           docker-images: false
 
       - uses: actions/checkout@v4
+
+      # Firebase: the SDK packages (55 MB, not in the repo; Packages/manifest.json points at GooglePackages/) and the config
+      - env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          mkdir -p GooglePackages
+          base=https://dl.google.com/games/registry/unity
+          for p in com.google.external-dependency-manager/com.google.external-dependency-manager-1.2.190 \
+                   com.google.firebase.app/com.google.firebase.app-14.3.0 \
+                   com.google.firebase.analytics/com.google.firebase.analytics-14.3.0 \
+                   com.google.firebase.crashlytics/com.google.firebase.crashlytics-14.3.0; do
+            curl -sSfL -o "GooglePackages/$(basename $p).tgz" "$base/$p.tgz"
+          done
+          if [ -z "$GOOGLE_SERVICES_JSON" ]; then echo "::error::Add the GOOGLE_SERVICES_JSON secret (Firebase config)"; exit 1; fi
+          printf '%s' "$GOOGLE_SERVICES_JSON" > Assets/google-services.json
+          # the Gradle templates the External Dependency Manager fills with Firebase's Android libraries (Assets/Plugins/Android);
+          # ProjectSettings.asset isn't committed (Unity rewrites it), so the switches are set here
+          for k in useCustomMainGradleTemplate useCustomGradleSettingsTemplate useCustomGradlePropertiesTemplate; do
+            sed -i "s/^  $k: .*/  $k: 1/" ProjectSettings/ProjectSettings.asset
+            grep -q "^  $k: 1" ProjectSettings/ProjectSettings.asset
+          done
 
       # the chosen hosted server, whatever the editor was left on (GameEnvironment stage 0 = Dev, 1 = Staging)
       - env:

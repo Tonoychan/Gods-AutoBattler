@@ -249,8 +249,8 @@ public static partial class RosterHeroGenerator
                         vfx: "Light/CFXR3 Hit Light B (Air)", vfxSize: 0.3f);
         var waxing = Eff("WaxingMoon", "Waxing Moon", EffectKind.Buff, "MON", "#cfd8ff", 1, "+5% magical damage per stack, up to 8 stacks (full moon).",
                          new StatusEffectComponent[] { new DamageDealtModifierComponent { appliesTo = DamageFilter.Magical, percent = 5 } }, whole: true, stacks: 8);
-        var sacredBurn = Eff("SacredFlame", "Sacred Flame", EffectKind.Debuff, "SFL", "#ff5a1a", 3, "Burns for 10% of Agni's ATK as magical damage each round. Stacks up to 3.",
-                             new[] { Dot(DamageType.Magical, 0.10f) }, stacks: 3, vfx: "Fire/CFXR3 Hit Fire B (Air)", vfxSize: 0.3f);
+        var sacredBurn = Eff("SacredFlame", "Sacred Flame", EffectKind.Debuff, "SFL", "#ff5a1a", 3, "Burns for 20% of Agni's ATK as magical damage each round. Stacks up to 3.",
+                             new[] { Dot(DamageType.Magical, 0.20f) }, stacks: 3, vfx: "Fire/CFXR3 Hit Fire B (Air)", vfxSize: 0.3f);
         var swiftWind = Eff("SwiftWind", "Swift Wind", EffectKind.Buff, "WND", "#bff5ff", 1, "+25% chance to dodge any attack, physical or magical.",
                             new StatusEffectComponent[] { new DodgeModifierComponent { dodgeChance = 25 } }, whole: true, removable: false);
         var forge = Eff("DivineForge", "Divine Forge", EffectKind.Buff, "FRG", "#d9a441", 1, "+15% armour and +10% physical damage per stack, up to 3 stacks.",
@@ -287,13 +287,13 @@ public static partial class RosterHeroGenerator
                                OnTurn(15), Allies(TargetCount.All), SkillDelivery.Instant, null, Apply(royal));
         map["Surya"] = Skill("Blazing Dawn", "#ffcf40", "20% chance on each attack: blinds the target, it misses all its attacks for 2 rounds.",
                              AfterAttack(20), AttackTarget(), SkillDelivery.Instant, V("Misc/CFXR Flash", 0.4f), Apply(blind, 2));
-        map["Chandra"] = Skill("Waxing Moon", "#cfd8ff", "40% chance each round: +5% magical damage (up to 8 stacks). At 8 stacks (full moon), heals all allies for 20% max HP once.",
-                               OnTurn(40), Self(), SkillDelivery.Instant, V("Magic Misc/CFXR4 Falling Stars", 0.3f),
+        map["Chandra"] = Skill("Waxing Moon", "#cfd8ff", "55% chance each round: +5% magical damage (up to 8 stacks). At 8 stacks (full moon), heals all allies for 20% max HP once.",
+                               OnTurn(55), Self(), SkillDelivery.Instant, V("Magic Misc/CFXR4 Falling Stars", 0.3f),
                                Apply(waxing), new HealTeamAtStacksAction { effect = waxing, stacks = 8, healPercent = 20 });
         map["Indra"] = Skill("Vajra", "#7ad7ff", "20% chance on each attack: lightning chains to 3 enemies for 130% magical damage each, 10% chance to strike a second time.",
                              AfterAttack(20), Enemies(TargetCount.Several, TargetPick.Random, 3), SkillDelivery.Instant,
                              V("Electric/CFXR3 Hit Electric C (Air)", 0.45f, shake: true), Dmg(DamageType.Magical, 1.3f, HeroStatType.Intelligence, again: 10));
-        map["Agni"] = Skill("Sacred Flame", "#ff5a1a", "40% chance on each attack: Burn for 10% of Agni's attack as magical damage per round for 3 rounds (stacks up to 3).",
+        map["Agni"] = Skill("Sacred Flame", "#ff5a1a", "40% chance on each attack: Burn for 20% of Agni's attack as magical damage per round for 3 rounds (stacks up to 3).",
                             AfterAttack(40), AttackTarget(), SkillDelivery.Instant, null, Apply(sacredBurn));
         map["Vayu"] = Skill("Swift Wind", "#bff5ff", "Always: 25% chance to dodge an incoming attack, physical or magical.",
                             new PassiveTrigger(), Self(), SkillDelivery.Instant, null, Apply(swiftWind));
@@ -313,9 +313,9 @@ public static partial class RosterHeroGenerator
         map["Vishvakarma"] = Skill("Divine Forge", "#d9a441", "At the start of the battle, and when his HP first drops below 75% and below 20%: all allies gain +15% armour and +10% physical damage (stacks up to 3).",
                                    new StartAndHealthTrigger { healthPercents = new List<float> { 75, 20 } }, Allies(TargetCount.All), SkillDelivery.Instant,
                                    V("Impacts/CFXR2 Ground Hit", 0.45f, SkillVfxStyle.Shockwave, "#d9a441"), Apply(forge));
-        map["Ganga"] = Skill("Purifying Flow", "#5fd3ff", "25% chance each round: heals all allies for 8% max HP; healing above full HP becomes a shield.",
+        map["Ganga"] = Skill("Purifying Flow", "#5fd3ff", "25% chance each round: heals all allies for 7% max HP; healing above full HP becomes a shield.",
                              OnTurn(25), Allies(TargetCount.All), SkillDelivery.Instant, V("Liquids/CFXR Water Splash (Smaller)", 0.35f),
-                             new HealAction { amount = new SkillAmount(ValueSource.TargetMaxHealth, HeroStatType.Intelligence, 8f), overflowToShield = true });
+                             new HealAction { amount = new SkillAmount(ValueSource.TargetMaxHealth, HeroStatType.Intelligence, 7f), overflowToShield = true });
         map["Yamuna"] = Skill("Dark Current", "#3a3f8f", "60% chance on each attack: the target's healing received is cut by 50% for 2 rounds.",
                               AfterAttack(60), AttackTarget(), SkillDelivery.Instant, null, Apply(darkCurrent));
         var bhudevi = Skill("Earth's Endurance", "#8a6b3a", "Always: takes 25% less physical damage; while she is alive, all allies take 5% less physical damage.",
@@ -323,9 +323,9 @@ public static partial class RosterHeroGenerator
                             SkillDelivery.Instant, null, Apply(embrace));
         if (bhudevi != null) { bhudevi.passiveEffect = endurance; EditorUtility.SetDirty(bhudevi); }
         map["Bhudevi"] = bhudevi;
-        map["Annapurna"] = Skill("Endless Feast", "#9be36b", "End of each round: heals the ally with the lowest HP for 12% of their max HP.",
+        map["Annapurna"] = Skill("Endless Feast", "#9be36b", "End of each round: heals the ally with the lowest HP for 4% of their max HP.",
                                  new RoundEndTrigger(), Allies(TargetCount.One, TargetPick.LowestHealthPercent), SkillDelivery.Instant,
-                                 V("Light/CFXR3 Hit Light B (Air)", 0.4f), Heal(12));
+                                 V("Light/CFXR3 Hit Light B (Air)", 0.4f), Heal(4));
 
         return map;
     }

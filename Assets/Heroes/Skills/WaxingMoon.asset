@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: WaxingMoon
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Waxing Moon
-  description: '40% chance each round: +5% magical damage (up to 8 stacks). At 8 stacks (full moon), heals all allies for 20% max HP once.'
+  description: '55% chance each round: +5% magical damage (up to 8 stacks). At 8 stacks (full moon), heals all allies for 20% max HP once.'
   icon: {fileID: 21300000, guid: dac494cb512ddb944919422126fa39be, type: 3}
   color: {r: 0.8117647, g: 0.84705883, b: 1, a: 1}
   category: 0
@@ -33,6 +33,7 @@ MonoBehaviour:
     includeSummons: 0
     row: 0
     maxHealthPercent: 0
+    moreBelowOwnerHp: []
   delivery: 2
   vfx:
     style: 0
@@ -44,21 +45,39 @@ MonoBehaviour:
     beamColor: {r: 0, g: 0, b: 0, a: 0}
     beamSize: 1
     beamEveryTarget: 0
+    skyStrike: 0
+    impactOnTop: 0
+    fromBehind: 0
+    towardTargets: 0
+    tintSlam: 0
   actions:
   - rid: 6069777049141117298
   - rid: 6069777049141117299
   passiveEffect: {fileID: 0}
+  passiveForTeam: 0
   references:
     version: 2
     RefIds:
     - rid: 6069777049141117297
       type: {class: ChanceTrigger, ns: , asm: Assembly-CSharp}
       data:
-        chancePercent: 40
+        chancePercent: 55
         replacesAttack: 0
     - rid: 6069777049141117298
       type: {class: ApplyEffectAction, ns: , asm: Assembly-CSharp}
       data:
+        elsewhere: 0
+        elsewhereTargets:
+          side: 0
+          count: 0
+          number: 2
+          pick: 0
+          includeSelf: 1
+          excludeAttackTarget: 0
+          includeSummons: 0
+          row: 0
+          maxHealthPercent: 0
+          moreBelowOwnerHp: []
         effect: {fileID: 11400000, guid: bb4601ea3aec3ea49a2874da6686430b, type: 2}
         durationRounds: 0
         chancePercent: 100
@@ -66,6 +85,18 @@ MonoBehaviour:
     - rid: 6069777049141117299
       type: {class: HealTeamAtStacksAction, ns: , asm: Assembly-CSharp}
       data:
+        elsewhere: 0
+        elsewhereTargets:
+          side: 0
+          count: 0
+          number: 2
+          pick: 0
+          includeSelf: 1
+          excludeAttackTarget: 0
+          includeSummons: 0
+          row: 0
+          maxHealthPercent: 0
+          moreBelowOwnerHp: []
         effect: {fileID: 11400000, guid: bb4601ea3aec3ea49a2874da6686430b, type: 2}
         stacks: 8
         healPercent: 20

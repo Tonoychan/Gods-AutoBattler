@@ -1337,6 +1337,76 @@
       "displayNameOverride": "",
       "descriptionOverride": "",
       "notes": ""
+    },
+    {
+      "id": "61_SoulSeal",
+      "live": true,
+      "inSummonPool": true,
+      "inDeals": true,
+      "showInSkills": true,
+      "displayNameOverride": "",
+      "descriptionOverride": "",
+      "notes": "counter skill (2027-01-01)"
+    },
+    {
+      "id": "62_DeathWard",
+      "live": true,
+      "inSummonPool": true,
+      "inDeals": true,
+      "showInSkills": true,
+      "displayNameOverride": "",
+      "descriptionOverride": "",
+      "notes": "counter skill (2027-01-01)"
+    },
+    {
+      "id": "63_KeenSight",
+      "live": true,
+      "inSummonPool": true,
+      "inDeals": true,
+      "showInSkills": true,
+      "displayNameOverride": "",
+      "descriptionOverride": "",
+      "notes": "counter skill (2027-01-01)"
+    },
+    {
+      "id": "64_Stalwart",
+      "live": true,
+      "inSummonPool": true,
+      "inDeals": true,
+      "showInSkills": true,
+      "displayNameOverride": "",
+      "descriptionOverride": "",
+      "notes": "counter skill (2027-01-01)"
+    },
+    {
+      "id": "65_ChillingWind",
+      "live": true,
+      "inSummonPool": true,
+      "inDeals": true,
+      "showInSkills": true,
+      "displayNameOverride": "",
+      "descriptionOverride": "",
+      "notes": "counter skill (2027-01-01)"
+    },
+    {
+      "id": "66_PiercingWill",
+      "live": true,
+      "inSummonPool": true,
+      "inDeals": true,
+      "showInSkills": true,
+      "displayNameOverride": "",
+      "descriptionOverride": "",
+      "notes": "counter skill (2027-01-01)"
+    },
+    {
+      "id": "67_Suppress",
+      "live": true,
+      "inSummonPool": true,
+      "inDeals": true,
+      "showInSkills": true,
+      "displayNameOverride": "",
+      "descriptionOverride": "",
+      "notes": "counter skill (2027-01-01)"
     }
   ],
   "questCatalog": [
@@ -2220,6 +2290,19 @@
       "skillId": ""
     }
   ],
+  "idle": {
+    "notes": "Idle chest (RetentionPlan step 2): fills while away up to capHours; per hour: base + perStage x campaign stages cleared",
+    "capHours": 8,
+    "coinsPerHour": 60,
+    "coinsPerHourPerStage": 8,
+    "foodPerHour": 30,
+    "foodPerHourPerStage": 4,
+    "woodPerHour": 30,
+    "woodPerHourPerStage": 4,
+    "stonePerHour": 30,
+    "stonePerHourPerStage": 4,
+    "gemsPerHour": 0.5
+  },
   "signIn": {
     "makeUpCost": 2000,
     "ownedHeroShards": 20,

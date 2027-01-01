@@ -845,6 +845,61 @@ public static partial class WorldServer
         return JsonUtility.FromJson<ShardChatMessageWire>(req.downloadHandler.text);
     }
 
+    /// <summary>The player's private messages (sent and received) after sinceId; 0 = the newest ones.</summary>
+    public static async Task<PrivateChatFeedWire?> GetPrivateChatAsync(long sinceId)
+    {
+        if (!Account.SignedIn) return null;
+        using var req = AuthGet($"/world/dm?sinceId={sinceId}");
+        var op = req.SendWebRequest();
+        while (!op.isDone) await Task.Yield();
+        if (req.result != UnityWebRequest.Result.Success)
+        {
+            Debug.LogWarning($"WorldServer: GET /world/dm failed ({req.responseCode} {req.error})");
+            return null;
+        }
+        return JsonUtility.FromJson<PrivateChatFeedWire>(req.downloadHandler.text);
+    }
+
+    public static async Task<PrivateChatMessageWire?> SendPrivateChatAsync(string toPlayerId, string senderName, string text)
+    {
+        if (!Account.SignedIn) return null;
+        using var req = AuthPost("/world/dm/send", JsonUtility.ToJson(new PrivateChatSendBody { to = toPlayerId, senderName = senderName, text = text }));
+        var op = req.SendWebRequest();
+        while (!op.isDone) await Task.Yield();
+        if (req.result != UnityWebRequest.Result.Success)
+        {
+            Debug.LogWarning($"WorldServer: POST /world/dm/send failed ({req.responseCode} {req.error} {req.downloadHandler?.text})");
+            return null;
+        }
+        return JsonUtility.FromJson<PrivateChatMessageWire>(req.downloadHandler.text);
+    }
+
+    [System.Serializable]
+    public class PrivateChatFeedWire
+    {
+        public PrivateChatMessageWire[] messages;
+    }
+
+    [System.Serializable]
+    public class PrivateChatMessageWire
+    {
+        public long id;
+        public string fromId;
+        public string toId;
+        public string fromName;
+        public string toName;
+        public string text;
+        public string createdUtc;
+    }
+
+    [System.Serializable]
+    class PrivateChatSendBody
+    {
+        public string to;
+        public string senderName;
+        public string text;
+    }
+
     [System.Serializable]
     public class ShardChatFeedWire
     {

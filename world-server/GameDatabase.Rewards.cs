@@ -19,9 +19,13 @@ partial class GameDatabase
     }
 
     /// <summary>Marks a reward as paid; false when it already was (a second claim, or two at once: only one wins).</summary>
-    public bool TryClaim(string playerId, string source, string key) =>
-        EventExec(InsertOrIgnore("reward_claim", "player_id, source, claim_key, created_utc", "$p, $s, $k, $t"),
+    public bool TryClaim(string playerId, string source, string key)
+    {
+        bool paid = EventExec(InsertOrIgnore("reward_claim", "player_id, source, claim_key, created_utc", "$p, $s, $k, $t"),
             ("$p", playerId), ("$s", source), ("$k", key), ("$t", DateTime.UtcNow.ToString("O"))) == 1;
+        if (paid) LogEvent(playerId, "reward", source + ":" + key);
+        return paid;
+    }
 
     /// <summary>Takes a claim back when the reward couldn't be paid after all.</summary>
     public void Unclaim(string playerId, string source, string key) =>

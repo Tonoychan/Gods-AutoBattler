@@ -42,7 +42,7 @@ public static class PlayerCardPopup
         {
             id = person.id, name = name, tag = person.tag,
             avatar = GameCatalog.Instance.Hero(person.hero),
-            message = OpenChat != null ? () => OpenChat(person) : (Action)null,
+            message = OpenChat != null && GameChat.CanMessage(person.id) ? () => OpenChat(person) : (Action)null,   // online: real players only
         };
         if (c != null)
         {

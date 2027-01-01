@@ -110,6 +110,8 @@ public class UiScreens : ScriptableObject
     [Tooltip("Black loading screen while the blueprint downloads (Tools > UI > Parchment > Rebuild Loading Screen).")]
     public LoadingView loading;
     public ServerErrorView serverError;
+    [Tooltip("The one-time analytics question (Tools > UI > Parchment > Rebuild Server Error Popup builds it too).")]
+    public ConsentPopupView consent;
     [Tooltip("Cloud transition on every scene change (Tools > UI > Parchment > Rebuild Scene Transition).")]
     public SceneTransitionView sceneTransition;
     [Tooltip("First-launch tutorial overlay (Tools > UI > Parchment > Rebuild Onboarding).")]

@@ -85,6 +85,24 @@ public abstract class StatusEffectComponent
     /// <summary>+/- % strength of every buff on the hero (-50 = buff numbers halved). Shields and max HP keep full strength.</summary>
     public virtual float BuffPowerPercent(StatusEffectInstance effect) => 0f;
 
+    // ---- counters (2027-01-01) ----
+    /// <summary>The hero can't be revived or saved from death (Soul Seal).</summary>
+    public virtual bool BlocksRevive(StatusEffectInstance effect) => false;
+    /// <summary>The hero can't be instantly defeated (Death Ward).</summary>
+    public virtual bool BlocksExecute(StatusEffectInstance effect) => false;
+    /// <summary>The hero's normal attacks ignore taunts, guards and bodyguards (Keen Sight).</summary>
+    public virtual bool IgnoresTaunt(StatusEffectInstance effect) => false;
+    /// <summary>+/- points of crit chance attackers get against this hero (Stalwart: negative).</summary>
+    public virtual float CritChanceAgainstPercent(StatusEffectInstance effect) => 0f;
+    /// <summary>+/- points of crit damage attackers get against this hero (Stalwart: negative).</summary>
+    public virtual float CritDamageAgainstPercent(StatusEffectInstance effect) => 0f;
+    /// <summary>% of the target's damage reduction the hero's hits ignore, immunity included (Piercing Will).</summary>
+    public virtual float ReductionIgnoredPercent(StatusEffectInstance effect) => 0f;
+    /// <summary>The hero can't be given extra attacks (Chilling Wind).</summary>
+    public virtual bool BlocksExtraAttacks(StatusEffectInstance effect) => false;
+    /// <summary>Effects the hero got from passive skills have no power while this is on (Suppress).</summary>
+    public virtual bool SuppressesPassives(StatusEffectInstance effect) => false;
+
     protected static bool Matches(DamageFilter filter, DamageType type) =>
         filter == DamageFilter.All ||
         (filter == DamageFilter.Physical && type == DamageType.Physical) ||
@@ -226,10 +244,14 @@ public class DamageTakenModifierComponent : StatusEffectComponent
     public DamageFilter appliesTo = DamageFilter.All;
     [Tooltip("% per stack (-12 = takes 12% less, +15 = takes 15% more).")]
     public float percent = -10f;
+    [Tooltip("Only while the hero is at or below this % of max HP (0 = always).")]
+    public float belowHealthPercent;
 
-    public override string Describe() => $"{Signed(percent)} {FilterText(appliesTo)}damage taken (per stack)";
+    public override string Describe() => $"{Signed(percent)} {FilterText(appliesTo)}damage taken (per stack)" +
+                                         (belowHealthPercent > 0f ? $" below {belowHealthPercent:0.#}% HP" : "");
     public override float DamageTakenPercent(StatusEffectInstance effect, DamageType type) =>
-        Matches(appliesTo, type) ? percent * effect.Power : 0f;
+        Matches(appliesTo, type) && (belowHealthPercent <= 0f || (effect.Target != null && effect.Target.Health.Normalized * 100f <= belowHealthPercent))
+            ? percent * effect.Power : 0f;
 }
 
 public enum DamageCondition
@@ -528,4 +550,67 @@ public class BuffPowerComponent : StatusEffectComponent
 
     public override string Describe() => $"{Signed(percent)} strength of all buffs (except shields)";
     public override float BuffPowerPercent(StatusEffectInstance effect) => percent;
+}
+
+// ---------------------------------------------------------------- counters (2027-01-01): every skill can be answered
+
+[Serializable, SkillPart("Soul Seal", "While active, the hero can't be revived or saved from death (Resurrection, Preserver's Grace, Undying...).")]
+public class SoulSealComponent : StatusEffectComponent
+{
+    public override string Describe() => "Can't be revived or saved from death";
+    public override bool BlocksRevive(StatusEffectInstance effect) => true;
+}
+
+[Serializable, SkillPart("Death Ward", "The hero can't be instantly defeated (Weighing of the Heart, Death's Decree...).")]
+public class DeathWardComponent : StatusEffectComponent
+{
+    public override string Describe() => "Can't be instantly defeated";
+    public override bool BlocksExecute(StatusEffectInstance effect) => true;
+}
+
+[Serializable, SkillPart("Keen Sight", "The hero's normal attacks ignore taunts, guards and bodyguards, and deal extra damage to summons and clones.")]
+public class KeenSightComponent : StatusEffectComponent
+{
+    [Tooltip("% extra damage against summons and clones.")]
+    public float summonBonusPercent = 50f;
+
+    public override string Describe() => $"Attacks ignore taunts and guards; +{summonBonusPercent:0.#}% damage to summons";
+    public override bool IgnoresTaunt(StatusEffectInstance effect) => true;
+    public override float DamageDealtPercentVs(StatusEffectInstance effect, DamageType type, HeroCombatant target) =>
+        target != null && target.IsSummon ? summonBonusPercent * effect.Power : 0f;
+}
+
+[Serializable, SkillPart("Stalwart", "Attackers get less crit chance and less crit damage against the hero.")]
+public class StalwartComponent : StatusEffectComponent
+{
+    [Tooltip("Points of crit chance attackers lose against this hero.")]
+    public float critChance = 10f;
+    [Tooltip("Points of crit damage attackers lose against this hero.")]
+    public float critDamage = 25f;
+
+    public override string Describe() => $"Attackers: -{critChance:0.#}% crit chance, -{critDamage:0.#}% crit damage against this hero";
+    public override float CritChanceAgainstPercent(StatusEffectInstance effect) => -critChance * effect.Power;
+    public override float CritDamageAgainstPercent(StatusEffectInstance effect) => -critDamage * effect.Power;
+}
+
+[Serializable, SkillPart("Piercing Will", "The hero's hits ignore a share of the target's damage reduction (Iron Skin, Two-Thirds Divine...), immunity included.")]
+public class PiercingWillComponent : StatusEffectComponent
+{
+    [Range(0, 100)] public float ignorePercent = 100f;
+    public override string Describe() => $"Hits ignore {ignorePercent:0.#}% of damage reduction and break immunity";
+    public override float ReductionIgnoredPercent(StatusEffectInstance effect) => ignorePercent;
+}
+
+[Serializable, SkillPart("No Extra Attacks", "The hero can't be given extra attacks (Rally, Swift Messenger...).")]
+public class NoExtraAttackComponent : StatusEffectComponent
+{
+    public override string Describe() => "Can't get extra attacks";
+    public override bool BlocksExtraAttacks(StatusEffectInstance effect) => true;
+}
+
+[Serializable, SkillPart("Suppress Passives", "While active, the effects the hero got from passive skills (Regeneration, Iron Skin, Steady Guard...) have no power.")]
+public class SuppressPassivesComponent : StatusEffectComponent
+{
+    public override string Describe() => "Passive skills stop working";
+    public override bool SuppressesPassives(StatusEffectInstance effect) => true;
 }

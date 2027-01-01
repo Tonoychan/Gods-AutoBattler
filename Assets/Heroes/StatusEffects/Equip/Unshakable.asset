@@ -13,13 +13,14 @@ MonoBehaviour:
   m_Name: Unshakable
   m_EditorClassIdentifier: Assembly-CSharp::StatusEffectDefinition
   displayName: Unshakable
-  description: 50% chance to resist stun, silence, disarm, charm or bind.
+  description: 50% chance to resist stun, silence, disarm, confuse, charm or bind.
   kind: 0
   icon: {fileID: -214298916, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: UNS
   color: {r: 0.84705883, g: 0.84705883, b: 0.9411765, a: 1}
   defaultDuration: 1
   lastsWholeFight: 1
+  survivesCycles: 0
   maxStacks: 1
   isControl: 0
   countsTurns: 0
@@ -34,14 +35,18 @@ MonoBehaviour:
   idleVfx: {fileID: 0}
   idleVfxSize: 0.12
   headMark: 0
+  applyText: 
   bindMark: 0
   woundMark: 0
+  glowWhileActive: 0
+  statueSprite: {fileID: 0}
+  statueTint: {r: 1, g: 1, b: 1, a: 1}
   components:
-  - rid: 6069777049141117186
+  - rid: 7107699484560720062
   references:
     version: 2
     RefIds:
-    - rid: 6069777049141117186
+    - rid: 7107699484560720062
       type: {class: ControlResistComponent, ns: , asm: Assembly-CSharp}
       data:
         chancePercent: 50

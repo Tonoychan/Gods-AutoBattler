@@ -57,7 +57,14 @@ public class StatusEffectInstance
 
     public bool Permanent => Definition.lastsWholeFight;
     /// <summary>Stacks as the numbers use them: a buff is weaker while the hero carries a Weaken Buffs effect.</summary>
-    public float Power => Definition.kind == EffectKind.Buff && Target != null && Target.Effects != null ? Stacks * Target.Effects.BuffPower : Stacks;
+    public float Power =>
+        Target == null || Target.Effects == null ? Stacks
+        : FromPassive && Target.Effects.PassivesSuppressed ? 0f
+        : Definition.kind == EffectKind.Buff ? Stacks * Target.Effects.BuffPower : Stacks;
+    /// <summary>Put on by a passive skill (Suppress switches these off).</summary>
+    public bool FromPassive;
+    /// <summary>The skill that put it on (its icon shows on the hero's badge); null for fight bonuses.</summary>
+    public SkillDefinition Source;
 
     public bool BlocksTurn
     {
@@ -92,12 +99,12 @@ public class HeroStatusEffects : MonoBehaviour, IHeroStatModifier
     {
         self = GetComponent<HeroCombatant>();
         health = GetComponent<HeroHealth>();
-        if (health != null) { health.Died += Clear; health.HealingModifier = () => HealingMultiplier; }
+        if (health != null) { health.Died += OnDied; health.HealingModifier = () => HealingMultiplier; }
     }
 
     void OnDestroy()
     {
-        if (health != null) health.Died -= Clear;
+        if (health != null) health.Died -= OnDied;
     }
 
     // ---------------- IHeroStatModifier ----------------
@@ -216,6 +223,26 @@ public class HeroStatusEffects : MonoBehaviour, IHeroStatModifier
     /// <summary>+/- % of base max HP from every active effect.</summary>
     public float MaxHealthPercent => Sum(c => c.MaxHealthPercent);
     public float BuffPower => Mathf.Max(0f, 1f + Sum(c => e => c.BuffPowerPercent(e)) / 100f);
+
+    // ---- counters (2027-01-01) ----
+    bool Has(Func<StatusEffectComponent, StatusEffectInstance, bool> test)
+    {
+        foreach (var e in active)
+            foreach (var c in e.Definition.components)
+                if (c != null && test(c, e)) return true;
+        return false;
+    }
+    public bool BlocksRevive => Has((c, e) => c.BlocksRevive(e));
+    public bool BlocksExecute => Has((c, e) => c.BlocksExecute(e));
+    public bool IgnoresTaunt => Has((c, e) => c.IgnoresTaunt(e));
+    public float ReductionIgnored => Mathf.Clamp01(Max(c => c.ReductionIgnoredPercent) / 100f);
+    public bool BlocksExtraAttacks => Has((c, e) => c.BlocksExtraAttacks(e));
+    public bool PassivesSuppressed => Has((c, e) => c.SuppressesPassives(e));
+    public float CritChanceAgainst => Sum(c => e => c.CritChanceAgainstPercent(e)) / 100f;
+    public float CritDamageAgainst => Sum(c => e => c.CritDamageAgainstPercent(e)) / 100f;
+    /// <summary>It had a Soul Seal when it died (its effects are cleared at death; revives check this).</summary>
+    public bool SealedAtDeath { get; private set; }
+    void OnDied() { SealedAtDeath = BlocksRevive; Clear(); }
     public float ConfuseChance => Mathf.Clamp01(Max(c => c.ConfuseChancePercent) / 100f);
 
     /// <summary>Best counterattack on the hero: chance (0..1) and power, or chance 0.</summary>

@@ -1,0 +1,81 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b243f4a04eb0954792021302b288c1e, type: 3}
+  m_Name: 64_Stalwart
+  m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
+  displayName: Stalwart
+  description: 'Always: enemies get -10% crit chance and -25% crit damage against all allies.'
+  icon: {fileID: 21300000, guid: 72a9f27299fd66646b205ecd69abd54b, type: 3}
+  color: {r: 0.43529412, g: 0.65882355, b: 1, a: 1}
+  category: 1
+  type: 3
+  trigger:
+    rid: 7107699484560720264
+  cooldownRounds: 0
+  maxUsesPerBattle: 0
+  resetsEachCycle: 1
+  targeting:
+    side: 1
+    count: 2
+    number: 2
+    pick: 1
+    includeSelf: 1
+    excludeAttackTarget: 0
+    includeSummons: 0
+    row: 0
+    maxHealthPercent: 0
+    moreBelowOwnerHp: []
+  delivery: 2
+  vfx:
+    style: 0
+    color: {r: 0, g: 0, b: 0, a: 0}
+    size: 1
+    cameraShake: 1
+    impactPrefab: {fileID: 0}
+    impactPrefabSize: 0.4
+    beamColor: {r: 0, g: 0, b: 0, a: 0}
+    beamSize: 1
+    beamEveryTarget: 0
+    skyStrike: 0
+    impactOnTop: 0
+    fromBehind: 0
+    towardTargets: 0
+    tintSlam: 0
+  actions:
+  - rid: 7107699484560720265
+  passiveEffect: {fileID: 0}
+  passiveForTeam: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 7107699484560720264
+      type: {class: PassiveTrigger, ns: , asm: Assembly-CSharp}
+      data: 
+    - rid: 7107699484560720265
+      type: {class: ApplyEffectAction, ns: , asm: Assembly-CSharp}
+      data:
+        elsewhere: 0
+        elsewhereTargets:
+          side: 0
+          count: 0
+          number: 2
+          pick: 0
+          includeSelf: 1
+          excludeAttackTarget: 0
+          includeSummons: 0
+          row: 0
+          maxHealthPercent: 0
+          moreBelowOwnerHp: []
+        effect: {fileID: 11400000, guid: 3ab625ed816492d45852890bb0d6d836, type: 2}
+        durationRounds: 0
+        chancePercent: 100
+        onlyIfDamageLanded: 0

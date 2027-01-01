@@ -13,13 +13,14 @@ MonoBehaviour:
   m_Name: TwilightHex
   m_EditorClassIdentifier: Assembly-CSharp::StatusEffectDefinition
   displayName: Twilight Hex
-  description: -25% ATK.
+  description: -50% ATK.
   kind: 1
   icon: {fileID: -606357570, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: HEX
   color: {r: 0.41568628, g: 0.30980393, b: 0.6901961, a: 1}
   defaultDuration: 2
   lastsWholeFight: 0
+  survivesCycles: 0
   maxStacks: 1
   isControl: 0
   countsTurns: 0
@@ -34,8 +35,12 @@ MonoBehaviour:
   idleVfx: {fileID: 0}
   idleVfxSize: 0.12
   headMark: 0
+  applyText: 
   bindMark: 0
   woundMark: 0
+  glowWhileActive: 0
+  statueSprite: {fileID: 0}
+  statueTint: {r: 1, g: 1, b: 1, a: 1}
   components:
   - rid: 6069777049141117197
   references:
@@ -45,5 +50,5 @@ MonoBehaviour:
       type: {class: StatModifierComponent, ns: , asm: Assembly-CSharp}
       data:
         stat: 0
-        percent: -25
+        percent: -50
         flat: 0

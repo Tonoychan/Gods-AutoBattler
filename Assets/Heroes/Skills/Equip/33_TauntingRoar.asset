@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: 33_TauntingRoar
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Taunting Roar
-  description: '30% chance on turn: taunt all enemies for 2 rounds; the hero takes 50% less damage while it lasts.'
+  description: '30% chance on turn: taunt all enemies for 2 rounds; the hero takes 35% less damage while it lasts.'
   icon: {fileID: 21300000, guid: 9b6757f069e82954aae2f1331338f024, type: 3}
   color: {r: 0.9098039, g: 0.3647059, b: 0.22745098, a: 1}
   category: 1
@@ -33,6 +33,7 @@ MonoBehaviour:
     includeSummons: 0
     row: 0
     maxHealthPercent: 0
+    moreBelowOwnerHp: []
   delivery: 2
   vfx:
     style: 0
@@ -44,9 +45,15 @@ MonoBehaviour:
     beamColor: {r: 0, g: 0, b: 0, a: 0}
     beamSize: 1
     beamEveryTarget: 0
+    skyStrike: 0
+    impactOnTop: 0
+    fromBehind: 0
+    towardTargets: 0
+    tintSlam: 0
   actions:
   - rid: 6069777049141116987
   passiveEffect: {fileID: 0}
+  passiveForTeam: 0
   references:
     version: 2
     RefIds:
@@ -58,6 +65,18 @@ MonoBehaviour:
     - rid: 6069777049141116987
       type: {class: ApplyEffectAction, ns: , asm: Assembly-CSharp}
       data:
+        elsewhere: 0
+        elsewhereTargets:
+          side: 0
+          count: 0
+          number: 2
+          pick: 0
+          includeSelf: 1
+          excludeAttackTarget: 0
+          includeSummons: 0
+          row: 0
+          maxHealthPercent: 0
+          moreBelowOwnerHp: []
         effect: {fileID: 11400000, guid: f5af61ddef2e8d148bfb71c3d8c04324, type: 2}
         durationRounds: 2
         chancePercent: 100

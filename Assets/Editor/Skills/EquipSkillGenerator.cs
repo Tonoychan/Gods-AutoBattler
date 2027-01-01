@@ -5,7 +5,7 @@ using UnityEngine;
 
 /// <summary>
 /// Tools > Heroes > Generate Equip Skills
-/// Builds the 60 equipable skills from the "Equip skills" sheet (Hindu Gods &amp; Goddesses.xlsx) as normal skill
+/// Builds the 67 equipable skills from the "Equip skills" sheet (Hindu Gods &amp; Goddesses.xlsx) as normal skill
 /// and status-effect assets, so they can be tweaked afterwards in the Skill Creator.
 /// "Create missing" never touches assets that already exist; "Overwrite all" resets them to these values.
 /// </summary>
@@ -29,7 +29,7 @@ public static class EquipSkillGenerator
     static void OverwriteAll()
     {
         if (EditorUtility.DisplayDialog("Overwrite equip skills?",
-                "Resets all 60 equip skills and their status effects to the spreadsheet values. Your edits to them are lost.",
+                "Resets all 67 equip skills and their status effects to the spreadsheet values. Your edits to them are lost.",
                 "Overwrite", "Cancel"))
             Debug.Log(Generate(true));
     }
@@ -113,8 +113,8 @@ public static class EquipSkillGenerator
         weakness.applyVfxSize = 0.09f;
         var sundered = Eff("Sundered", "Sundered", EffectKind.Debuff, "SND", "#c46a3a", 2, "-15% armour and -15% defense (magic resist).",
                            new[] { Stat(HeroStatType.Armour, -15), Stat(HeroStatType.Defense, -15) });
-        var roar = Eff("TauntingRoar", "Taunting Roar", EffectKind.Buff, "ROR", "#e85d3a", 2, "Enemies must attack this hero. Takes 50% less damage.",   // 2 rounds, -50% (user, 2026-12-31)
-                       new StatusEffectComponent[] { new TauntComponent(), new DamageTakenModifierComponent { percent = -50 } });
+        var roar = Eff("TauntingRoar", "Taunting Roar", EffectKind.Buff, "ROR", "#e85d3a", 2, "Enemies must attack this hero. Takes 35% less damage.",   // 2 rounds; -35% (balance pass, 2027-01-01)
+                       new StatusEffectComponent[] { new TauntComponent(), new DamageTakenModifierComponent { percent = -35 } });
 
         // passives: last the whole cycle, can't be dispelled
         StatusEffectDefinition P(string file, string name, string label, string hex, string desc, params StatusEffectComponent[] c) =>
@@ -130,12 +130,12 @@ public static class EquipSkillGenerator
                        new ReflectDamageComponent { appliesTo = DamageFilter.Physical, percent = 10, toAllEnemies = true });
         var lastStand = P("LastStand", "Last Stand", "LST", "#ff6b3d", "+25% damage while below 30% HP.",
                           new ConditionalDamageComponent { condition = DamageCondition.SelfBelowHealth, healthPercent = 30, percent = 25 });
-        var unshakable = P("Unshakable", "Unshakable", "UNS", "#d8d8f0", "50% chance to resist stun, silence, disarm, charm or bind.",
+        var unshakable = P("Unshakable", "Unshakable", "UNS", "#d8d8f0", "50% chance to resist stun, silence, disarm, confuse, charm or bind.",
                            new ControlResistComponent { chancePercent = 50 });
         var critEye = P("CriticalEye", "Critical Eye", "CEY", "#ffd54a", "+25% crit chance.", new CritModifierComponent { critChance = 25 });   // was 10: Brutal Crits outclassed it (user, 2026-12-31)
         var brutal = P("BrutalCrits", "Brutal Crits", "BRU", "#ff8a1a", "+15% crit chance. Crits deal +30% extra damage.", new CritModifierComponent { critChance = 15, critDamage = 30 });   // +15% chance added (user, 2026-12-31)
-        var regen = P("Regeneration", "Regeneration", "RGN", "#5fe07a", "Heals 12% max HP at the end of every round.",
-                      new HealOverTimeComponent { amount = new SkillAmount(ValueSource.TargetMaxHealth, HeroStatType.Intelligence, 12f) });   // was 4% (user, 2026-12-31)
+        var regen = P("Regeneration", "Regeneration", "RGN", "#5fe07a", "Heals 5% max HP at the end of every round.",
+                      new HealOverTimeComponent { amount = new SkillAmount(ValueSource.TargetMaxHealth, HeroStatType.Intelligence, 5f) });   // 12% won every fight; 5% (balance pass, 2027-01-01)
         var counter = P("CounterStance", "Counter Stance", "CTR", "#ff9a50", "When hit: 20% chance to counterattack for 70% physical damage.",
                         new CounterAttackComponent { chancePercent = 20, power = 0.7f });
         var precision = P("Precision", "Precision", "PRC", "#ffe7a0", "Its attacks can't be dodged. +10% crit chance.", new DodgeModifierComponent { ignoreTargetDodge = 100 }, new CritModifierComponent { critChance = 10 });   // was 5 (user, 2026-12-31)
@@ -159,11 +159,11 @@ public static class EquipSkillGenerator
                              new StatusEffectComponent[] { new TimedShieldComponent { amount = new SkillAmount(ValueSource.TargetMaxHealth, HeroStatType.Intelligence, 8f) } });   // no burst: the shield look is enough (user, 2027-01-01)
         var frailty = Eff("Frailty", "Frailty", EffectKind.Debuff, "FRL", "#9e6b8f", 3, "-40% healing received; all buffs 50% weaker (shields not).",
                           new StatusEffectComponent[] { new HealingReceivedComponent { percent = -40 }, new BuffPowerComponent { percent = -50 } });   // user, 2027-01-01
-        var clearMind = Eff("ClearMind", "Clear Mind", EffectKind.Buff, "CLM", "#c8f0ff", 1, "Immune to control effects (stun, silence, disarm, confuse).",
+        var clearMind = Eff("ClearMind", "Clear Mind", EffectKind.Buff, "CLM", "#c8f0ff", 1, "Immune to control effects (stun, silence, disarm, confuse, charm, bind).",
                             new StatusEffectComponent[] { new ControlResistComponent { chancePercent = 100 } });
         var vengeful = Eff("VengefulSpirits", "Vengeful Spirits", EffectKind.Buff, "VEN", "#9ad0ff", 1, "+10% ATK per stack, no stack limit.",
                            new[] { Stat(HeroStatType.Attack, 10) }, whole: true, stacks: 999);   // buff aura only, no skulls (user, 2027-01-01)
-        var hex = Eff("TwilightHex", "Twilight Hex", EffectKind.Debuff, "HEX", "#6a4fb0", 2, "-25% ATK.", new[] { Stat(HeroStatType.Attack, -25) },
+        var hex = Eff("TwilightHex", "Twilight Hex", EffectKind.Debuff, "HEX", "#6a4fb0", 2, "-50% ATK.", new[] { Stat(HeroStatType.Attack, -50) },
                       vfx: "Texts/CFXR2 _CURSED_", vfxSize: 0.22f);
 
         // ---------------- ASSAULT (after the normal attack) ----------------
@@ -188,8 +188,8 @@ public static class EquipSkillGenerator
               AfterAttack(25), AttackTarget(), SkillDelivery.Instant, V("Fire/CFXR3 Hit Fire B (Air)", 0.35f, SkillVfxStyle.Slash, "#ff7a1a"), Apply(burn));   // a flaming slash, then the flames catch (user, 2026-12-31)
         Skill(9, "Executioner's Edge", SkillType.Assault, "#d02f2f", "Always: +20% damage against enemies below 50% HP.",
               new PassiveTrigger(), Self(), SkillDelivery.Instant, null, Apply(executioner));
-        Skill(10, "Disarming Strike", SkillType.Assault, "#c9c9c9", "20% chance after a normal attack: Disarm for 2 rounds (can't normal attack; skills still work).",
-              AfterAttack(20), AttackTarget(), SkillDelivery.Instant, null, Apply(disarm, 2));   // 2 rounds (user, 2026-12-31)
+        Skill(10, "Disarming Strike", SkillType.Assault, "#c9c9c9", "16% chance after a normal attack: Disarm for 2 rounds (can't normal attack; skills still work).",
+              AfterAttack(16), AttackTarget(), SkillDelivery.Instant, null, Apply(disarm, 2));   // 2 rounds (user, 2026-12-31)
         Skill(11, "Hush Blow", SkillType.Assault, "#8a7dff", "20% chance after a normal attack: Silence for 2 rounds.",
               AfterAttack(20), AttackTarget(), SkillDelivery.Instant, null, Apply(silence, 2));   // 2 rounds (user, 2026-12-31)
         Skill(12, "Shield Shatter", SkillType.Assault, "#9fd8ff", "30% chance after a normal attack: destroys a shielded enemy's whole shield (Hamsa or any hero with a shield first). " +
@@ -220,29 +220,29 @@ public static class EquipSkillGenerator
               Dmg(DamageType.Physical, 0.7f), Apply(stun, 1, chance: 15, onlyIfLanded: true));
         Skill(20, "War Cry", SkillType.Active, "#ff9440", "40% chance on turn: all allies +10% ATK for 2 rounds.",
               OnTurn(40), Allies(TargetCount.All), SkillDelivery.Instant, null, Apply(warCry));
-        Skill(21, "Healing Light", SkillType.Active, "#66ff88", "45% chance on turn: heal the lowest-HP ally for 15% of their max HP.",
+        Skill(21, "Healing Light", SkillType.Active, "#66ff88", "45% chance on turn: heal the lowest-HP ally for 7% of their max HP.",
               OnTurn(45), Allies(TargetCount.One, TargetPick.LowestHealthPercent), SkillDelivery.Instant, V("Light/CFXR3 Hit Light B (Air)", 0.4f),
-              Heal(15));
+              Heal(7));
         Skill(22, "Rejuvenate", SkillType.Active, "#8cffb0", "10% chance on turn: heal all allies for 10% of their max HP.",
               OnTurn(10), Allies(TargetCount.All), SkillDelivery.Instant, V(null, 0.4f, SkillVfxStyle.OutlineGlow), Heal(10));   // matches the asset
-        Skill(23, "Purge", SkillType.Active, "#fff2a8", "35% chance on turn: remove all debuffs from 2 allies (debuffed allies first, otherwise random).",
-              OnTurn(35), Allies(TargetCount.Several, TargetPick.MostDebuffs, 2), SkillDelivery.Instant, null,
+        Skill(23, "Purge", SkillType.Active, "#fff2a8", "60% chance on turn: remove all debuffs from 2 allies (debuffed allies first, otherwise random).",
+              OnTurn(60), Allies(TargetCount.Several, TargetPick.MostDebuffs, 2), SkillDelivery.Instant, null,
               new RemoveEffectsAction { kind = EffectKind.Debuff, count = 0, onlyIfSomethingToRemove = false });
-        Skill(24, "Dispel", SkillType.Active, "#c0a8ff", "35% chance on turn: remove all buffs from one enemy.",
-              OnTurn(35), Enemies(TargetCount.One), SkillDelivery.Instant, V("Misc/CFXR Magic Poof", 0.35f),
+        Skill(24, "Dispel", SkillType.Active, "#c0a8ff", "50% chance on turn: remove all buffs from one enemy.",
+              OnTurn(50), Enemies(TargetCount.One), SkillDelivery.Instant, V("Misc/CFXR Magic Poof", 0.35f),
               new RemoveEffectsAction { kind = EffectKind.Buff, count = 0 });
-        Skill(25, "Smoke Screen", SkillType.Active, "#8a8a9a", "30% chance on turn: Blind 2 random enemies (they miss everything) for 1 round.",
-              OnTurn(30), Enemies(TargetCount.Several, TargetPick.Random, 2), SkillDelivery.Instant, null, Apply(blind, 1));
-        Skill(26, "Guardian Ward", SkillType.Active, "#9fd8ff", "40% chance on turn: shield the lowest-HP ally for 12% of their max HP.",
+        Skill(25, "Smoke Screen", SkillType.Active, "#8a8a9a", "25% chance on turn: Blind 2 random enemies (they miss everything) for 1 round.",
+              OnTurn(25), Enemies(TargetCount.Several, TargetPick.Random, 2), SkillDelivery.Instant, null, Apply(blind, 1));
+        Skill(26, "Guardian Ward", SkillType.Active, "#9fd8ff", "40% chance on turn: shield the lowest-HP ally for 10% of their max HP.",
               OnTurn(40), Allies(TargetCount.One, TargetPick.LowestHealthPercent), SkillDelivery.Instant, null,
-              new ShieldAction { amount = new SkillAmount(ValueSource.TargetMaxHealth, HeroStatType.Intelligence, 12f) });
+              new ShieldAction { amount = new SkillAmount(ValueSource.TargetMaxHealth, HeroStatType.Intelligence, 10f) });
         Skill(27, "Chaos Chant", SkillType.Active, "#d98cff", "20% chance when an enemy attacks this hero: Confuse that attacker for 1 round (it attacks its own ally, or itself if it has none).",
               new AttackedTrigger { chancePercent = 20 }, new SkillTargeting { side = TargetSide.Enemies, count = TargetCount.One, pick = TargetPick.TriggerSource },
               SkillDelivery.Instant, null, Apply(chaosConfuse, 1));   // matches the asset (when attacked); 100% own ally (user, 2026-12-31)
         Skill(28, "Weakening Curse", SkillType.Active, "#8c6bb0", "35% chance on turn: one enemy -15% ATK for 2 rounds.",
               OnTurn(35), Enemies(TargetCount.One), SkillDelivery.Instant, null, Apply(weakness));
-        Skill(29, "Sunder", SkillType.Active, "#c46a3a", "30% chance on turn: 2 enemies -15% armour and magic resist for 2 rounds.",
-              OnTurn(30), Enemies(TargetCount.Several, TargetPick.Random, 2), SkillDelivery.Instant, null,   // no burst: matches the asset (user kept it plain, 2026-12-31)
+        Skill(29, "Sunder", SkillType.Active, "#c46a3a", "50% chance on turn: 2 enemies -15% armour and magic resist for 2 rounds.",
+              OnTurn(50), Enemies(TargetCount.Several, TargetPick.Random, 2), SkillDelivery.Instant, null,   // no burst: matches the asset (user kept it plain, 2026-12-31)
               Apply(sundered));
         Skill(30, "Meteor Fall", SkillType.Active, "#ff4a1a", "10% chance on turn: a meteor hits one enemy for 200% magical damage; the ground cracks and it is Stunned and Burns (8% ATK magical) for 1 round. 10% chance to strike again.",
               OnTurn(10), Enemies(TargetCount.One), SkillDelivery.Instant, V("Explosions/CFXR3 Fire Explosion B", 0.6f, SkillVfxStyle.Meteor, shake: true),
@@ -258,7 +258,7 @@ public static class EquipSkillGenerator
 
         // ---------------- PASSIVE (self) ----------------
         const string passive = "#6fe0a0";
-        void Passive(int n, string name, string desc, StatusEffectDefinition fx, string hex = passive) =>
+        SkillDefinition Passive(int n, string name, string desc, StatusEffectDefinition fx, string hex = passive) =>
             Skill(n, name, SkillType.Passive, hex, desc, new PassiveTrigger(), Self(), SkillDelivery.Instant, null, Apply(fx));
 
         Passive(34, "Iron Skin", "Always: -12% physical damage taken.", ironSkin, "#a7b4c2");
@@ -271,10 +271,10 @@ public static class EquipSkillGenerator
               Self(), SkillDelivery.Instant, V(null, 0.45f, SkillVfxStyle.OutlineGlow), Heal(100));   // full heal, was 60% (user, 2026-12-31); green glow as the asset
         if (secondWind != null) { secondWind.maxUsesPerBattle = 1; secondWind.resetsEachCycle = false; }
         Passive(40, "Last Stand", "While below 30% HP: +25% damage.", lastStand, "#ff6b3d");
-        Passive(41, "Unshakable", "When hit by control: 50% chance to resist stun, silence, disarm, charm or bind.", unshakable, "#d8d8f0");
+        Passive(41, "Unshakable", "When hit by control: 50% chance to resist stun, silence, disarm, confuse, charm or bind.", unshakable, "#d8d8f0");
         Passive(42, "Critical Eye", "Always: +25% crit chance.", critEye, "#ffd54a");
         Passive(43, "Brutal Crits", "Always: +15% crit chance, and crits deal +30% extra damage.", brutal, "#ff8a1a");
-        Passive(44, "Regeneration", "End of every round: heal self for 12% of max HP.", regen, "#5fe07a");
+        Passive(44, "Regeneration", "End of every round: heal self for 5% of max HP.", regen, "#5fe07a");
         Passive(45, "Counter Stance", "When hit: 20% chance to counterattack for 70% physical damage.", counter, "#ff9a50");
         Skill(46, "Fortify", SkillType.Passive, "#7fc4ff", "20% chance at the start of every round: shield self for 10% of max HP.",
               Chance(20), Self(), SkillDelivery.Instant, null,
@@ -302,13 +302,41 @@ public static class EquipSkillGenerator
               Dmg(DamageType.Physical, 0.6f));
         Skill(57, "Curse of Frailty", SkillType.Command, "#9e6b8f", "15% chance at the start of every round: all enemies -40% healing received and all their buffs 50% weaker (shields not) for 3 rounds.",
               Chance(15), Enemies(TargetCount.All), SkillDelivery.Instant, null, Apply(frailty, 3));
-        Skill(58, "Clear Mind", SkillType.Command, "#c8f0ff", "25% chance at the start of every round: all allies are immune to control effects (stun, silence, disarm, confuse) for 1 round.",
-              Chance(25), Allies(TargetCount.All), SkillDelivery.Instant, null, Apply(clearMind, 1));
+        Skill(58, "Clear Mind", SkillType.Command, "#c8f0ff", "35% chance at the start of every round: all allies are immune to control effects (stun, silence, disarm, confuse, charm, bind) for 1 round.",
+              Chance(35), Allies(TargetCount.All), SkillDelivery.Instant, null, Apply(clearMind, 1));
         Skill(59, "Vengeful Spirits", SkillType.Command, "#9ad0ff", "When an ally falls: all remaining allies +10% ATK. No stack limit.",
               new HeroFallsTrigger { watch = FallWatch.AllyFalls }, Allies(TargetCount.All), SkillDelivery.Instant, null, Apply(vengeful));
-        Skill(60, "Twilight Hex", SkillType.Command, "#6a4fb0", "Every 5th round (rounds 5 and 10): enemies below 50% HP get -25% ATK for 2 rounds.",
+        Skill(60, "Twilight Hex", SkillType.Command, "#6a4fb0", "Every 5th round (rounds 5 and 10): enemies below 50% HP get -50% ATK for 2 rounds.",
               Rounds(5, 10), new SkillTargeting { side = TargetSide.Enemies, count = TargetCount.All, maxHealthPercent = 50 },
               SkillDelivery.Instant, null, Apply(hex));
+
+        // counters (2027-01-01): every mechanic in the game has an answer that reliably reaches it
+        SkillDefinition Aura(int n, string name, string desc, StatusEffectDefinition fx, string hex) =>   // a passive on every ally
+            Skill(n, name, SkillType.Passive, hex, desc, new PassiveTrigger(), Allies(TargetCount.All), SkillDelivery.Instant, null, Apply(fx));
+        var soulSeal = Ico(Eff("SoulSeal", "Soul Seal", EffectKind.Debuff, "SEL", "#b0202a", 2, "Can't be revived or saved from death.",
+                               new StatusEffectComponent[] { new SoulSealComponent() }), "skill_338");
+        Ico(Skill(61, "Soul Seal", SkillType.Assault, "#b0202a", "Every normal attack: the target can't be revived or saved from death for 2 rounds.",
+                  AfterAttack(100), AttackTarget(), SkillDelivery.Instant, null, Apply(soulSeal, 2)), "skill_338");
+        Ico(Aura(62, "Death Ward", "Always: no ally can be instantly defeated, and allies below 30% HP take 20% less damage.",
+                 Ico(P("DeathWard", "Death Ward", "DWD", "#9fe0ff", "Can't be instantly defeated. Below 30% HP: -20% damage taken.",
+                       new DeathWardComponent(), new DamageTakenModifierComponent { percent = -20, belowHealthPercent = 30 }), "skill_208"), "#9fe0ff"), "skill_208");
+        Ico(Aura(63, "Keen Sight", "Always: all allies' normal attacks ignore taunts and bodyguards, and deal +50% damage to summons and clones.",
+                 Ico(P("KeenSight", "Keen Sight", "KEN", "#7fd3ff", "Attacks ignore taunts and guards. +50% damage to summons.",
+                       new KeenSightComponent { summonBonusPercent = 50 }), "skill_012"), "#7fd3ff"), "skill_012");
+        Ico(Aura(64, "Stalwart", "Always: enemies get -10% crit chance and -25% crit damage against all allies.",
+                 Ico(P("Stalwart", "Stalwart", "STW", "#6fa8ff", "Attackers: -10% crit chance, -25% crit damage.",
+                       new StalwartComponent { critChance = 10, critDamage = 25 }), "skill_026"), "#6fa8ff"), "skill_026");
+        var chilled = Ico(Eff("Chilled", "Chilled", EffectKind.Debuff, "CHL", "#a8e4ff", 2, "-30% speed. Can't get extra attacks.",
+                              new StatusEffectComponent[] { Stat(HeroStatType.Speed, -30), new NoExtraAttackComponent() }), "skill_274");
+        Ico(Skill(65, "Chilling Wind", SkillType.Active, "#a8e4ff", "30% chance on turn: all enemies -30% speed and can't get extra attacks for 2 rounds.",
+                  OnTurn(30), Enemies(TargetCount.All), SkillDelivery.Instant, null, Apply(chilled, 2)), "skill_274");
+        Ico(Aura(66, "Piercing Will", "Always: all allies' hits ignore the target's damage reduction, and break immunity.",
+                 Ico(P("PiercingWill", "Piercing Will", "PRC", "#c98bff", "Hits ignore damage reduction and break immunity.",
+                       new PiercingWillComponent { ignorePercent = 100 }), "skill_399"), "#c98bff"), "skill_399");
+        var suppressed = Ico(Eff("Suppressed", "Suppressed", EffectKind.Debuff, "SUP", "#d0303a", 3, "Passive skills don't work.",
+                                 new StatusEffectComponent[] { new SuppressPassivesComponent() }), "skill_344");
+        Ico(Skill(67, "Suppress", SkillType.Active, "#d0303a", "40% chance on turn: the enemy with the most passive skills loses them for 3 rounds.",
+                  OnTurn(40), Enemies(TargetCount.One, TargetPick.MostPassives), SkillDelivery.Instant, null, Apply(suppressed, 3)), "skill_344");
     }
 
     // ================================================================================== helpers
@@ -405,6 +433,20 @@ public static class EquipSkillGenerator
     static SkillTrigger Chance(float chance, params int[] rounds) => new RoundStartTrigger { rounds = rounds.ToList(), chancePercent = chance };
 
     // targeting
+    /// <summary>Gives a new skill or effect its icon (Assets/500FreeSkillIcons/Icons/&lt;file&gt;.png) when it has none.</summary>
+    static T Ico<T>(T asset, string file) where T : ScriptableObject
+    {
+        if (asset == null) return null;   // skipped by an "only these files" run
+        var so = new SerializedObject(asset);
+        var icon = so.FindProperty("icon");
+        if (icon != null && icon.objectReferenceValue == null)
+        {
+            icon.objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/500FreeSkillIcons/Icons/{file}.png");
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+        return asset;
+    }
+
     static SkillTargeting Self() => new SkillTargeting { side = TargetSide.Self };
     static SkillTargeting AttackTarget() => new SkillTargeting { side = TargetSide.Enemies, count = TargetCount.One, pick = TargetPick.AttackTarget };
     static SkillTargeting Enemies(TargetCount count, TargetPick pick = TargetPick.BattleDefault, int number = 2) =>

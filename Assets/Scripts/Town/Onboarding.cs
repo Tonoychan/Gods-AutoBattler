@@ -69,6 +69,7 @@ public static class Onboarding
         set
         {
             if (value >= Done && PlayerPrefs.GetInt(Key, Done) < Done) NewPlayerScreen.TutorialFinished();   // not an older save that skips it
+            if (value > PlayerPrefs.GetInt(Key, -1)) Tracking.Event(value >= Done ? "tutorial_done" : "tutorial_step", ("step", value));   // the tutorial funnel
             PlayerPrefs.SetInt(Key, value);
             PlayerPrefs.Save();
             SaveSync.ProfileChanged();   // name, avatar, lineups and tutorial steps live on the server too

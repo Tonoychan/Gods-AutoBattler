@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: 25_SmokeScreen
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Smoke Screen
-  description: '30% chance on turn: Blind 2 random enemies (they miss everything) for 1 round.'
+  description: '25% chance on turn: Blind 2 random enemies (they miss everything) for 1 round.'
   icon: {fileID: 21300000, guid: 333e7435b7d88d44b9dc0df723e24a97, type: 3}
   color: {r: 0.5411765, g: 0.5411765, b: 0.6039216, a: 1}
   category: 1
@@ -33,6 +33,7 @@ MonoBehaviour:
     includeSummons: 0
     row: 0
     maxHealthPercent: 0
+    moreBelowOwnerHp: []
   delivery: 2
   vfx:
     style: 0
@@ -44,20 +45,38 @@ MonoBehaviour:
     beamColor: {r: 0, g: 0, b: 0, a: 0}
     beamSize: 1
     beamEveryTarget: 0
+    skyStrike: 0
+    impactOnTop: 0
+    fromBehind: 0
+    towardTargets: 0
+    tintSlam: 0
   actions:
   - rid: 6069777049141117181
   passiveEffect: {fileID: 0}
+  passiveForTeam: 0
   references:
     version: 2
     RefIds:
     - rid: 6069777049141117180
       type: {class: ChanceTrigger, ns: , asm: Assembly-CSharp}
       data:
-        chancePercent: 30
+        chancePercent: 25
         replacesAttack: 0
     - rid: 6069777049141117181
       type: {class: ApplyEffectAction, ns: , asm: Assembly-CSharp}
       data:
+        elsewhere: 0
+        elsewhereTargets:
+          side: 0
+          count: 0
+          number: 2
+          pick: 0
+          includeSelf: 1
+          excludeAttackTarget: 0
+          includeSummons: 0
+          row: 0
+          maxHealthPercent: 0
+          moreBelowOwnerHp: []
         effect: {fileID: 11400000, guid: 30c42df2a3f24d94da954134696cc4a5, type: 2}
         durationRounds: 1
         chancePercent: 100

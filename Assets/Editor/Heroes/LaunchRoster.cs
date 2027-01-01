@@ -215,8 +215,8 @@ public static partial class RosterHeroGenerator
                         C(new InterceptComponent { chancePercent = 30, damageReduction = 50 }), whole: true, removable: false))), arm: 1, main: 1, spd: 1, luk: -1);
         H("Poseidon", "Poseidon", HeroRole.Tank, Style.MeleeMagic, "Varuna",
           // was Tidal Wall (taunt + less damage, too close to Heimdall's): innate skills are unique (user, 2026-12-31)
-          New("TidalWall", "Tidal Wave", "#3fa9f5", "46_Fortify", "25% chance each round: a tidal wave crashes over all enemies for 60% magical damage, and all allies gain +5% max HP for the rest of the cycle (stacks up to 3 times).",
-              OnTurn(25), Enemies(TargetCount.All), V(null, 0.1f, SkillVfxStyle.FieldRain, "#3fa9f5"), Hit(Magic, 0.6f),   // rain over the whole battlefield, droplets on every enemy (user, 2026-12-31)
+          New("TidalWall", "Tidal Wave", "#3fa9f5", "46_Fortify", "25% chance each round: a tidal wave crashes over all enemies for 50% magical damage, and all allies gain +5% max HP for the rest of the cycle (stacks up to 3 times).",
+              OnTurn(25), Enemies(TargetCount.All), V(null, 0.1f, SkillVfxStyle.FieldRain, "#3fa9f5"), Hit(Magic, 0.5f),   // rain over the whole battlefield, droplets on every enemy (user, 2026-12-31)
               On(Allies(TargetCount.All), Apply(Eff("TidesBlessing", "Tide's Blessing", Buff, "TDE", "#3fa9f5", 1, "+5% max HP per stack, up to 3.",
                   C(new MaxHealthModifierComponent { percent = 5 }), whole: true, stacks: 3).Icon("skill_047")))), main: 1, hp: 5, arm: -1);   // icon: a swirl of water
         H("Heimdall", "Heimdall", HeroRole.Tank, Style.Melee, "Vishvakarma",
@@ -243,26 +243,26 @@ public static partial class RosterHeroGenerator
 
         // ---------------- healers
         H("Apollo", "Apollo", HeroRole.Healer, Style.Arrow, "Surya",
-          New("HealingHymn", "Healing Hymn", "#ffd86a", "21_HealingLight", "30% chance each round: heals the 2 lowest-HP allies for 15% of their max HP.",
-              OnTurn(30), Allies(TargetCount.Several, TargetPick.LowestHealthPercent, 2), V("Light/CFXR3 LightGlow A (Loop)", 0.7f, SkillVfxStyle.OutlineGlow, "#FFC740"), Heal(15)), main: 1, luk: 1, hp: -5);
+          New("HealingHymn", "Healing Hymn", "#ffd86a", "21_HealingLight", "30% chance each round: heals the 2 lowest-HP allies for 9% of their max HP.",
+              OnTurn(30), Allies(TargetCount.Several, TargetPick.LowestHealthPercent, 2), V("Light/CFXR3 LightGlow A (Loop)", 0.7f, SkillVfxStyle.OutlineGlow, "#FFC740"), Heal(9)), main: 1, luk: 1, hp: -5);
         H("Isis", "Isis", HeroRole.Healer, Style.Beam, "Parvati",
-          New("WingsOfIsis", "Wings of Isis", "#5fc9c0", "26_GuardianWard", "When an ally drops below 30% HP (once per ally): wraps that ally in her wings: heals 20% of their max HP and gives a shield of 15% of their max HP.",
-              new HealthThresholdTrigger { watch = HealthWatch.Allies, healthPercent = 30, oncePerHero = true }, Source(), V(null, 0.45f, SkillVfxStyle.WingWrap), Heal(20), Shield(15)), def: 1, hp: 5, spd: -1);   // teal outline flare (WingWrap.Current)
+          New("WingsOfIsis", "Wings of Isis", "#5fc9c0", "26_GuardianWard", "When an ally drops below 30% HP (once per ally): wraps that ally in her wings: heals 9% of their max HP and gives a shield of 7% of their max HP.",
+              new HealthThresholdTrigger { watch = HealthWatch.Allies, healthPercent = 30, oncePerHero = true }, Source(), V(null, 0.45f, SkillVfxStyle.WingWrap), Heal(9), Shield(7)), def: 1, hp: 5, spd: -1);   // teal outline flare (WingWrap.Current)
         H("Guanyin", "Guanyin", HeroRole.Healer, Style.Beam, "Yamuna",
-          New("VaseOfPureWater", "Vase of Pure Water", "#8fdcff", "54_HealingRain", "35% chance each round: heals all allies for 8% of their max HP and removes 1 debuff from each.",
-              OnTurn(35), Allies(TargetCount.All), V(null, 0f), Heal(8), Cleanse(1)), main: -1, hp: 5, arm: 1);   // no splash: the heal look + the cleanse sparkles
+          New("VaseOfPureWater", "Vase of Pure Water", "#8fdcff", "54_HealingRain", "35% chance each round: heals all allies for 6% of their max HP and removes 1 debuff from each.",
+              OnTurn(35), Allies(TargetCount.All), V(null, 0f), Heal(6), Cleanse(1)), main: -1, hp: 5, arm: 1);   // no splash: the heal look + the cleanse sparkles
         H("Osiris", "Osiris", HeroRole.Healer, Style.MeleeMagic, "Yama",
-          New("Resurrection", "Resurrection", "#6fbf6a", "39_SecondWind", "The first ally to fall (once per cycle): revives that ally with 50% HP.",
-              new HeroFallsTrigger { watch = FallWatch.AllyFalls }, Self(), V("Light/CFXR3 Hit Light B (Air)", 0.5f), new ReviveAction { healthPercent = 50 }).Once(), hp: 10, def: 1, spd: -2);
+          New("Resurrection", "Resurrection", "#6fbf6a", "39_SecondWind", "The first ally to fall (once per cycle): revives that ally with 25% HP.",
+              new HeroFallsTrigger { watch = FallWatch.AllyFalls }, Self(), V("Light/CFXR3 Hit Light B (Air)", 0.5f), new ReviveAction { healthPercent = 25 }).Once(), hp: 10, def: 1, spd: -2);
         H("Lakshmi", "Lakshmi", HeroRole.Healer, Style.MeleeMagic, null,
-          New("LotusBlessing", "Lotus Blessing", "#ff9ccf", "FortunesBloom", "30% chance each round: heals the lowest-HP ally for 20% of their max HP; healing above full HP becomes a shield.",
+          New("LotusBlessing", "Lotus Blessing", "#ff9ccf", "FortunesBloom", "30% chance each round: heals the lowest-HP ally for 16% of their max HP; healing above full HP becomes a shield.",
               OnTurn(30), Allies(TargetCount.One, TargetPick.LowestHealthPercent), V("Light/CFXR3 Hit Light B (Air)", 0.4f),
-              new HealAction { amount = new SkillAmount(ValueSource.TargetMaxHealth, INT, 20f), overflowToShield = true }), luk: 4, main: -1);
+              new HealAction { amount = new SkillAmount(ValueSource.TargetMaxHealth, INT, 16f), overflowToShield = true }), luk: 4, main: -1);
         H("ChangE", "Chang'e", HeroRole.Healer, Style.Beam, "Chandra",
-          New("MoonlightElixir", "Moonlight Elixir", "#cfd8ff", "44_Regeneration", "25% chance each round: all allies heal 5% of their max HP at the end of each round for 3 rounds.",
+          New("MoonlightElixir", "Moonlight Elixir", "#cfd8ff", "44_Regeneration", "25% chance each round: all allies heal 4% of their max HP at the end of each round for 3 rounds.",
               OnTurn(25), Allies(TargetCount.All), V("Magic Misc/CFXR4 Falling Stars", 0.3f),
-              Apply(Eff("MoonlightElixir", "Moonlight Elixir", Buff, "ELX", "#cfd8ff", 3, "Heals 5% of max HP each round.",
-                        C(new HealOverTimeComponent { amount = new SkillAmount(ValueSource.TargetMaxHealth, INT, 5f) })), 3)), spd: 2, hp: -5);
+              Apply(Eff("MoonlightElixir", "Moonlight Elixir", Buff, "ELX", "#cfd8ff", 3, "Heals 4% of max HP each round.",
+                        C(new HealOverTimeComponent { amount = new SkillAmount(ValueSource.TargetMaxHealth, INT, 4f) })), 3)), spd: 2, hp: -5);
 
         // ---------------- supports
         H("Hera", "Hera", HeroRole.Support, Style.Beam, "Annapurna",

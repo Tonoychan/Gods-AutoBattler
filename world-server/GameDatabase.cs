@@ -69,6 +69,9 @@ partial class GameDatabase
         InitMapBuildingSchema(c);
         InitMapBossSchema(c);
         InitShardChatSchema(c);
+        InitPrivateChatSchema(c);
+        InitAnalyticsSchema(c);
+        InitIdleSchema(c);
         InitWorldShopSchema(c);
         InitAllianceSchema(c);
         InitAllianceHelpSchema(c);

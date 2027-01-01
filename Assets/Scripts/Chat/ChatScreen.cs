@@ -77,9 +77,8 @@ public class ChatScreen
     public void OpenPrivate(ChatPerson who)
     {
         if (!IsOpen) { v.gameObject.SetActive(true); v.transform.SetAsLastSibling(); }
-        GameChat.Open(who);
         tab = ChatTab.Private;
-        convo = who.id;
+        convo = GameChat.Open(who).with.id;   // online: the player's server conversation id
         shownKey = shownSideKey = "";
         Refresh();
         ScrollToEnd();
@@ -307,7 +306,7 @@ public class ChatScreen
         ChatPerson who = null;
         int rank = 0;
         if (me) who = MePerson();
-        else if (tab == ChatTab.World) who = GameChat.WorldPerson(e.from);
+        else if (tab == ChatTab.World) who = GameChat.WorldPerson(e.from) ?? ServerPerson(e);
         else if (tab == ChatTab.Private) who = c?.with;
         else if (mine != null)
         {
@@ -462,6 +461,14 @@ public class ChatScreen
     }
 
     // ================================================================ helpers
+
+    /// <summary>A real player's World chat line (server chat): face and tag from their castle on the map, if it is there.</summary>
+    static ChatPerson ServerPerson(Entry e)
+    {
+        if (string.IsNullOrEmpty(e.senderName)) return null;
+        var c = World.Service?.State?.castles.FirstOrDefault(x => !x.isPlayer && x.id == "u:" + e.from);   // the server's PlayerCastlePrefix
+        return new ChatPerson { id = "u:" + e.from, name = e.senderName, hero = c?.avatar ?? "", tag = c?.tag ?? "" };
+    }
 
     static HeroDefinition Hero(string id) => string.IsNullOrEmpty(id) || GameCatalog.Instance == null ? null : GameCatalog.Instance.Hero(id);
 

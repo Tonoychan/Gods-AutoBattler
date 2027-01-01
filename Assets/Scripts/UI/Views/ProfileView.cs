@@ -38,5 +38,6 @@ public class ProfileView : MonoBehaviour
     public Slider sfxSlider, musicSlider;
     public TMP_Text sfxValue, musicValue;
     public UiToggle buttonSounds;
+    public UiToggle shareUsage;   // analytics + crash reports (Tracking.Consent)
     public TMP_Text info;
 }

@@ -39,6 +39,7 @@ public static partial class HyperCasualKit
     {
         var reg = Screens();
         reg.serverError = SavePrefab<ServerErrorView>(MakeServerError(), ScreenDir, "ServerError", true);
+        reg.consent = SavePrefab<ConsentPopupView>(MakeConsent(), ScreenDir, "Consent", true);
         EditorUtility.SetDirty(reg);
         AssetDatabase.SaveAssets();
         Debug.Log("Server error popup rebuilt.");
@@ -57,6 +58,26 @@ public static partial class HyperCasualKit
         v.message = PText(p, "Message", "Your game and the server got out of step.\nRestart to load your latest saved progress.", 34, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Black);
         TopStrip(v.message.rectTransform, 60, 60, 60, 200);
         (v.restart, _) = PButton(p, "Restart", "Button_Gold", "Restart", 40, BC, new Vector2(0f, 40f), new Vector2(380f, 110f));
+        return root;
+    }
+
+    /// <summary>The one-time "share usage data?" question (Docs/RetentionPlan.md step 1).</summary>
+    static GameObject MakeConsent()
+    {
+        var root = NewUI("Consent");
+        Stretch((RectTransform)root.transform, 0, 0, 0, 0);
+        var v = root.AddComponent<ConsentPopupView>();
+        var p = PModal(root, new Vector2(1100f, 600f), "Help us improve the game", out var dim, out var close, out var title);
+        if (dim != null) dim.interactable = false;
+        if (close != null) close.gameObject.SetActive(false);
+        v.title = title;
+        v.message = PText(p, "Message", "May we collect anonymous usage data (how far you get, how long you play) and crash reports? " +
+                          "It helps us fix problems and make the game better. You can change this any time in Settings.",
+                          32, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Black);
+        v.message.textWrappingMode = TextWrappingModes.Normal;
+        TopStrip(v.message.rectTransform, 70, 50, 70, 250);
+        (v.decline, _) = PButton(p, "Decline", "Button_Red", "No thanks", 36, BC, new Vector2(-230f, 40f), new Vector2(360f, 110f));
+        (v.allow, _) = PButton(p, "Allow", "Button_Gold", "Allow", 40, BC, new Vector2(230f, 40f), new Vector2(360f, 110f));
         return root;
     }
 
@@ -402,7 +423,7 @@ public static partial class HyperCasualKit
         Stretch((RectTransform)sp.transform, 0, top, 0, 0);
         v.settingsPage = sp;
         var box = PImage(sp.transform, "Box", "Card_Outlined");
-        TopStrip(box.rectTransform, 28, 0, 28, 3 * 150f + 20f);
+        TopStrip(box.rectTransform, 28, 0, 28, 4 * 150f + 20f);
         RectTransform Row(string title, string hint, int index)
         {
             var row = NewUI(title, box.transform);
@@ -431,6 +452,8 @@ public static partial class HyperCasualKit
         v.musicValue = PText(music, "Value", "100%", 30, ParchmentKit.Ink, TextAlignmentOptions.Right, PFont.Title, MR, Vector2.zero, new Vector2(100f, 44f));
         var buttons = Row("Button sounds", "The tick when you hover or tap a button", 2);
         v.buttonSounds = PToggle(buttons, "Toggle", MR, new Vector2(-8f, 0f));
+        var usage = Row("Share usage data", "Anonymous play data and crash reports, to improve the game", 3);
+        v.shareUsage = PToggle(usage, "Toggle", MR, new Vector2(-8f, 0f));
 
         v.info = PText(sp.transform, "Info", "Version 0.1 · Player ID", 23, ParchmentKit.InkSoft, TextAlignmentOptions.Center, PFont.Black);
         BottomStrip(v.info.rectTransform, 28, 30, 28, 36);

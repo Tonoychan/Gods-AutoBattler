@@ -166,6 +166,8 @@ async function worldAdmin(req, res, worldPath) {
 }
 app.get("/players-api", (req, res) => worldAdmin(req, res, "/admin/players"));
 app.get("/players-api/:id", (req, res) => worldAdmin(req, res, "/admin/players/" + encodeURIComponent(req.params.id)));
+// The Retention page (public/retention.html): D1/D3/D7 per first-play day, daily actives, server events (RetentionPlan step 1)
+app.get("/retention-api", (req, res) => worldAdmin(req, res, "/admin/retention?days=" + (parseInt(req.query.days, 10) || 30)));
 
 async function resolveVersionName(environment, versionQuery) {
   const env = workspaces.normalizeEnvironment(environment);

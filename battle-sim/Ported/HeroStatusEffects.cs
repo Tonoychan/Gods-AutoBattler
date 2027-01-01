@@ -112,6 +112,25 @@ public sealed class HeroStatusEffects
     public float MaxHealthPercent => Sum(c => e => c.MaxHealthPercent(e));
     public float BuffPower => Mathf.Max(0f, 1f + Sum(c => e => c.BuffPowerPercent(e)) / 100f);
 
+    // ---- counters (2027-01-01) ----
+    bool Has(Func<StatusEffectComponent, StatusEffectInstance, bool> test)
+    {
+        foreach (var e in active)
+            foreach (var c in e.Definition.components)
+                if (c != null && test(c, e)) return true;
+        return false;
+    }
+    public bool BlocksRevive => Has((c, e) => c.BlocksRevive(e));
+    public bool BlocksExecute => Has((c, e) => c.BlocksExecute(e));
+    public bool IgnoresTaunt => Has((c, e) => c.IgnoresTaunt(e));
+    public float ReductionIgnored => Mathf.Clamp01(Max(c => c.ReductionIgnoredPercent) / 100f);
+    public bool BlocksExtraAttacks => Has((c, e) => c.BlocksExtraAttacks(e));
+    public bool PassivesSuppressed => Has((c, e) => c.SuppressesPassives(e));
+    public float CritChanceAgainst => Sum(c => e => c.CritChanceAgainstPercent(e)) / 100f;
+    public float CritDamageAgainst => Sum(c => e => c.CritDamageAgainstPercent(e)) / 100f;
+    /// <summary>Unity clears effects at death and remembers the seal; here a dead hero keeps its effects.</summary>
+    public bool SealedAtDeath => BlocksRevive;
+
     public float CounterChance(out float power)
     {
         power = fightBonuses.counterPower;

@@ -25,6 +25,9 @@ public class BattleHeaderView : MonoBehaviour
     public TMP_Text countdownText;
     public GameObject countdownHint;
 
+    [Header("Bottom corners: recent skills and active effects")]
+    public BattleSideView leftSide, rightSide;
+
     [Header("Pause panel")]
     public GameObject pausePanel;
     public Button resume;

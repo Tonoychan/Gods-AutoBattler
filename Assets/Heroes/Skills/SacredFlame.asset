@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SacredFlame
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Sacred Flame
-  description: '40% chance on each attack: Burn for 10% of Agni''s attack as magical damage per round for 3 rounds (stacks up to 3).'
+  description: '40% chance on each attack: Burn for 20% of Agni''s attack as magical damage per round for 3 rounds (stacks up to 3).'
   icon: {fileID: 21300000, guid: 04841b8a9cae96b42aa2a2689b689515, type: 3}
   color: {r: 1, g: 0.3529412, b: 0.101960786, a: 1}
   category: 0
@@ -33,6 +33,7 @@ MonoBehaviour:
     includeSummons: 0
     row: 0
     maxHealthPercent: 0
+    moreBelowOwnerHp: []
   delivery: 2
   vfx:
     style: 0
@@ -44,9 +45,15 @@ MonoBehaviour:
     beamColor: {r: 0, g: 0, b: 0, a: 0}
     beamSize: 1
     beamEveryTarget: 0
+    skyStrike: 0
+    impactOnTop: 0
+    fromBehind: 0
+    towardTargets: 0
+    tintSlam: 0
   actions:
   - rid: 6069777049141117280
   passiveEffect: {fileID: 0}
+  passiveForTeam: 0
   references:
     version: 2
     RefIds:
@@ -55,10 +62,23 @@ MonoBehaviour:
       data:
         chancePercent: 40
         everyNthAttack: 1
+        ownerBelowPercent: 0
         replacesAttack: 0
     - rid: 6069777049141117280
       type: {class: ApplyEffectAction, ns: , asm: Assembly-CSharp}
       data:
+        elsewhere: 0
+        elsewhereTargets:
+          side: 0
+          count: 0
+          number: 2
+          pick: 0
+          includeSelf: 1
+          excludeAttackTarget: 0
+          includeSummons: 0
+          row: 0
+          maxHealthPercent: 0
+          moreBelowOwnerHp: []
         effect: {fileID: 11400000, guid: de3edcb77a91c2641a9a3f19b083a780, type: 2}
         durationRounds: 0
         chancePercent: 100

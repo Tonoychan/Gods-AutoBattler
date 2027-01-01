@@ -271,7 +271,8 @@ public class WouldDieTrigger : SkillTrigger
     public override string Describe() => $"When {Watch.Text(watch)} would die, saves it";
 
     public override bool WouldSave(SkillState state, IBattle battle, HeroCombatant dying) =>
-        dying != null && !dying.IsSummon && Watch.Heroes(watch, state.Owner, battle).Contains(dying);
+        dying != null && !dying.IsSummon && Watch.Heroes(watch, state.Owner, battle).Contains(dying) &&
+        !(dying.Effects != null && dying.Effects.BlocksRevive);   // Soul Seal
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -406,4 +407,13 @@ public class StartAndHealthTrigger : SkillTrigger
         }
         return false;
     }
+}
+
+/// <summary>What a stun stops (user, 2027-01-01): the normal attack (the turn is skipped) and Active and Assault skills,
+/// whatever sets them off. Command and Passive skills, and heroes' own skills, keep working.</summary>
+public static class StunRule
+{
+    public static bool Stops(SkillDefinition skill) => skill != null && (skill.type == SkillType.Active || skill.type == SkillType.Assault);
+    public static bool Stops(SkillState state) =>
+        state != null && Stops(state.Definition) && state.Owner != null && state.Owner.Effects != null && state.Owner.Effects.IsTurnBlocked;
 }

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: 29_Sunder
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Sunder
-  description: '30% chance on turn: 2 enemies -15% armour and magic resist for 2 rounds.'
+  description: '50% chance on turn: 2 enemies -15% armour and magic resist for 2 rounds.'
   icon: {fileID: 21300000, guid: 50fb6caf8baed6444ad7fce208b6cfb0, type: 3}
   color: {r: 0.76862746, g: 0.41568628, b: 0.22745098, a: 1}
   category: 1
@@ -33,6 +33,7 @@ MonoBehaviour:
     includeSummons: 0
     row: 0
     maxHealthPercent: 0
+    moreBelowOwnerHp: []
   delivery: 2
   vfx:
     style: 0
@@ -44,20 +45,38 @@ MonoBehaviour:
     beamColor: {r: 0, g: 0, b: 0, a: 0}
     beamSize: 1
     beamEveryTarget: 0
+    skyStrike: 0
+    impactOnTop: 0
+    fromBehind: 0
+    towardTargets: 0
+    tintSlam: 0
   actions:
   - rid: 6069777049141116996
   passiveEffect: {fileID: 0}
+  passiveForTeam: 0
   references:
     version: 2
     RefIds:
     - rid: 6069777049141116995
       type: {class: ChanceTrigger, ns: , asm: Assembly-CSharp}
       data:
-        chancePercent: 30
+        chancePercent: 50
         replacesAttack: 0
     - rid: 6069777049141116996
       type: {class: ApplyEffectAction, ns: , asm: Assembly-CSharp}
       data:
+        elsewhere: 0
+        elsewhereTargets:
+          side: 0
+          count: 0
+          number: 2
+          pick: 0
+          includeSelf: 1
+          excludeAttackTarget: 0
+          includeSummons: 0
+          row: 0
+          maxHealthPercent: 0
+          moreBelowOwnerHp: []
         effect: {fileID: 11400000, guid: 34cc1c4baeed977469d8aaf7fdcbfcf5, type: 2}
         durationRounds: 0
         chancePercent: 100

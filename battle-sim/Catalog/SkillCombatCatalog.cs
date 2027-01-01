@@ -176,6 +176,7 @@ public sealed class SkillCombatCatalog
             displayName = ReadString(s, "displayName") ?? id,
             color = ReadColor(s, "color"),
             cooldownRounds = Math.Max(0, ReadInt(s, "cooldownRounds")),
+            type = (SkillType)ReadInt(s, "type"),
             maxUsesPerBattle = Math.Max(0, ReadInt(s, "maxUsesPerBattle")),
             resetsEachCycle = !s.TryGetProperty("resetsEachCycle", out var rc) || rc.ValueKind != JsonValueKind.False,
             delivery = (SkillDelivery)ReadInt(s, "delivery"),

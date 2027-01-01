@@ -44,7 +44,7 @@ public sealed class HeroSkills
         source = null;
         foreach (var s in states)
         {
-            if (s.Definition.trigger == null || !s.IsReady(battle.Round)) continue;
+            if (s.Definition.trigger == null || !s.IsReady(battle.Round) || StunRule.Stops(s)) continue;
             if (s.Definition.trigger.CheckReaction(s, battle, out source)) return s;
         }
         return null;

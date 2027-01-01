@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b48a17f840b4fca4fa280e1ab2de076d, type: 3}
+  m_Name: Chilled
+  m_EditorClassIdentifier: Assembly-CSharp::StatusEffectDefinition
+  displayName: Chilled
+  description: -30% speed. Can't get extra attacks.
+  kind: 1
+  icon: {fileID: 21300000, guid: 3c6c6bdf1890c4b44842f1a6fdbb580c, type: 3}
+  shortLabel: CHL
+  color: {r: 0.65882355, g: 0.89411765, b: 1, a: 1}
+  defaultDuration: 2
+  lastsWholeFight: 0
+  survivesCycles: 0
+  maxStacks: 1
+  isControl: 0
+  countsTurns: 0
+  removable: 1
+  endsWhenCasterFalls: 0
+  applyVfx: {fileID: 0}
+  applyVfxSize: 0.35
+  quietApply: 0
+  tickVfx: {fileID: 0}
+  tickVfxCount: 3
+  tickVfxSize: 0.1
+  idleVfx: {fileID: 0}
+  idleVfxSize: 0.12
+  headMark: 0
+  applyText: 
+  bindMark: 0
+  woundMark: 0
+  glowWhileActive: 0
+  statueSprite: {fileID: 0}
+  statueTint: {r: 1, g: 1, b: 1, a: 1}
+  components:
+  - rid: 7107699484560720266
+  - rid: 7107699484560720267
+  references:
+    version: 2
+    RefIds:
+    - rid: 7107699484560720266
+      type: {class: StatModifierComponent, ns: , asm: Assembly-CSharp}
+      data:
+        stat: 2
+        percent: -30
+        flat: 0
+    - rid: 7107699484560720267
+      type: {class: NoExtraAttackComponent, ns: , asm: Assembly-CSharp}
+      data: 

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: 10_DisarmingStrike
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Disarming Strike
-  description: '20% chance after a normal attack: Disarm for 2 rounds (can''t normal attack; skills still work).'
+  description: '16% chance after a normal attack: Disarm for 2 rounds (can''t normal attack; skills still work).'
   icon: {fileID: 21300000, guid: d90b0dfed1b3cc84693092ad13bfe3c4, type: 3}
   color: {r: 0.7882353, g: 0.7882353, b: 0.7882353, a: 1}
   category: 1
@@ -46,6 +46,8 @@ MonoBehaviour:
     beamSize: 1
     beamEveryTarget: 0
     skyStrike: 0
+    impactOnTop: 0
+    fromBehind: 0
     towardTargets: 0
     tintSlam: 0
   actions:
@@ -58,7 +60,7 @@ MonoBehaviour:
     - rid: 6069777049141116949
       type: {class: AttackTrigger, ns: , asm: Assembly-CSharp}
       data:
-        chancePercent: 20
+        chancePercent: 16
         everyNthAttack: 1
         ownerBelowPercent: 0
         replacesAttack: 0

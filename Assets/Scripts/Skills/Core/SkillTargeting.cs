@@ -41,6 +41,7 @@ public enum TargetPick
     [Tooltip("Heroes with the most removable debuffs first; random when nobody has one (cleanses).")] MostDebuffs,
     [Tooltip("Units with a shield first (biggest first, summons included); else the attacked enemy, else the battle's rule.")] Shielded,
     [Tooltip("Farthest from the caster: the rearmost of the other team's lineup.")] Farthest,
+    [Tooltip("Heroes with the most effects from passive skills first; random when nobody has one (Suppress).")] MostPassives,
 }
 
 /// <summary>Who a skill affects. Only living heroes are ever picked.</summary>
@@ -121,6 +122,7 @@ public class SkillTargeting
         TargetPick.MostDebuffs => "debuffed first",
         TargetPick.Shielded => "shielded first",
         TargetPick.Farthest => "rearmost",
+        TargetPick.MostPassives => "most passives first",
         _ => "random",
     };
 
@@ -226,6 +228,9 @@ public class SkillTargeting
                 return from[Mathf.Min(from.Count - 1, (int)(Rand() * from.Count))];
             case TargetPick.MostDebuffs:
                 return pool.OrderByDescending(h => h.Effects != null ? h.Effects.Active.Count(e => e.Definition.kind == EffectKind.Debuff && e.Definition.removable) : 0)
+                           .ThenBy(_ => Rand()).First();
+            case TargetPick.MostPassives:
+                return pool.OrderByDescending(h => h.Effects != null ? h.Effects.Active.Count(e => e.FromPassive) : 0)
                            .ThenBy(_ => Rand()).First();
             case TargetPick.Shielded:
                 var shielded = pool.Where(h => h.Health.Shield > 0).OrderByDescending(h => h.Health.Shield).FirstOrDefault();

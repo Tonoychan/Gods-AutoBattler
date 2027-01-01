@@ -51,6 +51,7 @@ static class StatusEffectComponentJson
             {
                 appliesTo = (DamageFilter)SkillCombatCatalogReadInt(el, "appliesTo"),
                 percent = SkillCombatCatalogReadFloat(el, "percent", -10f),
+                belowHealthPercent = SkillCombatCatalogReadFloat(el, "belowHealthPercent", 0f),
             },
             "ConditionalDamageComponent" => new ConditionalDamageComponent
             {
@@ -81,6 +82,17 @@ static class StatusEffectComponentJson
             {
                 percent = SkillCombatCatalogReadFloat(el, "percent", -50f),
             },
+            "SoulSealComponent" => new SoulSealComponent(),
+            "DeathWardComponent" => new DeathWardComponent(),
+            "KeenSightComponent" => new KeenSightComponent { summonBonusPercent = SkillCombatCatalogReadFloat(el, "summonBonusPercent", 50f) },
+            "StalwartComponent" => new StalwartComponent
+            {
+                critChance = SkillCombatCatalogReadFloat(el, "critChance", 10f),
+                critDamage = SkillCombatCatalogReadFloat(el, "critDamage", 25f),
+            },
+            "PiercingWillComponent" => new PiercingWillComponent { ignorePercent = SkillCombatCatalogReadFloat(el, "ignorePercent", 100f) },
+            "NoExtraAttackComponent" => new NoExtraAttackComponent(),
+            "SuppressPassivesComponent" => new SuppressPassivesComponent(),
             "LifestealComponent" => new LifestealComponent { percent = SkillCombatCatalogReadFloat(el, "percent", 15f) },
             "ReflectDamageComponent" => new ReflectDamageComponent
             {

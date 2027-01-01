@@ -20,6 +20,71 @@ public static partial class HyperCasualKit
         UnityEditor.AssetDatabase.SaveAssets();
     }
 
+    /// <summary>One bottom corner: recent skills above, active effects below, rows collapse when hidden (mirrored on the right).</summary>
+    static BattleSideView MakeBattleSide(Transform parent, bool right)
+    {
+        const float W = 520f, H = 60f;   // phone-readable (about 7 cm tall screen = 1080 units)
+        var root = NewUI(right ? "EnemySide" : "PlayerSide", parent);
+        var rt = (RectTransform)root.transform;
+        Pin(rt, right ? BR : BL, new Vector2(right ? -24f : 24f, 24f), new Vector2(W, 0f));
+        var layout = root.AddComponent<VerticalLayoutGroup>();
+        layout.spacing = 6f;
+        layout.childAlignment = right ? TextAnchor.LowerRight : TextAnchor.LowerLeft;
+        layout.childControlWidth = layout.childControlHeight = true;
+        layout.childForceExpandWidth = true;
+        layout.childForceExpandHeight = false;
+        var fit = root.AddComponent<ContentSizeFitter>();
+        fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        var v = root.AddComponent<BattleSideView>();
+
+        BattleSideView.Row Row(string name, bool withInfo)
+        {
+            var r = new BattleSideView.Row();
+            var bg = PImage(root.transform, name, "Pill_Dark");
+            bg.color = new Color(1f, 1f, 1f, 0.78f);
+            r.root = bg.gameObject;
+            var le = r.root.AddComponent<LayoutElement>();
+            le.preferredHeight = H;
+            r.group = r.root.AddComponent<CanvasGroup>();
+            r.group.blocksRaycasts = false;
+            var side = right ? MR : ML;
+            float dir = right ? -1f : 1f;
+            r.frame = PSolid(bg.transform, "Frame", Color.white);
+            Pin(r.frame.rectTransform, side, new Vector2(4f * dir, 0f), new Vector2(52f, 52f));
+            r.icon = PSolid(r.frame.transform, "Icon", Color.white);
+            r.icon.preserveAspect = true;
+            Stretch(r.icon.rectTransform, 2, 2, 2, 2);
+            if (withInfo)
+            {
+                // rounds left in the icon's corner, as the badges over the heroes
+                r.rounds = PText(r.frame.transform, "Rounds", "2", 26, Color.white, TextAlignmentOptions.BottomRight, PFont.TitleOutlined);
+                Stretch(r.rounds.rectTransform, 0, 0, -3, -4);
+            }
+            var align = right ? TextAlignmentOptions.Right : TextAlignmentOptions.Left;
+            r.title = PText(bg.transform, "Title", "War Cry", 28, Color.white, align, PFont.Black, side, new Vector2(66f * dir, 1f), new Vector2(withInfo ? 250f : W - 80f, 44f));
+            r.title.overflowMode = TextOverflowModes.Ellipsis;
+            if (withInfo)
+            {
+                r.info = PText(bg.transform, "Info", "5 heroes", 24, ParchmentKit.Hex("E8D9B8"), right ? TextAlignmentOptions.Left : TextAlignmentOptions.Right,
+                               PFont.Black, right ? ML : MR, new Vector2(-14f * dir, 1f), new Vector2(180f, 40f));
+                r.info.overflowMode = TextOverflowModes.Ellipsis;
+            }
+            r.root.SetActive(false);
+            return r;
+        }
+
+        v.feed = new BattleSideView.Row[1];   // the latest skill; more would climb into the heroes
+        for (int i = 0; i < v.feed.Length; i++) v.feed[i] = Row("Skill" + i, false);
+        var gap = NewUI("Gap", root.transform);
+        gap.AddComponent<LayoutElement>().preferredHeight = 6f;
+        v.effects = new BattleSideView.Row[3];
+        for (int i = 0; i < v.effects.Length; i++) v.effects[i] = Row("Effect" + i, true);
+        v.more = PText(root.transform, "More", "+2 more", 26, ParchmentKit.Hex("FFD877"), right ? TextAlignmentOptions.Right : TextAlignmentOptions.Left, PFont.TitleOutlined);
+        v.more.gameObject.AddComponent<LayoutElement>().preferredHeight = 34f;
+        v.more.gameObject.SetActive(false);
+        return v;
+    }
+
     /// <summary>
     /// The battle HUD (full screen, clicks pass through): pause, stage and round at the top left, the team-health bar
     /// in the middle, the speed button at the top right, and the pause panel.
@@ -113,6 +178,10 @@ public static partial class HyperCasualKit
         }
         (v.speed, v.speedLabel) = Corner("Speed", "1×", 44f, -24f, 124f);
         (v.skip, _) = Corner("Skip", "Skip", 38f, -160f, 140f);
+
+        // ---- bottom corners: the skills each side just used and the effects on it (your team left, the enemy right)
+        v.leftSide = MakeBattleSide(go.transform, false);
+        v.rightSide = MakeBattleSide(go.transform, true);
 
         // ---- pause panel
         var panelRoot = NewUI("PausePanel", go.transform);

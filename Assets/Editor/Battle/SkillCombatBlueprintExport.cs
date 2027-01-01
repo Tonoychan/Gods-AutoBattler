@@ -119,7 +119,8 @@ public static class SkillCombatBlueprintExport
             case GuaranteedCritComponent gc:
                 return $"{{\"type\":\"GuaranteedCritComponent\",\"usedUpByNextAttack\":{B(gc.usedUpByNextAttack)}}}";
             case DamageTakenModifierComponent dt:
-                return $"{{\"type\":\"DamageTakenModifierComponent\",\"appliesTo\":{(int)dt.appliesTo},\"percent\":{F(dt.percent)}}}";
+                return $"{{\"type\":\"DamageTakenModifierComponent\",\"appliesTo\":{(int)dt.appliesTo},\"percent\":{F(dt.percent)}" +
+                       (dt.belowHealthPercent > 0f ? $",\"belowHealthPercent\":{F(dt.belowHealthPercent)}" : "") + "}";
             case ConditionalDamageComponent cd:
                 return $"{{\"type\":\"ConditionalDamageComponent\",\"condition\":{(int)cd.condition},\"healthPercent\":{F(cd.healthPercent)},\"appliesTo\":{(int)cd.appliesTo},\"percent\":{F(cd.percent)}}}";
             case CritModifierComponent cr:
@@ -132,6 +133,14 @@ public static class SkillCombatBlueprintExport
                 return $"{{\"type\":\"HealingReceivedComponent\",\"percent\":{F(hr.percent)}}}";
             case BuffPowerComponent bp:
                 return $"{{\"type\":\"BuffPowerComponent\",\"percent\":{F(bp.percent)}}}";
+            case KeenSightComponent ks:
+                return $"{{\"type\":\"KeenSightComponent\",\"summonBonusPercent\":{F(ks.summonBonusPercent)}}}";
+            case StalwartComponent st:
+                return $"{{\"type\":\"StalwartComponent\",\"critChance\":{F(st.critChance)},\"critDamage\":{F(st.critDamage)}}}";
+            case PiercingWillComponent pw:
+                return $"{{\"type\":\"PiercingWillComponent\",\"ignorePercent\":{F(pw.ignorePercent)}}}";
+            case SoulSealComponent or DeathWardComponent or NoExtraAttackComponent or SuppressPassivesComponent:
+                return $"{{\"type\":\"{c.GetType().Name}\"}}";
             case LifestealComponent ls:
                 return $"{{\"type\":\"LifestealComponent\",\"percent\":{F(ls.percent)}}}";
             case ReflectDamageComponent rf:
@@ -179,6 +188,7 @@ public static class SkillCombatBlueprintExport
         sb.Append(',');
         sb.Append("\"color\":").Append(SerializeColor(s.color));
         sb.Append(',');
+        sb.Append(JsonKv("type", (int)s.type)).Append(',');
         sb.Append(JsonKv("cooldownRounds", s.cooldownRounds));
         sb.Append(',');
         sb.Append(JsonKv("maxUsesPerBattle", s.maxUsesPerBattle));

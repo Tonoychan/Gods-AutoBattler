@@ -169,6 +169,7 @@ public class GachaScreen
     void Summon(int pulls)
     {
         if (reveal != null) return;
+        Tracking.Event("summon", ("count", pulls));
         var inv = PlayerInventory.Current;
         int cost = banner.Cost(pulls);
         if (inv.coins < cost)

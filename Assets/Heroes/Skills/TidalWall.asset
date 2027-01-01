@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: TidalWall
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Tidal Wave
-  description: '25% chance each round: a tidal wave crashes over all enemies for 60% magical damage, and all allies gain +5% max HP for the rest of the cycle (stacks up to 3 times).'
+  description: '25% chance each round: a tidal wave crashes over all enemies for 50% magical damage, and all allies gain +5% max HP for the rest of the cycle (stacks up to 3 times).'
   icon: {fileID: 21300000, guid: c40c7dd254a2ee94c88a40affd85c57a, type: 3}
   color: {r: 0.24705882, g: 0.6627451, b: 0.9607843, a: 1}
   category: 0
@@ -46,6 +46,8 @@ MonoBehaviour:
     beamSize: 1
     beamEveryTarget: 0
     skyStrike: 0
+    impactOnTop: 0
+    fromBehind: 0
     towardTargets: 0
     tintSlam: 0
   actions:
@@ -80,7 +82,7 @@ MonoBehaviour:
         amount:
           source: 0
           stat: 4
-          multiplier: 0.6
+          multiplier: 0.5
           flat: 0
         canDodge: 1
         canCrit: 1

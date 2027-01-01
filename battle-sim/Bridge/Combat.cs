@@ -13,7 +13,9 @@ public static class Combat
         var tFx = target.Effects;
 
         if (aFx != null) raw *= aFx.OutgoingMultiplier(spec.type, target);
-        if (tFx != null) raw *= tFx.IncomingMultiplier(spec.type);
+        float incoming = tFx != null ? tFx.IncomingMultiplier(spec.type) : 1f;
+        if (incoming < 1f && aFx != null) incoming = 1f - (1f - incoming) * (1f - aFx.ReductionIgnored);   // Piercing Will
+        raw *= incoming;
 
         var mods = new HitModifiers { armourPenetration = spec.armourPenetration };
         if (aFx != null)
@@ -23,7 +25,12 @@ public static class Combat
             mods.ignoreDodge = aFx.IgnoreDodge;
             mods.missChance = aFx.MissChance;
         }
-        if (tFx != null) mods.dodgeBonus = tFx.DodgeBonus;
+        if (tFx != null)
+        {
+            mods.dodgeBonus = tFx.DodgeBonus;
+            mods.critChanceBonus += tFx.CritChanceAgainst;   // Stalwart
+            mods.critDamageBonus += tFx.CritDamageAgainst;
+        }
 
         var attackerStats = attacker != null ? attacker.Hero.Stats : default;
         var r = CombatFormulas.ResolveDamage(raw, attackerStats, target.Hero.Stats, spec.type, mods,

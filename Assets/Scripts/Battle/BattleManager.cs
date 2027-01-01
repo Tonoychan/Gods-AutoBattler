@@ -108,6 +108,8 @@ public class BattleManager : MonoBehaviour, IBattle
 
     /// <summary>Raised when a fight starts / ends (the test scene locks its setup panel meanwhile).</summary>
     public event System.Action FightStarted, FightEnded;
+    /// <summary>A hero used a skill (not passives switching on): the HUD's recent-skills list.</summary>
+    public event System.Action<HeroCombatant, SkillDefinition> SkillUsed;
     /// <summary>Raised at the start of every round (round number).</summary>
     public event System.Action<int> RoundStarted;
 
@@ -598,6 +600,8 @@ public class BattleManager : MonoBehaviour, IBattle
             foreach (var h in state.Definition.passiveForTeam ? TeamOf(c).Where(x => !x.IsSummon && !x.Health.IsDead).ToList() : new List<HeroCombatant> { c })
             {
                 h.Effects.Apply(fx, fx.defaultDuration, c);
+                var inst = h.Effects.Get(fx);
+                if (inst != null) { inst.FromPassive = true; inst.Source = state.Definition; }   // Suppress switches it off; the badge shows the skill's icon
                 SkillVfxPlayer.EffectApplied(h, fx);
             }
             string from = fx.DisplayName == state.Definition.DisplayName ? "" : $" <color=#9aa4b5>({SkillName(state.Definition)})</color>";
@@ -609,7 +613,7 @@ public class BattleManager : MonoBehaviour, IBattle
 
     public void GrantExtraAttack(HeroCombatant hero)
     {
-        if (hero != null) extraAttacks.Add(hero);
+        if (hero != null && !(hero.Effects != null && hero.Effects.BlocksExtraAttacks)) extraAttacks.Add(hero);   // Chilling Wind
     }
 
     /// <summary>Extra normal attacks granted this turn (Rally).</summary>
@@ -707,7 +711,7 @@ public class BattleManager : MonoBehaviour, IBattle
 
         float factor = 1f;
         var guarded = defender;
-        if (!defender.IsSummon) defender = Combat.Intercept(this, defender, out factor);
+        if (!defender.IsSummon && !(attacker.Effects != null && attacker.Effects.IgnoresTaunt)) defender = Combat.Intercept(this, defender, out factor);
         bool stepIn = defender != guarded && !Instant;   // the guard is seen stepping in front of the ally
         if (stepIn) yield return defender.StepInFront(guarded, attacker);
         // Mirror skills that fire on this attack roll now, so their mirror images strike together with it
@@ -760,7 +764,7 @@ public class BattleManager : MonoBehaviour, IBattle
         {
             if (defender.Health.IsDead || attacker.Health.IsDead || Winner() != null) yield break;
             var trigger = state.Definition.trigger;
-            if (trigger == null || !state.IsReady(Round)) continue;
+            if (trigger == null || !state.IsReady(Round) || StunRule.Stops(state)) continue;
             if (!trigger.CheckAttacked(state, this, null, attacker, out var source)) continue;
             bool used = false;
             yield return TryUseSkill(defender, state, source, attacker, ok => used = ok);
@@ -922,6 +926,7 @@ public class BattleManager : MonoBehaviour, IBattle
         var skill = state.Definition;
         var caster = ctx.Caster;
         caster.Skills.MarkUsed(state, Round, ctx.TriggerSource);
+        if (skill.trigger == null || !skill.trigger.IsPassive) SkillUsed?.Invoke(caster, skill);
 
         if (skill.trigger != null && skill.trigger.IsPassive)
         {
@@ -1063,8 +1068,8 @@ public class BattleManager : MonoBehaviour, IBattle
 
         for (int guard = 0; guard < 20 && Winner() == null; guard++)
         {
-            var reactors = Everyone.Where(c => c.Skills != null && !c.Health.IsDead && !c.IsSummon && !c.IsDummy && !IsSilenced(c) &&
-                                               (c.Effects == null || !c.Effects.IsTurnBlocked))
+            // stunned heroes still react with Command and Passive skills (StunRule, checked in ChooseReaction)
+            var reactors = Everyone.Where(c => c.Skills != null && !c.Health.IsDead && !c.IsSummon && !c.IsDummy && !IsSilenced(c))
                                    .OrderByDescending(c => c.Hero.Stats.speed).ToList();
             bool reacted = false;
             foreach (var c in reactors)
@@ -1299,9 +1304,10 @@ public class BattleManager : MonoBehaviour, IBattle
         }
 
         // summons are only attacked when they taunt, or when they guard the hero that was picked
+        bool keen = attacker.Effects != null && attacker.Effects.IgnoresTaunt;   // Keen Sight: no taunts, no bodyguards
         var pick = PickFrom(attacker, EnemiesOf(attacker)
-            .Where(c => !c.Health.IsDead && (!c.IsSummon || (c.Effects != null && c.Effects.IsTaunting))).ToList());
-        var guard = GuardOf(pick);
+            .Where(c => !c.Health.IsDead && (!c.IsSummon || (!keen && c.Effects != null && c.Effects.IsTaunting))).ToList(), keen);
+        var guard = keen ? pick : GuardOf(pick);
         if (guard != pick) Log($"  {Name(guard)} steps in front of {Name(pick)}");
         return guard;
     }
@@ -1315,11 +1321,11 @@ public class BattleManager : MonoBehaviour, IBattle
         return guard != null ? guard : target;
     }
 
-    HeroCombatant PickFrom(HeroCombatant attacker, List<HeroCombatant> alive)
+    HeroCombatant PickFrom(HeroCombatant attacker, List<HeroCombatant> alive, bool ignoreTaunt = false)
     {
         if (alive.Count == 0) return null;
         // taunt: if any candidate taunts, attacks must go to one of them
-        var taunters = alive.Where(c => c.Effects != null && c.Effects.IsTaunting).ToList();
+        var taunters = ignoreTaunt ? new List<HeroCombatant>() : alive.Where(c => c.Effects != null && c.Effects.IsTaunting).ToList();
         if (taunters.Count > 0) alive = taunters;
         switch (targetRule)
         {

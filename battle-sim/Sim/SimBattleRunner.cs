@@ -212,7 +212,7 @@ public sealed class SimBattleRunner : IBattle
         if (!EnemiesOf(attacker).Contains(defender)) { skills.AttacksMade++; BasicAttack(attacker, defender, null); return; }
 
         float factor = 1f;
-        if (!defender.IsSummon) defender = Combat.Intercept(this, defender, out factor);
+        if (!defender.IsSummon && !attacker.Effects.IgnoresTaunt) defender = Combat.Intercept(this, defender, out factor);
         skills.AttacksMade++;
         var mirrors = new List<MirrorStrike>();
         if (!silenced)
@@ -253,7 +253,7 @@ public sealed class SimBattleRunner : IBattle
         {
             if (defender.Health.IsDead || attacker.Health.IsDead || Winner() != null) return;
             var trigger = state.Definition.trigger;
-            if (trigger == null || !state.IsReady(Round)) continue;
+            if (trigger == null || !state.IsReady(Round) || StunRule.Stops(state)) continue;
             if (!trigger.CheckAttacked(state, this, SimRng.Current, attacker, out var source)) continue;
             TryUseSkill(defender, state, source, attacker);
             AnnounceDeaths();
@@ -384,7 +384,11 @@ public sealed class SimBattleRunner : IBattle
             var fx = state.Definition.passiveEffect;
             if (fx == null) continue;
             foreach (var h in state.Definition.passiveForTeam ? TeamOf(c).Where(x => !x.IsSummon && !x.Health.IsDead).ToList() : [c])
+            {
                 h.Effects.Apply(fx, fx.defaultDuration, c);
+                var inst = h.Effects.Get(fx);
+                if (inst != null) inst.FromPassive = true;
+            }
         }
     }
 
@@ -494,7 +498,7 @@ public sealed class SimBattleRunner : IBattle
 
         for (int guard = 0; guard < 20 && Winner() == null; guard++)
         {
-            var reactors = Everyone.Where(c => !c.Health.IsDead && !c.IsSummon && !c.IsDummy && !c.Effects.IsSilenced && !c.Effects.IsTurnBlocked)
+            var reactors = Everyone.Where(c => !c.Health.IsDead && !c.IsSummon && !c.IsDummy && !c.Effects.IsSilenced)
                 .OrderByDescending(c => c.Hero.Stats.speed).ToList();
             bool reacted = false;
             foreach (var c in reactors)
@@ -621,17 +625,18 @@ public sealed class SimBattleRunner : IBattle
             }
         }
 
-        var alive = EnemiesOf(attacker).Where(c => !c.Health.IsDead && (!c.IsSummon || c.Effects.IsTaunting)).ToList();
+        bool keen = attacker.Effects.IgnoresTaunt;   // Keen Sight: no taunts, no bodyguards
+        var alive = EnemiesOf(attacker).Where(c => !c.Health.IsDead && (!c.IsSummon || (!keen && c.Effects.IsTaunting))).ToList();
         if (alive.Count == 0) return null;
-        var pick = PickFrom(attacker, alive);
-        var guard = GuardOf(pick);
+        var pick = PickFrom(attacker, alive, keen);
+        var guard = keen ? pick : GuardOf(pick);
         if (guard != pick) Log($"  {NameOf(guard)} steps in front of {NameOf(pick)}");
         return guard;
     }
 
-    HeroCombatant PickFrom(HeroCombatant attacker, List<HeroCombatant> alive)
+    HeroCombatant PickFrom(HeroCombatant attacker, List<HeroCombatant> alive, bool ignoreTaunt = false)
     {
-        var taunters = alive.Where(c => c.Effects.IsTaunting).ToList();
+        var taunters = ignoreTaunt ? new List<HeroCombatant>() : alive.Where(c => c.Effects.IsTaunting).ToList();
         if (taunters.Count > 0) alive = taunters;
         return Targeting switch
         {
@@ -710,7 +715,7 @@ public sealed class SimBattleRunner : IBattle
 
     public void GrantExtraAttack(HeroCombatant hero)
     {
-        if (hero != null) extraAttacks.Add(hero);
+        if (hero != null && !hero.Effects.BlocksExtraAttacks) extraAttacks.Add(hero);   // Chilling Wind
     }
 
     public void Revive(HeroCombatant hero, int health)

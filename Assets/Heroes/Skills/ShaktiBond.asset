@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ShaktiBond
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Shakti Bond
-  description: 'An ally drops below 40% HP (once per ally): instantly heals that ally for 25% of their max HP.'
+  description: 'An ally drops below 40% HP (once per ally): instantly heals that ally for 11% of their max HP.'
   icon: {fileID: 21300000, guid: 5787a696cbd3006408ddb5f733920f49, type: 3}
   color: {r: 0.4, g: 1, b: 0.6, a: 1}
   category: 0
@@ -33,6 +33,7 @@ MonoBehaviour:
     includeSummons: 0
     row: 0
     maxHealthPercent: 0
+    moreBelowOwnerHp: []
   delivery: 2
   vfx:
     style: 0
@@ -44,9 +45,15 @@ MonoBehaviour:
     beamColor: {r: 0, g: 0, b: 0, a: 0}
     beamSize: 1
     beamEveryTarget: 0
+    skyStrike: 0
+    impactOnTop: 0
+    fromBehind: 0
+    towardTargets: 0
+    tintSlam: 0
   actions:
   - rid: 6069777031527661715
   passiveEffect: {fileID: 0}
+  passiveForTeam: 0
   references:
     version: 2
     RefIds:
@@ -60,9 +67,21 @@ MonoBehaviour:
     - rid: 6069777031527661715
       type: {class: HealAction, ns: , asm: Assembly-CSharp}
       data:
+        elsewhere: 0
+        elsewhereTargets:
+          side: 0
+          count: 0
+          number: 2
+          pick: 0
+          includeSelf: 1
+          excludeAttackTarget: 0
+          includeSummons: 0
+          row: 0
+          maxHealthPercent: 0
+          moreBelowOwnerHp: []
         amount:
           source: 1
           stat: 4
-          multiplier: 25
+          multiplier: 11
           flat: 0
         overflowToShield: 0

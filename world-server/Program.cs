@@ -59,6 +59,8 @@ builder.Services.AddSingleton<WorldPveFightService>();
 builder.Services.AddSingleton<WorldBuildingFightService>();
 builder.Services.AddSingleton<WorldRallyFightService>();
 builder.Services.AddSingleton<WorldChatService>();
+builder.Services.AddSingleton<WorldPrivateChatService>();
+builder.Services.AddSingleton<IdleChest>();
 builder.Services.AddSingleton<WorldMapService>();
 builder.Services.AddSingleton<EventBoards>();
 builder.Services.AddSingleton<PowerSurge>();
@@ -140,6 +142,7 @@ app.Use((ctx, next) =>
     // everything this request does is in its player's kingdom
     if (PlayerId(ctx.User) is not { } id) return next(ctx);
     var db = ctx.RequestServices.GetRequiredService<GameDatabase>();
+    db.MarkSeen(id, DateTime.UtcNow);   // retention: the days each player used the game
     Kingdom.Enter(db.KingdomOf(id));
     // the map asks for its hunt every few seconds: none is an answer, not an error
     if (EventLevels.Refused(db, id, ctx.Request.Path) is { } why)
@@ -180,6 +183,17 @@ app.MapGet("/admin/players", (HttpRequest req, GameDatabase db) =>
         };
     }).ToList();
     return Results.Ok(new { count = rows.Count, players = rows });
+});
+app.MapGet("/admin/retention", (HttpRequest req, GameDatabase db, int? days) =>
+{
+    if (!AdminOk(req)) return Results.Unauthorized();
+    var now = DateTime.UtcNow;
+    int n = Math.Clamp(days ?? 30, 1, 120);
+    return Results.Ok(new
+    {
+        days = db.Retention(now, n),
+        events7d = db.EventCounts(now.AddDays(-7)).Select(e => new { e.kind, e.count, e.players }),
+    });
 });
 app.MapGet("/admin/players/{id}", (HttpRequest req, GameDatabase db, string id) =>
 {
@@ -241,6 +255,7 @@ app.MapPost("/wallet/spend", (ClaimsPrincipal user, GameDatabase db, WalletChang
         return Results.BadRequest(new { error = "invalid_body" });
     var (ok, wallet) = db.Spend(id, body.kind, body.amount);
     if (ok && body.kind == "coins" && body.reason is not ("raided" or "burned")) Activity.Report(db, id, Activity.CoinsSpent, body.amount);
+    if (ok && body.kind == "gems") db.LogEvent(id, "gems_spent", $"{body.amount}:{body.reason}");
     return ok
         ? Results.Ok(WalletJson(wallet!.Value))
         : Results.Conflict(new { error = "insufficient", wallet = wallet == null ? null : WalletJson(wallet.Value) });
@@ -918,7 +933,7 @@ if (app.Environment.IsDevelopment())
     app.MapPost("/debug/event", (EventDebugBody body) =>
         EventSchedule.Force(body.id ?? "", body.action ?? "", body.days, EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok()).RequireAuthorization();
 
-app.MapPost("/gacha/summon", (ClaimsPrincipal user, GachaService gacha, GachaSummonBody body) =>
+app.MapPost("/gacha/summon", (ClaimsPrincipal user, GachaService gacha, GameDatabase db, GachaSummonBody body) =>
 {
     string? id = PlayerId(user);
     if (id == null) return Results.Unauthorized();
@@ -926,6 +941,7 @@ app.MapPost("/gacha/summon", (ClaimsPrincipal user, GachaService gacha, GachaSum
         body.pulls, body.coinCost, body.shrineLevel,
         body.forcedHero, body.forcedHeroShards, body.forcedSkillShards);
     var (ok, res, error) = gacha.Summon(id, req);
+    if (ok) db.LogEvent(id, "summon", body.pulls.ToString());
     if (!ok) return error switch
     {
         "insufficient_coins" => Results.Conflict(new { error }),
@@ -1200,6 +1216,37 @@ app.MapPost("/world/chat/send", (ClaimsPrincipal user, WorldChatService chat, Sh
     if (id == null) return Results.Unauthorized();
     var (ok, msg, error) = chat.Send(id, body);
     return ok ? Results.Ok(msg) : Results.BadRequest(new { error });
+}).RequireAuthorization();
+
+// The idle chest (RetentionPlan step 2): fills while away, up to the cap; the server pays it
+app.MapGet("/idle", (ClaimsPrincipal user, IdleChest idle) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    return Results.Ok(idle.State(id, EventClock.Now));
+}).RequireAuthorization();
+
+app.MapPost("/idle/claim", (ClaimsPrincipal user, IdleChest idle) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    var (paid, wallet, error) = idle.Claim(id, EventClock.Now);
+    return error == null ? Results.Ok(new { paid, wallet = WalletJson(wallet!.Value), next = idle.State(id, EventClock.Now) }) : Results.BadRequest(new { error });
+}).RequireAuthorization();
+
+app.MapGet("/world/dm", (ClaimsPrincipal user, WorldPrivateChatService dm, long sinceId) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    return Results.Ok(dm.Fetch(id, sinceId));
+}).RequireAuthorization();
+
+app.MapPost("/world/dm/send", (ClaimsPrincipal user, WorldPrivateChatService dm, PrivateChatSendRequest body) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    var (msg, error) = dm.Send(id, body);
+    return msg != null ? Results.Ok(msg) : Results.BadRequest(new { error });
 }).RequireAuthorization();
 
 app.MapGet("/world/marches", (ClaimsPrincipal user, WorldMarchService marches) =>

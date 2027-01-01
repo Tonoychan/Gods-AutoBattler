@@ -21,6 +21,7 @@ public class ChatPerson
 public class ChatLine
 {
     public string from;         // person id; ChatService.Me for the player
+    public long id;             // server private message id (0 = offline line)
     public string text;
     public long time;           // UTC ticks
 }
@@ -86,8 +87,11 @@ public static class GameChat
 
     public static IReadOnlyList<ChatLine> World => S.worldLines;
     public static IReadOnlyList<ChatPerson> WorldPeople => S.world;
-    public static IReadOnlyList<ChatConversation> Conversations => S.privates.OrderByDescending(c => c.lines.Count > 0 ? c.lines[^1].time : 0).ToList();
-    public static int UnreadPrivate => S.privates.Sum(c => c.unread);
+    public static IReadOnlyList<ChatConversation> Conversations => Shown.OrderByDescending(c => c.lines.Count > 0 ? c.lines[^1].time : 0).ToList();
+    public static int UnreadPrivate => Shown.Sum(c => c.unread);
+
+    /// <summary>Online: conversations with real players (server); offline: the bot ones.</summary>
+    static IEnumerable<ChatConversation> Shown => S.privates.Where(c => IsServerConversation(c.with.id) == UseServerPrivate);
 
     public static ChatPerson WorldPerson(string id) => S.world.Find(p => p.id == id);
     public static ChatConversation Conversation(string id) => S.privates.Find(c => c.with.id == id);
@@ -96,6 +100,30 @@ public static class GameChat
     // ================================================================ writing
 
     public static bool UseShardChat => WorldOnlinePolicy.WantsServerWorld && ShardChatSync.Active;
+
+    /// <summary>Private chat goes through the world server (real players only).</summary>
+    public static bool UseServerPrivate => ShardChatSync.Active;
+
+    /// <summary>A real player's conversation id: their map castle id (the server's "u:" prefix + player id).</summary>
+    const string ServerPrefix = "u:";
+    static bool IsServerConversation(string id) => id != null && id.StartsWith(ServerPrefix);
+
+    /// <summary>The server player id behind a chat person: "u:id" (World, map) or "m:alliance:id" (an online alliance
+    /// member); null for bots.</summary>
+    public static string ServerPlayerId(string personId)
+    {
+        if (string.IsNullOrEmpty(personId)) return null;
+        if (personId.StartsWith(ServerPrefix)) return personId.Substring(ServerPrefix.Length);
+        if (UseServerPrivate && personId.StartsWith("m:"))
+        {
+            int i = personId.IndexOf(':', 2);
+            return i > 0 && i < personId.Length - 1 ? personId.Substring(i + 1) : null;
+        }
+        return null;
+    }
+
+    /// <summary>Whether Message can be offered for this person (online: only real players).</summary>
+    public static bool CanMessage(string personId) => !UseServerPrivate || ServerPlayerId(personId) != null;
 
     internal static void NotifyShardChanged() => Changed?.Invoke();
 
@@ -114,6 +142,11 @@ public static class GameChat
     /// <summary>Opens (or starts) a private conversation with someone from World or the alliance.</summary>
     public static ChatConversation Open(ChatPerson who)
     {
+        if (UseServerPrivate && ServerPlayerId(who.id) is string pid)
+        {
+            who = Copy(who);
+            who.id = ServerPrefix + pid;   // one conversation per player, however they were tapped
+        }
         var c = Conversation(who.id);
         if (c == null)
         {
@@ -139,12 +172,51 @@ public static class GameChat
 
     public static void SendPrivate(string id, string text)
     {
+        if (UseServerPrivate)
+        {
+            // the line shows when the server has it (MergeServerPrivate)
+            if (ServerPlayerId(id) is string pid && !string.IsNullOrWhiteSpace(text)) ShardChatSync.TrySendPrivate(pid, text.Trim());
+            return;
+        }
         var c = Conversation(id);
         if (c == null || string.IsNullOrWhiteSpace(text)) return;
         c.lines.Add(new ChatLine { from = Me, text = text.Trim(), time = Now.Ticks });
         Trim(c.lines, KeepPrivate);
         if (c.replyAt == 0) c.replyAt = Now.AddSeconds(Random.Range(3f, 10f)).Ticks;
         Save();
+    }
+
+    /// <summary>Newest server private message already here (the next fetch asks for what follows).</summary>
+    public static long LastServerPrivateId => S.privates.Where(c => IsServerConversation(c.with.id)).SelectMany(c => c.lines).Select(l => l.id).DefaultIfEmpty(0).Max();
+
+    /// <summary>Adds server private messages to their conversations (grouped by the other player). True if any were new.</summary>
+    internal static bool MergeServerPrivate(IEnumerable<WorldServer.PrivateChatMessageWire> messages, string myId)
+    {
+        bool added = false;
+        foreach (var m in messages)
+        {
+            if (m == null || string.IsNullOrEmpty(m.fromId)) continue;
+            bool mine = m.fromId == myId;
+            string cid = ServerPrefix + (mine ? m.toId : m.fromId);
+            string otherName = mine ? m.toName : m.fromName;
+            var c = Conversation(cid);
+            if (c == null)
+            {
+                var castle = global::World.Service?.State?.castles.FirstOrDefault(x => x.id == cid);
+                c = new ChatConversation { with = new ChatPerson { id = cid, name = otherName, hero = castle?.avatar ?? "", tag = castle?.tag ?? "" } };
+                S.privates.Add(c);
+            }
+            if (c.lines.Any(l => l.id == m.id)) continue;   // our own line, merged when it was sent
+            long ticks = DateTime.TryParse(m.createdUtc, null, System.Globalization.DateTimeStyles.RoundtripKind, out var at) ? at.ToUniversalTime().Ticks : Now.Ticks;
+            c.lines.Add(new ChatLine { id = m.id, from = mine ? Me : cid, text = m.text, time = ticks });
+            c.lines.Sort((a, b) => a.id.CompareTo(b.id));
+            Trim(c.lines, KeepPrivate);
+            if (!string.IsNullOrEmpty(otherName)) c.with.name = otherName;
+            if (!mine) { c.unread++; c.with.lastSeen = Math.Max(c.with.lastSeen, ticks); }
+            added = true;
+        }
+        if (added) Save();
+        return added;
     }
 
     static ChatPerson Copy(ChatPerson p) => new ChatPerson { id = p.id, name = p.name, hero = p.hero, tag = p.tag, activity = p.activity, lastSeen = p.lastSeen };
@@ -184,7 +256,7 @@ public static class GameChat
 
         foreach (var c in st.privates)
         {
-            if (c.replyAt == 0 || now.Ticks < c.replyAt) continue;
+            if (c.replyAt == 0 || now.Ticks < c.replyAt || IsServerConversation(c.with.id)) continue;   // real players answer themselves
             c.replyAt = 0;
             var last = c.lines.LastOrDefault(l => l.from == Me)?.text ?? "";
             c.lines.Add(new ChatLine { from = c.with.id, text = Reply(last), time = now.Ticks });

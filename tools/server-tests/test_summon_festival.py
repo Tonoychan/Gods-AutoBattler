@@ -32,7 +32,8 @@ def test(server):
     ch = {c["kind"]: c for c in s["chances"]}
     check(s["hero"] == "Shiva" and not s["owned"] and s["left"] == s["guarantee"] == 150 and s["price"] == 200 and s["count"] == 0, "Shiva, for sure with the 150th, 200 coins")
     check(abs(sum(c["festival"] for c in s["chances"]) - 100) < 1e-3 and abs(sum(c["normal"] for c in s["chances"]) - 100) < 1e-3, "both columns of chances add up to 100%")
-    check(ch["hero"]["festival"] == 1 and abs(ch["hero"]["normal"] - 0.025) < 1e-4 and ch["others"]["count"] == 39, "1% instead of 0.025%")
+    n = ch["others"]["count"] + 1   # the launch roster (39 since Maui went seasonal)
+    check(ch["hero"]["festival"] == 1 and abs(ch["hero"]["normal"] - 1 / n) < 1e-4 and n == 39, f"1% instead of {1 / n:.3f}%")
 
     # ---- price and refusals
     w = a.get("/wallet")["coins"]; r = summon(a, 1)

@@ -90,6 +90,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         physicsMode = Physics2D.simulationMode;
         Physics2D.simulationMode = SimulationMode2D.Script;
         StartCoroutine(BootTown());
+        ConsentPopup.ShowIfNeeded();   // once, before the tutorial: may the game send usage data? (RetentionPlan step 1)
     }
 
     IEnumerator BootTown()
@@ -1251,6 +1252,21 @@ public partial class TownController : MonoBehaviour, ISceneReady
         void Event(string label, Sprite look, string action, string done) => debugMenu.Add(label, look, () => DebugEvent(WorldServer.DebugEventsAsync(action), done));
 
         debugMenu.TextTab("INFO", DebugInfo.Text);   // values + last errors for checking a build (COPY to send them)
+        debugMenu.Tab("FIREBASE");   // checking analytics + Crashlytics on a phone (RetentionPlan step 1)
+        debugMenu.Add("SEND TEST EVENT", ui.Orange, () =>
+        {
+            Tracking.Event("debug_test", ("at", System.DateTime.UtcNow.ToString("HH:mm:ss")));
+            return Tracking.Consent == Tracking.ConsentState.Allowed
+                ? "Sent 'debug_test': it shows in Firebase > Analytics > DebugView within a minute (Realtime: a few minutes)"
+                : "Share usage data is off (Settings): nothing is sent";
+        });
+        debugMenu.Add("TEST CRASH (CRASHLYTICS)", ui.Violet, () =>
+        {
+            if (Application.isEditor) return "Only on a phone (it would crash the editor)";
+            if (Tracking.Consent != Tracking.ConsentState.Allowed) return "Share usage data is off (Settings): a crash wouldn't be reported";
+            UnityEngine.Diagnostics.Utils.ForceCrash(UnityEngine.Diagnostics.ForcedCrashCategory.FatalError);   // the app closes; open it again to send the report
+            return "";
+        });
         debugMenu.Tab("DATE");
         Event("GAME DATE: +1 DAY", ui.Orange, "nextDay", "It is a day later: quests, sign-in, deals, Arena, alliance and events");
         Event("GAME DATE: +7 DAYS", ui.Orange, "nextWeek", "It is a week later: weekly resets and prizes");

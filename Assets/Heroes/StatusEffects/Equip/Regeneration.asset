@@ -13,13 +13,14 @@ MonoBehaviour:
   m_Name: Regeneration
   m_EditorClassIdentifier: Assembly-CSharp::StatusEffectDefinition
   displayName: Regeneration
-  description: Heals 12% max HP at the end of every round.
+  description: Heals 5% max HP at the end of every round.
   kind: 0
   icon: {fileID: -651057808, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: RGN
   color: {r: 0.37254903, g: 0.8784314, b: 0.47843137, a: 1}
   defaultDuration: 1
   lastsWholeFight: 1
+  survivesCycles: 0
   maxStacks: 1
   isControl: 0
   countsTurns: 0
@@ -34,8 +35,12 @@ MonoBehaviour:
   idleVfx: {fileID: 0}
   idleVfxSize: 0.12
   headMark: 0
+  applyText: 
   bindMark: 0
   woundMark: 0
+  glowWhileActive: 0
+  statueSprite: {fileID: 0}
+  statueTint: {r: 1, g: 1, b: 1, a: 1}
   components:
   - rid: 6069777049141117013
   references:
@@ -47,5 +52,5 @@ MonoBehaviour:
         amount:
           source: 1
           stat: 4
-          multiplier: 12
+          multiplier: 5
           flat: 0

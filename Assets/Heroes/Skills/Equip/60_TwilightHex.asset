@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: 60_TwilightHex
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   displayName: Twilight Hex
-  description: 'Every 5th round (rounds 5 and 10): enemies below 50% HP get -25% ATK for 2 rounds.'
+  description: 'Every 5th round (rounds 5 and 10): enemies below 50% HP get -50% ATK for 2 rounds.'
   icon: {fileID: 21300000, guid: 307cda7e77c621247a6e5dd40e8fbbec, type: 3}
   color: {r: 0.41568628, g: 0.30980393, b: 0.6901961, a: 1}
   category: 1
@@ -33,6 +33,7 @@ MonoBehaviour:
     includeSummons: 0
     row: 0
     maxHealthPercent: 50
+    moreBelowOwnerHp: []
   delivery: 2
   vfx:
     style: 0
@@ -44,9 +45,15 @@ MonoBehaviour:
     beamColor: {r: 0, g: 0, b: 0, a: 0}
     beamSize: 1
     beamEveryTarget: 0
+    skyStrike: 0
+    impactOnTop: 0
+    fromBehind: 0
+    towardTargets: 0
+    tintSlam: 0
   actions:
   - rid: 6069777049141117200
   passiveEffect: {fileID: 0}
+  passiveForTeam: 0
   references:
     version: 2
     RefIds:
@@ -58,6 +65,18 @@ MonoBehaviour:
     - rid: 6069777049141117200
       type: {class: ApplyEffectAction, ns: , asm: Assembly-CSharp}
       data:
+        elsewhere: 0
+        elsewhereTargets:
+          side: 0
+          count: 0
+          number: 2
+          pick: 0
+          includeSelf: 1
+          excludeAttackTarget: 0
+          includeSummons: 0
+          row: 0
+          maxHealthPercent: 0
+          moreBelowOwnerHp: []
         effect: {fileID: 11400000, guid: 8874a31d07f914344b7ee494e7c45cb7, type: 2}
         durationRounds: 0
         chancePercent: 100

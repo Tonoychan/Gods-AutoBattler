@@ -97,3 +97,13 @@ crashlytics-build.properties
 
 # hosted server secrets (deploy/.env.example is the template)
 /deploy/.env
+
+# Firebase config: not in the public repo (the Android build writes it from the GOOGLE_SERVICES_JSON secret)
+Assets/google-services.json
+Assets/google-services.json.meta
+Assets/StreamingAssets/google-services-desktop.json*
+Assets/Plugins/Android/FirebaseApp.androidlib/
+Assets/Plugins/Android/FirebaseApp.androidlib.meta
+GooglePackages/
+tools/skill-balance/bin/
+tools/skill-balance/obj/

@@ -116,6 +116,7 @@ sealed class CampaignFights(GameDatabase db, HeroCombatData heroes, WorldAllianc
         res.Record.rightName = $"Level {lvl.id}";
         res.Record.backdrop = levelIndex;
         bool won = res.Outcome == SimBattleRunner.Outcome.LeftWon;
+        db.LogEvent(playerId, won ? "stage_win" : "stage_lose", levelIndex.ToString());   // the stage funnel (RetentionPlan step 1)
         bool replay = levelIndex <= p.HighestCleared;
 
         int coins = !won ? 0 : replay ? (int)MathF.Round(FirstClearCoins(levelIndex) * ReplayCoinFactor) : FirstClearCoins(levelIndex);

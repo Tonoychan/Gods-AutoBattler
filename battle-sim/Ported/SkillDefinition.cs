@@ -5,6 +5,7 @@ public class SkillDefinition
 {
     public string displayName = "Skill";
     public Color color = new(1f, 0.85f, 0.3f);
+    public SkillType type;   // Active and Assault stop while stunned (StunRule)
     public int cooldownRounds;
     public int maxUsesPerBattle;
     public bool resetsEachCycle = true;

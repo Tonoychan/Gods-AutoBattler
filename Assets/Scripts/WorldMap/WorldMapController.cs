@@ -1222,8 +1222,8 @@ public partial class WorldMapController : MonoBehaviour, ISceneReady
         {
             id = c.id, name = c.name, tag = c.tag, status = castle.status, statusColor = castle.statusColor,
             avatar = castle.avatar, power = castle.power, honor = castle.honor, info = info,
-            message = () => chatScreen.OpenPrivate(person),
-            invite = canInvite ? () =>
+            message = GameChat.CanMessage(person.id) ? () => chatScreen.OpenPrivate(person) : (Action)null,   // online: real players only
+            invite = canInvite && GameChat.CanMessage(person.id) ? () =>
             {
                 GameChat.Open(person);
                 GameChat.SendPrivate(person.id, $"Join my alliance {mine.name} [{mine.tag}]!");
