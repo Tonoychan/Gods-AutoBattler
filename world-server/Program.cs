@@ -972,6 +972,25 @@ app.MapPost("/rewards/signin", (ClaimsPrincipal user, GameDatabase db, SignInCla
     return Results.Ok(new { claim = GachaSummonJson(new GachaService.GachaSummonResponse(db.GetWallet(id)!.Value, db.GetHeroes(id)!.Value, db.GetSkills(id)!.Value, rewards!)), claimed });
 }).RequireAuthorization();
 
+// The 7-day beginner login (RetentionPlan step 4)
+app.MapGet("/rewards/beginner", (ClaimsPrincipal user, GameDatabase db, int? tzMinutes) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    return Results.Ok(BeginnerLogin.Of(db, id, SignInRewards.LocalNow(tzMinutes ?? 0)));
+}).RequireAuthorization();
+
+app.MapPost("/rewards/beginner", (ClaimsPrincipal user, GameDatabase db, SignInClaimBody body) =>
+{
+    string? id = PlayerId(user);
+    if (id == null) return Results.Unauthorized();
+    if (!db.WalletReady(id) || !db.PlayerHeroesSeededPublic(id) || db.GetSkills(id) == null) return Results.BadRequest(new { error = "not_ready" });
+    var local = SignInRewards.LocalNow(body.tzMinutes);
+    var (rewards, error) = BeginnerLogin.Claim(db, id, local);
+    if (error != null) return Results.BadRequest(new { error, state = BeginnerLogin.Of(db, id, local) });
+    return Results.Ok(new { claim = GachaSummonJson(new GachaService.GachaSummonResponse(db.GetWallet(id)!.Value, db.GetHeroes(id)!.Value, db.GetSkills(id)!.Value, rewards!)), state = BeginnerLogin.Of(db, id, local) });
+}).RequireAuthorization();
+
 app.MapPost("/rewards/tutorial", (ClaimsPrincipal user, GameDatabase db, TutorialClaimBody body) =>
 {
     string? id = PlayerId(user);

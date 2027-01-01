@@ -39,5 +39,6 @@ public class ProfileView : MonoBehaviour
     public TMP_Text sfxValue, musicValue;
     public UiToggle buttonSounds;
     public UiToggle shareUsage;   // analytics + crash reports (Tracking.Consent)
+    public UiToggle notifications;   // phone reminders (PhoneNotifications.On)
     public TMP_Text info;
 }

@@ -91,6 +91,8 @@ public partial class TownController : MonoBehaviour, ISceneReady
         Physics2D.simulationMode = SimulationMode2D.Script;
         StartCoroutine(BootTown());
         ConsentPopup.ShowIfNeeded();   // once, before the tutorial: may the game send usage data? (RetentionPlan step 1)
+        if (Tracking.Consent != Tracking.ConsentState.Unasked) PhoneNotifications.AskOnceAfterTutorial();   // else after the consent answer
+        _ = new BeginnerLoginScreen(canvasRoot).ShowIfReady();   // 7-day Welcome Gifts, while today's gift waits (RetentionPlan step 4)
     }
 
     IEnumerator BootTown()
@@ -1191,6 +1193,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
             toast = t => Toast(t),
             events = Gate(BlueprintOnboarding.UnlockEvents, () => OpenEvents(EventsTab.Live)),
             calendar = Gate(BlueprintOnboarding.UnlockEvents, () => OpenEvents(EventsTab.Calendar)),
+            idle = () => _ = ClaimIdleChest(),
             pvp = () =>
             {
                 if (TownFeatures.IsUnlocked(TownFeatures.Arena)) OpenEvents(EventsTab.Arena);
@@ -1246,6 +1249,17 @@ public partial class TownController : MonoBehaviour, ISceneReady
     }
 
     /// <summary>The cheats, a tab for each kind. Date and events: development server only (world-server/EventCheats.cs).</summary>
+    /// <summary>The idle chest (RetentionPlan step 2): the server pays it, the rewards fly in.</summary>
+    async System.Threading.Tasks.Task ClaimIdleChest()
+    {
+        var (items, error) = await IdleChestClient.ClaimAsync();
+        if (this == null) return;   // left the Town meanwhile
+        if (items != null && items.Count > 0) { RewardsPopup.Show(canvasRoot, items, "Idle chest"); hud?.Refresh(); return; }
+        if (error == "busy") return;
+        Toast(error == "too_soon" ? "The chest has only just started filling: come back a little later"
+            : "The chest couldn't be opened right now. Try again in a moment");
+    }
+
     void BuildDebugMenu()
     {
         debugMenu = new DebugMenu(ui, canvasRoot);

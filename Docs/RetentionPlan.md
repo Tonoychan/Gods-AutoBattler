@@ -61,8 +61,11 @@ Status: ☐ not started · ◐ in progress · ☑ done
 (hours, capHours, full, rewards) and `POST /idle/claim` (pays through the reward ledger, key = fill start, restarts the
 clock; `too_soon` under a minute); game clock `EventClock.Now` (the debug +1 day fills it). Defaults in the blueprint
 `idle` section (tunable in the admin tool): cap 8 h; per hour coins 60 + 8/stage, food/wood/stone 30 + 4/stage each,
-gems 0.5. Test: tools/server-tests/test_idle_chest.py. **Still to do:** the Town chest (builder + view), claim flying
-rewards, offline fallback (no server: no chest).
+gems 0.5. Test: tools/server-tests/test_idle_chest.py. Hosted Dev redeployed with it (2027-01-01).
+**Game side done (2027-01-01, uncommitted):** `IdleChestClient` (server state refreshed every 2 min, fill estimated in
+between; claim applies the server wallet), Town HUD chest under the tracker (HyperCasualKit.TownHud: Chest_Divine,
+fill bar, "2h 15m" / FULL, gold glow when full; hidden without a server game), tap -> RewardsPopup; `idle_claim` event.
+Still to check: a real claim on the hosted Dev server from a phone build.
 
 - Campaign-driven loot that fills while offline: coins, hero XP, a little gems; rate grows with the highest stage
   cleared. Fills for up to **8 hours** (cap), so players come back 2-3 times a day.
@@ -72,7 +75,14 @@ rewards, offline fallback (no server: no chest).
 - Optional later: "quick loot" (2 h of loot now) for gems, once or twice a day.
 - Done when: server test for fill, cap, and double-claim; Play mode shows the chest filling after time passes.
 
-## Step 3 ☐ Phone notifications
+## Step 3 ◐ Phone notifications
+
+**Built (2027-01-01, uncommitted):** package com.unity.mobile.notifications 2.5.0; `PhoneNotifications`
+(Assets/Scripts/Account): scheduled on pause/quit, cancelled on return; idle chest full, the first building upgrade
+done, daily reward ~22 h later; 22:00-08:00 moved to 08:00; Android permission asked once after the tutorial (and after
+the consent question); Settings row "Notifications" (Profile rows now 118 tall, five fit). Android compile checked.
+Still to check on a phone: each kind arrives once and opens the game. Later: free summon / arena tickets when they exist
+as timers; per-kind switches if players ask.
 
 - Package `com.unity.mobile.notifications` (Android first). Ask permission after the first session, not at launch.
 - Local notifications, scheduled when the game goes to the background, cancelled when it comes back:
@@ -83,7 +93,19 @@ rewards, offline fallback (no server: no chest).
 - Settings: one toggle per kind (Profile + Settings screen). At most 2-3 a day; never at night (22:00-08:00 local).
 - Done when: on an Android build, each kind arrives once at the right time and taps open the game.
 
-## Step 4 ☐ Beginner login (7 days)
+## Step 4 ◐ Beginner login (7 days)
+
+**Server done (2027-01-01, uncommitted):** `BeginnerLogin` (ServerRewards.cs), `GET/POST /rewards/beginner` (claim
+reply = the summon shape the game already applies); blueprint `beginnerLogin.dayRewardIds` -> reward catalog
+`beginner_d1..d7`: 2000 coins, a whole random hero, 10 skill shards, 100 gems, 5000 coins, 20 skill shards, a whole
+hero (Zeus, placeholder). One claim per local day, a missed day loses nothing, over after 7. Test:
+tools/server-tests/test_beginner_login.py. User (2027-01-01): keep day 2 random / day 7 Zeus, editable in the admin
+tool's reward catalog (validator allows `idle` and `beginnerLogin`).
+**Game side done (2027-01-01, uncommitted):** Welcome Gifts popup (`BeginnerLoginScreen` + `BeginnerLoginView`, built by
+Rebuild Events Screen, reuses the calendar's day cards), opens from the Town while today's gift waits (after the
+tutorial); the server sends each day's catalog entry with the state (shown even if the game's catalog copy lacks it);
+one tile per day; random rewards named as random in "Come back tomorrow for: ...". Checked in Play mode with a sample
+state. Still to check: a real claim on the hosted Dev server (needs deploy + the hosted blueprint entries).
 
 - Separate from the monthly calendar, shown for the first 7 days of an account, then gone.
 - Day 1 small, **Day 2 exciting** (an Epic hero or a 10-summon: the reason to come back tomorrow), days 3-6 useful,

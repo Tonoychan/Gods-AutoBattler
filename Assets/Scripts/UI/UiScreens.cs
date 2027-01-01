@@ -112,6 +112,8 @@ public class UiScreens : ScriptableObject
     public ServerErrorView serverError;
     [Tooltip("The one-time analytics question (Tools > UI > Parchment > Rebuild Server Error Popup builds it too).")]
     public ConsentPopupView consent;
+    [Tooltip("The 7-day Welcome Gifts popup (Tools > UI > Parchment > Rebuild Events builds it).")]
+    public BeginnerLoginView beginnerLogin;
     [Tooltip("Cloud transition on every scene change (Tools > UI > Parchment > Rebuild Scene Transition).")]
     public SceneTransitionView sceneTransition;
     [Tooltip("First-launch tutorial overlay (Tools > UI > Parchment > Rebuild Onboarding).")]

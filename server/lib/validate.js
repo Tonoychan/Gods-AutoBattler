@@ -177,6 +177,8 @@ function validateBlueprint(data) {
     "weeklyChests",
     "rewardCatalog",
     "signIn",
+    "idle",
+    "beginnerLogin",
     "onboarding",
     "townBuildings",
   ];
@@ -387,6 +389,25 @@ function validateBlueprint(data) {
     const rid = dayIds[i];
     require(typeof rid === "string" && rid.length > 0, `signIn.dayRewardIds[${i}]: reward id required`);
     require(rewardIds.has(rid), `signIn.dayRewardIds[${i}]: unknown reward id '${rid}'`);
+  }
+
+  // the idle chest (RetentionPlan step 2): optional; numbers >= 0, capHours >= 1
+  if (data.idle !== undefined) {
+    require(data.idle && typeof data.idle === "object", "idle: object");
+    for (const [k, v] of Object.entries(data.idle)) {
+      if (k === "notes") continue;
+      require(typeof v === "number" && v >= 0, `idle.${k}: number >= 0`);
+    }
+    if (data.idle.capHours !== undefined) require(data.idle.capHours >= 1, "idle.capHours: at least 1");
+  }
+
+  // the 7-day beginner login (RetentionPlan step 4): optional; reward ids from the catalog
+  if (data.beginnerLogin !== undefined) {
+    const b = data.beginnerLogin;
+    require(b && typeof b === "object", "beginnerLogin: object");
+    const ids = Array.isArray(b.dayRewardIds) ? b.dayRewardIds : [];
+    require(ids.length >= 1 && ids.length <= 14, "beginnerLogin.dayRewardIds: 1-14 reward ids");
+    ids.forEach((rid, i) => require(typeof rid === "string" && rewardIds.has(rid), `beginnerLogin.dayRewardIds[${i}]: unknown reward id '${rid}'`));
   }
 
   function validateChestList(name, list) {

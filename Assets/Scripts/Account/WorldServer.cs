@@ -845,6 +845,89 @@ public static partial class WorldServer
         return JsonUtility.FromJson<ShardChatMessageWire>(req.downloadHandler.text);
     }
 
+    /// <summary>The 7-day beginner login (RetentionPlan step 4): how far the player is.</summary>
+    public static async Task<BeginnerStateWire?> GetBeginnerAsync()
+    {
+        if (!Account.SignedIn) return null;
+        using var req = AuthGet($"/rewards/beginner?tzMinutes={TzMinutes}");
+        var op = req.SendWebRequest();
+        while (!op.isDone) await Task.Yield();
+        if (req.result != UnityWebRequest.Result.Success) { Debug.LogWarning($"WorldServer: GET /rewards/beginner failed ({req.responseCode} {req.error})"); return null; }
+        return JsonUtility.FromJson<BeginnerStateWire>(req.downloadHandler.text);
+    }
+
+    /// <summary>Claims today's beginner gift: the server pays it (reply shaped like a summon).</summary>
+    public static async Task<(BeginnerClaimWire? reply, string? error)> ClaimBeginnerAsync()
+    {
+        if (!Account.SignedIn) return (null, "offline");
+        using var req = AuthPost("/rewards/beginner", $"{{\"day\":0,\"tzMinutes\":{TzMinutes}}}");
+        var op = req.SendWebRequest();
+        while (!op.isDone) await Task.Yield();
+        if (req.result != UnityWebRequest.Result.Success) return (null, req.downloadHandler?.text ?? req.error ?? "failed");
+        return (JsonUtility.FromJson<BeginnerClaimWire>(req.downloadHandler.text), null);
+    }
+
+    [System.Serializable]
+    public class BeginnerStateWire
+    {
+        public int claimed, days;
+        public bool canClaim, done;
+        public string[] rewardIds;
+        public ServerRewardCatalogEntry[] rewards;   // the days' catalog entries (shown even if the game's catalog copy lacks them)
+    }
+
+    [System.Serializable]
+    public class BeginnerClaimWire
+    {
+        public GachaSummonReply claim;
+        public BeginnerStateWire state;
+    }
+
+    /// <summary>The idle chest (RetentionPlan step 2): how full it is.</summary>
+    public static async Task<IdleStateWire?> GetIdleAsync()
+    {
+        if (!Account.SignedIn) return null;
+        using var req = AuthGet("/idle");
+        var op = req.SendWebRequest();
+        while (!op.isDone) await Task.Yield();
+        if (req.result != UnityWebRequest.Result.Success) { Debug.LogWarning($"WorldServer: GET /idle failed ({req.responseCode} {req.error})"); return null; }
+        return JsonUtility.FromJson<IdleStateWire>(req.downloadHandler.text);
+    }
+
+    /// <summary>Opens the idle chest: the server pays it. error = "too_soon" when it has barely started filling.</summary>
+    public static async Task<(IdleClaimWire? reply, string? error)> ClaimIdleAsync()
+    {
+        if (!Account.SignedIn) return (null, "offline");
+        using var req = AuthPost("/idle/claim", "{}");
+        var op = req.SendWebRequest();
+        while (!op.isDone) await Task.Yield();
+        if (req.result != UnityWebRequest.Result.Success)
+        {
+            string err = req.downloadHandler?.text ?? "";
+            return (null, err.Contains("too_soon") ? "too_soon" : err.Contains("claimed") ? "claimed" : (req.error ?? "failed"));
+        }
+        return (JsonUtility.FromJson<IdleClaimWire>(req.downloadHandler.text), null);
+    }
+
+    [System.Serializable]
+    public class IdleRewardsWire { public int coins, gems, food, wood, stone; }
+
+    [System.Serializable]
+    public class IdleStateWire
+    {
+        public double hours, capHours;
+        public bool full;
+        public IdleRewardsWire rewards;
+        public string since;
+    }
+
+    [System.Serializable]
+    public class IdleClaimWire
+    {
+        public IdleStateWire paid, next;
+        public WalletReply wallet;
+    }
+
     /// <summary>The player's private messages (sent and received) after sinceId; 0 = the newest ones.</summary>
     public static async Task<PrivateChatFeedWire?> GetPrivateChatAsync(long sinceId)
     {

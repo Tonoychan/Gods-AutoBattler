@@ -55,6 +55,7 @@ public class ProfileScreen
         v.musicSlider.onValueChanged.AddListener(x => { GameSettings.MusicVolume = x; v.musicValue.text = Percent(x); });
         v.buttonSounds.Changed += on => GameSettings.ButtonSounds = on;
         if (v.shareUsage != null) v.shareUsage.Changed += on => Tracking.Consent = on ? Tracking.ConsentState.Allowed : Tracking.ConsentState.Declined;
+        if (v.notifications != null) v.notifications.Changed += on => PhoneNotifications.On = on;
         v.gameObject.SetActive(false);
         if (BattlesPage.Reopen != 0) { Open(); ShowTab(1); }   // back from watching a replay
     }
@@ -97,6 +98,7 @@ public class ProfileScreen
         v.musicValue.text = Percent(GameSettings.MusicVolume);
         v.buttonSounds.SetInstant(GameSettings.ButtonSounds);
         if (v.shareUsage != null) v.shareUsage.SetInstant(Tracking.Consent == Tracking.ConsentState.Allowed);
+        if (v.notifications != null) v.notifications.SetInstant(PhoneNotifications.On);
         var bp = LiveGameData.LoadedFromServer
             ? $"  ·  Blueprint {LiveGameData.Workspace} rev{LiveGameData.BlueprintVersion}"
             : "";

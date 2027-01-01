@@ -123,6 +123,63 @@ static class SignInRewards
 }
 
 /// <summary>
+/// The 7-day beginner login (Docs/RetentionPlan.md step 4): one reward a day for an account's first seven days of play,
+/// from the blueprint's beginnerLogin.dayRewardIds (reward catalog ids). One claim per local day; a missed day loses
+/// nothing (the next claim is the next day's reward); over after seven. Claim keys: "d{day}:{yyyyMMdd}".
+/// </summary>
+static class BeginnerLogin
+{
+    public const string Source = "beginner";
+
+    public static List<string> DayRewardIds()
+    {
+        var cfg = ServerRewards.Section("beginnerLogin");
+        if (cfg is not { } c || (c.TryGetProperty("enabled", out var en) && en.ValueKind == JsonValueKind.False)) return [];
+        return c.TryGetProperty("dayRewardIds", out var ids) && ids.ValueKind == JsonValueKind.Array
+            ? ids.EnumerateArray().Select(x => x.ValueKind == JsonValueKind.String ? x.GetString() ?? "" : "").ToList() : [];
+    }
+
+    public sealed record Entry(string id, string type, int amount, string heroId, string skillId);
+    public sealed record State(int claimed, int days, bool canClaim, bool done, List<string> rewardIds, List<Entry> rewards);
+
+    /// <summary>The catalog entries behind the days (the game shows them even when its own catalog copy lacks them).</summary>
+    static List<Entry> Entries(List<string> ids)
+    {
+        var list = new List<Entry>();
+        if (Blueprint.Root is not { } root || !root.TryGetProperty("rewardCatalog", out var cat) || cat.ValueKind != JsonValueKind.Array) return list;
+        foreach (var id in ids)
+        {
+            var e = cat.EnumerateArray().FirstOrDefault(x => x.ValueKind == JsonValueKind.Object && x.TryGetProperty("id", out var i) && i.GetString() == id);
+            if (e.ValueKind != JsonValueKind.Object) continue;
+            string S(string k) => e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
+            list.Add(new Entry(id, S("type"), e.TryGetProperty("amount", out var a) && a.TryGetInt32(out int n) ? n : 1, S("heroId"), S("skillId")));
+        }
+        return list;
+    }
+
+    public static State Of(GameDatabase db, string playerId, DateTime local)
+    {
+        var ids = DayRewardIds();
+        var keys = db.Claimed(playerId, Source, "d");
+        bool today = keys.Any(k => k.EndsWith(":" + local.ToString("yyyyMMdd")));
+        bool done = ids.Count == 0 || keys.Count >= ids.Count;
+        return new State(keys.Count, ids.Count, !done && !today, done, ids, Entries(ids));
+    }
+
+    public static (List<Result>? rewards, string? error) Claim(GameDatabase db, string playerId, DateTime local)
+    {
+        var st = Of(db, playerId, local);
+        if (st.days == 0) return (null, "beginner_off");
+        if (st.done) return (null, "done");
+        if (!st.canClaim) return (null, "come_back_tomorrow");
+        int day = st.claimed + 1;
+        if (!db.TryClaim(playerId, Source, $"d{day}:{local:yyyyMMdd}")) return (null, "already_claimed");
+        var paid = ServerRewards.Pay(db, playerId, st.rewardIds[day - 1], local);
+        return (paid == null ? [] : [paid], null);
+    }
+}
+
+/// <summary>
 /// The tutorial's gifts on the server (Unity TownController / Onboarding), each once an account: the start coins, the
 /// coins for two x10 summons, the end's Food and Wood, and Level 0's prize (the third hero, coins, XP for the team; its
 /// fight is still the device's until campaign fights move to the server, Docs/ServerRewards.md step 2). A tutorial

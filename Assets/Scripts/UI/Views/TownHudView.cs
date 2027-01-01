@@ -19,6 +19,8 @@ public class TownHudView : MonoBehaviour
     public struct Actions
     {
         public Action profile, store, coinStore, builders, resources, fight, heroes, skills, backpack, lineup, alliance, summon, chat, research, events, deals, mail, quests, worldMap, pvp, calendar;
+        /// <summary>The idle chest was tapped (RetentionPlan step 2).</summary>
+        public Action idle;
         /// <summary>A building line in the tracker was tapped.</summary>
         public Action<string> building;
         /// <summary>A march line in the tracker was tapped (squad index).</summary>
@@ -62,6 +64,13 @@ public class TownHudView : MonoBehaviour
         "pvp" => pvp, "calendar" => calendar, _ => alliance,
     }).transform;
     [SerializeField] TMP_Text mailCount;
+
+    [Header("Idle chest (under the tracker): fills while away; hidden without a server game")]
+    [SerializeField] GameObject idleRoot;
+    [SerializeField] Button idle;
+    [SerializeField] Image idleFill;
+    [SerializeField] TMP_Text idleLabel;
+    [Tooltip("Glows and bobs while the chest is full.")] [SerializeField] GameObject idleGlow;
 
     [Header("Upgrading tracker")]
     [Tooltip("Builders, Research and Marches (shared with the World Map HUD).")]
@@ -119,6 +128,7 @@ public class TownHudView : MonoBehaviour
         Wire(worldMap, a.worldMap);
         Wire(pvp, a.pvp);
         Wire(calendar, a.calendar);
+        Wire(idle, a.idle);
         Wire(helpAll, () =>
         {
             int helped = Alliance.Service.HelpAll();
@@ -464,5 +474,20 @@ public class TownHudView : MonoBehaviour
             yield return null;
         }
         t.localScale = Vector3.one;
+    }
+
+    // the idle chest: its fill moves every second (the server is asked every couple of minutes)
+    float nextIdle;
+    void Update()
+    {
+        if (idleRoot == null || Time.unscaledTime < nextIdle) return;
+        nextIdle = Time.unscaledTime + 1f;
+        IdleChestClient.RefreshIfStale();
+        bool on = IdleChestClient.Available;
+        if (idleRoot.activeSelf != on) idleRoot.SetActive(on);
+        if (!on) return;
+        idleFill.fillAmount = IdleChestClient.Fraction;
+        idleLabel.text = IdleChestClient.Label;
+        if (idleGlow != null && idleGlow.activeSelf != IdleChestClient.Full) idleGlow.SetActive(IdleChestClient.Full);
     }
 }

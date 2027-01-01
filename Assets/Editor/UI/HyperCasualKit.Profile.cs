@@ -423,12 +423,13 @@ public static partial class HyperCasualKit
         Stretch((RectTransform)sp.transform, 0, top, 0, 0);
         v.settingsPage = sp;
         var box = PImage(sp.transform, "Box", "Card_Outlined");
-        TopStrip(box.rectTransform, 28, 0, 28, 4 * 150f + 20f);
+        const float rowH = 118f;   // five rows (sound, music, buttons, usage data, notifications) fit above the version line
+        TopStrip(box.rectTransform, 28, 0, 28, 5 * rowH + 20f);
         RectTransform Row(string title, string hint, int index)
         {
             var row = NewUI(title, box.transform);
             var rrt = (RectTransform)row.transform;
-            TopStrip(rrt, 40, 10 + index * 150f, 40, 150);
+            TopStrip(rrt, 40, 10 + index * rowH, 40, rowH);
             PText(row.transform, "Title", title, 34, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Title, ML, new Vector2(0f, 20f), new Vector2(600f, 46f));
             PText(row.transform, "Hint", hint, 22, ParchmentKit.InkSoft, TextAlignmentOptions.Left, PFont.Black, ML, new Vector2(0f, -24f), new Vector2(620f, 34f));
             if (index > 0)
@@ -454,6 +455,8 @@ public static partial class HyperCasualKit
         v.buttonSounds = PToggle(buttons, "Toggle", MR, new Vector2(-8f, 0f));
         var usage = Row("Share usage data", "Anonymous play data and crash reports, to improve the game", 3);
         v.shareUsage = PToggle(usage, "Toggle", MR, new Vector2(-8f, 0f));
+        var notes = Row("Notifications", "Chest full, upgrades done and your daily reward", 4);
+        v.notifications = PToggle(notes, "Toggle", MR, new Vector2(-8f, 0f));
 
         v.info = PText(sp.transform, "Info", "Version 0.1 · Player ID", 23, ParchmentKit.InkSoft, TextAlignmentOptions.Center, PFont.Black);
         BottomStrip(v.info.rectTransform, 28, 30, 28, 36);

@@ -1673,6 +1673,13 @@
     }
   ],
   "rewardCatalog": [
+    {"id": "beginner_d1", "type": "coins", "amount": 2000, "heroId": "", "skillId": ""},
+    {"id": "beginner_d2", "type": "heroShards", "amount": 10, "heroId": "", "skillId": ""},
+    {"id": "beginner_d3", "type": "skillShards", "amount": 10, "heroId": "", "skillId": ""},
+    {"id": "beginner_d4", "type": "gems", "amount": 100, "heroId": "", "skillId": ""},
+    {"id": "beginner_d5", "type": "coins", "amount": 5000, "heroId": "", "skillId": ""},
+    {"id": "beginner_d6", "type": "skillShards", "amount": 20, "heroId": "", "skillId": ""},
+    {"id": "beginner_d7", "type": "heroShards", "amount": 10, "heroId": "Zeus", "skillId": ""},
     {
       "heroId": "",
       "skillId": "",
@@ -2302,6 +2309,11 @@
     "stonePerHour": 30,
     "stonePerHourPerStage": 4,
     "gemsPerHour": 0.5
+  },
+  "beginnerLogin": {
+    "notes": "7-day beginner login (RetentionPlan step 4): one reward a day for the first 7 days of play; day 2 = a whole random hero, day 7 = a whole hero (Zeus: placeholder, user to choose)",
+    "enabled": true,
+    "dayRewardIds": ["beginner_d1", "beginner_d2", "beginner_d3", "beginner_d4", "beginner_d5", "beginner_d6", "beginner_d7"]
   },
   "signIn": {
     "makeUpCost": 2000,

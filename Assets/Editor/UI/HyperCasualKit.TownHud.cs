@@ -106,6 +106,36 @@ public static partial class HyperCasualKit
         // ---------------------------------------------------------------- upgrading tracker (left)
         Ref("trackers", Trackers(root.transform, new Vector2(24f, -176f)));
 
+        // ---------------------------------------------------------------- idle chest (RetentionPlan step 2), under the tracker
+        // fills while away (8 h cap): a gold glow when full, a fill bar and the time under it; tap = the server pays it
+        var idleRoot = NewUI("IdleChest", root.transform);
+        Pin((RectTransform)idleRoot.transform, TL, new Vector2(30f, -262f), new Vector2(132f, 176f));
+        var glow = PSolid(idleRoot.transform, "Glow", new Color(1f, 0.82f, 0.3f, 0.55f));
+        Pin(glow.rectTransform, TC, new Vector2(0f, 10f), new Vector2(150f, 150f));
+        CornerRadius(glow, 40f);
+        glow.raycastTarget = false;
+        glow.gameObject.SetActive(false);
+        var chestBtn = PImage(idleRoot.transform, "Button", "Button_Square", TC, Vector2.zero, new Vector2(124f, 124f), true);
+        var chestIcon = NewUI("Icon", chestBtn.transform);
+        Pin((RectTransform)chestIcon.transform, MC, new Vector2(0f, 4f), new Vector2(100f, 100f));
+        AddImage(chestIcon, GameIcon("Chest_Divine"), false).raycastTarget = false;
+        Ref("idle", PTap(chestBtn.gameObject, chestBtn, null, 1.05f));
+        var track = PSolid(idleRoot.transform, "Track", new Color(0.12f, 0.08f, 0.05f, 0.85f));
+        Pin(track.rectTransform, TC, new Vector2(0f, -130f), new Vector2(124f, 16f));
+        CornerRadius(track, 8f);
+        var fill = PImage(track.transform, "Fill", "Card");   // a sprite: Filled needs one
+        fill.color = ParchmentKit.Hex("FFD24A");
+        Stretch(fill.rectTransform, 2, 2, 2, 2);
+        fill.type = Image.Type.Filled;
+        fill.fillMethod = Image.FillMethod.Horizontal;
+        fill.fillAmount = 0.4f;
+        var idleText = PText(idleRoot.transform, "Label", "3h 12m", 26, Color.white, TextAlignmentOptions.Center, PFont.TitleOutlined, TC, new Vector2(0f, -144f), new Vector2(170f, 34f));
+        Ref("idleRoot", idleRoot);
+        Ref("idleFill", fill);
+        Ref("idleLabel", idleText);
+        Ref("idleGlow", glow.gameObject);
+        idleRoot.SetActive(false);   // shown once the server has answered
+
         // ---------------------------------------------------------------- side buttons (right)
         void Side(string field, string label, string icon, float y)
         {

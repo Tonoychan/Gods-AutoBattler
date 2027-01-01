@@ -34,6 +34,7 @@ public static class ConsentPopup
             Tracking.Consent = yes ? Tracking.ConsentState.Allowed : Tracking.ConsentState.Declined;
             Object.Destroy(shown);
             shown = null;
+            PhoneNotifications.AskOnceAfterTutorial();   // one question at a time (only once the tutorial is done)
         }
         v.allow.onClick.AddListener(() => Answer(true));
         v.decline.onClick.AddListener(() => Answer(false));

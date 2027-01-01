@@ -21,6 +21,14 @@ public static class BlueprintRewards
 
     public static void Clear() => Catalog.Clear();
 
+    /// <summary>Adds entries the server sent with a feature (e.g. the beginner login) that the catalog doesn't have yet.</summary>
+    public static void AddMissing(ServerRewardCatalogEntry[] entries)
+    {
+        if (entries == null) return;
+        foreach (var e in entries)
+            if (e != null && !string.IsNullOrEmpty(e.id) && !Catalog.ContainsKey(e.id)) Catalog[e.id] = e;
+    }
+
     public static bool HasCatalog => Catalog.Count > 0;
 
     public static List<RewardItem> Preview(string[] rewardIds, string arenaFeaturedHeroId = null) =>

@@ -24,9 +24,39 @@ public static partial class HyperCasualKit
         if (reg.rewardTile == null) BuildRewards(reg, false);
         var day = SavePrefab<CalendarDayView>(MakeCalendarDay(), ItemDir, "CalendarDay", overwrite);
         reg.events = SavePrefab<EventsView>(MakeEventsScreen(day, reg.rewardTile), ScreenDir, "Events", overwrite);
+        reg.beginnerLogin = SavePrefab<BeginnerLoginView>(MakeBeginnerLogin(day, reg.rewardTile), ScreenDir, "BeginnerLogin", overwrite);
         // the screen used to be Screens/Calendar
         var old = ScreenDir + "/Calendar.prefab";
         if (AssetDatabase.LoadAssetAtPath<GameObject>(old) != null) AssetDatabase.DeleteAsset(old);
+    }
+
+    /// <summary>The 7-day Welcome Gifts popup (Docs/RetentionPlan.md step 4): the calendar's day cards in one row, Claim,
+    /// and the gift tomorrow brings (the reason to come back).</summary>
+    static GameObject MakeBeginnerLogin(CalendarDayView day, RewardTileView tile)
+    {
+        var root = NewUI("BeginnerLogin");
+        Stretch((RectTransform)root.transform, 0, 0, 0, 0);
+        var v = root.AddComponent<BeginnerLoginView>();
+        var p = PModal(root, new Vector2(1500f, 760f), "Welcome Gifts", out var dim, out var close, out var title);
+        v.title = title;
+        v.dim = dim;
+        v.close = close;
+        v.dayPrefab = day;
+        v.tilePrefab = tile;
+        v.subtitle = PText(p, "Subtitle", "Day 1 of 7: a gift every day you play", 32, ParchmentKit.Ink, TextAlignmentOptions.Center, PFont.Black, TC, new Vector2(0f, -30f), new Vector2(1300f, 44f));
+        var row = NewUI("Days", p);
+        var rrt = (RectTransform)row.transform;
+        Pin(rrt, TC, new Vector2(0f, -100f), new Vector2(1380f, 300f));
+        var h = row.AddComponent<HorizontalLayoutGroup>();
+        h.spacing = 14f;
+        h.childAlignment = TextAnchor.MiddleCenter;
+        h.childControlWidth = h.childControlHeight = false;
+        h.childForceExpandWidth = h.childForceExpandHeight = false;
+        v.row = rrt;
+        v.tomorrow = PText(p, "Tomorrow", "Come back tomorrow for: 5K coins", 32, ParchmentKit.Hex("8A4B12"), TextAlignmentOptions.Center, PFont.Title, BC, new Vector2(0f, 170f), new Vector2(1300f, 46f));
+        (v.claim, v.claimLabel) = PButton(p, "Claim", "Button_Gold", "Claim", 40, BC, new Vector2(0f, 40f), new Vector2(380f, 110f));
+        root.SetActive(false);
+        return root;
     }
 
     /// <summary>A day: "Day N" at the top left, the reward tile in the middle, a strip along the bottom for today
