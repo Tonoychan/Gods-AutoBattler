@@ -147,9 +147,9 @@ function renderLiveOpsPanel() {
   const tf = lo.townFeatures?.features || [];
   document.getElementById("liveops-subtab-features").innerHTML = `
     <h2>Town feature gates</h2>
-    <p class="hint">Town Hall level to unlock each feature. Arena/PvP TH also mirrored on Events tab for client wiring.</p>
+    <p class="hint">Town Hall level to unlock each feature, or Stage = campaign levels cleared (10 = 1-10, 11 = 2-1; 0 = use Town Hall). Arena/PvP TH also mirrored on Events tab for client wiring.</p>
     <div class="table-wrap table-wrap-tall"><table class="data-table"><thead><tr>
-      <th>Live</th><th>Id</th><th>Display name</th><th>TH</th><th>Built</th><th>Description</th>
+      <th>Live</th><th>Id</th><th>Display name</th><th>TH</th><th>Stage</th><th>Built</th><th>Description</th>
     </tr></thead><tbody id="lo-tf-body"></tbody></table></div>`;
   const tfBody = document.getElementById("lo-tf-body");
   tfBody.innerHTML = "";
@@ -160,6 +160,7 @@ function renderLiveOpsPanel() {
       <td class="lo-tf-id">${f.id}</td>
       <td><input type="text" class="lo-tf-name" value="${f.displayName || ""}" /></td>
       <td><input type="number" class="lo-tf-th" min="1" value="${f.townHall ?? 1}" /></td>
+      <td><input type="number" class="lo-tf-stage" min="0" value="${f.stage ?? 0}" /></td>
       <td><input type="checkbox" class="lo-tf-built" ${f.built !== false ? "checked" : ""} /></td>
       <td><input type="text" class="lo-tf-desc" value="${f.description || ""}" /></td>`;
     tr.querySelectorAll("input").forEach((el) => el.addEventListener("change", () => markUiDirty()));
@@ -397,6 +398,7 @@ function collectLiveOpsFromUI() {
       live: tr.querySelector(".lo-tf-live")?.checked !== false,
       displayName: tr.querySelector(".lo-tf-name")?.value?.trim() || "",
       townHall: parseInt(tr.querySelector(".lo-tf-th")?.value, 10) || 1,
+      stage: parseInt(tr.querySelector(".lo-tf-stage")?.value, 10) || 0,
       built: tr.querySelector(".lo-tf-built")?.checked !== false,
       description: tr.querySelector(".lo-tf-desc")?.value?.trim() || "",
     });

@@ -83,7 +83,7 @@ public class TownHudView : MonoBehaviour
     [SerializeField] EventBannerView eventBanner;
     /// <summary>The event banner shows: short messages go under it.</summary>
     public bool BannerShown => eventBanner != null && eventBanner.gameObject.activeSelf;
-    void RefreshBanner() { if (eventBanner != null) eventBanner.Refresh(!burning.activeSelf && Onboarding.Reached(BlueprintOnboarding.UnlockEvents)); }
+    void RefreshBanner() { if (eventBanner != null) eventBanner.Refresh(!burning.activeSelf && Onboarding.Reached(BlueprintOnboarding.UnlockEvents) && TownFeatures.IsUnlocked(TownFeatures.Events)); }
 
     [Header("Burning banner")]
     [SerializeField] GameObject burning;
@@ -300,7 +300,7 @@ public class TownHudView : MonoBehaviour
         Lock(skillsLock, skillsDot, !Onboarding.Reached(BlueprintOnboarding.UnlockSkills));
         Lock(backpackLock, backpackDot, !Onboarding.Reached(BlueprintOnboarding.UnlockBackpack));
         Lock(lineupLock, null, !Onboarding.Reached(BlueprintOnboarding.UnlockLineup));
-        Lock(eventsLock, eventsDot, !Onboarding.Reached(BlueprintOnboarding.UnlockEvents));
+        Lock(eventsLock, eventsDot, !Onboarding.Reached(BlueprintOnboarding.UnlockEvents) || !TownFeatures.IsUnlocked(TownFeatures.Events));
         Lock(pvpLock, pvpDot, !pvpOpen);
 
         if (trackers != null) trackers.Refresh();

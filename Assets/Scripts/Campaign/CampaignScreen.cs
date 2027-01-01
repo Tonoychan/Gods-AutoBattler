@@ -161,8 +161,13 @@ public class CampaignScreen : IDisposable
         var cfg = CampaignAreas.Instance;
         var a = cfg?.Get(index);
         v.mapTitle.text = $"Area {index + 1}" + (a != null ? $" · {a.name}" : "");
-        int cleared = CampaignAreas.Cleared(index), total = CampaignAreas.LevelCount(index);
-        if (v.mapProgress != null) v.mapProgress.text = $"{cleared} / {total} cleared";
+        int total = CampaignAreas.LevelCount(index);
+        if (v.mapProgress != null)   // the next feature a stage opens
+        {
+            var next = TownFeatures.NextByStage();
+            v.mapProgress.transform.parent.gameObject.SetActive(next != null);
+            if (next != null) v.mapProgress.text = $"Next unlock: {next.name} at {TownFeatures.StageName(TownFeatures.RequiredStage(next.id))}";
+        }
         ArrowState(v.prevArea, index > 0);
         ArrowState(v.nextArea, CampaignAreas.IsOpen(index + 1));
         ShowStars();

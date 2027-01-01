@@ -12,7 +12,7 @@ def test(server):
     check(server.sql("SELECT COUNT(*) FROM world_map_castle")[0][0] == 0, "no bot castles on the map")
     check(server.sql("SELECT COUNT(*) FROM world_map_site")[0][0] > 0, "the map's beasts and points are there")
     for p in (a, b):
-        p.town(server, {"TownHall": 5})
+        p.town(server, {"TownHall": 5}, cleared=10)
         p.post("/arena/lineup", {"heroesLoadout": lineup(["Athena", "Durga"])})
     board = a.get("/arena")["board"]
     check(all(r["real"] for r in board) and len(board) == 2, f"the Arena board has only the two real players ({len(board)} rows)")

@@ -304,7 +304,6 @@ public static partial class HyperCasualKit
         sIcon.preserveAspect = true;
         v.starTotal = PText(starPill.transform, "Value", "0 / 30", 30, Color.white, TextAlignmentOptions.Left, PFont.Black);
         Stretch(v.starTotal.rectTransform, 68, 0, 14, 3);
-        v.mapProgress = null;
 
         const float PW = 460f;
         var mapFrame = PImage(map.transform, "Map", "Card");
@@ -330,6 +329,14 @@ public static partial class HyperCasualKit
         var path = NewUI("Path", mapClip);
         Stretch((RectTransform)path.transform, 40, 40, 40, 40);
         v.mapContent = (RectTransform)path.transform;
+
+        // "Next unlock: Arena at 1-10", top left of the map (Docs/RetentionPlan.md 5a); the screen hides it when none is left
+        var unlock = PImage(mapClip, "NextUnlock", "Pill_Dark", TL, new Vector2(16f, -16f), new Vector2(560f, 56f));
+        v.mapProgress = PText(unlock.transform, "Text", "Next unlock: Arena at 1-10", 26, Color.white, TextAlignmentOptions.Center, PFont.Black);
+        Stretch(v.mapProgress.rectTransform, 16, 0, 16, 3);
+        v.mapProgress.enableAutoSizing = true;
+        v.mapProgress.fontSizeMin = 18;
+        v.mapProgress.fontSizeMax = 26;
 
         // the area chest, bottom left of the map
         var chest = PImage(mapClip, "Chest", "Pill_Dark", BR, new Vector2(-16f, 16f), new Vector2(520f, 74f), true);

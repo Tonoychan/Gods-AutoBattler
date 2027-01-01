@@ -421,7 +421,7 @@ public class PlayerBuildings
     public string LockedOrBusy(string id)
     {
         string feature = TownFeatures.ForBuilding(id);
-        if (feature != null && !TownFeatures.IsUnlocked(feature)) return $"Rebuild it at Town Hall {TownFeatures.RequiredTownHall(feature)}";
+        if (feature != null && !TownFeatures.IsUnlocked(feature)) return $"Rebuild it at {TownFeatures.Requirement(feature)}";
         return BuilderBusy(id);
     }
 

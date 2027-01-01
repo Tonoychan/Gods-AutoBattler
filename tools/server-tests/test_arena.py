@@ -14,7 +14,7 @@ def test(server):
     a = Player("champ").setup(heroes=STRONG)
     b = Player("rookie").setup(heroes=["Hanuman", "Ganesha"], level=1, rarity=0)
     for p in (a, b):
-        p.town(server, levels={"TownHall": 4})
+        p.town(server, levels={"TownHall": 4}, cleared=10)
         p.post("/skills/bootstrap", {"Owned": ["02_Cleave"], "Shards": [], "Levels": []})
     state = lambda p: p.get("/arena")
     def season():

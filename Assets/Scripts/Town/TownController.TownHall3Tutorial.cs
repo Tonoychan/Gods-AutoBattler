@@ -1,9 +1,8 @@
-using System.Linq;
 using UnityEngine;
 
 /// <summary>
-/// The Town Hall III tutorial: once, after the Quests tutorial, when the Town Hall reaches level III and the player is
-/// on the home screen. Vishvakarma points at the Academy and the Alliance Tower to rebuild, then opens the Arena.
+/// The Arena intro (was the Town Hall III tutorial; the Arena now opens at a campaign stage): once, after the Quests
+/// tutorial, when the Arena unlocks and the player is on the home screen. Vishvakarma opens the Arena.
 /// Seen only once it is finished: left halfway (game closed), it starts over the next time the player is home.
 /// </summary>
 public partial class TownController
@@ -27,15 +26,8 @@ public partial class TownController
         string R(string text) => $"<color=#B0442E>{text}</color>";
         void Say(string text, System.Action next) => onboarding.Show(text, null, next);
         void Point(RectTransform at, string text, System.Action tap) => onboarding.Show(text, () => onboarding.RectOf(at), tap);
-        System.Func<Rect?> BuildingRect(string id) => () =>
-        {
-            var b = FindObjectsByType<TownBuilding>(FindObjectsInactive.Exclude).FirstOrDefault(x => x.id == id);
-            return b != null && b.TryGetComponent<Collider2D>(out var c) ? onboarding.RectOf(c.bounds) : null;
-        };
 
-        Say($"Well done! Your {R("Town Hall")} has reached level {R("3")}.", () =>
-        onboarding.ShowBoth($"The {R("Academy")} for research and the {R("Alliance Tower")} are now unlocked. Rebuild them!",
-            BuildingRect(Buildings.Academy), BuildingRect(Buildings.AllianceTower), () =>
+        Say($"Well done! A new battleground has opened for you.", () =>
         Point(hud.Tab("pvp"), $"Now tap {R("PvP")}.", () =>
         {
             CloseScreens();
@@ -58,6 +50,6 @@ public partial class TownController
                     events.PressArenaLineup();
                 })))));
             });
-        })));
+        }));
     }
 }

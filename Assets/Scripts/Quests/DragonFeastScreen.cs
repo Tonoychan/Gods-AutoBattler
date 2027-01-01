@@ -53,7 +53,7 @@ public class DragonFeastScreen
 
     void Go()
     {
-        if (!TownFeatures.IsUnlocked(TownFeatures.WorldMap)) { v.callout.Say($"The World Map opens at Town Hall {TownFeatures.RequiredTownHall(TownFeatures.WorldMap)}", (RectTransform)v.go.transform); return; }
+        if (!TownFeatures.IsUnlocked(TownFeatures.WorldMap)) { v.callout.Say($"The World Map opens at {TownFeatures.Requirement(TownFeatures.WorldMap)}", (RectTransform)v.go.transform); return; }
         DragonFeast.Apply(s.map);   // the map may not have asked for news since it landed
         World.FocusTarget = DragonFeast.Id;
         SceneTransition.Load(GameScenes.WorldMap);

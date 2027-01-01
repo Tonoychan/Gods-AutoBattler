@@ -1,20 +1,21 @@
 "use strict";
 
 const TOWN_FEATURE_IDS = [
-  { id: "DailyQuests", name: "Daily Quests", townHall: 2, built: true },
-  { id: "Research", name: "Research", townHall: 3, built: true },
-  { id: "Alliances", name: "Alliances", townHall: 3, built: true },
-  { id: "Arena", name: "Arena", townHall: 3, built: true },
-  { id: "WorldMap", name: "World Map", townHall: 3, built: true },
-  { id: "Storehouse", name: "Storehouse", townHall: 2, built: true },
-  { id: "Workshop", name: "Vishvakarma's Workshop", townHall: 2, built: true },
-  { id: "Gurukul", name: "Gurukul", townHall: 3, built: true },
-  { id: "Quarry", name: "Quarry", townHall: 4, built: true },
-  { id: "KuberaMarket", name: "Kubera's Market", townHall: 4, built: true },
-  { id: "YagnaAltar", name: "Yagna Altar", townHall: 5, built: true },
-  { id: "TirthaHall", name: "Tirtha Hall", townHall: 5, built: true },
-  { id: "UnrankedPvp", name: "Unranked PvP", townHall: 4, built: true },
-  { id: "RankedPvp", name: "Ranked PvP", townHall: 4, built: true },
+  { id: "DailyQuests", name: "Daily Quests", townHall: 2, stage: 5, built: true },
+  { id: "Research", name: "Research", townHall: 3, stage: 0, built: true },
+  { id: "Alliances", name: "Alliances", townHall: 3, stage: 15, built: true },
+  { id: "Arena", name: "Arena", townHall: 3, stage: 10, built: true },
+  { id: "WorldMap", name: "World Map", townHall: 3, stage: 11, built: true },
+  { id: "Storehouse", name: "Storehouse", townHall: 2, stage: 0, built: true },
+  { id: "Workshop", name: "Vishvakarma's Workshop", townHall: 2, stage: 0, built: true },
+  { id: "Gurukul", name: "Gurukul", townHall: 3, stage: 0, built: true },
+  { id: "Quarry", name: "Quarry", townHall: 4, stage: 0, built: true },
+  { id: "KuberaMarket", name: "Kubera's Market", townHall: 4, stage: 0, built: true },
+  { id: "YagnaAltar", name: "Yagna Altar", townHall: 5, stage: 0, built: true },
+  { id: "TirthaHall", name: "Tirtha Hall", townHall: 5, stage: 0, built: true },
+  { id: "UnrankedPvp", name: "Unranked PvP", townHall: 4, stage: 0, built: true },
+  { id: "RankedPvp", name: "Ranked PvP", townHall: 4, stage: 0, built: true },
+  { id: "Events", name: "Events", townHall: 1, stage: 15, built: true },   // stage = campaign levels cleared (15 = 2-5); 0 = Town Hall only
 ];
 
 function defaultGacha() {
@@ -51,6 +52,7 @@ function defaultTownFeatures() {
       live: true,
       displayName: f.name,
       townHall: f.townHall,
+      stage: f.stage,
       built: f.built,
       description: "",
     })),

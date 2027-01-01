@@ -393,6 +393,7 @@ public class ServerTownFeatureEntry
     public bool live;
     public string displayName;
     public int townHall;
+    public int stage = -1;   // campaign levels cleared that open it (10 = 1-10), 0 = the Town Hall does; -1 = not set
     public bool built;
     public string description;
 }

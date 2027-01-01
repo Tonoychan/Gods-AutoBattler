@@ -160,7 +160,7 @@ public class MarketScreen
         {
             var col = v.columns[c];
             bool open = KuberaMarket.Open(R(c));
-            col.own.text = open ? $"You have {RewardItem.Short(inv.Amount(R(c)))}" : $"Opens at Town Hall {TownFeatures.RequiredTownHall(TownFeatures.Quarry)}";
+            col.own.text = open ? $"You have {RewardItem.Short(inv.Amount(R(c)))}" : $"Opens at {TownFeatures.Requirement(TownFeatures.Quarry)}";
             for (int p = 0; p < 3; p++)
             {
                 col.amounts[p].text = RewardItem.Short(KuberaMarket.PackAmount(R(c), p));

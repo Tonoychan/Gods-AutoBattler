@@ -665,6 +665,7 @@ function validateBlueprint(data) {
     for (const f of data.townFeatures.features) {
       require(typeof f.id === "string", "townFeatures: id");
       require(Number.isInteger(f.townHall) && f.townHall >= 1, `townFeatures '${f.id}': townHall`);
+      require(f.stage == null || (Number.isInteger(f.stage) && f.stage >= 0), `townFeatures '${f.id}': stage`);
     }
   }
   if (data?.townSystems != null) require(typeof data.townSystems === "object", "townSystems: object");

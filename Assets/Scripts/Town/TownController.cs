@@ -1191,13 +1191,17 @@ public partial class TownController : MonoBehaviour, ISceneReady
             research = () => { CloseScreens(); OpenBuildingScreen(Buildings.Academy); },
             helpAsked = () => Toast("Your allies have been asked for help"),
             toast = t => Toast(t),
-            events = Gate(BlueprintOnboarding.UnlockEvents, () => OpenEvents(EventsTab.Live)),
+            events = Gate(BlueprintOnboarding.UnlockEvents, () =>
+            {
+                if (TownFeatures.IsUnlocked(TownFeatures.Events)) OpenEvents(EventsTab.Live);
+                else Toast($"Events open at {TownFeatures.Requirement(TownFeatures.Events)}");
+            }),
             calendar = Gate(BlueprintOnboarding.UnlockEvents, () => OpenEvents(EventsTab.Calendar)),
             idle = () => _ = ClaimIdleChest(),
             pvp = () =>
             {
                 if (TownFeatures.IsUnlocked(TownFeatures.Arena)) OpenEvents(EventsTab.Arena);
-                else Toast($"PvP opens at Town Hall {TownFeatures.RequiredTownHall(TownFeatures.Arena)}");
+                else Toast($"PvP opens at {TownFeatures.Requirement(TownFeatures.Arena)}");
             },
             quests = OpenQuests,
             deals = DealsEntry(Gate(BlueprintOnboarding.UnlockDeals, () => Toggle(dealsScreen.IsOpen, dealsScreen.Open))),
@@ -1610,7 +1614,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
     {
         if (!TownFeatures.IsUnlocked(TownFeatures.DailyQuests))
         {
-            Toast($"Quests open at Town Hall {TownFeatures.RequiredTownHall(TownFeatures.DailyQuests)}");
+            Toast($"Quests open at {TownFeatures.Requirement(TownFeatures.DailyQuests)}");
             return;
         }
         bool wasOpen = quests.IsOpen;
@@ -1657,7 +1661,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
     void OpenWorldMap()
     {
         if (TownFeatures.IsUnlocked(TownFeatures.WorldMap)) SceneTransition.Load(GameScenes.WorldMap);
-        else Toast($"The World Map opens at Town Hall {TownFeatures.RequiredTownHall(TownFeatures.WorldMap)}");
+        else Toast($"The World Map opens at {TownFeatures.Requirement(TownFeatures.WorldMap)}");
     }
 
     void OpenGacha()
@@ -1703,7 +1707,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         string feature = TownFeatures.ForBuilding(id);
         if (feature != null && !TownFeatures.IsUnlocked(feature))
         {
-            Toast($"{Buildings.Name(id)} opens at Town Hall {TownFeatures.RequiredTownHall(feature)}");
+            Toast($"{Buildings.Name(id)} opens at {TownFeatures.Requirement(feature)}");
             return;
         }
         // a building in ruins has nothing inside until it is rebuilt (tapping the ruin itself offers the rebuild)

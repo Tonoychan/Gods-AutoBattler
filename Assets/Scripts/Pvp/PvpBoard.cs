@@ -66,7 +66,7 @@ public class PvpBoard
             v.lockedCover.SetActive(locked);
             v.lockedText.text = !modeLive
                 ? $"{TownFeatures.Get(feature).name} is offline."
-                : $"{TownFeatures.Get(feature).name} unlocks at Town Hall {TownFeatures.RequiredTownHall(feature)}";
+                : $"{TownFeatures.Get(feature).name} unlocks at {TownFeatures.Requirement(feature)}";
         }
 
         if (v.findMatch != null)

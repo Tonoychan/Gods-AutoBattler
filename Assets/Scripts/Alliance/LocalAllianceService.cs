@@ -90,7 +90,7 @@ public partial class LocalAllianceService : IAllianceService
 
     string CanJoin()
     {
-        if (!TownFeatures.IsUnlocked(TownFeatures.Alliances)) return $"Alliances open at Town Hall {TownFeatures.RequiredTownHall(TownFeatures.Alliances)}";
+        if (!TownFeatures.IsUnlocked(TownFeatures.Alliances)) return $"Alliances open at {TownFeatures.Requirement(TownFeatures.Alliances)}";
         if (s.inAlliance) return "You are already in an alliance";
         if (JoinCooldown > 0) return $"You left an alliance recently: join again in {Buildings.Duration(JoinCooldown)}";
         return null;

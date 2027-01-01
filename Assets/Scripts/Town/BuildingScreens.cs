@@ -60,7 +60,6 @@ public class TownHallScreen : BuildingScreen<TownHallView>
             var f = TownFeatures.All[i];
             var r = UnityEngine.Object.Instantiate(UiScreens.Instance.featureRow, v.list, false);
             r.name = f.id;
-            r.badgeText.text = $"TH {f.townHall}";
             r.featureName.text = f.name;
             r.description.text = f.description;
             r.reward.text = $"+{TownFeatures.UnlockGems}";
@@ -75,10 +74,12 @@ public class TownHallScreen : BuildingScreen<TownHallView>
         int open = TownFeatures.UnlockedAt(th), all = TownFeatures.All.Length;
         v.subtitle.text = open >= all
             ? $"Level {th} · all {all} features unlocked"
-            : $"Level {th} · {open} of {all} features unlocked · upgrade the Town Hall to unlock more";
+            : $"Level {th} · {open} of {all} features unlocked · clear stages and upgrade the Town Hall for more";
         foreach (var (f, r) in rows)
         {
-            bool on = th >= f.townHall;
+            bool on = TownFeatures.IsUnlocked(f.id);
+            int stage = TownFeatures.RequiredStage(f.id);
+            r.badgeText.text = stage > 0 ? TownFeatures.StageName(stage) : $"TH {TownFeatures.RequiredTownHall(f.id)}";
             bool claimable = on && f.built && !TownFeatures.Claimed(f.id);   // a coming-soon feature pays when it's built
             r.background.color = on ? Color.white : new Color(0.93f, 0.89f, 0.83f);
             r.badge.color = on ? Teal : new Color(0.6f, 0.53f, 0.47f);
@@ -88,7 +89,7 @@ public class TownHallScreen : BuildingScreen<TownHallView>
             r.icon.sprite = on ? HudIcons.Check : HudIcons.Lock;
             r.icon.color = on ? Green : Soft;
             r.status.color = on ? Green : Soft;
-            r.status.text = !on ? $"Town Hall {f.townHall}" : f.built ? "Claimed" : "Coming soon";
+            r.status.text = !on ? (stage > 0 ? "Stage " + TownFeatures.StageName(stage) : $"Town Hall {TownFeatures.RequiredTownHall(f.id)}") : f.built ? "Claimed" : "Coming soon";
         }
     }
 

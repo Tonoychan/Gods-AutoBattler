@@ -116,16 +116,21 @@ static class Town
     {
         ["DailyQuests"] = 2, ["Research"] = 3, ["Alliances"] = 3, ["Storehouse"] = 2, ["Workshop"] = 2, ["Gurukul"] = 3,
         ["Quarry"] = 4, ["KuberaMarket"] = 4, ["YagnaAltar"] = 5, ["TirthaHall"] = 5,
-        ["Arena"] = 3, ["Tower"] = 3, ["WorldMap"] = 3, ["UnrankedPvp"] = 4, ["RankedPvp"] = 4,   // Unity TownFeatures.All
+        ["Arena"] = 3, ["Tower"] = 3, ["WorldMap"] = 3, ["UnrankedPvp"] = 4, ["RankedPvp"] = 4, ["Events"] = 1,   // Unity TownFeatures.All
     };
+    /// <summary>Campaign levels cleared that open a feature instead of the Town Hall (10 = stage 1-10); Unity TownFeatures.All.</summary>
+    static readonly Dictionary<string, int> LegacyStage = new() { ["DailyQuests"] = 5, ["Arena"] = 10, ["WorldMap"] = 11, ["Alliances"] = 15, ["Events"] = 15 };
     /// <summary>Every feature the Town Hall's list shows (a claim for any other id is refused).</summary>
     public static bool KnownFeature(string id) => LegacyTownHall.ContainsKey(id) || Features.ContainsKey(id);
     public static bool FeatureOpenFor(GameDatabase db, string playerId, string feature) =>
-        FeatureLive(feature) && BuildingLevel(db, playerId, TownHall) >= RequiredTownHall(feature);
-    static (int version, Dictionary<string, (bool live, int townHall)> map) features = (-1, new());
+        FeatureOpen(feature, BuildingLevel(db, playerId, TownHall), (db.GetProgress(playerId)?.HighestCleared ?? -1) + 1);
+    /// <summary>Live, and the campaign stage reached when the feature has one, else the Town Hall level.</summary>
+    static bool FeatureOpen(string feature, int townHall, int cleared) =>
+        FeatureLive(feature) && (RequiredStage(feature) is > 0 and var stage ? cleared >= stage : townHall >= RequiredTownHall(feature));
+    static (int version, Dictionary<string, (bool live, int townHall, int stage)> map) features = (-1, new());
 
     /// <summary>The blueprint's townFeatures (live, Town Hall level), as the game reads them; missing ones keep the old levels.</summary>
-    static Dictionary<string, (bool live, int townHall)> Features
+    static Dictionary<string, (bool live, int townHall, int stage)> Features
     {
         get
         {
@@ -133,11 +138,12 @@ static class Town
             int version = Blueprint.Version;
             var have = features;
             if (have.version == version) return have.map;
-            var map = new Dictionary<string, (bool, int)>();
+            var map = new Dictionary<string, (bool, int, int)>();
             if (root is { } r && r.TryGetProperty("townFeatures", out var tf) && tf.TryGetProperty("features", out var list))
                 foreach (var f in list.EnumerateArray())
                     if (f.TryGetProperty("id", out var id) && id.GetString() is { Length: > 0 } s)
-                        map[s] = (!f.TryGetProperty("live", out var l) || l.GetBoolean(), f.TryGetProperty("townHall", out var th) ? th.GetInt32() : 0);
+                        map[s] = (!f.TryGetProperty("live", out var l) || l.GetBoolean(), f.TryGetProperty("townHall", out var th) ? th.GetInt32() : 0,
+                                  f.TryGetProperty("stage", out var st) ? st.GetInt32() : -1);   // -1: not set, the old default
             features = (version, map);
             return map;
         }
@@ -145,6 +151,10 @@ static class Town
 
     public static int RequiredTownHall(string feature) =>
         Features.TryGetValue(feature, out var f) && f.live && f.townHall > 0 ? f.townHall : LegacyTownHall.GetValueOrDefault(feature, 1);
+
+    /// <summary>Levels cleared that open it, 0 when the Town Hall does.</summary>
+    public static int RequiredStage(string feature) =>
+        Features.TryGetValue(feature, out var f) && f.stage >= 0 ? f.stage : LegacyStage.GetValueOrDefault(feature, 0);
 
     static bool FeatureLive(string feature) => !Features.TryGetValue(feature, out var f) || f.live;
 
@@ -261,7 +271,8 @@ static class Town
         /// <summary>A Development line's time cut as a factor: 0.88 for 12%.</summary>
         public float ResearchFactor(string line) =>
             1f - Nodes.Values.Where(n => n.line == line).Sum(n => ResearchLevel(n.id) * n.percentPerLevel) / 100f;
-        public bool FeatureOpen(string feature) => FeatureLive(feature) && Level(TownHall) >= RequiredTownHall(feature);
+        public int Cleared;   // campaign levels cleared
+        public bool FeatureOpen(string feature) => Town.FeatureOpen(feature, Level(TownHall), Cleared);
 
         string? BuilderBusy(string id)
         {
@@ -341,7 +352,7 @@ static class Town
 
     static Ctx Load(GameDatabase db, string playerId, GameDatabase.ProgressSnapshot p)
     {
-        var t = new Ctx();
+        var t = new Ctx { Cleared = p.HighestCleared + 1 };
         try { t.b = JsonSerializer.Deserialize<BuildingsState>(p.BuildingsJson, Json) ?? new(); } catch (JsonException) { }
         try { t.r = JsonSerializer.Deserialize<ResearchState>(p.ResearchJson, Json) ?? new(); } catch (JsonException) { }
         t.b.entries ??= [];

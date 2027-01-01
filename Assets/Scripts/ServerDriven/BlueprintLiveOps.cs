@@ -93,6 +93,10 @@ public static class BlueprintLiveOps
         return TownFeatures.LegacyRequiredTownHall(featureId);
     }
 
+    /// <summary>The blueprint's campaign stage for a feature, or -1 when it doesn't say.</summary>
+    public static int RequiredStage(string featureId) =>
+        featureMap.TryGetValue(featureId, out var f) && f.live ? f.stage : -1;
+
     public static bool FeatureLive(string featureId)
     {
         if (!featureMap.TryGetValue(featureId, out var f)) return true;

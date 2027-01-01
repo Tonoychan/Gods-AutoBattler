@@ -145,9 +145,10 @@ class Player:
                 self.post("/alliance/create", {"name": "Team " + tag, "tag": tag})
         return self
 
-    def town(self, server, levels=None, ruined=(), building=None, build_secs=3600, research=None, research_secs=3600, researched=()):
+    def town(self, server, levels=None, ruined=(), building=None, build_secs=3600, research=None, research_secs=3600, researched=(), cleared=None):
         """Seeds this player's progress, then writes its server-owned Town straight into the test DB (the game can't):
-        building levels ({"TownHall": 5}), ruins, one running build and the running research, research levels."""
+        building levels ({"TownHall": 5}), ruins, one running build and the running research, research levels; cleared =
+        campaign levels cleared (10 opens the Arena, Docs/RetentionPlan.md 5a)."""
         self.post("/wallet/bootstrap", {"coins": 1000, "gems": 100}, ok=False)   # progress needs a wallet first
         self.post("/progress/bootstrap", {"highestCleared": 0, "selectedLevel": 0, "stars": "", "buildings": "", "research": "", "quests": ""}, ok=False)
         now = ticks()
@@ -159,6 +160,8 @@ class Player:
                "busyStart": now if research else 0, "busyEnds": now + research_secs * 10**7 if research else 0}
         server.sql("update player_progress set buildings_json = ?, research_json = ? where player_id = ?",
                    (json.dumps({"entries": entries, "builders": 1}), json.dumps(res), self.id))
+        if cleared is not None:
+            server.sql("update player_progress set highest_cleared = ? where player_id = ?", (cleared - 1, self.id))
         return self
 
     def progress(self):

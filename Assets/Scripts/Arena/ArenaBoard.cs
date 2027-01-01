@@ -51,7 +51,7 @@ public class ArenaBoard
             v.lockedCover.SetActive(locked);
             v.lockedText.text = !BlueprintEvents.ArenaLive
                 ? "Arena is offline."
-                : $"Arena unlocks at Town Hall {TownFeatures.RequiredTownHall(TownFeatures.Arena)}";
+                : $"Arena unlocks at {TownFeatures.Requirement(TownFeatures.Arena)}";
         }
         if (!locked && Arena.ServerMode) ClaimServerChest();
         var chest = locked ? null : Arena.ClaimChest();   // no weekly rewards before the Arena opens
