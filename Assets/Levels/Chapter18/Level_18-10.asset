@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 10
   title: Guardian of Cedars
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x4.97, skill level 10. Area 18 boss.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x6.22, skill level 10. Area 18 boss.'
   enemies:
   - hero: {fileID: 11400000, guid: 7812fba075401c94a893f1a4866d4177, type: 2}
     cell: {x: 0, y: 0}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 362b30247a0abf74fa08f30a38a894e5, type: 2}
     skillLevel: 10
     customStats: 1
-    maxHealth: 821
+    maxHealth: 1026
     stats:
-      attack: 50
-      defense: 45
-      speed: 35
-      armour: 40
-      intelligence: 25
-      luck: 25
+      attack: 62
+      defense: 56
+      speed: 44
+      armour: 50
+      intelligence: 31
+      luck: 31
   - hero: {fileID: 11400000, guid: e705b169b6be0d74cb3ab7a1a2cf2ab5, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 16be575155be402468748f7a9a334f72, type: 2}
     skillLevel: 10
     customStats: 1
-    maxHealth: 671
+    maxHealth: 839
     stats:
-      attack: 65
-      defense: 30
-      speed: 60
-      armour: 25
-      intelligence: 25
-      luck: 25
+      attack: 81
+      defense: 37
+      speed: 75
+      armour: 31
+      intelligence: 31
+      luck: 31
   - hero: {fileID: 11400000, guid: 4350895dbf26a7a41b56fad75297fb18, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 60285b33d3fbdfe4a8e0bed8017bab50, type: 2}
     skillLevel: 10
     customStats: 1
-    maxHealth: 547
+    maxHealth: 684
     stats:
-      attack: 25
-      defense: 25
-      speed: 55
-      armour: 25
-      intelligence: 60
-      luck: 25
+      attack: 31
+      defense: 31
+      speed: 68
+      armour: 31
+      intelligence: 75
+      luck: 31
   - hero: {fileID: 11400000, guid: 8f2a7ebfb6dd5884ea423b5bc20b547d, type: 2}
     cell: {x: 2, y: 1}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 01344780f2e6a9545b9a456e76220a4a, type: 2}
     skillLevel: 10
     customStats: 1
-    maxHealth: 796
+    maxHealth: 995
     stats:
-      attack: 25
-      defense: 35
-      speed: 40
-      armour: 30
-      intelligence: 65
-      luck: 25
+      attack: 31
+      defense: 44
+      speed: 50
+      armour: 37
+      intelligence: 81
+      luck: 31
   - hero: {fileID: 11400000, guid: a2cf36fd804fff549aefa8bced8cf228, type: 2}
     cell: {x: 3, y: 2}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 7850f13fb22084d46813d88855a91b6b, type: 2}
     skillLevel: 10
     customStats: 1
-    maxHealth: 572
+    maxHealth: 715
     stats:
-      attack: 60
-      defense: 25
-      speed: 55
-      armour: 25
-      intelligence: 25
-      luck: 25
+      attack: 75
+      defense: 31
+      speed: 68
+      armour: 31
+      intelligence: 31
+      luck: 31

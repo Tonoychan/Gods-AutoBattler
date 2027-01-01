@@ -96,7 +96,15 @@ public static class CampaignLevelGenerator
         if (area == 1) return FirstStrength[number - 1];
         float f = AreaStart * Mathf.Pow(AreaGrowth, area - 2) * (1f + PerLevel * (number - 1)) * MidBump(area, number)
             * (ChapterBoost.TryGetValue(area, out float boost) ? boost : 1f);
-        if (number == LevelsPerArea) return f * (1f + BossBonus) * (area == LastArea ? 1.06f : 1f);   // the last boss is the hardest fight
+        if (number == LevelsPerArea)   // the last boss is the hardest fight
+            return f * (1f + BossBonus) * (area == LastArea ? 1.06f : 1f) * (LateBossBoost.TryGetValue(area, out float bb) ? bb : 1f);
+        if (area >= LateFrom)   // 17-20: a straight climb from 16-9 to 20-9, one step a stage
+        {
+            float from = Strength(LateFrom - 1, LevelsPerArea - 1);
+            float to = AreaStart * Mathf.Pow(AreaGrowth, LastArea - 2) * (1f + PerLevel * (LevelsPerArea - 2));   // 20-9 as the plain curve has it
+            int steps = (LastArea - LateFrom + 1) * (LevelsPerArea - 1);
+            return Mathf.Lerp(from, to, ((area - LateFrom) * (LevelsPerArea - 1) + number) / (float)steps);
+        }
         // never easier than the stage before (bosses aside): the hump's way down met a chapter's start 0.5% lower
         float before = number > 1 ? Strength(area, number - 1) : Strength(area - 1, LevelsPerArea - 1);
         return Mathf.Max(f, before);
@@ -108,6 +116,11 @@ public static class CampaignLevelGenerator
     const float MidBumpSize = 0.262f;
     /// <summary>Whole-chapter boosts (user 2027-01-02): the bosses 14-10, 15-10, 16-10 at about hero level 45, 48, 52
     /// (Measure Difficulty, teams without equip skills; they were 42, 42, 47).</summary>
+    /// <summary>Chapters 17-20 (user 2027-01-02: "raise 17-18"): their normal stages climb steadily from 16-9 to 20-9
+    /// instead of sitting flat under the harder chapter 16; their bosses apart (17-10 ~lv 55, 18-10 ~lv 57, 19-10 and
+    /// 20-10 as they were).</summary>
+    const int LateFrom = 17;
+    static readonly Dictionary<int, float> LateBossBoost = new Dictionary<int, float> { { 17, 1.10f }, { 18, 1.25f } };
     static readonly Dictionary<int, float> ChapterBoost = new Dictionary<int, float> { { 14, 1.080f }, { 15, 1.161f }, { 16, 1.168f } };
     static float MidBump(int area, int number)
     {

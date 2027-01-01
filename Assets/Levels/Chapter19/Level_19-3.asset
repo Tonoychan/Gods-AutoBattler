@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 3
   title: The Frozen Host
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x4.69, skill level 10.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x5.02, skill level 10.'
   enemies:
   - hero: {fileID: 11400000, guid: 8e462e2ed4b54494aa4b886eb7e2cea5, type: 2}
     cell: {x: 0, y: 2}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 362b30247a0abf74fa08f30a38a894e5, type: 2}
     skillLevel: 10
     customStats: 1
-    maxHealth: 868
+    maxHealth: 929
     stats:
-      attack: 47
-      defense: 38
-      speed: 23
-      armour: 38
-      intelligence: 23
-      luck: 23
+      attack: 50
+      defense: 40
+      speed: 25
+      armour: 40
+      intelligence: 25
+      luck: 25
   - hero: {fileID: 11400000, guid: 93e65f2e84c8e374a96ba8579fdadf30, type: 2}
     cell: {x: 0, y: 1}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: df6ee64505cdeed4e8eada502a82660d, type: 2}
     skillLevel: 10
     customStats: 1
-    maxHealth: 681
+    maxHealth: 728
     stats:
-      attack: 61
-      defense: 28
-      speed: 42
-      armour: 28
-      intelligence: 23
-      luck: 23
+      attack: 65
+      defense: 30
+      speed: 45
+      armour: 30
+      intelligence: 25
+      luck: 25
   - hero: {fileID: 11400000, guid: fd829f5c148b3ed438d54b888e940676, type: 2}
     cell: {x: 1, y: 3}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 7850f13fb22084d46813d88855a91b6b, type: 2}
     skillLevel: 10
     customStats: 1
-    maxHealth: 563
+    maxHealth: 603
     stats:
-      attack: 23
-      defense: 28
-      speed: 47
-      armour: 23
-      intelligence: 56
-      luck: 23
+      attack: 25
+      defense: 30
+      speed: 50
+      armour: 25
+      intelligence: 60
+      luck: 25
   - hero: {fileID: 11400000, guid: c083c972865c8e543a33d255b33ea4bd, type: 2}
     cell: {x: 1, y: 0}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 172bdf35501d674458d069ddb7bdba7e, type: 2}
     skillLevel: 10
     customStats: 1
-    maxHealth: 704
+    maxHealth: 754
     stats:
-      attack: 23
-      defense: 33
-      speed: 52
-      armour: 28
-      intelligence: 61
-      luck: 23
+      attack: 25
+      defense: 35
+      speed: 55
+      armour: 30
+      intelligence: 65
+      luck: 25
   - hero: {fileID: 11400000, guid: 0773872a84c08694ca1de277c4715683, type: 2}
     cell: {x: 2, y: 2}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 10
     customStats: 1
-    maxHealth: 587
+    maxHealth: 628
     stats:
-      attack: 23
-      defense: 28
-      speed: 47
-      armour: 23
-      intelligence: 56
-      luck: 23
+      attack: 25
+      defense: 30
+      speed: 50
+      armour: 25
+      intelligence: 60
+      luck: 25

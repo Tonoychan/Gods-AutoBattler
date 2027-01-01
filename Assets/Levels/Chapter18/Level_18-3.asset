@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 3
   title: The Gilded Cage
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x4.52, skill level 10.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x4.81, skill level 10.'
   enemies:
   - hero: {fileID: 11400000, guid: a39bd96174e86574b8b5192527a3dd05, type: 2}
     cell: {x: 0, y: 0}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 7850f13fb22084d46813d88855a91b6b, type: 2}
     skillLevel: 10
     customStats: 1
-    maxHealth: 701
+    maxHealth: 745
     stats:
-      attack: 45
-      defense: 36
-      speed: 41
-      armour: 36
-      intelligence: 23
-      luck: 23
+      attack: 48
+      defense: 38
+      speed: 43
+      armour: 38
+      intelligence: 24
+      luck: 24
   - hero: {fileID: 11400000, guid: 3cf6c1bc590021542870b01be5e9d24c, type: 2}
     cell: {x: 0, y: 3}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 3d8f4fb403f3322498b58befa7fd672c, type: 2}
     skillLevel: 10
     customStats: 1
-    maxHealth: 633
+    maxHealth: 673
     stats:
-      attack: 54
-      defense: 32
-      speed: 45
-      armour: 32
-      intelligence: 23
-      luck: 23
+      attack: 58
+      defense: 34
+      speed: 48
+      armour: 34
+      intelligence: 24
+      luck: 24
   - hero: {fileID: 11400000, guid: 5bfa4ffb2d4cd6b45aebe9d4276ce582, type: 2}
     cell: {x: 1, y: 1}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: b29fa7748ba0fa64bb9f18c168951d46, type: 2}
     skillLevel: 10
     customStats: 1
-    maxHealth: 611
+    maxHealth: 649
     stats:
-      attack: 50
-      defense: 27
-      speed: 45
-      armour: 23
-      intelligence: 23
-      luck: 23
+      attack: 53
+      defense: 29
+      speed: 48
+      armour: 24
+      intelligence: 24
+      luck: 24
   - hero: {fileID: 11400000, guid: a2cf36fd804fff549aefa8bced8cf228, type: 2}
     cell: {x: 1, y: 2}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: fd7801cc231a77f40830a9aca557daa3, type: 2}
     skillLevel: 10
     customStats: 1
-    maxHealth: 520
+    maxHealth: 553
     stats:
-      attack: 54
-      defense: 23
-      speed: 50
-      armour: 23
-      intelligence: 23
-      luck: 23
+      attack: 58
+      defense: 24
+      speed: 53
+      armour: 24
+      intelligence: 24
+      luck: 24
   - hero: {fileID: 11400000, guid: 339caf3d7b009ce4fbcb04fedf67427c, type: 2}
     cell: {x: 3, y: 1}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 0}
     skillLevel: 10
     customStats: 1
-    maxHealth: 611
+    maxHealth: 649
     stats:
-      attack: 23
-      defense: 27
-      speed: 41
-      armour: 23
-      intelligence: 54
-      luck: 23
+      attack: 24
+      defense: 29
+      speed: 43
+      armour: 24
+      intelligence: 58
+      luck: 24

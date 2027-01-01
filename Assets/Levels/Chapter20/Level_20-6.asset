@@ -16,7 +16,7 @@ MonoBehaviour:
   number: 6
   title: Poisoned Ocean
   maxRounds: 50
-  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x5.24, skill level 11.'
+  notes: 'Generated (Tools > Levels > Generate Campaign): enemy stats x5.31, skill level 11.'
   enemies:
   - hero: {fileID: 11400000, guid: 7882dd0ddba0de045b7723f7a2eaba89, type: 2}
     cell: {x: 0, y: 1}
@@ -26,14 +26,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 869bca64fca3ec845bfed2ffdbdcb190, type: 2}
     skillLevel: 11
     customStats: 1
-    maxHealth: 786
+    maxHealth: 796
     stats:
-      attack: 52
-      defense: 47
-      speed: 47
+      attack: 53
+      defense: 48
+      speed: 48
       armour: 42
-      intelligence: 26
-      luck: 26
+      intelligence: 27
+      luck: 27
   - hero: {fileID: 11400000, guid: 7812fba075401c94a893f1a4866d4177, type: 2}
     cell: {x: 0, y: 2}
     useUnique: 1
@@ -42,14 +42,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 013d18d5debb84b46bed1230abdac9a7, type: 2}
     skillLevel: 11
     customStats: 1
-    maxHealth: 864
+    maxHealth: 876
     stats:
-      attack: 52
-      defense: 47
+      attack: 53
+      defense: 48
       speed: 37
       armour: 42
-      intelligence: 26
-      luck: 26
+      intelligence: 27
+      luck: 27
   - hero: {fileID: 11400000, guid: e705b169b6be0d74cb3ab7a1a2cf2ab5, type: 2}
     cell: {x: 1, y: 0}
     useUnique: 1
@@ -58,14 +58,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: fdf5f17ed0b15454384ae66a7227040c, type: 2}
     skillLevel: 11
     customStats: 1
-    maxHealth: 707
+    maxHealth: 717
     stats:
-      attack: 68
-      defense: 31
-      speed: 63
-      armour: 26
-      intelligence: 26
-      luck: 26
+      attack: 69
+      defense: 32
+      speed: 64
+      armour: 27
+      intelligence: 27
+      luck: 27
   - hero: {fileID: 11400000, guid: 3cf6c1bc590021542870b01be5e9d24c, type: 2}
     cell: {x: 1, y: 3}
     useUnique: 1
@@ -74,14 +74,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 65ca8bd22c085104993e8b3752b4235b, type: 2}
     skillLevel: 11
     customStats: 1
-    maxHealth: 733
+    maxHealth: 743
     stats:
-      attack: 63
+      attack: 64
       defense: 37
-      speed: 52
+      speed: 53
       armour: 37
-      intelligence: 26
-      luck: 26
+      intelligence: 27
+      luck: 27
   - hero: {fileID: 11400000, guid: 0773872a84c08694ca1de277c4715683, type: 2}
     cell: {x: 2, y: 1}
     useUnique: 1
@@ -90,11 +90,11 @@ MonoBehaviour:
     - {fileID: 11400000, guid: b579ce3d0b8edda45929bf918e127405, type: 2}
     skillLevel: 11
     customStats: 1
-    maxHealth: 655
+    maxHealth: 664
     stats:
-      attack: 26
-      defense: 31
-      speed: 52
-      armour: 26
-      intelligence: 63
-      luck: 26
+      attack: 27
+      defense: 32
+      speed: 53
+      armour: 27
+      intelligence: 64
+      luck: 27
