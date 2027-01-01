@@ -9,7 +9,7 @@ using Random = UnityEngine.Random;
 public enum QuestTab { Daily, Weekly, Story }
 
 /// <summary>Where a quest's Go button takes the player.</summary>
-public enum QuestGo { Campaign, Summon, Heroes, CoinMine, Buildings, Academy, Alliance, Gurukul, Yagna, Tirtha, Skills, World, Arena }
+public enum QuestGo { Campaign, Summon, Heroes, CoinMine, Buildings, Academy, Alliance, Gurukul, Yagna, Tirtha, Skills, World, Arena, Home }   // Home: the Town itself (the idle chest)
 
 /// <summary>One quest: count <see cref="kind"/> events up to <see cref="goal"/>, then claim for activity points.</summary>
 public class QuestDef
@@ -33,7 +33,8 @@ public static class Quests
     // what the game reports (Quests.Report(kind, n))
     public const string Win = "win", Battle = "battle", Summon = "summon", HeroLevel = "heroLevel", Mine = "mine",
                         Upgrade = "upgrade", Research = "research", Help = "help", Spend = "spend",
-                        Train = "train", Bless = "bless", Pilgrim = "pilgrim";
+                        Train = "train", Bless = "bless", Pilgrim = "pilgrim",
+                        Idle = "idle", Arena = "arena", Map = "map";   // counted by the server only (RetentionPlan step 7)
 
     static Color C(string hex) => ColorUtility.TryParseHtmlString("#" + hex, out var c) ? c : Color.grey;
 

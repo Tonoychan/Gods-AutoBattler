@@ -760,6 +760,7 @@ public class LevelBattleController : MonoBehaviour
             r.endNote.gameObject.SetActive(true);
             r.endNote.text = "That was the last level so far.";
         }
+        if (outcome == BattleManager.Outcome.RightWon && !Replaying && !Tutorial && Onboarding.IsDone) ShowTips(r);
 
         // a win goes back to the level select (the Town reopens the campaign map), a loss to the Town (canvas)
         if (r.townLabel != null) r.townLabel.text = won ? "Levels" : "Town";
@@ -784,6 +785,32 @@ public class LevelBattleController : MonoBehaviour
             r.primary.onClick.AddListener(GoHome);
         }
         SetupLog(r);
+    }
+
+    /// <summary>Defeat advice (RetentionPlan step 6): why it was lost and what to do, two tips with a GO each.</summary>
+    void ShowTips(BattleResultView r)
+    {
+        if (r.tips == null) return;
+        var tips = DefeatAdvice.For(left, right);
+        r.tips.SetActive(tips.Count > 0);
+        if (tips.Count == 0) return;
+        var lines = r.rewards.rectTransform;   // the reward lines stop above the tips
+        lines.offsetMin = new Vector2(lines.offsetMin.x, ((RectTransform)r.tips.transform).offsetMax.y + 8f);
+        for (int i = 0; i < r.tipRows.Length; i++)
+        {
+            r.tipRows[i].SetActive(i < tips.Count);
+            if (i >= tips.Count) continue;
+            var tip = tips[i];
+            r.tipTexts[i].text = tip.text;
+            r.tipGo[i].onClick.AddListener(() =>
+            {
+                Tracking.Event("defeat_tip_go", ("tip", tip.go.ToString()));
+                if (tip.go == DefeatAdvice.Go.Lineup) { SceneTransition.Load(GameScenes.Lineup); return; }
+                TownController.GoOnArrival = tip.go switch { DefeatAdvice.Go.Skills => QuestGo.Skills, DefeatAdvice.Go.Summon => QuestGo.Summon, _ => QuestGo.Heroes };
+                GoHome();
+            });
+        }
+        Tracking.Event("defeat_tip_shown", ("tip", tips[0].go.ToString()), ("stage", level.Id));
     }
 
     /// <summary>Back to the Town on its plain view: the campaign map isn't reopened.</summary>

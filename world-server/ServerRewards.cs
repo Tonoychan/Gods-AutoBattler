@@ -43,6 +43,13 @@ static class ServerRewards
 
     /// <summary>Pays one catalog reward; null when the id is unknown or the kind pays nothing on the server.</summary>
     /// <param name="featured">The Arena week's hero, for an "arenaFeaturedHero" entry that names none.</param>
+    /// <summary>A catalog reward of type "summon": how many free pulls (paid by the caller through GachaService, as they're
+    /// several results); 0 for any other reward.</summary>
+    public static int SummonPulls(string rewardId) =>
+        Blueprint.Root is { } root && root.TryGetProperty("rewardCatalog", out var cat) && cat.ValueKind == JsonValueKind.Array
+        && cat.EnumerateArray().FirstOrDefault(x => x.ValueKind == JsonValueKind.Object && Str(x, "id") == rewardId) is { ValueKind: JsonValueKind.Object } e
+        && Str(e, "type").Equals("summon", StringComparison.OrdinalIgnoreCase) ? Math.Clamp(Int(e, "amount", 1), 1, 100) : 0;
+
     public static Result? Pay(GameDatabase db, string playerId, string rewardId, DateTime now, string? featured = null)
     {
         if (Blueprint.Root is not { } root || !root.TryGetProperty("rewardCatalog", out var cat) || cat.ValueKind != JsonValueKind.Array) return null;

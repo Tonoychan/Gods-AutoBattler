@@ -233,6 +233,8 @@ public partial class TownController : MonoBehaviour, ISceneReady
             AddNameTag(building);
         }
 
+        // a defeat tip's GO (RetentionPlan step 6): open where it points
+        if (GoOnArrival is { } goTo) { GoOnArrival = null; QuestGoTo(goTo); }
         // back from a battle (or the Lineup) started on an area map: reopen that map
         if (CampaignScreen.ReopenArea >= 0)
         {
@@ -1639,6 +1641,9 @@ public partial class TownController : MonoBehaviour, ISceneReady
         CloseScreens();
         if (!wasOpen) quests.Open();
     }
+
+    /// <summary>Set before loading the Town: the screen to open once it's up (a defeat tip's GO).</summary>
+    public static QuestGo? GoOnArrival;
 
     /// <summary>A quest's Go button: takes the player where that quest is done.</summary>
     void QuestGoTo(QuestGo where)

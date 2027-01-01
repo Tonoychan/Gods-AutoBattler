@@ -54,7 +54,7 @@ public class RewardTileView : MonoBehaviour
         RewardKind.Dice => UiTheme.Instance.diceIcon != null ? UiTheme.Instance.diceIcon : UiTheme.Instance.eventTokenIcon,
         RewardKind.Chest when chests != null && chests.Length == 4 => chests[r.id switch { "divine" => 3, "epic" => 2, "rare" => 1, _ => 0 }],
         RewardKind.Frame => frame,
-        RewardKind.HeroChoice => heroChoice,
+        RewardKind.HeroChoice or RewardKind.Summon => heroChoice,
         _ => coins,
     };
 }

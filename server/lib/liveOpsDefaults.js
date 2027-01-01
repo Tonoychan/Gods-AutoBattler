@@ -3,7 +3,7 @@
 const TOWN_FEATURE_IDS = [
   { id: "DailyQuests", name: "Daily Quests", townHall: 2, stage: 5, built: true },
   { id: "Research", name: "Research", townHall: 3, stage: 0, built: true },
-  { id: "Alliances", name: "Alliances", townHall: 3, stage: 15, built: true },
+  { id: "Alliances", name: "Alliances", townHall: 3, stage: 5, built: true },
   { id: "Arena", name: "Arena", townHall: 3, stage: 10, built: true },
   { id: "WorldMap", name: "World Map", townHall: 3, stage: 11, built: true },
   { id: "Storehouse", name: "Storehouse", townHall: 2, stage: 0, built: true },

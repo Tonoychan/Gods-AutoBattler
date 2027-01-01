@@ -394,6 +394,9 @@ public class TownHudView : MonoBehaviour
     }
 
     /// <summary>An ally asks for help that this player hasn't given yet, and helps are left today (as the Alliance screen's Help all).</summary>
+    /// <summary>The Help-all button while allies' requests wait (the starter alliance invite points at it), else null.</summary>
+    public Button HelpAllReady => helpAll != null && CanHelpAll() ? helpAll : null;
+
     static bool CanHelpAll()
     {
         var s = Alliance.Service;

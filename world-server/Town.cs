@@ -119,7 +119,7 @@ static class Town
         ["Arena"] = 3, ["Tower"] = 3, ["WorldMap"] = 3, ["UnrankedPvp"] = 4, ["RankedPvp"] = 4, ["Events"] = 1,   // Unity TownFeatures.All
     };
     /// <summary>Campaign levels cleared that open a feature instead of the Town Hall (10 = stage 1-10); Unity TownFeatures.All.</summary>
-    static readonly Dictionary<string, int> LegacyStage = new() { ["DailyQuests"] = 5, ["Arena"] = 10, ["WorldMap"] = 11, ["Alliances"] = 15, ["Events"] = 15 };
+    static readonly Dictionary<string, int> LegacyStage = new() { ["DailyQuests"] = 5, ["Arena"] = 10, ["WorldMap"] = 11, ["Alliances"] = 5, ["Events"] = 15 };
     /// <summary>Every feature the Town Hall's list shows (a claim for any other id is refused).</summary>
     public static bool KnownFeature(string id) => LegacyTownHall.ContainsKey(id) || Features.ContainsKey(id);
     public static bool FeatureOpenFor(GameDatabase db, string playerId, string feature) =>

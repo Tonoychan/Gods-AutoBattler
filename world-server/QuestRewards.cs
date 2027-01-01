@@ -9,12 +9,14 @@ using Result = GachaService.GachaResultWire;
 /// pays its blueprint rewards. The lists, points and chests come from the blueprint (questCatalog, dailyQuestIds,
 /// weeklyQuestIds, dailyChests, weeklyChests). The reply's state has Unity PlayerQuests' shape.
 /// </summary>
-sealed class QuestRewards(GameDatabase db, CampaignFights campaign)
+sealed class QuestRewards(GameDatabase db, CampaignFights campaign, GachaService gacha)
 {
     public const string Source = "quest";
     // the kinds Unity Quests reports
     public const string Win = "win", Battle = "battle", Summon = "summon", HeroLevel = "heroLevel", Mine = "mine", Upgrade = "upgrade",
-                        Research = "research", Help = "help", Spend = "spend", Train = "train", Bless = "bless", Pilgrim = "pilgrim";
+                        Research = "research", Help = "help", Spend = "spend", Train = "train", Bless = "bless", Pilgrim = "pilgrim",
+                        // the daily routine (RetentionPlan step 7): the idle chest, Arena fights, World Map wins
+                        Idle = "idle", Arena = "arena", Map = "map";
 
     sealed record Quest(string id, string kind, int goal, int points);
     sealed record Chest(int points, List<string> rewards);
@@ -68,6 +70,8 @@ sealed class QuestRewards(GameDatabase db, CampaignFights campaign)
             case Activity.Research: Count(db, playerId, Research); break;      // its amount is the tier
             case Activity.Help: Count(db, playerId, Help, amount); break;
             case Activity.CoinsSpent: Count(db, playerId, Spend, amount); break;
+            case Activity.ArenaFight: Count(db, playerId, Arena, amount); break;
+            case Activity.BeastKill or Activity.PointWin or Activity.BuildingWin or Activity.CastleWin: Count(db, playerId, Map, amount); break;
         }
     }
 
@@ -149,7 +153,8 @@ sealed class QuestRewards(GameDatabase db, CampaignFights campaign)
         if (!db.TryClaim(playerId, Source, $"{period}:chest#{index}")) return (null, "already_claimed");
         var paid = new List<Result>();
         foreach (var id in chests[index].rewards)
-            if (ServerRewards.Pay(db, playerId, id, local) is { } r) paid.Add(r);
+            if (ServerRewards.SummonPulls(id) is > 0 and var pulls) paid.AddRange(gacha.FreePulls(playerId, pulls));   // a free 10-summon: each pull
+            else if (ServerRewards.Pay(db, playerId, id, local) is { } r) paid.Add(r);
         return (paid, null);
     }
 }

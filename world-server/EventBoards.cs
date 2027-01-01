@@ -28,8 +28,23 @@ sealed class EventBoards(GameDatabase db, GachaPool pool, ILogger<EventBoards> l
         {
             string id = r.id;
             bool ok;
+            if (r.kind == "summon")   // free summons: whatever they roll is given, listed one by one
+            {
+                foreach (var g in services.GetRequiredService<GachaService>().FreePulls(playerId, r.amount))
+                    given.Add(g.Kind switch
+                    {
+                        "Hero" => g.IsNew ? new EventReward("hero", 1, g.HeroId ?? "") : new EventReward("heroShards", g.Amount, g.HeroId ?? ""),
+                        "Skill" => g.IsNew ? new EventReward("skill", 1, g.SkillId ?? "") : new EventReward("skillShards", g.Amount, g.SkillId ?? ""),
+                        "HeroShards" => new EventReward("heroShards", g.Amount, g.HeroId ?? ""),
+                        _ => new EventReward("skillShards", g.Amount, g.SkillId ?? ""),
+                    });
+                continue;
+            }
             if (r.kind == "hero")
             {
+                // no id: a hero from the summon pool the player doesn't have yet (any, when they have them all)
+                if (id.Length == 0 && pool.Heroes.Count > 0)
+                    id = pool.Heroes.Where(h => !db.OwnsHero(playerId, h)).OrderBy(_ => Random.Shared.Next()).FirstOrDefault() ?? pool.Heroes[Random.Shared.Next(pool.Heroes.Count)];
                 bool owned = db.OwnsHero(playerId, id);
                 if ((owned ? db.GrantShards(playerId, id, r.amount) : db.GrantHero(playerId, id)) != null) given.Add(new EventReward(owned ? "heroShards" : "hero", owned ? r.amount : 1, id));
                 else log.LogWarning("Event hero {Hero} not given to {Player}", id, playerId);
@@ -42,6 +57,8 @@ sealed class EventBoards(GameDatabase db, GachaPool pool, ILogger<EventBoards> l
             }
             if (r.kind == "heroShards")
             {
+                if (id == "best")   // the player's highest-level hero: shards towards its next star
+                    id = (db.GetHeroes(playerId)?.Progress ?? []).OrderByDescending(p => p.Level).Select(p => p.Hero).FirstOrDefault() ?? "";
                 if (id.Length == 0 && pool.Heroes.Count > 0) id = pool.Heroes[Random.Shared.Next(pool.Heroes.Count)];
                 ok = id.Length > 0 && db.GrantShards(playerId, id, r.amount) != null;
             }

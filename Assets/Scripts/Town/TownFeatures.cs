@@ -26,7 +26,8 @@ public static class TownFeatures
     {
         new Feature { id = DailyQuests, name = "Daily Quests", townHall = 2, stage = 5, built = true, description = "Fresh tasks every day and week, with activity chests." },
         new Feature { id = Research, name = "Research", townHall = 3, built = true, description = "Academy research that raises your heroes' stats." },
-        new Feature { id = Alliances, name = "Alliances", townHall = 3, stage = 15, built = true, description = "Join other players, help each other build faster." },
+        new Feature { id = Alliances, name = "Alliances", townHall = 3, stage = 5,   // 1-5: joined in the first session (RetentionPlan step 8)
+                              built = true, description = "Join other players, help each other build faster." },
         new Feature { id = Arena, name = "Arena", townHall = 3, stage = 10, built = true, description = "Weekly battles against other players' defence teams." },
         new Feature { id = Tower, name = "Trial of the Trimurti", townHall = 3, built = true, description = "Climb 90 floors of villains, with chests every week." },
         new Feature { id = WorldMap, name = "World Map", townHall = 3, stage = 11, built = true, description = "March your squads on a map shared with other players." },

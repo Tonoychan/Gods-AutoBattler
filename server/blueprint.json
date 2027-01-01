@@ -1415,7 +1415,7 @@
       "name": "Win 3 campaign battles",
       "kind": "win",
       "goal": 3,
-      "points": 20,
+      "points": 15,
       "go": "Campaign",
       "colorHex": "C0504A",
       "iconImage": ""
@@ -1425,7 +1425,7 @@
       "name": "Summon 2 times",
       "kind": "summon",
       "goal": 2,
-      "points": 15,
+      "points": 10,
       "go": "Summon",
       "colorHex": "7A4FC8",
       "iconImage": ""
@@ -1455,7 +1455,7 @@
       "name": "Start a building upgrade",
       "kind": "upgrade",
       "goal": 1,
-      "points": 15,
+      "points": 10,
       "go": "Buildings",
       "colorHex": "B07A3A",
       "iconImage": ""
@@ -1488,6 +1488,36 @@
       "points": 10,
       "go": "Summon",
       "colorHex": "3F8A5A",
+      "iconImage": ""
+    },
+    {
+      "id": "d_idle",
+      "name": "Open the idle chest",
+      "kind": "idle",
+      "goal": 1,
+      "points": 10,
+      "go": "Home",
+      "colorHex": "C9A020",
+      "iconImage": ""
+    },
+    {
+      "id": "d_arena",
+      "name": "Fight 3 Arena battles",
+      "kind": "arena",
+      "goal": 3,
+      "points": 15,
+      "go": "Arena",
+      "colorHex": "3F6FB0",
+      "iconImage": ""
+    },
+    {
+      "id": "d_map",
+      "name": "Win a World Map fight",
+      "kind": "map",
+      "goal": 1,
+      "points": 10,
+      "go": "World",
+      "colorHex": "5A7A3A",
       "iconImage": ""
     },
     {
@@ -1572,14 +1602,15 @@
     }
   ],
   "dailyQuestIds": [
-    "d_win",
-    "d_summon",
-    "d_level",
+    "d_idle",
     "d_mine",
     "d_upgrade",
-    "d_battle",
-    "d_help",
-    "d_spend"
+    "d_summon",
+    "d_win",
+    "d_level",
+    "d_arena",
+    "d_map",
+    "d_help"
   ],
   "weeklyQuestIds": [
     "w_win",
@@ -1627,7 +1658,8 @@
       "chestSprite": "Chest_Divine",
       "rewardIds": [
         "daily_c4_coins",
-        "daily_c4_heroshards"
+        "daily_c4_heroshards",
+        "daily_c4_summon"
       ]
     }
   ],
@@ -1735,6 +1767,13 @@
       "amount": 5,
       "id": "daily_c4_heroshards",
       "type": "heroShards"
+    },
+    {
+      "heroId": "",
+      "skillId": "",
+      "amount": 10,
+      "id": "daily_c4_summon",
+      "type": "summon"
     },
     {
       "heroId": "",
@@ -6554,7 +6593,7 @@
         "live": true,
         "displayName": "Alliances",
         "townHall": 3,
-        "stage": 15,
+        "stage": 5,
         "built": true,
         "description": ""
       },

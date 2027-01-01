@@ -39,6 +39,16 @@ sealed class GachaService(GachaPool pool, GachaConfig cfg, GameDatabase db)
         return (true, new GachaSummonResponse(wallet!.Value, heroes!.Value, skills!.Value, results), null);
     }
 
+    /// <summary>Summons given as a reward (a milestone's free 10-summon): the usual rolls, nothing spent.</summary>
+    public List<GachaResultWire> FreePulls(string playerId, int pulls)
+    {
+        if (pool.Heroes.Count == 0 && pool.Skills.Count == 0) return [];
+        string? none = null;
+        var results = Enumerable.Range(0, pulls).Select(_ => Roll(playerId, ref none, null, null)).ToList();
+        Activity.Report(db, playerId, Activity.Summon, results.Count);
+        return results;
+    }
+
     /// <summary>What the tutorial's summons may give (blueprint onboarding; the game's built-in ones when it has none).</summary>
     public static HashSet<string> TutorialIds()
     {

@@ -147,6 +147,8 @@ public static class BlueprintRewards
             case "xpscroll":
                 // Future: inventory hook
                 return new RewardItem { kind = RewardKind.XpScroll, amount = amount };
+            case "summon":   // the server rolls them when the chest opens; here only shown
+                return new RewardItem { kind = RewardKind.Summon, amount = amount };
             case "upgradestone":
                 return new RewardItem { kind = RewardKind.UpgradeStone, amount = amount };
             default:

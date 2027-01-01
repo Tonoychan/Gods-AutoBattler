@@ -21,6 +21,7 @@ public static partial class WorldServer
                 "heroShards" => RewardItem.HeroShards(cat != null ? cat.Hero(id) : null, amount),
                 "skillShards" => RewardItem.SkillShards(cat != null ? cat.Skill(id) : null, amount),
                 "hero" => RewardItem.NewHero(cat != null ? cat.Hero(id) : null),
+                "skill" => RewardItem.NewSkill(cat != null ? cat.Skill(id) : null),
                 "gems" => RewardItem.Gems(amount),
                 "tokens" => RewardItem.EventTokens(amount),
                 "laurels" => RewardItem.Laurels(amount),

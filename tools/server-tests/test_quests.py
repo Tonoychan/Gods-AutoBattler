@@ -51,8 +51,10 @@ def test(server):
     status, r = claim("daily", "d_mine")
     check(status == 200 and "d_mine" in r["state"]["daily"]["claimed"] and r["claim"]["wallet"]["seeded"], "a finished quest is claimed, the state and wallet come back")
     check(claim("daily", "d_mine")[1].get("error") == "already_claimed", "a second claim is refused")
-    check(claim("daily", "d_spend")[0] == 200, "the spend quest too")
-    points = quests["d_mine"]["points"] + quests["d_spend"]["points"]
+    # d_spend left the daily list (RetentionPlan step 7): an upgrade, counted straight, makes the 20 points
+    server.sql("insert into quest_count (player_id, period, kind, count) select ?, period, 'upgrade', 1 from quest_count where player_id = ? and kind = 'mine'", (p.id, p.id))
+    check(claim("daily", "d_upgrade")[0] == 200, "the upgrade quest too")
+    points = quests["d_mine"]["points"] + quests["d_upgrade"]["points"]
     need = bp["dailyChests"][0]["pointsRequired"]
     before = coins()
     status, r = chest("daily", 0)

@@ -364,6 +364,37 @@ public static partial class HyperCasualKit
         v.endNote = PText(rp.transform, "EndNote", "", 22, ParchmentKit.Hex("C07A1A"), TextAlignmentOptions.BottomLeft, PFont.Black, BL, new Vector2(30f, 16f), new Vector2(540f, 34f));
         v.endNote.gameObject.SetActive(false);
 
+        // defeat advice (RetentionPlan step 6): HOW TO WIN, two tips with a GO each, at the bottom of the panel (a loss pays
+        // only XP, so the space is free); the reward lines above it stop short of it
+        var tips = NewUI("Tips", rp.transform);
+        var tipsRt = (RectTransform)tips.transform;
+        tipsRt.anchorMin = Vector2.zero; tipsRt.anchorMax = new Vector2(1f, 0f); tipsRt.pivot = new Vector2(0.5f, 0f);
+        tipsRt.offsetMin = new Vector2(20f, 14f); tipsRt.offsetMax = new Vector2(-20f, 14f + 164f);   // label 30 + two rows of 64 + a gap
+        PText(tips.transform, "Label", "HOW TO WIN", 22, label, TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(10f, 0f), new Vector2(300f, 30f));
+        v.tips = tips;
+        v.tipRows = new GameObject[2];
+        v.tipTexts = new TMP_Text[2];
+        v.tipGo = new Button[2];
+        for (int i = 0; i < 2; i++)
+        {
+            var row = PImage(tips.transform, "Tip" + i, "Card");
+            var rrt2 = row.rectTransform;
+            rrt2.anchorMin = new Vector2(0f, 1f); rrt2.anchorMax = new Vector2(1f, 1f); rrt2.pivot = new Vector2(0.5f, 1f);
+            rrt2.offsetMin = new Vector2(0f, -30f - 70f * i - 64f); rrt2.offsetMax = new Vector2(0f, -30f - 70f * i);
+            row.color = ParchmentKit.Hex("E8D3A6");
+            var text = PText(row.transform, "Text", "Your heroes are level 8, the enemy's 12: level them up in Heroes.", 22, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Black);
+            Stretch(text.rectTransform, 16, 4, 132, 4);
+            text.textWrappingMode = TextWrappingModes.Normal;
+            text.enableAutoSizing = true;
+            text.fontSizeMin = 16;
+            text.fontSizeMax = 22;
+            var (go, _) = PButton(row.transform, "Go", "Button_Teal", "GO", 28, MR, new Vector2(-8f, 0f), new Vector2(104f, 54f));
+            v.tipRows[i] = row.gameObject;
+            v.tipTexts[i] = text;
+            v.tipGo[i] = go;
+        }
+        tips.SetActive(false);
+
         // buttons: Battle Log / Town, then the big teal one
         float bw = (RightW - 14f) / 2f;
         TMP_Text lbl;

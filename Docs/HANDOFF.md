@@ -28,7 +28,9 @@ below that disagrees with it is older history.
   1-5, Arena 1-10, World Map 2-1, Alliances 2-5, Events 2-5) + short unlock intros, details in RetentionPlan 5a.
   Hosted **Dev** redeployed with it; **Staging (testers + admin page) NOT**: deploy it together with the next tester
   build (the old build expects Arena at Town Hall 3).
-- **2027-01-01: retention step 5b built (UNCOMMITTED):** main quest line, see RetentionPlan 5b. Next: 5c timers/milestones.
+- **2027-01-01: retention steps 5b (7f2741b), 5c, 6, 7, 8 built** (5c-8 UNCOMMITTED), see RetentionPlan. Alliances now open
+  at 1-5. Hosted servers have none of 5b-8 yet. Left in the plan: timed daily playtest, teaching stages for the counters
+  (level design), phone checks of steps 1-4. Then build size (Docs/BuildSizePlan.md items 1-3).
 - **OPEN (user, 2027-01-01): replays on recent phone builds say "the battle rules changed since".** Checked: 34 fresh
   server fights (campaign 1-30 + Arena) replay fine in the editor with the current code, so the code agrees with itself.
   Suspects: the phone build and the hosted server it talks to are different versions (Staging is old), or ARM vs x64

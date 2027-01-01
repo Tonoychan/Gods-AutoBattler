@@ -36,5 +36,26 @@ def test(server):
     check(state()["progress"] == 3 and state()["ready"], "capped at the goal, ready")
     check(claim(1)[0] == 200 and state()["index"] == 2, "claimed, on to goal 3")
 
+    # the milestone gifts (RetentionPlan 5c), skipping ahead to each goal
+    def skip_to(i):
+        for k in range(i): server.sql("INSERT OR IGNORE INTO event_claim (board_key, owner_id, claim) VALUES ('mainquest', ?, ?)", (p.id, f"goal:{k}"))
+    owned = lambda: set(p.get("/heroes")["owned"])
+    skip_to(14)
+    server.sql("UPDATE player_progress SET highest_cleared = 9 WHERE player_id = ?", (p.id,))
+    had = owned()
+    r = claim(14)
+    new = [x for x in r[1]["rewards"] if x["kind"] == "hero"]
+    check(r[0] == 200 and len(new) == 1 and new[0]["id"] not in had and new[0]["id"] in owned(), f"stage 1-10: a hero they didn't have ({new})")
+
+    skip_to(21)
+    server.sql("UPDATE hero_progress SET level = 10 WHERE player_id = ? AND hero_id = 'Hanuman'", (p.id,))
+    r = claim(21)
+    check(r[0] == 200 and r[1]["rewards"] == [{"kind": "heroShards", "amount": 10, "id": "Hanuman"}], f"hero level 10: 10 shards for the best hero ({r[1].get('rewards')})")
+
+    skip_to(23)
+    server.sql("UPDATE player_progress SET highest_cleared = 17 WHERE player_id = ?", (p.id,))
+    r = claim(23)
+    check(r[0] == 200 and len(r[1]["rewards"]) == 10 and all(x["kind"] in ("hero", "heroShards", "skill", "skillShards") for x in r[1]["rewards"]), "stage 2-8: a free 10-summon, each pull listed")
+
 
 run(test)

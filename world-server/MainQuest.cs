@@ -20,7 +20,7 @@ sealed class MainQuest(GameDatabase db, EventBoards boards)
     static EventReward R(string kind, int amount) => new(kind, amount);
     static MainGoal G(string kind, int goal, string text, params EventReward[] rewards) => new(kind, goal, text, [.. rewards]);
 
-    // about one every 10 minutes at first, slower later; stages follow the unlocks (Arena 1-10, World Map 2-1, Alliances 2-5)
+    // about one every 10 minutes at first, slower later; stages follow the unlocks (Alliances 1-5, Arena 1-10, World Map 2-1)
     static readonly List<MainGoal> Default =
     [
         G("campaign", 2, "Clear campaign 1-2", R("coins", 500)),
@@ -31,22 +31,22 @@ sealed class MainQuest(GameDatabase db, EventBoards boards)
         G("collect", 3, "Collect from producers 3 times", R("coins", 800)),
         G("townHall", 2, "Reach Town Hall II", R("gems", 20)),
         G("campaign", 6, "Clear campaign 1-6", R("heroShards", 5)),
+        G("inAlliance", 1, "Join an alliance", R("gems", 30)),
+        G("help", 3, "Help alliance members 3 times", R("coins", 2000)),
         G("skillUpgrade", 1, "Upgrade a skill", R("skillShards", 5)),
         G("rebuilt", 1, "Rebuild the Workshop or Storehouse", R("coins", 1500)),
         G("campaign", 8, "Clear campaign 1-8", R("gems", 15)),
         G("heroTop", 5, "Get a hero to level 5", R("coins", 1500)),
-        G("campaign", 10, "Clear campaign 1-10", R("gems", 30)),
+        G("campaign", 10, "Clear campaign 1-10", new EventReward("hero", 10), R("gems", 30)),   // milestone, hour 1: a hero they don't have
         G("arenaFight", 2, "Fight 2 Arena battles", R("coins", 2000)),
         G("summon", 10, "Summon 10 times", R("skillShards", 10)),
         G("campaign", 12, "Clear campaign 2-2", R("food", 2000), R("wood", 2000)),
         G("townHall", 3, "Reach Town Hall III", R("gems", 30)),
         G("research", 1, "Start a research", R("coins", 2000)),
         G("campaign", 15, "Clear campaign 2-5", R("gems", 20)),
-        G("inAlliance", 1, "Join an alliance", R("gems", 30)),
-        G("help", 3, "Help alliance members 3 times", R("coins", 2000)),
-        G("heroTop", 10, "Get a hero to level 10", R("heroShards", 10)),
+        G("heroTop", 10, "Get a hero to level 10", new EventReward("heroShards", 10, "best")),   // milestone, hour 2: its first star-up
         G("beastKill", 2, "Beat 2 beasts on the World Map", R("coins", 2500)),
-        G("campaign", 18, "Clear campaign 2-8", R("gems", 20)),
+        G("campaign", 18, "Clear campaign 2-8", R("summon", 10)),   // milestone, hour 3: a free 10-summon
         G("heroStar", 1, "Star up a hero", R("heroShards", 10)),
         G("trainHours", 1, "Train heroes at the Gurukul", R("coins", 2500)),
         G("townHall", 4, "Reach Town Hall IV", R("gems", 40)),

@@ -30,6 +30,12 @@ public class BattleResultView : MonoBehaviour
     [Tooltip("Hero level-ups and notes (e.g. 'That was the last level so far').")]
     public TMP_Text levelUps, endNote;
 
+    [Header("Defeat advice (RetentionPlan step 6)")]
+    [Tooltip("HOW TO WIN: shown on a campaign defeat that has tips.")] public GameObject tips;
+    public GameObject[] tipRows;
+    public TMP_Text[] tipTexts;
+    public Button[] tipGo;
+
     [Header("Buttons")]
     public Button log, town;
     [Tooltip("The big teal button: Next Stage, Try Again, Town or Back to Alliance.")]

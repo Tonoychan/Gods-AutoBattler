@@ -335,10 +335,15 @@ public partial class AllianceScreen
         RefreshPhase5(a);
     }
 
+    /// <summary>The first alliance the player can join with one tap (open, not full, strong enough), for the starter
+    /// invite (RetentionPlan step 8); null when none is listed.</summary>
+    public Button StarterJoin { get; private set; }
+
     void RefreshJoin()
     {
         for (int i = 0; i < filterChips.Count; i++) StyleChip(filterChips[i], i == filter);
         Clear(joinList);
+        StarterJoin = null;
         int power = PlayerPower.Total();
         var list = S.Browse().Where(x => filter == 0 || (filter == 1 && !x.approval && x.members.Count < x.MaxMembers)
                                        || (filter == 2 && x.members.Average(m => m.activity) >= 0.65f))
@@ -369,6 +374,7 @@ public partial class AllianceScreen
             dirty = true;
         }, 180f, 76f);
         if (weak && live) row.buttonLabel.text = $"{label}\n<size=60%>needs {al.minPower:N0}</size>";
+        if (StarterJoin == null && live && !weak && !al.approval) StarterJoin = b;
     }
 
     void RefreshForm()

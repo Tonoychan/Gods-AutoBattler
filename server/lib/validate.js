@@ -184,6 +184,7 @@ function validateBlueprint(data) {
   ];
 
   const REWARD_TYPES = new Set([
+    "summon",   // free summons (the daily chest, RetentionPlan step 7): amount = pulls
     "coins",
     "gems",
     "allianceCoins",
@@ -220,6 +221,13 @@ function validateBlueprint(data) {
     "Buildings",
     "Academy",
     "Alliance",
+    "Gurukul",
+    "Yagna",
+    "Tirtha",
+    "Skills",
+    "World",
+    "Arena",
+    "Home",
   ]);
   for (const k of topRequired) {
     require(data && data[k] !== undefined, `top-level: missing required field '${k}'`);

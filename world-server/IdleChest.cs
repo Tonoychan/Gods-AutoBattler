@@ -51,6 +51,7 @@ sealed class IdleChest
         foreach (var (kind, amount) in state.rewards) wallet = db.Grant(playerId, kind, amount);
         db.StartIdle(playerId, nowUtc);
         db.LogEvent(playerId, "idle_claim", $"{state.hours:0.0}h");
+        QuestRewards.Count(db, playerId, QuestRewards.Idle);   // the daily "open the idle chest"
         return (state, wallet ?? db.GetWallet(playerId), null);
     }
 }

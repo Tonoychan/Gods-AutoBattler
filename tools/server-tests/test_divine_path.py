@@ -36,10 +36,11 @@ def test(server):
     s = state(a)
     check((s["level"], s["points"]) == (1, 60), "3 daily quests and a weekly one: 160 points")
     quests(a, "daily", data["dailyQuestIds"][3:]); quests(a, "daily", data["dailyQuestIds"][:1] * 5)
-    check(state(a)["level"] == 2 and state(a)["points"] == 60, "the other 5 daily quests: 100 more; a quest claimed again counts nothing")
+    total = 20 * len(data["dailyQuestIds"]) + 100   # 20 a daily quest, 100 the weekly one; 100 points a level
+    check((state(a)["level"], state(a)["points"]) == (total // 100, total % 100), "the other daily quests: 20 each; a quest claimed again counts nothing")
     a.post("/debug/activity", {"kind": "campaignWin", "amount": 1})
     a.post("/events/power-surge/claim", {"points": 100})
-    check(state(a)["points"] == 85, "an event chest adds 25")
+    check(state(a)["points"] == (total + 25) % 100, "an event chest adds 25")
     g0 = a.get("/wallet")["coins"]
     check(claim(a, 1)[0] == 200 and a.get("/wallet")["coins"] - g0 == 2000 and claim(a, 1)[0] == 400 and claim(a, 9)[0] == 400, "a level is claimed once, and not before it")
     check(claim(a, 1, True)[1]["error"] == "Unlock the Divine row first", "the Divine row is locked")
@@ -49,7 +50,7 @@ def test(server):
     a.post("/debug/divine-path", {"points": 3000})
     claim(a, 0)
     s = state(a)
-    check(s["level"] == 32 and not s["divine"][29]["claimed"], "claim all leaves the hero choice open")
+    check(s["level"] == (total + 25 + 3000) // 100 and not s["divine"][29]["claimed"], "claim all leaves the hero choice open")
     check(claim(a, 30, True, "Zeus")[0] == 400 and claim(a, 30, True)[0] == 400, "only one of the three")
     st, r = claim(a, 30, True, "Shiva")
     check(st == 200 and r["rewards"] == [{"kind": "hero", "amount": 1, "id": "Shiva"}] and "Shiva" in [h["id"] for h in r["state"]["choice"] if h["owned"]], "the chosen hero is owned")

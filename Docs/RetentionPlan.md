@@ -114,12 +114,12 @@ state. Still to check: a real claim on the hosted Dev server (needs deploy + the
 - Server: validator "account day N, once", rewards in the blueprint (`beginnerLogin.days[]`).
 - Done when: server test walks days 1-7 with a fake clock (no skipping ahead, no double claim).
 
-## Step 5 ◐ Pace the first 5 hours
+## Step 5 ☑ Pace the first 5 hours (hosted servers not yet)
 
 ### 5a Unlocks by campaign progress
 **Built (2027-01-01, uncommitted; user picked the proposed order):** blueprint `townFeatures.features[].stage` = campaign
 levels cleared that open a feature instead of the Town Hall (10 = 1-10; 0 = Town Hall), admin Live ops column "Stage".
-Daily Quests 5 (1-5), Arena 10, World Map 11 (2-1), Alliances 15, Events 15 (2-5, new feature row: the Events button and
+Daily Quests 5 (1-5), Arena 10, World Map 11 (2-1), Alliances 15 (moved to 5 = 1-5 in step 8), Events 15 (2-5, new feature row: the Events button and
 banner; the Daily Sign-in stays with the tutorial). Research, buildings and PvP stay on the Town Hall. Game:
 `TownFeatures.RequiredStage / Requirement ("stage 1-10" or "Town Hall 3") / NextByStage`; every "opens at" text uses it;
 Town Hall list shows stage badges (its 10-gem claims still work); campaign map pill "Next unlock: Arena at 1-10"
@@ -147,13 +147,27 @@ tap = claim, or go where it's done). Test: tools/server-tests/test_main_quest.py
   exist; rewards through the server like the daily quests.
 
 ### 5c Timers and milestones
+**Built (2027-01-01, uncommitted):** timers already fit (build levels 2-5: 1-3.5 min, 6-9: 5-18 min, level 10 ~27 min
+comes with Town Hall progress around hour 2; research starts at 10 min), so no change. Milestone gifts are main quest
+rewards: 1-10 = a hero the player doesn't have (reward `hero` with no id), "hero level 10" = 10 shards for the best hero
+(`heroShards` id `best`), 2-8 = a free 10-summon (new reward kind `summon`: real gacha rolls, nothing spent; new skills
+come back as kind `skill`). Test: test_main_quest (milestones part).
 - Building and research timers: seconds in hour 1, minutes after, the first real wait (~30 min) only after hour 2;
   every wait comes with something else to do.
 - Milestone gifts: a new hero at stage 1-10 (hour 1), first star-up materials (hour 2), a 10-summon (hour 3).
 - Done when: a fresh account played for 2 hours never has "nothing to do" (playtest log), and the stage funnel shows
   no cliff in the first chapter.
 
-## Step 6 ☐ Defeat advice
+## Step 6 ◐ Defeat advice
+
+**Built (2027-01-01, uncommitted):** `DefeatAdvice` (Assets/Scripts/Battle) reads the two teams of a lost campaign fight:
+a power gap (enemy > 115% of the team's power; campaign enemies have set stats, so power, not levels), the enemy's main
+trick without its counter in the team (revive -> Soul Seal, execute -> Death Ward, taunt/guard/summon -> Keen Sight,
+crits -> Stalwart, extra attacks -> Chilling Wind, damage reduction/immunity -> Piercing Will, passives -> Suppress;
+"equip" if owned, else "summon for"), a healer in the front row, a star-up or skill upgrade ready. The result screen
+(Rebuild Level End) shows the first two under HOW TO WIN with a GO (Heroes / Skills / Summon via
+`TownController.GoOnArrival`, Lineup scene); not in the tutorial or replays. Events `defeat_tip_shown` / `defeat_tip_go`.
+Checked on saved server fights in Play mode. Not done: teaching stages (needs level design), Arena/event defeats.
 
 - The defeat screen says **why** and **what to do**, picked from the fight the player just lost:
   - level gap ("your heroes are level 8, this stage wants 12: level up in Heroes")
@@ -164,7 +178,16 @@ tap = claim, or go where it's done). Test: tools/server-tests/test_main_quest.py
 - Each tip has a Go button to the right screen. The server fight log (or the Unity log) gives the reasons.
 - Teaching stages in chapters 2-3: one stage per counter, so build-crafting feels clever.
 
-## Step 7 ☐ The 15-minute daily loop
+## Step 7 ◐ The 15-minute daily loop
+
+**Built (2027-01-01, uncommitted; user: the last chest gets a free 10-summon):** new quest kinds counted by the server
+`idle` (idle chest opened), `arena` (Arena fight), `map` (World Map win); GO target `Home` (the Town). Daily list (100
+points): open the idle chest 10, Coin Mine 10, start an upgrade 10, summon 2x 10, win 3 campaign battles 15, level a
+hero 10, 3 Arena fights 15, win a World Map fight 10, help an ally 10 (d_battle, d_spend left the list; 65 points
+reachable before Arena/World Map/alliance open, so the 60-point chest is). Last chest: coins + 5 hero shards + catalog
+reward `daily_c4_summon` (new type `summon`: the server rolls 10 free pulls when the chest opens; the game previews it as
+"Free summons"). Divine Path gets 20 more points a day (9 daily quests). Tests: test_daily_routine, test_quests and
+test_divine_path updated. Not done: the timed playtest (12-18 minutes on a mid account).
 
 - Daily quests sized to about 15 minutes in total and covering the whole routine: collect (sign-in, idle chest,
   mines, mail) · start upgrades · free summon · a few campaign pushes · 5 arena fights · today's event task ·
@@ -174,7 +197,14 @@ tap = claim, or go where it's done). Test: tools/server-tests/test_main_quest.py
 - Done when: the quest set is completable in 12-18 minutes on a mid account (timed playtest), and analytics show
   sessions/day and minutes/day moving towards the targets.
 
-## Step 8 ☐ First-session "wow" and alliance
+## Step 8 ◐ First-session "wow" and alliance
+
+**Built (2027-01-01, uncommitted; user: Alliances open at 1-5):** Alliances moved from stage 2-5 to 1-5 (game, server,
+admin defaults, blueprint); main quest "Join an alliance" + "Help alliance members 3 times" moved up to right after
+"Clear campaign 1-6". The Alliances unlock intro now opens the join list and points at the first open alliance's JOIN
+(`AllianceScreen.StarterJoin`); after joining, if allies wait for help, it points at the Town's Help all
+(`TownHudView.HelpAllReady`). Pointing step checked in Play mode (not joined). The "wow" summon: heroes have no base
+rarity here (everyone stars up), so the tutorial's scripted summons (Hanuman, Ganesha, Vishnu) already are it.
 
 - A guaranteed Epic+ summon in the first 10 minutes, then a fight that shows its skill.
 - Join a starter alliance in the first session (the bot alliance prototype offline; a recruiting alliance online),

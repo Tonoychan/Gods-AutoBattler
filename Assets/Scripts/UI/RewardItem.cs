@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>What kind of thing a reward is: picks its tile's icon and colour in the Rewards popup.</summary>
-public enum RewardKind { Coins, Gems, AllianceCoins, HeroShards, SkillShards, Hero, Skill, XpScroll, UpgradeStone, HeroXp, Food, Wood, Stone, EventTokens, Chest, Frame, HeroChoice, Laurels, Dice }   // saved as numbers in Mail: only add at the end
+public enum RewardKind { Coins, Gems, AllianceCoins, HeroShards, SkillShards, Hero, Skill, XpScroll, UpgradeStone, HeroXp, Food, Wood, Stone, EventTokens, Chest, Frame, HeroChoice, Laurels, Dice, Summon }   // saved as numbers in Mail: only add at the end
 
 /// <summary>One reward to show in the "Rewards Obtained" popup (RewardsPopup.Show). Only describes it: the game
 /// has already given it to the player.</summary>
@@ -49,6 +49,7 @@ public class RewardItem
         RewardKind.Chest => id switch { "divine" => "Divine chest", "epic" => "Epic chest", "rare" => "Rare chest", _ => "Chest" },
         RewardKind.Frame => AvatarFrames.Name(id),
         RewardKind.HeroChoice => "Choose a hero",
+        RewardKind.Summon => "Free summons",
         RewardKind.HeroShards => hero != null ? $"{hero.displayName} shards" : "Hero shards",
         RewardKind.SkillShards => skill != null ? $"{skill.DisplayName} shards" : "Skill shards",
         RewardKind.Hero => hero != null ? hero.displayName : "Hero",
@@ -65,7 +66,7 @@ public class RewardItem
     /// <summary>The tile colour, by how special the reward is.</summary>
     public Rarity Tier => kind switch
     {
-        RewardKind.Hero or RewardKind.HeroChoice or RewardKind.Frame => Rarity.Legendary,
+        RewardKind.Hero or RewardKind.HeroChoice or RewardKind.Frame or RewardKind.Summon => Rarity.Legendary,
         RewardKind.Chest => id switch { "divine" => Rarity.Legendary, "epic" => Rarity.Epic, "rare" => Rarity.Rare, _ => Rarity.Common },
         RewardKind.HeroShards => Rarity.Legendary,
         RewardKind.Skill => Rarity.Epic,
@@ -89,6 +90,7 @@ public class RewardItem
         RewardKind.SkillShards => $"{amount} {(skill != null ? skill.DisplayName : "skill")} shard{(amount == 1 ? "" : "s")}",
         RewardKind.Hero => $"{Label} (new hero)",
         RewardKind.Skill => $"{Label} (new skill)",
+        RewardKind.Summon => $"{amount} free summon{(amount == 1 ? "" : "s")}",
         _ => $"{amount:N0} {Label}",
     };
 
