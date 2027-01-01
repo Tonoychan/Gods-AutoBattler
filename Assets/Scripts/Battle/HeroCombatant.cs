@@ -181,6 +181,7 @@ public class HeroCombatant : MonoBehaviour
         if (Effects != null) Effects.Clear();
         Hero.ApplyDefinition();          // picks up stat changes made in the Hero Creator
         Health.ResetHealth(Effects != null ? FightRules.StartHp(Effects.Rules, Health.Max) : 0);
+        if (Effects != null) Health.AddShield(FightRules.StartShieldPoints(Effects.Rules, Health.Max));   // Kemet's perk
         if (Skills != null) Skills.ResetForBattle();
 
         if (animator != null)

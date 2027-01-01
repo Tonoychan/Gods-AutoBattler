@@ -1239,6 +1239,16 @@ app.MapPost("/world/chat/send", (ClaimsPrincipal user, WorldChatService chat, Sh
 }).RequireAuthorization();
 
 // The idle chest (RetentionPlan step 2): fills while away, up to the cap; the server pays it
+// civilizations (Docs/Civilizations.md): the state and the list, the first choice, a later change
+app.MapPost("/civ", (ClaimsPrincipal user, GameDatabase db) =>
+    PlayerId(user) is not { } id ? Results.Unauthorized() : Results.Ok(Civilizations.State(db, id, EventClock.Now))).RequireAuthorization();
+app.MapPost("/civ/choose", (ClaimsPrincipal user, GameDatabase db, CivBody body) =>
+    PlayerId(user) is not { } id ? Results.Unauthorized()
+    : Civilizations.Choose(db, id, body.civ, EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok(Civilizations.State(db, id, EventClock.Now))).RequireAuthorization();
+app.MapPost("/civ/change", (ClaimsPrincipal user, GameDatabase db, CivBody body) =>
+    PlayerId(user) is not { } id ? Results.Unauthorized()
+    : Civilizations.Change(db, id, body.civ, EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok(new { state = Civilizations.State(db, id, EventClock.Now), wallet = WalletJson(db.GetWallet(id)!.Value) })).RequireAuthorization();
+
 // the main quest line (Docs/RetentionPlan.md 5b): the current goal, and its claim
 app.MapPost("/quests/main", (ClaimsPrincipal user, MainQuest main) =>
     PlayerId(user) is not { } id ? Results.Unauthorized() : Results.Ok(main.State(id))).RequireAuthorization();

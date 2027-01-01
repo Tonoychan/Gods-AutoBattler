@@ -84,7 +84,8 @@ static class Town
 
     /// <summary>Build time to reach a level, less the alliance's Swift Hands, the Workshop, the Builder blessing and the Builder research.</summary>
     public static int UpgradeSeconds(int toLevel, Ctx t) =>
-        (int)MathF.Round((float)(60.0 * Math.Pow(1.507, Math.Max(0, toLevel - 2))) * t.AllianceBuildFactor * t.WorkshopFactor * t.BlessingFactor("Builder") * t.ResearchFactor("builder"));
+        (int)MathF.Round((float)(60.0 * Math.Pow(1.507, Math.Max(0, toLevel - 2))) * t.AllianceBuildFactor * t.WorkshopFactor * t.BlessingFactor("Builder") * t.ResearchFactor("builder")
+            * (1f - t.Civ.build / 100f));   // Kemet builds faster
 
     // the Yagna Altar (Unity YagnaBlessings), numbers from the blueprint: effect at level I, +2.5% of it a level; 4 h + 5 min a level
     static readonly Dictionary<string, (string field, float effect)> Blessings = new()
@@ -204,7 +205,8 @@ static class Town
     }
 
     public static int ResearchSeconds(Node n, int toLevel, Ctx t) =>
-        (int)MathF.Round(600 * n.tier * toLevel * t.WorkshopFactor * t.BlessingFactor("Scholar") * t.ResearchFactor("scholar"));
+        (int)MathF.Round(600 * n.tier * toLevel * t.WorkshopFactor * t.BlessingFactor("Scholar") * t.ResearchFactor("scholar")
+            * (1f - t.Civ.research / 100f));   // Hellas researches faster
 
     // ---------------------------------------------------------------- one player's Town, loaded for an action
 
@@ -239,7 +241,11 @@ static class Town
             _ => (int)MathF.Round((Blueprint.Number(120, "townSystems", "coinMine", "rateBasePerHour")
                 + Blueprint.Number(108, "townSystems", "coinMine", "ratePerLevel") * (Math.Clamp(level, 1, MaxLevel) - 1)) * MineFactor),
         };
-        public int ProduceRate(string id, int level) => (int)MathF.Round(PlainRate(id, level) * (1f + KingdomBlessing / 100f));
+        public int ProduceRate(string id, int level) => (int)MathF.Round(PlainRate(id, level) * (1f + KingdomBlessing / 100f) * (1f + CivOutput(id) / 100f));
+        /// <summary>The civilization's resource perk on this producer, percent.</summary>
+        int CivOutput(string id) => id switch { "Farm" => Civ.food, "LumberMill" => Civ.wood, "Quarry" => Civ.stone, _ => Civ.coins };
+        /// <summary>The player's civilization perks (all zero before they chose one).</summary>
+        public CivPerks Civ = new();
         float ProducerHours => Ruined("Storehouse") ? 12f : 12f + 0.5f * (Level("Storehouse") - 1);
         public int Capacity(string id, int level) => (int)MathF.Round(ProduceRate(id, level) * ProducerHours);
         /// <summary>The Yagna Altar's Fortune (Coin Mine) or Harvest (the others) while it overlapped this run.</summary>
@@ -352,7 +358,7 @@ static class Town
 
     static Ctx Load(GameDatabase db, string playerId, GameDatabase.ProgressSnapshot p)
     {
-        var t = new Ctx { Cleared = p.HighestCleared + 1 };
+        var t = new Ctx { Cleared = p.HighestCleared + 1, Civ = Civilizations.PerksOf(db, playerId) };
         try { t.b = JsonSerializer.Deserialize<BuildingsState>(p.BuildingsJson, Json) ?? new(); } catch (JsonException) { }
         try { t.r = JsonSerializer.Deserialize<ResearchState>(p.ResearchJson, Json) ?? new(); } catch (JsonException) { }
         t.b.entries ??= [];
@@ -732,7 +738,7 @@ static class Town
         if (!db.SpendBundle(playerId, c.food, c.wood, c.stone, 0).ok) return "Not enough resources";
         t.b.blessing = kind;
         t.b.blessingStarts = t.Now;
-        t.b.blessingEnds = t.Now + TimeSpan.FromMinutes(BlessingMinutes(level)).Ticks;
+        t.b.blessingEnds = t.Now + TimeSpan.FromMinutes(BlessingMinutes(level) * (1 + t.Civ.yagna / 100.0)).Ticks;   // Bharata's last longer
         t.b.blessingEffect = BlessingEffect(kind, level);
         QuestRewards.Count(db, playerId, QuestRewards.Bless);
         return null;

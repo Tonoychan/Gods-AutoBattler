@@ -91,6 +91,7 @@ sealed class WorldMarchService
         // positions come from the server's map, never from the client
         var home = db.GetWorldCastle(playerId);
         double blessed = KingdomWar.Blessed(db, EventClock.Now) ? 1 + KingdomWar.BlessingPercent / 100.0 : 1;
+        blessed *= 1 + Civilizations.PerksOf(db, playerId).march / 100.0;   // Asgard marches faster
         bool caravan = Caravans.IsCaravan(req.targetId.Trim());
         if (caravan && caravans.CanMarch(playerId, req.targetId.Trim(), rally) is { } noCaravan) return (false, null, noCaravan);
         if (caravan && home is not { X: >= 0 }) return (false, null, "no_castle");

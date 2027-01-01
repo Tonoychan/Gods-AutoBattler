@@ -63,6 +63,7 @@ public static class BattleSetup
         c.Hero.Level = u.level;
         c.Effects.Rules = u.rules ?? new float[0];
         c.Health.ResetHealth(FightRules.StartHp(c.Effects.Rules, c.Health.Max));   // its bar is right before the fight starts
+        c.Health.AddShield(FightRules.StartShieldPoints(c.Effects.Rules, c.Health.Max));   // Kemet's perk
         c.Kit = cat.Hero(u.hero);   // a server beast attacks like its stand-in
         c.Skills.SetUnique(SkillScaler.Scaled(Signature(def, u), u.uniqueLevel));
         for (int i = 0; i < SkillLoadout.EquipSlotCount; i++)

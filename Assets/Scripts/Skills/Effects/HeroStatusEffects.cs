@@ -190,7 +190,7 @@ public class HeroStatusEffects : MonoBehaviour, IHeroStatModifier
         foreach (var e in active)
             foreach (var c in e.Definition.components)
                 if (c != null) pct += c.DamageDealtPercent(e, type) + c.DamageDealtPercentVs(e, type, target);
-        return Mathf.Max(0f, 1f + (pct + FightRules.Dealt(Rules, type)) / 100f);
+        return Mathf.Max(0f, 1f + (pct + FightRules.Dealt(Rules, type, health != null ? health.Current : 1, health != null ? health.Max : 1)) / 100f);
     }
 
     /// <summary>Multiplier on damage this hero takes.</summary>
@@ -330,7 +330,7 @@ public class HeroStatusEffects : MonoBehaviour, IHeroStatModifier
         foreach (var e in active)
             foreach (var c in e.Definition.components)
                 if (c != null) pct += c.DamageDealtPercent(e, type);
-        return Mathf.Max(0f, 1f + (pct + FightRules.Dealt(Rules, type)) / 100f);
+        return Mathf.Max(0f, 1f + (pct + FightRules.Dealt(Rules, type, health != null ? health.Current : 1, health != null ? health.Max : 1)) / 100f);
     }
 
     /// <summary>After the hero attacks: removes effects that are used up by an attack (e.g. 'next attack crits').</summary>

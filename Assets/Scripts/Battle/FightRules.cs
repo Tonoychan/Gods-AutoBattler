@@ -13,13 +13,18 @@ public static class FightRules
         /// <summary>Percent of its max HP it heals at the end of every round.</summary>
         RoundHeal = 6,
         /// <summary>The team's first normal attack of the fight also hits every other enemy, for this percent of its damage.</summary>
-        FirstSweep = 7, Count = 8;
+        FirstSweep = 7,
+        /// <summary>Percent more damage dealt while below half HP (Asgard's perk, Docs/Civilizations.md).</summary>
+        LowHpDealt = 8,
+        /// <summary>A shield of this percent of max HP when the fight starts (Kemet's perk).</summary>
+        StartShield = 9, Count = 10;
 
     static float At(float[] rules, int i) => rules != null && i < rules.Length ? rules[i] : 0f;
 
-    /// <summary>True damage has no rule.</summary>
-    public static float Dealt(float[] rules, DamageType type) =>
-        type == DamageType.Physical ? At(rules, DealtPhysical) : type == DamageType.Magical ? At(rules, DealtMagical) : 0f;
+    /// <summary>True damage has no rule. hp / max: the dealer's health now (the below-half-HP bonus).</summary>
+    public static float Dealt(float[] rules, DamageType type, int hp = 1, int max = 1) =>
+        type == DamageType.True ? 0f
+        : (type == DamageType.Physical ? At(rules, DealtPhysical) : At(rules, DealtMagical)) + (hp * 2 < max ? At(rules, LowHpDealt) : 0f);
 
     public static float Taken(float[] rules, DamageType type) =>
         type == DamageType.Physical ? At(rules, TakenPhysical) : type == DamageType.Magical ? At(rules, TakenMagical) : 0f;
@@ -32,6 +37,9 @@ public static class FightRules
         float wounds = At(rules, Wounds);
         return wounds <= 0f ? max : System.Math.Max(1, System.Math.Min(max, CombatFormulas.Round(max * (1f - wounds / 100f))));
     }
+
+    /// <summary>The shield it starts the fight with.</summary>
+    public static int StartShieldPoints(float[] rules, int max) => CombatFormulas.Round(max * At(rules, StartShield) / 100f);
 
     /// <summary>What it heals at the end of a round, before "heals more" and the like.</summary>
     public static int HealEachRound(float[] rules, int max) => CombatFormulas.Round(max * At(rules, RoundHeal) / 100f);

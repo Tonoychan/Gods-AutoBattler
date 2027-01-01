@@ -72,6 +72,7 @@ partial class GameDatabase
         InitPrivateChatSchema(c);
         InitAnalyticsSchema(c);
         InitIdleSchema(c);
+        InitCivSchema(c);
         InitWorldShopSchema(c);
         InitAllianceSchema(c);
         InitAllianceHelpSchema(c);

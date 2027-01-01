@@ -87,7 +87,7 @@ public sealed class HeroStatusEffects
 
     public float OutgoingMultiplier(DamageType type, HeroCombatant target)
     {
-        float pct = Sum(c => e => c.DamageDealtPercent(e, type) + c.DamageDealtPercentVs(e, type, target)) + FightRules.Dealt(Rules, type);
+        float pct = Sum(c => e => c.DamageDealtPercent(e, type) + c.DamageDealtPercentVs(e, type, target)) + FightRules.Dealt(Rules, type, health.Current, health.Max);
         return Mathf.Max(0f, 1f + pct / 100f) * fightBonuses.OutgoingMultiplier(type, null);
     }
 

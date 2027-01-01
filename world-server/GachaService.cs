@@ -22,7 +22,7 @@ sealed class GachaService(GachaPool pool, GachaConfig cfg, GameDatabase db)
         // the tutorial chooses what its summons give: only an account that is in it may
         // ...and only with the tutorial's own heroes and skill (a changed game can't force a legendary)
         bool tutorial = InTutorial(playerId);
-        var allowed = TutorialIds();
+        var allowed = TutorialIds(Civilizations.Of(db, playerId));
         string? Forced(string? id) => tutorial && !string.IsNullOrWhiteSpace(id) && allowed.Contains(id.Trim()) ? id.Trim() : null;
         string? forcedHero = Forced(req.ForcedHero);
         string? forcedHeroShards = Forced(req.ForcedHeroShards);
@@ -49,8 +49,18 @@ sealed class GachaService(GachaPool pool, GachaConfig cfg, GameDatabase db)
         return results;
     }
 
-    /// <summary>What the tutorial's summons may give (blueprint onboarding; the game's built-in ones when it has none).</summary>
-    public static HashSet<string> TutorialIds()
+    /// <summary>What the tutorial's summons may give (blueprint onboarding; the game's built-in ones when it has none).
+    /// With a civilization: its own three heroes instead of the default ones (a changed game can't pick another civ's).</summary>
+    public static HashSet<string> TutorialIds(Civ? civ = null)
+    {
+        var ids = TutorialDefaults();
+        if (civ == null) return ids;
+        ids.ExceptWith(Civilizations.TutorialHeroes);   // the default trio is Bharata's: only the player's civ's stay
+        ids.UnionWith(civ.tutorial);
+        return ids;
+    }
+
+    static HashSet<string> TutorialDefaults()
     {
         var ids = new HashSet<string> { "Hanuman", "Ganesha", "Vishnu", "20_WarCry" };   // Onboarding.Legacy*Id
         if (Blueprint.Root is not { } root || !root.TryGetProperty("onboarding", out var o) || o.ValueKind != JsonValueKind.Object) return ids;
@@ -93,11 +103,24 @@ sealed class GachaService(GachaPool pool, GachaConfig cfg, GameDatabase db)
 
         if (kind == "Hero")
         {
-            string id = forcedHero ?? Pick(pool.Heroes);
+            string id = forcedHero ?? PickHero(playerId);
             forcedHero = null;
             return Hero(playerId, id);
         }
-        return kind == "Skill" ? Skill(playerId) : kind == "HeroShards" ? HeroShards(playerId, Pick(pool.Heroes)) : SkillShards(playerId);
+        return kind == "Skill" ? Skill(playerId) : kind == "HeroShards" ? HeroShards(playerId, PickHero(playerId)) : SkillShards(playerId);
+    }
+
+    /// <summary>A hero for a summon: the player's civilization gets its patron share of them (Docs/Civilizations.md), the
+    /// rest from the whole pool as before.</summary>
+    string PickHero(string playerId)
+    {
+        var civ = Civilizations.Of(db, playerId);
+        if (civ != null && Random.Shared.Next(100) < Civilizations.PatronShare)
+        {
+            var mine = pool.Heroes.Where(h => Civilizations.Owns(civ, h)).ToList();
+            if (mine.Count > 0) return Pick(mine);
+        }
+        return Pick(pool.Heroes);
     }
 
     /// <summary>A whole hero, or its shards for who owns it.</summary>

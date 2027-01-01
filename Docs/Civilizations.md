@@ -1,6 +1,15 @@
 # Civilizations ("Patron pantheon"): design
 
-Status: **proposal for review (2027-01-02)**. Nothing built. Decisions marked ❓ are the user's.
+Status: **phase 1 started (2027-01-02)**: the server part is built (below); the game part (choice screen, tutorial
+trio, Town numbers, banners) is next. Open decisions marked ❓ use the proposals until the user says otherwise.
+
+**Built, server (uncommitted):** `world-server/Civilizations.cs` (built-in config, blueprint `civilizations` overrides;
+table `player_civ`; `POST /civ`, `/civ/choose`, `/civ/change`: free change in 7 days, then 30 days + 500 gems). Hooks:
+GachaService patron share (35% of hero / hero-shard rolls) and tutorial forcing limited to the player's own civ trio;
+Town: build / research time, Yagna length, producer rates; World Map march speed; battle perks in
+`WorldMarchFightTeams.BuildAttackers` (every server fight): HP / attack % for own heroes, and two new FightRules
+(`LowHpDealt` 8, `StartShield` 9) that the fight record carries, read by both the server sim and the game (replays of
+40 Asgard / Kemet fights check exact). Test: tools/server-tests/test_civilizations.py; full suite passes.
 
 ## The idea in one line
 
