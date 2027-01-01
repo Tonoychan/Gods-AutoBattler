@@ -33,20 +33,27 @@ MonoBehaviour:
     includeSummons: 0
     row: 0
     maxHealthPercent: 0
+    moreBelowOwnerHp: []
   delivery: 2
   vfx:
-    style: 1
-    color: {r: 0.8784314, g: 0.3137255, b: 0.22745098, a: 1}
+    style: 8
+    color: {r: 0.878, g: 0.314, b: 0.227, a: 1}
     size: 1
-    cameraShake: 1
-    impactPrefab: {fileID: 2433282508537954060, guid: 3ef3ae421f71c5c4e97fe12dc2fc6312, type: 3}
-    impactPrefabSize: 0.4
+    cameraShake: 0
+    impactPrefab: {fileID: 0}
+    impactPrefabSize: 0.35
     beamColor: {r: 0, g: 0, b: 0, a: 0}
     beamSize: 1
     beamEveryTarget: 0
+    skyStrike: 0
+    impactOnTop: 0
+    fromBehind: 0
+    towardTargets: 0
+    tintSlam: 0
   actions:
   - rid: 6069777049141117222
   passiveEffect: {fileID: 0}
+  passiveForTeam: 0
   references:
     version: 2
     RefIds:
@@ -58,6 +65,18 @@ MonoBehaviour:
     - rid: 6069777049141117222
       type: {class: DamageAction, ns: , asm: Assembly-CSharp}
       data:
+        elsewhere: 0
+        elsewhereTargets:
+          side: 0
+          count: 0
+          number: 2
+          pick: 0
+          includeSelf: 1
+          excludeAttackTarget: 0
+          includeSummons: 0
+          row: 0
+          maxHealthPercent: 0
+          moreBelowOwnerHp: []
         damageType: 0
         amount:
           source: 0

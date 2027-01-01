@@ -77,6 +77,10 @@ static class StatusEffectComponentJson
             {
                 percent = SkillCombatCatalogReadFloat(el, "percent", -30f),
             },
+            "BuffPowerComponent" => new BuffPowerComponent
+            {
+                percent = SkillCombatCatalogReadFloat(el, "percent", -50f),
+            },
             "LifestealComponent" => new LifestealComponent { percent = SkillCombatCatalogReadFloat(el, "percent", 15f) },
             "ReflectDamageComponent" => new ReflectDamageComponent
             {

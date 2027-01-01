@@ -13,13 +13,14 @@ MonoBehaviour:
   m_Name: Frailty
   m_EditorClassIdentifier: Assembly-CSharp::StatusEffectDefinition
   displayName: Frailty
-  description: -20% healing received.
+  description: -40% healing received; all buffs 50% weaker (shields not).
   kind: 1
   icon: {fileID: -606357570, guid: 080cb6d98b00c2645b2c41df5f69bc78, type: 3}
   shortLabel: FRL
   color: {r: 0.61960787, g: 0.41960785, b: 0.56078434, a: 1}
   defaultDuration: 3
   lastsWholeFight: 0
+  survivesCycles: 0
   maxStacks: 1
   isControl: 0
   countsTurns: 0
@@ -34,14 +35,23 @@ MonoBehaviour:
   idleVfx: {fileID: 0}
   idleVfxSize: 0.12
   headMark: 0
+  applyText: 
   bindMark: 0
   woundMark: 0
+  glowWhileActive: 0
+  statueSprite: {fileID: 0}
+  statueTint: {r: 1, g: 1, b: 1, a: 1}
   components:
-  - rid: 6069777049141117058
+  - rid: 7107699484560720021
+  - rid: 7107699484560720022
   references:
     version: 2
     RefIds:
-    - rid: 6069777049141117058
+    - rid: 7107699484560720021
       type: {class: HealingReceivedComponent, ns: , asm: Assembly-CSharp}
       data:
-        percent: -20
+        percent: -40
+    - rid: 7107699484560720022
+      type: {class: BuffPowerComponent, ns: , asm: Assembly-CSharp}
+      data:
+        percent: -50

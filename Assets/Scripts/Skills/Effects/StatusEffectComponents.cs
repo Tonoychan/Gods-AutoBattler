@@ -82,6 +82,8 @@ public abstract class StatusEffectComponent
     public virtual float InterceptReductionPercent(StatusEffectInstance effect) => 0f;
     /// <summary>+/- % of the hero's base max HP.</summary>
     public virtual float MaxHealthPercent(StatusEffectInstance effect) => 0f;
+    /// <summary>+/- % strength of every buff on the hero (-50 = buff numbers halved). Shields and max HP keep full strength.</summary>
+    public virtual float BuffPowerPercent(StatusEffectInstance effect) => 0f;
 
     protected static bool Matches(DamageFilter filter, DamageType type) =>
         filter == DamageFilter.All ||
@@ -110,7 +112,7 @@ public class StatModifierComponent : StatusEffectComponent
     }
 
     public override void ModifyStats(StatusEffectInstance effect, StatModifiers mods) =>
-        mods.Add(stat, percent * effect.Stacks, flat * effect.Stacks);
+        mods.Add(stat, percent * effect.Power, CombatFormulas.Round(flat * effect.Power));
 }
 
 public enum DamageFilter { All, Physical, Magical }
@@ -130,7 +132,7 @@ public class DamageDealtModifierComponent : StatusEffectComponent
         bool match = appliesTo == DamageFilter.All ||
                      (appliesTo == DamageFilter.Physical && type == DamageType.Physical) ||
                      (appliesTo == DamageFilter.Magical && type == DamageType.Magical);
-        return match ? percent * effect.Stacks : 0f;
+        return match ? percent * effect.Power : 0f;
     }
 }
 
@@ -170,7 +172,7 @@ public class HealOverTimeComponent : StatusEffectComponent
         var health = effect.Target.Health;
         if (health.IsDead) return;
         int before = health.Current;
-        health.Heal(CombatFormulas.Round(amount.Evaluate(effect.CasterStats, effect.CasterMaxHealth, health.Max) * effect.Stacks));
+        health.Heal(CombatFormulas.Round(amount.Evaluate(effect.CasterStats, effect.CasterMaxHealth, health.Max) * effect.Power));
         if (health.Current > before)
             battle?.Log($"  {effect.Definition.ColoredName} heals {battle.NameOf(effect.Target)} for <color=#66ff77><b>{health.Current - before}</b></color> " +
                         $"<color=#9aa4b5>({health.Current}/{health.Max} HP)</color>");
@@ -227,7 +229,7 @@ public class DamageTakenModifierComponent : StatusEffectComponent
 
     public override string Describe() => $"{Signed(percent)} {FilterText(appliesTo)}damage taken (per stack)";
     public override float DamageTakenPercent(StatusEffectInstance effect, DamageType type) =>
-        Matches(appliesTo, type) ? percent * effect.Stacks : 0f;
+        Matches(appliesTo, type) ? percent * effect.Power : 0f;
 }
 
 public enum DamageCondition
@@ -262,11 +264,11 @@ public class ConditionalDamageComponent : StatusEffectComponent
         switch (condition)
         {
             case DamageCondition.SelfBelowHealth:
-                return effect.Target != null && effect.Target.Health.Normalized * 100f <= healthPercent ? percent * effect.Stacks : 0f;
+                return effect.Target != null && effect.Target.Health.Normalized * 100f <= healthPercent ? percent * effect.Power : 0f;
             case DamageCondition.TargetBelowHealth:
-                return target != null && target.Health.Normalized * 100f <= healthPercent ? percent * effect.Stacks : 0f;
+                return target != null && target.Health.Normalized * 100f <= healthPercent ? percent * effect.Power : 0f;
             default:
-                return percent * effect.Stacks;
+                return percent * effect.Power;
         }
     }
 }
@@ -286,8 +288,8 @@ public class CritModifierComponent : StatusEffectComponent
         if (critDamage != 0f) parts.Add($"{Signed(critDamage)} crit damage");
         return parts.Count == 0 ? "No crit change" : string.Join(", ", parts);
     }
-    public override float CritChancePercent(StatusEffectInstance effect) => critChance * effect.Stacks;
-    public override float CritDamagePercent(StatusEffectInstance effect) => critDamage * effect.Stacks;
+    public override float CritChancePercent(StatusEffectInstance effect) => critChance * effect.Power;
+    public override float CritDamagePercent(StatusEffectInstance effect) => critDamage * effect.Power;
 }
 
 [Serializable, SkillPart("Dodge Modifier", "Adds dodge chance (points) and/or ignores part of the target's dodge (Precision).")]
@@ -306,7 +308,7 @@ public class DodgeModifierComponent : StatusEffectComponent
         else if (ignoreTargetDodge > 0f) parts.Add($"ignores {ignoreTargetDodge:0.#}% of the target's dodge");
         return parts.Count == 0 ? "No dodge change" : string.Join(", ", parts);
     }
-    public override float DodgePercent(StatusEffectInstance effect) => dodgeChance * effect.Stacks;
+    public override float DodgePercent(StatusEffectInstance effect) => dodgeChance * effect.Power;
     public override float IgnoreDodgePercent(StatusEffectInstance effect) => ignoreTargetDodge;
 }
 
@@ -323,7 +325,7 @@ public class HealingReceivedComponent : StatusEffectComponent
 {
     public float percent = -30f;
     public override string Describe() => $"{Signed(percent)} healing received";
-    public override float HealingReceivedPercent(StatusEffectInstance effect) => percent * effect.Stacks;
+    public override float HealingReceivedPercent(StatusEffectInstance effect) => percent * effect.Power;
 }
 
 [Serializable, SkillPart("Lifesteal", "Heals the hero for a % of the damage it deals.")]
@@ -331,7 +333,7 @@ public class LifestealComponent : StatusEffectComponent
 {
     public float percent = 15f;
     public override string Describe() => $"Heals {percent:0.#}% of damage dealt";
-    public override float LifestealPercent(StatusEffectInstance effect) => percent * effect.Stacks;
+    public override float LifestealPercent(StatusEffectInstance effect) => percent * effect.Power;
 }
 
 [Serializable, SkillPart("Reflect Damage (Thorns)", "Sends a % of the damage the hero takes back to the attacker (true damage).")]
@@ -343,7 +345,7 @@ public class ReflectDamageComponent : StatusEffectComponent
     public bool toAllEnemies;
     public override string Describe() => $"Reflects {percent:0.#}% of {FilterText(appliesTo)}damage taken {(toAllEnemies ? "to every enemy" : "to the attacker")}";
     public override bool ReflectsToAllEnemies(StatusEffectInstance effect) => toAllEnemies;
-    public override float ReflectPercent(StatusEffectInstance effect, DamageType type) => Matches(appliesTo, type) ? percent * effect.Stacks : 0f;
+    public override float ReflectPercent(StatusEffectInstance effect, DamageType type) => Matches(appliesTo, type) ? percent * effect.Power : 0f;
 }
 
 [Serializable, SkillPart("Counterattack", "When hit by an attack or skill, a chance to strike back at once (physical, from ATK).")]
@@ -493,7 +495,7 @@ public class SkillChanceComponent : StatusEffectComponent
     public float points = 10f;
 
     public override string Describe() => $"{Signed(points)} skill trigger chance";
-    public override float SkillChancePoints(StatusEffectInstance effect) => points * effect.Stacks;
+    public override float SkillChancePoints(StatusEffectInstance effect) => points * effect.Power;
 }
 
 [Serializable, SkillPart("Intercept", "A chance to step in front of an ally an enemy attacks and take the hit instead, with less damage.")]
@@ -516,4 +518,14 @@ public class RageComponent : StatusEffectComponent
     public override string Describe() => $"{Signed(percent)} damage dealt per 10% HP lost";
     public override float DamageDealtPercent(StatusEffectInstance effect, DamageType type) =>
         effect.Target == null ? 0f : percent * Mathf.FloorToInt((1f - effect.Target.Health.Normalized) * 10f + 0.001f);
+}
+
+[Serializable, SkillPart("Weaken Buffs", "While active, every buff on the hero is this much weaker (-50 = buff numbers halved). Shields and max HP buffs keep full strength. Not multiplied by stacks.")]
+public class BuffPowerComponent : StatusEffectComponent
+{
+    [Tooltip("% change to the strength of the hero's buffs (-50 = half as strong).")]
+    public float percent = -50f;
+
+    public override string Describe() => $"{Signed(percent)} strength of all buffs (except shields)";
+    public override float BuffPowerPercent(StatusEffectInstance effect) => percent;
 }

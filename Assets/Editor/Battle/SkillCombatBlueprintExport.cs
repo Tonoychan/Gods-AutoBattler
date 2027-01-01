@@ -130,6 +130,8 @@ public static class SkillCombatBlueprintExport
                 return $"{{\"type\":\"MissChanceComponent\",\"chancePercent\":{F(mc.chancePercent)}}}";
             case HealingReceivedComponent hr:
                 return $"{{\"type\":\"HealingReceivedComponent\",\"percent\":{F(hr.percent)}}}";
+            case BuffPowerComponent bp:
+                return $"{{\"type\":\"BuffPowerComponent\",\"percent\":{F(bp.percent)}}}";
             case LifestealComponent ls:
                 return $"{{\"type\":\"LifestealComponent\",\"percent\":{F(ls.percent)}}}";
             case ReflectDamageComponent rf:

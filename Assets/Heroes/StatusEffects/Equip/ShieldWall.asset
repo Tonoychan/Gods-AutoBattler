@@ -20,12 +20,13 @@ MonoBehaviour:
   color: {r: 0.49803922, g: 0.76862746, b: 1, a: 1}
   defaultDuration: 3
   lastsWholeFight: 0
+  survivesCycles: 0
   maxStacks: 1
   isControl: 0
   countsTurns: 0
   removable: 1
   endsWhenCasterFalls: 0
-  applyVfx: {fileID: 4772634663576830964, guid: e1385af346f4e624eb313ec1ea4fcd7e, type: 3}
+  applyVfx: {fileID: 0}
   applyVfxSize: 0.3
   quietApply: 0
   tickVfx: {fileID: 0}
@@ -34,8 +35,12 @@ MonoBehaviour:
   idleVfx: {fileID: 0}
   idleVfxSize: 0.12
   headMark: 0
+  applyText: 
   bindMark: 0
   woundMark: 0
+  glowWhileActive: 0
+  statueSprite: {fileID: 0}
+  statueTint: {r: 1, g: 1, b: 1, a: 1}
   components:
   - rid: 6069777049141117174
   references:

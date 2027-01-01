@@ -56,6 +56,8 @@ public class StatusEffectInstance
     public int StacksSeen;
 
     public bool Permanent => Definition.lastsWholeFight;
+    /// <summary>Stacks as the numbers use them: a buff is weaker while the hero carries a Weaken Buffs effect.</summary>
+    public float Power => Definition.kind == EffectKind.Buff && Target != null && Target.Effects != null ? Stacks * Target.Effects.BuffPower : Stacks;
 
     public bool BlocksTurn
     {
@@ -213,6 +215,7 @@ public class HeroStatusEffects : MonoBehaviour, IHeroStatModifier
     public float ShareDamagePercent => Max(c => c.ShareDamagePercent);
     /// <summary>+/- % of base max HP from every active effect.</summary>
     public float MaxHealthPercent => Sum(c => c.MaxHealthPercent);
+    public float BuffPower => Mathf.Max(0f, 1f + Sum(c => e => c.BuffPowerPercent(e)) / 100f);
     public float ConfuseChance => Mathf.Clamp01(Max(c => c.ConfuseChancePercent) / 100f);
 
     /// <summary>Best counterattack on the hero: chance (0..1) and power, or chance 0.</summary>

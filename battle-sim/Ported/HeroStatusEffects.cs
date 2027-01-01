@@ -110,6 +110,7 @@ public sealed class HeroStatusEffects
     public float LifestealPercent => Sum(c => c.LifestealPercent) + fightBonuses.LifestealPercent;
     public float ShareDamagePercent => Mathf.Max(Max(c => c.ShareDamagePercent), fightBonuses.ShareDamagePercent);
     public float MaxHealthPercent => Sum(c => e => c.MaxHealthPercent(e));
+    public float BuffPower => Mathf.Max(0f, 1f + Sum(c => e => c.BuffPowerPercent(e)) / 100f);
 
     public float CounterChance(out float power)
     {

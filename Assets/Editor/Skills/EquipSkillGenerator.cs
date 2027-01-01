@@ -152,15 +152,17 @@ public static class EquipSkillGenerator
         bloodlust.survivesCycles = true;   // the whole fight, not cleared at a new cycle (user, 2026-12-31)
 
         // commands
-        var banner = Eff("BattleBanner", "Battle Banner", EffectKind.Buff, "BAN", "#ffcf40", 3, "+8% ATK.", new[] { Stat(HeroStatType.Attack, 8) });
+        var banner = Eff("BattleBanner", "Battle Banner", EffectKind.Buff, "BAN", "#ffcf40", 1, "+8% ATK per stack for the whole fight; one more stack every 10 rounds.",
+                         new[] { Stat(HeroStatType.Attack, 8) }, whole: true, stacks: 10);   // 50 rounds max = 5 stacks
+        banner.survivesCycles = true;   // a stack at the start of each 10-round cycle, kept all fight (user, 2027-01-01)
         var shieldWall = Eff("ShieldWall", "Shield Wall", EffectKind.Buff, "SHW", "#7fc4ff", 3, "Shield of 8% max HP; what is left disappears when it ends.",
-                             new StatusEffectComponent[] { new TimedShieldComponent { amount = new SkillAmount(ValueSource.TargetMaxHealth, HeroStatType.Intelligence, 8f) } }, vfx: "Nature/CFXR3 Shield Leaves A (Lit)", vfxSize: 0.3f);
-        var frailty = Eff("Frailty", "Frailty", EffectKind.Debuff, "FRL", "#9e6b8f", 3, "-20% healing received.",
-                          new StatusEffectComponent[] { new HealingReceivedComponent { percent = -20 } });
+                             new StatusEffectComponent[] { new TimedShieldComponent { amount = new SkillAmount(ValueSource.TargetMaxHealth, HeroStatType.Intelligence, 8f) } });   // no burst: the shield look is enough (user, 2027-01-01)
+        var frailty = Eff("Frailty", "Frailty", EffectKind.Debuff, "FRL", "#9e6b8f", 3, "-40% healing received; all buffs 50% weaker (shields not).",
+                          new StatusEffectComponent[] { new HealingReceivedComponent { percent = -40 }, new BuffPowerComponent { percent = -50 } });   // user, 2027-01-01
         var clearMind = Eff("ClearMind", "Clear Mind", EffectKind.Buff, "CLM", "#c8f0ff", 1, "Immune to control effects (stun, silence, disarm, confuse).",
                             new StatusEffectComponent[] { new ControlResistComponent { chancePercent = 100 } });
         var vengeful = Eff("VengefulSpirits", "Vengeful Spirits", EffectKind.Buff, "VEN", "#9ad0ff", 1, "+10% ATK per stack, no stack limit.",
-                           new[] { Stat(HeroStatType.Attack, 10) }, whole: true, stacks: 999, vfx: "Eerie/CFXR2 Souls Escape", vfxSize: 0.3f);
+                           new[] { Stat(HeroStatType.Attack, 10) }, whole: true, stacks: 999);   // buff aura only, no skulls (user, 2027-01-01)
         var hex = Eff("TwilightHex", "Twilight Hex", EffectKind.Debuff, "HEX", "#6a4fb0", 2, "-25% ATK.", new[] { Stat(HeroStatType.Attack, -25) },
                       vfx: "Texts/CFXR2 _CURSED_", vfxSize: 0.22f);
 
@@ -286,8 +288,8 @@ public static class EquipSkillGenerator
         Passive(51, "Shared Burden", "When the lowest-HP ally is hit: take 20% of that damage instead of them.", burden, "#7fa6c9");
 
         // ---------------- COMMAND (team-wide, on set rounds) ----------------
-        Skill(52, "Battle Banner", SkillType.Command, "#ffcf40", "Start of battle: all allies +8% ATK for rounds 1-3.",
-              Rounds(1), Allies(TargetCount.All), SkillDelivery.Instant, null, Apply(banner, 3));
+        Skill(52, "Battle Banner", SkillType.Command, "#ffcf40", "Start of battle: all allies +8% ATK, and +8% more every 10 rounds, for the whole fight.",
+              Rounds(1), Allies(TargetCount.All), SkillDelivery.Instant, null, Apply(banner));
         Skill(53, "Shield Wall", SkillType.Command, "#7fc4ff", "20% chance at the start of every round: all allies get a shield of 8% of their max HP for 3 rounds.",
               Chance(20), Allies(TargetCount.All), SkillDelivery.Instant, null, Apply(shieldWall, 3));
         Skill(54, "Healing Rain", SkillType.Command, "#66e0ff", "15% chance at the start of every round: heal all allies for 5% of their max HP.",
@@ -296,12 +298,12 @@ public static class EquipSkillGenerator
               Chance(25), Allies(TargetCount.Several, TargetPick.MostDebuffs, 2), SkillDelivery.Instant, null,
               new RemoveEffectsAction { kind = EffectKind.Debuff, count = 0, onlyIfSomethingToRemove = false });
         Skill(56, "Ambush", SkillType.Command, "#e0503a", "30% chance at the start of every round: 60% physical damage to all enemies.",
-              Chance(30), Enemies(TargetCount.All), SkillDelivery.Instant, V("Explosions/CFXR Explosion 1", 0.4f, SkillVfxStyle.Shockwave, "#e0503a"),
+              Chance(30), Enemies(TargetCount.All), SkillDelivery.Instant, V(null, 0.35f, SkillVfxStyle.Slash, "#e0503a"),   // one red slash on every enemy (user, 2027-01-01)
               Dmg(DamageType.Physical, 0.6f));
-        Skill(57, "Curse of Frailty", SkillType.Command, "#9e6b8f", "15% chance at the start of every round: all enemies -20% healing received for 3 rounds.",
+        Skill(57, "Curse of Frailty", SkillType.Command, "#9e6b8f", "15% chance at the start of every round: all enemies -40% healing received and all their buffs 50% weaker (shields not) for 3 rounds.",
               Chance(15), Enemies(TargetCount.All), SkillDelivery.Instant, null, Apply(frailty, 3));
-        Skill(58, "Clear Mind", SkillType.Command, "#c8f0ff", "15% chance at the start of every round: all allies are immune to control effects (stun, silence, disarm, confuse) for 1 round.",
-              Chance(15), Allies(TargetCount.All), SkillDelivery.Instant, null, Apply(clearMind, 1));
+        Skill(58, "Clear Mind", SkillType.Command, "#c8f0ff", "25% chance at the start of every round: all allies are immune to control effects (stun, silence, disarm, confuse) for 1 round.",
+              Chance(25), Allies(TargetCount.All), SkillDelivery.Instant, null, Apply(clearMind, 1));
         Skill(59, "Vengeful Spirits", SkillType.Command, "#9ad0ff", "When an ally falls: all remaining allies +10% ATK. No stack limit.",
               new HeroFallsTrigger { watch = FallWatch.AllyFalls }, Allies(TargetCount.All), SkillDelivery.Instant, null, Apply(vengeful));
         Skill(60, "Twilight Hex", SkillType.Command, "#6a4fb0", "Every 5th round (rounds 5 and 10): enemies below 50% HP get -25% ATK for 2 rounds.",
@@ -341,7 +343,7 @@ public static class EquipSkillGenerator
         e.displayName = name;
         e.description = desc;
         e.kind = kind;
-        e.icon = null;
+        // icon kept: icons are hand-assigned after generation
         e.shortLabel = label;
         e.color = Hex(hex);
         e.defaultDuration = Mathf.Max(1, duration);
@@ -366,7 +368,7 @@ public static class EquipSkillGenerator
         if (fresh) created++; else updated++;
         s.displayName = name;
         s.description = desc;
-        s.icon = null;
+        // icon kept: icons are hand-assigned after generation
         s.color = Hex(hex);
         s.category = SkillCategory.Equipable;
         s.type = type;
