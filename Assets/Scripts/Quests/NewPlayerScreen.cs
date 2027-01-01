@@ -50,7 +50,8 @@ public class NewPlayerScreen
     int Last => s != null ? s.chests.Length - 1 : -1;
     WorldServer.NewPlayerTask Task(int i) => s != null && day >= 0 && day < s.days.Length && i < s.days[day].tasks.Length ? s.days[day].tasks[i] : null;
 
-    static QuestGo? Where(string kind) => kind switch
+    /// <summary>Where a task kind is done (also the main quest's goals).</summary>
+    public static QuestGo? Where(string kind) => kind switch
     {
         "campaign" => QuestGo.Campaign, "summon" or "coinsSpent" => QuestGo.Summon, "heroLevel" or "heroTop" or "heroStar" => QuestGo.Heroes,
         "build" or "townHall" or "rebuilt" => QuestGo.Buildings, "collect" => QuestGo.CoinMine, "skillUpgrade" => QuestGo.Skills,

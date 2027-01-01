@@ -104,7 +104,8 @@ public static partial class HyperCasualKit
         burn.gameObject.SetActive(false);
 
         // ---------------------------------------------------------------- upgrading tracker (left)
-        Ref("trackers", Trackers(root.transform, new Vector2(24f, -176f)));
+        var trackers = Trackers(root.transform, new Vector2(24f, -176f));
+        Ref("trackers", trackers);
 
         // ---------------------------------------------------------------- idle chest (RetentionPlan step 2), under the tracker
         // fills while away (8 h cap): a gold glow when full, a fill bar and the time under it; tap = the server pays it
@@ -135,6 +136,46 @@ public static partial class HyperCasualKit
         Ref("idleLabel", idleText);
         Ref("idleGlow", glow.gameObject);
         idleRoot.SetActive(false);   // shown once the server has answered
+
+        // ---------------------------------------------------------------- next goal (RetentionPlan 5b), right of the idle chest
+        // "NEXT GOAL" / the goal / a bar with "2 / 5" (or CLAIM! with a gold rim when reached); tap = claim or go there
+        var goalRoot = NewUI("NextGoal", root.transform);
+        Pin((RectTransform)goalRoot.transform, TL, new Vector2(176f, -262f), new Vector2(470f, 124f));
+        var goalBack = PSolid(goalRoot.transform, "Back", new Color(0.17f, 0.11f, 0.07f, 1f));   // the pill is see-through: town labels showed
+        Stretch(goalBack.rectTransform, 4, 4, 4, 4);
+        CornerRadius(goalBack, 28f);
+        goalBack.raycastTarget = false;
+        var goalBg = PImage(goalRoot.transform, "Button", "Pill_Dark", true);
+        Stretch(goalBg.rectTransform, 0, 0, 0, 0);
+        Ref("goal", PTap(goalBg.gameObject, goalBg, null, 1.03f));
+        var ready = PImage(goalBg.transform, "Ready", "Outline");
+        Stretch(ready.rectTransform, -4, -4, -4, -4);
+        ready.color = ParchmentKit.Hex("FFD24A");
+        ready.raycastTarget = false;
+        ready.gameObject.SetActive(false);
+        PText(goalBg.transform, "Title", "NEXT GOAL", 20, ParchmentKit.Hex("FFD24A"), TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(24f, -10f), new Vector2(300f, 26f));
+        var goalText = PText(goalBg.transform, "Goal", "Get a hero to level 10", 28, Color.white, TextAlignmentOptions.Left, PFont.TitleOutlined, TL, new Vector2(24f, -36f), new Vector2(422f, 40f));
+        goalText.enableAutoSizing = true;
+        goalText.fontSizeMin = 18;
+        goalText.fontSizeMax = 28;
+        var goalTrack = PSolid(goalBg.transform, "Track", new Color(0.12f, 0.08f, 0.05f, 0.85f));
+        Pin(goalTrack.rectTransform, TL, new Vector2(24f, -86f), new Vector2(270f, 18f));
+        CornerRadius(goalTrack, 9f);
+        var goalFill = PImage(goalTrack.transform, "Fill", "Card");   // a sprite: Filled needs one
+        goalFill.color = ParchmentKit.Hex("7BD34A");
+        Stretch(goalFill.rectTransform, 2, 2, 2, 2);
+        goalFill.type = Image.Type.Filled;
+        goalFill.fillMethod = Image.FillMethod.Horizontal;
+        goalFill.fillAmount = 0.6f;
+        var goalProgress = PText(goalBg.transform, "Progress", "6 / 10", 24, Color.white, TextAlignmentOptions.Right, PFont.TitleOutlined, TR, new Vector2(-24f, -78f), new Vector2(150f, 32f));
+        Ref("goalRoot", goalRoot);
+        Ref("goalText", goalText);
+        Ref("goalProgress", goalProgress);
+        Ref("goalFill", goalFill);
+        Ref("goalReady", ready.gameObject);
+        goalRoot.SetActive(false);   // shown once the server has answered
+        // the tracker's list opens downward over the idle chest and the goal: drawn after them, or they'd hide it
+        trackers.transform.SetSiblingIndex(goalRoot.transform.GetSiblingIndex());
 
         // ---------------------------------------------------------------- side buttons (right)
         void Side(string field, string label, string icon, float y)

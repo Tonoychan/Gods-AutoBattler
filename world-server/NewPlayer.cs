@@ -69,8 +69,8 @@ sealed class NewPlayer(GameDatabase db, EventBoards boards)
         if (kind is Activity.BeastKill or Activity.PointWin or Activity.BuildingWin or Activity.CastleWin) db.AddEventScore(CounterKey(MapWin), playerId, amount, now);
     }
 
-    /// <summary>What the account shows now, for the kinds that aren't counted; null = a counted kind.</summary>
-    long? StateOf(string playerId, string kind) => kind switch
+    /// <summary>What the account shows now, for the kinds that aren't counted; null = a counted kind. Shared with MainQuest.</summary>
+    public static long? StateOf(GameDatabase db, string playerId, string kind) => kind switch
     {
         Campaign => (db.GetProgress(playerId)?.HighestCleared ?? -1) + 1,
         TownHall => Town.BuildingLevel(db, playerId, Town.TownHall),
@@ -87,7 +87,7 @@ sealed class NewPlayer(GameDatabase db, EventBoards boards)
         long Of(NewPlayerTask t)
         {
             if (t.kind == DaysDone) return c.days!.Take(t.goal).TakeWhile(d => d.tasks.All(x => x.kind == DaysDone || Of(x) >= x.goal)).Count();
-            if (!known.TryGetValue(t.kind, out long n)) known[t.kind] = n = StateOf(playerId, t.kind) ?? db.EventStanding(CounterKey(t.kind), playerId).score;
+            if (!known.TryGetValue(t.kind, out long n)) known[t.kind] = n = StateOf(db, playerId, t.kind) ?? db.EventStanding(CounterKey(t.kind), playerId).score;
             return n;
         }
         return Of;

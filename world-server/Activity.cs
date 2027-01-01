@@ -34,6 +34,7 @@ static class Activity
             if (Open(LiftGovardhan.Type)) LiftGovardhan.Count(db, playerId, kind, amount, EventClock.Now);
             if (Open(DivinePath.Type)) DivinePath.Count(db, playerId, kind, amount, EventClock.Now);
             NewPlayer.Count(db, playerId, kind, amount, EventClock.Now);
+            MainQuest.Count(db, playerId, kind, amount, EventClock.Now);
             if (Open(AllianceDuel.Type)) AllianceDuel.Count(db, playerId, kind, amount, EventClock.Now);
             if (Open(MokshaPatam.Type)) MokshaPatam.Count(db, playerId, kind, amount, EventClock.Now);
             return Open(BattleHonors.Type) ? BattleHonors.Count(db, playerId, kind, target, strength, EventClock.Now) : 0;

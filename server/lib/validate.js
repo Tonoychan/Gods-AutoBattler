@@ -410,6 +410,19 @@ function validateBlueprint(data) {
     ids.forEach((rid, i) => require(typeof rid === "string" && rewardIds.has(rid), `beginnerLogin.dayRewardIds[${i}]: unknown reward id '${rid}'`));
   }
 
+  // the main quest line (RetentionPlan 5b): optional; goals = world-server MainGoal {kind, goal, text, rewards}
+  if (data.mainQuest !== undefined) {
+    const goals = data.mainQuest?.goals;
+    require(Array.isArray(goals) && goals.length >= 1, "mainQuest.goals: a list of goals");
+    (goals || []).forEach((g, i) => {
+      const at = `mainQuest.goals[${i}]`;
+      require(NEW_PLAYER_KINDS.includes(g?.kind) && g.kind !== "daysDone", `${at}: kind is one of the new player's task kinds`);
+      require(Number.isInteger(g?.goal) && g.goal >= 1 && typeof g?.text === "string" && g.text.trim(), `${at}: needs a text and a goal above 0`);
+      require(Array.isArray(g?.rewards) && g.rewards.length >= 1 && g.rewards.every((r) => typeof r?.kind === "string" && Number.isInteger(r?.amount) && r.amount > 0),
+        `${at}: rewards are {kind, amount}`);
+    });
+  }
+
   function validateChestList(name, list) {
     require(Array.isArray(list) && list.length >= 1 && list.length <= 5, `${name}: need 1–5 chests (matches in-game UI)`);
     let prevPts = 0;

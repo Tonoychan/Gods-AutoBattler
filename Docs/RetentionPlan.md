@@ -129,12 +129,19 @@ test_townhall_gems (stage gates), harness `town(cleared=)`, test_arena + test_no
 `TownController.UnlockIntros` gives Alliances, World Map and Events a two-step intro (say + point, the tap opens it),
 once each, saved in the profile (`tutorial.unlocks`); every tutorial now waits for the consent and Welcome Gifts popups.
 - A feature unlocks at a campaign stage *or* a Town Hall level, whichever the blueprint says. Proposed order (about
-  one every 20-30 minutes): Daily Quests at stage 1-5, Arena 1-10, Alliance 1-15, Research Town Hall III,
+  one every 20-30 minutes): Daily Quests at stage 1-5, Arena 1-10, Alliance 2-5 (the 15th stage), Research Town Hall III,
   World Map 2-1, Events 2-5, PvP Town Hall IV. Tune with the stage funnel from step 1.
 - The campaign map shows "Next unlock: Arena at stage 1-10".
 - Each unlock gets a short guided intro (the onboarding system already does this for the first features).
 
 ### 5b Main quest line (story goals)
+**Built (2027-01-01, uncommitted):** server `MainQuest.cs`: 30 goals in order (default list in code, blueprint
+`mainQuest.goals` overrides; admin validator checks it when present), progress read like the new player's tasks
+(`NewPlayer.StateOf` now shared) plus lifetime counters (`main#<kind>`, counted in `Activity.Report`, from when this
+shipped); `POST /quests/main` (current goal) and `/quests/main/claim {index}` (pays through the event claim ledger, once
+per goal). Rewards total ~245 gems, coins, resources, shards over the 30. Game: `MainQuestClient` (asked every minute and
+on entering the Town), Town HUD "NEXT GOAL" pill right of the idle chest (bar + "2 / 5", gold rim + CLAIM! when reached;
+tap = claim, or go where it's done). Test: tools/server-tests/test_main_quest.py. Not yet: hosted servers.
 - 30-40 goals covering the first 5 hours, one always shown as "Next goal" with its reward (clear 1-8, level a hero to
   10, equip 2 skills, join an alliance, first arena win, first star-up...). Uses the quest system and counters that
   exist; rewards through the server like the daily quests.

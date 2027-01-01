@@ -43,6 +43,8 @@ public class JobTrackersView : MonoBehaviour
     [Tooltip("The bar above the pills: a tap folds them away or opens them.")] [SerializeField] Button fold;
     [SerializeField] RectTransform foldArrow;
     [Tooltip("Holds the three pills; hidden while folded.")] [SerializeField] GameObject body;
+    /// <summary>Unfolded: its list covers what sits under it (the Town's idle chest and goal hide meanwhile).</summary>
+    public bool IsOpen => body != null && body.activeSelf;
 
     /// <summary>Folded or open, the same on the Town and the World Map; starts folded each session.</summary>
     static bool open;

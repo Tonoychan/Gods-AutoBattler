@@ -413,6 +413,10 @@ public static partial class WorldServer
     [Serializable] class LoadoutWire { public string heroesLoadout; }
     [Serializable] class QuizAnswerWire { public int choice; }
     [Serializable] class NewPlayerClaimWire { public string task; public int chest; }
+    /// <summary>The main quest line's current goal (RetentionPlan 5b).</summary>
+    [Serializable] public class MainQuestState { public int index, total, goal; public long progress; public bool finished, ready; public string kind, text; public EventRewardWire[] rewards; }
+    [Serializable] public class MainQuestReply { public MainQuestState state; public EventRewardWire[] rewards; }
+    [Serializable] class MainQuestClaimWire { public int index; }
     [Serializable] class ActionWire { public string action; }
     [Serializable] class PointsWire { public int points; }
     [Serializable] class PullsWire { public int pulls; }
@@ -469,6 +473,14 @@ public static partial class WorldServer
     public static Task<(TokenShopReply reply, string error)> TokenShopAsync() => EventCall<TokenShopReply>("/events/token-shop", "{}");
     public static Task<(TokenShopReply reply, string error)> BuyWithTokensAsync(string id) =>
         EventCall<TokenShopReply>("/events/token-shop/buy", JsonUtility.ToJson(new TokenBuyWire { id = id }));
+
+    public static async Task<MainQuestState> MainQuestAsync()
+    {
+        var (sent, text) = await SendAsync("/quests/main", "{}");
+        return sent == Sent.Ok && !string.IsNullOrEmpty(text) ? JsonUtility.FromJson<MainQuestState>(text) : null;
+    }
+    public static Task<(MainQuestReply reply, string error)> ClaimMainQuestAsync(int index) =>
+        EventCall<MainQuestReply>("/quests/main/claim", JsonUtility.ToJson(new MainQuestClaimWire { index = index }));
 
     /// <summary>The tutorial is finished: the first seven days start (once per account).</summary>
     public static async Task<Sent> StartNewPlayerAsync() => (await SendAsync("/events/new-player/start", "{}")).sent;

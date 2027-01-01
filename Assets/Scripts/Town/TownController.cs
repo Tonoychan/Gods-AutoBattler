@@ -92,6 +92,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
         StartCoroutine(BootTown());
         ConsentPopup.ShowIfNeeded();   // once, before the tutorial: may the game send usage data? (RetentionPlan step 1)
         if (Tracking.Consent != Tracking.ConsentState.Unasked) PhoneNotifications.AskOnceAfterTutorial();   // else after the consent answer
+        MainQuestClient.Stale();   // back from a fight or another scene: the goal may have moved
         _ = new BeginnerLoginScreen(canvasRoot).ShowIfReady();   // 7-day Welcome Gifts, while today's gift waits (RetentionPlan step 4)
     }
 
@@ -1199,6 +1200,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
             }),
             calendar = Gate(BlueprintOnboarding.UnlockEvents, () => OpenEvents(EventsTab.Calendar)),
             idle = () => _ = ClaimIdleChest(),
+            goal = () => _ = TapGoal(),
             pvp = () =>
             {
                 if (TownFeatures.IsUnlocked(TownFeatures.Arena)) OpenEvents(EventsTab.Arena);
@@ -1263,6 +1265,21 @@ public partial class TownController : MonoBehaviour, ISceneReady
         if (error == "busy") return;
         Toast(error == "too_soon" ? "The chest has only just started filling: come back a little later"
             : "The chest couldn't be opened right now. Try again in a moment");
+    }
+
+    /// <summary>The Next goal pill (RetentionPlan 5b): a reached goal is claimed, else it takes the player where it's done.</summary>
+    async System.Threading.Tasks.Task TapGoal()
+    {
+        if (MainQuestClient.Current is not { } g) return;
+        if (!g.ready)
+        {
+            if (NewPlayerScreen.Where(g.kind) is { } where) QuestGoTo(where);
+            return;
+        }
+        var (items, error) = await MainQuestClient.ClaimAsync();
+        if (this == null) return;
+        if (items != null) { RewardsPopup.Show(canvasRoot, items, "Goal done"); hud?.Refresh(); return; }
+        if (error != "busy") Toast(error);
     }
 
     void BuildDebugMenu()

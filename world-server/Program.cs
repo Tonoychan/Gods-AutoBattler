@@ -66,6 +66,7 @@ builder.Services.AddSingleton<EventBoards>();
 builder.Services.AddSingleton<PowerSurge>();
 builder.Services.AddSingleton<TokenShop>();
 builder.Services.AddSingleton<NewPlayer>();
+builder.Services.AddSingleton<MainQuest>();
 builder.Services.AddSingleton<MythQuiz>();
 builder.Services.AddSingleton<LiftGovardhan>();
 builder.Services.AddSingleton<BossRush>();
@@ -1238,6 +1239,16 @@ app.MapPost("/world/chat/send", (ClaimsPrincipal user, WorldChatService chat, Sh
 }).RequireAuthorization();
 
 // The idle chest (RetentionPlan step 2): fills while away, up to the cap; the server pays it
+// the main quest line (Docs/RetentionPlan.md 5b): the current goal, and its claim
+app.MapPost("/quests/main", (ClaimsPrincipal user, MainQuest main) =>
+    PlayerId(user) is not { } id ? Results.Unauthorized() : Results.Ok(main.State(id))).RequireAuthorization();
+app.MapPost("/quests/main/claim", (ClaimsPrincipal user, MainQuest main, MainQuestClaimBody body) =>
+{
+    if (PlayerId(user) is not { } id) return Results.Unauthorized();
+    var (rewards, error) = main.Claim(id, body.index);
+    return error != null ? Results.BadRequest(new { error }) : Results.Ok(new { state = main.State(id), rewards });
+}).RequireAuthorization();
+
 app.MapGet("/idle", (ClaimsPrincipal user, IdleChest idle) =>
 {
     string? id = PlayerId(user);

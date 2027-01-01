@@ -21,6 +21,8 @@ public class TownHudView : MonoBehaviour
         public Action profile, store, coinStore, builders, resources, fight, heroes, skills, backpack, lineup, alliance, summon, chat, research, events, deals, mail, quests, worldMap, pvp, calendar;
         /// <summary>The idle chest was tapped (RetentionPlan step 2).</summary>
         public Action idle;
+        /// <summary>The Next goal pill was tapped (RetentionPlan 5b): claim it, or go where it's done.</summary>
+        public Action goal;
         /// <summary>A building line in the tracker was tapped.</summary>
         public Action<string> building;
         /// <summary>A march line in the tracker was tapped (squad index).</summary>
@@ -71,6 +73,13 @@ public class TownHudView : MonoBehaviour
     [SerializeField] Image idleFill;
     [SerializeField] TMP_Text idleLabel;
     [Tooltip("Glows and bobs while the chest is full.")] [SerializeField] GameObject idleGlow;
+
+    [Header("Next goal (main quest line, beside the idle chest): hidden without a server game")]
+    [SerializeField] GameObject goalRoot;
+    [SerializeField] Button goal;
+    [SerializeField] TMP_Text goalText, goalProgress;
+    [SerializeField] Image goalFill;
+    [Tooltip("Shown while the goal is reached (tap to claim).")] [SerializeField] GameObject goalReady;
 
     [Header("Upgrading tracker")]
     [Tooltip("Builders, Research and Marches (shared with the World Map HUD).")]
@@ -129,6 +138,7 @@ public class TownHudView : MonoBehaviour
         Wire(pvp, a.pvp);
         Wire(calendar, a.calendar);
         Wire(idle, a.idle);
+        Wire(goal, a.goal);
         Wire(helpAll, () =>
         {
             int helped = Alliance.Service.HelpAll();
@@ -478,16 +488,34 @@ public class TownHudView : MonoBehaviour
 
     // the idle chest: its fill moves every second (the server is asked every couple of minutes)
     float nextIdle;
+    bool wasUnder;
     void Update()
     {
-        if (idleRoot == null || Time.unscaledTime < nextIdle) return;
+        if (idleRoot == null) return;
+        bool under = trackers != null && trackers.IsOpen;   // the open tracker list covers the chest and the goal: they hide
+        if (under != wasUnder) { wasUnder = under; nextIdle = 0f; }   // at once, not on the next second
+        if (Time.unscaledTime < nextIdle) return;
         nextIdle = Time.unscaledTime + 1f;
         IdleChestClient.RefreshIfStale();
-        bool on = IdleChestClient.Available;
+        RefreshGoal(under);
+        bool on = IdleChestClient.Available && !under;
         if (idleRoot.activeSelf != on) idleRoot.SetActive(on);
         if (!on) return;
         idleFill.fillAmount = IdleChestClient.Fraction;
         idleLabel.text = IdleChestClient.Label;
         if (idleGlow != null && idleGlow.activeSelf != IdleChestClient.Full) idleGlow.SetActive(IdleChestClient.Full);
+    }
+
+    void RefreshGoal(bool hidden)
+    {
+        if (goalRoot == null) return;
+        MainQuestClient.RefreshIfStale();
+        var g = hidden ? null : MainQuestClient.Current;
+        if (goalRoot.activeSelf != (g != null)) goalRoot.SetActive(g != null);
+        if (g == null) return;
+        goalText.text = g.text;
+        goalProgress.text = g.ready ? "CLAIM!" : $"{g.progress:N0} / {g.goal:N0}";
+        goalFill.fillAmount = g.goal > 0 ? Mathf.Clamp01((float)g.progress / g.goal) : 0f;
+        if (goalReady != null && goalReady.activeSelf != g.ready) goalReady.SetActive(g.ready);
     }
 }
