@@ -48,7 +48,8 @@ public class YagnaBlessings
     // numbers from the blueprint (admin page, Town systems); the world server's Town.Bless uses the same
     static ServerYagnaConfig Cfg => BlueprintLiveOps.Yagna;
     public static float Strength(int level) => 1f + BlueprintLiveOps.Or(Cfg?.strengthPercentPerLevel, 2.5f) / 100f * (Mathf.Max(1, level) - 1);
-    public static int Minutes(int level) => BlueprintLiveOps.Or(Cfg?.baseDurationMinutes, 240) + BlueprintLiveOps.Or(Cfg?.durationMinutesPerLevel, 5) * (Mathf.Max(1, level) - 1);
+    public static int Minutes(int level) => (int)((BlueprintLiveOps.Or(Cfg?.baseDurationMinutes, 240) + BlueprintLiveOps.Or(Cfg?.durationMinutesPerLevel, 5) * (Mathf.Max(1, level) - 1))
+        * (1 + CivClient.MyPerks.yagna / 100.0));   // the civilization's perk (server: Town blessing length)
     static float BaseEffect(Kind k) => k switch
     {
         Kind.Builder => BlueprintLiveOps.Or(Cfg?.builderReduction, 0.15f), Kind.Scholar => BlueprintLiveOps.Or(Cfg?.scholarReduction, 0.15f),

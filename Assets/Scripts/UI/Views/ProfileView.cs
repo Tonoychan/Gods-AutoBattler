@@ -27,6 +27,9 @@ public class ProfileView : MonoBehaviour
     public TMP_Text level, xpText;
     public UiProgressBar xpBar;
     public TMP_Text statHeroes, statCampaign, statAlliance;
+    [Tooltip("The civilization's name; Change opens the choice while a change is allowed.")] public TMP_Text statCiv;
+    public Button civChange;
+    public TMP_Text civChangeLabel;
     public Button rename;
     public TMP_Text renameLabel, renameCost;
     public GameObject renameCostRow;

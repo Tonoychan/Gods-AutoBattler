@@ -145,7 +145,8 @@ public static class Research
 
     /// <summary>Seconds for the next level: 10 minutes x row x level, less the Workshop, Yagna and the Scholar line.</summary>
     public static int Seconds(Node n, int toLevel) =>
-        Mathf.RoundToInt(600 * n.tier * toLevel * Buildings.WorkshopFactor * YagnaBlessings.ResearchFactor * PlayerResearch.Current.Factor(ResearchEffect.ResearchTime));
+        Mathf.RoundToInt(600 * n.tier * toLevel * Buildings.WorkshopFactor * YagnaBlessings.ResearchFactor * PlayerResearch.Current.Factor(ResearchEffect.ResearchTime)
+            * CivClient.Faster(CivClient.MyPerks.research));   // the civilization's perk (server: Town.ResearchSeconds)
 
     /// <summary>A gem price after its Technical line: rounded up, never below 1 (nothing becomes free).</summary>
     public static int Gems(ResearchEffect e, int gems) =>

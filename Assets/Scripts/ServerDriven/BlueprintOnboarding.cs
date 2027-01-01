@@ -172,11 +172,15 @@ public static class BlueprintOnboarding
         GachaBanner.ForcedHeroShards = null;
         GachaBanner.ForcedSkillShards = null;
 
+        // a chosen civilization gives its own heroes (Docs/Civilizations.md): the blueprint's hero pulls are another civ's,
+        // and the server refuses those for this player (GachaService.TutorialIds)
+        bool civ = CivClient.Mine != null;
         if (HasConfig && config.gachaPulls != null)
         {
             foreach (var p in config.gachaPulls)
             {
                 if (p == null || p.stepId != step) continue;
+                if (civ && p.mode != null && p.mode.Contains("Hero")) continue;
                 switch (p.mode)
                 {
                     case "forcedHero":
@@ -207,10 +211,10 @@ public static class BlueprintOnboarding
         switch (step)
         {
             case Onboarding.SummonOnce:
-                GachaBanner.ForcedHero = FirstHeroId;
+                GachaBanner.ForcedHero = Onboarding.FirstHeroName;   // the civ's first hero, else the default
                 return true;
             case Onboarding.SummonTenHero:
-                GachaBanner.ForcedHeroShards = SecondHeroId;
+                GachaBanner.ForcedHeroShards = Onboarding.SecondHeroName;
                 return true;
             case Onboarding.SummonTenSkill:
                 GachaBanner.ForcedSkillShards = FirstSkillId;

@@ -40,10 +40,11 @@ public static class Onboarding
     internal static readonly string[] LegacyLevel0EnemyIds = { "DraugrFoe", "RakshasaFoe" };
 
     public static int StartCoins => BlueprintOnboarding.StartCoins;
-    public static string FirstHeroName => BlueprintOnboarding.FirstHeroId;
-    public static string SecondHeroName => BlueprintOnboarding.SecondHeroId;
+    // the chosen civilization's three heroes (Docs/Civilizations.md), else the blueprint's / built-in ones
+    public static string FirstHeroName => CivClient.TutorialHero(0) ?? BlueprintOnboarding.FirstHeroId;
+    public static string SecondHeroName => CivClient.TutorialHero(1) ?? BlueprintOnboarding.SecondHeroId;
     public static string FirstSkillName => BlueprintOnboarding.FirstSkillId;
-    public static string ThirdHeroName => BlueprintOnboarding.ThirdHeroId;
+    public static string ThirdHeroName => CivClient.TutorialHero(2) ?? BlueprintOnboarding.ThirdHeroId;
     public static int Level0Coins => BlueprintOnboarding.Level0Coins;
     public static int Level0Xp => BlueprintOnboarding.Level0XpPerHero;
 

@@ -1,7 +1,7 @@
 # Civilizations ("Patron pantheon"): design
 
-Status: **phase 1 started (2027-01-02)**: the server part is built (below); the game part (choice screen, tutorial
-trio, Town numbers, banners) is next. Open decisions marked ❓ use the proposals until the user says otherwise.
+Status: **phase 1 mostly built (2027-01-02)**: server and game parts below; World Map flag, alliance emblem, the
+balance run and an end-to-end check are left. Open decisions marked ❓ use the proposals until the user says otherwise.
 
 **Built, server (uncommitted):** `world-server/Civilizations.cs` (built-in config, blueprint `civilizations` overrides;
 table `player_civ`; `POST /civ`, `/civ/choose`, `/civ/change`: free change in 7 days, then 30 days + 500 gems). Hooks:
@@ -10,6 +10,15 @@ Town: build / research time, Yagna length, producer rates; World Map march speed
 `WorldMarchFightTeams.BuildAttackers` (every server fight): HP / attack % for own heroes, and two new FightRules
 (`LowHpDealt` 8, `StartShield` 9) that the fight record carries, read by both the server sim and the game (replays of
 40 Asgard / Kemet fights check exact). Test: tools/server-tests/test_civilizations.py; full suite passes.
+
+**Built, game (2027-01-02, uncommitted):** `CivClient` (the server's state, kept in PlayerPrefs `civ.state`);
+`CivChoiceScreen` + `CivChoiceView` (Tools > UI > Parchment > Rebuild Civilization Choice): four cards, tap one, CHOOSE;
+opens after the name prompt and before the tutorial (an older account without a civ sees it once too; offline: none).
+`Onboarding.First/Second/ThirdHeroName` follow the chosen civ's trio. The Town's estimates use the perks (build and
+research time, production, blessing length). Profile: a Civilization row with Change (free / gems / Choose). HUD name
+plate: "Name · Kemet · TH 5". Level 0 check: each civ's first two heroes win 200/200 simulated fights.
+Not yet: the castle flag colour on the World Map and the emblem in alliance lists, a rates-screen line, the balance run
+for the battle perks, a real end-to-end run against a server with the civ code (hosted Dev needs a deploy).
 
 ## The idea in one line
 

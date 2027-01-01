@@ -241,7 +241,9 @@ public class TownHudView : MonoBehaviour
         }
 
         if (playerName != null)
-            playerName.text = $"{n} · Town Hall {PlayerBuildings.Current.Level(Buildings.TownHall)}";
+            playerName.text = CivClient.Mine is { } civ   // with a civilization: "Name · Kemet · TH 5" (the pill is narrow)
+                ? $"{n} · {civ.name} · TH {PlayerBuildings.Current.Level(Buildings.TownHall)}"
+                : $"{n} · Town Hall {PlayerBuildings.Current.Level(Buildings.TownHall)}";
         if (playerLevel != null)
         {
             int lv = PlayerXp.Level;

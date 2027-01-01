@@ -30,7 +30,7 @@ public partial class TownController
         && !mailScreen.IsOpen && !dealsScreen.IsOpen && !storeScreen.IsOpen && !(chatScreen != null && chatScreen.IsOpen)
         && !(gacha != null && gacha.IsOpen) && !(buildingPanel != null && buildingPanel.IsOpen) && !(buildingMenu != null && buildingMenu.IsOpen)
         && !townHallScreen.IsOpen && !producerScreen.IsOpen && !researchScreen.IsOpen && !allianceScreen.IsOpen && !BuildingScreenOpen
-        && !(profileScreen != null && profileScreen.IsOpen) && FindAnyObjectByType<RewardsPopupView>() == null && FindAnyObjectByType<BeginnerLoginView>() == null && !ConsentPopup.IsOpen;
+        && !(profileScreen != null && profileScreen.IsOpen) && FindAnyObjectByType<RewardsPopupView>() == null && FindAnyObjectByType<BeginnerLoginView>() == null && !ConsentPopup.IsOpen && !(civChoice != null && civChoice.IsOpen);
 
     void QuestsTutorial()
     {

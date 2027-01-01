@@ -59,6 +59,18 @@ def test(server):
     mine = {u["hero"]: u for u in fight(a)}
     check(abs(mine["Hanuman"]["hp"] / plain["Hanuman"]["hp"] - 1.05) < 0.02 and mine["Isis"]["hp"] == plain["Isis"]["hp"], "Bharata: +5% HP, for its own heroes only")
 
+    # the tutorial's forced summon: the chosen civ's own first hero, never another civ's (bug 2027-01-02: the game asked
+    # for the default Hanuman after choosing Hellas, the server refused it, a normal summon happened)
+    n = Player("newgreek").setup(heroes=[], level=1, rarity=0)
+    n.post("/skills/bootstrap", {"Owned": [], "Shards": [], "Levels": []})
+    server.sql("UPDATE players SET coins = 100000 WHERE id = ?", (n.id,))
+    n.post("/civ/choose", {"civ": "hellas"})
+    pull = lambda **forced: n.post("/gacha/summon", {"pulls": 1, "coinCost": 200, "shrineLevel": 1, **forced})["results"][0]
+    r = pull(forcedHero="Athena")
+    check(r.get("kind") == "Hero" and r.get("heroId") == "Athena", f"Hellas: the tutorial's first summon gives Athena ({r})")
+    got = [pull(forcedHero="Hanuman") for _ in range(3)]
+    check(not any(x.get("heroId") == "Hanuman" and x.get("kind") == "Hero" for x in got), "but not Bharata's Hanuman")
+
     # a Town perk: Kemet builds 5% faster
     server.sql("UPDATE player_civ SET civ = 'kemet' WHERE player_id = ?", (a.id,))
     took = lambda p: next((e["buildEnds"] - e["buildStarts"]) for e in json.loads(server.sql("SELECT buildings_json FROM player_progress WHERE player_id = ?", (p.id,))[0][0])["entries"] if e["id"] == "CoinMine")

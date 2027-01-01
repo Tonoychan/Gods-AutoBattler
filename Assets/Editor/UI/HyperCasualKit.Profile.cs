@@ -396,9 +396,13 @@ public static partial class HyperCasualKit
         brt.anchorMin = new Vector2(0f, 0f); brt.anchorMax = new Vector2(1f, 0f); brt.pivot = new Vector2(0.5f, 0f);
         brt.offsetMin = new Vector2(70f, 0f); brt.offsetMax = new Vector2(0f, 24f);
 
-        v.statHeroes = Stat("Heroes", 398);
-        v.statCampaign = Stat("Campaign", 446);
-        v.statAlliance = Stat("Alliance", 494);
+        v.statHeroes = Stat("Heroes", 392);
+        v.statCampaign = Stat("Campaign", 436);
+        v.statAlliance = Stat("Alliance", 480);
+        // the civilization (Docs/Civilizations.md), with Change while a change is allowed
+        v.statCiv = Stat("Civilization", 524);
+        v.statCiv.rectTransform.offsetMax = new Vector2(-136f, 0f);
+        (v.civChange, v.civChangeLabel) = PButton(v.statCiv.transform.parent, "Change", "Button_Teal", "Change", 22, MR, new Vector2(0f, 3f), new Vector2(126f, 42f));
 
         v.rename = PUpgradeButton(card.transform, BC, new Vector2(0f, 22f), new Vector2(360f, 100f), out _, out var renameLabel, out v.renameCostRow, out var renameCost);
         renameLabel.text = "Change name";

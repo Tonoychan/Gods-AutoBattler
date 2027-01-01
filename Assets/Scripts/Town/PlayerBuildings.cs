@@ -41,7 +41,8 @@ public static class Buildings
     /// <summary>Build time to reach <paramref name="toLevel"/>: 60 s x 1.507^(level - 2): 1 min for II, about 1 h for XII,
     /// 8 d 15 h for XXV (Docs/TownResources.md), less the alliance's, the Workshop's and the Builder blessing's cuts.</summary>
     public static int UpgradeSeconds(int toLevel) =>
-        Mathf.RoundToInt((float)(60.0 * System.Math.Pow(1.507, Mathf.Max(0, toLevel - 2))) * AllianceBonus.BuildTimeFactor * WorkshopFactor * YagnaBlessings.BuildFactor * PlayerResearch.Current.Factor(ResearchEffect.BuildTime));
+        Mathf.RoundToInt((float)(60.0 * System.Math.Pow(1.507, Mathf.Max(0, toLevel - 2))) * AllianceBonus.BuildTimeFactor * WorkshopFactor * YagnaBlessings.BuildFactor * PlayerResearch.Current.Factor(ResearchEffect.BuildTime)
+            * CivClient.Faster(CivClient.MyPerks.build));   // the civilization's perk (server: Town.UpgradeSeconds)
 
     /// <summary>The Workshop's level now (0 while it's a ruin): its cut applies to builds and research started now.</summary>
     public static int WorkshopLevel => PlayerBuildings.Current.IsRuined(Workshop) ? 0 : PlayerBuildings.Current.Level(Workshop);
@@ -68,7 +69,9 @@ public static class Buildings
     };
     /// <summary>"coins", "Food"...: what a producer makes, for its texts.</summary>
     public static string Product(string id) => IsProducer(id) && id != CoinMine ? Produces(id).ToString() : "coins";
-    public static int ProduceRate(string id, int level) => Mathf.RoundToInt(PlainRate(id, level) * (1f + LiveEvents.Blessing / 100f));
+    public static int ProduceRate(string id, int level) => Mathf.RoundToInt(PlainRate(id, level) * (1f + LiveEvents.Blessing / 100f) * CivClient.More(CivOutput(id)));
+    /// <summary>The civilization's resource perk on a producer, percent (server: Town.Ctx.CivOutput).</summary>
+    static int CivOutput(string id) { var p = CivClient.MyPerks; return id switch { Farm => p.food, LumberMill => p.wood, Quarry => p.stone, _ => p.coins }; }
     static int PlainRate(string id, int level) => id switch
     {
         Farm => Boost(FoodRate(level), ResearchEffect.Food), LumberMill => Boost(WoodRate(level), ResearchEffect.Wood),

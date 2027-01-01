@@ -50,6 +50,7 @@ public static class GameSave
         PlayerPrefs.DeleteKey(Onboarding.QuestsTutorialKey);
         PlayerPrefs.DeleteKey(Onboarding.TownHall3TutorialKey);
         PlayerPrefs.DeleteKey(Onboarding.UnlockIntrosKey);
+        CivClient.Forget();
         PlayerPrefs.DeleteKey(TownController.ResourcesWelcomeKey);
         CampaignScreen.ReopenArea = -1;
         CampaignScreen.JustCleared = -1;

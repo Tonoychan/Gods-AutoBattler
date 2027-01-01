@@ -114,6 +114,8 @@ public class UiScreens : ScriptableObject
     public ConsentPopupView consent;
     [Tooltip("The 7-day Welcome Gifts popup (Tools > UI > Parchment > Rebuild Events builds it).")]
     public BeginnerLoginView beginnerLogin;
+    [Tooltip("The civilization choice (Tools > UI > Parchment > Rebuild Civilization Choice).")]
+    public CivChoiceView civChoice;
     [Tooltip("Cloud transition on every scene change (Tools > UI > Parchment > Rebuild Scene Transition).")]
     public SceneTransitionView sceneTransition;
     [Tooltip("First-launch tutorial overlay (Tools > UI > Parchment > Rebuild Onboarding).")]

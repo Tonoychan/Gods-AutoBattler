@@ -289,8 +289,10 @@ public partial class TownController : MonoBehaviour, ISceneReady
         }
 
         // first launch: ask for the player's name (on top of everything)
-        profileScreen = new ProfileScreen(ui, canvasRoot, () => namePrompt.OpenRename(PlayerProfile.Name));
-        namePrompt = new PlayerNamePrompt(ui, canvasRoot, _ => { hud?.Refresh(); profileScreen.Refresh(); RunOnboarding(); });
+        profileScreen = new ProfileScreen(ui, canvasRoot, () => namePrompt.OpenRename(PlayerProfile.Name),
+            () => civChoice?.Open(!CivClient.NeedsChoice, () => { profileScreen.Refresh(); hud?.Refresh(); }));
+        namePrompt = new PlayerNamePrompt(ui, canvasRoot, _ => { hud?.Refresh(); profileScreen.Refresh(); StartCoroutine(CivThenOnboarding()); });
+        civChoice = new CivChoiceScreen(canvasRoot, Toast);
         onboarding = new OnboardingOverlay(canvasRoot);
         if (gacha != null) gacha.RevealDone += () =>
         {
@@ -300,7 +302,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
             else if (step == Onboarding.SummonTenSkill) Next(Onboarding.LeaveSummon2);
         };
         if (!PlayerNamePrompt.HasName) namePrompt.Open();
-        else RunOnboarding();
+        else StartCoroutine(CivThenOnboarding());
 
         GrantStartingResources();
         SafeAreaLayout.Apply(canvasRoot);   // every screen built above stays clear of notches
@@ -484,6 +486,25 @@ public partial class TownController : MonoBehaviour, ISceneReady
     }
 
     /// <summary>Shows the tutorial step the player is on. Each step points at one real button; only that tap goes through.</summary>
+    CivChoiceScreen civChoice;
+
+    /// <summary>A server game without a civilization chooses one first (Docs/Civilizations.md): it picks the tutorial's
+    /// heroes. An older account that finished the tutorial chooses once too. Offline: the default heroes, no choice.</summary>
+    IEnumerator CivThenOnboarding()
+    {
+        if (Account.SignedIn)
+        {
+            var asked = CivClient.Refresh();
+            for (float t = 0f; !asked.IsCompleted && t < 10f; t += Time.unscaledDeltaTime) yield return null;
+        }
+        if (CivClient.NeedsChoice && civChoice != null)
+        {
+            while (ConsentPopup.IsOpen) yield return null;   // the one-time analytics question first
+            civChoice.Open(false, RunOnboarding);
+        }
+        else RunOnboarding();
+    }
+
     void RunOnboarding()
     {
         if (onboarding == null) return;

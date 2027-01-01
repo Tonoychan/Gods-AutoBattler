@@ -19,7 +19,7 @@ public class ProfileScreen
 
     public bool IsOpen => v.gameObject.activeSelf;
 
-    public ProfileScreen(UiKit ui, RectTransform canvasRoot, Action openRename)
+    public ProfileScreen(UiKit ui, RectTransform canvasRoot, Action openRename, Action openCiv = null)
     {
         v = UnityEngine.Object.Instantiate(UiScreens.Instance.profile, canvasRoot, false);
         v.name = "ProfileScreen";
@@ -27,6 +27,7 @@ public class ProfileScreen
         if (v.dim != null) v.dim.onClick.AddListener(Close);
         v.close.onClick.AddListener(Close);
         v.rename.onClick.AddListener(() => openRename?.Invoke());
+        if (v.civChange != null) v.civChange.onClick.AddListener(() => openCiv?.Invoke());
         for (int i = 0; i < v.tabs.Length; i++)
         {
             int index = i;
@@ -149,6 +150,15 @@ public class ProfileScreen
         v.statCampaign.text = cleared <= 0 ? "Not started" : $"{cleared} level{(cleared == 1 ? "" : "s")} cleared";
         var mine = Alliance.Service != null ? Alliance.Service.Mine : null;
         v.statAlliance.text = mine != null ? $"[{mine.tag}] {mine.name}" : "None yet";
+        if (v.statCiv != null)
+        {
+            var s = CivClient.Current;
+            var civ = CivClient.Mine;
+            v.statCiv.text = civ != null ? $"<color=#{civ.color}>{civ.name}</color>" : s != null ? "Not chosen" : "-";
+            bool can = s != null && (CivClient.NeedsChoice || s.canChange);
+            v.civChange.gameObject.SetActive(can);
+            if (can) v.civChangeLabel.text = CivClient.NeedsChoice ? "Choose" : s.changeGems > 0 ? $"{s.changeGems} gems" : "Change";
+        }
     }
 
     void Pick(HeroDefinition hero)
