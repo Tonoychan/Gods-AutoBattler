@@ -55,12 +55,15 @@ partial class GameDatabase
         skillId = skillId.Trim();
         using var c = Open();
         using var tx = c.BeginTransaction();
-        if (IsOwnedSkill(c, tx, playerId, skillId))
+        bool had = IsOwnedSkill(c, tx, playerId, skillId);
+        if (had)
             AddSkillShards(c, tx, playerId, skillId, HeroProgression.ShardsPerUnit);
         else
             InsertOwnedSkill(c, tx, playerId, skillId);
         TouchPlayer(c, tx, playerId);
         tx.Commit();
+        if (had) Track(playerId, Analytics.Shards, "earn", $"skill_shards:{skillId}:+{HeroProgression.ShardsPerUnit}");
+        else Track(playerId, Analytics.Unlocks, "unlock", $"skill:{skillId}");
         return GetSkills(playerId);
     }
 
@@ -72,6 +75,7 @@ partial class GameDatabase
         AddSkillShards(c, tx, playerId, skillId.Trim(), count);
         TouchPlayer(c, tx, playerId);
         tx.Commit();
+        Track(playerId, Analytics.Shards, "earn", $"skill_shards:{skillId.Trim()}:+{count}");
         return GetSkills(playerId);
     }
 
@@ -155,6 +159,8 @@ partial class GameDatabase
         SetSkillLevel(c, tx, playerId, skillId, level + 1);
         TouchPlayer(c, tx, playerId);
         tx.Commit();
+        Track(playerId, Analytics.Shards, "spend", $"skill_shards:{skillId}:-{SkillShardCost(level)}:level_{level + 1}");
+        Track(playerId, Analytics.Currency, "spend", $"coins:-{SkillCoinCost(level)}");
         return (true, GetSkills(playerId), GetWallet(playerId), null);
     }
 
@@ -171,6 +177,7 @@ partial class GameDatabase
         InsertOwnedSkill(c, tx, playerId, skillId);
         TouchPlayer(c, tx, playerId);
         tx.Commit();
+        Track(playerId, Analytics.Unlocks, "unlock", $"skill:{skillId}:combine");
         return (true, GetSkills(playerId));
     }
 

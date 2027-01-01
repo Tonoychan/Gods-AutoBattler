@@ -46,6 +46,7 @@ public static class MainQuestClient
             var (reply, error) = await WorldServer.ClaimMainQuestAsync(state.index);
             if (reply?.state == null) { Stale(); return (null, error ?? "failed"); }
             Tracking.Event("main_goal", ("index", (float)state.index));
+            Tracking.Event("unlock_achievement", ("achievement_id", $"main_goal_{state.index}"));
             state = reply.state;
             fetchedAt = Time.realtimeSinceStartup;
             LiveEvents.TakeRewards();   // the wallet, heroes and skills from the server

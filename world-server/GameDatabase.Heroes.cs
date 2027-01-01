@@ -76,7 +76,8 @@ partial class GameDatabase
         heroId = heroId.Trim();
         using var c = Open();
         using var tx = c.BeginTransaction();
-        if (IsOwned(c, tx, playerId, heroId))
+        bool had = IsOwned(c, tx, playerId, heroId);
+        if (had)
             AddShards(c, tx, playerId, heroId, HeroProgression.ShardsPerUnit);
         else
         {
@@ -85,6 +86,8 @@ partial class GameDatabase
         }
         TouchPlayer(c, tx, playerId);
         tx.Commit();
+        if (had) Track(playerId, Analytics.Shards, "earn", $"hero_shards:{heroId}:+{HeroProgression.ShardsPerUnit}");
+        else Track(playerId, Analytics.Unlocks, "unlock", $"hero:{heroId}");
         return GetHeroes(playerId);
     }
 
@@ -96,6 +99,7 @@ partial class GameDatabase
         AddShards(c, tx, playerId, heroId.Trim(), count);
         TouchPlayer(c, tx, playerId);
         tx.Commit();
+        Track(playerId, Analytics.Shards, "earn", $"hero_shards:{heroId.Trim()}:+{count}");
         return GetHeroes(playerId);
     }
 
@@ -109,6 +113,7 @@ partial class GameDatabase
         SetShards(c, tx, playerId, heroId.Trim(), have - count);
         TouchPlayer(c, tx, playerId);
         tx.Commit();
+        Track(playerId, Analytics.Shards, "spend", $"hero_shards:{heroId.Trim()}:-{count}");
         return (true, GetHeroes(playerId));
     }
 
@@ -126,6 +131,7 @@ partial class GameDatabase
         EnsureProgress(c, tx, playerId, heroId);
         TouchPlayer(c, tx, playerId);
         tx.Commit();
+        Track(playerId, Analytics.Unlocks, "unlock", $"hero:{heroId}:combine");
         return (true, GetHeroes(playerId));
     }
 
@@ -176,6 +182,7 @@ partial class GameDatabase
         UpsertProgress(c, tx, playerId, heroId, level, xp, rarity);
         TouchPlayer(c, tx, playerId);
         tx.Commit();
+        Track(playerId, Analytics.Shards, "spend", $"hero_shards:{heroId}:-{cost}:star_up_to_{rarity}");
         Activity.Report(this, playerId, Activity.HeroStar);
         return (true, GetHeroes(playerId));
     }

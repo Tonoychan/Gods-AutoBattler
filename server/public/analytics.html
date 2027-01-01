@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gods — Analytics</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    main { padding: 16px; display: grid; grid-template-columns: minmax(620px, 1.5fr) 1fr; gap: 16px; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .muted { opacity: 0.7; }
+    .bar { display: flex; gap: 12px; align-items: center; padding: 8px 16px; flex-wrap: wrap; }
+    .tiles { display: flex; gap: 12px; padding: 0 16px; flex-wrap: wrap; }
+    .tile { padding: 10px 16px; border-radius: 10px; background: rgba(255,255,255,0.06); min-width: 170px; }
+    .tile b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+    .in { color: #7fd17f; } .out { color: #e58f8f; }
+    tr.cur td { font-weight: bold; border-top: 2px solid rgba(255,255,255,0.2); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Gods Auto Battler — Analytics</h1>
+    <a href="/" class="btn-secondary btn-sm" style="text-decoration:none">Back to Blueprint Admin</a>
+  </header>
+  <div class="bar">
+    <select id="env" title="Which game server">
+      <option value="staging">Testers (Staging)</option>
+      <option value="dev">Dev</option>
+    </select>
+    <select id="days" title="How many days">
+      <option value="1">Last day</option>
+      <option value="7" selected>Last 7 days</option>
+      <option value="30">Last 30 days</option>
+    </select>
+    <button type="button" id="refresh" class="btn-secondary btn-sm">Refresh</button>
+    <span id="error" class="muted"></span>
+  </div>
+  <p class="muted" style="padding:0 16px">The server event log (Docs/Analytics.md). Economy: where each currency, resource and shard came from
+    (earned) and went (spent), by the game request that did it. Which categories are logged: Live ops &gt; Game rules &gt; Analytics.</p>
+  <div class="tiles" id="tiles"></div>
+  <main>
+    <div class="table-wrap">
+      <h3 style="margin:0 0 6px">Economy: sources and sinks</h3>
+      <table id="economy">
+        <thead><tr><th>Currency</th><th>Source (request)</th><th class="num">Earned</th><th class="num">Spent</th><th class="num">Events</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <h3 style="margin:0 0 6px">Events by kind</h3>
+      <table id="events">
+        <thead><tr><th>Event</th><th class="num">Count</th><th class="num">Players</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </main>
+<script>
+"use strict";
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const num = (n) => Number(n || 0).toLocaleString();
+const envSel = document.getElementById("env"), daysSel = document.getElementById("days");
+envSel.value = localStorage.getItem("playersEnv") || "staging";
+envSel.addEventListener("change", () => { localStorage.setItem("playersEnv", envSel.value); load(); });
+daysSel.addEventListener("change", load);
+document.getElementById("refresh").addEventListener("click", load);
+
+async function load() {
+  document.getElementById("error").textContent = "";
+  try {
+    const r = await fetch(`/analytics-api?days=${daysSel.value}&env=${encodeURIComponent(envSel.value)}`, { credentials: "include" });
+    if (r.status === 401) { location.href = "/login.html"; return; }
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || "HTTP " + r.status);
+    const eco = data.economy || [];
+    // totals per currency (tiles), then the rows grouped under each currency
+    const totals = {};
+    for (const e of eco) { const t = totals[e.currency] ||= { earned: 0, spent: 0 }; t.earned += e.earned; t.spent += e.spent; }
+    document.getElementById("tiles").innerHTML = Object.entries(totals).map(([k, t]) =>
+      `<div class="tile"><span class="muted">${esc(k)}</span><b><span class="in">+${num(t.earned)}</span> / <span class="out">-${num(t.spent)}</span></b></div>`).join("");
+    let html = "", last = "";
+    for (const e of eco) {
+      const first = e.currency !== last; last = e.currency;
+      html += `<tr class="${first ? "cur" : ""}"><td>${first ? esc(e.currency) : ""}</td><td>${esc(e.source)}</td><td class="num in">${e.earned ? "+" + num(e.earned) : ""}</td><td class="num out">${e.spent ? "-" + num(e.spent) : ""}</td><td class="num">${num(e.events)}</td></tr>`;
+    }
+    document.querySelector("#economy tbody").innerHTML = html || '<tr><td colspan="5" class="muted">No economy events yet</td></tr>';
+    document.querySelector("#events tbody").innerHTML = (data.events || []).map((e) =>
+      `<tr><td>${esc(e.kind)}</td><td class="num">${num(e.count)}</td><td class="num">${num(e.players)}</td></tr>`).join("") || '<tr><td colspan="3" class="muted">No events yet</td></tr>';
+  } catch (err) {
+    document.getElementById("error").textContent = err.message || String(err);
+  }
+}
+load();
+</script>
+</body>
+</html>

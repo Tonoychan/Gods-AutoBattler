@@ -125,6 +125,7 @@ sealed class QuestRewards(GameDatabase db, CampaignFights campaign, GachaService
                 if ("s_" + id == questId) { level = i; break; }
             if (level < 0) return (null, campaign.LevelId(0) == null ? "quests_off" : "not_done");
             if (!db.TryClaim(playerId, Source, "story:" + questId)) return (null, "already_claimed");
+            db.Track(playerId, Analytics.Achievements, "achievement", $"story:{questId}");
             int coins = StoryCoins(level);
             db.Grant(playerId, "coins", coins);
             return ([new("Coins", null, null, coins, false, false)], null);
@@ -135,6 +136,7 @@ sealed class QuestRewards(GameDatabase db, CampaignFights campaign, GachaService
         string period = Period(daily, local);
         if (db.QuestCounts(playerId, period).FirstOrDefault(c => c.kind == quest.kind).count < quest.goal) return (null, "not_done");
         if (!db.TryClaim(playerId, Source, $"{period}:{questId}")) return (null, "already_claimed");
+        db.Track(playerId, Analytics.Achievements, "achievement", $"{(daily ? "daily" : "weekly")}:{questId}");
         Activity.Report(db, playerId, daily ? Activity.QuestDaily : Activity.QuestWeekly);
         return ([], null);
     }

@@ -76,6 +76,31 @@ partial class GameDatabase
     }
 
     /// <summary>Event counts by kind since a time (the admin tool's totals).</summary>
+    public sealed record EconomyRow(string currency, string source, long earned, long spent, int events);
+
+    /// <summary>Every currency's sources and sinks since then, from the earn / spend events (Analytics.cs): "coins:+100
+    /// @/quests/chest" counts 100 coins earned from /quests/chest. Shards are summed over all heroes (or skills).</summary>
+    public List<EconomyRow> Economy(DateTime sinceUtc)
+    {
+        var rows = EventQuery("SELECT kind, data FROM player_event WHERE created_utc >= $s AND kind IN ('earn', 'spend')",
+            r => (kind: r.GetString(0), data: r.GetString(1)), ("$s", sinceUtc.ToString("O")));
+        var sums = new Dictionary<(string, string), (long earned, long spent, int n)>();
+        foreach (var (kind, data) in rows)
+        {
+            int at = data.IndexOf(" @", StringComparison.Ordinal);
+            string body = at >= 0 ? data[..at] : data, source = at >= 0 ? data[(at + 2)..] : "(background)";
+            var parts = body.Split(':');
+            string currency = parts[0];
+            var num = parts.Select(p => p.Length > 1 && (p[0] == '+' || p[0] == '-') && long.TryParse(p[1..], out long v) ? v : -1).FirstOrDefault(v => v >= 0, -1);
+            if (num < 0) continue;
+            var key = (currency, source);
+            sums.TryGetValue(key, out var s);
+            sums[key] = kind == "earn" ? (s.earned + num, s.spent, s.n + 1) : (s.earned, s.spent + num, s.n + 1);
+        }
+        return sums.OrderBy(kv => kv.Key.Item1).ThenByDescending(kv => kv.Value.earned + kv.Value.spent)
+            .Select(kv => new EconomyRow(kv.Key.Item1, kv.Key.Item2, kv.Value.earned, kv.Value.spent, kv.Value.n)).ToList();
+    }
+
     public List<(string kind, int count, int players)> EventCounts(DateTime sinceUtc) =>
         EventQuery("SELECT kind, COUNT(*), COUNT(DISTINCT player_id) FROM player_event WHERE created_utc >= $s GROUP BY kind ORDER BY COUNT(*) DESC",
             r => (r.GetString(0), Convert.ToInt32(r.GetValue(1)), Convert.ToInt32(r.GetValue(2))), ("$s", sinceUtc.ToString("O")));

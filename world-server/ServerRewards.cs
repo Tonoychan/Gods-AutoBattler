@@ -258,6 +258,7 @@ static class TownHallRewards
         if (!Town.KnownFeature(feature)) return (null, "invalid_feature");
         if (!Town.FeatureOpenFor(db, playerId, feature)) return (null, "not_open");
         if (!db.TryClaim(playerId, Source, feature)) return (null, "already_claimed");
+        db.Track(playerId, Analytics.Achievements, "achievement", $"town_hall_feature:{feature}");
         db.Grant(playerId, "gems", UnlockGems);
         return ([new("Gems", null, null, UnlockGems, false, false)], null);
     }

@@ -1645,6 +1645,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
     /// <summary>The Events, PvP and Calendar buttons: one screen showing that group's tabs (EventsScreen.Group).</summary>
     void OpenEvents(EventsTab tab)
     {
+        Tracking.Event("event_open", ("tab", tab.ToString()));
         bool wasOpen = events.IsOpen;
         CloseScreens();
         if (!wasOpen) events.Open(tab);

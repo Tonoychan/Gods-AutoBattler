@@ -28,6 +28,8 @@ static class Activity
         if (amount <= 0) return 0;
         try
         {
+            bool world = kind is BeastKill or PointWin or BuildingWin or CastleWin or DefenceWin or RallyJoin or RallyWin or Scout;
+            db.Track(playerId, world ? Analytics.World : Analytics.Activity, world ? "world" : "activity", target.Length > 0 ? $"{kind}:{amount}:{target}" : $"{kind}:{amount}");
             QuestRewards.FromActivity(db, playerId, kind, amount);
             bool Open(string type) => EventLevels.Open(db, playerId, type);
             if (Open(PowerSurge.Type)) PowerSurge.Count(db, playerId, kind, amount, EventClock.Now);

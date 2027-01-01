@@ -232,6 +232,7 @@ partial class GameDatabase
             return (false, GetWallet(playerId));
         }
         tx.Commit();
+        Track(playerId, Analytics.WalletCategory(kind), "spend", $"{kind}:-{amount}");
         return (true, GetWallet(playerId));
     }
 
@@ -252,6 +253,12 @@ partial class GameDatabase
         SetParam(cmd, "$utc", DateTime.UtcNow.ToString("O"));
         SetParam(cmd, "$id", playerId);
         bool ok = cmd.ExecuteNonQuery() == 1;   // one statement: the row changes whole or not at all
+        if (ok)
+        {
+            if (gems > 0) Track(playerId, Analytics.Currency, "spend", $"gems:-{gems}");
+            foreach (var (k, n) in new[] { ("food", food), ("wood", wood), ("stone", stone) })
+                if (n > 0) Track(playerId, Analytics.Resources, "spend", $"{k}:-{n}");
+        }
         return (ok, GetWallet(playerId));
     }
 
@@ -270,6 +277,7 @@ partial class GameDatabase
         SetParam(cmd, "$utc", now);
         SetParam(cmd, "$id", playerId);
         if (cmd.ExecuteNonQuery() != 1) return null;
+        Track(playerId, Analytics.WalletCategory(kind), "earn", $"{kind}:+{amount}");
         return GetWallet(playerId);
     }
 

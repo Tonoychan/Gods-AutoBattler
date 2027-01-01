@@ -64,9 +64,27 @@ public static class Tracking
 #endif
     }
 
+    /// <summary>The admin switch an event belongs to (Live ops &gt; Game rules &gt; Analytics, Docs/Analytics.md).</summary>
+    static string Category(string name, (string key, object value)[] args) => name switch
+    {
+        "earn_virtual_currency" or "spend_virtual_currency" =>
+            args.Length > 0 && args[0].value is string c && (c == "food" || c == "wood" || c == "stone") ? "resources" : "currency",
+        "level_start" or "level_end" or "fight_end" => "levels",
+        "lineup_change" => "lineup",
+        "unlock_achievement" or "main_goal" or "login_reward" => "achievements",
+        "reward_received" or "idle_claim" => "rewards",
+        "screen_view" or "event_open" => "screens",
+        "march_send" => "world",
+        "summon" => "activity",
+        "purchase" or "store_open" => "purchases",
+        "ad_offer" or "ad_reward" or "ad_impression" => "ads",
+        _ => null,
+    };
+
     /// <summary>One event: a short snake_case name and up to a few values (numbers or short text).</summary>
     public static void Event(string name, params (string key, object value)[] args)
     {
+        if (Category(name, args) is { } cat && !BlueprintLiveOps.Track(cat)) return;   // switched off in the admin tool
 #if UNITY_EDITOR
         if (LogInEditor) Debug.Log($"Tracking: {name} {string.Join(", ", System.Array.ConvertAll(args, a => $"{a.key}={a.value}"))}");
 #else

@@ -132,6 +132,7 @@ public class LevelBattleController : MonoBehaviour
         var lineup = PlayerLineup.Load();
         if (lineup.entries.Count == 0) lineup = PlayerLineup.Default();
         myPower = Pvp.LineupPower(lineup.entries);
+        Tracking.Event("level_start", ("level_name", level.Id));
         var ask = WorldServer.CampaignFightAsync(levelIndex, SquadLoadoutWrap.Json(lineup.entries));
         while (!ask.IsCompleted) yield return null;
         var (reply, error) = ask.Result;
@@ -718,6 +719,7 @@ public class LevelBattleController : MonoBehaviour
 
         bool won = outcome == BattleManager.Outcome.LeftWon;
         var db = LevelDatabase.Instance;
+        Tracking.Event("level_end", ("level_name", level.Id), ("success", won ? 1 : 0), ("rounds", battle.Round));
         bool hasNext = won && db.Get(levelIndex + 1) != null;
         var r = NewResult();
         if (won) SetHead(r, "VICTORY", 0);
@@ -764,6 +766,7 @@ public class LevelBattleController : MonoBehaviour
                     lines.Insert(0, c.shards > 0 ? $"<color=#C07A1A>Chapter {c.chapter} complete: +{c.shards} {name} shards</color>"
                                                  : $"<color=#C07A1A>Chapter {c.chapter} complete: {name} joins you!</color>");
                     items.Add(c.shards > 0 ? RewardItem.HeroShards(def, c.shards) : RewardItem.NewHero(def));
+                    Tracking.Event("unlock_achievement", ("achievement_id", $"chapter_{c.chapter}"));
                 }
                 StartCoroutine(ShowChapterReward(items, chapters[chapters.Length - 1].chapter));
             }

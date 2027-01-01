@@ -10,6 +10,8 @@ public static class RewardsPopup
 {
     public static RewardsPopupView Show(Transform canvasRoot, IList<RewardItem> items, string title = null, Action closed = null)
     {
+        if (items != null && items.Count > 0)   // every reward the player is shown (Docs/Analytics.md)
+            Tracking.Event("reward_received", ("source", title ?? ""), ("items", string.Join(",", System.Linq.Enumerable.Take(System.Linq.Enumerable.Select(items, i => i.ToString()), 5))));
         var prefab = UiScreens.Instance != null ? UiScreens.Instance.rewardsPopup : null;
         if (prefab == null || canvasRoot == null || items == null || items.Count == 0) { closed?.Invoke(); return null; }
         var v = UnityEngine.Object.Instantiate(prefab, canvasRoot, false);

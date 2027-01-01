@@ -26,4 +26,7 @@ static class GameRules
 
     /// <summary>The mock store and deals (a purchase is a grant with reason "mock_purchase:..."): on for testers, off before the public launch (Docs/ServerRewards.md).</summary>
     public static bool MockPurchases => On("purchases", "mock");
+
+    /// <summary>The server event log by category (Analytics.cs): all on unless switched off in the admin tool.</summary>
+    public static bool Track(string category) => On("analytics", "on") && On("analytics", category);
 }

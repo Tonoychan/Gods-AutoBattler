@@ -32,6 +32,7 @@ public class SceneTransition : MonoBehaviour
 
     public static void Load(string scene)
     {
+        Tracking.Event("screen_view", ("screen_name", scene));
         if (inst == null)
         {
             var prefab = UiScreens.Instance != null ? UiScreens.Instance.sceneTransition : null;

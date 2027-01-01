@@ -395,6 +395,7 @@ public class PlayerQuests
     {
         if (!CanClaim(tab, q)) return false;
         Tab(tab).claimed.Add(q.id);
+        Tracking.Event("unlock_achievement", ("achievement_id", $"{tab.ToString().ToLowerInvariant()}:{q.id}"));
         if (ServerMode) { Changed?.Invoke(); _ = ClaimServerAsync(tab, q.id); return true; }   // shown now; the server's answer is the truth
         if (tab == QuestTab.Story) PlayerInventory.Current.AddCoins(q.points);
         Save();

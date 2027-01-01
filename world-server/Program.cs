@@ -134,6 +134,8 @@ if (app.Environment.IsDevelopment() && app.Configuration.GetValue("DevAuth", fal
     });
 app.UseAuthentication();
 app.UseAuthorization();
+// analytics: every currency change is tagged with the request that made it (Analytics.cs, the admin Analytics page)
+app.Use((ctx, next) => { Analytics.Source.Value = ctx.Request.Path.Value; return next(ctx); });
 // testers: every event on all week, none locked behind the Town Hall (deploy/docker-compose.yml AllEventsOpen)
 EventSchedule.AllOpen = app.Configuration.GetValue("AllEventsOpen", false);
 EventLevels.On = app.Configuration.GetValue("EventLevels", true) && !EventSchedule.AllOpen;   // the setting is for tests
@@ -185,6 +187,14 @@ app.MapGet("/admin/players", (HttpRequest req, GameDatabase db) =>
     }).ToList();
     return Results.Ok(new { count = rows.Count, players = rows });
 });
+// the admin Analytics page (Docs/Analytics.md): events by kind, and every currency's sources and sinks by request
+app.MapGet("/admin/analytics", (HttpRequest req, GameDatabase db, int? days) =>
+{
+    if (!AdminOk(req)) return Results.Unauthorized();
+    var since = DateTime.UtcNow.AddDays(-Math.Clamp(days ?? 7, 1, 90));
+    return Results.Ok(new { events = db.EventCounts(since).Select(e => new { e.kind, e.count, e.players }), economy = db.Economy(since) });
+});
+
 app.MapGet("/admin/retention", (HttpRequest req, GameDatabase db, int? days) =>
 {
     if (!AdminOk(req)) return Results.Unauthorized();

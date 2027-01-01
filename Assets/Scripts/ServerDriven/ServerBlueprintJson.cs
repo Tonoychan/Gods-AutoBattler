@@ -402,7 +402,15 @@ public class ServerTownFeatureEntry
 
 /// <summary>Admin: Live ops > Game rules. The depots' and caravans' part is the world server's (GameRules.cs), which tells the game.</summary>
 [Serializable]
-public class ServerGameRulesConfig { public ServerResearchRules allianceResearch; public ServerCountdownRules battleCountdown; }
+public class ServerGameRulesConfig { public ServerResearchRules allianceResearch; public ServerCountdownRules battleCountdown; public ServerAnalyticsRules analytics; }
+/// <summary>Admin: Live ops &gt; Game rules &gt; Analytics (Docs/Analytics.md). Every switch starts on: a missing one (an
+/// older blueprint) keeps its initializer, so nothing is switched off by accident.</summary>
+[Serializable]
+public class ServerAnalyticsRules
+{
+    public bool on = true, currency = true, resources = true, shards = true, unlocks = true, activity = true, world = true,
+        rewards = true, achievements = true, lineup = true, levels = true, screens = true, purchases = true, ads = true;
+}
 /// <summary>JsonUtility makes an empty one of a missing one: without its numbers a switch means nothing.</summary>
 [Serializable]
 public class ServerResearchRules { public bool limitOn; public int coinsPerDay, coinsPerLevel, coinsPerAllianceCoin; }

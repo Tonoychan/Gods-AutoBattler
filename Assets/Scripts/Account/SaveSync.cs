@@ -132,6 +132,15 @@ public static partial class SaveSync
     {
         applyingFromServer = true;
         var inv = PlayerInventory.Current;
+        // analytics: what the server changed since the device last knew (its own changes were counted when made)
+        void Delta(string kind, int was, int now)
+        {
+            if (now == was) return;
+            Tracking.Event(now > was ? "earn_virtual_currency" : "spend_virtual_currency", ("virtual_currency_name", kind), ("value", Mathf.Abs(now - was)), ("source", "server"));
+        }
+        Delta("coins", inv.coins, w.coins);
+        Delta("gems", inv.gems, w.gems);
+        if (w.resources) { Delta("food", inv.food, w.food); Delta("wood", inv.wood, w.wood); Delta("stone", inv.stone, w.stone); }
         inv.coins = w.coins;
         inv.gems = w.gems;
         if (w.resources) { inv.food = w.food; inv.wood = w.wood; inv.stone = w.stone; }
@@ -141,6 +150,7 @@ public static partial class SaveSync
 
     static void Enqueue(bool grant, string kind, int amount, string reason)
     {
+        Tracking.Event(grant ? "earn_virtual_currency" : "spend_virtual_currency", ("virtual_currency_name", kind), ("value", amount), ("source", reason ?? ""));
         var list = LoadQueue();
         list.ops.Add(new WalletOp { grant = grant, kind = kind, amount = amount, reason = reason ?? "" });
         PlayerPrefs.SetString(QueueKey, JsonUtility.ToJson(list));

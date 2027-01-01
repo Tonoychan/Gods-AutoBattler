@@ -111,7 +111,9 @@ sealed class MainQuest(GameDatabase db, EventBoards boards)
         if (i >= goals.Count) return (null, "All goals done");
         if (index != i) return (null, "That goal has changed");
         if (Progress(playerId, goals[i]) < goals[i].goal) return (null, "Not finished yet");
-        return db.TryEventClaim(Claims, playerId, GoalClaim(i)) ? (boards.Give(playerId, goals[i].rewards), null) : (null, "Already claimed");
+        if (!db.TryEventClaim(Claims, playerId, GoalClaim(i))) return (null, "Already claimed");
+        db.Track(playerId, Analytics.Achievements, "achievement", $"main_goal:{i}:{goals[i].kind}:{goals[i].goal}");
+        return (boards.Give(playerId, goals[i].rewards), null);
     }
 }
 

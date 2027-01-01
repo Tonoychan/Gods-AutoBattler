@@ -131,6 +131,20 @@ public static class BlueprintLiveOps
     public static int ResearchCoinsPerLevel => Or(rules?.allianceResearch?.coinsPerLevel, 20000);
     public static int ResearchCoinsPerAllianceCoin => Or(rules?.allianceResearch?.coinsPerAllianceCoin, 100);
     /// <summary>Seconds for each of 3, 2, 1 before a fight; 0 = no countdown.</summary>
+    /// <summary>An analytics category switched on in the admin tool (Tracking.Event checks it); on without a blueprint.</summary>
+    public static bool Track(string category)
+    {
+        var a = rules?.analytics;
+        if (a == null) return true;
+        if (!a.on) return false;
+        return category switch
+        {
+            "currency" => a.currency, "resources" => a.resources, "shards" => a.shards, "unlocks" => a.unlocks, "activity" => a.activity,
+            "world" => a.world, "rewards" => a.rewards, "achievements" => a.achievements, "lineup" => a.lineup, "levels" => a.levels,
+            "screens" => a.screens, "purchases" => a.purchases, "ads" => a.ads, _ => true,
+        };
+    }
+
     public static float CountdownSeconds => rules?.battleCountdown is { secondsPerNumber: > 0f } c ? c.live ? c.secondsPerNumber : 0f : 0.8f;
 
     public static ServerCoinMineConfig CoinMine => townSystems?.coinMine;

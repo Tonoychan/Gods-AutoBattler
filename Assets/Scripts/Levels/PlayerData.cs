@@ -71,6 +71,7 @@ public class PlayerLineup
 
     public void Save()
     {
+        Tracking.Event("lineup_change", ("heroes", entries.Count));
         PlayerPrefs.SetString(Key, JsonUtility.ToJson(this));
         PlayerPrefs.Save();
         SaveSync.ProfileChanged();   // name, avatar, lineups and tutorial steps live on the server too

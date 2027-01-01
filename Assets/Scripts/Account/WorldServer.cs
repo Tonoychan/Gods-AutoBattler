@@ -484,6 +484,7 @@ public static partial class WorldServer
     {
         if (!Account.SignedIn) return (null, "not_signed_in");
         string json = JsonUtility.ToJson(body);
+        Tracking.Event("march_send", ("target", (body.targetId ?? "").Split(':')[0]), ("squad", body.squad));
         using var req = AuthPost("/world/march/start", json);
         var op = req.SendWebRequest();
         while (!op.isDone) await Task.Yield();

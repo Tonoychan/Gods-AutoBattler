@@ -75,6 +75,7 @@ sealed class EventBoards(GameDatabase db, GachaPool pool, ILogger<EventBoards> l
             if (ok) given.Add(r with { id = id });
             else log.LogWarning("Event reward {Kind} x{Amount} not given to {Player}", r.kind, r.amount, playerId);
         }
+        if (given.Count > 0) db.Track(playerId, Analytics.Rewards, "reward", string.Join(",", given.Select(g => g.id.Length > 0 ? $"{g.kind}:{g.id}:{g.amount}" : $"{g.kind}:{g.amount}")));
         return given;
     }
 
