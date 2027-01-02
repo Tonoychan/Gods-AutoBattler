@@ -188,10 +188,10 @@ public static partial class HyperCasualKit
         trackers.transform.SetSiblingIndex(goalRoot.transform.GetSiblingIndex());
 
         // ---------------------------------------------------------------- side buttons (right)
-        void Side(string field, string label, string icon, float y)
+        void Side(string field, string label, string icon, float y, float x = -32f)
         {
             // five buttons above the World button: 104 px squares, 146 px apart, labels just under each
-            var b = PImage(root.transform, label, "Button_Square", TR, new Vector2(-32f, y), new Vector2(104f, 104f), true);
+            var b = PImage(root.transform, label, "Button_Square", TR, new Vector2(x, y), new Vector2(104f, 104f), true);
             var ic = NewUI("Icon", b.transform);
             Pin((RectTransform)ic.transform, MC, new Vector2(0f, 4f), new Vector2(82f, 82f));
             AddImage(ic, GameIcon(icon), false).raycastTarget = false;
@@ -206,7 +206,7 @@ public static partial class HyperCasualKit
                 Ref(field + "Count", n);
                 dot.SetActive(false);
             }
-            if (field == "calendar" || field == "deals")
+            if (field == "calendar" || field == "deals" || field == "firstDays" || field == "divinePath")
             {
                 // today's sign-in is waiting
                 var dot = PDot(b.transform, TR, new Vector2(8f, 8f), 34f);
@@ -235,6 +235,9 @@ public static partial class HyperCasualKit
         Side("mail", "Mail", "Nav_Mail", -420f);   // no Summon here: the Summon Shrine is one tap away on the map
         Side("lineup", "Lineup", "Tile_War", -566f);
         Side("calendar", "Calendar", "Chest_Epic", -712f);
+        // a second column left of it (user 2027-01-02): the first 7 days' tasks and Divine Path, out of Events
+        Side("firstDays", "7 Days", "Chest_Rare", -128f, -176f);
+        Side("divinePath", "Divine Path", "Chest_Divine", -274f, -176f);
 
         // ---------------------------------------------------------------- chat ticker (above the bar)
         var ticker = ChatTicker(root.transform, new Vector2(302f, 150f));   // right of the Campaign button

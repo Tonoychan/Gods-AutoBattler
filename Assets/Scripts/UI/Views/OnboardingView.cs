@@ -13,6 +13,8 @@ public class OnboardingView : MonoBehaviour
     public Image guide;
     public RectTransform bubble;
     public TMP_Text text, hint;
+    [Tooltip("Skip the tutorial (shown only where OnboardingOverlay.Skip is set).")] public Button skip;
+    public TMP_Text skipLabel;
     [Tooltip("Seconds before each tutorial step appears (taps stay blocked meanwhile), so steps don't snap in too fast.")]
     public float stepDelay = 0.3f;
 

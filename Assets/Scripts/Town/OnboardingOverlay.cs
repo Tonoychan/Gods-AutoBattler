@@ -31,6 +31,7 @@ public class OnboardingOverlay
         UiKit.Stretch((RectTransform)v.transform);
         v.ring.sprite = MakeSprite(r => Mathf.Clamp01(1f - Mathf.Abs(r - Tex * 0.44f) / 10f));
         v.catcher.onClick.AddListener(() => { var a = onTap; onTap = null; a?.Invoke(); });
+        if (v.skip != null) v.skip.onClick.AddListener(() => Skip?.Invoke());
         v.tick = Tick;
         guidePos = v.guide.rectTransform.anchoredPosition;
         bubblePos = v.bubble.anchoredPosition;
@@ -139,9 +140,17 @@ public class OnboardingOverlay
         if (ring2 != null) { ring2.gameObject.SetActive(false); pointer2.gameObject.SetActive(false); }   // only ShowBoth lights them
     }
 
+    /// <summary>What Skip does, and when it shows (null: never, as in the Lineup and Battle scenes).</summary>
+    public Action Skip;
+    public Func<bool> CanSkip;
+
+    /// <summary>The Skip button's text ("Skip", then "Tap again" to confirm).</summary>
+    public void SkipLabel(string text) { if (v.skipLabel != null) v.skipLabel.text = text; }
+
     void Apply(string message, Rect? target, Action tap, bool tapAnywhere)
     {
         Parts(true);
+        if (v.skip != null) { v.skip.gameObject.SetActive(Skip != null && (CanSkip?.Invoke() ?? true)); v.skip.transform.SetAsLastSibling(); }
         onTap = tap;
         v.transform.SetAsLastSibling();
         v.text.text = message;

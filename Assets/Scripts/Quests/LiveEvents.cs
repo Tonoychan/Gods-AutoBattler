@@ -75,7 +75,13 @@ public static class LiveEvents
     public static IReadOnlyList<LiveEvent> List { get; private set; } = new List<LiveEvent>();
     public static bool AnyActive => List.Any(e => e.Active);
     /// <summary>Things to claim in all running events (the red dots).</summary>
-    public static int Claimable => List.Where(e => e.Active).Sum(e => e.claimable);
+    public static int Claimable => List.Where(e => e.Active && !OnTownHud.Contains(e.type)).Sum(e => e.claimable);
+
+    /// <summary>Events with their own button on the Town's right side instead of a card in Events (user 2027-01-02).</summary>
+    public static readonly string[] OnTownHud = { "newPlayer", "divinePath" };
+
+    /// <summary>The running event of this type, or null.</summary>
+    public static LiveEvent ActiveOf(string type) => List.FirstOrDefault(e => e.type == type && e.Active);
     /// <summary>The player's event tokens (the server keeps them).</summary>
     public static int Tokens { get; private set; }
     /// <summary>The server has answered at least once this session.</summary>

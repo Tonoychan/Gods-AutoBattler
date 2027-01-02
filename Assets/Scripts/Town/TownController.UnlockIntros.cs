@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEngine;
 
 /// <summary>
@@ -19,7 +20,12 @@ public partial class TownController
         unlockIntroCheck = Time.unscaledTime + 0.5f;
         if (!Onboarding.IsDone || !QuestsTutorialSeen || !AtHome()) return;
         string R(string text) => $"<color=#B0442E>{text}</color>";
-        if (Ready(TownFeatures.Alliances))
+        if (Ready(TownFeatures.Alliances) && PlayerBuildings.Current.IsRuined(Buildings.AllianceTower))
+        {
+            // its button stays locked until the Alliance Tower stands: rebuild it first, the intro comes once it's up
+            if (!PlayerBuildings.Current.IsBuilding(Buildings.AllianceTower) && !towerHintShown) RebuildTowerHint(R);
+        }
+        else if (Ready(TownFeatures.Alliances))
             Intro(TownFeatures.Alliances, $"{R("Alliances")} are open! Join other players: they help you build faster and fight bosses with you.",
                 "alliance", $"Tap {R("Alliance")} to find one.", () => { CloseScreens(); OpenBuildingScreen(Buildings.AllianceTower); StartCoroutine(StarterAlliance()); });
         else if (Ready(TownFeatures.WorldMap) && LiveGameData.AllowWorldMap)
@@ -55,6 +61,24 @@ public partial class TownController
         if (hud.HelpAllReady is not { } help) yield break;
         onboarding.Show($"Your new allies asked for help. Tap {R("Help all")}: it speeds up their builds, and they'll do the same for you.",
             () => onboarding.RectOf((RectTransform)help.transform), () => { onboarding.Hide(); help.onClick.Invoke(); });
+    }
+
+    bool towerHintShown;   // once a session: closing the building panel without rebuilding doesn't nag every half second
+
+    void RebuildTowerHint(Func<string, string> R)
+    {
+        var tower = FindObjectsByType<TownBuilding>(FindObjectsInactive.Include).FirstOrDefault(b => b.id == Buildings.AllianceTower);
+        if (tower == null || tower.GetComponent<Collider2D>() is not { } col) return;
+        towerHintShown = true;
+        unlockIntroRunning = true;
+        onboarding.Show($"{R("Alliances")} are open, but the {R("Alliance Tower")} is still in ruins. Tap it and rebuild it: then you can join an alliance.",
+            () => onboarding.RectOf(col.bounds), () =>
+            {
+                onboarding.Hide();
+                unlockIntroRunning = false;
+                CloseScreens();
+                OpenBuildingScreen(Buildings.AllianceTower);
+            });
     }
 
     static bool Ready(string id) => !UnlockIntroSeen(id) && TownFeatures.IsUnlocked(id);

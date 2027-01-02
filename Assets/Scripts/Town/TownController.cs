@@ -294,6 +294,8 @@ public partial class TownController : MonoBehaviour, ISceneReady
         namePrompt = new PlayerNamePrompt(ui, canvasRoot, _ => { hud?.Refresh(); profileScreen.Refresh(); StartCoroutine(CivThenOnboarding()); });
         civChoice = new CivChoiceScreen(canvasRoot, Toast);
         onboarding = new OnboardingOverlay(canvasRoot);
+        onboarding.Skip = () => _ = SkipTutorial();
+        onboarding.CanSkip = () => LiveGameData.AllowTutorial && (!Onboarding.IsDone || unlockIntroRunning || questsTutorialRunning || townHall3Running);
         if (gacha != null) gacha.RevealDone += () =>
         {
             int step = Onboarding.Step;
@@ -1226,6 +1228,8 @@ public partial class TownController : MonoBehaviour, ISceneReady
             idle = () => _ = ClaimIdleChest(),
             goal = () => _ = TapGoal(),
             goalSkip = () => _ = SkipGoal(),
+            firstDays = () => { CloseScreens(); this.newPlayer.Open(); },
+            divinePath = () => { CloseScreens(); this.divinePath.Open(); },
             pvp = () =>
             {
                 if (TownFeatures.IsUnlocked(TownFeatures.Arena)) OpenEvents(EventsTab.Arena);
@@ -1305,6 +1309,52 @@ public partial class TownController : MonoBehaviour, ISceneReady
         if (this == null) return;
         if (items != null) { RewardsPopup.Show(canvasRoot, items, "Goal done"); hud?.Refresh(); return; }
         if (error != "busy") Toast(error);
+    }
+
+    float tutorialSkipArmedAt = -99f;
+
+    /// <summary>
+    /// The tutorial's Skip (user 2027-01-02): a second tap within 4 s confirms. The first tutorial: the server mails what
+    /// it still had to give and starts the 7 days. A short intro (Quests, Arena, a feature): all of them are marked seen.
+    /// </summary>
+    async System.Threading.Tasks.Task SkipTutorial()
+    {
+        if (Time.unscaledTime - tutorialSkipArmedAt > 4f)
+        {
+            tutorialSkipArmedAt = Time.unscaledTime;
+            onboarding.SkipLabel("Tap again");
+            StartCoroutine(ResetSkipLabel());
+            return;
+        }
+        tutorialSkipArmedAt = -99f;
+        onboarding.SkipLabel("Skip");
+        if (!Onboarding.IsDone)
+        {
+            if (!Account.SignedIn) { Toast("Connect to the server to skip: its rewards come by Mail"); return; }
+            var (sent, _) = await WorldServer.SendAsync("/rewards/tutorial/skip", "{}");
+            if (this == null) return;
+            if (sent == WorldServer.Sent.Offline) { Toast("The server didn't answer. Try again in a moment"); return; }
+            onboarding.Hide();
+            Onboarding.Step = Onboarding.Done;
+            Tracking.Event("tutorial_skipped");
+            LiveEvents.Refresh(true);   // the letter with its rewards
+            hud?.Refresh();
+            Toast("Tutorial skipped: its rewards are in your Mail");
+            return;
+        }
+        // a short intro: this one and the rest are marked seen
+        onboarding.Hide();
+        foreach (var key in new[] { Onboarding.QuestsTutorialKey, Onboarding.TownHall3TutorialKey }) PlayerPrefs.SetInt(key, 1);
+        PlayerPrefs.SetString(Onboarding.UnlockIntrosKey, string.Join(",", TownFeatures.Alliances, TownFeatures.WorldMap, TownFeatures.Events));
+        PlayerPrefs.Save();
+        SaveSync.ProfileChanged();
+        unlockIntroRunning = questsTutorialRunning = townHall3Running = false;
+    }
+
+    System.Collections.IEnumerator ResetSkipLabel()
+    {
+        yield return new WaitForSecondsRealtime(4f);
+        if (Time.unscaledTime - tutorialSkipArmedAt >= 4f) onboarding.SkipLabel("Skip");
     }
 
     float goalSkipArmedAt = -99f;

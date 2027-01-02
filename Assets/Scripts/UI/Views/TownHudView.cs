@@ -23,6 +23,8 @@ public class TownHudView : MonoBehaviour
         public Action idle;
         /// <summary>The Next goal pill was tapped (RetentionPlan 5b): claim it, or go where it's done.</summary>
         public Action goal;
+        /// <summary>The second right-hand column: the first 7 days' tasks, Divine Path.</summary>
+        public Action firstDays, divinePath;
         /// <summary>The gem button on the Next goal: finish it now.</summary>
         public Action goalSkip;
         /// <summary>A building line in the tracker was tapped.</summary>
@@ -80,6 +82,10 @@ public class TownHudView : MonoBehaviour
     [SerializeField] GameObject goalRoot;
     [SerializeField] Button goal;
     [SerializeField] Button goalSkip;
+    [Header("Second right-hand column (events with their own button)")]
+    [SerializeField] Button firstDays;
+    [SerializeField] Button divinePath;
+    [SerializeField] GameObject firstDaysDot, divinePathDot;
     [SerializeField] TMP_Text goalSkipLabel;
     [SerializeField] TMP_Text goalText, goalProgress;
     [SerializeField] Image goalFill;
@@ -144,6 +150,8 @@ public class TownHudView : MonoBehaviour
         Wire(idle, a.idle);
         Wire(goal, a.goal);
         Wire(goalSkip, a.goalSkip);
+        Wire(firstDays, a.firstDays);
+        Wire(divinePath, a.divinePath);
         Wire(helpAll, () =>
         {
             int helped = Alliance.Service.HelpAll();
@@ -287,6 +295,7 @@ public class TownHudView : MonoBehaviour
         }
         if (eventsDot != null) eventsDot.SetActive(LiveEvents.Claimable > 0);
         if (calendarDot != null) calendarDot.SetActive(PlayerSignIn.Current.CanClaimToday);
+        LayoutEventColumn();
         bool pvpOpen = TownFeatures.IsUnlocked(TownFeatures.Arena);
         if (pvpDot != null) pvpDot.SetActive(pvpOpen && (Arena.HasBadge() || Pvp.TournamentOpen(false) || Pvp.TournamentOpen(true)));
         if (helpAll != null) helpAll.gameObject.SetActive(CanHelpAll());
@@ -423,6 +432,23 @@ public class TownHudView : MonoBehaviour
             var rt = (RectTransform)b.transform;
             rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, y);
             y -= 146f;
+        }
+    }
+
+    /// <summary>The second column: each button only while its event runs, closing up from the top, a dot when something waits.</summary>
+    void LayoutEventColumn()
+    {
+        float y = -128f;
+        foreach (var (b, dot, type) in new[] { (firstDays, firstDaysDot, "newPlayer"), (divinePath, divinePathDot, "divinePath") })
+        {
+            if (b == null) continue;
+            var e = LiveEvents.ActiveOf(type);
+            b.gameObject.SetActive(e != null);
+            if (e == null) continue;
+            var rt = (RectTransform)b.transform;
+            rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, y);
+            y -= 146f;
+            if (dot != null) dot.SetActive(e.claimable > 0);
         }
     }
 

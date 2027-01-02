@@ -265,6 +265,30 @@ static class SkippedTutorial
 
     public static bool TutorialOff => !Blueprint.On(true, "featureFlags", "allowTutorial");
 
+    /// <summary>
+    /// The player skipped the tutorial halfway (user 2027-01-02): what it hasn't given yet comes in one letter (the civ's
+    /// heroes not owned, the first skill, Level 0's coins, the finish gift) and the 7 days start. Null, or why not.
+    /// </summary>
+    public static string? SkipNow(GameDatabase db, EventBoards boards, string playerId)
+    {
+        if (db.Claimed(playerId, TutorialRewards.Source, "finish_gift").Contains("finish_gift")) return "tutorial_done";
+        if (!db.TryClaim(playerId, TutorialRewards.Source, Key)) return "already_skipped";
+        var rewards = new List<EventReward>();
+        foreach (var h in Civilizations.Of(db, playerId)?.tutorial ?? ["Hanuman", "Ganesha", "Vishnu"])
+            if (!db.OwnsHero(playerId, h)) rewards.Add(new EventReward("hero", 1, h));
+        if (!db.OwnsSkill(playerId, TutorialRewards.FirstSkill)) rewards.Add(new EventReward("skill", 1, TutorialRewards.FirstSkill));
+        if (db.TryClaim(playerId, TutorialRewards.Source, "level0")) rewards.Add(new EventReward("coins", TutorialRewards.Level0Coins));
+        if (db.TryClaim(playerId, TutorialRewards.Source, "finish_gift"))
+        {
+            rewards.Add(new EventReward("food", TutorialRewards.FinishGift));
+            rewards.Add(new EventReward("wood", TutorialRewards.FinishGift));
+        }
+        boards.MailHeld(playerId, Title, "You skipped the tutorial, so what it still had for you is in this letter. Claim it, then head to the Campaign.", rewards);
+        NewPlayer.StartAfterTutorial(db, playerId, EventClock.Now);
+        db.Track(playerId, Analytics.Achievements, "achievement", "tutorial_skipped");
+        return null;
+    }
+
     public static void MailIfSkipped(GameDatabase db, EventBoards boards, string playerId, Civ civ)
     {
         if (!TutorialOff || (db.GetHeroes(playerId)?.Owned.Count ?? 0) > 0) return;   // heroes already: they played it

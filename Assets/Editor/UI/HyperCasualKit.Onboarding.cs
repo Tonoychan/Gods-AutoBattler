@@ -70,6 +70,9 @@ public static partial class HyperCasualKit
         v.text.textWrappingMode = TextWrappingModes.Normal;
         v.hint = PText(bubble.transform, "Hint", "Tap to continue", 24, ParchmentKit.InkSoft, TextAlignmentOptions.BottomRight, PFont.Black);
         Stretch(v.hint.rectTransform, 30, 180, 26, 12);
+        // Skip (user 2027-01-02): top right, above everything; TownController decides when it shows and what it does
+        (v.skip, v.skipLabel) = PButton(root.transform, "Skip", "Button_Red", "Skip", 30, TR, new Vector2(-24f, -24f), new Vector2(230f, 72f));
+        v.skip.gameObject.SetActive(false);
         return root;
     }
 }

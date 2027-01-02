@@ -12,7 +12,7 @@ using UnityEngine.UI;
 /// Next / Retry / Lineup when it ends. Opened directly, it plays the selected level with the saved
 /// (or a starter) lineup.
 /// </summary>
-public class LevelBattleController : MonoBehaviour
+public class LevelBattleController : MonoBehaviour, ISceneReady
 {
     [SerializeField] BattleManager battle;
     [SerializeField] RectTransform canvasRoot;
@@ -44,9 +44,13 @@ public class LevelBattleController : MonoBehaviour
     /// <summary>Jumps to the end of the fight: same result as watching it. False when it can't.</summary>
     public bool Skip() => CanSkip && battle.SkipToEnd();
 
+    /// <summary>The loading clouds stay until both teams stand (the server's fight can take a moment), or it gave up.</summary>
+    public bool SceneReady => sceneReady;
+    bool sceneReady;
+
     void Start()
     {
-        if (battle == null) { Debug.LogError("LevelBattleController: assign the BattleManager."); return; }
+        if (battle == null) { sceneReady = true; Debug.LogError("LevelBattleController: assign the BattleManager."); return; }
         Current = this;
         foreach (var go in hideOnStart) if (go != null) go.SetActive(false);
         // the battle log stays hidden during the fight (it still records); the end screen can open it
@@ -59,6 +63,7 @@ public class LevelBattleController : MonoBehaviour
         if (db == null || db.Count == 0 || cat == null || cat.heroPrefab == null)
         {
             Debug.LogError("LevelBattleController: no levels or no game catalog. Open Tools > Levels > Level Editor to create them.");
+            sceneReady = true;
             return;
         }
         custom = CustomBattle.Pending;
@@ -139,6 +144,7 @@ public class LevelBattleController : MonoBehaviour
         if (reply == null)
         {
             Debug.LogWarning($"Campaign: the server didn't fight level {level.Id}: {error}");
+            sceneReady = true;
             GoHome();
             yield break;
         }
@@ -161,6 +167,7 @@ public class LevelBattleController : MonoBehaviour
     /// <summary>Both teams stand: names, rules, the HUD, and the fight.</summary>
     void Begin(string leftName)
     {
+        sceneReady = true;
         battle.SetTeams(left, right);
         battle.SetTeamNames(leftName, custom != null ? custom.enemyName : level.DisplayName);
         battle.MaxRounds = custom != null ? custom.maxRounds : level.maxRounds;

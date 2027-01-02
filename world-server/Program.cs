@@ -1002,6 +1002,9 @@ app.MapPost("/rewards/beginner", (ClaimsPrincipal user, GameDatabase db, SignInC
     return Results.Ok(new { claim = GachaSummonJson(new GachaService.GachaSummonResponse(db.GetWallet(id)!.Value, db.GetHeroes(id)!.Value, db.GetSkills(id)!.Value, rewards!)), state = BeginnerLogin.Of(db, id, local) });
 }).RequireAuthorization();
 
+app.MapPost("/rewards/tutorial/skip", (ClaimsPrincipal user, GameDatabase db, EventBoards boards) =>
+    PlayerId(user) is not { } id ? Results.Unauthorized()
+    : SkippedTutorial.SkipNow(db, boards, id) is { } error ? Results.BadRequest(new { error }) : Results.Ok(new { skipped = true })).RequireAuthorization();
 app.MapPost("/rewards/tutorial", (ClaimsPrincipal user, GameDatabase db, TutorialClaimBody body) =>
 {
     string? id = PlayerId(user);

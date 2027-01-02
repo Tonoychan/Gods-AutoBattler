@@ -44,8 +44,30 @@ public static class Loc
     // labels a translation made shrink-to-fit: their own size settings, to put back for English
     static readonly Dictionary<TMP_Text, (bool auto, float size, float min, float max)> shrunk = new Dictionary<TMP_Text, (bool, float, float, float)>();
 
-    /// <summary>The current language's text for an English string (the English when it has none).</summary>
-    public static string T(string english) => english != null && map.TryGetValue(english, out var s) ? s : english;
+    // keys with {0} / {1} ("Clear campaign {0}"): any text they match, the numbers carried into the translation
+    static List<(System.Text.RegularExpressions.Regex match, string text)> patterns = new List<(System.Text.RegularExpressions.Regex, string)>();
+
+    /// <summary>The current language's text for an English string (the English when it has none): an exact entry, or a
+    /// {0} pattern ("Summon {0} times" -> "Invocar 3 veces").</summary>
+    public static string T(string english)
+    {
+        if (english == null) return null;
+        if (map.TryGetValue(english, out var s)) return s;
+        foreach (var (match, text) in patterns)
+        {
+            var m = match.Match(english);
+            if (!m.Success) continue;
+            var args = new object[m.Groups.Count - 1];
+            for (int i = 1; i < m.Groups.Count; i++) args[i - 1] = m.Groups[i].Value;
+            try { return string.Format(text, args); } catch (FormatException) { return english; }
+        }
+        return english;
+    }
+
+    static List<(System.Text.RegularExpressions.Regex, string)> PatternsOf(Dictionary<string, string> entries) => entries
+        .Where(e => e.Key.Contains("{0}"))
+        .Select(e => (new System.Text.RegularExpressions.Regex("^" + System.Text.RegularExpressions.Regex.Escape(e.Key).Replace(@"\{0}", "(.+?)").Replace(@"\{1}", "(.+?)") + "$"), e.Value))
+        .ToList();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Start()
@@ -92,8 +114,9 @@ public static class Loc
             }
             else if (locale != null) LocalizationSettings.SelectedLocale = locale;
             map = next;
+            patterns = PatternsOf(next);
         }
-        catch (Exception e) { Debug.LogWarning("Loc: " + e.Message); map = new Dictionary<string, string>(); code = "en"; }
+        catch (Exception e) { Debug.LogWarning("Loc: " + e.Message); map = new Dictionary<string, string>(); patterns.Clear(); code = "en"; }
         Current = code;
         if (save) { PlayerPrefs.SetString(PrefKey, code); PlayerPrefs.Save(); }
         OrderFallbackFonts(code);

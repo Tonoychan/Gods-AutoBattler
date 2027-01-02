@@ -54,5 +54,15 @@ def test(server):
     c.post("/civ/choose", {"civ": "asgard"})
     check(not letters(c), "tutorial on: no letter (the tutorial gives them)")
 
+    # skipping halfway (tutorial on): a letter with what's still missing, once; the 7 days start
+    d = fresh("skipper", heroes=["Athena"])
+    d.post("/civ/choose", {"civ": "hellas"})
+    check(d.post("/rewards/tutorial/skip", ok=False)[0] == 200, "skip the tutorial halfway")
+    mail = letters(d)
+    heroes = sorted(r["id"] for r in mail[0]["rewards"] if r["kind"] == "hero") if mail else []
+    check(len(mail) == 1 and heroes == ["Apollo", "Zeus"] and any(r["kind"] == "skill" for r in mail[0]["rewards"]), f"only the heroes not owned yet, and the skill: {heroes}")
+    check(started(d)[0][0] == 1, "the 7 days started")
+    check(d.post("/rewards/tutorial/skip", ok=False)[1].get("error") in ("already_skipped", "tutorial_done"), "once")
+
 
 run(test, blueprint=FILE)

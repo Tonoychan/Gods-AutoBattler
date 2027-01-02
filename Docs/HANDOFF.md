@@ -20,6 +20,16 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **2027-01-02 (user batch): fixes parts 1-2** (b96fb4e + next). Level 0 gives the civ's own third hero; quest chests
+  wait for claims in flight (the "not_enough_points" race); Next goal refreshes after inventory changes, one-piece hover,
+  finish-now for gems (`/quests/main/skip`, admin gameRules.mainQuest.skipGems); Heroes tutorial unfolds its pantheon, no
+  header hover; campaign remembers the chapter, "Next Chapter" after X-10, unlock line on the result; Arena/PvP settle
+  past days before a newcomer joins; face crops fixed for Ra, Set, Osiris, Quetzalcoatl, Sun Wukong; battle loading waits
+  for the teams (LevelBattleController is ISceneReady); 7 Days + Divine Path moved out of Events to a second right
+  column on the Town HUD; Alliance intro first points at the ruined Alliance Tower; tutorial Skip button
+  (`/rewards/tutorial/skip` mails what's missing; short intros: all marked seen); Loc {0} patterns ("Clear campaign
+  {0}") + goal texts and building names in 9 languages. OPEN for the user: Deals face framing (tight vs Athena's old
+  loose look), hero XP pace (see chat).
 - **2027-01-02 (user): tutorials back ON for Dev** (local Dev_Default and hosted Development/Dev_Default, now v12). The
   Welcome-letter code stays: it only sends when `allowTutorial` is false.
 - **2027-01-02 (user): civilization choice fixes.** Couldn't be tapped from Boot (no EventSystem in Boot; the screen

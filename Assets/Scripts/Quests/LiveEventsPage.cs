@@ -72,7 +72,7 @@ public class LiveEventsPage
     public void Refresh()
     {
         // running first, then by start; one entry per event (LiveEvents keeps the next run of each)
-        list = LiveEvents.List.OrderBy(e => e.Active ? 0 : 1).ThenBy(e => e.start).ToList();
+        list = LiveEvents.List.Where(e => !LiveEvents.OnTownHud.Contains(e.type)).OrderBy(e => e.Active ? 0 : 1).ThenBy(e => e.start).ToList();
         if (selected != null && list.All(e => e.id != selected)) selected = null;   // it ended
         shown = selected == null ? null : list.First(e => e.id == selected);
         FillTabs();
