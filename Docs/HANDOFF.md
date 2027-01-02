@@ -20,6 +20,26 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **2027-01-02 overnight step 2: IAP + rewarded ads groundwork (test mode).** Packages `com.unity.purchasing` 5.6.2
+  and `com.unity.services.levelplay` 9.7.1. `Billing` (Assets/Scripts/Store/Billing.cs): every real-money button
+  (Store, Deals x5, Divine Path) pays through Unity IAP as a consumable **price tier** (`$4.99` -> `gods.tier499`, list
+  in `Billing.Prices`; a price not in it is refused with a warning), then the server grant runs, then the order is
+  confirmed. No store / Unity Services down -> granted directly while mock purchases are on. IAP 5 needs Unity Services
+  started first (Billing calls `Account.SignIn`, 8 s cap). NOT DONE before real money: receipt check on the server,
+  and orders the store hands back on a later start are ignored. `RewardedAds` (LevelPlay): simulated (1 s wait) in the
+  editor and while the GameEnvironment profile's new `adsAppKeyAndroid/Ios` + `adsRewardedUnit` are empty (they are);
+  `is_test_suite` on. **Store > Free tab**: 1,000 coins x5, 10 gems x3, 3 hero shards x3 a day; server
+  `/store/ad` (StoreService.Ad, keys `ad_<id>@<day>` in the store state's `bought`, so the game's counts sync), numbers
+  and switch in blueprint `gameRules.ads` (`rewarded`, `coins`, `coinsPerDay`, `gems`, `gemsPerDay`, `shards`,
+  `shardsPerDay`) for step 3's admin controls; shortcut: the server trusts "watched" until LevelPlay's server-to-server
+  callback. Checked: test_store.py passes (ad caps, admin numbers, switch off); Play mode: Free tab, coins via the server
+  (cap 5 then "Back tomorrow", 6th refused by the server), gems/shards offline, gem pack via the fallback. **Not
+  verified:** the IAP fake-store dialog path in the editor (see gotcha). Gotchas: this project has **Enter Play Mode
+  without domain reload**; the MCP plugin's define sync recompiles a few seconds into Play, after which Unity Services
+  init hangs ("Initializing") for the rest of that editor session: `EditorUtility.RequestScriptReload()` outside Play
+  resets it. Android: EDM added the LevelPlay SDK to `Assets/Plugins/Android/mainTemplate.gradle` and switched
+  `useCustomMainGradleTemplate/GradleSettings/GradleProperties` on in ProjectSettings.asset (not committed, as the rule
+  says): check the next phone build still packs Firebase + LevelPlay.
 - **2027-01-01 END (usage limit), UNCOMMITTED since 7a31125:** idle chest game side (Town HUD chest), phone notifications (step 3, package com.unity.mobile.notifications, Settings row, Profile rows 118), beginner login server (step 4, `/rewards/beginner`, blueprint `beginnerLogin` + `beginner_d1..d7`, test passes) + game popup `BeginnerLoginScreen`/`BeginnerLoginView` (built by Rebuild Events Screen, opens from TownController Start; compiled, prefab built, **not yet looked at in Play mode**). Admin validator (`server/lib/validate.js`) now allows `idle` and `beginnerLogin`. **Next:** Play-mode check of Welcome Gifts (needs a server with /rewards/beginner: redeploy hosted Dev after committing, and add `beginnerLogin` + `idle` + `beginner_d*` rewards to the hosted Development blueprints the same way as skills 61-67), commit, new Android Dev build; GitHub build 53100015865 (Firebase) was still running.
 - **2027-01-01 later:** committed + pushed 7a31125 (feature/world-map); GitHub Android Dev build 53100015865 started (Firebase check); **hosted Dev server redeployed** (private chat, event log, idle chest live; /idle and /world/dm answer). Idle chest game side built after the commit (uncommitted). Hosted **Development** blueprints updated the same day: skills 61-67 added to `Dev_Default` (saved v9) and `dev_1.0` (v11), and Maui switched off in `Dev_Default` (it was still live there: **the Dev world server reads Development/Dev_Default, not dev_1.0**). How: the admin API can't add skill ids on the hosted server (no Unity folder there), so a draft was written over SSH (`docker run -v gods_gamedata:/data`) and saved with `POST /workspaces/Development/<name>/save-blueprint`; backups in `~/blueprint-backups` on the server. STILL TODO: Staging `dev_1.0` (skills 61-67 + Maui off) at the next Staging deploy.
 - **2027-01-01, retention step 1 in progress (UNCOMMITTED): Firebase + server event log** — see Docs/RetentionPlan.md step 1 for what's built. Also fixed the stale roster count in tools/server-tests/test_summon_festival.py (39 launch heroes). User TODO: add the `GOOGLE_SERVICES_JSON` GitHub secret; Firebase console: link Google Analytics, enable Crashlytics.

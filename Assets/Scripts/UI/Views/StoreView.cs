@@ -3,8 +3,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// The Store screen (prefab built by Tools > UI > Parchment > Rebuild Store): Gems / Coins tabs, six pack cards
-/// reused by both tabs, the test-price note and Restore purchases. Driven by StoreScreen.
+/// The Store screen (prefab built by Tools > UI > Parchment > Rebuild Store): Gems / Coins / Free tabs, six pack cards
+/// reused by all tabs (Free: rewarded ads), the test-price note and Restore purchases. Driven by StoreScreen.
 /// </summary>
 public class StoreView : MonoBehaviour
 {
@@ -23,7 +23,7 @@ public class StoreView : MonoBehaviour
     public Button restore;
 
     [Header("Look")]
-    public Sprite coinIcon, gemIcon;
+    public Sprite coinIcon, gemIcon, shardIcon;
     public Color cardColor = Color.white, bestColor = Color.white, edgeColor = Color.white, bestEdgeColor = Color.white;
     public Color firstInk = Color.red, extraInk = Color.green;
 

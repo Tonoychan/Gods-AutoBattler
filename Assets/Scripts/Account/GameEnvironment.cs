@@ -27,6 +27,12 @@ public class GameEnvironment : ScriptableObject
         public bool cheats;
         [Tooltip("Store / Deals give their contents without real billing. Off: purchases are refused until billing is wired.")]
         public bool mockPurchases;
+        [Tooltip("Unity LevelPlay app key (Android). Empty: rewarded ads are simulated (a short wait, then the reward).")]
+        public string adsAppKeyAndroid = "";
+        [Tooltip("Unity LevelPlay app key (iOS). Empty: simulated ads.")]
+        public string adsAppKeyIos = "";
+        [Tooltip("The LevelPlay rewarded ad unit id. Empty: simulated ads.")]
+        public string adsRewardedUnit = "";
     }
 
     public GameStage stage = GameStage.Dev;
@@ -47,6 +53,8 @@ public class GameEnvironment : ScriptableObject
 
     public static bool Cheats => Current.cheats;
     public static bool MockPurchases => Current.mockPurchases;
+    public static string AdsAppKey => (Application.platform == RuntimePlatform.IPhonePlayer ? Current.adsAppKeyIos : Current.adsAppKeyAndroid)?.Trim() ?? "";
+    public static string AdsRewardedUnit => Current.adsRewardedUnit?.Trim() ?? "";
     /// <summary>The editor on the Dev stage plays against the local servers (an empty URL falls back to them); phone builds of
     /// the Dev stage go to the hosted Dev server.</summary>
     static bool LocalHere => Application.isEditor && Stage == GameStage.Dev && Instance != null && Instance.devEditorUsesLocal;

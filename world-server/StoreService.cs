@@ -209,6 +209,26 @@ sealed class StoreService(GameDatabase db, ILogger<StoreService> log)
         }
     }
 
+    /// <summary>Store > Free: one rewarded ad watched for coins, gems or shards (a random live hero), capped per day.
+    /// shortcut: the game says the ad was watched; trust it until LevelPlay's server-to-server reward callback is wired.</summary>
+    public (List<Result>? paid, string? error) Ad(string playerId, string id, int tzMinutes)
+    {
+        if (!GameRules.RewardedAds) return (null, "ads_off");
+        var (amount, perDay) = GameRules.AdOffer(id);
+        if (amount <= 0) return (null, "invalid_offer");
+        lock (Gate)
+        {
+            var s = Load(playerId);
+            string key = $"ad_{id}@{Today(tzMinutes)}";
+            if (Bought(s, key) >= perDay) return (null, "sold_out");
+            string hero = id == "shards" ? Pick(ServerRewards.LiveHeroes()) : "";
+            if (id == "shards" && hero.Length == 0) return (null, "invalid_offer");
+            AddBought(s, key);
+            Save(playerId, s);
+            return (Pay(playerId, [id == "coins" ? Coins(amount) : id == "gems" ? Gems(amount) : HeroShards(hero, amount)]), null);
+        }
+    }
+
     /// <summary>The hero whose shards the streak pays (empty: a random one each time).</summary>
     public string? SetGiftHero(string playerId, string hero)
     {

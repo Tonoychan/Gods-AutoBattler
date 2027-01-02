@@ -1,14 +1,16 @@
 using UnityEngine;
 
 /// <summary>
-/// The Store screen in the Town (StoreView prefab): Gems and Coins tabs of six real-money packs each.
-/// Purchases are mocked (PlayerStore gives the amount at once) and show the Rewards popup.
+/// The Store screen in the Town (StoreView prefab): Gems and Coins tabs of six real-money packs each (paid through
+/// <see cref="Billing"/>, test mode) and a Free tab of rewarded ads (<see cref="RewardedAds"/>), all showing the Rewards popup.
 /// </summary>
 public class StoreScreen
 {
     readonly StoreView v;
     readonly RectTransform canvasRoot;
-    int tab;   // 0 gems, 1 coins
+    int tab;   // 0 gems, 1 coins, 2 free (ads)
+    const int FreeTab = 2;
+    bool busy;   // an ad or a purchase is running
 
     public bool IsOpen => v.gameObject.activeSelf;
 
@@ -44,6 +46,7 @@ public class StoreScreen
         v.restore.onClick.AddListener(() =>
             v.callout.Say("Packs are used up when bought, so there is nothing to restore.", (RectTransform)v.restore.transform));
         PlayerStore.Changed += OnChanged;
+        PlayerDeals.Changed += OnChanged;
         PlayerInventory.Changed += OnChanged;
         v.gameObject.SetActive(false);
     }
@@ -51,6 +54,7 @@ public class StoreScreen
     public void Dispose()
     {
         PlayerStore.Changed -= OnChanged;
+        PlayerDeals.Changed -= OnChanged;
         PlayerInventory.Changed -= OnChanged;
         if (shared == this) shared = null;
     }
@@ -67,6 +71,7 @@ public class StoreScreen
         v.gameObject.SetActive(true);
         v.transform.SetAsLastSibling();
         tab = coins ? 1 : 0;
+        RewardedAds.Warm();
         Refresh();
     }
 
@@ -98,6 +103,7 @@ public class StoreScreen
             v.tabImages[i].sprite = on ? v.tabOn : v.tabOff;
             v.tabLabels[i].color = on ? v.tabOnText : v.tabOffText;
         }
+        if (tab == FreeTab) { RefreshFree(); return; }
         string unit = tab == 0 ? "gems" : "coins";
         v.heading.text = tab == 0 ? "Gem packs" : "Coin packs";
         v.subtitle.text = $"Your first buy of each red-ribbon pack gives double {unit}";
@@ -122,16 +128,66 @@ public class StoreScreen
             pv.bonus.text = first ? $"+{RewardItem.Short(p.amount)} on first buy" : p.extraPercent > 0 ? $"+{p.extraPercent}% extra" : "";
             pv.bonus.color = first ? v.firstInk : v.extraInk;
             pv.buyLabel.text = p.price;
+            pv.buy.interactable = true;
+        }
+    }
+
+    void RefreshFree()
+    {
+        var deals = PlayerDeals.Current;
+        v.heading.text = "Free rewards";
+        v.subtitle.text = "Watch a short video for a free reward, a few times every day";
+        for (int i = 0; i < v.packs.Length; i++)
+        {
+            var pv = v.packs[i];
+            bool has = i < PlayerDeals.AdOffers.Length;
+            pv.gameObject.SetActive(has);
+            if (!has) continue;
+            var (id, amount, perDay) = PlayerDeals.AdOffers[i];
+            int left = deals.AdsLeft(i);
+            pv.edge.color = v.edgeColor;
+            pv.background.color = v.cardColor;
+            pv.icon.sprite = id == "coins" ? v.coinIcon : id == "gems" ? v.gemIcon : v.shardIcon;
+            pv.icon.rectTransform.localScale = Vector3.one * 0.7f;
+            pv.ribbon.SetActive(false);
+            pv.tag.SetActive(true);
+            pv.tagText.text = "FREE";
+            pv.amount.text = id == "shards" ? $"{amount} hero shards" : RewardItem.Short(amount);
+            pv.bonus.text = left > 0 ? $"{left} of {perDay} left today" : "Back tomorrow";
+            pv.bonus.color = left > 0 ? v.extraInk : v.firstInk;
+            pv.buyLabel.text = left > 0 ? "Watch" : "Done";
+            pv.buy.interactable = left > 0;
         }
     }
 
     async void Buy(int i)
     {
+        if (busy) return;
+        if (tab == FreeTab) { WatchAd(i); return; }
         var p = Packs[i];
         if (!GameEnvironment.MockPurchases) { v.callout.Say(GameEnvironment.NoPurchases, (RectTransform)v.packs[i].buy.transform); return; }
-        var got = await PlayerStore.Current.BuyAsync(p);   // MOCK: real billing goes here
+        busy = true;
+        var got = await Billing.PayAsync(p.price, () => PlayerStore.Current.BuyAsync(p));
+        busy = false;
         if (v == null) return;
         if (got == null) { v.callout.Say("The purchase didn't go through", (RectTransform)v.packs[i].buy.transform); return; }
         RewardsPopup.Show(canvasRoot, got, p.gems ? "Gems" : "Coins");
+    }
+
+    async void WatchAd(int i)
+    {
+        var at = (RectTransform)v.packs[i].buy.transform;
+        if (PlayerDeals.Current.AdsLeft(i) <= 0) return;
+        if (!RewardedAds.Ready) { v.callout.Say("No video right now, try again in a minute", at); return; }
+        busy = true;
+        v.packs[i].buyLabel.text = "...";
+        bool watched = await RewardedAds.ShowAsync("store_" + PlayerDeals.AdOffers[i].id);
+        var got = watched ? await PlayerDeals.Current.ClaimAdAsync(i) : null;
+        busy = false;
+        if (v == null) return;
+        Refresh();
+        if (!watched) { v.callout.Say("Watch the whole video to get the reward", at); return; }
+        if (got == null) { v.callout.Say("The reward didn't go through", at); return; }
+        RewardsPopup.Show(canvasRoot, got, "Free reward");
     }
 }

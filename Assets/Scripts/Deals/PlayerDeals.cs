@@ -323,6 +323,31 @@ public class PlayerDeals
         return items;
     }
 
+    // ================================================================ rewarded ads (Store > Free)
+
+    /// <summary>Store > Free: watch an ad for coins, gems or hero shards (world-server GameRules.AdOffer; the server's numbers win when signed in).</summary>
+    public static readonly (string id, int amount, int perDay)[] AdOffers = { ("coins", 1000, 5), ("gems", 10, 3), ("shards", 3, 3) };
+    static string AdKey(string id) => $"ad_{id}@{Today}";   // the server's key: its counts arrive with TakeServer
+    public int AdsLeft(int i) => Math.Max(0, AdOffers[i].perDay - Bought(AdKey(AdOffers[i].id)));
+
+    public List<RewardItem> ClaimAd(int i)
+    {
+        if (AdsLeft(i) <= 0) return null;
+        var (id, amount, _) = AdOffers[i];
+        var heroes = GameCatalog.Instance != null ? GameCatalog.Instance.heroes.Where(h => h != null).ToList() : new List<HeroDefinition>();
+        var item = id == "coins" ? RewardItem.Coins(amount) : id == "gems" ? RewardItem.Gems(amount)
+                 : heroes.Count > 0 ? RewardItem.HeroShards(heroes[new System.Random().Next(heroes.Count)], amount) : null;
+        if (item == null) return null;
+        var items = new List<RewardItem> { item };
+        AddBought(AdKey(id));
+        Give(items, "ad_reward");
+        Save();
+        return items;
+    }
+
+    public System.Threading.Tasks.Task<List<RewardItem>> ClaimAdAsync(int i) =>
+        AdsLeft(i) <= 0 ? Local(null) : ServerMode ? ServerAsync("/store/ad", "", AdOffers[i].id) : Local(ClaimAd(i));
+
     // ================================================================ growth
 
     public bool GrowthBought(DealGrowth g) => Bought(g.id) > 0;

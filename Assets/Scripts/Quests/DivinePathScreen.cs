@@ -111,7 +111,9 @@ public class DivinePathScreen
         busy = true;
         try
         {
-            var (reply, error) = await WorldServer.BuyDivinePathAsync();
+            string error = null;
+            var reply = await Billing.PayAsync(s.price, async () => { var (r, e) = await WorldServer.BuyDivinePathAsync(); error = e; return r?.state != null ? r : null; });
+            error ??= "The purchase didn't go through";
             if (v == null) return;
             if (reply?.state == null) { v.callout.Say(error, (RectTransform)v.buy.transform); return; }
             s = reply.state;

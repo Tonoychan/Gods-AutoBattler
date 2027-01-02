@@ -27,6 +27,17 @@ static class GameRules
     /// <summary>The mock store and deals (a purchase is a grant with reason "mock_purchase:..."): on for testers, off before the public launch (Docs/ServerRewards.md).</summary>
     public static bool MockPurchases => On("purchases", "mock");
 
+    /// <summary>Store > Free: watch a rewarded ad for coins, gems or hero shards, a few times a day each.</summary>
+    public static bool RewardedAds => On("ads", "rewarded");
+    /// <summary>A rewarded-ad offer's (amount, views a day): coins, gems or shards.</summary>
+    public static (int amount, int perDay) AdOffer(string id) => id switch
+    {
+        "coins" => ((int)N(1000, "ads", "coins"), (int)N(5, "ads", "coinsPerDay")),
+        "gems" => ((int)N(10, "ads", "gems"), (int)N(3, "ads", "gemsPerDay")),
+        "shards" => ((int)N(3, "ads", "shards"), (int)N(3, "ads", "shardsPerDay")),
+        _ => (0, 0),
+    };
+
     /// <summary>The server event log by category (Analytics.cs): all on unless switched off in the admin tool.</summary>
     public static bool Track(string category) => On("analytics", "on") && On("analytics", category);
 }

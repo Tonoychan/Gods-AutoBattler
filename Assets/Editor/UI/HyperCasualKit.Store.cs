@@ -27,6 +27,7 @@ public static partial class HyperCasualKit
         var v = root.AddComponent<StoreView>();
         var theme = UiTheme.Instance;
         v.coinIcon = GameIcon("CoinStack");
+        v.shardIcon = GameIcon("HeroShard");
         v.gemIcon = theme != null && theme.gemIcon != null ? theme.gemIcon : GameIcon("GemPile");
         v.cardColor = ParchmentKit.Hex("FBF6EC");
         v.edgeColor = ParchmentKit.Hex("D8C4A4");
@@ -40,13 +41,13 @@ public static partial class HyperCasualKit
         header.title.rectTransform.sizeDelta = new Vector2(220f, 76f);
 
         // ---------------------------------------------------------------- tabs
-        string[] names = { "Gems", "Coins" };
-        v.tabs = new Button[2];
-        v.tabImages = new Image[2];
-        v.tabLabels = new TMP_Text[2];
+        string[] names = { "Gems", "Coins", "Free" };
+        v.tabs = new Button[names.Length];
+        v.tabImages = new Image[names.Length];
+        v.tabLabels = new TMP_Text[names.Length];
         v.tabOn = ParchmentKit.S("Tab_Active");
         v.tabOff = ParchmentKit.S("Tab_Inactive");
-        for (int i = 0; i < 2; i++)
+        for (int i = 0; i < names.Length; i++)
         {
             var t = PImage(root.transform, "Tab" + i, i == 0 ? "Tab_Active" : "Tab_Inactive", TL, new Vector2(316f + i * 240f, -(head - 84f)), new Vector2(230f, 84f), true);
             v.tabImages[i] = t;

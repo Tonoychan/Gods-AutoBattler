@@ -1,7 +1,7 @@
 """The Store and Deals on the server (Docs/ServerRewards.md step 6): the server sells from its own list and pays (mock
 purchases, refused when the admin turns them off); a first buy doubles; a bundle's stock per period; a growth pack
 once and only from its Town Hall; hero packs only for owned heroes; a monthly card once a day; the free daily gift's
-streak, once a day. Run from the repo root:  python -I tools/server-tests/test_store.py"""
+streak, once a day; rewarded-ad rewards with their daily caps. Run from the repo root:  python -I tools/server-tests/test_store.py"""
 import json, os, sys, tempfile, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import ROOT, Player, check, run
@@ -79,6 +79,23 @@ def test(server):
     check(gift()[1]["state"]["streak"] == 1, "a missed day starts the streak again")
     check(p.post("/store/gift-hero", {"id": hero})["state"]["giftHero"] == hero, "the gift hero is kept")
     check(p.post("/store/gift-hero", {"id": "Nobody"}, ok=False)[1].get("error") == "invalid_hero", "only a real hero")
+
+    # Store > Free: rewarded ads, a few a day each; shards are a live hero's; the admin's numbers and switch
+    ad = lambda oid: p.post("/store/ad", {"id": oid, "tzMinutes": 0}, ok=False)
+    c = w()["coins"]
+    check(all(ad("coins")[0] == 200 for _ in range(5)) and w()["coins"] == c + 5000, "5 coin videos: 1,000 each")
+    check(ad("coins")[1].get("error") == "sold_out", "the 6th coin video of the day pays nothing")
+    r = ad("shards")
+    check(r[0] == 200 and list(paid(r)) == ["HeroShards"] and r[1]["claim"]["results"][0]["amount"] == 3, f"a shard video: 3 hero shards {paid(r)}")
+    check(ad("nope")[1].get("error") == "invalid_offer", "an unknown video offer")
+    save(ads={"gems": 25, "gemsPerDay": 1})
+    time.sleep(1.5)
+    g = w()["gems"]
+    check(ad("gems")[0] == 200 and w()["gems"] == g + 25 and ad("gems")[1].get("error") == "sold_out", "the admin's numbers: 25 gems, once a day")
+    save(ads={"rewarded": False})
+    time.sleep(1.5)
+    check(ad("shards")[1].get("error") == "ads_off", "ads switched off")
+    save()
 
     # the admin turns mock purchases off: no sale; the free gift isn't a sale
     save(purchases={"mock": False})

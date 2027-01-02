@@ -1046,6 +1046,8 @@ app.MapPost("/store/buy", (ClaimsPrincipal user, GameDatabase db, StoreService s
     StoreReply(PlayerId(user), db, store, body.tzMinutes, id => store.Buy(id, body.kind ?? "", body.id ?? "", body.tzMinutes, body.playerLevel))).RequireAuthorization();
 app.MapPost("/store/collect", (ClaimsPrincipal user, GameDatabase db, StoreService store, StoreBody body) =>
     StoreReply(PlayerId(user), db, store, body.tzMinutes, id => store.Collect(id, body.id ?? "", body.tzMinutes))).RequireAuthorization();
+app.MapPost("/store/ad", (ClaimsPrincipal user, GameDatabase db, StoreService store, StoreBody body) =>
+    StoreReply(PlayerId(user), db, store, body.tzMinutes, id => store.Ad(id, body.id ?? "", body.tzMinutes))).RequireAuthorization();
 app.MapPost("/store/gift", (ClaimsPrincipal user, GameDatabase db, StoreService store, StoreBody body) =>
     StoreReply(PlayerId(user), db, store, body.tzMinutes, id => store.Gift(id, body.tzMinutes))).RequireAuthorization();
 app.MapPost("/store/gift-hero", (ClaimsPrincipal user, StoreService store, StoreBody body) =>

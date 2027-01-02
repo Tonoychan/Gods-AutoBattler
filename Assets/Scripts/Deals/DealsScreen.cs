@@ -369,7 +369,7 @@ public class DealsScreen
         var p = PlayerStore.ResourcePacks[i];
         if (p.builder && PlayerStore.BuilderOwned) { Say("You already have both builders", resourcePacks[i].buy); return; }
         if (!GameEnvironment.MockPurchases) { Say(GameEnvironment.NoPurchases, resourcePacks[i].buy); return; }
-        var got = await PlayerStore.Current.BuyAsync(p);   // MOCK: real billing goes here
+        var got = await Billing.PayAsync(p.price, () => PlayerStore.Current.BuyAsync(p));
         if (v == null) return;
         if (got == null) { Say("The purchase didn't go through", resourcePacks[i].buy); return; }
         if (p.builder) Say("A second builder joins your town: two builds at once!", resourcePacks[i].buy);
@@ -435,7 +435,7 @@ public class DealsScreen
     {
         var b = PlayerDeals.Bundles[i];
         if (!GameEnvironment.MockPurchases) { Say(GameEnvironment.NoPurchases, bundles[i].buy); return; }
-        var items = await PlayerDeals.Current.BuyBundleAsync(b);
+        var items = await Billing.PayAsync(b.price, () => PlayerDeals.Current.BuyBundleAsync(b));
         if (v == null) return;
         if (items == null) { Say("Sold out until the next offer", bundles[i].buy); return; }
         Reward(items, b.name);
@@ -460,14 +460,14 @@ public class DealsScreen
             return;
         }
         if (!GameEnvironment.MockPurchases) { Say(GameEnvironment.NoPurchases, growth[i].buy); return; }
-        Reward(await d.BuyGrowthAsync(g), "Growth pack");
+        Reward(await Billing.PayAsync(g.price, () => d.BuyGrowthAsync(g)), "Growth pack");
     }
 
     async void BuyPack(int i)
     {
         var p = (tab == TabHeroes ? PlayerDeals.OwnedHeroPacks : PlayerDeals.OwnedSkillPacks)[i];
         if (!GameEnvironment.MockPurchases) { Say(GameEnvironment.NoPurchases, (tab == TabHeroes ? heroPacks : skillPacks)[i].buy); return; }
-        Reward(await PlayerDeals.Current.BuyPackAsync(p), p.hero != null ? p.hero.displayName + " pack" : p.skill.DisplayName + " pack");
+        Reward(await Billing.PayAsync(p.price, () => PlayerDeals.Current.BuyPackAsync(p)), p.hero != null ? p.hero.displayName + " pack" : p.skill.DisplayName + " pack");
     }
 
     async void TapCard(int i)
@@ -477,7 +477,7 @@ public class DealsScreen
         if (!d.CardActive(c))
         {
             if (!GameEnvironment.MockPurchases) { Say(GameEnvironment.NoPurchases, v.cards[i].button); return; }
-            Reward(await d.BuyCardAsync(c), c.name);
+            Reward(await Billing.PayAsync(c.price, () => d.BuyCardAsync(c)), c.name);
             return;
         }
         var items = await d.CollectCardAsync(c);
