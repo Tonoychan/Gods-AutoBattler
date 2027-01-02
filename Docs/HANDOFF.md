@@ -20,6 +20,11 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **2027-01-02 (user): civilization choice fixes.** Couldn't be tapped from Boot (no EventSystem in Boot; the screen
+  now adds one when the scene has none, like ConsentPopup). Faces: round mask inside a gold ring. Loading background
+  compressed High Quality (was Normal: blocky). Face crops (faceUv) tightened for Athena, Odin, Anubis, Isis, Thoth so all
+  12 starting heroes fill their circle alike; this shows everywhere those faces appear. Note: Tools > Heroes > Generate
+  Face Portraits no longer reproduces the current crops (they are ~1.7x its default size): don't run it on all heroes.
 - **2027-01-02 (user): Reset All Game Data resets everything.** Server `/debug/reset-me` now also clears the
   civilization (the choice and the tutorial-off Welcome letter come again), Kingdom War picks, knockout sign-ups (a
   seat in a bracket already drawn stays: other players' matches point at it), an unfinished dig, Arena / PvP records and

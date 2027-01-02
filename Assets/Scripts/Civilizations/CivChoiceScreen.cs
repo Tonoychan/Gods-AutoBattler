@@ -29,6 +29,9 @@ public class CivChoiceScreen
         v = UnityEngine.Object.Instantiate(UiScreens.Instance.civChoice, canvasRoot, false);
         v.name = "CivChoice";
         UiKit.Stretch((RectTransform)v.transform);
+        // the Boot scene has no EventSystem (the Town does): without one nothing here can be tapped
+        if (UnityEngine.Object.FindAnyObjectByType<UnityEngine.EventSystems.EventSystem>() == null)
+            v.gameObject.AddComponent<UnityEngine.EventSystems.EventSystem>().gameObject.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
         for (int i = 0; i < v.cards.Length; i++) { int n = i; v.cards[i].button.onClick.AddListener(() => Pick(n)); }
         v.choose.onClick.AddListener(() => _ = Confirm());
         if (v.close != null) v.close.onClick.AddListener(Close);

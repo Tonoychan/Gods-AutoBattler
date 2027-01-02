@@ -53,12 +53,16 @@ public static partial class HyperCasualKit
             c.faces = new Image[3];
             for (int f = 0; f < 3; f++)
             {
-                var frame = PImage(bg.transform, "Face" + f, "Card", TC, new Vector2((f - 1) * 136f, -160f), new Vector2(124f, 124f));
-                CornerRadius(frame, 62f);
-                frame.color = ParchmentKit.Hex("3B2A1E");
-                frame.raycastTarget = false;
-                var face = NewUI("Art", frame.transform);
-                Stretch((RectTransform)face.transform, 6, 6, 6, 6);
+                // a gold ring, then a round mask just inside it: the portrait never shows past the circle
+                var ring = PImage(bg.transform, "Face" + f, "Circle", TC, new Vector2((f - 1) * 136f, -160f), new Vector2(124f, 124f));
+                ring.color = ParchmentKit.Hex("E0B04A");
+                ring.raycastTarget = false;
+                var disc = PImage(ring.transform, "Mask", "Circle", MC, Vector2.zero, new Vector2(114f, 114f));
+                disc.color = ParchmentKit.Hex("3B2A1E");
+                disc.raycastTarget = false;
+                disc.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+                var face = NewUI("Art", disc.transform);
+                Stretch((RectTransform)face.transform, -4, -2, -4, -6);   // a little past the mask: the circle is filled, no gap at the rim
                 c.faces[f] = AddImage(face, null, false);
                 c.faces[f].preserveAspect = true;
                 c.faces[f].raycastTarget = false;
