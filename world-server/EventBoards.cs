@@ -67,6 +67,7 @@ sealed class EventBoards(GameDatabase db, GachaPool pool, ILogger<EventBoards> l
                 if (id.Length == 0 && pool.Skills.Count > 0) id = pool.Skills[Random.Shared.Next(pool.Skills.Count)];
                 ok = id.Length > 0 && db.GrantSkillShards(playerId, id, r.amount) != null;
             }
+            else if (r.kind == "skill") ok = id.Length > 0 && db.GrantSkill(playerId, id) != null;   // owned already: its shards
             else if (r.kind == "tokens") ok = services.GetRequiredService<TokenShop>().Add(playerId, r.amount, EventClock.Now);
             else if (r.kind == "laurels") ok = db.AddLaurels(playerId, r.amount);
             else if (r.kind == "dice") ok = MokshaPatam.GiveDice(db, playerId, r.amount, EventClock.Now);

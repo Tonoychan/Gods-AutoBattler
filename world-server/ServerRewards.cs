@@ -201,6 +201,9 @@ static class TutorialRewards
     public const int WelcomeCoins = 1000, WelcomeResources = 1000;   // Unity PlayerMail
     public const int StartFoodWood = 5000, StartStone = 2000;         // Unity TownController.GrantStartingResources
 
+    public static string FirstSkill => OnboardingId("firstSkillId", "20_WarCry");
+    public static int Level0Coins => Onboarding("level0Coins", 500);
+
     static int Onboarding(string name, int fallback) =>
         ServerRewards.Section("onboarding") is { } o && o.TryGetProperty(name, out var v) && v.TryGetInt32(out int n) ? Math.Max(0, n) : fallback;
     static string OnboardingId(string name, string fallback) =>
@@ -244,6 +247,36 @@ static class TutorialRewards
                 break;
         }
         return (paid, null);
+    }
+}
+
+/// <summary>
+/// A blueprint with the tutorial off (featureFlags.allowTutorial false, e.g. Development): what the tutorial gives comes
+/// in one Welcome letter instead, once, when a new player picks their civilization: its three starting heroes, the
+/// first skill, Level 0's coins and the finish gift. The new player's 7 days start then, as the tutorial's end would.
+/// The tutorial's own finish and Level 0 gifts are marked claimed, so nothing is paid twice if it's switched back on.
+/// </summary>
+static class SkippedTutorial
+{
+    public const string Key = "skipped_mail";
+    public const string Title = "Your first heroes";
+    public const string Body = "Welcome! The tutorial is off here, so its gifts come in this letter: your civilization's three heroes, a skill and a start on coins, Food and Wood. Claim them, then head to the Campaign.";
+
+    public static bool TutorialOff => !Blueprint.On(true, "featureFlags", "allowTutorial");
+
+    public static void MailIfSkipped(GameDatabase db, EventBoards boards, string playerId, Civ civ)
+    {
+        if (!TutorialOff || (db.GetHeroes(playerId)?.Owned.Count ?? 0) > 0) return;   // heroes already: they played it
+        if (!db.TryClaim(playerId, TutorialRewards.Source, Key)) return;
+        db.TryClaim(playerId, TutorialRewards.Source, "finish_gift");
+        db.TryClaim(playerId, TutorialRewards.Source, "level0");
+        var rewards = civ.tutorial.Select(h => new EventReward("hero", 1, h)).ToList();
+        rewards.Add(new EventReward("skill", 1, TutorialRewards.FirstSkill));
+        rewards.Add(new EventReward("coins", TutorialRewards.Level0Coins));
+        rewards.Add(new EventReward("food", TutorialRewards.FinishGift));
+        rewards.Add(new EventReward("wood", TutorialRewards.FinishGift));
+        boards.MailHeld(playerId, Title, Body, rewards);
+        NewPlayer.StartAfterTutorial(db, playerId, EventClock.Now);
     }
 }
 

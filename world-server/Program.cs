@@ -1254,9 +1254,13 @@ app.MapPost("/world/chat/send", (ClaimsPrincipal user, WorldChatService chat, Sh
 // civilizations (Docs/Civilizations.md): the state and the list, the first choice, a later change
 app.MapPost("/civ", (ClaimsPrincipal user, GameDatabase db) =>
     PlayerId(user) is not { } id ? Results.Unauthorized() : Results.Ok(Civilizations.State(db, id, EventClock.Now))).RequireAuthorization();
-app.MapPost("/civ/choose", (ClaimsPrincipal user, GameDatabase db, CivBody body) =>
-    PlayerId(user) is not { } id ? Results.Unauthorized()
-    : Civilizations.Choose(db, id, body.civ, EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok(Civilizations.State(db, id, EventClock.Now))).RequireAuthorization();
+app.MapPost("/civ/choose", (ClaimsPrincipal user, GameDatabase db, EventBoards boards, CivBody body) =>
+{
+    if (PlayerId(user) is not { } id) return Results.Unauthorized();
+    if (Civilizations.Choose(db, id, body.civ, EventClock.Now) is { } error) return Results.BadRequest(new { error });
+    if (Civilizations.Get(body.civ) is { } civ) SkippedTutorial.MailIfSkipped(db, boards, id, civ);   // tutorial off: its gifts by letter
+    return Results.Ok(Civilizations.State(db, id, EventClock.Now));
+}).RequireAuthorization();
 app.MapPost("/civ/change", (ClaimsPrincipal user, GameDatabase db, CivBody body) =>
     PlayerId(user) is not { } id ? Results.Unauthorized()
     : Civilizations.Change(db, id, body.civ, EventClock.Now) is { } error ? Results.BadRequest(new { error }) : Results.Ok(new { state = Civilizations.State(db, id, EventClock.Now), wallet = WalletJson(db.GetWallet(id)!.Value) })).RequireAuthorization();

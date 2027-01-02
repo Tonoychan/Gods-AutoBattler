@@ -20,6 +20,11 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **2027-01-02 (user): tutorial off on Dev, its gifts by Mail.** With blueprint `featureFlags.allowTutorial` false,
+  `/civ/choose` sends a new player (no heroes yet) one held letter "Your first heroes" (SkippedTutorial in
+  ServerRewards.cs): the civ's three tutorial heroes, the first skill (20_WarCry), Level 0's 500 coins, 2,000 Food +
+  Wood; the 7 days start; the tutorial's finish_gift / level0 claims are marked so nothing pays twice. Held letters got
+  a `skill` kind. Test: test_skipped_tutorial.
 - **2027-01-02 (user): Hindi + long words fixed, Dev tutorial off.** Hindi pre-shaped with HarfBuzz
   (`tools/loc/shape_hindi.py` -> `ui-strings.hi-shaped.tsv` + patched Noto Devanagari font; run it before Import
   Strings when Hindi changes). Translated labels shrink to 65% to fit; Tools > Localization > Check Languages lists
