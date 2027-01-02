@@ -22,7 +22,8 @@ public static class Loc
     /// <summary>(locale code, the language's own name), in the Settings picker's order.</summary>
     public static readonly (string code, string name)[] Languages =
     {
-        ("en", "English"), ("hi", "हिन्दी"), ("es", "Español"), ("pt-BR", "Português (Brasil)"), ("id", "Bahasa Indonesia"),
+        ("en", "English"), ("hi", "\uE900\u0939\uE901\u0926\u0940"),   // हिन्दी pre-shaped (tools/loc/shape_hindi.py prints it)
+        ("es", "Español"), ("pt-BR", "Português (Brasil)"), ("id", "Bahasa Indonesia"),
         ("ko", "한국어"), ("ja", "日本語"), ("vi", "Tiếng Việt"), ("fr", "Français"), ("zh-Hans", "简体中文"),
     };
 
@@ -34,6 +35,14 @@ public static class Loc
     // what each text showed last: its English and what we put there (ours, so not translated again)
     static readonly Dictionary<TMP_Text, (string en, string shown)> seen = new Dictionary<TMP_Text, (string, string)>();
     static bool ready;
+    static List<TMP_FontAsset> originalOrder;   // TMP Settings' fallbacks as saved (the editor puts them back after Play)
+    // texts seen changing while TextMeshPro draws them: a text set inside its own callback isn't drawn, so the
+    // translation goes on just before the canvases render (at most a frame later)
+    static readonly List<TMP_Text> pending = new List<TMP_Text>();
+    /// <summary>A translation may shrink to this share of the label's size to fit (English never shrinks more than it did).</summary>
+    public const float MinShrink = 0.65f;
+    // labels a translation made shrink-to-fit: their own size settings, to put back for English
+    static readonly Dictionary<TMP_Text, (bool auto, float size, float min, float max)> shrunk = new Dictionary<TMP_Text, (bool, float, float, float)>();
 
     /// <summary>The current language's text for an English string (the English when it has none).</summary>
     public static string T(string english) => english != null && map.TryGetValue(english, out var s) ? s : english;
@@ -43,8 +52,27 @@ public static class Loc
     {
         TMPro_EventManager.TEXT_CHANGED_EVENT.Remove(OnTextChanged);   // the editor keeps statics between Play sessions
         TMPro_EventManager.TEXT_CHANGED_EVENT.Add(OnTextChanged);
+        Canvas.willRenderCanvases -= Pump;
+        Canvas.willRenderCanvases += Pump;
         SetLanguage(PlayerPrefs.GetString(PrefKey, "en"), save: false);
     }
+
+#if UNITY_EDITOR
+    // a script reload during Play (the editor recompiling) doesn't run RuntimeInitializeOnLoadMethod again
+    [UnityEditor.InitializeOnLoadMethod]
+    static void AfterEditorReload()
+    {
+        if (Application.isPlaying) UnityEditor.EditorApplication.delayCall += Start;
+        // the reordered fallbacks live in the TMP Settings asset: put its saved order back when Play stops
+        UnityEditor.EditorApplication.playModeStateChanged += state =>
+        {
+            if (state != UnityEditor.PlayModeStateChange.ExitingPlayMode || originalOrder == null || TMP_Settings.fallbackFontAssets == null) return;
+            TMP_Settings.fallbackFontAssets.Clear();
+            TMP_Settings.fallbackFontAssets.AddRange(originalOrder);
+            originalOrder = null;
+        };
+    }
+#endif
 
     public static void SetLanguage(string code, bool save = true)
     {
@@ -79,6 +107,7 @@ public static class Loc
     {
         var list = TMP_Settings.fallbackFontAssets;
         if (list == null) return;
+        originalOrder ??= list.ToList();
         string want = code switch { "hi" => "Devanagari", "ko" => "KR", "ja" => "JP", "zh-Hans" => "SC", _ => null };
         if (want == null) return;
         var f = list.FirstOrDefault(x => x != null && x.name.Contains("Noto") && x.name.Contains(want));
@@ -96,10 +125,45 @@ public static class Loc
             var en = seen[t].en;
             var shown = T(en);
             seen[t] = (en, shown);
+            Fit(t, shown != en);
             if (t.text != shown) t.text = shown;
         }
         foreach (var t in UnityEngine.Object.FindObjectsByType<TMP_Text>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             if (!seen.ContainsKey(t)) OnTextChanged(t);
+    }
+
+    /// <summary>A translated label may shrink to fit its box (translations run longer); English gets its own settings back.</summary>
+    static void Fit(TMP_Text t, bool translated)
+    {
+        if (translated)
+        {
+            if (shrunk.ContainsKey(t)) return;
+            shrunk[t] = (t.enableAutoSizing, t.fontSize, t.fontSizeMin, t.fontSizeMax);
+            float max = t.enableAutoSizing ? t.fontSizeMax : t.fontSize;
+            t.fontSizeMax = max;
+            t.fontSizeMin = Mathf.Min(t.enableAutoSizing ? t.fontSizeMin : max, max * MinShrink);
+            t.enableAutoSizing = true;
+        }
+        else if (shrunk.Remove(t, out var o))
+        {
+            t.enableAutoSizing = o.auto;
+            t.fontSizeMin = o.min;
+            t.fontSizeMax = o.max;
+            t.fontSize = o.size;
+        }
+    }
+
+    static void Pump()
+    {
+        if (pending.Count == 0) return;
+        var now = pending.ToArray();
+        pending.Clear();
+        foreach (var t in now)
+        {
+            if (t == null || !seen.TryGetValue(t, out var s)) continue;
+            Fit(t, s.shown != s.en);
+            if (t.text != s.shown) t.text = s.shown;
+        }
     }
 
     static void OnTextChanged(UnityEngine.Object obj)
@@ -110,7 +174,11 @@ public static class Loc
         if (cur == null || t.GetComponentInParent<TMP_InputField>() is { } field && field.textComponent == t) { seen[t] = (cur, cur); return; }   // what a player types stays as typed
         var shown = T(cur);
         seen[t] = (cur, shown);
-        if (shown != cur) t.text = shown;
-        if (seen.Count > 20000) foreach (var dead in seen.Keys.Where(k => k == null).ToList()) seen.Remove(dead);
+        if (shown != cur || shrunk.ContainsKey(t)) pending.Add(t);
+        if (seen.Count > 20000)
+        {
+            foreach (var dead in seen.Keys.Where(k => k == null).ToList()) seen.Remove(dead);
+            foreach (var dead in shrunk.Keys.Where(k => k == null).ToList()) shrunk.Remove(dead);
+        }
     }
 }

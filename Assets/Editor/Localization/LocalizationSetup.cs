@@ -22,6 +22,7 @@ public static class LocalizationSetup
 {
     const string Dir = "Assets/Localization";
     const string Source = Dir + "/ui-strings.tsv";
+    const string HindiShaped = Dir + "/ui-strings.hi-shaped.tsv";   // tools/loc/shape_hindi.py: TextMeshPro can't shape Devanagari
     const string FontDir = "Assets/UI/Fonts/Noto";
 
     [MenuItem("Tools/Localization/Import Strings")]
@@ -73,9 +74,22 @@ public static class LocalizationSetup
             }
             rows++;
         }
+        // Hindi as drawn: the pre-shaped strings replace the readable ones
+        int shaped = 0;
+        if (File.Exists(HindiShaped) && collection.GetTable(new LocaleIdentifier("hi")) is StringTable hiTable)
+        {
+            foreach (var line in File.ReadAllLines(HindiShaped, Encoding.UTF8).Skip(1).Where(l => l.Length > 0 && !l.StartsWith("#") && !l.StartsWith("en\t")))
+            {
+                var cells = line.Split('\t');
+                if (cells.Length < 2 || collection.SharedData.GetEntry(Unescape(cells[0])) == null) continue;
+                hiTable.AddEntry(Unescape(cells[0]), Unescape(cells[1]));
+                shaped++;
+            }
+            EditorUtility.SetDirty(hiTable);
+        }
         EditorUtility.SetDirty(collection.SharedData);
         AssetDatabase.SaveAssets();
-        return $"Localization: {rows} strings x {head.Length} languages imported into table {Loc.Table}";
+        return $"Localization: {rows} strings x {head.Length} languages imported into table {Loc.Table}; {shaped} Hindi strings pre-shaped";
     }
 
     static string Unescape(string s) => s.Trim().Replace("\\n", "\n");
@@ -108,6 +122,31 @@ public static class LocalizationSetup
         }
         TMP_Settings.fallbackFontAssets = fallbacks;
         EditorUtility.SetDirty(TMP_Settings.instance);
+    }
+
+    /// <summary>Tools > Localization > Check Languages: every screen in every language (Logs/LanguageCheck.txt): the
+    /// translated labels that overflow even shrunk to Loc.MinShrink. Shorten those translations in the TSV.</summary>
+    [MenuItem("Tools/Localization/Check Languages")]
+    public static void CheckLanguagesMenu()
+    {
+        var report = CheckLanguages();
+        Directory.CreateDirectory("Logs");
+        File.WriteAllText("Logs/LanguageCheck.txt", report, Encoding.UTF8);
+        Debug.Log("Language check: Logs/LanguageCheck.txt\n" + report);
+    }
+
+    public static string CheckLanguages(string only = null)
+    {
+        var collection = LocalizationEditorSettings.GetStringTableCollection(Loc.Table);
+        var sb = new StringBuilder();
+        foreach (var (code, _) in Loc.Languages)
+        {
+            if (code == "en" || collection.GetTable(new LocaleIdentifier(code)) is not StringTable table) continue;
+            var map = table.Values.Where(e => e.SharedEntry != null && !string.IsNullOrEmpty(e.Value)).ToDictionary(e => e.SharedEntry.Key, e => e.Value);
+            string r = UiOverlapCheck.CheckAllPrefabs(only, s => s != null && map.TryGetValue(s, out var v) ? v : s);
+            sb.AppendLine($"== {code}").Append(r);
+        }
+        return sb.ToString();
     }
 
     [MenuItem("Tools/Localization/Export Untranslated")]

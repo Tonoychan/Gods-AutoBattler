@@ -28,7 +28,9 @@ public static class UiOverlapCheck
         Debug.Log("UI overlap check: Logs/UiOverlapCheck.txt\n" + report);
     }
 
-    public static string CheckAllPrefabs(string only = null)
+    /// <param name="translate">A language's text for an English string (LocalizationSetup.CheckLanguages): each screen is
+    /// shown in it, translated labels shrink like Loc does, and only those that still don't fit are listed.</param>
+    public static string CheckAllPrefabs(string only = null, System.Func<string, string> translate = null)
     {
         var sb = new StringBuilder();
         var scene = EditorSceneManager.NewPreviewScene();
@@ -52,7 +54,22 @@ public static class UiOverlapCheck
                     rt.SetParent(crt, false);
                     rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
                     go.SetActive(true);
-                    foreach (var line in Check(rt, crt)) found.Add($"{line} @{size.x}x{size.y}");
+                    var translated = new HashSet<string>();
+                    if (translate != null)
+                        foreach (var t in rt.GetComponentsInChildren<TMP_Text>(true))
+                        {
+                            string tr = translate(t.text);
+                            if (tr == t.text) continue;
+                            float max = t.enableAutoSizing ? t.fontSizeMax : t.fontSize;
+                            t.fontSizeMax = max;
+                            t.fontSizeMin = Mathf.Min(t.enableAutoSizing ? t.fontSizeMin : max, max * Loc.MinShrink);
+                            t.enableAutoSizing = true;
+                            t.text = tr;
+                            translated.Add(Short(tr));
+                        }
+                    foreach (var line in Check(rt, crt))
+                        if (translate == null || (!line.StartsWith("text over text") && translated.Any(tr => line.EndsWith($"\"{tr}\""))))
+                            found.Add($"{line} @{size.x}x{size.y}");
                     Object.DestroyImmediate(canvasGo);
                 }
                 // the same problem at several sizes reads as one line with its sizes

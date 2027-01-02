@@ -20,6 +20,14 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **2027-01-02 (user): Hindi + long words fixed, Dev tutorial off.** Hindi pre-shaped with HarfBuzz
+  (`tools/loc/shape_hindi.py` -> `ui-strings.hi-shaped.tsv` + patched Noto Devanagari font; run it before Import
+  Strings when Hindi changes). Translated labels shrink to 65% to fit; Tools > Localization > Check Languages lists
+  the rest (3 found and shortened). Fixed: translations set inside TMP's callback weren't drawn (now applied before
+  canvases render). **Tutorial off on Dev:** `featureFlags.allowTutorial = false` in the local
+  `server/data/workspaces/Development/Dev_Default.json` (git-ignored; the local blueprint server on :3000 must be
+  running, otherwise the game falls back to built-in defaults with tutorials on). The hosted Dev server's Dev_Default
+  still has tutorials ON (not changed: it's a live server). See Docs/Localization.md.
 - **2027-01-02 overnight step 5: languages.** Unity Localization (+ Addressables) with 10 locales, table "UI" keyed by
   English, source `Assets/Localization/ui-strings.tsv` -> Tools > Localization > Import Strings. `Loc` translates
   every TMP text that shows a known English string (no per-label components). Profile > Settings > Language row +
