@@ -75,18 +75,25 @@ public static partial class HyperCasualKit
         v.tabOff = ParchmentKit.S("Tab_Inactive");
         for (int i = 0; i < 2; i++)
         {
-            var t = PImage(root.transform, "Tab" + i, i == 0 ? "Tab_Active" : "Tab_Inactive", TL, new Vector2(610f + i * 290f, -(head - 84f)), new Vector2(280f, 84f), true);
+            var t = PImage(root.transform, "Tab" + i, i == 0 ? "Tab_Active" : "Tab_Inactive", TL, new Vector2(610f + i * 280f, -(head - 84f)), new Vector2(270f, 84f), true);
             v.tabImages[i] = t;
             v.tabLabels[i] = PText(t.transform, "Label", names[i], 30, i == 0 ? v.tabOnText : v.tabOffText, TextAlignmentOptions.Center, PFont.Title);
             Stretch(v.tabLabels[i].rectTransform, 6, 0, 6, 6);
             v.tabs[i] = PTap(t.gameObject, t, null, 1.03f);
         }
 
-        v.gems = ResourcePill(root.transform, "Gems", gemIcon, -24f);
+        // four narrower pills so they clear the tabs on a 1920-wide (16:9) screen
+        TMP_Text Pill(string n, Sprite icon, int k)
+        {
+            var t = ResourcePill(root.transform, n, icon, -24f - k * 180f);
+            ((RectTransform)t.transform.parent).sizeDelta = new Vector2(170f, 62f);
+            return t;
+        }
+        v.gems = Pill("Gems", gemIcon, 0);
         v.gemPill = v.gems.transform.parent.gameObject;
-        v.stone = ResourcePill(root.transform, "Stone", theme.stoneIcon, -250f);
-        v.wood = ResourcePill(root.transform, "Wood", theme.woodIcon, -476f);
-        v.food = ResourcePill(root.transform, "Food", theme.foodIcon, -702f);
+        v.stone = Pill("Stone", theme.stoneIcon, 1);
+        v.wood = Pill("Wood", theme.woodIcon, 2);
+        v.food = Pill("Food", theme.foodIcon, 3);
 
         var panel = PImage(root.transform, "Panel", "Card");
         CornerRadius(panel, 30f);

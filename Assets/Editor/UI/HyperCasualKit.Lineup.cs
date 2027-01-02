@@ -120,18 +120,18 @@ public static partial class HyperCasualKit
         v.cellSelected = ParchmentKit.S("Card_Highlight");
         (v.back, _) = PHeader(root.transform, "Lineup");
         v.count = PText(root.transform, "Count", "0 / 5 heroes", 28, PCream, TextAlignmentOptions.Left, PFont.Black, TL, new Vector2(370f, -36f), new Vector2(420f, 48f));
-        (v.copyCampaign, _) = PButton(root.transform, "CopyCampaign", "Button_Teal", "Copy campaign", 28, TR, new Vector2(-1080f, -14f), new Vector2(260f, 72f));   // Arena / PvP teams only, left of the modes
-        (v.auto, _) = PButton(root.transform, "Auto", "Button_Gold", "Auto", 32, TR, new Vector2(-24f, -18f), new Vector2(300f, 70f));
-        var powerPill = PImage(root.transform, "TeamPower", "Pill_DarkSolid", TL, new Vector2(560f, -28f), new Vector2(330f, 60f));
+        (v.copyCampaign, _) = PButton(root.transform, "CopyCampaign", "Button_Teal", "Copy campaign", 24, TR, new Vector2(-852f, -14f), new Vector2(220f, 72f));   // Arena / PvP teams only, left of the modes (the header fits 1920 wide)
+        (v.auto, _) = PButton(root.transform, "Auto", "Button_Gold", "Auto", 32, TR, new Vector2(-24f, -18f), new Vector2(200f, 70f));
+        var powerPill = PImage(root.transform, "TeamPower", "Pill_DarkSolid", TL, new Vector2(560f, -28f), new Vector2(280f, 60f));
         var bolt = PIcon(powerPill.transform, "Bolt", HudIcon("Bolt"), ML, new Vector2(14f, 0f), 40f, ParchmentKit.Hex("9FE0FF"));
         PText(powerPill.transform, "Label", "Team power", 22, PCream, TextAlignmentOptions.Left, PFont.Black, ML, new Vector2(62f, 0f), new Vector2(140f, 50f));
-        v.power = PText(powerPill.transform, "Power", "0", 30, Color.white, TextAlignmentOptions.Right, PFont.Title, MR, new Vector2(-16f, 0f), new Vector2(110f, 50f));
+        v.power = PText(powerPill.transform, "Power", "0", 30, Color.white, TextAlignmentOptions.Right, PFont.Title, MR, new Vector2(-16f, 0f), new Vector2(80f, 50f));
 
         // which team: chips like the Heroes screen's filters, left of Copy campaign
         v.chipOn = ParchmentKit.S("Card_Highlight");
         v.chipOff = ParchmentKit.S("Bar_Track");
         var chips = NewUI("Modes", root.transform);
-        Pin((RectTransform)chips.transform, TR, new Vector2(-344f, -18f), new Vector2(720f, 64f));
+        Pin((RectTransform)chips.transform, TR, new Vector2(-240f, -18f), new Vector2(600f, 64f));
         var ch = HRow(chips, 12f, TextAnchor.MiddleRight);
         ch.childControlWidth = ch.childControlHeight = false;
         string[] modeNames = { "Campaign", "Unranked", "Ranked", "Arena" };
@@ -139,7 +139,7 @@ public static partial class HyperCasualKit
         for (int i = 0; i < modeNames.Length; i++)
         {
             var chip = PImage(chips.transform, modeNames[i], "Bar_Track", true);
-            chip.rectTransform.sizeDelta = new Vector2(i == 0 ? 180f : 160f, 64f);
+            chip.rectTransform.sizeDelta = new Vector2(i == 0 ? 150f : 135f, 64f);
             var label = PText(chip.transform, "Label", modeNames[i], 26, PCream, TextAlignmentOptions.Center, PFont.Black);
             label.rectTransform.Fill();
             v.modes[i] = PTap(chip.gameObject, chip);

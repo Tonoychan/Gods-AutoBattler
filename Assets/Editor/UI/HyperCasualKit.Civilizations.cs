@@ -20,10 +20,10 @@ public static partial class HyperCasualKit
         var root = NewUI("CivChoice");
         Stretch((RectTransform)root.transform, 0, 0, 0, 0);
         var v = root.AddComponent<CivChoiceView>();
-        var p = PModal(root, new Vector2(2140f, 990f), "Choose your civilization", out _, out v.close, out var title);
+        var p = PModal(root, new Vector2(1880f, 990f), "Choose your civilization", out _, out v.close, out var title);
         v.title = title;
 
-        const float W = 480f, H = 610f, Gap = 24f;
+        const float W = 440f, H = 610f, Gap = 20f;   // four cards inside a window that fits 1920 wide
         v.cards = new CivChoiceView.Card[4];
         for (int i = 0; i < 4; i++)
         {
@@ -75,7 +75,7 @@ public static partial class HyperCasualKit
             v.cards[i] = c;
         }
 
-        v.note = PText(p, "Note", "It picks your first three heroes, gives more of its heroes in summons, and three small perks.", 26, ParchmentKit.InkSoft, TextAlignmentOptions.Center, PFont.Black, BC, new Vector2(0f, 146f), new Vector2(1900f, 40f));
+        v.note = PText(p, "Note", "It picks your first three heroes, gives more of its heroes in summons, and three small perks.", 26, ParchmentKit.InkSoft, TextAlignmentOptions.Center, PFont.Black, BC, new Vector2(0f, 146f), new Vector2(1780f, 40f));
         (v.choose, v.chooseLabel) = PButton(p, "Choose", "Button_Gold", "Pick one", 42, BC, new Vector2(0f, 24f), new Vector2(560f, 110f));
         root.SetActive(false);
         return root;

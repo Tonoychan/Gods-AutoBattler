@@ -20,6 +20,10 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **2027-01-02 overnight step 4: overlapping UI.** New Tools > UI > Check Overlaps (all 68 screen prefabs at 16:9,
+  20:9, 4:3; `UiOverlapCheck.Snapshot` renders one to a PNG). Fixed at 16:9 / 4:3: Lineup header, Kubera's Market
+  header, Choose your civilization window. Everything else it flags is two states the game never shows together, or
+  resized at runtime; details and what wasn't done (no real-data pass) in Docs/UI-Check-2027-01-02.md.
 - **2027-01-02 overnight step 3: admin controls.** Live ops > Game rules gets **Rewarded ads** (switch + coins / gems /
   shards per video and videos a day each; `gameRules.ads`), read by the world server (GameRules.AdOffer) and the game
   (`BlueprintLiveOps.AdOffers` / `RewardedAds`: the Free tab shows the admin's numbers, "Paused" when off). Store
