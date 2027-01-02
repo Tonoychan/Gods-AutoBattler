@@ -402,7 +402,10 @@ public class ServerTownFeatureEntry
 
 /// <summary>Admin: Live ops > Game rules. The depots' and caravans' part is the world server's (GameRules.cs), which tells the game.</summary>
 [Serializable]
-public class ServerGameRulesConfig { public ServerResearchRules allianceResearch; public ServerCountdownRules battleCountdown; public ServerAnalyticsRules analytics; }
+public class ServerGameRulesConfig { public ServerResearchRules allianceResearch; public ServerCountdownRules battleCountdown; public ServerAnalyticsRules analytics; public ServerAdsRules ads; }
+/// <summary>Admin: Live ops &gt; Game rules &gt; Rewarded ads (Store &gt; Free; world-server GameRules.AdOffer). 0 = built in.</summary>
+[Serializable]
+public class ServerAdsRules { public bool rewarded = true; public int coins, coinsPerDay, gems, gemsPerDay, shards, shardsPerDay; }
 /// <summary>Admin: Live ops &gt; Game rules &gt; Analytics (Docs/Analytics.md). Every switch starts on: a missing one (an
 /// older blueprint) keeps its initializer, so nothing is switched off by accident.</summary>
 [Serializable]

@@ -20,6 +20,12 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **2027-01-02 overnight step 3: admin controls.** Live ops > Game rules gets **Rewarded ads** (switch + coins / gems /
+  shards per video and videos a day each; `gameRules.ads`), read by the world server (GameRules.AdOffer) and the game
+  (`BlueprintLiveOps.AdOffers` / `RewardedAds`: the Free tab shows the admin's numbers, "Paused" when off). Store
+  purchases note reworded for the Billing test mode. Purchases and ads analytics switches were already there (step 1).
+  Not looked at in a browser (same generic renderer as the other rules); ad keys / real billing have no admin fields
+  on purpose (they belong in the build's GameEnvironment profile).
 - **2027-01-02 overnight step 2: IAP + rewarded ads groundwork (test mode).** Packages `com.unity.purchasing` 5.6.2
   and `com.unity.services.levelplay` 9.7.1. `Billing` (Assets/Scripts/Store/Billing.cs): every real-money button
   (Store, Deals x5, Divine Path) pays through Unity IAP as a consumable **price tier** (`$4.99` -> `gods.tier499`, list

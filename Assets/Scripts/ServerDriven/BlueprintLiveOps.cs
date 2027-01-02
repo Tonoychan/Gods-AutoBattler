@@ -145,6 +145,18 @@ public static class BlueprintLiveOps
         };
     }
 
+    /// <summary>Store &gt; Free on (the admin's switch); the server refuses the reward when it is off.</summary>
+    public static bool RewardedAds => rules?.ads?.rewarded ?? true;
+    /// <summary>Store &gt; Free: (id, amount, views a day) of coins, gems and hero shards; the world server has the same (GameRules.AdOffer).</summary>
+    public static (string id, int amount, int perDay)[] AdOffers
+    {
+        get
+        {
+            var a = rules?.ads;
+            return new[] { ("coins", Or(a?.coins, 1000), Or(a?.coinsPerDay, 5)), ("gems", Or(a?.gems, 10), Or(a?.gemsPerDay, 3)), ("shards", Or(a?.shards, 3), Or(a?.shardsPerDay, 3)) };
+        }
+    }
+
     public static float CountdownSeconds => rules?.battleCountdown is { secondsPerNumber: > 0f } c ? c.live ? c.secondsPerNumber : 0f : 0.8f;
 
     public static ServerCoinMineConfig CoinMine => townSystems?.coinMine;

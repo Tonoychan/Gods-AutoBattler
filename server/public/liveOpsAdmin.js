@@ -16,8 +16,17 @@ function mergeLiveOpsClient(bp) {
 
 /** Live ops > Game rules: [key, title, note, fields]; a field is [name, label, value built into the server and the game]. true / false = a switch. */
 const GAME_RULES = [
-  ["purchases", "Store purchases", "The store and deals are mock for now: Buy gives the gems or coins at once. On for testers; turn it off before the public launch (Docs/ServerRewards.md).", [
+  ["purchases", "Store purchases", "No real money yet: in the game a purchase goes through the store's test mode (or is simply given where there is no store) and the server pays it. On for testers; turn it off before the public launch (Docs/ServerRewards.md).", [
     ["mock", "Mock purchases allowed", true],
+  ]],
+  ["ads", "Rewarded ads", "Store > Free: a player watches a short video for coins, gems or 3 shards of a random live hero, a few times a day each (days by the player's clock). Test mode: no ad network keys yet, so the game shows a pretend video. Off: the Free tab says paused and the server pays nothing.", [
+    ["rewarded", "Free videos on", true],
+    ["coins", "Coins per video", 1000],
+    ["coinsPerDay", "Coin videos a day", 5],
+    ["gems", "Gems per video", 10],
+    ["gemsPerDay", "Gem videos a day", 3],
+    ["shards", "Hero shards per video", 3],
+    ["shardsPerDay", "Shard videos a day", 3],
   ]],
   ["depots", "Depot raids", "Coin, Food, Wood and Stone Points count together, only a win uses one. Days start at 00:00 UTC. Beasts have no limit.", [
     ["limitOn", "Daily limit on", true],

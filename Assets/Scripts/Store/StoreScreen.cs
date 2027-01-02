@@ -136,7 +136,8 @@ public class StoreScreen
     {
         var deals = PlayerDeals.Current;
         v.heading.text = "Free rewards";
-        v.subtitle.text = "Watch a short video for a free reward, a few times every day";
+        bool on = BlueprintLiveOps.RewardedAds;
+        v.subtitle.text = on ? "Watch a short video for a free reward, a few times every day" : "Free videos are paused right now, check back later";
         for (int i = 0; i < v.packs.Length; i++)
         {
             var pv = v.packs[i];
@@ -144,7 +145,7 @@ public class StoreScreen
             pv.gameObject.SetActive(has);
             if (!has) continue;
             var (id, amount, perDay) = PlayerDeals.AdOffers[i];
-            int left = deals.AdsLeft(i);
+            int left = on ? deals.AdsLeft(i) : 0;
             pv.edge.color = v.edgeColor;
             pv.background.color = v.cardColor;
             pv.icon.sprite = id == "coins" ? v.coinIcon : id == "gems" ? v.gemIcon : v.shardIcon;
@@ -153,7 +154,7 @@ public class StoreScreen
             pv.tag.SetActive(true);
             pv.tagText.text = "FREE";
             pv.amount.text = id == "shards" ? $"{amount} hero shards" : RewardItem.Short(amount);
-            pv.bonus.text = left > 0 ? $"{left} of {perDay} left today" : "Back tomorrow";
+            pv.bonus.text = !on ? "Paused" : left > 0 ? $"{left} of {perDay} left today" : "Back tomorrow";
             pv.bonus.color = left > 0 ? v.extraInk : v.firstInk;
             pv.buyLabel.text = left > 0 ? "Watch" : "Done";
             pv.buy.interactable = left > 0;

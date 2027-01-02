@@ -325,14 +325,14 @@ public class PlayerDeals
 
     // ================================================================ rewarded ads (Store > Free)
 
-    /// <summary>Store > Free: watch an ad for coins, gems or hero shards (world-server GameRules.AdOffer; the server's numbers win when signed in).</summary>
-    public static readonly (string id, int amount, int perDay)[] AdOffers = { ("coins", 1000, 5), ("gems", 10, 3), ("shards", 3, 3) };
+    /// <summary>Store > Free: watch an ad for coins, gems or hero shards (the admin's numbers, BlueprintLiveOps.AdOffers).</summary>
+    public static (string id, int amount, int perDay)[] AdOffers => BlueprintLiveOps.AdOffers;
     static string AdKey(string id) => $"ad_{id}@{Today}";   // the server's key: its counts arrive with TakeServer
     public int AdsLeft(int i) => Math.Max(0, AdOffers[i].perDay - Bought(AdKey(AdOffers[i].id)));
 
     public List<RewardItem> ClaimAd(int i)
     {
-        if (AdsLeft(i) <= 0) return null;
+        if (AdsLeft(i) <= 0 || !BlueprintLiveOps.RewardedAds) return null;
         var (id, amount, _) = AdOffers[i];
         var heroes = GameCatalog.Instance != null ? GameCatalog.Instance.heroes.Where(h => h != null).ToList() : new List<HeroDefinition>();
         var item = id == "coins" ? RewardItem.Coins(amount) : id == "gems" ? RewardItem.Gems(amount)
