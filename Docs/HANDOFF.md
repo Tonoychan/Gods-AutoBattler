@@ -31,8 +31,9 @@ below that disagrees with it is older history.
   the rest (3 found and shortened). Fixed: translations set inside TMP's callback weren't drawn (now applied before
   canvases render). **Tutorial off on Dev:** `featureFlags.allowTutorial = false` in the local
   `server/data/workspaces/Development/Dev_Default.json` (git-ignored; the local blueprint server on :3000 must be
-  running, otherwise the game falls back to built-in defaults with tutorials on). The hosted Dev server's Dev_Default
-  still has tutorials ON (not changed: it's a live server). See Docs/Localization.md.
+  running, otherwise the game falls back to built-in defaults with tutorials on). Hosted Dev too (2027-01-02): Development/Dev_Default
+  saved with allowTutorial false (admin API, now version 11) and the Dev server redeployed (run 53244700949) with
+  the Welcome-letter code. See Docs/Localization.md.
 - **2027-01-02 overnight step 5: languages.** Unity Localization (+ Addressables) with 10 locales, table "UI" keyed by
   English, source `Assets/Localization/ui-strings.tsv` -> Tools > Localization > Import Strings. `Loc` translates
   every TMP text that shows a known English string (no per-label components). Profile > Settings > Language row +
