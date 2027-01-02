@@ -20,6 +20,13 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **2027-01-02 overnight step 5: languages.** Unity Localization (+ Addressables) with 10 locales, table "UI" keyed by
+  English, source `Assets/Localization/ui-strings.tsv` -> Tools > Localization > Import Strings. `Loc` translates
+  every TMP text that shows a known English string (no per-label components). Profile > Settings > Language row +
+  picker. Noto Sans Bold fallback fonts (Devanagari, KR, JP, SC; +18 MB). 143 core strings drafted in 9 languages;
+  1,180 prefab texts still untranslated (Export Untranslated). Tested in Play: Japanese, Korean, Spanish, French,
+  Vietnamese and back to English, choice kept across restarts, picker buttons. **Hindi is mis-shaped (TMP has no Indic
+  shaping)**. Details in Docs/Localization.md.
 - **2027-01-02 overnight step 4: overlapping UI.** New Tools > UI > Check Overlaps (all 68 screen prefabs at 16:9,
   20:9, 4:3; `UiOverlapCheck.Snapshot` renders one to a PNG). Fixed at 16:9 / 4:3: Lineup header, Kubera's Market
   header, Choose your civilization window. Everything else it flags is two states the game never shows together, or

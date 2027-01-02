@@ -427,8 +427,8 @@ public static partial class HyperCasualKit
         Stretch((RectTransform)sp.transform, 0, top, 0, 0);
         v.settingsPage = sp;
         var box = PImage(sp.transform, "Box", "Card_Outlined");
-        const float rowH = 118f;   // five rows (sound, music, buttons, usage data, notifications) fit above the version line
-        TopStrip(box.rectTransform, 28, 0, 28, 5 * rowH + 20f);
+        const float rowH = 100f;   // six rows (sound, music, buttons, usage data, notifications, language) fit above the version line
+        TopStrip(box.rectTransform, 28, 0, 28, 6 * rowH + 20f);
         RectTransform Row(string title, string hint, int index)
         {
             var row = NewUI(title, box.transform);
@@ -461,6 +461,19 @@ public static partial class HyperCasualKit
         v.shareUsage = PToggle(usage, "Toggle", MR, new Vector2(-8f, 0f));
         var notes = Row("Notifications", "Chest full, upgrades done and your daily reward", 4);
         v.notifications = PToggle(notes, "Toggle", MR, new Vector2(-8f, 0f));
+        var lang = Row("Language", "The game's text; some translations are drafts", 5);
+        (v.language, v.languageLabel) = PButton(lang, "Pick", "Button_Teal", "English", 28, MR, new Vector2(-8f, 0f), new Vector2(380f, 72f));
+
+        // the language picker: the ten languages, each in its own script (Loc.Languages)
+        var pick = PImage(sp.transform, "LanguagePicker", "Card_Outlined", MC, new Vector2(0f, 30f), new Vector2(920f, 580f), true);
+        v.languagePicker = pick.gameObject;
+        PText(pick.transform, "Title", "Language", 36, ParchmentKit.Ink, TextAlignmentOptions.Left, PFont.Title, TL, new Vector2(32f, -22f), new Vector2(600f, 50f));
+        (v.languageClose, _) = PButton(pick.transform, "Close", "Button_Red", "X", 36, TR, new Vector2(-16f, -14f), new Vector2(72f, 72f));
+        v.languageOptions = new Button[Loc.Languages.Length];
+        for (int i = 0; i < Loc.Languages.Length; i++)
+            (v.languageOptions[i], _) = PButton(pick.transform, "Lang_" + Loc.Languages[i].code, "Button_Teal", Loc.Languages[i].name, 28,
+                TL, new Vector2(32f + (i % 2) * 436f, -104f - (i / 2) * 90f), new Vector2(420f, 78f));
+        pick.gameObject.SetActive(false);
 
         v.info = PText(sp.transform, "Info", "Version 0.1 · Player ID", 23, ParchmentKit.InkSoft, TextAlignmentOptions.Center, PFont.Black);
         BottomStrip(v.info.rectTransform, 28, 30, 28, 36);

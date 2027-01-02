@@ -57,6 +57,17 @@ public class ProfileScreen
         v.buttonSounds.Changed += on => GameSettings.ButtonSounds = on;
         if (v.shareUsage != null) v.shareUsage.Changed += on => Tracking.Consent = on ? Tracking.ConsentState.Allowed : Tracking.ConsentState.Declined;
         if (v.notifications != null) v.notifications.Changed += on => PhoneNotifications.On = on;
+        if (v.language != null)
+        {
+            Loc.Changed += RefreshLanguage;   // RefreshLanguage ignores a destroyed view
+            v.language.onClick.AddListener(() => v.languagePicker.SetActive(true));
+            v.languageClose.onClick.AddListener(() => v.languagePicker.SetActive(false));
+            for (int i = 0; i < v.languageOptions.Length && i < Loc.Languages.Length; i++)
+            {
+                string code = Loc.Languages[i].code;
+                v.languageOptions[i].onClick.AddListener(() => { v.languagePicker.SetActive(false); Loc.SetLanguage(code); });
+            }
+        }
         v.gameObject.SetActive(false);
         if (BattlesPage.Reopen != 0) { Open(); ShowTab(1); }   // back from watching a replay
     }
@@ -100,6 +111,7 @@ public class ProfileScreen
         v.buttonSounds.SetInstant(GameSettings.ButtonSounds);
         if (v.shareUsage != null) v.shareUsage.SetInstant(Tracking.Consent == Tracking.ConsentState.Allowed);
         if (v.notifications != null) v.notifications.SetInstant(PhoneNotifications.On);
+        RefreshLanguage();
         var bp = LiveGameData.LoadedFromServer
             ? $"  ·  Blueprint {LiveGameData.Workspace} rev{LiveGameData.BlueprintVersion}"
             : "";
@@ -166,5 +178,14 @@ public class ProfileScreen
         if (!PlayerInventory.Current.OwnsHero(hero.name)) return;   // locked
         PlayerAvatar.Set(hero.name);
         Refresh();
+    }
+
+    /// <summary>The Language button shows the chosen language; its own option can't be picked again.</summary>
+    void RefreshLanguage()
+    {
+        if (v.language == null) return;
+        v.languageLabel.text = Loc.CurrentName;
+        for (int i = 0; i < v.languageOptions.Length && i < Loc.Languages.Length; i++)
+            v.languageOptions[i].interactable = Loc.Languages[i].code != Loc.Current;
     }
 }

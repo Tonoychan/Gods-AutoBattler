@@ -43,5 +43,11 @@ public class ProfileView : MonoBehaviour
     public UiToggle buttonSounds;
     public UiToggle shareUsage;   // analytics + crash reports (Tracking.Consent)
     public UiToggle notifications;   // phone reminders (PhoneNotifications.On)
+    [Header("Language (Loc)")]
+    public Button language;
+    public TMP_Text languageLabel;
+    public GameObject languagePicker;
+    public Button[] languageOptions;   // Loc.Languages order
+    public Button languageClose;
     public TMP_Text info;
 }
