@@ -20,6 +20,9 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **2027-01-02 (user): art quality first.** Every sprite is High Quality compression (Android ASTC 4x4, PC BC7); the
+  editor shows Android (active target), which is why art looked soft before. Portrait mipmaps removed. APK will grow to
+  ~500 MB: the Play Store build needs Play Asset Delivery (Docs/BuildSizePlan.md, last section).
 - **2027-01-02 (user): faces + XP.** All 39 heroes' face crops (faceUv) re-made with Athena's framing (crop 46% of the
   figure height, its top just above the head: crowns, helmets, ears never cut); the earlier zoom-ins are undone.
   FacePortraitGenerator defaults are now 0.46 / 0.20, so Tools > Heroes > Generate Face Portraits reproduces them. Menu

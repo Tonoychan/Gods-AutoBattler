@@ -56,3 +56,10 @@ System: **Addressables** (groups, remote catalog for seasonal content, Play Asse
 3. ☐ Item 1: Sprite Atlases; check animations; measure.
 4. ☐ Item 3: Addressables + remote seasonal heroes; measure.
 5. Later: items 4-6 (with the Play Store / AAB move for 5).
+
+## 2027-01-02: quality first (user: "make the art quality good for all the sprites")
+All 3,161 sprites moved to High Quality compression: ASTC 4x4 on Android (was 6x6 / Normal), BC7 on PC. The 2048 cap on
+the battle sheets stays (lifting it would be about 4x their size again). Menu portraits: no mipmaps (they blurred).
+Expected: texture data ~215 MB -> ~480 MB, APK ~277 MB -> ~500 MB: over Google Play's base size, so the store build
+needs Play Asset Delivery (item 5). Tester APKs are fine. Undo: textureCompression back to 1 in the metas (git history).
+
