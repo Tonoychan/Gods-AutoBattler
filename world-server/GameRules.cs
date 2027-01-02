@@ -27,6 +27,9 @@ static class GameRules
     /// <summary>The mock store and deals (a purchase is a grant with reason "mock_purchase:..."): on for testers, off before the public launch (Docs/ServerRewards.md).</summary>
     public static bool MockPurchases => On("purchases", "mock");
 
+    /// <summary>Gems to finish a whole Next goal at once (less when part of it is done); 0 = built in.</summary>
+    public static int MainGoalSkipGems => (int)N(50, "mainQuest", "skipGems");
+
     /// <summary>Store > Free: watch a rewarded ad for coins, gems or hero shards, a few times a day each.</summary>
     public static bool RewardedAds => On("ads", "rewarded");
     /// <summary>A rewarded-ad offer's (amount, views a day): coins, gems or shards.</summary>

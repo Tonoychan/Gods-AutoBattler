@@ -415,7 +415,7 @@ public static partial class WorldServer
     [Serializable] class QuizAnswerWire { public int choice; }
     [Serializable] class NewPlayerClaimWire { public string task; public int chest; }
     /// <summary>The main quest line's current goal (RetentionPlan 5b).</summary>
-    [Serializable] public class MainQuestState { public int index, total, goal; public long progress; public bool finished, ready; public string kind, text; public EventRewardWire[] rewards; }
+    [Serializable] public class MainQuestState { public int index, total, goal, skipGems; public long progress; public bool finished, ready; public string kind, text; public EventRewardWire[] rewards; }
     [Serializable] public class MainQuestReply { public MainQuestState state; public EventRewardWire[] rewards; }
     [Serializable] class MainQuestClaimWire { public int index; }
     [Serializable] class ActionWire { public string action; }
@@ -480,6 +480,9 @@ public static partial class WorldServer
         var (sent, text) = await SendAsync("/quests/main", "{}");
         return sent == Sent.Ok && !string.IsNullOrEmpty(text) ? JsonUtility.FromJson<MainQuestState>(text) : null;
     }
+    /// <summary>Finishes the current goal now for its gems (MainQuestState.skipGems) and pays it.</summary>
+    public static Task<(MainQuestReply reply, string error)> SkipMainQuestAsync(int index) =>
+        EventCall<MainQuestReply>("/quests/main/skip", JsonUtility.ToJson(new MainQuestClaimWire { index = index }));
     public static Task<(MainQuestReply reply, string error)> ClaimMainQuestAsync(int index) =>
         EventCall<MainQuestReply>("/quests/main/claim", JsonUtility.ToJson(new MainQuestClaimWire { index = index }));
 

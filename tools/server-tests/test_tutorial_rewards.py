@@ -61,5 +61,13 @@ def test(server):
     w = q.get("/wallet"); q.post("/rewards/tutorial", {"gift": "start_resources"})
     check(q.get("/wallet")["stone"] == w["stone"] and q.get("/wallet")["food"] == w["food"] + 5000, "in the tutorial: Food and Wood, no Stone")
 
+    # a civilization's own third hero: a Hellas player's Level 0 gives Apollo, not the built-in Vishnu
+    g = Player("hellene").setup(heroes=["Athena", "Zeus"], level=1, rarity=0)
+    g.post("/skills/bootstrap", {"Owned": [], "Shards": [], "Levels": []})
+    g.post("/civ/choose", {"civ": "hellas"})
+    g.post("/rewards/tutorial", {"gift": "level0", "heroes": ["Athena", "Zeus"]})
+    owned = g.get("/heroes")["owned"]
+    check("Apollo" in owned and "Vishnu" not in owned, f"Hellas Level 0: Apollo ({owned})")
+
 
 run(test)

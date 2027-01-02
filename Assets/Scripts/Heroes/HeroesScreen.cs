@@ -223,6 +223,12 @@ public class HeroesScreen
         }
     }
 
+    /// <summary>Opens the section of this hero's pantheon (the tutorial points at a card, which a folded section hides).</summary>
+    public void Unfold(string hero)
+    {
+        if (Folded.Remove(Pantheons.Of(hero)) && IsOpen) Populate();
+    }
+
     /// <summary>The pantheons folded shut this session.</summary>
     static readonly HashSet<string> Folded = new HashSet<string>();
 

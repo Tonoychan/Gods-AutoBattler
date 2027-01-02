@@ -57,5 +57,16 @@ def test(server):
     r = claim(23)
     check(r[0] == 200 and len(r[1]["rewards"]) == 10 and all(x["kind"] in ("hero", "heroShards", "skill", "skillShards") for x in r[1]["rewards"]), "stage 2-8: a free 10-summon, each pull listed")
 
+    # finish now for gems (user 2027-01-02): the price by what's left, paid once, the goal's rewards given
+    st = state()
+    check(not st["ready"] and st["skipGems"] >= 5, f"an unfinished goal has a gem price: {st.get('skipGems')}")
+    server.sql("UPDATE players SET gems = 0 WHERE id = ?", (p.id,))
+    check(p.post("/quests/main/skip", {"index": st["index"]}, ok=False)[1].get("error") == "Not enough gems", "no gems: refused")
+    server.sql("UPDATE players SET gems = 500 WHERE id = ?", (p.id,))
+    r = p.post("/quests/main/skip", {"index": st["index"]}, ok=False)
+    check(r[0] == 200 and p.get("/wallet")["gems"] == 500 - st["skipGems"] + sum(x["amount"] for x in r[1]["rewards"] if x["kind"] == "gems") and state()["index"] == st["index"] + 1,
+          f"skipped for {st['skipGems']} gems: paid, on to the next goal")
+    check(p.post("/quests/main/skip", {"index": st["index"]}, ok=False)[1].get("error") == "That goal has changed", "the same goal can't be skipped twice")
+
 
 run(test)

@@ -262,8 +262,8 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.86, g: 0.86, b: 0.86, a: 1}
-    m_PressedColor: {r: 0.74, g: 0.74, b: 0.74, a: 1}
+    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_PressedColor: {r: 1, g: 1, b: 1, a: 1}
     m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
     m_DisabledColor: {r: 0.45, g: 0.45, b: 0.5, a: 0.75}
     m_ColorMultiplier: 1
@@ -297,8 +297,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d1ca4499ea4d0bb47ab9b27b02843998, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UiButtonFx
-  hoverScale: 1.01
-  pressScale: 0.93
+  hoverScale: 1
+  pressScale: 1
   speed: 18
   idlePulse: 0
   pulseAmount: 0.035

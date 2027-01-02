@@ -236,7 +236,8 @@ static class TutorialRewards
                 if (!GachaService.InTutorialPublic(db, playerId)) Pay("stone", "Stone", StartStone);
                 break;
             case "level0":
-                string third = OnboardingId("thirdHeroId", "Vishnu");
+                // the player's civilization's third hero (Docs/Civilizations.md), else the blueprint's / built-in one
+                string third = Civilizations.Of(db, playerId)?.tutorial is { Count: > 2 } trio ? trio[2] : OnboardingId("thirdHeroId", "Vishnu");
                 bool isNew = !db.OwnsHero(playerId, third);
                 db.GrantHero(playerId, third);   // owned already: its shards, as on the device
                 paid.Add(isNew ? new("Hero", third, null, 1, true, false) : new("HeroShards", third, null, HeroProgression.ShardsPerUnit, false, true));

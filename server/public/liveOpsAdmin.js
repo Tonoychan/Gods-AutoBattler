@@ -19,6 +19,9 @@ const GAME_RULES = [
   ["purchases", "Store purchases", "No real money yet: in the game a purchase goes through the store's test mode (or is simply given where there is no store) and the server pays it. On for testers; turn it off before the public launch (Docs/ServerRewards.md).", [
     ["mock", "Mock purchases allowed", true],
   ]],
+  ["mainQuest", "Next goal", "The goal under the player's face in the Town. A player may finish the current one at once for gems: this price for a whole goal, less for the part already done (at least 5).", [
+    ["skipGems", "Gems to finish a whole goal", 50],
+  ]],
   ["ads", "Rewarded ads", "Store > Free: a player watches a short video for coins, gems or 3 shards of a random live hero, a few times a day each (days by the player's clock). Test mode: no ad network keys yet, so the game shows a pretend video. Off: the Free tab says paused and the server pays nothing.", [
     ["rewarded", "Free videos on", true],
     ["coins", "Coins per video", 1000],

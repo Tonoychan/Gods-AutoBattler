@@ -50,7 +50,14 @@ public static partial class HyperCasualKit
         var bar = PImage(go.transform, "Header", "Card_Outlined", true);
         bar.gameObject.AddComponent<LayoutElement>().preferredHeight = 60f;
         bar.color = ParchmentKit.Hex("F3E3C3");
-        v.header = PTap(bar.gameObject, bar, null, 1.01f);
+        v.header = PTap(bar.gameObject, bar, null, 1f);
+        // no hover / press effect on a section header (user 2027-01-02: it grew past the list's edge and was cut)
+        var fx = new SerializedObject(bar.GetComponent<UiButtonFx>());
+        fx.FindProperty("pressScale").floatValue = 1f;
+        fx.ApplyModifiedPropertiesWithoutUndo();
+        var hc = v.header.colors;
+        hc.highlightedColor = hc.pressedColor = Color.white;
+        v.header.colors = hc;
         var arrow = PText(bar.transform, "Arrow", "▼", 26, ParchmentKit.Hex("8A2A1E"), TextAlignmentOptions.Center, PFont.Black, ML, new Vector2(16f, 0f), new Vector2(40f, 40f));
         v.arrow = arrow.rectTransform;
         v.arrow.pivot = new Vector2(0.5f, 0.5f);

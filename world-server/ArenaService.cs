@@ -211,6 +211,8 @@ sealed class ArenaService(GameDatabase db, HeroCombatData heroes)
     {
         string kingdom = db.KingdomOf(playerId);
         var s = SeasonOf(kingdom);
+        // the days that ended are settled before a newcomer joins the board: no bot fights on days they weren't in it
+        if (s.simulatedDay != DayKey(Today.AddDays(-1))) CatchUp(s);
         var p = Get<Player>(PlayerId(playerId));
         if (p.season != s.season)
         {
@@ -221,7 +223,6 @@ sealed class ArenaService(GameDatabase db, HeroCombatData heroes)
         if (!s.players.Contains(playerId)) s.players.Add(playerId);
         if (p.day != DayKey(Today)) { (p.day, p.attacksUsed, p.extraBought) = (DayKey(Today), 0, 0); p.fought.Clear(); p.rerolled.Clear(); }
         Put(PlayerId(playerId), p);
-        if (s.simulatedDay != DayKey(Today.AddDays(-1))) CatchUp(s);
         Put(SeasonId(kingdom), s);
         return (s, Get<Player>(PlayerId(playerId)));
     }

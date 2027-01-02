@@ -396,11 +396,14 @@ public class PlayerQuests
         if (!CanClaim(tab, q)) return false;
         Tab(tab).claimed.Add(q.id);
         Tracking.Event("unlock_achievement", ("achievement_id", $"{tab.ToString().ToLowerInvariant()}:{q.id}"));
-        if (ServerMode) { Changed?.Invoke(); _ = ClaimServerAsync(tab, q.id); return true; }   // shown now; the server's answer is the truth
+        if (ServerMode) { Changed?.Invoke(); claiming.RemoveAll(t => t.IsCompleted); claiming.Add(ClaimServerAsync(tab, q.id)); return true; }   // shown now; the server's answer is the truth
         if (tab == QuestTab.Story) PlayerInventory.Current.AddCoins(q.points);
         Save();
         return true;
     }
+
+    // quest claims still on their way: a chest opened meanwhile must wait for them, or the server hasn't counted their points yet
+    static readonly List<System.Threading.Tasks.Task> claiming = new List<System.Threading.Tasks.Task>();
 
     /// <summary>The server pays the claim (story coins; daily / weekly points, which Divine Path counts there).</summary>
     static async System.Threading.Tasks.Task ClaimServerAsync(QuestTab tab, string id)
@@ -417,6 +420,9 @@ public class PlayerQuests
     {
         if (!ChestReady(tab, i)) return null;
         if (!ServerMode) return OpenChest(tab, i);
+        var waiting = claiming.ToArray();
+        claiming.Clear();
+        await System.Threading.Tasks.Task.WhenAll(waiting);
         await SaveSync.DrainAsync();
         var (reply, error) = await WorldServer.QuestCallAsync("/quests/chest", tab, null, i);
         if (reply?.state != null) TakeServer(reply.state);

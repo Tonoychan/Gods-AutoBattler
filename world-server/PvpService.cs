@@ -293,6 +293,7 @@ sealed class PvpService(GameDatabase db, HeroCombatData heroes)
     {
         string kingdom = db.KingdomOf(playerId);
         var s = SeasonOf(kingdom);
+        if (s.simDay != DayKey(Now.Date)) CatchUp(s);   // settled before a newcomer joins: no fights from before they played
         var p = Get<Player>(PlayerKey(playerId));
         if (p.month != s.month)
         {
@@ -302,7 +303,6 @@ sealed class PvpService(GameDatabase db, HeroCombatData heroes)
         }
         if (!s.players.Contains(playerId)) s.players.Add(playerId);
         Put(PlayerKey(playerId), p);
-        if (s.simDay != DayKey(Now.Date)) CatchUp(s);
         Put(SeasonId(kingdom), s);
         p = Get<Player>(PlayerKey(playerId));
         if (p.tourney is { open: true } t && t.deadline > 0 && DateTime.UtcNow.Ticks >= t.deadline) ForfeitTourney(playerId, p, s, "Time ran out: you forfeited the tournament.");

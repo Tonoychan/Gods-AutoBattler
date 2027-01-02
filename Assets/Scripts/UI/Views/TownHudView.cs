@@ -23,6 +23,8 @@ public class TownHudView : MonoBehaviour
         public Action idle;
         /// <summary>The Next goal pill was tapped (RetentionPlan 5b): claim it, or go where it's done.</summary>
         public Action goal;
+        /// <summary>The gem button on the Next goal: finish it now.</summary>
+        public Action goalSkip;
         /// <summary>A building line in the tracker was tapped.</summary>
         public Action<string> building;
         /// <summary>A march line in the tracker was tapped (squad index).</summary>
@@ -77,6 +79,8 @@ public class TownHudView : MonoBehaviour
     [Header("Next goal (main quest line, beside the idle chest): hidden without a server game")]
     [SerializeField] GameObject goalRoot;
     [SerializeField] Button goal;
+    [SerializeField] Button goalSkip;
+    [SerializeField] TMP_Text goalSkipLabel;
     [SerializeField] TMP_Text goalText, goalProgress;
     [SerializeField] Image goalFill;
     [Tooltip("Shown while the goal is reached (tap to claim).")] [SerializeField] GameObject goalReady;
@@ -139,6 +143,7 @@ public class TownHudView : MonoBehaviour
         Wire(calendar, a.calendar);
         Wire(idle, a.idle);
         Wire(goal, a.goal);
+        Wire(goalSkip, a.goalSkip);
         Wire(helpAll, () =>
         {
             int helped = Alliance.Service.HelpAll();
@@ -522,5 +527,14 @@ public class TownHudView : MonoBehaviour
         goalProgress.text = g.ready ? "CLAIM!" : $"{g.progress:N0} / {g.goal:N0}";
         goalFill.fillAmount = g.goal > 0 ? Mathf.Clamp01((float)g.progress / g.goal) : 0f;
         if (goalReady != null && goalReady.activeSelf != g.ready) goalReady.SetActive(g.ready);
+        if (goalSkip != null)
+        {
+            bool skip = !g.ready && g.skipGems > 0;
+            if (goalSkip.gameObject.activeSelf != skip) goalSkip.gameObject.SetActive(skip);
+            if (skip && goalSkipLabel != null) goalSkipLabel.text = GoalSkipArmed ? "Sure?" : g.skipGems.ToString();
+        }
     }
+
+    /// <summary>The gem button was tapped once: its label asks to tap again (TownController.SkipGoal).</summary>
+    public static bool GoalSkipArmed;
 }

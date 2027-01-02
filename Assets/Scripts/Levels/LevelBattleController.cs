@@ -770,6 +770,7 @@ public class LevelBattleController : MonoBehaviour
                 }
                 StartCoroutine(ShowChapterReward(items, chapters[chapters.Length - 1].chapter));
             }
+            if (won && !rewards.replay && UnlockLine() is { } unlock) lines.Add(unlock);
             r.rewards.text = string.Join("\n", lines);
         }
         if (won && !hasNext)
@@ -784,12 +785,20 @@ public class LevelBattleController : MonoBehaviour
         r.town.onClick.AddListener(() =>
         {
             if (hasNext) PlayerProgress.SelectedLevel = levelIndex + 1;    // the Campaign button in the Town goes on to the next level
+            if (won && hasNext) CampaignScreen.ReopenArea = CampaignAreas.AreaOf(levelIndex + 1);   // the level select opens where the player is now
             if (won) SceneTransition.Load(GameScenes.Town); else GoHome();
         });
         if (hasNext)
         {
-            r.primaryLabel.text = "Next Stage";
-            r.primary.onClick.AddListener(() => { PlayerProgress.SelectedLevel = levelIndex + 1; SceneTransition.Load(GameScenes.Battle); });
+            // after a chapter's last stage the next one starts a new chapter (user 2027-01-02)
+            bool newChapter = CampaignAreas.AreaOf(levelIndex + 1) != CampaignAreas.AreaOf(levelIndex);
+            r.primaryLabel.text = newChapter ? "Next Chapter" : "Next Stage";
+            r.primary.onClick.AddListener(() =>
+            {
+                PlayerProgress.SelectedLevel = levelIndex + 1;
+                CampaignScreen.ReopenArea = CampaignAreas.AreaOf(levelIndex + 1);   // coming back later: this chapter's map, not the one started from
+                SceneTransition.Load(GameScenes.Battle);
+            });
         }
         else if (!won)
         {
@@ -802,6 +811,18 @@ public class LevelBattleController : MonoBehaviour
             r.primary.onClick.AddListener(GoHome);
         }
         SetupLog(r);
+    }
+
+    /// <summary>After a first clear: the features this stage opened, or the next one and how many stages away it is.</summary>
+    static string UnlockLine()
+    {
+        int cleared = PlayerProgress.HighestCleared + 1;   // stages cleared, as TownFeatures.RequiredStage counts them
+        var now = TownFeatures.All.Where(f => f.built && BlueprintLiveOps.FeatureLive(f.id) && TownFeatures.RequiredStage(f.id) == cleared).Select(f => f.name).ToList();
+        if (now.Count > 0) return $"<color=#2F7D43>Unlocked: {string.Join(", ", now)}!</color>";
+        var next = TownFeatures.NextByStage();
+        if (next == null) return null;
+        int at = TownFeatures.RequiredStage(next.id), left = at - cleared;
+        return $"Next unlock: {next.name} in {left} stage{(left == 1 ? "" : "s")} ({TownFeatures.StageName(at)})";
     }
 
     /// <summary>Defeat advice (RetentionPlan step 6): why it was lost and what to do, two tips with a GO each.</summary>

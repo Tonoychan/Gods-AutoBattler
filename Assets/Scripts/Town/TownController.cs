@@ -577,6 +577,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
                 break;
             case Onboarding.HeroesIntro:
                 Ensure(heroes.IsOpen, heroes.Open);
+                heroes.Unfold(Onboarding.FirstHeroName);   // its section may have been folded earlier
                 StartCoroutine(CoinsFromCallout(Onboarding.HeroesIntro, false));   // the Heroes screen covers the coin pill: they fly off the top (user)
                 ShowStep(step, () => heroes.Tile(Onboarding.FirstHeroName) is RectTransform shiva ? onboarding.RectOf(shiva) : null, $"These are all the heroes in the game. The bright ones are yours; the rest wait to be summoned. Here are {R($"{RewardItem.Short(tenCost * 2)} coins")}: enough for {R("two Summon x10")}!",
                     async () => { await TutorialGifts.Claim("summon_coins", () => PlayerInventory.Current.AddCoins(tenCost * 2)); Next(Onboarding.HeroesToSummon); }, true);   // Shiva lit, any tap continues
@@ -1224,6 +1225,7 @@ public partial class TownController : MonoBehaviour, ISceneReady
             calendar = Gate(BlueprintOnboarding.UnlockEvents, () => OpenEvents(EventsTab.Calendar)),
             idle = () => _ = ClaimIdleChest(),
             goal = () => _ = TapGoal(),
+            goalSkip = () => _ = SkipGoal(),
             pvp = () =>
             {
                 if (TownFeatures.IsUnlocked(TownFeatures.Arena)) OpenEvents(EventsTab.Arena);
@@ -1303,6 +1305,35 @@ public partial class TownController : MonoBehaviour, ISceneReady
         if (this == null) return;
         if (items != null) { RewardsPopup.Show(canvasRoot, items, "Goal done"); hud?.Refresh(); return; }
         if (error != "busy") Toast(error);
+    }
+
+    float goalSkipArmedAt = -99f;
+
+    /// <summary>The gem button on the Next goal: the first tap asks, a second within 4 s finishes it for the gems.</summary>
+    async System.Threading.Tasks.Task SkipGoal()
+    {
+        if (MainQuestClient.Current is not { } g || g.ready) return;
+        if (Time.unscaledTime - goalSkipArmedAt > 4f)
+        {
+            goalSkipArmedAt = Time.unscaledTime;
+            TownHudView.GoalSkipArmed = true;
+            Toast($"Tap again to finish this goal now for {g.skipGems} gems");
+            StartCoroutine(DisarmGoalSkip());
+            return;
+        }
+        goalSkipArmedAt = -99f;
+        TownHudView.GoalSkipArmed = false;
+        if (PlayerInventory.Current.gems < g.skipGems) { Toast($"You need {g.skipGems} gems"); return; }
+        var (items, error) = await MainQuestClient.ClaimAsync(skip: true);
+        if (this == null) return;
+        if (items != null) { RewardsPopup.Show(canvasRoot, items, "Goal done"); hud?.Refresh(); return; }
+        if (error != "busy") Toast(error);
+    }
+
+    System.Collections.IEnumerator DisarmGoalSkip()
+    {
+        yield return new WaitForSecondsRealtime(4f);
+        if (Time.unscaledTime - goalSkipArmedAt >= 4f) TownHudView.GoalSkipArmed = false;
     }
 
     void BuildDebugMenu()

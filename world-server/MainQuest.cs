@@ -100,7 +100,27 @@ sealed class MainQuest(GameDatabase db, EventBoards boards)
         if (i >= goals.Count) return new { index = i, total = goals.Count, finished = true };
         var g = goals[i];
         long progress = Math.Min(g.goal, Progress(playerId, g));
-        return new { index = i, total = goals.Count, finished = false, g.kind, g.text, g.goal, progress, ready = progress >= g.goal, g.rewards };
+        return new { index = i, total = goals.Count, finished = false, g.kind, g.text, g.goal, progress, ready = progress >= g.goal, g.rewards, skipGems = SkipGems(g, progress) };
+    }
+
+    /// <summary>Gems to finish a goal now: the admin's price for a whole goal, by the share still left (at least 5).</summary>
+    static int SkipGems(MainGoal g, long progress) =>
+        progress >= g.goal ? 0 : Math.Max(5, (int)Math.Ceiling(GameRules.MainGoalSkipGems * (g.goal - progress) / (double)g.goal));
+
+    /// <summary>Finishes the current goal now for gems and pays it. index: the one the game showed.</summary>
+    public (List<EventReward>? given, string? error) Skip(string playerId, int index)
+    {
+        var goals = Goals;
+        int i = Current(playerId, goals);
+        if (i >= goals.Count) return (null, "All goals done");
+        if (index != i) return (null, "That goal has changed");
+        long progress = Progress(playerId, goals[i]);
+        if (progress >= goals[i].goal) return Claim(playerId, index);   // reached meanwhile: free
+        int gems = SkipGems(goals[i], progress);
+        if (!db.Spend(playerId, "gems", gems).ok) return (null, "Not enough gems");
+        if (!db.TryEventClaim(Claims, playerId, GoalClaim(i))) { db.Grant(playerId, "gems", gems); return (null, "Already claimed"); }
+        db.Track(playerId, Analytics.Achievements, "achievement", $"main_goal_skip:{i}:{goals[i].kind}:{gems}");
+        return (boards.Give(playerId, goals[i].rewards), null);
     }
 
     /// <summary>Pays the current goal once it's reached. index: the one the game showed (a stale screen is refused).</summary>

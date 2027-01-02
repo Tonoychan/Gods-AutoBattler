@@ -141,13 +141,15 @@ public static partial class HyperCasualKit
         // "NEXT GOAL" / the goal / a bar with "2 / 5" (or CLAIM! with a gold rim when reached); tap = claim or go there
         var goalRoot = NewUI("NextGoal", root.transform);
         Pin((RectTransform)goalRoot.transform, TL, new Vector2(176f, -262f), new Vector2(470f, 124f));
-        var goalBack = PSolid(goalRoot.transform, "Back", new Color(0.17f, 0.11f, 0.07f, 1f));   // the pill is see-through: town labels showed
-        Stretch(goalBack.rectTransform, 4, 4, 4, 4);
-        CornerRadius(goalBack, 28f);
-        goalBack.raycastTarget = false;
         var goalBg = PImage(goalRoot.transform, "Button", "Pill_Dark", true);
         Stretch(goalBg.rectTransform, 0, 0, 0, 0);
         Ref("goal", PTap(goalBg.gameObject, goalBg, null, 1.03f));
+        // the solid backing inside the button, so the two scale together on hover / press (they drifted apart)
+        var goalBack = PSolid(goalBg.transform, "Back", new Color(0.17f, 0.11f, 0.07f, 1f));   // the pill is see-through: town labels showed
+        Stretch(goalBack.rectTransform, 4, 4, 4, 4);
+        CornerRadius(goalBack, 28f);
+        goalBack.raycastTarget = false;
+        goalBack.transform.SetAsFirstSibling();
         var ready = PImage(goalBg.transform, "Ready", "Outline");
         Stretch(ready.rectTransform, -4, -4, -4, -4);
         ready.color = ParchmentKit.Hex("FFD24A");
@@ -159,7 +161,7 @@ public static partial class HyperCasualKit
         goalText.fontSizeMin = 18;
         goalText.fontSizeMax = 28;
         var goalTrack = PSolid(goalBg.transform, "Track", new Color(0.12f, 0.08f, 0.05f, 0.85f));
-        Pin(goalTrack.rectTransform, TL, new Vector2(24f, -86f), new Vector2(270f, 18f));
+        Pin(goalTrack.rectTransform, TL, new Vector2(24f, -86f), new Vector2(200f, 18f));
         CornerRadius(goalTrack, 9f);
         var goalFill = PImage(goalTrack.transform, "Fill", "Card");   // a sprite: Filled needs one
         goalFill.color = ParchmentKit.Hex("7BD34A");
@@ -167,7 +169,15 @@ public static partial class HyperCasualKit
         goalFill.type = Image.Type.Filled;
         goalFill.fillMethod = Image.FillMethod.Horizontal;
         goalFill.fillAmount = 0.6f;
-        var goalProgress = PText(goalBg.transform, "Progress", "6 / 10", 24, Color.white, TextAlignmentOptions.Right, PFont.TitleOutlined, TR, new Vector2(-24f, -78f), new Vector2(150f, 32f));
+        var goalProgress = PText(goalBg.transform, "Progress", "6 / 10", 24, Color.white, TextAlignmentOptions.Left, PFont.TitleOutlined, TL, new Vector2(234f, -78f), new Vector2(110f, 32f));
+        // finish it now for gems (two taps: TownController asks again before spending)
+        var skip = PImage(goalBg.transform, "Skip", "Button_Teal", TR, new Vector2(-14f, -76f), new Vector2(112f, 38f), true);
+        var skipGem = PIcon(skip.transform, "Gem", gemSprite, ML, new Vector2(10f, 1f), 28f, Color.white);
+        skipGem.raycastTarget = false;
+        var skipLabel = PText(skip.transform, "Label", "50", 22, Color.white, TextAlignmentOptions.Left, PFont.TitleOutlined);
+        Stretch(skipLabel.rectTransform, 42, 0, 8, 3);
+        Ref("goalSkip", PTap(skip.gameObject, skip, null, 1.05f));
+        Ref("goalSkipLabel", skipLabel);
         Ref("goalRoot", goalRoot);
         Ref("goalText", goalText);
         Ref("goalProgress", goalProgress);
