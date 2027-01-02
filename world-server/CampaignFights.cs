@@ -48,8 +48,7 @@ sealed class CampaignFights(GameDatabase db, HeroCombatData heroes, WorldAllianc
 
     // Unity Progression / BlueprintLiveOps (campaign)
     static int FirstClearCoins(int i) => 100 + 25 * i;
-    const float ReplayCoinFactor = 0.5f, LossXpFactor = 0.25f;
-    static int LevelXp(int i) => 40 + 15 * i;
+    const float ReplayCoinFactor = 0.5f;
     static int Campaign(string field, int fallback) => (int)Blueprint.Number(fallback, "campaign", field);
     static int LevelsPerArea => Math.Max(1, Campaign("levelsPerArea", 10));
     static int FirstClearGems(int i)
@@ -159,7 +158,7 @@ sealed class CampaignFights(GameDatabase db, HeroCombatData heroes, WorldAllianc
 
         int coins = !won ? 0 : replay ? (int)MathF.Round(FirstClearCoins(levelIndex) * ReplayCoinFactor) : FirstClearCoins(levelIndex);
         int gems = won && !replay ? FirstClearGems(levelIndex) : 0;
-        int xp = (int)MathF.Round(LevelXp(levelIndex) * (won ? 1f : LossXpFactor));
+        int xp = won ? GameRules.CampaignWinXp : GameRules.CampaignWinXp / 2;   // the same for every stage, half on a loss (user 2027-01-02)
         if (coins > 0) db.Grant(playerId, "coins", coins);
         if (gems > 0) db.Grant(playerId, "gems", gems);
         var heroGains = new List<object>();

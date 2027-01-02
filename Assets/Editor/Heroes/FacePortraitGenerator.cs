@@ -13,9 +13,10 @@ public static class FacePortraitGenerator
     [MenuItem("Tools/Heroes/Generate Face Portraits")]
     public static void GenerateMenu() => Debug.Log(Generate());
 
-    /// <param name="size">Crop side as a fraction of the figure height.</param>
+    /// <param name="size">Crop side as a fraction of the figure height. 0.46 / 0.20 (2027-01-02): Athena's framing for all, the crop's
+    /// top just above the head so crowns, helmets and ears are never cut (user: faces must look good everywhere).</param>
     /// <param name="drop">How far below the top of the head the crop's center sits, as a fraction of the figure height.</param>
-    public static string Generate(float size = 0.27f, float drop = 0.125f)
+    public static string Generate(float size = 0.46f, float drop = 0.20f)
     {
         var defs = AssetDatabase.FindAssets("t:HeroDefinition")
             .Select(g => AssetDatabase.LoadAssetAtPath<HeroDefinition>(AssetDatabase.GUIDToAssetPath(g)))
@@ -28,7 +29,7 @@ public static class FacePortraitGenerator
     }
 
     /// <summary>One hero only (e.g. after importing its new art). Returns false when it has no readable idle sprite.</summary>
-    public static bool Generate(HeroDefinition def, float size = 0.27f, float drop = 0.125f)
+    public static bool Generate(HeroDefinition def, float size = 0.46f, float drop = 0.20f)
     {
         {
             var sp = def.PreviewSprite;

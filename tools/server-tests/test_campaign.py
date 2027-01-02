@@ -26,7 +26,7 @@ def test(server):
     before = xp(p, "Athena")
 
     status, r = fight(0)
-    check(status == 200 and r["won"] and r["coins"] == 100 and r["gems"] == 5 and r["xp"] == 40, f"level 1-1 won: 100 coins, 5 gems, 40 XP ({r.get('coins')}, {r.get('gems')}, {r.get('xp')})")
+    check(status == 200 and r["won"] and r["coins"] == 100 and r["gems"] == 5 and r["xp"] == 60, f"level 1-1 won: 100 coins, 5 gems, 60 XP (the same on every stage) ({r.get('coins')}, {r.get('gems')}, {r.get('xp')})")
     w1 = p.get("/wallet")
     check(w1["coins"] == w0["coins"] + 100 and w1["gems"] == w0["gems"] + 5, "paid into the server wallet")
     a = xp(p, "Athena")
@@ -42,7 +42,7 @@ def test(server):
     check(fight(5)[1].get("error") == "Clear the level before first", "no skipping ahead")
     check(fight(1, heroes=["Hanuman"])[1].get("error") == "You don't own one of these heroes", "only heroes the player owns")
 
-    # a weak team loses: a quarter of the XP, no coins, nothing cleared
+    # a weak team loses: half the XP, no coins, nothing cleared
     q = Player("weakling").setup(heroes=["Hanuman"], level=1, rarity=0)
     q.town(server)
     fresh(q)
@@ -51,7 +51,7 @@ def test(server):
     status, r = fight(0, heroes=["Hanuman"], who=q)
     check(not r["won"], "one level-1 hero loses to five enemies")
     if not r["won"]:
-        check(r["coins"] == 0 and r["xp"] == 10 and r["highestCleared"] == -1, f"a loss: no coins, a quarter of the XP ({r['xp']})")
+        check(r["coins"] == 0 and r["xp"] == 30 and r["highestCleared"] == -1, f"a loss: no coins, half the XP ({r['xp']})")
 
     # a hero training at the Gurukul sits it out
     b = json.loads(server.sql("select buildings_json from player_progress where player_id = ?", (p.id,))[0][0])

@@ -27,6 +27,9 @@ static class GameRules
     /// <summary>The mock store and deals (a purchase is a grant with reason "mock_purchase:..."): on for testers, off before the public launch (Docs/ServerRewards.md).</summary>
     public static bool MockPurchases => On("purchases", "mock");
 
+    /// <summary>XP each hero gets for a campaign win, any stage (a loss gives half); 0 = built in.</summary>
+    public static int CampaignWinXp => (int)N(60, "campaign", "winXp");
+
     /// <summary>Gems to finish a whole Next goal at once (less when part of it is done); 0 = built in.</summary>
     public static int MainGoalSkipGems => (int)N(50, "mainQuest", "skipGems");
 

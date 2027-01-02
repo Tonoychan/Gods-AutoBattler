@@ -20,6 +20,11 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **2027-01-02 (user): faces + XP.** All 39 heroes' face crops (faceUv) re-made with Athena's framing (crop 46% of the
+  figure height, its top just above the head: crowns, helmets, ears never cut); the earlier zoom-ins are undone.
+  FacePortraitGenerator defaults are now 0.46 / 0.20, so Tools > Heroes > Generate Face Portraits reproduces them. Menu
+  portraits (Resources/HeroUi/*_Portrait) have mipmaps + trilinear: sharp when shrunk to avatars. Campaign XP: a flat
+  60 per hero for a win, 30 for a loss, every stage (admin gameRules.campaign.winXp; game Progression.LevelXp).
 - **2027-01-02 (user batch): fixes parts 1-2** (b96fb4e + next). Level 0 gives the civ's own third hero; quest chests
   wait for claims in flight (the "not_enough_points" race); Next goal refreshes after inventory changes, one-piece hover,
   finish-now for gems (`/quests/main/skip`, admin gameRules.mainQuest.skipGems); Heroes tutorial unfolds its pantheon, no

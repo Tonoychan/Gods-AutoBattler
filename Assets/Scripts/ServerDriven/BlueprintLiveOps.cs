@@ -145,6 +145,9 @@ public static class BlueprintLiveOps
         };
     }
 
+    /// <summary>XP each hero gets for a campaign win, any stage (the admin's number; the server's counts).</summary>
+    public static int CampaignWinXp => Or(rules?.campaign?.winXp, 60);
+
     /// <summary>Store &gt; Free on (the admin's switch); the server refuses the reward when it is off.</summary>
     public static bool RewardedAds => rules?.ads?.rewarded ?? true;
     /// <summary>Store &gt; Free: (id, amount, views a day) of coins, gems and hero shards; the world server has the same (GameRules.AdOffer).</summary>

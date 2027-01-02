@@ -19,6 +19,9 @@ const GAME_RULES = [
   ["purchases", "Store purchases", "No real money yet: in the game a purchase goes through the store's test mode (or is simply given where there is no store) and the server pays it. On for testers; turn it off before the public launch (Docs/ServerRewards.md).", [
     ["mock", "Mock purchases allowed", true],
   ]],
+  ["campaign", "Campaign XP", "XP each hero in the team gets for a campaign win, the same on every stage. A loss gives half. (Level 10 takes 1,350 XP.)", [
+    ["winXp", "XP per hero for a win", 60],
+  ]],
   ["mainQuest", "Next goal", "The goal under the player's face in the Town. A player may finish the current one at once for gems: this price for a whole goal, less for the part already done (at least 5).", [
     ["skipGems", "Gems to finish a whole goal", 50],
   ]],

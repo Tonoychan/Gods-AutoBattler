@@ -402,7 +402,10 @@ public class ServerTownFeatureEntry
 
 /// <summary>Admin: Live ops > Game rules. The depots' and caravans' part is the world server's (GameRules.cs), which tells the game.</summary>
 [Serializable]
-public class ServerGameRulesConfig { public ServerResearchRules allianceResearch; public ServerCountdownRules battleCountdown; public ServerAnalyticsRules analytics; public ServerAdsRules ads; }
+public class ServerGameRulesConfig { public ServerResearchRules allianceResearch; public ServerCountdownRules battleCountdown; public ServerAnalyticsRules analytics; public ServerAdsRules ads; public ServerCampaignRules campaign; }
+/// <summary>Admin: Game rules &gt; Campaign XP (world-server GameRules.CampaignWinXp). 0 = built in.</summary>
+[Serializable]
+public class ServerCampaignRules { public int winXp; }
 /// <summary>Admin: Live ops &gt; Game rules &gt; Rewarded ads (Store &gt; Free; world-server GameRules.AdOffer). 0 = built in.</summary>
 [Serializable]
 public class ServerAdsRules { public bool rewarded = true; public int coins, coinsPerDay, gems, gemsPerDay, shards, shardsPerDay; }

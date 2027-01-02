@@ -65,10 +65,10 @@ public static class Progression
     public const float ReplayCoinFactor = 0.5f;
 
     /// <summary>XP each hero in the team gets for winning the level.</summary>
-    public static int LevelXp(int levelIndex) => 40 + 15 * levelIndex;
+    public static int LevelXp(int levelIndex) => BlueprintLiveOps.CampaignWinXp;   // the same for every stage (user 2027-01-02)
 
-    /// <summary>A lost battle still gives a quarter of the XP (no coins).</summary>
-    public const float LossXpFactor = 0.25f;
+    /// <summary>A lost battle still gives half the XP (no coins).</summary>
+    public const float LossXpFactor = 0.5f;
 
     // ---------------------------------------------------------------- equip skills
 
