@@ -20,6 +20,8 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **2027-01-02 (user): tutorials back ON for Dev** (local Dev_Default and hosted Development/Dev_Default, now v12). The
+  Welcome-letter code stays: it only sends when `allowTutorial` is false.
 - **2027-01-02 (user): civilization choice fixes.** Couldn't be tapped from Boot (no EventSystem in Boot; the screen
   now adds one when the scene has none, like ConsentPopup). Faces: round mask inside a gold ring. Loading background
   compressed High Quality (was Normal: blocky). Face crops (faceUv) tightened for Athena, Odin, Anubis, Isis, Thoth so all
