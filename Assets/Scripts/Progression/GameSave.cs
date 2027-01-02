@@ -42,6 +42,9 @@ public static class GameSave
         GameChat.ResetAll();
         ShardChatSync.ResetAll();
         PlayerAvatar.Reset();
+        HeroFights.ResetAll();     // fight records per hero and opponent
+        LiveEvents.ResetAll();     // frames and blessing
+        TownFeatures.ResetClaims();
         SaveSync.ClearQueueForDebug();
         PlayerPrefs.DeleteKey(PlayerNamePrompt.Key);
         PlayerPrefs.DeleteKey(BattleManager.SpeedKey);   // battles start at 1x again

@@ -46,6 +46,9 @@ public static class TownFeatures
     /// <summary>Gems for each feature the Town Hall unlocks, claimed on its row once.</summary>
     public const int UnlockGems = 10;
     const string ClaimedKey = "townhall.claimed";
+
+    /// <summary>Reset All Game Data: the Town Hall feature gems claimed on this device.</summary>
+    public static void ResetClaims() => PlayerPrefs.DeleteKey(ClaimedKey);
     /// <summary>Claimed on this device; the server's list is the truth (Docs/ServerRewards.md) and is copied here.</summary>
     public static bool Claimed(string id) => ("," + PlayerPrefs.GetString(ClaimedKey, "") + ",").Contains("," + id + ",");
 

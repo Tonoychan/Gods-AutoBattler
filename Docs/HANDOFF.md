@@ -20,6 +20,13 @@ below that disagrees with it is older history.
 - **Before reusing a class name, grep for it** (a new `ShopCardView` once overwrote the Alliance shop's).
 
 ### Where things stand
+- **2027-01-02 (user): Reset All Game Data resets everything.** Server `/debug/reset-me` now also clears the
+  civilization (the choice and the tutorial-off Welcome letter come again), Kingdom War picks, knockout sign-ups (a
+  seat in a bracket already drawn stays: other players' matches point at it), an unfinished dig, Arena / PvP records and
+  the player's place in every season ladder, and the analytics seen-today mark. test_reset_me now sweeps every table and
+  column for the player's id after a reset. Game side: HeroFights, LiveEvents (frames, blessing) and the Town Hall
+  feature claims are cleared too. Kept on purpose: device settings (volume, language, notifications, analytics consent,
+  chat tab).
 - **2027-01-02 (user): tutorial off on Dev, its gifts by Mail.** With blueprint `featureFlags.allowTutorial` false,
   `/civ/choose` sends a new player (no heroes yet) one held letter "Your first heroes" (SkippedTutorial in
   ServerRewards.cs): the civ's three tutorial heroes, the first skill (20_WarCry), Level 0's 500 coins, 2,000 Food +

@@ -128,6 +128,9 @@ public static class LiveEvents
     }
 
     const string FramesKey = "player.frames", BlessingKey = "player.blessing";
+
+    /// <summary>Reset All Game Data: the frames and blessing kept from the server's last answer.</summary>
+    public static void ResetAll() { PlayerPrefs.DeleteKey(FramesKey); PlayerPrefs.DeleteKey(BlessingKey); }
     /// <summary>The blessing of the kingdom that won the last Kingdom War: percent more production and march speed (the server keeps it, and speeds the marches).</summary>
     public static int Blessing => PlayerPrefs.GetInt(BlessingKey, 0);
     /// <summary>The player has won this avatar frame (the server keeps them).</summary>
